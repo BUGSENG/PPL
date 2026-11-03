@@ -41,13 +41,26 @@ constexpr const char* satg_upd = "SG";
 constexpr const char* consys_pending = "CP";
 constexpr const char* gensys_pending = "GP";
 
-/*! \relates Parma_Polyhedra_Library::Polyhedron::Status
+/*! \brief Reads one signed keyword, assigning its Boolean on success.
+
+  A token must be a single + or - followed by exactly \p keyword.
+  Rejection preserves \p positive but consumes any extracted token;
+  stream and allocation exceptions propagate normally.
+
+  \return
+  true on an exact match, false on extraction failure or mismatch.
+
+  \param s
+  Input stream.
+
+  \param keyword
+  Live, nonnull, null-terminated keyword to match.
+
+  \param positive
+  Receives true for + and false for -; unchanged on rejection.
+
+  \relates Parma_Polyhedra_Library::Polyhedron::Status
   @satisfies PPL-SPEC-001606
-  Reads a keyword and its associated on/off, +/- flag from \p s.
-  Returns <CODE>true</CODE> if the operation is successful,
-  returns <CODE>false</CODE> otherwise.
-  When successful, \p positive is set to <CODE>true</CODE> if the flag
-  is on; it is set to <CODE>false</CODE> otherwise.
 */
 bool
 get_field(std::istream& s, const char* keyword, bool& positive) {
@@ -63,7 +76,8 @@ get_field(std::istream& s, const char* keyword, bool& positive) {
 
 } // namespace
 
-/*! @satisfies PPL-SPEC-001605 */
+/*!
+  @satisfies PPL-SPEC-001605 */
 void
 PPL::Polyhedron::Status::ascii_dump(std::ostream& s) const {
   s << (test_zero_dim_univ() ? '+' : '-') << zero_dim_univ << ' '
@@ -84,7 +98,8 @@ PPL::Polyhedron::Status::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Polyhedron::Status)
 
-/*! @satisfies PPL-SPEC-001606 */
+/*!
+  @satisfies PPL-SPEC-001606 */
 bool
 PPL::Polyhedron::Status::ascii_load(std::istream& s) {
   flags = ZERO_DIM_UNIV;
@@ -192,7 +207,8 @@ PPL::Polyhedron::Status::ascii_load(std::istream& s) {
   return !test_zero_dim_univ() && OK();
 }
 
-/*! @satisfies PPL-SPEC-001604 */
+/*!
+  @satisfies PPL-SPEC-001604 */
 bool
 PPL::Polyhedron::Status::OK() const {
 #ifndef NDEBUG

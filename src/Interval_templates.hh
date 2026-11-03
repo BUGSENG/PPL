@@ -239,9 +239,16 @@ Interval<Boundary, Info>::Interval(const char* s) {
 }
 
 
-/*! \relates Parma_Polyhedra_Library::Interval
-    @satisfies PPL-SPEC-000726
-  Reads bracketed interval text. When the policy and boundary representation
+/*! \brief Reads bracketed interval text with outward endpoint conversion.
+
+  Set failbit for malformed syntax or rejected NaN, retaining the receiver
+  when rejection precedes a complete accepted record. Consumed input is not
+  rewound. A singleton printed without brackets is not accepted here.
+
+  \relates Parma_Polyhedra_Library::Interval
+  @satisfies PPL-SPEC-000726
+
+  When parsing infinities, When the policy and boundary representation
   support actual infinity points and empty intervals, equal exact infinite
   endpoints denote the signed singleton if both brackets are closed, and the
   empty interval otherwise. A finite input rounded outward to infinity is not

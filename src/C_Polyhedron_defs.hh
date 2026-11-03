@@ -283,8 +283,13 @@ public:
   */
   C_Polyhedron& operator=(const C_Polyhedron& y) &;
 
-  //! Assigns to \p *this the topological closure of the NNC polyhedron \p y.
-  //! @satisfies PPL-SPEC-001322
+  /*! \brief
+    Assigns the topological closure of the NNC polyhedron.
+
+    Returns the receiver. Preserves the source value and permits a change in
+    ambient dimension.
+    @satisfies PPL-SPEC-001322
+  */
   C_Polyhedron& operator=(const NNC_Polyhedron& y) &;
 
   //! Destructor.

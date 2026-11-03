@@ -2110,14 +2110,19 @@ struct Ruled_Out_Pair {
 };
 
 struct Ruled_Out_Less_Than {
-  /*! @satisfies PPL-SPEC-001344 */
+  /*! \brief
+    Orders candidates by decreasing number of excluded constraints.
+
+    @satisfies PPL-SPEC-001344
+  */
   bool operator()(const Ruled_Out_Pair& x,
                   const Ruled_Out_Pair& y) const {
     return x.num_ruled_out > y.num_ruled_out;
   }
 };
 
-/*! @satisfies PPL-SPEC-001344 */
+/*!
+  @satisfies PPL-SPEC-001344 */
 /*
   Modifies the vector of pointers \p ineqs_p, setting to 0 those entries
   that point to redundant inequalities or masked equalities.
@@ -4034,6 +4039,14 @@ PPL::Polyhedron::is_disjoint_from(const Polyhedron& y) const {
   return z.is_empty();
 }
 
+/*! \brief
+  Writes the complete polyhedral representation in its reloadable format.
+
+  Includes the dimension, status, stored constraint and generator systems
+  with their currency markers, and both saturation matrices. Does not
+  minimize the polyhedron. Human-readable constraint output is a separate
+  format.
+*/
 void
 PPL::Polyhedron::ascii_dump(std::ostream& s) const {
   s << "space_dim " << space_dim << "\n";

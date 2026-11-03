@@ -120,8 +120,11 @@ public:
     }
   }
 
-  /*! @satisfies PPL-SPEC-001075
-      @satisfies PPL-SPEC-001165 */
+  /*! \brief Reports absence of generators in the retained minimized grid.
+
+    @satisfies PPL-SPEC-001075
+    @satisfies PPL-SPEC-001165
+  */
   bool
   empty() const {
     return generators.empty();

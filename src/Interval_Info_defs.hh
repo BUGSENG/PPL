@@ -30,7 +30,13 @@ namespace Parma_Polyhedra_Library {
 
 namespace Interval_NS {
 
-/*! @satisfies PPL-SPEC-000661 Identifies independent cardinality claims and the known-answer flag. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Identifies independent cardinality claims and the known-answer flag.
+
+  @satisfies PPL-SPEC-000661
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 struct Property {
   enum Type {
     CARDINALITY_0_,
@@ -50,21 +56,39 @@ inline constexpr Property CARDINALITY_0(Property::CARDINALITY_0_);
 inline constexpr Property CARDINALITY_1(Property::CARDINALITY_1_);
 inline constexpr Property CARDINALITY_IS(Property::CARDINALITY_IS_);
 
-/*! @satisfies PPL-SPEC-000662 Clears the complete unsigned flag word. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Clears the complete unsigned flag word.
+
+  @satisfies PPL-SPEC-000662
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 inline void
 reset_bits(T& bits) {
   bits = 0;
 }
 
-/*! @satisfies PPL-SPEC-000662 Clears exactly one valid bit, preserving the other positions. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Clears exactly one valid bit, preserving the other positions.
+
+  @satisfies PPL-SPEC-000662
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 inline void
 reset_bit(T& bits, unsigned int bit) {
   bits &= ~(static_cast<T>(1) << bit);
 }
 
-/*! @satisfies PPL-SPEC-000662 Replaces exactly one valid bit with the supplied Boolean value. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Replaces exactly one valid bit with the supplied Boolean value.
+
+  @satisfies PPL-SPEC-000662
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 inline void
 set_bit(T& bits, unsigned int bit, bool value) {
@@ -76,14 +100,26 @@ set_bit(T& bits, unsigned int bit, bool value) {
   }
 }
 
-/*! @satisfies PPL-SPEC-000662 Queries one valid bit without changing the flag word. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Queries one valid bit without changing the flag word.
+
+  @satisfies PPL-SPEC-000662
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 inline bool
 get_bit(const T& bits, unsigned int bit) {
   return (bits & (static_cast<T>(1) << bit)) != 0;
 }
 
-/*! @satisfies PPL-SPEC-000662 Replaces a valid field with a fitting unsigned value. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Replaces a valid field with a fitting unsigned value.
+
+  @satisfies PPL-SPEC-000662
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 inline void
 set_bits(T& bits, unsigned int start, unsigned int len, T value) {
@@ -91,7 +127,13 @@ set_bits(T& bits, unsigned int start, unsigned int len, T value) {
   bits |= value << start;
 }
 
-/*! @satisfies PPL-SPEC-000662 Returns a valid field as a right-aligned unsigned value. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Returns a valid field as a right-aligned unsigned value.
+
+  @satisfies PPL-SPEC-000662
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 inline T
 get_bits(T& bits, unsigned int start, unsigned int len) {
@@ -104,7 +146,14 @@ using namespace Interval_NS;
 using namespace Boundary_NS;
 
 
-/*! @satisfies PPL-SPEC-000663 Provides stateless policy traits and unsupported property answers, including implicit value operations. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Provides stateless policy traits and unsupported property answers,
+  including implicit value operations.
+
+  @satisfies PPL-SPEC-000663
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Policy>
 class Interval_Info_Null {
 public:
@@ -115,54 +164,110 @@ public:
   static constexpr bool store_open = false;
   static constexpr bool cache_empty = false;
   static constexpr bool cache_singleton = false;
-  /*! @satisfies PPL-SPEC-000663 Constructs a stateless metadata owner. */
+  /*! \brief
+    Constructs a stateless metadata owner.
+
+    @satisfies PPL-SPEC-000663
+  */
   constexpr Interval_Info_Null() {
   }
-  /*! @satisfies PPL-SPEC-000663 Clearing retains no property state. */
+  /*! \brief
+    Clearing retains no property state.
+
+    @satisfies PPL-SPEC-000663
+  */
   void clear() {
   }
-  /*! @satisfies PPL-SPEC-000663 Boundary clearing retains no property state. */
+  /*! \brief
+    Boundary clearing retains no property state.
+
+    @satisfies PPL-SPEC-000663
+  */
   void clear_boundary_properties(Boundary_Type) {
   }
 
-  /*! @satisfies PPL-SPEC-000663 Ignores boundary-property updates. */
+  /*! \brief
+    Ignores boundary-property updates.
+
+    @satisfies PPL-SPEC-000663
+  */
   template <typename Property>
   void set_boundary_property(Boundary_Type, const Property&, typename Property::Value = Property::default_value) {
   }
-  /*! @satisfies PPL-SPEC-000663 Returns the queried property's unsupported value. */
+  /*! \brief
+    Returns the queried property's unsupported value.
+
+    @satisfies PPL-SPEC-000663
+  */
   template <typename Property>
   typename Property::Value get_boundary_property(Boundary_Type, const Property&) const {
     return Property::unsupported_value;
   }
-  /*! @satisfies PPL-SPEC-000663 Ignores interval-property updates. */
+  /*! \brief
+    Ignores interval-property updates.
+
+    @satisfies PPL-SPEC-000663
+  */
   template <typename Property>
   void set_interval_property(const Property&, typename Property::Value = Property::default_value) {
   }
-  /*! @satisfies PPL-SPEC-000663 Returns the queried property's unsupported value. */
+  /*! \brief
+    Returns the queried property's unsupported value.
+
+    @satisfies PPL-SPEC-000663
+  */
   template <typename Property>
   typename Property::Value get_interval_property(const Property&) const {
     return Property::unsupported_value;
   }
 
-  /*! @satisfies PPL-SPEC-000663 Swaps stateless null owners without changing derived property state. */
+  /*! \brief
+    Swaps stateless null owners without changing derived property state.
+
+    @satisfies PPL-SPEC-000663
+  */
   void m_swap(Interval_Info_Null& y);
 
-  /*! @satisfies PPL-SPEC-000668 Emits no bytes for null metadata. */
+  /*! \brief
+    Emits no bytes for null metadata.
+
+    @satisfies PPL-SPEC-000668
+  */
   void ascii_dump(std::ostream& s) const;
-  /*! @satisfies PPL-SPEC-000668 Consumes no bytes, preserves the null owner and succeeds. */
+  /*! \brief
+    Consumes no bytes, preserves the null owner and succeeds.
+
+    @satisfies PPL-SPEC-000668
+  */
   bool ascii_load(std::istream& s);
 };
 
-/*! @satisfies PPL-SPEC-000664 Owns one shared openness value with independent implicit copying and assignment. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Owns one shared openness value with independent implicit copying and
+  assignment.
+
+  @satisfies PPL-SPEC-000664
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Policy>
 class Interval_Info_Null_Open : public Interval_Info_Null<Policy> {
 public:
   static constexpr bool store_open = true;
-  /*! @satisfies PPL-SPEC-000664 Stores the supplied shared openness Boolean. */
+  /*! \brief
+    Stores the supplied shared openness Boolean.
+
+    @satisfies PPL-SPEC-000664
+  */
   Interval_Info_Null_Open(bool o)
     : open(o) {
   }
-  /*! @satisfies PPL-SPEC-000664 Returns shared openness on either side and unsupported status for other boundary properties. */
+  /*! \brief
+    Returns shared openness on either side and unsupported status for other
+    boundary properties.
+
+    @satisfies PPL-SPEC-000664
+  */
   bool get_boundary_property(Boundary_Type,
                              const Boundary_NS::Property& p) const {
     if (p.type == Boundary_NS::Property::OPEN_) {
@@ -173,19 +278,36 @@ public:
     }
   }
 
-  /*! @satisfies PPL-SPEC-000668 Writes the shared openness as open or closed. */
+  /*! \brief
+    Writes the shared openness as open or closed.
+
+    @satisfies PPL-SPEC-000668
+  */
   void ascii_dump(std::ostream& s) const;
-  /*! @satisfies PPL-SPEC-000668 Reloads open or closed and preserves the Boolean on invalid input. */
+  /*! \brief
+    Reloads open or closed and preserves the Boolean on invalid input.
+
+    Recognize exactly open or closed. Rejected or missing tokens preserve
+    the old Boolean, although input already consumed is not restored.
+
+    @satisfies PPL-SPEC-000668
+  */
   bool ascii_load(std::istream& s);
 
 private:
+  //! Shared openness for both endpoints; inherited setters do not change it.
   bool open;
 };
 
 
-/*! @satisfies PPL-SPEC-000665 Defines policy-dependent flag layout in an initialized unsigned word.
-    @satisfies PPL-SPEC-000667 Owns the complete word with independent implicit copying and assignment.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Defines policy-dependent flag layout in an initialized unsigned word.
+
+  @satisfies PPL-SPEC-000665
+  @satisfies PPL-SPEC-000667 Owns the complete word with independent implicit copying and assignment.
 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Policy>
 class Interval_Info_Bitset {
 public:
@@ -216,7 +338,11 @@ public:
   static_assert(next_bit <= static_cast<unsigned int>(std::numeric_limits<T>::digits),
                 "interval metadata layout must fit the unsigned word");
 
-  /*! @satisfies PPL-SPEC-000665 Initializes the complete metadata word to zero. */
+  /*! \brief
+    Initializes the complete metadata word to zero.
+
+    @satisfies PPL-SPEC-000665
+  */
   Interval_Info_Bitset()
     : bitset() {
     // Boundary/property setters read-modify-write this bitset. Even a dirty
@@ -224,16 +350,30 @@ public:
     // leaving it uninitialized would read indeterminate flags.
   }
 
-  /*! @satisfies PPL-SPEC-000665 Clears the complete word, including reserved positions. */
+  /*! \brief
+    Clears the complete word, including reserved positions.
+
+    @satisfies PPL-SPEC-000665
+  */
   void clear() {
     reset_bits(bitset);
   }
-  /*! @satisfies PPL-SPEC-000666 Clears the selected side while retaining other endpoint, cache and reserved bits. */
+  /*! \brief
+    Clears the selected side while retaining other endpoint, cache and
+    reserved bits.
+
+    @satisfies PPL-SPEC-000666
+  */
   void clear_boundary_properties(Boundary_Type t) {
     set_boundary_property(t, SPECIAL, false);
     set_boundary_property(t, OPEN, false);
   }
-  /*! @satisfies PPL-SPEC-000666 Updates exactly one supported boundary flag; unsupported flags have no effect. */
+  /*! \brief
+    Updates exactly one supported boundary flag; unsupported flags have no
+    effect.
+
+    @satisfies PPL-SPEC-000666
+  */
   void set_boundary_property(Boundary_Type t,
                              const Boundary_NS::Property& p,
                              bool value = true) {
@@ -262,7 +402,11 @@ public:
       break;
     }
   }
-  /*! @satisfies PPL-SPEC-000666 Queries one boundary flag and returns false when unsupported. */
+  /*! \brief
+    Queries one boundary flag and returns false when unsupported.
+
+    @satisfies PPL-SPEC-000666
+  */
   bool get_boundary_property(Boundary_Type t, const Boundary_NS::Property& p) const {
     switch (p.type) {
     case Boundary_NS::Property::SPECIAL_:
@@ -287,7 +431,15 @@ public:
       return false;
     }
   }
-  /*! @satisfies PPL-SPEC-000666 Updates exactly one supported cache flag without asserting endpoint consistency. */
+  /*! \brief
+    Updates exactly one supported cache flag without asserting endpoint
+    consistency.
+
+    A setter does not establish or invalidate another cardinality/cache bit.
+    The interval owner must keep those claims consistent with its endpoints.
+
+    @satisfies PPL-SPEC-000666
+  */
   void set_interval_property(const Interval_NS::Property& p, bool value = true) {
     switch (p.type) {
     case Interval_NS::Property::CARDINALITY_0_:
@@ -309,7 +461,11 @@ public:
       break;
     }
   }
-  /*! @satisfies PPL-SPEC-000666 Queries an independently stored cache flag, or false when unsupported. */
+  /*! \brief
+    Queries an independently stored cache flag, or false when unsupported.
+
+    @satisfies PPL-SPEC-000666
+  */
   bool get_interval_property(Interval_NS::Property p) const {
     switch (p.type) {
     case Interval_NS::Property::CARDINALITY_0_:
@@ -324,15 +480,36 @@ public:
     }
   }
 
-  /*! @satisfies PPL-SPEC-000667 Exchanges complete metadata words, including reserved bits. */
+  /*! \brief
+    Exchanges complete metadata words, including reserved bits.
+
+    @satisfies PPL-SPEC-000667
+  */
   void m_swap(Interval_Info_Bitset& y);
 
-  /*! @satisfies PPL-SPEC-000668 Writes the complete word in hexadecimal and restores formatting flags on normal return. */
+  /*! \brief
+    Writes the complete word in hexadecimal and restores formatting flags on
+    normal return.
+
+    @satisfies PPL-SPEC-000668
+  */
   void ascii_dump(std::ostream& s) const;
-  /*! @satisfies PPL-SPEC-000668 Extracts a hexadecimal word, restoring formatting flags on normal return. */
+  /*! \brief
+    Extracts a hexadecimal word, restoring formatting flags on normal
+    return.
+
+    Use a noncharacter unsigned word type. Restore formatting flags on
+    normal return, even after numeric rejection. A failed extraction may
+    change the word; stream exceptions may leave both partial data and
+    hexadecimal formatting. Reserved bits are retained and are not a
+    rejection reason.
+
+    @satisfies PPL-SPEC-000668
+  */
   bool ascii_load(std::istream& s);
 
 protected:
+  //! The complete initialized metadata word, including reserved prefix bits.
   T bitset;
 };
 

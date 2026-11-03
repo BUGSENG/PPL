@@ -334,7 +334,8 @@ BD_Shape<T>::BD_Shape(const Polyhedron& ph, const Complexity_Class complexity)
   refine_with_constraints(ph.constraints());
 }
 
-/*! @satisfies PPL-SPEC-001128 */
+/*!
+  @satisfies PPL-SPEC-001128 */
 template <typename T>
 void
 BD_Shape<T>::time_elapse_assign(const BD_Shape& y) {
@@ -454,6 +455,12 @@ BD_Shape<T>::compute_feasible_potential(Affine_Hull_Analysis& analysis) const {
     return true;
   }
   PPL_DIRTY_TEMP(N, bound);
+  /*! \brief
+    Certifies the candidate potential against every finite stored edge.
+
+    Upward rounding of a difference preserves its comparison with a
+    representable bound, so success proves exact feasibility.
+  */
   const auto is_feasible = [&]() {
     for (dimension_type i = 0; i < size; ++i) {
       for (dimension_type j = 0; j < size; ++j) {
@@ -2322,8 +2329,8 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
       // `*this' is in the following form:
       // `-y <= v - u'.
       // In this case `*this' is disjoint from `c' if
-      // `-y > d' (`-y >= d' if c is a strict equality), i.e. if
-      // `y < d1' (`y <= d1' if c is a strict equality).
+      // `-y > d' (`-y >= d' if c is a strict inequality), i.e. if
+      // `y < d1' (`y <= d1' if c is a strict inequality).
       PPL_DIRTY_TEMP_COEFFICIENT(numer);
       PPL_DIRTY_TEMP_COEFFICIENT(denom);
       numer_denom(y, numer, denom);
@@ -2366,8 +2373,8 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
       }
     }
     // `*this' is disjoint from `c' when
-    // `-y > d' (`-y >= d' if c is a strict equality), i.e. if
-    // `y < d1' (`y <= d1' if c is a strict equality).
+    // `-y > d' (`-y >= d' if c is a strict inequality), i.e. if
+    // `y < d1' (`y <= d1' if c is a strict inequality).
     if (q_y < d1) {
       return Poly_Con_Relation::is_disjoint();
     }
@@ -2880,7 +2887,8 @@ BD_Shape<T>::upper_bound_assign(const BD_Shape& y) {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001098 Certifies the set-theoretic union before replacing the receiver.
+/*!
+  @satisfies PPL-SPEC-001098 Certifies the set-theoretic union before replacing the receiver.
     @satisfies PPL-SPEC-001099 Certifies integer-point union with the integral specialization. */
 template <typename T>
 template <bool integer_upper_bound>
@@ -3732,7 +3740,8 @@ BD_Shape<T>::CC76_extrapolation_assign(const BD_Shape& y,
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001123 Selects normalized bounded-difference limits for semantic extrapolation.
+/*!
+  @satisfies PPL-SPEC-001123 Selects normalized bounded-difference limits for semantic extrapolation.
     @satisfies PPL-SPEC-001125 Selects normalized bounded-difference limits for threshold extrapolation. */
 template <typename T>
 void
@@ -3848,7 +3857,8 @@ BD_Shape<T>::limited_CC76_extrapolation_assign(const BD_Shape& y,
   intersection_assign(limiting_shape);
 }
 
-/*! @satisfies PPL-SPEC-001126 */
+/*!
+  @satisfies PPL-SPEC-001126 */
 template <typename T>
 void
 BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
@@ -3915,7 +3925,8 @@ BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001127 */
+/*!
+  @satisfies PPL-SPEC-001127 */
 template <typename T>
 void
 BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
@@ -5558,7 +5569,7 @@ void BD_Shape<T>
 ::two_variables_affine_form_image(const dimension_type& var_id,
            const Linear_Form< Interval<T, Interval_Info> >& lf,
                              const dimension_type& space_dim) {
-  // Shortest-path closure is maintained, but not reduction.
+  // Updating target differences invalidates closure and reduction.
   if (marked_shortest_path_reduced()) {
     reset_shortest_path_reduced();
   }
@@ -7857,6 +7868,15 @@ BD_Shape<T>::compute_rounded_redundancy(
 
   // Run the same exact graph algorithm with either certified scaled int64
   // coefficients or unrestricted rationals. Both use linear workspace.
+  /*! \brief
+    Selects indispensable quotient edges using exact nonnegative reduced
+    costs.
+
+    For each equality component, finds its lightest direct edges and
+    searches for alternate paths. The direct-cost ceiling bounds useful
+    distances; a later zero-cost witness can still establish redundancy for
+    an already settled target.
+  */
   const auto reduce_sources = [&](const auto& working_potential,
                                   const auto& read_weight) {
     typedef typename std::decay<decltype(working_potential)>::type Potential;
@@ -7979,6 +7999,14 @@ BD_Shape<T>::compute_rounded_redundancy(
                     && std::numeric_limits<coefficient_type_base>::is_signed
                     && std::numeric_limits<coefficient_type_base>::digits
                          <= 63)) {
+    /*! \brief
+      Tries an exact common dyadic scale with certified int64 range.
+
+      Changes cross-component mask bits only after every bound and potential
+      fits the chosen scale. The stated reduced-cost and distance ceiling
+      bounds then cover all intermediate additions. Returns false for
+      rational fallback when certification fails.
+    */
     const bool scaled_done = [&]() {
       int shift = 0;
       if constexpr (std::is_floating_point<coefficient_type_base>::value) {
@@ -8249,6 +8277,13 @@ BD_Shape<T>::is_rounded_reduction_valid() const {
   std::vector<dimension_type> stack;
   stack.reserve(n);
   // Scan the selected graph itself, independently of the producer's trees.
+  /*! \brief
+    Traverses the selected equality graph with an optional edge omitted.
+
+    Restricts traversal to the source component, optionally reverses edges,
+    and records all reached vertices. An out-of-range target requests
+    traversal only and returns false.
+  */
   const auto reach = [&](dimension_type source, dimension_type target,
                          dimension_type skip_i, dimension_type skip_j,
                          bool reverse) {

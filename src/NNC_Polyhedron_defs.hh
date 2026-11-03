@@ -258,8 +258,13 @@ public:
   */
   NNC_Polyhedron& operator=(const NNC_Polyhedron& y) &;
 
-  //! Assigns to \p *this the C polyhedron \p y.
-  //! @satisfies PPL-SPEC-001322
+  /*! \brief
+    Assigns the closed polyhedron without changing its represented set.
+
+    Returns the receiver. Preserves the source value and permits a change in
+    ambient dimension.
+    @satisfies PPL-SPEC-001322
+  */
   NNC_Polyhedron& operator=(const C_Polyhedron& y) &;
 
   //! Destructor.
