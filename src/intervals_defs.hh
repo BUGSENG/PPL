@@ -309,7 +309,6 @@ public:
       break;
     }
     PPL_UNREACHABLE;
-    return V_EMPTY;
   }
   /*! @satisfies PPL-SPEC-000687 Produces one or two outward predicates enclosing the source real constraint. */
   template <typename T>
@@ -353,7 +352,6 @@ public:
       return rel1;
     default:
       PPL_UNREACHABLE;
-      return V_EMPTY;
     }
     switch (rel2) {
     case V_LE:
@@ -362,7 +360,6 @@ public:
       return rel1;
     default:
       PPL_UNREACHABLE;
-      return V_EMPTY;
     }
   }
   /*! @satisfies PPL-SPEC-000688 Normalizes strict and fractional cutoffs while preserving admitted integer candidates. */

@@ -517,7 +517,6 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
       return r;
     default:
       PPL_UNREACHABLE;
-      return V_NAN;
     }
   }
   else {
@@ -553,7 +552,6 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
       return r;
     default:
       PPL_UNREACHABLE;
-      return V_NAN;
     }
   }
 }

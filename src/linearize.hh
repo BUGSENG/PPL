@@ -800,7 +800,6 @@ linearize(const Concrete_Expression<Target>& expr,
   switch(expr.kind()) {
   case Integer_Constant<Target>::KIND:
     PPL_UNREACHABLE;
-    break;
   case Floating_Point_Constant<Target>::KIND:
   {
     const Floating_Point_Constant<Target>* fpc_expr =
@@ -831,7 +830,6 @@ linearize(const Concrete_Expression<Target>& expr,
       break;
     default:
       PPL_UNREACHABLE;
-      break;
     }
     break;
   }
@@ -858,7 +856,6 @@ linearize(const Concrete_Expression<Target>& expr,
       return false;
     default:
       PPL_UNREACHABLE;
-      return false;
     }
     break;
   }
@@ -927,11 +924,9 @@ linearize(const Concrete_Expression<Target>& expr,
   }
   default:
     PPL_UNREACHABLE;
-    break;
   }
 
   PPL_UNREACHABLE;
-  return false;
 }
 
 } // namespace Parma_Polyhedra_Library

@@ -107,7 +107,6 @@ round_fpu_dir(Rounding_Dir dir) {
   case ROUND_IGNORE: // Fall through.
   default:
     PPL_UNREACHABLE;
-    return static_cast<fpu_rounding_direction_type>(PPL_FPU_UPWARD);
   }
 }
 
@@ -130,7 +129,6 @@ inverse(Rounding_Dir dir) {
     return dir;
   default:
     PPL_UNREACHABLE;
-    return dir;
   }
 }
 

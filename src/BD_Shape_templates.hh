@@ -2246,7 +2246,6 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
           return Poly_Con_Relation::strictly_intersects();
         }
         PPL_UNREACHABLE;
-        break;
       case 0:
         if (min_numer == 0) {
           if (c.is_strict_inequality()) {
@@ -3367,7 +3366,6 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
   }
   // This point should be unreachable.
   PPL_UNREACHABLE;
-  return false;
 }
 
 template <typename T>
@@ -4531,7 +4529,6 @@ BD_Shape<T>::refine(const Variable var,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
     return;
   }
@@ -4564,7 +4561,6 @@ BD_Shape<T>::refine(const Variable var,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
     return;
   }
@@ -4905,7 +4901,6 @@ BD_Shape<T>::refine(const Variable var,
   default:
     // We already dealt with the other cases.
     PPL_UNREACHABLE;
-    break;
   }
 
   PPL_ASSERT(OK());
@@ -6818,7 +6813,6 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
     PPL_ASSERT(OK());
     return;
@@ -6946,7 +6940,6 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
       PPL_ASSERT(OK());
       return;
@@ -7160,7 +7153,6 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
   default:
     // We already dealt with the other cases.
     PPL_UNREACHABLE;
-    break;
   }
   PPL_ASSERT(OK());
 }
@@ -7240,7 +7232,6 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
   }
   else if (t_lhs == 1) {
@@ -7323,7 +7314,6 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
     }
     else {
@@ -7543,7 +7533,6 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
 
       // If the shrunk BD_Shape is empty, its preimage is empty too; ...
@@ -7589,7 +7578,6 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
       // Remove the temporarily added dimension.
       remove_higher_space_dimensions(bds_space_dim);

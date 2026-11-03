@@ -194,7 +194,6 @@ Interval<Boundary, Info>::wrap_assign_stable(
     break;
   default:
     PPL_UNREACHABLE;
-    break;
   }
   if (le(LOWER, lower(), info(), UPPER, upper(), info())) {
     return intersect_assign(refinement);
@@ -630,7 +629,6 @@ Interval<To_Boundary, To_Info>::refine_existential(Relation_Symbol rel,
     }
   default:
     PPL_UNREACHABLE;
-    return I_EMPTY;
   }
 }
 
@@ -755,7 +753,6 @@ Interval<To_Boundary, To_Info>::refine_universal(Relation_Symbol rel,
     return difference_assign(x);
   default:
     PPL_UNREACHABLE;
-    return I_EMPTY;
   }
 }
 

@@ -298,7 +298,6 @@ assign_special_float(T& v, Result_Class c, Rounding_Dir) {
     return V_NAN;
   default:
     PPL_UNREACHABLE;
-    return V_NAN | V_UNREPRESENTABLE;
   }
 }
 
@@ -1132,7 +1131,6 @@ set_neg_overflow_float(T& to, Rounding_Dir dir) {
     return V_GT_MINUS_INFINITY;
   default:
     PPL_UNREACHABLE;
-    return V_GT_MINUS_INFINITY;
   }
 }
 
@@ -1154,7 +1152,6 @@ set_pos_overflow_float(T& to, Rounding_Dir dir) {
     return V_LT_PLUS_INFINITY;
   default:
     PPL_UNREACHABLE;
-    return V_LT_PLUS_INFINITY;
   }
 }
 

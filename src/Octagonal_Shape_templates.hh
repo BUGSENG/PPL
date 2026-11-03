@@ -3494,7 +3494,6 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
           return Poly_Con_Relation::strictly_intersects();
         }
         PPL_UNREACHABLE;
-        break;
       case 0:
         if (min_numer == 0) {
           if (c.is_strict_inequality()) {
@@ -5790,7 +5789,6 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
   }
   // This point should be unreachable for unbounded rational arithmetic.
   PPL_UNREACHABLE;
-  return false;
 }
 
 template <typename T>
@@ -6810,7 +6808,6 @@ Octagonal_Shape<T>::refine(const Variable var,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
   }
   else if (t == 1) {
@@ -6907,7 +6904,6 @@ Octagonal_Shape<T>::refine(const Variable var,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
   }
   else {
@@ -7436,7 +7432,6 @@ Octagonal_Shape<T>::refine(const Variable var,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
   }
 }
@@ -8536,7 +8531,6 @@ Octagonal_Shape<T>
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
     PPL_ASSERT(OK());
     return;
@@ -8728,7 +8722,6 @@ Octagonal_Shape<T>
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
       PPL_ASSERT(OK());
       return;
@@ -9066,7 +9059,6 @@ Octagonal_Shape<T>
   default:
     // We already dealt with the other cases.
     PPL_UNREACHABLE;
-    break;
   }
   incremental_strong_closure_assign(var);
   PPL_ASSERT(OK());
@@ -9142,7 +9134,6 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
   }
 
@@ -9228,7 +9219,6 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
     }
     else {
@@ -9809,7 +9799,6 @@ Octagonal_Shape<T>
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
 
       // Any image of an empty octagon is empty.
@@ -9857,7 +9846,6 @@ Octagonal_Shape<T>
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
       // Remove the temporarily added dimension.
       remove_higher_space_dimensions(space_dim-1);

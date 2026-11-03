@@ -429,7 +429,6 @@ Box<ITV>
   default:
     // Silence compiler warning.
     PPL_UNREACHABLE;
-    return I_ANY;
   }
   I_Result res = itv.add_constraint(i_constraint(rel_sym, q));
   PPL_ASSERT(itv.OK());

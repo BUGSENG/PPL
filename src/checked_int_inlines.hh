@@ -371,7 +371,6 @@ assign_special_int(Type& v, Result_Class c, Rounding_Dir dir) {
     return V_EQ_PLUS_INFINITY | V_UNREPRESENTABLE;
   default:
     PPL_UNREACHABLE;
-    return V_NAN | V_UNREPRESENTABLE;
   }
 }
 
@@ -1801,7 +1800,6 @@ add_mul_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
     return assign_nan<To_Policy>(to, V_UNKNOWN_POS_OVERFLOW);
   default:
     PPL_UNREACHABLE;
-    return V_NAN;
   }
 }
 
@@ -1828,7 +1826,6 @@ sub_mul_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
     return assign_nan<To_Policy>(to, V_UNKNOWN_POS_OVERFLOW);
   default:
     PPL_UNREACHABLE;
-    return V_NAN;
   }
 }
 

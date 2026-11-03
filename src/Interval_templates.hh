@@ -50,7 +50,6 @@ Interval<Boundary, Info>::lower_extend(const C& c) {
     break;
   default:
     PPL_UNREACHABLE;
-    return I_NOT_EMPTY | I_EXACT | I_UNCHANGED;
   }
   (void) min_assign(LOWER, lower(), info(), LOWER, c.value(), f_info(c.value(), open));
   PPL_ASSERT(OK());
@@ -78,7 +77,6 @@ Interval<Boundary, Info>::upper_extend(const C& c) {
     break;
   default:
     PPL_UNREACHABLE;
-    return I_NOT_EMPTY | I_EXACT | I_UNCHANGED;
   }
   (void) max_assign(UPPER, upper(), info(), UPPER, c.value(), f_info(c.value(), open));
   PPL_ASSERT(OK());
@@ -188,7 +186,6 @@ Interval<Boundary, Info>::Interval(const char* s) {
     break;
   default:
     PPL_UNREACHABLE;
-    break;
   }
   switch (upper_r) {
   case V_EQ: // Fall through.
@@ -215,7 +212,6 @@ Interval<Boundary, Info>::Interval(const char* s) {
     break;
   default:
     PPL_UNREACHABLE;
-    break;
   }
 
   if (!lower_boundary_infinity
@@ -383,7 +379,6 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
     return is;
   default:
     PPL_UNREACHABLE;
-    break;
   }
   switch (upper_r) {
   case V_EQ: // Fall through.
@@ -413,7 +408,6 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
     break;
   default:
     PPL_UNREACHABLE;
-    break;
   }
 
   if (!lower_boundary_infinity

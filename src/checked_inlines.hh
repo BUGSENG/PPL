@@ -752,7 +752,6 @@ le(const T1& x, const T2& y) {
   case VR_LGE:
     // See comment above.
     PPL_UNREACHABLE;
-    return false;
   default:
     return false;
   }

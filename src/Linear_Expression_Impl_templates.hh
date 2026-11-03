@@ -1131,7 +1131,6 @@ Linear_Expression_Impl<Row>
   else {
     // Add implementations for new derived classes here.
     PPL_UNREACHABLE;
-    return false;
   }
 }
 
@@ -1152,7 +1151,6 @@ Linear_Expression_Impl<Row>
   else {
     // Add implementations for new derived classes here.
     PPL_UNREACHABLE;
-    return *this;
   }
 }
 
@@ -1173,7 +1171,6 @@ Linear_Expression_Impl<Row>
   else {
     // Add implementations for new derived classes here.
     PPL_UNREACHABLE;
-    return *this;
   }
 }
 
@@ -1302,7 +1299,6 @@ Linear_Expression_Impl<Row>
   else {
     // Add implementations for new derived classes here.
     PPL_UNREACHABLE;
-    return 0;
   }
 }
 
@@ -1345,7 +1341,6 @@ Linear_Expression_Impl<Row>
   else {
     // Add implementations for new derived classes here.
     PPL_UNREACHABLE;
-    return 0;
   }
 }
 
@@ -1367,7 +1362,6 @@ Linear_Expression_Impl<Row>
   else {
     // Add implementations for new derived classes here.
     PPL_UNREACHABLE;
-    return false;
   }
 }
 
@@ -1391,7 +1385,6 @@ Linear_Expression_Impl<Row>
   else {
     // Add implementations for new derived classes here.
     PPL_UNREACHABLE;
-    return false;
   }
 }
 
@@ -1413,7 +1406,6 @@ Linear_Expression_Impl<Row>
   else {
     // Add implementations for new derived classes here.
     PPL_UNREACHABLE;
-    return false;
   }
 }
 

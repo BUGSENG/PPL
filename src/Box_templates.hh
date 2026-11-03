@@ -250,7 +250,6 @@ Box<ITV>::Box(const Generator_System& gs)
             break;
           default:
             PPL_UNREACHABLE;
-            break;
           }
         }
       }
@@ -676,7 +675,6 @@ Box<ITV>::bounds(const Linear_Expression& expr, const bool from_above) const {
         break;
       case 0:
         PPL_UNREACHABLE;
-        break;
       case -1:
         if (seq[v.id()].lower_is_boundary_infinity()) {
           return false;
@@ -922,7 +920,6 @@ interval_relation(const ITV& i,
 
   // Quiet a compiler warning: this program point is unreachable.
   PPL_UNREACHABLE;
-  return Poly_Con_Relation::nothing();
 }
 
 template <typename ITV>
@@ -1113,7 +1110,6 @@ Box<ITV>::relation_with(const Constraint& c) const {
 
   // Quiet a compiler warning: this program point is unreachable.
   PPL_UNREACHABLE;
-  return Poly_Con_Relation::nothing();
 }
 
 template <typename ITV>
@@ -1171,7 +1167,6 @@ Box<ITV>::relation_with(const Generator& g) const {
             break;
           case 0:
             PPL_UNREACHABLE;
-            break;
           case -1:
             if (!seq[v.id()].lower_is_boundary_infinity()) {
               return Poly_Gen_Relation::nothing();
@@ -1298,7 +1293,6 @@ Box<ITV>::max_min(const Linear_Expression& expr,
         break;
       case 0:
         PPL_UNREACHABLE;
-        break;
       case -1:
         if (seq_i.lower_is_boundary_infinity()) {
           return false;
@@ -2731,7 +2725,6 @@ propagate_constraint_check_result(Result r, Ternary& open) {
       return true;
     }
     PPL_UNREACHABLE;
-    return true;
   }
 }
 
@@ -3816,7 +3809,6 @@ Box<ITV>
   default:
     // The EQUAL and NOT_EQUAL cases have been already dealt with.
     PPL_UNREACHABLE;
-    break;
   }
   PPL_ASSERT(OK());
 }
@@ -3878,7 +3870,6 @@ Box<ITV>
   default:
     // The EQUAL and NOT_EQUAL cases have been already dealt with.
     PPL_UNREACHABLE;
-    break;
   }
 
   // Check whether the preimage of this affine relation can be easily
@@ -3960,7 +3951,6 @@ Box<ITV>
   default:
     // The EQUAL and NOT_EQUAL cases have been already dealt with.
     PPL_UNREACHABLE;
-    break;
   }
   // If the shrunk box is empty, its preimage is empty too.
   if (is_empty()) {
@@ -4123,7 +4113,6 @@ Box<ITV>
       default:
         // The NOT_EQUAL case has been already dealt with.
         PPL_UNREACHABLE;
-        break;
       }
     }
     else {
@@ -4179,7 +4168,6 @@ Box<ITV>
       default:
         // The NOT_EQUAL case has been already dealt with.
         PPL_UNREACHABLE;
-        break;
       }
     }
   }
@@ -4207,7 +4195,6 @@ Box<ITV>
     default:
       // The NOT_EQUAL case has been already dealt with.
       PPL_UNREACHABLE;
-      break;
     }
   }
   PPL_ASSERT(OK());
