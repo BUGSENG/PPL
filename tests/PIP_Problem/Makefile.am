@@ -110,3 +110,8 @@ persistenceadmission1_SOURCES = persistenceadmission1.cc
 
 TESTS += zerofaces1
 zerofaces1_SOURCES = zerofaces1.cc
+
+# Exact public-tree oracles for PIP arithmetic and pivot fast paths.
+TESTS += compatibilitysingleton1
+compatibilitysingleton1_SOURCES = compatibilitysingleton1.cc
+EXTRA_DIST = pip_test_oracle.hh

@@ -666,6 +666,10 @@ compatibility_check_find_pivot_in_set(
   candidates_t new_candidates;
   const dimension_type num_vars = mapping.size();
   for (dimension_type var_index = 0; var_index < num_vars; ++var_index) {
+    // A sole remaining candidate cannot be displaced by further refinement.
+    if (candidates.size() == 1) {
+      break;
+    }
     const dimension_type row_index = mapping[var_index];
     const bool in_base = basis[var_index];
     candidates_t::const_iterator i = candidates.begin();
