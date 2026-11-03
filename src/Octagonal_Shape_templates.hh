@@ -31,6 +31,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Shape_Congruence_Queries.hh"
 #include "assertions.hh"
 #include <vector>
+#include <memory>
 #include <cstdint>
 #include <cmath>
 #include <cstring>
@@ -290,6 +291,10 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
   typename OR_Matrix<N>::row_iterator mat_begin = matrix.row_begin();
 
   PPL_DIRTY_TEMP(N, tmp);
+  const bool cache_coefficients
+    = std::is_lvalue_reference_v<Coefficient_traits::const_reference>
+      && space_dim >= 64 && gs.representation() == SPARSE;
+  std::unique_ptr<const Coefficient*[]> coefficients;
   bool mat_initialized = false;
   bool point_seen = false;
   // Going through all the points and closure points.
@@ -300,21 +305,33 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
       point_seen = true;
       FALLTHROUGH;
       // Fall through.
-    case Generator::CLOSURE_POINT:
+    case Generator::CLOSURE_POINT: {
+      const auto expression = g.expression();
+      if (cache_coefficients) {
+        if (!coefficients) {
+          coefficients.reset(new const Coefficient*[space_dim]);
+        }
+        // The immutable generator owns all borrowed coefficients.
+        for (dimension_type i = 0; i < space_dim; ++i) {
+          const Coefficient& c = expression.get(Variable(i));
+          coefficients[i] = &c;
+        }
+      }
+      const auto coefficient = [&](dimension_type i)
+        -> Coefficient_traits::const_reference {
+        return cache_coefficients ? *coefficients[i] : expression.get(Variable(i));
+      };
       if (!mat_initialized) {
         // When handling the first (closure) point, we initialize the matrix.
         mat_initialized = true;
         const Coefficient& d = g.divisor();
-        // TODO: This can be optimized more, if needed, exploiting the
-        // (possible) sparseness of g. Also consider if OR_Matrix should be
-        // sparse, too.
         for (dimension_type i = 0; i < space_dim; ++i) {
-          const Coefficient& g_i = g.coefficient(Variable(i));
+          const Coefficient& g_i = coefficient(i);
           const dimension_type di = 2*i;
           row_reference x_i = *(mat_begin + di);
           row_reference x_ii = *(mat_begin + (di + 1));
           for (dimension_type j = 0; j < i; ++j) {
-            const Coefficient& g_j = g.coefficient(Variable(j));
+            const Coefficient& g_j = coefficient(j);
             const dimension_type dj = 2*j;
             // Set for any point the hyperplanes passing in the point
             // and having the octagonal gradient.
@@ -335,16 +352,13 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
         // This is not the first point: the matrix already contains
         // valid values and we must compute maxima.
         const Coefficient& d = g.divisor();
-        // TODO: This can be optimized more, if needed, exploiting the
-        // (possible) sparseness of g. Also consider if OR_Matrix should be
-        // sparse, too.
         for (dimension_type i = 0; i < space_dim; ++i) {
-          const Coefficient& g_i = g.coefficient(Variable(i));
+          const Coefficient& g_i = coefficient(i);
           const dimension_type di = 2*i;
           row_reference x_i = *(mat_begin + di);
           row_reference x_ii = *(mat_begin + (di + 1));
           for (dimension_type j = 0; j < i; ++j) {
-            const Coefficient& g_j = g.coefficient(Variable(j));
+            const Coefficient& g_j = coefficient(j);
             const dimension_type dj = 2*j;
             // Set for any point the straight lines passing in the point
             // and having the octagonal gradient; compute maxima values.
@@ -368,6 +382,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
         }
       }
       break;
+    }
     default:
       // Lines and rays temporarily ignored.
       break;

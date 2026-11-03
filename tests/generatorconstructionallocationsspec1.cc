@@ -101,9 +101,27 @@ bd_generator_point_allocation_cleanup() {
          allocation_cases<BD_Shape<std::int64_t>>();
 }
 
+
+/*! @verifies PPL-SPEC-001162 */
+bool
+octagonal_generator_point_boundary_profiles() {
+  return G::point_cases<Octagonal_Shape<double>>() &&
+         G::point_cases<Octagonal_Shape<std::int64_t>>();
+}
+
+/*! @verifies PPL-SPEC-001162 */
+bool
+octagonal_generator_point_allocation_cleanup() {
+  return allocation_cases<Octagonal_Shape<mpq_class>>() &&
+         allocation_cases<Octagonal_Shape<double>>() &&
+         allocation_cases<Octagonal_Shape<std::int64_t>>();
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(bd_generator_point_boundary_profiles);
   DO_TEST(bd_generator_point_allocation_cleanup);
+  DO_TEST(octagonal_generator_point_boundary_profiles);
+  DO_TEST(octagonal_generator_point_allocation_cleanup);
 END_MAIN

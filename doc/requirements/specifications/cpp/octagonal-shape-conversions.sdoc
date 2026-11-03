@@ -89,6 +89,14 @@ systems in zero and positive dimensions, point-free nonempty rejection,
 half-integral unary bounds, positive/negative inexact target conversion and
 source-lifetime independence. Inject admitted allocation failures and check
 incomplete-object cleanup and source-set preservation.
+Check literal support entries for dense and sparse systems at dimensions 0,
+1, 2, 63, 64, 65 and 128, including implicit zero tails, dyadic coordinates,
+origin and fully populated points, closure-first updates and repeated points.
+Exercise exact, integral and native boundaries, source lifetime independence
+and unchanged native floating state. Bound additional C++ allocation against
+independently constructed matrix storage, including value-returning coefficient
+traits, and sweep observed allocation failures after numeric-pool warmup;
+require incomplete-result cleanup and unchanged source values.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHZ05FAC | Section 4.1, Definition 4.2 and Theorem 4.4, closure points and extended generator semantics.
@@ -106,6 +114,7 @@ SOURCE: >>>
 ``tests/boxsetoracle.hh``; ``tests/octagonalshapeconversionspublic1.cc``;
 ``tests/Octagonal_Shape/fromgensys1.cc``;
 ``tests/Octagonal_Shape/dimensionlimits1.cc``.
+``tests/generatorconstructionfixture.hh``; ``tests/generatorconstructionallocationsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
