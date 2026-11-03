@@ -1023,6 +1023,22 @@ bulk_coordinate_removal_matches_vector_erasure() {
   return true;
 }
 
+
+/*! @verifies PPL-SPEC-000298 */
+bool dense_sparse_equal_extent_combinations() {
+  for (const Values& left : {Values{}, Values{1, 0, -2, 3, 0}}) {
+    const Values right = left.empty() ? Values{} : Values{0, 4, 0, -1, 0};
+    for (long a : {-2, 1, 2}) for (long b : {-1, 1, 3}) {
+      Dense_Row result = row_from<Dense_Row>(left);
+      const Sparse_Row source = row_from<Sparse_Row>(right);
+      linear_combine(result, source, Coefficient(a), Coefficient(b));
+      if (!matches(result, combination(left, right, a, b, 0, left.size()))
+          || !matches(source, right)) return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1043,4 +1059,5 @@ DO_TEST(sparse_reload_rejects_keys_outside_extent);
 DO_TEST(dense_self_combinations_preserve_entry_values);
 DO_TEST(mixed_short_donors_scale_sparse_tails);
 DO_TEST(sparse_second_callbacks_preserve_self_entries);
+  DO_TEST(dense_sparse_equal_extent_combinations);
 END_MAIN
