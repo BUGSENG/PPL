@@ -32,8 +32,10 @@ namespace Parma_Polyhedra_Library {
 
 namespace IO_Operators {
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::Variables_Set
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::Variables_Set
   @satisfies PPL-SPEC-000026
 */
 std::ostream&
@@ -43,8 +45,10 @@ operator<<(std::ostream& s, const Variables_Set& vs);
 
 } // namespace Parma_Polyhedra_Library
 
-//! An std::set of variables' indexes.
-/*! @satisfies PPL-SPEC-000021
+/*! \brief
+  An std::set of variables' indexes.
+
+  @satisfies PPL-SPEC-000021
   @satisfies PPL-SPEC-000023
   @satisfies PPL-SPEC-000025
 */
@@ -54,12 +58,18 @@ private:
   typedef std::set<dimension_type> Base;
 
 public:
-  //! Builds the empty set of variable indexes.
-  /*! @satisfies PPL-SPEC-000022 */
+  /*! \brief
+    Builds the empty set of variable indexes.
+
+    @satisfies PPL-SPEC-000022
+  */
   Variables_Set();
 
-  //! Builds the singleton set of indexes containing <CODE>v.id()</CODE>;
-  /*! @satisfies PPL-SPEC-000022 */
+  /*! \brief
+    Builds the singleton set of indexes containing <CODE>v.id()</CODE>;
+
+    @satisfies PPL-SPEC-000022
+  */
   explicit Variables_Set(const Variable v);
 
   /*! \brief
@@ -75,8 +85,11 @@ public:
   */
   Variables_Set(const Variable v, const Variable w);
 
-  //! Returns the maximum space dimension a Variables_Set can handle.
-  /*! @satisfies PPL-SPEC-000024 */
+  /*! \brief
+    Returns the maximum space dimension a Variables_Set can handle.
+
+    @satisfies PPL-SPEC-000024
+  */
   static dimension_type max_space_dimension();
 
   /*! \brief
@@ -87,8 +100,11 @@ public:
   */
   dimension_type space_dimension() const;
 
-  //! Inserts the index of variable \p v into the set.
-  /*! @satisfies PPL-SPEC-000023 */
+  /*! \brief
+    Inserts the index of variable \p v into the set.
+
+    @satisfies PPL-SPEC-000023
+  */
   void insert(Variable v);
 
   // The `insert' method above overloads (instead of hiding) the
@@ -96,26 +112,53 @@ public:
   using Base::insert;
 
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    Replaces the set with raw indices from a framed ASCII record.
+
+    Clear the old set before parsing. A missing header returns false with an
+    empty set; a failed payload leaves the successfully inserted prefix.
+    Duplicates collapse and order need not be sorted. True certifies
+    extraction, not coordinate validity; call OK() before using untrusted
+    raw indices as coordinates. Compatible decimal formatting and locale are
+    required.
 
     @satisfies PPL-SPEC-000028
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the estimated total size in bytes of the memory occupied by \p *this.
-  /*! @satisfies PPL-SPEC-000029 */
+  /*! \brief
+    Returns the estimated total size in bytes of the memory occupied by \p
+    *this.
+
+    @satisfies PPL-SPEC-000029
+  */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the estimated size in bytes of the memory managed by \p *this.
-  /*! @satisfies PPL-SPEC-000029 */
+  /*! \brief
+    Returns the estimated size in bytes of the memory managed by \p *this.
+
+    @satisfies PPL-SPEC-000029
+  */
   memory_size_type external_memory_in_bytes() const;
 
-  //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-000030 */
+  /*! \brief
+    Tests whether every stored index is a valid Variable identifier.
+
+    Raw inherited set insertion can store invalid coordinate indices. This
+    query checks each against Variable::max_space_dimension(); it is not a
+    validator for corrupted std::set storage. The empty set is coordinate-
+    valid.
+
+    @satisfies PPL-SPEC-000030
+  */
   bool OK() const;
 
+  /*! \fn void ascii_dump(std::ostream& s) const
+      \brief Writes a counted sequence of raw indices, without Variable formatting.
+
+      Compatible decimal stream formatting and locale make the record
+      reloadable. Raw indices need not be coordinate-valid. Output failure
+      follows the stream's state and exception mask.
+  */
   PPL_OUTPUT_DECLARATIONS
 };
 

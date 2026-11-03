@@ -200,13 +200,21 @@ DB_Matrix<T>::operator=(const DB_Matrix& y) {
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates DB_Matrix */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000767 Accumulates coordinate differences with the rectilinear specialization.
-    @satisfies PPL-SPEC-000768 Accumulates coordinate differences with the Euclidean specialization.
-    @satisfies PPL-SPEC-000769 Accumulates coordinate differences with the maximum specialization.
-    @satisfies PPL-SPEC-000770 Applies the admitted dimension, scratch and result protocol.
+/*! \brief Accumulates a selected distance over all stored matrix entries.
+
+  Use the selected rectilinear, Euclidean or maximum-distance specialization.
+  The public distance contracts specify dimensions, infinity handling,
+  directed numerical operations and permitted result/scratch overlap.
+  Comparing larger minus smaller entries gives nonnegative differences;
+  clamp an inexact downward intermediate below zero before accumulation.
+
+  \relates DB_Matrix
+  @satisfies PPL-SPEC-000767
+  @satisfies PPL-SPEC-000768
+  @satisfies PPL-SPEC-000769
+  @satisfies PPL-SPEC-000770
 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Specialization, typename Temp, typename To, typename T>
 inline bool
 l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,

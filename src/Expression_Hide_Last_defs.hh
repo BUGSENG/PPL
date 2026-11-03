@@ -31,7 +31,8 @@ site: http://bugseng.com/products/ppl/ . */
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! An adapter for Linear_Expression that maybe hides the last coefficient.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-001566
+/*!
+  @satisfies PPL-SPEC-001566
     @satisfies PPL-SPEC-001570 */
 template <typename T>
 class Parma_Polyhedra_Library::Expression_Hide_Last
@@ -48,157 +49,222 @@ public:
   //! The type of const iterators on coefficients.
   typedef typename base_type::const_iterator const_iterator;
 
-  //! Constructor.
-  /*! @satisfies PPL-SPEC-001566
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Borrows expr with an optional hidden final coordinate.
+
+    If hide_last is true, the inner dimension must remain positive.
+    Queries omit its current final homogeneous coefficient after each valid
+    resize; the hiding choice is fixed. The borrowed raw expression must
+    outlive this adapter and its coefficient references and iterators.
+
+    @satisfies PPL-SPEC-001566
+    @satisfies PPL-SPEC-001570
+  */
   explicit Expression_Hide_Last(const raw_type& expr, bool hide_last);
 
-  //! Iterator pointing after the last nonzero variable coefficient.
-  /*! @satisfies PPL-SPEC-001567
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Iterator pointing after the last nonzero variable coefficient.
+
+    @satisfies PPL-SPEC-001567
+    @satisfies PPL-SPEC-001570
+  */
   const_iterator end() const;
 
-  //! Iterator pointing to the first nonzero variable coefficient
-  //! of a variable bigger than or equal to \p v.
-  /*! @satisfies PPL-SPEC-001567
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Iterator pointing to the first nonzero variable coefficient of a
+    variable bigger than or equal to \p v.
+
+    @satisfies PPL-SPEC-001567
+    @satisfies PPL-SPEC-001570
+  */
   const_iterator lower_bound(Variable v) const;
 
-  //! Returns the dimension of the vector space enclosing \p *this.
-  /*! @satisfies PPL-SPEC-001567
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Returns the dimension of the vector space enclosing \p *this.
+
+    @satisfies PPL-SPEC-001567
+    @satisfies PPL-SPEC-001570
+  */
   dimension_type space_dimension() const;
 
-  //! Returns the coefficient of \p v in \p *this.
-  /*! @satisfies PPL-SPEC-001567
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Returns the coefficient of \p v in \p *this.
+
+    @satisfies PPL-SPEC-001567
+    @satisfies PPL-SPEC-001570
+  */
   Coefficient_traits::const_reference coefficient(Variable v) const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this is zero.
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this is zero.
+
+    @satisfies PPL-SPEC-001568
+    @satisfies PPL-SPEC-001570
+  */
   bool is_zero() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if all the homogeneous
     terms of \p *this are zero.
+
+  @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001570
   */
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
   bool all_homogeneous_terms_are_zero() const;
 
   /*! \brief Returns \p true if \p *this is equal to \p y.
 
     Note that <CODE>(*this == y)</CODE> has a completely different meaning.
+
+  @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001570
   */
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
   template <typename Expression>
   bool is_equal_to(const Expression& y) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if the coefficient of each variable in
     \p vars is zero.
+
+  @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001570
   */
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
   bool all_zeroes(const Variables_Set& vars) const;
 
-  //! Returns the \p i -th coefficient.
-  /*! @satisfies PPL-SPEC-001567
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Returns the \p i -th coefficient.
+
+    @satisfies PPL-SPEC-001567
+    @satisfies PPL-SPEC-001570
+  */
   Coefficient_traits::const_reference get(dimension_type i) const;
 
-  //! Returns the coefficient of variable \p v.
-  /*! @satisfies PPL-SPEC-001567
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Returns the coefficient of variable \p v.
+
+    @satisfies PPL-SPEC-001567
+    @satisfies PPL-SPEC-001570
+  */
   Coefficient_traits::const_reference get(Variable v) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if (*this)[i] is zero,
     for each i in [start, end).
+
+  @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001570
   */
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
   bool all_zeroes(dimension_type start, dimension_type end) const;
 
-  //! Returns the number of zero coefficient in [start, end).
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Returns the number of zero coefficients in [start, end).
+
+    @satisfies PPL-SPEC-001568
+    @satisfies PPL-SPEC-001570
+  */
   dimension_type num_zeroes(dimension_type start, dimension_type end) const;
 
   /*! \brief
     Returns the gcd of the nonzero coefficients in [start,end).
     Returns zero if all the coefficients in the range are zero.
+
+  @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001570
   */
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
   Coefficient gcd(dimension_type start, dimension_type end) const;
 
-  //! Returns the index of the last nonzero element, or zero if there are no
-  //! nonzero elements.
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Returns the index of the last nonzero element, or zero if there are no
+    nonzero elements.
+
+    @satisfies PPL-SPEC-001568
+    @satisfies PPL-SPEC-001570
+  */
   dimension_type last_nonzero() const;
 
-  //! Returns the index of the last nonzero element in [first,last),
-  //! or \p last if there are no nonzero elements.
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Returns the index of the last nonzero element in [first,last), or \p
+    last if there are no nonzero elements.
+
+    @satisfies PPL-SPEC-001568
+    @satisfies PPL-SPEC-001570
+  */
   dimension_type last_nonzero(dimension_type first, dimension_type last) const;
 
-  //! Returns the index of the first nonzero element, or \p last if there are no
-  //! nonzero elements, considering only elements in [first,last).
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Returns the index of the first nonzero element, or \p last if there are
+    no nonzero elements, considering only elements in [first,last).
+
+    @satisfies PPL-SPEC-001568
+    @satisfies PPL-SPEC-001570
+  */
   dimension_type first_nonzero(dimension_type first, dimension_type last) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if all coefficients in [start,end),
     except those corresponding to variables in \p vars, are zero.
+
+  @satisfies PPL-SPEC-001568
+      @satisfies PPL-SPEC-001570
   */
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
   bool all_zeroes_except(const Variables_Set& vars,
                          dimension_type start, dimension_type end) const;
 
-  //! Removes from set \p x all the indexes of nonzero elements in \p *this.
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Removes from set \p x all the indexes of nonzero elements in \p *this.
+
+    @satisfies PPL-SPEC-001568
+    @satisfies PPL-SPEC-001570
+  */
   void has_a_free_dimension_helper(std::set<dimension_type>& x) const;
 
-  //! Returns \c true if <CODE>(*this)[i]</CODE> is equal to <CODE>y[i]</CODE>,
-  //! for each i in [start,end).
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Returns \c true if <CODE>(*this)[i]</CODE> is equal to
+    <CODE>y[i]</CODE>, for each i in [start,end).
+
+    @satisfies PPL-SPEC-001568
+    @satisfies PPL-SPEC-001570
+  */
   template <typename Expression>
   bool is_equal_to(const Expression& y,
                    dimension_type start, dimension_type end) const;
 
-  //! Returns \c true if <CODE>(*this)[i]*c1</CODE> is equal to
-  //! <CODE>y[i]*c2</CODE>, for each i in [start,end).
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Returns \c true if <CODE>(*this)[i]*c1</CODE> is equal to
+    <CODE>y[i]*c2</CODE>, for each i in [start,end).
+
+    @satisfies PPL-SPEC-001568
+    @satisfies PPL-SPEC-001570
+  */
   template <typename Expression>
   bool is_equal_to(const Expression& y,
                    Coefficient_traits::const_reference c1,
                    Coefficient_traits::const_reference c2,
                    dimension_type start, dimension_type end) const;
 
-  //! Sets \p r to a copy of the row as adapted by \p *this.
-  /*! @satisfies PPL-SPEC-001567
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Sets \p r to a copy of the row as adapted by \p *this.
+
+    @satisfies PPL-SPEC-001567
+    @satisfies PPL-SPEC-001570
+  */
   void get_row(Dense_Row& r) const;
 
-  //! Sets \p r to a copy of the row as adapted by \p *this.
-  /*! @satisfies PPL-SPEC-001567
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Sets \p r to a copy of the row as adapted by \p *this.
+
+    @satisfies PPL-SPEC-001567
+    @satisfies PPL-SPEC-001570
+  */
   void get_row(Sparse_Row& r) const;
 
-  //! Returns \c true if there is a variable in [first,last) whose coefficient
-  //! is nonzero in both \p *this and \p y.
-  /*! @satisfies PPL-SPEC-001568
-      @satisfies PPL-SPEC-001570 */
+  /*! \brief
+    Returns \c true if there is a variable in [first,last) whose coefficient
+    is nonzero in both \p *this and \p y.
+
+    @satisfies PPL-SPEC-001568
+    @satisfies PPL-SPEC-001570
+  */
   template <typename Expression>
   bool have_a_common_variable(const Expression& y,
                               Variable first, Variable last) const;
@@ -210,8 +276,14 @@ private:
 
 namespace Parma_Polyhedra_Library {
 
-/*! Compares visible homogeneous coefficients in increasing variable order.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Compares visible homogeneous coefficients lexicographically.
+
+    Return -2, zero or 2 at the first difference in increasing variable order.
+    Treat missing trailing coefficients as zero. Ignore affine constants,
+    hidden coefficients and differences consisting only of trailing zeroes.
     @satisfies PPL-SPEC-001570 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 int compare(const Expression_Hide_Last<T>& x,
             const Expression_Hide_Last<T>& y);

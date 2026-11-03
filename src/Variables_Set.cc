@@ -48,7 +48,14 @@ PPL::Variables_Set::OK() const {
   return true;
 }
 
-/*! \relates Parma_Polyhedra_Library::Variables_Set */
+/*! \brief Writes selected variables in increasing index order inside braces.
+
+  Require coordinate-valid indices and an initialized, callable Variable
+  formatter. Return the supplied stream without adding a newline or flush.
+  Formatter and stream failures can leave partial output.
+
+  \relates Parma_Polyhedra_Library::Variables_Set
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Variables_Set& vs) {
   s << '{';
@@ -66,7 +73,8 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Variables_Set& vs) {
   return s;
 }
 
-/*! @satisfies PPL-SPEC-000027 */
+/*!
+  @satisfies PPL-SPEC-000027 */
 void
 PPL::Variables_Set::ascii_dump(std::ostream& s) const {
   const dimension_type variables_set_size = size();
