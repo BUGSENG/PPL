@@ -575,9 +575,67 @@ box_minimal_forms_preserve_floating_environment() {
   return true;
 }
 
+
+template <typename Interval>
+bool
+check_canonical_box_endpoints() {
+  for (dimension_type dimension : {1U, 2U, 63U, 64U, 65U}) {
+    for (unsigned pattern = 0; pattern < 4; ++pattern) {
+      Box<Interval> box(dimension);
+      Grid expected(dimension);
+      for (dimension_type i = 0; i < dimension; i += 2) {
+        const Variable v(i);
+        if (pattern == 0) {
+          box.add_constraint(2*v == 1);
+          expected.add_constraint(2*v == 1);
+        }
+        else if (pattern == 3) {
+          box.add_constraint(v == 0);
+          expected.add_constraint(v == 0);
+        }
+        else {
+          box.add_constraint(4*v >= 1);
+          box.add_constraint(pattern == 1 ? 4*v <= 3 : 2*v <= 1);
+        }
+        Coefficient ln, ld, un, ud;
+        bool lc = false;
+        bool uc = false;
+        if (!box.has_lower_bound(v, ln, ld, lc)
+            || !box.has_upper_bound(v, un, ud, uc) || !lc || !uc
+            || ln != (pattern == 3 ? 0 : 1)
+            || ld != (pattern == 0 ? 2 : pattern == 3 ? 1 : 4)
+            || un != (pattern == 1 ? 3 : pattern == 3 ? 0 : 1)
+            || ud != (pattern == 1 ? 4 : pattern == 3 ? 1 : 2)) {
+          return false;
+        }
+      }
+      const Box<Interval> saved(box);
+      Grid actual(box);
+      if (!actual.OK(true) || actual != expected || box != saved
+          || Grid(actual.minimized_congruences()) != expected
+          || Grid(actual.minimized_grid_generators()) != expected) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! Canonical endpoints distinguish fixed axes from positive-width intervals.
+ * @verifies PPL-SPEC-001312
+ * @verifies PPL-SPEC-001030
+ */
+bool
+canonical_box_endpoints_distinguish_singletons() {
+  return check_canonical_box_endpoints<Rational_Box::interval_type>()
+    && check_canonical_box_endpoints<rt_r_oc>()
+    && check_canonical_box_endpoints<db_r_oc>();
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(canonical_box_endpoints_distinguish_singletons);
   DO_TEST(box_minimal_forms_match_fixed_axis_hulls);
   DO_TEST(box_minimal_forms_preserve_floating_environment);
   DO_TEST(box_conversion_retains_fixed_coordinate);

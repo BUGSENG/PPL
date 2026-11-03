@@ -54,6 +54,9 @@ Exercise empty, universe, fixed, mixed and open non-singleton boxes at dimension
 minimal representation and subsequent prefix projections with independent
 fixed-coordinate equations. Check preservation of the source box and of the
 floating-point rounding mode and exception flags for dyadic floating bounds.
+Compare canonical endpoint pairs with equal numerators and unequal denominators,
+different numerators and equal denominators, equal fractions and canonical zero.
+Check both extracted fractions and the resulting fixed or free coordinate.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.

@@ -67,7 +67,7 @@ Grid::Grid(const Box<Interval>& box, Complexity_Class)
       bool closed = false;
       if (box.has_lower_bound(v_k, l_n, l_d, closed)) {
         if (box.has_upper_bound(v_k, u_n, u_d, closed)) {
-          if (l_n * u_d == u_n * l_d) {
+          if (l_n == u_n && l_d == u_d) {
             // A point interval sets dimension k of every point to a
             // single value.
             con_sys.insert(l_d * v_k == l_n);
