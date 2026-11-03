@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "coordinatemappingfixture.hh"
 #include <array>
 
 
@@ -472,6 +473,30 @@ projected_parameter_in_removed_coordinate_disappears() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001300 */
+bool
+grid_identity_preserves_cached_values() {
+  return Coordinate_Mapping_Fixture::identities<Grid>();
+}
+
+/*! @verifies PPL-SPEC-001300 */
+bool
+grid_fallbacks_match_literal_coordinates() {
+  return Coordinate_Mapping_Fixture::fallback_values<Grid>();
+}
+
+/*! @verifies PPL-SPEC-001300 */
+bool
+grid_mapping_query_exceptions_release_temporaries() {
+  return Coordinate_Mapping_Fixture::query_failures<Grid>();
+}
+
+/*! @verifies PPL-SPEC-001300 */
+bool
+grid_identity_avoids_temporary_allocation() {
+  return Coordinate_Mapping_Fixture::allocation_free_identity<Grid>();
+}
+
 } // namespace
 
 
@@ -642,6 +667,10 @@ projecting_every_axis_preserves_nonemptiness_in_zero_dimensions() {
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(grid_identity_preserves_cached_values);
+  DO_TEST(grid_fallbacks_match_literal_coordinates);
+  DO_TEST(grid_mapping_query_exceptions_release_temporaries);
+  DO_TEST(grid_identity_avoids_temporary_allocation);
   DO_TEST(empty_mapping_preserves_emptiness_while_removing_dimensions);
   DO_TEST(permute_all_grid_coordinates);
   DO_TEST(cyclic_mapping_handles_overlapping_source_and_target_indices);

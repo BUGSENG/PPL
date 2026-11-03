@@ -161,15 +161,39 @@ Grid::map_space_dimensions(const Partial_Function& pfunc) {
     // maximum efficiency, we will simply permute the columns of the
     // constraint system and/or the generator system.
 
+    // Fixed suffix coordinates cannot participate in another permutation cycle.
+    dimension_type cycle_limit = space_dim;
+    dimension_type first_image = 0;
+    while (cycle_limit > 0) {
+      const dimension_type i = cycle_limit - 1;
+      if (!pfunc.maps(i, first_image)) {
+        throw_invalid_argument("map_space_dimensions(pfunc)",
+                               " pfunc is inconsistent");
+      }
+      if (first_image != i) {
+        break;
+      }
+      --cycle_limit;
+    }
+    if (cycle_limit == 0) {
+      return;
+    }
+
     std::vector<Variable> cycle;
-    cycle.reserve(space_dim);
+    cycle.reserve(cycle_limit);
 
     // Used to mark elements as soon as they are inserted in a cycle.
     std::deque<bool> visited(space_dim);
 
-    for (dimension_type i = space_dim; i-- > 0; ) {
+    for (dimension_type i = cycle_limit; i-- > 0; ) {
       if (!visited[i]) {
         dimension_type j = i;
+        if (i == cycle_limit - 1) {
+          // Reuse the lookup that ended the fixed-suffix scan.
+          visited[i] = true;
+          cycle.push_back(Variable(i));
+          j = first_image;
+        }
         do {
           visited[j] = true;
           // The following initialization is only to make the compiler happy.

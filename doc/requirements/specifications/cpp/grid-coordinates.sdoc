@@ -408,6 +408,7 @@ VERIFICATION_CRITERIA: >>>
 Check independent permutations and partial projections, empty/self mappings,
 zero dimensions, callback counters and both descriptions. Exercise only
 mappings meeting the dense-image prerequisite.
+Check verified identity maps without temporary C++ allocation, unchanged cached representations and owned capacity after copying and grow/shrink histories. Compare first/last/middle swaps, reversal, cycles and projections against literal coordinate oracles; preserve floating-point mode/flags. Inject every mapping-query exception and check propagation, safe replacement and temporary cleanup. Enforce at most one lookup per source coordinate, including the first nontrivial cycle after a fixed suffix.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
@@ -417,6 +418,7 @@ SOURCE: >>>
 ``src/Grid_nonpublic.cc``; ``src/Grid_chdims.cc``; ``src/Grid_templates.hh``;
 ``tests/Grid/mapspacedims1.cc``; ``tests/gridoperationsspec1.cc``;
 ``tests/gridoperationsfailure1.cc``; ``tests/gridedgespec1.cc``.
+``tests/coordinatemappingfixture.hh``;
 <<<
 RELATIONS:
 - TYPE: Parent
