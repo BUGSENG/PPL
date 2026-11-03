@@ -2589,9 +2589,6 @@ PPL::Polyhedron::positive_time_elapse_assign_impl(const Polyhedron& y) {
   // Notice: add_corresponding_closure_points adds them as pending.
   new_gs.unset_pending_rows();
 
-  //Polyhedron new_x(...,new_gs);
-  //swap(x,new_x);
-
   PPL_ASSERT(new_gs.sys.OK());
 
   // Stealing the rows from `new_gs'.
