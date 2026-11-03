@@ -2475,25 +2475,25 @@ private:
   static void
   normalize_divisors(Grid_Generator_System& sys);
 
-  //! Normalize all the divisors in \p sys and \p gen_sys.
+  //! Normalize all the divisors in \p sys and \p generators.
   /*!
-    Modify \p sys and \p gen_sys to use the same single divisor value
+    Modify \p sys and \p generators to use the same single divisor value
     for all generators, leaving each system representing the grid it
     represented originally.
 
     \param sys
     The first of the generator systems to be normalized.
 
-    \param gen_sys
+    \param generators
     The second of the generator systems to be normalized.  This system
     must have at least one row and the divisors of the generators in
     this system must be equal.
 
     \exception std::runtime_error
-    Thrown if all rows in \p gen_sys are lines and/or parameters.
+    Thrown if all rows in \p generators are lines and/or parameters.
   */
   static void normalize_divisors(Grid_Generator_System& sys,
-                                 Grid_Generator_System& gen_sys);
+                                 Grid_Generator_System& generators);
 
   /*! \brief
     Converts generator system \p dest to be equivalent to congruence
@@ -2501,7 +2501,7 @@ private:
   */
   static void conversion(Congruence_System& source,
                          Grid_Generator_System& dest,
-                         Dimension_Kinds& dim_kinds);
+                         Dimension_Kinds& dimension_kinds);
 
   /*! \brief
     Converts congruence system \p dest to be equivalent to generator
@@ -2509,7 +2509,7 @@ private:
   */
   static void conversion(Grid_Generator_System& source,
                          Congruence_System& dest,
-                         Dimension_Kinds& dim_kinds);
+                         Dimension_Kinds& dimension_kinds);
 
   //! Converts \p cgs to upper triangular (i.e. minimized) form.
   /*!
@@ -2517,14 +2517,14 @@ private:
     otherwise returns <CODE>false</CODE>.
   */
   static bool simplify(Congruence_System& cgs,
-                       Dimension_Kinds& dim_kinds);
+                       Dimension_Kinds& dimension_kinds);
 
   //! Converts \p gs to lower triangular (i.e. minimized) form.
   /*!
     Expects \p gs to contain at least one point.
   */
   static void simplify(Grid_Generator_System& ggs,
-                       Dimension_Kinds& dim_kinds);
+                       Dimension_Kinds& dimension_kinds);
 
   //! Reduces the line \p row using the line \p pivot.
   /*!
@@ -2667,14 +2667,14 @@ private:
     return <CODE>false</CODE>.
   */
   static bool lower_triangular(const Congruence_System& sys,
-                               const Dimension_Kinds& dim_kinds);
+                               const Dimension_Kinds& dimension_kinds);
 
   /*! \brief
     If \p sys is upper triangular return <CODE>true</CODE>, else
     return <CODE>false</CODE>.
   */
   static bool upper_triangular(const Grid_Generator_System& sys,
-                               const Dimension_Kinds& dim_kinds);
+                               const Dimension_Kinds& dimension_kinds);
 
 #ifndef NDEBUG
   //! Checks that trailing rows contain only zero terms.

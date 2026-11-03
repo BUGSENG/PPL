@@ -2249,11 +2249,11 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
 
 PIP_Solution_Node::Row_Sign
 PIP_Solution_Node::row_sign(const Row& x,
-                            const dimension_type big_dimension) {
-  if (big_dimension != not_a_dimension()) {
+                            const dimension_type big_parameter_dimension) {
+  if (big_parameter_dimension != not_a_dimension()) {
     // If a big parameter has been set and its coefficient is not zero,
     // then return the sign of the coefficient.
-    Coefficient_traits::const_reference x_big = x.get(big_dimension);
+    Coefficient_traits::const_reference x_big = x.get(big_parameter_dimension);
     if (x_big > 0) {
       return POSITIVE;
     }
@@ -2263,29 +2263,29 @@ PIP_Solution_Node::row_sign(const Row& x,
     // Otherwise x_big == 0, then no big parameter involved.
   }
 
-  PIP_Solution_Node::Row_Sign sign = ZERO;
+  PIP_Solution_Node::Row_Sign computed_sign = ZERO;
   {
     Row::const_iterator i = x.begin();
     for (Row::const_iterator i_end = x.end(); i != i_end; ++i) {
       Coefficient_traits::const_reference x_i = *i;
       if (x_i > 0) {
-        if (sign == NEGATIVE) {
+        if (computed_sign == NEGATIVE) {
           return MIXED;
         }
-        sign = POSITIVE;
+        computed_sign = POSITIVE;
       }
       else if (x_i < 0) {
-        if (sign == POSITIVE) {
+        if (computed_sign == POSITIVE) {
           return MIXED;
         }
-        sign = NEGATIVE;
+        computed_sign = NEGATIVE;
       }
       else {
         // A zero coefficient does not change the accumulated row sign.
       }
     }
   }
-  return sign;
+  return computed_sign;
 }
 
 bool

@@ -936,7 +936,7 @@ private:
 
   static bool is_unbounded_obj_function(
     const Linear_Expression& obj_function,
-    const std::vector<std::pair<dimension_type, dimension_type> >& mapping,
+    const std::vector<std::pair<dimension_type, dimension_type> >& coordinate_mapping,
     Optimization_Mode optimization_mode);
 
   /*! \brief

@@ -614,26 +614,26 @@ PPL::Grid::minimize() const {
  * @satisfies PPL-SPEC-001272 */
 void
 PPL::Grid::normalize_divisors(Grid_Generator_System& sys,
-                              Grid_Generator_System& gen_sys) {
+                              Grid_Generator_System& generators) {
 #ifndef NDEBUG
-  const dimension_type num_rows = gen_sys.num_rows();
+  const dimension_type num_rows = generators.num_rows();
 #endif
   PPL_ASSERT(num_rows > 0);
 
-  // Find the first point in gen_sys.
+  // Find the first point in generators.
   dimension_type row = 0;
-  while (gen_sys[row].is_line_or_parameter()) {
+  while (generators[row].is_line_or_parameter()) {
     ++row;
-    // gen_sys should have at least one point.
+    // generators should have at least one point.
     PPL_ASSERT(row < num_rows);
   }
-  const Grid_Generator& first_point = gen_sys[row];
+  const Grid_Generator& first_point = generators[row];
   const Coefficient& gen_sys_divisor = first_point.divisor();
 
 #ifndef NDEBUG
-  // Check that the divisors in gen_sys are equal.
+  // Check that the divisors in generators are equal.
   for (dimension_type i = row + 1; i < num_rows; ++i) {
-    const Grid_Generator& g = gen_sys[i];
+    const Grid_Generator& g = generators[i];
     if (g.is_parameter_or_point()) {
       PPL_ASSERT(gen_sys_divisor == g.divisor());
     }
@@ -647,10 +647,10 @@ PPL::Grid::normalize_divisors(Grid_Generator_System& sys,
   if (divisor != gen_sys_divisor) {
     // Adjust gen_sys to use the new divisor.
     //
-    // The points and parameters in gen_sys share a common divisor
+    // The points and parameters in generators share a common divisor
     // value, so the new divisor will be the LCM of this common
     // divisor and `divisor', hence the third argument.
-    normalize_divisors(gen_sys, divisor, &first_point);
+    normalize_divisors(generators, divisor, &first_point);
   }
 }
 

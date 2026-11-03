@@ -1422,7 +1422,7 @@ PPL::MIP_Problem::linear_combine(Row& x, const Row& y,
 bool
 PPL::MIP_Problem::is_unbounded_obj_function(
   const Linear_Expression& obj_function,
-  const std::vector<std::pair<dimension_type, dimension_type> >& mapping,
+  const std::vector<std::pair<dimension_type, dimension_type> >& coordinate_mapping,
   Optimization_Mode optimization_mode) {
 
   {
@@ -1433,7 +1433,7 @@ PPL::MIP_Problem::is_unbounded_obj_function(
       // different from zero, the final status is unbounded.
       // In the first part the variable is constrained to be greater or equal
       // than zero.
-      if (mapping[i.variable().space_dimension()].second != 0) {
+      if (coordinate_mapping[i.variable().space_dimension()].second != 0) {
         return true;
       }
       if (optimization_mode == MAXIMIZATION) {
@@ -2164,10 +2164,8 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
                                             dimension_type& branching_index) {
   // Insert here the variables that do not satisfy the integrality
   // condition.
-  const std::vector<Constraint*>& input_cs = mip.input_cs;
-  const Generator& last_generator = mip.last_generator;
   Coefficient_traits::const_reference last_generator_divisor
-    = last_generator.divisor();
+    = mip.last_generator.divisor();
   if (last_generator_divisor == 1) {
     return true;
   }
@@ -2177,7 +2175,7 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
   // sparseness of last_generator, if the size of i_vars is expected to be
   // greater than the number of nonzeroes in last_generator in most cases.
   for (const dimension_type variable_id : std::as_const(i_vars)) {
-    if (!coordinate_is_integral(last_generator.coefficient(Variable(variable_id)),
+    if (!coordinate_is_integral(mip.last_generator.coefficient(Variable(variable_id)),
                                 last_generator_divisor)) {
       (void) candidate_variables.insert(variable_id);
     }
@@ -2194,13 +2192,13 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
   }
 
   // Check how many `active constraints' we have and track them.
-  const dimension_type input_cs_num_rows = input_cs.size();
+  const dimension_type input_cs_num_rows = mip.input_cs.size();
   std::deque<bool> satisfiable_constraints(input_cs_num_rows, false);
   for (dimension_type i = input_cs_num_rows; i-- > 0; ) {
     // An equality is an `active constraint' by definition.
     // If we have an inequality, check if it is an `active constraint'.
-    if (input_cs[i]->is_equality()
-        || is_saturated(*(input_cs[i]), last_generator)) {
+    if (mip.input_cs[i]->is_equality()
+        || is_saturated(*(mip.input_cs[i]), mip.last_generator)) {
       satisfiable_constraints[i] = true;
     }
   }
@@ -2216,7 +2214,7 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
     if (!satisfiable_constraints[i]) {
       continue;
     }
-    const Constraint& constraint = *input_cs[i];
+    const Constraint& constraint = *mip.input_cs[i];
     if (constraint.representation() == SPARSE) {
       const auto expression = constraint.expression();
       const dimension_type end = constraint.space_dimension() + 1;
@@ -2239,10 +2237,10 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
     }
     else {
       for (const dimension_type variable_id : std::as_const(candidate_variables)) {
-        if (variable_id >= input_cs[i]->space_dimension()) {
+        if (variable_id >= mip.input_cs[i]->space_dimension()) {
           break;
         }
-        if (input_cs[i]->coefficient(Variable(variable_id)) != 0) {
+        if (mip.input_cs[i]->coefficient(Variable(variable_id)) != 0) {
           ++num_appearances[variable_id];
         }
       }

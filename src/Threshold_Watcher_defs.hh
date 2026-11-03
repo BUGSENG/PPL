@@ -126,7 +126,7 @@ private:
   // Handle the addition of a new threshold.
   static typename TW_Pending_List::iterator
   add_threshold(typename Traits::Threshold threshold,
-                const TW_Handler& handler,
+                const TW_Handler& event_handler,
                 bool& expired_flag);
 
   /*! @satisfies PPL-SPEC-000856

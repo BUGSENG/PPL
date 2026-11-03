@@ -821,7 +821,7 @@ private:
 
   //! Returns the sign of row \p x.
   static Row_Sign row_sign(const Row& x,
-                           dimension_type big_dimension);
+                           dimension_type big_parameter_dimension);
 
 protected:
   //! Copy constructor.

@@ -299,14 +299,14 @@ PPL::PPL_handle_timeout(int signum) {
     @satisfies PPL-SPEC-000878 Maintains logical event deadlines across bounded physical timer changes. */
 PPL::Watchdog::WD_Pending_List::iterator
 PPL::Watchdog::new_watchdog_event(long csecs,
-                                  const WD_Handler& handler,
+                                  const WD_Handler& event_handler,
                                   bool& expired_flag) {
   using namespace Implementation::Watchdog;
   assert(csecs > 0);
   WD_Pending_List::iterator position;
   const Time deadline(csecs);
   if (!alarm_clock_running) {
-    position = pending.insert(deadline, handler, expired_flag);
+    position = pending.insert(deadline, event_handler, expired_flag);
     try {
       set_timer(deadline);
     }
@@ -326,7 +326,7 @@ PPL::Watchdog::new_watchdog_event(long csecs,
     current_time += elapsed_time;
     Time real_deadline(deadline);
     real_deadline += current_time;
-    position = pending.insert(real_deadline, handler, expired_flag);
+    position = pending.insert(real_deadline, event_handler, expired_flag);
     if (deadline < time_to_shoot) {
       try {
         set_timer(deadline);

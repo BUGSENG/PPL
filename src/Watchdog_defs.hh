@@ -278,7 +278,7 @@ private:
     @satisfies PPL-SPEC-000878 Publishes one complete logical event and rolls back a failed registration. */
   static WD_Pending_List::iterator
   new_watchdog_event(long csecs,
-                     const WD_Handler& handler,
+                     const WD_Handler& event_handler,
                      bool& expired_flag);
 
   //! Handles the removal of the watchdog event referred by \p position.
