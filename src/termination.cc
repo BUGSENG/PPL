@@ -472,7 +472,12 @@ fill_constraint_system_PR_original(const Constraint_System& cs,
   if (m > 0) {
     le_out.set_space_dimension(2*m);
   }
-  std::vector<Linear_Expression> les_eq(3*n, le_out);
+  // The n equations in each family express lambda_1 A' = 0,
+  // (lambda_1 - lambda_2) A = 0, and lambda_2 (A' + A) = 0.
+  //! Number of n-row zero-equation families in the PR certificate.
+  constexpr dimension_type num_zero_equation_families = 3;
+  std::vector<Linear_Expression>
+    les_eq(num_zero_equation_families * n, le_out);
 
   dimension_type row_index = 0;
   {
@@ -520,7 +525,7 @@ fill_constraint_system_PR_original(const Constraint_System& cs,
     cs_out.insert(Variable(i) >= 0);
   }
 
-  for (dimension_type j = 3*n; j-- > 0; ) {
+  for (dimension_type j = num_zero_equation_families * n; j-- > 0; ) {
     cs_out.insert(les_eq[j] == 0);
   }
 }

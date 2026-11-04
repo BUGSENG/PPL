@@ -101,7 +101,7 @@ CO_Tree::max_size() {
       = C_Integer<std::size_t>::max/sizeof(data_type);
     constexpr std::size_t index_capacity = (index_elements < 2) ? 0 : (index_elements-2);
     constexpr std::size_t data_capacity = (data_elements == 0) ? 0 : (data_elements-1);
-    dimension_type bound = C_Integer<dimension_type>::max/100;
+    dimension_type bound = C_Integer<dimension_type>::max/percentage_scale;
     // Compare before converting: a wider allocation bound may exceed
     // dimension_type's range and therefore must not be narrowed first.
     if (index_capacity < bound) {
@@ -116,9 +116,9 @@ CO_Tree::max_size() {
       bound = (bound-1)/2;
     }
     // A three-slot tree is the existing density exception.
-    return (capacity < 3) ? static_cast<dimension_type>(0)
-      : (capacity == 3) ? static_cast<dimension_type>(3)
-        : ((max_density_percent*capacity)/100);
+    return (capacity < minimum_capacity) ? static_cast<dimension_type>(0)
+      : (capacity == minimum_capacity) ? minimum_capacity
+        : ((max_density_percent*capacity)/percentage_scale);
   }() };
   return limit;
 }
@@ -335,22 +335,22 @@ inline bool
 CO_Tree::is_less_than_ratio(const dimension_type numer,
                             const dimension_type denom,
                             const dimension_type ratio) {
-  PPL_ASSERT(ratio <= 100);
+  PPL_ASSERT(ratio <= percentage_scale);
   // If these are true, no overflows are possible.
-  PPL_ASSERT(denom <= unused_index/100);
-  PPL_ASSERT(numer <= unused_index/100);
-  return (100*numer) < (ratio*denom);
+  PPL_ASSERT(denom <= unused_index/percentage_scale);
+  PPL_ASSERT(numer <= unused_index/percentage_scale);
+  return (percentage_scale*numer) < (ratio*denom);
 }
 
 inline bool
 CO_Tree::is_greater_than_ratio(const dimension_type numer,
                                const dimension_type denom,
                                const dimension_type ratio) {
-  PPL_ASSERT(ratio <= 100);
+  PPL_ASSERT(ratio <= percentage_scale);
   // If these are true, no overflows are possible.
-  PPL_ASSERT(denom <= unused_index/100);
-  PPL_ASSERT(numer <= unused_index/100);
-  return (100*numer) > (ratio*denom);
+  PPL_ASSERT(denom <= unused_index/percentage_scale);
+  PPL_ASSERT(numer <= unused_index/percentage_scale);
+  return (percentage_scale*numer) > (ratio*denom);
 }
 
 inline void

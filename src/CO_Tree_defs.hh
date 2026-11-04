@@ -1161,6 +1161,34 @@ public:
 
 private:
 
+  //! Smallest allocated tree: one root and its two child slots.
+  static constexpr dimension_type minimum_capacity = 3;
+
+  //! Percentage denominator used by the density thresholds.
+  static constexpr dimension_type percentage_scale = 100;
+
+  //! Actions used by the explicit subtree-traversal stack.
+  enum class Traversal_Operation : signed char {
+    //! Move to the parent and discard this frame.
+    PARENT,
+    //! Move left, then process the pending subtree.
+    LEFT_CHILD,
+    //! Move right, then process the pending subtree.
+    RIGHT_CHILD,
+    //! Process the subtree at the current node.
+    VISIT
+  };
+
+  //! A descent appends right-subtree, root, parent and left-subtree frames.
+  static constexpr dimension_type new_frames_per_descent = 4;
+
+  //! The left-subtree frame follows the other three appended frames.
+  static constexpr dimension_type left_subtree_frame_offset
+    = new_frames_per_descent - 1;
+
+  //! At most four pending frames are retained for each level.
+  static constexpr dimension_type maximum_pending_frames_per_level = 4;
+
   /*! \brief
     Searches an element with key \p key in [first, last] using bisection.
 

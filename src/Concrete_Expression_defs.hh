@@ -130,13 +130,21 @@ public:
   bool OK() const;
 
 private:
+  //! Total number of bits assigned to the modeled type attributes.
+  static constexpr unsigned int type_encoding_bits = 32;
+  //! Bits assigned to a floating-point format identifier.
+  static constexpr unsigned int floating_point_format_bits = 4;
+  //! Bits remaining after the integer flag, representation, overflow and format.
+  static constexpr unsigned int bounded_integer_width_bits
+    = type_encoding_bits - 1 - 2 - 2 - floating_point_format_bits;
+
   //! A 32-bit word encoding the type.
   struct Implementation {
     unsigned int bounded_integer:1 = 0U;
-    unsigned int bounded_integer_type_width:23 = 0U;
+    unsigned int bounded_integer_type_width:bounded_integer_width_bits = 0U;
     unsigned int bounded_integer_type_representation:2 = 0U;
     unsigned int bounded_integer_type_overflow:2 = 0U;
-    unsigned int floating_point_format:4 = 0U;
+    unsigned int floating_point_format:floating_point_format_bits = 0U;
   };
 
   //! Constructor from \p implementation.

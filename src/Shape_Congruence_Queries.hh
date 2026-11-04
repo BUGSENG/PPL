@@ -744,7 +744,8 @@ graph_endpoint_relation_from_potential(
   mpq_class* scaling) {
   std::vector<dimension_type> sources;
   std::vector<Exact_Distances> rows;
-  const dimension_type max_sources = octagonal ? 4 : 2;
+  // Octagonal queries may start at either objective node or its coherent mate.
+  const dimension_type max_sources = octagonal ? (2 * 2) : 2;
   sources.reserve(max_sources);
   rows.reserve(max_sources);
   const auto row_index = [&](dimension_type source) {
