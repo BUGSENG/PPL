@@ -132,8 +132,47 @@ coordinate_allocation_cleanup_and_retry() {
   }
   return C::matches(other, O::hull(source));
 }
+/*! @verifies PPL-SPEC-001102 Checks allocation failures when extending an
+    existing reduction cache, retaining ownership and the unchanged source.
+    @verifies PPL-SPEC-001655 */
+bool
+reduced_embedding_allocation_cleanup() {
+  B source(3);
+  source.add_constraint(Variable(0) >= -2);
+  source.add_constraint(Variable(1) - Variable(0) <= 1);
+  (void)source.minimized_constraints();
+  const std::string saved = [&] { std::ostringstream s; source.ascii_dump(s); return s.str(); }();
+  B expected(5);
+  expected.add_constraint(Variable(0) >= -2);
+  expected.add_constraint(Variable(1) - Variable(0) <= 1);
+  bool completed = false;
+  for (long position = 0; position != 128; ++position) {
+    {
+      B value(source);
+      {
+        Box_Allocation::Observe observation;
+        Box_Allocation::fail_after = position;
+        try {
+          value.add_space_dimensions_and_embed(2);
+          completed = true;
+        } catch (const std::bad_alloc&) {
+        }
+        Box_Allocation::fail_after = -1;
+      }
+      if (completed && (!value.OK() || value != expected)) return false;
+    }
+    if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0)
+      return false;
+    if (completed) break;
+  }
+  std::ostringstream after;
+  source.ascii_dump(after);
+  return completed && saved == after.str();
+}
+
 } // namespace
 
 BEGIN_MAIN
 DO_TEST(coordinate_allocation_cleanup_and_retry);
+DO_TEST(reduced_embedding_allocation_cleanup);
 END_MAIN

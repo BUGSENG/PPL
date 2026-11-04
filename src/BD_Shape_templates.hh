@@ -49,6 +49,45 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+namespace Implementation {
+
+/*! \brief Extends a square redundancy bitmap with redundant free coordinates.
+
+  Require a valid square bitmap and a no-smaller new row count. Preserve every
+  old bit and set every newly introduced bit. Return false without changing the
+  bitmap if the new extent exceeds its row or bit-index limits. Resource
+  exceptions may leave a partial bitmap requiring complete replacement.
+  @satisfies PPL-SPEC-001655
+*/
+inline bool
+extend_bd_redundancy(Bit_Matrix& redundancy, const dimension_type new_rows) {
+  if (new_rows > Bit_Matrix::max_num_rows()) {
+    return false;
+  }
+  if constexpr (std::numeric_limits<dimension_type>::digits
+                > std::numeric_limits<unsigned long>::digits) {
+    if (new_rows > std::numeric_limits<unsigned long>::max()) {
+      return false;
+    }
+  }
+  const dimension_type old_rows = redundancy.num_rows();
+  Bit_Row added_columns;
+  added_columns.set_until(new_rows - old_rows);
+  added_columns.shift_left(old_rows);
+  redundancy.resize(new_rows, new_rows);
+  for (dimension_type i = 0; i < old_rows; ++i) {
+    redundancy[i].union_assign(redundancy[i], added_columns);
+  }
+  added_columns.set_until(old_rows);
+  for (dimension_type i = old_rows; i < new_rows; ++i) {
+    redundancy[i] = added_columns;
+  }
+  return true;
+}
+
+} // namespace Implementation
+
+
 template <typename T>
 BD_Shape<T>::BD_Shape(const Congruence_System& cgs)
   : dbm(checked_space_dimension(cgs.space_dimension(), "BD_Shape(cgs)") + 1),
@@ -3421,6 +3460,7 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
   PPL_UNREACHABLE;
 }
 
+/*! @satisfies PPL-SPEC-001102 */
 template <typename T>
 void
 BD_Shape<T>::add_space_dimensions_and_embed(const dimension_type m) {
@@ -3443,9 +3483,11 @@ BD_Shape<T>::add_space_dimensions_and_embed(const dimension_type m) {
   dbm.grow(new_space_dim + 1);
 
   // Shortest-path closure is maintained (if it was holding).
-  // TODO: see whether reduction can be (efficiently!) maintained too.
   if (marked_shortest_path_reduced()) {
     reset_shortest_path_reduced();
+    if (Implementation::extend_bd_redundancy(redundancy_dbm, dbm.num_rows())) {
+      set_shortest_path_reduced();
+    }
   }
   // If `*this' was the zero-dim space universe BDS,
   // the we can set the shortest-path closure flag.

@@ -595,6 +595,80 @@ nonadjacent_native_projection() {
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001655 Checks preservation of arbitrary old bits,
+    complete new redundant rows and columns, zero sizes and limb boundaries. */
+bool
+redundancy_bitmap_extension_preserves_old_bits() {
+  for (dimension_type old_rows : {0U, 1U, 2U, 63U, 64U, 65U, 127U})
+    for (dimension_type added : {0U, 1U, 2U, 63U, 64U, 65U}) {
+      Bit_Matrix bitmap(old_rows, old_rows);
+      for (dimension_type i = 0; i != old_rows; ++i)
+        for (dimension_type j = 0; j != old_rows; ++j)
+          if ((i + 3 * j) % 5 == 0) bitmap[i].set(j);
+      const Bit_Matrix before(bitmap);
+      const dimension_type size = old_rows + added;
+      if (!Implementation::extend_bd_redundancy(bitmap, size)
+          || bitmap.num_rows() != size || bitmap.num_columns() != size)
+        return false;
+      for (dimension_type i = 0; i != size; ++i)
+        for (dimension_type j = 0; j != size; ++j)
+          if (bool(bitmap[i][j]) != ((i < old_rows && j < old_rows)
+                                     ? bool(before[i][j]) : true)) return false;
+    }
+  Bit_Matrix value(1, 1);
+  const Bit_Matrix before(value);
+  if (Bit_Matrix::max_num_rows() < std::numeric_limits<dimension_type>::max()) {
+    if (Implementation::extend_bd_redundancy(value, Bit_Matrix::max_num_rows() + 1)
+        || value != before) return false;
+  }
+  return true;
+}
+
+template <typename T>
+bool
+free_embedding_cache_for_type() {
+  for (dimension_type n : {0U, 1U, 3U})
+    for (bool empty : {false, true})
+      for (bool reduced : {false, true})
+        for (dimension_type added : {0U, 1U, 8U}) {
+          BD_Shape<T> value(n, empty ? EMPTY : UNIVERSE);
+          if (n && !empty) value.add_constraint(Variable(0) >= -2);
+          if (n > 1 && !empty) value.add_constraint(Variable(n - 1) - Variable(0) <= 1);
+          if (reduced) (void)value.minimized_constraints();
+          const Constraint_System old(value.constraints());
+          const bool had_reduction = record(value).find("+SPR") != std::string::npos;
+          value.add_space_dimensions_and_embed(added);
+          if (had_reduction && record(value).find("+SPR") == std::string::npos)
+            return false;
+          BD_Shape<T> expected(n + added, empty ? EMPTY : UNIVERSE);
+          if (!empty) expected.add_constraints(old);
+          if (!value.OK() || value != expected
+              || value.space_dimension() != n + added) return false;
+          const auto cs = value.minimized_constraints();
+          if (BD_Shape<T>(cs) != expected) return false;
+          std::istringstream input(record(value));
+          BD_Shape<T> loaded;
+          if (!loaded.ascii_load(input) || loaded != expected || !loaded.OK())
+            return false;
+          value.add_space_dimensions_and_embed(1);
+          expected.add_space_dimensions_and_embed(1);
+          if (!value.OK() || value != expected) return false;
+        }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001102 Checks repeated free embedding, reduction
+    histories, independent lifted rows and reloadable cached representations. */
+bool
+free_embedding_preserves_cached_geometry() {
+  bool okay = free_embedding_cache_for_type<mpq_class>()
+           && free_embedding_cache_for_type<std::int64_t>();
+#if PPL_SUPPORTED_DOUBLE
+  okay = free_embedding_cache_for_type<double>() && okay;
+#endif
+  return okay;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -604,4 +678,6 @@ DO_TEST(native_coordinate_profiles);
 DO_TEST(invalid_coordinates_and_expansion_limits);
 DO_TEST(mapping_query_failures);
 DO_TEST(nonadjacent_native_projection);
+DO_TEST(redundancy_bitmap_extension_preserves_old_bits);
+DO_TEST(free_embedding_preserves_cached_geometry);
 END_MAIN

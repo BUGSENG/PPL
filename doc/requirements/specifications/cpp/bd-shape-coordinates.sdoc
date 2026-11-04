@@ -51,6 +51,8 @@ Unrestricted extension is an ordered Cartesian product with free axes, distinct 
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare independently lifted input halfspaces with all fresh coefficients zero. Include zero/one/multiple fresh coordinates, coupled old coordinates, empty/universe and both zero-dimensional values, cache histories, supported profiles, zero-count identity and oversized-count rejection.
+Check reduced and unreduced histories, repeated embedding, cached-record
+reload, independent lifted rows and resource failures during cache extension.
 <<<
 SOURCE: >>>
 ``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
@@ -586,6 +588,75 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000444
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001655
+TITLE: Extension of bounded-difference redundancy bitmaps
+STATUS: DRAFT
+COMPONENT: BOUNDED_DIFFERENCES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Implementation::extend_bd_redundancy`` shall require a live valid square
+``Bit_Matrix`` with :math:`n` rows and ``new_rows`` representing
+:math:`N\ge n` in ``dimension_type``. For an extent supported by the matrix row and bit-index
+types, it shall return ``true``, set both dimensions to :math:`N`, preserve
+each entry :math:`(i,j)` with :math:`i,j<n`, and set every other entry to one.
+A one bit denotes a redundant bound. No coefficient arithmetic shall be
+performed. An unsupported extent shall return ``false`` without changing
+the bitmap.
+
+Allocation failures may propagate and leave a partially extended bitmap;
+owned resources shall remain safely destructible, without a rollback or
+valid-cache guarantee. The caller shall clear the reduction certificate
+before a potentially failing extension and restore it only on success.
+Initialization, lifetime and synchronized access shall follow the bitmap
+and bounded-difference value contracts.
+<<<
+INTERFACE: >>>
+Internal source header: ``BD_Shape_templates.hh``; namespace
+``Parma_Polyhedra_Library::Implementation``:
+
+.. code-block:: cpp
+
+   bool extend_bd_redundancy(Bit_Matrix& redundancy,
+                             dimension_type new_rows);
+<<<
+RATIONALE: >>>
+Free coordinate extension adds isolated graph vertices. Every newly
+introduced bound is infinite and redundant, while the old selected basis
+continues to represent exactly the original restrictions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare arbitrary old bit patterns and all newly introduced entries across
+zero sizes, unchanged extents and bit-word boundaries. Check unsupported
+extent rejection with unchanged input, public free embedding with cached
+and uncached histories, reloadable representations and allocation failure
+ownership.
+<<<
+SOURCE: >>>
+``src/BD_Shape_templates.hh``;
+``tests/bdshapecoordinatesspec1.cc``;
+``tests/bdshapecoordinateallocationsspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000051
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
