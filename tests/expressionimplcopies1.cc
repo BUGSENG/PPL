@@ -127,7 +127,7 @@ large_coefficients_are_owned_after_both_representation_changes() {
     std::numeric_limits<Coefficient>::is_bounded
       ? static_cast<unsigned>(std::numeric_limits<Coefficient>::digits / 2)
       : 257U;
-  large <<= exponent;
+  mul_2exp_assign(large, large, exponent);
   large += 37;
   Linear_Expression_Impl<Dense_Row> source;
   source.set_space_dimension(5);

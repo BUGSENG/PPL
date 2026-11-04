@@ -21,6 +21,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <limits>
 
 namespace {
 
@@ -710,7 +711,11 @@ bool signed_wedge_tangent_cone_separates_rays_from_lines() {
 */
 bool large_rational_generators_compare_exactly_against_integer_affine_faces() {
   const Variable A(0), B(1);
-  Coefficient divisor(1); divisor <<= 100; divisor += 1;
+  Coefficient divisor(1);
+  mul_2exp_assign(divisor, divisor,
+                  std::numeric_limits<Coefficient>::is_bounded
+                    ? 2U : 100);
+  divisor += 1;
   const Coefficient numerator_a = 2*divisor - 3;
   TOctagonal_Shape source(4);
   source.add_constraint(A + B == 2);

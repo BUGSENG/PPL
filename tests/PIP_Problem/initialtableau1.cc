@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <limits>
 
 #include <stdexcept>
 #include <vector>
@@ -160,17 +161,24 @@ initial_sparse_gaps_match_bounded_integer_oracle() {
 bool
 initial_multilimb_equality_has_literal_optimum() {
   const Variable x(1), y(4);
+  // Keep the multilimb case with GMP; bounded coefficients use x+2*y=5
+  // in a smaller box. Both have the same unique nonnegative integral optimum.
+  const bool bounded = std::numeric_limits<Coefficient>::is_bounded;
+  const int bound = bounded ? 2 : 6;
   Coefficient m = 1;
-  m <<= 160;
-  m += 17;
+  if (!bounded) {
+    mul_2exp_assign(m, m, 160);
+    m += 17;
+  }
   for (auto storage : {DENSE, SPARSE}) {
     Constraint_System rows(storage);
     rows.insert(m*x + (m+1)*y == 3*m + 2);
-    rows.insert(x <= 6);
-    rows.insert(y <= 6);
+    rows.insert(x <= bound);
+    rows.insert(y <= bound);
     rows.insert(y-x > 0);
     PIP_Problem problem(6, rows.begin(), rows.end(), Variables_Set());
-    // m*(x+y-3) = 2-y and |2-y| <= 4, so y=2 and then x=1.
+    // For the GMP scale, m*(x+y-3)=2-y forces y=2. In the small box,
+    // x+2*y=5 also forces y=2 and x=1.
     if (!check(problem, {0, 1, 0, 0, 2, 0})) {
       return false;
     }
@@ -245,7 +253,7 @@ empty_and_constant_histories_remain_reoptimizable() {
 
 BEGIN_MAIN
 DO_TEST_F8(initial_sparse_gaps_match_bounded_integer_oracle);
-DO_TEST_F64(initial_multilimb_equality_has_literal_optimum);
-DO_TEST_F8(post_pivot_rows_and_new_dimensions_keep_literal_optima);
-DO_TEST_F8(empty_and_constant_histories_remain_reoptimizable);
+DO_TEST(initial_multilimb_equality_has_literal_optimum);
+DO_TEST(post_pivot_rows_and_new_dimensions_keep_literal_optima);
+DO_TEST(empty_and_constant_histories_remain_reoptimizable);
 END_MAIN

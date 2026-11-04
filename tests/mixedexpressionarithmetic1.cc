@@ -182,7 +182,7 @@ large_coefficients_are_exact_and_owned_after_sources_are_replaced() {
     std::numeric_limits<Coefficient>::is_bounded
       ? static_cast<unsigned>(std::numeric_limits<Coefficient>::digits / 2)
       : 257U;
-  large <<= exponent;
+  mul_2exp_assign(large, large, exponent);
   large += 37;
   const Values left = {-large, large, 0, large + 5, 0};
   const Values right = {large, 0, -large, -large, 7};

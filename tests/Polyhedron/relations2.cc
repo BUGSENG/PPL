@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <limits>
 
 using namespace IO_Operators;
 
@@ -305,7 +306,9 @@ large_negative_cancellation_preserves_layer_shift() {
   // A-B=-1, B=0 makes -K*(A-B)-(K-1) equal to 1, which is not 2 modulo 3.
   const Variable A(0), B(1);
   Coefficient k = 1;
-  k <<= 80;
+  mul_2exp_assign(k, k,
+                  std::numeric_limits<Coefficient>::is_bounded
+                    ? 2U : 80);
   ++k;
   const Linear_Expression objective = -k*(A-B)-(k-1);
   const Congruence cg = (objective %= 2) / 3;

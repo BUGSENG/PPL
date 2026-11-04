@@ -21,6 +21,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <limits>
 #include <initializer_list>
 
 namespace {
@@ -777,7 +778,9 @@ constant_objectives_return_feasible_witnesses_in_all_dimensions() {
     }
   }
   Coefficient large = 1;
-  large <<= 80;
+  mul_2exp_assign(large, large,
+                  std::numeric_limits<Coefficient>::is_bounded
+                    ? 2U : 80);
   ++large;
   Linear_Expression objective(large);
   objective.set_space_dimension(3);

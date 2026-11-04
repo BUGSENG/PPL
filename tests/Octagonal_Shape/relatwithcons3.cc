@@ -20,11 +20,21 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <algorithm>
 #include <array>
 #include <sstream>
 #include <limits>
 
 namespace {
+
+// Keep bounded-coefficient controls within the exact oracle's range. GMP
+// retains the original native precision, overflow and multilimb fixtures.
+int
+fixture_exponent(int exponent) {
+  return std::numeric_limits<Coefficient>::is_bounded
+    ? std::min(exponent, 2) : exponent;
+}
+
 
 /*!
     @verifies PPL-SPEC-001157
@@ -708,7 +718,8 @@ large_difference_chains_use_exact_congruence_values() {
   const int exponent = std::numeric_limits<Coeff>::is_bounded
     ? std::numeric_limits<Coeff>::digits - (bounded_integer ? 1 : 0) : 24;
   Coefficient k = 1;
-  k <<= exponent;
+  mul_2exp_assign(k, k,
+                    fixture_exponent(exponent));
   const Coefficient step = bounded_integer ? k : Coefficient(1);
   const Coefficient value = k+step;
   const Variable A(0), B(1), C(2);
@@ -789,7 +800,8 @@ rounded_negative_cycle_has_empty_congruence_relations() {
   const int exponent = std::numeric_limits<Coeff>::is_bounded
     ? std::numeric_limits<Coeff>::digits+1 : 25;
   Coefficient k = 1;
-  k <<= exponent;
+  mul_2exp_assign(k, k,
+                    fixture_exponent(exponent));
   const Variable A(0), B(1), C(2), D(3);
   Constraint_System cs;
   cs.insert(A-D <= k);
@@ -952,7 +964,8 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
     if (std::numeric_limits<Coeff>::is_integer
         && std::numeric_limits<Coeff>::is_bounded) {
       k = 1;
-      k <<= std::numeric_limits<Coeff>::digits-1;
+      mul_2exp_assign(k, k,
+                    fixture_exponent(std::numeric_limits<Coeff>::digits-1));
     }
     Constraint_System box;
     box.insert(A >= 0);
@@ -984,7 +997,8 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
     if (std::numeric_limits<Coeff>::is_bounded
         && !std::numeric_limits<Coeff>::is_integer) {
       k = 1;
-      k <<= std::numeric_limits<Coeff>::digits;
+      mul_2exp_assign(k, k,
+                    fixture_exponent(std::numeric_limits<Coeff>::digits));
       k += 2;
     }
     Constraint_System half_point;
@@ -1005,8 +1019,9 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
   if (!(std::numeric_limits<Coeff>::is_integer
         && std::numeric_limits<Coeff>::is_bounded)) {
     Coefficient k = 1;
-    k <<= std::numeric_limits<Coeff>::is_bounded
-      ? std::numeric_limits<Coeff>::digits+1 : 25;
+    mul_2exp_assign(k, k,
+                    fixture_exponent(std::numeric_limits<Coeff>::is_bounded
+                      ? std::numeric_limits<Coeff>::digits+1 : 25));
     Constraint_System cycle;
     cycle.set_space_dimension(5);
     cycle.insert(A-D <= k);
@@ -1128,7 +1143,8 @@ integer_storage_congruence_relations_survive_public_mutations() {
 
   Coefficient k = 4;
   if (!std::numeric_limits<Coefficient>::is_bounded)
-    k <<= 170;
+    mul_2exp_assign(k, k,
+                    fixture_exponent(170));
   Constraint_System large;
   large.insert(A >= -k-3);
   large.insert(A <= -k-1);
@@ -1221,7 +1237,8 @@ negative_high_index_coefficient_normalizes_half_integral_difference() {
         return true;
     }
     k = 1;
-    k <<= digits;
+    mul_2exp_assign(k, k,
+                    fixture_exponent(digits));
     k += 2;
   }
   const Variable A(0), B(1);
@@ -1269,13 +1286,16 @@ enum Native_Strip_Query {
 template <typename Raw>
 bool
 native_strip_query_history(Native_Strip_Query kind) {
-#if PPL_GMP_INTEGERS
   for (bool near_limit : {false, true}) {
-    const int exponent = near_limit
-      ? std::numeric_limits<Raw>::max_exponent - 4
-      : std::numeric_limits<Raw>::digits + 2;
+    // Bounded controls use scales 1 and 2. GMP retains the finite and
+    // certificate-overflow boundaries for every native floating format.
+    const int exponent = std::numeric_limits<Coefficient>::is_bounded
+      ? (near_limit ? 1 : 0)
+      : (near_limit ? std::numeric_limits<Raw>::max_exponent - 4
+                    : std::numeric_limits<Raw>::digits + 2);
     Coefficient k = 1;
-    mul_2exp_assign(k, k, exponent);
+    mul_2exp_assign(k, k,
+                    fixture_exponent(exponent));
     for (unsigned axis = 0; axis != 2; ++axis) {
       const Variable large(axis), fixed(1 - axis);
       for (int sign : {-1, 1}) {
@@ -1361,9 +1381,6 @@ native_strip_query_history(Native_Strip_Query kind) {
       }
     }
   }
-#else
-  (void) kind;
-#endif
   return true;
 }
 

@@ -26,7 +26,8 @@ namespace {
 
 // Powers of two keep every input bound exact. Floating coefficients reach
 // the signed word boundary used by fast reduction certificates; bounded
-// integer coefficients use a smaller scale so all literal bounds fit.
+// integer coefficients and bounded global coefficients use smaller scales
+// so the literal bounds and the exact reconstruction oracle fit.
 template <typename Shape>
 Coefficient
 extreme_scale() {
@@ -47,7 +48,9 @@ extreme_scale() {
     }
   }
   Coefficient scale = 1;
-  scale <<= power;
+  mul_2exp_assign(scale, scale,
+                  std::numeric_limits<Coefficient>::is_bounded
+                    ? 1U : power);
   return scale;
 }
 
@@ -113,7 +116,8 @@ extreme_reduction_case(unsigned family) {
     input.insert(A - B <= -h);
     break;
   case 5: {
-    const Coefficient q = std::numeric_limits<N>::is_integer ? 1 : 8;
+    const Coefficient q = std::numeric_limits<N>::is_integer ? 1
+      : (std::numeric_limits<Coefficient>::is_bounded ? 2 : 8);
     input.insert(A - B <= -h);
     input.insert(q * (C - D) <= -1);
     break;

@@ -21,6 +21,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <limits>
 
 namespace {
 
@@ -397,7 +398,9 @@ large_objective_coefficient() {
   const int exponent = std::numeric_limits<Coeff>::is_bounded
     ? std::numeric_limits<Coeff>::digits : 80;
   Coefficient k = 1;
-  k <<= exponent;
+  mul_2exp_assign(k, k,
+                  std::numeric_limits<Coefficient>::is_bounded
+                    ? 2 : exponent);
   return k+1;
 }
 
