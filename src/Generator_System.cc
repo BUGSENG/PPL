@@ -75,10 +75,9 @@ adjust_topology_and_space_dimension(const Topology new_topology,
   return true;
 }
 
-// TODO: would be worth to avoid adding closure points
-// that already are in the system of generators?
-// To do this efficiently we could sort the system and
-// perform insertions keeping its sortedness.
+// Reuse a run of existing companions at the scan boundary. Stop matching at
+// the first unpaired entry, so ordinary inputs retain the linear append pass
+// without sorting processed/pending rows or maintaining a lookup structure.
 void
 PPL::Generator_System::add_corresponding_closure_points() {
   PPL_ASSERT(!sys.is_necessarily_closed());
@@ -86,7 +85,22 @@ PPL::Generator_System::add_corresponding_closure_points() {
   // Updating `index_first_pending', if needed, is done by the caller.
   Generator_System& gs = *this;
   const dimension_type n_rows = gs.sys.num_rows();
-  for (dimension_type i = n_rows; i-- > 0; ) {
+  constexpr dimension_type matching_threshold = 8;
+  dimension_type remaining = n_rows;
+  if (n_rows >= matching_threshold) {
+    while (remaining >= 2) {
+      const Generator& cp = gs[remaining - 2];
+      const Generator& p = gs[remaining - 1];
+      // Equal positive divisors admit a coefficient-only match.
+      if (cp.epsilon_coefficient() != 0 || p.epsilon_coefficient() <= 0
+          || cp.expr.inhomogeneous_term() != p.expr.inhomogeneous_term()
+          || !cp.is_matching_closure_point(p)) {
+        break;
+      }
+      remaining -= 2;
+    }
+  }
+  for (dimension_type i = remaining; i-- > 0; ) {
     const Generator& g = gs[i];
     if (g.epsilon_coefficient() > 0) {
       // `g' is a point: adding the closure point.
@@ -101,10 +115,9 @@ PPL::Generator_System::add_corresponding_closure_points() {
 }
 
 
-// TODO: would be worth to avoid adding points
-// that already are in the system of generators?
-// To do this efficiently we could sort the system and
-// perform insertions keeping its sortedness.
+// Reuse a run of existing companions at the scan boundary. Stop matching at
+// the first unpaired entry, so ordinary inputs retain the linear append pass
+// without sorting processed/pending rows or maintaining a lookup structure.
 void
 PPL::Generator_System::add_corresponding_points() {
   PPL_ASSERT(!sys.is_necessarily_closed());
@@ -112,7 +125,22 @@ PPL::Generator_System::add_corresponding_points() {
   // Updating `index_first_pending', if needed, is done by the caller.
   Generator_System& gs = *this;
   const dimension_type n_rows = gs.sys.num_rows();
-  for (dimension_type i = 0; i < n_rows; ++i) {
+  constexpr dimension_type matching_threshold = 8;
+  dimension_type first = 0;
+  if (n_rows >= matching_threshold) {
+    while (n_rows - first >= 2) {
+      const Generator& cp = gs[first];
+      const Generator& p = gs[first + 1];
+      // Equal positive divisors admit a coefficient-only match.
+      if (cp.epsilon_coefficient() != 0 || p.epsilon_coefficient() <= 0
+          || cp.expr.inhomogeneous_term() != p.expr.inhomogeneous_term()
+          || !cp.is_matching_closure_point(p)) {
+        break;
+      }
+      first += 2;
+    }
+  }
+  for (dimension_type i = first; i < n_rows; ++i) {
     const Generator& g = gs[i];
     if (!g.is_line_or_ray() && (g.epsilon_coefficient() == 0)) {
       // `g' is a closure point: adding the point.

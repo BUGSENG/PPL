@@ -54,8 +54,13 @@ PPL::Dense_Row::resize(const dimension_type new_size) {
       // Reallocation is required.
       // Storage comes from coeff_allocator, so growth must use the same
       // allocator and relocate the live coefficients before deallocation.
-      // TODO: Consider using a smarter allocation strategy.
-      const dimension_type new_capacity = new_size;
+      // Geometric growth amortizes repeated small expansions.
+      const dimension_type old_capacity = capacity();
+      const dimension_type increment = old_capacity / 2;
+      const dimension_type grown_capacity =
+        increment > max_size() - old_capacity
+        ? max_size() : old_capacity + increment;
+      const dimension_type new_capacity = std::max(new_size, grown_capacity);
       Coefficient* const new_vec = impl.coeff_allocator.allocate(new_capacity);
 
       if (impl.vec != nullptr) {

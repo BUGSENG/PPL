@@ -240,9 +240,83 @@ generator_system_copy_topology_and_empty_paths() {
   return zero.is_universe() && zero.space_dimension() == 0;
 }
 
+/*! Checks matched companions beside unmatched fractional boundary support.
+    @verifies PPL-SPEC-001340 Checks copying/recycled NNC insertion across
+   companion orders and pending-generator histories.
+    @verifies PPL-SPEC-001364 Checks that companion reuse does not hide an
+   unmatched boundary point during closure.
+*/
+bool
+matching_companions_preserve_fractional_boundary_support() {
+  const Variable x(0), y(1);
+  for (const Representation representation : {SPARSE, DENSE}) {
+    for (unsigned order = 0; order != 3; ++order) {
+      Generator_System rows(representation);
+      rows.insert(closure_point(3*x, 2, representation));
+      for (const int numerator : {-2, -1, 1, 2}) {
+        if (order != 1) {
+          rows.insert(closure_point(numerator*x, 2, representation));
+        }
+        rows.insert(point(numerator*x, 2, representation));
+        if (order == 1) {
+          rows.insert(closure_point(numerator*x, 2, representation));
+        }
+      }
+      if (order == 2) {
+        // Exercise a final unpaired row as well as the adjacent-pair history.
+        rows.insert(closure_point(x, 3, representation));
+      }
+      rows.set_space_dimension(2);
+      std::ostringstream entry;
+      rows.ascii_dump(entry);
+      NNC_Polyhedron expected(2);
+      expected.add_constraint(x >= -1);
+      expected.add_constraint(2*x < 3);
+      expected.add_constraint(y == 0);
+      NNC_Polyhedron closed(2);
+      closed.add_constraint(x >= -1);
+      closed.add_constraint(2*x <= 3);
+      closed.add_constraint(y == 0);
+      for (unsigned history = 0; history != 4; ++history) {
+        NNC_Polyhedron actual(2, EMPTY);
+        if (history == 0) {
+          actual = NNC_Polyhedron(rows);
+        } else if (history == 1) {
+          Generator_System recycled(rows);
+          actual.add_recycled_generators(recycled);
+        } else {
+          actual.add_generator(point());
+          if (history == 3) {
+            actual.minimized_constraints();
+            actual.minimized_generators();
+          }
+          actual.add_generators(rows);
+        }
+        // Close before any query can integrate the pending-generator suffix.
+        NNC_Polyhedron closure(actual);
+        actual.topological_closure_assign();
+        if (!actual.OK(true) || actual != closed || closure != expected) {
+          return false;
+        }
+        actual.topological_closure_assign();
+        if (actual != closed) {
+          return false;
+        }
+      }
+      std::ostringstream after;
+      rows.ascii_dump(after);
+      if (entry.str() != after.str()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(matching_companions_preserve_fractional_boundary_support);
   DO_TEST(add_nnc_boundary_points_to_open_square);
   DO_TEST(nnc_singleton_keeps_ambient_dimension);
   DO_TEST(import_closed_nnc_quadrant_generators);

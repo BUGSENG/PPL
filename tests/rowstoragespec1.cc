@@ -1039,9 +1039,61 @@ bool dense_sparse_equal_extent_combinations() {
   return true;
 }
 
+/*! Checks amortized growth without losing values or retaining removed ones.
+    @verifies PPL-SPEC-000286 Checks bounded spare capacity, few backing
+   replacements, reserved-pointer stability and exact capacity requests.
+*/
+bool
+dense_growth_amortizes_repeated_expansion() {
+  const auto backing_capacity = [](const Dense_Row& value) {
+    auto bytes = value.external_memory_in_bytes();
+    for (dimension_type i = 0; i != value.size(); ++i) {
+      bytes -= external_memory_in_bytes(value[i]);
+    }
+    return bytes / sizeof(Coefficient);
+  };
+  Dense_Row row;
+  Values expected;
+  unsigned replacements = 0;
+  for (dimension_type size = 1; size <= 1025; ++size) {
+    const auto old_capacity = backing_capacity(row);
+    const Coefficient* const old_address = row.size() ? &row[0] : nullptr;
+    row.resize(size);
+    const auto capacity = backing_capacity(row);
+    expected.push_back(0);
+    if (!matches(row, expected) || capacity < size
+        || capacity > size + size/2
+        || (size <= old_capacity && &row[0] != old_address)) {
+      return false;
+    }
+    replacements += capacity != old_capacity;
+    expected.back() = static_cast<long>(size % 7) - 3;
+    row[size - 1] = expected.back();
+  }
+  // A linear number of allocations would defeat the purpose of spare storage.
+  if (replacements >= 32 || !matches(Dense_Row(row), expected)) {
+    return false;
+  }
+  const auto retained_capacity = backing_capacity(row);
+  row.shrink(0);
+  row.resize(17);
+  if (!matches(row, Values(17))
+      || backing_capacity(row) != retained_capacity) {
+    return false;
+  }
+  row.resize(17, 17);
+  if (row.external_memory_in_bytes() != 17 * sizeof(Coefficient)) {
+    return false;
+  }
+  row.resize(4097);
+  return matches(row, Values(4097))
+    && row.external_memory_in_bytes() == 4097 * sizeof(Coefficient);
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(dense_growth_amortizes_repeated_expansion);
 DO_TEST(bulk_coordinate_removal_matches_vector_erasure);
 DO_TEST(zero_construction_and_extent);
 DO_TEST(copies_assignments_and_row_swaps);

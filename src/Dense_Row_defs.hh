@@ -150,7 +150,8 @@ public:
   void m_swap(Dense_Row& y) noexcept;
 
   /*! \brief
-    Resizes the row to \p new_size.
+    Resizes the row to \p new_size, growing backing storage geometrically
+    when necessary. The explicit-capacity overload requests exact storage.
 
     @satisfies PPL-SPEC-000286
   */

@@ -313,7 +313,13 @@ STATEMENT: >>>
 Resizing shall retain the common prefix, discard removed coefficients and
 initialize newly introduced coefficients to zero. Removed values shall not
 reappear after regrowth. ``resize(n)`` shall retain current capacity when
-sufficient, otherwise grow it to ``n``. ``resize(n,c)`` shall require admitted
+sufficient. Otherwise, with prior capacity ``c`` and maximum capacity ``M``,
+it shall grow capacity to ``max(n, min(M, c + floor(c/2)))``, evaluating
+the sum without overflow. Thus construction from zero capacity and large
+one-shot expansions shall allocate the requested extent; repeated small
+growth shall reserve fewer than half as many spare slots as the requested
+extent at each reallocation. Retaining capacity after shrinking or an
+explicit reservation shall remain permitted. ``resize(n,c)`` shall require admitted
 ``n <= c`` and set capacity exactly ``c``; zero capacity shall release backing
 storage. ``shrink(n)`` shall require ``n <= size()`` and retain capacity.
 ``expand_within_capacity(n)`` shall require ``size() <= n <= capacity`` and
@@ -329,10 +335,10 @@ INTERFACE: >>>
    void Dense_Row::expand_within_capacity(dimension_type n);
 <<<
 RATIONALE: >>>
-Logical growth, logical removal and backing-capacity changes have different effects on storage ownership.
+Logical growth, logical removal and backing-capacity changes have different effects on storage ownership. Geometric growth amortizes repeated small expansions while bounding spare coefficient storage; explicit-capacity requests retain exact control.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check all size/capacity relations, empty reserved rows, prefix preservation, removal/regrowth zeroes and reference stability when no storage replacement or relocation occurs.
+Check all size/capacity relations, empty reserved rows, prefix preservation, removal/regrowth zeroes and reference stability when no storage replacement or relocation occurs. Check that repeated unit growth uses logarithmically many backing replacements, capacity stays within the stated spare-storage bound, and one-shot/explicit-capacity requests remain exact. Analyze saturation of capacity arithmetic at the maximum admitted extent; exercise allocation failure before replacement.
 <<<
 SOURCE: >>>
 ``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
