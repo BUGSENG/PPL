@@ -1510,6 +1510,67 @@ disjointness_workspace_failures() {
   return true;
 }
 
+template <typename T>
+bool
+free_generator_pairs_for_type() {
+  for (dimension_type n : {2U, 4U})
+    for (unsigned pattern = 0; pattern != 6; ++pattern)
+      for (Representation rep : {DENSE, SPARSE})
+        for (unsigned kind = 0; kind != 4; ++kind)
+          for (int sign : {-1, 1}) {
+            BD_Shape<T> value(n);
+            if (pattern == 1 || pattern >= 3) value.add_constraint(Variable(0) <= 2);
+            if (pattern == 2 || pattern >= 3) value.add_constraint(Variable(0) >= -2);
+            if (pattern == 4) value.add_constraint(Variable(n - 1) == 0);
+            if (pattern == 5) value.add_constraint(Variable(n - 1) - Variable(0) <= 1);
+            Linear_Expression e(rep);
+            e.set_space_dimension(n);
+            e.set_coefficient(Variable(n - 1), sign);
+            const Generator g = kind == 0 ? point(e, 2)
+                                : kind == 1 ? closure_point(e, 2)
+                                : kind == 2 ? ray(e) : line(e);
+            bool expected = true;
+            if (pattern == 4) expected = false;
+            if (pattern == 5 && kind >= 2) expected = kind == 2 && sign < 0;
+            const auto actual = value.relation_with(g);
+            if (!value.OK() || actual != (expected ? Poly_Gen_Relation::subsumes()
+                                                  : Poly_Gen_Relation::nothing()))
+              return false;
+          }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001069 Checks unbounded coordinate pairs, one-sided and
+    finite bounds, equalities, and every generator kind without geometric conversion. */
+bool
+free_generator_pairs_preserve_subsumption() {
+  bool okay = free_generator_pairs_for_type<mpq_class>()
+           && free_generator_pairs_for_type<std::int64_t>();
+#if PPL_SUPPORTED_DOUBLE
+  okay = free_generator_pairs_for_type<double>() && okay;
+#endif
+  return okay;
+}
+
+/*! @verifies PPL-SPEC-001069 Checks zero padding of lower-dimensional
+    generators across free axes and all generator kinds. */
+bool
+short_generator_coordinates_are_zero_padded() {
+  const Variable x(0), y(1);
+  B free(3);
+  B bounded(3);
+  bounded.add_constraint(y == 0);
+  for (unsigned kind = 0; kind != 4; ++kind) {
+    const Generator g = kind == 0 ? point(x)
+                        : kind == 1 ? closure_point(x)
+                        : kind == 2 ? ray(x) : line(x);
+    if (free.relation_with(g) != Poly_Gen_Relation::subsumes()
+        || bounded.relation_with(g) != Poly_Gen_Relation::subsumes()) return false;
+  }
+  return free.relation_with(point()) == Poly_Gen_Relation::subsumes();
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -1533,4 +1594,6 @@ DO_TEST(rounded_profile_exports_and_relations);
 DO_TEST(combined_graph_disjointness);
 DO_TEST(native_combined_graph_disjointness);
 DO_TEST(disjointness_workspace_failures);
+DO_TEST(free_generator_pairs_preserve_subsumption);
+DO_TEST(short_generator_coordinates_are_zero_padded);
 END_MAIN

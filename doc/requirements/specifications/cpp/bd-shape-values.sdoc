@@ -1143,6 +1143,9 @@ Check independent rational point substitution and homogeneous ray/line
 evaluation against source inequalities. Include divisor signs/canonical
 values, relational restrictions, zero trailing coordinates, empty/zero
 dimensions and incompatible descriptors.
+Exercise pairs with two infinite bounds, either one-sided finite bound,
+two finite bounds and equalities, for all four generator kinds and both
+descriptor representations against literal substitution.
 <<<
 SOURCE: >>>
 ``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;

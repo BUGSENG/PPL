@@ -2443,6 +2443,7 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
   return Poly_Con_Relation::strictly_intersects();
 }
 
+/*! @satisfies PPL-SPEC-001069 */
 template <typename T>
 Poly_Gen_Relation
 BD_Shape<T>::relation_with(const Generator& g) const {
@@ -2477,16 +2478,18 @@ BD_Shape<T>::relation_with(const Generator& g) const {
   PPL_DIRTY_TEMP_COEFFICIENT(denom);
   PPL_DIRTY_TEMP_COEFFICIENT(product);
   // We find in `*this' all the constraints.
-  // TODO: This loop can be optimized more, if needed.
   for (dimension_type i = 0; i <= space_dim; ++i) {
     const Coefficient& g_coeff_y = ((i > g_space_dim) || (i == 0))
       ? Coefficient_zero() : g.coefficient(Variable(i-1));
     const DB_Row<N>& dbm_i = dbm[i];
     for (dimension_type j = i + 1; j <= space_dim; ++j) {
-      const Coefficient& g_coeff_x = (j > g_space_dim)
-        ? Coefficient_zero() : g.coefficient(Variable(j-1));
       const N& dbm_ij = dbm_i[j];
       const N& dbm_ji = dbm[j][i];
+      if (is_plus_infinity(dbm_ij) && is_plus_infinity(dbm_ji)) {
+        continue;
+      }
+      const Coefficient& g_coeff_x = (j > g_space_dim)
+        ? Coefficient_zero() : g.coefficient(Variable(j-1));
       if (is_additive_inverse(dbm_ji, dbm_ij)) {
         // We have one equality constraint: denom*x - denom*y = numer.
         // Compute the scalar product.

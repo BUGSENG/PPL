@@ -612,7 +612,7 @@ large_difference_chains_use_exact_congruence_values() {
   const int exponent = std::numeric_limits<Coeff>::is_bounded
     ? std::numeric_limits<Coeff>::digits - (bounded_integer ? 1 : 0) : 24;
   Coefficient k = 1;
-  k <<= exponent;
+  mul_2exp_assign(k, k, exponent);
   const Coefficient step = bounded_integer ? k : Coefficient(1);
   const Coefficient value = k+step;
   const Variable A(0), B(1), C(2);
@@ -757,8 +757,8 @@ unbounded_objectives_still_require_global_feasibility() {
   if (!(std::numeric_limits<Coeff>::is_integer
         && std::numeric_limits<Coeff>::is_bounded)) {
     Coefficient k = 1;
-    k <<= std::numeric_limits<Coeff>::is_bounded
-      ? std::numeric_limits<Coeff>::digits+1 : 25;
+    mul_2exp_assign(k, k, std::numeric_limits<Coeff>::is_bounded
+                        ? std::numeric_limits<Coeff>::digits+1 : 25);
     Constraint_System cycle;
     cycle.set_space_dimension(5);
     cycle.insert(A-D <= k);
