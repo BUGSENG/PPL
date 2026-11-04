@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <set>
 #include <sstream>
 #include <stdexcept>
+#include <string>
 
 namespace {
 
@@ -500,9 +501,18 @@ mixed_expression_accumulation_and_cancellation() {
   return true;
 }
 
+mpz_class
+integer_value(Coefficient_traits::const_reference value) {
+#ifdef PPL_GMP_INTEGERS
+  return value;
+#else
+  return mpz_class(std::to_string(value.raw_value()));
+#endif
+}
+
 // Eliminating a variable determines the remaining linear form up to a
-// nonzero scale. Cross-products check that meaning without prescribing the
-// implementation's choice of integral normalization factors.
+// nonzero scale. Exact cross-products check that meaning without prescribing
+// integral normalization factors or overflowing a bounded coefficient profile.
 bool
 has_proportional_coefficients(const Linear_Expression& actual,
                              const Expression_Coefficients& expected,
@@ -514,13 +524,14 @@ has_proportional_coefficients(const Linear_Expression& actual,
     ++pivot;
   if (pivot == dimension || actual.coefficient(Variable(pivot)) == 0)
     return false;
-  const Coefficient scale_n = actual.coefficient(Variable(pivot));
-  const Coefficient scale_d = expected[pivot];
+  const mpz_class scale_n = integer_value(actual.coefficient(Variable(pivot)));
+  const mpz_class scale_d = expected[pivot];
   for (dimension_type i = 0; i < dimension; ++i) {
-    if (actual.coefficient(Variable(i)) * scale_d != expected[i] * scale_n)
+    if (integer_value(actual.coefficient(Variable(i))) * scale_d
+        != expected[i] * scale_n)
       return false;
   }
-  return actual.inhomogeneous_term() * scale_d == constant * scale_n;
+  return integer_value(actual.inhomogeneous_term()) * scale_d == constant * scale_n;
 }
 
 bool
@@ -1047,7 +1058,7 @@ internal_exported_row_ownership() {
   Dense_Row dense(2);
   Sparse_Row sparse(11);
   dense[0] = 101;
-  sparse[10] = 202;
+  sparse[10] = -102;
   view.get_row(dense);
   view.get_row(sparse);
   if (!expression_export_has_row(dense, {11, 0, -3, 0, 6, 0, 0, 5})
@@ -1077,7 +1088,7 @@ internal_exported_row_dimensions() {
   Dense_Row dense(9);
   Sparse_Row sparse(9);
   dense[8] = 101;
-  sparse[8] = 202;
+  sparse[8] = -102;
   view.get_row(dense);
   view.get_row(sparse);
   if (!expression_export_has_row(dense, {0, 0, 0, 0})
@@ -1342,13 +1353,14 @@ adapter_copies_extend_with_zeroes(Representation rep) {
 bool
 oversized_variable_binary_operation(bool subtract) {
   const Variable small(0);
-  const Variable large(Linear_Expression::max_space_dimension());
-  // Variable can name this coordinate, but a Linear_Expression cannot hold
-  // it. Both operand orders must reject it before trying a huge allocation.
+  const dimension_type oversized_id = Linear_Expression::max_space_dimension();
+  // Reject the coordinate before trying a huge allocation, in both orders.
+  // If every Variable fits the expression dimension limit, constructing the
+  // oversized Variable itself must reject the unnameable coordinate.
   for (bool reverse : {false, true}) {
     try {
-      const Variable left = reverse ? large : small;
-      const Variable right = reverse ? small : large;
+      const Variable left(reverse ? oversized_id : small.id());
+      const Variable right(reverse ? small.id() : oversized_id);
       const Linear_Expression result = subtract ? left - right : left + right;
       (void) result;
       return false;
@@ -1356,8 +1368,7 @@ oversized_variable_binary_operation(bool subtract) {
     catch (const std::length_error&) {
     }
   }
-  return small.id() == 0
-    && large.space_dimension() == Linear_Expression::max_space_dimension() + 1;
+  return small.id() == 0;
 }
 
 bool
@@ -1365,9 +1376,13 @@ oversized_variable_accumulation_preserves_destination(Representation rep,
                                                      bool subtract) {
   const Expression_Coefficients input = {{2, 0, -3, 0, 0, 5, 0}};
   Linear_Expression destination = literal_expression(input, -9, 6, rep);
-  const Variable large(Variable::max_space_dimension() - 1);
+  const dimension_type oversized_id
+    = (rep == DENSE ? Dense_Row::max_size() : Sparse_Row::max_size()) - 1;
   for (int factor : {0, -3, 2}) {
     try {
+      // The first unsupported coordinate depends on the concrete row backend.
+      // If it cannot be named by Variable, its constructor rejects it instead.
+      const Variable large(oversized_id);
       if (subtract)
         sub_mul_assign(destination, Coefficient(factor), large);
       else
