@@ -1877,13 +1877,16 @@ PIP_Decision_Node::ascii_load(std::istream& s) {
   @satisfies PPL-SPEC-001489 */
 void
 PIP_Solution_Node::Tableau::normalize() {
+  // Cancel a positive common factor from both numerator matrices and
+  // denom together, preserving every rational tableau coefficient.
   if (denom == 1) {
     return;
   }
 
   const dimension_type num_rows = s.num_rows();
 
-  // Compute global gcd.
+  // A gcd of one cannot decrease further, so no remaining coefficient
+  // can reveal a common factor to remove.
   PPL_DIRTY_TEMP_COEFFICIENT(gcd);
   gcd = denom;
   for (dimension_type i = num_rows; i-- > 0; ) {
