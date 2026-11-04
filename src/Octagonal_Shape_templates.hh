@@ -1170,20 +1170,65 @@ Octagonal_Shape<T>::native_quarter_grid_certificate(
                                   float_ieee754_double>::value
                   && std::numeric_limits<double>::is_iec559
                   && std::numeric_limits<double>::radix == 2
-                  && std::numeric_limits<double>::digits == 53
+                  && std::numeric_limits<double>::digits
+                       == (static_cast<int>(float_ieee754_double::MANTISSA_BITS) + 1)
                   && sizeof(coefficient_type_base)
                        == sizeof(float_ieee754_quad)
                   && sizeof(double) == sizeof(float_ieee754_double)) {
       const dimension_type size = matrix.num_rows();
       std::vector<double> approximate(size);
+      // Fourfold coordinates are bounded by 2^52; differences fit 53 bits.
+      //! Maximum coordinate magnitude before quarter-grid scaling.
+      constexpr double maximum_quarter_grid_coordinate = 0x1p50;
+      //! Multiplier mapping quarter-grid coordinates to integers.
+      constexpr int quarter_grid_scale = 4;
+      //! Reciprocal of the quarter-grid multiplier.
+      constexpr double inverse_quarter_grid_scale = 1.0 / quarter_grid_scale;
+      //! Value bits in one source binary64 storage word.
+      constexpr unsigned int single_word_bits
+        = std::numeric_limits<std::uint32_t>::digits;
+      //! Value bits in one target binary128 storage word.
+      constexpr unsigned int double_word_bits
+        = std::numeric_limits<std::uint64_t>::digits;
+      //! Stored fraction bits in the source high word.
+      constexpr unsigned int source_high_fraction_bits
+        = float_ieee754_double::MANTISSA_BITS - single_word_bits;
+      //! Stored fraction bits in the target high word.
+      constexpr unsigned int target_high_fraction_bits
+        = float_ieee754_quad::MANTISSA_BITS - double_word_bits;
+      //! Zero fraction bits added when widening binary64 to binary128.
+      constexpr unsigned int fraction_padding_bits
+        = float_ieee754_quad::MANTISSA_BITS
+          - float_ieee754_double::MANTISSA_BITS;
+      //! Left shift aligning the two high-word fraction fields.
+      constexpr unsigned int high_fraction_shift
+        = target_high_fraction_bits - source_high_fraction_bits;
+      //! Source low-word bits carried into the target low word.
+      constexpr unsigned int low_fraction_carry_bits
+        = single_word_bits - high_fraction_shift;
+      //! Mask selecting every stored binary64 exponent bit.
+      constexpr std::uint32_t source_exponent_mask
+        = (std::uint32_t{1} << float_ieee754_double::EXPONENT_BITS) - 1U;
+      //! Mask selecting the source high-word fraction bits.
+      constexpr std::uint32_t source_high_fraction_mask
+        = (std::uint32_t{1} << source_high_fraction_bits) - 1U;
+      //! Mask selecting the fraction bits carried to the low word.
+      constexpr std::uint32_t low_fraction_carry_mask
+        = (std::uint32_t{1} << low_fraction_carry_bits) - 1U;
+      //! Difference between the binary128 and binary64 exponent biases.
+      constexpr int exponent_bias_adjustment
+        = float_ieee754_quad::EXPONENT_BIAS
+          - float_ieee754_double::EXPONENT_BIAS;
       for (dimension_type i = 0; i < size; i += 2) {
         const auto value = raw_value(point[i]);
         // The gate rejects unordered values and makes narrowing safe.
-        if (!(value >= -0x1p50 && value <= 0x1p50)) {
+        if (!(value >= -maximum_quarter_grid_coordinate
+              && value <= maximum_quarter_grid_coordinate)) {
           return false;
         }
         const double candidate = static_cast<double>(value);
-        approximate[i] = std::round(4 * candidate) * 0.25;
+        approximate[i] = std::round(quarter_grid_scale * candidate)
+          * inverse_quarter_grid_scale;
         approximate[i ^ 1] = -approximate[i];
       }
       for (dimension_type i = 0; i < size; ++i) {
@@ -1199,25 +1244,30 @@ Octagonal_Shape<T>::native_quarter_grid_certificate(
           std::memcpy(&difference, &difference_value, sizeof(difference));
           const std::uint32_t difference_high = difference.msp;
           const std::uint32_t difference_low = difference.lsp;
-          const std::uint32_t exponent = (difference_high >> 20) & 0x7ff;
+          const std::uint32_t exponent
+            = (difference_high >> source_high_fraction_bits)
+              & source_exponent_mask;
           std::uint64_t high = 0;
           std::uint64_t low = 0;
           if (((difference_high & ~float_ieee754_double::MSP_SGN_MASK) != 0)
               || (difference_low != 0)) {
             // Nonzero grid differences are normal, finite and >=1/4.
             // Refuse any other encoding rather than silently certify it.
-            if ((exponent == 0) || (exponent == 0x7ff)) {
+            if ((exponent == 0) || (exponent == source_exponent_mask)) {
               return false;
             }
             // Widen exactly: rebias the normal exponent, preserve all
             // 52 fraction bits and fill the remaining 60 bits with zero.
             high = (std::uint64_t(difference_high
                                  & float_ieee754_double::MSP_SGN_MASK)
-                    << 32)
-              | (std::uint64_t(exponent + 15360) << 48)
-              | (std::uint64_t(difference_high & 0xfffff) << 28)
-              | (std::uint64_t(difference_low) >> 4);
-            low = std::uint64_t(difference_low & 0xf) << 60;
+                    << single_word_bits)
+              | (std::uint64_t(exponent + exponent_bias_adjustment)
+                 << target_high_fraction_bits)
+              | (std::uint64_t(difference_high & source_high_fraction_mask)
+                 << high_fraction_shift)
+              | (std::uint64_t(difference_low) >> low_fraction_carry_bits);
+            low = std::uint64_t(difference_low & low_fraction_carry_mask)
+              << fraction_padding_bits;
           }
           // Either signed zero above is normalized to the same zero.
           const auto& bound_value = raw_value(matrix_at(i, j));
@@ -1284,10 +1334,14 @@ Octagonal_Shape<T>::native_interior_certificate() const {
       return false;
     }
   }
+  // Fourfold bounds and their differences must fit the signed 64-bit path.
+  //! Value-bit bound preserving signed 64-bit quarter-grid differences.
+  constexpr int maximum_quarter_grid_integer_digits = 60;
   if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
                 && std::numeric_limits<coefficient_type_base>::is_bounded
                 && std::numeric_limits<coefficient_type_base>::radix == 2
-                && std::numeric_limits<coefficient_type_base>::digits <= 60) {
+                && std::numeric_limits<coefficient_type_base>::digits
+                     <= maximum_quarter_grid_integer_digits) {
     // A quarter-scaled point also represents fractional integer midpoints.
     // Bounds have at most 60 binary value bits, so differences and
     // fourfold bounds fit signed 64 bits even for unsigned coefficients.
@@ -1305,7 +1359,7 @@ Octagonal_Shape<T>::native_interior_certificate() const {
         const N& bound = matrix_at(i, j);
         if (i != j && !is_plus_infinity(bound)) {
           assign_r(first, bound, ROUND_NOT_NEEDED);
-          if ((point[j] - point[i]) >= (4 * first)) {
+          if ((point[j] - point[i]) >= ((2 * 2) * first)) {
             return false;
           }
         }
@@ -1338,7 +1392,8 @@ Octagonal_Shape<T>::native_interior_certificate() const {
                                   float_ieee754_double>::value
                   && std::numeric_limits<double>::is_iec559
                   && std::numeric_limits<double>::radix == 2
-                  && std::numeric_limits<double>::digits == 53
+                  && std::numeric_limits<double>::digits
+                       == (static_cast<int>(float_ieee754_double::MANTISSA_BITS) + 1)
                   && sizeof(coefficient_type_base)
                        == sizeof(float_ieee754_quad)
                   && sizeof(double) == sizeof(float_ieee754_double)) {
@@ -4867,7 +4922,8 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
   // coefficient types retain the ordinary 64-bit hardware path.
   constexpr bool wide_word =
     !std::numeric_limits<coefficient_type_base>::is_integer
-    && std::numeric_limits<coefficient_type_base>::digits > 53
+    && std::numeric_limits<coefficient_type_base>::digits
+         > (static_cast<int>(float_ieee754_double::MANTISSA_BITS) + 1)
     && std::numeric_limits<__int128_t>::is_specialized
     && std::numeric_limits<__uint128_t>::is_specialized;
   using Word =
@@ -4940,7 +4996,8 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
       const std::size_t index = physical_offsets[i] + j;
       if constexpr (std::is_floating_point<coefficient_type_base>::value
                     && std::numeric_limits<coefficient_type_base>::radix == 2
-                    && std::numeric_limits<coefficient_type_base>::digits > 53
+                    && std::numeric_limits<coefficient_type_base>::digits
+         > (static_cast<int>(float_ieee754_double::MANTISSA_BITS) + 1)
                     && std::numeric_limits<coefficient_type_base>::digits <= 64) {
         // Native floating scalar conversion.
         /*! \brief
@@ -4972,7 +5029,10 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
           const F significand =
             std::ldexp(mantissa, std::numeric_limits<F>::digits);
           // Both operations are exact. Check the unsigned cast's open bound.
-          if (!(significand > 0 && significand < static_cast<F>(0x1p64L))) {
+          //! Exclusive upper bound for a nonnegative 64-bit significand.
+          constexpr long double uint64_exclusive_limit = 0x1p64L;
+          if (!(significand > 0
+                && significand < static_cast<F>(uint64_exclusive_limit))) {
             return false;
           }
           std::uint64_t native_magnitude =

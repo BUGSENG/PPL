@@ -49,6 +49,17 @@ struct number_struct {
 
 namespace {
 
+// Text accepts decimal digits and the 26 case-insensitive Latin letters.
+//! Radix of decimal text.
+constexpr unsigned int decimal_radix = 10;
+//! Radix of hexadecimal text.
+constexpr unsigned int hexadecimal_radix = 16;
+//! Radix supported by decimal digits and 26 Latin letters.
+constexpr unsigned int maximum_text_radix = 36;
+// One hexadecimal digit encodes four binary digits.
+//! Binary digits encoded by one hexadecimal digit.
+constexpr unsigned int bits_per_hex_digit = 4;
+
 /*! \brief
   Decodes a case-insensitive digit admitted by base.
 
@@ -58,7 +69,7 @@ namespace {
   @satisfies PPL-SPEC-000525
 */
 inline int
-get_digit(char c, unsigned int base = 10) {
+get_digit(char c, unsigned int base = decimal_radix) {
   unsigned int n{};
   switch (c) {
   case '0': n = 0; break;
@@ -164,8 +175,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
   bool empty_mantissa = true;
   long exponent_offset = 0;
   unsigned exponent_offset_scale = 1;
-  numer.base = 10;
-  numer.base_for_exponent = 10;
+  numer.base = decimal_radix;
+  numer.base_for_exponent = decimal_radix;
   numer.neg_mantissa = false;
   numer.neg_exponent = false;
   (void) numer.mantissa.erase();
@@ -235,14 +246,14 @@ parse_number_part(std::istream& is, number_struct& numer) {
     return numer.neg_mantissa ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY;
   }
   if (state != FRACTIONAL) {
-    if (get_digit(c, 10U) < 0) {
+    if (get_digit(c, decimal_radix) < 0) {
       goto unexpected_char;
     }
     char d{};
     if ((c == '0') && !is.get(d).fail()) {
       if ((d == 'x') || (d == 'X')) {
-        numer.base = 16;
-        numer.base_for_exponent = 16;
+        numer.base = hexadecimal_radix;
+        numer.base_for_exponent = hexadecimal_radix;
         state = INTEGER;
         if (!is.get(c)) {
           return V_CVT_STR_UNK;
@@ -256,7 +267,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
   do {
     switch (state) {
     case BASE:
-      if (get_digit(c, 10U) >= 0) {
+      if (get_digit(c, decimal_radix) >= 0) {
         if ((c != '0') || !numer.mantissa.empty()) {
           numer.mantissa += c;
         }
@@ -273,8 +284,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
         numer.base = 0;
         for (std::string::const_iterator
                i = numer.mantissa.begin(); i != numer.mantissa.end(); ++i) {
-          numer.base = (numer.base * 10) + static_cast<unsigned>(get_digit(*i, 10U));
-          if (numer.base > 36) {
+          numer.base = (numer.base * decimal_radix) + static_cast<unsigned>(get_digit(*i, decimal_radix));
+          if (numer.base > maximum_text_radix) {
             goto unexpected_char;
           }
         }
@@ -319,9 +330,9 @@ parse_number_part(std::istream& is, number_struct& numer) {
         goto exponent;
       }
       if ((c == 'p') || (c == 'P')) {
-        if (numer.base == 16) {
+        if (numer.base == hexadecimal_radix) {
           numer.base_for_exponent = 2;
-          exponent_offset_scale = 4;
+          exponent_offset_scale = bits_per_hex_digit;
           goto exponent;
         }
         else {
@@ -339,8 +350,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
         state = EXPONENT;
         PPL_ASSERT(numer.base >= 2);
         const long l_max = Encoded_Max;
-        max_exp_div = static_cast<unsigned long>(l_max) / 10;
-        max_exp_rem = static_cast<int>(l_max % 10);
+        max_exp_div = static_cast<unsigned long>(l_max) / decimal_radix;
+        max_exp_rem = static_cast<int>(l_max % decimal_radix);
         if (!is.get(c)) {
           return V_CVT_STR_UNK;
         }
@@ -356,14 +367,14 @@ parse_number_part(std::istream& is, number_struct& numer) {
       (void) is.unget();
       goto ok;
     case EXPONENT:
-      const int d = get_digit(c, 10U);
+      const int d = get_digit(c, decimal_radix);
       if (d >= 0) {
         empty_exponent = false;
         if ((numer.exponent > max_exp_div)
             || ((numer.exponent == max_exp_div) && (d > max_exp_rem))) {
           return V_CVT_STR_UNK;
         }
-        numer.exponent = (10 * numer.exponent) + static_cast<unsigned long>(d);
+        numer.exponent = (decimal_radix * numer.exponent) + static_cast<unsigned long>(d);
         break;
       }
       if (empty_exponent) {
@@ -565,21 +576,26 @@ std::string float_mpq_to_string(mpq_class& q) {
   const mpz_ptr n = q.get_num().get_mpz_t();
   const mpz_ptr d = q.get_den().get_mpz_t();
   const unsigned long decimals = mpz_sizeinbase(d, 2) - 1;
+  // For denominator 2^decimals, n/2^decimals = (n*5^decimals)/10^decimals.
+  // Reuse d for the multiplier; q is temporary workspace.
   if (decimals != 0) {
-    mpz_ui_pow_ui(d, 5UL, decimals);
+    mpz_ui_pow_ui(d, decimal_radix / 2UL, decimals);
     mpz_mul(n, n, d);
   }
-  size_t bufsize = mpz_sizeinbase(n, 10);
+  //! Decimal radix passed to GMP's text conversion functions.
+  constexpr int output_radix = 10;
+  size_t bufsize = mpz_sizeinbase(n, output_radix);
   if (bufsize <= decimals) {
     // Allow a sign, leading zero, decimal point and terminator.
-    bufsize = decimals + 4;
+    bufsize = decimals + 1 + 1 + 1 + 1;
   }
   else {
-    bufsize += 3;
+    // Allow a sign, decimal point and terminator.
+    bufsize += 1 + 1 + 1;
   }
   std::vector<char> buffer(bufsize);
   char* const buf = &buffer[0];
-  (void) mpz_get_str(buf, 10, n);
+  (void) mpz_get_str(buf, output_radix, n);
   if (decimals != 0) {
     // Keep the optional sign outside the magnitude's decimal placement.
     char* const digits = &buffer[(buf[0] == '-') ? size_t{1} : size_t{0}];

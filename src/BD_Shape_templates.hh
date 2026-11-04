@@ -8052,7 +8052,7 @@ BD_Shape<T>::compute_rounded_redundancy(
                     && std::numeric_limits<coefficient_type_base>::is_bounded
                     && std::numeric_limits<coefficient_type_base>::is_signed
                     && std::numeric_limits<coefficient_type_base>::digits
-                         <= 63)) {
+                         < 64)) {
     /*! \brief
       Tries an exact common dyadic scale with certified int64 range.
 
@@ -8099,7 +8099,11 @@ BD_Shape<T>::compute_rounded_redundancy(
           return false;
         }
       }
-      const int64_t limit = INT64_C(1) << 60;
+      // Inputs below 2^60 leave room for reduced costs and distance sums:
+      // the later certification uses the bound 6 * 2^60 < INT64_MAX.
+      //! Binary exponent bounding scaled edge and potential magnitudes.
+      constexpr int scaled_input_magnitude_bits = 60;
+      const int64_t limit = INT64_C(1) << scaled_input_magnitude_bits;
       for (dimension_type i = 0; i < n; ++i) {
         for (dimension_type j = 0; j < n; ++j) {
           if (is_plus_infinity(dbm[i][j]) || (dbm[i][j] == 0)) {
@@ -8108,7 +8112,7 @@ BD_Shape<T>::compute_rounded_redundancy(
           if constexpr (std::is_floating_point<coefficient_type_base>::value) {
             int exponent;
             std::frexp(dbm[i][j].raw_value(), &exponent);
-            if (exponent > (60 - shift)) {
+            if (exponent > (scaled_input_magnitude_bits - shift)) {
               return false;
             }
           }
@@ -8124,7 +8128,7 @@ BD_Shape<T>::compute_rounded_redundancy(
       PPL_DIRTY_TEMP(mpq_class, scaled);
       PPL_DIRTY_TEMP(mpz_class, limitz);
       limitz = 1;
-      limitz <<= 60;
+      limitz <<= scaled_input_magnitude_bits;
       for (dimension_type i = 0; i < n; ++i) {
         mpq_mul_2exp(scaled.get_mpq_t(), potential[i].get_mpq_t(), shift);
         if ((scaled >= limitz) || (scaled <= -limitz)) {

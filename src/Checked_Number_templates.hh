@@ -307,10 +307,12 @@ ascii_load(std::istream& s, T& t) {
     unsigned char* p = reinterpret_cast<unsigned char*>(&t);
     // Decode each nibble explicitly to accept either letter case and
     // reject invalid digits without relying on formatted extraction.
+    //! Binary digits encoded by one hexadecimal digit.
+    constexpr unsigned int bits_per_hex_digit = 4;
     for (unsigned i = 0; i < sizeof(T); ++i) {
       unsigned byte_value = 0;
       for (unsigned j = 0; j < 2; ++j) {
-        byte_value <<= 4;
+        byte_value <<= bits_per_hex_digit;
         unsigned half_byte_value;
         // Interpret single hex character.
         switch (str[(2*i) + j]) {

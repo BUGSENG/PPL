@@ -33,6 +33,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cerrno>
 #include <string>
 #include <cstring>
+#include <chrono>
 
 #ifdef PPL_TIME_WITH_SYS_TIME
 # include <sys/time.h>
@@ -88,7 +89,14 @@ namespace {
 struct sigaction previous_signal_action;
 
 // Avoid extreme kernel timer conversions by using bounded checkpoints.
-constexpr long maximum_timer_seconds = 24L * 60 * 60;
+constexpr long maximum_timer_seconds = static_cast<long>(
+  std::chrono::duration_cast<std::chrono::seconds>(std::chrono::days{1}).count());
+
+// timeval stores its subsecond part in microseconds.
+//! Microseconds in one second of timeval's fractional part.
+constexpr long microseconds_per_second = static_cast<long>(
+  std::chrono::duration_cast<std::chrono::microseconds>(
+    std::chrono::seconds{1}).count());
 
 /*!
   @satisfies PPL-SPEC-000887
@@ -104,7 +112,7 @@ template <typename Interval>
 bool
 valid_timer_interval(const Interval& interval) noexcept {
   if ((interval.tv_sec < 0)
-      || (interval.tv_usec < 0) || (interval.tv_usec >= 1000000)) {
+      || (interval.tv_usec < 0) || (interval.tv_usec >= microseconds_per_second)) {
     return false;
   }
   if constexpr (std::numeric_limits<decltype(interval.tv_sec)>::digits
