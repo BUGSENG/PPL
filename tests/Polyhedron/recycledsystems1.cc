@@ -46,6 +46,8 @@ bool
 recycle_generators(Generator_Family family) {
   const Variable A(0), B(1), C(2);
   Domain expected(3);
+  // Keep the fractional offsets and non-axis-aligned directions small enough
+  // for the double-description comparison in the checked-int8 profile.
   if (family == CLOSED_TRIANGLE) {
     expected.add_constraint(A >= 0);
     expected.add_constraint(B >= 0);
@@ -55,11 +57,11 @@ recycle_generators(Generator_Family family) {
     expected.add_constraint(2 * A >= 1);
     expected.add_constraint(2 * A <= 7);
     expected.add_constraint(3 * B == -1);
-    expected.add_constraint(5 * C == 2);
+    expected.add_constraint(3 * C == 1);
   } else if (family == CLOSED_RAY || family == AFFINE_LINE) {
-    // (A,B,C)=(1/2,-1/3,2/5)+lambda*(2,1,0).
+    // (A,B,C)=(1/2,-1/3,1/3)+lambda*(2,1,0).
     expected.add_constraint(6 * A - 12 * B == 7);
-    expected.add_constraint(5 * C == 2);
+    expected.add_constraint(3 * C == 1);
     if (family == CLOSED_RAY) {
       expected.add_constraint(3 * B >= -1);
     }
@@ -83,10 +85,10 @@ recycle_generators(Generator_Family family) {
         input.insert(point(2 * A + 3 * C));
         input.insert(point(2 * B + 3 * C));
       } else if (family == RATIONAL_SEGMENT) {
-        input.insert(point(15 * A - 10 * B + 12 * C, 30));
-        input.insert(point(105 * A - 10 * B + 12 * C, 30));
+        input.insert(point(3 * A - 2 * B + 2 * C, 6));
+        input.insert(point(21 * A - 2 * B + 2 * C, 6));
       } else if (family == CLOSED_RAY || family == AFFINE_LINE) {
-        input.insert(point(15 * A - 10 * B + 12 * C, 30));
+        input.insert(point(3 * A - 2 * B + 2 * C, 6));
         if (family == CLOSED_RAY) {
           input.insert(ray(2 * A + B));
         } else {
