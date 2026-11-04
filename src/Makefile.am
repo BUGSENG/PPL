@@ -597,16 +597,16 @@ ppl.hh:	$(top_builddir)/ppl-config.h $(top_builddir)/src/version.hh ppl_header.h
 		-I $(top_builddir) -I $(top_builddir)/src \
 		$(top_srcdir)/src/ppl_header.hh >$@
 
-BUGS.hh: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/BUGS
+BUGS.hh: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/BUGS.md
 	@echo "#ifndef PPL_BUGS_hh" >$@
 	@echo "#define PPL_BUGS_hh 1" >>$@
 	$(top_builddir)/utils/text2cxxarray --name=BUGS_array --decl-only \
-		$(top_srcdir)/BUGS >>$@
+		$(top_srcdir)/BUGS.md >>$@
 	@echo "#endif // !defined(PPL_BUGS_hh)" >>$@
-BUGS.cc: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/BUGS BUGS.hh
+BUGS.cc: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/BUGS.md BUGS.hh
 	@echo "#include \"BUGS.hh\"" >$@
 	$(top_builddir)/utils/text2cxxarray --name=BUGS_array \
-		$(top_srcdir)/BUGS >>$@
+		$(top_srcdir)/BUGS.md >>$@
 
 COPYING.hh: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/COPYING
 	@echo "#ifndef PPL_COPYING_hh" >$@
@@ -619,16 +619,16 @@ COPYING.cc: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/COPYING COPYING.hh
 	$(top_builddir)/utils/text2cxxarray --name=COPYING_array \
 		$(top_srcdir)/COPYING >>$@
 
-CREDITS.hh: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/CREDITS
+CREDITS.hh: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/CREDITS.md
 	@echo "#ifndef PPL_CREDITS_hh" >$@
 	@echo "#define PPL_CREDITS_hh 1" >>$@
 	$(top_builddir)/utils/text2cxxarray --name=CREDITS_array --decl-only \
-		$(top_srcdir)/CREDITS >>$@
+		$(top_srcdir)/CREDITS.md >>$@
 	@echo "#endif // !defined(PPL_CREDITS_hh)" >>$@
-CREDITS.cc: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/CREDITS CREDITS.hh
+CREDITS.cc: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/CREDITS.md CREDITS.hh
 	@echo "#include \"CREDITS.hh\"" >$@
 	$(top_builddir)/utils/text2cxxarray --name=CREDITS_array \
-		$(top_srcdir)/CREDITS >>$@
+		$(top_srcdir)/CREDITS.md >>$@
 
 else !HAVE_PERL
 

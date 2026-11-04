@@ -32,7 +32,7 @@ namespace Parma_Polyhedra_Library {
 // old values; reconstruct them or release their storage without destruction.
 // Stock GMP retains the existing byte transfers.  Their C++ object-lifetime
 // assumptions pose a potential portability risk; no resulting incorrect
-// behavior has been reproduced.  See README.gmp-relocation.  Bounded
+// behavior has been reproduced.  See README.gmp-relocation.md.  Bounded
 // coefficients retain their existing representation transfers as well.
 
 #if defined(__GNUC__) && !defined(__clang__) \

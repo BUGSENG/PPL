@@ -17,10 +17,10 @@ case $INSTALL_MANUALS:$configured_install:$configured_installdirs:$configured_un
   *) echo 'Configured manual-install policy is inconsistent' >&2; exit 1 ;;
 esac
 mkdir -p "$work/source/doc" "$work/archive/manual-html/ocamldoc"
-for name in BUGS COPYING CREDITS ChangeLog NEWS README README.configure README.packaging TODO; do
+for name in BUGS.md COPYING CREDITS.md ChangeLog NEWS.md README.md README.configure.md README.packaging.md TODO.md; do
   printf '%s\n' "$name notice" >"$work/source/$name"
 done
-for name in agpl.txt gpl.txt fdl.txt README.doc; do
+for name in agpl.txt gpl.txt fdl.txt README.doc.md; do
   printf '%s\n' "$name notice" >"$work/source/doc/$name"
 done
 printf '<html>API</html>\n' >"$work/archive/manual-html/index.html"
@@ -63,7 +63,9 @@ for scenario in enabled disabled explicit absent; do
     if test "$scenario" = explicit; then
       run_make install-html install-pdf install-ps
     fi
-    for name in BUGS COPYING CREDITS ChangeLog NEWS README README.configure README.packaging TODO agpl.txt gpl.txt fdl.txt README.doc; do
+    for name in BUGS.md COPYING CREDITS.md ChangeLog NEWS.md README.md \
+        README.configure.md README.packaging.md TODO.md agpl.txt gpl.txt \
+        fdl.txt README.doc.md; do
       test -f "$stage/share/doc/ppl/$name"
     done
     if test "$scenario" = enabled || test "$scenario" = explicit; then

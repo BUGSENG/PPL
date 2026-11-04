@@ -1878,6 +1878,8 @@ public:
   /*! \brief
     Assigns to \p *this the result of computing the
     \ref H79_widening "H79-widening" between \p *this and \p y.
+    See \ref BD_H79_Standard_Widening for the direct construction and
+    its arithmetic and convergence conditions.
 
     \param y
     A BDS that <EM>must</EM> be contained in \p *this.

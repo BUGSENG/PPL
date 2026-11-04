@@ -167,7 +167,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ08SCP | Whole work (background on the library's numerical abstractions and design).
 <<<
 SOURCE: >>>
-doc/definitions.dox: PPL_CXX_interface; interfaces/Makefile.am; interfaces/C/C_interface.dox; interfaces/Java/README.java; interfaces/OCaml/OCaml_interface.dox; interfaces/Prolog/Prolog_interface.dox.
+doc/definitions.dox: PPL_CXX_interface; interfaces/Makefile.am; interfaces/C/C_interface.dox; interfaces/Java/README.java.md; interfaces/OCaml/OCaml_interface.dox; interfaces/Prolog/Prolog_interface.dox.
 <<<
 
 [HLR]
@@ -236,7 +236,7 @@ BIBLIOGRAPHY: >>>
 BagnaraHZ08SCP | Whole work (background on the library's numerical abstractions and design).
 <<<
 SOURCE: >>>
-configure.ac; README; INSTALL; src/ppl-config.cc.in; demos/ppl_lcdd; demos/ppl_lpsol; demos/ppl_pips.
+configure.ac; README.md; INSTALL; src/ppl-config.cc.in; demos/ppl_lcdd; demos/ppl_lpsol; demos/ppl_pips.
 <<<
 
 [HLR]

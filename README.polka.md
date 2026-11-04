@@ -1,12 +1,11 @@
-Standalone Polka development comparison
-=====================================
+# Standalone Polka development comparison
 
-polka_lcdd is an optional development tool for comparing the relative
+polka\_lcdd is an optional development tool for comparing the relative
 efficiency of PPL's closed rational H/V conversions. It is single-threaded,
 disabled by default, and not installed. libppl and ordinary PPL programs do
 not acquire a Polka, APRON or OCaml dependency.
 
-The tested source is the standalone Polka core distributed in Lutin 2.71.15:
+Use the standalone Polka core distributed in Lutin 2.71.15:
   https://www-verimag.imag.fr/DIST-TOOLS/SYNCHRONE/pool/lutin.v2.71.15.tgz
   SHA256 479aa7d8a10735afaaf9a7b5794bd2df4047f5829c32a6e0388591d7a7debe4d
 The OPAM package metadata is:
@@ -14,17 +13,18 @@ The OPAM package metadata is:
 
 This identifies the packaging version, not a newly released numerical core.
 The historical standalone NewPolka 2.1.0c documentation describes this API
-family, but that release archive has not been validated here. APRON's modern
+family. APRON's modern
 NewPolka interface is a different API and is not used by this tool.
 
-Building the external dependency
--------------------------------
+## Building the external dependency
 
 Download the pinned archive separately, then run from the PPL source tree:
 
-  sh devtools/build-standalone-polka \
-    /path/to/lutin.v2.71.15.tgz /new/private/build-directory \
-    /private/polka-prefix /path/to/gmp-prefix
+```
+sh devtools/build-standalone-polka \
+  /path/to/lutin.v2.71.15.tgz /new/private/build-directory \
+  /private/polka-prefix /path/to/gmp-prefix
+```
 
 The helper verifies the archive hash, applies its sibling source patch and
 compiles only the eight C/GMP numerical modules. It does not fetch sources
@@ -35,20 +35,19 @@ enabled. Use matching architecture and ABI flags for the dependency and PPL.
 The upstream Lutin license is retained in the private prefix.
 
 Configure PPL with --with-polka=/private/polka-prefix and build normally.
---with-polka alone searches the compiler's usual paths. POLKA_CPPFLAGS and
-POLKA_LIBS override the defaults, for example for a different library
-directory. A native configure conversion verifies that polka_integer is 3
+--with-polka alone searches the compiler's usual paths. POLKA\_CPPFLAGS and
+POLKA\_LIBS override the defaults, for example for a different library
+directory. A native configure conversion verifies that polka\_integer is 3
 (the GMP variant) and that the required API works. Fixed-width numerical
 variants are unsuitable for this adapter. The C header's enum Boolean type
 is retained under renamed identifiers; substituting C++ bool would change
 the ABI. All optional detection and tests are skipped by --without-polka.
 
-Conversions, failures and limits
--------------------------------
+## Conversions, failures and limits
 
 Both directions use exact GMP arithmetic and non-strict rational polyhedra.
-The input format is the same H/V format as ppl_lcdd. Explicit row counts
-are required; ***** counts are rejected. Empty H input means universe;
+The input format is the same H/V format as ppl\_lcdd. Explicit row counts
+are required; \*\*\*\*\* counts are rejected. Empty H input means universe;
 empty V input means empty. Nonempty ray/line-only V input includes the
 origin. Ray/line markers are zero; point markers are one, independently of
 their common rational denominator. Empty H output uses a contradiction.
@@ -57,9 +56,11 @@ The legacy core uses fixed conversion workspaces. The normal executable
 retains the historical 25,000-row default; it is not an unbounded solver.
 On platforms supporting long options, select a different capacity with:
 
-  polka_lcdd --polka-max-rows=50000 problem.ine
+```
+polka_lcdd --polka-max-rows=50000 problem.ine
+```
 
-This option belongs only to polka_lcdd. It accepts a positive decimal integer
+This option belongs only to polka\_lcdd. It accepts a positive decimal integer
 (leading zeros are allowed), and the last valid occurrence takes effect.
 Each occurrence is validated, so a later valid value does not override an
 earlier invalid one. The capacity is fixed before library initialization;
@@ -70,8 +71,8 @@ two homogeneous columns, must fit. There is no in-process workspace growth.
 Unsafe capacities are rejected before opening input or output. Counts,
 dimension-dependent products and allocation byte sizes are checked before
 entering the library. The saturation table's signed-int product is checked
-too: on the tested platforms it needs 2*N*ceil(N/16) bytes, and N=185361
-already overflows the library's integer element count. A 64-bit host does
+too: for 16-bit saturation words it needs 2\*N\*ceil(N/16) bytes, and N=185361
+overflows a signed 32-bit element count. A 64-bit host does
 not remove that limit. Even a value passing these checks can exhaust memory;
 the old library does not provide general allocation-failure recovery.
 
@@ -97,16 +98,15 @@ default. The tests also trigger genuine Chernikova exhaustion on a cube and
 check its known answer with sufficient capacity. Neither executable is
 installed.
 
-Timing comparisons
-------------------
+## Timing comparisons
 
 Use -t to print one user-CPU conversion time on stderr. Input parsing,
 rational denominator clearing, matrix assembly, library initialization,
 output serialization and cleanup are outside the clock. Raw H constraints
 (including homogeneous positivity) or V generators are attached lazily.
-The timed poly_minimize call includes sorting, the dual conversion and
+The timed poly\_minimize call includes sorting, the dual conversion and
 representation minimization; input is not pre-sorted through a hidden
-universe/constraint merge. This corresponds to ppl_lcdd's timed request
+universe/constraint merge. This corresponds to ppl\_lcdd's timed request
 for its minimized dual representation. It is a conversion comparison,
 not an end-to-end input/output benchmark or a common algorithm primitive.
 

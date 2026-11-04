@@ -172,7 +172,7 @@ namespace Parma_Polyhedra_Library {
   Objects of type Coefficient are used to implement the integral valued
   coefficients occurring in linear expressions, constraints, generators,
   intervals, bounding boxes and so on.  Depending on the chosen
-  configuration options (see file <CODE>README.configure</CODE>),
+  configuration options (see file <CODE>README.configure.md</CODE>),
   a Coefficient may actually be:
     - The GMP_Integer type, which in turn is an alias for the
       <CODE>mpz_class</CODE> type implemented by the C++ interface

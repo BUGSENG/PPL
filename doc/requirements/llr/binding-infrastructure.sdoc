@@ -16,7 +16,7 @@ The binding-generation infrastructure shall restrict numerical-domain instantiat
 <<<
 RATIONALE: Non-template language interfaces require a finite selected set of numerical abstractions, independently of the facilities available to C++ clients.
 VERIFICATION_CRITERIA: Generated interfaces for a restricted selection contain the selected domain families and omit unselected ones; a selection without numerical-domain instantiations retains basic interface facilities; the C++ template interface is not restricted by this selection.
-SOURCE: README.configure, Configuring the Language Interfaces; configure.ac, available and selected interface instantiations; interfaces/ppl_interface_generator_common.m4; interfaces/Makefile.am.
+SOURCE: README.configure.md, Configuring the Language Interfaces; configure.ac, available and selected interface instantiations; interfaces/ppl_interface_generator_common.m4; interfaces/Makefile.am.
 COMMENT: >>>
 Verification covers selected instantiation inputs and the generated facility set. Generated-interface comparisons and configuration inspection verify inclusion and exclusion. Direct review records the exercised selections. Non-C++ interfaces need not expose every operation available to C++ clients; shared result semantics are governed by [LINK: PPL-LLR-000214].
 <<<
@@ -39,7 +39,7 @@ RATIONALE: A language interface must not silently change the numerical abstracti
 VERIFICATION_CRITERIA: >>>
 Compare equivalent representable inputs and operation parameters across the selected interfaces for every exposed facility family, including domains, descriptors, optimization solvers and ranking analysis where provided. Check equal mathematical values or represented sets where exactness is promised, valid witnesses where witness selection is not unique, and the declared soundness or inconclusiveness relation otherwise. Review operation-parameter forwarding and supported-facility exclusions.
 <<<
-SOURCE: README.configure, Configuring the Language Interfaces; interfaces/ppl_interface_generator_common.m4; interfaces/C/ppl_interface_generator_c_cc_code.m4; interfaces/Java/jni/ppl_interface_generator_java_classes_cc_code.m4; interfaces/OCaml/ppl_interface_generator_ocaml_cc_code.m4; interfaces/Prolog/ppl_interface_generator_prolog_cc_code.m4.
+SOURCE: README.configure.md, Configuring the Language Interfaces; interfaces/ppl_interface_generator_common.m4; interfaces/C/ppl_interface_generator_c_cc_code.m4; interfaces/Java/jni/ppl_interface_generator_java_classes_cc_code.m4; interfaces/OCaml/ppl_interface_generator_ocaml_cc_code.m4; interfaces/Prolog/ppl_interface_generator_prolog_cc_code.m4.
 COMMENT: >>>
 Verification covers conversion and forwarding contracts across every facility actually exposed by each selected binding. Cross-interface mathematical checks and native-wrapper inspection verify exact results, permitted witnesses, approximation guarantees and inconclusive outcomes. Textual formatting, host object identity and representation order need not match. [LINK: PPL-LLR-000213] and [LINK: PPL-LLR-000215] own selection and generation dependencies; unavailable facilities are outside this scope.
 <<<
@@ -60,7 +60,7 @@ The binding configuration and generation process shall enforce the type dependen
 <<<
 RATIONALE: A generated operation cannot be usable if its parameter or result type is absent from the interface.
 VERIFICATION_CRITERIA: Java powerset selections lacking their required disjunct class are rejected; C operations returning all affine ranking functions are generated only when their required polyhedron output type is selected; consistent selections generate usable declarations and implementations.
-SOURCE: README.configure, Java powerset and C ranking-function instantiation dependencies; configure.ac, Java disjunct dependency checks; interfaces/C/ppl_interface_generator_c_procedure_generators.m4.
+SOURCE: README.configure.md, Java powerset and C ranking-function instantiation dependencies; configure.ac, Java disjunct dependency checks; interfaces/C/ppl_interface_generator_c_procedure_generators.m4.
 COMMENT: >>>
 Verification covers binding-selection dependency checks and operation-generation rules. Selection tests and generated-output inspection verify rejection or omission according to each interface's policy. Dependency policies can differ between bindings and must not be generalized into a uniform feature set. Tool and runtime prerequisites are governed separately by [LINK: PPL-LLR-000440].
 <<<

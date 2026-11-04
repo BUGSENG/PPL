@@ -1741,6 +1741,207 @@ operators that are implemented in the library and for all the language
 interfaces.
 
 
+\subsubsection NNC_Widening_Certificates NNC polyhedra and widening certificates
+\paragraph NNC_Certificates_scope Scope
+
+This argument concerns nonempty polyhedra of a fixed ambient dimension n,
+the tokenless H79 widening with H79_Certificate or BHRZ03_Certificate, and the
+tokenless BHRZ03 widening with BHRZ03_Certificate. It extends the
+closed-polyhedron compatibility argument; it does not identify an arbitrary
+strict inclusion with certificate progress. Delayed widenings with tokens need
+the additional finite token budget. Limited extrapolations and arbitrary
+user-supplied widening callbacks are outside this argument.
+
+The statements concern exact polyhedral operations, subject to the usual
+coefficient-intermediate and resource conditions. Empty arguments are handled
+by the widening before constructing a nonempty certificate.
+
+\paragraph NNC_Certificates_1_geometric_meaning_and_finite_growth 1. Geometric meaning and finite growth
+
+Let C be the closure of a nonempty NNC polyhedron P, considered inside its
+affine hull. A strict supporting inequality removes a face of C. The excluded
+faces form a downward-closed family in the finite face lattice of C. A
+nonredundant visible constraint description has:
+
+<ul>
+<li>n-d independent affine-hull equalities, where d = dim(P);</li>
+<li>one inequality for each facet of C, strict when that facet is
+excluded;</li>
+<li>one further strict inequality for each maximal excluded face of higher
+codimension.</li>
+</ul>
+A facet inequality cannot be omitted without changing the closure. A
+maximal excluded face cannot be removed by strict inequalities excluding only
+proper subfaces, or by one excluding a larger face containing included points.
+Conversely, one supporting strict inequality per maximal excluded face
+suffices. Thus the number c of nonredundant visible constraints is geometric,
+even though the slopes chosen to exclude a higher-codimension face need not be
+unique. Strong minimization, rather than ordinary minimization of an epsilon
+representation, supplies this count. Positivity and epsilon bounds are
+implementation constraints and are not counted.
+
+In the quotient by lineality, a nonredundant NNC generator description has
+a closure vertex for each vertex of the closed quotient and one actual point
+in each minimal face whose relative interior is included. A point at an
+included vertex replaces the coincident visible closure point. Consequently
+the public point-plus-closure-point count is the closed quotient's vertex
+count plus the number of minimal included faces of positive dimension. It does
+not depend on the chosen interior points. Recession rays and lineality are
+those of C; use the same orthogonal representatives as in the closed
+certificate argument for the ray coordinate counts.
+
+Writing l for lineality dimension, p for the visible point/closure-point
+count, and r_i for the number of rays with i zero coordinates, progress is a
+strict lexicographic decrease of
+
+<pre><code>H79:    (n-d, c),
+BHRZ03: (n-d, n-l, c, p, r_0, ..., r_(n-1)).</code></pre>
+These finite tuples of natural numbers admit no infinite strict descending
+chain. The compare(Polyhedron) overload returns 1 for precisely the examined
+progress conditions, assuming the argument contains the certified polyhedron.
+The certificate-to-certificate overload is the separately documented total
+ordering used by containers; its sign is not a containment query.
+
+\paragraph NNC_Certificates_2_epsilon_preparation_and_saturation_matching 2. Epsilon preparation and saturation matching
+
+A nonempty epsilon representation has affine hull aff(P) x R: positive
+epsilon witnesses and their zero-epsilon closure points supply the extra
+direction. NNC inclusion P subseteq Q does not imply inclusion of particular
+epsilon representations.
+
+Before saturation selection, intersect the previous epsilon representation
+with the current one. This preserves P, since P subseteq Q, and makes every
+current constraint valid on the intersection E. Ordinary minimization makes
+the visible surviving inequalities facets of E. Strong minimization removes
+epsilon-redundant constraints, retaining a nonredundant visible description of
+P, and ordinary minimization then refreshes generators if necessary. Let K
+denote the resulting epsilon representation.
+
+A retained visible inequality b has a supporting face meeting epsilon = 0:
+for a strict inequality this is the excluded face of cl(P), and for a
+non-strict inequality it is its ordinary supporting face. It remains a facet
+of E after adding any auxiliary positive epsilon upper bound introduced by
+strong minimization. Indeed, interpolate a relative-interior point of that
+facet with a zero-epsilon point of the same face; the resulting points remain
+in its relative interior with arbitrarily small positive epsilon. Such a cap
+therefore cannot erase the visible facet. Let E' be E with that cap, if one
+was introduced. Then E' subseteq K and the affine hulls agree.
+
+Selection matches complete saturation rows, not just saturator counts. If a
+current constraint a matches the row of b, it is nonpositive on every
+generator of the facet b = 0 of K. This formulation includes the
+implementation's possible negative epsilon scalar products at point
+generators: a nonpositive product is recorded in the same way as zero. On the
+other hand, a is valid on E', because it was a constraint of the current
+representation. Hence a vanishes on the full facet b = 0 of E'. Two affine
+forms vanishing on that facet are proportional modulo the common affine-hull
+equalities. The factor is positive, as the matching row also has the same
+positive nonsaturators. Thus a and b encode the same visible inequality on the
+common affine hull. In particular, a selected matching row cannot have a
+negative product on a point of K; negative products are possible only for
+rejected candidates.
+
+A match to an equality row similarly supplies only an affine-hull
+consequence. Artificial positivity and epsilon-bounding rows are removed from
+the matching matrix and cannot supply visible constraints for the certificate
+count.
+
+\paragraph NNC_Certificates_3_h79_compatibility 3. H79 compatibility
+
+Let R be the result of widening P by a containing Q. It contains Q. If its
+affine dimension grows, both certificates report progress. Otherwise P and R
+have the same affine hull. By the argument in
+\ref NNC_Certificates_2_epsilon_preparation_and_saturation_matching,
+the selected constraints are, modulo
+that hull and duplicate rows, a subset of a nonredundant visible constraint
+description of P. If every constraint were retained, R would equal P.
+Therefore whenever R properly contains P, a proper subset is retained and its
+nonredundant visible constraint count is smaller. H79_Certificate reports
+progress; BHRZ03_Certificate also reports progress, since lineality cannot
+decrease under inclusion and its constraint-count comparison precedes its
+point/ray comparisons.
+
+H79_widening_assign performs the epsilon intersection before selecting
+rows. For NNC inputs this also makes the current constraints available, so the
+subsequent saturation-selection path has the preparation used above.
+
+\paragraph NNC_Certificates_4_bhrz03_compatibility 4. BHRZ03 compatibility
+
+BHRZ03 first accepts the current polyhedron only if its certificate
+progresses or the two pointsets coincide. Each successful widening heuristic
+is likewise accepted only after is_stabilizing returns true. Otherwise its
+last resort is the H79 constraint selection.
+
+The NNC last-resort path must perform the same epsilon intersection as H79,
+then ordinary minimization, before strong minimization and matching. This
+preparation is required even though both public pointsets were already known
+to be nested. The stored certificate remains valid because the intersection
+and normalization preserve P. The H79 compatibility argument in
+\ref NNC_Certificates_3_h79_compatibility therefore supplies strict progress for
+the last resort too. Combined with the finite-growth argument in
+\ref NNC_Certificates_1_geometric_meaning_and_finite_growth, this gives
+compatibility for the tokenless BHRZ03 operator.
+
+\paragraph NNC_Certificates_5_normalization_obligations 5. Normalization obligations
+
+Strong constraint minimization can invalidate generators; strong generator
+minimization can invalidate constraints. The five certificate re-minimizations
+restore coherent dual descriptions and must not be deleted just because a warm
+call often has no conversion to perform. Ordinary minimize() checks the cache
+state and returns immediately when both descriptions are already minimal. The
+saturation selector uses this guarded operation instead of an unconditional
+update_generators() conversion.
+
+Tests exercise compatibility, source pointset preservation and finite
+ascending histories across constraint/generator descriptions and pending
+redundant input. They check the implementation of this argument; a finite
+collection of passing histories is not the argument itself.
+
+\paragraph NNC_Certificates_6_a_four_dimensional_failure_without_reconciliation 6. A four-dimensional failure without reconciliation
+
+Let P be the nonnegative orthant in (x,y,z,w), excluding its origin,
+described by the four non-strict coordinate bounds and
+
+<pre><code>x + 2y + 2z + 2w &gt; 0.</code></pre>
+Let Q have y,z,w &gt;= 0 and the three distinct strict facets
+
+<pre><code>x +  y + 2z + 2w &gt; 0,
+x + 2y +  z + 2w &gt; 0,
+x + 2y + 2z +  w &gt; 0.</code></pre>
+P is properly contained in Q. P has five nonredundant visible constraints;
+Q has six. The old strict epsilon facet has point saturators at the positive
+x-axis point and the half-unit points on the other three axes. Without first
+intersecting the epsilon representations, each new strict row has nonpositive
+products at all four points, including a negative product at one half-unit
+point, and positive products at the same rays as the old row. All three rows
+can therefore match the one old strict row. The alleged H79 last resort is
+then Q itself and the BHRZ03 certificate does not progress. No heuristic can
+repair this while both enclosing Q and being strictly more precise than that
+last resort.
+
+Epsilon reconciliation before strong minimization prevents this match. The
+regression checks containment, certificate progress, preserved source
+pointsets and retained strict bounds across different representation
+histories.
+
+\paragraph NNC_Certificates_references References
+
+R. Bagnara, P. M. Hill, E. Ricci and E. Zaffanella, "Precise Widening
+Operators for Convex Polyhedra", Science of Computer Programming 58 (2005),
+28-56, Definition 8 and Theorem 12. The published polyhedral instance is
+closed. <a
+href="https://doi.org/10.1016/j.scico.2005.02.003">https://doi.org/10.1016/j.scico.2005.02.003</a>
+
+R. Bagnara, P. M. Hill and E. Zaffanella, "Not Necessarily Closed Convex
+Polyhedra and the Double Description Method", Formal Aspects of Computing 17
+(2005), 222-257, Section 6 (epsilon-minimal forms). <a
+href="https://doi.org/10.1007/s00165-005-0061-1">https://doi.org/10.1007/s00165-005-0061-1</a>
+
+R. Bagnara, P. M. Hill and E. Zaffanella, "Widening Operators for Powerset
+Domains", STTT 8 (2006), 449-466, Sections 2 and 7 (finite convergence
+certificates and the generic certificate-based construction). <a
+href="https://doi.org/10.1007/s10009-005-0215-8">https://doi.org/10.1007/s10009-005-0215-8</a>
+
 \subsection Widening_with_Tokens Widening with Tokens
 
 When approximating a fixpoint computation using widening operators,
@@ -2018,6 +2219,10 @@ excluding a valid predecessor in either domain.
 
 \subsection Widening_and_Extrapolation_Operators_on_WR_Shapes Widening and Extrapolation Operators on Weakly-Relational Shapes
 
+For BDSs, the default widening is the standard H79 widening described in
+\ref BD_H79_Standard_Widening. It is distinct from the BHMZ05 operator
+described below.
+
 \anchor BHMZ05_widening
 For the domains of BDSs and OSs, the library provides a variant of
 the widening operator for convex polyhedra defined in \ref CH78 "[CH78]".
@@ -2034,6 +2239,118 @@ such an extension, even though being well-defined on the domain of BDSs
 and OSs, is not provided with a convergence guarantee and is therefore an
 extrapolation operator.
 
+
+\subsubsection BD_H79_Standard_Widening Direct standard widening of bounded-difference shapes
+\paragraph BD_H79_scope Scope
+
+H79_widening_assign implements the standard polyhedral H79 widening of the
+represented entry sets Y subseteq X, followed by conversion to the requested
+bounded-difference profile. It is also the default widening_assign. It must
+remain distinct from both entrywise stable-bound filtering and the BHMZ05
+widening, which has additional affine-dimension guards.
+
+This section explains the graph implementation of PPL-SPEC-001126 and the
+exact intermediate limiting step of PPL-SPEC-001127. Their mathematical
+contracts, caller prerequisites and exception/lifetime provisions remain
+applicable.
+
+\paragraph BD_H79_saturation_faces_without_generators Saturation faces without generators
+
+Write d_Z(i,j) for the exact upper support of x_j-x_i in a nonempty shape
+Z, with x_0=0. A finite current constraint x_j-x_i &lt;= d_X(i,j) can match a
+previous constraint's saturation face only when d_X(i,j)=d_Y(i,j). If the
+inequality is strict throughout Y, its saturation pattern cannot match a
+previous equality or facet, each of which has a saturating point
+generator.
+
+The affine hull of a bounded-difference shape is generated by its
+zero-cycle equalities. Contracting each zero-equivalence class therefore
+removes exactly those equalities. When i and j lie in the same class, a stable
+current bound is tight throughout Y: its saturation face matches a previous
+equality.
+
+Otherwise the stable bound supports a relative facet of Y precisely when
+the corresponding constraint between the two class leaders is nonredundant in
+the closed quotient graph. A shortest path through a third class would force
+two independent differences tight on that face, so it would have codimension
+at least two. Conversely, without such a third class, saturating the bound
+identifies only its two endpoint classes and lowers affine dimension by one.
+The existing exact shortest-path reduction supplies these quotient facets.
+
+Selection uses the leaders' facet flag, rather than whether a particular
+original matrix entry belongs to the chosen irredundant basis. Multiple
+current constraints can match the same previous facet modulo its affine hull,
+especially when affine dimension grows. All must be retained. A stable bound
+supporting only a lower-dimensional previous face must be discarded.
+
+These are exactly the equality/facet saturation patterns selected by the
+polyhedral standard widening. Applying the test to all finite closed current
+bounds is valid: adding redundant current constraints does not change H79
+selection's represented result. This covers changing affine dimension,
+previous points and unbounded affine spaces as well as equal dimensions.
+Consequently the usual standard-widening convergence argument applies; this
+implementation does not substitute a closure-based entrywise
+extrapolation.
+
+\paragraph BD_H79_arithmetic_profiles_and_tokens Arithmetic profiles and tokens
+
+GMP integer and rational profiles have exact unbounded difference-graph
+arithmetic. Other supported profiles are embedded losslessly in a temporary
+rational matrix and closed/reduced there. Rounded native closure does not in
+general identify exact support faces. The final exact widening is converted
+outward only after the widening decision. No constraint export through the
+configured Coefficient type is needed for plain H79 widening.
+
+A positive delay-token budget leaves the represented receiver unchanged and
+is decremented only when the exact undelayed result strictly enlarges X. This
+decision precedes both outward conversion and limiting intersections.
+Fixed-dimension exact iterations therefore retain the standard widening's
+finite-stabilization behavior; rounded profiles retain the stated contract
+under its arithmetic and conversion prerequisites.
+
+\paragraph BD_H79_limited_extrapolation Limited extrapolation
+
+Each non-strict supplied constraint is selected exactly when all of entry X
+satisfies it. Native unary/difference rows use exact graph queries. General
+linear inequalities first try an exact interval-support certificate; when that
+is inconclusive, general rows use one reusable exact simplex basis. Equality
+selection checks both optimization directions. Unbounded or violated
+objectives reject the corresponding constraint. No selection is made against
+the already widened set.
+
+The exact widened matrix is intersected with all selected native rows. If
+selected general rows remain, a second reusable simplex basis projects the
+intersection's supports onto every unary and difference direction. This avoids
+constructing polyhedral generators, and preserves the influence of arbitrary
+linear limiting constraints. Conversion to the selected profile is the final
+step. Rounding individual limits before their intersection is incorrect:
+x&lt;=1/2 and y&gt;=1/2 imply x-y&lt;=0, even when integer stored bounds would
+separately round the unary limits to x&lt;=1 and y&gt;=0.
+
+With available tokens the widened result is X itself. Since all selected
+limits contain X, the limiting intersection is then an identity, but the
+undelayed widening may still consume one token. Validation of supplied
+constraint dimensions and strictness precedes every identity/empty case.
+
+\paragraph BD_H79_work_and_storage Work and storage
+
+After closure/reduction and class-leader construction, H79 selection is a
+quadratic pass over the matrix. Exact unbounded profiles use no polyhedral
+conversion. Bounded and floating profiles additionally own exact rational
+matrix copies. General limiting rows can still require substantial simplex
+work; their selection and final support projection reuse their respective
+bases. Numerical/representation prerequisites of the configured Coefficient
+also apply when these general linear programs are built and solved.
+
+\paragraph BD_H79_independent_checks Independent checks
+
+The convergence oracle filters an independently irredundant previous
+halfspace system when affine dimensions agree. For affine-dimension changes,
+it forms current supporting faces of Y by exact elimination and computes their
+dimensions by rational rank. Neither model uses graph reduction or leader
+flags. Regression cases distinguish stable redundant faces, affine offsets,
+several current facets matching one previous facet, equality faces,
+native/general fractional limits and token decisions before limiting.
 
 \subsection WR_Limited_Extrapolation Limiting Constraints on Weakly Relational Shapes
 
@@ -2085,14 +2402,15 @@ outward to \f$1\f$. Limited BHMZ05 extrapolation therefore returns
 \f$[-1,1/2]\f$, which need not satisfy the original limit
 \f$A\leq1/4\f$.
 
-The limited H79 operator for BDSs uses a different construction. It first
-converts both operands to closed polyhedra, applies polyhedral limited
-H79 extrapolation with the supplied constraints, and converts that
-result back to a BDS. Constraints outside the bounded-difference
-fragment can influence this intermediate polyhedron; they are not simply
-ignored. The final conversion may lose their facets and round numerical
-bounds outward, so the returned BDS need not satisfy every original
-limiting constraint.
+The limited H79 operator for BDSs has the semantics of polyhedral limited
+H79 extrapolation followed by conversion to a BDS. The direct graph
+construction and exact optimization described in
+\ref BD_H79_Standard_Widening compute this result without constructing
+polyhedral generators. Constraints outside the bounded-difference fragment
+can influence the intermediate intersection; they are not simply ignored.
+The final BDS abstraction may lose their facets and round numerical bounds
+outward, so the returned BDS need not satisfy every original limiting
+constraint.
 
 For the same rectangles, supplying only \f$A+2B\leq16\f$ to limited H79
 first clips the widened nonnegative quadrant to the triangle with

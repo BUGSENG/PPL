@@ -1,11 +1,9 @@
-
-Enhancements
-============
+# Enhancements
 
 These enhancements are not assigned to a release. Review each item against
 the current implementation, requirements and tests before starting work.
 
-- Make all the *affine*image() methods uniform as far as the
+- Make all the \*affine\*image() methods uniform as far as the
   specification is concerned.
 - Add the domain of bounded integers.
 - Intervals are best instantiated with checked numbers with
@@ -14,24 +12,25 @@ the current implementation, requirements and tests before starting work.
 - Review and document the guarantees and remaining restrictions of
   --enable-thread-safe; extend concurrency tests where coverage is missing.
 - Modify the Makefile.am's to extend silent mode to our own rules.
-- Follow up the downstream patch census in doc/downstream-patches.txt:
-  reproduce reported test/link failures on the affected downstream targets
-  and validate the upstream packaging fixes in downstream rebuilds.
+- Reproduce reported downstream test/link failures on the affected targets
+  and validate upstream packaging fixes in downstream rebuilds.
 - Enhance the support for systems not providing support for the IEEE
   inexact flag.
-- Ensure the tests in tests/MIP_Problem/* cover every line of
-  code in MIP_Problem.*.
+- Ensure the tests in tests/MIP\_Problem/\* cover every line of
+  code in MIP\_Problem.\*.
 - Suppose we want to sum three numbers, and suppose we do it by
 
-    add(T& to, const T& x, const T& y, const T& z) {
-      add(to, x, y);
-      add(to, to, z);
-    }
+  ```
+  add(T& to, const T& x, const T& y, const T& z) {
+    add(to, x, y);
+    add(to, to, z);
+  }
+  ```
 
   Now suppose that &to == &z, so that we compute the wrong result.
   Perform a code audit to ensure that the above situation never happens.
   In order to ensure that, ensure that the following rule (to be added
-  to STANDARDS) is always obeyed:
+  to STANDARDS.md) is always obeyed:
 
     if an argument of type T and passed by reference is changed,
     after the change no argument of type U and passed by const or
@@ -43,16 +42,16 @@ the current implementation, requirements and tests before starting work.
   to efficiently assign small integer constants (like those in
   the range [-2, 2]) that are guaranteed not to cause any
   rounding or overflow problems.
-- Consider whether or not our interface for method time_elapse_assign()
+- Consider whether or not our interface for method time\_elapse\_assign()
   is the one needed by users: in particular, see if it should take as
   an argument a generator system, instead of an abstract element.
-- Consolidate the existing `widening with tokens' implementations into
+- Consolidate the existing `widening with tokens` implementations into
   a generic implementation.
 - Implement the extrapolation operators defined in HenzingerH95
   and HenzingerPW01.
-- Implement void Polyhedron::envelope_assign(const Polyhedron& y).
+- Implement void Polyhedron::envelope\_assign(const Polyhedron& y).
 - Provide support for strict inequalities in MIP problems.
-- Pointset_Powerset and Partially_Reduced_Product domains:
+- Pointset\_Powerset and Partially\_Reduced\_Product domains:
   Improve and add to the existing methods for the powerset and product domains
   so that they can be subdomains of themselves and of each other;
   tidy the tests directories for these domains and ensure the code
@@ -71,29 +70,28 @@ the current implementation, requirements and tests before starting work.
 - Consider the addition of "constraint-only" methods (e.g., computing
   projections and upper bounds using the MIP solver).
 - In the OK() methods, instead of having all those #ifndef NDEBUG,
-  it is probably worthwhile to use a suitable defined `barf' stream
+  it is probably worthwhile to use a suitable defined `barf` stream
   that does the right thing.
 - Using C++20 concepts it is possible to define all the swap functions
   "automatically".  Consider whether it is worth doing it.
 - Provide a single, generic implementation to replace all our status
   classes.
-- Provide optimized implementations of Polyhedron::expand_space_dimension()
-  and Polyhedron::fold_space_dimensions().
+- Provide optimized implementations of Polyhedron::expand\_space\_dimension()
+  and Polyhedron::fold\_space\_dimensions().
 - Add an implementation of Minkowski addition.  Check the algorithm
   described in
 
-    K. Fukuda.
-    From the zonotope construction to the Minkowski addition
-    of convex polytopes.
-    J. Symbolic Comput., 38(4):1261-1272, 2004.
+```
+K. Fukuda.
+From the zonotope construction to the Minkowski addition
+of convex polytopes.
+J. Symbolic Comput., 38(4):1261-1272, 2004.
+```
 
-
-
-Efficiency Issues
-=================
+## Efficiency Issues
 
 - There must be a more efficient way to implement
-  bool Polyhedron::is_disjoint_from(const Polyhedron&).
+  bool Polyhedron::is\_disjoint\_from(const Polyhedron&).
 - There must be a more efficient way to compute convex differences.
-- Provide a better implementation of computing squares in MIP_Problem's
+- Provide a better implementation of computing squares in MIP\_Problem's
   steepest-edge to avoid big numbers.

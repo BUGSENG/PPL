@@ -33,7 +33,7 @@ xsb_clpq.P \
 xsb_clpq2.P \
 xsb_pl_check.P \
 ppl_interface_generator_xsb_prolog_generated_test_P.m4 \
-README.xsb
+README.xsb.md
 
 interface_generator_dependencies = \
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \

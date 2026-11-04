@@ -872,13 +872,15 @@ uninstall-ps:
 	done
 
 # Installation and uninstallation of pure text documentation.
+markdown_doc_files = README.doc.md
+
 install-txt:
 	$(MKDIR_P) "$(DESTDIR)$(txtdir)"
-	for file in $(srcdir)/*.txt $(srcdir)/README.doc; do \
+	for file in $(srcdir)/*.txt $(addprefix $(srcdir)/,$(markdown_doc_files)); do \
 	  $(INSTALL_DATA) "$$file" "$(DESTDIR)$(txtdir)/`basename $$file`"; \
 	done
-	for file in BUGS COPYING CREDITS ChangeLog NEWS README README.configure \
-	    README.packaging TODO ; do \
+	for file in BUGS.md COPYING CREDITS.md ChangeLog NEWS.md README.md README.configure.md \
+	    README.packaging.md TODO.md ; do \
 	  $(INSTALL_DATA) "$(srcdir)/../$$file" "$(DESTDIR)$(txtdir)/$$file"; \
 	done
 
@@ -886,9 +888,12 @@ installdirs-txt:
 	$(MKDIR_P) "$(DESTDIR)$(txtdir)"
 
 uninstall-txt:
-	rm -f "$(DESTDIR)$(txtdir)"/*.txt "$(DESTDIR)$(txtdir)/README.doc"
-	for file in BUGS COPYING CREDITS ChangeLog NEWS README README.configure \
-	    README.packaging TODO ; do \
+	rm -f "$(DESTDIR)$(txtdir)"/*.txt
+	for file in $(markdown_doc_files); do \
+	  rm -f "$(DESTDIR)$(txtdir)/$$file"; \
+	done
+	for file in BUGS.md COPYING CREDITS.md ChangeLog NEWS.md README.md README.configure.md \
+	    README.packaging.md TODO.md ; do \
 	  rm -f "$(DESTDIR)$(txtdir)/$$file"; \
 	done
 
@@ -1800,12 +1805,10 @@ SUFFIXES = .ps .ps.gz
 	pdftops $< $@
 
 EXTRA_DIST= \
-bd-h79-widening.txt \
-nnc-certificate-compatibility.txt \
 $(BIBLIOGRAPHIES) \
 $(DIST_DOCS) \
 $(DOX_FILES) \
-README.doc \
+README.doc.md \
 check-reproducible \
 check-reproducible-pdf \
 check-reproducible-html \
@@ -1816,7 +1819,6 @@ run-doxygen \
 requirements-to-doxygen \
 fix-html-navigation \
 make-archive \
-downstream-patches.txt \
 bugseng_logo.pdf \
 devref-language-interface.tex \
 devref.tex \

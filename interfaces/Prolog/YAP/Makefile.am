@@ -31,7 +31,7 @@ yap_clpq.pl \
 yap_clpq2.pl \
 yap_pl_check.pl \
 yap_prolog_generated_test.pl \
-README.yap
+README.yap.md
 
 interface_generator_dependencies = \
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \

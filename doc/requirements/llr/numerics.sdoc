@@ -21,7 +21,7 @@ VERIFICATION_CRITERIA: >>>
 Compare results with independently computed arbitrary-precision integer results for zero, positive and negative operands, cancellation and representable boundary cases. Exercise every supported coefficient profile; do not interpret unchecked overflow cases as evidence for exactness.
 <<<
 SOURCE: >>>
-README.configure: section 4, Enabling the Use of Alternative Coefficient Types.
+README.configure.md: section 4, Enabling the Use of Alternative Coefficient Types.
 src/Coefficient_types.hh: coefficient profile and bounded-integer policy.
 configure.ac: coefficient selection.
 <<<
@@ -50,7 +50,7 @@ VERIFICATION_CRITERIA: >>>
 Use an independent unbounded-integer oracle to generate results immediately inside and outside both range limits. Confirm that representable results succeed and out-of-range results reach the documented failure outcome.
 <<<
 SOURCE: >>>
-README.configure: section 4, checked and unchecked coefficients.
+README.configure.md: section 4, checked and unchecked coefficients.
 src/Coefficient_types.hh: Bounded_Integer_Coefficient_Policy.
 src/Coefficient_inlines.hh: overflow handling.
 <<<

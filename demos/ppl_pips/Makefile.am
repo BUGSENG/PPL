@@ -132,7 +132,7 @@ regressions/check/negative.ll \
 regressions/check/void.ll \
 regressions/check/zero-vars.ll \
 regressions/check/zero-vars.pip \
-regressions/pips/README \
+regressions/pips/README.md \
 regressions/pips/provenance.json \
 regressions/pips/choles-bound.dat \
 regressions/pips/choles-bound.ll \

@@ -1,6 +1,6 @@
 # PPL C/C++ formatting defaults.
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
-# STANDARDS is authoritative; preserve include order and specification links.
+# STANDARDS.md is authoritative; preserve include order and specification links.
 BasedOnStyle: LLVM
 Language: Cpp
 Standard: c++20

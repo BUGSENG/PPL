@@ -30,11 +30,11 @@ site: http://bugseng.com/products/ppl/ . */
 // headers used to build PPL, including when bounded coefficients are selected.
 #if PPL_GMPXX_MPZ_RELOCATION
 #if !defined(__GMPXX_HAVE_MPZ_RELOCATION) || __GMPXX_HAVE_MPZ_RELOCATION != 2
-#error "PPL requires the relocation-enabled GMP header used to build it; see README.gmp-relocation."
+#error "PPL requires the relocation-enabled GMP header used to build it; see README.gmp-relocation.md."
 #endif
 #else
 #if defined(__GMPXX_HAVE_MPZ_RELOCATION) && (__GMPXX_HAVE_MPZ_RELOCATION != 0)
-#error "PPL was built with stock GMP; use matching headers or rebuild PPL; see README.gmp-relocation."
+#error "PPL was built with stock GMP; use matching headers or rebuild PPL; see README.gmp-relocation.md."
 #endif
 #endif
 

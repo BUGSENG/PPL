@@ -1,9 +1,8 @@
-REPORTING BUGS
-==============
+# REPORTING BUGS
 
 Report suspected PPL defects and documentation problems using GitHub Issues:
 
-  https://github.com/BUGSENG/PPL/issues
+<https://github.com/BUGSENG/PPL/issues>
 
 Before opening a new issue, search existing open and closed reports.
 If an existing report describes your problem, add any new information there.
@@ -28,20 +27,18 @@ possible.
 
 For general questions and discussion, write to:
 
-  ppl-devel@bugseng.com
+<ppl-devel@bugseng.com>
 
 Further advice is available in Simon Tatham's
 "How to Report Bugs Effectively":
 
-  https://www.chiark.greenend.org.uk/~sgtatham/bugs.html
+<https://www.chiark.greenend.org.uk/~sgtatham/bugs.html>
 
-
-ISSUE STATUS AND HISTORICAL NOTES
-================================
+## ISSUE STATUS AND HISTORICAL NOTES
 
 Consult GitHub Issues for reported problems, their affected versions,
 and their resolution status.
 
 Historical release-specific bug notes are available at:
 
-  https://support.bugseng.com/ppl/bugs/archive/
+<https://support.bugseng.com/ppl/bugs/archive/>

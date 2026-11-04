@@ -1158,7 +1158,7 @@ int main() {
   LIBS=$polka_save_LIBS
   AC_MSG_RESULT([$build_polka_lcdd])
   AS_IF([test x"$build_polka_lcdd" != xyes],
-    [AC_MSG_ERROR([Standalone GMP Polka was requested but its headers, library or numeric ABI are unusable; see README.polka and POLKA_CPPFLAGS/POLKA_LIBS, or use --without-polka])])
+    [AC_MSG_ERROR([Standalone GMP Polka was requested but its headers, library or numeric ABI are unusable; see README.polka.md and POLKA_CPPFLAGS/POLKA_LIBS, or use --without-polka])])
 ])
 AC_SUBST([POLKA_CPPFLAGS])
 AC_SUBST([POLKA_LIBS])

@@ -1,15 +1,14 @@
 Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
 See below for the copying conditions.
 
-Optional GMP integer relocation extension
-========================================
+# Optional GMP integer relocation extension
 
 PPL requires GMP 6.3.0 or later, with its C++ interface enabled.
 Both stock GMP and patched GMP are supported.  Configure automatically
 detects the optional extension; no additional PPL option is needed.
 
-Why the patch is desirable
--------------------------
+## Why the patch is desirable
 
 PPL's sparse coefficient tree and dense coefficient rows transfer integer
 objects when storage grows, shrinks or is rearranged.  The optional GMP
@@ -17,15 +16,11 @@ extension improves the portability of these transfers by making their
 object-lifetime and ownership contracts explicit.
 
 With stock GMP, the existing memcpy/memmove transfers do not explicitly
-start destination mpz_class object lifetimes.  C++ object-lifetime rules
+start destination mpz\_class object lifetimes.  C++ object-lifetime rules
 therefore present a potential portability risk, including undefined
 behavior under compiler optimizations.
 
-No incorrect numerical result, crash or optimizer miscompilation attributable
-to these transfers has been reproduced.  This change is a proactive
-portability improvement addressing that theoretical risk.  The successful
-tests do not guarantee how all compilers or future optimizations will
-treat the existing transfers.
+The patch addresses this portability risk.
 
 The patch supplies consuming relocation operations that start the required
 destination lifetimes.  They retain limb allocations and bulk transfers,
@@ -56,8 +51,7 @@ loops; unoptimized builds can retain them and incur overhead.  PPL's standard
 optimization setting uses -O2.  Performance evidence must therefore be
 interpreted with the compiler and optimization flags used for the build.
 
-Building a patched dependency
------------------------------
+## Building a patched dependency
 
 patches/gmp-6.3.0-relocation.patch targets the official GMP 6.3.0 release.
 It is a proposal, not an accepted GMP release feature.  Do not apply it to
@@ -65,20 +59,24 @@ other releases.  PPL checks later releases for the actual capability.
 The official archive is https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz,
 with SHA256:
 
-  a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898
+```
+a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898
+```
 
 Use fresh sources and a private prefix, for example:
 
-  cd gmp-6.3.0
-  patch -p1 -F0 < ../ppl/patches/gmp-6.3.0-relocation.patch
-  cd ..
-  mkdir build-gmp-6.3.0
-  cd build-gmp-6.3.0
-  ../gmp-6.3.0/configure --enable-cxx --prefix="$PWD/../gmp-relocation" \
-    CFLAGS='-O2 -g -std=c18' CXXFLAGS='-O2 -g -std=c++20'
-  make -j2
-  make -j2 check
-  make install
+```
+cd gmp-6.3.0
+patch -p1 -F0 < ../ppl/patches/gmp-6.3.0-relocation.patch
+cd ..
+mkdir build-gmp-6.3.0
+cd build-gmp-6.3.0
+../gmp-6.3.0/configure --enable-cxx --prefix="$PWD/../gmp-relocation" \
+  CFLAGS='-O2 -g -std=c18' CXXFLAGS='-O2 -g -std=c++20'
+make -j2
+make -j2 check
+make install
+```
 
 Choose compatible compilers and appropriate parallelism.  Explicit C18
 mode avoids failures of GMP 6.3.0's old configure probes with compilers
@@ -100,10 +98,9 @@ link clients through Libtool while using that uninstalled dependency.
 Use an installed private prefix with --with-gmp for ordinary compiler
 link flags.
 
-Consistency checks and their limits
-----------------------------------
+## Consistency checks and their limits
 
-The patch changes mpz_class's definition even though its layout is unchanged.
+The patch changes mpz\_class's definition even though its layout is unchanged.
 Rebuild libgmpxx, PPL and relevant C++ clients/dependencies with consistent
 headers.  Privately shadowing gmpxx.h while retaining stock C++ binaries is
 not a valid substitute for a coherent installation.
@@ -131,8 +128,7 @@ https://timsong-cpp.github.io/cppwp/n4659/basic.life
 https://timsong-cpp.github.io/cppwp/n4659/basic.types
 https://timsong-cpp.github.io/cppwp/n4659/basic.def.odr
 
-Copying conditions
-------------------
+## Copying conditions
 
 This file is free software; unlimited permission is given to copy and/or
 distribute it, with or without modifications, as long as this notice is

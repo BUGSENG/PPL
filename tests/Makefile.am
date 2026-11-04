@@ -1921,3 +1921,5 @@ TESTS += bitrowunioncount1
 check_PROGRAMS += bitrowunioncount1
 bitrowunioncount1_SOURCES = bitrowunioncount1.cc
 bitrowunioncount1_LDADD = $(fpu1_LDADD)
+
+EXTRA_DIST += README.md

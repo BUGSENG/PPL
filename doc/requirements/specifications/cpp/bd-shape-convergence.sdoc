@@ -784,7 +784,7 @@ BagnaraHRZ05SCP | Section 7, widening with tokens (PDF index 29).
 SOURCE: >>>
 ``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
 ``src/BD_Shape_templates.hh``; ``src/Polyhedron_widenings.cc``;
-``doc/bd-h79-widening.txt``;
+``doc/definitions.dox`` (user-manual section ``BD_H79_Standard_Widening``);
 ``tests/bdshapeconvergencespec1.cc``; ``tests/bdshapeconvergenceoracle.hh``;
 ``tests/bdshapeconvergencefailure1.cc``; ``tests/boxallocationfixture.hh``;
 ``tests/bdshapeoperationoracle.hh``; ``tests/bdshapeconversionoracle.hh``;
@@ -897,7 +897,7 @@ BagnaraHRZ05SCP | Section 7, widening up to a fixed finite constraint set (PDF i
 SOURCE: >>>
 ``src/BD_Shape_defs.hh``; ``src/BD_Shape_inlines.hh``;
 ``src/BD_Shape_templates.hh``; ``src/Polyhedron_widenings.cc``;
-``doc/bd-h79-widening.txt``;
+``doc/definitions.dox`` (user-manual section ``BD_H79_Standard_Widening``);
 ``tests/bdshapeconvergencespec1.cc``; ``tests/bdshapeconvergenceoracle.hh``;
 ``tests/bdshapeconvergencefailure1.cc``; ``tests/boxallocationfixture.hh``;
 ``tests/bdshapeoperationoracle.hh``; ``tests/bdshapeconversionoracle.hh``;

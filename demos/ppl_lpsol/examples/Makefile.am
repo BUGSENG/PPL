@@ -48,3 +48,5 @@ sc50a.mps \
 sc50b.mps \
 ship08l.mps \
 unboundedmin.mps
+
+EXTRA_DIST = README.md

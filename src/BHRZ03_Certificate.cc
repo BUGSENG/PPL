@@ -32,7 +32,8 @@ PPL::BHRZ03_Certificate::BHRZ03_Certificate(const Polyhedron& ph)
     num_rays_null_coord(ph.space_dimension(), dimension_type{0}) {
   // NNC statistics use the strongly minimized visible descriptions,
   // including points and unmatched closure points. See the compatibility
-  // argument in doc/nnc-certificate-compatibility.txt.
+  // argument in the user's manual (doc/definitions.dox,
+  // NNC_Widening_Certificates).
 
   // The computation of the certificate requires both the
   // constraint and the generator systems in minimal form.
@@ -122,7 +123,8 @@ PPL::BHRZ03_Certificate::compare(const Polyhedron& ph) const {
 
   // NNC statistics use the strongly minimized visible descriptions,
   // including points and unmatched closure points. See the compatibility
-  // argument in doc/nnc-certificate-compatibility.txt.
+  // argument in the user's manual (doc/definitions.dox,
+  // NNC_Widening_Certificates).
 
   // The computation of the certificate requires both the
   // constraint and the generator systems in minimal form.

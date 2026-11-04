@@ -44,3 +44,5 @@ sor1d.pip \
 square.pip
 
 dist_noinst_DATA = $(DAT_FILES) $(PIP_FILES)
+
+EXTRA_DIST = README.md

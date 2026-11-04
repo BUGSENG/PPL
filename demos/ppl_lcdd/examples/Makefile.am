@@ -132,3 +132,5 @@ trunc7.ine \
 tsp5.ine
 
 dist_noinst_DATA = $(EXT_FILES) $(INE_FILES)
+
+EXTRA_DIST = README.md

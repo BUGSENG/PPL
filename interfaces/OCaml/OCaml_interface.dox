@@ -1264,7 +1264,7 @@ Configuration checks the OCaml compiler, ocamlmklib and a compatible Zarith
 installation. <CODE>--with-zarith=DIR</CODE> selects Zarith explicitly.
 Shared builds provide loadable stubs and native plugins where supported;
 static builds retain custom-runtime linking. See
-<CODE>interfaces/OCaml/README.ocaml</CODE> for package discovery, linking,
+<CODE>interfaces/OCaml/README.ocaml.md</CODE> for package discovery, linking,
 loading and migration from the former MLGMP coefficient types.
 
 */ /* \mainpage */

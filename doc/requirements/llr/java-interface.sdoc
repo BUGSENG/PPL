@@ -37,7 +37,7 @@ The Java interface shall provide explicit initialization and finalization of the
 <<<
 RATIONALE: Loading a native library and initializing the numerical library are distinct lifecycle actions.
 VERIFICATION_CRITERIA: A Java client loads the configured native library, initializes it, performs a supported operation, finalizes it, and completes a second valid initialization and finalization sequence.
-SOURCE: interfaces/Java/README.java; interfaces/Java/parma_polyhedra_library/Parma_Polyhedra_Library.java; interfaces/Java/jni/ppl_java_common_inlines.hh, interface initialization and finalization helpers.
+SOURCE: interfaces/Java/README.java.md; interfaces/Java/parma_polyhedra_library/Parma_Polyhedra_Library.java; interfaces/Java/jni/ppl_java_common_inlines.hh, interface initialization and finalization helpers.
 COMMENT: >>>
 Verification covers Java native-library initialization, finalization and reinitialization. Lifecycle sequence tests and inspection verify release of library-level resources. Clients remain responsible for documented object-lifetime and initialization preconditions. Native object ownership is governed separately by [LINK: PPL-LLR-000436], and thread entry by [LINK: PPL-LLR-000438].
 <<<

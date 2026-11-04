@@ -262,7 +262,7 @@ static_assert(std::is_same<decltype(&mpz_class::relocate_shift_left),
 ]])], [AC_MSG_RESULT([yes])],
     [AC_MSG_RESULT([no])
      AC_MSG_ERROR([GMP advertises integer relocation revision 2 but its API is incompatible.
-See README.gmp-relocation for the supported patch and installation instructions.])])
+See README.gmp-relocation.md for the supported patch and installation instructions.])])
 else
   AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
 #include <gmpxx.h>
@@ -271,7 +271,7 @@ else
 #endif
 ]])], [],
     [AC_MSG_ERROR([The selected GMP header has an unsupported integer relocation extension.
-See README.gmp-relocation for the supported patch and installation instructions.])])
+See README.gmp-relocation.md for the supported patch and installation instructions.])])
 fi
 
 # Check the selected C++ library independently of the header.  The external
@@ -292,7 +292,7 @@ then
 extern "C" __GMP_DECLSPEC_XX void __gmpxx_mpz_relocation_v1(void);
 ]], [[__gmpxx_mpz_relocation_v1();]])],
     [AC_MSG_ERROR([The selected libgmpxx has an obsolete integer relocation extension.
-Use matching stock GMP, or rebuild with the patch in README.gmp-relocation.])],
+Use matching stock GMP, or rebuild with the patch in README.gmp-relocation.md.])],
     [])
 fi
 
@@ -300,7 +300,7 @@ if test x"$gmp_relocation_header" != x"$gmp_relocation_library"
 then
   AC_MSG_ERROR([GMP headers and libgmpxx disagree about the integer relocation extension.
 Use matching stock headers and libraries, or rebuild and select patched GMP.
-See README.gmp-relocation for installation instructions.])
+See README.gmp-relocation.md for installation instructions.])
 fi
 
 # Inline arithmetic wrappers can link through GMP's C interface even when
@@ -342,7 +342,7 @@ else
 PPL will use its existing coefficient relocation.  Its C++ object-lifetime
 assumptions pose a potential portability risk, including undefined behavior.
 No incorrect behavior attributable to these transfers has been reproduced.
-See README.gmp-relocation for the patch and installation instructions.])
+See README.gmp-relocation.md for the patch and installation instructions.])
   fi
 fi
 AC_DEFINE_UNQUOTED(PPL_GMPXX_MPZ_RELOCATION, $gmp_relocation,

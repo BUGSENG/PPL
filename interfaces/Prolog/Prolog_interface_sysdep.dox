@@ -27,7 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 The Ciao Prolog interface to the PPL is an importable Prolog module
 backed by shared libraries.  Configure with
 <CODE>--enable-interfaces=ciao_prolog</CODE> and leave shared libraries
-enabled.  See <CODE>interfaces/Prolog/Ciao/README.ciao</CODE> for build
+enabled.  See <CODE>interfaces/Prolog/Ciao/README.ciao.md</CODE> for build
 and usage instructions.
 
 The command <CODE>make install</CODE> installs the module and its native
@@ -52,7 +52,7 @@ version of the ``unstable version'' tagged
 <A HREF="ftp://ftp.inria.fr/INRIA/Projects/contraintes/gprolog/unstable/gprolog-20040608.tgz">20040608</A>
 (which unpacks to a directory called <CODE>gprolog-1.2.18</CODE>).
 The patch is contained in the
-<CODE>interfaces/Prolog/GNU/README</CODE> file of the PPL's distribution.
+<CODE>interfaces/Prolog/GNU/README.gprolog.md</CODE> file of the PPL's distribution.
 
 So that it can be used with the GNU Prolog PPL interface
 (and, for that matter, with any foreign code),

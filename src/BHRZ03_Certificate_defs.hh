@@ -38,7 +38,8 @@ site: http://bugseng.com/products/ppl/ . */
   can certify the convergence of the default tokenless BHRZ03 and H79
   widenings on closed and NNC polyhedra. The NNC case requires epsilon
   reconciliation before H79 constraint selection and strong minimization.
-  See doc/nnc-certificate-compatibility.txt in the source distribution.
+  See \ref NNC_Widening_Certificates
+  "NNC polyhedra and widening certificates" in the user's manual.
 
     @satisfies PPL-SPEC-001372
   */

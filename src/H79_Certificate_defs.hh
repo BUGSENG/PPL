@@ -39,7 +39,8 @@ site: http://bugseng.com/products/ppl/ . */
   This certificate is compatible with the default tokenless H79 widening
   on closed and NNC polyhedra. The NNC case requires epsilon-representation
   reconciliation and strong minimization of visible constraints. The argument
-  is in doc/nnc-certificate-compatibility.txt in the source distribution.
+  is given in \ref NNC_Widening_Certificates
+  "NNC polyhedra and widening certificates" in the user's manual.
 
     @satisfies PPL-SPEC-001371
   */

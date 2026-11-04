@@ -1,32 +1,34 @@
-Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+Copyright (C) 2001-2010 Roberto Bagnara \<bagnara@cs.unipr.it\>
+
 Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
 See below for the copying conditions.
 
-
-Configuration of the Parma Polyhedra Library on Solaris
-=======================================================
+# Configuration of the Parma Polyhedra Library on Solaris
 
 Historical Solaris 10 builds reported sed incompatibilities while generating
 the C and other language interfaces (issue 103):
 
-  https://www.cs.unipr.it/mantis/view.php?id=103
+<https://www.cs.unipr.it/mantis/view.php?id=103>
 
 Using GNU sed was the workaround for those reports. This is historical
 guidance, not evidence about every current Solaris release or sed version.
 For a new build, use the current C18/C++20 toolchain requirements in
-README.configure and inspect configure and generator diagnostics. If the
+[README.configure.md](README.configure.md) and inspect configure and generator diagnostics. If the
 reported sed problem occurs, select GNU sed through SED when configuring:
 
-  SED=/path/to/gsed ./configure ...
+```
+SED=/path/to/gsed ./configure ...
+```
 
 Record the Solaris, compiler and sed versions when reporting a generator
-failure. README.packaging describes explicit interface selection and installed
+failure. [README.packaging.md](README.packaging.md) describes explicit interface selection and installed
 consumer checks.
 
+---
 
---------
+Copyright (C) 2001-2010 Roberto Bagnara \<bagnara@cs.unipr.it\>
 
-Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
 Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This document describes the Parma Polyhedra Library (PPL).
@@ -35,14 +37,14 @@ Permission is granted to copy, distribute and/or modify this document
 under the terms of the GNU Free Documentation License, Version 1.2
 or any later version published by the Free Software Foundation;
 with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
-The license is included, in various formats, in the `doc' subdirectory
-of each distribution of the PPL in files named `fdl.*'.
+The license is included, in various formats, in the `doc` subdirectory
+of each distribution of the PPL in files named `fdl.*`.
 
 The PPL is free software; you can redistribute it and/or modify it
 under the terms of the GNU Affero General Public License as published by
 the Free Software Foundation; version 3 of the License only.  The license is included, in various
-formats, in the `doc' subdirectory of each distribution of the PPL in
-files named `agpl.*'.
+formats, in the `doc` subdirectory of each distribution of the PPL in
+files named `agpl.*`.
 
 The PPL is distributed in the hope that it will be useful, but WITHOUT
 ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or

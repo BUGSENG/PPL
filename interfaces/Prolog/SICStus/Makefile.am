@@ -24,7 +24,7 @@ AUTOMAKE_OPTIONS = -Wno-unsupported
 SICSTUS_CFLI_FILES = sicstus_cfli.h sicstus_cfli.ic sicstus_cfli.cc
 
 EXTRA_DIST = \
-README.sicstus \
+README.sicstus.md \
 ppl_interface_generator_sicstus_sd_cc.m4 \
 $(SICSTUS_CFLI_FILES) \
 ppl_sicstus.pl \

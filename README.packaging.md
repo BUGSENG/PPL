@@ -1,30 +1,27 @@
 Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+
 See below for the copying conditions.
 
-
-Packaging the Parma Polyhedra Library
-====================================
+# Packaging the Parma Polyhedra Library
 
 This guide covers the development version leading to PPL 1.3.  It describes
 upstream build and installation behavior; package names, dependency syntax,
 subpackage divisions and distribution policy belong in downstream recipes.
-See README.configure for the complete configuration instructions and NEWS
+See [README.configure.md](README.configure.md) for the complete configuration instructions and [NEWS.md](NEWS.md)
 for source and binary compatibility changes.
 
 The old debian/ and fedora/ recipe copies have been retired.  They targeted
 PPL 0.9 and 0.10.2, respectively, and no longer described the build layout.
-Use the canonical downstream repositories linked below.  A dated review of
-patches and recipe workarounds is in doc/downstream-patches.txt.  Reassess
-those findings against the exact upstream and downstream revisions in use.
+Use the canonical downstream repositories linked below. Review downstream
+patches and recipe workarounds against the exact upstream and downstream
+revisions in use.
 
+## 1. Source, toolchain and dependencies
 
-1. Source, toolchain and dependencies
-------------------------------------
-
-Use an upstream release archive made with `make dist' for a distribution
+Use an upstream release archive made with `make dist` for a distribution
 release.  It contains generated configure and Makefile.in files.  A Git
-checkout needs the bootstrap tools and procedure in README.configure;
-`autoreconf -fi' regenerates the Autoconf, Automake and Libtool files.
+checkout needs the bootstrap tools and procedure in [README.configure.md](README.configure.md);
+`autoreconf -fi` regenerates the Autoconf, Automake and Libtool files.
 Record the source checksum, downstream changes and build configuration.
 Do not require downloads during configuration, compilation or tests.
 
@@ -35,36 +32,36 @@ Use matching C/C++ toolchains and the distribution's normal ABI settings.
 
 GMP 6.3.0 or later, including its C++ interface, is required.  Stock GMP is
 supported.  The integer relocation extension described in
-README.gmp-relocation is optional; it is not a packaging prerequisite.
+README.gmp-relocation.md is optional; it is not a packaging prerequisite.
 GMP headers and libraries must describe the same configuration, and its
 C++ ABI must be compatible with the PPL compiler.  When cross-compiling,
 configure cannot run the GMP library-version probe; the builder must check
 the target installation.  Exception support in GMP is needed for the
-out-of-memory handling tests described in README.configure.
+out-of-memory handling tests described in [README.configure.md](README.configure.md).
 
 Foreign language bindings and demonstration programs add their own build
 and runtime dependencies.  Select them explicitly instead of letting the
 runtimes installed on the build host determine the package contents.
-Documentation regeneration uses a separate toolchain: see doc/README.doc
+Documentation regeneration uses a separate toolchain: see doc/README.doc.md
 for Doxygen, Graphviz, TeX and related requirements.  Creating documentation
-archives also requires GNU tar, selected by configure as DOC_TAR.
-StrictDoc is optional for browsable requirements; README.configure describes
+archives also requires GNU tar, selected by configure as DOC\_TAR.
+StrictDoc is optional for browsable requirements; [README.configure.md](README.configure.md) describes
 its selection.
 
-
-2. Choose the package contents explicitly
-----------------------------------------
+## 2. Choose the package contents explicitly
 
 For example, an out-of-tree build of the C++ and C libraries can use:
 
-  mkdir build
-  cd build
-  ../configure --prefix=/usr \
-    --enable-interfaces='c cxx' --enable-check=quick \
-    --disable-documentation --disable-install-manuals --without-strictdoc \
-    --disable-ppl_lpsol --disable-ppl_lcdd --disable-ppl_pips
-  make -j4
-  make check
+```
+mkdir build
+cd build
+../configure --prefix=/usr \
+  --enable-interfaces='c cxx' --enable-check=quick \
+  --disable-documentation --disable-install-manuals --without-strictdoc \
+  --disable-ppl_lpsol --disable-ppl_lcdd --disable-ppl_pips
+make -j4
+make check
+```
 
 Set CC, CXX, CPPFLAGS, CFLAGS, CXXFLAGS and LDFLAGS through the usual
 configure interface to carry distribution optimization, hardening and
@@ -75,10 +72,10 @@ than inheriting old compiler-specific workarounds from PPL 1.2 recipes.
 
 Choose --enable-shared/--disable-shared and --enable-static/--disable-static
 according to policy.  The example does not choose an assertion or thread
-safety policy; see README.configure for those independent choices.
+safety policy; see [README.configure.md](README.configure.md) for those independent choices.
 
 --enable-interfaces accepts the binding names documented by configure
---help.  For instance, add swi_prolog only when that binding is intended
+--help.  For instance, add swi\_prolog only when that binding is intended
 and its runtime is a declared dependency.  Select interface instantiations
 with --enable-instantiations when a reduced foreign API is wanted.  This
 controls generated bindings, not the domains in the C++ library.  Record
@@ -90,15 +87,15 @@ configurations affect the public ABI; do not install incompatible variants
 under the same library and header identities.  Do not assume that a local
 configuration of one binding is compatible with every other PPL package.
 
-
-3. Staging, multiarch and documentation
----------------------------------------
+## 3. Staging, multiarch and documentation
 
 Configure the final installation prefix, not the packaging staging path:
 
-  make DESTDIR="$stage" install
+```
+make DESTDIR="$stage" install
+```
 
-Here $stage is an absolute directory owned by the package build.  Choose
+Here `$stage` is an absolute directory owned by the package build.  Choose
 the final prefix for the target platform; /usr in the example is a Linux
 distribution convention, whereas macOS packages normally use another prefix.
 Use --libdir and --includedir for the distribution's library and header layout,
@@ -106,7 +103,7 @@ for example a target triplet directory.  DESTDIR is prepended at install
 time and must not be embedded in installed runtime paths or discovery data.
 Check the resulting file manifest before splitting packages.
 
-The generated public headers ppl.hh and ppl_c.h contain configuration and
+The generated public headers ppl.hh and ppl\_c.h contain configuration and
 architecture-dependent definitions.  Do not assume that headers from two
 architectures or coefficient configurations are byte-identical.  A
 multiarch include directory, or a downstream-maintained dispatch header,
@@ -130,7 +127,7 @@ manuals are installed even if generation is disabled; absent manuals are
 skipped in that case.  Explicit make install-html/install-pdf/install-ps
 remain available for a separate documentation package.
 
-For reproducible documentation, export a fixed SOURCE_DATE_EPOCH (the source
+For reproducible documentation, export a fixed SOURCE\_DATE\_EPOCH (the source
 or release timestamp, in seconds since the Unix epoch) before regenerating
 manuals.  Use the same tool/font versions and build configuration.  Doxygen
 timestamps are disabled; TeX uses the epoch for its title and PDF dates,
@@ -138,15 +135,13 @@ and the manual style omits PDF illustration source-path metadata.
 Doxygen uses fixed relative input roots to stabilize directory-page names.
 Documentation tar archives have sorted entries, numeric owner/group zero,
 normalized permissions, no atime/ctime or process-dependent PAX names, and
-mtime set to SOURCE_DATE_EPOCH (zero when unset).  Gzip omits input names
-and timestamps.  DOC_TAR selects the GNU tar executable; configure searches
+mtime set to SOURCE\_DATE\_EPOCH (zero when unset).  Gzip omits input names
+and timestamps.  DOC\_TAR selects the GNU tar executable; configure searches
 for gtar and tar with the required features.  Compare independently built
 artifacts; existing prebuilt manuals must have been generated consistently.
-See doc/README.doc for commands and the documentation regression check.
+See doc/README.doc.md for commands and the documentation regression check.
 
-
-4. Test the build and the installed interface
---------------------------------------------
+## 4. Test the build and the installed interface
 
 --enable-check=quick selects a reduced set of numeric instantiations in the
 C++ regression suites.  --enable-check=thorough selects the broader set.
@@ -157,15 +152,17 @@ test results.  Measure current runtimes instead of relying on historical
 comments in PPL 1.2 recipes.
 
 Run make check for the selected configuration and enforce its exit status.
-Keep test-suite.log and failed-test logs.  A blanket `make check || true'
+Keep test-suite.log and failed-test logs.  A blanket `make check || true`
 hides regressions.  Report any target-specific omission with its exact test,
 configuration, failure and tracking issue; several downstream omissions
 still need reproduction against the current tree.
 
 Upstream provides native staged-consumer tests:
 
-  make DESTDIR="$stage" install
-  make DESTDIR="$stage" installcheck
+```
+make DESTDIR="$stage" install
+make DESTDIR="$stage" installcheck
+```
 
 These compile and run external C++ clients against the staged public header
 and library when cxx is selected, including manual-initialization variants.
@@ -189,58 +186,58 @@ ppl-config on the build host.  Cross compilation cannot establish runtime
 floating-point or binding behavior; run those checks on the target or an
 appropriate emulator and record what could not be tested.
 
-
-5. Discovery and the 1.3 transition
------------------------------------
+## 5. Discovery and the 1.3 transition
 
 The installed ppl-config executable reports the configured installation:
 
-  ppl-config --version --coefficients --includedir --libdir
-  ppl-config --interface=C++ --application --cppflags --cxxflags --ldflags
-  ppl-config --interface=C --application --cppflags --cflags --ldflags
+```
+ppl-config --version --coefficients --includedir --libdir
+ppl-config --interface=C++ --application --cppflags --cxxflags --ldflags
+ppl-config --interface=C --application --cppflags --cflags --ldflags
+```
 
 It links the PPL library and is a target executable.  --prefix and
 --exec-prefix override directory expansion in configured flags, including
-${prefix}, ${exec_prefix}, ${includedir} and ${libdir} tokens.  Emitted flag
+${prefix}, ${exec\_prefix}, ${includedir} and ${libdir} tokens.  Emitted flag
 words are shell-quoted; consume them with a shell-aware parser or the
 --format=sh assignments.  Arbitrary literal absolute paths are retained;
 packagers must replace such paths with directory tokens before configuring
 if they should relocate.
 
-Installed pkg-config modules are ppl for the C++ interface and ppl_c for the
+Installed pkg-config modules are ppl for the C++ interface and ppl\_c for the
 C interface.  Only selected public interfaces advertise a module.  The
-ppl_private module carries private platform link dependencies; it is not a
+ppl\_private module carries private platform link dependencies; it is not a
 public interface.  For example:
 
-  c++ -std=c++20 client.cc $(pkg-config --cflags --libs ppl)
-  cc client.c $(pkg-config --cflags --libs --static ppl_c)
+```
+c++ -std=c++20 client.cc $(pkg-config --cflags --libs ppl)
+cc client.c $(pkg-config --cflags --libs --static ppl_c)
+```
 
 The modules require GMP's gmpxx/gmp metadata for static dependencies.  They
 include required floating-point and thread options, not the library build's
 optimization or warning flags.  Use a matching C++ ABI/toolchain.  Static C
-linking also needs the C++ runtime selected by configure; PPL_CXX_LIBS can
+linking also needs the C++ runtime selected by configure; PPL\_CXX\_LIBS can
 provide a target-specific override, checked by compiling and linking without
 running target code.
 
-For cross builds, point PKG_CONFIG_LIBDIR at target metadata directories and
-set PKG_CONFIG_SYSROOT_DIR to the target sysroot; clear PKG_CONFIG_PATH to
+For cross builds, point PKG\_CONFIG\_LIBDIR at target metadata directories and
+set PKG\_CONFIG\_SYSROOT\_DIR to the target sysroot; clear PKG\_CONFIG\_PATH to
 avoid host modules.  These are text queries and do not execute ppl-config.
-For a staged nonstandard layout, the PPL-specific ppl_libdir and
-ppl_includedir variables can be overridden without changing GMP's paths.
+For a staged nonstandard layout, the PPL-specific ppl\_libdir and
+ppl\_includedir variables can be overridden without changing GMP's paths.
 DESTDIR itself is never recorded in the metadata.  No CMake imported targets
 are supplied.
 
 The development branch declares a core libtool ABI change from 14 to 15
 and a C interface ABI change from 4 to 6.  Do not treat 1.3 as a drop-in
-binary replacement for 1.2.  NEWS also describes intentional C API
-constructor, getter and ownership changes and the Java drop_disjunct return
+binary replacement for 1.2.  [NEWS.md](NEWS.md) also describes intentional C API
+constructor, getter and ownership changes and the Java drop\_disjunct return
 type change.  Rebuild reverse dependencies and bindings, check public API
 migration, and update runtime dependency names according to local policy.
 The C++20 and GMP 6.3.0 minimums can require coordinated toolchain updates.
 
-
-6. Canonical downstream recipes and feedback
---------------------------------------------
+## 6. Canonical downstream recipes and feedback
 
 Debian Science: https://salsa.debian.org/science-team/ppl
 Fedora: https://src.fedoraproject.org/rpms/ppl
@@ -269,8 +266,7 @@ reproducer.  Keep package naming and policy changes with the distribution.
 Maintain additional package formats in their canonical registries; adding
 another untested recipe copy here would recreate the maintenance problem.
 
-
---------
+---
 
 Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 
@@ -280,14 +276,14 @@ Permission is granted to copy, distribute and/or modify this document
 under the terms of the GNU Free Documentation License, Version 1.2
 or any later version published by the Free Software Foundation;
 with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
-The license is included, in various formats, in the `doc' subdirectory
-of each distribution of the PPL in files named `fdl.*'.
+The license is included, in various formats, in the `doc` subdirectory
+of each distribution of the PPL in files named `fdl.*`.
 
 The PPL is free software; you can redistribute it and/or modify it
 under the terms of the GNU Affero General Public License as published by
 the Free Software Foundation; version 3 of the License only.  The license is included, in various
-formats, in the `doc' subdirectory of each distribution of the PPL in
-files named `agpl.*'.
+formats, in the `doc` subdirectory of each distribution of the PPL in
+files named `agpl.*`.
 
 The PPL is distributed in the hope that it will be useful, but WITHOUT
 ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or

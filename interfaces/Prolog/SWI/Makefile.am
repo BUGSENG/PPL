@@ -52,7 +52,7 @@ swi_pl_check.pl \
 swi_prolog_generated_test.pl \
 swi_test_driver.pl \
 $(SWI_UNIT_TESTS) \
-README.swiprolog
+README.swiprolog.md
 
 AM_CPPFLAGS = \
 -I$(top_srcdir)/interfaces \

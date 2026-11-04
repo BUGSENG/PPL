@@ -29,7 +29,7 @@ $(GPROLOG_CFLI_FILES) \
 gp_clpq.pl \
 gnu_pl_check.pl \
 gnu_prolog_generated_test.pl \
-README.gprolog
+README.gprolog.md
 
 AM_CPPFLAGS = \
 @GNU_PROLOG_CPPFLAGS@ \
