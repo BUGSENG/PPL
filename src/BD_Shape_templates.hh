@@ -2937,6 +2937,10 @@ BD_Shape<T>::upper_bound_assign(const BD_Shape& y) {
   if (space_dim != y.space_dimension()) {
     throw_dimension_incompatible("upper_bound_assign(y)", y);
   }
+  // A self hull leaves the matrix and its reduction certificate unchanged.
+  if (this == &y) {
+    return;
+  }
   // The upper bound of a BD shape `bd' with an empty shape is `bd'.
   y.shortest_path_closure_assign();
   if (y.marked_empty()) {
@@ -2963,7 +2967,7 @@ BD_Shape<T>::upper_bound_assign(const BD_Shape& y) {
     }
   }
   // Shortest-path closure is maintained (if it was holding).
-  // TODO: see whether reduction can be (efficiently!) maintained too.
+  // A general join can invalidate redundancy witnesses. Rebuild lazily.
   if (marked_shortest_path_reduced()) {
     reset_shortest_path_reduced();
   }
@@ -3593,7 +3597,7 @@ BD_Shape<T>::remove_space_dimensions(const Variables_Set& vars) {
   }
 
   // Shortest-path closure is maintained.
-  // TODO: see whether reduction can be (efficiently!) maintained too.
+  // Removed vertices can be the only witnesses for redundant bounds.
   if (marked_shortest_path_reduced()) {
     reset_shortest_path_reduced();
   }
@@ -3681,7 +3685,8 @@ BD_Shape<T>::map_space_dimensions(const Partial_Function& pfunc) {
   }
 
   // Shortest-path closure is maintained (if it was holding).
-  // TODO: see whether reduction can be (efficiently!) maintained too.
+  // Projection can remove witnesses; permutation can change canonical
+  // leaders and zero-cycle order. Rebuild the reduction certificate on demand.
   if (marked_shortest_path_reduced()) {
     reset_shortest_path_reduced();
   }

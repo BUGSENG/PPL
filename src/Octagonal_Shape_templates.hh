@@ -5735,11 +5735,12 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
         goto found;
       }
     }
-    // Then search binary constraints.
-    // TODO: use better iteration scheme.
+    // Unary entries were all infinite. Visit only the stored binary entries.
     for (i = 2; i < (2*dim); ++i) {
-      for (j = 0; j < i; ++j) {
-        if (!is_plus_infinity(y.matrix_at(i, j))) {
+      const auto y_row = y.matrix[i];
+      const dimension_type binary_end = i - (i % 2);
+      for (j = 0; j < binary_end; ++j) {
+        if (!is_plus_infinity(y_row[j])) {
           goto found;
         }
       }
@@ -5816,6 +5817,13 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
   // Compute leader information for `x'.
   std::vector<dimension_type> x_leaders;
   x.compute_leaders(x_leaders);
+  bool singleton_classes = true;
+  for (dimension_type i = 0; i < (2*dim); ++i) {
+    if (x_leaders[i] != i) {
+      singleton_classes = false;
+      break;
+    }
+  }
 
   // First go through the unary equality constraints.
   // Find the leader of the singular equivalence class (it is even!).
@@ -5916,7 +5924,6 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
 
   // Finally go through the (proper) inequality constraints:
   // both indices i and j should be leaders.
-  // FIXME: improve iteration scheme (are we doing twice the work?)
   using namespace Implementation::Octagonal_Shapes;
   for (dimension_type i = 0; i < (2*dim); ++i) {
     if (i != x_leaders[i]) {
@@ -5925,7 +5932,10 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
     const Bit_Row& x_non_redundant_i = x_non_redundant[i];
     const dimension_type row_size = OR_Matrix<N>::row_size(i);
     const dimension_type ci = coherent_index(i);
-    for (dimension_type j = 0; j < (2*dim); ++j) {
+    // With singleton classes, lower-variable entries are later coherent
+    // mirrors. Retain unary bounds and each pair's first occurrence.
+    const dimension_type first_j = singleton_classes ? i - (i % 2) : 0;
+    for (dimension_type j = first_j; j < (2*dim); ++j) {
       if (j != x_leaders[j]) {
         continue;
       }

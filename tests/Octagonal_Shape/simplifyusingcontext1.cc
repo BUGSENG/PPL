@@ -752,9 +752,26 @@ half_integer_trapezoid_context() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001176 Checks an empty positive-dimensional receiver
+    when no unary or binary context bound can provide a separator. */
+bool
+empty_positive_dimension_with_universe_context() {
+  for (dimension_type dim : {1U, 2U, 4U}) {
+    TOctagonal_Shape value(dim, EMPTY);
+    const TOctagonal_Shape context(dim, UNIVERSE);
+    if (value.simplify_using_context_assign(context) || !value.is_empty()
+        || value.space_dimension() != dim || !value.OK()
+        || !context.is_universe() || context.space_dimension() != dim) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(empty_positive_dimension_with_universe_context);
   DO_TEST(disjoint_translated_square_needs_one_separating_halfspace);
   DO_TEST(disjoint_diagonal_translation_retains_heuristic_upper_bounds);
   DO_TEST(stronger_interval_context_removes_all_input_bounds);

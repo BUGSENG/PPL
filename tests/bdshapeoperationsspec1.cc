@@ -1321,9 +1321,59 @@ residual_context_probe() {
   return true;
 }
 
+/*! Self hulls retain their cache; general joins rebuild their witnesses.
+ * @verifies PPL-SPEC-001097 Checks included donors, aliases and an essential
+ * upper bound whose old redundancy witness is invalidated by the join.
+ */
+template <typename T>
+bool
+join_reduction_history() {
+  const Variable a(0), b(1);
+  BD_Shape<T> value(2);
+  value.add_constraint(a <= 2);
+  value.add_constraint(b - a <= 1);
+  value.minimized_constraints();
+  const std::string before = record(value);
+  value.upper_bound_assign(value);
+  if (record(value) != before || !value.OK()) {
+    return false;
+  }
+  const BD_Shape<T> unchanged(value);
+  BD_Shape<T> inside(value);
+  inside.add_constraint(a <= 1);
+  value.upper_bound_assign(inside);
+  if (value != unchanged
+      || BD_Shape<T>(value.minimized_constraints()) != unchanged) {
+    return false;
+  }
+
+  BD_Shape<T> left(2), right(2);
+  left.add_constraint(a <= 0);
+  left.add_constraint(b - a <= 0);
+  left.minimized_constraints();
+  right.add_constraint(a <= 1);
+  right.add_constraint(b - a <= 1);
+  right.add_constraint(b <= 1);
+  left.upper_bound_assign(right);
+  const BD_Shape<T> exported(left.minimized_constraints());
+  return left == right && exported == right && left.OK();
+}
+
+bool
+join_reduction_cache_histories() {
+  bool okay = join_reduction_history<mpq_class>()
+           && join_reduction_history<mpz_class>()
+           && join_reduction_history<std::int64_t>();
+#if PPL_SUPPORTED_DOUBLE
+  okay = join_reduction_history<double>() && okay;
+#endif
+  return okay;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(join_reduction_cache_histories);
 DO_TEST(constraint_addition);
 DO_TEST(congruence_addition);
 DO_TEST(constraint_refinement);

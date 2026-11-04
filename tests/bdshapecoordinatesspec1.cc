@@ -669,9 +669,70 @@ free_embedding_preserves_cached_geometry() {
   return okay;
 }
 
+/*! Projected bounds survive removal of their former redundancy witnesses.
+ * @verifies PPL-SPEC-001105 Checks general and suffix removal after reduction.
+ * @verifies PPL-SPEC-001106 Checks projecting maps and reordered equality classes.
+ */
+template <typename T>
+bool
+projected_reduction_history() {
+  const Variable a(0), b(1), c(2);
+  BD_Shape<T> source(2), expected(1);
+  source.add_constraint(b <= 1);
+  source.add_constraint(a - b <= 1);
+  source.minimized_constraints();
+  expected.add_constraint(a <= 2);
+  BD_Shape<T> suffix(source);
+  suffix.remove_higher_space_dimensions(1);
+  if (BD_Shape<T>(suffix.minimized_constraints()) != expected) {
+    return false;
+  }
+  BD_Shape<T> general(2);
+  general.add_constraint(a <= 1);
+  general.add_constraint(b - a <= 1);
+  general.minimized_constraints();
+  general.remove_space_dimensions(Variables_Set(a));
+  if (BD_Shape<T>(general.minimized_constraints()) != expected) {
+    return false;
+  }
+  Partial_Function project;
+  project.insert(0, 0);
+  source.map_space_dimensions(project);
+  if (BD_Shape<T>(source.minimized_constraints()) != expected) {
+    return false;
+  }
+  BD_Shape<T> reordered(3), wanted(3);
+  reordered.add_constraint(a - b == 1);
+  reordered.add_constraint(b - c == 2);
+  reordered.add_constraint(a <= 4);
+  reordered.minimized_constraints();
+  Partial_Function reverse;
+  reverse.insert(0, 2);
+  reverse.insert(1, 1);
+  reverse.insert(2, 0);
+  reordered.map_space_dimensions(reverse);
+  wanted.add_constraint(c - b == 1);
+  wanted.add_constraint(b - a == 2);
+  wanted.add_constraint(c <= 4);
+  return BD_Shape<T>(reordered.minimized_constraints()) == wanted
+    && reordered.OK();
+}
+
+bool
+projected_reduction_cache_histories() {
+  bool okay = projected_reduction_history<mpq_class>()
+           && projected_reduction_history<mpz_class>()
+           && projected_reduction_history<std::int64_t>();
+#if PPL_SUPPORTED_DOUBLE
+  okay = projected_reduction_history<double>() && okay;
+#endif
+  return okay;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(projected_reduction_cache_histories);
 DO_TEST(rational_coordinates);
 DO_TEST(integral_coordinate_profiles);
 DO_TEST(native_coordinate_profiles);

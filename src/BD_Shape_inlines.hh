@@ -931,7 +931,7 @@ BD_Shape<T>
   dbm.resize_no_copy(new_dimension + 1);
 
   // Shortest-path closure is maintained.
-  // TODO: see whether or not reduction can be (efficiently!) maintained too.
+  // A removed suffix may contain the only witness for a redundant bound.
   if (marked_shortest_path_reduced()) {
     reset_shortest_path_reduced();
   }
