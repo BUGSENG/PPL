@@ -268,9 +268,13 @@ parse_number_part(std::istream& is, number_struct& numer) {
       }
     }
   }
+  // Mantissa digits take precedence over exponent markers whenever the
+  // selected radix admits those letters as digits.
   do {
     switch (state) {
     case BASE:
+      // Initial decimal digits may name a radix before "^^"; otherwise
+      // they are already the leading digits of the decimal mantissa.
       if (get_digit(c, decimal_radix) >= 0) {
         if ((c != '0') || !numer.mantissa.empty()) {
           numer.mantissa += c;
@@ -319,6 +323,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
       goto fractional;
     case FRACTIONAL:
       if (get_digit(c, numer.base) >= 0) {
+        // Omitting the radix point adds one radix factor per fractional
+        // digit to the stored integer mantissa; compensate in the exponent.
         --exponent_offset;
         if ((c != '0') || !numer.mantissa.empty()) {
           numer.mantissa += c;
@@ -330,6 +336,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
       if (empty_mantissa) {
         goto unexpected_char;
       }
+      // An e or *^ exponent uses the mantissa radix. Hexadecimal p uses
+      // base two, so a displaced hex digit accounts for four exponent bits.
       if ((c == 'e') || (c == 'E')) {
         goto exponent;
       }
@@ -374,6 +382,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
       const int d = get_digit(c, decimal_radix);
       if (d >= 0) {
         empty_exponent = false;
+        // Test the next decimal digit before forming its contribution, so
+        // excessive exponent magnitudes are rejected without overflow.
         if ((numer.exponent > max_exp_div)
             || ((numer.exponent == max_exp_div) && (d > max_exp_rem))) {
           return V_CVT_STR_UNK;
@@ -396,6 +406,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
 
  ok:
   {
+    // Strip trailing zeros without changing the value, then combine that
+    // adjustment and the fractional-digit offset with the explicit exponent.
     std::string::size_type n = numer.mantissa.size();
     while ((n > 0) && (numer.mantissa[n - 1] == '0')) {
       --n;
@@ -410,6 +422,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
     else {
       neg = false;
     }
+    // Convert the mantissa displacement to exponent units before combining
+    // the signed magnitudes; hexadecimal p exponents need a factor of four.
     if (!sum_sign<Magnitude_Max>(
           numer.neg_exponent, numer.exponent, neg,
           static_cast<unsigned long>(exponent_offset) * exponent_offset_scale)) {
