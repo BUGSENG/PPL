@@ -267,7 +267,8 @@ template <typename T>
 bool
 DB_Matrix<T>::ascii_load(std::istream& s) {
   dimension_type nrows;
-  if (!(s >> nrows)) {
+  if (!(s >> nrows)
+      || (nrows > std::min(max_num_rows(), max_num_columns()))) {
     return false;
   }
   resize_no_copy(nrows);

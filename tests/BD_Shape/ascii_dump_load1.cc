@@ -733,6 +733,60 @@ bd_status_records_reject_each_missing_or_malformed_required_word() {
   return true;
 }
 
+
+template <typename Bound>
+bool
+bd_records_reject_unsupported_matrix_extents_type() {
+  using Shape = BD_Shape<Bound>;
+  for (dimension_type small : {0U, 1U, 3U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const Shape source(small, kind);
+      std::ostringstream output;
+      source.ascii_dump(output);
+      const std::string valid = output.str();
+      const std::string::size_type first = valid.find('\n');
+      const std::string::size_type inner = first + 1;
+      const std::string::size_type end = valid.find_first_not_of("0123456789", inner);
+      if (first == std::string::npos || inner >= valid.size() || end == inner) {
+        return false;
+      }
+      std::string malformed = valid;
+      malformed.replace(inner, end - inner, std::to_string(not_a_dimension()));
+      Shape target(2, UNIVERSE);
+      std::istringstream input(malformed);
+      if (target.ascii_load(input)) {
+        return false;
+      }
+      std::istringstream replacement(valid + " END");
+      std::string suffix;
+      if (!target.ascii_load(replacement) || !target.OK()
+          || target.space_dimension() != small || target != source
+          || !(replacement >> suffix) || suffix != "END") {
+        return false;
+      }
+      std::ostringstream restored;
+      target.ascii_dump(restored);
+      if (restored.str() != valid) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001139 Keep the outer representation valid and reject
+ * an unsupported nested matrix extent; check complete reload and framing.
+ */
+bool
+bd_records_reject_unsupported_matrix_extents() {
+  bool ok = bd_records_reject_unsupported_matrix_extents_type<mpq_class>()
+    && bd_records_reject_unsupported_matrix_extents_type<long long>();
+#if PPL_SUPPORTED_DOUBLE
+  ok = bd_records_reject_unsupported_matrix_extents_type<double>() && ok;
+#endif
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -751,4 +805,5 @@ BEGIN_MAIN
   DO_TEST(truncated_redundancy_records_are_rejected_and_fresh_load_recovers);
   DO_TEST(private_bd_status_tests_conjunctions_of_legal_flags);
   DO_TEST(private_bd_status_zero_dimensional_reset_preserves_other_states);
+  DO_TEST(bd_records_reject_unsupported_matrix_extents);
 END_MAIN

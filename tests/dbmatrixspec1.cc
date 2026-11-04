@@ -749,6 +749,49 @@ storage_accounting_and_diagnostic_domains() {
   }
   return true;
 }
+
+template <typename Raw>
+bool
+db_matrix_extent_type() {
+  using N = Checked_Number<Raw, Extended_Number_Policy>;
+  using Tested_Matrix = DB_Matrix<N>;
+  const dimension_type maximum = std::min(Tested_Matrix::max_num_rows(),
+                                       Tested_Matrix::max_num_columns());
+  for (dimension_type unsupported : {maximum + 1, not_a_dimension()}) {
+    Tested_Matrix target(1);
+    std::istringstream malformed(std::to_string(unsupported) + " END");
+    std::string suffix;
+    if (target.ascii_load(malformed) || !(malformed >> suffix)
+        || suffix != "END") {
+      return false;
+    }
+    for (dimension_type small : {0U, 1U, 3U}) {
+      const Tested_Matrix source(small);
+      std::ostringstream output;
+      source.ascii_dump(output);
+      std::istringstream replacement(output.str() + " END");
+      if (!target.ascii_load(replacement) || !target.OK() || target != source
+          || !(replacement >> suffix) || suffix != "END") {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000762 Reject unsupported decoded extents before payload
+ * access and check complete small-matrix replacement and following input.
+ */
+bool
+db_matrix_rejects_unsupported_extents() {
+  bool ok = db_matrix_extent_type<mpq_class>()
+    && db_matrix_extent_type<long long>();
+#if PPL_SUPPORTED_DOUBLE
+  ok = db_matrix_extent_type<double>() && ok;
+#endif
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -760,4 +803,5 @@ DO_TEST(value_records_and_human_presentation);
 DO_TEST(exact_distance_meanings_and_result_overlaps);
 DO_TEST(native_workspaces_preserve_directed_metric_meaning);
 DO_TEST(storage_accounting_and_diagnostic_domains);
+DO_TEST(db_matrix_rejects_unsupported_extents);
 END_MAIN
