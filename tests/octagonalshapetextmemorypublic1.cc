@@ -255,6 +255,60 @@ public_octagonal_dimension_admission() {
   return ok;
 }
 
+
+template <typename Bound>
+bool
+public_octagonal_records_reject_unsupported_matrix_extents_type() {
+  using Shape = Octagonal_Shape<Bound>;
+  for (dimension_type small : {0U, 1U, 3U}) {
+    for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
+      const Shape source(small, kind);
+      std::ostringstream output;
+      source.ascii_dump(output);
+      const std::string valid = output.str();
+      const std::string::size_type first = valid.find('\n');
+      const std::string::size_type inner = valid.find('\n', first + 1) + 1;
+      const std::string::size_type end = valid.find_first_not_of("0123456789", inner);
+      if (first == std::string::npos || inner >= valid.size() || end == inner) {
+        return false;
+      }
+      std::string malformed = valid;
+      malformed.replace(inner, end - inner, std::to_string(not_a_dimension()));
+      Shape target(2, UNIVERSE);
+      std::istringstream input(malformed);
+      if (target.ascii_load(input)) {
+        return false;
+      }
+      std::istringstream replacement(valid + " END");
+      std::string suffix;
+      if (!target.ascii_load(replacement) || !target.OK()
+          || target.space_dimension() != small || target != source
+          || !(replacement >> suffix) || suffix != "END") {
+        return false;
+      }
+      std::ostringstream restored;
+      target.ascii_dump(restored);
+      if (restored.str() != valid) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001228 Keep the outer representation valid and reject
+ * an unsupported nested matrix extent; check complete reload and framing.
+ */
+bool
+public_octagonal_records_reject_unsupported_matrix_extents() {
+  bool ok = public_octagonal_records_reject_unsupported_matrix_extents_type<mpq_class>()
+    && public_octagonal_records_reject_unsupported_matrix_extents_type<long long>();
+#if PPL_SUPPORTED_DOUBLE
+  ok = public_octagonal_records_reject_unsupported_matrix_extents_type<double>() && ok;
+#endif
+  return ok;
+}
+
 } // namespace
 
 int
@@ -262,7 +316,9 @@ main() {
 #ifdef PPL_OCTAGONAL_TEXT_MANUAL_INITIALIZATION
   Init runtime;
 #endif
-  return public_text_and_memory() && public_closed_record_replacement() &&
+  return public_octagonal_records_reject_unsupported_matrix_extents()
+    && public_text_and_memory()
+    && public_closed_record_replacement() &&
              public_unsigned_readable_output() &&
              public_octagonal_dimension_admission()
            ? 0

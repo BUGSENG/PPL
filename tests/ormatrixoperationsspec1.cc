@@ -812,6 +812,48 @@ supported_row_bounds_fit_capacity_and_indexing() {
   return good;
 }
 
+
+template <typename Raw>
+bool
+or_matrix_extent_type() {
+  using N = Checked_Number<Raw, Extended_Number_Policy>;
+  using Tested_Matrix = OR_Matrix<N>;
+  const dimension_type maximum = Tested_Matrix::max_num_rows()/2;
+  for (dimension_type unsupported : {maximum + 1, not_a_dimension()}) {
+    Tested_Matrix target(1);
+    std::istringstream malformed(std::to_string(unsupported) + " END");
+    std::string suffix;
+    if (target.ascii_load(malformed) || !(malformed >> suffix)
+        || suffix != "END") {
+      return false;
+    }
+    for (dimension_type small : {0U, 1U, 3U}) {
+      const Tested_Matrix source(small);
+      std::ostringstream output;
+      source.ascii_dump(output);
+      std::istringstream replacement(output.str() + " END");
+      if (!target.ascii_load(replacement) || !target.OK() || target != source
+          || !(replacement >> suffix) || suffix != "END") {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000792 Reject unsupported decoded extents before payload
+ * access and check complete small-matrix replacement and following input.
+ */
+bool
+or_matrix_rejects_unsupported_extents() {
+  bool ok = or_matrix_extent_type<mpq_class>()
+    && or_matrix_extent_type<long long>();
+#if PPL_SUPPORTED_DOUBLE
+  ok = or_matrix_extent_type<double>() && ok;
+#endif
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -823,4 +865,5 @@ DO_TEST(tight_storage_accounting_and_coefficient_checks);
 DO_TEST(retained_capacity_reports_owned_matrix_storage);
 DO_TEST(full_width_integer_roots_match_exact_squares);
 DO_TEST(supported_row_bounds_fit_capacity_and_indexing);
+DO_TEST(or_matrix_rejects_unsupported_extents);
 END_MAIN

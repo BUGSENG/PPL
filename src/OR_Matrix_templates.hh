@@ -95,7 +95,7 @@ template <typename T>
 bool
 OR_Matrix<T>::ascii_load(std::istream& s) {
   dimension_type space;
-  if (!(s >> space)) {
+  if (!(s >> space) || (space > max_num_rows()/2)) {
     return false;
   }
   resize_no_copy(space);

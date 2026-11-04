@@ -136,9 +136,11 @@ payload shall return ``false`` when the component extractions return
 normally. Each status word shall have its expected keyword and a ``+`` or
 ``-`` prefix. The loaded matrix space dimension shall equal the recorded
 ambient dimension; a mismatch shall return ``false`` even for empty or
-zero-dimensional records. Matrix dimensions and storage sizes shall satisfy
-the admitted-size prerequisites of [LINK: PPL-SPEC-000792]. Exact scalar
-acceptance and numerical-payload rejection shall retain that contract.
+zero-dimensional records. Independently of the ambient dimension, an
+unsupported nested matrix dimension shall return ``false`` before matrix
+resizing or storage-size arithmetic, as specified by
+[LINK: PPL-SPEC-000792]. Exact scalar acceptance and numerical-payload
+rejection shall retain that contract.
 Stream masks, numerical policies and recoverable resource failures shall
 retain their own exception channels.
 
@@ -186,7 +188,8 @@ of the receiver's former state. Local dimension agreement protects the
 matrix/ambient-space relationship without requiring a general semantic
 certification pass on every assertion-disabled load. Rejecting unsupported
 ambient dimensions before storage calculations prevents unsigned size wrap
-from being accepted as a small physical matrix.
+from being accepted as a small physical matrix. The independently encoded
+nested matrix extent also needs admission before its storage calculation.
 <<<
 VERIFICATION_CRITERIA: >>>
 Load valid producer records into receivers of different dimensions,
@@ -202,7 +205,10 @@ diagnostics on arbitrary complete text. Reject supported-profile records
 whose two dimension headers are replaced by :math:`2^{w-1}+k`, for unsigned
 dimension width :math:`w` and :math:`k\in\{0,1,3\}`. Check maximum plus
 one and the reserved non-dimension, rational/integer/floating bound types,
-valid replacement after rejection and preserved following input.
+valid replacement after rejection and preserved following input. Keep the
+outer dimension valid while replacing only the nested matrix dimension by
+the reserved non-dimension; check empty and universe records at zero and
+small dimensions, all three bound categories and complete valid reloads.
 <<<
 SOURCE: >>>
 ``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_templates.hh``;
