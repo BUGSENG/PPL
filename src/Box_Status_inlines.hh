@@ -187,6 +187,8 @@ get_field(std::istream& s, const char* const keyword, bool& positive) {
 template <typename ITV>
 void
 Box<ITV>::Status::ascii_dump(std::ostream& s) const {
+  // Write emptiness-currency, emptiness and universe assertions as separate
+  // signed fields in the order consumed by the status loader.
   using namespace Implementation::Boxes;
   s << (test_empty_up_to_date() ? yes : no) << empty_up_to_date << separator
     << (test_empty() ? yes : no) << empty << separator
@@ -201,6 +203,8 @@ PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY(ITV, Box<ITV>::Status)
 template <typename ITV>
 bool
 Box<ITV>::Status::ascii_load(std::istream& s) {
+  // Reconstruct the three status assertions through their setters, then check
+  // the resulting flag combination; extraction proceeds incrementally.
   using namespace Implementation::Boxes;
   PPL_UNINITIALIZED(bool, positive);
 

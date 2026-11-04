@@ -163,9 +163,9 @@ inline
 BD_Shape<T>::BD_Shape(const BD_Shape<U>& y, Complexity_Class)
   // For maximum precision, enforce shortest-path closure
   // before copying the DB matrix.
-  // Validate the destination dimension before source shortest-path closure
-  // or allocation of the converted matrix.
   : dbm([&y]() -> const auto& {
+      // Validate the destination dimension before closing the source or allocating
+      // the converted matrix.
       (void) checked_space_dimension(y.space_dimension(), "BD_Shape(y, cmpl)");
       y.shortest_path_closure_assign();
       return y.dbm;
@@ -194,6 +194,8 @@ BD_Shape<T>::congruences() const {
 template <typename T>
 inline void
 BD_Shape<T>::add_constraints(const Constraint_System& cs) {
+  // Add the constraints through the single-row domain checks after validating
+  // their shared dimension; unsupported row forms retain that path's diagnostics.
   if (cs.space_dimension() > space_dimension()) {
     throw_dimension_incompatible("add_constraints(cs)", cs.space_dimension());
   }
@@ -211,6 +213,8 @@ BD_Shape<T>::add_recycled_constraints(Constraint_System& cs) {
 template <typename T>
 inline void
 BD_Shape<T>::add_congruences(const Congruence_System& cgs) {
+  // Convert each congruence through the bounded-difference domain's supported
+  // constraint handling after the shared dimension check.
   if (cgs.space_dimension() > space_dimension()) {
     throw_dimension_incompatible("add_congruences(cgs)", cgs.space_dimension());
   }
@@ -228,6 +232,8 @@ BD_Shape<T>::add_recycled_congruences(Congruence_System& cgs) {
 template <typename T>
 inline void
 BD_Shape<T>::refine_with_constraint(const Constraint& c) {
+  // Refine the shape by inserting the representable difference bounds.
+  // Unlike add_constraint(), refinement may ignore unsupported constraints.
   const dimension_type c_space_dim = c.space_dimension();
   // Dimension-compatibility check.
   if (c_space_dim > space_dimension()) {
@@ -242,6 +248,8 @@ BD_Shape<T>::refine_with_constraint(const Constraint& c) {
 template <typename T>
 inline void
 BD_Shape<T>::refine_with_constraints(const Constraint_System& cs) {
+  // Refine the shape by inserting the representable difference bounds.
+  // Unlike add_constraint(), refinement may ignore unsupported constraints.
   // Dimension-compatibility check.
   if (cs.space_dimension() > space_dimension()) {
     throw_invalid_argument("refine_with_constraints(cs)",
@@ -260,6 +268,9 @@ BD_Shape<T>::refine_with_constraints(const Constraint_System& cs) {
 template <typename T>
 inline void
 BD_Shape<T>::refine_with_congruence(const Congruence& cg) {
+  // Retain the equality information expressible by this domain.
+  // An inconsistent congruence makes the shape empty; other proper
+  // congruences impose periodic restrictions that this representation omits.
   const dimension_type cg_space_dim = cg.space_dimension();
   // Dimension-compatibility check.
   if (cg_space_dim > space_dimension()) {
@@ -274,6 +285,9 @@ BD_Shape<T>::refine_with_congruence(const Congruence& cg) {
 template <typename T>
 void
 BD_Shape<T>::refine_with_congruences(const Congruence_System& cgs) {
+  // Retain the equality information expressible by this domain.
+  // An inconsistent congruence makes the shape empty; other proper
+  // congruences impose periodic restrictions that this representation omits.
   // Dimension-compatibility check.
   if (cgs.space_dimension() > space_dimension()) {
     throw_invalid_argument("refine_with_congruences(cgs)",
@@ -292,6 +306,9 @@ BD_Shape<T>::refine_with_congruences(const Congruence_System& cgs) {
 template <typename T>
 inline void
 BD_Shape<T>::refine_no_check(const Congruence& cg) {
+  // Retain the equality information expressible by this domain.
+  // An inconsistent congruence makes the shape empty; other proper
+  // congruences impose periodic restrictions that this representation omits.
   PPL_ASSERT(!marked_empty());
   PPL_ASSERT(cg.space_dimension() <= space_dimension());
 
@@ -424,6 +441,8 @@ BD_Shape<T>::BD_Shape(const Octagonal_Shape<U>& os,
 template <typename T>
 inline BD_Shape<T>&
 BD_Shape<T>::operator=(const BD_Shape& y) {
+  // Copy the matrix and its certificates together. The redundancy matrix is
+  // meaningful only when the source carries the reduction certificate.
   dbm = y.dbm;
   status = y.status;
   if (y.marked_shortest_path_reduced()) {
@@ -484,6 +503,8 @@ inline bool
 BD_Shape<T>::maximize(const Linear_Expression& expr,
                       Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
                       Generator& g) const {
+  // Select maximization in the common extremum implementation, retaining its
+  // boundedness, attainment and witness-generator handling.
   return max_min(expr, true, sup_n, sup_d, maximum, g);
 }
 
@@ -500,6 +521,8 @@ inline bool
 BD_Shape<T>::minimize(const Linear_Expression& expr,
                       Coefficient& inf_n, Coefficient& inf_d, bool& minimum,
                       Generator& g) const {
+  // Select minimization in the common extremum implementation, retaining its
+  // boundedness, attainment and witness-generator handling.
   return max_min(expr, false, inf_n, inf_d, minimum, g);
 }
 
@@ -623,6 +646,8 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                             Temp& tmp0,
                             Temp& tmp1,
                             Temp& tmp2) {
+  // Compare the closed difference matrices with the selected norm, after
+  // handling empty and zero-dimensional shapes separately.
   const dimension_type x_space_dim = x.space_dimension();
   // Dimension-compatibility check.
   if (x_space_dim != y.space_dimension()) {
@@ -669,6 +694,8 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                             const BD_Shape<T>& x,
                             const BD_Shape<T>& y,
                             const Rounding_Dir dir) {
+  // Borrow checked accumulator temporaries from the pool before delegating to
+  // the rectilinear-distance overload that accepts reusable workspace.
   typedef Checked_Number<Temp, Extended_Number_Policy> Checked_Temp;
   PPL_DIRTY_TEMP(Checked_Temp, tmp0);
   PPL_DIRTY_TEMP(Checked_Temp, tmp1);
@@ -702,6 +729,8 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                           Temp& tmp0,
                           Temp& tmp1,
                           Temp& tmp2) {
+  // Compare the closed difference matrices with the selected norm, after
+  // handling empty and zero-dimensional shapes separately.
   const dimension_type x_space_dim = x.space_dimension();
   // Dimension-compatibility check.
   if (x_space_dim != y.space_dimension()) {
@@ -748,6 +777,8 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                           const BD_Shape<T>& x,
                           const BD_Shape<T>& y,
                           const Rounding_Dir dir) {
+  // Borrow checked accumulator temporaries from the pool before delegating to
+  // the Euclidean-distance overload that accepts reusable workspace.
   typedef Checked_Number<Temp, Extended_Number_Policy> Checked_Temp;
   PPL_DIRTY_TEMP(Checked_Temp, tmp0);
   PPL_DIRTY_TEMP(Checked_Temp, tmp1);
@@ -781,6 +812,8 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                            Temp& tmp0,
                            Temp& tmp1,
                            Temp& tmp2) {
+  // Compare the closed difference matrices with the selected norm, after
+  // handling empty and zero-dimensional shapes separately.
   const dimension_type x_space_dim = x.space_dimension();
   // Dimension-compatibility check.
   if (x_space_dim != y.space_dimension()) {
@@ -826,6 +859,8 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                            const BD_Shape<T>& x,
                            const BD_Shape<T>& y,
                            const Rounding_Dir dir) {
+  // Borrow checked accumulator temporaries from the pool before delegating to
+  // the maximum-distance overload that accepts reusable workspace.
   typedef Checked_Number<Temp, Extended_Number_Policy> Checked_Temp;
   PPL_DIRTY_TEMP(Checked_Temp, tmp0);
   PPL_DIRTY_TEMP(Checked_Temp, tmp1);
@@ -851,6 +886,8 @@ inline void
 BD_Shape<T>::add_dbm_constraint(const dimension_type i,
                                 const dimension_type j,
                                 const N& k) {
+  // Replace a stored bound only when the new constraint is stronger.
+  // A changed cell invalidates the cached closure certificate.
   // Private method: the caller has to ensure the following.
   PPL_ASSERT(i <= space_dimension() && j <= space_dimension() && i != j);
   N& dbm_ij = dbm[i][j];
@@ -868,6 +905,8 @@ BD_Shape<T>::add_dbm_constraint(const dimension_type i,
                                 const dimension_type j,
                                 Coefficient_traits::const_reference numer,
                                 Coefficient_traits::const_reference denom) {
+  // Convert the rational bound outward before inserting it through the
+  // shared bound-update path, which also maintains the closure status.
   // Private method: the caller has to ensure the following.
   PPL_ASSERT(i <= space_dimension() && j <= space_dimension() && i != j);
   PPL_ASSERT(denom != 0);
@@ -896,6 +935,8 @@ BD_Shape<T>::upper_bound_assign_if_exact(const BD_Shape& y) {
 template <typename T>
 inline bool
 BD_Shape<T>::integer_upper_bound_assign_if_exact(const BD_Shape& y) {
+  // Choose the integer exact-upper-bound test only for an integral coefficient
+  // carrier, after checking that the two shapes share an ambient dimension.
   static_assert(std::numeric_limits<T>::is_integer,
                 "BD_Shape<T>::integer_upper_bound_assign_if_exact(y):"
                 " T in not an integer datatype.");
@@ -953,6 +994,8 @@ BD_Shape<T>::wrap_assign(const Variables_Set& vars,
                          const Constraint_System* cs_p,
                          unsigned complexity_threshold,
                          bool wrap_individually) {
+  // Delegate machine-integer wrapping with this domain's name, preserving the
+  // shared overflow, representation and complexity policies.
   Implementation::wrap_assign(*this,
                               vars, w, r, o, cs_p,
                               complexity_threshold, wrap_individually,
@@ -1009,6 +1052,9 @@ BD_Shape<T>::generalized_refine_with_linear_form_inequality(
              const Linear_Form<Interval<T, Interval_Info> >& left,
              const Linear_Form<Interval<T, Interval_Info> >& right,
              const Relation_Symbol relsym) {
+  // Decompose equality into both inequality directions and reverse the
+  // operands for greater-than relations. Disequality cannot be represented
+  // by this convex refinement operation.
   switch (relsym) {
   case EQUAL:
     // TODO: see if we can handle this case more efficiently.

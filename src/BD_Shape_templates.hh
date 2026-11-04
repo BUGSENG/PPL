@@ -538,6 +538,8 @@ BD_Shape<T>::compute_feasible_potential(Affine_Hull_Analysis& analysis) const {
     representable bound, so success proves exact feasibility.
   */
   const auto is_feasible = [&]() {
+    // Certify the candidate potential against every finite difference bound;
+    // only a feasible potential can support the subsequent graph arguments.
     for (dimension_type i = 0; i < size; ++i) {
       for (dimension_type j = 0; j < size; ++j) {
         const N& dbm_i_j = dbm[i][j];
@@ -713,6 +715,9 @@ BD_Shape<T>::compute_affine_hull_analysis(Affine_Hull_Analysis& analysis) const 
 template <typename T>
 void
 BD_Shape<T>::complete_affine_hull_analysis(Affine_Hull_Analysis& analysis) const {
+  // Expand compact certificates only when needed: a strict-origin certificate
+  // has singleton components, and native potentials can be exported to exact
+  // rationals for subsequent equality analysis.
   const dimension_type n = space_dimension() + 1;
   if (analysis.strict_origin) {
     analysis.component.resize(n);
@@ -1323,6 +1328,8 @@ BD_Shape<T>::is_disjoint_from(const BD_Shape& y) const {
   }
   using namespace Implementation::Shape_Congruence_Queries;
   const auto get_bound = [&](dimension_type i, dimension_type j) -> const N& {
+    // Intersection conjoins the two difference graphs, so the stronger of their
+    // two bounds supplies each edge of the exact feasibility test.
     const N& x_bound = dbm[i][j];
     const N& y_bound = y.dbm[i][j];
     return (x_bound < y_bound) ? x_bound : y_bound;
@@ -1368,8 +1375,8 @@ BD_Shape<T>::is_bounded() const {
   if (marked_empty() || (space_dim == 0)) {
     return true;
   }
-  // A bounded difference shape defining the bounded BDS never can
-  // contain trivial constraints.
+  // In the closed matrix, boundedness gives finite bounds between
+  // every pair of distinct nodes.
   for (dimension_type i = space_dim + 1; i-- > 0; ) {
     const DB_Row<N>& dbm_i = dbm[i];
     for (dimension_type j = space_dim + 1; j-- > 0; ) {
@@ -2012,6 +2019,9 @@ BD_Shape<T>::max_min(const Linear_Expression& expr,
                      Coefficient& ext_n, Coefficient& ext_d,
                      bool& included,
                      Generator& g) const {
+  // Use MIP optimization to obtain both the extremum and a witnessing
+  // generator. Handle the empty and zero-dimensional cases before
+  // constructing the optimization problem.
   // The dimension of `expr' should not be greater than the dimension
   // of `*this'.
   const dimension_type space_dim = space_dimension();
@@ -2056,6 +2066,10 @@ BD_Shape<T>::max_min(const Linear_Expression& expr,
 template <typename T>
 Poly_Con_Relation
 BD_Shape<T>::relation_with(const Congruence& cg) const {
+  // For rounded or bounded coefficients, certify attainable affine bounds
+  // before concluding strict intersection with a proper congruence.
+  // Unsupported expressions use MIP; exact unbounded coefficients can
+  // classify representable differences directly from their interval.
   const dimension_type space_dim = space_dimension();
 
   // Dimension-compatibility check.
@@ -4516,6 +4530,8 @@ BD_Shape<T>
 template <typename T>
 void
 BD_Shape<T>::forget_all_dbm_constraints(const dimension_type v) {
+  // Forget all unary and binary bounds involving this node by clearing its
+  // row and column, including its relation with the distinguished zero node.
   PPL_ASSERT(0 < v && v <= dbm.num_rows());
   DB_Row<N>& dbm_v = dbm[v];
   for (dimension_type i = dbm.num_rows(); i-- > 0; ) {
@@ -4527,6 +4543,8 @@ BD_Shape<T>::forget_all_dbm_constraints(const dimension_type v) {
 template <typename T>
 void
 BD_Shape<T>::forget_binary_dbm_constraints(const dimension_type v) {
+  // Forget binary difference bounds involving this node while retaining its
+  // unary bounds against the distinguished zero node.
   PPL_ASSERT(0 < v && v <= dbm.num_rows());
   DB_Row<N>& dbm_v = dbm[v];
   for (dimension_type i = dbm.num_rows()-1; i > 0; --i) {
@@ -7799,6 +7817,9 @@ BD_Shape<T>::constraints() const {
 template <typename T>
 int
 BD_Shape<T>::interval_constraints_status() const {
+  // Classify the interval-only representation: return negative for inconsistent
+  // unary bounds, zero when binary constraints add information, and positive
+  // when the unary bounds alone define the shape.
   const dimension_type n = space_dimension() + 1;
   PPL_DIRTY_TEMP(N, bound);
   for (dimension_type i = 1; i < n; ++i) {
@@ -7809,6 +7830,8 @@ BD_Shape<T>::interval_constraints_status() const {
       }
     }
   }
+  // A binary bound is redundant in the interval view only when the two
+  // unary endpoints already imply it.
   for (dimension_type i = 1; i < n; ++i) {
     for (dimension_type j = 1; j < n; ++j) {
       if ((i == j) || is_plus_infinity(dbm[i][j])) {
@@ -7841,6 +7864,8 @@ BD_Shape<T>::compute_rounded_redundancy(
   PPL_DIRTY_TEMP(mpq_class, edge);
   PPL_DIRTY_TEMP(mpq_class, temp);
   const auto tight = [&](dimension_type i, dimension_type j) {
+    // An edge is tight only when finite and exactly equal to the difference of
+    // the certified rational potentials at its endpoints.
     if (is_plus_infinity(dbm[i][j])) {
       return false;
     }
@@ -8206,6 +8231,8 @@ BD_Shape<T>::compute_rounded_redundancy(
       }
       const auto read_scaled_weight = [&](int64_t& out, dimension_type i,
                                           dimension_type j) {
+        // Read a bound in the common integral scale used by the native reduction
+        // path, preferring multiplication when the binary scale is representable.
         if constexpr (std::is_floating_point<coefficient_type_base>::value) {
           out = static_cast<int64_t>(
             multiply_scale ? (dbm[i][j].raw_value() * factor)
@@ -8236,6 +8263,9 @@ BD_Shape<T>::compute_rounded_redundancy(
 template <typename T>
 Constraint_System
 BD_Shape<T>::rounded_minimized_constraints() const {
+  // Export reduced constraints from the rounded matrix. Use interval bounds
+  // when they suffice; otherwise express equality components through exact
+  // potentials and retain selected inequalities between components.
   shortest_path_closure_assign();
   const dimension_type dim = space_dimension();
   const dimension_type n = dim + 1;
@@ -8252,6 +8282,8 @@ BD_Shape<T>::rounded_minimized_constraints() const {
   PPL_DIRTY_TEMP_COEFFICIENT(numer);
   PPL_DIRTY_TEMP_COEFFICIENT(denom);
   const auto emit = [&](dimension_type i, dimension_type j, bool equality) {
+    // Translate graph nodes to affine coordinates and clear the bound's rational
+    // denominator. Node zero denotes the constant rather than a Variable.
     numer_denom(dbm[i][j], numer, denom);
     Linear_Expression expression;
     if (j > 0) {
@@ -8267,6 +8299,8 @@ BD_Shape<T>::rounded_minimized_constraints() const {
       cs.insert(expression <= numer);
     }
   };
+  // First test whether unary interval bounds already define the shape.
+  // This avoids general equality-graph analysis for Cartesian products.
   const int intervals = interval_constraints_status();
   if (intervals < 0) {
     self.set_empty();
@@ -8309,6 +8343,8 @@ BD_Shape<T>::rounded_minimized_constraints() const {
     }
     return cs;
   }
+  // The general case needs exact equality components and a feasible
+  // potential, even when the stored rounded closure cannot certify them.
   Affine_Hull_Analysis analysis;
   if (!compute_affine_hull_analysis(analysis)) {
     self.set_empty();
@@ -8327,6 +8363,8 @@ BD_Shape<T>::rounded_minimized_constraints() const {
     self.set_shortest_path_reduced();
     PPL_ASSERT(is_shortest_path_reduced());
   }
+  // Span each equality component from its leader. Only bounds between
+  // different components still require separate inequality constraints.
   PPL_DIRTY_TEMP(mpq_class, offset);
   for (dimension_type i = 1; i < n; ++i) {
     const dimension_type leader = leaders[component[i]];
@@ -8730,6 +8768,9 @@ BD_Shape<T>::fold_space_dimensions(const Variables_Set& vars,
 template <typename T>
 void
 BD_Shape<T>::drop_some_non_integer_points(Complexity_Class) {
+  // Integral carriers already have integer bounds. For other carriers, tighten
+  // the closed matrix's non-diagonal bounds toward integral points, leaving
+  // empty and zero-dimensional shapes unchanged.
   if (std::numeric_limits<T>::is_integer) {
     return;
   }
@@ -9152,6 +9193,8 @@ void
 BD_Shape<T>::throw_dimension_incompatible(const char* method,
                                           const char* le_name,
                                           const Linear_Expression& le) const {
+  // Report the affine-expression dimension together with the receiver's,
+  // retaining the caller's method and operand name in the diagnostic.
   std::ostringstream s;
   s << "PPL::BD_Shape::" << method << ":" << std::endl
     << "this->space_dimension() == " << space_dimension()

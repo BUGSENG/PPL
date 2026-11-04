@@ -111,6 +111,8 @@ native_interval_relation(const Linear_Expression& expr,
   PPL_DIRTY_TEMP_COEFFICIENT(max_denom);
   const auto endpoint = [&](const N& bound, const bool maximize,
                             Coefficient& numer, Coefficient& denom) {
+    // Compute the lower extremum through the negated affine expression, so both
+    // extremum paths can use upward rounding before the final sign conversion.
     if (maximize) {
       assign_r(value, expr.inhomogeneous_term(), ROUND_UP);
     }
@@ -749,6 +751,8 @@ graph_endpoint_relation_from_potential(
   sources.reserve(max_sources);
   rows.reserve(max_sources);
   const auto row_index = [&](dimension_type source) {
+    // Reuse an exact shortest-path row already computed for this source, or
+    // append one row to the bounded query cache.
     for (dimension_type k = 0; k < sources.size(); ++k) {
       if (sources[k] == source) {
         return k;

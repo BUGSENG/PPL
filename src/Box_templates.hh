@@ -635,6 +635,8 @@ Box<ITV>::add_space_dimensions_and_project(const dimension_type m) {
 template <typename ITV>
 bool
 operator==(const Box<ITV>& x, const Box<ITV>& y) {
+  // Require matching ambient dimensions, then compare nonempty Cartesian
+  // products coordinate by coordinate; emptiness is independent of stale factors.
   const dimension_type x_space_dim = x.space_dimension();
   if (x_space_dim != y.space_dimension()) {
     return false;
@@ -659,6 +661,9 @@ operator==(const Box<ITV>& x, const Box<ITV>& y) {
 template <typename ITV>
 bool
 Box<ITV>::bounds(const Linear_Expression& expr, const bool from_above) const {
+  // A linear objective is bounded precisely when every nonzero term has
+  // a finite endpoint in the selected direction; its sign chooses which
+  // endpoint of the corresponding factor is needed.
   // `expr' should be dimension-compatible with `*this'.
   const dimension_type expr_space_dim = expr.space_dimension();
   const dimension_type space_dim = space_dimension();
@@ -704,6 +709,9 @@ interval_relation(const ITV& i,
                   const Constraint::Type constraint_type,
                   Coefficient_traits::const_reference numer,
                   Coefficient_traits::const_reference denom) {
+  // Classify the interval against the rational cut -numer/denom.
+  // Endpoint equality must account for open interval ends and strict cuts;
+  // an equality cut additionally distinguishes a singleton from a crossing.
 
   if (i.is_universe()) {
     return Poly_Con_Relation::strictly_intersects();
@@ -1026,6 +1034,9 @@ Box<ITV>::relation_with(const Congruence& cg) const {
 template <typename ITV>
 Poly_Con_Relation
 Box<ITV>::relation_with(const Constraint& c) const {
+  // Handle constant and unary constraints directly. For a general row,
+  // enclose its affine expression in an interval and classify that interval
+  // against the constraint boundary.
   const dimension_type c_space_dim = c.space_dimension();
   const dimension_type space_dim = space_dimension();
 
@@ -1251,6 +1262,9 @@ Box<ITV>::max_min(const Linear_Expression& expr,
                   const bool maximize,
                   Coefficient& ext_n, Coefficient& ext_d,
                   bool& included) const {
+  // Optimize each coordinate independently. A required infinite endpoint
+  // makes the objective unbounded; a selected open endpoint gives an
+  // unattained supremum or infimum.
   // `expr' should be dimension-compatible with `*this'.
   const dimension_type space_dim = space_dimension();
   const dimension_type expr_space_dim = expr.space_dimension();
@@ -1430,6 +1444,8 @@ Box<ITV>::max_min(const Linear_Expression& expr,
 template <typename ITV>
 bool
 Box<ITV>::contains(const Box& y) const {
+  // Containment of Cartesian products reduces to containment of each
+  // factor, once the empty-product cases have been settled.
   const Box& x = *this;
   // Dimension-compatibility check.
   if (x.space_dimension() != y.space_dimension()) {
@@ -1540,6 +1556,8 @@ Box<ITV>::upper_bound_assign_if_exact(const Box& y) {
 template <typename ITV>
 bool
 Box<ITV>::OK() const {
+  // Check the cached emptiness information against the interval factors.
+  // Payload invariants matter only when the representation is not empty.
   if (status.test_empty_up_to_date() && !status.test_empty()) {
     Box tmp = *this;
     tmp.reset_empty_up_to_date();
@@ -1567,6 +1585,8 @@ Box<ITV>::OK() const {
 template <typename ITV>
 dimension_type
 Box<ITV>::affine_dimension() const {
+  // Each nonsingleton factor contributes one independent affine dimension;
+  // a singleton fixes its coordinate.
   dimension_type d = space_dimension();
   // A zero-space-dim box always has affine dimension zero.
   if (d == 0) {
@@ -1590,6 +1610,8 @@ Box<ITV>::affine_dimension() const {
 template <typename ITV>
 bool
 Box<ITV>::check_empty() const {
+  // Refresh the lazy emptiness certificate by inspecting the factors until the
+  // first empty interval; otherwise certify that all factors are nonempty.
   PPL_ASSERT(!marked_empty());
   for (dimension_type k = seq.size(); k-- > 0; ) {
     if (seq[k].is_empty()) {
@@ -1605,6 +1627,8 @@ Box<ITV>::check_empty() const {
 template <typename ITV>
 bool
 Box<ITV>::is_universe() const {
+  // The Cartesian product is universal only when every coordinate interval is
+  // universal and the box is not known empty.
   if (marked_empty()) {
     return false;
   }
@@ -1619,6 +1643,8 @@ Box<ITV>::is_universe() const {
 template <typename ITV>
 bool
 Box<ITV>::is_topologically_closed() const {
+  // A nonempty finite interval product is closed exactly when every factor is
+  // closed; the empty set is closed regardless of its stored interval flags.
   if (ITV::is_always_topologically_closed() || is_empty()) {
     return true;
   }
@@ -1634,6 +1660,8 @@ Box<ITV>::is_topologically_closed() const {
 template <typename ITV>
 bool
 Box<ITV>::is_discrete() const {
+  // Over real coordinates, a nonempty interval product is discrete exactly
+  // when every factor is a singleton; the empty set is discrete as well.
   if (is_empty()) {
     return true;
   }
@@ -1648,6 +1676,8 @@ Box<ITV>::is_discrete() const {
 template <typename ITV>
 bool
 Box<ITV>::is_bounded() const {
+  // A nonempty finite interval product is bounded exactly when all factors
+  // are bounded; an empty box needs no endpoint test.
   if (is_empty()) {
     return true;
   }
@@ -1662,6 +1692,8 @@ Box<ITV>::is_bounded() const {
 template <typename ITV>
 bool
 Box<ITV>::contains_integer_point() const {
+  // Independent coordinates make integer feasibility a per-interval question:
+  // every factor must admit an integer.
   if (marked_empty()) {
     return false;
   }
@@ -1748,6 +1780,8 @@ Box<ITV>::frequency(const Linear_Expression& expr,
 template <typename ITV>
 bool
 Box<ITV>::constrains(Variable var) const {
+  // A universal factor is still constrained when another factor makes
+  // the entire product empty: the empty set fixes every variable vacuously.
   // `var' should be one of the dimensions of the polyhedron.
   const dimension_type var_space_dim = var.space_dimension();
   if (space_dimension() < var_space_dim) {
@@ -1990,6 +2024,8 @@ Box<ITV>::wrap_assign(const Variables_Set& vars,
 template <typename ITV>
 void
 Box<ITV>::drop_some_non_integer_points(Complexity_Class) {
+  // Tighten factors independently toward integral values, then invalidate the
+  // emptiness certificate because a tightened interval may have become empty.
   if (std::numeric_limits<typename ITV::boundary_type>::is_integer
       && !ITV::info_type::store_open) {
     return;
@@ -2011,6 +2047,8 @@ template <typename ITV>
 void
 Box<ITV>::drop_some_non_integer_points(const Variables_Set& vars,
                                        Complexity_Class) {
+  // Round only the selected coordinates to integer intervals and
+  // invalidate the cached nonemptiness information if a factor changes.
   // Dimension-compatibility check.
   const dimension_type min_space_dim = vars.space_dimension();
   if (space_dimension() < min_space_dim) {
@@ -2037,6 +2075,8 @@ Box<ITV>::drop_some_non_integer_points(const Variables_Set& vars,
 template <typename ITV>
 void
 Box<ITV>::intersection_assign(const Box& y) {
+  // Intersect corresponding factors and combine the emptiness evidence.
+  // Leave uncertain nonemptiness to the ordinary lazy emptiness check.
   Box& x = *this;
   const dimension_type space_dim = space_dimension();
 
@@ -2082,6 +2122,8 @@ Box<ITV>::intersection_assign(const Box& y) {
 template <typename ITV>
 void
 Box<ITV>::upper_bound_assign(const Box& y) {
+  // The box hull is the product of the coordinate hulls; correlations
+  // between the two operands cannot be retained by this representation.
   Box& x = *this;
 
   // Dimension-compatibility check.
@@ -2154,6 +2196,9 @@ Box<ITV>::concatenate_assign(const Box& y) {
 template <typename ITV>
 void
 Box<ITV>::difference_assign(const Box& y) {
+  // The difference can tighten a box bound only when escape from the
+  // subtracted box is confined to one coordinate. Escape in multiple
+  // coordinates leaves the original Cartesian hull unchanged.
   const dimension_type space_dim = space_dimension();
 
   // Dimension-compatibility check.
@@ -2301,6 +2346,8 @@ Box<ITV>::simplify_using_context_assign(const Box& y) {
 template <typename ITV>
 void
 Box<ITV>::time_elapse_assign(const Box& y) {
+  // A rate pointing outward removes the corresponding finite state bound.
+  // Bounds on sides with no outward rate remain valid during time elapse.
   Box& x = *this;
   const dimension_type x_space_dim = x.space_dimension();
 
@@ -2641,6 +2688,8 @@ Box<ITV>::add_congruences_no_check(const Congruence_System& cgs) {
 template <typename ITV>
 void
 Box<ITV>::refine_no_check(const Constraint& c) {
+  // Intersect a representable unary constraint directly; use interval
+  // propagation to retain sound consequences of a general constraint.
   PPL_ASSERT(c.space_dimension() <= space_dimension());
   PPL_ASSERT(!marked_empty());
 
@@ -2671,6 +2720,8 @@ Box<ITV>::refine_no_check(const Constraint& c) {
 template <typename ITV>
 void
 Box<ITV>::refine_no_check(const Constraint_System& cs) {
+  // Refine by each row until a contradiction marks the box empty; the single-row
+  // implementation supplies the interval approximation for supported constraints.
   PPL_ASSERT(cs.space_dimension() <= space_dimension());
   {
     Constraint_System::const_iterator i = cs.begin();
@@ -2706,6 +2757,8 @@ Box<ITV>::refine_no_check(const Congruence& cg) {
 template <typename ITV>
 void
 Box<ITV>::refine_no_check(const Congruence_System& cgs) {
+  // Refine by each congruence until the box is known empty, using the single-row
+  // implementation's supported interval approximation.
   PPL_ASSERT(cgs.space_dimension() <= space_dimension());
   {
     Congruence_System::const_iterator i = cgs.begin();
@@ -2769,6 +2822,10 @@ propagate_constraint_check_result(Result r, Ternary& open) {
 template <typename ITV>
 void
 Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
+  // For each nonzero coefficient, isolate its variable using outward
+  // bounds on the remaining terms. Carry strictness and endpoint openness
+  // through accumulation and sign-aware division, then intersect the result
+  // with that variable's interval.
   using namespace Implementation::Boxes;
 
   PPL_ASSERT(c.space_dimension() <= space_dimension());
@@ -3209,6 +3266,9 @@ void
 Box<ITV>
 ::propagate_constraints_no_check(const Constraint_System& cs,
                                  const dimension_type max_iterations) {
+  // Repeat complete propagation sweeps until the intervals stabilize or
+  // the requested iteration bound is reached. Poll for abandonment between
+  // sweeps so a costly refinement remains interruptible.
   const dimension_type space_dim = space_dimension();
   PPL_ASSERT(cs.space_dimension() <= space_dim);
 
@@ -3250,6 +3310,9 @@ void
 Box<ITV>::affine_image(const Variable var,
                        const Linear_Expression& expr,
                        Coefficient_traits::const_reference denominator) {
+  // Evaluate the affine expression before replacing the target factor,
+  // so an occurrence of the target variable still uses its old interval.
+  // Apply the denominator to the accumulated interval only once.
   // The denominator cannot be zero.
   if (denominator == 0) {
     throw_invalid_argument("affine_image(v, e, d)", "d == 0");
@@ -3297,6 +3360,9 @@ template <typename ITV>
 void
 Box<ITV>::affine_form_image(const Variable var,
                             const Linear_Form<ITV>& lf) {
+  // Enclose the linear form using the current coordinate intervals before
+  // replacing the target factor; coefficient uncertainty is retained in
+  // the resulting interval approximation.
 
   // Check that ITV has a floating point boundary type.
   static_assert(!std::numeric_limits<typename ITV::boundary_type>
@@ -4310,6 +4376,8 @@ std::enable_if_t<std::is_same_v<T, Box<ITV>> &&
                  void>
 Box<ITV>::CC76_widening_assign(const T& y, const Iterator first,
                                const Iterator last) {
+  // Apply interval CC76 widening coordinate by coordinate with the same
+  // threshold range; an empty argument cannot cause any bound expansion.
   if (space_dimension() != y.space_dimension()) {
     throw_dimension_incompatible("CC76_widening_assign(y, first, last)", y);
   }
@@ -4482,6 +4550,8 @@ Box<ITV>::CC76_narrowing_assign(const T& y) {
 template <typename ITV>
 Constraint_System
 Box<ITV>::constraints() const {
+  // Recover the Cartesian product as independent lower and upper constraints,
+  // preserving each finite endpoint's strictness and the ambient dimension.
   const dimension_type space_dim = space_dimension();
   Constraint_System cs;
   cs.set_space_dimension(space_dim);
@@ -4526,6 +4596,8 @@ Box<ITV>::constraints() const {
 template <typename ITV>
 Constraint_System
 Box<ITV>::minimized_constraints() const {
+  // Export a singleton factor as an equality. Otherwise emit the finite
+  // lower and upper inequalities, preserving each endpoint's openness.
   const dimension_type space_dim = space_dimension();
   Constraint_System cs;
   cs.set_space_dimension(space_dim);
@@ -4578,6 +4650,8 @@ Box<ITV>::minimized_constraints() const {
 template <typename ITV>
 Congruence_System
 Box<ITV>::congruences() const {
+  // Only singleton factors yield affine equalities for the congruence
+  // system; interval inequalities supply no additional congruences.
   const dimension_type space_dim = space_dimension();
   Congruence_System cgs(space_dim);
 
@@ -4623,6 +4697,8 @@ Box<ITV>::external_memory_in_bytes() const {
 template <typename ITV>
 std::ostream&
 IO_Operators::operator<<(std::ostream& s, const Box<ITV>& box) {
+  // Render empty and universal boxes directly; otherwise list coordinate
+  // intervals with the active variable formatter and separators between entries.
   if (box.is_empty()) {
     s << "false";
   }
@@ -4675,6 +4751,9 @@ PPL_OUTPUT_TEMPLATE_DEFINITIONS(ITV, Box<ITV>)
 template <typename ITV>
 bool
 Box<ITV>::ascii_load(std::istream& s) {
+  // Read the status, dimension and interval records in serialization
+  // order. Loading replaces state incrementally, so a failed read need
+  // not leave the previous box intact.
   if (!status.ascii_load(s)) {
     return false;
   }
@@ -4794,6 +4873,8 @@ void
 Box<ITV>::throw_dimension_incompatible(const char* method,
                                        const char* le_name,
                                        const Linear_Expression& le) const {
+  // Report the affine-expression dimension mismatch with the domain-specific
+  // method name and the caller's operand label.
   std::ostringstream s;
   s << "PPL::Box::" << method << ":" << std::endl
     << "this->space_dimension() == " << space_dimension()

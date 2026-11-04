@@ -1900,6 +1900,8 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
   PPL_DIRTY_TEMP(mpq_class, offset);
   PPL_DIRTY_TEMP(mpq_class, term);
   const auto difference = [&](dimension_type i, dimension_type j) {
+    // Obtain the exact affine offset from the certified potential, converting
+    // the native certificate only when that representation was selected.
     if (analysis.native) {
       assign_r(offset, analysis.potential[i], ROUND_NOT_NEEDED);
       assign_r(term, analysis.potential[j], ROUND_NOT_NEEDED);
@@ -1960,6 +1962,8 @@ Octagonal_Shape<T>::rounded_entry_implied(
     return retained[j ^ 1][i ^ 1];
   };
   const auto get_bound = [&](dimension_type i, dimension_type j) -> const N& {
+    // Read the graph formed by retained receiver edges and contextual edges.
+    // An omitted receiver bound must not re-enter through its stronger cached value.
     const N& own = matrix_at(i, j);
     if (context != nullptr) {
       const N& contextual = context->matrix_at(i, j);
@@ -2083,6 +2087,9 @@ template <typename T>
 bool
 Octagonal_Shape<T>::is_rounded_reduction_valid(
   std::vector<Bit_Row> retained) const {
+  // Check the retained graph's indispensability one edge at a time: a retained
+  // edge must not be implied after removal, whereas an omitted edge must still
+  // be implied by the retained constraints.
   using namespace Implementation::Shape_Congruence_Queries;
   const dimension_type size = matrix.num_rows();
   const auto get_bound = [&](dimension_type i,
@@ -2098,6 +2105,8 @@ Octagonal_Shape<T>::is_rounded_reduction_valid(
       if ((i == j) || is_plus_infinity(matrix[i][j])) {
         continue;
       }
+      // Remove the edge for the implication test in both cases. Equality of
+      // keep and implied means either a redundant kept edge or a missing bound.
       const bool keep = retained[i][j];
       retained[i].clear(j);
       const bool implied =
@@ -2501,6 +2510,8 @@ Octagonal_Shape<T>::is_disjoint_from(const Octagonal_Shape& y) const {
   }
   using namespace Implementation::Shape_Congruence_Queries;
   const auto get_bound = [&](dimension_type i, dimension_type j) -> const N& {
+    // Intersection conjoins both coherent graphs, so their smaller bound supplies
+    // each edge of the exact feasibility test.
     const N& x_bound = matrix_at(i, j);
     const N& y_bound = y.matrix_at(i, j);
     return (x_bound < y_bound) ? x_bound : y_bound;
@@ -4468,6 +4479,8 @@ Octagonal_Shape<T>::time_elapse_assign(const Octagonal_Shape& y) {
 template <typename T>
 void
 Octagonal_Shape<T>::check_rounded_feasibility() {
+  // Failure of a native potential test is inconclusive for bounded or inexact
+  // carriers; only the exact graph test can establish emptiness.
   if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
                 || std::numeric_limits<coefficient_type_base>::is_bounded) {
     using namespace Implementation::Shape_Congruence_Queries;
@@ -4831,6 +4844,8 @@ Octagonal_Shape<T>
                   std::vector<dimension_type>& no_sing_leaders,
                   bool& exist_sing_class,
                   dimension_type& sing_leader) const {
+  // Use equality-class leaders to visit each class once, distinguishing
+  // classes that also contain the complementary signed coordinate.
   PPL_ASSERT(!marked_empty() && marked_strongly_closed());
   PPL_ASSERT(no_sing_leaders.size() == 0);
   dimension_type successor_size = successor.size();
@@ -4982,6 +4997,8 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
   const UnsignedWord positive_limit =
     static_cast<UnsignedWord>(std::numeric_limits<Word>::max());
   const auto signed_magnitude = [&](UnsignedWord magnitude, bool negative) {
+    // The most negative signed value has one extra magnitude. Represent that
+    // case directly rather than narrowing its positive magnitude and negating it.
     if (negative && magnitude == positive_limit + 1) {
       return std::numeric_limits<Word>::min();
     }
@@ -6878,6 +6895,8 @@ template <typename T>
 void
 Octagonal_Shape<T>
 ::forget_all_octagonal_constraints(const dimension_type v_id) {
+  // Forget both signed views of the variable in packed coherent storage:
+  // clear their dedicated rows, then the matching cells in every later row.
   PPL_ASSERT(v_id < space_dim);
   const dimension_type n_v = 2*v_id;
   typename OR_Matrix<N>::row_iterator m_iter = matrix.row_begin() + n_v;
@@ -11487,6 +11506,8 @@ Octagonal_Shape<T>
 ::throw_dimension_incompatible(const char* method,
                                const char* le_name,
                                const Linear_Expression& le) const {
+  // Report the affine-expression dimension mismatch using the octagonal method
+  // name and the operand label supplied by the caller.
   std::ostringstream s;
   s << "PPL::Octagonal_Shape::" << method << ":\n"
     << "this->space_dimension() == " << space_dimension()

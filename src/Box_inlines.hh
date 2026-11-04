@@ -146,6 +146,8 @@ Box<ITV>::operator[](const dimension_type k) const {
 template <typename ITV>
 inline const ITV&
 Box<ITV>::get_interval(const Variable var) const {
+  // For an empty box, return the shared empty interval rather than exposing a
+  // possibly stale component interval; otherwise borrow the requested factor.
   if (space_dimension() < var.space_dimension()) {
     throw_dimension_incompatible("get_interval(v)", "v", var);
   }
@@ -207,6 +209,8 @@ inline bool
 Box<ITV>::maximize(const Linear_Expression& expr,
                    Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
                    Generator& g) const {
+  // Select maximization in the common interval extremum routine, including
+  // its attainment flag and witness-generator output.
   return max_min(expr, true, sup_n, sup_d, maximum, g);
 }
 
@@ -223,6 +227,8 @@ inline bool
 Box<ITV>::minimize(const Linear_Expression& expr,
                    Coefficient& inf_n, Coefficient& inf_d, bool& minimum,
                    Generator& g) const {
+  // Select minimization in the common interval extremum routine, including
+  // its attainment flag and witness-generator output.
   return max_min(expr, false, inf_n, inf_d, minimum, g);
 }
 
@@ -465,6 +471,8 @@ Box<ITV>
 template <typename ITV>
 inline void
 Box<ITV>::refine_with_constraint(const Constraint& c) {
+  // Refine the Cartesian product with interval consequences of the
+  // constraints, retaining only information expressible by its factors.
   const dimension_type c_space_dim = c.space_dimension();
   // Dimension-compatibility check.
   if (c_space_dim > space_dimension()) {
@@ -482,6 +490,8 @@ Box<ITV>::refine_with_constraint(const Constraint& c) {
 template <typename ITV>
 inline void
 Box<ITV>::refine_with_constraints(const Constraint_System& cs) {
+  // Refine the Cartesian product with interval consequences of the
+  // constraints, retaining only information expressible by its factors.
   // Dimension-compatibility check.
   if (cs.space_dimension() > space_dimension()) {
     throw_dimension_incompatible("refine_with_constraints(cs)", cs);
@@ -497,6 +507,9 @@ Box<ITV>::refine_with_constraints(const Constraint_System& cs) {
 template <typename ITV>
 inline void
 Box<ITV>::refine_with_congruence(const Congruence& cg) {
+  // Refine the Cartesian product with interval consequences of the
+  // congruences; periodic relations are retained only where the interval
+  // representation can express them.
   const dimension_type cg_space_dim = cg.space_dimension();
   // Dimension-compatibility check.
   if (cg_space_dim > space_dimension()) {
@@ -512,6 +525,9 @@ Box<ITV>::refine_with_congruence(const Congruence& cg) {
 template <typename ITV>
 inline void
 Box<ITV>::refine_with_congruences(const Congruence_System& cgs) {
+  // Refine the Cartesian product with interval consequences of the
+  // congruences; periodic relations are retained only where the interval
+  // representation can express them.
   // Dimension-compatibility check.
   if (cgs.space_dimension() > space_dimension()) {
     throw_dimension_incompatible("refine_with_congruences(cgs)", cgs);
@@ -528,6 +544,8 @@ Box<ITV>::refine_with_congruences(const Congruence_System& cgs) {
 template <typename ITV>
 inline void
 Box<ITV>::propagate_constraint(const Constraint& c) {
+  // Propagate interval consequences of the supplied constraints.
+  // Each sweep may expose bounds that strengthen subsequent propagation.
   const dimension_type c_space_dim = c.space_dimension();
   // Dimension-compatibility check.
   if (c_space_dim > space_dimension()) {
@@ -545,6 +563,8 @@ template <typename ITV>
 inline void
 Box<ITV>::propagate_constraints(const Constraint_System& cs,
                                 const dimension_type max_iterations) {
+  // Propagate interval consequences of the supplied constraints.
+  // Each sweep may expose bounds that strengthen subsequent propagation.
   // Dimension-compatibility check.
   if (cs.space_dimension() > space_dimension()) {
     throw_dimension_incompatible("propagate_constraints(cs)", cs);
@@ -596,6 +616,8 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                             Temp& tmp0,
                             Temp& tmp1,
                             Temp& tmp2) {
+  // Select the rectilinear accumulator while reusing the shared product-box
+  // distance traversal and its directed-rounding policy.
   return l_m_distance_assign<Rectilinear_Distance_Specialization<Temp> >
     (r, x, y, dir, tmp0, tmp1, tmp2);
 }
@@ -608,6 +630,8 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                             const Box<ITV>& x,
                             const Box<ITV>& y,
                             const Rounding_Dir dir) {
+  // Borrow checked temporary workspace before invoking the rectilinear
+  // distance overload that accepts reusable accumulators.
   typedef Checked_Number<Temp, Extended_Number_Policy> Checked_Temp;
   PPL_DIRTY_TEMP(Checked_Temp, tmp0);
   PPL_DIRTY_TEMP(Checked_Temp, tmp1);
@@ -639,6 +663,8 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                           Temp& tmp0,
                           Temp& tmp1,
                           Temp& tmp2) {
+  // Select the Euclidean accumulator while reusing the shared product-box
+  // distance traversal and its directed-rounding policy.
   return l_m_distance_assign<Euclidean_Distance_Specialization<Temp> >
     (r, x, y, dir, tmp0, tmp1, tmp2);
 }
@@ -651,6 +677,8 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                           const Box<ITV>& x,
                           const Box<ITV>& y,
                           const Rounding_Dir dir) {
+  // Borrow checked temporary workspace before invoking the Euclidean
+  // distance overload that accepts reusable accumulators.
   typedef Checked_Number<Temp, Extended_Number_Policy> Checked_Temp;
   PPL_DIRTY_TEMP(Checked_Temp, tmp0);
   PPL_DIRTY_TEMP(Checked_Temp, tmp1);
@@ -682,6 +710,8 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                            Temp& tmp0,
                            Temp& tmp1,
                            Temp& tmp2) {
+  // Select the maximum-coordinate accumulator while reusing the common box
+  // distance traversal and its directed-rounding policy.
   return l_m_distance_assign<L_Infinity_Distance_Specialization<Temp> >
     (r, x, y, dir, tmp0, tmp1, tmp2);
 }
@@ -694,6 +724,8 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                            const Box<ITV>& x,
                            const Box<ITV>& y,
                            const Rounding_Dir dir) {
+  // Borrow checked temporary workspace before invoking the maximum-distance
+  // overload that accepts reusable accumulators.
   typedef Checked_Number<Temp, Extended_Number_Policy> Checked_Temp;
   PPL_DIRTY_TEMP(Checked_Temp, tmp0);
   PPL_DIRTY_TEMP(Checked_Temp, tmp1);

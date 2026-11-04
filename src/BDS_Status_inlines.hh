@@ -269,6 +269,8 @@ get_field(std::istream& s, const char* const keyword, bool& positive) {
 template <typename T>
 void
 BD_Shape<T>::Status::ascii_dump(std::ostream& s) const {
+  // Write the signed status fields in their fixed producer order, keeping the
+  // closure and reduction certificates distinct from emptiness information.
   using namespace Implementation::BD_Shapes;
   s << (test_zero_dim_univ() ? yes : no) << zero_dim_univ << separator
     << (test_empty() ? yes : no) << empty << separator
@@ -287,6 +289,8 @@ PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY(T, BD_Shape<T>::Status)
 template <typename T>
 bool
 BD_Shape<T>::Status::ascii_load(std::istream& s) {
+  // Assemble candidate flags from the signed fields before publishing them.
+  // The zero-dimensional assertion must agree with that complete candidate.
   using namespace Implementation::BD_Shapes;
   PPL_UNINITIALIZED(bool, positive);
   flags_t new_flags = ZERO_DIM_UNIV;

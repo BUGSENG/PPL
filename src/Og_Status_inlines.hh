@@ -224,6 +224,8 @@ get_field(std::istream& s, const char* keyword, bool& positive) {
 template <typename T>
 inline void
 Octagonal_Shape<T>::Status::ascii_dump(std::ostream& s) const {
+  // Write the signed zero-dimensional, empty and strong-closure assertions
+  // in the fixed order consumed by the status loader.
   using namespace Implementation::Octagonal_Shapes;
   s << (test_zero_dim_univ() ? yes : no) << zero_dim_univ
     << separator

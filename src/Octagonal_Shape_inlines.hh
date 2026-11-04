@@ -165,11 +165,10 @@ template <typename U>
 inline
 Octagonal_Shape<T>::Octagonal_Shape(const Octagonal_Shape<U>& y,
                                     Complexity_Class)
-  // For maximum precision, enforce shortest-path closure
-  // before copying the DB matrix.
-  // Validate the destination dimension before source strong closure
-  // or allocation of the converted matrix.
   : matrix([&y]() -> const auto& {
+      // Check the destination dimension before strong-closing the source or
+      // allocating the converted matrix. Strong closure supplies tight source
+      // bounds for the coefficient conversion.
       (void) checked_space_dimension(y.space_dimension(), "Octagonal_Shape(y)");
       y.strong_closure_assign();
       return y.matrix;
@@ -545,6 +544,8 @@ Octagonal_Shape<T>::maximize(const Linear_Expression& expr,
                              Coefficient& sup_n, Coefficient& sup_d,
                              bool& maximum,
                              Generator& g) const {
+  // Select maximization in the common octagonal extremum implementation,
+  // including boundedness, attainment and witness-generator handling.
   return max_min(expr, true, sup_n, sup_d, maximum, g);
 }
 
@@ -568,6 +569,8 @@ Octagonal_Shape<T>::minimize(const Linear_Expression& expr,
                              Coefficient& inf_n, Coefficient& inf_d,
                              bool& minimum,
                              Generator& g) const {
+  // Select minimization in the common octagonal extremum implementation,
+  // including boundedness, attainment and witness-generator handling.
   return max_min(expr, false, inf_n, inf_d, minimum, g);
 }
 
@@ -633,6 +636,8 @@ template <typename T>
 inline const typename Octagonal_Shape<T>::coefficient_type&
 Octagonal_Shape<T>::matrix_at(const dimension_type i,
                               const dimension_type j) const {
+  // Map the logical bound to its stored coherent representative. If this row
+  // does not own the cell, use the complemented transposed pair.
   PPL_ASSERT(i < matrix.num_rows() && j < matrix.num_rows());
   using namespace Implementation::Octagonal_Shapes;
   return (j < matrix.row_size(i))
@@ -644,6 +649,8 @@ template <typename T>
 inline typename Octagonal_Shape<T>::coefficient_type&
 Octagonal_Shape<T>::matrix_at(const dimension_type i,
                               const dimension_type j) {
+  // Map the logical bound to its stored coherent representative. If this row
+  // does not own the cell, use the complemented transposed pair.
   PPL_ASSERT(i < matrix.num_rows() && j < matrix.num_rows());
   using namespace Implementation::Octagonal_Shapes;
   return (j < matrix.row_size(i))
@@ -666,6 +673,8 @@ inline void
 Octagonal_Shape<T>::add_octagonal_constraint(const dimension_type i,
                                              const dimension_type j,
                                              const N& k) {
+  // Replace a stored bound only when the new constraint is stronger.
+  // A changed cell invalidates the cached closure certificate.
   // Private method: the caller has to ensure the following.
 #ifndef NDEBUG
   PPL_ASSERT(i < 2*space_dim && j < 2*space_dim && i != j);
@@ -688,6 +697,8 @@ Octagonal_Shape<T>
                            const dimension_type j,
                            Coefficient_traits::const_reference numer,
                            Coefficient_traits::const_reference denom) {
+// Convert the rational bound outward before inserting it through the
+// shared bound-update path, which also maintains the closure status.
 #ifndef NDEBUG
   // Private method: the caller has to ensure the following.
   PPL_ASSERT(i < 2*space_dim && j < 2*space_dim && i != j);
@@ -770,6 +781,8 @@ Octagonal_Shape<T>::refine_with_constraint(const Constraint& c) {
 template <typename T>
 inline void
 Octagonal_Shape<T>::refine_with_constraints(const Constraint_System& cs) {
+  // Refine with each representable octagonal constraint; unsupported
+  // rows may be ignored by the per-constraint refinement path.
   // Dimension-compatibility check.
   if (cs.space_dimension() > space_dimension()) {
     throw_invalid_argument("refine_with_constraints(cs)",
@@ -791,6 +804,8 @@ Octagonal_Shape<T>::refine_with_constraints(const Constraint_System& cs) {
 template <typename T>
 inline void
 Octagonal_Shape<T>::refine_with_congruence(const Congruence& cg) {
+  // Refine the octagon with equality information from the congruences;
+  // proper periodic restrictions need not be representable by an octagon.
   const dimension_type cg_space_dim = cg.space_dimension();
   // Dimension-compatibility check.
   if (cg_space_dim > space_dimension()) {
@@ -807,6 +822,8 @@ Octagonal_Shape<T>::refine_with_congruence(const Congruence& cg) {
 template <typename T>
 void
 Octagonal_Shape<T>::refine_with_congruences(const Congruence_System& cgs) {
+  // Refine the octagon with equality information from the congruences;
+  // proper periodic restrictions need not be representable by an octagon.
   // Dimension-compatibility check.
   if (cgs.space_dimension() > space_dimension()) {
     throw_invalid_argument("refine_with_congruences(cgs)",
@@ -828,6 +845,9 @@ Octagonal_Shape<T>::refine_with_congruences(const Congruence_System& cgs) {
 template <typename T>
 inline void
 Octagonal_Shape<T>::refine_no_check(const Congruence& cg) {
+  // Retain the equality information expressible by this domain.
+  // An inconsistent congruence makes the shape empty; other proper
+  // congruences impose periodic restrictions that this representation omits.
   PPL_ASSERT(!marked_empty());
   PPL_ASSERT(cg.space_dimension() <= space_dimension());
 
@@ -900,6 +920,8 @@ Octagonal_Shape<T>::wrap_assign(const Variables_Set& vars,
                                 const Constraint_System* cs_p,
                                 unsigned complexity_threshold,
                                 bool wrap_individually) {
+  // Delegate machine-integer wrapping with the octagonal domain name, retaining
+  // the shared representation, overflow and complexity policies.
   Implementation::wrap_assign(*this,
                               vars, w, r, o, cs_p,
                               complexity_threshold, wrap_individually,
@@ -945,6 +967,9 @@ Octagonal_Shape<T>::generalized_refine_with_linear_form_inequality(
                     const Linear_Form< Interval<T, Interval_Info> >& left,
                     const Linear_Form< Interval<T, Interval_Info> >& right,
                     const Relation_Symbol relsym) {
+  // Decompose equality into both inequality directions and reverse the
+  // operands for greater-than relations. Disequality cannot be represented
+  // by this convex refinement operation.
   switch (relsym) {
   case EQUAL:
     // TODO: see if we can handle this case more efficiently.
@@ -1009,6 +1034,8 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                             Temp& tmp0,
                             Temp& tmp1,
                             Temp& tmp2) {
+  // Compare the strongly closed octagonal matrices with the selected
+  // norm, handling empty and zero-dimensional shapes separately.
   // Dimension-compatibility check.
   if (x.space_dim != y.space_dim) {
     return false;
@@ -1053,6 +1080,8 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                             const Octagonal_Shape<T>& x,
                             const Octagonal_Shape<T>& y,
                             const Rounding_Dir dir) {
+  // Borrow checked temporary workspace before invoking the rectilinear
+  // distance overload that accepts reusable accumulators.
   typedef Checked_Number<Temp, Extended_Number_Policy> Checked_Temp;
   PPL_DIRTY_TEMP(Checked_Temp, tmp0);
   PPL_DIRTY_TEMP(Checked_Temp, tmp1);
@@ -1084,6 +1113,8 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                           Temp& tmp0,
                           Temp& tmp1,
                           Temp& tmp2) {
+  // Compare the strongly closed octagonal matrices with the selected
+  // norm, handling empty and zero-dimensional shapes separately.
   // Dimension-compatibility check.
   if (x.space_dim != y.space_dim) {
     return false;
@@ -1129,6 +1160,8 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                           const Octagonal_Shape<T>& x,
                           const Octagonal_Shape<T>& y,
                           const Rounding_Dir dir) {
+  // Borrow checked temporary workspace before invoking the Euclidean
+  // distance overload that accepts reusable accumulators.
   typedef Checked_Number<Temp, Extended_Number_Policy> Checked_Temp;
   PPL_DIRTY_TEMP(Checked_Temp, tmp0);
   PPL_DIRTY_TEMP(Checked_Temp, tmp1);
@@ -1160,6 +1193,8 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                            Temp& tmp0,
                            Temp& tmp1,
                            Temp& tmp2) {
+  // Compare the strongly closed octagonal matrices with the selected
+  // norm, handling empty and zero-dimensional shapes separately.
   // Dimension-compatibility check.
   if (x.space_dim != y.space_dim) {
     return false;
@@ -1204,6 +1239,8 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                            const Octagonal_Shape<T>& x,
                            const Octagonal_Shape<T>& y,
                            const Rounding_Dir dir) {
+  // Borrow checked temporary workspace before invoking the maximum-distance
+  // overload that accepts reusable accumulators.
   typedef Checked_Number<Temp, Extended_Number_Policy> Checked_Temp;
   PPL_DIRTY_TEMP(Checked_Temp, tmp0);
   PPL_DIRTY_TEMP(Checked_Temp, tmp1);
