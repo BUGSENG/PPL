@@ -768,6 +768,9 @@ Linear_Expression_Impl<Row>
                  Coefficient_traits::const_reference c1,
                  Coefficient_traits::const_reference c2,
                  dimension_type start, dimension_type end) {
+  // Form c1*x_i + c2*y_i over raw slots [start, end) in the row backend.
+  // The distinct source and scalars that do not alias target coefficients
+  // remain stable while target entries are overwritten.
   PPL_EXPECT(static_cast<const void*>(this) != static_cast<const void*>(&y));
   PPL_EXPECT(!coefficient_is_owned(c1));
   PPL_EXPECT(!coefficient_is_owned(c2));
