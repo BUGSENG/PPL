@@ -95,5 +95,3 @@ Efficiency Issues
 - There must be a more efficient way to implement
   bool Polyhedron::is_disjoint_from(const Polyhedron&).
 - There must be a more efficient way to compute convex differences.
-- Provide a better implementation of computing squares in MIP_Problem's
-  steepest-edge to avoid big numbers.

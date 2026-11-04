@@ -794,7 +794,8 @@ PPL::Generator_System
     x.remove_invalid_lines_and_rays();
   }
 
-  // TODO: Consider normalizing individual rows in the loop above.
+  // Keep normalization in a separate pass, after removing collapsed directions.
+  // Fusing it with row updates regressed small dense and some sparse cases.
   // Strong normalization also resets the sortedness flag.
   x.sys.strong_normalize();
 
