@@ -1141,6 +1141,9 @@ sort input. Empty and all-pending systems shall be admitted. Trailing input
 shall remain available. Failure need not roll back the target; resource
 states shall follow [LINK: PPL-SPEC-000401]. Diagnostic dump/print shall emit
 the same reloadable representation.
+The decoded header dimension shall not exceed ``max_space_dimension()``,
+including when the record contains no rows; ``not_a_dimension()`` shall be
+rejected as an unsupported extent.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
@@ -1155,6 +1158,10 @@ Successful reload must reestablish bookkeeping and common row metadata, not mere
 <<<
 VERIFICATION_CRITERIA: >>>
 Round-trip exact row records, pending partitions, both topologies/storage choices and empty extents; check malformed/truncated input, inconsistent metadata/certificates and preserved trailing input.
+Check zero, positive and maximum admitted header dimensions, maximum plus
+one and the reserved non-dimension, even for empty row sequences. Exercise
+both storage choices, preserved trailing input and complete valid replacement
+after rejection.
 <<<
 SOURCE: >>>
 ``src/Linear_System_defs.hh``; ``src/Linear_System_inlines.hh``;

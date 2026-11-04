@@ -1184,6 +1184,9 @@ representation shall remain available. Failure may change the destination;
 it shall remain destructible and admit complete valid replacement. No
 rollback or cross-version format stability is promised. Allocation and
 configured numerical exceptions may propagate.
+The decoded header dimension shall not exceed ``max_space_dimension()``,
+including when the record contains no rows; ``not_a_dimension()`` shall be
+rejected as an unsupported extent.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
@@ -1197,6 +1200,10 @@ System reload preserves its conjunction and coordinate context, including fields
 <<<
 VERIFICATION_CRITERIA: >>>
 Round-trip empty positive-dimension, singleton, duplicate/tautology-containing and mixed strict systems across initial destination choices. Compare dimensions, encoded representation and independent rational conjunction truth. Check malformed/truncated headers and rows, inconsistent counts/dimensions/state and replacement after failure.
+Check zero, positive and maximum admitted header dimensions, maximum plus
+one and the reserved non-dimension, even for empty row sequences. Exercise
+both storage choices, preserved trailing input and complete valid replacement
+after rejection.
 <<<
 SOURCE: >>>
 ``src/Constraint_defs.hh``; ``src/Constraint_inlines.hh``; ``src/Constraint.cc``;

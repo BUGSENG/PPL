@@ -136,7 +136,7 @@ Linear_System<Row>::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY(Row, Linear_System<Row>)
 
-/*! \brief Loads common row metadata, validating the pending boundary,
+/*! \brief Loads common row metadata, validating the dimension limit, pending boundary,
     row topology/dimensions and any claimed sorted nonpending prefix.
     Failure may retain already loaded metadata and rows.
     @satisfies PPL-SPEC-000423
@@ -175,7 +175,7 @@ Linear_System<Row>::ascii_load(std::istream& s) {
   if (!(s >> str) || (str != "x")) {
     return false;
   }
-  if (!(s >> space_dims)) {
+  if (!(s >> space_dims) || (space_dims > max_space_dimension())) {
     return false;
   }
 

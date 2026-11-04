@@ -1075,6 +1075,60 @@ bool grid_reload_rejects_invalid_numeric_fields() {
   return true;
 }
 
+
+/*! @verifies PPL-SPEC-000240 */
+bool
+grid_generator_system_reload_checks_dimension_limits() {
+  const dimension_type maximum = Grid_Generator_System::max_space_dimension();
+  if (maximum >= not_a_dimension()) {
+    return false;
+  }
+  for (Representation source : {DENSE, SPARSE}) {
+    const Grid_Generator_System empty(source);
+    std::ostringstream header;
+    empty.ascii_dump(header);
+    const std::string framed = header.str();
+    const auto first = framed.find(" x ") + 3;
+    const auto last = framed.find_first_not_of("0123456789", first);
+    Grid_Generator_System original(source);
+    original.insert(grid_point(Variable(0), 1, source));
+    std::ostringstream valid;
+    original.ascii_dump(valid);
+    for (Representation target : {DENSE, SPARSE}) {
+      for (dimension_type dimension : {dimension_type(0), dimension_type(1),
+                                      dimension_type(3), maximum, maximum + 1,
+                                      not_a_dimension()}) {
+        std::string record = framed;
+        record.replace(first, last - first, std::to_string(dimension));
+        Grid_Generator_System value(target);
+        std::istringstream input(record + " END");
+        const bool loaded = value.ascii_load(input);
+        if (loaded != (dimension <= maximum)) {
+          return false;
+        }
+        std::string suffix;
+        if (loaded && (!value.OK() || value.space_dimension() != dimension
+                       || value.representation() != source
+                       || !(input >> suffix) || suffix != "END")) {
+          return false;
+        }
+        std::istringstream replacement(valid.str() + " END");
+        if (!value.ascii_load(replacement) || !value.OK()
+            || value.representation() != source
+            || !(replacement >> suffix) || suffix != "END") {
+          return false;
+        }
+        std::ostringstream restored;
+        value.ascii_dump(restored);
+        if (restored.str() != valid.str()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1092,4 +1146,5 @@ DO_TEST(grid_removed_coordinates_preserve_line_equivalence);
 DO_TEST(grid_system_counts_and_sorted_claim_rejection);
 DO_TEST(stored_identity_retains_the_grid_kind);
   DO_TEST(grid_reload_rejects_invalid_numeric_fields);
+DO_TEST(grid_generator_system_reload_checks_dimension_limits);
 END_MAIN

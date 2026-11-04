@@ -350,7 +350,7 @@ PPL::Congruence_System::ascii_load(std::istream& s) {
   if (!(s >> str) || (str != "x")) {
     return false;
   }
-  if (!(s >> space_dim)) {
+  if (!(s >> space_dim) || (space_dim > max_space_dimension())) {
     return false;
   }
   clear();
