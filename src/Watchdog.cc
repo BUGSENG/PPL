@@ -237,6 +237,8 @@ PPL::Watchdog::Signal_Mask::~Signal_Mask() noexcept {
 
 void
 PPL::Watchdog::get_timer(Implementation::Watchdog::Time& time) {
+  // Convert the operating-system timer's remaining interval to the
+  // watchdog's normalized time representation.
   using namespace Implementation::Watchdog;
   my_getitimer(THE_TIMER, &current_timer_status);
   time = Time(current_timer_status.it_value.tv_sec,
@@ -328,6 +330,9 @@ PPL::Watchdog::WD_Pending_List::iterator
 PPL::Watchdog::new_watchdog_event(long csecs,
                                   const WD_Handler& event_handler,
                                   bool& expired_flag) {
+  // Store absolute deadlines relative to accumulated elapsed time, while
+  // programming the operating-system timer with a relative interval.
+  // If reprogramming fails, unlink the newly inserted event before rethrowing.
   using namespace Implementation::Watchdog;
   assert(csecs > 0);
   WD_Pending_List::iterator position;
@@ -414,6 +419,8 @@ PPL::Implementation::Watchdog::Time PPL::Watchdog::reschedule_time(1L);
   @satisfies PPL-SPEC-000888 Installs the one-shot watchdog signal action. */
 void
 PPL::Watchdog::initialize() {
+  // Install the watchdog signal handler and set a zero repeat interval,
+  // so each programmed timer fires once rather than periodically.
   signal_once.it_interval.tv_sec = 0;
   signal_once.it_interval.tv_usec = 0;
 

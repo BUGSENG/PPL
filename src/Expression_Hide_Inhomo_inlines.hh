@@ -90,6 +90,8 @@ template <typename T>
 inline bool
 Expression_Hide_Inhomo<T>::all_zeroes(dimension_type start,
                                       const dimension_type end) const {
+  // The hidden inhomogeneous slot contributes zero regardless of the inner
+  // expression. Skip that slot before delegating a nonempty window.
   if (start == end) {
     return true;
   }
@@ -103,6 +105,8 @@ template <typename T>
 inline dimension_type
 Expression_Hide_Inhomo<T>::num_zeroes(dimension_type start,
                                       const dimension_type end) const {
+  // The hidden inhomogeneous slot contributes zero regardless of the inner
+  // expression. Skip that slot before delegating a nonempty window.
   if (start == end) {
     return 0;
   }
@@ -119,6 +123,8 @@ template <typename T>
 inline Coefficient
 Expression_Hide_Inhomo<T>::gcd(dimension_type start,
                                dimension_type end) const {
+  // The hidden inhomogeneous slot contributes zero regardless of the inner
+  // expression. Skip that slot before delegating a nonempty window.
   if (start == end) {
     return Coefficient_zero();
   }
@@ -138,6 +144,8 @@ template <typename T>
 inline dimension_type
 Expression_Hide_Inhomo<T>::last_nonzero(dimension_type first,
                                         dimension_type last) const {
+  // The hidden inhomogeneous slot contributes zero regardless of the inner
+  // expression. Skip that slot before delegating a nonempty window.
   if (first == last) {
     return last;
   }
@@ -151,6 +159,8 @@ template <typename T>
 inline dimension_type
 Expression_Hide_Inhomo<T>::first_nonzero(dimension_type first,
                                          dimension_type last) const {
+  // The hidden inhomogeneous slot contributes zero regardless of the inner
+  // expression. Skip that slot before delegating a nonempty window.
   if (first == last) {
     return last;
   }
@@ -165,6 +175,8 @@ inline bool
 Expression_Hide_Inhomo<T>
 ::all_zeroes_except(const Variables_Set& vars,
                     dimension_type start, dimension_type end) const {
+  // The hidden inhomogeneous slot contributes zero regardless of the inner
+  // expression. Skip that slot before delegating a nonempty window.
   if (start == end) {
     return true;
   }
@@ -191,6 +203,8 @@ inline bool
 Expression_Hide_Inhomo<T>
 ::is_equal_to(const Expression& y,
               dimension_type start, dimension_type end) const {
+  // The view supplies a zero constant slot, so test the other operand's
+  // constant separately before comparing the visible homogeneous window.
   if (start == end) {
     return true;
   }
@@ -212,6 +226,8 @@ Expression_Hide_Inhomo<T>
               Coefficient_traits::const_reference c1,
               Coefficient_traits::const_reference c2,
               dimension_type start, dimension_type end) const {
+  // The view supplies a zero constant slot, so test the other operand's
+  // constant separately before comparing the visible homogeneous window.
   if (start == end) {
     return true;
   }

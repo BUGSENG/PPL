@@ -33,6 +33,9 @@ wrap_string(const std::string& src_string,
             const unsigned indent_depth,
             const unsigned preferred_first_line_length,
             const unsigned preferred_line_length) {
+  // Prefer a comma, then a word boundary within the requested line length.
+  // If neither exists, extend to the next separator rather than split a
+  // word. Indent continuation lines and consume inter-line whitespace.
   const unsigned npos = C_Integer<unsigned>::max;
   std::string dst_string;
   const char *src = src_string.c_str();

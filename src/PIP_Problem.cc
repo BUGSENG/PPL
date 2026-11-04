@@ -98,6 +98,8 @@ PPL::PIP_Problem::~PIP_Problem() {
 
 void
 PPL::PIP_Problem::m_swap(PIP_Problem& y) noexcept {
+  // Swap the complete problem state, then repair each solution tree's
+  // non-owning backlink to its new problem owner.
   using std::swap;
   swap(external_space_dim, y.external_space_dim);
   swap(internal_space_dim, y.internal_space_dim);
@@ -396,6 +398,8 @@ PPL::PIP_Problem::OK() const {
 
 void
 PPL::PIP_Problem::ascii_dump(std::ostream& s) const {
+  // Serialize original problem data together with the incremental solver
+  // state, keeping the tableau, mappings and status needed for reloading.
   using namespace IO_Operators;
   s << "\nexternal_space_dim: " << external_space_dim << "\n";
   s << "\ninternal_space_dim: " << internal_space_dim << "\n";
@@ -478,6 +482,9 @@ PPL_OUTPUT_DEFINITIONS(PIP_Problem)
 
 bool
 PPL::PIP_Problem::ascii_load(std::istream& s) {
+  // Load the serialized solver fields in their written order. The state
+  // is replaced incrementally; token and structural checks reject malformed
+  // records without promising restoration of the previous problem.
   clear();
   std::string str;
   if (!(s >> str) || (str != "external_space_dim:")) {
@@ -655,6 +662,8 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
 
 void
 PPL::PIP_Problem::clear() {
+  // Release the owned solution tree and restore the zero-dimensional
+  // unsolved problem, including default controls and no selected parameters.
   external_space_dim = 0;
   internal_space_dim = 0;
   status = PARTIALLY_SATISFIABLE;
@@ -740,6 +749,8 @@ PPL::PIP_Problem
 
 void
 PPL::PIP_Problem::add_constraint(const Constraint& c) {
+  // Append the new constraint as pending work while preserving known
+  // infeasibility; every other cached solution status needs reprocessing.
   if (c.space_dimension() > external_space_dim) {
     std::ostringstream s;
     s << "PPL::PIP_Problem::add_constraint(c):\n"
@@ -775,6 +786,8 @@ PPL::PIP_Problem::is_satisfiable() const {
 
 void
 PPL::PIP_Problem::set_control_parameter(Control_Parameter_Value value) {
+  // Map each admitted strategy value to its control family and reject
+  // values belonging to neither the cutting nor pivot-selection policies.
   switch (value) {
   case CUTTING_STRATEGY_FIRST: // Fall through.
   case CUTTING_STRATEGY_DEEPEST: // Fall through.
@@ -835,6 +848,8 @@ PPL::PIP_Problem::total_memory_in_bytes() const {
 
 void
 PPL::PIP_Problem::print_solution(std::ostream& s, int indent) const {
+  // Print only a solved outcome. An unsatisfiable problem has no solution
+  // tree; a provisional problem has no solution suitable for presentation.
   switch (status) {
 
   case UNSATISFIABLE:

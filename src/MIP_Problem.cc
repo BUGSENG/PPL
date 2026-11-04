@@ -81,6 +81,9 @@ first_fractional_sparse_suffix(
     const PPL::Generator& point, const PPL::Variables_Set& variables,
     PPL::Coefficient_traits::const_reference divisor,
     PPL::dimension_type start) {
+  // Probe a sparse suffix by jumping over absent coefficients. Stop
+  // seeking after consecutive matches indicate a dense region and finish
+  // with ordinary variable traversal; absent coordinates are integral zeroes.
   auto variable = variables.lower_bound(start);
   const auto end = variables.end();
   if (variables.size() >= 64 && point.representation() == PPL::SPARSE
@@ -310,6 +313,9 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
 
 void
 PPL::MIP_Problem::add_constraint(const Constraint& c) {
+  // Append validated nonstrict constraints while preserving any known
+  // infeasibility. Other cached solution states become provisional until
+  // the newly pending constraints have been processed.
   if (space_dimension() < c.space_dimension()) {
     std::ostringstream s;
     s << "PPL::MIP_Problem::add_constraint(c):\n"
@@ -330,6 +336,9 @@ PPL::MIP_Problem::add_constraint(const Constraint& c) {
 
 void
 PPL::MIP_Problem::add_constraints(const Constraint_System& cs) {
+  // Append validated nonstrict constraints while preserving any known
+  // infeasibility. Other cached solution states become provisional until
+  // the newly pending constraints have been processed.
   if (space_dimension() < cs.space_dimension()) {
     std::ostringstream s;
     s << "PPL::MIP_Problem::add_constraints(cs):\n"
@@ -353,6 +362,8 @@ PPL::MIP_Problem::add_constraints(const Constraint_System& cs) {
 
 void
 PPL::MIP_Problem::set_objective_function(const Linear_Expression& obj) {
+  // Changing the objective preserves feasibility but invalidates a cached
+  // optimum or objective-unboundedness conclusion.
   if (space_dimension() < obj.space_dimension()) {
     std::ostringstream s;
     s << "PPL::MIP_Problem::set_objective_function(obj):\n"
@@ -1257,6 +1268,9 @@ pricing_leading(const mpz_class& value, mpz_class& scratch) {
 bool
 pricing_add_square(Pricing_Bounds& result, const Pricing_Leading& a,
                    const Pricing_Leading& b, mp_bitcnt_t scale) {
+  // Accumulate an enclosure of a squared scaled product. Round the lower
+  // endpoint down and the upper endpoint up during right shifts; decline
+  // the fast path before a shift or sum would overflow its carrier.
   std::uint64_t lo = a.lower * b.lower;
   std::uint64_t hi = a.upper * b.upper;
   lo *= lo;
@@ -1301,6 +1315,9 @@ pricing_integer(std::uint64_t n) {
 int
 pricing_compare(const mpz_class& x, mp_bitcnt_t sx, const mpz_class& y,
                 mp_bitcnt_t sy) {
+  // Compare nonnegative integers with separate binary scale factors.
+  // Different total bit lengths decide order without materializing a shift;
+  // equal lengths need only the relative scale difference.
   if (x == 0 || y == 0) {
     return mpz_cmp(x.get_mpz_t(), y.get_mpz_t());
   }
@@ -1325,6 +1342,9 @@ prune_exact_pricing_columns(
     const std::vector<PPL::Coefficient>& norm_factor,
     const mpz_class& squared_lcm_basis,
     std::vector<std::pair<PPL::dimension_type, PPL::Coefficient>>& columns) {
+  // Prune only pricing candidates whose optimistic score is strictly below
+  // a retained candidate's pessimistic score. Overlapping intervals and
+  // ties proceed to the original exact comparison.
   const auto tableau_num_rows = tableau.num_rows();
 
   const size_t count = columns.size();
@@ -1517,6 +1537,8 @@ larger_score(const Floating_Magnitude& x, const Floating_Magnitude& y) {
 template <typename Row>
 PPL::dimension_type
 sole_pricing_column(const Row& cost, int sign) {
+  // Return a column only if exactly one eligible cost has the requested
+  // sign. Multiple candidates require the ordinary pricing comparison.
   PPL::dimension_type candidate = 0;
   const auto last = cost.size() - 1;
   for (auto i = cost.lower_bound(1), end = cost.find(last); i != end; ++i) {
@@ -1535,6 +1557,9 @@ sole_pricing_column(const Row& cost, int sign) {
 /*! @satisfies PPL-SPEC-001480 */
 PPL::dimension_type
 PPL::MIP_Problem::steepest_edge_float_entering_index() const {
+  // Score eligible entering columns by cost relative to the scaled edge
+  // norm. The reverse traversal supplies the existing highest-column
+  // tie ordering without changing the pricing rule.
   const dimension_type rows = tableau.num_rows();
   const dimension_type last = tableau.num_columns() - 1;
   PPL_ASSERT(rows == base.size());
@@ -1939,6 +1964,8 @@ PPL::MIP_Problem::is_unbounded_obj_function(
 void
 PPL::MIP_Problem::pivot(const dimension_type entering_var_index,
                         const dimension_type exiting_base_index) {
+  // Eliminate the entering column from every other constraint and the
+  // cost row, then replace the exiting basis entry with that variable.
   const Row& tableau_out = tableau[exiting_base_index];
   // Linearly combine the constraints.
   for (dimension_type i = tableau.num_rows(); i-- > 0; ) {
@@ -2544,6 +2571,9 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
                             Generator& incumbent_solution_point,
                             MIP_Problem& mip,
                             const Variables_Set& i_vars) {
+  // Solve the LP relaxation first, then branch on a fractional integral
+  // coordinate. The two integer cuts cover its floor and ceiling sides;
+  // optimization additionally prunes branches against the incumbent.
   // Solve the problem as a non MIP one, it must be done internally.
   PPL::MIP_Problem_Status mip_status{};
   if (mip.is_lp_satisfiable()) {
@@ -2785,6 +2815,9 @@ bool
 PPL::MIP_Problem::is_mip_satisfiable(MIP_Problem& mip,
                                      const Variables_Set& i_vars,
                                      Generator& p) {
+// Solve the LP relaxation, then split a fractional required-integer
+// coordinate at its floor and ceiling. Either successful branch supplies
+// a feasible integer point; both failures prove this branch infeasible.
 #if PPL_NOISY_SIMPLEX
   ++mip_recursion_level;
   std::cout << "MIP_Problem::is_mip_satisfiable(): "
@@ -3097,6 +3130,8 @@ PPL::MIP_Problem::OK() const {
 
 void
 PPL::MIP_Problem::ascii_dump(std::ostream& s) const {
+  // Serialize original problem data together with the incremental solver
+  // state, keeping the tableau, mappings and status needed for reloading.
   using namespace IO_Operators;
   s << "\nexternal_space_dim: " << external_space_dim << " \n";
   s << "\ninternal_space_dim: " << internal_space_dim << " \n";
@@ -3183,6 +3218,9 @@ PPL_OUTPUT_DEFINITIONS(MIP_Problem)
 
 bool
 PPL::MIP_Problem::ascii_load(std::istream& s) {
+  // Load the serialized solver fields in their written order. The state
+  // is replaced incrementally; token and structural checks reject malformed
+  // records without promising restoration of the previous problem.
   // Release owned constraints and reuse the destination's array capacities.
   {
     Constraint_Sequence::const_iterator i

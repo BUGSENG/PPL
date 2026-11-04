@@ -203,6 +203,8 @@ Expression_Hide_Last<T>
               Coefficient_traits::const_reference c1,
               Coefficient_traits::const_reference c2,
               dimension_type start, dimension_type end) const {
+  // Compare only the visible coefficient window after checking that it
+  // fits both operands; the hidden final coordinate is outside this view.
   PPL_ASSERT(end <= space_dimension() + 1);
   PPL_ASSERT(end <= y.space_dimension() + 1);
   return this->inner().is_equal_to(y, c1, c2, start, end);
@@ -242,6 +244,8 @@ Expression_Hide_Last<T>
 template <typename T>
 inline int
 compare(const Expression_Hide_Last<T>& x, const Expression_Hide_Last<T>& y) {
+  // Merge the ordered visible coefficient streams, treating absent
+  // positions as zero. The hidden final coordinate does not participate.
   typedef typename Expression_Hide_Last<T>::const_iterator CIter;
   CIter i = x.begin();
   CIter i_end = x.end();

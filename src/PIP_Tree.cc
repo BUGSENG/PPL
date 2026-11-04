@@ -1163,6 +1163,8 @@ PIP_Tree_Node::Artificial_Parameter::normalize_parameter() {
 bool
 PIP_Tree_Node::Artificial_Parameter
 ::operator==(const PIP_Tree_Node::Artificial_Parameter& y) const {
+  // Artificial parameters compare by numerator expression and denominator,
+  // including their dimension; this comparison does not renormalize them.
   const Artificial_Parameter& x = *this;
   if (x.space_dimension() != y.space_dimension()) {
     return false;
@@ -1353,6 +1355,8 @@ PIP_Solution_Node::as_solution() const & {
 
 bool
 PIP_Solution_Node::Tableau::OK() const {
+  // Check shared tableau dimensions and the corresponding metadata
+  // before using them as row or column indices.
   if (s.num_rows() != t.num_rows()) {
 #ifndef NDEBUG
     std::cerr << "PIP_Solution_Node::Tableau matrices "
@@ -1469,6 +1473,8 @@ PIP_Solution_Node::OK() const {
 */
 bool
 PIP_Solution_Node::check_mapping_invariants() const {
+// Check shared tableau dimensions and the corresponding metadata
+// before using them as row or column indices.
 #ifndef NDEBUG
   using std::cerr;
 #endif
@@ -1586,6 +1592,8 @@ PIP_Decision_Node::update_tableau(
     const dimension_type first_pending_constraint,
     const Constraint_Sequence& input_cs,
     const Variables_Set& parameters) {
+  // Propagate the same pending problem update to both existing branches;
+  // a missing false branch represents no subtree to update.
 
   true_child->update_tableau(pip,
                              external_space_dim,
@@ -1941,6 +1949,8 @@ PIP_Solution_Node::Tableau::normalize() {
   @satisfies PPL-SPEC-001489 */
 void
 PIP_Solution_Node::Tableau::scale(Coefficient_traits::const_reference ratio) {
+  // Scale both numerator matrices and their shared denominator together,
+  // preserving every represented rational tableau entry.
   WEIGHT_BEGIN();
   for (dimension_type i = s.num_rows(); i-- > 0; ) {
     Row& s_i = s[i];
@@ -2063,6 +2073,9 @@ PIP_Solution_Node::Tableau
 
 void
 PIP_Tree_Node::ascii_dump(std::ostream& s) const {
+  // Write common node data before the node-specific tableau and mapping
+  // records, preserving the serialized solver state rather than just its
+  // printed parametric solution.
   s << "constraints_\n";
   constraints_.ascii_dump(s);
   const dimension_type artificial_parameters_size
@@ -2075,6 +2088,9 @@ PIP_Tree_Node::ascii_dump(std::ostream& s) const {
 
 bool
 PIP_Tree_Node::ascii_load(std::istream& s) {
+  // Load the compatible record in field order and check its structural
+  // invariants. Replacement is incremental; an extraction failure need not
+  // restore the previous contents.
   std::string str;
   if (!(s >> str) || (str != "constraints_")) {
     return false;
@@ -2129,6 +2145,9 @@ PIP_Solution_Node::Tableau::ascii_dump(std::ostream& os) const {
 
 bool
 PIP_Solution_Node::Tableau::ascii_load(std::istream& is) {
+  // Load the compatible record in field order and check its structural
+  // invariants. Replacement is incremental; an extraction failure need not
+  // restore the previous contents.
   std::string str;
   if (!(is >> str) || (str != "denominator")) {
     return false;
@@ -2155,6 +2174,9 @@ PIP_Solution_Node::Tableau::ascii_load(std::istream& is) {
 
 void
 PIP_Solution_Node::ascii_dump(std::ostream& os) const {
+  // Write common node data before the node-specific tableau and mapping
+  // records, preserving the serialized solver state rather than just its
+  // printed parametric solution.
   PIP_Tree_Node::ascii_dump(os);
 
   os << "\ntableau\n";
@@ -2230,6 +2252,9 @@ PIP_Solution_Node::ascii_dump(std::ostream& os) const {
 
 bool
 PIP_Solution_Node::ascii_load(std::istream& is) {
+  // Load the serialized solver fields in their written order. The state
+  // is replaced incrementally; token and structural checks reject malformed
+  // records without promising restoration of the previous problem.
   if (!PIP_Tree_Node::ascii_load(is)) {
     return false;
   }
@@ -4179,6 +4204,9 @@ PIP_Tree_Node::indent_and_print(std::ostream& s,
 
 void
 PIP_Tree_Node::print(std::ostream& s, const int indent) const {
+  // Recover external parameter coordinates and number artificial
+  // parameters after those introduced by every ancestor before printing
+  // this subtree.
   const dimension_type pip_space_dim = get_owner()->space_dimension();
   const Variables_Set& pip_params = get_owner()->parameter_space_dimensions();
 
@@ -4291,6 +4319,9 @@ PIP_Solution_Node::print_tree(std::ostream& s, const int indent,
 
 const Linear_Expression&
 PIP_Solution_Node::parametric_values(const Variable var) const {
+  // Translate the requested original decision variable to the compressed
+  // solution index by skipping earlier parameters. Parameters themselves
+  // have no decision-variable solution entry.
   const PIP_Problem* const pip = get_owner();
   PPL_ASSERT(pip != nullptr);
 
@@ -4327,6 +4358,8 @@ PIP_Solution_Node::parametric_values(const Variable var) const {
 
 void
 PIP_Solution_Node::update_solution() const {
+  // Build the original-parameter mask only when the cached parametric
+  // solution is stale, then delegate reconstruction to the common path.
   // Avoid doing useless work.
   if (solution_valid) {
     return;

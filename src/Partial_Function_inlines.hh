@@ -132,6 +132,8 @@ Partial_Function::insert(dimension_type i, dimension_type j) {
 
 inline bool
 Partial_Function::maps(dimension_type i, dimension_type& j) const {
+  // Publish the mapped value only on success, leaving the output reference
+  // unchanged for an absent domain value.
   if (i >= vec.size()) {
     return false;
   }

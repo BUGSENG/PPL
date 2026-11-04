@@ -36,6 +36,8 @@ void
 Partially_Reduced_Product<D1, D2, R>
 ::throw_space_dimension_overflow(const char* method,
                                  const char* reason) {
+  // Build the product-qualified diagnostic before throwing the dimension
+  // overflow as a length error.
   std::ostringstream s;
   s << "PPL::Partially_Reduced_Product::" << method << ":" << std::endl
     << reason << ".";
@@ -45,6 +47,8 @@ Partially_Reduced_Product<D1, D2, R>
 template <typename D1, typename D2, typename R>
 Constraint_System
 Partially_Reduced_Product<D1, D2, R>::constraints() const {
+  // Collect constraints from both reduced components to describe their
+  // combined constraint approximation.
   reduce();
   Constraint_System cs = d2.constraints();
   const Constraint_System& cs1 = d1.constraints();
@@ -57,6 +61,9 @@ Partially_Reduced_Product<D1, D2, R>::constraints() const {
 template <typename D1, typename D2, typename R>
 Constraint_System
 Partially_Reduced_Product<D1, D2, R>::minimized_constraints() const {
+  // Collect constraints from both reduced components. The minimized form
+  // uses a polyhedron of the appropriate topology to remove redundancy
+  // from the combined approximation.
   reduce();
   Constraint_System cs = d2.constraints();
   const Constraint_System& cs1 = d1.constraints();
@@ -76,6 +83,8 @@ Partially_Reduced_Product<D1, D2, R>::minimized_constraints() const {
 template <typename D1, typename D2, typename R>
 Congruence_System
 Partially_Reduced_Product<D1, D2, R>::congruences() const {
+  // Collect congruences from both reduced components to describe their
+  // combined congruence approximation.
   reduce();
   Congruence_System cgs = d2.congruences();
   const Congruence_System& cgs1 = d1.congruences();
@@ -88,6 +97,8 @@ Partially_Reduced_Product<D1, D2, R>::congruences() const {
 template <typename D1, typename D2, typename R>
 Congruence_System
 Partially_Reduced_Product<D1, D2, R>::minimized_congruences() const {
+  // Collect congruences from both reduced components. A grid can minimize
+  // the resulting common congruence approximation.
   reduce();
   Congruence_System cgs = d2.congruences();
   const Congruence_System& cgs1 = d1.congruences();
@@ -102,6 +113,9 @@ template <typename D1, typename D2, typename R>
 void
 Partially_Reduced_Product<D1, D2, R>
 ::add_recycled_constraints(Constraint_System& cs) {
+  // Let the non-recycling component inspect the donor first; only then
+  // may the other component steal its contents. If neither can recycle,
+  // both receive ordinary copies.
   if (d1.can_recycle_constraint_systems()) {
     d2.refine_with_constraints(cs);
     d1.add_recycled_constraints(cs);
@@ -123,6 +137,9 @@ template <typename D1, typename D2, typename R>
 void
 Partially_Reduced_Product<D1, D2, R>
 ::add_recycled_congruences(Congruence_System& cgs) {
+  // Let the non-recycling component inspect the donor first; only then
+  // may the other component steal its contents. If neither can recycle,
+  // both receive ordinary copies.
   if (d1.can_recycle_congruence_systems()) {
     d2.refine_with_congruences(cgs);
     d1.add_recycled_congruences(cgs);
@@ -144,6 +161,8 @@ template <typename D1, typename D2, typename R>
 Poly_Gen_Relation
 Partially_Reduced_Product<D1, D2, R>
 ::relation_with(const Generator& g) const {
+  // A generator is subsumed only when both component tests accept it;
+  // rejection by either component prevents subsumption by their intersection.
   reduce();
   if ((Poly_Gen_Relation::nothing() == d1.relation_with(g))
       || (Poly_Gen_Relation::nothing() == d2.relation_with(g))) {
@@ -158,6 +177,9 @@ template <typename D1, typename D2, typename R>
 Poly_Con_Relation
 Partially_Reduced_Product<D1, D2, R>
 ::relation_with(const Constraint& c) const {
+  // A component can certify inclusion, saturation or disjointness for
+  // the intersection. Combine those independent proofs; neither component
+  // alone can certify strict intersection of the product.
   reduce();
   Poly_Con_Relation relation1 = d1.relation_with(c);
   Poly_Con_Relation relation2 = d2.relation_with(c);
@@ -199,6 +221,9 @@ template <typename D1, typename D2, typename R>
 Poly_Con_Relation
 Partially_Reduced_Product<D1, D2, R>
 ::relation_with(const Congruence& cg) const {
+  // A component can certify inclusion, saturation or disjointness for
+  // the intersection. Combine those independent proofs; neither component
+  // alone can certify strict intersection of the product.
   reduce();
   Poly_Con_Relation relation1 = d1.relation_with(cg);
   Poly_Con_Relation relation2 = d2.relation_with(cg);
@@ -538,6 +563,8 @@ void Smash_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
 
 template <typename D1, typename D2>
 void Constraints_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
+  // Share constraint consequences in both directions, propagating
+  // newly discovered emptiness before continuing to the other component.
   if (d1.is_empty() || d2.is_empty()) {
     // If one of the components is empty, do the smash reduction and return.
     Parma_Polyhedra_Library::Smash_Reduction<D1, D2> sr;

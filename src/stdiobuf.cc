@@ -41,6 +41,8 @@ stdiobuf::underflow() {
 
 std::streamsize
 stdiobuf::xsgetn(char_type* s, std::streamsize n) {
+  // Remember the last byte returned by fread() for a possible later unget;
+  // clear that history when no byte was delivered.
   PPL_ASSERT(n >= 0);
   const size_t r = fread(s, size_t{1}, static_cast<size_t>(n), fp);
   if (r > 0) {
@@ -54,6 +56,8 @@ stdiobuf::xsgetn(char_type* s, std::streamsize n) {
 
 stdiobuf::int_type
 stdiobuf::pbackfail(int_type c) {
+  // Maintain the one-byte unget history around the stdio operation;
+  // clear that history after a putback attempt so it is not reused twice.
   const int_type eof = traits_type::eof();
   const int_type u = traits_type::eq_int_type(c, eof) ? unget_char_buf : c;
   unget_char_buf = eof;
@@ -69,6 +73,9 @@ stdiobuf::xsputn(const char_type* s, std::streamsize n) {
 
 stdiobuf::int_type
 stdiobuf::overflow(int_type c) {
+  // Treat EOF as a synchronization request rather than a byte to write;
+  // otherwise translate the single-byte output result to the streambuf
+  // success or EOF convention.
   const int_type eof = traits_type::eof();
   if (traits_type::eq_int_type(c, eof)) {
     return (fflush(fp) != 0) ? eof : traits_type::not_eof(c);

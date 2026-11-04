@@ -69,6 +69,8 @@ Weightwatch_Traits::less_than(const Threshold& a, const Threshold& b) {
   @satisfies PPL-SPEC-000864 Rejects unrepresentable nonzero scaling and accepts zero at every scale. */
 inline Weightwatch_Traits::Delta
 Weightwatch_Traits::compute_delta(unsigned long unscaled, unsigned scale) {
+  // Check both shift width and remaining range before scaling the weight.
+  // Zero needs no shift and is valid even for a large scale.
   if (unscaled == 0) {
     return 0;
   }

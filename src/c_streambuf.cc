@@ -39,6 +39,8 @@ c_streambuf::uflow() {
 
 c_streambuf::int_type
 c_streambuf::underflow() {
+  // Keep one lookahead byte until it is consumed. The EOF marker means
+  // that a new callback read is needed, not that a byte is already buffered.
   const int_type eof = traits_type::eof();
   if (traits_type::eq_int_type(next_char_buf, eof)) {
     char buf{};
@@ -54,6 +56,9 @@ c_streambuf::underflow() {
 
 std::streamsize
 c_streambuf::xsgetn(char_type* s, std::streamsize n) {
+  // Consume cached lookahead first, then accept partial callback reads
+  // until the request is satisfied or no progress is possible. Remember
+  // only the last delivered byte for a subsequent unget.
   PPL_ASSERT(n >= 0);
   if (n == 0) {
     return n;
@@ -88,6 +93,8 @@ c_streambuf::xsgetn(char_type* s, std::streamsize n) {
 
 c_streambuf::int_type
 c_streambuf::pbackfail(int_type c) {
+  // Permit one putback only when no lookahead byte is already pending.
+  // An EOF request restores the remembered last-read byte.
   const int_type eof = traits_type::eof();
   if (!traits_type::eq_int_type(next_char_buf, eof)) {
     return eof;
@@ -99,6 +106,8 @@ c_streambuf::pbackfail(int_type c) {
 
 std::streamsize
 c_streambuf::xsputn(const char_type* s, std::streamsize n) {
+  // Repeat partial callback writes until all requested bytes are sent
+  // or the callback reports no progress; return the completed byte count.
   PPL_ASSERT(n >= 0);
   const size_t sz_n = static_cast<size_t>(n);
   size_t r = 0;
@@ -114,6 +123,9 @@ c_streambuf::xsputn(const char_type* s, std::streamsize n) {
 
 c_streambuf::int_type
 c_streambuf::overflow(int_type c) {
+  // Treat EOF as a synchronization request rather than a byte to write;
+  // otherwise translate the single-byte output result to the streambuf
+  // success or EOF convention.
   const int_type eof = traits_type::eof();
   if (traits_type::eq_int_type(c, eof)) {
     return (sync() != 0) ? eof : traits_type::not_eof(c);

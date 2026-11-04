@@ -216,6 +216,8 @@ Pointset_Powerset<PSET>::Pointset_Powerset(const Congruence_System& cgs)
 template <typename PSET>
 inline Pointset_Powerset<PSET>&
 Pointset_Powerset<PSET>::operator=(const Pointset_Powerset& y) {
+  // Copy the disjunct sequence and its reduction metadata with the
+  // ambient space dimension.
   Pointset_Powerset& x = *this;
   x.Base::operator=(y);
   x.space_dim = y.space_dim;

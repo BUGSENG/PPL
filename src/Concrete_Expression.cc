@@ -27,6 +27,8 @@ namespace PPL = Parma_Polyhedra_Library;
 
 bool
 PPL::Concrete_Expression_Type::OK() const {
+  // Validate the active encoding fields and require deterministic canonical
+  // values in inactive fields, so equality does not depend on unused bits.
   if (impl.bounded_integer != 0U) {
     if ((static_cast<Bounded_Integer_Type_Width>(
              impl.bounded_integer_type_width) != BITS_8)

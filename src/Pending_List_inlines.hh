@@ -64,6 +64,8 @@ Pending_List<Traits>::empty() const {
 template <typename Traits>
 inline typename Pending_List<Traits>::iterator
 Pending_List<Traits>::erase(iterator position) {
+  // Unlink the active event while retaining its node on the free list
+  // for reuse; return the saved next active position.
   assert(!empty());
   iterator next = active_list.erase(position);
   free_list.push_back(*position);

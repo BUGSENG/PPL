@@ -130,6 +130,8 @@ struct NNC_Conversion_Is_Exact<Octagonal_Shape<T> > : public Is_Native<T> {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::add_disjunct(const PSET& ph) {
+  // Append a dimension-compatible disjunct, invalidating omega reduction
+  // because it can introduce redundancy with existing elements.
   Pointset_Powerset& x = *this;
   if (x.space_dimension() != ph.space_dimension()) {
     std::ostringstream s;
@@ -202,6 +204,8 @@ Pointset_Powerset<PSET>
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::concatenate_assign(const Pointset_Powerset& y) {
+  // Form concatenations of every pair of reduced input disjuncts.
+  // Reduce first because the pairwise construction has quadratic cost.
   if (y.space_dim > (max_space_dimension() - space_dim)) {
     throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
   }
@@ -235,6 +239,9 @@ Pointset_Powerset<PSET>::concatenate_assign(const Pointset_Powerset& y) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::add_constraint(const Constraint& c) {
+  // Apply the restriction to every disjunct and invalidate omega reduction.
+  // Even an empty sequence must validate descriptor dimensions and the
+  // base domain's supported constraint or congruence forms.
   if (this->sequence.empty()) {
     if (c.space_dimension() > space_dim) {
       throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
@@ -257,6 +264,9 @@ Pointset_Powerset<PSET>::add_constraint(const Constraint& c) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::refine_with_constraint(const Constraint& c) {
+  // Apply the restriction to every disjunct and invalidate omega reduction.
+  // Even an empty sequence must validate descriptor dimensions and the
+  // base domain's supported constraint or congruence forms.
   if (this->sequence.empty()) {
     if (c.space_dimension() > space_dim) {
       throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
@@ -279,6 +289,9 @@ Pointset_Powerset<PSET>::refine_with_constraint(const Constraint& c) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::add_constraints(const Constraint_System& cs) {
+  // Apply the restriction to every disjunct and invalidate omega reduction.
+  // Even an empty sequence must validate descriptor dimensions and the
+  // base domain's supported constraint or congruence forms.
   if (this->sequence.empty()) {
     if (cs.space_dimension() > space_dim) {
       throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
@@ -301,6 +314,9 @@ Pointset_Powerset<PSET>::add_constraints(const Constraint_System& cs) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::refine_with_constraints(const Constraint_System& cs) {
+  // Apply the restriction to every disjunct and invalidate omega reduction.
+  // Even an empty sequence must validate descriptor dimensions and the
+  // base domain's supported constraint or congruence forms.
   if (this->sequence.empty()) {
     if (cs.space_dimension() > space_dim) {
       throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
@@ -323,6 +339,9 @@ Pointset_Powerset<PSET>::refine_with_constraints(const Constraint_System& cs) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::add_congruence(const Congruence& cg) {
+  // Apply the restriction to every disjunct and invalidate omega reduction.
+  // Even an empty sequence must validate descriptor dimensions and the
+  // base domain's supported constraint or congruence forms.
   if (this->sequence.empty()) {
     if (cg.space_dimension() > space_dim) {
       throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
@@ -345,6 +364,9 @@ Pointset_Powerset<PSET>::add_congruence(const Congruence& cg) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::refine_with_congruence(const Congruence& cg) {
+  // Apply the restriction to every disjunct and invalidate omega reduction.
+  // Even an empty sequence must validate descriptor dimensions and the
+  // base domain's supported constraint or congruence forms.
   if (this->sequence.empty()) {
     if (cg.space_dimension() > space_dim) {
       throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
@@ -367,6 +389,9 @@ Pointset_Powerset<PSET>::refine_with_congruence(const Congruence& cg) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::add_congruences(const Congruence_System& cgs) {
+  // Apply the restriction to every disjunct and invalidate omega reduction.
+  // Even an empty sequence must validate descriptor dimensions and the
+  // base domain's supported constraint or congruence forms.
   if (this->sequence.empty()) {
     if (cgs.space_dimension() > space_dim) {
       throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
@@ -389,6 +414,9 @@ Pointset_Powerset<PSET>::add_congruences(const Congruence_System& cgs) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::refine_with_congruences(const Congruence_System& cgs) {
+  // Apply the restriction to every disjunct and invalidate omega reduction.
+  // Even an empty sequence must validate descriptor dimensions and the
+  // base domain's supported constraint or congruence forms.
   if (this->sequence.empty()) {
     if (cgs.space_dimension() > space_dim) {
       throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
@@ -411,6 +439,9 @@ Pointset_Powerset<PSET>::refine_with_congruences(const Congruence_System& cgs) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::unconstrain(const Variable var) {
+  // Forget the selected coordinates in every disjunct. Previously
+  // incomparable disjuncts may become redundant, so discard the cached
+  // omega-reduction result.
   if (var.space_dimension() > space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: invalid variables.");
   }
@@ -428,6 +459,9 @@ Pointset_Powerset<PSET>::unconstrain(const Variable var) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::unconstrain(const Variables_Set& vars) {
+  // Forget the selected coordinates in every disjunct. Previously
+  // incomparable disjuncts may become redundant, so discard the cached
+  // omega-reduction result.
   if (vars.space_dimension() > space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: invalid variables.");
   }
@@ -445,6 +479,8 @@ Pointset_Powerset<PSET>::unconstrain(const Variables_Set& vars) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::add_space_dimensions_and_embed(dimension_type m) {
+  // Extend every disjunct consistently and update the ambient dimension
+  // even when the disjunct sequence is empty.
   if (m > (max_space_dimension() - space_dim)) {
     throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
   }
@@ -462,6 +498,8 @@ Pointset_Powerset<PSET>::add_space_dimensions_and_embed(dimension_type m) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::add_space_dimensions_and_project(dimension_type m) {
+  // Extend every disjunct consistently and update the ambient dimension
+  // even when the disjunct sequence is empty.
   if (m > (max_space_dimension() - space_dim)) {
     throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
   }
@@ -479,6 +517,9 @@ Pointset_Powerset<PSET>::add_space_dimensions_and_project(dimension_type m) {
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::remove_space_dimensions(const Variables_Set& vars) {
+  // Apply the coordinate removal or mapping to every disjunct and update
+  // the ambient dimension. Projection can create new containments between
+  // disjuncts, invalidating omega reduction.
   if (vars.space_dimension() > space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: invalid variables.");
   }
@@ -501,6 +542,9 @@ template <typename PSET>
 void
 Pointset_Powerset<PSET>
 ::remove_higher_space_dimensions(dimension_type new_dimension) {
+  // Apply the coordinate removal or mapping to every disjunct and update
+  // the ambient dimension. Projection can create new containments between
+  // disjuncts, invalidating omega reduction.
   if (new_dimension > space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: invalid prefix dimension.");
   }
@@ -522,6 +566,11 @@ template <typename PSET>
 template <typename Partial_Function>
 void
 Pointset_Powerset<PSET>::map_space_dimensions(const Partial_Function& pfunc) {
+  // Apply the coordinate removal or mapping to every disjunct and update
+  // the ambient dimension. Projection can create new containments between
+  // disjuncts, invalidating omega reduction.
+  // For an empty sequence, count mapped coordinates without dereferencing
+  // a nonexistent first disjunct.
   Pointset_Powerset& x = *this;
   if (x.is_bottom()) {
     dimension_type n = 0;
@@ -551,6 +600,8 @@ template <typename PSET>
 void
 Pointset_Powerset<PSET>::expand_space_dimension(Variable var,
                                                 dimension_type m) {
+  // Extend every disjunct consistently and update the ambient dimension
+  // even when the disjunct sequence is empty.
   if (var.space_dimension() > space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: invalid variable.");
   }
@@ -572,6 +623,9 @@ template <typename PSET>
 void
 Pointset_Powerset<PSET>::fold_space_dimensions(const Variables_Set& vars,
                                                Variable dest) {
+  // Apply the coordinate removal or mapping to every disjunct and update
+  // the ambient dimension. Projection can create new containments between
+  // disjuncts, invalidating omega reduction.
   if ((dest.space_dimension() > space_dim) || (vars.count(dest.id()) != 0)) {
     throw std::invalid_argument("PPL::Pointset_Powerset: invalid fold destination.");
   }
@@ -658,6 +712,9 @@ Pointset_Powerset<PSET>
 ::generalized_affine_image(const Linear_Expression& lhs,
                            const Relation_Symbol relsym,
                            const Linear_Expression& rhs) {
+  // Apply the generalized affine relation to every disjunct. An empty
+  // sequence must still validate dimensions and strict-relation support
+  // using the base domain's admission policy.
   if (this->sequence.empty()) {
     if ((lhs.space_dimension() > space_dim) || (rhs.space_dimension() > space_dim)) {
       throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
@@ -700,6 +757,9 @@ Pointset_Powerset<PSET>
 ::generalized_affine_preimage(const Linear_Expression& lhs,
                               const Relation_Symbol relsym,
                               const Linear_Expression& rhs) {
+  // Apply the generalized affine relation to every disjunct. An empty
+  // sequence must still validate dimensions and strict-relation support
+  // using the base domain's admission policy.
   if (this->sequence.empty()) {
     if ((lhs.space_dimension() > space_dim) || (rhs.space_dimension() > space_dim)) {
       throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
@@ -743,6 +803,9 @@ Pointset_Powerset<PSET>
                            const Relation_Symbol relsym,
                            const Linear_Expression& expr,
                            Coefficient_traits::const_reference denominator) {
+  // Apply the generalized affine relation to every disjunct. An empty
+  // sequence must still validate dimensions and strict-relation support
+  // using the base domain's admission policy.
   if (this->sequence.empty()) {
     if ((var.space_dimension() > space_dim) || (expr.space_dimension() > space_dim) || (denominator == 0)) {
       throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
@@ -790,6 +853,9 @@ Pointset_Powerset<PSET>
                               const Linear_Expression& expr,
                               Coefficient_traits::const_reference
                               denominator) {
+  // Apply the generalized affine relation to every disjunct. An empty
+  // sequence must still validate dimensions and strict-relation support
+  // using the base domain's admission policy.
   if (this->sequence.empty()) {
     if ((var.space_dimension() > space_dim) || (expr.space_dimension() > space_dim) || (denominator == 0)) {
       throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
@@ -837,6 +903,9 @@ Pointset_Powerset<PSET>
                        const Linear_Expression& lb_expr,
                        const Linear_Expression& ub_expr,
                        Coefficient_traits::const_reference denominator) {
+  // Transform each disjunct with an owned denominator and invalidate
+  // omega reduction. Validate the affine arguments separately when no
+  // disjunct is available to perform that check.
   if (this->sequence.empty()) {
     if ((var.space_dimension() > space_dim) || (lb_expr.space_dimension() > space_dim) || (ub_expr.space_dimension() > space_dim) || (denominator == 0)) {
       throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
@@ -864,6 +933,9 @@ Pointset_Powerset<PSET>
                           const Linear_Expression& lb_expr,
                           const Linear_Expression& ub_expr,
                           Coefficient_traits::const_reference denominator) {
+  // Transform each disjunct with an owned denominator and invalidate
+  // omega reduction. Validate the affine arguments separately when no
+  // disjunct is available to perform that check.
   if (this->sequence.empty()) {
     if ((var.space_dimension() > space_dim) || (lb_expr.space_dimension() > space_dim) || (ub_expr.space_dimension() > space_dim) || (denominator == 0)) {
       throw std::invalid_argument("PPL::Pointset_Powerset: invalid affine arguments.");
@@ -943,6 +1015,8 @@ Pointset_Powerset<PSET>::is_universe() const {
 template <typename PSET>
 bool
 Pointset_Powerset<PSET>::is_empty() const {
+  // A union is empty exactly when every stored disjunct is empty; the
+  // sequence need not already have removed empty elements.
   const Pointset_Powerset& x = *this;
   {
     Sequence_const_iterator si = x.sequence.begin();
@@ -958,6 +1032,8 @@ Pointset_Powerset<PSET>::is_empty() const {
 template <typename PSET>
 bool
 Pointset_Powerset<PSET>::is_discrete() const {
+  // Check the property on every disjunct; a finite union preserves this
+  // property when all of its components have it.
   const Pointset_Powerset& x = *this;
   {
     Sequence_const_iterator si = x.sequence.begin();
@@ -991,6 +1067,8 @@ Pointset_Powerset<PSET>::is_topologically_closed() const {
 template <typename PSET>
 bool
 Pointset_Powerset<PSET>::is_bounded() const {
+  // Check the property on every disjunct; a finite union preserves this
+  // property when all of its components have it.
   const Pointset_Powerset& x = *this;
   {
     Sequence_const_iterator si = x.sequence.begin();
@@ -1036,6 +1114,8 @@ Pointset_Powerset<PSET>::constrains(Variable var) const {
 template <typename PSET>
 bool
 Pointset_Powerset<PSET>::is_disjoint_from(const Pointset_Powerset& y) const {
+  // Every pair of disjuncts must be disjoint for their two unions to be
+  // disjoint. One intersecting pair is a counterexample.
   if (space_dim != y.space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
   }
@@ -1064,6 +1144,8 @@ void
 Pointset_Powerset<PSET>
 ::drop_some_non_integer_points(const Variables_Set& vars,
                                Complexity_Class complexity) {
+  // Tighten each disjunct independently and invalidate omega reduction,
+  // since removing noninteger points can change their relative order.
   if (vars.space_dimension() > space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: invalid variables.");
   }
@@ -1082,6 +1164,8 @@ template <typename PSET>
 void
 Pointset_Powerset<PSET>
 ::drop_some_non_integer_points(Complexity_Class complexity) {
+  // Tighten each disjunct independently and invalidate omega reduction,
+  // since removing noninteger points can change their relative order.
   Pointset_Powerset& x = *this;
   {
     Sequence_iterator si = x.sequence.begin();
@@ -1096,6 +1180,8 @@ Pointset_Powerset<PSET>
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::topological_closure_assign() {
+  // Skip base domains whose closure is the identity. Otherwise close
+  // each disjunct and invalidate the previous reduction certificate.
   using Implementation::Pointset_Powersets::Closure_Is_Identity;
   if constexpr (!Closure_Is_Identity<PSET>::value) {
     Pointset_Powerset& x = *this;
@@ -1240,6 +1326,9 @@ Pointset_Powerset<PSET>
 template <typename PSET>
 bool
 Pointset_Powerset<PSET>::contains(const Pointset_Powerset& y) const {
+  // Require a containing receiver disjunct for each donor disjunct.
+  // This is the powerset order test; coverage by several receivers
+  // together belongs to geometrically_covers().
   if (space_dim != y.space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
   }
@@ -1370,6 +1459,8 @@ Pointset_Powerset<PSET>::relation_with_aux(const Cons_or_Congr& c) const {
 template <typename PSET>
 Poly_Gen_Relation
 Pointset_Powerset<PSET>::relation_with(const Generator& g) const {
+  // One accepting disjunct suffices for generator subsumption; if none
+  // accepts it, the powerset reports no such relation.
   if (g.space_dimension() > space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
   }
@@ -1392,6 +1483,8 @@ template <typename PSET>
 bool
 Pointset_Powerset<PSET>
 ::bounds_from_above(const Linear_Expression& expr) const {
+  // Reduce away redundant and empty disjuncts before checking whether
+  // every remaining disjunct bounds the requested affine objective.
   if (expr.space_dimension() > space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
   }
@@ -1412,6 +1505,8 @@ template <typename PSET>
 bool
 Pointset_Powerset<PSET>
 ::bounds_from_below(const Linear_Expression& expr) const {
+  // Reduce away redundant and empty disjuncts before checking whether
+  // every remaining disjunct bounds the requested affine objective.
   if (expr.space_dimension() > space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
   }
@@ -1434,6 +1529,9 @@ Pointset_Powerset<PSET>::maximize(const Linear_Expression& expr,
                                   Coefficient& sup_n,
                                   Coefficient& sup_d,
                                   bool& maximum) const {
+  // Take the best finite bound across all nonempty disjuncts. One unbounded
+  // disjunct makes the whole objective unbounded; at an equal best value,
+  // attainment by any disjunct establishes attainment for the union.
   if (expr.space_dimension() > space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
   }
@@ -1501,6 +1599,9 @@ Pointset_Powerset<PSET>::maximize(const Linear_Expression& expr,
                                   Coefficient& sup_d,
                                   bool& maximum,
                                   Generator& g) const {
+  // Take the best finite bound across all nonempty disjuncts. One unbounded
+  // disjunct makes the whole objective unbounded; at an equal best value,
+  // attainment by any disjunct establishes attainment for the union.
   if (expr.space_dimension() > space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
   }
@@ -1577,6 +1678,9 @@ Pointset_Powerset<PSET>::minimize(const Linear_Expression& expr,
                                   Coefficient& inf_n,
                                   Coefficient& inf_d,
                                   bool& minimum) const {
+  // Take the best finite bound across all nonempty disjuncts. One unbounded
+  // disjunct makes the whole objective unbounded; at an equal best value,
+  // attainment by any disjunct establishes attainment for the union.
   if (expr.space_dimension() > space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
   }
@@ -1645,6 +1749,9 @@ Pointset_Powerset<PSET>::minimize(const Linear_Expression& expr,
                                   Coefficient& inf_d,
                                   bool& minimum,
                                   Generator& g) const {
+  // Take the best finite bound across all nonempty disjuncts. One unbounded
+  // disjunct makes the whole objective unbounded; at an equal best value,
+  // attainment by any disjunct establishes attainment for the union.
   if (expr.space_dimension() > space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible descriptor dimension.");
   }
@@ -1718,6 +1825,8 @@ Pointset_Powerset<PSET>::minimize(const Linear_Expression& expr,
 template <typename PSET>
 bool
 Pointset_Powerset<PSET>::contains_integer_point() const {
+  // An integer point in any disjunct is an integer point of the union;
+  // stop at the first witness-bearing disjunct.
   const Pointset_Powerset& x = *this;
   {
     Sequence_const_iterator si = x.sequence.begin();
@@ -1739,6 +1848,9 @@ Pointset_Powerset<PSET>::wrap_assign(const Variables_Set& vars,
                                      const Constraint_System* cs_p,
                                      unsigned complexity_threshold,
                                      bool wrap_individually) {
+  // Wrap each disjunct under the requested integer model and invalidate
+  // omega reduction. With no disjuncts, still validate all supplied
+  // variable and guard dimensions.
   if (this->sequence.empty()) {
     if ((vars.space_dimension() > space_dim)
         || ((cs_p != nullptr) && (cs_p->space_dimension() > space_dim))) {
@@ -1761,6 +1873,8 @@ Pointset_Powerset<PSET>::wrap_assign(const Variables_Set& vars,
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::pairwise_reduce() {
+  // Repeat exact pairwise hull merges until a complete pass deletes no
+  // disjunct. Mark merged donors, then rebuild the retained sequence.
   Pointset_Powerset& x = *this;
   // It is wise to omega-reduce before pairwise-reducing.
   x.omega_reduce();
@@ -1823,6 +1937,8 @@ template <typename Widening>
 void
 Pointset_Powerset<PSET>::
 BGP99_heuristics_assign(const Pointset_Powerset& y, Widening widen_fun) {
+  // Apply the supplied widening to covering current/previous disjunct
+  // pairs, then combine their results with the retained current disjuncts.
   // `x' is the current iteration value.
   Pointset_Powerset& x = *this;
 
@@ -1881,6 +1997,8 @@ Pointset_Powerset<PSET>::
 BGP99_extrapolation_assign(const Pointset_Powerset& y,
                            Widening widen_fun,
                            unsigned max_disjuncts) {
+  // Use the BGP99 disjunct-pair heuristic, limiting cardinality first when
+  // a nonzero maximum was requested.
   // `x' is the current iteration value.
   Pointset_Powerset& x = *this;
 
@@ -1906,6 +2024,8 @@ void
 Pointset_Powerset<PSET>::
 collect_certificates(std::map<Cert, size_type,
                      typename Cert::Compare>& cert_ms) const {
+  // Count one certificate per reduced disjunct, retaining multiplicities
+  // when different disjuncts have the same certificate.
   const Pointset_Powerset& x = *this;
   PPL_ASSERT(x.is_omega_reduced());
   PPL_ASSERT(cert_ms.size() == 0);
@@ -2107,6 +2227,8 @@ Pointset_Powerset<PSET>::BHZ03_widening_assign(const Pointset_Powerset& y,
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::ascii_dump(std::ostream& s) const {
+  // Serialize the stored disjunct count and ambient dimension before
+  // each base-domain record, including the dimension of an empty sequence.
   const Pointset_Powerset& x = *this;
   s << "size " << x.size()
     << "\nspace_dim " << x.space_dim
@@ -2124,6 +2246,8 @@ PPL_OUTPUT_TEMPLATE_DEFINITIONS(PSET, Pointset_Powerset<PSET>)
 template <typename PSET>
 bool
 Pointset_Powerset<PSET>::ascii_load(std::istream& s) {
+  // Read the ambient dimension independently of the disjunct count, then
+  // load dimension-compatible base records into the replacement sequence.
   Pointset_Powerset& x = *this;
   std::string str;
 
@@ -2167,6 +2291,8 @@ Pointset_Powerset<PSET>::ascii_load(std::istream& s) {
 template <typename PSET>
 bool
 Pointset_Powerset<PSET>::OK() const {
+  // Check that every disjunct has the ambient dimension, then delegate
+  // sequence and reduction invariants to the base powerset.
   const Pointset_Powerset& x = *this;
   {
     const_iterator xi = x.begin();

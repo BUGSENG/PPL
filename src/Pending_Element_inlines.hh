@@ -50,6 +50,8 @@ inline void
 Pending_Element<Threshold>::assign(const Threshold& deadline,
                                    const Handler& handler,
                                    bool& expired_flag) {
+  // Copy the threshold but borrow the handler and notification flag.
+  // Those referenced objects must outlive this pending event binding.
   d = deadline;
   p_h = &handler;
   p_f = &expired_flag;

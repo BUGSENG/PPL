@@ -450,6 +450,9 @@ Termination_Helpers
 template <typename PSET>
 bool
 termination_test_MS(const PSET& pset) {
+  // Convert the admitted transition description to the closed inequality
+  // approximation consumed by the MS certificate construction. Success
+  // proves the requested ranking property for that overapproximation.
   const dimension_type space_dim = pset.space_dimension();
   if ((space_dim % 2) != 0) {
     std::ostringstream s;
@@ -468,6 +471,9 @@ termination_test_MS(const PSET& pset) {
 template <typename PSET>
 bool
 termination_test_MS_2(const PSET& pset_before, const PSET& pset_after) {
+  // Convert the admitted transition description to the closed inequality
+  // approximation consumed by the MS certificate construction. Success
+  // proves the requested ranking property for that overapproximation.
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
   if (after_space_dim != (2*before_space_dim)) {
@@ -489,6 +495,9 @@ termination_test_MS_2(const PSET& pset_before, const PSET& pset_after) {
 template <typename PSET>
 bool
 one_affine_ranking_function_MS(const PSET& pset, Generator& mu) {
+  // Convert the admitted transition description to the closed inequality
+  // approximation consumed by the MS certificate construction. Success
+  // proves the requested ranking property for that overapproximation.
   const dimension_type space_dim = pset.space_dimension();
   if ((space_dim % 2) != 0) {
     std::ostringstream s;
@@ -509,6 +518,9 @@ bool
 one_affine_ranking_function_MS_2(const PSET& pset_before,
                                  const PSET& pset_after,
                                  Generator& mu) {
+  // Convert the admitted transition description to the closed inequality
+  // approximation consumed by the MS certificate construction. Success
+  // proves the requested ranking property for that overapproximation.
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
   if (after_space_dim != (2*before_space_dim)) {
@@ -530,6 +542,9 @@ one_affine_ranking_function_MS_2(const PSET& pset_before,
 template <typename PSET>
 void
 all_affine_ranking_functions_MS(const PSET& pset, C_Polyhedron& mu_space) {
+  // An empty transition relation imposes no ranking obligations.
+  // Otherwise construct the MS coefficient space from the closed inequality
+  // approximation of the transition description.
   const dimension_type space_dim = pset.space_dimension();
   if ((space_dim % 2) != 0) {
     std::ostringstream s;
@@ -555,6 +570,9 @@ void
 all_affine_ranking_functions_MS_2(const PSET& pset_before,
                                   const PSET& pset_after,
                                   C_Polyhedron& mu_space) {
+  // Preserve the paired transition's emptiness information when forming
+  // the inequality approximation, so an empty relation leaves all ranking
+  // coefficients admissible.
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
   if (after_space_dim != (2*before_space_dim)) {
@@ -585,6 +603,9 @@ void
 all_affine_quasi_ranking_functions_MS(const PSET& pset,
                                       C_Polyhedron& decreasing_mu_space,
                                       C_Polyhedron& bounded_mu_space) {
+  // An empty transition relation imposes no ranking obligations.
+  // Otherwise construct the MS coefficient space from the closed inequality
+  // approximation of the transition description.
   const dimension_type space_dim = pset.space_dimension();
   if ((space_dim % 2) != 0) {
     std::ostringstream s;
@@ -616,6 +637,9 @@ all_affine_quasi_ranking_functions_MS_2(const PSET& pset_before,
                                         const PSET& pset_after,
                                         C_Polyhedron& decreasing_mu_space,
                                         C_Polyhedron& bounded_mu_space) {
+  // Preserve the paired transition's emptiness information when forming
+  // the inequality approximation, so an empty relation leaves all ranking
+  // coefficients admissible.
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
   if (after_space_dim != (2*before_space_dim)) {
@@ -648,6 +672,9 @@ all_affine_quasi_ranking_functions_MS_2(const PSET& pset_before,
 template <typename PSET>
 bool
 termination_test_PR_2(const PSET& pset_before, const PSET& pset_after) {
+  // Use closed inequality approximations to obtain the PR multiplier
+  // certificate. The paired form retains separate before and transition
+  // descriptions; the single form uses the original combined formulation.
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
   if (after_space_dim != (2*before_space_dim)) {
@@ -670,6 +697,9 @@ termination_test_PR_2(const PSET& pset_before, const PSET& pset_after) {
 template <typename PSET>
 bool
 termination_test_PR(const PSET& pset) {
+  // Use closed inequality approximations to obtain the PR multiplier
+  // certificate. The paired form retains separate before and transition
+  // descriptions; the single form uses the original combined formulation.
   const dimension_type space_dim = pset.space_dimension();
   if ((space_dim % 2) != 0) {
     std::ostringstream s;
@@ -690,6 +720,9 @@ bool
 one_affine_ranking_function_PR_2(const PSET& pset_before,
                                  const PSET& pset_after,
                                  Generator& mu) {
+  // Use closed inequality approximations to obtain the PR multiplier
+  // certificate. The paired form retains separate before and transition
+  // descriptions; the single form uses the original combined formulation.
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
   if (after_space_dim != (2*before_space_dim)) {
@@ -713,6 +746,9 @@ one_affine_ranking_function_PR_2(const PSET& pset_before,
 template <typename PSET>
 bool
 one_affine_ranking_function_PR(const PSET& pset, Generator& mu) {
+  // Use closed inequality approximations to obtain the PR multiplier
+  // certificate. The paired form retains separate before and transition
+  // descriptions; the single form uses the original combined formulation.
   const dimension_type space_dim = pset.space_dimension();
   if ((space_dim % 2) != 0) {
     std::ostringstream s;
@@ -733,6 +769,9 @@ void
 all_affine_ranking_functions_PR_2(const PSET& pset_before,
                                   const PSET& pset_after,
                                   NNC_Polyhedron& mu_space) {
+  // An empty transition relation admits every affine coefficient tuple.
+  // Otherwise build the PR coefficient space from the closed inequality
+  // descriptions, keeping the additive constant unrestricted.
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
   if (after_space_dim != (2*before_space_dim)) {
@@ -768,6 +807,9 @@ template <typename PSET>
 void
 all_affine_ranking_functions_PR(const PSET& pset,
                                 NNC_Polyhedron& mu_space) {
+  // An empty transition relation admits every affine coefficient tuple.
+  // Otherwise build the PR coefficient space from the closed inequality
+  // descriptions, keeping the additive constant unrestricted.
   const dimension_type space_dim = pset.space_dimension();
   if ((space_dim % 2) != 0) {
     std::ostringstream s;

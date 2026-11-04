@@ -30,6 +30,9 @@ template <>
 void
 PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
 ::difference_assign(const Pointset_Powerset& y) {
+  // Subtract each donor disjunct from the current uncovered pieces.
+  // Replace each piece with the partition residues before processing the
+  // next donor disjunct.
   if (space_dim != y.space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
   }
@@ -67,6 +70,8 @@ template <>
 bool
 PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
 ::geometrically_covers(const Pointset_Powerset& y) const {
+  // Check each donor disjunct against the whole receiving union, allowing
+  // several receiving disjuncts to cover one donor together.
   if (space_dim != y.space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
   }
@@ -309,6 +314,9 @@ template <>
 void
 PPL::Pointset_Powerset<PPL::Grid>
 ::difference_assign(const Pointset_Powerset& y) {
+  // Subtract each donor disjunct from the current uncovered pieces.
+  // Replace each piece with the partition residues before processing the
+  // next donor disjunct.
   if (space_dim != y.space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
   }
@@ -347,6 +355,8 @@ template <>
 bool
 PPL::Pointset_Powerset<PPL::Grid>
 ::geometrically_covers(const Pointset_Powerset& y) const {
+  // Check each donor disjunct against the whole receiving union, allowing
+  // several receiving disjuncts to cover one donor together.
   if (space_dim != y.space_dim) {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
   }

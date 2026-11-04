@@ -72,6 +72,8 @@ Time::microseconds() const {
 
 inline Time&
 Time::operator+=(const Time& y) & {
+  // Normalize the microsecond sum with a carry into seconds, checking
+  // the seconds range before committing the result.
   long r_microsecs = microsecs + y.microsecs;
   const long carry = (r_microsecs >= USECS_PER_SEC) ? 1L : 0L;
   if (secs > (LONG_MAX - y.secs - carry)) {
@@ -89,6 +91,8 @@ Time::operator+=(const Time& y) & {
 
 inline Time&
 Time::operator-=(const Time& y) & {
+  // Clamp a negative mathematical difference to zero; otherwise borrow
+  // one second when the microsecond difference is negative.
   if ((secs < y.secs) || ((secs == y.secs) && (microsecs < y.microsecs))) {
     secs = 0;
     microsecs = 0;

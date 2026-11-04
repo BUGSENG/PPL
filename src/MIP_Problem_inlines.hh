@@ -190,6 +190,8 @@ MIP_Problem::set_control_parameter(Control_Parameter_Value value) {
 
 inline void
 MIP_Problem::m_swap(MIP_Problem& y) noexcept {
+  // Exchange original problem data and every cached solver field together
+  // so the tableau, basis and coordinate mapping keep the same owner.
   using std::swap;
   swap(external_space_dim, y.external_space_dim);
   swap(internal_space_dim, y.internal_space_dim);

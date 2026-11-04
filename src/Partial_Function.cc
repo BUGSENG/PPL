@@ -28,6 +28,7 @@ namespace Parma_Polyhedra_Library {
 
 void
 Partial_Function::print(std::ostream& s) const {
+  // Print only defined mappings; the sentinel marks omitted domain values.
   using namespace Parma_Polyhedra_Library::IO_Operators;
   if (has_empty_codomain()) {
     s << "empty" << std::endl;

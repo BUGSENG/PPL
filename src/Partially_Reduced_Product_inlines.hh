@@ -172,6 +172,8 @@ Partially_Reduced_Product<D1, D2, R>::~Partially_Reduced_Product() {
 template <typename D1, typename D2, typename R>
 inline memory_size_type
 Partially_Reduced_Product<D1, D2, R>::external_memory_in_bytes() const {
+  // Account for the two component payloads; their embedded object sizes
+  // already belong to the product object itself.
   return d1.external_memory_in_bytes() + d2.external_memory_in_bytes();
 }
 
@@ -191,6 +193,8 @@ Partially_Reduced_Product<D1, D2, R>::space_dimension() const {
 template <typename D1, typename D2, typename R>
 inline dimension_type
 Partially_Reduced_Product<D1, D2, R>::affine_dimension() const {
+  // Reduce first so shared information can tighten the component affine
+  // dimensions; return their minimum as the product's dimension estimate.
   reduce();
   const dimension_type d1_dim = d1.affine_dimension();
   const dimension_type d2_dim = d2.affine_dimension();
@@ -201,6 +205,8 @@ template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>
 ::unconstrain(const Variable var) {
+  // Share information before forgetting coordinates in both components;
+  // otherwise useful consequences could be lost during cylindrification.
   reduce();
   d1.unconstrain(var);
   d2.unconstrain(var);
@@ -209,6 +215,8 @@ Partially_Reduced_Product<D1, D2, R>
 template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>::unconstrain(const Variables_Set& vars) {
+  // Share information before forgetting coordinates in both components;
+  // otherwise useful consequences could be lost during cylindrification.
   reduce();
   d1.unconstrain(vars);
   d2.unconstrain(vars);
@@ -218,6 +226,8 @@ template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>
 ::intersection_assign(const Partially_Reduced_Product& y) {
+  // Apply the componentwise lattice operation and invalidate the
+  // certificate that the resulting pair has already been reduced.
   d1.intersection_assign(y.d1);
   d2.intersection_assign(y.d2);
   clear_reduced_flag();
@@ -270,6 +280,8 @@ template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>
 ::upper_bound_assign(const Partially_Reduced_Product& y) {
+  // Apply the componentwise lattice operation and invalidate the
+  // certificate that the resulting pair has already been reduced.
   reduce();
   y.reduce();
   clear_reduced_flag();
@@ -281,6 +293,9 @@ template <typename D1, typename D2, typename R>
 inline bool
 Partially_Reduced_Product<D1, D2, R>
 ::upper_bound_assign_if_exact(const Partially_Reduced_Product& y) {
+  // Test the first component on a copy before attempting the second.
+  // Commit that copy only after both components certify an exact upper
+  // bound; the failure return does not promise to undo the second operation.
   reduce();
   y.reduce();
   D1 d1_copy = d1;
@@ -304,6 +319,8 @@ Partially_Reduced_Product<D1, D2, R>
 ::affine_image(Variable var,
                const Linear_Expression& expr,
                Coefficient_traits::const_reference denominator) {
+  // Keep an owned denominator while applying the affine transformation
+  // to both components, then invalidate their reduction certificate.
   PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
   working_denominator = denominator;
   d1.affine_image(var, expr, working_denominator);
@@ -317,6 +334,8 @@ Partially_Reduced_Product<D1, D2, R>
 ::affine_preimage(Variable var,
                   const Linear_Expression& expr,
                   Coefficient_traits::const_reference denominator) {
+  // Keep an owned denominator while applying the affine transformation
+  // to both components, then invalidate their reduction certificate.
   PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
   working_denominator = denominator;
   d1.affine_preimage(var, expr, working_denominator);
@@ -331,6 +350,8 @@ Partially_Reduced_Product<D1, D2, R>
                            const Relation_Symbol relsym,
                            const Linear_Expression& expr,
                            Coefficient_traits::const_reference denominator) {
+  // Keep an owned denominator while applying the affine transformation
+  // to both components, then invalidate their reduction certificate.
   PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
   working_denominator = denominator;
   d1.generalized_affine_image(var, relsym, expr, working_denominator);
@@ -345,6 +366,8 @@ Partially_Reduced_Product<D1, D2, R>
                               const Relation_Symbol relsym,
                               const Linear_Expression& expr,
                               Coefficient_traits::const_reference denominator) {
+  // Keep an owned denominator while applying the affine transformation
+  // to both components, then invalidate their reduction certificate.
   PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
   working_denominator = denominator;
   d1.generalized_affine_preimage(var, relsym, expr, working_denominator);
@@ -358,6 +381,8 @@ Partially_Reduced_Product<D1, D2, R>
 ::generalized_affine_image(const Linear_Expression& lhs,
                            const Relation_Symbol relsym,
                            const Linear_Expression& rhs) {
+  // Apply the affine relation to both components; the resulting pair may
+  // need information sharing before it is reduced again.
   d1.generalized_affine_image(lhs, relsym, rhs);
   d2.generalized_affine_image(lhs, relsym, rhs);
   clear_reduced_flag();
@@ -369,6 +394,8 @@ Partially_Reduced_Product<D1, D2, R>
 ::generalized_affine_preimage(const Linear_Expression& lhs,
                               const Relation_Symbol relsym,
                               const Linear_Expression& rhs) {
+  // Apply the affine relation to both components; the resulting pair may
+  // need information sharing before it is reduced again.
   d1.generalized_affine_preimage(lhs, relsym, rhs);
   d2.generalized_affine_preimage(lhs, relsym, rhs);
   clear_reduced_flag();
@@ -382,6 +409,8 @@ Partially_Reduced_Product<D1, D2, R>
                        const Linear_Expression& lb_expr,
                        const Linear_Expression& ub_expr,
                        Coefficient_traits::const_reference denominator) {
+  // Keep an owned denominator while applying the affine transformation
+  // to both components, then invalidate their reduction certificate.
   PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
   working_denominator = denominator;
   d1.bounded_affine_image(var, lb_expr, ub_expr, working_denominator);
@@ -396,6 +425,8 @@ Partially_Reduced_Product<D1, D2, R>
                           const Linear_Expression& lb_expr,
                           const Linear_Expression& ub_expr,
                           Coefficient_traits::const_reference denominator) {
+  // Keep an owned denominator while applying the affine transformation
+  // to both components, then invalidate their reduction certificate.
   PPL_DIRTY_TEMP_COEFFICIENT(working_denominator);
   working_denominator = denominator;
   d1.bounded_affine_preimage(var, lb_expr, ub_expr, working_denominator);
@@ -407,6 +438,8 @@ template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>
 ::time_elapse_assign(const Partially_Reduced_Product& y) {
+  // Reduce both operands before combining their time-elapse information
+  // componentwise.
   reduce();
   y.reduce();
   d1.time_elapse_assign(y.d1);
@@ -424,6 +457,8 @@ Partially_Reduced_Product<D1, D2, R>::topological_closure_assign() {
 template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>::m_swap(Partially_Reduced_Product& y) {
+  // Transfer both component values together with their reduction state,
+  // keeping the cached certificate attached to the pair it describes.
   using std::swap;
   swap(d1, y.d1);
   swap(d2, y.d2);
@@ -433,6 +468,8 @@ Partially_Reduced_Product<D1, D2, R>::m_swap(Partially_Reduced_Product& y) {
 template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>::add_constraint(const Constraint& c) {
+  // Apply the restriction to both components and invalidate the reduction
+  // certificate, since new information may now be shared between them.
   d1.add_constraint(c);
   d2.add_constraint(c);
   clear_reduced_flag();
@@ -441,6 +478,8 @@ Partially_Reduced_Product<D1, D2, R>::add_constraint(const Constraint& c) {
 template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>::refine_with_constraint(const Constraint& c) {
+  // Apply the restriction to both components and invalidate the reduction
+  // certificate, since new information may now be shared between them.
   d1.refine_with_constraint(c);
   d2.refine_with_constraint(c);
   clear_reduced_flag();
@@ -449,6 +488,8 @@ Partially_Reduced_Product<D1, D2, R>::refine_with_constraint(const Constraint& c
 template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>::add_congruence(const Congruence& cg) {
+  // Apply the restriction to both components and invalidate the reduction
+  // certificate, since new information may now be shared between them.
   d1.add_congruence(cg);
   d2.add_congruence(cg);
   clear_reduced_flag();
@@ -457,6 +498,8 @@ Partially_Reduced_Product<D1, D2, R>::add_congruence(const Congruence& cg) {
 template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>::refine_with_congruence(const Congruence& cg) {
+  // Apply the restriction to both components and invalidate the reduction
+  // certificate, since new information may now be shared between them.
   d1.refine_with_congruence(cg);
   d2.refine_with_congruence(cg);
   clear_reduced_flag();
@@ -466,6 +509,8 @@ template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>
 ::add_constraints(const Constraint_System& cs) {
+  // Apply the restriction to both components and invalidate the reduction
+  // certificate, since new information may now be shared between them.
   d1.add_constraints(cs);
   d2.add_constraints(cs);
   clear_reduced_flag();
@@ -475,6 +520,8 @@ template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>
 ::refine_with_constraints(const Constraint_System& cs) {
+  // Apply the restriction to both components and invalidate the reduction
+  // certificate, since new information may now be shared between them.
   d1.refine_with_constraints(cs);
   d2.refine_with_constraints(cs);
   clear_reduced_flag();
@@ -484,6 +531,8 @@ template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>
 ::add_congruences(const Congruence_System& cgs) {
+  // Apply the restriction to both components and invalidate the reduction
+  // certificate, since new information may now be shared between them.
   d1.add_congruences(cgs);
   d2.add_congruences(cgs);
   clear_reduced_flag();
@@ -493,6 +542,8 @@ template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>
 ::refine_with_congruences(const Congruence_System& cgs) {
+  // Apply the restriction to both components and invalidate the reduction
+  // certificate, since new information may now be shared between them.
   d1.refine_with_congruences(cgs);
   d2.refine_with_congruences(cgs);
   clear_reduced_flag();
@@ -502,6 +553,8 @@ template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>
 ::drop_some_non_integer_points(Complexity_Class complexity) {
+  // Reduce before integer tightening, then invalidate the certificate
+  // after each component has discarded the selected noninteger points.
   reduce();
   d1.drop_some_non_integer_points(complexity);
   d2.drop_some_non_integer_points(complexity);
@@ -513,6 +566,8 @@ inline void
 Partially_Reduced_Product<D1, D2, R>
 ::drop_some_non_integer_points(const Variables_Set& vars,
                                     Complexity_Class complexity) {
+  // Reduce before integer tightening, then invalidate the certificate
+  // after each component has discarded the selected noninteger points.
   reduce();
   d1.drop_some_non_integer_points(vars, complexity);
   d2.drop_some_non_integer_points(vars, complexity);
@@ -523,6 +578,8 @@ template <typename D1, typename D2, typename R>
 inline Partially_Reduced_Product<D1, D2, R>&
 Partially_Reduced_Product<D1, D2, R>
 ::operator=(const Partially_Reduced_Product& y) {
+  // Transfer both component values together with their reduction state,
+  // keeping the cached certificate attached to the pair it describes.
   d1 = y.d1;
   d2 = y.d2;
   reduced = y.reduced;
@@ -567,6 +624,8 @@ template <typename D1, typename D2, typename R>
 inline bool
 Partially_Reduced_Product<D1, D2, R>
 ::is_disjoint_from(const Partially_Reduced_Product& y) const {
+  // Disjointness of either component pair certifies disjointness of their
+  // intersections; an overlapping pair of approximations is inconclusive.
   reduce();
   y.reduce();
   return d1.is_disjoint_from(y.d1) || d2.is_disjoint_from(y.d2);
@@ -643,6 +702,8 @@ template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>
 ::concatenate_assign(const Partially_Reduced_Product& y) {
+  // Concatenate corresponding components in operand order. Preserve the
+  // reduction certificate only when both input pairs were reduced.
   d1.concatenate_assign(y.d1);
   d2.concatenate_assign(y.d2);
   if (!is_reduced() || !y.is_reduced()) {
@@ -679,6 +740,8 @@ template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>
 ::expand_space_dimension(Variable var, dimension_type m) {
+  // Duplicate the selected coordinate in both component representations,
+  // keeping their ambient dimensions synchronized.
   d1.expand_space_dimension(var, m);
   d2.expand_space_dimension(var, m);
 }
@@ -688,6 +751,8 @@ inline void
 Partially_Reduced_Product<D1, D2, R>
 ::fold_space_dimensions(const Variables_Set& vars,
                         Variable dest) {
+  // Fold the same coordinates into the destination in both components,
+  // so their intersection remains expressed in a common coordinate space.
   d1.fold_space_dimensions(vars, dest);
   d2.fold_space_dimensions(vars, dest);
 }
@@ -696,6 +761,9 @@ template <typename D1, typename D2, typename R>
 inline bool
 Partially_Reduced_Product<D1, D2, R>
 ::contains(const Partially_Reduced_Product& y) const {
+  // Compare reduced components in the componentwise product order.
+  // This test does not attempt exact geometric containment of the two
+  // represented intersections.
   reduce();
   y.reduce();
   return d1.contains(y.d1) && d2.contains(y.d2);
@@ -705,6 +773,9 @@ template <typename D1, typename D2, typename R>
 inline bool
 Partially_Reduced_Product<D1, D2, R>
 ::strictly_contains(const Partially_Reduced_Product& y) const {
+  // Compare reduced components in the componentwise product order.
+  // This test does not attempt exact geometric containment of the two
+  // represented intersections.
   reduce();
   y.reduce();
   return (d1.contains(y.d1) && d2.strictly_contains(y.d2))
@@ -714,6 +785,8 @@ Partially_Reduced_Product<D1, D2, R>
 template <typename D1, typename D2, typename R>
 inline bool
 Partially_Reduced_Product<D1, D2, R>::reduce() const {
+  // Apply the selected reduction policy lazily, recording its completion
+  // only after information sharing succeeds.
   Partially_Reduced_Product& dp
     = const_cast<Partially_Reduced_Product&>(*this);
   if (dp.is_reduced()) {
@@ -750,6 +823,8 @@ PPL_OUTPUT_3_PARAM_TEMPLATE_DEFINITIONS(D1, D2, R, Partially_Reduced_Product)
 template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>::ascii_dump(std::ostream& s) const {
+  // Serialize both component records and the current reduction marker;
+  // the loader must re-establish rather than trust that certificate.
   const char yes = '+';
   const char no = '-';
   s << "Partially_Reduced_Product\n";

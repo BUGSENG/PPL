@@ -32,6 +32,8 @@ namespace Parma_Polyhedra_Library {
 template <typename D>
 void
 Powerset<D>::collapse(const Sequence_iterator sink) {
+  // Collapse the suffix into the selected upper-bound sink, then remove
+  // earlier disjuncts subsumed by its enlarged value.
   PPL_ASSERT(sink != sequence.end());
   D& d = *sink;
   iterator x_sink = sink;
@@ -134,6 +136,9 @@ Powerset<D>::collapse(const unsigned max_disjuncts) {
 template <typename D>
 bool
 Powerset<D>::check_omega_reduced() const {
+  // Check the omega-reduction certificate against actual disjuncts:
+  // a reduced sequence contains neither bottom elements nor a pair
+  // related by the domain's definite entailment test.
   {
     const_iterator x_begin = begin();
     const_iterator x_end = end();
@@ -170,6 +175,9 @@ typename Powerset<D>::iterator
 Powerset<D>::add_non_bottom_disjunct_preserve_reduction(const D& d,
                                                         iterator first,
                                                         iterator last) {
+  // Discard the candidate when a retained disjunct subsumes it; erase
+  // retained elements subsumed by the candidate. Preserve the caller's
+  // range boundary while those erasures move the first iterator.
   PPL_ASSERT_HEAVY(!d.is_bottom());
   for (iterator xi = first; xi != last; ) {
     const D& xv = *xi;
@@ -194,6 +202,8 @@ Powerset<D>::add_non_bottom_disjunct_preserve_reduction(const D& d,
 template <typename D>
 bool
 Powerset<D>::definitely_entails(const Powerset& y) const {
+  // For every source disjunct, seek one target disjunct that it definitely
+  // entails. An undecidable base test cannot certify powerset entailment.
   const Powerset<D>& x = *this;
   bool found = true;
   {
@@ -215,6 +225,8 @@ Powerset<D>::definitely_entails(const Powerset& y) const {
 template <typename D>
 bool
 operator==(const Powerset<D>& x, const Powerset<D>& y) {
+  // Match disjuncts without regard to sequence order, removing each
+  // matched element from a copy so duplicate multiplicities are respected.
   x.omega_reduce();
   y.omega_reduce();
   if (x.size() != y.size()) {
@@ -293,6 +305,8 @@ namespace IO_Operators {
 template <typename D>
 std::ostream&
 operator<<(std::ostream& s, const Powerset<D>& x) {
+  // Use Boolean tokens for bottom and top; otherwise print the retained
+  // disjunct values separated in their current sequence order.
   if (x.is_bottom()) {
     s << "false";
   }
@@ -336,6 +350,8 @@ Powerset<D>::external_memory_in_bytes() const {
 template <typename D>
 bool
 Powerset<D>::OK(const bool disallow_bottom) const {
+  // Check each disjunct's invariants and the requested bottom-element
+  // policy, then verify any asserted omega-reduction certificate.
   {
     const_iterator xi = begin();
     for (const_iterator x_end = end(); xi != x_end; ++xi) {

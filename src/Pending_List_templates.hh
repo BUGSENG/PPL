@@ -35,6 +35,8 @@ typename Pending_List<Traits>::iterator
 Pending_List<Traits>::insert(const typename Traits::Threshold& deadline,
                              const Handler& handler,
                              bool& expired_flag) {
+  // Insert by nondecreasing deadline, reusing a free node when possible
+  // so repeated events do not require repeated allocations.
   iterator position = active_list.begin();
   for (iterator active_list_end = active_list.end();
        (position != active_list_end)
@@ -62,6 +64,8 @@ Pending_List<Traits>::insert(const typename Traits::Threshold& deadline,
 template <typename Traits>
 bool
 Pending_List<Traits>::OK() const {
+  // Check the hooks in both node lists and the nondecreasing deadline
+  // order of active events. Free nodes carry no active ordering obligation.
   if (!active_list.OK()) {
     return false;
   }
