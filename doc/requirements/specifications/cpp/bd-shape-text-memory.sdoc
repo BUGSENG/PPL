@@ -238,7 +238,10 @@ remains available after permitted separating whitespace.
 
 Status-word rejection, a truncated or rejected bound matrix, or a truncated
 or rejected redundancy matrix shall return ``false`` when the component
-extractions return normally. A zero-row bound matrix shall be rejected.
+extractions return normally. An unsupported decoded bound-matrix row count
+shall return ``false`` before resizing or requesting storage for that extent,
+as specified by [LINK: PPL-SPEC-000762]. A zero-row bound matrix shall be
+rejected.
 When reduction certification is present, its matrix shall have the same row
 and column counts as the bound matrix. Inconsistent serialized status
 conditions shall be rejected. Numerical payload rejection shall retain
@@ -289,7 +292,8 @@ A compatible valid dump establishes the recorded value independently of
 prior receiver state. Local rejection checks protect basic representation
 structure without requiring general cache recomputation on every assertion-disabled
 load. Debug invariant diagnostics and partial input failure retain their
-separate failure channels.
+separate failure channels. Admission of the decoded square extent requires
+both supported row and column counts before resizing.
 <<<
 VERIFICATION_CRITERIA: >>>
 Load valid producer records into receivers of different dimensions,
@@ -300,7 +304,11 @@ dimensions, forbidden/inexact numeric values, configured stream exceptions
 and allocation frontiers. Check arbitrary semantic cache inconsistencies
 separately as debug invariant diagnostics, without requiring their rejection
 as a release parse guarantee. Reassign after failed loads before semantic
-queries; verify destruction and reuse.
+queries; verify destruction and reuse. Replace only the nested bound-matrix
+row count by the reserved non-dimension in otherwise valid empty and
+universe records at zero and small dimensions. Check rational, integer and
+floating bound types, rejection without a size-allocation exception and
+complete reload with preserved following input.
 <<<
 SOURCE: >>>
 ``src/BD_Shape_defs.hh``;

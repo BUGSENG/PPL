@@ -1028,8 +1028,9 @@ STATEMENT: >>>
 With nonzero scalar coefficients ``c1`` and ``c2``, whole-row combination
 shall assign :math:`x_i := c_1 x_i + c_2 y_i` from entry values. Dense/dense
 member or free forms shall require equal logical sizes. Sparse/sparse forms
-shall require distinct rows of equal size. Mixed-storage free forms shall
-require ``x.size() >= y.size()`` and treat absent trailing source coordinates
+shall require distinct rows of equal size. The dense-destination/sparse-source
+whole-row free form shall require equal logical sizes. The
+sparse-destination/dense-source whole-row free form shall require ``x.size() >= y.size()`` and treat absent trailing source coordinates
 as zero. Target size shall be retained and distinct source values preserved.
 Dense self-operand calls shall use each position's entry value for both
 operands. Scalars shall remain live and independent of coefficients modified
@@ -1057,13 +1058,17 @@ A storage-specific optimization must compute the same exact coefficient combinat
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare every storage pairing and scalar optimization case with independent integer vectors, including cancellation, sparse tails, empty rows, mixed unequal extents and dense self operands.
+Check equal-extent dense/sparse whole-row combinations, including empty
+rows and scalar fast paths. Independently check public mixed-storage
+linear-expression combinations across shorter/equal/longer dimensions; public
+maximum-dimension and zero-extension behavior shall remain unchanged.
 <<<
 SOURCE: >>>
 ``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
 ``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
 ``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
 ``src/Sparse_Row_templates.hh``; ``src/Sparse_Row.cc``;
-``tests/rowstoragespec1.cc``;
+``tests/rowstoragespec1.cc``; ``tests/linearexpressionpublic1.cc``;
 ``tests/rowstoragebranches1.cc``.
 <<<
 RELATIONS:

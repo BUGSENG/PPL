@@ -30,21 +30,27 @@ namespace Parma_Polyhedra_Library {
 
 // Put them in the namespace here to declare them friend later.
 
-//! True if and only if \p x and \p y are logically equivalent.
-/*! \relates Poly_Con_Relation
-    @satisfies PPL-SPEC-000543 Implements the finite assertion-set algebra.
+/*! \brief
+  True if and only if \p x and \p y are logically equivalent.
+
+  \relates Poly_Con_Relation
+  @satisfies PPL-SPEC-000543 Implements the finite assertion-set algebra.
 */
 bool operator==(const Poly_Con_Relation& x, const Poly_Con_Relation& y);
 
-//! True if and only if \p x and \p y are not logically equivalent.
-/*! \relates Poly_Con_Relation
-    @satisfies PPL-SPEC-000543 Implements the finite assertion-set algebra.
+/*! \brief
+  True if and only if \p x and \p y are not logically equivalent.
+
+  \relates Poly_Con_Relation
+  @satisfies PPL-SPEC-000543 Implements the finite assertion-set algebra.
 */
 bool operator!=(const Poly_Con_Relation& x, const Poly_Con_Relation& y);
 
-//! Yields the logical conjunction of \p x and \p y.
-/*! \relates Poly_Con_Relation
-    @satisfies PPL-SPEC-000543 Implements the finite assertion-set algebra.
+/*! \brief
+  Yields the logical conjunction of \p x and \p y.
+
+  \relates Poly_Con_Relation
+  @satisfies PPL-SPEC-000543 Implements the finite assertion-set algebra.
 */
 Poly_Con_Relation operator&&(const Poly_Con_Relation& x,
                              const Poly_Con_Relation& y);
@@ -62,9 +68,13 @@ Poly_Con_Relation operator-(const Poly_Con_Relation& x,
 
 namespace IO_Operators {
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::Poly_Con_Relation */
-/*! @satisfies PPL-SPEC-000545 Emits named assertions through the caller stream. */
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::Poly_Con_Relation
+*/
+/*!
+  @satisfies PPL-SPEC-000545 Emits named assertions through the caller stream. */
 std::ostream& operator<<(std::ostream& s, const Poly_Con_Relation& r);
 
 } // namespace IO_Operators
@@ -72,8 +82,10 @@ std::ostream& operator<<(std::ostream& s, const Poly_Con_Relation& r);
 } // namespace Parma_Polyhedra_Library
 
 
-//! The relation between a polyhedron and a constraint.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  The relation between a polyhedron and a constraint.
+
+  \ingroup PPL_CXX_interface
   This class implements conjunctions of assertions on the relation
   between a polyhedron and a constraint.
   @satisfies PPL-SPEC-000541 Represents finite sets of named relation assertions.
@@ -90,6 +102,7 @@ private:
   static const flags_t IS_DISJOINT         = 1U << 0;
   static const flags_t STRICTLY_INTERSECTS = 1U << 1;
   static const flags_t IS_INCLUDED         = 1U << 2;
+  // -E> deliberate B.NOMAGICC 1 This named mask selects the relation bit.
   static const flags_t SATURATES           = 1U << 3;
   //@} // Bit-masks for the individual assertions
 
@@ -103,7 +116,13 @@ private:
   //! This holds the current bitset.
   flags_t flags;
 
-  //! True if and only if the conjunction \p x implies the conjunction \p y.
+  /*! \brief
+    Tests whether every named assertion in y is explicitly present in x.
+
+    Use bit-set containment only. Do not infer additional geometric facts or
+    unstored assertions from an inconsistent combination. An empty requested
+    assertion set is always contained.
+  */
   static bool implies(flags_t x, flags_t y);
 
   //! Construct from a bit-mask.
@@ -131,45 +150,55 @@ public:
     interfaces.
   */
 #endif
-/*! @satisfies PPL-SPEC-000544 Exposes the stable assertion mask. */
+/*!
+  @satisfies PPL-SPEC-000544 Exposes the stable assertion mask. */
   flags_t get_flags() const;
 
 public:
   //! The assertion that says nothing.
-/*! @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
+/*!
+  @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
   static Poly_Con_Relation nothing();
 
   /*! \brief
     The polyhedron and the set of points satisfying
     the constraint are disjoint.
   */
-/*! @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
+/*!
+  @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
   static Poly_Con_Relation is_disjoint();
 
   /*! \brief
     The polyhedron intersects the set of points satisfying
     the constraint, but it is not included in it.
   */
-/*! @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
+/*!
+  @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
   static Poly_Con_Relation strictly_intersects();
 
   /*! \brief
     The polyhedron is included in the set of points satisfying
     the constraint.
   */
-/*! @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
+/*!
+  @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
   static Poly_Con_Relation is_included();
 
   /*! \brief
     The polyhedron is included in the set of points saturating
     the constraint.
   */
-/*! @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
+/*!
+  @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
   static Poly_Con_Relation saturates();
 
   /*! @fn void ascii_dump(std::ostream& s) const
       @satisfies PPL-SPEC-000545 Emits the relation assertion names.
-  */
+    \brief Writes the stored named assertions in their fixed presentation order.
+
+      Separate multiple assertions with & and write NOTHING for the empty
+      assertion set. Add no newline; stream failure can leave partial output.
+    */
   /*! @fn void ascii_dump() const
       @satisfies PPL-SPEC-000545 Emits the relation assertion names.
   */
@@ -179,11 +208,13 @@ public:
   PPL_OUTPUT_DECLARATIONS
 
   //! True if and only if \p *this implies \p y.
-/*! @satisfies PPL-SPEC-000543 Tests containment of the requested assertions. */
+/*!
+  @satisfies PPL-SPEC-000543 Tests containment of the requested assertions. */
   bool implies(const Poly_Con_Relation& y) const;
 
   //! Checks if all the invariants are satisfied.
-/*! @satisfies PPL-SPEC-000544 Accepts live assertion-algebra values. */
+/*!
+  @satisfies PPL-SPEC-000544 Accepts live assertion-algebra values. */
   bool OK() const;
 };
 

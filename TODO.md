@@ -93,5 +93,3 @@ J. Symbolic Comput., 38(4):1261-1272, 2004.
 - There must be a more efficient way to implement
   bool Polyhedron::is\_disjoint\_from(const Polyhedron&).
 - There must be a more efficient way to compute convex differences.
-- Provide a better implementation of computing squares in MIP\_Problem's
-  steepest-edge to avoid big numbers.

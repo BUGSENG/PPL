@@ -605,6 +605,7 @@ PPL_DEFINE_FUNC2(sub_assign_r, sub_ext)
 PPL_DEFINE_FUNC2(mul_assign_r, mul_ext)
 PPL_DEFINE_FUNC2(div_assign_r, div_ext)
 PPL_DEFINE_FUNC2(idiv_assign_r, idiv_ext)
+/*! @satisfies PPL-SPEC-001654 */
 PPL_DEFINE_FUNC2(rem_assign_r, rem_ext)
 PPL_DEFINE_FUNC2(gcd_assign_r, gcd_ext)
 PPL_DEFINE_FUNC2(lcm_assign_r, lcm_ext)
@@ -717,6 +718,7 @@ PPL_DEFINE_BINARY_OP_ASSIGN(operator +=, add_assign_r)
 PPL_DEFINE_BINARY_OP_ASSIGN(operator -=, sub_assign_r)
 PPL_DEFINE_BINARY_OP_ASSIGN(operator *=, mul_assign_r)
 PPL_DEFINE_BINARY_OP_ASSIGN(operator /=, div_assign_r)
+/*! @satisfies PPL-SPEC-001654 */
 PPL_DEFINE_BINARY_OP_ASSIGN(operator %=, rem_assign_r)
 
 #undef PPL_DEFINE_BINARY_OP_ASSIGN

@@ -26,7 +26,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cstdio>
 #include <streambuf>
 
-/*! @satisfies PPL-SPEC-001575 */
+/*!
+  @satisfies PPL-SPEC-001575 */
 class Parma_Polyhedra_Library::stdiobuf
   : public std::basic_streambuf<char, std::char_traits<char> > {
 public:
@@ -39,7 +40,8 @@ public:
     The caller must respect stdio's rules for switching between reads and
     writes on an update stream.
   */
-  /*! @satisfies PPL-SPEC-001575 */
+  /*!
+    @satisfies PPL-SPEC-001575 */
   stdiobuf(FILE* file);
 
 protected:
@@ -49,7 +51,8 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
-  /*! @satisfies PPL-SPEC-001575 */
+  /*!
+    @satisfies PPL-SPEC-001575 */
   int_type underflow() override;
 
   /*! \brief
@@ -58,7 +61,8 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
-  /*! @satisfies PPL-SPEC-001575 */
+  /*!
+    @satisfies PPL-SPEC-001575 */
   int_type uflow() override;
 
   /*! \brief
@@ -71,16 +75,20 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
-  /*! @satisfies PPL-SPEC-001575 */
+  /*!
+    @satisfies PPL-SPEC-001575 */
   std::streamsize xsgetn(char_type* s, std::streamsize n) override;
 
   /*! \brief
-    Puts character back in case of backup underflow.
+    Attempts explicit byte putback or the last-read-byte unget through
+    stdio.
 
-    \remarks
-    Specified by ISO/IEC 14882:1998: 27.5.2.4.4.
+    Consume the saved history before calling ungetc. No-history unget
+    returns EOF; explicit putback may succeed without that history. The
+    borrowed file must remain open and obey stdio update-stream sequencing.
+    Additional putback capacity is not promised.
+    @satisfies PPL-SPEC-001575
   */
-  /*! @satisfies PPL-SPEC-001575 */
   int_type pbackfail(int_type c = traits_type::eof()) override;
 
   /*! \brief
@@ -93,16 +101,19 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
   */
-  /*! @satisfies PPL-SPEC-001576 */
+  /*!
+    @satisfies PPL-SPEC-001576 */
   std::streamsize
   xsputn(const char_type* s, std::streamsize n) override;
 
   /*! \brief
-    Writes a character in case of overflow.
+    Writes one stdio byte, or flushes when c is EOF.
 
-    Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
+    Return the stdio byte-write result for ordinary bytes; return non-EOF on
+    an EOF request exactly when fflush succeeds. The adapter does not own or
+    close the borrowed FILE.
+    @satisfies PPL-SPEC-001576
   */
-  /*! @satisfies PPL-SPEC-001576 */
   int_type overflow(int_type c) override;
 
   /*! \brief
@@ -110,7 +121,8 @@ protected:
 
     Specified by ISO/IEC 14882:1998: 27.5.2.4.2.
   */
-  /*! @satisfies PPL-SPEC-001576 */
+  /*!
+    @satisfies PPL-SPEC-001576 */
   int sync() override;
 
 private:

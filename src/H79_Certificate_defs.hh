@@ -28,8 +28,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 #include <type_traits>
 
-//! A convergence certificate for the H79 widening operator.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A convergence certificate for the H79 widening operator.
+
+  \ingroup PPL_CXX_interface
   Convergence certificates are used to instantiate the BHZ03 framework
   so as to define widening operators for the finite powerset domain.
   \note
@@ -43,11 +45,13 @@ site: http://bugseng.com/products/ppl/ . */
   "NNC polyhedra and widening certificates" in the user's manual.
 
     @satisfies PPL-SPEC-001371
-  */
+*/
 class Parma_Polyhedra_Library::H79_Certificate {
 public:
-  //! Default constructor.
-  //! @satisfies PPL-SPEC-001371
+  /*! \brief
+    Default constructor.
+    @satisfies PPL-SPEC-001371
+  */
   H79_Certificate();
 
   /*! \brief
@@ -63,31 +67,38 @@ public:
   */
   H79_Certificate(const PH& ph);
 
-  //! Constructor: computes the certificate for \p ph.
-  //! @satisfies PPL-SPEC-001371
+  /*! \brief
+    Constructor: computes the certificate for \p ph.
+    @satisfies PPL-SPEC-001371
+  */
   H79_Certificate(const Polyhedron& ph);
 
-  //! Copy constructor.
-  //! @satisfies PPL-SPEC-001371
+  /*! \brief
+    Copy constructor.
+    @satisfies PPL-SPEC-001371
+  */
   H79_Certificate(const H79_Certificate& y);
 
-  //! Copy assignment operator.
-  //! @satisfies PPL-SPEC-001371
+  /*! \brief
+    Copy assignment operator.
+    @satisfies PPL-SPEC-001371
+  */
   H79_Certificate& operator=(const H79_Certificate& y) = default;
 
-  //! Destructor.
-  //! @satisfies PPL-SPEC-001371
+  /*! \brief
+    Destructor.
+    @satisfies PPL-SPEC-001371
+  */
   ~H79_Certificate();
 
-  //! The comparison function for certificates.
-  /*!
-    \return
-    \f$-1\f$, \f$0\f$ or \f$1\f$ depending on whether \p *this
-    is smaller than, equal to, or greater than \p y, respectively.
+  /*! \brief
+    Compares certificate component tuples lexicographically.
 
-    Compares \p *this with \p y, using a total ordering which is a
-    refinement of the limited growth ordering relation for the
-    H79 widening.
+    Compare affine dimension, then nonredundant visible constraint count.
+    Return only -1, zero or +1. Require compatible admitted certificates;
+    equal tuples do not establish equality of represented pointsets. This
+    tuple-to-tuple order differs from the stabilization interpretation of
+    comparison with a containing set.
 
     @satisfies PPL-SPEC-001371
   */
@@ -104,18 +115,24 @@ public:
   */
   compare(const PH& ph) const;
 
-  //! Compares \p *this with the certificate for polyhedron \p ph.
-  //! @satisfies PPL-SPEC-001371
+  /*! \brief
+    Compares \p *this with the certificate for polyhedron \p ph.
+    @satisfies PPL-SPEC-001371
+  */
   int compare(const Polyhedron& ph) const;
 
-  //! A total ordering on H79 certificates.
-  /*! \ingroup PPL_CXX_interface
+  /*! \brief
+    A total ordering on H79 certificates.
+
+    \ingroup PPL_CXX_interface
     This binary predicate defines a total ordering on H79 certificates
     which is used when storing information about sets of polyhedra.
   */
   struct Compare {
-    //! Returns <CODE>true</CODE> if and only if \p x comes before \p y.
-    //! @satisfies PPL-SPEC-001371
+    /*! \brief
+      Returns <CODE>true</CODE> if and only if \p x comes before \p y.
+      @satisfies PPL-SPEC-001371
+    */
     bool operator()(const H79_Certificate& x,
                     const H79_Certificate& y) const;
   };

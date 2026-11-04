@@ -1226,12 +1226,21 @@ namespace {
 // Fifteen leading bits per factor keep the squared product within uint64_t;
 // a separate power-of-two scale preserves arbitrarily large coefficients.
 struct Pricing_Bounds {
-  std::uint64_t lower, upper;
+  std::uint64_t lower;
+  std::uint64_t upper;
 };
 struct Pricing_Leading {
-  std::uint64_t lower, upper;
+  std::uint64_t lower;
+  std::uint64_t upper;
   mp_bitcnt_t shift;
 };
+/*! \brief Bounds an integer magnitude by a scaled leading-bit interval.
+
+    Retain at most fifteen leading bits and keep the discarded binary scale
+    separately. If bits are discarded, enlarge the upper endpoint by one
+    so the interval encloses the original magnitude without constructing a
+    large squared product. Use scratch for the truncated quotient.
+*/
 Pricing_Leading
 pricing_leading(const mpz_class& value, mpz_class& scratch) {
   Pricing_Leading r;
@@ -1248,7 +1257,8 @@ pricing_leading(const mpz_class& value, mpz_class& scratch) {
 bool
 pricing_add_square(Pricing_Bounds& result, const Pricing_Leading& a,
                    const Pricing_Leading& b, mp_bitcnt_t scale) {
-  std::uint64_t lo = a.lower * b.lower, hi = a.upper * b.upper;
+  std::uint64_t lo = a.lower * b.lower;
+  std::uint64_t hi = a.upper * b.upper;
   lo *= lo;
   hi *= hi;
   const auto shift = 2 * (a.shift + b.shift);
@@ -1294,8 +1304,8 @@ pricing_compare(const mpz_class& x, mp_bitcnt_t sx, const mpz_class& y,
   if (x == 0 || y == 0) {
     return mpz_cmp(x.get_mpz_t(), y.get_mpz_t());
   }
-  const auto bx = mpz_sizeinbase(x.get_mpz_t(), 2) + sx,
-             by = mpz_sizeinbase(y.get_mpz_t(), 2) + sy;
+  const auto bx = mpz_sizeinbase(x.get_mpz_t(), 2) + sx;
+  const auto by = mpz_sizeinbase(y.get_mpz_t(), 2) + sy;
   if (bx != by) {
     return bx > by ? 1 : -1;
   }
@@ -1464,6 +1474,13 @@ scale_square(double value, std::int64_t shift) {
   return std::ldexp(value, static_cast<int>(2 * shift));
 }
 
+/*! \brief Accumulates a squared coefficient-to-basis ratio for floating pricing.
+
+    The basis magnitude must be nonzero. Keep the sum normalized to a shared
+    binary exponent, rescaling the existing sum when a larger exponent is
+    encountered. Aligned squares below the double range contribute zero;
+    this is the approximate pricing heuristic, not an exact edge norm.
+*/
 void
 add_edge_square(Floating_Edge& edge, const Floating_Magnitude& coefficient,
                 const Floating_Magnitude& basis) {
@@ -1867,7 +1884,7 @@ PPL::MIP_Problem::linear_combine(Row& x, const Row& y,
   PPL_ASSERT(y_k != 0 && x_k != 0);
   // Let g be the GCD between `x[k]' and `y[k]'.
   // For each i the following computes
-  //   x[i] = x[i]*y[k]/g - y[i]*x[k]/g.
+  //   x[i] = -x[i]*y[k]/g + y[i]*x[k]/g.
   PPL_DIRTY_TEMP_COEFFICIENT(normalized_x_k);
   PPL_DIRTY_TEMP_COEFFICIENT(normalized_y_k);
   normalize2(x_k, y_k, normalized_x_k, normalized_y_k);
@@ -1888,7 +1905,7 @@ PPL::MIP_Problem::linear_combine(Row& x, const Row& y,
 bool
 PPL::MIP_Problem::is_unbounded_obj_function(
   const Linear_Expression& obj_function,
-  const std::vector<std::pair<dimension_type, dimension_type> >& mapping,
+  const std::vector<std::pair<dimension_type, dimension_type> >& coordinate_mapping,
   Optimization_Mode optimization_mode) {
 
   {
@@ -1899,7 +1916,7 @@ PPL::MIP_Problem::is_unbounded_obj_function(
       // different from zero, the final status is unbounded.
       // In the first part the variable is constrained to be greater or equal
       // than zero.
-      if (mapping[i.variable().space_dimension()].second != 0) {
+      if (coordinate_mapping[i.variable().space_dimension()].second != 0) {
         return true;
       }
       if (optimization_mode == MAXIMIZATION) {
@@ -2644,46 +2661,44 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
                                             dimension_type& branching_index) {
   // Insert here the variables that do not satisfy the integrality
   // condition.
-  const std::vector<Constraint*>& input_cs = mip.input_cs;
-  const Generator& last_generator = mip.last_generator;
   Coefficient_traits::const_reference last_generator_divisor
-    = last_generator.divisor();
+    = mip.last_generator.divisor();
   if (last_generator_divisor == 1) {
     return true;
   }
   Variables_Set candidate_variables;
 
   // Use a bounded prefix probe, then stop seeking if a dense suffix appears.
-  auto variable = i_vars.begin();
-  if (i_vars.size() >= 64 && last_generator.representation() == SPARSE
-      && last_generator.expression().num_zeroes(1, 33) >= 28) {
-    const auto expression = last_generator.expression();
-    const dimension_type end = last_generator.space_dimension() + 1;
+  auto integer_variable = i_vars.begin();
+  if (i_vars.size() >= 64 && mip.last_generator.representation() == SPARSE
+      && mip.last_generator.expression().num_zeroes(1, 33) >= 28) {
+    const auto expression = mip.last_generator.expression();
+    const dimension_type end = mip.last_generator.space_dimension() + 1;
     unsigned consecutive_matches = 0;
-    while (variable != i_vars.end() && consecutive_matches != 4) {
+    while (integer_variable != i_vars.end() && consecutive_matches != 4) {
       const dimension_type position
-        = expression.first_nonzero(*variable + 1, end);
+        = expression.first_nonzero(*integer_variable + 1, end);
       if (position == end) {
-        variable = i_vars.end();
+        integer_variable = i_vars.end();
         break;
       }
-      if (position != *variable + 1) {
-        variable = i_vars.lower_bound(position - 1);
+      if (position != *integer_variable + 1) {
+        integer_variable = i_vars.lower_bound(position - 1);
         consecutive_matches = 0;
         continue;
       }
-      if (!coordinate_is_integral(last_generator.coefficient(Variable(*variable)),
+      if (!coordinate_is_integral(mip.last_generator.coefficient(Variable(*integer_variable)),
                                   last_generator_divisor)) {
-        (void) candidate_variables.insert(*variable);
+        (void) candidate_variables.insert(*integer_variable);
       }
-      ++variable;
+      ++integer_variable;
       ++consecutive_matches;
     }
   }
-  for (; variable != i_vars.end(); ++variable) {
-    if (!coordinate_is_integral(last_generator.coefficient(Variable(*variable)),
+  for (; integer_variable != i_vars.end(); ++integer_variable) {
+    if (!coordinate_is_integral(mip.last_generator.coefficient(Variable(*integer_variable)),
                                 last_generator_divisor)) {
-      (void) candidate_variables.insert(*variable);
+      (void) candidate_variables.insert(*integer_variable);
     }
   }
   // If this set is empty, we have finished.
@@ -2698,13 +2713,13 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
   }
 
   // Check how many `active constraints' we have and track them.
-  const dimension_type input_cs_num_rows = input_cs.size();
+  const dimension_type input_cs_num_rows = mip.input_cs.size();
   std::deque<bool> satisfiable_constraints(input_cs_num_rows, false);
   for (dimension_type i = input_cs_num_rows; i-- > 0; ) {
     // An equality is an `active constraint' by definition.
     // If we have an inequality, check if it is an `active constraint'.
-    if (input_cs[i]->is_equality()
-        || is_saturated(*(input_cs[i]), last_generator)) {
+    if (mip.input_cs[i]->is_equality()
+        || is_saturated(*(mip.input_cs[i]), mip.last_generator)) {
       satisfiable_constraints[i] = true;
     }
   }
@@ -2720,13 +2735,13 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
     if (!satisfiable_constraints[i]) {
       continue;
     }
-    const Constraint& constraint = *input_cs[i];
+    const Constraint& constraint = *mip.input_cs[i];
     if (constraint.representation() == SPARSE) {
       const auto expression = constraint.expression();
       const dimension_type end = constraint.space_dimension() + 1;
       auto variable = candidate_variables.begin();
       const auto variables_end = candidate_variables.end();
-      while (variable != variables_end && *variable < constraint.space_dimension()) {
+      while ((variable != variables_end) && (*variable < constraint.space_dimension())) {
         const dimension_type position = expression.first_nonzero(*variable + 1, end);
         if (position == end) {
           break;
@@ -2743,10 +2758,10 @@ PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
     }
     else {
       for (const dimension_type variable_id : std::as_const(candidate_variables)) {
-        if (variable_id >= input_cs[i]->space_dimension()) {
+        if (variable_id >= mip.input_cs[i]->space_dimension()) {
           break;
         }
-        if (input_cs[i]->coefficient(Variable(variable_id)) != 0) {
+        if (mip.input_cs[i]->coefficient(Variable(variable_id)) != 0) {
           ++num_appearances[variable_id];
         }
       }
@@ -3430,7 +3445,8 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   }
 
   if (!i_variables.ascii_load(s)
-      || (i_variables.space_dimension() > external_space_dim)
+      || (!i_variables.empty()
+          && (*i_variables.rbegin() >= external_space_dim))
       || (mapping.size() != mapping_size)) {
     return false;
   }
@@ -3448,7 +3464,14 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   return OK();
 }
 
-/*! \relates Parma_Polyhedra_Library::MIP_Problem */
+/*! \brief Displays constraints, objective, optimization mode and integer variables.
+
+  Return the supplied stream. This description uses formatted mathematical
+  descriptors and differs from the reloadable solver-state representation.
+  It does not solve the problem; output failure may leave a partial display.
+
+  \relates Parma_Polyhedra_Library::MIP_Problem
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const MIP_Problem& mip) {
   s << "Constraints:";

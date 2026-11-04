@@ -27,8 +27,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include "globals_defs.hh"
 #include <vector>
 
-//! The convergence certificate for the BHRZ03 widening operator.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  The convergence certificate for the BHRZ03 widening operator.
+
+  \ingroup PPL_CXX_interface
   Convergence certificates are used to instantiate the BHZ03 framework
   so as to define widening operators for the finite powerset domain.
 
@@ -42,41 +44,50 @@ site: http://bugseng.com/products/ppl/ . */
   "NNC polyhedra and widening certificates" in the user's manual.
 
     @satisfies PPL-SPEC-001372
-  */
+*/
 class Parma_Polyhedra_Library::BHRZ03_Certificate {
 public:
-  //! Default constructor.
-  //! @satisfies PPL-SPEC-001372
+  /*! \brief
+    Default constructor.
+    @satisfies PPL-SPEC-001372
+  */
   BHRZ03_Certificate();
 
-  //! Constructor: computes the certificate for nonempty \p ph.
-  //! @satisfies PPL-SPEC-001372
+  /*! \brief
+    Constructor: computes the certificate for nonempty \p ph.
+    @satisfies PPL-SPEC-001372
+  */
   BHRZ03_Certificate(const Polyhedron& ph);
 
-  //! Copy constructor.
-  //! @satisfies PPL-SPEC-001372
+  /*! \brief
+    Copy constructor.
+    @satisfies PPL-SPEC-001372
+  */
   BHRZ03_Certificate(const BHRZ03_Certificate& y);
 
-  //! Destructor.
-  //! @satisfies PPL-SPEC-001372
+  /*! \brief
+    Destructor.
+    @satisfies PPL-SPEC-001372
+  */
   ~BHRZ03_Certificate();
 
-  //! The comparison function for certificates.
-  /*!
-    \return
-    \f$-1\f$, \f$0\f$ or \f$1\f$ depending on whether \p *this
-    is smaller than, equal to, or greater than \p y, respectively.
+  /*! \brief
+    Compares certificate component tuples lexicographically.
 
-    Compares \p *this with \p y, using a total ordering which is a
-    refinement of the limited growth ordering relation for the
-    BHRZ03 widening.
+    Compare affine dimension, lineality dimension, constraint count, point
+    count, then ray counts by increasing number of zero coordinates. Return
+    only -1, zero or +1. Require compatible admitted certificates; equal
+    tuples do not establish equality of represented pointsets. This tuple-
+    to-tuple order differs from the stabilization interpretation of
+    comparison with a containing set.
 
     @satisfies PPL-SPEC-001372
   */
   int compare(const BHRZ03_Certificate& y) const;
 
-  //! Compares growth to the containing polyhedron \p ph.
-  /*!
+  /*! \brief
+    Compares growth to the containing polyhedron \p ph.
+
     The polyhedron \p ph must have the same space dimension as, and contain,
     the nonempty polyhedron from which this certificate was computed.
     The default certificate describes the zero-dimensional universe.
@@ -114,24 +125,35 @@ public:
   */
   bool is_stabilizing(const Polyhedron& ph) const;
 
-  //! A total ordering on BHRZ03 certificates.
-  /*! \ingroup PPL_CXX_interface
+  /*! \brief
+    A total ordering on BHRZ03 certificates.
+
+    \ingroup PPL_CXX_interface
     This binary predicate defines a total ordering on BHRZ03 certificates
     which is used when storing information about sets of polyhedra.
   */
   struct Compare {
-    //! Returns <CODE>true</CODE> if and only if \p x comes before \p y.
-    //! @satisfies PPL-SPEC-001372
+    /*! \brief
+      Returns <CODE>true</CODE> if and only if \p x comes before \p y.
+      @satisfies PPL-SPEC-001372
+    */
     bool operator()(const BHRZ03_Certificate& x,
                     const BHRZ03_Certificate& y) const;
   };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-  //! Check if gathered information is meaningful.
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-  /*!
+  /*! \brief
+    Checks structural consistency of certificate dimensions and counts.
+
+    Require lineality <= affine dimension <= ambient dimension, enough
+    constraints for codimension and at least one point. A full-dimensional
+    lineality space additionally requires zero constraints and one point.
+    This does not reconstruct or prove correctness of the original
+    polyhedron.
+
     @satisfies PPL-SPEC-001372
   */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
   bool OK() const;
 
 private:

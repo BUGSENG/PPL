@@ -61,7 +61,16 @@ struct Universe_Fill_Is_Safe<
       std::is_trivially_copy_constructible<
         Interval<Boundary, Interval_Info_Bitset<T, Policy>>>::value> {};
 
-/*! @satisfies PPL-SPEC-000952 */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Allocates coordinate storage for a degenerate box.
+
+  Universe factors are initialized individually unless the known native
+  interval profile permits safe value filling. Empty-box factor contents
+  are inactive and need no interval initialization. n is already validated.
+
+  @satisfies PPL-SPEC-000952
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename ITV>
 std::vector<ITV>
 make_sequence(dimension_type n, Degenerate_Element kind = UNIVERSE) {
@@ -250,7 +259,6 @@ Box<ITV>::Box(const Generator_System& gs)
             break;
           default:
             PPL_UNREACHABLE;
-            break;
           }
         }
       }
@@ -440,9 +448,11 @@ Box<ITV>::Box(const Polyhedron& ph, const Complexity_Class complexity)
     // enclosure, even if we stop before a fixed point.
     const dimension_type limit = std::numeric_limits<dimension_type>::max();
     const dimension_type endpoint_budget
-      = space_dim <= limit / 2 ? 2 * space_dim : limit;
+      = (space_dim <= (limit / 2)) ? (2 * space_dim) : limit;
+    //! Floor for the polynomial box-propagation pass budget.
+    constexpr dimension_type minimum_propagation_passes = 20;
     const dimension_type max_iterations
-      = std::max(dimension_type(20), endpoint_budget);
+      = std::max(minimum_propagation_passes, endpoint_budget);
     propagate_constraints_no_check(cs, max_iterations);
   }
   else if (complexity == SIMPLEX_COMPLEXITY) {
@@ -620,7 +630,8 @@ Box<ITV>::add_space_dimensions_and_project(const dimension_type m) {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-000960 */
+/*!
+  @satisfies PPL-SPEC-000960 */
 template <typename ITV>
 bool
 operator==(const Box<ITV>& x, const Box<ITV>& y) {
@@ -676,7 +687,6 @@ Box<ITV>::bounds(const Linear_Expression& expr, const bool from_above) const {
         break;
       case 0:
         PPL_UNREACHABLE;
-        break;
       case -1:
         if (seq[v.id()].lower_is_boundary_infinity()) {
           return false;
@@ -922,7 +932,6 @@ interval_relation(const ITV& i,
 
   // Quiet a compiler warning: this program point is unreachable.
   PPL_UNREACHABLE;
-  return Poly_Con_Relation::nothing();
 }
 
 template <typename ITV>
@@ -1113,7 +1122,6 @@ Box<ITV>::relation_with(const Constraint& c) const {
 
   // Quiet a compiler warning: this program point is unreachable.
   PPL_UNREACHABLE;
-  return Poly_Con_Relation::nothing();
 }
 
 template <typename ITV>
@@ -1171,7 +1179,6 @@ Box<ITV>::relation_with(const Generator& g) const {
             break;
           case 0:
             PPL_UNREACHABLE;
-            break;
           case -1:
             if (!seq[v.id()].lower_is_boundary_infinity()) {
               return Poly_Gen_Relation::nothing();
@@ -1298,7 +1305,6 @@ Box<ITV>::max_min(const Linear_Expression& expr,
         break;
       case 0:
         PPL_UNREACHABLE;
-        break;
       case -1:
         if (seq_i.lower_is_boundary_infinity()) {
           return false;
@@ -1490,6 +1496,9 @@ Box<ITV>::upper_bound_assign_if_exact(const Box& y) {
     return true;
   }
 
+  // Each factor join must be exact. Noncontainment in opposite directions
+  // at different coordinates would add a corner belonging to neither box;
+  // reject that case before changing any factor.
   bool x_j_does_not_contain_y_j = false;
   bool y_j_does_not_contain_x_j = false;
 
@@ -1582,14 +1591,14 @@ template <typename ITV>
 bool
 Box<ITV>::check_empty() const {
   PPL_ASSERT(!marked_empty());
-  Box<ITV>& x = const_cast<Box<ITV>&>(*this);
   for (dimension_type k = seq.size(); k-- > 0; ) {
     if (seq[k].is_empty()) {
-      x.set_empty();
+      status.set_empty();
+      status.set_empty_up_to_date();
       return true;
     }
   }
-  x.set_nonempty();
+  set_nonempty();
   return false;
 }
 
@@ -1711,7 +1720,7 @@ Box<ITV>::frequency(const Linear_Expression& expr,
     Linear_Expression::const_iterator i = expr.begin();
     for (Linear_Expression::const_iterator i_end = expr.end(); i != i_end; ++i) {
       const ITV& seq_i = seq[i.variable().id()];
-      // Check if `v' is constant in the BD shape.
+      // Check whether this coordinate is fixed in the box.
       if (seq_i.is_singleton()) {
         // If `v' is constant, replace it in `le' by the value.
         assign_r(tmp, seq_i.lower(), ROUND_NOT_NEEDED);
@@ -2198,7 +2207,7 @@ Box<ITV>::difference_assign(const Box& y) {
         }
         break;
       default:
-        // Nothing to do: the difference is `x'.
+        // The box enclosure of the difference is the original box.
         break;
       }
     }
@@ -2749,7 +2758,6 @@ propagate_constraint_check_result(Result r, Ternary& open) {
       return true;
     }
     PPL_UNREACHABLE;
-    return true;
   }
 }
 
@@ -3834,7 +3842,6 @@ Box<ITV>
   default:
     // The EQUAL and NOT_EQUAL cases have been already dealt with.
     PPL_UNREACHABLE;
-    break;
   }
   PPL_ASSERT(OK());
 }
@@ -3896,7 +3903,6 @@ Box<ITV>
   default:
     // The EQUAL and NOT_EQUAL cases have been already dealt with.
     PPL_UNREACHABLE;
-    break;
   }
 
   // Check whether the preimage of this affine relation can be easily
@@ -3978,7 +3984,6 @@ Box<ITV>
   default:
     // The EQUAL and NOT_EQUAL cases have been already dealt with.
     PPL_UNREACHABLE;
-    break;
   }
   // If the shrunk box is empty, its preimage is empty too.
   if (is_empty()) {
@@ -4141,7 +4146,6 @@ Box<ITV>
       default:
         // The NOT_EQUAL case has been already dealt with.
         PPL_UNREACHABLE;
-        break;
       }
     }
     else {
@@ -4197,7 +4201,6 @@ Box<ITV>
       default:
         // The NOT_EQUAL case has been already dealt with.
         PPL_UNREACHABLE;
-        break;
       }
     }
   }
@@ -4225,7 +4228,6 @@ Box<ITV>
     default:
       // The NOT_EQUAL case has been already dealt with.
       PPL_UNREACHABLE;
-      break;
     }
   }
   PPL_ASSERT(OK());
@@ -4899,7 +4901,7 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
       PPL_ASSERT(sgn(tmp1) >= 0);
       Specialization::combine(tmp0, tmp1, dir);
     }
-    // Dealing with the lower bounds.
+    // Dealing with the upper bounds.
     if (x_i.upper_is_boundary_infinity()) {
       if (y_i.upper_is_boundary_infinity()) {
         continue;

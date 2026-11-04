@@ -26,53 +26,72 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Doubly_Linked_Object_defs.hh"
 #include "Handler_types.hh"
 
-//! A class for pending watchdog events with embedded links.
-/*!
+/*! \brief
+  A class for pending watchdog events with embedded links.
+
   Each pending watchdog event is characterized by a threshold value,
   an associated handler that will be invoked upon event
   expiration, and a Boolean flag that indicates whether the event has already
   expired or not.
 */
-/*! @satisfies PPL-SPEC-000801 Owns a threshold and borrows the notification bindings of one event.
+/*!
+  @satisfies PPL-SPEC-000801 Owns a threshold and borrows the notification bindings of one event.
 */
 template <typename Threshold>
 class Parma_Polyhedra_Library::Implementation::Watchdog::Pending_Element
   : public Doubly_Linked_Object {
 public:
-  //! Constructs an element with the given attributes.
-  /*! @satisfies PPL-SPEC-000802 Copies the threshold and binds external handler and flag objects.
+  /*! \brief
+    Constructs an element with the given attributes.
+
+    @satisfies PPL-SPEC-000802 Copies the threshold and binds external handler and flag objects.
   */
   Pending_Element(const Threshold& deadline,
                   const Handler& handler,
                   bool& expired_flag);
 
-  //! Modifies \p *this so that it has the given attributes.
-  /*! @satisfies PPL-SPEC-000803 Rebinds event attributes without altering the embedded link position.
+  /*! \brief
+    Replaces the owned threshold and borrowed notification bindings.
+
+    Preserve the current link position; do not invoke handlers, reset flags
+    or allocate an event node. The threshold may alias the existing value.
+    Reassigning an active element requires restoring queue order before
+    ordinary queue operations.
+
+    @satisfies PPL-SPEC-000803
   */
   void assign(const Threshold& deadline,
               const Handler& handler,
               bool& expired_flag);
 
-  //! Returns the deadline of the event.
-  /*! @satisfies PPL-SPEC-000804 Borrows the node-owned threshold value.
+  /*! \brief
+    Returns the deadline of the event.
+
+    @satisfies PPL-SPEC-000804 Borrows the node-owned threshold value.
   */
   const Threshold& deadline() const &;
 
   //! Prevent borrowing from a temporary object.
   const Threshold& deadline() const && = delete;
 
-  //! Returns the handler associated to the event.
-  /*! @satisfies PPL-SPEC-000804 Borrows the selected external action object.
+  /*! \brief
+    Returns the handler associated to the event.
+
+    @satisfies PPL-SPEC-000804 Borrows the selected external action object.
   */
   const Handler& handler() const;
 
-  //! Returns a reference to the "event-expired" flag.
-  /*! @satisfies PPL-SPEC-000804 Borrows the mutable external expired flag.
+  /*! \brief
+    Returns a reference to the "event-expired" flag.
+
+    @satisfies PPL-SPEC-000804 Borrows the mutable external expired flag.
   */
   bool& expired_flag() const;
 
-  //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-000805 Supplies the admitted event-attribute hook without accessing external bindings.
+  /*! \brief
+    Checks if all the invariants are satisfied.
+
+    @satisfies PPL-SPEC-000805 Supplies the admitted event-attribute hook without accessing external bindings.
   */
   bool OK() const;
 

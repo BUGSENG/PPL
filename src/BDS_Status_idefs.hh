@@ -46,6 +46,11 @@ site: http://bugseng.com/products/ppl/ . */
   - <EM>empty</EM>: excludes any other assertion;
   - <EM>shortest-path reduced</EM> implies <EM>shortest-path closed</EM>.
 
+  Individual updates record claims without inspecting the owning object.
+  Except for the explicitly documented combined updates, they do not
+  reconcile dependent flags. The owner must establish the numerical
+  facts and restore a consistent conjunction before using it.
+
   The zero-word test describes the flag encoding. Status does not store the
   ambient dimension; the owning class supplies that context.
 
@@ -65,43 +70,64 @@ public:
 
   //! \name Test, remove or add an individual assertion from the conjunction.
   //@{
+  //! Returns true exactly when the stored flag word is zero.
   bool test_zero_dim_univ() const;
+  //! Replaces a zero word by empty-only flags; preserves a nonzero word.
   void reset_zero_dim_univ();
+  //! Clears all flags, selecting the zero-dimensional-universe encoding.
   void set_zero_dim_univ();
 
+  //! Returns the stored claim for emptiness.
   bool test_empty() const;
+  //! Clears only the stored claim for emptiness.
   void reset_empty();
+  //! Replaces all flags by the empty-only state.
   void set_empty();
 
+  //! Returns the stored claim for shortest-path closure.
   bool test_shortest_path_closed() const;
+  //! Clears both the shortest-path closure and reduction claims.
   void reset_shortest_path_closed();
+  //! Sets only the stored claim for shortest-path closure.
   void set_shortest_path_closed();
 
+  //! Returns the stored claim for shortest-path reduction.
   bool test_shortest_path_reduced() const;
+  //! Clears only the stored claim for shortest-path reduction.
   void reset_shortest_path_reduced();
+  //! Asserts reduction; requires shortest-path closure already asserted.
   void set_shortest_path_reduced();
   //@}
 
-  //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-001614 */
+  //! Checks consistency of the flags, without inspecting the owner.
+  /*!
+    @satisfies PPL-SPEC-001614 */
   bool OK() const;
 
   /*! @fn void ascii_dump(std::ostream& s) const
+      \brief Writes the stored signed status fields to the stream.
       @satisfies PPL-SPEC-001138
       @satisfies PPL-SPEC-001615
   */
   /*! @fn void ascii_dump() const
+      \brief Writes the stored signed status fields to std::cerr.
       @satisfies PPL-SPEC-001615
   */
   /*! @fn void print() const
+      \brief Reports to std::cerr that no user-level output operator exists.
       @satisfies PPL-SPEC-001615
   */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    Loads the signed status fields produced by ascii_dump(std::ostream&).
+
+    Returns true only for a complete record with consistent flags.
+    Lexical rejection, stream exceptions and a contradictory zero marker
+    preserve the preceding word. A complete word is installed before
+    its consistency is checked, so rejection need not preserve valid
+    flags. Restore consistent status before using it as domain state.
+
     @satisfies PPL-SPEC-001139
     @satisfies PPL-SPEC-001616
   */
@@ -122,10 +148,10 @@ private:
   //! This holds the current bitset.
   flags_t flags;
 
-  //! Check whether <EM>all</EM> bits in \p mask are set.
+  //! Returns true if all bits in \p mask are set, including a zero mask.
   bool test_all(flags_t mask) const;
 
-  //! Check whether <EM>at least one</EM> bit in \p mask is set.
+  //! Returns true if any bit in \p mask is set; false for a zero mask.
   bool test_any(flags_t mask) const;
 
   //! Set the bits in \p mask.

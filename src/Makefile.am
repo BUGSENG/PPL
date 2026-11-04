@@ -505,6 +505,7 @@ Linear_Expression_Interface.cc \
 Linear_Form.cc \
 Scalar_Products.cc \
 MIP_Problem.cc \
+PIP_Divisibility.hh \
 PIP_Tree.cc \
 PIP_Problem.cc \
 Poly_Con_Relation.cc \

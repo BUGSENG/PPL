@@ -55,51 +55,51 @@ Grid::generators_are_minimized() const {
 }
 
 inline void
-Grid::set_generators_up_to_date() {
+Grid::set_generators_up_to_date() const {
   status.set_g_up_to_date();
 }
 
 inline void
-Grid::set_congruences_up_to_date() {
+Grid::set_congruences_up_to_date() const {
   status.set_c_up_to_date();
 }
 
 inline void
-Grid::set_congruences_minimized() {
+Grid::set_congruences_minimized() const {
   set_congruences_up_to_date();
   status.set_c_minimized();
 }
 
 inline void
-Grid::set_generators_minimized() {
+Grid::set_generators_minimized() const {
   set_generators_up_to_date();
   status.set_g_minimized();
 }
 
 inline void
-Grid::clear_empty() {
+Grid::clear_empty() const {
   status.reset_empty();
 }
 
 inline void
-Grid::clear_congruences_minimized() {
+Grid::clear_congruences_minimized() const {
   status.reset_c_minimized();
 }
 
 inline void
-Grid::clear_generators_minimized() {
+Grid::clear_generators_minimized() const {
   status.reset_g_minimized();
 }
 
 inline void
-Grid::clear_congruences_up_to_date() {
+Grid::clear_congruences_up_to_date() const {
   clear_congruences_minimized();
   status.reset_c_up_to_date();
   // Can get rid of con_sys here.
 }
 
 inline void
-Grid::clear_generators_up_to_date() {
+Grid::clear_generators_up_to_date() const {
   clear_generators_minimized();
   status.reset_g_up_to_date();
   // Can get rid of gen_sys here.
@@ -350,7 +350,7 @@ Grid::add_recycled_constraints(Constraint_System& cs) {
   }
 
   for (const Constraint& donor : cs) {
-    if (donor.is_equality() && space_dim > 0) {
+    if (donor.is_equality() && (space_dim > 0)) {
       if (!congruences_are_up_to_date()) {
         update_congruences();
       }

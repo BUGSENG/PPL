@@ -29,36 +29,84 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
-/*! @satisfies PPL-SPEC-000636 Compares exact underlying position identity. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Compares exact underlying position identity.
+
+  @satisfies PPL-SPEC-000636
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 bool operator==(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-/*! @satisfies PPL-SPEC-000636 Compares underlying position inequality. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Compares underlying position inequality.
+
+  @satisfies PPL-SPEC-000636
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 bool operator!=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-/*! @satisfies PPL-SPEC-000636 Compares underlying position order. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Compares underlying position order.
+
+  @satisfies PPL-SPEC-000636
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 bool operator<(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-/*! @satisfies PPL-SPEC-000636 Compares nonstrict underlying position order. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Compares nonstrict underlying position order.
+
+  @satisfies PPL-SPEC-000636
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 bool operator<=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-/*! @satisfies PPL-SPEC-000636 Compares reverse underlying position order. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Compares reverse underlying position order.
+
+  @satisfies PPL-SPEC-000636
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 bool operator>(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-/*! @satisfies PPL-SPEC-000636 Compares nonstrict reverse underlying position order. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Compares nonstrict reverse underlying position order.
+
+  @satisfies PPL-SPEC-000636
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 bool operator>=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-/*! @satisfies PPL-SPEC-000636 Returns the signed difference of compatible underlying pointer types. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Returns the signed difference of compatible underlying pointer types.
+
+  @satisfies PPL-SPEC-000636
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 typename Ptr_Iterator<P>::difference_type
 operator-(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-/*! @satisfies PPL-SPEC-000635 Returns a displaced pointer view with the offset on the left. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Returns a displaced pointer view with the offset on the left.
+
+  @satisfies PPL-SPEC-000635
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P>
 Ptr_Iterator<P> operator+(typename Ptr_Iterator<P>::difference_type m,
                           const Ptr_Iterator<P>& y);
@@ -70,7 +118,8 @@ Ptr_Iterator<P> operator+(typename Ptr_Iterator<P>::difference_type m,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! A class to define STL const and non-const iterators from pointer types.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-000631 Adapts pointer operations and traits without taking element ownership.
+/*!
+  @satisfies PPL-SPEC-000631 Adapts pointer operations and traits without taking element ownership.
     @satisfies PPL-SPEC-000632 Retains borrowed positions through implicit ordinary copying, assignment and destruction.
 */
 template <typename P>
@@ -82,68 +131,111 @@ public:
   typedef typename std::iterator_traits<P>::pointer pointer;
   typedef typename std::iterator_traits<P>::reference reference;
 
-  //! Value-initializes the underlying pointer object.
-  /*! @satisfies PPL-SPEC-000632 Value-initializes the stored pointer, including null for raw pointers. */
+  /*! \brief
+    Value-initializes the underlying pointer object.
+
+    @satisfies PPL-SPEC-000632 Value-initializes the stored pointer, including null for raw pointers.
+  */
   Ptr_Iterator();
 
-  //! Construct an iterator pointing at \p q.
-  /*! @satisfies PPL-SPEC-000632 Copies the supplied underlying borrowed position. */
+  /*! \brief
+    Construct an iterator pointing at \p q.
+
+    @satisfies PPL-SPEC-000632 Copies the supplied underlying borrowed position.
+  */
   explicit Ptr_Iterator(const P& q);
 
   /*! \brief
     Copy constructor allowing the construction of a const_iterator
     from a non-const iterator.
+
+  @satisfies PPL-SPEC-000632 Converts compatible underlying pointer positions without copying elements.
   */
-  /*! @satisfies PPL-SPEC-000632 Converts compatible underlying pointer positions without copying elements. */
   template<typename Q>
   Ptr_Iterator(const Ptr_Iterator<Q>& q);
 
-  //! Dereference operator.
-  /*! @satisfies PPL-SPEC-000633 Returns the exact underlying element reference. */
+  /*! \brief
+    Dereference operator.
+
+    @satisfies PPL-SPEC-000633 Returns the exact underlying element reference.
+  */
   reference operator*() const;
 
-  //! Indirect member selector.
-  /*! @satisfies PPL-SPEC-000633 Returns the underlying element pointer with its declared qualification. */
+  /*! \brief
+    Indirect member selector.
+
+    @satisfies PPL-SPEC-000633 Returns the underlying element pointer with its declared qualification.
+  */
   pointer operator->() const;
 
-  //! Subscript operator.
-  /*! @satisfies PPL-SPEC-000633 Returns the element at the valid signed displacement. */
+  /*! \brief
+    Subscript operator.
+
+    @satisfies PPL-SPEC-000633 Returns the element at the valid signed displacement.
+  */
   reference operator[](const difference_type m) const;
 
-  //! Prefix increment operator.
-  /*! @satisfies PPL-SPEC-000634 Advances one position and returns this wrapper. */
+  /*! \brief
+    Prefix increment operator.
+
+    @satisfies PPL-SPEC-000634 Advances one position and returns this wrapper.
+  */
   Ptr_Iterator& operator++();
 
-  //! Postfix increment operator.
-  /*! @satisfies PPL-SPEC-000634 Advances one position while returning the preceding position. */
+  /*! \brief
+    Postfix increment operator.
+
+    @satisfies PPL-SPEC-000634 Advances one position while returning the preceding position.
+  */
   Ptr_Iterator operator++(int);
 
-  //! Prefix decrement operator
-  /*! @satisfies PPL-SPEC-000634 Retreats one position and returns this wrapper. */
+  /*! \brief
+    Prefix decrement operator
+
+    @satisfies PPL-SPEC-000634 Retreats one position and returns this wrapper.
+  */
   Ptr_Iterator& operator--();
 
-  //! Postfix decrement operator.
-  /*! @satisfies PPL-SPEC-000634 Retreats one position while returning the preceding position. */
+  /*! \brief
+    Postfix decrement operator.
+
+    @satisfies PPL-SPEC-000634 Retreats one position while returning the preceding position.
+  */
   Ptr_Iterator operator--(int);
 
-  //! Assignment-increment operator.
-  /*! @satisfies PPL-SPEC-000635 Applies the admitted signed forward displacement. */
+  /*! \brief
+    Assignment-increment operator.
+
+    @satisfies PPL-SPEC-000635 Applies the admitted signed forward displacement.
+  */
   Ptr_Iterator& operator+=(const difference_type m);
 
-  //! Assignment-decrement operator.
-  /*! @satisfies PPL-SPEC-000635 Applies the admitted signed backward displacement. */
+  /*! \brief
+    Assignment-decrement operator.
+
+    @satisfies PPL-SPEC-000635 Applies the admitted signed backward displacement.
+  */
   Ptr_Iterator& operator-=(const difference_type m);
 
-  //! Returns the difference between \p *this and \p y.
-  /*! @satisfies PPL-SPEC-000635 Returns the signed difference of compatible positions. */
+  /*! \brief
+    Returns the difference between \p *this and \p y.
+
+    @satisfies PPL-SPEC-000635 Returns the signed difference of compatible positions.
+  */
   difference_type operator-(const Ptr_Iterator& y) const;
 
-  //! Returns the sum of \p *this and \p m.
-  /*! @satisfies PPL-SPEC-000635 Returns the position at the admitted signed forward displacement. */
+  /*! \brief
+    Returns the sum of \p *this and \p m.
+
+    @satisfies PPL-SPEC-000635 Returns the position at the admitted signed forward displacement.
+  */
   Ptr_Iterator operator+(const difference_type m) const;
 
-  //! Returns the difference of \p *this and \p m.
-  /*! @satisfies PPL-SPEC-000635 Returns the position at the admitted signed backward displacement. */
+  /*! \brief
+    Returns the difference of \p *this and \p m.
+
+    @satisfies PPL-SPEC-000635 Returns the position at the admitted signed backward displacement.
+  */
   Ptr_Iterator operator-(const difference_type m) const;
 
 private:

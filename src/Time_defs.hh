@@ -30,18 +30,24 @@ namespace Implementation {
 
 namespace Watchdog {
 
-//! Returns <CODE>true</CODE> if and only if \p x and \p y are equal.
-/*! @satisfies PPL-SPEC-000826 Compares exact normalized interval values.
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x and \p y are equal.
+
+  @satisfies PPL-SPEC-000826 Compares exact normalized interval values.
 */
 bool operator==(const Time& x, const Time& y);
 
-//! Returns <CODE>true</CODE> if and only if \p x and \p y are different.
-/*! @satisfies PPL-SPEC-000826 Compares exact normalized interval values.
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x and \p y are different.
+
+  @satisfies PPL-SPEC-000826 Compares exact normalized interval values.
 */
 bool operator!=(const Time& x, const Time& y);
 
-//! Returns <CODE>true</CODE> if and only if \p x is shorter than \p y.
-/*! @satisfies PPL-SPEC-000826 Compares exact normalized interval values.
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x is shorter than \p y.
+
+  @satisfies PPL-SPEC-000826 Compares exact normalized interval values.
 */
 bool operator<(const Time& x, const Time& y);
 
@@ -49,12 +55,15 @@ bool operator<(const Time& x, const Time& y);
   Returns <CODE>true</CODE> if and only if \p x is shorter than
   or equal to \p y.
 */
-/*! @satisfies PPL-SPEC-000826 Compares exact normalized interval values.
+/*!
+  @satisfies PPL-SPEC-000826 Compares exact normalized interval values.
 */
 bool operator<=(const Time& x, const Time& y);
 
-//! Returns <CODE>true</CODE> if and only if \p x is longer than \p y.
-/*! @satisfies PPL-SPEC-000826 Compares exact normalized interval values.
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x is longer than \p y.
+
+  @satisfies PPL-SPEC-000826 Compares exact normalized interval values.
 */
 bool operator>(const Time& x, const Time& y);
 
@@ -62,13 +71,16 @@ bool operator>(const Time& x, const Time& y);
   Returns <CODE>true</CODE> if and only if \p x is longer than
   or equal to \p y.
 */
-/*! @satisfies PPL-SPEC-000826 Compares exact normalized interval values.
+/*!
+  @satisfies PPL-SPEC-000826 Compares exact normalized interval values.
 */
 bool operator>=(const Time& x, const Time& y);
 
-//! Returns the sum of \p x and \p y.
-/*! @satisfies PPL-SPEC-000827 Returns the normalized sum without changing its inputs.
-    @satisfies PPL-SPEC-000829
+/*! \brief
+  Returns the sum of \p x and \p y.
+
+  @satisfies PPL-SPEC-000827 Returns the normalized sum without changing its inputs.
+  @satisfies PPL-SPEC-000829
 */
 Time operator+(const Time& x, const Time& y);
 
@@ -76,7 +88,8 @@ Time operator+(const Time& x, const Time& y);
   Returns the difference of \p x and \p y or the null interval,
   if \p x is shorter than \p y.
 */
-/*! @satisfies PPL-SPEC-000828 Returns the saturated nonnegative difference without changing its inputs.
+/*!
+  @satisfies PPL-SPEC-000828 Returns the saturated nonnegative difference without changing its inputs.
     @satisfies PPL-SPEC-000829
 */
 Time operator-(const Time& x, const Time& y);
@@ -95,21 +108,26 @@ Time operator-(const Time& x, const Time& y);
   calls std::abort, without constructing an exception: these operations
   can be used from the watchdog signal handler.
 */
-/*! @satisfies PPL-SPEC-000821 Represents normalized exact nonnegative microseconds with independent scalar value ownership.
+/*!
+  @satisfies PPL-SPEC-000821 Represents normalized exact nonnegative microseconds with independent scalar value ownership.
     @satisfies PPL-SPEC-000824
     @satisfies PPL-SPEC-000829
 */
 class Parma_Polyhedra_Library::Implementation::Watchdog::Time {
 public:
-  //! Zero seconds.
-  /*! @satisfies PPL-SPEC-000822 Constructs the zero interval without allocating.
-      @satisfies PPL-SPEC-000829
+  /*! \brief
+    Zero seconds.
+
+    @satisfies PPL-SPEC-000822 Constructs the zero interval without allocating.
+    @satisfies PPL-SPEC-000829
   */
   Time();
 
-  //! Constructor taking a nonnegative number of centiseconds.
-  /*! @satisfies PPL-SPEC-000822 Converts nonnegative centiseconds exactly to the normalized value.
-      @satisfies PPL-SPEC-000829
+  /*! \brief
+    Constructor taking a nonnegative number of centiseconds.
+
+    @satisfies PPL-SPEC-000822 Converts nonnegative centiseconds exactly to the normalized value.
+    @satisfies PPL-SPEC-000829
   */
   explicit Time(long centisecs);
 
@@ -119,7 +137,8 @@ public:
     Normalizes microseconds into seconds. Calls std::abort if the resulting
     interval is not representable.
   */
-  /*! @satisfies PPL-SPEC-000823 Normalizes nonnegative components and applies the fatal excessive-result policy.
+  /*!
+    @satisfies PPL-SPEC-000823 Normalizes nonnegative components and applies the fatal excessive-result policy.
       @satisfies PPL-SPEC-000829
   */
   Time(long s, long m);
@@ -128,7 +147,8 @@ public:
     Returns the number of whole seconds contained in the represented
     time interval.
   */
-  /*! @satisfies PPL-SPEC-000825 Reports the normalized whole-second component.
+  /*!
+    @satisfies PPL-SPEC-000825 Reports the normalized whole-second component.
   */
   long seconds() const;
 
@@ -136,13 +156,16 @@ public:
     Returns the number of microseconds that, when added to the number
     of seconds returned by seconds(), give the represented time interval.
   */
-  /*! @satisfies PPL-SPEC-000825 Reports the normalized residual microseconds.
+  /*!
+    @satisfies PPL-SPEC-000825 Reports the normalized residual microseconds.
   */
   long microseconds() const;
 
-  //! Adds \p y to \p *this; calls std::abort if the sum is not representable.
-  /*! @satisfies PPL-SPEC-000827 Adds exact normalized values with supported self-aliasing and the stated fatal range policy.
-      @satisfies PPL-SPEC-000829
+  /*! \brief
+    Adds \p y to \p *this; calls std::abort if the sum is not representable.
+
+    @satisfies PPL-SPEC-000827 Adds exact normalized values with supported self-aliasing and the stated fatal range policy.
+    @satisfies PPL-SPEC-000829
   */
   Time& operator+=(const Time& y) &;
 
@@ -150,13 +173,16 @@ public:
     Subtracts \p y from \p *this; if \p *this is shorter than \p y,
     \p *this is set to the null interval.
   */
-  /*! @satisfies PPL-SPEC-000828 Subtracts exact interval values with saturation at zero.
+  /*!
+    @satisfies PPL-SPEC-000828 Subtracts exact interval values with saturation at zero.
       @satisfies PPL-SPEC-000829
   */
   Time& operator-=(const Time& y) &;
 
-  //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-000825 Checks the nonnegative normalized component invariant.
+  /*! \brief
+    Checks if all the invariants are satisfied.
+
+    @satisfies PPL-SPEC-000825 Checks the nonnegative normalized component invariant.
   */
   bool OK() const;
 

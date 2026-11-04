@@ -67,7 +67,15 @@ result_relation_class(Result r) {
   return r & (static_cast<Result>(VR_MASK) | static_cast<Result>(VC_MASK));
 }
 
-/*! @satisfies PPL-SPEC-000123 Queries the numerical overflow sign encoded by a result. */
+/*! \brief Returns the numerical overflow sign encoded by r.
+
+  Return -1 for negative infinity or V_LT_INF, +1 for positive infinity or
+  V_GT_SUP, and zero for other classes/codes. Zero does not establish success:
+  NaN diagnostics, including unknown intermediate overflow, also yield zero.
+  Infinity class signs are retained when V_UNREPRESENTABLE is present.
+
+  @satisfies PPL-SPEC-000123
+*/
 inline int
 result_overflow(Result r) {
   switch (result_class(r)) {
@@ -91,7 +99,8 @@ result_overflow(Result r) {
   return 0;
 }
 
-/*! @satisfies PPL-SPEC-000123 Queries the unrepresentable-storage annotation. */
+/*!
+  @satisfies PPL-SPEC-000123 Queries the unrepresentable-storage annotation. */
 inline bool
 result_representable(Result r) {
   return (r & V_UNREPRESENTABLE) != V_UNREPRESENTABLE;

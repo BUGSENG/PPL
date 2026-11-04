@@ -125,10 +125,11 @@ PPL::Grid_Generator_System::ascii_dump(std::ostream& s) const {
   sys.ascii_dump(s);
 }
 
-/*! @satisfies PPL-SPEC-000240 */
+/*!
+  @satisfies PPL-SPEC-000240 */
 bool
 PPL::Grid_Generator_System::ascii_load(std::istream& s) {
-  if (!sys.ascii_load(s)) {
+  if (!sys.ascii_load(s) || (sys.space_dimension() > max_space_dimension())) {
     return false;
   }
 
@@ -173,7 +174,16 @@ PPL::Grid_Generator_System::OK() const {
   return sys.OK();
 }
 
-/*! \relates Parma_Polyhedra_Library::Grid_Generator_System */
+/*! \brief
+  Writes publicly exposed generators separated by commas.
+
+  Print false for an empty exposed range. Return the supplied stream without
+  a newline; stream/formatter failure can leave partial output. This
+  presentation uses the public iterator filtering, rather than every
+  internal row.
+
+  \relates Parma_Polyhedra_Library::Grid_Generator_System
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s,
                               const Grid_Generator_System& gs) {

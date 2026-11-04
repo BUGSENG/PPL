@@ -33,7 +33,8 @@ PPL_TLS constinit Not_A_Number NOT_A_NUMBER;
 namespace Checked {
 
 //! Holds the precision parameter used for irrational calculations.
-/*! @satisfies PPL-SPEC-000503 Stores the configured shared or per-thread
+/*!
+  @satisfies PPL-SPEC-000503 Stores the configured shared or per-thread
     rational precision parameter. */
 PPL_TLS unsigned irrational_precision;
 
@@ -48,17 +49,30 @@ struct number_struct {
 
 namespace {
 
-/*! \brief
-  @satisfies PPL-SPEC-000525 Recognizes radix-limited case-insensitive digits.
+// Text accepts decimal digits and the 26 case-insensitive Latin letters.
+//! Radix of decimal text.
+constexpr unsigned int decimal_radix = 10;
+//! Radix of hexadecimal text.
+constexpr unsigned int hexadecimal_radix = 16;
+//! Radix supported by decimal digits and 26 Latin letters.
+constexpr unsigned int maximum_text_radix = 36;
+// One hexadecimal digit encodes four binary digits.
+//! Binary digits encoded by one hexadecimal digit.
+constexpr unsigned int bits_per_hex_digit = 4;
 
-  Returns the integer value associated with the ASCII code \p c, in
-  the base \p base positional number system, if there is such an
-  association; returns \f$-1\f$ otherwise.
+/*! \brief
+  Decodes a case-insensitive digit admitted by base.
+
+  Return -1 for a nondigit or a digit outside the selected radix; digits
+  above nine use letters a through z.
+
+  @satisfies PPL-SPEC-000525
 */
 inline int
-get_digit(char c, unsigned int base = 10) {
+get_digit(char c, unsigned int base = decimal_radix) {
   unsigned int n{};
   switch (c) {
+  // -E> deliberate B.NOMAGICC :RADIX_DIGITS These cases give each character its digit value.
   case '0': n = 0; break;
   case '1': n = 1; break;
   case '2': n = 2; break;
@@ -94,7 +108,7 @@ get_digit(char c, unsigned int base = 10) {
   case 'w': case 'W': n = 32; break;
   case 'x': case 'X': n = 33; break;
   case 'y': case 'Y': n = 34; break;
-  case 'z': case 'Z': n = 35; break;
+  case 'z': case 'Z': n = 35; break; // -E> L:RADIX_DIGITS
   default:
     return -1;
   }
@@ -105,13 +119,14 @@ get_digit(char c, unsigned int base = 10) {
 }
 
 /*! \brief
-  @satisfies PPL-SPEC-000525 Combines signed exponent adjustments without overflow.
+  Adds two signed magnitudes without overflowing the selected bound.
 
-  Adds the number represented (in the modulus-and-sign representation)
-  by \p b_neg and \p b_mod to the number represented by \p a_neg and
-  \p a_mod, assigning the result to the latter.  Returns
-  <CODE>false</CODE> is the result cannot be represented; returns
-  <CODE>true</CODE> otherwise.
+  Require both magnitudes at most Magnitude_Max. Equal signs add after a
+  range check; opposite signs subtract smaller from larger and retain the
+  larger's sign. False preserves the first signed magnitude. A zero
+  magnitude need not have a unique sign.
+
+  @satisfies PPL-SPEC-000525
 */
 template <unsigned long Magnitude_Max = C_Integer<unsigned long>::max>
 inline bool
@@ -135,14 +150,21 @@ sum_sign(bool& a_neg, unsigned long& a_mod,
 
 } // namespace
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
-  @satisfies PPL-SPEC-000525 Parses a finite signed mantissa and exponent.
-  @satisfies PPL-SPEC-000526 Recognizes syntax, special tokens and stream failures.
+  Parses a signed mantissa and exponent into a normalized token part.
 
-  Helper function for parse_number(): reads the numerator or
-  denominator part of a number from \p is into \p numer, returning the
-  appropriate Result value.
+  The state machine separates radix selection, integer/fractional digits and
+  decimal exponent digits. Track the radix-point displacement separately,
+  strip insignificant zero digits, then combine exponent adjustments as
+  signed magnitudes. Hexadecimal p exponents scale fractional offsets by
+  four. No native floating approximation is formed. A delimiter is put back;
+  a rejected prefix is not rolled back.
+
+  @satisfies PPL-SPEC-000525
+  @satisfies PPL-SPEC-000526
 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <long Encoded_Max = C_Integer<long>::max,
           unsigned long Magnitude_Max = C_Integer<unsigned long>::max>
 static Result
@@ -154,8 +176,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
   bool empty_mantissa = true;
   long exponent_offset = 0;
   unsigned exponent_offset_scale = 1;
-  numer.base = 10;
-  numer.base_for_exponent = 10;
+  numer.base = decimal_radix;
+  numer.base_for_exponent = decimal_radix;
   numer.neg_mantissa = false;
   numer.neg_exponent = false;
   (void) numer.mantissa.erase();
@@ -225,14 +247,14 @@ parse_number_part(std::istream& is, number_struct& numer) {
     return numer.neg_mantissa ? V_EQ_MINUS_INFINITY : V_EQ_PLUS_INFINITY;
   }
   if (state != FRACTIONAL) {
-    if (get_digit(c, 10U) < 0) {
+    if (get_digit(c, decimal_radix) < 0) {
       goto unexpected_char;
     }
     char d{};
     if ((c == '0') && !is.get(d).fail()) {
       if ((d == 'x') || (d == 'X')) {
-        numer.base = 16;
-        numer.base_for_exponent = 16;
+        numer.base = hexadecimal_radix;
+        numer.base_for_exponent = hexadecimal_radix;
         state = INTEGER;
         if (!is.get(c)) {
           return V_CVT_STR_UNK;
@@ -246,7 +268,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
   do {
     switch (state) {
     case BASE:
-      if (get_digit(c, 10U) >= 0) {
+      if (get_digit(c, decimal_radix) >= 0) {
         if ((c != '0') || !numer.mantissa.empty()) {
           numer.mantissa += c;
         }
@@ -263,8 +285,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
         numer.base = 0;
         for (std::string::const_iterator
                i = numer.mantissa.begin(); i != numer.mantissa.end(); ++i) {
-          numer.base = (numer.base * 10) + static_cast<unsigned>(get_digit(*i, 10U));
-          if (numer.base > 36) {
+          numer.base = (numer.base * decimal_radix) + static_cast<unsigned>(get_digit(*i, decimal_radix));
+          if (numer.base > maximum_text_radix) {
             goto unexpected_char;
           }
         }
@@ -309,9 +331,9 @@ parse_number_part(std::istream& is, number_struct& numer) {
         goto exponent;
       }
       if ((c == 'p') || (c == 'P')) {
-        if (numer.base == 16) {
+        if (numer.base == hexadecimal_radix) {
           numer.base_for_exponent = 2;
-          exponent_offset_scale = 4;
+          exponent_offset_scale = bits_per_hex_digit;
           goto exponent;
         }
         else {
@@ -329,8 +351,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
         state = EXPONENT;
         PPL_ASSERT(numer.base >= 2);
         const long l_max = Encoded_Max;
-        max_exp_div = static_cast<unsigned long>(l_max) / 10;
-        max_exp_rem = static_cast<int>(l_max % 10);
+        max_exp_div = static_cast<unsigned long>(l_max) / decimal_radix;
+        max_exp_rem = static_cast<int>(l_max % decimal_radix);
         if (!is.get(c)) {
           return V_CVT_STR_UNK;
         }
@@ -346,14 +368,14 @@ parse_number_part(std::istream& is, number_struct& numer) {
       (void) is.unget();
       goto ok;
     case EXPONENT:
-      const int d = get_digit(c, 10U);
+      const int d = get_digit(c, decimal_radix);
       if (d >= 0) {
         empty_exponent = false;
         if ((numer.exponent > max_exp_div)
             || ((numer.exponent == max_exp_div) && (d > max_exp_rem))) {
           return V_CVT_STR_UNK;
         }
-        numer.exponent = (10 * numer.exponent) + static_cast<unsigned long>(d);
+        numer.exponent = (decimal_radix * numer.exponent) + static_cast<unsigned long>(d);
         break;
       }
       if (empty_exponent) {
@@ -398,14 +420,20 @@ parse_number_part(std::istream& is, number_struct& numer) {
   return V_CVT_STR_UNK;
 }
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
-  @satisfies PPL-SPEC-000525 Composes exact numerator and denominator tokens.
-  @satisfies PPL-SPEC-000526 Retains token terminators and parse failures.
+  Parses one numerator with an optional immediately following denominator.
 
-  Reads a number from \p is writing it into \p numer, the numerator,
-  and \p denom, the denominator; the appropriate Result value is
-  returned.
+  A slash requires a finite denominator part; otherwise base == 0 marks its
+  absence. When both parts use the same mantissa and exponent radices,
+  cancel signed exponent magnitudes before constructing powers, reducing
+  later exact-arithmetic work. A special numerator propagates its outcome
+  directly.
+
+  @satisfies PPL-SPEC-000525
+  @satisfies PPL-SPEC-000526
 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 static Result
 parse_number(std::istream& is, number_struct& numer, number_struct& denom) {
   // Read the numerator.
@@ -450,7 +478,8 @@ parse_number(std::istream& is, number_struct& numer, number_struct& denom) {
 }
 
 
-/*! @satisfies PPL-SPEC-000525 Builds the exact token value.
+/*!
+  @satisfies PPL-SPEC-000525 Builds the exact token value.
     @satisfies PPL-SPEC-000526 Canonicalizes finite input and reports stream outcomes. */
 Result
 input_mpq(mpq_class& to, std::istream& is) {
@@ -541,27 +570,33 @@ input_mpq(mpq_class& to, std::istream& is) {
   return V_EQ;
 }
 
-/*! @satisfies PPL-SPEC-000529 Builds exact finite decimal text.
+/*!
+  @satisfies PPL-SPEC-000529 Builds exact finite decimal text.
     The temporary rational q is overwritten. */
 std::string float_mpq_to_string(mpq_class& q) {
   const mpz_ptr n = q.get_num().get_mpz_t();
   const mpz_ptr d = q.get_den().get_mpz_t();
   const unsigned long decimals = mpz_sizeinbase(d, 2) - 1;
+  // For denominator 2^decimals, n/2^decimals = (n*5^decimals)/10^decimals.
+  // Reuse d for the multiplier; q is temporary workspace.
   if (decimals != 0) {
-    mpz_ui_pow_ui(d, 5UL, decimals);
+    mpz_ui_pow_ui(d, decimal_radix / 2UL, decimals);
     mpz_mul(n, n, d);
   }
-  size_t bufsize = mpz_sizeinbase(n, 10);
+  //! Decimal radix passed to GMP's text conversion functions.
+  constexpr int output_radix = 10;
+  size_t bufsize = mpz_sizeinbase(n, output_radix);
   if (bufsize <= decimals) {
     // Allow a sign, leading zero, decimal point and terminator.
-    bufsize = decimals + 4;
+    bufsize = decimals + 1 + 1 + 1 + 1;
   }
   else {
-    bufsize += 3;
+    // Allow a sign, decimal point and terminator.
+    bufsize += 1 + 1 + 1;
   }
   std::vector<char> buffer(bufsize);
   char* const buf = &buffer[0];
-  (void) mpz_get_str(buf, 10, n);
+  (void) mpz_get_str(buf, output_radix, n);
   if (decimals != 0) {
     // Keep the optional sign outside the magnitude's decimal placement.
     char* const digits = &buffer[(buf[0] == '-') ? size_t{1} : size_t{0}];

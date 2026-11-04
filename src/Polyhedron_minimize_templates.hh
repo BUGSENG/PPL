@@ -198,7 +198,6 @@ Polyhedron::minimize(const bool con_to_gen,
       // and no linear combination of the constraints in `dest'
       // can reintroduce the positivity constraint.
       PPL_UNREACHABLE;
-      return false;
     }
   }
   else {
@@ -317,7 +316,6 @@ Polyhedron::add_and_minimize(const bool con_to_gen,
       // and no linear combination of the constraints in `dest'
       // can reintroduce the positivity constraint.
       PPL_UNREACHABLE;
-      return false;
     }
   }
   else {

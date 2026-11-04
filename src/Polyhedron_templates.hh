@@ -444,6 +444,7 @@ Polyhedron
   Box<FP_Interval_Type> box(*this);
 
   result = FP_Linear_Form(lf.inhomogeneous_term());
+  // -E> deliberate B.NOMAGICC 1 The interval is initialized to exactly one half.
   const FP_Interval_Type half(static_cast<FP_Format>(0.5));
 
   for (dimension_type i = 0; i < lf_dimension; ++i) {

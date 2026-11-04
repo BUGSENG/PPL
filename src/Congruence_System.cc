@@ -268,7 +268,8 @@ PPL::Congruence_System::num_proper_congruences() const {
   return n;
 }
 
-/*! @satisfies PPL-SPEC-001258
+/*!
+  @satisfies PPL-SPEC-001258
  * @satisfies PPL-SPEC-001259 */
 bool
 PPL::Congruence_System::
@@ -336,7 +337,8 @@ PPL::Congruence_System::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_DEFINITIONS(Congruence_System)
 
-/*! @satisfies PPL-SPEC-000160 */
+/*!
+  @satisfies PPL-SPEC-000160 */
 bool
 PPL::Congruence_System::ascii_load(std::istream& s) {
   std::string str;
@@ -348,7 +350,7 @@ PPL::Congruence_System::ascii_load(std::istream& s) {
   if (!(s >> str) || (str != "x")) {
     return false;
   }
-  if (!(s >> space_dim)) {
+  if (!(s >> space_dim) || (space_dim > max_space_dimension())) {
     return false;
   }
   clear();
@@ -408,7 +410,16 @@ PPL::Congruence_System::OK() const {
   return true;
 }
 
-/*! \relates Parma_Polyhedra_Library::Congruence_System */
+/*! \brief
+  Writes normalized copies of nontrivial congruences separated by commas.
+
+  Print true for an empty exposed range. Return the supplied stream without
+  a newline; stream/formatter failure can leave partial output. This
+  presentation uses the public iterator filtering, rather than every
+  internal row.
+
+  \relates Parma_Polyhedra_Library::Congruence_System
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Congruence_System& cgs) {
   Congruence_System::const_iterator i = cgs.begin();

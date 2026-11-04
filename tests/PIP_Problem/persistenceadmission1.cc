@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -487,11 +488,7 @@ pip_component_extents_and_optimized_prefixes_are_checked() {
                                       dump(Variables_Set(z))));
   malformed.push_back(replace_section(valid, "initial_context\n",
                                       "control_parameters", "0 x 3\n"));
-#if PPL_PIP_PROBLEM_USE_SPARSE_MATRIX
-  const Matrix<Sparse_Row> no_columns(1, 0);
-#else
-  const Matrix<Dense_Row> no_columns(1, 0);
-#endif
+  const Matrix<PIP_Tree_Node::Row> no_columns(1, 0);
   malformed.push_back(replace_section(
     valid, "initial_context\n", "control_parameters", dump(no_columns)));
   malformed.push_back(replace_token(valid, "internal_space_dim:", "1"));
@@ -524,6 +521,95 @@ pip_component_extents_and_optimized_prefixes_are_checked() {
   return true;
 }
 
+
+std::string
+loaded_index_record(const std::string& original,
+                    const std::vector<dimension_type>& indices) {
+  std::ostringstream payload;
+  payload << "variables( " << indices.size() << " )\n";
+  for (dimension_type index : indices) {
+    payload << index << ' ';
+  }
+  payload << '\n';
+  std::string result(original);
+  const auto begin = result.find("\nparameters");
+  const auto end = result.find("\ninitial_context", begin);
+  result.replace(begin, end - begin, "\nparameters\n" + payload.str());
+  return result;
+}
+
+/*! @verifies PPL-SPEC-001494 */
+bool
+pip_reload_rejects_wrapping_parameter_indices() {
+  const dimension_type largest = std::numeric_limits<dimension_type>::max();
+  for (dimension_type dimension : {dimension_type(0), dimension_type(1),
+                                    dimension_type(3)}) {
+    for (bool processed : {false, true}) {
+      PIP_Problem original(dimension);
+      if (processed) {
+        (void) original.solve();
+      }
+      const std::string valid = dump(original);
+      const std::vector<std::vector<dimension_type>> invalid = {
+        {largest}, {0, largest}, {dimension},
+        {Variable::max_space_dimension()}};
+      for (const auto& indices : invalid) {
+        PIP_Problem value(2);
+        std::istringstream input(loaded_index_record(valid, indices));
+        if (value.ascii_load(input)) {
+          return false;
+        }
+        std::istringstream replacement(valid + " END");
+        std::string suffix;
+        if (!value.ascii_load(replacement) || !value.OK()
+            || value.space_dimension() != dimension
+            || !(replacement >> suffix) || suffix != "END") {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001494 */
+bool
+pip_reload_retains_valid_parameter_index_sets() {
+  for (dimension_type dimension : {dimension_type(0), dimension_type(1),
+                                    dimension_type(3)}) {
+    std::vector<std::vector<dimension_type>> selections = {{}};
+    if (dimension != 0) {
+      selections.push_back({0});
+      selections.push_back({dimension - 1});
+      selections.push_back({dimension - 1, 0, dimension - 1});
+    }
+    for (const auto& indices : selections) {
+      Variables_Set expected;
+      for (dimension_type index : indices) {
+        expected.insert(Variable(index));
+      }
+      for (bool processed : {false, true}) {
+        PIP_Problem original(dimension);
+        original.add_to_parameter_space_dimensions(expected);
+        if (processed) {
+          (void) original.solve();
+        }
+        PIP_Problem value(2);
+        std::istringstream input(loaded_index_record(dump(original), indices)
+                                 + " END");
+        std::string suffix;
+        if (!value.ascii_load(input) || !value.OK()
+            || value.space_dimension() != dimension
+            || value.parameter_space_dimensions() != expected
+            || !(input >> suffix) || suffix != "END") {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -537,4 +623,6 @@ DO_TEST(
 DO_TEST(leaf_vectors_are_checked_before_mapping_access);
 DO_TEST(decision_load_requires_a_true_child_and_a_single_complement_guard);
 DO_TEST(pip_component_extents_and_optimized_prefixes_are_checked);
+  DO_TEST(pip_reload_rejects_wrapping_parameter_indices);
+  DO_TEST(pip_reload_retains_valid_parameter_index_sets);
 END_MAIN

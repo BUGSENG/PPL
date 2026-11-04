@@ -41,13 +41,26 @@ constexpr const char* satg_upd = "SG";
 constexpr const char* consys_pending = "CP";
 constexpr const char* gensys_pending = "GP";
 
-/*! \relates Parma_Polyhedra_Library::Grid::Status
+/*! \brief Reads one signed keyword, assigning its Boolean on success.
+
+  A token must be a single + or - followed by exactly \p keyword.
+  Rejection preserves \p positive but consumes any extracted token;
+  stream and allocation exceptions propagate normally.
+
+  \return
+  true on an exact match, false on extraction failure or mismatch.
+
+  \param s
+  Input stream.
+
+  \param keyword
+  Live, nonnull, null-terminated keyword to match.
+
+  \param positive
+  Receives true for + and false for -; unchanged on rejection.
+
+  \relates Parma_Polyhedra_Library::Grid::Status
   @satisfies PPL-SPEC-001611
-  Reads a keyword and its associated on/off, +/- flag from \p s.
-  Returns <CODE>true</CODE> if the operation is successful,
-  returns <CODE>false</CODE> otherwise.
-  When successful, \p positive is set to <CODE>true</CODE> if the flag
-  is on; it is set to <CODE>false</CODE> otherwise.
 */
 bool
 get_field(std::istream& s, const char* const keyword, bool& positive) {
@@ -63,7 +76,8 @@ get_field(std::istream& s, const char* const keyword, bool& positive) {
 
 } // namespace
 
-/*! @satisfies PPL-SPEC-001610 */
+/*!
+  @satisfies PPL-SPEC-001610 */
 void
 PPL::Grid::Status::ascii_dump(std::ostream& s) const {
   s << (test_zero_dim_univ() ? '+' : '-') << zero_dim_univ << ' '
@@ -85,7 +99,8 @@ PPL::Grid::Status::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Grid::Status)
 
-/*! @satisfies PPL-SPEC-001611 */
+/*!
+  @satisfies PPL-SPEC-001611 */
 bool
 PPL::Grid::Status::ascii_load(std::istream& s) {
   flags = ZERO_DIM_UNIV;
@@ -195,7 +210,8 @@ PPL::Grid::Status::ascii_load(std::istream& s) {
   return !test_zero_dim_univ() && OK();
 }
 
-/*! @satisfies PPL-SPEC-001609 */
+/*!
+  @satisfies PPL-SPEC-001609 */
 bool
 PPL::Grid::Status::OK() const {
 #ifndef NDEBUG

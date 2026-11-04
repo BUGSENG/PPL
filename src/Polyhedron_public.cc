@@ -82,7 +82,7 @@ PPL::Polyhedron::constraints() const & {
       // the appropriate dimension and then stored in `con_sys'.
       Constraint_System unsat_cs = Constraint_System::zero_dim_empty();
       (void) unsat_cs.adjust_topology_and_space_dimension(topology(), space_dim);
-      swap(const_cast<Constraint_System&>(con_sys), unsat_cs);
+      swap(con_sys, unsat_cs);
     }
     else {
       // Checking that `con_sys' contains the right thing.
@@ -143,7 +143,7 @@ PPL::Polyhedron::generators() const & {
     if (gen_sys.space_dimension() != space_dim) {
       Generator_System gs;
       (void) gs.adjust_topology_and_space_dimension(topology(), space_dim);
-      swap(const_cast<Generator_System&>(gen_sys), gs);
+      swap(gen_sys, gs);
     }
     return gen_sys;
   }
@@ -165,7 +165,7 @@ PPL::Polyhedron::generators() const & {
     if (gen_sys.space_dimension() != space_dim) {
       Generator_System gs;
       (void) gs.adjust_topology_and_space_dimension(topology(), space_dim);
-      swap(const_cast<Generator_System&>(gen_sys), gs);
+      swap(gen_sys, gs);
     }
     return gen_sys;
   }
@@ -2110,14 +2110,19 @@ struct Ruled_Out_Pair {
 };
 
 struct Ruled_Out_Less_Than {
-  /*! @satisfies PPL-SPEC-001344 */
+  /*! \brief
+    Orders candidates by decreasing number of excluded constraints.
+
+    @satisfies PPL-SPEC-001344
+  */
   bool operator()(const Ruled_Out_Pair& x,
                   const Ruled_Out_Pair& y) const {
     return x.num_ruled_out > y.num_ruled_out;
   }
 };
 
-/*! @satisfies PPL-SPEC-001344 */
+/*!
+  @satisfies PPL-SPEC-001344 */
 /*
   Modifies the vector of pointers \p ineqs_p, setting to 0 those entries
   that point to redundant inequalities or masked equalities.
@@ -2286,7 +2291,7 @@ PPL::Polyhedron::simplify_using_context_assign(const Polyhedron& y) {
 
   if (num_redundant_by_y < x_cs_num_rows) {
     // Some constraints were not identified as redundant (yet?).
-    const Constraint_System& y_cs = y.con_sys;
+    Constraint_System& y_cs = y.con_sys;
     const dimension_type y_cs_num_rows = y_cs.num_rows();
     // Compute into `z' the minimized intersection of `x' and `y'.
     const bool x_first = (x_cs_num_rows > y_cs_num_rows);
@@ -2318,14 +2323,14 @@ PPL::Polyhedron::simplify_using_context_assign(const Polyhedron& y) {
         // closed, so that we can interpret the epsilon dimension as a
         // standard dimension. Be careful to reset the topology of `cs'
         // even on exceptional execution path.
-        const_cast<Constraint_System&>(y_cs).mark_as_necessarily_closed();
+        y_cs.mark_as_necessarily_closed();
         try {
           lp.add_space_dimensions_and_embed(x.space_dim+1);
           lp.add_constraints(y_cs);
-          const_cast<Constraint_System&>(y_cs).mark_as_not_necessarily_closed();
+          y_cs.mark_as_not_necessarily_closed();
         }
         catch (...) {
-          const_cast<Constraint_System&>(y_cs).mark_as_not_necessarily_closed();
+          y_cs.mark_as_not_necessarily_closed();
           throw;
         }
         // For not necessarily closed polyhedra, we maximize the
@@ -2439,7 +2444,7 @@ PPL::Polyhedron::simplify_using_context_assign(const Polyhedron& y) {
         std::vector<Ruled_Out_Pair>::const_iterator j = ruled_out_vec.begin();
         for (std::vector<Ruled_Out_Pair>::const_iterator ruled_out_vec_end = ruled_out_vec.end();
              j != ruled_out_vec_end; ++j) {
-          const Constraint& c = x_cs[j->constraint_index];
+          Constraint& c = x.con_sys.sys.rows[j->constraint_index];
           result_cs.insert(c);
           if (x.is_necessarily_closed()) {
             lp.add_constraint(c);
@@ -2449,13 +2454,13 @@ PPL::Polyhedron::simplify_using_context_assign(const Polyhedron& y) {
             // closed, so that we can interpret the epsilon dimension as a
             // standard dimension.  Be careful to reset the topology of `c'
             // also on exceptional execution paths.
-            const_cast<Constraint&>(c).mark_as_necessarily_closed();
+            c.mark_as_necessarily_closed();
             try {
               lp.add_constraint(c);
-              const_cast<Constraint&>(c).mark_as_not_necessarily_closed();
+              c.mark_as_not_necessarily_closed();
             }
             catch (...) {
-              const_cast<Constraint&>(c).mark_as_not_necessarily_closed();
+              c.mark_as_not_necessarily_closed();
               throw;
             }
           }
@@ -4034,6 +4039,14 @@ PPL::Polyhedron::is_disjoint_from(const Polyhedron& y) const {
   return z.is_empty();
 }
 
+/*! \brief
+  Writes the complete polyhedral representation in its reloadable format.
+
+  Includes the dimension, status, stored constraint and generator systems
+  with their currency markers, and both saturation matrices. Does not
+  minimize the polyhedron. Human-readable constraint output is a separate
+  format.
+*/
 void
 PPL::Polyhedron::ascii_dump(std::ostream& s) const {
   s << "space_dim " << space_dim << "\n";

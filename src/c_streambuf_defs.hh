@@ -29,31 +29,41 @@ site: http://bugseng.com/products/ppl/ . */
 class Parma_Polyhedra_Library::c_streambuf
   : public std::basic_streambuf<char, std::char_traits<char> > {
 public:
-  //! Constructor.
-  /*! @satisfies PPL-SPEC-001573 */
+  /*! \brief
+    Constructor.
+
+    @satisfies PPL-SPEC-001573
+  */
   c_streambuf();
 
-  //! Destructor.
-  /*! @satisfies PPL-SPEC-001573 */
+  /*! \brief
+    Destructor.
+
+    @satisfies PPL-SPEC-001573
+  */
   ~c_streambuf() override;
 
 protected:
   /*! \brief
-    Gets a character in case of underflow.
+    Returns a cached lookahead byte, reading one from the callback if
+    needed.
 
-    \remarks
-    Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
+    Do not logically consume the returned byte; repeated peeks reuse it. EOF
+    means the callback refused input, and a later operation may retry. The
+    read callback must return a count within the requested range and write
+    only that prefix.
+    @satisfies PPL-SPEC-001573
   */
-  /*! @satisfies PPL-SPEC-001573 */
   int_type underflow() override;
 
   /*! \brief
-    In case of underflow, gets a character and advances the next pointer.
+    Consumes the lookahead byte and makes it the one-character unget
+    history.
 
-    \remarks
-    Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
+    Obtain the byte through underflow(), clear the pending cache and replace
+    the old history, including with EOF after a failed read.
+    @satisfies PPL-SPEC-001573
   */
-  /*! @satisfies PPL-SPEC-001573 */
   int_type uflow() override;
 
   /*! \brief
@@ -67,7 +77,8 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.3.
   */
-  /*! @satisfies PPL-SPEC-001573 */
+  /*!
+    @satisfies PPL-SPEC-001573 */
   std::streamsize xsgetn(char_type* s, std::streamsize n) override;
 
   /*! \brief
@@ -81,7 +92,8 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.4.
   */
-  /*! @satisfies PPL-SPEC-001573 */
+  /*!
+    @satisfies PPL-SPEC-001573 */
   int_type pbackfail(int_type c = traits_type::eof()) override;
 
   /*! \brief
@@ -95,16 +107,20 @@ protected:
     \remarks
     Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
   */
-  /*! @satisfies PPL-SPEC-001574 */
+  /*!
+    @satisfies PPL-SPEC-001574 */
   std::streamsize
   xsputn(const char_type* s, std::streamsize n) override;
 
   /*! \brief
-    Writes a character in case of overflow.
+    Writes one byte, or synchronizes when c is EOF.
 
-    Specified by ISO/IEC 14882:1998: 27.5.2.4.5.
+    For an ordinary byte, one accepted callback byte returns c and refusal
+    returns EOF. An EOF request returns non-EOF exactly when sync()
+    succeeds. Callback exceptions propagate; already transferred output is
+    not rolled back.
+    @satisfies PPL-SPEC-001574
   */
-  /*! @satisfies PPL-SPEC-001574 */
   int_type overflow(int_type c) override;
 
   /*! \brief
@@ -112,7 +128,8 @@ protected:
 
     Specified by ISO/IEC 14882:1998: 27.5.2.4.2.
   */
-  /*! @satisfies PPL-SPEC-001574 */
+  /*!
+    @satisfies PPL-SPEC-001574 */
   int sync() override;
 
 private:
@@ -158,7 +175,8 @@ private:
 
     The default implementation produces no input.
   */
-  /*! @satisfies PPL-SPEC-001573 */
+  /*!
+    @satisfies PPL-SPEC-001573 */
   virtual size_t cb_read(char *, size_t) {
     return 0;
   }
@@ -186,7 +204,8 @@ private:
     The number of callback invocations made for a client operation is
     unspecified. The default implementation writes no output.
   */
-  /*! @satisfies PPL-SPEC-001574 */
+  /*!
+    @satisfies PPL-SPEC-001574 */
   virtual size_t cb_write(const char *, size_t) {
     return 0;
   }
@@ -194,7 +213,8 @@ private:
     Synchronizes the destination, returning zero for success or minus one
     for failure. The default implementation succeeds without action.
   */
-  /*! @satisfies PPL-SPEC-001574 */
+  /*!
+    @satisfies PPL-SPEC-001574 */
   virtual int cb_sync() {
     return 0;
   }

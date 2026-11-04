@@ -42,71 +42,211 @@ site: http://bugseng.com/products/ppl/ . */
 namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \ingroup PPL_CXX_interface */
+/*! \brief
+  Raw fields and numerical metadata for IEEE 754 binary16.
+
+  Normal encodings have an implicit leading significand bit; the stored
+  fraction contains only the trailing bits.
+
+  Initialize the fields before inspecting or stepping an encoding. These
+  unsigned-field operations do not require a native type of this format or
+  an FPU rounding-mode change. build() and set_max() initialize their
+  numerical fields independently of the previous contents.
+
+  \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-001584
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-001584 */
 struct float_ieee754_half {
+  //! Entire unsigned sign, exponent and fraction encoding.
   uint16_t word;
+  //! Mask selecting the single stored sign bit.
   static const uint16_t SGN_MASK = 0x8000U;
+  //! Mask selecting only the stored exponent field.
   static const uint16_t EXP_MASK = 0x7c00U;
+  //! Unsigned encoding of the largest positive finite value.
   static const uint16_t WRD_MAX = 0x7bffU;
+  //! Raw encoding of positive infinity.
   static const uint16_t POS_INF = 0x7c00U;
+  //! Raw encoding of negative infinity.
   static const uint16_t NEG_INF = 0xfc00U;
+  //! Raw encoding of positive zero.
   static const uint16_t POS_ZERO = 0x0000U;
+  //! Raw encoding of negative zero.
   static const uint16_t NEG_ZERO = 0x8000U;
+  //! Radix of this binary representation.
   static const unsigned int BASE = 2;
+  //! Width of the stored exponent field.
   static const unsigned int EXPONENT_BITS = 5;
+  //! Number of fraction bits, excluding the leading integer bit.
   static const unsigned int MANTISSA_BITS = 10;
+  //! Greatest unbiased exponent for a finite normal value.
   static const int EXPONENT_MAX
     = static_cast<int>((1U << (EXPONENT_BITS - 1U)) - 1U);
+  //! Bias added to an unbiased exponent before storage.
   static const int EXPONENT_BIAS = EXPONENT_MAX;
+  //! Least unbiased exponent for a normal value.
   static const int EXPONENT_MIN = -EXPONENT_MAX + 1;
+  //! Exponent of the smallest positive subnormal value.
   static const int EXPONENT_MIN_DENORM = EXPONENT_MIN
                                         - static_cast<int>(MANTISSA_BITS);
+  //! Format identifier associated with this descriptor.
   static const Floating_Point_Format floating_point_format = IEEE754_HALF;
+  //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
   int inf_sign() const;
+  //! Tests whether the initialized encoding represents a NaN.
   bool is_nan() const;
+  //! Returns -1 for negative zero, +1 for positive zero, or 0.
   int zero_sign() const;
+  //! Tests the stored sign bit without classifying the magnitude.
   bool sign_bit() const;
+  //! Toggles only the sign bit, preserving exponent and payload.
   void negate();
+  /*! \brief
+    Decreases the magnitude by one representable step, preserving sign.
+
+    Requires a nonzero finite or infinite encoding; NaNs are excluded.
+    For a negative operand, decreasing magnitude moves its value toward zero.
+  */
   void dec();
+  /*! \brief
+    Increases the magnitude by one representable step, preserving sign.
+
+    Requires a finite encoding, including either signed zero; NaNs and
+    infinities are excluded. The largest finite magnitude becomes infinity.
+  */
   void inc();
+  /*! \brief
+    Stores the largest finite magnitude with the requested sign.
+
+    \param negative
+    Selects the negative value when true, the positive value otherwise.
+  */
   void set_max(bool negative);
+  /*! \brief
+    Assembles sign, exponent and significand fields without rounding.
+
+    Only the low MANTISSA_BITS fraction bits are stored; the leading
+    normal bit is implicit.
+    This operation does not normalize the supplied fields. The mantissa is
+    mutable workspace and need not retain its entry value.
+
+    \param negative
+    Selects the sign bit of the assembled encoding.
+
+    \param mantissa
+    A live GMP integer with a nonnegative entry value less than
+    \f$2^{\mathrm{MANTISSA\_BITS}+1}\f$; its storage is disjoint from the descriptor.
+
+    \param exponent
+    The unbiased exponent; adding EXPONENT_BIAS must give a value that
+    fits in EXPONENT_BITS bits.
+  */
   void build(bool negative, mpz_t mantissa, int exponent);
 
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \ingroup PPL_CXX_interface */
+/*! \brief
+  Raw fields and numerical metadata for IEEE 754 binary32.
+
+  Normal encodings have an implicit leading significand bit; the stored
+  fraction contains only the trailing bits.
+
+  Initialize the fields before inspecting or stepping an encoding. These
+  unsigned-field operations do not require a native type of this format or
+  an FPU rounding-mode change. build() and set_max() initialize their
+  numerical fields independently of the previous contents.
+
+  \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-001584
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-001584 */
 struct float_ieee754_single {
+  //! Entire unsigned sign, exponent and fraction encoding.
   uint32_t word;
+  //! Mask selecting the single stored sign bit.
   static const uint32_t SGN_MASK = 0x80000000U;
+  //! Mask selecting only the stored exponent field.
   static const uint32_t EXP_MASK = 0x7f800000U;
+  //! Unsigned encoding of the largest positive finite value.
   static const uint32_t WRD_MAX = 0x7f7fffffU;
+  //! Raw encoding of positive infinity.
   static const uint32_t POS_INF = 0x7f800000U;
+  //! Raw encoding of negative infinity.
   static const uint32_t NEG_INF = 0xff800000U;
+  //! Raw encoding of positive zero.
   static const uint32_t POS_ZERO = 0x00000000U;
+  //! Raw encoding of negative zero.
   static const uint32_t NEG_ZERO = 0x80000000U;
+  //! Radix of this binary representation.
   static const unsigned int BASE = 2;
+  //! Width of the stored exponent field.
   static const unsigned int EXPONENT_BITS = 8;
+  //! Number of fraction bits, excluding the leading integer bit.
   static const unsigned int MANTISSA_BITS = 23;
+  //! Greatest unbiased exponent for a finite normal value.
   static const int EXPONENT_MAX
     = static_cast<int>((1U << (EXPONENT_BITS - 1U)) - 1U);
+  //! Bias added to an unbiased exponent before storage.
   static const int EXPONENT_BIAS = EXPONENT_MAX;
+  //! Least unbiased exponent for a normal value.
   static const int EXPONENT_MIN = -EXPONENT_MAX + 1;
+  //! Exponent of the smallest positive subnormal value.
   static const int EXPONENT_MIN_DENORM = EXPONENT_MIN
                                         - static_cast<int>(MANTISSA_BITS);
+  //! Format identifier associated with this descriptor.
   static const Floating_Point_Format floating_point_format = IEEE754_SINGLE;
+  //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
   int inf_sign() const;
+  //! Tests whether the initialized encoding represents a NaN.
   bool is_nan() const;
+  //! Returns -1 for negative zero, +1 for positive zero, or 0.
   int zero_sign() const;
+  //! Tests the stored sign bit without classifying the magnitude.
   bool sign_bit() const;
+  //! Toggles only the sign bit, preserving exponent and payload.
   void negate();
+  /*! \brief
+    Decreases the magnitude by one representable step, preserving sign.
+
+    Requires a nonzero finite or infinite encoding; NaNs are excluded.
+    For a negative operand, decreasing magnitude moves its value toward zero.
+  */
   void dec();
+  /*! \brief
+    Increases the magnitude by one representable step, preserving sign.
+
+    Requires a finite encoding, including either signed zero; NaNs and
+    infinities are excluded. The largest finite magnitude becomes infinity.
+  */
   void inc();
+  /*! \brief
+    Stores the largest finite magnitude with the requested sign.
+
+    \param negative
+    Selects the negative value when true, the positive value otherwise.
+  */
   void set_max(bool negative);
+  /*! \brief
+    Assembles sign, exponent and significand fields without rounding.
+
+    Only the low MANTISSA_BITS fraction bits are stored; the leading
+    normal bit is implicit.
+    This operation does not normalize the supplied fields. The mantissa is
+    mutable workspace and need not retain its entry value.
+
+    \param negative
+    Selects the sign bit of the assembled encoding.
+
+    \param mantissa
+    A live GMP integer with a nonnegative entry value less than
+    \f$2^{\mathrm{MANTISSA\_BITS}+1}\f$; its storage is disjoint from the descriptor.
+
+    \param exponent
+    The unbiased exponent; adding EXPONENT_BIAS must give a value that
+    fits in EXPONENT_BITS bits.
+  */
   void build(bool negative, mpz_t mantissa, int exponent);
 };
 
@@ -117,51 +257,127 @@ struct float_ieee754_single {
 #endif
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \ingroup PPL_CXX_interface */
+/*! \brief
+  Raw fields and numerical metadata for IEEE 754 binary64.
+
+  Normal encodings have an implicit leading significand bit; the stored
+  fraction contains only the trailing bits.
+
+  Initialize the fields before inspecting or stepping an encoding. These
+  unsigned-field operations do not require a native type of this format or
+  an FPU rounding-mode change. build() and set_max() initialize their
+  numerical fields independently of the previous contents.
+
+  \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-001584
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-001584 */
 struct float_ieee754_double {
 #ifdef PPL_WORDS_BIGENDIAN
+  //! High word, containing the sign, exponent and leading fraction bits.
   uint32_t msp;
+  //! Low word containing the trailing fraction bits.
   uint32_t lsp;
 #else
+  //! Low word containing the trailing fraction bits.
   uint32_t lsp;
+  //! High word, containing the sign, exponent and leading fraction bits.
   uint32_t msp;
 #endif
+  //! Mask selecting the sign bit in the high word.
   static const uint32_t MSP_SGN_MASK = 0x80000000U;
+  //! High word of the positive-infinity encoding.
   static const uint32_t MSP_POS_INF = 0x7ff00000U;
+  //! High word of the negative-infinity encoding.
   static const uint32_t MSP_NEG_INF = 0xfff00000U;
+  //! High word of the positive-zero encoding.
   static const uint32_t MSP_POS_ZERO = 0x00000000U;
+  //! High word of the negative-zero encoding.
   static const uint32_t MSP_NEG_ZERO = 0x80000000U;
+  //! Low word of a canonical infinity encoding.
   static const uint32_t LSP_INF = 0;
+  //! Low word of either signed-zero encoding.
   static const uint32_t LSP_ZERO = 0;
+  //! High word of the largest positive finite encoding.
   static const uint32_t MSP_MAX = 0x7fefffffU;
+  //! Low word of the largest finite encoding and the carry boundary.
   static const uint32_t LSP_MAX = 0xffffffffU;
+  //! Radix of this binary representation.
   static const unsigned int BASE = 2;
+  //! Width of the stored exponent field.
   static const unsigned int EXPONENT_BITS = 11;
+  //! Number of fraction bits, excluding the leading integer bit.
   static const unsigned int MANTISSA_BITS = 52;
+  //! Greatest unbiased exponent for a finite normal value.
   static const int EXPONENT_MAX
     = static_cast<int>((1U << (EXPONENT_BITS - 1U)) - 1U);
+  //! Bias added to an unbiased exponent before storage.
   static const int EXPONENT_BIAS = EXPONENT_MAX;
+  //! Least unbiased exponent for a normal value.
   static const int EXPONENT_MIN = -EXPONENT_MAX + 1;
+  //! Exponent of the smallest positive subnormal value.
   static const int EXPONENT_MIN_DENORM = EXPONENT_MIN
                                         - static_cast<int>(MANTISSA_BITS);
+  //! Format identifier associated with this descriptor.
   static const Floating_Point_Format floating_point_format = IEEE754_DOUBLE;
+  //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
   int inf_sign() const;
+  //! Tests whether the initialized encoding represents a NaN.
   bool is_nan() const;
+  //! Returns -1 for negative zero, +1 for positive zero, or 0.
   int zero_sign() const;
+  //! Tests the stored sign bit without classifying the magnitude.
   bool sign_bit() const;
+  //! Toggles only the sign bit, preserving exponent and payload.
   void negate();
+  /*! \brief
+    Decreases the magnitude by one representable step, preserving sign.
+
+    Requires a nonzero finite or infinite encoding; NaNs are excluded.
+    For a negative operand, decreasing magnitude moves its value toward zero.
+  */
   void dec();
+  /*! \brief
+    Increases the magnitude by one representable step, preserving sign.
+
+    Requires a finite encoding, including either signed zero; NaNs and
+    infinities are excluded. The largest finite magnitude becomes infinity.
+  */
   void inc();
+  /*! \brief
+    Stores the largest finite magnitude with the requested sign.
+
+    \param negative
+    Selects the negative value when true, the positive value otherwise.
+  */
   void set_max(bool negative);
+  /*! \brief
+    Assembles sign, exponent and significand fields without rounding.
+
+    Only the low MANTISSA_BITS fraction bits are stored; the leading
+    normal bit is implicit.
+    This operation does not normalize the supplied fields. The mantissa is
+    mutable workspace and need not retain its entry value.
+
+    \param negative
+    Selects the sign bit of the assembled encoding.
+
+    \param mantissa
+    A live GMP integer with a nonnegative entry value less than
+    \f$2^{\mathrm{MANTISSA\_BITS}+1}\f$; its storage is disjoint from the descriptor.
+
+    \param exponent
+    The unbiased exponent; adding EXPONENT_BIAS must give a value that
+    fits in EXPONENT_BITS bits.
+  */
   void build(bool negative, mpz_t mantissa, int exponent);
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-001594
+/*!
+  @satisfies PPL-SPEC-001594
   Numerical metadata for analyzing IBM short hexadecimal floating point.
 */
 struct float_ibm_single {
@@ -175,7 +391,8 @@ struct float_ibm_single {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-001594
+/*!
+  @satisfies PPL-SPEC-001594
   Numerical metadata for analyzing IBM long hexadecimal floating point.
 */
 struct float_ibm_double {
@@ -186,88 +403,239 @@ struct float_ibm_double {
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \ingroup PPL_CXX_interface */
+/*! \brief
+  Raw fields and numerical metadata for Intel 80-bit double-extended.
+
+  Classification and adjacent-magnitude operations require canonical Intel
+  encodings: the integer bit is explicit, and the high bits of the sign and
+  exponent word are padding.
+
+  Initialize the fields before inspecting or stepping an encoding. These
+  unsigned-field operations do not require a native type of this format or
+  an FPU rounding-mode change. build() and set_max() initialize their
+  numerical fields independently of the previous contents.
+
+  \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-001584
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-001584 */
 struct float_intel_double_extended {
 #ifdef PPL_WORDS_BIGENDIAN
+  //! Sign and exponent word; only its low 16 bits are numerical.
   uint32_t msp;
+  //! Significand including the explicit integer bit.
   uint64_t lsp;
 #else
+  //! Significand including the explicit integer bit.
   uint64_t lsp;
+  //! Sign and exponent word; only its low 16 bits are numerical.
   uint32_t msp;
 #endif
+  //! Mask selecting the sign bit in the high word.
   static const uint32_t MSP_SGN_MASK = 0x00008000U;
+  //! High word of the positive-infinity encoding.
   static const uint32_t MSP_POS_INF = 0x00007fffU;
+  //! High word of the negative-infinity encoding.
   static const uint32_t MSP_NEG_INF = 0x0000ffffU;
+  //! High word of the positive-zero encoding.
   static const uint32_t MSP_POS_ZERO = 0x00000000U;
+  //! High word of the negative-zero encoding.
   static const uint32_t MSP_NEG_ZERO = 0x00008000U;
+  //! Low word of a canonical infinity encoding.
   static const uint64_t LSP_INF = static_cast<uint64_t>(0x8000000000000000ULL);
+  //! Low word of either signed-zero encoding.
   static const uint64_t LSP_ZERO = 0;
+  //! High word of the largest positive finite encoding.
   static const uint32_t MSP_MAX = 0x00007ffeU;
+  //! Largest subnormal significand, with the explicit integer bit clear.
   static const uint64_t LSP_DMAX = static_cast<uint64_t>(0x7fffffffffffffffULL);
+  //! Largest normal significand, with the explicit integer bit set.
   static const uint64_t LSP_NMAX = static_cast<uint64_t>(0xffffffffffffffffULL);
+  //! Radix of this binary representation.
   static const unsigned int BASE = 2;
+  //! Width of the stored exponent field.
   static const unsigned int EXPONENT_BITS = 15;
+  //! Number of fraction bits, excluding the leading integer bit.
   static const unsigned int MANTISSA_BITS = 63;
+  //! Greatest unbiased exponent for a finite normal value.
   static const int EXPONENT_MAX
     = static_cast<int>((1U << (EXPONENT_BITS - 1U)) - 1U);
+  //! Bias added to an unbiased exponent before storage.
   static const int EXPONENT_BIAS = EXPONENT_MAX;
+  //! Least unbiased exponent for a normal value.
   static const int EXPONENT_MIN = -EXPONENT_MAX + 1;
+  //! Exponent of the smallest positive subnormal value.
   static const int EXPONENT_MIN_DENORM = EXPONENT_MIN
                                         - static_cast<int>(MANTISSA_BITS);
+  //! Format identifier associated with this descriptor.
   static const Floating_Point_Format floating_point_format =
                                      INTEL_DOUBLE_EXTENDED;
+  //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
   int inf_sign() const;
+  //! Tests whether the initialized encoding represents a NaN.
   bool is_nan() const;
+  //! Returns -1 for negative zero, +1 for positive zero, or 0.
   int zero_sign() const;
+  //! Tests the stored sign bit without classifying the magnitude.
   bool sign_bit() const;
+  //! Toggles only the sign bit, preserving exponent and payload.
   void negate();
+  /*! \brief
+    Decreases the magnitude by one representable step, preserving sign.
+
+    Requires a nonzero finite or infinite encoding; NaNs are excluded.
+    For a negative operand, decreasing magnitude moves its value toward zero.
+  */
   void dec();
+  /*! \brief
+    Increases the magnitude by one representable step, preserving sign.
+
+    Requires a finite encoding, including either signed zero; NaNs and
+    infinities are excluded. The largest finite magnitude becomes infinity.
+  */
   void inc();
+  /*! \brief
+    Stores the largest finite magnitude with the requested sign.
+
+    \param negative
+    Selects the negative value when true, the positive value otherwise.
+  */
   void set_max(bool negative);
+  /*! \brief
+    Assembles sign, exponent and significand fields without rounding.
+
+    The significand includes the explicit integer bit.
+    This operation does not normalize the supplied fields. The mantissa is
+    mutable workspace and need not retain its entry value.
+
+    \param negative
+    Selects the sign bit of the assembled encoding.
+
+    \param mantissa
+    A live GMP integer with a nonnegative entry value less than
+    \f$2^{64}\f$; its storage is disjoint from the descriptor.
+
+    \param exponent
+    The unbiased exponent; adding EXPONENT_BIAS must give a value that
+    fits in EXPONENT_BITS bits.
+  */
   void build(bool negative, mpz_t mantissa, int exponent);
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \ingroup PPL_CXX_interface */
+/*! \brief
+  Raw fields and numerical metadata for IEEE 754 binary128.
+
+  Normal encodings have an implicit leading significand bit; the stored
+  fraction contains only the trailing bits.
+
+  Initialize the fields before inspecting or stepping an encoding. These
+  unsigned-field operations do not require a native type of this format or
+  an FPU rounding-mode change. build() and set_max() initialize their
+  numerical fields independently of the previous contents.
+
+  \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-001584
+*/
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*! @satisfies PPL-SPEC-001584 */
 struct float_ieee754_quad {
 #ifdef PPL_WORDS_BIGENDIAN
+  //! High word, containing the sign, exponent and leading fraction bits.
   uint64_t msp;
+  //! Low word containing the trailing fraction bits.
   uint64_t lsp;
 #else
+  //! Low word containing the trailing fraction bits.
   uint64_t lsp;
+  //! High word, containing the sign, exponent and leading fraction bits.
   uint64_t msp;
 #endif
+  //! Mask selecting the sign bit in the high word.
   static const uint64_t MSP_SGN_MASK = static_cast<uint64_t>(0x8000000000000000ULL);
+  //! High word of the positive-infinity encoding.
   static const uint64_t MSP_POS_INF = static_cast<uint64_t>(0x7fff000000000000ULL);
+  //! High word of the negative-infinity encoding.
   static const uint64_t MSP_NEG_INF = static_cast<uint64_t>(0xffff000000000000ULL);
+  //! High word of the positive-zero encoding.
   static const uint64_t MSP_POS_ZERO = static_cast<uint64_t>(0x0000000000000000ULL);
+  //! High word of the negative-zero encoding.
   static const uint64_t MSP_NEG_ZERO = static_cast<uint64_t>(0x8000000000000000ULL);
+  //! Low word of a canonical infinity encoding.
   static const uint64_t LSP_INF = 0;
+  //! Low word of either signed-zero encoding.
   static const uint64_t LSP_ZERO = 0;
+  //! High word of the largest positive finite encoding.
   static const uint64_t MSP_MAX = static_cast<uint64_t>(0x7ffeffffffffffffULL);
+  //! Low word of the largest finite encoding and the carry boundary.
   static const uint64_t LSP_MAX = static_cast<uint64_t>(0xffffffffffffffffULL);
+  //! Radix of this binary representation.
   static const unsigned int BASE = 2;
+  //! Width of the stored exponent field.
   static const unsigned int EXPONENT_BITS = 15;
+  //! Number of fraction bits, excluding the leading integer bit.
   static const unsigned int MANTISSA_BITS = 112;
+  //! Greatest unbiased exponent for a finite normal value.
   static const int EXPONENT_MAX
     = static_cast<int>((1U << (EXPONENT_BITS - 1U)) - 1U);
+  //! Bias added to an unbiased exponent before storage.
   static const int EXPONENT_BIAS = EXPONENT_MAX;
+  //! Least unbiased exponent for a normal value.
   static const int EXPONENT_MIN = -EXPONENT_MAX + 1;
+  //! Exponent of the smallest positive subnormal value.
   static const int EXPONENT_MIN_DENORM = EXPONENT_MIN
                                         - static_cast<int>(MANTISSA_BITS);
+  //! Format identifier associated with this descriptor.
   static const Floating_Point_Format floating_point_format = IEEE754_QUAD;
+  //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
   int inf_sign() const;
+  //! Tests whether the initialized encoding represents a NaN.
   bool is_nan() const;
+  //! Returns -1 for negative zero, +1 for positive zero, or 0.
   int zero_sign() const;
+  //! Tests the stored sign bit without classifying the magnitude.
   bool sign_bit() const;
+  //! Toggles only the sign bit, preserving exponent and payload.
   void negate();
+  /*! \brief
+    Decreases the magnitude by one representable step, preserving sign.
+
+    Requires a nonzero finite or infinite encoding; NaNs are excluded.
+    For a negative operand, decreasing magnitude moves its value toward zero.
+  */
   void dec();
+  /*! \brief
+    Increases the magnitude by one representable step, preserving sign.
+
+    Requires a finite encoding, including either signed zero; NaNs and
+    infinities are excluded. The largest finite magnitude becomes infinity.
+  */
   void inc();
+  /*! \brief
+    Stores the largest finite magnitude with the requested sign.
+
+    \param negative
+    Selects the negative value when true, the positive value otherwise.
+  */
   void set_max(bool negative);
+  /*! \brief
+    Assembles sign, exponent and significand fields without rounding.
+
+    Only the low MANTISSA_BITS fraction bits are stored; the leading
+    normal bit is implicit.
+    This operation does not normalize the supplied fields. The mantissa is
+    mutable workspace and need not retain its entry value.
+
+    \param negative
+    Selects the sign bit of the assembled encoding.
+
+    \param mantissa
+    A live GMP integer with a nonnegative entry value less than
+    \f$2^{\mathrm{MANTISSA\_BITS}+1}\f$; its storage is disjoint from the descriptor.
+
+    \param exponent
+    The unbiased exponent; adding EXPONENT_BIAS must give a value that
+    fits in EXPONENT_BITS bits.
+  */
   void build(bool negative, mpz_t mantissa, int exponent);
 };
 
@@ -370,7 +738,8 @@ public:
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 unsigned int msb_position(unsigned long long v);
 
-/*! @satisfies PPL-SPEC-000986
+/*!
+  @satisfies PPL-SPEC-000986
   \brief
   An abstract class to be implemented by an external analyzer such
   as ECLAIR in order to provide to the PPL the necessary information
@@ -397,50 +766,58 @@ unsigned int msb_position(unsigned long long v);
 template <typename Target, typename FP_Interval_Type>
 class FP_Oracle {
 public:
-  /*! @satisfies PPL-SPEC-000986
+  /*!
+    @satisfies PPL-SPEC-000986
   \brief
     Asks the external analyzer for an interval that correctly
     approximates the floating point entity referenced by \p dim.
     Result is stored into \p result.
 
-    \return <CODE>true</CODE> if the analyzer was able to find a correct
+    \return
+    <CODE>true</CODE> if the analyzer was able to find a correct
     approximation, <CODE>false</CODE> otherwise.
   */
   virtual bool get_interval(dimension_type dim, FP_Interval_Type& result) const
     = 0;
 
-  /*! @satisfies PPL-SPEC-000986
+  /*!
+    @satisfies PPL-SPEC-000986
   \brief
     Asks the external analyzer for an interval that correctly
     approximates the value of floating point constant \p expr.
     Result is stored into \p result.
 
-    \return <CODE>true</CODE> if the analyzer was able to find a correct
+    \return
+    <CODE>true</CODE> if the analyzer was able to find a correct
     approximation, <CODE>false</CODE> otherwise.
   */
   virtual bool get_fp_constant_value(
                const Floating_Point_Constant<Target>& expr,
                      FP_Interval_Type& result) const = 0;
 
-  /*! @satisfies PPL-SPEC-000986
+  /*!
+    @satisfies PPL-SPEC-000986
   \brief
     Asks the external analyzer for an interval that correctly approximates
     the value of \p expr, which must be of integer type.
     Result is stored into \p result.
 
-    \return <CODE>true</CODE> if the analyzer was able to find a correct
+    \return
+    <CODE>true</CODE> if the analyzer was able to find a correct
     approximation, <CODE>false</CODE> otherwise.
   */
   virtual bool get_integer_expr_value(const Concrete_Expression<Target>& expr,
                                       FP_Interval_Type& result) const = 0;
 
-  /*! @satisfies PPL-SPEC-000987
+  /*!
+    @satisfies PPL-SPEC-000987
   \brief
     Asks the external analyzer for the possible space dimensions that
     are associated to the approximable reference \p expr.
     Result is stored into \p result.
 
-    \return <CODE>true</CODE> if the analyzer was able to return
+    \return
+    <CODE>true</CODE> if the analyzer was able to return
     the (possibly empty!) set, <CODE>false</CODE> otherwise.
 
     The resulting set MUST NOT contain <CODE>not_a_dimension()</CODE>.
@@ -490,14 +867,16 @@ struct Floating_Point_Error_Parameters {
 // HFP-Exponent-Underflow Exception, and the HLASM normalized value ranges.
 template <>
 struct Floating_Point_Error_Parameters<float_ibm_single> {
+  // -E> deliberate B.NOMAGICC :IBM_SINGLE_EXPONENTS Hexadecimal exponent-model constants.
   static const int ABSOLUTE_EXPONENT = -65;
-  static const int RELATIVE_EXPONENT = -5;
+  static const int RELATIVE_EXPONENT = -5; // -E> L:IBM_SINGLE_EXPONENTS
 };
 
 template <>
 struct Floating_Point_Error_Parameters<float_ibm_double> {
+  // -E> deliberate B.NOMAGICC :IBM_DOUBLE_EXPONENTS Hexadecimal exponent-model constants.
   static const int ABSOLUTE_EXPONENT = -65;
-  static const int RELATIVE_EXPONENT = -13;
+  static const int RELATIVE_EXPONENT = -13; // -E> L:IBM_DOUBLE_EXPONENTS
 };
 
 } // namespace Implementation
@@ -535,7 +914,8 @@ template <typename FP_Interval_Type>
 const FP_Interval_Type&
 compute_absolute_error(Floating_Point_Format analyzed_format);
 
-/*! @satisfies PPL-SPEC-000988
+/*!
+  @satisfies PPL-SPEC-000988
   \brief \relates Linear_Form
   Discards all linear forms containing variable \p var from the
   linear form abstract store \p lf_store.
@@ -546,7 +926,8 @@ discard_occurrences(std::map<dimension_type,
                              Linear_Form<FP_Interval_Type> >& lf_store,
                     Variable var);
 
-/*! @satisfies PPL-SPEC-000989
+/*!
+  @satisfies PPL-SPEC-000989
   \brief \relates Linear_Form
   Assigns the linear form \p lf to \p var in the linear form abstract
   store \p lf_store, then discards all occurrences of \p var from it.
@@ -558,7 +939,8 @@ affine_form_image(std::map<dimension_type,
                   Variable var,
                   const Linear_Form<FP_Interval_Type>& lf);
 
-/*! @satisfies PPL-SPEC-000990
+/*!
+  @satisfies PPL-SPEC-000990
   \brief \relates Linear_Form
   Discards from \p ls1 all linear forms except those that are equal
   to the form associated to the same variable in \p ls2.

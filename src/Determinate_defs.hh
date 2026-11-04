@@ -31,12 +31,14 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-//! Swaps \p x with \p y.
-/*! \relates Determinate */
-template <typename PSET>
-/*!
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates Determinate
   @satisfies PPL-SPEC-001388
 */
+template <typename PSET>
+
 void swap(Determinate<PSET>& x, Determinate<PSET>& y);
 
 /*! \brief
@@ -44,11 +46,11 @@ void swap(Determinate<PSET>& x, Determinate<PSET>& y);
   COW-wrapped pointset.
 
   \relates Determinate
-*/
-template <typename PSET>
-/*!
+
   @satisfies PPL-SPEC-001389
-*/
+  */
+template <typename PSET>
+
 bool operator==(const Determinate<PSET>& x, const Determinate<PSET>& y);
 
 /*! \brief
@@ -56,17 +58,20 @@ bool operator==(const Determinate<PSET>& x, const Determinate<PSET>& y);
   COW-wrapped pointsets.
 
   \relates Determinate
-*/
-template <typename PSET>
-/*!
+
   @satisfies PPL-SPEC-001389
-*/
+  */
+template <typename PSET>
+
 bool operator!=(const Determinate<PSET>& x, const Determinate<PSET>& y);
 
 namespace IO_Operators {
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::Determinate */
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::Determinate
+*/
 template <typename PSET>
 std::ostream&
 /*!
@@ -88,11 +93,11 @@ operator<<(std::ostream&, const Determinate<PSET>&);
   of \ref Bag98 "[Bag98]", that are likely to perform many copies.
 
   \ingroup PPL_CXX_interface
-*/
-template <typename PSET>
-/*!
+
   @satisfies PPL-SPEC-001379
-*/
+  */
+template <typename PSET>
+
 class Parma_Polyhedra_Library::Determinate {
 public:
   //! \name Constructors and Destructor
@@ -100,38 +105,37 @@ public:
 
   /*! \brief
     Constructs a COW-wrapped object corresponding to the pointset \p pset.
-  */
-  /*!
-    @satisfies PPL-SPEC-001388
+
+  @satisfies PPL-SPEC-001388
   */
   Determinate(const PSET& pset);
 
   /*! \brief
     Constructs a COW-wrapped object corresponding to the pointset
     defined by \p cs.
-  */
-  /*!
-    @satisfies PPL-SPEC-001388
+
+  @satisfies PPL-SPEC-001388
   */
   Determinate(const Constraint_System& cs);
 
   /*! \brief
     Constructs a COW-wrapped object corresponding to the pointset
     defined by \p cgs.
-  */
-  /*!
-    @satisfies PPL-SPEC-001388
+
+  @satisfies PPL-SPEC-001388
   */
   Determinate(const Congruence_System& cgs);
 
-  //! Copy constructor.
-  /*!
+  /*! \brief
+    Copy constructor.
+
     @satisfies PPL-SPEC-001388
   */
   Determinate(const Determinate& y);
 
-  //! Destructor.
-  /*!
+  /*! \brief
+    Destructor.
+
     @satisfies PPL-SPEC-001388
   */
   ~Determinate();
@@ -141,8 +145,13 @@ public:
   //! \name Member Functions that Do Not Modify the Domain Element
   //@{
 
-  //! Returns a const reference to the embedded pointset.
-  /*!
+  /*! \brief
+    Borrows the embedded pointset without detaching its representation.
+
+    The view does not extend the representation lifetime. Reacquire it after
+    replacement or sharing/detachment operations that may invalidate the
+    association with this owner.
+
     @satisfies PPL-SPEC-001388
   */
   const PSET& pointset() const;
@@ -150,23 +159,22 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this embeds the universe
     element \p PSET.
-  */
-  /*!
-    @satisfies PPL-SPEC-001389
+
+  @satisfies PPL-SPEC-001389
   */
   bool is_top() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this embeds the empty
     element of \p PSET.
-  */
-  /*!
-    @satisfies PPL-SPEC-001389
+
+  @satisfies PPL-SPEC-001389
   */
   bool is_bottom() const;
 
-  //! Returns <CODE>true</CODE> if and only if \p *this entails \p y.
-  /*!
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this entails \p y.
+
     @satisfies PPL-SPEC-001389
   */
   bool definitely_entails(const Determinate& y) const;
@@ -174,32 +182,32 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this and \p y
     are definitely equivalent.
-  */
-  /*!
-    @satisfies PPL-SPEC-001389
+
+  @satisfies PPL-SPEC-001389
   */
   bool is_definitely_equivalent_to(const Determinate& y) const;
 
   /*! \brief
     Returns a lower bound to the total size in bytes of the memory
     occupied by \p *this.
-  */
-  /*!
-    @satisfies PPL-SPEC-001391
+
+  @satisfies PPL-SPEC-001391
   */
   memory_size_type total_memory_in_bytes() const;
 
   /*! \brief
     Returns a lower bound to the size in bytes of the memory
     managed by \p *this.
-  */
-  /*!
-    @satisfies PPL-SPEC-001391
+
+  @satisfies PPL-SPEC-001391
   */
   memory_size_type external_memory_in_bytes() const;
 
-  //! Checks if all the invariants are satisfied.
-  /*!
+  /*! \brief
+    Returns the embedded pointset's invariant-query result.
+
+    This does not validate reference counts or establish unique ownership.
+
     @satisfies PPL-SPEC-001391
   */
   bool OK() const;
@@ -210,14 +218,16 @@ public:
   //! \name Member Functions that May Modify the Domain Element
   //@{
 
-  //! Assigns to \p *this the upper bound of \p *this and \p y.
-  /*!
+  /*! \brief
+    Assigns to \p *this the upper bound of \p *this and \p y.
+
     @satisfies PPL-SPEC-001390
   */
   void upper_bound_assign(const Determinate& y);
 
-  //! Assigns to \p *this the meet of \p *this and \p y.
-  /*!
+  /*! \brief
+    Assigns to \p *this the meet of \p *this and \p y.
+
     @satisfies PPL-SPEC-001390
   */
   void meet_assign(const Determinate& y);
@@ -225,37 +235,49 @@ public:
   /*! \brief
     Assigns to \p *this the \ref Concatenating_Polyhedra "concatenation"
     of \p *this and \p y, taken in this order.
-  */
-  /*!
-    @satisfies PPL-SPEC-001390
+
+  @satisfies PPL-SPEC-001390
   */
   void concatenate_assign(const Determinate& y);
 
-  //! Returns a reference to the embedded element.
-  /*!
+  /*! \brief
+    Detaches shared storage and borrows the writable embedded pointset.
+
+    Do not retain a mutable borrow across subsequent copying or other
+    operations that can share or replace the representation. Mutation
+    through such an escaped reference would bypass copy-on-write protection.
+
     @satisfies PPL-SPEC-001388
   */
   PSET& pointset();
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-  /*! \brief
-    On return from this method, the representation of \p *this
-    is not shared by different Determinate objects.
-  */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-  /*!
+  /*! \brief Gives this adapter a representation unshared with other owners.
+
+    Leave an already exclusive representation in place. Otherwise copy the
+    base pointset before releasing this owner's old reference, preserving
+    the original binding if preparation throws. No pointset value is changed.
+
     @satisfies PPL-SPEC-001388
   */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
   void mutate();
 
-  //! Assignment operator.
-  /*!
+  /*! \brief
+    Shares y's embedded value and returns this adapter.
+
+    Register the new reference before releasing the old one, admitting self-
+    assignment. Later mutation through either adapter detaches as needed;
+    destruction releases a representation only after its last owner is
+    removed.
+
     @satisfies PPL-SPEC-001388
   */
   Determinate& operator=(const Determinate& y);
 
-  //! Swaps \p *this with \p y.
-  /*!
+  /*! \brief
+    Swaps \p *this with \p y.
+
     @satisfies PPL-SPEC-001388
   */
   void m_swap(Determinate& y);
@@ -263,8 +285,10 @@ public:
   //@} // Member Functions that May Modify the Domain Element
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-  //! A function adapter for the Determinate class.
-  /*! \ingroup PPL_CXX_interface
+  /*! \brief
+    A function adapter for the Determinate class.
+
+    \ingroup PPL_CXX_interface
     It lifts a Binary_Operator_Assign function object, taking arguments
     of type PSET, producing the corresponding function object taking
     arguments of type Determinate<PSET>.
@@ -280,15 +304,17 @@ public:
   template <typename Binary_Operator_Assign>
   class Binary_Operator_Assign_Lifter {
   public:
-    //! Explicit unary constructor.
-    /*!
+    /*! \brief
+      Explicit unary constructor.
+
       @satisfies PPL-SPEC-001390
     */
     explicit
     Binary_Operator_Assign_Lifter(Binary_Operator_Assign op_assign);
 
-    //! Function-application operator.
-    /*!
+    /*! \brief
+      Calls the saved operation on detached writable x and read-only y.
+
       @satisfies PPL-SPEC-001390
     */
     void operator()(Determinate& x, const Determinate& y) const;
@@ -312,8 +338,10 @@ public:
   lift_op_assign(Binary_Operator_Assign op_assign);
 
 private:
-  //! The possibly shared representation of a Determinate object.
-  /*! \ingroup PPL_CXX_interface
+  /*! \brief
+    The possibly shared representation of a Determinate object.
+
+    \ingroup PPL_CXX_interface
     By adopting the <EM>copy-on-write</EM> technique, a single
     representation of the base-level object may be shared by more than
     one object of the class Determinate.
@@ -328,8 +356,9 @@ private:
     */
     mutable unsigned long references;
 
-    //! Private and unimplemented: assignment not allowed.
-    /*!
+    /*! \brief
+      Private and unimplemented: assignment not allowed.
+
       @satisfies PPL-SPEC-001388
     */
     Rep& operator=(const Rep& y);
@@ -371,19 +400,17 @@ private:
     /*! \brief
       Returns a lower bound to the total size in bytes of the memory
       occupied by \p *this.
-    */
-    /*!
-      @satisfies PPL-SPEC-001391
-    */
+
+  @satisfies PPL-SPEC-001391
+  */
     memory_size_type total_memory_in_bytes() const;
 
     /*! \brief
       Returns a lower bound to the size in bytes of the memory
       managed by \p *this.
-    */
-    /*!
-      @satisfies PPL-SPEC-001391
-    */
+
+  @satisfies PPL-SPEC-001391
+  */
     memory_size_type external_memory_in_bytes() const;
   };
 

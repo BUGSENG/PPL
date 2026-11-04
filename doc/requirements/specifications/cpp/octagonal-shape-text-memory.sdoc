@@ -126,15 +126,21 @@ successful restoration. The recorded status fields shall replace their
 previous conditions. One complete record shall be consumed while a following
 record or suffix remains available after permitted separating whitespace.
 
+The decoded ambient dimension shall not exceed ``max_space_dimension()``,
+including for empty records. A greater value shall return ``false`` before
+the matrix payload is processed.
+
 A missing or incorrect ``space_dim`` keyword, rejected ambient dimension,
 missing or malformed required status word, or truncated or rejected matrix
 payload shall return ``false`` when the component extractions return
 normally. Each status word shall have its expected keyword and a ``+`` or
 ``-`` prefix. The loaded matrix space dimension shall equal the recorded
 ambient dimension; a mismatch shall return ``false`` even for empty or
-zero-dimensional records. Matrix dimensions and storage sizes shall satisfy
-the admitted-size prerequisites of [LINK: PPL-SPEC-000792]. Exact scalar
-acceptance and numerical-payload rejection shall retain that contract.
+zero-dimensional records. Independently of the ambient dimension, an
+unsupported nested matrix dimension shall return ``false`` before matrix
+resizing or storage-size arithmetic, as specified by
+[LINK: PPL-SPEC-000792]. Exact scalar acceptance and numerical-payload
+rejection shall retain that contract.
 Stream masks, numerical policies and recoverable resource failures shall
 retain their own exception channels.
 
@@ -180,7 +186,10 @@ RATIONALE: >>>
 A compatible complete record determines the restored value independently
 of the receiver's former state. Local dimension agreement protects the
 matrix/ambient-space relationship without requiring a general semantic
-certification pass on every assertion-disabled load.
+certification pass on every assertion-disabled load. Rejecting unsupported
+ambient dimensions before storage calculations prevents unsigned size wrap
+from being accepted as a small physical matrix. The independently encoded
+nested matrix extent also needs admission before its storage calculation.
 <<<
 VERIFICATION_CRITERIA: >>>
 Load valid producer records into receivers of different dimensions,
@@ -192,7 +201,14 @@ empty and zero-dimensional cases. Check rounded feasibility-cache repair,
 stream exceptions and allocation failures without imposing rollback.
 Reassign a complete valid value after rejected loads before ordinary value
 use. Distinguish local false-return checks from debug semantic invariant
-diagnostics on arbitrary complete text.
+diagnostics on arbitrary complete text. Reject supported-profile records
+whose two dimension headers are replaced by :math:`2^{w-1}+k`, for unsigned
+dimension width :math:`w` and :math:`k\in\{0,1,3\}`. Check maximum plus
+one and the reserved non-dimension, rational/integer/floating bound types,
+valid replacement after rejection and preserved following input. Keep the
+outer dimension valid while replacing only the nested matrix dimension by
+the reserved non-dimension; check empty and universe records at zero and
+small dimensions, all three bound categories and complete valid reloads.
 <<<
 SOURCE: >>>
 ``src/Octagonal_Shape_defs.hh``; ``src/Octagonal_Shape_templates.hh``;

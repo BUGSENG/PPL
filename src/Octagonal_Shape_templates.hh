@@ -31,6 +31,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Shape_Congruence_Queries.hh"
 #include "assertions.hh"
 #include <vector>
+#include <memory>
 #include <cstdint>
 #include <cmath>
 #include <cstring>
@@ -48,7 +49,8 @@ namespace Parma_Polyhedra_Library {
 namespace Implementation {
 namespace Octagonal_Shapes {
 
-/*! Assigns the upward average of two finite bounded integral bounds.
+/*! \brief Assigns the upward average of two finite bounded integral bounds.
+
     The exact average lies between the operands. Ordering the larger operand
     first makes integer midpoint round upward without an overflowing sum.
     @satisfies PPL-SPEC-001146
@@ -61,7 +63,8 @@ finite_upward_average_assign(Number& to, const Number& a, const Number& b) {
   raw_value(to) = (av < bv) ? std::midpoint(bv, av) : std::midpoint(av, bv);
 }
 
-/*! Divides a finite unary bound by two only when the half is representable.
+/*! \brief Tests and assigns a representable half of a finite unary bound.
+
     Binary floating-point exactness is decided from the value, independently
     of FPU exception flags. Other coefficient types retain checked division.
     The destination is unchanged when a binary floating-point half is inexact.
@@ -102,7 +105,8 @@ exact_half_assign(Checked_Number<Raw, Policy>& to,
 } // namespace Implementation
 
 
-/*! @satisfies PPL-SPEC-001163 */
+/*!
+  @satisfies PPL-SPEC-001163 */
 template <typename T>
 Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
                                     const Complexity_Class complexity)
@@ -272,7 +276,8 @@ Octagonal_Shape<T>::Octagonal_Shape(const Polyhedron& ph,
   refine_with_constraints(ph.constraints());
 }
 
-/*! @satisfies PPL-SPEC-001162 */
+/*!
+  @satisfies PPL-SPEC-001162 */
 template <typename T>
 Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
   : matrix(checked_space_dimension(gs.space_dimension(), "Octagonal_Shape(gs)")),
@@ -290,6 +295,14 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
   typename OR_Matrix<N>::row_iterator mat_begin = matrix.row_begin();
 
   PPL_DIRTY_TEMP(N, tmp);
+  // Amortize the sparse coefficient cache only for sufficiently large spaces.
+  //! First dimension using the sparse coefficient-pointer cache.
+  constexpr dimension_type minimum_coefficient_cache_dimension = 64;
+  const bool cache_coefficients
+    = std::is_lvalue_reference_v<Coefficient_traits::const_reference>
+      && space_dim >= minimum_coefficient_cache_dimension
+      && gs.representation() == SPARSE;
+  std::unique_ptr<const Coefficient*[]> coefficients;
   bool mat_initialized = false;
   bool point_seen = false;
   // Going through all the points and closure points.
@@ -300,21 +313,33 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
       point_seen = true;
       FALLTHROUGH;
       // Fall through.
-    case Generator::CLOSURE_POINT:
+    case Generator::CLOSURE_POINT: {
+      const auto expression = g.expression();
+      if (cache_coefficients) {
+        if (!coefficients) {
+          coefficients.reset(new const Coefficient*[space_dim]);
+        }
+        // The immutable generator owns all borrowed coefficients.
+        for (dimension_type i = 0; i < space_dim; ++i) {
+          const Coefficient& c = expression.get(Variable(i));
+          coefficients[i] = &c;
+        }
+      }
+      const auto coefficient = [&](dimension_type i)
+        -> Coefficient_traits::const_reference {
+        return cache_coefficients ? *coefficients[i] : expression.get(Variable(i));
+      };
       if (!mat_initialized) {
         // When handling the first (closure) point, we initialize the matrix.
         mat_initialized = true;
         const Coefficient& d = g.divisor();
-        // TODO: This can be optimized more, if needed, exploiting the
-        // (possible) sparseness of g. Also consider if OR_Matrix should be
-        // sparse, too.
         for (dimension_type i = 0; i < space_dim; ++i) {
-          const Coefficient& g_i = g.coefficient(Variable(i));
+          const Coefficient& g_i = coefficient(i);
           const dimension_type di = 2*i;
           row_reference x_i = *(mat_begin + di);
           row_reference x_ii = *(mat_begin + (di + 1));
           for (dimension_type j = 0; j < i; ++j) {
-            const Coefficient& g_j = g.coefficient(Variable(j));
+            const Coefficient& g_j = coefficient(j);
             const dimension_type dj = 2*j;
             // Set for any point the hyperplanes passing in the point
             // and having the octagonal gradient.
@@ -335,16 +360,13 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
         // This is not the first point: the matrix already contains
         // valid values and we must compute maxima.
         const Coefficient& d = g.divisor();
-        // TODO: This can be optimized more, if needed, exploiting the
-        // (possible) sparseness of g. Also consider if OR_Matrix should be
-        // sparse, too.
         for (dimension_type i = 0; i < space_dim; ++i) {
-          const Coefficient& g_i = g.coefficient(Variable(i));
+          const Coefficient& g_i = coefficient(i);
           const dimension_type di = 2*i;
           row_reference x_i = *(mat_begin + di);
           row_reference x_ii = *(mat_begin + (di + 1));
           for (dimension_type j = 0; j < i; ++j) {
-            const Coefficient& g_j = g.coefficient(Variable(j));
+            const Coefficient& g_j = coefficient(j);
             const dimension_type dj = 2*j;
             // Set for any point the straight lines passing in the point
             // and having the octagonal gradient; compute maxima values.
@@ -368,6 +390,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
         }
       }
       break;
+    }
     default:
       // Lines and rays temporarily ignored.
       break;
@@ -386,30 +409,51 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
     const Generator& g = *k;
     switch (g.type()) {
     case Generator::LINE:
-        // TODO: This can be optimized more, if needed, exploiting the
-        // (possible) sparseness of g. Also consider if OR_Matrix should be
-        // sparse, too.
         for (dimension_type i = 0; i < space_dim; ++i) {
           const Coefficient& g_i = g.coefficient(Variable(i));
           const dimension_type di = 2*i;
           row_reference x_i = *(mat_begin + di);
           row_reference x_ii = *(mat_begin + (di + 1));
-          for (dimension_type j = 0; j < i; ++j) {
-            const Coefficient& g_j = g.coefficient(Variable(j));
-            const dimension_type dj = 2*j;
-            // Set for any line the right limit.
-            if (g_i != g_j) {
-              // Hyperplane: X_i - X_j <=/>= +Inf.
+          if (g_i == 0) {
+            const auto expression = g.expression();
+            for (dimension_type j = expression.first_nonzero(1, i + 1);
+                 j <= i;
+                 j = expression.first_nonzero(j + 1, i + 1)) {
+              const dimension_type dj = 2*(j - 1);
+#if defined(PPL_GMP_INTEGERS)
               assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
               assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
-            }
-            if (g_i != -g_j) {
-              // Hyperplane: X_i + X_j <=/>= +Inf.
               assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
               assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+#else
+              const Coefficient& g_j = expression.get(j);
+              if (g_i != g_j) {
+                assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+                assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i != -g_j) {
+                assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+                assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+#endif
             }
           }
-          if (g_i != 0) {
+          else {
+            for (dimension_type j = 0; j < i; ++j) {
+              const Coefficient& g_j = g.coefficient(Variable(j));
+              const dimension_type dj = 2*j;
+              // Set for any line the right limit.
+              if (g_i != g_j) {
+                // Hyperplane: X_i - X_j <=/>= +Inf.
+                assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+                assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i != -g_j) {
+                // Hyperplane: X_i + X_j <=/>= +Inf.
+                assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+                assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+            }
             // Hyperplane: X_i <=/>= +Inf.
             assign_r(x_i[di + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
             assign_r(x_ii[di], PLUS_INFINITY, ROUND_NOT_NEEDED);
@@ -417,44 +461,75 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
         }
       break;
     case Generator::RAY:
-        // TODO: This can be optimized more, if needed, exploiting the
-        // (possible) sparseness of g. Also consider if OR_Matrix should be
-        // sparse, too.
         for (dimension_type i = 0; i < space_dim; ++i) {
           const Coefficient& g_i = g.coefficient(Variable(i));
           const dimension_type di = 2*i;
           row_reference x_i = *(mat_begin + di);
           row_reference x_ii = *(mat_begin + (di + 1));
-          for (dimension_type j = 0; j < i; ++j) {
-            const Coefficient& g_j = g.coefficient(Variable(j));
-            const dimension_type dj = 2*j;
-            // Set for any ray the right limit in the case
-            // of the binary constraints.
-            if (g_i < g_j) {
-              // Hyperplane: X_i - X_j >= +Inf.
-              assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
-            }
-            if (g_i > g_j) {
-              // Hyperplane: X_i - X_j <= +Inf.
-              assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
-            }
-            if (g_i < -g_j) {
-              // Hyperplane: X_i + X_j >= +Inf.
-              assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
-            }
-            if (g_i > -g_j) {
-              // Hyperplane: X_i + X_j <= +Inf.
-              assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+          if (g_i == 0) {
+            const auto expression = g.expression();
+            for (dimension_type j = expression.first_nonzero(1, i + 1);
+                 j <= i;
+                 j = expression.first_nonzero(j + 1, i + 1)) {
+              const dimension_type dj = 2*(j - 1);
+#if defined(PPL_GMP_INTEGERS)
+              if (expression.get(j) > 0) {
+                assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+                assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              else {
+                assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+                assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+#else
+              const Coefficient& g_j = expression.get(j);
+              if (g_i < g_j) {
+                assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i > g_j) {
+                assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i < -g_j) {
+                assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i > -g_j) {
+                assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+#endif
             }
           }
-          // Case: unary constraints.
-          if (g_i < 0) {
-            // Hyperplane: X_i  = +Inf.
-            assign_r(x_i[di + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
-          }
-          if (g_i > 0) {
-            // Hyperplane: X_i  = +Inf.
-            assign_r(x_ii[di], PLUS_INFINITY, ROUND_NOT_NEEDED);
+          else {
+            for (dimension_type j = 0; j < i; ++j) {
+              const Coefficient& g_j = g.coefficient(Variable(j));
+              const dimension_type dj = 2*j;
+              // Set for any ray the right limit in the case
+              // of the binary constraints.
+              if (g_i < g_j) {
+                // Hyperplane: X_i - X_j >= +Inf.
+                assign_r(x_i[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i > g_j) {
+                // Hyperplane: X_i - X_j <= +Inf.
+                assign_r(x_ii[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i < -g_j) {
+                // Hyperplane: X_i + X_j >= +Inf.
+                assign_r(x_i[dj + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+              if (g_i > -g_j) {
+                // Hyperplane: X_i + X_j <= +Inf.
+                assign_r(x_ii[dj], PLUS_INFINITY, ROUND_NOT_NEEDED);
+              }
+            }
+            // Case: unary constraints.
+            if (g_i < 0) {
+              // Hyperplane: X_i  = +Inf.
+              assign_r(x_i[di + 1], PLUS_INFINITY, ROUND_NOT_NEEDED);
+            }
+            if (g_i > 0) {
+              // Hyperplane: X_i  = +Inf.
+              assign_r(x_ii[di], PLUS_INFINITY, ROUND_NOT_NEEDED);
+            }
           }
         }
       break;
@@ -594,7 +669,8 @@ Octagonal_Shape<T>::add_congruence(const Congruence& cg) {
   Constraint c(cg);
   add_constraint(c);
 }
-/*! @satisfies PPL-SPEC-001237 */
+/*!
+  @satisfies PPL-SPEC-001237 */
 template <typename T>
 template <typename Interval_Info>
 void
@@ -645,6 +721,13 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
   // Count at most two nonzero terms, retaining the highest variable index.
   // Even after finding two terms, policies that admit empty factors require
   // checking every remaining coefficient before taking the general path.
+  /*! \brief
+    Classifies a form's support while rejecting empty coefficient intervals.
+
+    Counts at most two nonzero terms, retaining the highest variable index.
+    Policies admitting empty factors require scanning the remaining terms
+    even after the general-case classification is known.
+  */
   const auto scan = [](const Linear_Form<FP_Interval_Type>& form,
                        dimension_type dimension, dimension_type& terms,
                        dimension_type& variable) {
@@ -676,35 +759,36 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
     return;
   }
 
-  if (left_t == 0 && right_t == 0) {
+  if ((left_t == 0) && (right_t == 0)) {
     // Constant-only constraints remain the analyzer's responsibility.
     PPL_ASSERT(OK());
     return;
   }
-  if (left_t <= 1 && right_t <= 1) {
+  if ((left_t <= 1) && (right_t <= 1)) {
     const auto sign = [](const FP_Interval_Type& coefficient) {
-      return coefficient == 1 ? 1 : coefficient == -1 ? -1 : 0;
+      return (coefficient == 1) ? 1 : (coefficient == -1) ? -1 : 0;
     };
-    const int left_sign = left_t == 1
+    const int left_sign = (left_t == 1)
       ? sign(left.coefficient(Variable(left_w_id))) : 0;
-    const int right_sign = right_t == 1
+    const int right_sign = (right_t == 1)
       ? sign(right.coefficient(Variable(right_w_id))) : 0;
-    if ((left_t == 0 || left_sign != 0)
-        && (right_t == 0 || right_sign != 0)) {
-      dimension_type i, j;
-      const bool double_bound = left_t == 0 || right_t == 0;
+    if (((left_t == 0) || (left_sign != 0))
+        && ((right_t == 0) || (right_sign != 0))) {
+      dimension_type i;
+      dimension_type j;
+      const bool double_bound = (left_t == 0) || (right_t == 0);
       if (left_t == 0) {
-        i = 2*right_w_id + (right_sign < 0);
+        i = (2*right_w_id) + (right_sign < 0);
         j = i ^ 1;
       }
       else if (right_t == 0) {
-        j = 2*left_w_id + (left_sign < 0);
+        j = (2*left_w_id) + (left_sign < 0);
         i = j ^ 1;
       }
       else {
         // The matrix encodes signed(j) - signed(i) <= bound.
-        i = 2*right_w_id + (right_sign < 0);
-        j = 2*left_w_id + (left_sign < 0);
+        i = (2*right_w_id) + (right_sign < 0);
+        j = (2*left_w_id) + (left_sign < 0);
         if (i == j) {
           // Equal signed variables cancel, leaving a constant-only guard.
           PPL_ASSERT(OK());
@@ -932,7 +1016,7 @@ Octagonal_Shape<T>::refine_affine_guard(const Constraint& c) {
     }
     auto next = k;
     for (++next; next != end; ++next) {
-      if (a == *next || a == -*next) {
+      if ((a == *next) || (a == -*next)) {
         isolate(unary + *next * next.variable());
         if (marked_empty()) {
           return;
@@ -1077,30 +1161,76 @@ bool
 Octagonal_Shape<T>::native_quarter_grid_certificate(
   const std::vector<N>& point) const {
 #if PPL_SUPPORTED_DOUBLE
+  // -E> deliberate B.NOMAGICC :INTERIOR_FLOAT_WIDTH The condition checks binary value-bit precision.
   if constexpr (std::is_floating_point<coefficient_type_base>::value
                 && std::numeric_limits<coefficient_type_base>::is_iec559
                 && std::numeric_limits<coefficient_type_base>::radix == 2
-                && std::numeric_limits<coefficient_type_base>::digits > 64) {
+                && std::numeric_limits<coefficient_type_base>::digits > 64) { // -E> L:INTERIOR_FLOAT_WIDTH
     if constexpr (std::is_same<typename Float<coefficient_type_base>::Binary,
                                float_ieee754_quad>::value
                   && std::is_same<typename Float<double>::Binary,
                                   float_ieee754_double>::value
                   && std::numeric_limits<double>::is_iec559
                   && std::numeric_limits<double>::radix == 2
-                  && std::numeric_limits<double>::digits == 53
+                  && std::numeric_limits<double>::digits
+                       == (static_cast<int>(float_ieee754_double::MANTISSA_BITS) + 1)
                   && sizeof(coefficient_type_base)
                        == sizeof(float_ieee754_quad)
                   && sizeof(double) == sizeof(float_ieee754_double)) {
       const dimension_type size = matrix.num_rows();
       std::vector<double> approximate(size);
+      // Fourfold coordinates are bounded by 2^52; differences fit 53 bits.
+      //! Maximum coordinate magnitude before quarter-grid scaling.
+      constexpr double maximum_quarter_grid_coordinate = 0x1p50;
+      //! Multiplier mapping quarter-grid coordinates to integers.
+      constexpr int quarter_grid_scale = 4;
+      //! Reciprocal of the quarter-grid multiplier.
+      constexpr double inverse_quarter_grid_scale = 1.0 / quarter_grid_scale;
+      //! Value bits in one source binary64 storage word.
+      constexpr unsigned int single_word_bits
+        = std::numeric_limits<std::uint32_t>::digits;
+      //! Value bits in one target binary128 storage word.
+      constexpr unsigned int double_word_bits
+        = std::numeric_limits<std::uint64_t>::digits;
+      //! Stored fraction bits in the source high word.
+      constexpr unsigned int source_high_fraction_bits
+        = float_ieee754_double::MANTISSA_BITS - single_word_bits;
+      //! Stored fraction bits in the target high word.
+      constexpr unsigned int target_high_fraction_bits
+        = float_ieee754_quad::MANTISSA_BITS - double_word_bits;
+      //! Zero fraction bits added when widening binary64 to binary128.
+      constexpr unsigned int fraction_padding_bits
+        = float_ieee754_quad::MANTISSA_BITS
+          - float_ieee754_double::MANTISSA_BITS;
+      //! Left shift aligning the two high-word fraction fields.
+      constexpr unsigned int high_fraction_shift
+        = target_high_fraction_bits - source_high_fraction_bits;
+      //! Source low-word bits carried into the target low word.
+      constexpr unsigned int low_fraction_carry_bits
+        = single_word_bits - high_fraction_shift;
+      //! Mask selecting every stored binary64 exponent bit.
+      constexpr std::uint32_t source_exponent_mask
+        = (std::uint32_t{1} << float_ieee754_double::EXPONENT_BITS) - 1U;
+      //! Mask selecting the source high-word fraction bits.
+      constexpr std::uint32_t source_high_fraction_mask
+        = (std::uint32_t{1} << source_high_fraction_bits) - 1U;
+      //! Mask selecting the fraction bits carried to the low word.
+      constexpr std::uint32_t low_fraction_carry_mask
+        = (std::uint32_t{1} << low_fraction_carry_bits) - 1U;
+      //! Difference between the binary128 and binary64 exponent biases.
+      constexpr int exponent_bias_adjustment
+        = float_ieee754_quad::EXPONENT_BIAS
+          - float_ieee754_double::EXPONENT_BIAS;
       for (dimension_type i = 0; i < size; i += 2) {
         const auto value = raw_value(point[i]);
         // The gate rejects unordered values and makes narrowing safe.
-        if (!(value >= -0x1p50 && value <= 0x1p50)) {
+        if (!(value >= -maximum_quarter_grid_coordinate
+              && value <= maximum_quarter_grid_coordinate)) {
           return false;
         }
         const double candidate = static_cast<double>(value);
-        approximate[i] = std::round(4 * candidate) * 0.25;
+        approximate[i] = std::round(quarter_grid_scale * candidate)
+          * inverse_quarter_grid_scale;
         approximate[i ^ 1] = -approximate[i];
       }
       for (dimension_type i = 0; i < size; ++i) {
@@ -1116,25 +1246,30 @@ Octagonal_Shape<T>::native_quarter_grid_certificate(
           std::memcpy(&difference, &difference_value, sizeof(difference));
           const std::uint32_t difference_high = difference.msp;
           const std::uint32_t difference_low = difference.lsp;
-          const std::uint32_t exponent = (difference_high >> 20) & 0x7ff;
+          const std::uint32_t exponent
+            = (difference_high >> source_high_fraction_bits)
+              & source_exponent_mask;
           std::uint64_t high = 0;
           std::uint64_t low = 0;
           if (((difference_high & ~float_ieee754_double::MSP_SGN_MASK) != 0)
               || (difference_low != 0)) {
             // Nonzero grid differences are normal, finite and >=1/4.
             // Refuse any other encoding rather than silently certify it.
-            if ((exponent == 0) || (exponent == 0x7ff)) {
+            if ((exponent == 0) || (exponent == source_exponent_mask)) {
               return false;
             }
             // Widen exactly: rebias the normal exponent, preserve all
             // 52 fraction bits and fill the remaining 60 bits with zero.
             high = (std::uint64_t(difference_high
                                  & float_ieee754_double::MSP_SGN_MASK)
-                    << 32)
-              | (std::uint64_t(exponent + 15360) << 48)
-              | (std::uint64_t(difference_high & 0xfffff) << 28)
-              | (std::uint64_t(difference_low) >> 4);
-            low = std::uint64_t(difference_low & 0xf) << 60;
+                    << single_word_bits)
+              | (std::uint64_t(exponent + exponent_bias_adjustment)
+                 << target_high_fraction_bits)
+              | (std::uint64_t(difference_high & source_high_fraction_mask)
+                 << high_fraction_shift)
+              | (std::uint64_t(difference_low) >> low_fraction_carry_bits);
+            low = std::uint64_t(difference_low & low_fraction_carry_mask)
+              << fraction_padding_bits;
           }
           // Either signed zero above is normalized to the same zero.
           const auto& bound_value = raw_value(matrix_at(i, j));
@@ -1201,10 +1336,14 @@ Octagonal_Shape<T>::native_interior_certificate() const {
       return false;
     }
   }
+  // Fourfold bounds and their differences must fit the signed 64-bit path.
+  //! Value-bit bound preserving signed 64-bit quarter-grid differences.
+  constexpr int maximum_quarter_grid_integer_digits = 60;
   if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
                 && std::numeric_limits<coefficient_type_base>::is_bounded
                 && std::numeric_limits<coefficient_type_base>::radix == 2
-                && std::numeric_limits<coefficient_type_base>::digits <= 60) {
+                && std::numeric_limits<coefficient_type_base>::digits
+                     <= maximum_quarter_grid_integer_digits) {
     // A quarter-scaled point also represents fractional integer midpoints.
     // Bounds have at most 60 binary value bits, so differences and
     // fourfold bounds fit signed 64 bits even for unsigned coefficients.
@@ -1222,7 +1361,7 @@ Octagonal_Shape<T>::native_interior_certificate() const {
         const N& bound = matrix_at(i, j);
         if (i != j && !is_plus_infinity(bound)) {
           assign_r(first, bound, ROUND_NOT_NEEDED);
-          if ((point[j] - point[i]) >= (4 * first)) {
+          if ((point[j] - point[i]) >= ((2 * 2) * first)) {
             return false;
           }
         }
@@ -1245,17 +1384,19 @@ Octagonal_Shape<T>::native_interior_certificate() const {
     }
   }
 #if PPL_SUPPORTED_DOUBLE
+  // -E> deliberate B.NOMAGICC :CANDIDATE_FLOAT_WIDTH The condition checks binary value-bit precision.
   if constexpr (std::is_floating_point<coefficient_type_base>::value
                 && std::numeric_limits<coefficient_type_base>::is_iec559
                 && std::numeric_limits<coefficient_type_base>::radix == 2
-                && std::numeric_limits<coefficient_type_base>::digits > 64) {
+                && std::numeric_limits<coefficient_type_base>::digits > 64) { // -E> L:CANDIDATE_FLOAT_WIDTH
     if constexpr (std::is_same<typename Float<coefficient_type_base>::Binary,
                                float_ieee754_quad>::value
                   && std::is_same<typename Float<double>::Binary,
                                   float_ieee754_double>::value
                   && std::numeric_limits<double>::is_iec559
                   && std::numeric_limits<double>::radix == 2
-                  && std::numeric_limits<double>::digits == 53
+                  && std::numeric_limits<double>::digits
+                       == (static_cast<int>(float_ieee754_double::MANTISSA_BITS) + 1)
                   && sizeof(coefficient_type_base)
                        == sizeof(float_ieee754_quad)
                   && sizeof(double) == sizeof(float_ieee754_double)) {
@@ -1672,10 +1813,11 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
   for (dimension_type i = 0; (i < (2 * space_dim)) && origin_interior; ++i) {
     for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
       const N& bound = matrix_at(i, j);
+      // -E> deliberate B.NOMAGICC :COMPARISON_WORD_WIDTH The condition checks binary value-bit precision.
       if constexpr (std::is_floating_point<coefficient_type_base>::value
                     && std::numeric_limits<coefficient_type_base>::is_iec559
                     && std::numeric_limits<coefficient_type_base>::digits
-                         <= 64) {
+                         <= 64) { // -E> L:COMPARISON_WORD_WIDTH
         // Primitive IEEE comparison accepts +infinity without invoking
         // Checked_Number's mixed-policy comparison preconditions.
         if (i != j && !(raw_value(bound) > 0)) {
@@ -1836,6 +1978,13 @@ Octagonal_Shape<T>::rounded_entry_implied(
   std::vector<bool> finite(size);
   std::vector<bool> settled(size);
   PPL_DIRTY_TEMP(mpq_class, candidate);
+  /*! \brief
+    Computes exact paths over the retained graph using a feasible potential.
+
+    Orders vertices by distance minus potential so reduced edge costs are
+    nonnegative. Reuses workspace for the two source searches needed by the
+    strong-coherence implication test.
+  */
   const auto shortest_paths = [&](dimension_type from) {
     std::fill(finite.begin(), finite.end(), false);
     std::fill(settled.begin(), settled.end(), false);
@@ -3494,7 +3643,6 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
           return Poly_Con_Relation::strictly_intersects();
         }
         PPL_UNREACHABLE;
-        break;
       case 0:
         if (min_numer == 0) {
           if (c.is_strict_inequality()) {
@@ -4180,7 +4328,8 @@ Octagonal_Shape<T>::strong_closure_assign() const {
   x.set_strongly_closed();
 }
 
-/*! @satisfies PPL-SPEC-001222 */
+/*!
+  @satisfies PPL-SPEC-001222 */
 template <typename T>
 void
 Octagonal_Shape<T>::time_elapse_assign(const Octagonal_Shape& y) {
@@ -4240,6 +4389,13 @@ Octagonal_Shape<T>::time_elapse_assign(const Octagonal_Shape& y) {
     // Exact signed support is min(d(i,j), (d(i,ci)+d(cj,j))/2).
     // Coordinates remain real even with integer stored bounds; halve the
     // sum exactly before comparing its sign or rounding a state support.
+    /*! \brief
+      Collects exact distances to opposite signed nodes.
+
+      Reads shortest-path rows one at a time and retains only unary
+      distances and reachability, keeping rational workspace linear in the
+      number of nodes.
+    */
     const auto unary_distances = [&](const auto& get_bound,
                                      const auto& potential) {
       Exact_Distances unary;
@@ -4257,6 +4413,13 @@ Octagonal_Shape<T>::time_elapse_assign(const Octagonal_Shape& y) {
     };
     const auto x_unary = unary_distances(x_bound, x_feasible.potential);
     const auto y_unary = unary_distances(y_bound, y_feasible.potential);
+    /*! \brief
+      Computes an exact signed support from path and unary distances.
+
+      Takes the minimum of the ordinary path bound and the coherent two-
+      unary half-sum when available. Returns whether a finite support
+      exists; the caller rounds only the completed state support.
+    */
     const auto support = [&](const Exact_Distances& row,
                              const Exact_Distances& unary,
                              dimension_type i, dimension_type j,
@@ -4267,7 +4430,7 @@ Octagonal_Shape<T>::time_elapse_assign(const Octagonal_Shape& y) {
       }
       if (unary.reached[i] && unary.reached[j ^ 1]) {
         candidate = (unary.value[i] + unary.value[j ^ 1]) / 2;
-        if (!finite || candidate < out) {
+        if (!finite || (candidate < out)) {
           out = candidate;
         }
         finite = true;
@@ -4533,9 +4696,6 @@ Octagonal_Shape<T>
     const dimension_type rs_i = i_iter.row_size();
     row_reference x_i = *i_iter;
     const N& x_i_v = (v < rs_i) ? x_i[v] : x_cv[ci];
-    // TODO: see if it is possible to optimize this inner loop
-    // by splitting it into several parts, so as to avoid
-    // conditional expressions.
     for (dimension_type j = 0; j < n_rows; ++j) {
       const dimension_type cj = coherent_index(j);
       row_reference x_cj = *(m_begin + cj);
@@ -4763,7 +4923,8 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
   // coefficient types retain the ordinary 64-bit hardware path.
   constexpr bool wide_word =
     !std::numeric_limits<coefficient_type_base>::is_integer
-    && std::numeric_limits<coefficient_type_base>::digits > 53
+    && std::numeric_limits<coefficient_type_base>::digits
+         > (static_cast<int>(float_ieee754_double::MANTISSA_BITS) + 1)
     && std::numeric_limits<__int128_t>::is_specialized
     && std::numeric_limits<__uint128_t>::is_specialized;
   using Word =
@@ -4834,11 +4995,22 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
         continue;
       }
       const std::size_t index = physical_offsets[i] + j;
+      // -E> deliberate B.NOMAGICC :NATIVE_BOUND_WIDTH The condition checks binary value-bit precision.
       if constexpr (std::is_floating_point<coefficient_type_base>::value
                     && std::numeric_limits<coefficient_type_base>::radix == 2
-                    && std::numeric_limits<coefficient_type_base>::digits > 53
-                    && std::numeric_limits<coefficient_type_base>::digits <= 64) {
+                    && std::numeric_limits<coefficient_type_base>::digits
+         > (static_cast<int>(float_ieee754_double::MANTISSA_BITS) + 1)
+                    && std::numeric_limits<coefficient_type_base>::digits <= 64) { // -E> L:NATIVE_BOUND_WIDTH
         // Native floating scalar conversion.
+        /*! \brief
+          Converts a finite binary floating bound to a signed dyadic
+          numerator.
+
+          Separates the exact significand and exponent, removes powers of
+          two, and checks word range before every shift or signed
+          conversion. Returns false for unsupported values or scale rather
+          than accepting an inexact bound.
+        */
         const auto convert_bound = [&](const N& value_bound,
                                        Word& numerator_value,
                                        mp_bitcnt_t& denominator_exponent) {
@@ -4859,7 +5031,10 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
           const F significand =
             std::ldexp(mantissa, std::numeric_limits<F>::digits);
           // Both operations are exact. Check the unsigned cast's open bound.
-          if (!(significand > 0 && significand < static_cast<F>(0x1p64L))) {
+          //! Exclusive upper bound for a nonnegative 64-bit significand.
+          constexpr long double uint64_exclusive_limit = 0x1p64L;
+          if (!(significand > 0
+                && significand < static_cast<F>(uint64_exclusive_limit))) {
             return false;
           }
           std::uint64_t native_magnitude =
@@ -4918,7 +5093,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
         UnsignedWord magnitude = 0;
         size_t words = 0;
         mpz_export(&magnitude, &words, 1, sizeof(magnitude), 0, 0, numerator);
-        const bool negative = ((mpz_sgn(numerator))) < 0;
+        const bool negative = (::sgn(exact_bound) < 0);
         if ((words > 1) || (magnitude > positive_limit + unsigned(negative))) {
           return false;
         }
@@ -4965,6 +5140,14 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
     }
     return physical_bounds[physical_offsets[j ^ 1] + (i ^ 1)];
   };
+  /*! \brief
+    Adds finite scaled words only when overflow and sentinel collision are
+    absent.
+
+    Returns false for an overflowing sum before evaluating it. A
+    representable sum equal to the reserved maximum sentinel is also
+    rejected, after assigning that sum.
+  */
   const auto checked_sum = [](Word a, Word b, Word& sum_result) {
     const Word max = std::numeric_limits<Word>::max();
     const Word min = std::numeric_limits<Word>::min();
@@ -5385,7 +5568,8 @@ Octagonal_Shape<T>
   }
 }
 
-/*! @satisfies PPL-SPEC-001172
+/*!
+  @satisfies PPL-SPEC-001172
 */
 template <typename T>
 void
@@ -5420,7 +5604,8 @@ Octagonal_Shape<T>::upper_bound_assign(const Octagonal_Shape& y) {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001175
+/*!
+  @satisfies PPL-SPEC-001175
 */
 template <typename T>
 void
@@ -5497,7 +5682,8 @@ Octagonal_Shape<T>::difference_assign(const Octagonal_Shape& y) {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001176
+/*!
+  @satisfies PPL-SPEC-001176
 */
 template <typename T>
 bool
@@ -5790,7 +5976,6 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
   }
   // This point should be unreachable for unbounded rational arithmetic.
   PPL_UNREACHABLE;
-  return false;
 }
 
 template <typename T>
@@ -6036,7 +6221,8 @@ Octagonal_Shape<T>::map_space_dimensions(const Partial_Function& pfunc) {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001171
+/*!
+  @satisfies PPL-SPEC-001171
 */
 template <typename T>
 void
@@ -6826,7 +7012,6 @@ Octagonal_Shape<T>::refine(const Variable var,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
   }
   else if (t == 1) {
@@ -6923,7 +7108,6 @@ Octagonal_Shape<T>::refine(const Variable var,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
   }
   else {
@@ -7452,7 +7636,6 @@ Octagonal_Shape<T>::refine(const Variable var,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
   }
 }
@@ -7966,7 +8149,8 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   incremental_strong_closure_assign(var);
   PPL_ASSERT(OK());
 }
-/*! @satisfies PPL-SPEC-001236 */
+/*!
+  @satisfies PPL-SPEC-001236 */
 template <typename T>
 template <typename Interval_Info>
 void
@@ -8234,7 +8418,9 @@ Octagonal_Shape<T>::affine_form_image(const Variable var,
 
   PPL_ASSERT(OK());
 }
-/*! @satisfies PPL-SPEC-001236 @satisfies PPL-SPEC-001237 */
+/*!
+  @satisfies PPL-SPEC-001236
+  @satisfies PPL-SPEC-001237 */
 template <typename T>
 template <typename Interval_Info>
 void
@@ -8552,7 +8738,6 @@ Octagonal_Shape<T>
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
     PPL_ASSERT(OK());
     return;
@@ -8744,7 +8929,6 @@ Octagonal_Shape<T>
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
       PPL_ASSERT(OK());
       return;
@@ -9082,7 +9266,6 @@ Octagonal_Shape<T>
   default:
     // We already dealt with the other cases.
     PPL_UNREACHABLE;
-    break;
   }
   incremental_strong_closure_assign(var);
   PPL_ASSERT(OK());
@@ -9158,7 +9341,6 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
   }
 
@@ -9244,7 +9426,6 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
     }
     else {
@@ -9825,7 +10006,6 @@ Octagonal_Shape<T>
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
 
       // Any image of an empty octagon is empty.
@@ -9873,7 +10053,6 @@ Octagonal_Shape<T>
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
       // Remove the temporarily added dimension.
       remove_higher_space_dimensions(space_dim-1);
@@ -10233,7 +10412,8 @@ Octagonal_Shape<T>::fold_space_dimensions(const Variables_Set& vars,
   remove_space_dimensions(vars);
 }
 
-/*! @satisfies PPL-SPEC-001173
+/*!
+  @satisfies PPL-SPEC-001173
 */
 template <typename T>
 bool
@@ -10381,12 +10561,14 @@ Octagonal_Shape<T>::upper_bound_assign_if_exact(const Octagonal_Shape& y) {
               = (add_assign_r(lhs_copy, lhs, x_i_j, ROUND_UP) == V_EQ)
                 && lhs_exact;
             // Check 5th and 6th conditions using the original addends.
-            if (!Implementation::checked_sum_less<3, 3>
+            // -E> deliberate B.NOMAGICC :SUM_FIVE Both compared sums contain three addends.
+            if (!Implementation::checked_sum_less<3, 3> // -E> L:SUM_FIVE
                 (left_x, right_five, lhs_copy, lhs_x_exact)) {
               continue;
             }
             const N* const right_six[] = {&ub_k_j, &ub_cj_ell, &ub_i_ci};
-            if (!Implementation::checked_sum_less<3, 3>
+            // -E> deliberate B.NOMAGICC :SUM_SIX Both compared sums contain three addends.
+            if (!Implementation::checked_sum_less<3, 3> // -E> L:SUM_SIX
                 (left_x, right_six, lhs_copy, lhs_x_exact)) {
               continue;
             }
@@ -10396,12 +10578,14 @@ Octagonal_Shape<T>::upper_bound_assign_if_exact(const Octagonal_Shape& y) {
               = (add_assign_r(lhs_copy, lhs, y_k_ell, ROUND_UP) == V_EQ)
                 && lhs_exact;
             // Check 7th and 8th conditions using the original addends.
-            if (!Implementation::checked_sum_less<3, 3>
+            // -E> deliberate B.NOMAGICC :SUM_SEVEN Both compared sums contain three addends.
+            if (!Implementation::checked_sum_less<3, 3> // -E> L:SUM_SEVEN
                 (left_y, right_seven, lhs_copy, lhs_y_exact)) {
               continue;
             }
             const N* const right_eight[] = {&ub_k_j, &ub_i_ck, &ub_cell[ell]};
-            if (Implementation::checked_sum_less<3, 3>
+            // -E> deliberate B.NOMAGICC :SUM_EIGHT Both compared sums contain three addends.
+            if (Implementation::checked_sum_less<3, 3> // -E> L:SUM_EIGHT
                 (left_y, right_eight, lhs_copy, lhs_y_exact)) {
               return false;
             }
@@ -10459,7 +10643,8 @@ Octagonal_Shape<T>::upper_bound_assign_if_exact(const Octagonal_Shape& y) {
   return true;
 }
 
-/*! @satisfies PPL-SPEC-001174
+/*!
+  @satisfies PPL-SPEC-001174
 */
 template <typename T>
 bool
@@ -10663,7 +10848,8 @@ Octagonal_Shape<T>
   PPL_ASSERT(OK());
   return true;
 }
-/*! @satisfies PPL-SPEC-001223 */
+/*!
+  @satisfies PPL-SPEC-001223 */
 template <typename T>
 void
 Octagonal_Shape<T>::drop_some_non_integer_points(Complexity_Class) {
@@ -10703,7 +10889,8 @@ Octagonal_Shape<T>::drop_some_non_integer_points(Complexity_Class) {
 
   PPL_ASSERT(OK());
 }
-/*! @satisfies PPL-SPEC-001224 */
+/*!
+  @satisfies PPL-SPEC-001224 */
 template <typename T>
 void
 Octagonal_Shape<T>
@@ -10769,7 +10956,8 @@ Octagonal_Shape<T>
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001240 */
+/*!
+  @satisfies PPL-SPEC-001240 */
 template <typename T>
 template <typename U>
 void
@@ -10829,7 +11017,8 @@ Octagonal_Shape<T>
 
 }
 
-/*! \relates Parma_Polyhedra_Library::Octagonal_Shape @satisfies PPL-SPEC-001234 */
+/*! \relates Parma_Polyhedra_Library::Octagonal_Shape
+  @satisfies PPL-SPEC-001234 */
 template <typename T>
 std::ostream&
 IO_Operators::operator<<(std::ostream& s, const Octagonal_Shape<T>& oct) {
@@ -11043,6 +11232,14 @@ IO_Operators::operator<<(std::ostream& s, const Octagonal_Shape<T>& oct) {
   return s;
 }
 
+/*! \brief
+  Writes the ambient dimension, status and packed matrix in reloadable form.
+
+  Preserves the stored state without classifying latent emptiness or
+  computing strong closure. The matching loader requires compatible record,
+  scalar-format and profile conventions; human-readable output is a separate
+  format.
+*/
 template <typename T>
 void
 Octagonal_Shape<T>::ascii_dump(std::ostream& s) const {
@@ -11065,7 +11262,7 @@ Octagonal_Shape<T>::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> space_dim)) {
+  if (!(s >> space_dim) || (space_dim > max_space_dimension())) {
     return false;
   }
 

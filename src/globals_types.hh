@@ -27,6 +27,15 @@ typedef size_t dimension_type;
 /*! \ingroup PPL_CXX_interface */
 typedef size_t memory_size_type;
 
+/*! \ingroup PPL_CXX_interface
+  \brief
+  Default limit on the alternatives considered by collective wrapping.
+
+  Exceeding this precision budget selects the full-range fallback.
+  Domains that ignore the wrapping precision parameters may ignore it.
+*/
+inline constexpr unsigned default_wrap_complexity_threshold = 16U;
+
 //! Kinds of degenerate abstract elements.
 /*! \ingroup PPL_CXX_interface */
 enum Degenerate_Element {

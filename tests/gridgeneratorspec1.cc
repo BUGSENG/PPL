@@ -1025,6 +1025,110 @@ stored_identity_retains_the_grid_kind() {
   return true;
 }
 
+
+std::string numeric_reload_record(Representation storage, long constant,
+                                  const std::vector<int>& coefficients) {
+  Linear_Expression expression(storage);
+  expression.set_space_dimension(coefficients.size());
+  expression.set_inhomogeneous_term(constant);
+  for (unsigned i = 0; i < coefficients.size(); ++i)
+    expression.set_coefficient(Variable(i), coefficients[i]);
+  std::ostringstream out;
+  expression.ascii_dump(out);
+  return out.str();
+}
+
+/*! @verifies PPL-SPEC-000233 */
+bool grid_reload_rejects_invalid_numeric_fields() {
+  const Variable x(0);
+  for (Representation source : {DENSE, SPARSE})
+    for (Representation target : {DENSE, SPARSE}) {
+      const Grid_Generator original = grid_point(x, 2, source);
+      std::ostringstream valid;
+      original.ascii_dump(valid);
+      const std::vector<std::string> bad = {
+        numeric_reload_record(source, 0, {0, 0}) + " Q\n",
+        numeric_reload_record(source, 0, {1, -1}) + " Q\n",
+        numeric_reload_record(source, -1, {1, 0}) + " P\n",
+        numeric_reload_record(source, 1, {1, 2}) + " P\n",
+        numeric_reload_record(source, 0, {}) + " Q\n",
+        numeric_reload_record(source, 1, {1, 0}) + " L\n"};
+      for (const auto& record : bad) {
+        Grid_Generator value(target);
+        std::istringstream invalid(record);
+        if (value.ascii_load(invalid)) return false;
+        std::istringstream replacement(valid.str() + " END");
+        std::string suffix;
+        if (!value.ascii_load(replacement) || !value.OK()
+            || value.representation() != target
+            || !value.is_equivalent_to(original)
+            || !(replacement >> suffix) || suffix != "END") return false;
+      }
+      const Grid_Generator zero = parameter(source);
+      Grid_Generator restored(target);
+      std::ostringstream output;
+      zero.ascii_dump(output);
+      std::istringstream input(output.str());
+      if (!restored.ascii_load(input) || !restored.OK()
+          || !restored.is_equivalent_to(zero)) return false;
+    }
+  return true;
+}
+
+
+/*! @verifies PPL-SPEC-000240 */
+bool
+grid_generator_system_reload_checks_dimension_limits() {
+  const dimension_type maximum = Grid_Generator_System::max_space_dimension();
+  if (maximum >= not_a_dimension()) {
+    return false;
+  }
+  for (Representation source : {DENSE, SPARSE}) {
+    const Grid_Generator_System empty(source);
+    std::ostringstream header;
+    empty.ascii_dump(header);
+    const std::string framed = header.str();
+    const auto first = framed.find(" x ") + 3;
+    const auto last = framed.find_first_not_of("0123456789", first);
+    Grid_Generator_System original(source);
+    original.insert(grid_point(Variable(0), 1, source));
+    std::ostringstream valid;
+    original.ascii_dump(valid);
+    for (Representation target : {DENSE, SPARSE}) {
+      for (dimension_type dimension : {dimension_type(0), dimension_type(1),
+                                      dimension_type(3), maximum, maximum + 1,
+                                      not_a_dimension()}) {
+        std::string record = framed;
+        record.replace(first, last - first, std::to_string(dimension));
+        Grid_Generator_System value(target);
+        std::istringstream input(record + " END");
+        const bool loaded = value.ascii_load(input);
+        if (loaded != (dimension <= maximum)) {
+          return false;
+        }
+        std::string suffix;
+        if (loaded && (!value.OK() || value.space_dimension() != dimension
+                       || value.representation() != source
+                       || !(input >> suffix) || suffix != "END")) {
+          return false;
+        }
+        std::istringstream replacement(valid.str() + " END");
+        if (!value.ascii_load(replacement) || !value.OK()
+            || value.representation() != source
+            || !(replacement >> suffix) || suffix != "END") {
+          return false;
+        }
+        std::ostringstream restored;
+        value.ascii_dump(restored);
+        if (restored.str() != valid.str()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1041,4 +1145,6 @@ DO_TEST(grid_reload_rejects_kind_field_mismatches);
 DO_TEST(grid_removed_coordinates_preserve_line_equivalence);
 DO_TEST(grid_system_counts_and_sorted_claim_rejection);
 DO_TEST(stored_identity_retains_the_grid_kind);
+  DO_TEST(grid_reload_rejects_invalid_numeric_fields);
+DO_TEST(grid_generator_system_reload_checks_dimension_limits);
 END_MAIN

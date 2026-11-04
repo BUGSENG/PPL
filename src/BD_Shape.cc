@@ -39,7 +39,7 @@ PPL::BD_Shape_Helpers::extract_bounded_difference(const Constraint& c,
 
   c_first_var = c.expression().first_nonzero(dimension_type{1}, space_dim + 1);
   if (c_first_var == (space_dim + 1)) {
-    // All the inhomogeneous coefficients are zero.
+    // All homogeneous coefficients are zero.
     return true;
   }
 
@@ -47,7 +47,7 @@ PPL::BD_Shape_Helpers::extract_bounded_difference(const Constraint& c,
 
   c_second_var = c.expression().first_nonzero(c_first_var + 1, space_dim + 1);
   if (c_second_var == (space_dim + 1)) {
-    // c_first_var is the only inhomogeneous coefficient different from zero.
+    // c_first_var is the only homogeneous coefficient different from zero.
     c_coeff = -c.expression().get(Variable(c_first_var - 1));
 
     c_second_var = 0;

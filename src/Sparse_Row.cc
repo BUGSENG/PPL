@@ -27,10 +27,20 @@ namespace PPL = Parma_Polyhedra_Library;
 
 namespace {
 
-/*! @satisfies PPL-SPEC-000284 */
+/*! \brief Enumerates nonzero coefficients of a borrowed dense prefix.
+
+  The source must remain live and unchanged while the bulk tree constructor
+  consumes the previously counted nonzero entries. idx == sz is the end;
+  dereference and index() require idx < sz.
+
+  @satisfies PPL-SPEC-000284
+*/
 class Sparse_Row_from_Dense_Row_helper_iterator {
 public:
-  /*! @satisfies PPL-SPEC-000284 */
+  /*! \brief Binds r and selects the first nonzero slot below size.
+
+    @satisfies PPL-SPEC-000284
+  */
   Sparse_Row_from_Dense_Row_helper_iterator(const PPL::Dense_Row& r,
                                             PPL::dimension_type size)
     : row(r), sz(size), idx(0) {
@@ -39,7 +49,10 @@ public:
     }
   }
 
-  /*! @satisfies PPL-SPEC-000284 */
+  /*! \brief Advances to the next nonzero slot or the prefix end.
+
+    @satisfies PPL-SPEC-000284
+  */
   Sparse_Row_from_Dense_Row_helper_iterator& operator++() & {
     PPL_ASSERT(idx < sz);
     ++idx;
@@ -49,14 +62,16 @@ public:
     return *this;
   }
 
-  /*! @satisfies PPL-SPEC-000284 */
+  /*!
+    @satisfies PPL-SPEC-000284 */
   PPL::Coefficient_traits::const_reference
   operator*() const {
     PPL_ASSERT(idx < sz);
     return row[idx];
   }
 
-  /*! @satisfies PPL-SPEC-000284 */
+  /*!
+    @satisfies PPL-SPEC-000284 */
   PPL::dimension_type
   index() const {
     PPL_ASSERT(idx < sz);
@@ -69,8 +84,12 @@ private:
   PPL::dimension_type idx;
 };
 
-/*! @satisfies PPL-SPEC-000284 */
-// Returns the number of nonzero elements in row.
+/*! \brief Counts nonzero coefficients in row[0,sz).
+
+  sz must not exceed row.size(); the result sizes the bulk tree input.
+
+  @satisfies PPL-SPEC-000284
+*/
 PPL::dimension_type
 Sparse_Row_from_Dense_Row_helper_function(const PPL::Dense_Row& row,
                                           PPL::dimension_type sz) {
@@ -252,10 +271,21 @@ PPL::Sparse_Row::normalize() {
 
 namespace {
 
-/*! @satisfies PPL-SPEC-000298 */
+/*! \brief Merges two stored supports into scaled coefficient sums.
+
+  Both rows and the independent scalars must remain live and unchanged.
+  The current key is the least unconsumed key of either input; from_i and
+  from_j record which cursors contributed, so increment consumes each key
+  once. Zero sums remain in this construction stream and are removed from
+  the completed tree. The consumer must know the union's entry count:
+  dereference and index() are unavailable after both inputs are exhausted.
+
+  @satisfies PPL-SPEC-000298
+*/
 class sparse_row_linear_combine_helper_iterator {
 public:
-  /*! @satisfies PPL-SPEC-000298 */
+  /*!
+    @satisfies PPL-SPEC-000298 */
   sparse_row_linear_combine_helper_iterator(
     const PPL::Sparse_Row& x, const PPL::Sparse_Row& y,
     PPL::Coefficient_traits::const_reference coeff1_1,
@@ -268,7 +298,10 @@ public:
     update_current_data();
   }
 
-  /*! @satisfies PPL-SPEC-000298 */
+  /*! \brief Consumes the contributing keys and prepares their successor.
+
+    @satisfies PPL-SPEC-000298
+  */
   void operator++() {
     if (from_i) {
       ++i;
@@ -279,18 +312,23 @@ public:
     update_current_data();
   }
 
-  /*! @satisfies PPL-SPEC-000298 */
+  /*!
+    @satisfies PPL-SPEC-000298 */
   PPL::Coefficient_traits::const_reference operator*() & {
     return current_value;
   }
 
-  /*! @satisfies PPL-SPEC-000298 */
+  /*!
+    @satisfies PPL-SPEC-000298 */
   PPL::dimension_type index() {
     return current_index;
   }
 
 private:
-  /*! @satisfies PPL-SPEC-000298 */
+  /*! \brief Selects the least pending key and caches its scaled sum.
+
+    @satisfies PPL-SPEC-000298
+  */
   void update_current_data() {
     if (i == i_end) {
       if (j == j_end) {
@@ -428,7 +466,13 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
   // This condition is arbitrary. Changing it affects performance but not
   // correctness. The values have been tuned using some ppl_lpsol benchmarks
   // on 2 October 2010.
-  if ((counter == 0) || (counter < ((7 * size()) / 64))) {
+  //! Numerator of the benchmark-derived direct-insertion threshold.
+  constexpr dimension_type direct_insertion_ratio_numerator = 7;
+  //! Denominator of the direct-insertion threshold.
+  constexpr dimension_type direct_insertion_ratio_denominator = 64;
+  if ((counter == 0)
+      || (counter < ((direct_insertion_ratio_numerator * size())
+                    / direct_insertion_ratio_denominator))) {
     // Few insertions needed, do them directly.
     iterator i = begin();
     // This is a const reference to an internal iterator, that is kept valid.
@@ -710,8 +754,8 @@ PPL::Sparse_Row::ascii_dump(std::ostream& s) const {
 
 PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Sparse_Row)
 
-/*! \brief Reloads sparse entries whose keys lie within the declared extent.
-    @satisfies PPL-SPEC-000302
+/*!
+  @satisfies PPL-SPEC-000302
 */
 bool
 PPL::Sparse_Row::ascii_load(std::istream& s) {

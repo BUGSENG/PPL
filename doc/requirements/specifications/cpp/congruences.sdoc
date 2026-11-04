@@ -790,6 +790,9 @@ Expression syntax and modulus both need validation before a loaded object can be
 <<<
 VERIFICATION_CRITERIA: >>>
 Round-trip equality/proper, constant, gapped and trailing-zero forms across storage choices. Check exact coefficient/modulus preservation, rational meaning and trailing input; reject malformed/truncated expressions, negative modulus and invalid counts, and replace destinations after failures. Reject invalid expression prefixes followed by otherwise valid modulus suffixes, checking that those suffixes remain unread.
+Reject representable negative moduli through false with assertions enabled
+or disabled. Replace failed targets completely across storage representations,
+retaining modulus-zero equality and trailing input.
 <<<
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
@@ -1253,6 +1256,9 @@ be accepted as a valid system. Trailing input shall remain available. Failure
 may modify a destination but shall leave it destructible and replaceable by a
 complete valid load. No rollback or cross-version format stability is promised.
 Allocation and configured numerical exceptions may propagate.
+The decoded header dimension shall not exceed ``max_space_dimension()``,
+including when the record contains no rows; ``not_a_dimension()`` shall be
+rejected as an unsupported extent.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
@@ -1266,6 +1272,10 @@ Reloading must retain the system's ambient coordinate context as well as its mod
 <<<
 VERIFICATION_CRITERIA: >>>
 Round-trip empty positive-dimension, equality/proper and duplicate/tautology-containing systems through initial destination storage choices. Check encoded representation, dimensions and independent rational truth; reject malformed/truncated headers and rows and incompatible row dimensions.
+Check zero, positive and maximum admitted header dimensions, maximum plus
+one and the reserved non-dimension, even for empty row sequences. Exercise
+both storage choices, preserved trailing input and complete valid replacement
+after rejection.
 <<<
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;

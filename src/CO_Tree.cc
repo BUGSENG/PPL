@@ -723,7 +723,7 @@ PPL::CO_Tree::structure_OK() const {
     return true;
   }
 
-  if (reserved_size < 3) {
+  if (reserved_size < minimum_capacity) {
     return false;
   }
   if (reserved_size != ((static_cast<dimension_type>(1) << max_depth) - 1)) {
@@ -744,18 +744,14 @@ PPL::CO_Tree::structure_OK() const {
 
   if (size_ == 0) {
 
-    // This const_cast could be removed by adding a const_tree_iterator,
-    // but it would add much code duplication without a real need.
-    tree_iterator itr(*const_cast<CO_Tree*>(this));
+    const_tree_iterator itr(*this);
     if (itr.index() != unused_index) {
       return false;
     }
 
   }
   else {
-    // This const_cast could be removed by adding a const_tree_iterator,
-    // but it would add much code duplication without a real need.
-    const tree_iterator itr(*const_cast<CO_Tree*>(this));
+    const const_tree_iterator itr(*this);
     const dimension_type real_size = count_used_in_subtree(itr);
     if (real_size != size_) {
       // There are \p real_size elements in the tree that are reachable by the
@@ -814,7 +810,7 @@ PPL::CO_Tree::OK() const {
 
   if (reserved_size > 0) {
     if (is_greater_than_ratio(size_, reserved_size, max_density_percent)
-        && (reserved_size != 3)) {
+        && (reserved_size != minimum_capacity)) {
       // Found too high density.
       return false;
     }
@@ -840,7 +836,7 @@ PPL::CO_Tree::integer_log2(dimension_type n) {
 }
 
 void
-PPL::CO_Tree::dump_subtree(tree_iterator itr) {
+PPL::CO_Tree::dump_subtree(const_tree_iterator itr) {
   if (!itr.is_leaf()) {
     itr.get_left_child();
     dump_subtree(itr);
@@ -863,7 +859,7 @@ PPL::CO_Tree::dump_subtree(tree_iterator itr) {
 void
 PPL::CO_Tree::rebuild_bigger_tree() {
   if (reserved_size == 0) {
-    init(dimension_type{3});
+    init(minimum_capacity);
     PPL_ASSERT(structure_OK());
     return;
   }
@@ -916,7 +912,7 @@ PPL::CO_Tree::rebalance(tree_iterator itr, const dimension_type key,
   // This check is needed because they can't be shrunk, so they may violate
   // the density thresholds, and this would prevent the following while from
   // working correctly.
-  if (reserved_size == 3) {
+  if (reserved_size == minimum_capacity) {
     PPL_ASSERT(OK());
     return tree_iterator(*this);
   }
@@ -939,7 +935,7 @@ PPL::CO_Tree::rebalance(tree_iterator itr, const dimension_type key,
   while (is_greater_than_ratio(subtree_size, subtree_reserved_size,
                                max_density_percent
                                + ((itr_depth_minus_1
-                                   * (100 - max_density_percent))
+                                   * (percentage_scale - max_density_percent))
                                   / (max_depth - 1)))
          || is_less_than_ratio(subtree_size, subtree_reserved_size,
                                min_density_percent
@@ -958,7 +954,7 @@ PPL::CO_Tree::rebalance(tree_iterator itr, const dimension_type key,
     else {
       itr.get_right_child();
     }
-    subtree_size += count_used_in_subtree(itr);
+    subtree_size += count_used_in_subtree(const_tree_iterator{itr});
     itr.get_parent();
     PPL_ASSERT(itr.index() != unused_index);
     ++subtree_size;
@@ -1145,7 +1141,7 @@ PPL::CO_Tree::redistribute_elements_in_subtree(const dimension_type root_index,
       PPL_ASSERT(stack_first_empty + 2
                  < stack + sizeof(stack)/sizeof(stack[0]));
 
-      const dimension_type offset = (top_i & -top_i) / 2;
+      const dimension_type offset = (top_i & (dimension_type{0} - top_i)) / 2;
       const dimension_type half = (top_n + 1) / 2;
 
       PPL_ASSERT(half > 0);
@@ -1191,25 +1187,26 @@ PPL::CO_Tree::move_data_from(CO_Tree& tree) {
   // sizeof_to_bits(sizeof(dimension_type)) is the maximum k such that 2^k-1 is a
   // dimension_type, so it is the maximum tree height.
   // For each node level, the stack may contain up to 4 elements: two elements
-  // with operation 0, one element with operation 2 and one element
-  // with operation 3. An additional element with operation 1 can be at the
+  // with operation PARENT, one element with operation RIGHT_CHILD and one element
+  // with operation VISIT. An additional element with operation LEFT_CHILD can be at the
   // top of the tree.
-  static PPL_TLS std::pair<dimension_type, signed char>
-    stack[5U * sizeof_to_bits(sizeof(dimension_type))];
+  static PPL_TLS std::pair<dimension_type, Traversal_Operation>
+    stack[(maximum_pending_frames_per_level + 1U)
+          * sizeof_to_bits(sizeof(dimension_type))];
 
   dimension_type stack_first_empty = 0;
 
   // A pair (n, operation) in the stack means:
   //
-  // * Go to the parent, if operation is 0.
+  // * Go to the parent, if operation is PARENT.
   // * Go to the left child, then visit the current tree (with size n), if
-  //   operation is 1.
+  //   operation is LEFT_CHILD.
   // * Go to the right child, then visit the current tree (with size n), if
-  //   operation is 2.
-  // * Visit the current tree (with size n), if operation is 3.
+  //   operation is RIGHT_CHILD.
+  // * Visit the current tree (with size n), if operation is VISIT.
 
   stack[0].first = tree.size_;
-  stack[0].second = 3;
+  stack[0].second = Traversal_Operation::VISIT;
   ++stack_first_empty;
 
   while (stack_first_empty != 0) {
@@ -1221,24 +1218,24 @@ PPL::CO_Tree::move_data_from(CO_Tree& tree) {
     //   top_operation = stack.top().second;
     // </CODE>
     const dimension_type top_n = stack[stack_first_empty - 1].first;
-    const signed char top_operation = stack[stack_first_empty - 1].second;
+    const Traversal_Operation top_operation = stack[stack_first_empty - 1].second;
 
     switch (top_operation) {
 
-    case 0:
+    case Traversal_Operation::PARENT:
       root.get_parent();
       --stack_first_empty;
       continue;
 
-    case 1:
+    case Traversal_Operation::LEFT_CHILD:
       root.get_left_child();
       break;
 
-    case 2:
+    case Traversal_Operation::RIGHT_CHILD:
       root.get_right_child();
       break;
 
-    case 3:
+    case Traversal_Operation::VISIT:
       break;
 
     default:
@@ -1270,15 +1267,15 @@ PPL::CO_Tree::move_data_from(CO_Tree& tree) {
         --stack_first_empty;
       }
       else {
-        PPL_ASSERT(stack_first_empty + 3 < sizeof(stack)/sizeof(stack[0]));
+        PPL_ASSERT(stack_first_empty + left_subtree_frame_offset < sizeof(stack)/sizeof(stack[0]));
 
         const dimension_type half = (top_n + 1) / 2;
-        stack[stack_first_empty - 1].second = 0;
-        stack[stack_first_empty    ] = std::make_pair(top_n - half, 2);
-        stack[stack_first_empty + 1] = std::make_pair(1, 3);
-        stack[stack_first_empty + 2].second = 0;
-        stack[stack_first_empty + 3] = std::make_pair(half - 1, 1);
-        stack_first_empty += 4;
+        stack[stack_first_empty - 1].second = Traversal_Operation::PARENT;
+        stack[stack_first_empty    ] = std::make_pair(top_n - half, Traversal_Operation::RIGHT_CHILD);
+        stack[stack_first_empty + 1] = std::make_pair(dimension_type{1}, Traversal_Operation::VISIT);
+        stack[stack_first_empty + 2].second = Traversal_Operation::PARENT;
+        stack[stack_first_empty + left_subtree_frame_offset] = std::make_pair(half - 1, Traversal_Operation::LEFT_CHILD);
+        stack_first_empty += new_frames_per_descent;
       }
     }
   }
@@ -1337,7 +1334,7 @@ PPL::CO_Tree::copy_data_from(const CO_Tree& tree) {
 }
 
 PPL::dimension_type
-PPL::CO_Tree::count_used_in_subtree(const tree_iterator itr) {
+PPL::CO_Tree::count_used_in_subtree(const const_tree_iterator itr) {
   dimension_type n = 0;
 
   const dimension_type k = itr.get_offset();
@@ -1442,14 +1439,15 @@ PPL::CO_Tree::iterator::OK() const {
 }
 
 /*! @satisfies PPL-SPEC-001629 */
+template <bool Const>
 bool
-PPL::CO_Tree::tree_iterator::OK() const {
+PPL::CO_Tree::basic_tree_iterator<Const>::OK() const {
   if ((i == 0) || (i > tree.reserved_size)) {
     return false;
   }
 
-  // This assumes two's complement encoding.
-  const dimension_type correct_offset = i & -i;
+  // Unsigned subtraction isolates the least significant set bit.
+  const dimension_type correct_offset = i & (dimension_type{0} - i);
 
   if (offset != correct_offset) {
     return false;
@@ -1459,8 +1457,9 @@ PPL::CO_Tree::tree_iterator::OK() const {
 }
 
 /*! @satisfies PPL-SPEC-001629 */
+template <bool Const>
 void
-PPL::CO_Tree::tree_iterator::go_down_searching_key(const dimension_type key) {
+PPL::CO_Tree::basic_tree_iterator<Const>::go_down_searching_key(const dimension_type key) {
   // *this points to a node, so the tree is not empty.
   PPL_ASSERT(!tree.empty());
   PPL_ASSERT(key != unused_index);
@@ -1485,3 +1484,9 @@ PPL::CO_Tree::tree_iterator::go_down_searching_key(const dimension_type key) {
     }
   }
 }
+
+
+template bool PPL::CO_Tree::basic_tree_iterator<false>::OK() const;
+template bool PPL::CO_Tree::basic_tree_iterator<true>::OK() const;
+template void PPL::CO_Tree::basic_tree_iterator<false>::go_down_searching_key(PPL::dimension_type key);
+template void PPL::CO_Tree::basic_tree_iterator<true>::go_down_searching_key(PPL::dimension_type key);

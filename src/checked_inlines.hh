@@ -249,8 +249,15 @@ PPL_SAFE_CONVERSION(mpq_class, double);
 
 template <typename Policy, typename Type>
 struct PPL_FUNCTION_CLASS(construct)<Policy, Policy, Type, Type> {
-  /*!
-      @satisfies PPL-SPEC-001636
+  /*! \brief
+    Copy-constructs same-policy storage and reports exact representation.
+
+    to must designate suitably aligned storage without a live Type object.
+    The source remains live and valid for copying. Construction may
+    propagate the selected type's exception; no result handler is
+    dispatched.
+
+    @satisfies PPL-SPEC-001636
   */
   static inline Result function(Type& to, const Type& from, Rounding_Dir) {
     new(&to) Type(from);
@@ -260,8 +267,15 @@ struct PPL_FUNCTION_CLASS(construct)<Policy, Policy, Type, Type> {
 
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 struct PPL_FUNCTION_CLASS(construct) {
-  /*!
-      @satisfies PPL-SPEC-001636
+  /*! \brief
+    Begins the destination lifetime before checked value assignment.
+
+    to must designate unconstructed To storage. Default-construct it, then
+    convert from using the supplied policies and rounding. The returned
+    Result describes assignment; a reported conversion failure does not undo
+    the completed default construction.
+
+    @satisfies PPL-SPEC-001636
   */
   static inline Result function(To& to, const From& from, Rounding_Dir dir) {
     new(&to) To();
@@ -269,9 +283,18 @@ struct PPL_FUNCTION_CLASS(construct) {
   }
 };
 
-/*! @satisfies PPL-SPEC-000849 Begins the native scalar lifetime before special-value assignment. */
+/*!
+  @satisfies PPL-SPEC-000849 Begins the native scalar lifetime before special-value assignment. */
 template <typename To_Policy, typename To>
 struct PPL_FUNCTION_CLASS(construct_special) {
+  /*! \brief
+    Begins the destination lifetime and assigns a policy-selected special
+    value.
+
+    to must designate unconstructed To storage. Default construction
+    precedes special-value assignment; r selects the requested value class,
+    and the policy determines whether its representation is supported.
+  */
   static inline Result function(To& to, Result_Class r, Rounding_Dir dir) {
     new(&to) To();
     return assign_special<To_Policy>(to, r, dir);
@@ -288,14 +311,26 @@ assign_exact(To& to, const From& from, Rounding_Dir) {
   return V_EQ;
 }
 
-/*! @satisfies PPL-SPEC-000850 Copies same-policy special representations independently. */
+/*!
+  @satisfies PPL-SPEC-000850 Copies same-policy special representations independently. */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline std::enable_if_t<std::is_same_v<To_Policy, From_Policy>, void>
 copy_generic(Type& to, const Type& from) {
   to = from;
 }
 
-/*! @satisfies PPL-SPEC-000836 Assigns native integer absolute value or its range outcome. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Assigns the magnitude using checked negation or direct conversion.
+
+  Finite input is selected by the calling specialization. Negative values
+  delegate to neg; nonnegative values delegate to assign. Preserve those
+  operations' range, rounding and result-relation behavior, including a
+  signed minimum whose positive magnitude may not fit.
+
+  @satisfies PPL-SPEC-000836
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 abs_generic(To& to, const From& from, Rounding_Dir dir) {
@@ -307,7 +342,19 @@ abs_generic(To& to, const From& from, Rounding_Dir dir) {
   }
 }
 
-/*! @satisfies PPL-SPEC-000841 Computes the native integer gcd or lcm. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Runs the Euclidean remainder recurrence without sign normalization.
+
+  Require finite integral inputs exactly representable in To and exact
+  representable remainder steps. Copy both inputs before writing to,
+  admitting output/source overlap under these prerequisites. The last
+  nonzero remainder may be negative; gcd_exact performs the final absolute-
+  value conversion.
+
+  @satisfies PPL-SPEC-000841
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From>
 inline void
@@ -327,7 +374,8 @@ gcd_exact_no_abs(To& to, const From& x, const From& y) {
   to = w_x;
 }
 
-/*! @satisfies PPL-SPEC-000841 Computes the native integer gcd or lcm. */
+/*!
+  @satisfies PPL-SPEC-000841 Computes the native integer gcd or lcm. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -336,7 +384,21 @@ gcd_exact(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   return abs<To_Policy, To_Policy>(to, to, dir);
 }
 
-/*! @satisfies PPL-SPEC-000843 Computes bounded native Bezout outputs with admitted intermediates. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Computes a nonnegative gcd and signed Bezout coefficients.
+
+  Require finite integral inputs, three independent outputs disjoint from
+  input storage, and representable conversions and recurrence intermediates.
+  The Euclidean coefficient pairs track the current gcd candidate and
+  remainder; restore the signs of the original operands at the end. The
+  zero/zero convention is gcd = 0, s = 0, t = 1. A failed magnitude or sign
+  conversion returns its Result without general rollback. Successful
+  coefficient choices need not be unique.
+
+  @satisfies PPL-SPEC-000843
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
           typename From1_Policy, typename From2_Policy,
           typename To1, typename To2, typename To3,
@@ -433,7 +495,19 @@ gcdext_exact(To1& to, To2& s, To3& t, const From1& x, const From2& y,
 #undef PPL_MATCH_GMP_GCDEXT
 }
 
-/*! @satisfies PPL-SPEC-000841 Computes the native integer gcd or lcm. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Computes a least common multiple after dividing out the gcd.
+
+  Zero in either input gives exact zero. Otherwise form nonnegative
+  magnitudes, divide one by their gcd exactly, then multiply with the
+  requested rounding. Dividing first avoids an unnecessary large product;
+  every conversion and evaluated intermediate must remain admitted by its
+  selected policy. Return the delegated range or arithmetic Result.
+
+  @satisfies PPL-SPEC-000841
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -462,7 +536,8 @@ lcm_gcd_exact(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   return mul<To_Policy, To_Policy, To_Policy>(to, to, a_y, dir);
 }
 
-/*! @satisfies PPL-SPEC-000575 Returns the exact scalar sign by comparison
+/*!
+  @satisfies PPL-SPEC-000575 Returns the exact scalar sign by comparison
     with mathematical zero. */
 template <typename Policy, typename Type>
 inline Result_Relation
@@ -489,9 +564,20 @@ struct Safe_Int_Comparison<
         : (!C_Integer<T2>::is_signed || (sizeof(T1) < sizeof(T2)) ||
            (sizeof(T1) < sizeof(int))))> {};
 
-/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
-    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
-    @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Tests strict scalar ordering for an admitted safe type pairing.
+
+  Use a common native floating type where both operands are floating. For
+  floating/GMP pairs, intercept NaN and infinity before GMP's finite-only
+  exact conversion. NaN is unordered; finite exact/native comparisons retain
+  their mathematical ordering.
+
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename T2>
 inline std::enable_if_t<(Safe_Int_Comparison<T1, T2>::value ||
                          Safe_Conversion<T1, T2>::value ||
@@ -526,9 +612,19 @@ lt(const T1& x, const T2& y) {
     return x < y;
   }
 }
-/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
-    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
-    @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Tests non-strict scalar ordering for an admitted safe type pairing.
+
+  Use a common floating type for two floating operands. Intercept floating
+  NaN and infinity before any GMP finite rational conversion. NaN does not
+  satisfy the ordering; finite values retain exact comparison semantics.
+
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename T2>
 inline std::enable_if_t<(Safe_Int_Comparison<T1, T2>::value ||
                          Safe_Conversion<T1, T2>::value ||
@@ -561,9 +657,20 @@ le(const T1& x, const T2& y) {
     return x <= y;
   }
 }
-/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
-    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
-    @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Tests scalar equality for an admitted safe type pairing.
+
+  Native NaN compares unequal. A nonfinite floating value cannot equal a
+  finite GMP integer or canonical rational, so reject it before GMP
+  conversion. Otherwise compare using the supported native or exact mixed
+  operation.
+
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename T2>
 inline std::enable_if_t<(Safe_Int_Comparison<T1, T2>::value ||
                          Safe_Conversion<T1, T2>::value ||
@@ -597,7 +704,8 @@ eq(const T1& x, const T2& y) {
   }
 }
 
-/*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
+/*!
+  @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename S, typename U>
 inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
                          C_Integer<U>::value && C_Integer<S>::is_signed),
@@ -606,7 +714,8 @@ lt(const S& x, const U& y) {
   return (x < 0) || (static_cast<typename C_Integer<S>::other_type>(x) < y);
 }
 
-/*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
+/*!
+  @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename U, typename S>
 inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
                          C_Integer<U>::value && C_Integer<S>::is_signed),
@@ -615,7 +724,8 @@ lt(const U& x, const S& y) {
   return (y >= 0) && (x < static_cast<typename C_Integer<S>::other_type>(y));
 }
 
-/*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
+/*!
+  @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename S, typename U>
 inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
                          C_Integer<U>::value && C_Integer<S>::is_signed),
@@ -624,7 +734,8 @@ le(const S& x, const U& y) {
   return (x < 0) || (static_cast<typename C_Integer<S>::other_type>(x) <= y);
 }
 
-/*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
+/*!
+  @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename U, typename S>
 inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
                          C_Integer<U>::value && C_Integer<S>::is_signed),
@@ -633,7 +744,8 @@ le(const U& x, const S& y) {
   return (y >= 0) && (x <= static_cast<typename C_Integer<S>::other_type>(y));
 }
 
-/*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
+/*!
+  @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename S, typename U>
 inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
                          C_Integer<U>::value && C_Integer<S>::is_signed),
@@ -642,7 +754,8 @@ eq(const S& x, const U& y) {
   return (x >= 0) && (static_cast<typename C_Integer<S>::other_type>(x) == y);
 }
 
-/*! @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
+/*!
+  @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename U, typename S>
 inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
                          C_Integer<U>::value && C_Integer<S>::is_signed),
@@ -651,7 +764,8 @@ eq(const U& x, const S& y) {
   return (y >= 0) && (x == static_cast<typename C_Integer<S>::other_type>(y));
 }
 
-/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
+/*!
+  @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
     @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
     @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
@@ -681,9 +795,21 @@ eq(const T1& x, const T2& y) {
   return (r == V_EQ) && (x == tmp);
 }
 
-/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
-    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
-    @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Tests strict ordering through an upward-converted comparison bound.
+
+  Convert y into a temporary of x's type with ROUND_UP. A positive
+  unrepresentable outcome lies above representable x; negative infinity and
+  NaN do not. For a representable upper bound, x < tmp is decisive only for
+  the returned equality/less-than relation classes. The conversion must
+  retain its requested comparison precision.
+
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename T2>
 inline std::enable_if_t<(!Safe_Conversion<T1, T2>::value &&
                          !Safe_Conversion<T2, T1>::value &&
@@ -707,7 +833,8 @@ lt(const T1& x, const T2& y) {
   }
 }
 
-/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
+/*!
+  @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
     @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
     @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
@@ -752,7 +879,6 @@ le(const T1& x, const T2& y) {
   case VR_LGE:
     // See comment above.
     PPL_UNREACHABLE;
-    return false;
   default:
     return false;
   }
@@ -794,9 +920,20 @@ eq_p(const Type1& x, const Type2& y) {
   return eq(x, y);
 }
 
-/*! @satisfies PPL-SPEC-000575 Preserves exact scalar mathematical ordering.
-    @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
-    @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Returns the scalar comparison relation, with NaN unordered.
+
+  Honor each operand policy's NaN classification first, returning VR_EMPTY
+  for an unordered pair. Otherwise use both strict orderings to select
+  VR_LT, VR_GT or VR_EQ. This is an arithmetic relation code, not an integer
+  three-way comparison.
+
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline Result_Relation
@@ -838,8 +975,21 @@ assign_nan(Type& to, Result r) {
   return r;
 }
 
-/*! @satisfies PPL-SPEC-000527 Converts the exact parsed rational into integral storage.
-    @satisfies PPL-SPEC-000528 Converts the exact parsed rational into native floating storage. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Parses an exact rational token before converting to destination storage.
+
+  Use pooled rational scratch so token precision is independent of
+  Coefficient and native floating width. Finite tokens delegate to checked
+  rational conversion; infinity and NaN outcomes delegate to policy-selected
+  special assignment. Return the numeric outcome without result-handler
+  dispatch. A consumed token is not restored if destination conversion
+  fails. Serialize shared scratch use in a non-thread-safe build.
+
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Policy, typename Type>
 inline Result
 input_generic(Type& to, std::istream& is, Rounding_Dir dir) {

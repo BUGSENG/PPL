@@ -73,6 +73,14 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
   DB_Row<N>& dbm_0 = dbm[0];
   PPL_DIRTY_TEMP(N, tmp);
 
+  // Amortize the sparse coefficient cache only for sufficiently large spaces.
+  //! First dimension using the sparse coefficient-pointer cache.
+  constexpr dimension_type minimum_coefficient_cache_dimension = 64;
+  const bool cache_coefficients
+    = std::is_lvalue_reference_v<Coefficient_traits::const_reference>
+      && space_dim >= minimum_coefficient_cache_dimension
+      && gs.representation() == SPARSE;
+  std::unique_ptr<const Coefficient*[]> coefficients;
   bool dbm_initialized = false;
   bool point_seen = false;
   // Going through all the points and closure points.
@@ -84,26 +92,39 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
       point_seen = true;
       FALLTHROUGH;
       // Fall through.
-    case Generator::CLOSURE_POINT:
+    case Generator::CLOSURE_POINT: {
+      const auto expression = g.expression();
+      if (cache_coefficients) {
+        if (!coefficients) {
+          coefficients.reset(new const Coefficient*[space_dim]);
+        }
+        // The immutable generator owns all borrowed coefficients.
+        for (dimension_type i = 0; i < space_dim; ++i) {
+          const Coefficient& c = expression.get(Variable(i));
+          coefficients[i] = &c;
+        }
+      }
+      const auto coefficient = [&](dimension_type i)
+        -> Coefficient_traits::const_reference {
+        return cache_coefficients ? *coefficients[i] : expression.get(Variable(i));
+      };
       if (!dbm_initialized) {
         // When handling the first (closure) point, we initialize the DBM.
         dbm_initialized = true;
         const Coefficient& d = g.divisor();
-        // TODO: Check if the following loop can be optimized used
-        // Generator::expr_type::const_iterator.
         for (dimension_type i = space_dim; i > 0; --i) {
-          const Coefficient& g_i = g.expression().get(Variable(i - 1));
+          const Coefficient& g_i = coefficient(i - 1);
           DB_Row<N>& dbm_i = dbm[i];
           for (dimension_type j = space_dim; j > 0; --j) {
             if (i != j) {
-              const Coefficient& g_j = g.expression().get(Variable(j - 1));
+              const Coefficient& g_j = coefficient(j - 1);
               div_round_up(dbm_i[j], g_j - g_i, d);
             }
           }
           div_round_up(dbm_i[0], -g_i, d);
         }
         for (dimension_type j = space_dim; j > 0; --j) {
-          const Coefficient& g_j = g.expression().get(Variable(j - 1));
+          const Coefficient& g_j = coefficient(j - 1);
           div_round_up(dbm_0[j], g_j, d);
         }
         // Note: no need to initialize the first element of the main diagonal.
@@ -112,14 +133,12 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
         // This is not the first point: the DBM already contains
         // valid values and we must compute maxima.
         const Coefficient& d = g.divisor();
-        // TODO: Check if the following loop can be optimized used
-        // Generator::expr_type::const_iterator.
         for (dimension_type i = space_dim; i > 0; --i) {
-          const Coefficient& g_i = g.expression().get(Variable(i - 1));
+          const Coefficient& g_i = coefficient(i - 1);
           DB_Row<N>& dbm_i = dbm[i];
           // The loop correctly handles the case when i == j.
           for (dimension_type j = space_dim; j > 0; --j) {
-            const Coefficient& g_j = g.expression().get(Variable(j - 1));
+            const Coefficient& g_j = coefficient(j - 1);
             div_round_up(tmp, g_j - g_i, d);
             max_assign(dbm_i[j], tmp);
           }
@@ -127,12 +146,13 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
           max_assign(dbm_i[0], tmp);
         }
         for (dimension_type j = space_dim; j > 0; --j) {
-          const Coefficient& g_j = g.expression().get(Variable(j - 1));
+          const Coefficient& g_j = coefficient(j - 1);
           div_round_up(tmp, g_j, d);
           max_assign(dbm_0[j], tmp);
         }
       }
       break;
+    }
     default:
       // Lines and rays temporarily ignored.
       break;
@@ -152,18 +172,24 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
     const Generator& g = *gs_i;
     switch (g.type()) {
     case Generator::LINE:
-      // TODO: Check if the following loop can be optimized used
-      // Generator::expr_type::const_iterator.
       for (dimension_type i = space_dim; i > 0; --i) {
         const Coefficient& g_i = g.expression().get(Variable(i - 1));
         DB_Row<N>& dbm_i = dbm[i];
-        // The loop correctly handles the case when i == j.
-        for (dimension_type j = space_dim; j > 0; --j) {
-          if (g_i != g.expression().get(Variable(j - 1))) {
+        if (g_i == 0) {
+          const auto expression = g.expression();
+          for (dimension_type j = expression.first_nonzero(1, space_dim + 1);
+               j <= space_dim;
+               j = expression.first_nonzero(j + 1, space_dim + 1)) {
             assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
           }
         }
-        if (g_i != 0) {
+        else {
+          // The loop correctly handles the case when i == j.
+          for (dimension_type j = space_dim; j > 0; --j) {
+            if (g_i != g.expression().get(Variable(j - 1))) {
+              assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+            }
+          }
           assign_r(dbm_i[0], PLUS_INFINITY, ROUND_NOT_NEEDED);
         }
       }
@@ -177,19 +203,29 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
       }
       break;
     case Generator::RAY:
-      // TODO: Check if the following loop can be optimized used
-      // Generator::expr_type::const_iterator.
       for (dimension_type i = space_dim; i > 0; --i) {
         const Coefficient& g_i = g.expression().get(Variable(i - 1));
         DB_Row<N>& dbm_i = dbm[i];
-        // The loop correctly handles the case when i == j.
-        for (dimension_type j = space_dim; j > 0; --j) {
-          if (g_i < g.expression().get(Variable(j - 1))) {
-            assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+        if (g_i == 0) {
+          const auto expression = g.expression();
+          for (dimension_type j = expression.first_nonzero(1, space_dim + 1);
+               j <= space_dim;
+               j = expression.first_nonzero(j + 1, space_dim + 1)) {
+            if (expression.get(j) > 0) {
+              assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+            }
           }
         }
-        if (g_i < 0) {
-          assign_r(dbm_i[0], PLUS_INFINITY, ROUND_NOT_NEEDED);
+        else {
+          // The loop correctly handles the case when i == j.
+          for (dimension_type j = space_dim; j > 0; --j) {
+            if (g_i < g.expression().get(Variable(j - 1))) {
+              assign_r(dbm_i[j], PLUS_INFINITY, ROUND_NOT_NEEDED);
+            }
+          }
+          if (g_i < 0) {
+            assign_r(dbm_i[0], PLUS_INFINITY, ROUND_NOT_NEEDED);
+          }
         }
       }
       {
@@ -334,7 +370,8 @@ BD_Shape<T>::BD_Shape(const Polyhedron& ph, const Complexity_Class complexity)
   refine_with_constraints(ph.constraints());
 }
 
-/*! @satisfies PPL-SPEC-001128 */
+/*!
+  @satisfies PPL-SPEC-001128 */
 template <typename T>
 void
 BD_Shape<T>::time_elapse_assign(const BD_Shape& y) {
@@ -374,7 +411,8 @@ BD_Shape<T>::time_elapse_assign(const BD_Shape& y) {
   }
   else {
     using namespace Implementation::Shape_Congruence_Queries;
-    Affine_Hull_Analysis x_analysis, y_analysis;
+    Affine_Hull_Analysis x_analysis;
+    Affine_Hull_Analysis y_analysis;
     if (!compute_feasible_potential(x_analysis)
         || !y.compute_feasible_potential(y_analysis)) {
       set_empty();
@@ -399,7 +437,7 @@ BD_Shape<T>::time_elapse_assign(const BD_Shape& y) {
         = exact_shortest_paths(n + 1, x_bound, x_potential, i,
                                weight, candidate);
       for (dimension_type j = 0; j <= n; ++j) {
-        if (i != j && rates.reached[j] && rates.value[j] <= 0
+        if ((i != j) && rates.reached[j] && (rates.value[j] <= 0)
             && states.reached[j]) {
           assign_r(result.dbm[i][j], states.value[j], ROUND_UP);
         }
@@ -454,6 +492,12 @@ BD_Shape<T>::compute_feasible_potential(Affine_Hull_Analysis& analysis) const {
     return true;
   }
   PPL_DIRTY_TEMP(N, bound);
+  /*! \brief
+    Certifies the candidate potential against every finite stored edge.
+
+    Upward rounding of a difference preserves its comparison with a
+    representable bound, so success proves exact feasibility.
+  */
   const auto is_feasible = [&]() {
     for (dimension_type i = 0; i < size; ++i) {
       for (dimension_type j = 0; j < size; ++j) {
@@ -2250,7 +2294,6 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
           return Poly_Con_Relation::strictly_intersects();
         }
         PPL_UNREACHABLE;
-        break;
       case 0:
         if (min_numer == 0) {
           if (c.is_strict_inequality()) {
@@ -2327,8 +2370,8 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
       // `*this' is in the following form:
       // `-y <= v - u'.
       // In this case `*this' is disjoint from `c' if
-      // `-y > d' (`-y >= d' if c is a strict equality), i.e. if
-      // `y < d1' (`y <= d1' if c is a strict equality).
+      // `-y > d' (`-y >= d' if c is a strict inequality), i.e. if
+      // `y < d1' (`y <= d1' if c is a strict inequality).
       PPL_DIRTY_TEMP_COEFFICIENT(numer);
       PPL_DIRTY_TEMP_COEFFICIENT(denom);
       numer_denom(y, numer, denom);
@@ -2371,8 +2414,8 @@ BD_Shape<T>::relation_with(const Constraint& c) const {
       }
     }
     // `*this' is disjoint from `c' when
-    // `-y > d' (`-y >= d' if c is a strict equality), i.e. if
-    // `y < d1' (`y <= d1' if c is a strict equality).
+    // `-y > d' (`-y >= d' if c is a strict inequality), i.e. if
+    // `y < d1' (`y <= d1' if c is a strict inequality).
     if (q_y < d1) {
       return Poly_Con_Relation::is_disjoint();
     }
@@ -2885,7 +2928,8 @@ BD_Shape<T>::upper_bound_assign(const BD_Shape& y) {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001098 Certifies the set-theoretic union before replacing the receiver.
+/*!
+  @satisfies PPL-SPEC-001098 Certifies the set-theoretic union before replacing the receiver.
     @satisfies PPL-SPEC-001099 Certifies integer-point union with the integral specialization. */
 template <typename T>
 template <bool integer_upper_bound>
@@ -2978,8 +3022,9 @@ BD_Shape<T>::BHZ09_upper_bound_assign_if_exact(const BD_Shape& y) {
                 const N& ub_i_ell = (i == ell) ? temp_zero : ub_i[ell];
                 const N* const left[] = {&x_i_j, &y_k_ell, &temp_one};
                 const N* const right[] = {&ub_i_ell, &ub_k_j};
+                // -E> deliberate B.NOMAGICC :BD_SUM_ARITIES The template arguments count the addends.
                 if (Implementation
-                    ::checked_sum_less<integer_upper_bound ? 3 : 2, 2>
+                    ::checked_sum_less<integer_upper_bound ? 3 : 2, 2> // -E> L:BD_SUM_ARITIES
                       (left, right)) {
                   return false;
                 }
@@ -3371,7 +3416,6 @@ BD_Shape<T>::simplify_using_context_assign(const BD_Shape& y) {
   }
   // This point should be unreachable.
   PPL_UNREACHABLE;
-  return false;
 }
 
 template <typename T>
@@ -3752,7 +3796,8 @@ BD_Shape<T>::CC76_extrapolation_assign(const BD_Shape& y,
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001123 Selects normalized bounded-difference limits for semantic extrapolation.
+/*!
+  @satisfies PPL-SPEC-001123 Selects normalized bounded-difference limits for semantic extrapolation.
     @satisfies PPL-SPEC-001125 Selects normalized bounded-difference limits for threshold extrapolation. */
 template <typename T>
 void
@@ -3868,7 +3913,8 @@ BD_Shape<T>::limited_CC76_extrapolation_assign(const BD_Shape& y,
   intersection_assign(limiting_shape);
 }
 
-/*! @satisfies PPL-SPEC-001126 */
+/*!
+  @satisfies PPL-SPEC-001126 */
 template <typename T>
 void
 BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
@@ -3877,7 +3923,7 @@ BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
     throw_dimension_incompatible("H79_widening_assign(y)", y);
   }
   PPL_EXPECT_HEAVY(copy_contains(*this, y));
-  if (n == 0 || marked_empty() || y.marked_empty() || this == &y) {
+  if ((n == 0) || marked_empty() || y.marked_empty() || (this == &y)) {
     return;
   }
 
@@ -3895,22 +3941,23 @@ BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
     for (dimension_type i = 0; i <= n; ++i) {
       for (dimension_type j = 0; j <= n; ++j) {
         const N& bound = dbm[i][j];
-        if (is_plus_infinity(bound) || bound != y.dbm[i][j]) {
+        if (is_plus_infinity(bound) || (bound != y.dbm[i][j])) {
           continue;
         }
-        const dimension_type li = leaders[i], lj = leaders[j];
+        const dimension_type li = leaders[i];
+        const dimension_type lj = leaders[j];
         // H79 matches a current constraint's saturation face to a facet
         // or equality of the previous set. Equal zero-cycle classes give
         // an equality; between classes, reduction identifies the facets.
         // Use the leaders' facet, not the particular chosen basis edge:
         // affine-dimension changes can make several current constraints
         // match the same previous face, and all of them must survive.
-        if (li == lj || !y.redundancy_dbm[li][lj]) {
+        if ((li == lj) || !y.redundancy_dbm[li][lj]) {
           assign_r(result.dbm[i][j], bound, ROUND_NOT_NEEDED);
         }
       }
     }
-    if (tp != nullptr && *tp > 0) {
+    if ((tp != nullptr) && (*tp > 0)) {
       // The token decision concerns the exact widening before any outward
       // profile conversion or subsequent limiting intersection.
       if (!contains(result)) {
@@ -3924,8 +3971,9 @@ BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
   else {
     // Rounded closure and reduction do not supply exact support faces.
     // Embed native bounds losslessly and convert only the final result.
-    const bool delayed = tp != nullptr && *tp > 0;
-    BD_Shape<mpq_class> exact(*this), previous(y);
+    const bool delayed = (tp != nullptr) && (*tp > 0);
+    BD_Shape<mpq_class> exact(*this);
+    BD_Shape<mpq_class> previous(y);
     exact.H79_widening_assign(previous, tp);
     if (!delayed) {
       BD_Shape result(exact);
@@ -3935,7 +3983,8 @@ BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001127 */
+/*!
+  @satisfies PPL-SPEC-001127 */
 template <typename T>
 void
 BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
@@ -3953,7 +4002,7 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
     throw_invalid_argument("limited_H79_extrapolation_assign(y, cs)",
                            "cs has strict inequalities");
   }
-  if (cs.empty() || (tp != nullptr && *tp > 0)) {
+  if (cs.empty() || ((tp != nullptr) && (*tp > 0))) {
     // A delayed widening leaves X unchanged. Every selected limit contains
     // X, so limiting cannot change it either. Decide the token before any
     // limiting intersection, even if that intersection would recover X.
@@ -3961,17 +4010,19 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
     return;
   }
   PPL_EXPECT_HEAVY(copy_contains(*this, y));
-  if (n == 0 || marked_empty() || y.marked_empty() || this == &y) {
+  if ((n == 0) || marked_empty() || y.marked_empty() || (this == &y)) {
     return;
   }
 
   // Keep the entire intermediate result exact: rounding a native limit
   // before intersecting it with another limit can lose a difference bound.
-  BD_Shape<mpq_class> exact(*this), previous(y);
+  BD_Shape<mpq_class> exact(*this);
+  BD_Shape<mpq_class> previous(y);
   if (exact.is_empty() || previous.is_empty()) {
     return;
   }
-  Constraint_System native_limits, general_limits;
+  Constraint_System native_limits;
+  Constraint_System general_limits;
   {
     // General implication queries share one simplex basis. Native rows use
     // the exact graph directly and never construct a linear program.
@@ -3980,7 +4031,9 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
     PPL_DIRTY_TEMP_COEFFICIENT(numer);
     PPL_DIRTY_TEMP_COEFFICIENT(denom);
     for (const Constraint& c : cs) {
-      dimension_type num_vars = 0, i = 0, j = 0;
+      dimension_type num_vars = 0;
+      dimension_type i = 0;
+      dimension_type j = 0;
       if (BD_Shape_Helpers::extract_bounded_difference(c, num_vars, i, j,
                                                      coefficient)) {
         if (exact.relation_with(c).implies(Poly_Con_Relation::is_included())) {
@@ -4003,7 +4056,7 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
           if (sign == 0) {
             continue;
           }
-          const auto& endpoint = sign > 0 ? exact.dbm[v + 1][0]
+          const auto& endpoint = (sign > 0) ? exact.dbm[v + 1][0]
                                           : exact.dbm[0][v + 1];
           if (is_plus_infinity(endpoint)) {
             finite = false;
@@ -4018,7 +4071,7 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
             lower += term * bound;
           }
         }
-        if (finite && sgn(lower) >= 0) {
+        if (finite && (sgn(lower) >= 0)) {
           general_limits.insert(c);
           continue;
         }
@@ -4549,7 +4602,6 @@ BD_Shape<T>::refine(const Variable var,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
     return;
   }
@@ -4582,7 +4634,6 @@ BD_Shape<T>::refine(const Variable var,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
     return;
   }
@@ -4923,7 +4974,6 @@ BD_Shape<T>::refine(const Variable var,
   default:
     // We already dealt with the other cases.
     PPL_UNREACHABLE;
-    break;
   }
 
   PPL_ASSERT(OK());
@@ -5581,7 +5631,7 @@ void BD_Shape<T>
 ::two_variables_affine_form_image(const dimension_type& var_id,
            const Linear_Form< Interval<T, Interval_Info> >& lf,
                              const dimension_type& space_dim) {
-  // Shortest-path closure is maintained, but not reduction.
+  // Updating target differences invalidates closure and reduction.
   if (marked_shortest_path_reduced()) {
     reset_shortest_path_reduced();
   }
@@ -6836,7 +6886,6 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
     PPL_ASSERT(OK());
     return;
@@ -6964,7 +7013,6 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
       PPL_ASSERT(OK());
       return;
@@ -7178,7 +7226,6 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
   default:
     // We already dealt with the other cases.
     PPL_UNREACHABLE;
-    break;
   }
   PPL_ASSERT(OK());
 }
@@ -7258,7 +7305,6 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
     default:
       // We already dealt with the other cases.
       PPL_UNREACHABLE;
-      break;
     }
   }
   else if (t_lhs == 1) {
@@ -7341,7 +7387,6 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
     }
     else {
@@ -7561,7 +7606,6 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
 
       // If the shrunk BD_Shape is empty, its preimage is empty too; ...
@@ -7607,7 +7651,6 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
       default:
         // We already dealt with the other cases.
         PPL_UNREACHABLE;
-        break;
       }
       // Remove the temporarily added dimension.
       remove_higher_space_dimensions(bds_space_dim);
@@ -7887,6 +7930,15 @@ BD_Shape<T>::compute_rounded_redundancy(
 
   // Run the same exact graph algorithm with either certified scaled int64
   // coefficients or unrestricted rationals. Both use linear workspace.
+  /*! \brief
+    Selects indispensable quotient edges using exact nonnegative reduced
+    costs.
+
+    For each equality component, finds its lightest direct edges and
+    searches for alternate paths. The direct-cost ceiling bounds useful
+    distances; a later zero-cost witness can still establish redundancy for
+    an already settled target.
+  */
   const auto reduce_sources = [&](const auto& working_potential,
                                   const auto& read_weight) {
     typedef typename std::decay<decltype(working_potential)>::type Potential;
@@ -8002,13 +8054,22 @@ BD_Shape<T>::compute_rounded_redundancy(
   };
   // Binary native bounds admit a common exact dyadic scale. Certify a
   // small enough range before changing any cross-component mask bit.
+  // -E> deliberate B.NOMAGICC :NATIVE_SIGNED_WIDTH Signed integer bounds must have fewer than 64 value bits.
   if constexpr ((std::is_floating_point<coefficient_type_base>::value
                  && std::numeric_limits<coefficient_type_base>::radix == 2)
                 || (std::numeric_limits<coefficient_type_base>::is_integer
                     && std::numeric_limits<coefficient_type_base>::is_bounded
                     && std::numeric_limits<coefficient_type_base>::is_signed
                     && std::numeric_limits<coefficient_type_base>::digits
-                         <= 63)) {
+                         < 64)) { // -E> L:NATIVE_SIGNED_WIDTH
+    /*! \brief
+      Tries an exact common dyadic scale with certified int64 range.
+
+      Changes cross-component mask bits only after every bound and potential
+      fits the chosen scale. The stated reduced-cost and distance ceiling
+      bounds then cover all intermediate additions. Returns false for
+      rational fallback when certification fails.
+    */
     const bool scaled_done = [&]() {
       int shift = 0;
       if constexpr (std::is_floating_point<coefficient_type_base>::value) {
@@ -8047,7 +8108,11 @@ BD_Shape<T>::compute_rounded_redundancy(
           return false;
         }
       }
-      const int64_t limit = INT64_C(1) << 60;
+      // Inputs below 2^60 leave room for reduced costs and distance sums:
+      // the later certification uses the bound 6 * 2^60 < INT64_MAX.
+      //! Binary exponent bounding scaled edge and potential magnitudes.
+      constexpr int scaled_input_magnitude_bits = 60;
+      const int64_t limit = INT64_C(1) << scaled_input_magnitude_bits;
       for (dimension_type i = 0; i < n; ++i) {
         for (dimension_type j = 0; j < n; ++j) {
           if (is_plus_infinity(dbm[i][j]) || (dbm[i][j] == 0)) {
@@ -8056,7 +8121,7 @@ BD_Shape<T>::compute_rounded_redundancy(
           if constexpr (std::is_floating_point<coefficient_type_base>::value) {
             int exponent;
             std::frexp(dbm[i][j].raw_value(), &exponent);
-            if (exponent > (60 - shift)) {
+            if (exponent > (scaled_input_magnitude_bits - shift)) {
               return false;
             }
           }
@@ -8072,7 +8137,7 @@ BD_Shape<T>::compute_rounded_redundancy(
       PPL_DIRTY_TEMP(mpq_class, scaled);
       PPL_DIRTY_TEMP(mpz_class, limitz);
       limitz = 1;
-      limitz <<= 60;
+      limitz <<= scaled_input_magnitude_bits;
       for (dimension_type i = 0; i < n; ++i) {
         mpq_mul_2exp(scaled.get_mpq_t(), potential[i].get_mpq_t(), shift);
         if ((scaled >= limitz) || (scaled <= -limitz)) {
@@ -8279,6 +8344,13 @@ BD_Shape<T>::is_rounded_reduction_valid() const {
   std::vector<dimension_type> stack;
   stack.reserve(n);
   // Scan the selected graph itself, independently of the producer's trees.
+  /*! \brief
+    Traverses the selected equality graph with an optional edge omitted.
+
+    Restricts traversal to the source component, optionally reverses edges,
+    and records all reached vertices. An out-of-range target requests
+    traversal only and returns false.
+  */
   const auto reach = [&](dimension_type source, dimension_type target,
                          dimension_type skip_i, dimension_type skip_j,
                          bool reverse) {

@@ -28,8 +28,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include "globals_defs.hh"
 #include <vector>
 
-//! The convergence certificate for the Grid widening operator.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  The convergence certificate for the Grid widening operator.
+
+  \ingroup PPL_CXX_interface
   Convergence certificates are used to instantiate the BHZ03 framework
   so as to define widening operators for the finite powerset domain.
 
@@ -42,38 +44,59 @@ site: http://bugseng.com/products/ppl/ . */
 */
 class Parma_Polyhedra_Library::Grid_Certificate {
 public:
-  //! Default constructor.
-  /*! @satisfies PPL-SPEC-001311 */
+  /*! \brief
+    Default constructor.
+
+    @satisfies PPL-SPEC-001311
+  */
   Grid_Certificate();
 
-  //! Constructor: computes the certificate for \p gr.
-  /*! @satisfies PPL-SPEC-001311 */
+  /*! \brief
+    Constructor: computes the certificate for \p gr.
+
+    @satisfies PPL-SPEC-001311
+  */
   Grid_Certificate(const Grid& gr);
 
-  //! Copy constructor.
-  /*! @satisfies PPL-SPEC-001311 */
+  /*! \brief
+    Copy constructor.
+
+    @satisfies PPL-SPEC-001311
+  */
   Grid_Certificate(const Grid_Certificate& y);
 
-  //! Copy assignment.
-  /*! @satisfies PPL-SPEC-001311 */
+  /*! \brief
+    Copy assignment.
+
+    @satisfies PPL-SPEC-001311
+  */
   Grid_Certificate&
   operator=(const Grid_Certificate&) = default;
 
-  //! Destructor.
-  /*! @satisfies PPL-SPEC-001311 */
+  /*! \brief
+    Destructor.
+
+    @satisfies PPL-SPEC-001311
+  */
   ~Grid_Certificate();
 
-  //! The comparison function for certificates.
-  /*!
-    \return
-    \f$-1\f$, \f$0\f$ or \f$1\f$ depending on whether \p *this
-    is smaller than, equal to, or greater than \p y, respectively.
+  /*! \brief
+    Compares certificate component tuples lexicographically.
+
+    Compare independent equality count, then proper congruence count. Return
+    only -1, zero or +1. Require compatible admitted certificates; equal
+    tuples do not establish equality of represented pointsets. This tuple-
+    to-tuple order differs from the stabilization interpretation of
+    comparison with a containing set.
+    @satisfies PPL-SPEC-001311
   */
-  /*! @satisfies PPL-SPEC-001311 */
   int compare(const Grid_Certificate& y) const;
 
-  //! Compares \p *this with the certificate for grid \p gr.
-  /*! @satisfies PPL-SPEC-001311 */
+  /*! \brief
+    Compares \p *this with the certificate for grid \p gr.
+
+    @satisfies PPL-SPEC-001311
+  */
   int compare(const Grid& gr) const;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -82,17 +105,22 @@ public:
     \p gr is strictly smaller than \p *this.
   */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-  /*! @satisfies PPL-SPEC-001311 */
+  /*!
+    @satisfies PPL-SPEC-001311 */
   bool is_stabilizing(const Grid& gr) const;
 
-  //! A total ordering on Grid certificates.
-  /*!
+  /*! \brief
+    A total ordering on Grid certificates.
+
     This binary predicate defines a total ordering on Grid certificates
     which is used when storing information about sets of grids.
   */
   struct Compare {
-    //! Returns <CODE>true</CODE> if and only if \p x comes before \p y.
-    /*! @satisfies PPL-SPEC-001311 */
+    /*! \brief
+      Returns <CODE>true</CODE> if and only if \p x comes before \p y.
+
+      @satisfies PPL-SPEC-001311
+    */
     bool operator()(const Grid_Certificate& x,
                     const Grid_Certificate& y) const;
   };
@@ -100,15 +128,19 @@ public:
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! Check if gathered information is meaningful.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-  /*! @satisfies PPL-SPEC-001311 */
+  /*!
+    @satisfies PPL-SPEC-001311 */
   bool OK() const;
 
 private:
-  //! Number of a equalities in a minimized congruence system for the
-  //! grid.
+  /*! \brief
+    Number of a equalities in a minimized congruence system for the grid.
+  */
   dimension_type num_equalities;
-  //! Number of a proper congruences in a minimized congruence system
-  //! for the grid.
+  /*! \brief
+    Number of a proper congruences in a minimized congruence system for the
+    grid.
+  */
   dimension_type num_proper_congruences;
 };
 

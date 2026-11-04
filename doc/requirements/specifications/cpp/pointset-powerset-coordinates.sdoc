@@ -167,6 +167,9 @@ Independent expansion differs from imposing equality between duplicate coordinat
 <<<
 VERIFICATION_CRITERIA: >>>
 Check relational expansion, independent duplicate values, folding with retained indices, empty sets and invalid dimensions.
+Fold previously reduced incomparable disjuncts into identical universes,
+and compare the public universe result with an unreduced-entry control in
+closed/NNC polyhedra, bounded-difference, octagonal and rational-box powersets.
 <<<
 SOURCE: >>>
 ``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/argumentadmission1.cc``; ``tests/Powerset/spacedims1.cc``.

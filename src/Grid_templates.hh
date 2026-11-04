@@ -98,7 +98,10 @@ Grid::Grid(const Box<Interval>& box, Complexity_Class)
       // A universe interval allows any value in dimension k.
       gen_sys.insert(grid_line(v_k));
     }
-    if (space_dim >= 64) {
+    // Above this crossover, classify axes from the smaller existing row set.
+    //! First dimension using row-set axis classification.
+    constexpr dimension_type minimum_axis_classification_dimension = 64;
+    if (space_dim >= minimum_axis_classification_dimension) {
       // The box gives independent fixed axes and free coordinate lines.
       // Classify axes using the smaller of those two existing row sets.
       if (con_sys.num_rows() <= gen_sys.num_rows() - 1) {

@@ -167,6 +167,8 @@ Octagonal_Shape<T>::Octagonal_Shape(const Octagonal_Shape<U>& y,
                                     Complexity_Class)
   // For maximum precision, enforce shortest-path closure
   // before copying the DB matrix.
+  // Validate the destination dimension before source strong closure
+  // or allocation of the converted matrix.
   : matrix([&y]() -> const auto& {
       (void) checked_space_dimension(y.space_dimension(), "Octagonal_Shape(y)");
       y.strong_closure_assign();
@@ -220,7 +222,8 @@ Octagonal_Shape<T>::Octagonal_Shape(const Congruence_System& cgs)
   add_congruences(cgs);
 }
 
-/*! @satisfies PPL-SPEC-001164 */
+/*!
+  @satisfies PPL-SPEC-001164 */
 template <typename T>
 template <typename Interval>
 inline
@@ -257,7 +260,8 @@ Octagonal_Shape<T>::Octagonal_Shape(const Box<Interval>& box,
   }
 }
 
-/*! @satisfies PPL-SPEC-001165 */
+/*!
+  @satisfies PPL-SPEC-001165 */
 template <typename T>
 inline
 Octagonal_Shape<T>::Octagonal_Shape(const Grid& grid,
@@ -287,7 +291,8 @@ Octagonal_Shape<T>::Octagonal_Shape(const Grid& grid,
   }
 }
 
-/*! @satisfies PPL-SPEC-001166 */
+/*!
+  @satisfies PPL-SPEC-001166 */
 template <typename T>
 template <typename U>
 inline
@@ -574,7 +579,8 @@ inline bool
 Octagonal_Shape<T>::is_topologically_closed() const {
   return true;
 }
-/*! @satisfies PPL-SPEC-001226 */
+/*!
+  @satisfies PPL-SPEC-001226 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::topological_closure_assign() {
@@ -709,7 +715,8 @@ Octagonal_Shape<T>::add_constraints(const Constraint_System& cs) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001167
+/*!
+  @satisfies PPL-SPEC-001167
 */
 template <typename T>
 inline void
@@ -717,7 +724,8 @@ Octagonal_Shape<T>::add_recycled_constraints(Constraint_System& cs) {
   add_constraints(cs);
 }
 
-/*! @satisfies PPL-SPEC-001168
+/*!
+  @satisfies PPL-SPEC-001168
 */
 template <typename T>
 inline void
@@ -740,7 +748,8 @@ Octagonal_Shape<T>::add_congruences(const Congruence_System& cgs) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001169
+/*!
+  @satisfies PPL-SPEC-001169
 */
 template <typename T>
 inline void
@@ -755,7 +764,8 @@ Octagonal_Shape<T>::refine_with_constraint(const Constraint& c) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001169
+/*!
+  @satisfies PPL-SPEC-001169
 */
 template <typename T>
 inline void
@@ -775,7 +785,8 @@ Octagonal_Shape<T>::refine_with_constraints(const Constraint_System& cs) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001170
+/*!
+  @satisfies PPL-SPEC-001170
 */
 template <typename T>
 inline void
@@ -790,7 +801,8 @@ Octagonal_Shape<T>::refine_with_congruence(const Congruence& cg) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001170
+/*!
+  @satisfies PPL-SPEC-001170
 */
 template <typename T>
 void
@@ -877,7 +889,8 @@ Octagonal_Shape<T>
   space_dim = new_dimension;
   PPL_ASSERT(OK());
 }
-/*! @satisfies PPL-SPEC-001225 */
+/*!
+  @satisfies PPL-SPEC-001225 */
 template <typename T>
 void
 Octagonal_Shape<T>::wrap_assign(const Variables_Set& vars,
@@ -923,7 +936,8 @@ Octagonal_Shape<T>::strictly_contains(const Octagonal_Shape& y) const {
   const Octagonal_Shape<T>& x = *this;
   return x.contains(y) && !y.contains(x);
 }
-/*! @satisfies PPL-SPEC-001238 */
+/*!
+  @satisfies PPL-SPEC-001238 */
 template <typename T>
 template <typename Interval_Info>
 inline void
@@ -964,7 +978,8 @@ Octagonal_Shape<T>::generalized_refine_with_linear_form_inequality(
         "invalid relation symbol");
   }
 }
-/*! @satisfies PPL-SPEC-001239 */
+/*!
+  @satisfies PPL-SPEC-001239 */
 template <typename T>
 template <typename Interval_Info>
 inline void
@@ -982,7 +997,9 @@ refine_fp_interval_abstract_store(
 
 }
 
-/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001231 */
+/*! \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001230
+  @satisfies PPL-SPEC-001231 */
 template <typename Temp, typename To, typename T>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1027,7 +1044,9 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                      tmp0, tmp1, tmp2);
 }
 
-/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001231 */
+/*! \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001230
+  @satisfies PPL-SPEC-001231 */
 template <typename Temp, typename To, typename T>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1041,7 +1060,9 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return rectilinear_distance_assign(r, x, y, dir, tmp0, tmp1, tmp2);
 }
 
-/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001231 */
+/*! \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001230
+  @satisfies PPL-SPEC-001231 */
 template <typename To, typename T>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1051,7 +1072,9 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return rectilinear_distance_assign<To, To, T>(r, x, y, dir);
 }
 
-/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001232 */
+/*! \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001230
+  @satisfies PPL-SPEC-001232 */
 template <typename Temp, typename To, typename T>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1097,7 +1120,9 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                    tmp0, tmp1, tmp2);
 }
 
-/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001232 */
+/*! \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001230
+  @satisfies PPL-SPEC-001232 */
 template <typename Temp, typename To, typename T>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1111,7 +1136,9 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return euclidean_distance_assign(r, x, y, dir, tmp0, tmp1, tmp2);
 }
 
-/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001232 */
+/*! \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001230
+  @satisfies PPL-SPEC-001232 */
 template <typename To, typename T>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1121,7 +1148,9 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return euclidean_distance_assign<To, To, T>(r, x, y, dir);
 }
 
-/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001233 */
+/*! \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001230
+  @satisfies PPL-SPEC-001233 */
 template <typename Temp, typename To, typename T>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1166,7 +1195,9 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                     tmp0, tmp1, tmp2);
 }
 
-/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001233 */
+/*! \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001230
+  @satisfies PPL-SPEC-001233 */
 template <typename Temp, typename To, typename T>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1180,7 +1211,9 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return l_infinity_distance_assign(r, x, y, dir, tmp0, tmp1, tmp2);
 }
 
-/*! \relates Octagonal_Shape @satisfies PPL-SPEC-001230 @satisfies PPL-SPEC-001233 */
+/*! \relates Octagonal_Shape
+  @satisfies PPL-SPEC-001230
+  @satisfies PPL-SPEC-001233 */
 template <typename To, typename T>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1204,7 +1237,9 @@ inline int32_t
 Octagonal_Shape<T>::hash_code() const {
   return hash_code_from_dimension(space_dimension());
 }
-/*! @satisfies PPL-SPEC-001223 @satisfies PPL-SPEC-001224 */
+/*!
+  @satisfies PPL-SPEC-001223
+  @satisfies PPL-SPEC-001224 */
 template <typename T>
 inline void
 Octagonal_Shape<T>::drop_some_non_integer_points_helper(N& elem) {

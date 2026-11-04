@@ -30,8 +30,17 @@ namespace Parma_Polyhedra_Library {
 
 namespace Checked {
 
-/*! @satisfies PPL-SPEC-000264 Adjusts a finite floating-point integer bound
-    from an upward integral approximation to the requested direction. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Rounds below the current unbounded integer after a negative residual.
+
+  The exact value is strictly below the current integer. Decrement for
+  downward rounding; otherwise retain it and report the exact-to-stored
+  relation.
+
+  @satisfies PPL-SPEC-000264
+*/
+#endif
 template <typename Policy>
 inline Result
 round_lt_mpz(mpz_class& to, Rounding_Dir dir) {
@@ -42,9 +51,18 @@ round_lt_mpz(mpz_class& to, Rounding_Dir dir) {
   return V_LT;
 }
 
-/*! @satisfies PPL-SPEC-000264 Adjusts a finite floating-point integer bound
-    from a downward integral approximation to the requested direction.
-    @satisfies PPL-SPEC-000519 Adjusts an inexact unbounded root upward. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Rounds above the current unbounded integer after a positive residual.
+
+  The exact value is strictly above the current integer. Increment for
+  upward rounding; otherwise retain it and report the exact-to-stored
+  relation.
+
+  @satisfies PPL-SPEC-000264
+  @satisfies PPL-SPEC-000519
+*/
+#endif
 template <typename Policy>
 inline Result
 round_gt_mpz(mpz_class& to, Rounding_Dir dir) {
@@ -82,7 +100,18 @@ set_mp_size(mpz_class &v, mp_size_field_t size) {
   v.get_mpz_t()->_mp_size = size;
 }
 
-/*! @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Classifies a GMP integer or policy-admitted special representation.
+
+  Recognize reserved size-field values only when admitted by the source
+  policy. Test requested NaN, then infinity, then sign categories; return
+  V_LGE if no requested category determines the result. PPL special
+  encodings must not be passed to ordinary GMP arithmetic.
+
+  @satisfies PPL-SPEC-000847
+*/
+#endif
 template <typename Policy>
 inline Result
 classify_mpz(const mpz_class& v, bool nan, bool inf, bool sign) {
@@ -96,7 +125,7 @@ classify_mpz(const mpz_class& v, bool nan, bool inf, bool sign) {
     if (!inf && !sign) {
       return V_LGE;
     }
-    if (Policy::has_infinity) {
+    if constexpr (Policy::has_infinity) {
       if (s == C_Integer<mp_size_field_t>::min) {
         return inf ? V_EQ_MINUS_INFINITY : V_LT;
       }
@@ -113,7 +142,8 @@ classify_mpz(const mpz_class& v, bool nan, bool inf, bool sign) {
 
 PPL_SPECIALIZE_CLASSIFY(classify_mpz, mpz_class)
 
-/*! @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
+/*!
+  @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
 template <typename Policy>
 inline bool
 is_nan_mpz(const mpz_class& v) {
@@ -123,7 +153,8 @@ is_nan_mpz(const mpz_class& v) {
 
 PPL_SPECIALIZE_IS_NAN(is_nan_mpz, mpz_class)
 
-/*! @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
+/*!
+  @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
 template <typename Policy>
 inline bool
 is_minf_mpz(const mpz_class& v) {
@@ -133,7 +164,8 @@ is_minf_mpz(const mpz_class& v) {
 
 PPL_SPECIALIZE_IS_MINF(is_minf_mpz, mpz_class)
 
-/*! @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
+/*!
+  @satisfies PPL-SPEC-000847 Classifies admitted GMP scalar representations. */
 template <typename Policy>
 inline bool
 is_pinf_mpz(const mpz_class& v) {
@@ -143,7 +175,8 @@ is_pinf_mpz(const mpz_class& v) {
 
 PPL_SPECIALIZE_IS_PINF(is_pinf_mpz, mpz_class)
 
-/*! @satisfies PPL-SPEC-000847 Recognizes finite GMP integers and admitted
+/*!
+  @satisfies PPL-SPEC-000847 Recognizes finite GMP integers and admitted
     signed infinities, excluding admitted NaNs. */
 template <typename Policy>
 inline bool
@@ -153,7 +186,19 @@ is_int_mpz(const mpz_class& v) {
 
 PPL_SPECIALIZE_IS_INT(is_int_mpz, mpz_class)
 
-/*! @satisfies PPL-SPEC-000845 Stores supported GMP special values and reports marker results. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Stores a policy-admitted GMP integer special or reports rejection.
+
+  Encode admitted specials in the GMP size field. An unsupported infinity
+  returns its class with V_UNREPRESENTABLE; unsupported NaN returns V_NAN
+  without a payload promise. No finite inward endpoint exists for this
+  unbounded storage. Ordinary GMP arithmetic cannot consume these special
+  encodings.
+
+  @satisfies PPL-SPEC-000845
+*/
+#endif
 template <typename Policy>
 inline Result
 assign_special_mpz(mpz_class& v, Result_Class c, Rounding_Dir) {
@@ -177,13 +222,22 @@ assign_special_mpz(mpz_class& v, Result_Class c, Rounding_Dir) {
     return V_EQ_PLUS_INFINITY | V_UNREPRESENTABLE;
   default:
     PPL_UNREACHABLE;
-    return V_NAN;
   }
 }
 
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_mpz, mpz_class)
 
-/*! @satisfies PPL-SPEC-000850 Copies admitted GMP integer special representations. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Copies a finite GMP integer or a source-policy special representation.
+
+  Finite input uses ordinary value copying. A special requires the
+  destination policy to admit its class and copies only the reserved size
+  field; do not ask GMP to interpret the special as a limb count.
+
+  @satisfies PPL-SPEC-000850
+*/
+#endif
 template <typename To_Policy, typename From_Policy>
 inline void
 copy_mpz(mpz_class& to, const mpz_class& from) {
@@ -222,9 +276,20 @@ PPL_SPECIALIZE_CONSTRUCT(construct_mpz_base, mpz_class, unsigned short)
 PPL_SPECIALIZE_CONSTRUCT(construct_mpz_base, mpz_class, unsigned int)
 PPL_SPECIALIZE_CONSTRUCT(construct_mpz_base, mpz_class, unsigned long)
 
-/*! Begins an unbounded integer lifetime in unconstructed storage.
-    @satisfies PPL-SPEC-001196 Constructs finite native floating-point
-    integer bounds and reports their rounding relation without a handler. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Constructs an unbounded integer from a native floating value.
+
+  The destination must denote aligned, writable storage with no live
+  mpz_class; the source must not overlap it. Finite directed conversion
+  selects floor or ceiling under the upward native-rounding protocol, while
+  delegated conversion truncates. Special sources use construct_special().
+  Normal return begins one object lifetime whose destruction belongs to the
+  caller.
+
+  @satisfies PPL-SPEC-001196
+*/
+#endif
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 construct_mpz_float(mpz_class& to, const From& from, Rounding_Dir dir) {
@@ -278,8 +343,18 @@ PPL_SPECIALIZE_ASSIGN(assign_exact, mpz_class, unsigned short)
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpz_class, unsigned int)
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpz_class, unsigned long)
 
-/*! @satisfies PPL-SPEC-000261 Embeds signed long long values in unbounded
-    integer storage without a narrower intermediate coefficient value. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Assigns the exact value of a finite signed native integer.
+
+  Use the native long accessor where sufficient; otherwise import an
+  unsigned magnitude and negate the GMP result. Forming the magnitude in
+  unsigned arithmetic admits the minimum signed source without an
+  overflowing native negation.
+
+  @satisfies PPL-SPEC-000261
+*/
+#endif
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpz_signed_int(mpz_class& to, const From from, Rounding_Dir) {
@@ -303,8 +378,16 @@ assign_mpz_signed_int(mpz_class& to, const From from, Rounding_Dir) {
 
 PPL_SPECIALIZE_ASSIGN(assign_mpz_signed_int, mpz_class, signed long long)
 
-/*! @satisfies PPL-SPEC-000261 Embeds unsigned long long values in unbounded
-    integer storage without a narrower intermediate coefficient value. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Assigns the exact value of a finite unsigned native integer.
+
+  Use the native unsigned-long accessor where sufficient; otherwise import
+  the entire source word. There is no configured coefficient-width limit.
+
+  @satisfies PPL-SPEC-000261
+*/
+#endif
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpz_unsigned_int(mpz_class& to, const From from, Rounding_Dir) {
@@ -319,9 +402,20 @@ assign_mpz_unsigned_int(mpz_class& to, const From from, Rounding_Dir) {
 
 PPL_SPECIALIZE_ASSIGN(assign_mpz_unsigned_int, mpz_class, unsigned long long)
 
-/*! @satisfies PPL-SPEC-000264 Computes finite float and double integer bounds.
-    @satisfies PPL-SPEC-000265 Converts finite float and double values using
-    delegated or exactness requests. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Converts a native floating value to an unbounded integer bound.
+
+  For finite float or double input, directed nonintegral conversion requires
+  upward hardware rounding. Round to a native integer value, convert it
+  exactly to GMP and correct by one if required. Delegated conversion
+  truncates, with definite relation only when requested. Specials use the
+  destination policy.
+
+  @satisfies PPL-SPEC-000264
+  @satisfies PPL-SPEC-000265
+*/
+#endif
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpz_float(mpz_class& to, const From from, Rounding_Dir dir) {
@@ -366,16 +460,24 @@ assign_mpz_float(mpz_class& to, const From from, Rounding_Dir dir) {
     return round_gt_mpz<To_Policy>(to, dir);
   }
   PPL_UNREACHABLE;
-  return V_NAN;
 }
 
 PPL_SPECIALIZE_ASSIGN(assign_mpz_float, mpz_class, float)
 PPL_SPECIALIZE_ASSIGN(assign_mpz_float, mpz_class, double)
 
-/*! @satisfies PPL-SPEC-000264 Computes finite long-double integer bounds
-    through the exact rational source value.
-    @satisfies PPL-SPEC-000265 Converts finite long-double values using
-    delegated or exactness requests. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Converts long double through its exact rational value.
+
+  After handling specials, preserve the finite binary value as a rational
+  and delegate integer rounding. This avoids narrowing through double and
+  requires no particular hardware direction. The temporary pool must be
+  serialized in a non-thread-safe build.
+
+  @satisfies PPL-SPEC-000264
+  @satisfies PPL-SPEC-000265
+*/
+#endif
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpz_long_double(mpz_class& to, const From& from, Rounding_Dir dir) {
@@ -399,11 +501,21 @@ assign_mpz_long_double(mpz_class& to, const From& from, Rounding_Dir dir) {
 
 PPL_SPECIALIZE_ASSIGN(assign_mpz_long_double, mpz_class, long double)
 
-/*! @satisfies PPL-SPEC-000262 Computes directed canonical rational integer
-    bounds with weak or strict result relations.
-    @satisfies PPL-SPEC-000263 Converts canonical rationals using delegated
-    or exactness requests.
-    @satisfies PPL-SPEC-000527 Rounds a parsed canonical token into unbounded integer storage. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Converts a finite canonical rational to an unbounded integer bound.
+
+  Require a positive denominator. The destination must not alias either
+  rational component. Directed requests select floor or ceiling; delegated
+  conversion truncates, and ROUND_NOT_NEEDED requires denominator one.
+  Strict requests establish the exact-to-stored relation; other requests may
+  retain a weak relation.
+
+  @satisfies PPL-SPEC-000262
+  @satisfies PPL-SPEC-000263
+  @satisfies PPL-SPEC-000527
+*/
+#endif
 template <typename To_Policy, typename From_Policy>
 inline Result
 assign_mpz_mpq(mpz_class& to, const mpq_class& from, Rounding_Dir dir) {
@@ -439,14 +551,18 @@ assign_mpz_mpq(mpz_class& to, const mpq_class& from, Rounding_Dir dir) {
 
 PPL_SPECIALIZE_ASSIGN(assign_mpz_mpq, mpz_class, mpq_class)
 
-/*! @satisfies PPL-SPEC-000511 Preserves an unbounded integral floor value. */
+/*!
+  @satisfies PPL-SPEC-000511 Preserves an unbounded integral floor value. */
 PPL_SPECIALIZE_FLOOR(assign_exact, mpz_class, mpz_class)
-/*! @satisfies PPL-SPEC-000511 Preserves an unbounded integral ceiling value. */
+/*!
+  @satisfies PPL-SPEC-000511 Preserves an unbounded integral ceiling value. */
 PPL_SPECIALIZE_CEIL(assign_exact, mpz_class, mpz_class)
-/*! @satisfies PPL-SPEC-000511 Preserves an unbounded integral truncation value. */
+/*!
+  @satisfies PPL-SPEC-000511 Preserves an unbounded integral truncation value. */
 PPL_SPECIALIZE_TRUNC(assign_exact, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000511 Assigns exact unbounded integer negation. */
+/*!
+  @satisfies PPL-SPEC-000511 Assigns exact unbounded integer negation. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 neg_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir) {
@@ -456,7 +572,8 @@ neg_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir) {
 
 PPL_SPECIALIZE_NEG(neg_mpz, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer sum. */
+/*!
+  @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer sum. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 add_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
@@ -466,7 +583,8 @@ add_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_ADD(add_mpz, mpz_class, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer difference. */
+/*!
+  @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer difference. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 sub_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
@@ -476,7 +594,8 @@ sub_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_SUB(sub_mpz, mpz_class, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer product. */
+/*!
+  @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer product. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 mul_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
@@ -486,9 +605,20 @@ mul_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_MUL(mul_mpz, mpz_class, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000502 Computes the scaled integer quotient used by
-    rational square-root precision grids.
-    @satisfies PPL-SPEC-000513 Assigns a directed unbounded integer quotient. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Divides finite GMP integers with directed integer rounding.
+
+  The divisor must be nonzero unless policy checking reports the error.
+  Downward and upward requests select floor and ceiling. ROUND_IGNORE
+  deliberately uses ceiling, whereas ROUND_NOT_NEEDED requires exact
+  divisibility. Determine strict exactness from entry operands before
+  writing an aliased destination.
+
+  @satisfies PPL-SPEC-000502
+  @satisfies PPL-SPEC-000513
+*/
+#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 div_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
@@ -533,7 +663,17 @@ div_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
 
 PPL_SPECIALIZE_DIV(div_mpz, mpz_class, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000514 Assigns the exact truncated unbounded quotient. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Stores the exact integer quotient truncated toward zero.
+
+  The divisor must be nonzero unless policy checking reports the error. The
+  direction does not select floor or ceiling, and V_EQ describes the
+  specified truncated quotient rather than the rational quotient.
+
+  @satisfies PPL-SPEC-000514
+*/
+#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 idiv_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
@@ -549,7 +689,17 @@ idiv_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
 
 PPL_SPECIALIZE_IDIV(idiv_mpz, mpz_class, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000514 Assigns the exact signed unbounded remainder. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Stores the exact remainder corresponding to truncation toward zero.
+
+  The divisor must be nonzero unless policy checking reports the error. A
+  nonzero remainder has the dividend's sign; the direction does not change
+  this convention.
+
+  @satisfies PPL-SPEC-000514
+*/
+#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 rem_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
@@ -562,7 +712,18 @@ rem_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_REM(rem_mpz, mpz_class, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000515 Adds an exact unbounded power of two. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Adds an unbounded positive power of two exactly.
+
+  Form the power in scratch GMP storage, then add it using the entry source
+  value. There is no native shift-width restriction on exp; available
+  resources bound the operation. Serialize shared scratch pools in a non-
+  thread-safe build.
+
+  @satisfies PPL-SPEC-000515
+*/
+#endif
 template <typename To_Policy, typename From_Policy>
 inline Result
 add_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
@@ -576,7 +737,18 @@ add_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_mpz, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000515 Subtracts an exact unbounded power of two. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Subtracts an unbounded positive power of two exactly.
+
+  Form the power in scratch GMP storage, then subtract it using the entry
+  source value. There is no native shift-width restriction on exp; available
+  resources bound the operation. Serialize shared scratch pools in a non-
+  thread-safe build.
+
+  @satisfies PPL-SPEC-000515
+*/
+#endif
 template <typename To_Policy, typename From_Policy>
 inline Result
 sub_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
@@ -590,7 +762,8 @@ sub_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_mpz, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000502 Scales rational square-root integer intermediates.
+/*!
+  @satisfies PPL-SPEC-000502 Scales rational square-root integer intermediates.
     @satisfies PPL-SPEC-000515 Multiplies an unbounded integer by a power of two. */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -602,7 +775,18 @@ mul_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_mpz, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000515 Rounds unbounded integer power-of-two division. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Rounds an unbounded integer divided by a power of two.
+
+  Directed requests select floor or ceiling. Unlike general GMP division
+  here, ROUND_IGNORE truncates toward zero. Check discarded bits before
+  writing an aliased destination when a strict relation is needed;
+  ROUND_NOT_NEEDED requires exact divisibility.
+
+  @satisfies PPL-SPEC-000515
+*/
+#endif
 template <typename To_Policy, typename From_Policy>
 inline Result
 div_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
@@ -637,7 +821,18 @@ div_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_mpz, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000516 Assigns the exact centered unbounded dyadic residue. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Computes the exact centered integer residue modulo a power of two.
+
+  For a positive exponent, inspect the half-modulus bit to choose a
+  nonnegative floor remainder or a nonpositive ceiling remainder. The
+  interval is [-m/2,m/2), with negative half-modulus ties. Modulus one gives
+  zero. The direction does not alter the convention.
+
+  @satisfies PPL-SPEC-000516
+*/
+#endif
 template <typename To_Policy, typename From_Policy>
 inline Result
 smod_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
@@ -653,7 +848,8 @@ smod_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_mpz, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000516 Assigns the exact nonnegative unbounded dyadic residue. */
+/*!
+  @satisfies PPL-SPEC-000516 Assigns the exact nonnegative unbounded dyadic residue. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 umod_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
@@ -664,7 +860,8 @@ umod_2exp_mpz(mpz_class& to, const mpz_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_mpz, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer absolute value. */
+/*!
+  @satisfies PPL-SPEC-000511 Assigns the exact unbounded integer absolute value. */
 template <typename To_Policy, typename From_Policy>
 inline Result
 abs_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir) {
@@ -674,7 +871,8 @@ abs_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir) {
 
 PPL_SPECIALIZE_ABS(abs_mpz, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000512 Accumulates the exact unbounded integer product. */
+/*!
+  @satisfies PPL-SPEC-000512 Accumulates the exact unbounded integer product. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 add_mul_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
@@ -685,7 +883,8 @@ add_mul_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
 
 PPL_SPECIALIZE_ADD_MUL(add_mul_mpz, mpz_class, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000512 Subtracts the exact unbounded integer product. */
+/*!
+  @satisfies PPL-SPEC-000512 Subtracts the exact unbounded integer product. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 sub_mul_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
@@ -696,7 +895,8 @@ sub_mul_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y,
 
 PPL_SPECIALIZE_SUB_MUL(sub_mul_mpz, mpz_class, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded greatest common divisor. */
+/*!
+  @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded greatest common divisor. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 gcd_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
@@ -706,7 +906,18 @@ gcd_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_GCD(gcd_mpz, mpz_class, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000518 Assigns the unbounded gcd and Bezout coefficients. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Computes a nonnegative gcd and a pair of Bezout coefficients.
+
+  The three output objects must be pairwise distinct and distinct from both
+  sources; the sources may alias each other. Return g, s and t with
+  x*s+y*t=g, without promising a unique coefficient pair, including for two
+  zero inputs.
+
+  @satisfies PPL-SPEC-000518
+*/
+#endif
 template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
           typename From1_Policy, typename From2_Policy>
 inline Result
@@ -720,7 +931,8 @@ gcdext_mpz(mpz_class& to, mpz_class& s, mpz_class& t,
 
 PPL_SPECIALIZE_GCDEXT(gcdext_mpz, mpz_class, mpz_class, mpz_class, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded least common multiple. */
+/*!
+  @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded least common multiple. */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 lcm_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
@@ -730,8 +942,19 @@ lcm_mpz(mpz_class& to, const mpz_class& x, const mpz_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_LCM(lcm_mpz, mpz_class, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000502 Computes rational square-root integer grid indices.
-    @satisfies PPL-SPEC-000519 Computes a directed unbounded integer square root. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Rounds the square root of a nonnegative unbounded integer.
+
+  Delegated rounding selects the floor; ROUND_NOT_NEEDED requires a perfect
+  square. Otherwise compute the integer root and remainder, then increment
+  for an inexact upward request. The irrational-precision setting does not
+  affect this integer root. Enabled checking can diagnose a negative source.
+
+  @satisfies PPL-SPEC-000502
+  @satisfies PPL-SPEC-000519
+*/
+#endif
 template <typename To_Policy, typename From_Policy>
 inline Result
 sqrt_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir dir) {
@@ -753,7 +976,16 @@ sqrt_mpz(mpz_class& to, const mpz_class& from, Rounding_Dir dir) {
 
 PPL_SPECIALIZE_SQRT(sqrt_mpz, mpz_class, mpz_class)
 
-/*! @satisfies PPL-SPEC-000575 Returns the mathematical sign of GMP values. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Maps an ordinary finite GMP sign to a Result_Relation.
+
+  The source must not contain a PPL special encoding. Return VR_LT, VR_EQ or
+  VR_GT for negative, zero or positive input.
+
+  @satisfies PPL-SPEC-000575
+*/
+#endif
 template <typename Policy, typename Type>
 inline Result_Relation
 sgn_mp(const Type& x) {
@@ -764,7 +996,17 @@ sgn_mp(const Type& x) {
 PPL_SPECIALIZE_SGN(sgn_mp, mpz_class)
 PPL_SPECIALIZE_SGN(sgn_mp, mpq_class)
 
-/*! @satisfies PPL-SPEC-000575 Compares exact GMP integer or rational values. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Maps an ordinary finite GMP comparison to a Result_Relation.
+
+  The operands must not contain PPL special encodings; rational operands
+  must be canonical. Only the sign of GMP's comparison result is
+  significant.
+
+  @satisfies PPL-SPEC-000575
+*/
+#endif
 template <typename Policy1, typename Policy2, typename Type>
 inline Result_Relation
 cmp_mp(const Type& x, const Type& y) {
@@ -775,7 +1017,8 @@ cmp_mp(const Type& x, const Type& y) {
 PPL_SPECIALIZE_CMP(cmp_mp, mpz_class, mpz_class)
 PPL_SPECIALIZE_CMP(cmp_mp, mpq_class, mpq_class)
 
-/*! @satisfies PPL-SPEC-000529 Uses exact ordinary unbounded integer stream insertion. */
+/*!
+  @satisfies PPL-SPEC-000529 Uses exact ordinary unbounded integer stream insertion. */
 template <typename Policy>
 inline Result
 output_mpz(std::ostream& os, const mpz_class& from, const Numeric_Format&,

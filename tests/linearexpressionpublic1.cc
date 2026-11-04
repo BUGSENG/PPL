@@ -123,6 +123,35 @@ public_affine_interface() {
   return true;
 }
 
+
+/*! @verifies PPL-SPEC-000079 */
+bool public_mixed_dimension_combinations() {
+  for (auto xr : {PPL::DENSE, PPL::SPARSE})
+    for (auto yr : {PPL::DENSE, PPL::SPARSE})
+      for (unsigned nx : {0u, 1u, 3u, 8u})
+        for (unsigned ny : {0u, 1u, 3u, 8u})
+          for (int a : {-2, 1, 2}) for (int b : {-1, 1, 3}) {
+            PPL::Linear_Expression x(xr), y(yr);
+            x.set_space_dimension(nx); y.set_space_dimension(ny);
+            x.set_inhomogeneous_term(1); y.set_inhomogeneous_term(4);
+            for (unsigned i = 0; i < nx; ++i)
+              x.set_coefficient(PPL::Variable(i), int(i) + 2);
+            for (unsigned i = 0; i < ny; ++i)
+              y.set_coefficient(PPL::Variable(i), 1 - int(i));
+            const PPL::Linear_Expression source(y);
+            x.linear_combine(y, PPL::Coefficient(a), PPL::Coefficient(b));
+            const unsigned dimension = nx > ny ? nx : ny;
+            if (x.space_dimension() != dimension
+                || x.inhomogeneous_term() != a + 4*b
+                || !y.is_equal_to(source)) return false;
+            for (unsigned i = 0; i < dimension; ++i)
+              if (x.coefficient(PPL::Variable(i))
+                  != a*(i < nx ? int(i) + 2 : 0)
+                     + b*(i < ny ? 1 - int(i) : 0)) return false;
+          }
+  return true;
+}
+
 } // namespace
 
 int
@@ -130,7 +159,8 @@ main() {
 #ifdef PPL_LINEAR_EXPRESSION_MANUAL_INITIALIZATION
   PPL::initialize();
 #endif
-  const bool result = public_affine_interface();
+  const bool result = public_affine_interface()
+    && public_mixed_dimension_combinations();
 #ifdef PPL_LINEAR_EXPRESSION_MANUAL_INITIALIZATION
   PPL::finalize();
 #endif

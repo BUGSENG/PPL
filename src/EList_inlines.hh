@@ -74,7 +74,7 @@ EList<T>::begin() const {
 template <typename T>
 inline typename EList<T>::const_iterator
 EList<T>::end() const {
-  return const_iterator(const_cast<EList<T>*>(this));
+  return const_iterator(this);
 }
 
 template <typename T>

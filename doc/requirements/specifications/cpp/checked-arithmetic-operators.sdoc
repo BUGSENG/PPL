@@ -17,7 +17,8 @@ STATEMENT: >>>
 Let ``N`` be ``Checked_Number<T, Policy>``, where ``T`` is one of the eleven
 native integer types, ``mpz_class``, ``mpq_class`` or a configured supported
 native floating format. The entry destination and right operand shall be
-finite admitted values. For a raw ``T`` right operand or a
+finite admitted values, except for the infinite-divisor remainder case of
+[LINK: PPL-SPEC-001654]. For a raw ``T`` right operand or a
 ``Checked_Number<T, Other_Policy>`` right operand, the compound operators
 ``+=``, ``-=``, ``*=``, ``/=`` and ``%=`` shall apply, respectively,
 ``add_assign_r``, ``sub_assign_r``, ``mul_assign_r``, ``div_assign_r`` and
@@ -517,6 +518,88 @@ receiver rollback guarantee.
 SOURCE: >>>
 ``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
 ``tests/checkedarithmeticoperatorsspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001654
+TITLE: Remainder with a policy-admitted infinite divisor
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For a supported same-storage remainder backend, the dividend shall denote a
+finite value :math:`a` under its own source policy and the divisor shall
+represent either signed infinity admitted by its own source policy. The
+value :math:`a` shall be representable as finite under the destination
+policy. Storage shall be a supported native integer, ``mpz_class``,
+``mpq_class`` or configured native floating type; an infinity unavailable
+for the selected storage/policy shall not be supplied.
+
+``rem_assign_r(to, x, y, dir)`` shall store the exact entry value :math:`a`
+and return ``V_EQ`` for either infinity sign and every admitted rounding
+request, including ``ROUND_NOT_NEEDED`` and ``ROUND_STRICT_RELATION``.
+Each source shall be classified using its own policy. Distinct source
+objects not sharing destination storage shall remain unchanged. The output
+may alias either source through an admitted same-storage interface; the
+operation shall use the mathematical entry values under the source policies.
+The named call shall not invoke a result handler or require a rounding default.
+
+The corresponding same-storage ``operator%=`` shall retain the operator
+rounding default, destination-reference result and single destination-handler
+dispatch of [LINK: PPL-SPEC-000903]. It shall require no source-policy
+handler or implicit source conversion. Finite-divisor behavior shall retain
+the selected scalar backend's contract.
+
+Objects and special representations shall be live and admitted by their
+policies. Finite rational operands shall be canonical with positive
+denominator; an admitted PPL infinite representation shall follow
+[LINK: PPL-SPEC-000844], [LINK: PPL-SPEC-000845] or
+[LINK: PPL-SPEC-000324]. The scalar backend's resource, synchronization,
+initialization and hardware prerequisites shall apply. Calls shall preserve
+hardware direction. No behavior for an infinite dividend or NaN operand
+shall be inferred from this contract.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+The first form is the named function for admitted same-storage arguments;
+the second is a member of ``Checked_Number<T, Policy>``.
+
+.. code-block:: cpp
+
+   Result rem_assign_r(To& to, const X& x, const Y& y, Rounding_Dir dir);
+   template <typename Other_Policy>
+   Checked_Number& operator%=(const Checked_Number<T, Other_Policy>& y);
+<<<
+RATIONALE: >>>
+For finite :math:`a`, every finite divisor with :math:`|b|>|a|` gives
+:math:`\operatorname{trunc}(a/b)=0` and remainder :math:`a`. Extending the
+remainder to either signed infinity by this stable value preserves the
+finite dividend independently of how the source policies encode specials.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use public special constructors and remainder interfaces with distinct
+finite and extended policies. Check both infinity signs, signed and zero
+dividends, fractional rationals, supported native storage and finite native
+extrema. Compare named results/statuses, both destination aliases and
+compound destination identity/handler counts. Preserve distinct sources and
+hardware direction. Retain same-policy and finite-divisor controls.
+<<<
+SOURCE: >>>
+``src/checked_ext_inlines.hh``; ``src/Checked_Number_defs.hh``;
+``src/Checked_Number_inlines.hh``; ``tests/checkedspecialwrappersspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

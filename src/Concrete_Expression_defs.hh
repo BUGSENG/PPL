@@ -35,7 +35,8 @@ namespace Parma_Polyhedra_Library {
 */
 class Concrete_Expression_Type {
 public:
-  /*! @satisfies PPL-SPEC-000981
+  /*!
+    @satisfies PPL-SPEC-000981
     \brief
     Returns the bounded integer type corresponding to \p width,
     \p representation and \p overflow.
@@ -45,28 +46,32 @@ public:
                   Bounded_Integer_Type_Representation representation,
                   Bounded_Integer_Type_Overflow overflow);
 
-  /*! @satisfies PPL-SPEC-000982
+  /*!
+    @satisfies PPL-SPEC-000982
     \brief
     Returns the floating point type corresponding to \p format.
   */
   static Concrete_Expression_Type
   floating_point(Floating_Point_Format format);
 
-  /*! @satisfies PPL-SPEC-000981
+  /*!
+    @satisfies PPL-SPEC-000981
     \brief
     Returns <CODE>true</CODE> if and only if \p *this is a bounded
     integer type.
   */
   bool is_bounded_integer() const;
 
-  /*! @satisfies PPL-SPEC-000982
+  /*!
+    @satisfies PPL-SPEC-000982
     \brief
     Returns <CODE>true</CODE> if and only if \p *this is a floating
     point type.
   */
   bool is_floating_point() const;
 
-  /*! @satisfies PPL-SPEC-000981
+  /*!
+    @satisfies PPL-SPEC-000981
     \brief
     Returns the width in bits of the bounded integer type encoded by
     \p *this.
@@ -76,7 +81,8 @@ public:
   */
   Bounded_Integer_Type_Width bounded_integer_type_width() const;
 
-  /*! @satisfies PPL-SPEC-000981
+  /*!
+    @satisfies PPL-SPEC-000981
     \brief
     Returns the representation of the bounded integer type encoded by
     \p *this.
@@ -87,7 +93,8 @@ public:
   Bounded_Integer_Type_Representation
   bounded_integer_type_representation() const;
 
-  /*! @satisfies PPL-SPEC-000981
+  /*!
+    @satisfies PPL-SPEC-000981
     \brief
     Returns the overflow behavior of the bounded integer type encoded by
     \p *this.
@@ -98,7 +105,8 @@ public:
   Bounded_Integer_Type_Overflow
   bounded_integer_type_overflow() const;
 
-  /*! @satisfies PPL-SPEC-000982
+  /*!
+    @satisfies PPL-SPEC-000982
     \brief
     Returns the format of the floating point type encoded by \p *this.
 
@@ -107,18 +115,36 @@ public:
   */
   Floating_Point_Format floating_point_format() const;
 
-  //! @satisfies PPL-SPEC-000983
-  //! Checks if all the invariants are satisfied.
+  /*! \brief
+    Checks active modeled attributes and the canonical inactive-field
+    encoding.
+
+    Accept named bounded widths, representations and overflow modes or named
+    floating formats. Inactive fields must match their deterministic factory
+    defaults. This checks metadata, not availability of host arithmetic or
+    support by every numerical analysis. Diagnostic values must still be
+    within their enumeration's C++ value range.
+
+    @satisfies PPL-SPEC-000983
+  */
   bool OK() const;
 
 private:
+  //! Total number of bits assigned to the modeled type attributes.
+  static constexpr unsigned int type_encoding_bits = 32;
+  //! Bits assigned to a floating-point format identifier.
+  static constexpr unsigned int floating_point_format_bits = 4;
+  //! Bits remaining after the integer flag, representation, overflow and format.
+  static constexpr unsigned int bounded_integer_width_bits
+    = type_encoding_bits - 1 - 2 - 2 - floating_point_format_bits;
+
   //! A 32-bit word encoding the type.
   struct Implementation {
     unsigned int bounded_integer:1 = 0U;
-    unsigned int bounded_integer_type_width:23 = 0U;
+    unsigned int bounded_integer_type_width:bounded_integer_width_bits = 0U;
     unsigned int bounded_integer_type_representation:2 = 0U;
     unsigned int bounded_integer_type_overflow:2 = 0U;
-    unsigned int floating_point_format:4 = 0U;
+    unsigned int floating_point_format:floating_point_format_bits = 0U;
   };
 
   //! Constructor from \p implementation.
@@ -128,8 +154,9 @@ private:
   Implementation impl;
 };
 
-//! @satisfies PPL-SPEC-000984
-//! Base class for all concrete expressions.
+/*! \brief
+  @satisfies PPL-SPEC-000984 Base class for all concrete expressions.
+*/
 template <typename Target>
 class Concrete_Expression_Common {
 public:
@@ -139,12 +166,15 @@ public:
   //! Returns the kind of \* this.
   Concrete_Expression_Kind kind() const;
 
-  //! @satisfies PPL-SPEC-000985
-  //! Tests if \p *this has the same kind as <CODE>Derived\<Target\></CODE>.
+  /*! \brief
+    @satisfies PPL-SPEC-000985 Tests if \p *this has the same kind as
+    <CODE>Derived\<Target\></CODE>.
+  */
   template <template <typename T> class Derived>
   bool is() const;
 
-  /*! @satisfies PPL-SPEC-000985
+  /*!
+    @satisfies PPL-SPEC-000985
     \brief
     Returns a pointer to \p *this converted to type
     <CODE>Derived\<Target\>*</CODE>.
@@ -152,7 +182,8 @@ public:
   template <template <typename T> class Derived>
   Derived<Target>* as();
 
-  /*! @satisfies PPL-SPEC-000985
+  /*!
+    @satisfies PPL-SPEC-000985
     \brief
     Returns a pointer to \p *this converted to type
     <CODE>const Derived\<Target\>*</CODE>.
@@ -162,8 +193,10 @@ public:
 
 };
 
-//! @satisfies PPL-SPEC-000984
-//! Base class for binary operator applied to two concrete expressions.
+/*! \brief
+  @satisfies PPL-SPEC-000984 Base class for binary operator applied to two
+  concrete expressions.
+*/
 template <typename Target>
 class Binary_Operator_Common {
 public:
@@ -177,8 +210,10 @@ public:
   const Concrete_Expression<Target>* right_hand_side() const;
 };
 
-//! @satisfies PPL-SPEC-000984
-//! Base class for unary operator applied to one concrete expression.
+/*! \brief
+  @satisfies PPL-SPEC-000984 Base class for unary operator applied to one
+  concrete expression.
+*/
 template <typename Target>
 class Unary_Operator_Common {
 public:
@@ -189,28 +224,35 @@ public:
   const Concrete_Expression<Target>* argument() const;
 };
 
-//! @satisfies PPL-SPEC-000984
-//! Base class for cast operator concrete expressions.
+/*! \brief
+  @satisfies PPL-SPEC-000984 Base class for cast operator concrete
+  expressions.
+*/
 template <typename Target>
 class Cast_Operator_Common {
   //! Returns the casted expression.
   const Concrete_Expression<Target>* argument() const;
 };
 
-//! @satisfies PPL-SPEC-000984
-//! Base class for integer constant concrete expressions.
+/*! \brief
+  @satisfies PPL-SPEC-000984 Base class for integer constant concrete
+  expressions.
+*/
 template <typename Target>
 class Integer_Constant_Common {
 };
 
-//! @satisfies PPL-SPEC-000984
-//! Base class for floating-point constant concrete expression.
+/*! \brief
+  @satisfies PPL-SPEC-000984 Base class for floating-point constant concrete
+  expression.
+*/
 template <typename Target>
 class Floating_Point_Constant_Common {
 };
 
-//! @satisfies PPL-SPEC-000984
-//! Base class for references to some approximable.
+/*! \brief
+  @satisfies PPL-SPEC-000984 Base class for references to some approximable.
+*/
 template <typename Target>
 class Approximable_Reference_Common {
 };

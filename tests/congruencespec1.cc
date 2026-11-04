@@ -1144,6 +1144,112 @@ congruence_system_identity_retains_dimension() {
   return true;
 }
 
+
+/*! @verifies PPL-SPEC-000153 */
+bool congruence_reload_rejects_negative_moduli() {
+  const Variable x(0);
+  for (Representation source : {DENSE, SPARSE})
+    for (Representation target : {DENSE, SPARSE}) {
+      const Linear_Expression expression(x, source);
+      std::ostringstream prefix;
+      expression.ascii_dump(prefix);
+      const Congruence equality((x %= 1) / 0, source);
+      std::ostringstream valid;
+      equality.ascii_dump(valid);
+      const std::vector<std::string> bad = {
+        prefix.str(), prefix.str() + " m", prefix.str() + " m -1 END",
+        prefix.str() + " m -3 END", prefix.str() + " m -127 END"};
+      for (const auto& record : bad) {
+        Congruence value(target);
+        std::istringstream invalid(record);
+        if (value.ascii_load(invalid)) return false;
+        std::istringstream replacement(valid.str() + " END");
+        std::string suffix;
+        if (!value.ascii_load(replacement) || !value.OK()
+            || value.representation() != target || value != equality
+            || value.modulus() != 0 || !(replacement >> suffix)
+            || suffix != "END") return false;
+      }
+    }
+  return true;
+}
+
+
+/*! @verifies PPL-SPEC-000160 */
+bool
+congruence_system_reload_checks_dimension_limits() {
+  const dimension_type maximum = Congruence_System::max_space_dimension();
+  if (maximum >= not_a_dimension()) {
+    return false;
+  }
+  for (Representation source : {DENSE, SPARSE}) {
+    const Congruence_System empty(source);
+    std::ostringstream header;
+    empty.ascii_dump(header);
+    const std::string framed = header.str();
+    const auto first = framed.find(" x ") + 3;
+    const auto last = framed.find_first_not_of("0123456789", first);
+    Congruence_System original(source);
+    original.insert(Congruence((Variable(0) %= 1) / 2, source));
+    std::ostringstream valid;
+    original.ascii_dump(valid);
+    std::string wrong_dimension = valid.str();
+    const auto dimension_field = wrong_dimension.find(" x ") + 3;
+    wrong_dimension.replace(dimension_field, 1, "2");
+    const std::vector<std::string> malformed = {
+      "1", "1 x 1 " + std::string(source == DENSE ? "DENSE" : "SPARSE"),
+      wrong_dimension};
+    for (Representation target : {DENSE, SPARSE}) {
+      for (const std::string& record : malformed) {
+        Congruence_System value(target);
+        std::istringstream input(record);
+        if (value.ascii_load(input)) {
+          return false;
+        }
+        std::istringstream replacement(valid.str());
+        if (!value.ascii_load(replacement) || !value.OK()) {
+          return false;
+        }
+        std::ostringstream restored;
+        value.ascii_dump(restored);
+        if (restored.str() != valid.str()) {
+          return false;
+        }
+      }
+      for (dimension_type dimension : {dimension_type(0), dimension_type(1),
+                                      dimension_type(3), maximum, maximum + 1,
+                                      not_a_dimension()}) {
+        std::string record = framed;
+        record.replace(first, last - first, std::to_string(dimension));
+        Congruence_System value(target);
+        std::istringstream input(record + " END");
+        const bool loaded = value.ascii_load(input);
+        if (loaded != (dimension <= maximum)) {
+          return false;
+        }
+        std::string suffix;
+        if (loaded && (!value.OK() || value.space_dimension() != dimension
+                       || value.representation() != source
+                       || !(input >> suffix) || suffix != "END")) {
+          return false;
+        }
+        std::istringstream replacement(valid.str() + " END");
+        if (!value.ascii_load(replacement) || !value.OK()
+            || value.representation() != source
+            || !(replacement >> suffix) || suffix != "END") {
+          return false;
+        }
+        std::ostringstream restored;
+        value.ascii_dump(restored);
+        if (restored.str() != valid.str()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1161,4 +1267,6 @@ DO_TEST(failed_expression_stops_congruence_reload);
 DO_TEST(equality_conversion_with_explicit_modulus);
 DO_TEST(constant_congruence_equivalence_uses_truth);
 DO_TEST(congruence_system_identity_retains_dimension);
+  DO_TEST(congruence_reload_rejects_negative_moduli);
+DO_TEST(congruence_system_reload_checks_dimension_limits);
 END_MAIN

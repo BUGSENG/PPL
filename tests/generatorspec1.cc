@@ -1318,6 +1318,108 @@ generator_equivalence_retains_public_divisors() {
   return true;
 }
 
+
+std::string numeric_reload_record(Representation storage, long constant,
+                                  const std::vector<int>& coefficients) {
+  Linear_Expression expression(storage);
+  expression.set_space_dimension(coefficients.size());
+  expression.set_inhomogeneous_term(constant);
+  for (unsigned i = 0; i < coefficients.size(); ++i)
+    expression.set_coefficient(Variable(i), coefficients[i]);
+  std::ostringstream out;
+  expression.ascii_dump(out);
+  return out.str();
+}
+
+/*! @verifies PPL-SPEC-000192 */
+bool generator_reload_rejects_invalid_numeric_fields() {
+  const Variable x(0);
+  for (Representation source : {DENSE, SPARSE})
+    for (Representation target : {DENSE, SPARSE}) {
+      const Generator original = point(x, 2, source);
+      std::ostringstream valid;
+      original.ascii_dump(valid);
+      const std::vector<std::string> bad = {
+        numeric_reload_record(source, 1, {1}),
+        numeric_reload_record(source, 1, {1}) + " P",
+        numeric_reload_record(source, 1, {1}) + " L (C)\n",
+        numeric_reload_record(source, 0, {0}) + " R (C)\n",
+        numeric_reload_record(source, 0, {0}) + " L (C)\n",
+        numeric_reload_record(source, -1, {1}) + " P (C)\n",
+        numeric_reload_record(source, 0, {1}) + " P (C)\n",
+        numeric_reload_record(source, 1, {1, -1}) + " P (NNC)\n",
+        numeric_reload_record(source, 1, {1, 0}) + " P (NNC)\n",
+        numeric_reload_record(source, 0, {1, 1}) + " R (NNC)\n",
+        numeric_reload_record(source, 1, {}) + " P (NNC)\n"};
+      for (const auto& record : bad) {
+        Generator value(target);
+        std::istringstream invalid(record);
+        if (value.ascii_load(invalid)) return false;
+        std::istringstream replacement(valid.str() + " END");
+        std::string suffix;
+        if (!value.ascii_load(replacement) || !value.OK()
+            || value.representation() != target
+            || !value.is_equivalent_to(original)
+            || !(replacement >> suffix) || suffix != "END") return false;
+      }
+    }
+  return true;
+}
+
+
+/*! @verifies PPL-SPEC-000200 */
+bool
+generator_system_reload_checks_dimension_limits() {
+  const dimension_type maximum = Generator_System::max_space_dimension();
+  if (maximum >= not_a_dimension()) {
+    return false;
+  }
+  for (Representation source : {DENSE, SPARSE}) {
+    const Generator_System empty(source);
+    std::ostringstream header;
+    empty.ascii_dump(header);
+    const std::string framed = header.str();
+    const auto first = framed.find(" x ") + 3;
+    const auto last = framed.find_first_not_of("0123456789", first);
+    Generator_System original(source);
+    original.insert(point(Variable(0), 1, source));
+    std::ostringstream valid;
+    original.ascii_dump(valid);
+    for (Representation target : {DENSE, SPARSE}) {
+      for (dimension_type dimension : {dimension_type(0), dimension_type(1),
+                                      dimension_type(3), maximum, maximum + 1,
+                                      not_a_dimension()}) {
+        std::string record = framed;
+        record.replace(first, last - first, std::to_string(dimension));
+        Generator_System value(target);
+        std::istringstream input(record + " END");
+        const bool loaded = value.ascii_load(input);
+        if (loaded != (dimension <= maximum)) {
+          return false;
+        }
+        std::string suffix;
+        if (loaded && (!value.OK() || value.space_dimension() != dimension
+                       || value.representation() != source
+                       || !(input >> suffix) || suffix != "END")) {
+          return false;
+        }
+        std::istringstream replacement(valid.str() + " END");
+        if (!value.ascii_load(replacement) || !value.OK()
+            || value.representation() != source
+            || !(replacement >> suffix) || suffix != "END") {
+          return false;
+        }
+        std::ostringstream restored;
+        value.ascii_dump(restored);
+        if (restored.str() != valid.str()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1334,4 +1436,6 @@ DO_TEST(failed_expression_stops_generator_reload);
 DO_TEST(generator_directed_distances_preserve_sources);
 DO_TEST(generator_dimension_shrink_preserves_valid_systems);
 DO_TEST(generator_equivalence_retains_public_divisors);
+  DO_TEST(generator_reload_rejects_invalid_numeric_fields);
+DO_TEST(generator_system_reload_checks_dimension_limits);
 END_MAIN

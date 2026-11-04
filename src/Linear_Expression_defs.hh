@@ -218,16 +218,22 @@ operator-=(Linear_Expression& e, Variable v);
 Linear_Expression&
 operator-=(Linear_Expression& e, Coefficient_traits::const_reference n);
 
-//! Returns the linear expression \p n * \p e and assigns it to \p e.
-//! \p n must not refer to a coefficient stored in \p e.
+/*! \brief
+  Returns the linear expression \p n * \p e and assigns it to \p e.
+
+  \p n must not refer to a coefficient stored in \p e.
+*/
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000078
 */
 Linear_Expression&
 operator*=(Linear_Expression& e, Coefficient_traits::const_reference n);
 
-//! Returns the linear expression \p e / \p n and assigns it to \p e.
-//! \p n must not refer to a coefficient stored in \p e.
+/*! \brief
+  Returns the linear expression \p e / \p n and assigns it to \p e.
+
+  \p n must not refer to a coefficient stored in \p e.
+*/
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000078
 */
@@ -241,8 +247,11 @@ operator/=(Linear_Expression& e, Coefficient_traits::const_reference n);
 void
 neg_assign(Linear_Expression& e);
 
-//! Returns the linear expression \p e + \p n * \p v and assigns it to \p e.
-//! \p n must not refer to a coefficient stored in \p e.
+/*! \brief
+  Returns the linear expression \p e + \p n * \p v and assigns it to \p e.
+
+  \p n must not refer to a coefficient stored in \p e.
+*/
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000079
 */
@@ -250,24 +259,33 @@ Linear_Expression&
 add_mul_assign(Linear_Expression& e,
                Coefficient_traits::const_reference n, Variable v);
 
-//! Sums \p e2 multiplied by \p factor into \p e1.
-//! \p e2 must be distinct from \p e1; \p factor must not refer to a
-//! coefficient stored in \p e1.
+/*! \brief
+  Sums \p e2 multiplied by \p factor into \p e1.
+
+  \p e2 must be distinct from \p e1; \p factor must not refer to a
+  coefficient stored in \p e1.
+*/
 /*! \relates Linear_Expression */
 void add_mul_assign(Linear_Expression& e1,
                     Coefficient_traits::const_reference factor,
                     const Linear_Expression& e2);
 
-//! Subtracts \p e2 multiplied by \p factor from \p e1.
-//! \p e2 must be distinct from \p e1; \p factor must not refer to a
-//! coefficient stored in \p e1.
+/*! \brief
+  Subtracts \p e2 multiplied by \p factor from \p e1.
+
+  \p e2 must be distinct from \p e1; \p factor must not refer to a
+  coefficient stored in \p e1.
+*/
 /*! \relates Linear_Expression */
 void sub_mul_assign(Linear_Expression& e1,
                     Coefficient_traits::const_reference factor,
                     const Linear_Expression& e2);
 
-//! Returns the linear expression \p e - \p n * \p v and assigns it to \p e.
-//! \p n must not refer to a coefficient stored in \p e.
+/*! \brief
+  Returns the linear expression \p e - \p n * \p v and assigns it to \p e.
+
+  \p n must not refer to a coefficient stored in \p e.
+*/
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000079
 */
@@ -375,7 +393,8 @@ public:
   static const Representation default_representation = SPARSE;
 
   //! Default constructor: returns a copy of Linear_Expression::zero().
-  /*! @satisfies PPL-SPEC-000072 */
+  /*!
+    @satisfies PPL-SPEC-000072 */
   explicit Linear_Expression(Representation r = default_representation);
 
   /*! \brief Ordinary copy constructor.
@@ -388,7 +407,8 @@ public:
   Linear_Expression(const Linear_Expression& e);
 
   //! Copy constructor that takes also a Representation.
-  /*! @satisfies PPL-SPEC-000072 */
+  /*!
+    @satisfies PPL-SPEC-000072 */
   Linear_Expression(const Linear_Expression& e, Representation r);
 
   // Queried by expression adapters.
@@ -450,12 +470,16 @@ public:
                                            const Expression_Adapter_Base&>,
                      void*> = nullptr);
 
-  //! Assignment operator.
-  /*! @satisfies PPL-SPEC-000073 */
+  /*! \brief
+    Assignment operator.
+
+    @satisfies PPL-SPEC-000073
+  */
   Linear_Expression& operator=(const Linear_Expression& e) &;
 
   //! Destructor.
-  /*! @satisfies PPL-SPEC-000073 */
+  /*!
+    @satisfies PPL-SPEC-000073 */
   ~Linear_Expression();
 
   /*! \brief
@@ -478,15 +502,19 @@ public:
   Linear_Expression(Variable v, Representation r = default_representation);
 
   //! Returns the current representation of *this.
-  /*! @satisfies PPL-SPEC-000074 */
+  /*!
+    @satisfies PPL-SPEC-000074 */
   Representation representation() const;
 
   //! Converts *this to the specified representation.
-  /*! @satisfies PPL-SPEC-000074 */
+  /*!
+    @satisfies PPL-SPEC-000074 */
   void set_representation(Representation r);
 
-  //! A const %iterator on the expression (homogeneous) coefficient that are
-  //! nonzero.
+  /*! \brief
+    A const %iterator on the expression (homogeneous) coefficient that are
+    nonzero.
+  */
   /*!
     These iterators are invalidated by operations that modify the expression.
   */
@@ -518,11 +546,13 @@ public:
     */
     const_iterator(const const_iterator& i);
 
-    /*! @satisfies PPL-SPEC-000081 */
+    /*!
+      @satisfies PPL-SPEC-000081 */
     ~const_iterator();
 
-    //! Swaps \p i with \p *this.
-    /*!
+    /*! \brief
+      Swaps \p i with \p *this.
+
       \param i
       The %iterator that will be swapped with \p *this.
 
@@ -532,8 +562,9 @@ public:
     */
     void m_swap(const_iterator& i) noexcept;
 
-    //! Assigns \p i to *this .
-    /*!
+    /*! \brief
+      Assigns \p i to *this .
+
       \param i
       The %iterator that will be assigned into *this.
 
@@ -543,8 +574,9 @@ public:
     */
     const_iterator& operator=(const const_iterator& i) &;
 
-    //! Navigates to the next nonzero coefficient.
-    /*!
+    /*! \brief
+      Navigates to the next nonzero coefficient.
+
       This method takes \f$O(n)\f$ time for dense expressions, and
       \f$O(1)\f$ time for sparse expressions.
 
@@ -552,8 +584,9 @@ public:
     */
     const_iterator& operator++() &;
 
-    //! Navigates to the previous nonzero coefficient.
-    /*!
+    /*! \brief
+      Navigates to the previous nonzero coefficient.
+
       This method takes \f$O(n)\f$ time for dense expressions, and
       \f$O(1)\f$ time for sparse expressions.
 
@@ -562,7 +595,8 @@ public:
     const_iterator& operator--() &;
 
     //! Returns the current element.
-    /*! @satisfies PPL-SPEC-000081 */
+    /*!
+      @satisfies PPL-SPEC-000081 */
     reference operator*() const;
 
     //! Returns the variable of the coefficient pointed to by \c *this.
@@ -574,11 +608,13 @@ public:
     Variable variable() const;
 
     //! Returns the index of the coefficient pointed to by \c *this.
-    /*! @satisfies PPL-SPEC-000081 */
+    /*!
+      @satisfies PPL-SPEC-000081 */
     dimension_type index() const;
 
-    //! Compares \p *this with \p i.
-    /*!
+    /*! \brief
+      Compares \p *this with \p i.
+
       \param i
       The %iterator that will be compared with *this.
 
@@ -596,8 +632,11 @@ public:
     bool operator!=(const const_iterator& i) const;
 
   private:
-    //! Constructor from a const_iterator_interface*.
-    //! The new object takes ownership of the dynamic object.
+    /*! \brief
+      Constructor from a const_iterator_interface*.
+
+      The new object takes ownership of the dynamic object.
+    */
     const_iterator(Linear_Expression_Interface::const_iterator_interface* i);
 
     Linear_Expression_Interface::const_iterator_interface* itr;
@@ -605,56 +644,79 @@ public:
     friend class Linear_Expression;
   };
 
-  //! Returns an iterator that points to the first nonzero coefficient in the
-  //! expression.
-  /*! @satisfies PPL-SPEC-000081 */
+  /*! \brief
+    Returns an iterator that points to the first nonzero coefficient in the
+    expression.
+  */
+  /*!
+    @satisfies PPL-SPEC-000081 */
   const_iterator begin() const;
 
   //! Returns the past-the-end iterator for the nonzero homogeneous coefficients.
-  /*! @satisfies PPL-SPEC-000081 */
+  /*!
+    @satisfies PPL-SPEC-000081 */
   const_iterator end() const;
 
-  //! Returns an iterator that points to the first nonzero coefficient of a
-  //! variable bigger than or equal to v.
-  /*! @satisfies PPL-SPEC-000081 */
+  /*! \brief
+    Returns an iterator that points to the first nonzero coefficient of a
+    variable bigger than or equal to v.
+  */
+  /*!
+    @satisfies PPL-SPEC-000081 */
   const_iterator lower_bound(Variable v) const;
 
   //! Returns the maximum space dimension a Linear_Expression can handle.
-  /*! @satisfies PPL-SPEC-000075 */
+  /*!
+    @satisfies PPL-SPEC-000075 */
   static dimension_type max_space_dimension();
 
   //! Returns the dimension of the vector space enclosing \p *this.
-  /*! @satisfies PPL-SPEC-000075 */
+  /*!
+    @satisfies PPL-SPEC-000075 */
   dimension_type space_dimension() const;
 
   //! Sets the dimension of the vector space enclosing \p *this to \p n .
-  /*! @satisfies PPL-SPEC-000075 */
+  /*!
+    @satisfies PPL-SPEC-000075 */
   void set_space_dimension(dimension_type n);
 
-  //! Returns the coefficient of \p v in \p *this.
-  //! A returned reference is borrowed and remains valid until \p *this is
-  //! modified or destroyed.
-  /*! @satisfies PPL-SPEC-000076 */
+  /*! \brief
+    Returns the coefficient of \p v in \p *this.
+
+    A returned reference is borrowed and remains valid until \p *this is
+    modified or destroyed.
+
+    @satisfies PPL-SPEC-000076
+  */
   Coefficient_traits::const_reference coefficient(Variable v) const;
 
-  //! Sets the coefficient of \p v in \p *this to \p n.
-  /*! @satisfies PPL-SPEC-000076 */
+  /*! \brief
+    Sets the coefficient of \p v in \p *this to \p n.
+
+    @satisfies PPL-SPEC-000076
+  */
   void set_coefficient(Variable v,
                        Coefficient_traits::const_reference n);
 
-  //! Returns the inhomogeneous term of \p *this.
-  //! A returned reference is borrowed and remains valid until \p *this is
-  //! modified or destroyed.
-  /*! @satisfies PPL-SPEC-000076 */
+  /*! \brief
+    Returns the inhomogeneous term of \p *this.
+
+    A returned reference is borrowed and remains valid until \p *this is
+    modified or destroyed.
+  */
+  /*!
+    @satisfies PPL-SPEC-000076 */
   Coefficient_traits::const_reference inhomogeneous_term() const;
 
   //! Sets the inhomogeneous term of \p *this to \p n.
-  /*! @satisfies PPL-SPEC-000076 */
+  /*!
+    @satisfies PPL-SPEC-000076 */
   void set_inhomogeneous_term(Coefficient_traits::const_reference n);
 
-  //! Linearly combines \p *this with \p y so that the coefficient of \p v
-  //! is 0.
-  /*!
+  /*! \brief
+    Linearly combines \p *this with \p y so that the coefficient of \p v is
+    0.
+
     \param y
     The expression that will be combined with \p *this object;
 
@@ -673,32 +735,44 @@ public:
   */
   void linear_combine(const Linear_Expression& y, Variable v);
 
-  //! Equivalent to <CODE>*this = *this * c1 + y * c2</CODE>, but assumes that
-  //! c1 and c2 are not 0.
-  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
-  //! coefficients stored in \p *this.
-  //! The result has the maximum input space dimension.
-  /*! @satisfies PPL-SPEC-000079 */
+  /*! \brief
+    Equivalent to <CODE>*this = *this * c1 + y * c2</CODE>, but assumes that
+    c1 and c2 are not 0.
+
+    \p y must be distinct from \p *this; c1 and c2 must not refer to
+    coefficients stored in \p *this. The result has the maximum input space
+    dimension.
+
+    @satisfies PPL-SPEC-000079
+  */
   void linear_combine(const Linear_Expression& y,
                       Coefficient_traits::const_reference c1,
                       Coefficient_traits::const_reference c2);
 
-  //! Equivalent to <CODE>*this = *this * c1 + y * c2</CODE>.
-  //! c1 and c2 may be 0.
-  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
-  //! coefficients stored in \p *this.
-  //! The result has the maximum input space dimension.
-  /*! @satisfies PPL-SPEC-000079 */
+  /*! \brief
+    Equivalent to <CODE>*this = *this * c1 + y * c2</CODE>. c1 and c2 may be
+    0.
+
+    \p y must be distinct from \p *this; c1 and c2 must not refer to
+    coefficients stored in \p *this. The result has the maximum input space
+    dimension.
+
+    @satisfies PPL-SPEC-000079
+  */
   void linear_combine_lax(const Linear_Expression& y,
                           Coefficient_traits::const_reference c1,
                           Coefficient_traits::const_reference c2);
 
-  //! Swaps the coefficients of the variables \p v1 and \p v2 .
-  /*! @satisfies PPL-SPEC-000082 */
+  /*! \brief
+    Swaps the coefficients of the variables \p v1 and \p v2 .
+
+    @satisfies PPL-SPEC-000082
+  */
   void swap_space_dimensions(Variable v1, Variable v2);
 
-  //! Removes all the specified dimensions from the expression.
-  /*!
+  /*! \brief
+    Removes all the specified dimensions from the expression.
+
     The space dimension of the variable with the highest space
     dimension in \p vars must be at most the space dimension
     of \p this.
@@ -707,9 +781,14 @@ public:
   */
   void remove_space_dimensions(const Variables_Set& vars);
 
-  //! Shift by \p n positions the coefficients of variables, starting from
-  //! the coefficient of \p v. This increases the space dimension by \p n.
-  /*! @satisfies PPL-SPEC-000082 */
+  /*! \brief
+    Shift by \p n positions the coefficients of variables, starting from the
+    coefficient of \p v.
+
+    This increases the space dimension by \p n.
+
+    @satisfies PPL-SPEC-000082
+  */
   void shift_space_dimensions(Variable v, dimension_type n);
 
   //! Permutes the space dimensions of the expression.
@@ -729,7 +808,8 @@ public:
   void permute_space_dimensions(const std::vector<Variable>& cycle);
 
   //! Returns <CODE>true</CODE> if and only if \p *this is \f$0\f$.
-  /*! @satisfies PPL-SPEC-000076 */
+  /*!
+    @satisfies PPL-SPEC-000076 */
   bool is_zero() const;
 
   /*! \brief
@@ -743,11 +823,18 @@ public:
   //! Initializes the class.
   static void initialize();
 
-  //! Finalizes the class.
+  /*! \brief
+    Deletes the shared zero expression and clears its borrowed-constant
+    pointer.
+
+    Require balanced successful class initialization and no remaining uses
+    of the zero expression in its owning thread.
+  */
   static void finalize();
 
   //! Returns the (zero-dimension space) constant 0.
-  /*! @satisfies PPL-SPEC-000071 */
+  /*!
+    @satisfies PPL-SPEC-000071 */
   static const Linear_Expression& zero();
 
   /*! \brief
@@ -759,11 +846,13 @@ public:
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
-  /*! @satisfies PPL-SPEC-000085 */
+  /*!
+    @satisfies PPL-SPEC-000085 */
   memory_size_type external_memory_in_bytes() const;
 
   //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-000085 */
+  /*!
+    @satisfies PPL-SPEC-000085 */
   bool OK() const;
 
   PPL_OUTPUT_DECLARATIONS
@@ -784,26 +873,37 @@ public:
   */
   bool ascii_load(std::istream& s);
 
-  //! Swaps \p *this with \p y.
-  /*! @satisfies PPL-SPEC-000073 */
+  /*! \brief
+    Swaps \p *this with \p y.
+
+    @satisfies PPL-SPEC-000073
+  */
   void m_swap(Linear_Expression& y) noexcept;
 
   //! Copy constructor with a specified space dimension.
-  /*! @satisfies PPL-SPEC-000072 */
+  /*!
+    @satisfies PPL-SPEC-000072 */
   Linear_Expression(const Linear_Expression& e, dimension_type space_dim);
 
   //! Copy constructor with a specified space dimension and representation.
-  /*! @satisfies PPL-SPEC-000072 */
+  /*!
+    @satisfies PPL-SPEC-000072 */
   Linear_Expression(const Linear_Expression& e, dimension_type space_dim,
                     Representation r);
 
-  //! Returns \p true if *this is equal to \p x.
-  //! Note that (*this == x) has a completely different meaning.
-  /*! @satisfies PPL-SPEC-000076 */
+  /*! \brief
+    Returns \p true if *this is equal to \p x.
+
+    Note that (*this == x) has a completely different meaning.
+  */
+  /*!
+    @satisfies PPL-SPEC-000076 */
   bool is_equal_to(const Linear_Expression& x) const;
 
-  //! Normalizes the modulo of the coefficients and of the inhomogeneous term
-  //! so that they are mutually prime.
+  /*! \brief
+    Normalizes the modulo of the coefficients and of the inhomogeneous term
+    so that they are mutually prime.
+  */
   /*!
     Computes the Greatest Common Divisor (GCD) among the coefficients
     and the inhomogeneous term and normalizes them by the GCD itself.
@@ -812,9 +912,12 @@ public:
   */
   void normalize();
 
-  //! Ensures that the first nonzero homogeneous coefficient is positive,
-  //! by negating the row if necessary.
-  /*! @satisfies PPL-SPEC-000080 */
+  /*! \brief
+    Ensures that the first nonzero homogeneous coefficient is positive, by
+    negating the row if necessary.
+  */
+  /*!
+    @satisfies PPL-SPEC-000080 */
   void sign_normalize();
 
   /*! \brief
@@ -883,13 +986,20 @@ private:
   */
   Coefficient gcd(dimension_type start, dimension_type end) const;
 
-  //! \p c must not refer to a coefficient stored in \p *this.
+  /*! \brief
+    Divides the raw coefficient window [start,end) exactly by c.
+
+    c must be nonzero and divide every selected coefficient, and must not
+    refer to a coefficient stored in *this. The window must fit the
+    expression; dimension and coefficients outside it are preserved.
+  */
   void exact_div_assign(Coefficient_traits::const_reference c,
                         dimension_type start, dimension_type end);
 
-  //! Linearly combines \p *this with \p y so that the coefficient of \p v
-  //! is 0.
-  /*!
+  /*! \brief
+    Linearly combines \p *this with \p y so that the coefficient of \p v is
+    0.
+
     \param y
     The expression that will be combined with \p *this object;
 
@@ -904,41 +1014,56 @@ private:
   */
   void linear_combine(const Linear_Expression& y, dimension_type i);
 
-  //! Equivalent to <CODE>(*this)[i] = (*this)[i] * c1 + y[i] * c2</CODE>,
-  //! for each i in [start, end). It assumes that c1 and c2 are nonzero.
-  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
-  //! coefficients stored in \p *this. The range must fit both expressions;
-  //! neither space dimension changes.
+  /*! \brief
+    Equivalent to <CODE>(*this)[i] = (*this)[i] * c1 + y[i] * c2</CODE>, for
+    each i in [start, end).
+
+    It assumes that c1 and c2 are nonzero. \p y must be distinct from \p
+    *this; c1 and c2 must not refer to coefficients stored in \p *this. The
+    range must fit both expressions; neither space dimension changes.
+  */
   void linear_combine(const Linear_Expression& y,
                       Coefficient_traits::const_reference c1,
                       Coefficient_traits::const_reference c2,
                       dimension_type start, dimension_type end);
 
-  //! Equivalent to <CODE>(*this)[i] = (*this)[i] * c1 + y[i] * c2</CODE>,
-  //! for each i in [start, end). c1 and c2 may be zero.
-  //! \p y must be distinct from \p *this; c1 and c2 must not refer to
-  //! coefficients stored in \p *this. The range must fit both expressions;
-  //! neither space dimension changes.
+  /*! \brief
+    Equivalent to <CODE>(*this)[i] = (*this)[i] * c1 + y[i] * c2</CODE>, for
+    each i in [start, end). c1 and c2 may be zero.
+
+    \p y must be distinct from \p *this; c1 and c2 must not refer to
+    coefficients stored in \p *this. The range must fit both expressions;
+    neither space dimension changes.
+  */
   void linear_combine_lax(const Linear_Expression& y,
                           Coefficient_traits::const_reference c1,
                           Coefficient_traits::const_reference c2,
                           dimension_type start, dimension_type end);
 
-  //! Equivalent to <CODE>(*this)[i] *= n</CODE>, for each i in [start, end).
-  //! \p n must not refer to a coefficient stored in \p *this.
+  /*! \brief
+    Equivalent to <CODE>(*this)[i] *= n</CODE>, for each i in [start, end).
+
+    \p n must not refer to a coefficient stored in \p *this.
+  */
   void mul_assign(Coefficient_traits::const_reference n,
                   dimension_type start, dimension_type end);
 
-  //! Returns the index of the last nonzero element, or 0 if there are no
-  //! nonzero elements.
+  /*! \brief
+    Returns the index of the last nonzero element, or 0 if there are no
+    nonzero elements.
+  */
   dimension_type last_nonzero() const;
 
-  //! Returns the index of the last nonzero element in [first,last), or last
-  //! if there are no nonzero elements.
+  /*! \brief
+    Returns the index of the last nonzero element in [first,last), or last
+    if there are no nonzero elements.
+  */
   dimension_type last_nonzero(dimension_type first, dimension_type last) const;
 
-  //! Returns the index of the first nonzero element, or \p last if there are no
-  //! nonzero elements, considering only elements in [first,last).
+  /*! \brief
+    Returns the index of the first nonzero element, or \p last if there are
+    no nonzero elements, considering only elements in [first,last).
+  */
   dimension_type first_nonzero(dimension_type first, dimension_type last) const;
 
   /*! \brief
@@ -948,13 +1073,19 @@ private:
   bool all_zeroes_except(const Variables_Set& vars,
                          dimension_type start, dimension_type end) const;
 
-  //! Sets results to the sum of (*this)[i]*y[i], for each i.
-  /*! @satisfies PPL-SPEC-000567 Computes the exact sum or sign over the admitted coefficient range. */
+  /*! \brief
+    Sets results to the sum of (*this)[i]*y[i], for each i.
+
+    @satisfies PPL-SPEC-000567 Computes the exact sum or sign over the admitted coefficient range.
+  */
   void scalar_product_assign(Coefficient& result,
                              const Linear_Expression& y) const;
 
-  //! Sets results to the sum of (*this)[i]*y[i], for each i in [start,end).
-  /*! @satisfies PPL-SPEC-000567 Computes the exact sum or sign over the admitted coefficient range. */
+  /*! \brief
+    Sets results to the sum of (*this)[i]*y[i], for each i in [start,end).
+
+    @satisfies PPL-SPEC-000567 Computes the exact sum or sign over the admitted coefficient range.
+  */
   void scalar_product_assign(Coefficient& result, const Linear_Expression& y,
                              dimension_type start, dimension_type end) const;
 
@@ -965,8 +1096,10 @@ private:
   bool is_equal_to(const Linear_Expression& x,
                    dimension_type start, dimension_type end) const;
 
-  //! Returns \p true if (*this)[i]*c1 is equal to x[i]*c2, for each i in
-  //! [start,end).
+  /*! \brief
+    Returns \p true if (*this)[i]*c1 is equal to x[i]*c2, for each i in
+    [start,end).
+  */
   bool is_equal_to(const Linear_Expression& x,
                    Coefficient_traits::const_reference c1,
                    Coefficient_traits::const_reference c2,

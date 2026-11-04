@@ -406,7 +406,16 @@ PPL::Constraint_System::OK() const {
   return sys.OK();
 }
 
-/*! \relates Parma_Polyhedra_Library::Constraint_System */
+/*! \brief
+  Writes nontrivial constraints separated by commas.
+
+  Print true for an empty exposed range. Return the supplied stream without
+  a newline; stream/formatter failure can leave partial output. This
+  presentation uses the public iterator filtering, rather than every
+  internal row.
+
+  \relates Parma_Polyhedra_Library::Constraint_System
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Constraint_System& cs) {
   Constraint_System_const_iterator i = cs.begin();

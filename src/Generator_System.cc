@@ -794,7 +794,8 @@ PPL::Generator_System
     x.remove_invalid_lines_and_rays();
   }
 
-  // TODO: Consider normalizing individual rows in the loop above.
+  // Keep normalization in a separate pass, after removing collapsed directions.
+  // Fusing it with row updates regressed small dense and some sparse cases.
   // Strong normalization also resets the sortedness flag.
   x.sys.strong_normalize();
 
@@ -869,7 +870,16 @@ PPL::Generator_System::OK() const {
   return sys.OK();
 }
 
-/*! \relates Parma_Polyhedra_Library::Generator_System */
+/*! \brief
+  Writes publicly exposed generators separated by commas.
+
+  Print false for an empty exposed range. Return the supplied stream without
+  a newline; stream/formatter failure can leave partial output. This
+  presentation uses the public iterator filtering, rather than every
+  internal row.
+
+  \relates Parma_Polyhedra_Library::Generator_System
+*/
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Generator_System& gs) {
   Generator_System::const_iterator i = gs.begin();

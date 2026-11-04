@@ -1,0 +1,19 @@
+old_key	new_key	reason	source_url
+AlbarghouthiG12	AlbarghouthiGC12	Corrected citation key to match the author list.	https://api.crossref.org/works/10.1007/978-3-642-33125-1_21
+AlbertACGPZ12	AlbertAGPZ12	Corrected citation key to match the author list.	https://api.crossref.org/works/10.1016/j.tcs.2011.07.009
+BrihayeDGQRW13	BrihayeDGORW13	Corrected citation key to match the author list.	https://api.crossref.org/works/10.1007/978-3-319-02444-8_6
+ChenWL11	ChenWL10	Corrected the key year to match the publication year.	https://www.jos.org.cn/jos/article/abstract/3664
+Cousot14	Cousot15	Corrected the key year to match the publication year.	https://api.crossref.org/works/10.1007/978-3-662-46081-8_2
+DemirtasMR20	DemirtasMR-T20	Restored the hyphenated surname initial R-T for Rios-Tascon.	https://api.crossref.org/works/10.1002/prop.202000086
+FouiheMP13	FouilheMP13	Corrected a misspelled or transposed author surname in the key.	https://api.crossref.org/works/10.1007/978-3-642-38856-9_19
+GallardoP13	GallardoP14	Corrected the key year to match the publication year.	https://api.crossref.org/works/10.1002/stvr.1505
+Jakubczy12k	Jakubczyk12	Corrected a misspelled or transposed author surname in the key.	https://www.mimuw.edu.pl/media/uploads/doctorates/summary-pl-krzysztof-jakubczyk.pdf
+KafleG14b	KafleG15a	Corrected the key year to match the publication year.	https://api.crossref.org/works/10.1007/978-3-662-46081-8_12
+KopfE13	KopfR13	Corrected citation key to match the author list.	https://api.crossref.org/works/10.1007/978-3-642-38874-3_1
+LarsenLTW13	LarsenLTW14	Corrected the key year to match the publication year.	https://api.crossref.org/works/10.1016/j.tcs.2013.08.015
+RastogiMMH13	RastogiMHH13	Corrected citation key to match the author list.	https://api.crossref.org/works/10.1145/2465106.2465117
+SimonL10	SimonC10	Corrected citation key to match the author list.	https://api.crossref.org/works/10.1007/978-3-642-17164-2_11
+vanHeeOSV06	vanHeeOSV07	Corrected the key year to match the publication year.	https://api.crossref.org/works/10.1007/978-3-540-70881-0_21
+BjrnerG14	BjornerG15	Restored the missing o in Bjorner and corrected the VMCAI publication year to 2015.	https://link.springer.com/chapter/10.1007/978-3-662-46081-8_15
+Braun12TR	Braun13	Reconciled the report/publication mixture as the published book chapter; the printed volume is dated 2013 (the electronic version appeared in December 2012).	https://www.webofscience.com/wos/woscc/full-record/WOS:000343438800010
+Mine04th	Mine05th	Removed duplicate introduced in round6; the same thesis is already represented by the March 2005 revision entry in ppl.bib.	https://www.lip6.fr/Antoine.Mine/these/index.html

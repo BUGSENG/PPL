@@ -251,15 +251,15 @@ Grid::rows_are_zero(M& system, dimension_type first,
  * @satisfies PPL-SPEC-001250
  */
 void
-Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
+Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dimension_kinds) {
   PPL_ASSERT(!ggs.has_no_rows());
   // Changes here may also be required in the congruence version below.
 
   // Subtract one to allow for the parameter divisor column
   const dimension_type num_columns = ggs.space_dimension() + 1;
 
-  if (dim_kinds.size() != num_columns) {
-    dim_kinds.resize(num_columns);
+  if (dimension_kinds.size() != num_columns) {
+    dimension_kinds.resize(num_columns);
   }
 
   const dimension_type num_rows = ggs.num_rows();
@@ -283,7 +283,7 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
 
     if (row_index == num_rows) {
       // Element in column `dim' is zero in all rows from the pivot.
-      dim_kinds[dim] = GEN_VIRTUAL;
+      dimension_kinds[dim] = GEN_VIRTUAL;
     }
     else {
       if (row_index != pivot_index) {
@@ -330,7 +330,7 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
       }
 
       if (pivot_is_line) {
-        dim_kinds[dim] = LINE;
+        dimension_kinds[dim] = LINE;
         if (first_line == num_columns) {
           first_line = dim;
           first_line_index = pivot_index;
@@ -338,7 +338,7 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
       }
       else {
         PPL_ASSERT(pivot.is_parameter_or_point());
-        dim_kinds[dim] = PARAMETER;
+        dimension_kinds[dim] = PARAMETER;
       }
 
       // Since we are reducing the system to "strong minimal form",
@@ -351,7 +351,7 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
       // defer reduction until the line and parameter scales are final.
       if (first_line == num_columns) {
         reduce_reduced<Grid_Generator_System>
-          (ggs.sys.rows, dim, pivot_index, dim, num_columns - 1, dim_kinds);
+          (ggs.sys.rows, dim, pivot_index, dim, num_columns - 1, dimension_kinds);
       }
 
       ++pivot_index;
@@ -380,9 +380,9 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
   {
     dimension_type dim = first_line;
     for (dimension_type row = first_line_index; dim < num_columns; ++dim) {
-      if (dim_kinds[dim] != GEN_VIRTUAL) {
+      if (dimension_kinds[dim] != GEN_VIRTUAL) {
         reduce_reduced<Grid_Generator_System>
-          (ggs.sys.rows, dim, row++, dim, num_columns - 1, dim_kinds);
+          (ggs.sys.rows, dim, row++, dim, num_columns - 1, dimension_kinds);
       }
     }
   }
@@ -393,7 +393,7 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
   {
     dimension_type i = ggs.sys.rows.size() - 1;
     for (dimension_type dim = num_columns - 1; dim > 0; --dim) {
-      switch (dim_kinds[dim]) {
+      switch (dimension_kinds[dim]) {
       default:
         // All valid dimension kinds are handled by the case labels.
         break;
@@ -420,7 +420,7 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dim_kinds) {
  * @satisfies PPL-SPEC-001250
  */
 bool
-Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
+Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dimension_kinds) {
   PPL_ASSERT(cgs.space_dimension() != 0);
   // Changes here may also be required in the generator version above.
 
@@ -431,8 +431,8 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
   // NOTE: add one for the inhomogeneous term (but not the modulus).
   const dimension_type num_columns = cgs.space_dimension() + 1;
 
-  if (dim_kinds.size() != num_columns) {
-    dim_kinds.resize(num_columns);
+  if (dimension_kinds.size() != num_columns) {
+    dimension_kinds.resize(num_columns);
   }
 
   const dimension_type num_rows = cgs.num_rows();
@@ -454,7 +454,7 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
     if (row_index == num_rows) {
       // Element in column `dim' is zero in all rows from the pivot,
       // or `cgs' is empty of rows.
-      dim_kinds[dim] = CON_VIRTUAL;
+      dimension_kinds[dim] = CON_VIRTUAL;
     }
     else {
       // Here row_index != num_rows.
@@ -500,11 +500,11 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
       }
 
       if (pivot_is_equality) {
-        dim_kinds[dim] = EQUALITY;
+        dimension_kinds[dim] = EQUALITY;
       }
       else {
         PPL_ASSERT(pivot.is_proper_congruence());
-        dim_kinds[dim] = PROPER_CONGRUENCE;
+        dimension_kinds[dim] = PROPER_CONGRUENCE;
       }
 
       // Since we are reducing the system to "strong minimal form",
@@ -515,7 +515,7 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
 
       // Factor this row out of the preceding ones.
       reduce_reduced<Congruence_System>
-        (cgs.rows, dim, pivot_index, dimension_type{0}, dim, dim_kinds, false);
+        (cgs.rows, dim, pivot_index, dimension_type{0}, dim, dimension_kinds, false);
 
       PPL_ASSERT(cgs.OK());
 
@@ -544,7 +544,7 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
     cgs.remove_trailing_rows(num_rows - pivot_index);
     Congruence& last_row = cgs.rows.back();
 
-    switch (dim_kinds[0]) {
+    switch (dimension_kinds[0]) {
 
     case PROPER_CONGRUENCE:
       if (last_row.inhomogeneous_term() % last_row.modulus() == 0) {
@@ -552,7 +552,7 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
       }
       // The last row is a false proper congruence.
       last_row.set_modulus(Coefficient_zero());
-      dim_kinds[0] = EQUALITY;
+      dimension_kinds[0] = EQUALITY;
       FALLTHROUGH;
       // Fall through.
 
@@ -561,7 +561,7 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
       // are zero while the inhomogeneous term (as a result of the
       // reduced form) is some other value.
       last_row.expr.set_inhomogeneous_term(Coefficient_one());
-      dim_kinds.resize(1);
+      dimension_kinds.resize(1);
       using std::swap;
       swap(cgs.rows[0], last_row);
       cgs.remove_trailing_rows(cgs.num_rows() - 1);
@@ -593,7 +593,7 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
     }
 
     // Set up the integrality congruence.
-    dim_kinds[0] = PROPER_CONGRUENCE;
+    dimension_kinds[0] = PROPER_CONGRUENCE;
     if (num_rows == 0) {
       Congruence cg;
       cg.set_modulus(Coefficient_one());
@@ -610,9 +610,9 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
   }
 
   // Ensure that the last row is the integrality congruence.
-  if (dim_kinds[0] == CON_VIRTUAL) {
+  if (dimension_kinds[0] == CON_VIRTUAL) {
     // The last row is virtual, append the integrality congruence.
-    dim_kinds[0] = PROPER_CONGRUENCE;
+    dimension_kinds[0] = PROPER_CONGRUENCE;
     Congruence new_last_row;
     new_last_row.set_space_dimension(cgs.space_dimension());
     new_last_row.set_modulus(Coefficient_one());
@@ -635,7 +635,7 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dim_kinds) {
   // Since we are reducing the system to "strong minimal form",
   // factor the modified integrality congruence out of the other rows;
   reduce_reduced<Congruence_System>
-    (cgs.rows, dimension_type{0}, cgs.num_rows() - 1, dimension_type{0}, dimension_type{0}, dim_kinds, false);
+    (cgs.rows, dimension_type{0}, cgs.num_rows() - 1, dimension_type{0}, dimension_type{0}, dimension_kinds, false);
 
   PPL_ASSERT(cgs.OK());
   return false;

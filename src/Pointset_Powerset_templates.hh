@@ -73,6 +73,26 @@ struct Strict_Affine_Admission<BD_Shape<T>> : std::false_type {};
 template <typename T>
 struct Strict_Affine_Admission<Octagonal_Shape<T>> : std::false_type {};
 
+/*! \brief Identifies exact library bases whose topological closure is identity.
+
+    Unknown extensions conservatively invalidate their reduction certificate.
+    The recognized closed bases need neither mutation nor copy-on-write detachment.
+    @satisfies PPL-SPEC-001424
+*/
+template <typename PSET>
+struct Closure_Is_Identity : std::false_type {};
+template <>
+struct Closure_Is_Identity<C_Polyhedron> : std::true_type {};
+template <>
+struct Closure_Is_Identity<Grid> : std::true_type {};
+template <typename T>
+struct Closure_Is_Identity<BD_Shape<T>> : std::true_type {};
+template <typename T>
+struct Closure_Is_Identity<Octagonal_Shape<T>> : std::true_type {};
+template <typename Boundary, typename Info>
+struct Closure_Is_Identity<Box<Interval<Boundary, Info>>>
+  : std::bool_constant<!Info::store_open> {};
+
 // Preserve reduction only when converting a disjunct to NNC_Polyhedron is
 // known to preserve its represented set. Derived/custom domains must prove
 // this independently, even when their base class has an exact conversion.
@@ -561,6 +581,7 @@ Pointset_Powerset<PSET>::fold_space_dimensions(const Variables_Set& vars,
   Pointset_Powerset& x = *this;
   Variables_Set::size_type num_folded = vars.size();
   if (num_folded > 0) {
+    x.reduced = false;
     {
       Sequence_iterator si = x.sequence.begin();
       for (Sequence_iterator s_end = x.sequence.end(); si != s_end; ++si) {
@@ -1075,14 +1096,18 @@ Pointset_Powerset<PSET>
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::topological_closure_assign() {
-  Pointset_Powerset& x = *this;
-  {
-    Sequence_iterator si = x.sequence.begin();
-    for (Sequence_iterator s_end = x.sequence.end(); si != s_end; ++si) {
-      si->pointset().topological_closure_assign();
+  using Implementation::Pointset_Powersets::Closure_Is_Identity;
+  if constexpr (!Closure_Is_Identity<PSET>::value) {
+    Pointset_Powerset& x = *this;
+    x.reduced = false;
+    {
+      Sequence_iterator si = x.sequence.begin();
+      for (Sequence_iterator s_end = x.sequence.end(); si != s_end; ++si) {
+        si->pointset().topological_closure_assign();
+      }
     }
+    PPL_ASSERT_HEAVY(x.OK());
   }
-  PPL_ASSERT_HEAVY(x.OK());
 }
 
 template <typename PSET>
@@ -2077,7 +2102,8 @@ Pointset_Powerset<PSET>::BHZ03_widening_assign(const Pointset_Powerset& y,
   swap(x, x_hull_singleton);
 }
 
-/*! @satisfies PPL-SPEC-001431 */
+/*!
+  @satisfies PPL-SPEC-001431 */
 template <typename PSET>
 void
 Pointset_Powerset<PSET>::ascii_dump(std::ostream& s) const {
@@ -2165,11 +2191,12 @@ namespace Implementation {
 namespace Pointset_Powersets {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-//! Partitions polyhedron \p pset according to constraint \p c.
-/*! \relates Parma_Polyhedra_Library::Pointset_Powerset
-  On exit, the intersection of \p pset and constraint \p c is stored
-  in \p pset, whereas the intersection of \p pset with the negation of \p c
-  is added as a new disjunct of the powerset \p r.
+/*! \brief Splits the remaining polyhedron at one inequality.
+
+  c must be an admitted inequality, not an equality. Retain the part
+  satisfying c in pset and append its nonempty complementary part to r as
+  an NNC polyhedron. Use a non-strict complement for a strict cut, and a
+  strict complement otherwise. The caller splits equalities into two cuts.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename PSET>
@@ -2203,6 +2230,8 @@ linear_partition(const PSET& p, const PSET& q) {
   Pointset_Powerset<NNC_Polyhedron> r(p.space_dimension(), EMPTY);
   PSET pset = q;
   const Constraint_System& p_constraints = p.constraints();
+  // Each new residue is cut from the surviving part of q, so it is
+  // disjoint from every residue removed by an earlier constraint.
   for (const Constraint& c : std::as_const(p_constraints)) {
     if (c.is_equality()) {
       const Linear_Expression le(c.expression());

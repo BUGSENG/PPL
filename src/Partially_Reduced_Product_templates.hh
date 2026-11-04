@@ -561,12 +561,26 @@ void Constraints_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
   }
 }
 
-/*! @satisfies PPL-SPEC-001440 */
-/* Auxiliary procedure for the Congruences_Reduction() method.
-   If more than one hyperplane defined by congruence cg intersect
-   d2, then d1 and d2 are unchanged; if exactly one intersects d2, then
-   the corresponding equality is added to d1 and d2;
-   otherwise d1 and d2 are set empty. */
+/*!
+  @satisfies PPL-SPEC-001440 */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Uses finite bounds to select a proper congruence's hyperplanes.
+
+  Require a nonzero modulus and a congruence implied by d1, in the common
+  component dimension. Bound its expression over d2, scale the two rational
+  extrema to a common denominator and locate the first and last admitted
+  multiples. Open extrema exclude a multiple exactly at their endpoint;
+  signed remainders must be adjusted in the appropriate direction.
+
+  If exactly one hyperplane can meet the bounds, refine both components with
+  its equality. If none can meet them, make both empty and return false.
+  Otherwise, including unavailable finite bounds, leave this reduction
+  undecided and return true. True does not prove a nonempty intersection or
+  complete reduction. All coefficient intermediates must be representable.
+
+  @satisfies PPL-SPEC-001440
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename D1, typename D2>
 bool shrink_to_congruence_no_check(D1& d1, D2& d2, const Congruence& cg) {
   // It is assumed that cg is a proper congruence.

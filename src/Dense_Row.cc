@@ -420,8 +420,8 @@ PPL::Dense_Row::linear_combine(const Dense_Row& y,
   x.linear_combine(y, coeff1, coeff2, 0, x.size());
 }
 
-/*! Combines a coefficient window from operand entry values.
-    @satisfies PPL-SPEC-000298 Handles whole-row calls delegated to this window.
+/*!
+  @satisfies PPL-SPEC-000298 Handles whole-row calls delegated to this window.
     @satisfies PPL-SPEC-000299 Preserves values outside the selected window.
 */
 void

@@ -101,7 +101,7 @@ CO_Tree::max_size() {
       = C_Integer<std::size_t>::max/sizeof(data_type);
     constexpr std::size_t index_capacity = (index_elements < 2) ? 0 : (index_elements-2);
     constexpr std::size_t data_capacity = (data_elements == 0) ? 0 : (data_elements-1);
-    dimension_type bound = C_Integer<dimension_type>::max/100;
+    dimension_type bound = C_Integer<dimension_type>::max/percentage_scale;
     // Compare before converting: a wider allocation bound may exceed
     // dimension_type's range and therefore must not be narrowed first.
     if (index_capacity < bound) {
@@ -116,9 +116,9 @@ CO_Tree::max_size() {
       bound = (bound-1)/2;
     }
     // A three-slot tree is the existing density exception.
-    return (capacity < 3) ? static_cast<dimension_type>(0)
-      : (capacity == 3) ? static_cast<dimension_type>(3)
-        : ((max_density_percent*capacity)/100);
+    return (capacity < minimum_capacity) ? static_cast<dimension_type>(0)
+      : (capacity == minimum_capacity) ? minimum_capacity
+        : ((max_density_percent*capacity)/percentage_scale);
   }() };
   return limit;
 }
@@ -129,7 +129,7 @@ CO_Tree::dump_tree() const {
     std::cout << "(empty tree)" << std::endl;
   }
   else {
-    dump_subtree(tree_iterator(*const_cast<CO_Tree*>(this)));
+    dump_subtree(const_tree_iterator(*this));
   }
 }
 
@@ -335,22 +335,22 @@ inline bool
 CO_Tree::is_less_than_ratio(const dimension_type numer,
                             const dimension_type denom,
                             const dimension_type ratio) {
-  PPL_ASSERT(ratio <= 100);
+  PPL_ASSERT(ratio <= percentage_scale);
   // If these are true, no overflows are possible.
-  PPL_ASSERT(denom <= unused_index/100);
-  PPL_ASSERT(numer <= unused_index/100);
-  return (100*numer) < (ratio*denom);
+  PPL_ASSERT(denom <= unused_index/percentage_scale);
+  PPL_ASSERT(numer <= unused_index/percentage_scale);
+  return (percentage_scale*numer) < (ratio*denom);
 }
 
 inline bool
 CO_Tree::is_greater_than_ratio(const dimension_type numer,
                                const dimension_type denom,
                                const dimension_type ratio) {
-  PPL_ASSERT(ratio <= 100);
+  PPL_ASSERT(ratio <= percentage_scale);
   // If these are true, no overflows are possible.
-  PPL_ASSERT(denom <= unused_index/100);
-  PPL_ASSERT(numer <= unused_index/100);
-  return (100*numer) > (ratio*denom);
+  PPL_ASSERT(denom <= unused_index/percentage_scale);
+  PPL_ASSERT(numer <= unused_index/percentage_scale);
+  return (percentage_scale*numer) > (ratio*denom);
 }
 
 inline void
@@ -736,9 +736,20 @@ CO_Tree::iterator::operator!=(const iterator& x) const {
 }
 
 
-/*! @satisfies PPL-SPEC-001629 */
+template <bool Const>
+template <bool Other>
+  requires (Const && !Other)
 inline
-CO_Tree::tree_iterator::tree_iterator(CO_Tree& source_tree)
+CO_Tree::basic_tree_iterator<Const>::basic_tree_iterator(
+  const basic_tree_iterator<Other>& itr)
+  : tree(itr.tree), i(itr.i), offset(itr.offset) {
+}
+
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
+inline
+CO_Tree::basic_tree_iterator<Const>::basic_tree_iterator(tree_type& source_tree)
   : tree(source_tree),
     i((tree.reserved_size / 2) + 1),
     offset(i) {
@@ -746,9 +757,11 @@ CO_Tree::tree_iterator::tree_iterator(CO_Tree& source_tree)
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline
-CO_Tree::tree_iterator::tree_iterator(CO_Tree& source_tree, const dimension_type node_index)
+CO_Tree::basic_tree_iterator<Const>::basic_tree_iterator(tree_type& source_tree, const dimension_type node_index)
   : tree(source_tree),
     i(node_index),
     offset(least_significant_one_mask(i)) {
@@ -757,9 +770,11 @@ CO_Tree::tree_iterator::tree_iterator(CO_Tree& source_tree, const dimension_type
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline
-CO_Tree::tree_iterator::tree_iterator(const iterator& itr, CO_Tree& source_tree)
+CO_Tree::basic_tree_iterator<Const>::basic_tree_iterator(const iterator& itr, tree_type& source_tree)
   : tree(source_tree),
     i(tree.dfs_index(itr)),
     offset(least_significant_one_mask(i)) {
@@ -768,55 +783,69 @@ CO_Tree::tree_iterator::tree_iterator(const iterator& itr, CO_Tree& source_tree)
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline
-CO_Tree::tree_iterator::tree_iterator(const tree_iterator& itr)
+CO_Tree::basic_tree_iterator<Const>::basic_tree_iterator(const basic_tree_iterator& itr)
   : tree(itr.tree),
     i(itr.i),
     offset(itr.offset) {
 }
 
-/*! @satisfies PPL-SPEC-001629 */
-inline CO_Tree::tree_iterator&
-CO_Tree::tree_iterator::operator=(const tree_iterator& itr) & {
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
+inline CO_Tree::basic_tree_iterator<Const>&
+CO_Tree::basic_tree_iterator<Const>::operator=(const basic_tree_iterator& itr) & {
   PPL_ASSERT(&tree == &(itr.tree));
   i = itr.i;
   offset = itr.offset;
   return *this;
 }
 
-/*! @satisfies PPL-SPEC-001629 */
-inline CO_Tree::tree_iterator&
-CO_Tree::tree_iterator::operator=(const iterator& itr) & {
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
+inline CO_Tree::basic_tree_iterator<Const>&
+CO_Tree::basic_tree_iterator<Const>::operator=(const iterator& itr) & {
   PPL_ASSERT(itr != tree.end());
   i = tree.dfs_index(itr);
   offset = least_significant_one_mask(i);
   return *this;
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline bool
-CO_Tree::tree_iterator::operator==(const tree_iterator& itr) const {
+CO_Tree::basic_tree_iterator<Const>::operator==(const basic_tree_iterator& itr) const {
   return i == itr.i;
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline bool
-CO_Tree::tree_iterator::operator!=(const tree_iterator& itr) const {
+CO_Tree::basic_tree_iterator<Const>::operator!=(const basic_tree_iterator& itr) const {
   return !(*this == itr);
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline void
-CO_Tree::tree_iterator::get_root() {
+CO_Tree::basic_tree_iterator<Const>::get_root() {
   i = (tree.reserved_size / 2) + 1;
   offset = i;
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline void
-CO_Tree::tree_iterator::get_left_child() {
+CO_Tree::basic_tree_iterator<Const>::get_left_child() {
   PPL_ASSERT(offset != 0);
   PPL_ASSERT(offset != 1);
   offset /= 2;
@@ -824,9 +853,11 @@ CO_Tree::tree_iterator::get_left_child() {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline void
-CO_Tree::tree_iterator::get_right_child() {
+CO_Tree::basic_tree_iterator<Const>::get_right_child() {
   PPL_ASSERT(offset != 0);
   PPL_ASSERT(offset != 1);
   offset /= 2;
@@ -834,20 +865,26 @@ CO_Tree::tree_iterator::get_right_child() {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline void
-CO_Tree::tree_iterator::get_parent() {
+CO_Tree::basic_tree_iterator<Const>::get_parent() {
   PPL_ASSERT(!is_root());
   PPL_ASSERT(offset != 0);
+  // In the in-order layout, the least significant set bit is the child
+  // offset. Replace it by the next bit to select the complete-tree parent.
   i &= ~offset;
   offset *= 2;
   i |= offset;
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline void
-CO_Tree::tree_iterator::follow_left_children_with_value() {
+CO_Tree::basic_tree_iterator<Const>::follow_left_children_with_value() {
   PPL_ASSERT(index() != unused_index);
   const dimension_type* p = tree.indexes;
   p += i;
@@ -862,9 +899,11 @@ CO_Tree::tree_iterator::follow_left_children_with_value() {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline void
-CO_Tree::tree_iterator::follow_right_children_with_value() {
+CO_Tree::basic_tree_iterator<Const>::follow_right_children_with_value() {
   PPL_ASSERT(index() != unused_index);
   const dimension_type* p = tree.indexes;
   p += i;
@@ -879,84 +918,107 @@ CO_Tree::tree_iterator::follow_right_children_with_value() {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline bool
-CO_Tree::tree_iterator::is_root() const {
+CO_Tree::basic_tree_iterator<Const>::is_root() const {
   // This is implied by OK(), it is here for reference only.
   PPL_ASSERT(offset <= (tree.reserved_size / 2 + 1));
   return offset == ((tree.reserved_size / 2) + 1);
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline bool
-CO_Tree::tree_iterator::is_right_child() const {
+CO_Tree::basic_tree_iterator<Const>::is_right_child() const {
   if (is_root()) {
     return false;
   }
   return (i & (2*offset)) != 0;
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline bool
-CO_Tree::tree_iterator::is_leaf() const {
+CO_Tree::basic_tree_iterator<Const>::is_leaf() const {
   return offset == 1;
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline CO_Tree::data_type&
-CO_Tree::tree_iterator::operator*() {
+CO_Tree::basic_tree_iterator<Const>::operator*() requires (!Const) {
   return tree.data[i];
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline Coefficient_traits::const_reference
-CO_Tree::tree_iterator::operator*() const {
+CO_Tree::basic_tree_iterator<Const>::operator*() const {
   return tree.data[i];
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline dimension_type&
-CO_Tree::tree_iterator::index() {
+CO_Tree::basic_tree_iterator<Const>::index() requires (!Const) {
   return tree.indexes[i];
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline dimension_type
-CO_Tree::tree_iterator::index() const {
+CO_Tree::basic_tree_iterator<Const>::index() const {
   return tree.indexes[i];
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline dimension_type
-CO_Tree::tree_iterator::dfs_index() const {
+CO_Tree::basic_tree_iterator<Const>::dfs_index() const {
   return i;
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline dimension_type
-CO_Tree::tree_iterator::get_offset() const {
+CO_Tree::basic_tree_iterator<Const>::get_offset() const {
   return offset;
 }
 
-/*! @satisfies PPL-SPEC-001629 */
+/*!
+  @satisfies PPL-SPEC-001629 */
+template <bool Const>
 inline CO_Tree::height_t
-CO_Tree::tree_iterator::depth() const {
+CO_Tree::basic_tree_iterator<Const>::depth() const {
   return integer_log2((tree.reserved_size + 1) / offset);
 }
 
-/*! @satisfies PPL-SPEC-000605 */
+/*!
+  @satisfies PPL-SPEC-000605 */
 inline void
 swap(CO_Tree& x, CO_Tree& y) noexcept {
   x.m_swap(y);
 }
 
-/*! @satisfies PPL-SPEC-000606 */
+/*!
+  @satisfies PPL-SPEC-000606 */
 inline void
 swap(CO_Tree::const_iterator& x, CO_Tree::const_iterator& y) noexcept {
   x.m_swap(y);
 }
 
-/*! @satisfies PPL-SPEC-000606 */
+/*!
+  @satisfies PPL-SPEC-000606 */
 inline void
 swap(CO_Tree::iterator& x, CO_Tree::iterator& y) noexcept {
   x.m_swap(y);

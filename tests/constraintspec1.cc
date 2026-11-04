@@ -1072,6 +1072,142 @@ constraint_equivalence_ignores_zero_epsilon() {
          constraint_comparison_pair(closed, open, false);
 }
 
+
+std::string
+constraint_record_expression(Representation storage, const Terms& terms) {
+  std::ostringstream out;
+  expression(terms, storage).ascii_dump(out);
+  return out.str();
+}
+
+/*! @verifies PPL-SPEC-000111 */
+bool
+constraint_reload_rejects_missing_or_equality_epsilon() {
+  const Variable x(0);
+  for (Representation source : representations) {
+    const Constraint replacement(x == 1, source);
+    std::ostringstream valid;
+    replacement.ascii_dump(valid);
+    for (Representation target : representations) {
+      const std::vector<std::string> bad = {
+        constraint_record_expression(source, Terms{0}) + " = (NNC)\n",
+        constraint_record_expression(source, Terms{0}) + " >= (NNC)\n",
+        constraint_record_expression(source, Terms{0}) + " > (NNC)\n",
+        constraint_record_expression(source, Terms{0, 1, 1}) + " = (NNC)\n",
+        constraint_record_expression(source, Terms{0, 1, -1}) + " = (NNC)\n",
+        constraint_record_expression(source, Terms{0, 1, 0}) + " > (NNC)\n",
+        constraint_record_expression(source, Terms{0, 1, -1}) + " >= (NNC)\n",
+        constraint_record_expression(source, Terms{0, 1}) + " > (C)\n"};
+      for (const auto& record : bad) {
+        Constraint value(x >= 0, target);
+        std::istringstream rejected(record);
+        if (value.ascii_load(rejected)) {
+          return false;
+        }
+        // A failed load permits complete replacement before value queries.
+        std::istringstream input(valid.str() + " END");
+        std::string suffix;
+        if (!value.ascii_load(input) || !value.OK()
+            || value.representation() != target
+            || !value.is_equal_to(replacement)
+            || !(input >> suffix) || suffix != "END") {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000111 */
+bool
+constraint_reload_retains_internal_epsilon_bounds() {
+  const Variable x(0), y(1);
+  for (Representation source : representations) {
+    Constraint_System nnc(source);
+    nnc.insert(x > 0);
+    nnc.insert(y == 0);
+    std::vector<Constraint> originals = {
+      Constraint(Constraint::epsilon_geq_zero(), source),
+      Constraint(Constraint::epsilon_leq_one(), source),
+      Constraint(x >= 0, source), Constraint(x == 1, source),
+      Constraint(x > 0, source)};
+    for (const Constraint& c : nnc) {
+      originals.push_back(c);
+    }
+    for (Representation target : representations) {
+      for (const Constraint& original : originals) {
+        std::ostringstream record;
+        original.ascii_dump(record);
+        Constraint value(x == 2, target);
+        std::istringstream input(record.str() + " END");
+        std::string suffix;
+        if (!value.ascii_load(input) || !value.OK()
+            || value.representation() != target
+            || !value.is_equal_to(original)
+            || !(input >> suffix) || suffix != "END") {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+
+/*! @verifies PPL-SPEC-000119 */
+bool
+constraint_system_reload_checks_dimension_limits() {
+  const dimension_type maximum = Constraint_System::max_space_dimension();
+  if (maximum >= not_a_dimension()) {
+    return false;
+  }
+  for (Representation source : {DENSE, SPARSE}) {
+    const Constraint_System empty(source);
+    std::ostringstream header;
+    empty.ascii_dump(header);
+    const std::string framed = header.str();
+    const auto first = framed.find(" x ") + 3;
+    const auto last = framed.find_first_not_of("0123456789", first);
+    Constraint_System original(source);
+    original.insert(Constraint(Variable(0) >= 1, source));
+    std::ostringstream valid;
+    original.ascii_dump(valid);
+    for (Representation target : {DENSE, SPARSE}) {
+      for (dimension_type dimension : {dimension_type(0), dimension_type(1),
+                                      dimension_type(3), maximum, maximum + 1,
+                                      not_a_dimension()}) {
+        std::string record = framed;
+        record.replace(first, last - first, std::to_string(dimension));
+        Constraint_System value(target);
+        std::istringstream input(record + " END");
+        const bool loaded = value.ascii_load(input);
+        if (loaded != (dimension <= maximum)) {
+          return false;
+        }
+        std::string suffix;
+        if (loaded && (!value.OK() || value.space_dimension() != dimension
+                       || value.representation() != source
+                       || !(input >> suffix) || suffix != "END")) {
+          return false;
+        }
+        std::istringstream replacement(valid.str() + " END");
+        if (!value.ascii_load(replacement) || !value.OK()
+            || value.representation() != source
+            || !(replacement >> suffix) || suffix != "END") {
+          return false;
+        }
+        std::ostringstream restored;
+        value.ascii_dump(restored);
+        if (restored.str() != valid.str()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1088,4 +1224,7 @@ DO_TEST(constraint_output_and_storage_queries);
 DO_TEST(failed_expression_stops_constraint_reload);
 DO_TEST(constant_constraint_equivalence_uses_truth);
 DO_TEST(constraint_equivalence_ignores_zero_epsilon);
+  DO_TEST(constraint_reload_rejects_missing_or_equality_epsilon);
+  DO_TEST(constraint_reload_retains_internal_epsilon_bounds);
+DO_TEST(constraint_system_reload_checks_dimension_limits);
 END_MAIN

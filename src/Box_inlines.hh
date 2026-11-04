@@ -46,7 +46,7 @@ Box<ITV>::set_empty() {
 
 template <typename ITV>
 inline void
-Box<ITV>::set_nonempty() {
+Box<ITV>::set_nonempty() const {
   status.reset_empty();
   status.set_empty_up_to_date();
 }
@@ -258,7 +258,8 @@ Box<ITV>::expand_space_dimension(const Variable var,
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-000960 */
+/*!
+  @satisfies PPL-SPEC-000960 */
 template <typename ITV>
 inline bool
 operator!=(const Box<ITV>& x, const Box<ITV>& y) {
@@ -404,10 +405,9 @@ Box<ITV>
                            Coefficient_traits::const_reference denom) {
   PPL_ASSERT(denom != 0);
   // The interval constraint is of the form
-  // `var + numer / denom rel 0',
-  // where `rel' is either the relation `==', `>=', or `>'.
-  // For the purpose of refining the interval, this is
-  // (morally) turned into `var rel -numer/denom'.
+  // `denom*var + numer rel 0', where rel is ==, >=, or >.
+  // Divide by the nonzero coefficient, reversing an inequality when
+  // denom is negative, to obtain the cut at -numer/denom.
   PPL_DIRTY_TEMP(mpq_class, q);
   assign_r(q.get_num(), numer, ROUND_NOT_NEEDED);
   assign_r(q.get_den(), denom, ROUND_NOT_NEEDED);
@@ -429,7 +429,6 @@ Box<ITV>
   default:
     // Silence compiler warning.
     PPL_UNREACHABLE;
-    return I_ANY;
   }
   I_Result res = itv.add_constraint(i_constraint(rel_sym, q));
   PPL_ASSERT(itv.OK());

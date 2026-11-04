@@ -146,14 +146,27 @@ const char yes = '+';
 const char no = '-';
 const char separator = ' ';
 
-/*! \relates Parma_Polyhedra_Library::Box::Status
-  @satisfies PPL-SPEC-000675 Matches the signed keyword and updates its Boolean only on success.
+/*! \brief Reads one signed keyword, assigning its Boolean on success.
 
-  Reads a keyword and its associated on/off flag from \p s.
-  Returns <CODE>true</CODE> if the operation is successful,
-  returns <CODE>false</CODE> otherwise.
-  When successful, \p positive is set to <CODE>true</CODE> if the flag
-  is on; it is set to <CODE>false</CODE> otherwise.
+  A token must be a single + or - followed by exactly \p keyword.
+  Rejection preserves \p positive but consumes any extracted token;
+  stream and allocation exceptions propagate normally.
+
+  \return
+  true on an exact match, false on extraction failure or mismatch.
+
+  \param s
+  Input stream.
+
+  \param keyword
+  Live, nonnull, null-terminated keyword to match.
+
+  \param positive
+  Receives true for + and false for -; unchanged on rejection.
+
+  \relates Parma_Polyhedra_Library::Box::Status
+
+  @satisfies PPL-SPEC-000675
 */
 inline bool
 get_field(std::istream& s, const char* const keyword, bool& positive) {

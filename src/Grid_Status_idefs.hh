@@ -69,6 +69,11 @@ site: http://bugseng.com/products/ppl/ . */
   - <EM>generators' saturation matrix up-to-date</EM> implies both
     <EM>congruences up-to-date</EM> and <EM>generators up-to-date</EM>.
 
+  Individual updates record claims without inspecting the owning object.
+  Except for the explicitly documented combined updates, they do not
+  reconcile dependent flags. The owner must establish the numerical
+  facts and restore a consistent conjunction before using it.
+
   The zero-word test describes the flag encoding. Status does not store the
   ambient dimension; the owning class supplies that context.
 
@@ -87,66 +92,154 @@ public:
 
   //! \name Test, remove or add an individual assertion from the conjunction
   //@{
+  //! Returns true exactly when the stored flag word is zero.
   bool test_zero_dim_univ() const;
+  //! Replaces a zero word by empty-only flags; preserves a nonzero word.
   void reset_zero_dim_univ();
+  //! Clears all flags, selecting the zero-dimensional-universe encoding.
   void set_zero_dim_univ();
 
+  //! Returns the stored claim for emptiness.
   bool test_empty() const;
+  //! Clears only the stored claim for emptiness.
   void reset_empty();
+  //! Replaces all flags by the empty-only state.
   void set_empty();
 
+  /*! \brief
+    Returns the stored claim for currentness of the congruences
+    representation.
+  */
   bool test_c_up_to_date() const;
+  /*! \brief
+    Clears only the stored claim for currentness of the congruences
+    representation.
+  */
   void reset_c_up_to_date();
+  /*! \brief
+    Sets only the stored claim for currentness of the congruences
+    representation.
+  */
   void set_c_up_to_date();
 
+  /*! \brief
+    Returns the stored claim for currentness of the generator
+    representation.
+  */
   bool test_g_up_to_date() const;
+  /*! \brief
+    Clears only the stored claim for currentness of the generator
+    representation.
+  */
   void reset_g_up_to_date();
+  /*! \brief
+    Sets only the stored claim for currentness of the generator
+    representation.
+  */
   void set_g_up_to_date();
 
+  /*! \brief
+    Returns the stored claim for minimality of the non-pending congruences.
+  */
   bool test_c_minimized() const;
+  /*! \brief
+    Clears only the stored claim for minimality of the non-pending
+    congruences.
+  */
   void reset_c_minimized();
+  /*! \brief
+    Sets only the stored claim for minimality of the non-pending
+    congruences.
+  */
   void set_c_minimized();
 
+  //! Returns the stored claim for minimality of the non-pending generators.
   bool test_g_minimized() const;
+  /*! \brief
+    Clears only the stored claim for minimality of the non-pending
+    generators.
+  */
   void reset_g_minimized();
+  /*! \brief
+    Sets only the stored claim for minimality of the non-pending generators.
+  */
   void set_g_minimized();
 
+  /*! \brief
+    Returns the stored claim for currentness of the congruences saturation
+    matrix.
+  */
   bool test_sat_c_up_to_date() const;
+  /*! \brief
+    Clears only the stored claim for currentness of the congruences
+    saturation matrix.
+  */
   void reset_sat_c_up_to_date();
+  /*! \brief
+    Sets only the stored claim for currentness of the congruences saturation
+    matrix.
+  */
   void set_sat_c_up_to_date();
 
+  /*! \brief
+    Returns the stored claim for currentness of the generator saturation
+    matrix.
+  */
   bool test_sat_g_up_to_date() const;
+  /*! \brief
+    Clears only the stored claim for currentness of the generator saturation
+    matrix.
+  */
   void reset_sat_g_up_to_date();
+  /*! \brief
+    Sets only the stored claim for currentness of the generator saturation
+    matrix.
+  */
   void set_sat_g_up_to_date();
 
+  //! Returns the stored claim for the presence of pending congruences.
   bool test_c_pending() const;
+  //! Clears only the stored claim for the presence of pending congruences.
   void reset_c_pending();
+  //! Sets only the stored claim for the presence of pending congruences.
   void set_c_pending();
 
+  //! Returns the stored claim for the presence of pending generators.
   bool test_g_pending() const;
+  //! Clears only the stored claim for the presence of pending generators.
   void reset_g_pending();
+  //! Sets only the stored claim for the presence of pending generators.
   void set_g_pending();
   //@} // Test, remove or add an individual assertion from the conjunction
 
-  //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-001609 */
+  //! Checks consistency of the flags, without inspecting the owner.
+  /*!
+    @satisfies PPL-SPEC-001609 */
   bool OK() const;
 
   /*! @fn void ascii_dump(std::ostream&) const
+      \brief Writes the stored signed status fields to the stream.
       @satisfies PPL-SPEC-001610
   */
   /*! @fn void ascii_dump() const
+      \brief Writes the stored signed status fields to std::cerr.
       @satisfies PPL-SPEC-001610
   */
   /*! @fn void print() const
+      \brief Reports to std::cerr that no user-level output operator exists.
       @satisfies PPL-SPEC-001610
   */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    Loads the signed status fields produced by ascii_dump(std::ostream&).
+
+    Returns true only for a complete record with consistent flags.
+    The word is cleared before the first extraction. Accepted fields
+    update it immediately, so rejection or a stream exception can
+    leave partial or inconsistent flags. Restore consistent status
+    before using it as domain state.
+
     @satisfies PPL-SPEC-001611
   */
   bool ascii_load(std::istream& s);
@@ -157,6 +250,7 @@ private:
 
   //! \name Bitmasks for the individual assertions
   //@{
+  // -E> deliberate B.NOMAGICC :GRID_FLAGS Each named mask selects a defined status bit.
   static const flags_t ZERO_DIM_UNIV    = 0U;
   static const flags_t EMPTY            = 1U << 0;
   static const flags_t C_UP_TO_DATE     = 1U << 1;
@@ -166,16 +260,16 @@ private:
   static const flags_t SAT_C_UP_TO_DATE = 1U << 5;
   static const flags_t SAT_G_UP_TO_DATE = 1U << 6;
   static const flags_t CS_PENDING       = 1U << 7;
-  static const flags_t GS_PENDING       = 1U << 8;
+  static const flags_t GS_PENDING       = 1U << 8; // -E> L:GRID_FLAGS
   //@} // Bitmasks for the individual assertions
 
   //! This holds the current bitset.
   flags_t flags;
 
-  //! Check whether <EM>all</EM> bits in \p mask are set.
+  //! Returns true if all bits in \p mask are set, including a zero mask.
   bool test_all(flags_t mask) const;
 
-  //! Check whether <EM>at least one</EM> bit in \p mask is set.
+  //! Returns true if any bit in \p mask is set; false for a zero mask.
   bool test_any(flags_t mask) const;
 
   //! Set the bits in \p mask.

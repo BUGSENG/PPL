@@ -75,10 +75,11 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Internal
 STATEMENT: >>>
-For a valid stream record whose dimension and resulting storage are
-admitted by [LINK: PPL-SPEC-000771], ``ascii_load`` shall read that space
-dimension and exactly the physical row-major coefficient count required
-by its shape. It shall return true only after every coefficient has been
+The decoded space dimension shall not exceed ``max_num_rows()/2``.
+``ascii_load`` shall return ``false`` for a greater dimension before
+resizing, computing its storage size or requesting storage for that extent.
+For a valid admitted record under [LINK: PPL-SPEC-000771], it shall read
+exactly the physical row-major coefficient count required by its shape. It shall return true only after every coefficient has been
 accepted exactly by the selected scalar profile and every stored value
 is finite or positive infinity. True shall establish the specified
 dimension and values in independently owned coefficients and leave any
@@ -93,8 +94,8 @@ objects shall remain safely destructible, and it may be replaced by a
 complete successful load or assignment before ordinary value access.
 Resource/stream exceptions shall retain their selected reporting channel;
 they shall not be true results. No strong rollback guarantee shall be
-required. Unrepresentable dimensions shall remain outside this parser's
-admitted-size preconditions rather than require arbitrary allocation.
+required. Admitted extents shall retain their normal resource requirements
+and resource-exception behavior.
 <<<
 INTERFACE: >>>
 Internal source header: ``OR_Matrix_defs.hh``. Names belong to
@@ -106,9 +107,15 @@ The stream insertion operator belongs to its ``IO_Operators`` namespace.
    bool ascii_load(std::istream& s);
 <<<
 RATIONALE: >>>
-Exact mathematical scalar acceptance and matrix completion must precede a successful raw-bound record result.
+Dimension admission must precede unsigned storage-size arithmetic. The
+admitted row bound ensures representable doubled row counts and triangular
+storage. Exact scalar acceptance and completion determine a successful
+raw-bound record result.
 <<<
 VERIFICATION_CRITERIA: >>>
+Reject the first unsupported space dimension and the reserved non-dimension
+before payload extraction; check zero and small admitted dimensions, exact
+replacement after rejection and following-token preservation.
 Check every incomplete/forbidden payload position, missing headers, inexact integral/native tokens, valid exact fractional and positive-infinite records, following-token preservation, owner independence and replacement after rejection.
 <<<
 SOURCE: >>>

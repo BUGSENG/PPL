@@ -35,8 +35,9 @@ namespace Parma_Polyhedra_Library {
 
 namespace IO_Operators {
 
-//! Output operator.
-/*!
+/*! \brief
+  Output operator.
+
   \relates Parma_Polyhedra_Library::Grid_Generator_System
   Writes <CODE>false</CODE> if \p gs is empty.  Otherwise, writes on
   \p s the generators of \p gs, all in one row and separated by ", ".
@@ -47,14 +48,18 @@ std::ostream& operator<<(std::ostream& s, const Grid_Generator_System& gs);
 
 } // namespace IO_Operators
 
-//! Swaps \p x with \p y.
-/*! \relates Grid_Generator_System
+/*! \brief
+  Swaps \p x with \p y.
+
+  \relates Grid_Generator_System
   @satisfies PPL-SPEC-000236
 */
 void swap(Grid_Generator_System& x, Grid_Generator_System& y) noexcept;
 
-//! Returns <CODE>true</CODE> if and only if \p x and \p y are identical.
-/*! \relates Grid_Generator_System
+/*! \brief
+  Returns <CODE>true</CODE> if and only if \p x and \p y are identical.
+
+  \relates Grid_Generator_System
   @satisfies PPL-SPEC-000236
 */
 bool operator==(const Grid_Generator_System& x,
@@ -62,8 +67,10 @@ bool operator==(const Grid_Generator_System& x,
 
 } // namespace Parma_Polyhedra_Library
 
-//! A system of grid generators.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A system of grid generators.
+
+  \ingroup PPL_CXX_interface
     An object of the class Grid_Generator_System is a system of
     grid generators, i.e., a multiset of objects of the class
     Grid_Generator (lines, parameters and points).
@@ -184,39 +191,69 @@ public:
 
   static const Representation default_representation = SPARSE;
 
-  //! Default constructor: builds an empty system of generators.
-  /*! @satisfies PPL-SPEC-000235 */
+  /*! \brief
+    Default constructor: builds an empty system of generators.
+
+    @satisfies PPL-SPEC-000235
+  */
   explicit Grid_Generator_System(Representation r = default_representation);
 
-  //! Builds the singleton system containing only generator \p g.
-  /*! @satisfies PPL-SPEC-000235 */
+  /*! \brief
+    Builds the singleton system containing only generator \p g.
+
+    @satisfies PPL-SPEC-000235
+  */
   explicit Grid_Generator_System(const Grid_Generator& g,
                                  Representation r = default_representation);
 
-  //! Builds an empty system of generators of dimension \p dim.
-  /*! @satisfies PPL-SPEC-000235 */
+  /*! \brief
+    Builds an empty system of generators of dimension \p dim.
+
+    @satisfies PPL-SPEC-000235
+  */
   explicit Grid_Generator_System(dimension_type dim,
                                  Representation r = default_representation);
 
-  //! Ordinary copy constructor.
-  //! The new Grid_Generator_System will have the same representation as \c gs.
-  /*! @satisfies PPL-SPEC-000236 */
+  /*! \brief
+    Ordinary copy constructor.
+
+    The new Grid_Generator_System will have the same representation as \c
+    gs.
+
+    @satisfies PPL-SPEC-000236
+  */
   Grid_Generator_System(const Grid_Generator_System& gs);
 
-  //! Copy constructor with specified representation.
-  /*! @satisfies PPL-SPEC-000236 */
+  /*! \brief
+    Copy constructor with specified representation.
+
+    @satisfies PPL-SPEC-000236
+  */
   Grid_Generator_System(const Grid_Generator_System& gs, Representation r);
 
-  //! Destructor.
-  /*! @satisfies PPL-SPEC-000236 */
+  /*! \brief
+    Destructor.
+
+    @satisfies PPL-SPEC-000236
+  */
   ~Grid_Generator_System();
 
-  //! Assignment operator.
-  /*! @satisfies PPL-SPEC-000236 */
+  /*! \brief
+    Replaces this system with an independently owned copy of y.
+
+    Preserve the source value and representation, return *this and admit
+    self-assignment. Construct the replacement before exchanging ownership,
+    so failed copying preserves the target.
+
+    @satisfies PPL-SPEC-000236
+  */
   Grid_Generator_System& operator=(const Grid_Generator_System& y) &;
 
-  //! Returns the current representation of *this.
-  /*! @satisfies PPL-SPEC-000236 */
+  /*! \brief
+    Returns the current representation of *this.
+
+    @satisfies PPL-SPEC-000236
+  */
   Representation representation() const;
 
   /*! \brief
@@ -227,12 +264,18 @@ public:
   */
   void set_representation(Representation r);
 
-  //! Returns the maximum space dimension a Grid_Generator_System can handle.
-  /*! @satisfies PPL-SPEC-000238 */
+  /*! \brief
+    Returns the maximum space dimension a Grid_Generator_System can handle.
+
+    @satisfies PPL-SPEC-000238
+  */
   static dimension_type max_space_dimension();
 
-  //! Returns the dimension of the vector space enclosing \p *this.
-  /*! @satisfies PPL-SPEC-000238 */
+  /*! \brief
+    Returns the dimension of the vector space enclosing \p *this.
+
+    @satisfies PPL-SPEC-000238
+  */
   dimension_type space_dimension() const;
 
   /*! \brief
@@ -274,7 +317,12 @@ public:
   //! Initializes the class.
   static void initialize();
 
-  //! Finalizes the class.
+  /*! \brief
+    Releases the shared dimension-zero system and clears its pointer.
+
+    Require balanced successful initialization and no remaining borrowed
+    uses in the owning thread.
+  */
   static void finalize();
 
   /*! \brief
@@ -285,28 +333,30 @@ public:
   */
   static const Grid_Generator_System& zero_dim_univ();
 
-  //! An iterator over a system of grid generators
-  /*! \ingroup PPL_CXX_interface
-    A const_iterator is used to provide read-only access
-    to each generator contained in an object of Grid_Generator_System.
+  /*! \brief
+    An iterator over a system of grid generators
 
-    \par Example
-    The following code prints the system of generators
-    of the grid <CODE>gr</CODE>:
-    \code
-  const Grid_Generator_System& ggs = gr.generators();
-  for (Grid_Generator_System::const_iterator i = ggs.begin(),
-        ggs_end = ggs.end(); i != ggs_end; ++i)
-    cout << *i << endl;
-    \endcode
-    The same effect can be obtained more concisely by using
-    more features of the STL:
-    \code
-  const Grid_Generator_System& ggs = gr.generators();
-  copy(ggs.begin(), ggs.end(), ostream_iterator<Grid_Generator>(cout, "\n"));
-    \endcode
+    \ingroup PPL_CXX_interface
+      A const_iterator is used to provide read-only access
+      to each generator contained in an object of Grid_Generator_System.
 
-    @satisfies PPL-SPEC-000238
+      \par Example
+      The following code prints the system of generators
+      of the grid <CODE>gr</CODE>:
+      \code
+    const Grid_Generator_System& ggs = gr.generators();
+    for (Grid_Generator_System::const_iterator i = ggs.begin(),
+          ggs_end = ggs.end(); i != ggs_end; ++i)
+      cout << *i << endl;
+      \endcode
+      The same effect can be obtained more concisely by using
+      more features of the STL:
+      \code
+    const Grid_Generator_System& ggs = gr.generators();
+    copy(ggs.begin(), ggs.end(), ostream_iterator<Grid_Generator>(cout, "\n"));
+      \endcode
+
+      @satisfies PPL-SPEC-000238
   */
   class const_iterator {
   public:
@@ -315,36 +365,60 @@ public:
     typedef std::ptrdiff_t difference_type;
     typedef const Grid_Generator* pointer;
     typedef const Grid_Generator& reference;
-    //! Default constructor.
-    /*! @satisfies PPL-SPEC-000238 */
+    /*! \brief
+      Default constructor.
+
+      @satisfies PPL-SPEC-000238
+    */
     const_iterator();
 
-    //! Ordinary copy constructor.
-    /*! @satisfies PPL-SPEC-000238 */
+    /*! \brief
+      Ordinary copy constructor.
+
+      @satisfies PPL-SPEC-000238
+    */
     const_iterator(const const_iterator& y);
 
-    //! Destructor.
-    /*! @satisfies PPL-SPEC-000238 */
+    /*! \brief
+      Destructor.
+
+      @satisfies PPL-SPEC-000238
+    */
     ~const_iterator();
 
-    //! Assignment operator.
-    /*! @satisfies PPL-SPEC-000238 */
+    /*! \brief
+      Assignment operator.
+
+      @satisfies PPL-SPEC-000238
+    */
     const_iterator& operator=(const const_iterator& y) &;
 
-    //! Dereference operator.
-    /*! @satisfies PPL-SPEC-000238 */
+    /*! \brief
+      Dereference operator.
+
+      @satisfies PPL-SPEC-000238
+    */
     const Grid_Generator& operator*() const;
 
-    //! Indirect member selector.
-    /*! @satisfies PPL-SPEC-000238 */
+    /*! \brief
+      Indirect member selector.
+
+      @satisfies PPL-SPEC-000238
+    */
     const Grid_Generator* operator->() const;
 
-    //! Prefix increment operator.
-    /*! @satisfies PPL-SPEC-000238 */
+    /*! \brief
+      Prefix increment operator.
+
+      @satisfies PPL-SPEC-000238
+    */
     const_iterator& operator++() &;
 
-    //! Postfix increment operator.
-    /*! @satisfies PPL-SPEC-000238 */
+    /*! \brief
+      Postfix increment operator.
+
+      @satisfies PPL-SPEC-000238
+    */
     const_iterator operator++(int);
 
     /*! \brief
@@ -372,8 +446,11 @@ public:
     const_iterator(const Linear_System<Grid_Generator>::const_iterator& y);
   };
 
-  //! Returns <CODE>true</CODE> if and only if \p *this has no generators.
-  /*! @satisfies PPL-SPEC-000238 */
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if \p *this has no generators.
+
+    @satisfies PPL-SPEC-000238
+  */
   bool empty() const;
 
   /*! \brief
@@ -385,20 +462,32 @@ public:
   */
   const_iterator begin() const;
 
-  //! Returns the past-the-end const_iterator.
-  /*! @satisfies PPL-SPEC-000238 */
+  /*! \brief
+    Returns the past-the-end const_iterator.
+
+    @satisfies PPL-SPEC-000238
+  */
   const_iterator end() const;
 
-  //! Returns the number of rows (generators) in the system.
-  /*! @satisfies PPL-SPEC-000238 */
+  /*! \brief
+    Returns the number of rows (generators) in the system.
+
+    @satisfies PPL-SPEC-000238
+  */
   dimension_type num_rows() const;
 
-  //! Returns the number of parameters in the system.
-  /*! @satisfies PPL-SPEC-000238 */
+  /*! \brief
+    Returns the number of parameters in the system.
+
+    @satisfies PPL-SPEC-000238
+  */
   dimension_type num_parameters() const;
 
-  //! Returns the number of lines in the system.
-  /*! @satisfies PPL-SPEC-000238 */
+  /*! \brief
+    Returns the number of lines in the system.
+
+    @satisfies PPL-SPEC-000238
+  */
   dimension_type num_lines() const;
 
   /*! \brief
@@ -409,57 +498,69 @@ public:
   */
   bool has_points() const;
 
-  //! Returns <CODE>true</CODE> if \p *this is identical to \p y.
-  /*! @satisfies PPL-SPEC-000236 */
+  /*! \brief
+    Returns <CODE>true</CODE> if \p *this is identical to \p y.
+
+    @satisfies PPL-SPEC-000236
+  */
   bool is_equal_to(const Grid_Generator_System& y) const;
 
-  //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-000239 */
+  /*! \brief
+    Checks closed topology, the unset sorted certificate and common row
+    metadata.
+
+    Delegate dimensions, representation and pending boundary checks to
+    Linear_System. This does not call every Grid_Generator::OK() or
+    establish supporting-point presence or geometric nonemptiness.
+
+    @satisfies PPL-SPEC-000239
+  */
   bool OK() const;
 
   PPL_OUTPUT_DECLARATIONS
 
-  /*! @fn void Grid_Generator_System::ascii_dump(std::ostream& s) const
-      @satisfies PPL-SPEC-000240 Writes the reloadable representation.
-  */
-  /*! @fn void Grid_Generator_System::ascii_dump() const
-      @satisfies PPL-SPEC-000240 Writes the reloadable form to standard error.
-  */
-  /*! @fn void Grid_Generator_System::print() const
-      @satisfies PPL-SPEC-000234 Displays the grid-generator system.
-  */
-
   /*! \brief
-    Loads from \p s an ASCII representation (as produced by
-    ascii_dump(std::ostream&) const) and sets \p *this accordingly.
-    Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+    Loads a complete compatible stored-system record.
 
-    Resizes the matrix of generators using the numbers of rows and columns
-    read from \p s, then initializes the coordinates of each generator
-    and its type reading the contents from \p s.
+    Replace encoded dimension, row sequence and storage/state metadata. A
+    false result can leave partial replacement and consumed input; establish
+    a valid complete value before geometric use. Compatible numeric formats
+    and representable coefficients are required. This interface does not
+    promise rollback or cross-version wire-format stability.
 
     @satisfies PPL-SPEC-000240
+    @satisfies PPL-SPEC-000234
   */
   bool ascii_load(std::istream& s);
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  /*! @satisfies PPL-SPEC-000239 */
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+
+    @satisfies PPL-SPEC-000239
+  */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*! @satisfies PPL-SPEC-000239 */
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
+    @satisfies PPL-SPEC-000239
+  */
   memory_size_type external_memory_in_bytes() const;
 
-  //! Swaps \p *this with \p y.
-  /*! @satisfies PPL-SPEC-000236 */
+  /*! \brief
+    Swaps \p *this with \p y.
+
+    @satisfies PPL-SPEC-000236
+  */
   void m_swap(Grid_Generator_System& y) noexcept;
 
 private:
   //! Returns a constant reference to the \p k- th generator of the system.
   const Grid_Generator& operator[](dimension_type k) const;
 
-  //! Assigns to a given variable an affine expression.
-  /*!
+  /*! \brief
+    Assigns to a given variable an affine expression.
+
     \param v
     The variable to which the affine transformation is assigned;
 
@@ -495,27 +596,21 @@ private:
   void set_sorted(bool b);
 
   /*! \brief
-    Adds \p dims rows and \p dims columns of zeroes to the matrix,
-    initializing the added rows as in the universe system.
+    Extends the system and appends one line for each new coordinate.
 
-    \param dims
-    The number of rows and columns to be added: must be strictly
-    positive.
-
-    Turns the \f$r \times c\f$ matrix \f$A\f$ into the \f$(r+dims)
-    \times (c+dims)\f$ matrix
-    \f$\bigl(\genfrac{}{}{0pt}{}{A}{0} \genfrac{}{}{0pt}{}{0}{B}\bigr)\f$
-    where \f$B\f$ is the \f$dims \times dims\f$ unit matrix of the form
-    \f$\bigl(\genfrac{}{}{0pt}{}{1}{0} \genfrac{}{}{0pt}{}{0}{1}\bigr)\f$.
-    The matrix is expanded avoiding reallocation whenever possible.
+    Require a positive admitted dimension increase. Zero-extend old
+    generators and use coordinate unit directions for the added rows. These
+    directions make the new coordinates free only when a supporting point
+    already exists; they do not make a direction-only system nonempty.
   */
   void add_universe_rows_and_columns(dimension_type dims);
 
   //! Resizes the system to the specified space dimension.
   void set_space_dimension(dimension_type space_dim);
 
-  //! Removes all the specified dimensions from the generator system.
-  /*!
+  /*! \brief
+    Removes all the specified dimensions from the generator system.
+
     The space dimension of the variable with the highest space
     dimension in \p vars must be at most the space dimension
     of \p this.
@@ -563,8 +658,9 @@ private:
   friend bool
   operator==(const Grid_Generator_System& x, const Grid_Generator_System& y);
 
-  //! Removes all the invalid lines and parameters.
-  /*!
+  /*! \brief
+    Removes all the invalid lines and parameters.
+
     The invalid lines and parameters are those with all
     the homogeneous terms set to zero.
   */

@@ -404,6 +404,11 @@ Closure distributes over finite unions, while velocities require a cross-product
 <<<
 VERIFICATION_CRITERIA: >>>
 Check open boundary closure, zero/nonzero velocities, separated disjunct pairs, empty inputs and base approximation.
+Close an initially reduced antichain whose new boundary makes a disjunct
+redundant, then request omega-reduction and compare the remaining geometry.
+Exercise NNC polyhedra and open rational boxes, shared-source preservation,
+empty and zero-dimensional collections, and exact identity closure for closed
+polyhedra, grids, BD/octagonal shapes and interval boxes without openness.
 <<<
 SOURCE: >>>
 ``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/argumentadmission1.cc``; ``tests/Powerset/closure1.cc``.

@@ -794,6 +794,10 @@ A declared point token must not silently load as a parameter merely because its 
 <<<
 VERIFICATION_CRITERIA: >>>
 Round-trip all kinds, zero/nonzero parameters, rational and unreduced tuples across destination choices. Check exact kind/divisor/coordinate fields and reject malformed/truncated expressions, kind mismatches, invalid counts/divisors and unsupported structure.
+Reject missing hidden divisor storage, nonpositive parameter/point divisors
+and inconsistent point/line fields through false rather than assertion failure.
+Exercise dense/sparse destination replacement and preserve positive-divisor
+zero parameters and valid line records retaining hidden divisor metadata.
 <<<
 SOURCE: >>>
 ``src/Grid_Generator_defs.hh``; ``src/Grid_Generator_inlines.hh``;
@@ -1253,6 +1257,9 @@ than be accepted as valid systems. Trailing input shall remain available.
 Failed targets shall remain destructible and admit complete valid replacement,
 without rollback or cross-version format promises. Allocation/numerical
 exceptions may propagate.
+The decoded header dimension shall not exceed ``max_space_dimension()``,
+including when the record contains no rows; ``not_a_dimension()`` shall be
+rejected as an unsupported extent.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
@@ -1266,6 +1273,10 @@ Reload must preserve parameter periods and supporting-point offsets together wit
 <<<
 VERIFICATION_CRITERIA: >>>
 Round-trip empty positive-dimensional, no-supporting-point and mixed rational-point/parameter/line systems across destination choices. Check encoded storage, dimensions and independent lattice membership; reject malformed/truncated structural fields and row-kind/divisor inconsistencies.
+Check zero, positive and maximum admitted header dimensions, maximum plus
+one and the reserved non-dimension, even for empty row sequences. Exercise
+both storage choices, preserved trailing input and complete valid replacement
+after rejection.
 <<<
 SOURCE: >>>
 ``src/Grid_Generator_defs.hh``; ``src/Grid_Generator_inlines.hh``;

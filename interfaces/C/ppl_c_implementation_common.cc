@@ -105,7 +105,8 @@ notify_error(enum ppl_enum_error_code code, const char* description) {
     user_error_handler(code, description);
 }
 
-// FIXME: current implementation is not thread-safe.
+// Signal-based timeouts use process-wide state and are unavailable
+// in thread-safe builds.
 static Parma_Polyhedra_Library::Watchdog* p_timeout_object = nullptr;
 static timeout_exception timeout_flag;
 
@@ -337,7 +338,6 @@ ppl_set_timeout(unsigned csecs) try {
   return report_error(PPL_ERROR_LOGIC_ERROR,
                       "Timeouts are unavailable in a thread-safe C interface");
 #else // !defined(PPL_THREAD_SAFE)
-  // FIXME: this implementation of timeouts is not thread-safe.
   // In case a timeout was already set.
   reset_timeout();
 #if UINT_MAX > LONG_MAX && PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED

@@ -27,8 +27,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include "EList_defs.hh"
 #include "Handler_types.hh"
 
-//! An ordered list for recording pending watchdog events.
-/*! @satisfies PPL-SPEC-000801 Owns the ordered active event sequence and recycled inactive nodes.
+/*! \brief
+  An ordered list for recording pending watchdog events.
+
+  @satisfies PPL-SPEC-000801 Owns the ordered active event sequence and recycled inactive nodes.
 */
 template <typename Traits>
 class Parma_Polyhedra_Library::Implementation::Watchdog::Pending_List {
@@ -39,52 +41,81 @@ public:
   //! A const iterator to traverse the list.
   typedef typename EList<Pending_Element<typename Traits::Threshold> >::const_iterator const_iterator;
 
-  //! Constructs an empty list.
-  /*! @satisfies PPL-SPEC-000806 Constructs independent empty active and free lists.
+  /*! \brief
+    Constructs an empty list.
+
+    @satisfies PPL-SPEC-000806 Constructs independent empty active and free lists.
   */
   Pending_List();
 
-  //! Destructor.
-  /*! @satisfies PPL-SPEC-000806 Releases active and inactive nodes without notifying borrowed handlers.
+  /*! \brief
+    Destructor.
+
+    @satisfies PPL-SPEC-000806 Releases active and inactive nodes without notifying borrowed handlers.
   */
   ~Pending_List();
 
-  //! Inserts a new Pending_Element object with the given attributes.
-  /*! @satisfies PPL-SPEC-000807 Inserts the event in threshold order with supported active aliases and pooled storage reuse.
-      @satisfies PPL-SPEC-000808
-      @satisfies PPL-SPEC-000810
-      @satisfies PPL-SPEC-000814
+  /*! \brief
+    Inserts a distinct active event in nondecreasing threshold order.
+
+    Copy the threshold and borrow the handler and flag without notifying or
+    resetting them. Existing active threshold storage may supply deadline.
+    Equivalent deadlines remain distinct with unspecified relative order.
+    Reuse a pooled node before allocating; admitted threshold operations and
+    comparison must not throw. Borrowed bindings must outlive active use.
+
+    @satisfies PPL-SPEC-000807
+    @satisfies PPL-SPEC-000808
+    @satisfies PPL-SPEC-000810
+    @satisfies PPL-SPEC-000814
   */
   iterator insert(const typename Traits::Threshold& deadline,
                   const Handler& handler,
                   bool& expired_flag);
 
   /*! \brief
-    Removes the element pointed to by \p position, returning
-    an iterator pointing to the next element, if any, or end(), otherwise.
-  */
-  /*! @satisfies PPL-SPEC-000809 Removes one active event, retains its node for reuse and returns the active successor.
-      @satisfies PPL-SPEC-000814
+    Removes one active event, retains its node for reuse and returns its
+    successor.
+
+    Require a live active position in this list. It becomes invalid as an
+    active-event position even while the node remains pooled. Do not notify
+    the handler, modify the flag or allocate a node. Other active positions
+    retain their node identities.
+
+    @satisfies PPL-SPEC-000814
+    @satisfies PPL-SPEC-000809
   */
   iterator erase(iterator position);
 
-  //! Returns <CODE>true</CODE> if and only if the list is empty.
-  /*! @satisfies PPL-SPEC-000812 Reports active-event emptiness independently of retained pool storage.
+  /*! \brief
+    Returns <CODE>true</CODE> if and only if the list is empty.
+
+    @satisfies PPL-SPEC-000812 Reports active-event emptiness independently of retained pool storage.
   */
   bool empty() const;
 
-  //! Returns an iterator pointing to the beginning of the list.
-  /*! @satisfies PPL-SPEC-000811 Starts the active event range.
+  /*! \brief
+    Returns an iterator pointing to the beginning of the list.
+
+    @satisfies PPL-SPEC-000811 Starts the active event range.
   */
   iterator begin();
 
-  //! Returns an iterator pointing one past the last element in the list.
-  /*! @satisfies PPL-SPEC-000811 Ends the active event range.
+  /*! \brief
+    Returns an iterator pointing one past the last element in the list.
+
+    @satisfies PPL-SPEC-000811 Ends the active event range.
   */
   iterator end();
 
-  //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-000813 Checks node hooks and active threshold order without dereferencing pooled external bindings.
+  /*! \brief
+    Checks inspectable node hooks and nondecreasing active deadlines.
+
+    Free nodes need not be sorted, and their old external bindings need not
+    be live. Do not dereference handlers or flags. This is not memory-safe
+    validation of arbitrarily corrupted ring links.
+
+    @satisfies PPL-SPEC-000813
   */
   bool OK() const;
 

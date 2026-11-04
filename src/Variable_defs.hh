@@ -32,8 +32,10 @@ namespace Parma_Polyhedra_Library {
 
 namespace IO_Operators {
 
-//! Output operator.
-/*! \relates Parma_Polyhedra_Library::Variable
+/*! \brief
+  Output operator.
+
+  \relates Parma_Polyhedra_Library::Variable
   @satisfies PPL-SPEC-000018 Dispatches each insertion to the current formatter.
 */
 std::ostream&
@@ -41,8 +43,10 @@ operator<<(std::ostream& s, const Variable v);
 
 } // namespace IO_Operators
 
-//! Defines a total ordering on variables.
-/*! \relates Variable
+/*! \brief
+  Defines a total ordering on variables.
+
+  \relates Variable
   @satisfies PPL-SPEC-000014 Orders variables by their coordinate identifiers.
 */
 bool less(Variable v, Variable w);
@@ -55,8 +59,10 @@ swap(Variable& x, Variable& y) noexcept;
 
 } // namespace Parma_Polyhedra_Library
 
-//! A dimension of the vector space.
-/*! \ingroup PPL_CXX_interface
+/*! \brief
+  A dimension of the vector space.
+
+  \ingroup PPL_CXX_interface
   @satisfies PPL-SPEC-000012 Exposes coordinate values and their implicit value operations.
 
   An object of the class Variable represents a dimension of the space,
@@ -86,13 +92,13 @@ swap(Variable& x, Variable& y) noexcept;
   Linear_Expression e1 = x + y;
   Linear_Expression e2 = y + z;
   \endcode
-
 */
 class Parma_Polyhedra_Library::Variable {
 
 public:
-  //! Builds the variable corresponding to the Cartesian axis of index \p i.
-  /*!
+  /*! \brief
+    Builds the variable corresponding to the Cartesian axis of index \p i.
+
     @satisfies PPL-SPEC-000013 Constructs an admitted index or rejects it.
 
     \exception std::length_error
@@ -101,59 +107,99 @@ public:
   */
   explicit Variable(dimension_type i);
 
-  //! Returns the index of the Cartesian axis associated to the variable.
-  /*! @satisfies PPL-SPEC-000013 Reports the exact coordinate identifier. */
+  /*! \brief
+    Returns the index of the Cartesian axis associated to the variable.
+
+    @satisfies PPL-SPEC-000013 Reports the exact coordinate identifier.
+  */
   dimension_type id() const;
 
-  //! Returns the maximum space dimension a Variable can handle.
-  /*! @satisfies PPL-SPEC-000013 Reports the variable space-dimension limit. */
+  /*! \brief
+    Returns the maximum space dimension a Variable can handle.
+
+    @satisfies PPL-SPEC-000013 Reports the variable space-dimension limit.
+  */
   static dimension_type max_space_dimension();
 
-  //! Returns the dimension of the vector space enclosing \p *this.
-  /*!
+  /*! \brief
+    Returns the dimension of the vector space enclosing \p *this.
+
     @satisfies PPL-SPEC-000013 Reports one more than the coordinate identifier.
 
     The returned value is <CODE>id()+1</CODE>.
   */
   dimension_type space_dimension() const;
 
-  //! Returns the total size in bytes of the memory occupied by \p *this.
-  /*! @satisfies PPL-SPEC-000016 Reports object size and owned memory. */
+  /*! \brief
+    Returns the total size in bytes of the memory occupied by \p *this.
+
+    @satisfies PPL-SPEC-000016 Reports object size and owned memory.
+  */
   memory_size_type total_memory_in_bytes() const;
 
-  //! Returns the size in bytes of the memory managed by \p *this.
-  /*! @satisfies PPL-SPEC-000016 Reports that a variable owns no external storage. */
+  /*! \brief
+    Returns the size in bytes of the memory managed by \p *this.
+
+    @satisfies PPL-SPEC-000016 Reports that a variable owns no external storage.
+  */
   memory_size_type external_memory_in_bytes() const;
 
-  //! Checks if all the invariants are satisfied.
-  /*! @satisfies PPL-SPEC-000016 Checks the admitted identifier range. */
+  /*! \brief
+    Checks if all the invariants are satisfied.
+
+    @satisfies PPL-SPEC-000016 Checks the admitted identifier range.
+  */
   bool OK() const;
 
   //! Type of output functions.
   typedef void output_function_type(std::ostream& s, const Variable v);
 
-  //! The default output function.
-  /*! @satisfies PPL-SPEC-000018 Prints the alphabetic coordinate name and suffix. */
+  /*! \brief
+    Writes the default coordinate name A through Z, then an optional block
+    index.
+
+    For identifier i, write letter i modulo 26 and, when nonzero, the
+    quotient i/26 using the stream's current integer formatting. Add no
+    separator, newline or flush. Direct use does not consult or replace the
+    active Variable formatter.
+
+    @satisfies PPL-SPEC-000018
+  */
   static void default_output_function(std::ostream& s, const Variable v);
 
-  //! Sets the output function to be used for printing Variable objects.
-  /*! @satisfies PPL-SPEC-000017 Stores the active formatter pointer. */
+  /*! \brief
+    Sets the output function to be used for printing Variable objects.
+
+    @satisfies PPL-SPEC-000017 Stores the active formatter pointer.
+  */
   static void set_output_function(output_function_type* p);
 
-  //! Returns the pointer to the current output function.
-  /*! @satisfies PPL-SPEC-000017 Retrieves the active formatter pointer. */
+  /*! \brief
+    Returns the pointer to the current output function.
+
+    @satisfies PPL-SPEC-000017 Retrieves the active formatter pointer.
+  */
   static output_function_type* get_output_function();
 
-  //! Binary predicate defining the total ordering on variables.
-  /*! \ingroup PPL_CXX_interface */
+  /*! \brief
+    Binary predicate defining the total ordering on variables.
+
+    \ingroup PPL_CXX_interface
+  */
   struct Compare {
-    //! Returns <CODE>true</CODE> if and only if \p x comes before \p y.
-    /*! @satisfies PPL-SPEC-000014 Orders variables by their coordinate identifiers. */
+    /*! \brief
+      Returns <CODE>true</CODE> if and only if \p x comes before \p y.
+
+      @satisfies PPL-SPEC-000014 Orders variables by their coordinate identifiers.
+    */
     bool operator()(Variable x, Variable y) const;
   };
 
-  //! Swaps *this and v.
-  /*! @satisfies PPL-SPEC-000015 Exchanges the two variable values. */
+  /*! \brief
+    Swaps *this and v.
+
+    @satisfies PPL-SPEC-000015 Exchanges the two variable values.
+  */
   void m_swap(Variable& v) noexcept;
 
 private:

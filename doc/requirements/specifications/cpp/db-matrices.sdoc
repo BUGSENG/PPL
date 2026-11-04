@@ -649,7 +649,10 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Internal
 STATEMENT: >>>
-ASCII load shall read one admitted dimension and exactly its square
+The decoded row count shall not exceed
+``min(max_num_rows(), max_num_columns())``. ASCII load shall return
+``false`` for a greater count before resizing or requesting storage for
+that extent. For an admitted count, it shall read exactly its square
 count of row-major payloads. A successful load shall establish a valid
 square with exactly those mathematical finite or positive-infinite values,
 requiring exact selected-profile conversion of each token. Missing or
@@ -676,9 +679,15 @@ source-declared types.
    bool ascii_load(std::istream& s);
 <<<
 RATIONALE: >>>
-Text input must distinguish exact admitted bounds and complete framing from partial or forbidden numerical records.
+A square requires both admitted rows and admitted columns. Rejecting
+unsupported counts before resizing distinguishes malformed extents from
+resource failures for admitted extents. Exact values and complete framing
+distinguish a restored matrix from a partial numerical record.
 <<<
 VERIFICATION_CRITERIA: >>>
+Reject the first count above the smaller row/column bound and the reserved
+non-dimension before payload extraction; check zero and small admitted
+counts, complete replacement after rejection and following-token framing.
 Check every truncated position, malformed dimensions and values, forbidden infinities/NaN and inexact integer/native conversions, exact records and concatenated frames; destroy failed targets or replace them through complete fresh input.
 <<<
 SOURCE: >>>

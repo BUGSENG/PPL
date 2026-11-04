@@ -25,43 +25,97 @@ site: http://bugseng.com/products/ppl/ . */
 #include "distances_types.hh"
 #include "Rounding_Dir_defs.hh"
 
-/*! @satisfies PPL-SPEC-000796
-    @satisfies PPL-SPEC-000767 Supplies the selected entry-array distance accumulation and finalization. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Accumulates nonnegative absolute coordinate differences.
+
+  Start running at zero and supply admitted nonnegative differences. Keep
+  the current difference and running accumulator distinct. Conversions,
+  arithmetic, ranges and rounding retain their selected scalar prerequisites;
+  finalization is performed once after all components have been combined.
+
+  @satisfies PPL-SPEC-000796
+  @satisfies PPL-SPEC-000767
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp>
 struct Parma_Polyhedra_Library::Rectilinear_Distance_Specialization {
-  /*! @satisfies PPL-SPEC-000796
-    @satisfies PPL-SPEC-000767 Adds the current absolute coordinate difference to the running distance. */
+  /*! \brief
+    Adds current to running with the requested directed arithmetic.
+
+    @satisfies PPL-SPEC-000796
+    @satisfies PPL-SPEC-000767
+  */
   static void combine(Temp& running, const Temp& current, Rounding_Dir dir);
 
-  /*! @satisfies PPL-SPEC-000796
-    @satisfies PPL-SPEC-000767 Retains the completed rectilinear accumulation. */
+  /*! \brief
+    Leaves the completed sum unchanged.
+
+    @satisfies PPL-SPEC-000796
+    @satisfies PPL-SPEC-000767
+  */
   static void finalize(Temp&, Rounding_Dir);
 };
 
-/*! @satisfies PPL-SPEC-000797
-    @satisfies PPL-SPEC-000768 Supplies the selected entry-array distance accumulation and finalization. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Accumulates squared nonnegative coordinate differences.
+
+  Start running at zero and supply admitted nonnegative differences. Keep
+  the current difference and running accumulator distinct. Conversions,
+  arithmetic, ranges and rounding retain their selected scalar prerequisites;
+  finalization is performed once after all components have been combined.
+
+  @satisfies PPL-SPEC-000797
+  @satisfies PPL-SPEC-000768
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp>
 struct Parma_Polyhedra_Library::Euclidean_Distance_Specialization {
-  /*! @satisfies PPL-SPEC-000797
-    @satisfies PPL-SPEC-000768 Adds the squared current coordinate difference to the running squared distance. */
+  /*! \brief
+    Squares current in place and adds it to running with directed arithmetic.
+
+    @satisfies PPL-SPEC-000797
+    @satisfies PPL-SPEC-000768
+  */
   static void combine(Temp& running, Temp& current, Rounding_Dir dir);
 
-  /*! @satisfies PPL-SPEC-000797
-    @satisfies PPL-SPEC-000768 Applies the requested directed square root to the accumulated squared distance. */
+  /*! \brief
+    Replaces the squared sum by its requested directed square root.
+
+    @satisfies PPL-SPEC-000797
+    @satisfies PPL-SPEC-000768
+  */
   static void finalize(Temp& running, Rounding_Dir dir);
 };
 
 
-/*! @satisfies PPL-SPEC-000798
-    @satisfies PPL-SPEC-000769 Supplies the selected entry-array distance accumulation and finalization. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Accumulates the largest nonnegative coordinate difference.
+
+  Start running at zero and supply admitted nonnegative differences. Keep
+  the current difference and running accumulator distinct. Conversions,
+  arithmetic, ranges and rounding retain their selected scalar prerequisites;
+  finalization is performed once after all components have been combined.
+
+  @satisfies PPL-SPEC-000798
+  @satisfies PPL-SPEC-000769
+*/
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp>
 struct Parma_Polyhedra_Library::L_Infinity_Distance_Specialization {
-  /*! @satisfies PPL-SPEC-000798
-    @satisfies PPL-SPEC-000769 Retains the larger running or current coordinate difference. */
+  /*! \brief
+    Replaces running by current only when current is larger; ignores dir.
+
+    @satisfies PPL-SPEC-000798
+    @satisfies PPL-SPEC-000769
+  */
   static void combine(Temp& running, const Temp& current, Rounding_Dir);
 
-  /*! @satisfies PPL-SPEC-000798
-    @satisfies PPL-SPEC-000769 Retains the completed maximum-coordinate accumulation. */
+  /*! \brief
+    Leaves the completed maximum unchanged.
+
+    @satisfies PPL-SPEC-000798
+    @satisfies PPL-SPEC-000769
+  */
   static void finalize(Temp&, Rounding_Dir);
 };
 

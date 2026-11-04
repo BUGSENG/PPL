@@ -32,27 +32,41 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
-/*!
-    @satisfies PPL-SPEC-001635
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Accumulates two or three addends with the requested direction.
+
+  Write to independent sum storage. Return true exactly when every addition
+  reports V_EQ; false alone does not prove an inexact mathematical sum.
+  Later filtering retains the original addends for an exact fallback.
+
+  @satisfies PPL-SPEC-001635
 */
-// Compare exact sums of original bounds.  Left addends must be finite;
-// right addends may also be +infinity.  Neither list may contain NaN or
-// -infinity.  Bounded arithmetic provides a
-// directed filter; only an ambiguous comparison uses exact rationals.
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <unsigned Count, typename N>
 bool
 checked_sum_assign(N& sum, const N* const* addends, Rounding_Dir dir) {
+  // -E> deliberate B.NOMAGICC 1 Count is the documented number of addends.
   static_assert((Count == 2) || (Count == 3), "two or three addends required");
   bool exact = add_assign_r(sum, *addends[0], *addends[1], dir) == V_EQ;
+  // -E> deliberate B.NOMAGICC 1 Three addends require the second addition.
   if constexpr (Count == 3) {
     exact = (add_assign_r(sum, sum, *addends[2], dir) == V_EQ) && exact;
   }
   return exact;
 }
 
-/*!
-    @satisfies PPL-SPEC-001635
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Tests original right addends for positive infinity before addition.
+
+  Require finite left addends and right addends that are finite or positive
+  infinity; all pointers designate live admitted scalars. A finite
+  arithmetic overflow is distinct from an original unbounded operand.
+
+  @satisfies PPL-SPEC-001635
 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
 checked_sum_has_infinite_right(const N* const* left, const N* const* right) {
@@ -75,9 +89,19 @@ checked_sum_has_infinite_right(const N* const* left, const N* const* right) {
   return false;
 }
 
-/*!
-    @satisfies PPL-SPEC-001635
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Decides exact strict ordering of finite short sums using directed filters.
+
+  lhs and lhs_exact must describe the upward left sum produced from these
+  same original addends. Try supported monotone or directed-bound
+  comparisons first; an ambiguous result is resolved by exact rational
+  arithmetic on original operands, never by converting an already rounded or
+  overflowed sum.
+
+  @satisfies PPL-SPEC-001635
 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
 checked_finite_sum_less(const N* const* left, const N* const* right,
@@ -141,9 +165,18 @@ checked_finite_sum_less(const N* const* left, const N* const* right,
   return difference < 0;
 }
 
-/*!
-    @satisfies PPL-SPEC-001635
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Compares exact short sums, accepting positive-infinite right addends.
+
+  A positive-infinite original right addend makes the result true before sum
+  arithmetic. Otherwise delegate to the finite directed filter and exact
+  fallback. The cached overload requires the matching upward left sum and
+  exactness flag; the other computes them here. Inputs remain unchanged.
+
+  @satisfies PPL-SPEC-001635
 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
 checked_sum_less(const N* const* left, const N* const* right,
@@ -155,9 +188,18 @@ checked_sum_less(const N* const* left, const N* const* right,
     (left, right, lhs, lhs_exact);
 }
 
-/*!
-    @satisfies PPL-SPEC-001635
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Compares exact short sums, accepting positive-infinite right addends.
+
+  A positive-infinite original right addend makes the result true before sum
+  arithmetic. Otherwise delegate to the finite directed filter and exact
+  fallback. The cached overload requires the matching upward left sum and
+  exactness flag; the other computes them here. Inputs remain unchanged.
+
+  @satisfies PPL-SPEC-001635
 */
+#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
 checked_sum_less(const N* const* left, const N* const* right) {
@@ -267,13 +309,16 @@ ascii_load(std::istream& s, T& t) {
     unsigned char* p = reinterpret_cast<unsigned char*>(&t);
     // Decode each nibble explicitly to accept either letter case and
     // reject invalid digits without relying on formatted extraction.
+    //! Binary digits encoded by one hexadecimal digit.
+    constexpr unsigned int bits_per_hex_digit = 4;
     for (unsigned i = 0; i < sizeof(T); ++i) {
       unsigned byte_value = 0;
       for (unsigned j = 0; j < 2; ++j) {
-        byte_value <<= 4;
+        byte_value <<= bits_per_hex_digit;
         unsigned half_byte_value;
         // Interpret single hex character.
         switch (str[(2*i) + j]) {
+        // -E> deliberate B.NOMAGICC :HEX_DIGITS These cases encode the hexadecimal digit values.
         case '0':
           half_byte_value = 0;
           break;
@@ -327,7 +372,7 @@ ascii_load(std::istream& s, T& t) {
         case 'F':
         case 'f':
           half_byte_value = 15;
-          break;
+          break; // -E> L:HEX_DIGITS
         default:
           return false;
         }

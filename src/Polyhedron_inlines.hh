@@ -198,86 +198,86 @@ Polyhedron::is_empty() const {
 }
 
 inline void
-Polyhedron::set_constraints_up_to_date() {
+Polyhedron::set_constraints_up_to_date() const {
   status.set_c_up_to_date();
 }
 
 inline void
-Polyhedron::set_generators_up_to_date() {
+Polyhedron::set_generators_up_to_date() const {
   status.set_g_up_to_date();
 }
 
 inline void
-Polyhedron::set_constraints_minimized() {
+Polyhedron::set_constraints_minimized() const {
   set_constraints_up_to_date();
   status.set_c_minimized();
 }
 
 inline void
-Polyhedron::set_generators_minimized() {
+Polyhedron::set_generators_minimized() const {
   set_generators_up_to_date();
   status.set_g_minimized();
 }
 
 inline void
-Polyhedron::set_constraints_pending() {
+Polyhedron::set_constraints_pending() const {
   status.set_c_pending();
 }
 
 inline void
-Polyhedron::set_generators_pending() {
+Polyhedron::set_generators_pending() const {
   status.set_g_pending();
 }
 
 inline void
-Polyhedron::set_sat_c_up_to_date() {
+Polyhedron::set_sat_c_up_to_date() const {
   status.set_sat_c_up_to_date();
 }
 
 inline void
-Polyhedron::set_sat_g_up_to_date() {
+Polyhedron::set_sat_g_up_to_date() const {
   status.set_sat_g_up_to_date();
 }
 
 inline void
-Polyhedron::clear_empty() {
+Polyhedron::clear_empty() const {
   status.reset_empty();
 }
 
 inline void
-Polyhedron::clear_constraints_minimized() {
+Polyhedron::clear_constraints_minimized() const {
   status.reset_c_minimized();
 }
 
 inline void
-Polyhedron::clear_generators_minimized() {
+Polyhedron::clear_generators_minimized() const {
   status.reset_g_minimized();
 }
 
 inline void
-Polyhedron::clear_pending_constraints() {
+Polyhedron::clear_pending_constraints() const {
   status.reset_c_pending();
 }
 
 inline void
-Polyhedron::clear_pending_generators() {
+Polyhedron::clear_pending_generators() const {
   status.reset_g_pending();
 }
 
 inline void
-Polyhedron::clear_sat_c_up_to_date() {
+Polyhedron::clear_sat_c_up_to_date() const {
   status.reset_sat_c_up_to_date();
   // Can get rid of sat_c here.
 }
 
 inline void
-Polyhedron::clear_sat_g_up_to_date() {
+Polyhedron::clear_sat_g_up_to_date() const {
   status.reset_sat_g_up_to_date();
   // Can get rid of sat_g here.
 }
 
 inline void
-Polyhedron::clear_constraints_up_to_date() {
+Polyhedron::clear_constraints_up_to_date() const {
   clear_pending_constraints();
   clear_constraints_minimized();
   clear_sat_c_up_to_date();
@@ -287,7 +287,7 @@ Polyhedron::clear_constraints_up_to_date() {
 }
 
 inline void
-Polyhedron::clear_generators_up_to_date() {
+Polyhedron::clear_generators_up_to_date() const {
   clear_pending_generators();
   clear_generators_minimized();
   clear_sat_c_up_to_date();
