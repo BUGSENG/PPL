@@ -127,9 +127,13 @@ PPL::Constraint_System::has_strict_inequalities() const {
   return false;
 }
 
+/*! @satisfies PPL-SPEC-000116 */
 void
 PPL::Constraint_System::insert(const Constraint& c) {
-  Constraint tmp = c;
+  Constraint tmp = (sys.topology() == c.topology())
+    ? Constraint(c, std::max(space_dimension(), c.space_dimension()),
+                 representation())
+    : Constraint(c);
   insert(tmp, Recycle_Input());
 }
 
@@ -153,9 +157,13 @@ PPL::Constraint_System::insert(Constraint& c, Recycle_Input) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001338 */
 void
 PPL::Constraint_System::insert_pending(const Constraint& c) {
-  Constraint tmp = c;
+  Constraint tmp = (sys.topology() == c.topology())
+    ? Constraint(c, std::max(space_dimension(), c.space_dimension()),
+                 representation())
+    : Constraint(c);
   insert_pending(tmp, Recycle_Input());
 }
 

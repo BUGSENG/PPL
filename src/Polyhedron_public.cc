@@ -1821,8 +1821,6 @@ PPL::Polyhedron::refine_with_congruence(const Congruence& cg) {
 /*! @satisfies PPL-SPEC-001338 */
 void
 PPL::Polyhedron::refine_with_constraints(const Constraint_System& cs) {
-  // TODO: this is just an executable specification.
-
   // Dimension-compatibility check.
   const dimension_type cs_space_dim = cs.space_dimension();
   if (space_dim < cs_space_dim) {

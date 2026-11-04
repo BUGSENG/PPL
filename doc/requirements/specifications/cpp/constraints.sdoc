@@ -1007,6 +1007,9 @@ Insertion must align coordinates without transferring ownership of the input. De
 <<<
 VERIFICATION_CRITERIA: >>>
 Insert different-dimension equality, nonstrict and strict constraints in multiple orders, duplicates, tautologies and contradictions. Compare conjunction truth over independent valuations. Check source preservation, empty-system extension, nonzero coefficient truncation, clear and reuse.
+Check const and borrowed row insertion into both representations, matching
+and differing topology, and smaller/equal/larger declared row dimensions;
+verify NNC epsilon placement, independent conjunction and source preservation.
 <<<
 SOURCE: >>>
 ``src/Constraint_defs.hh``; ``src/Constraint_inlines.hh``; ``src/Constraint.cc``;

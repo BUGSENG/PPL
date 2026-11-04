@@ -1208,6 +1208,75 @@ constraint_system_reload_checks_dimension_limits() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000116 Checks const and borrowed row insertion across
+    representation, topology, epsilon placement and dimension growth. */
+bool
+copied_system_rows_preserve_geometry_and_sources() {
+  for (Representation target : {DENSE, SPARSE})
+    for (Representation source : {DENSE, SPARSE})
+      for (bool strict_seed : {false, true})
+        for (bool strict_row : {false, true})
+          for (dimension_type n : {1U, 7U})
+            for (dimension_type row_dim : {1U, 7U}) {
+              Constraint_System cs(target);
+              cs.set_space_dimension(n);
+              cs.insert(strict_seed ? Constraint(Variable(0) > -4)
+                                    : Constraint(Variable(0) >= -4));
+              Linear_Expression e(source);
+              e.set_space_dimension(row_dim);
+              e.set_coefficient(Variable(0), 1);
+              e.set_inhomogeneous_term(2);
+              const Constraint c(strict_row ? Constraint(e > 0)
+                                            : Constraint(e >= 0));
+              std::ostringstream before;
+              c.ascii_dump(before);
+              cs.insert(c);
+              std::ostringstream after;
+              c.ascii_dump(after);
+              if (!cs.OK() || cs.representation() != target
+                  || cs.space_dimension() != std::max(n, row_dim)
+                  || before.str() != after.str()) return false;
+              NNC_Polyhedron expected(std::max(n, row_dim));
+              expected.add_constraint(strict_row ? Constraint(Variable(0) > -2)
+                                                 : Constraint(Variable(0) >= -2));
+              if (NNC_Polyhedron(cs) != expected) return false;
+              const Constraint& borrowed = *cs.begin();
+              cs.insert(borrowed);
+              if (!cs.OK() || NNC_Polyhedron(cs) != expected) return false;
+            }
+  return true;
+}
+
+template <typename Shape>
+bool
+pending_closed_row_copy_for_shape() {
+  for (bool bulk : {false, true}) {
+    Shape value(3);
+    value.add_constraint(Variable(0) >= -2);
+    (void)value.minimized_generators();
+    const Constraint c(Variable(0) >= 0);
+    if (bulk) {
+      Constraint_System cs;
+      cs.insert(c);
+      value.refine_with_constraints(cs);
+    } else value.refine_with_constraint(c);
+    Shape expected(3);
+    expected.add_constraint(Variable(0) >= 0);
+    if (!value.OK() || value != expected) return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000116
+    @verifies PPL-SPEC-001338 Checks pending const-row copies with unchanged
+    and promoted topology through public refinement. */
+bool
+pending_closed_row_copies_preserve_polyhedra() {
+  return pending_closed_row_copy_for_shape<C_Polyhedron>()
+      && pending_closed_row_copy_for_shape<NNC_Polyhedron>();
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -1227,4 +1296,6 @@ DO_TEST(constraint_equivalence_ignores_zero_epsilon);
   DO_TEST(constraint_reload_rejects_missing_or_equality_epsilon);
   DO_TEST(constraint_reload_retains_internal_epsilon_bounds);
 DO_TEST(constraint_system_reload_checks_dimension_limits);
+DO_TEST(copied_system_rows_preserve_geometry_and_sources);
+DO_TEST(pending_closed_row_copies_preserve_polyhedra);
 END_MAIN
