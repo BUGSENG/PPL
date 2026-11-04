@@ -734,6 +734,8 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
 
 void
 PPL::Sparse_Row::ascii_dump(std::ostream& s) const {
+  // Serialize the logical size separately from the occupied-entry count.
+  // Emit all stored entries, including stored zeroes, in ascending key order.
   s << "size " << size_ << ' ';
   dimension_type n_elements = 0;
   {
@@ -759,6 +761,9 @@ PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Sparse_Row)
 */
 bool
 PPL::Sparse_Row::ascii_load(std::istream& s) {
+  // Read the serialized shape before replacing the retained coefficients.
+  // A failed extraction can leave a partially loaded object; this operation
+  // does not promise rollback to the previous value.
   std::string str;
   if (!(s >> str) || (str != "size")) {
     return false;
@@ -819,6 +824,9 @@ PPL::Sparse_Row::OK(dimension_type /* capacity */) const {
 /*! \relates Parma_Polyhedra_Library::Sparse_Row */
 bool
 PPL::operator==(const Sparse_Row& x, const Sparse_Row& y) {
+  // Merge the ordered coefficient streams. An index absent from one row
+  // contributes zero; check unmatched tails rather than requiring identical
+  // storage patterns.
   if (x.size() != y.size()) {
     return false;
   }
@@ -871,6 +879,8 @@ PPL::operator!=(const Sparse_Row& x, const Sparse_Row& y) {
 
 bool
 PPL::operator==(const Dense_Row& x, const Sparse_Row& y) {
+  // Match dense coefficients against ordered sparse entries, treating
+  // every missing sparse index as zero.
   if (x.size() != y.size()) {
     return false;
   }
@@ -913,6 +923,9 @@ void
 PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
                     Coefficient_traits::const_reference coeff1,
                     Coefficient_traits::const_reference coeff2) {
+  // Combine the dense source with ordered sparse target positions.
+  // Insert only nonzero contributions, erase cancellations, and use the
+  // updated iterator after changes that can invalidate tree positions.
   PPL_ASSERT(x.size() >= y.size());
   PPL_ASSERT(coeff1 != 0);
   PPL_ASSERT(coeff2 != 0);
@@ -954,6 +967,9 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
                     Coefficient_traits::const_reference c1,
                     Coefficient_traits::const_reference c2,
                     dimension_type start, dimension_type end) {
+  // Combine the dense source with ordered sparse target positions.
+  // Insert only nonzero contributions, erase cancellations, and use the
+  // updated iterator after changes that can invalidate tree positions.
   PPL_ASSERT(c1 != 0);
   PPL_ASSERT(c2 != 0);
   PPL_ASSERT(start <= end);
@@ -1118,6 +1134,9 @@ void
 PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
                     Coefficient_traits::const_reference coeff1,
                     Coefficient_traits::const_reference coeff2) {
+  // When the target scale is one, visit only stored source entries.
+  // Otherwise scale every dense coefficient, adding source contributions
+  // where the ordered sparse iterator has a matching index.
   PPL_ASSERT(x.size() >= y.size());
   if (coeff1 == 1) {
     {
@@ -1149,6 +1168,9 @@ PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
                     Coefficient_traits::const_reference c1,
                     Coefficient_traits::const_reference c2,
                     dimension_type start, dimension_type end) {
+  // When the target scale is one, visit only stored source entries.
+  // Otherwise scale every dense coefficient, adding source contributions
+  // where the ordered sparse iterator has a matching index.
   PPL_ASSERT(start <= end);
   PPL_ASSERT(end <= x.size());
   PPL_ASSERT(end <= y.size());
@@ -1243,6 +1265,8 @@ PPL::linear_combine(Sparse_Row& x, const Sparse_Row& y,
                     Coefficient_traits::const_reference c1,
                     Coefficient_traits::const_reference c2,
                     dimension_type start, dimension_type end) {
+  // Apply the scaled sparse-row combination to the selected half-open
+  // coordinate window through the owning row implementation.
   x.linear_combine(y, c1, c2, start, end);
 }
 

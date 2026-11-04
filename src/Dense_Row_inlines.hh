@@ -173,6 +173,8 @@ Dense_Row::destroy() {
 
 inline void
 Dense_Row::m_swap(Dense_Row& y) noexcept {
+  // Exchange the owning storage together with its size and representation
+  // metadata, so each object receives one complete, consistent value.
   using std::swap;
   swap(impl.size, y.impl.size);
   swap(impl.capacity, y.impl.capacity);
@@ -242,6 +244,8 @@ Dense_Row::delete_element_and_shift(const dimension_type i) {
 inline void
 Dense_Row::erase_and_reindex(const std::vector<dimension_type>& index_map,
                         dimension_type new_size) {
+  // Move retained coefficients to their mapped positions using swaps, then
+  // shrink away the removed suffix. The map supplies the stable reindexing.
   PPL_ASSERT(index_map.size() == size());
   PPL_ASSERT(new_size <= size());
   for (dimension_type from = 0; from < size(); ++from) {

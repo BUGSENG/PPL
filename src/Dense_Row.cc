@@ -87,6 +87,9 @@ PPL::Dense_Row::resize(const dimension_type new_size) {
 void
 PPL::Dense_Row::resize(const dimension_type new_size,
                        const dimension_type new_capacity) {
+  // Treat live size and allocated capacity separately: destroy truncated
+  // objects, construct added ones and relocate retained coefficients only
+  // when the capacity changes.
   PPL_ASSERT(new_size <= new_capacity);
 
   if (new_capacity == 0) {
@@ -239,6 +242,8 @@ PPL::Dense_Row::add_zeroes_and_shift(const dimension_type n,
 
 void
 PPL::Dense_Row::expand_within_capacity(const dimension_type new_size) {
+  // Construct the newly live coefficients in place without reallocating;
+  // advance the live size only after each successful construction.
   PPL_ASSERT(new_size <= impl.capacity);
   PPL_ASSERT(size() <= new_size && new_size <= max_size());
   while (impl.size != new_size) {
@@ -408,6 +413,8 @@ compute_gcd:
 
 void
 PPL::Dense_Row::reset(const dimension_type first, const dimension_type last) {
+  // Reset exactly the half-open coefficient window; the row size and
+  // allocation remain available for subsequent operations.
   PPL_ASSERT(first <= last);
   PPL_ASSERT(last <= size());
   for (dimension_type i = first; i < last; ++i) {
@@ -527,6 +534,8 @@ PPL::Dense_Row::linear_combine(const Dense_Row& y,
 
 void
 PPL::Dense_Row::ascii_dump(std::ostream& s) const {
+  // Write the logical dimensions and coefficients in serialization order,
+  // including zero positions needed to reconstruct the complete value.
   const Dense_Row& x = *this;
   const dimension_type x_size = x.size();
   s << "size " << x_size << " ";
@@ -540,6 +549,9 @@ PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Dense_Row)
 
 bool
 PPL::Dense_Row::ascii_load(std::istream& s) {
+  // Read the serialized shape before replacing the retained coefficients.
+  // A failed extraction can leave a partially loaded object; this operation
+  // does not promise rollback to the previous value.
   std::string str;
   if (!(s >> str) || (str != "size")) {
     return false;
@@ -577,6 +589,8 @@ PPL::Dense_Row::external_memory_in_bytes() const {
 
 bool
 PPL::Dense_Row::OK() const {
+// Check size, capacity and storage consistency. Keep testing independent
+// invariants after a failure so debug builds can report all broken fields.
 #ifndef NDEBUG
   using std::endl;
   using std::cerr;
@@ -648,6 +662,8 @@ PPL::Dense_Row::OK(const dimension_type row_size) const {
 /*! \relates Parma_Polyhedra_Library::Dense_Row */
 bool
 PPL::operator==(const Dense_Row& x, const Dense_Row& y) {
+  // Compare dimensions before entries; equality includes the logical shape
+  // as well as the retained coefficient values.
   const dimension_type x_size = x.size();
   const dimension_type y_size = y.size();
 

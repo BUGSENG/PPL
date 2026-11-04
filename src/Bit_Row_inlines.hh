@@ -75,6 +75,8 @@ Bit_Row::~Bit_Row() {
 
 inline Bit_Row&
 Bit_Row::operator=(const Bit_Row& y) & {
+  // Copy the set value into this GMP owner. GMP can reuse existing capacity
+  // and handles a source that is the target itself.
   mpz_set(vec, y.vec);
   return *this;
 }
@@ -137,6 +139,10 @@ Bit_Row::total_memory_in_bytes() const {
 
 inline void
 Bit_Row::union_assign(const Bit_Row& x, const Bit_Row& y) {
+  // Replace this row with the union while retaining sufficient existing
+  // capacity. Arrange the sources by used length for union_helper, then grow
+  // only if necessary. The helper reads source pointers after that growth,
+  // which matters when either source aliases this row.
   const mp_size_t x_size = x.vec->_mp_size;
   PPL_ASSERT(x_size >= 0);
   const mp_size_t y_size = y.vec->_mp_size;
@@ -161,7 +167,13 @@ Bit_Row::union_assign(const Bit_Row& x, const Bit_Row& y) {
 
 inline unsigned long
 Bit_Row::union_assign_and_count(const Bit_Row& x, const Bit_Row& y) {
+  // Produce the union and its cardinality together. In the small-row path,
+  // two cached words represent the complete result, so storing them requires
+  // no subsequent counting pass over the result's allocated storage.
 #if GMP_NAIL_BITS == 0
+  // With no nail bits, the native words contain only value bits. The C++20
+  // population counter therefore has the same meaning as GMP's limb
+  // counter; other configurations use the general path below.
   const mp_size_t x_size = x.vec->_mp_size;
   const mp_size_t y_size = y.vec->_mp_size;
   PPL_ASSERT(x_size >= 0 && y_size >= 0);

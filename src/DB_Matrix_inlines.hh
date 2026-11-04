@@ -224,6 +224,9 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                     Temp& tmp0,
                     Temp& tmp1,
                     Temp& tmp2) {
+  // Accumulate the selected norm over stored matrix bounds. Matching
+  // positive infinities contribute zero; a finite/infinite mismatch makes
+  // the distance infinite. Apply directed rounding to finite differences.
   const dimension_type x_num_rows = x.num_rows();
   if (x_num_rows != y.num_rows()) {
     return false;

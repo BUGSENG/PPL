@@ -99,6 +99,8 @@ template <typename Row>
 inline void
 Linear_Expression_Impl<Row>
 ::set_coefficient(Variable v, Coefficient_traits::const_reference n) {
+  // A zero coefficient can be represented by an absent row entry.
+  // Erase it through the row abstraction rather than forcing stored zeroes.
   PPL_ASSERT(v.space_dimension() <= space_dimension());
   const dimension_type i = v.space_dimension();
   if (n == 0) {
@@ -122,6 +124,8 @@ template <typename Row>
 inline void
 Linear_Expression_Impl<Row>
 ::set_inhomogeneous_term(Coefficient_traits::const_reference n) {
+  // A zero coefficient can be represented by an absent row entry.
+  // Erase it through the row abstraction rather than forcing stored zeroes.
   if (n == 0) {
     row.reset(dimension_type{0});
   }
@@ -166,6 +170,8 @@ Linear_Expression_Impl<Row>::total_memory_in_bytes() const {
 template <typename Row>
 inline Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator+=(Coefficient_traits::const_reference n) & {
+  // Update the constant slot and erase it if cancellation produces zero,
+  // keeping sparse and dense backends behind the same row interface.
   typename Row::iterator itr = row.insert(0);
   (*itr) += n;
   if (*itr == 0) {
@@ -179,6 +185,8 @@ Linear_Expression_Impl<Row>::operator+=(Coefficient_traits::const_reference n) &
 template <typename Row>
 inline Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator-=(Coefficient_traits::const_reference n) & {
+  // Update the constant slot and erase it if cancellation produces zero,
+  // keeping sparse and dense backends behind the same row interface.
   typename Row::iterator itr = row.insert(0);
   (*itr) -= n;
   if (*itr == 0) {
@@ -246,6 +254,8 @@ template <>
 inline dimension_type
 Linear_Expression_Impl<Sparse_Row>
 ::first_nonzero(dimension_type first, dimension_type last) const {
+  // Use the first stored entry at or after the lower bound; the upper bound
+  // itself is the sentinel when the half-open window has no nonzero entry.
   PPL_ASSERT(first <= last);
   PPL_ASSERT(last <= row.size());
   Sparse_Row::const_iterator i = row.lower_bound(first);
@@ -263,6 +273,8 @@ template <>
 inline dimension_type
 Linear_Expression_Impl<Sparse_Row>
 ::last_nonzero(dimension_type first, dimension_type last) const {
+  // The predecessor of the upper-bound position is the last stored entry
+  // in the window, unless both boundary searches select the same position.
   PPL_ASSERT(first <= last);
   PPL_ASSERT(last <= row.size());
   Sparse_Row::const_iterator itr1 = row.lower_bound(first);

@@ -40,6 +40,9 @@ PPL::Bit_Matrix::operator=(const Bit_Matrix& y) & {
 
 void
 PPL::Bit_Matrix::sort_rows() {
+  // Sort rows in Bit_Row's least-differing-position order and remove repeated
+  // values. Indirect swapping transfers GMP buffer owners instead of copying
+  // their bit payloads; the distinct rows are compacted into the retained prefix.
   const dimension_type num_elems = rows.size();
   if (num_elems < 2) {
     return;
@@ -57,6 +60,8 @@ PPL::Bit_Matrix::sort_rows() {
                                Unique_Compare(rows),
                                Swapper(rows));
 
+  // The sorter leaves all discarded duplicates in the trailing slots.
+  // Erasing that suffix releases their storage without changing row width.
   if (num_duplicates > 0) {
     typedef Cont::iterator Iter;
     typedef std::iterator_traits<Iter>::difference_type diff_t;
@@ -70,6 +75,9 @@ PPL::Bit_Matrix::sort_rows() {
 
 void
 PPL::Bit_Matrix::add_recycled_row(Bit_Row& row) {
+  // Append by transferring the donor's GMP buffer, leaving the donor empty.
+  // When the vector must grow, transfer existing row owners as well; ordinary
+  // vector copying would duplicate their potentially large bit payloads.
   const dimension_type new_rows_size = rows.size() + 1;
   if (rows.capacity() < new_rows_size) {
     // Reallocation will take place.
@@ -97,6 +105,9 @@ PPL::Bit_Matrix::add_recycled_row(Bit_Row& row) {
 
 void
 PPL::Bit_Matrix::transpose() {
+  // Build the transpose in a separate owner, visiting only set bits in each
+  // source row. The maximum unsigned index marks the end of backwards bit
+  // traversal. Install the result only after construction, including self-aliasing.
   const Bit_Matrix& x = *this;
   const dimension_type nrows = num_rows();
   const dimension_type ncols = num_columns();
@@ -113,6 +124,9 @@ PPL::Bit_Matrix::transpose() {
 
 void
 PPL::Bit_Matrix::transpose_assign(const Bit_Matrix& y) {
+  // Build the transpose in a separate owner, visiting only set bits in each
+  // source row. The maximum unsigned index marks the end of backwards bit
+  // traversal. Install the result only after construction, including self-aliasing.
   const dimension_type y_num_rows = y.num_rows();
   const dimension_type y_num_columns = y.num_columns();
   Bit_Matrix tmp(y_num_columns, y_num_rows);
@@ -129,6 +143,9 @@ PPL::Bit_Matrix::transpose_assign(const Bit_Matrix& y) {
 void
 PPL::Bit_Matrix::resize(const dimension_type new_n_rows,
                         const dimension_type new_n_columns) {
+  // Preserve the common rectangle and make newly introduced entries false.
+  // Column truncation must discard old set bits before the new width is
+  // installed; merely changing the width would let those bits reappear on growth.
   PPL_ASSERT(OK());
   const dimension_type old_num_rows = num_rows();
   if (new_n_columns < row_size) {
@@ -140,6 +157,8 @@ PPL::Bit_Matrix::resize(const dimension_type new_n_rows,
     }
   }
   row_size = new_n_columns;
+  // Empty Bit_Row owners supply zeroes in new rows. Reuse the vector when
+  // it fits; otherwise transfer existing GMP owners into a larger vector.
   if (new_n_rows > old_num_rows) {
     if (rows.capacity() < new_n_rows) {
       // Reallocation will take place.
@@ -172,6 +191,9 @@ PPL::Bit_Matrix::resize(const dimension_type new_n_rows,
 
 void
 PPL::Bit_Matrix::ascii_dump(std::ostream& s) const {
+  // Write the shape followed by every entry in row-major order, including
+  // zeroes implicit in Bit_Row storage. Each matrix row gets its own output
+  // line; the caller selects decimal numeric and numeric Boolean formatting.
   const Bit_Matrix& x = *this;
   const char separator = ' ';
   s << num_rows() << separator << 'x' << separator
@@ -188,6 +210,9 @@ PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Bit_Matrix)
 
 bool
 PPL::Bit_Matrix::ascii_load(std::istream& s) {
+  // Read the shape header before consuming exactly its rectangular entry
+  // count. Loading is not transactional: after resizing, a malformed entry
+  // may leave the new shape with only a prefix of its values replaced.
   Bit_Matrix& x = *this;
   dimension_type nrows{};
   dimension_type ncols{};
@@ -203,6 +228,9 @@ PPL::Bit_Matrix::ascii_load(std::istream& s) {
   }
   resize(nrows, ncols);
 
+  // Every integer token supplies a truth value: zero is false and every
+  // nonzero value is true. Explicitly clear false entries because resizing
+  // may have preserved true entries from the matrix's preceding value.
   for (dimension_type i = 0; i < num_rows(); ++i) {
     for (dimension_type j = 0; j < num_columns(); ++j) {
       int bit{};
@@ -217,7 +245,9 @@ PPL::Bit_Matrix::ascii_load(std::istream& s) {
       }
     }
   }
-  // Check invariants.
+  // Successful extraction has replaced the complete rectangle without
+  // reading a following record. The invariant check concerns storage and
+  // bounds; it does not impose a stricter entry-token grammar.
   PPL_ASSERT(OK());
   return true;
 }
@@ -233,6 +263,9 @@ PPL::Bit_Matrix::external_memory_in_bytes() const {
 
 bool
 PPL::Bit_Matrix::OK() const {
+  // Check each row's own representation and the matrix-wide column bound.
+  // An empty row's last-position sentinel is not an actual bit index, so it
+  // must be excluded before comparing the highest set bit with the width.
 #ifndef NDEBUG
   using std::endl;
   using std::cerr;
@@ -278,6 +311,9 @@ PPL::Bit_Matrix::check_sorted() const {
 /*! \relates Parma_Polyhedra_Library::Bit_Matrix */
 bool
 PPL::operator==(const Bit_Matrix& x, const Bit_Matrix& y) {
+  // Equality includes both extents, even for an all-zero matrix. After checking
+  // the shape, compare complete row values; identical set bits alone cannot
+  // distinguish matrices with different numbers of implicit zero columns.
   const dimension_type x_num_rows = x.num_rows();
   if ((x_num_rows != y.num_rows())
       || (x.num_columns() != y.num_columns())) {

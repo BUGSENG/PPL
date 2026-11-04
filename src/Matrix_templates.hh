@@ -45,6 +45,8 @@ Matrix<Row>::Matrix(dimension_type num_rows, dimension_type num_columns)
 template <typename Row>
 void
 Matrix<Row>::resize(dimension_type num_rows, dimension_type num_columns) {
+  // Resize existing and new rows to the common column count, visiting only
+  // the rows whose width still needs changing after the row-vector resize.
   const dimension_type old_num_rows = rows.size();
   rows.resize(num_rows);
   if (old_num_rows < num_rows) {
@@ -122,6 +124,8 @@ Matrix<Row>::swap_columns(dimension_type i, dimension_type j) {
 template <typename Row>
 void
 Matrix<Row>::add_zero_columns(dimension_type n, dimension_type i) {
+  // Apply the same column edit to every row before updating the common
+  // column count.
   for (dimension_type j = rows.size(); j-- > 0; ) {
     rows[j].add_zeroes_and_shift(n, i);
   }
@@ -132,6 +136,8 @@ Matrix<Row>::add_zero_columns(dimension_type n, dimension_type i) {
 template <typename Row>
 void
 Matrix<Row>::remove_column(dimension_type i) {
+  // Apply the same column edit to every row before updating the common
+  // column count.
   for (dimension_type j = rows.size(); j-- > 0; ) {
     rows[j].delete_element_and_shift(i);
   }
@@ -142,6 +148,8 @@ Matrix<Row>::remove_column(dimension_type i) {
 template <typename Row>
 void
 Matrix<Row>::ascii_dump(std::ostream& s) const {
+  // Write the logical dimensions and coefficients in serialization order,
+  // including zero positions needed to reconstruct the complete value.
   s << num_rows() << " x ";
   s << num_columns() << "\n";
   {
@@ -160,6 +168,9 @@ PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY(Row, Matrix<Row>)
 template <typename Row>
 bool
 Matrix<Row>::ascii_load(std::istream& s) {
+  // Read the serialized dimensions and metadata before loading rows.
+  // Validate the resulting row shapes and ordering certificates rather
+  // than accepting a syntactically complete but inconsistent record.
   std::string str;
   dimension_type new_num_rows{};
   dimension_type new_num_cols{};
@@ -203,6 +214,8 @@ Matrix<Row>::external_memory_in_bytes() const {
 template <typename Row>
 bool
 Matrix<Row>::OK() const {
+  // Every retained row must have exactly the matrix's declared column
+  // count; an empty row sequence is consistent with any declared width.
   {
     const_iterator i = begin();
     for (const_iterator i_end = end(); i != i_end; ++i) {
@@ -218,6 +231,8 @@ Matrix<Row>::OK() const {
 template <typename Row>
 bool
 operator==(const Matrix<Row>& x, const Matrix<Row>& y) {
+  // Compare dimensions before entries; equality includes the logical shape
+  // as well as the retained coefficient values.
   if (x.num_rows() != y.num_rows()) {
     return false;
   }

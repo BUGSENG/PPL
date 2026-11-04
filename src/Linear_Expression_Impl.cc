@@ -39,6 +39,8 @@ Linear_Expression_Impl<Dense_Row>::OK() const {
 template <>
 bool
 Linear_Expression_Impl<Sparse_Row>::OK() const {
+  // Check the backend invariant: even a constant expression needs slot zero,
+  // and the sparse representation must not retain explicitly stored zeroes.
   if (row.size() == 0) {
     return false;
   }
@@ -169,6 +171,8 @@ template <>
 bool
 Linear_Expression_Impl<Dense_Row>::all_zeroes(dimension_type start,
                                               dimension_type end) const {
+  // Test the raw coefficient window, including the constant if start is zero.
+  // The end index is excluded; an empty window therefore satisfies the test.
   for (dimension_type i = start; i < end; ++i) {
     if (row[i] != 0) {
       return false;
@@ -182,6 +186,8 @@ template <>
 dimension_type
 Linear_Expression_Impl<Dense_Row>::num_zeroes(dimension_type start,
                                               dimension_type end) const {
+  // Count zero coefficients in the half-open raw window, rather than counting
+  // missing variables. Slot zero is the constant and participates if selected.
   PPL_ASSERT(start <= end);
   dimension_type result = 0;
   for (dimension_type i = start; i < end; ++i) {
@@ -197,6 +203,8 @@ template <>
 Coefficient
 Linear_Expression_Impl<Dense_Row>::gcd(dimension_type start,
                                        dimension_type end) const {
+  // Compute the nonnegative gcd of the raw coefficient window. Find a nonzero
+  // seed first so that an empty or all-zero window can return zero directly.
   dimension_type i{};
 
   for (i = start; i < end; ++i) {
@@ -211,6 +219,7 @@ Linear_Expression_Impl<Dense_Row>::gcd(dimension_type start,
 
   PPL_ASSERT(row[i] != 0);
 
+  // Start from a positive magnitude; subsequent gcd steps preserve it.
   Coefficient result = row[i];
   ++i;
 
@@ -218,6 +227,8 @@ Linear_Expression_Impl<Dense_Row>::gcd(dimension_type start,
     neg_assign(result);
   }
 
+  // Zero coefficients do not affect the gcd. Once it is one, no remaining
+  // coefficient can reduce it, so the rest of the window need not be read.
   for ( ; i < end; ++i) {
     if (row[i] == 0) {
       continue;
@@ -236,6 +247,9 @@ template <>
 Coefficient
 Linear_Expression_Impl<Sparse_Row>::gcd(dimension_type start,
                                         dimension_type end) const {
+  // Compute the gcd using only stored coefficients in the half-open window.
+  // Sparse backend entries are nonzero, so an empty iterator range is exactly
+  // the all-zero case, and no zero coefficients need to be materialized.
   Sparse_Row::const_iterator i = row.lower_bound(start);
   Sparse_Row::const_iterator i_end = row.lower_bound(end);
 
@@ -245,6 +259,8 @@ Linear_Expression_Impl<Sparse_Row>::gcd(dimension_type start,
 
   PPL_ASSERT(*i != 0);
 
+  // Normalize the seed's sign, then stop as soon as the gcd reaches one:
+  // later entries can no longer change that result.
   Coefficient result = *i;
   ++i;
 
@@ -267,6 +283,8 @@ template <>
 bool
 Linear_Expression_Impl<Dense_Row>
 ::all_zeroes(const Variables_Set& vars) const {
+  // Test only the selected variable coefficients. Variable identifiers are
+  // shifted by one to skip the raw slot reserved for the constant.
   Variables_Set::const_iterator j = vars.begin();
   Variables_Set::const_iterator j_end = vars.end();
 
@@ -284,6 +302,9 @@ template <>
 bool
 Linear_Expression_Impl<Sparse_Row>
 ::all_zeroes(const Variables_Set& vars) const {
+  // Walk the sorted variable set against stored nonzero coefficients. Reuse
+  // the preceding search position as a hint; an exact stored key proves that
+  // the selected variable has a nonzero coefficient.
   Sparse_Row::const_iterator i = row.begin();
   Sparse_Row::const_iterator i_end = row.end();
   Variables_Set::const_iterator j = vars.begin();
@@ -292,6 +313,7 @@ Linear_Expression_Impl<Sparse_Row>
   for ( ; j != j_end; ++j) {
     i = row.lower_bound(i, *j + 1);
     if (i == i_end) {
+      // This and all later selected variables lie beyond the stored support.
       break;
     }
     if (i.index() == (*j + 1)) {
@@ -308,6 +330,9 @@ bool
 Linear_Expression_Impl<Dense_Row>
 ::all_zeroes_except(const Variables_Set& vars,
                     dimension_type start, dimension_type end) const {
+  // Check that every nonzero coefficient in the raw window is among the
+  // excluded variable coefficients. The constant has no variable identifier
+  // and must still be tested when the window starts at slot zero.
   if (start == end) {
     return true;
   }
@@ -317,6 +342,7 @@ Linear_Expression_Impl<Dense_Row>
     }
     ++start;
   }
+  // Only homogeneous slots remain, so subtract one to look up variable IDs.
   for (dimension_type i = start; i < end; ++i) {
     if ((row[i] != 0) && (vars.count(i - 1) == 0)) {
       return false;
@@ -331,6 +357,9 @@ bool
 Linear_Expression_Impl<Sparse_Row>
 ::all_zeroes_except(const Variables_Set& vars,
                     dimension_type start, dimension_type end) const {
+  // Check the nonzero support in the raw window, ignoring selected variables.
+  // Implicit sparse coefficients already satisfy the zero test. Handle the
+  // constant separately because no variable set may exempt slot zero.
   PPL_ASSERT(start <= end);
   if (start == end) {
     return true;
@@ -343,6 +372,8 @@ Linear_Expression_Impl<Sparse_Row>
     start = 1;
   }
 
+  // Every stored entry is nonzero; each remaining key must therefore name
+  // an excluded variable. Raw coefficient keys are one above variable IDs.
   PPL_ASSERT(start != 0);
   PPL_ASSERT(start <= end);
   {
@@ -374,6 +405,9 @@ template <>
 dimension_type
 Linear_Expression_Impl<Dense_Row>
 ::first_nonzero(dimension_type first, dimension_type last) const {
+  // Search the half-open raw coefficient window from its low end. Return
+  // last when the window is empty or all its coefficients are zero; that
+  // sentinel must not be confused with a coefficient position.
   PPL_ASSERT(first <= last);
   PPL_ASSERT(last <= row.size());
   for (dimension_type i = first; i < last; ++i) {
@@ -390,6 +424,9 @@ template <>
 dimension_type
 Linear_Expression_Impl<Dense_Row>
 ::last_nonzero(dimension_type first, dimension_type last) const {
+  // Search the half-open raw coefficient window backwards. The failure
+  // sentinel is last, even when first is nonzero; unlike the no-argument
+  // overload, this overload does not use zero to denote absence.
   PPL_ASSERT(first <= last);
   PPL_ASSERT(last <= row.size());
   for (dimension_type i = last; i-- > first; ) {
@@ -406,6 +443,9 @@ template <>
 void
 Linear_Expression_Impl<Dense_Row>
 ::has_a_free_dimension_helper(std::set<dimension_type>& x) const {
+  // Retain only candidate raw indices whose coefficients are zero. Build a
+  // separate set so that iteration over the input candidates remains valid;
+  // the final swap discards the nonzero positions without adding new ones.
   typedef std::set<dimension_type> set_t;
   set_t result;
   {
@@ -425,6 +465,9 @@ template <>
 void
 Linear_Expression_Impl<Sparse_Row>
 ::has_a_free_dimension_helper(std::set<dimension_type>& x) const {
+  // Filter the candidate raw indices against the sorted nonzero support.
+  // Keep a candidate when its coefficient is absent from sparse storage.
+  // Build the result separately so the input set remains stable during scans.
   typedef std::set<dimension_type> set_t;
   set_t result;
   Sparse_Row::const_iterator itr = row.end();
@@ -440,6 +483,8 @@ Linear_Expression_Impl<Sparse_Row>
       (void) result.insert(*i);
     }
   }
+  // Once the stored support is exhausted, all remaining candidates denote
+  // implicit zeroes and can be retained without further tree searches.
   for ( ; i != i_end; ++i) {
     (void) result.insert(*i);
   }
@@ -454,6 +499,9 @@ bool
 Linear_Expression_Impl<Dense_Row>
 ::have_a_common_variable(const Linear_Expression_Impl<Dense_Row>& y,
                          Variable first, Variable last) const {
+  // Look for a variable with nonzero coefficients in both expressions.
+  // The variable endpoints map to raw slots one above their identifiers,
+  // so the constant is excluded and the upper endpoint remains open.
   const dimension_type start = first.space_dimension();
   const dimension_type end = last.space_dimension();
   PPL_ASSERT(start <= end);
@@ -474,6 +522,9 @@ bool
 Linear_Expression_Impl<Sparse_Row>
 ::have_a_common_variable(const Linear_Expression_Impl<Dense_Row>& y,
                          Variable first, Variable last) const {
+  // Look for shared nonzero support within the half-open variable range.
+  // Every stored sparse coefficient is nonzero, so only those positions need
+  // probing in the dense operand; implicit sparse zeroes cannot contribute.
   const dimension_type start = first.space_dimension();
   const dimension_type end = last.space_dimension();
   PPL_ASSERT(start <= end);
@@ -507,6 +558,9 @@ bool
 Linear_Expression_Impl<Sparse_Row>
 ::have_a_common_variable(const Linear_Expression_Impl<Sparse_Row>& y,
                          Variable first, Variable last) const {
+  // Intersect the two sorted nonzero supports within the variable range.
+  // Equal stored keys prove a common variable without reading its coefficient,
+  // because sparse expression backends never retain explicitly stored zeroes.
   const dimension_type start = first.space_dimension();
   const dimension_type end = last.space_dimension();
   PPL_ASSERT(start <= end);
@@ -520,6 +574,8 @@ Linear_Expression_Impl<Sparse_Row>
     if (i.index() == j.index()) {
       return true;
     }
+    // The smaller key cannot match this or any later key in the other
+    // support. Advance only that iterator to retain all possible matches.
     if (i.index() < j.index()) {
       ++i;
     }

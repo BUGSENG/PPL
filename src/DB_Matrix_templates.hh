@@ -248,6 +248,8 @@ catch (...) {
 template <typename T>
 void
 DB_Matrix<T>::ascii_dump(std::ostream& s) const {
+  // Write the matrix dimension followed by physical row-major bound
+  // tokens. This is the serialized representation, including infinite bounds.
   const DB_Matrix<T>& x = *this;
   const char separator = ' ';
   const dimension_type nrows = x.num_rows();
@@ -266,6 +268,9 @@ PPL_OUTPUT_TEMPLATE_DEFINITIONS(T, DB_Matrix<T>)
 template <typename T>
 bool
 DB_Matrix<T>::ascii_load(std::istream& s) {
+  // Read the serialized dimensions and metadata before loading rows.
+  // Validate the resulting row shapes and ordering certificates rather
+  // than accepting a syntactically complete but inconsistent record.
   dimension_type nrows;
   if (!(s >> nrows)
       || (nrows > std::min(max_num_rows(), max_num_columns()))) {
@@ -293,6 +298,8 @@ DB_Matrix<T>::ascii_load(std::istream& s) {
 template <typename T>
 bool
 operator==(const DB_Matrix<T>& x, const DB_Matrix<T>& y) {
+  // Compare dimensions before entries; equality includes the logical shape
+  // as well as the retained coefficient values.
   const dimension_type x_num_rows = x.num_rows();
   if (x_num_rows != y.num_rows()) {
     return false;
@@ -352,6 +359,8 @@ DB_Matrix<T>::OK() const {
 template <typename T>
 std::ostream&
 IO_Operators::operator<<(std::ostream& s, const DB_Matrix<T>& c) {
+  // Print the stored matrix rows in physical order for inspection,
+  // returning the supplied stream so ordinary stream chaining is preserved.
   const dimension_type n = c.num_rows();
   for (dimension_type i = 0; i < n; ++i) {
     for (dimension_type j = 0; j < n; ++j) {

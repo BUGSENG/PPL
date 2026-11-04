@@ -216,6 +216,8 @@ DB_Row<T>::OK(const dimension_type row_size,
 template <typename T>
 bool
 operator==(const DB_Row<T>& x, const DB_Row<T>& y) {
+  // Compare dimensions before entries; equality includes the logical shape
+  // as well as the retained coefficient values.
   if (x.size() != y.size()) {
     return false;
   }

@@ -177,6 +177,8 @@ PPL::CO_Tree::insert(const iterator itr, const dimension_type key,
 
 void
 PPL::CO_Tree::erase_element_and_shift_left(const dimension_type key) {
+  // Erase the requested key, then renumber the surviving higher keys.
+  // Scan physical slots so unused positions do not affect the key shift.
   const iterator itr = erase(key);
   if (itr == end()) {
     return;
@@ -229,6 +231,8 @@ PPL::CO_Tree::erase_and_reindex(const std::vector<dimension_type>& index_map) {
 void
 PPL::CO_Tree::increase_keys_from(const dimension_type key,
                                  const dimension_type n) {
+  // Walk backward through occupied slots so increasing keys preserves their
+  // order without requiring a second traversal or rebuilding the tree.
   if (empty()) {
     return;
   }
@@ -689,6 +693,8 @@ PPL::CO_Tree::init(const dimension_type n) {
 
 void
 PPL::CO_Tree::destroy() {
+  // Destroy only constructed coefficient objects, then release both arrays
+  // with the allocator that owns their storage.
 
   if (reserved_size != 0) {
     for (dimension_type i = 1; i <= reserved_size; ++i) {
@@ -704,6 +710,9 @@ PPL::CO_Tree::destroy() {
 
 bool
 PPL::CO_Tree::structure_OK() const {
+  // Check tree shape and reachability separately from live-entry count
+  // and density, so allocation and ordering faults are diagnosed before
+  // using the tree's occupancy metadata.
 
   if (size_ > reserved_size) {
     return false;
@@ -788,6 +797,9 @@ PPL::CO_Tree::structure_OK() const {
 
 bool
 PPL::CO_Tree::OK() const {
+  // Check tree shape and reachability separately from live-entry count
+  // and density, so allocation and ordering faults are diagnosed before
+  // using the tree's occupancy metadata.
 
   if (!structure_OK()) {
     return false;
@@ -826,6 +838,8 @@ PPL::CO_Tree::OK() const {
 
 unsigned
 PPL::CO_Tree::integer_log2(dimension_type n) {
+  // Count binary divisions until only the leading bit remains; the input
+  // precondition excludes zero, for which the logarithm is undefined.
   PPL_ASSERT(n != 0);
   unsigned result = 0;
   while (n != 1) {
@@ -837,6 +851,8 @@ PPL::CO_Tree::integer_log2(dimension_type n) {
 
 void
 PPL::CO_Tree::dump_subtree(const_tree_iterator itr) {
+  // Print nodes in in-order sequence, including unused positions, so the
+  // physical tree layout can be inspected without changing its topology.
   if (!itr.is_leaf()) {
     itr.get_left_child();
     dump_subtree(itr);
@@ -858,6 +874,8 @@ PPL::CO_Tree::dump_subtree(const_tree_iterator itr) {
 
 void
 PPL::CO_Tree::rebuild_bigger_tree() {
+  // Build the larger physical tree, relocating only live coefficients.
+  // Keep the boundary marker slots consistent with iterator navigation.
   if (reserved_size == 0) {
     init(minimum_capacity);
     PPL_ASSERT(structure_OK());

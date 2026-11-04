@@ -29,6 +29,9 @@ namespace PPL = Parma_Polyhedra_Library;
 
 unsigned long
 PPL::Bit_Row::first() const {
+  // Find the least member of this finite bit set by scanning low limbs first.
+  // Zero limbs may occur inside a normalized GMP value; only a nonzero limb
+  // can be passed to the helper that finds its least significant set bit.
   const mp_size_t vec_size = vec->_mp_size;
   PPL_ASSERT(vec_size >= 0);
   const mp_srcptr p = vec->_mp_d;
@@ -92,6 +95,9 @@ PPL::Bit_Row::next(unsigned long position) const {
 
 unsigned long
 PPL::Bit_Row::last() const {
+  // Return the greatest member, or the absence sentinel for an empty set.
+  // GMP normalization makes the highest used limb nonzero, so that limb alone
+  // determines the answer and no backwards scan over zero limbs is needed.
   mp_size_t li = vec->_mp_size;
   PPL_ASSERT(li >= 0);
   if (li == 0) {
@@ -107,6 +113,9 @@ PPL::Bit_Row::last() const {
 
 unsigned long
 PPL::Bit_Row::prev(unsigned long position) const {
+  // Find the greatest set position strictly below the supplied upper bound.
+  // Handle zero before decrementing it to avoid wraparound; the maximum
+  // unsigned argument remains a valid request for the row's last member.
   if (position == 0) {
     return C_Integer<unsigned long>::max;
   }
@@ -124,7 +133,9 @@ PPL::Bit_Row::prev(unsigned long position) const {
   mp_limb_t limb{};
   mp_srcptr p = vec->_mp_d;
 
-  // Get the first limb.
+  // A bound beyond the used storage admits the entire highest limb.
+  // Otherwise mask out positions above the inclusive bound obtained by
+  // decrementing the original strict upper bound.
   if (li >= vec_size) {
     li = vec_size - 1;
     p += li;
@@ -138,6 +149,8 @@ PPL::Bit_Row::prev(unsigned long position) const {
     limb = *p & mask;
   }
 
+  // Earlier limbs need no boundary mask. Skip empty limbs until the
+  // greatest remaining set bit is found or the low end is exhausted.
   while (true) {
     if (limb != 0) {
       return (static_cast<unsigned long>(li) * PPL_BITS_PER_GMP_LIMB)
@@ -155,6 +168,9 @@ PPL::Bit_Row::prev(unsigned long position) const {
 
 bool
 PPL::Bit_Row::operator[](const unsigned long k) const {
+  // Test membership without extending the GMP value. Positions beyond its
+  // used limbs are implicit zeroes; inside storage, split the requested
+  // position into a value-limb index and an offset within that limb.
   const mp_size_t vec_size = vec->_mp_size;
   PPL_ASSERT(vec_size >= 0);
 
@@ -186,6 +202,10 @@ PPL::Bit_Row::set_until(unsigned long k) {
 /*! \relatesalso Parma_Polyhedra_Library::Bit_Row */
 int
 PPL::compare(const Bit_Row& x, const Bit_Row& y) {
+  // Order sets by their least differing bit position, not by their numeric
+  // values. Scan from low limbs upwards so the first unequal limb contains
+  // the deciding position; the row containing that bit follows the other.
+  // This ordering extends inclusion but also orders incomparable sets.
   const mp_size_t x_size = x.vec->_mp_size;
   PPL_ASSERT(x_size >= 0);
   const mp_size_t y_size = y.vec->_mp_size;
@@ -197,9 +217,10 @@ PPL::compare(const Bit_Row& x, const Bit_Row& y) {
     const mp_limb_t xl = *xp;
     const mp_limb_t yl = *yp;
     if (xl != yl) {
-      // Get the ones where they are different.
+      // Isolate the lowest differing bit: lower positions already agree,
+      // while all higher differences are irrelevant to this ordering.
       const mp_limb_t diff = xl ^ yl;
-      // First bit that is different.
+      // Intersect the difference with the complement of its predecessor.
       const mp_limb_t mask = diff & ~(diff-1);
       return ((xl & mask) != 0) ? 1 : -1;
     }
@@ -207,22 +228,31 @@ PPL::compare(const Bit_Row& x, const Bit_Row& y) {
     ++yp;
     --size;
   }
+  // The common prefix agrees. Any extra normalized limbs contain a set
+  // bit absent from the shorter row, so the longer row follows it.
   return (x_size == y_size) ? 0 : ((x_size > y_size) ? 1 : -1);
 }
 
 /*! \relatesalso Parma_Polyhedra_Library::Bit_Row */
 bool
 PPL::subset_or_equal(const Bit_Row& x, const Bit_Row& y) {
+  // Test whether every member of x also belongs to y. Only limbs used by x
+  // need checking; extra limbs in y cannot invalidate inclusion. Normalized
+  // lengths provide an immediate rejection when x extends beyond y.
   mp_size_t x_size = x.vec->_mp_size;
   PPL_ASSERT(x_size >= 0);
   const mp_size_t y_size = y.vec->_mp_size;
   PPL_ASSERT(y_size >= 0);
+  // A longer normalized x has a high set bit outside y's used storage.
+  // This rejects inclusion independently of the lower limb values.
   if (x_size > y_size) {
     return false;
   }
   mp_srcptr xp = x.vec->_mp_d;
   mp_srcptr yp = y.vec->_mp_d;
   while (x_size > 0) {
+    // A set bit outside y is a counterexample to inclusion, regardless
+    // of whether y has additional members elsewhere.
     if ((*xp & ~*yp) != 0) {
       return false;
     }
@@ -237,10 +267,15 @@ PPL::subset_or_equal(const Bit_Row& x, const Bit_Row& y) {
 bool
 PPL::subset_or_equal(const Bit_Row& x, const Bit_Row& y,
                      bool& strict_subset) {
+  // Test inclusion and, on success, report whether it is proper. The output
+  // flag may be assigned before a later inclusion failure; callers may use
+  // that flag as a result only when this function returns true.
   mp_size_t x_size = x.vec->_mp_size;
   PPL_ASSERT(x_size >= 0);
   const mp_size_t y_size = y.vec->_mp_size;
   PPL_ASSERT(y_size >= 0);
+  // A longer normalized x has a high set bit outside y's used storage.
+  // This rejects inclusion independently of the lower limb values.
   if (x_size > y_size) {
     return false;
   }
@@ -250,12 +285,16 @@ PPL::subset_or_equal(const Bit_Row& x, const Bit_Row& y,
   mp_limb_t xl{};
   mp_limb_t yl{};
   if (strict_subset) {
+    // The extra high limbs in y already establish inequality. Continue
+    // checking only that no lower limb contains a member exclusive to x.
     while (x_size > 0) {
       xl = *xp;
       yl = *yp;
       if ((xl & ~yl) != 0) {
         return false;
       }
+    // Entry from the equal-length path has already checked this pair.
+    // Advance once, then use the same inclusion-only loop for the suffix.
     strict_subset_next:
       ++xp;
       ++yp;
@@ -263,6 +302,9 @@ PPL::subset_or_equal(const Bit_Row& x, const Bit_Row& y,
     }
   }
   else {
+    // Equal lengths do not establish equality: seek the first limb pair
+    // that differs, rejecting an x-only bit before accepting a y-only bit
+    // as the witness of proper inclusion.
     while (x_size > 0) {
       xl = *xp;
       yl = *yp;
@@ -284,10 +326,15 @@ PPL::subset_or_equal(const Bit_Row& x, const Bit_Row& y,
 /*! \relatesalso Parma_Polyhedra_Library::Bit_Row */
 bool
 PPL::strict_subset(const Bit_Row& x, const Bit_Row& y) {
+  // Require both inclusion and a witness that the sets differ. Unequal
+  // normalized lengths already provide the witness when x is shorter;
+  // equal lengths require a differing limb as well as the subset test.
   mp_size_t x_size = x.vec->_mp_size;
   PPL_ASSERT(x_size >= 0);
   const mp_size_t y_size = y.vec->_mp_size;
   PPL_ASSERT(y_size >= 0);
+  // A longer normalized x has a high set bit outside y's used storage.
+  // This rejects inclusion independently of the lower limb values.
   if (x_size > y_size) {
     return false;
   }
@@ -297,6 +344,8 @@ PPL::strict_subset(const Bit_Row& x, const Bit_Row& y) {
   while (x_size > 0) {
     const mp_limb_t xl = *xp;
     const mp_limb_t yl = *yp;
+    // An x-only member disproves inclusion even after a difference has
+    // been found; a y-only member establishes the additional strictness.
     if ((xl & ~yl) != 0) {
       return false;
     }
@@ -313,6 +362,9 @@ PPL::strict_subset(const Bit_Row& x, const Bit_Row& y) {
 /*! \relatesalso Bit_Row */
 bool
 PPL::operator==(const Bit_Row& x, const Bit_Row& y) {
+  // Compare normalized GMP representations of the finite sets. Different
+  // used-limb counts imply different values; when the counts agree, comparing
+  // all used limbs is sufficient and ignores spare allocated storage.
   const mp_size_t x_vec_size = x.vec->_mp_size;
   PPL_ASSERT(x_vec_size >= 0);
   const mp_size_t y_vec_size = y.vec->_mp_size;
@@ -328,6 +380,9 @@ PPL::operator==(const Bit_Row& x, const Bit_Row& y) {
 /*! \relatesalso Bit_Row */
 bool
 PPL::operator!=(const Bit_Row& x, const Bit_Row& y) {
+  // Compare normalized GMP representations of the finite sets. Different
+  // used-limb counts imply different values; when the counts agree, comparing
+  // all used limbs is sufficient and ignores spare allocated storage.
   const mp_size_t x_vec_size = x.vec->_mp_size;
   PPL_ASSERT(x_vec_size >= 0);
   const mp_size_t y_vec_size = y.vec->_mp_size;
@@ -351,6 +406,10 @@ PPL::Bit_Row::OK() const {
 
 void
 PPL::Bit_Row::union_helper(const Bit_Row& y, const Bit_Row& z) {
+  // Build the union in storage already large enough for z, the longer source.
+  // Cache both source lengths before updating the target: either source may
+  // be the target itself. The common prefix is combined before copying the
+  // longer source's remaining limbs, whose counterparts in y are implicit zeroes.
   mp_size_t y_size = y.vec->_mp_size;
   mp_size_t z_size = z.vec->_mp_size;
   PPL_ASSERT(y_size <= z_size);
@@ -360,6 +419,8 @@ PPL::Bit_Row::union_helper(const Bit_Row& y, const Bit_Row& z) {
   mp_srcptr zp = z.vec->_mp_d;
   mp_ptr p = vec->_mp_d;
   z_size -= y_size;
+  // Read both source words before writing each destination word. Forward
+  // traversal is valid even when the target owns one of the source arrays.
   while (y_size > 0) {
     *p = *yp | * zp;
     ++yp;
@@ -367,6 +428,8 @@ PPL::Bit_Row::union_helper(const Bit_Row& y, const Bit_Row& z) {
     ++p;
     --y_size;
   }
+  // The longer operand supplies the high suffix unchanged, including its
+  // nonzero highest limb, so the resulting used-limb count is normalized.
   while (z_size > 0) {
     *p = *zp;
     ++zp;

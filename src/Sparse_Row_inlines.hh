@@ -54,6 +54,8 @@ Sparse_Row::Sparse_Row(const Sparse_Row& y, dimension_type sz, dimension_type)
 
 inline void
 Sparse_Row::m_swap(Sparse_Row& x) noexcept {
+  // Exchange both stored entries and logical extent. The tree alone does not
+  // encode trailing implicit zeroes, so its owner must travel with the size.
   using std::swap;
   swap(tree, x.tree);
   swap(size_, x.size_);
@@ -104,6 +106,8 @@ Sparse_Row::delete_element_and_shift(dimension_type i) {
 inline void
 Sparse_Row::erase_and_reindex(const std::vector<dimension_type>& index_map,
                         dimension_type new_size) {
+  // Let the tree delete and remap stored entries, then install the new logical
+  // extent. Implicit zeroes require no entries during this coordinate change.
   PPL_ASSERT(index_map.size() == size());
   PPL_ASSERT(new_size <= size());
   tree.erase_and_reindex(index_map);
@@ -173,6 +177,9 @@ Sparse_Row::operator[](dimension_type i) const {
 
 inline Coefficient_traits::const_reference
 Sparse_Row::get(dimension_type i) const {
+  // Read a coefficient without inserting an entry. Missing positions share
+  // the immutable zero object, whereas an explicitly stored zero still
+  // belongs to its tree entry. This preserves const access without allocation.
   PPL_ASSERT(i < size_);
   if (tree.empty()) {
     return Coefficient_zero();
@@ -200,6 +207,9 @@ Sparse_Row::find(dimension_type i) {
 
 inline Sparse_Row::iterator
 Sparse_Row::find(iterator hint, dimension_type i) {
+  // Use the hint to find a nearby stored position, then require an exact key.
+  // Bisection may return a neighbour when the key is absent; find must turn
+  // that candidate into end rather than return a different coefficient.
   PPL_ASSERT(i < size());
 
   iterator itr = tree.bisect_near(hint, i);
@@ -225,6 +235,9 @@ Sparse_Row::find(dimension_type i) const {
 
 inline Sparse_Row::const_iterator
 Sparse_Row::find(const_iterator hint, dimension_type i) const {
+  // Use the hint to find a nearby stored position, then require an exact key.
+  // Bisection may return a neighbour when the key is absent; find must turn
+  // that candidate into end rather than return a different coefficient.
   PPL_ASSERT(i < size());
 
   const_iterator itr = tree.bisect_near(hint, i);
@@ -237,6 +250,9 @@ Sparse_Row::find(const_iterator hint, dimension_type i) const {
 
 inline Sparse_Row::iterator
 Sparse_Row::lower_bound(dimension_type i) {
+  // Convert the tree's exact-or-neighbour result to the first stored key at
+  // least i. A preceding candidate needs one increment; an exact or succeeding
+  // candidate is already the lower bound. Preserve end for an empty tree.
   PPL_ASSERT(i <= size());
 
   iterator itr = tree.bisect(i);
@@ -256,6 +272,9 @@ Sparse_Row::lower_bound(dimension_type i) {
 
 inline Sparse_Row::iterator
 Sparse_Row::lower_bound(iterator hint, dimension_type i) {
+  // Convert the tree's exact-or-neighbour result to the first stored key at
+  // least i. A preceding candidate needs one increment; an exact or succeeding
+  // candidate is already the lower bound. Preserve end for an empty tree.
   PPL_ASSERT(i <= size());
 
   iterator itr = tree.bisect_near(hint, i);
@@ -275,6 +294,9 @@ Sparse_Row::lower_bound(iterator hint, dimension_type i) {
 
 inline Sparse_Row::const_iterator
 Sparse_Row::lower_bound(dimension_type i) const {
+  // Convert the tree's exact-or-neighbour result to the first stored key at
+  // least i. A preceding candidate needs one increment; an exact or succeeding
+  // candidate is already the lower bound. Preserve end for an empty tree.
   PPL_ASSERT(i <= size());
 
   const_iterator itr = tree.bisect(i);
@@ -294,6 +316,9 @@ Sparse_Row::lower_bound(dimension_type i) const {
 
 inline Sparse_Row::const_iterator
 Sparse_Row::lower_bound(const_iterator hint, dimension_type i) const {
+  // Convert the tree's exact-or-neighbour result to the first stored key at
+  // least i. A preceding candidate needs one increment; an exact or succeeding
+  // candidate is already the lower bound. Preserve end for an empty tree.
   PPL_ASSERT(i <= size());
 
   const_iterator itr = tree.bisect_near(hint, i);
@@ -338,6 +363,9 @@ Sparse_Row::insert(iterator itr, dimension_type i) {
 
 inline void
 Sparse_Row::swap_coefficients(iterator i, iterator j) {
+  // Exchange the two stored values without moving their keys or tree slots.
+  // An explicitly stored zero remains a legitimate sparse-row entry after
+  // the swap; it need not be erased as in a sparse expression backend.
   PPL_ASSERT(i != end());
   PPL_ASSERT(j != end());
   using std::swap;

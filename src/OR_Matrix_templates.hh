@@ -71,6 +71,8 @@ OR_Matrix<T>::OK() const {
 template <typename T>
 void
 OR_Matrix<T>::ascii_dump(std::ostream& s) const {
+  // Write the matrix dimension followed by physical row-major bound
+  // tokens. This is the serialized representation, including infinite bounds.
   const OR_Matrix<T>& x = *this;
   const char separator = ' ';
   dimension_type space = x.space_dimension();
@@ -94,6 +96,9 @@ PPL_OUTPUT_TEMPLATE_DEFINITIONS(T, OR_Matrix<T>)
 template <typename T>
 bool
 OR_Matrix<T>::ascii_load(std::istream& s) {
+  // Read the serialized shape before replacing the retained coefficients.
+  // A failed extraction can leave a partially loaded object; this operation
+  // does not promise rollback to the previous value.
   dimension_type space;
   if (!(s >> space) || (space > max_num_rows()/2)) {
     return false;
@@ -122,6 +127,8 @@ OR_Matrix<T>::ascii_load(std::istream& s) {
 template <typename T>
 std::ostream&
 IO_Operators::operator<<(std::ostream& s, const OR_Matrix<T>& m) {
+  // Print the stored matrix rows in physical order for inspection,
+  // returning the supplied stream so ordinary stream chaining is preserved.
   {
     typename OR_Matrix<T>::const_row_iterator m_iter = m.row_begin();
     for (typename OR_Matrix<T>::const_row_iterator m_end = m.row_end();

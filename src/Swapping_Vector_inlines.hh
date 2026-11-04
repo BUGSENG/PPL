@@ -79,6 +79,8 @@ Swapping_Vector<T>::reserve(dimension_type new_capacity) {
 template <typename T>
 inline void
 Swapping_Vector<T>::resize(dimension_type new_size) {
+  // On construction failure, remove any newly appended elements before
+  // rethrowing, restoring the previous live element count.
   const dimension_type old_size = impl.size();
   try {
     reserve(new_size);
@@ -95,6 +97,8 @@ Swapping_Vector<T>::resize(dimension_type new_size) {
 template <typename T>
 inline void
 Swapping_Vector<T>::resize(dimension_type new_size, const T& x) {
+  // On construction failure, remove any newly appended elements before
+  // rethrowing. Copy an aliased fill value before reserve can invalidate it.
   const dimension_type old_size = impl.size();
   try {
     if (new_size > impl.capacity()) {
@@ -166,6 +170,8 @@ Swapping_Vector<T>::back() const {
 template <typename T>
 inline void
 Swapping_Vector<T>::push_back(const T& x) {
+  // Preserve a copy of the input before growing storage because it may
+  // refer to an element that reserve will relocate.
   if (impl.size() == impl.capacity()) {
     const T entry_value(x);
     reserve(size() + 1);
@@ -223,6 +229,9 @@ Swapping_Vector<T>::end() const {
 template <typename T>
 inline typename Swapping_Vector<T>::iterator
 Swapping_Vector<T>::erase(iterator itr) {
+  // Shift survivors by swaps to preserve their order without coefficient
+  // copies, then remove the vacated suffix. Reconstruct the returned
+  // iterator from its saved offset after storage changes.
   PPL_ASSERT(itr >= begin());
   PPL_ASSERT(itr < end());
   const dimension_type old_i = itr - begin();
@@ -239,6 +248,9 @@ Swapping_Vector<T>::erase(iterator itr) {
 template <typename T>
 inline typename Swapping_Vector<T>::iterator
 Swapping_Vector<T>::erase(iterator first, iterator last) {
+  // Shift survivors by swaps to preserve their order without coefficient
+  // copies, then remove the vacated suffix. Reconstruct the returned
+  // iterator from its saved offset after storage changes.
   PPL_ASSERT(begin() <= first);
   PPL_ASSERT(first <= last);
   PPL_ASSERT(last <= end());

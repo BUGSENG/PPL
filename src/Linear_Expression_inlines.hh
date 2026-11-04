@@ -228,6 +228,9 @@ Linear_Expression::permute_space_dimensions(const std::vector<Variable>& cycle) 
 /*! \relates Parma_Polyhedra_Library::Linear_Expression */
 inline Linear_Expression
 operator+(const Linear_Expression& e1, const Linear_Expression& e2) {
+  // Start with the operand of greater dimension to avoid growing the
+  // result during combination; subtraction from the right operand first
+  // requires negating its copied coefficients.
   if (e1.space_dimension() >= e2.space_dimension()) {
     Linear_Expression e = e1;
     e += e2;
@@ -292,6 +295,9 @@ operator-(const Linear_Expression& e) {
 /*! \relates Parma_Polyhedra_Library::Linear_Expression */
 inline Linear_Expression
 operator-(const Linear_Expression& e1, const Linear_Expression& e2) {
+  // Start with the operand of greater dimension to avoid growing the
+  // result during combination; subtraction from the right operand first
+  // requires negating its copied coefficients.
   if (e1.space_dimension() >= e2.space_dimension()) {
     Linear_Expression e = e1;
     e -= e2;

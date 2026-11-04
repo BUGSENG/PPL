@@ -225,6 +225,8 @@ template <typename U>
 inline void
 DB_Row<T>::construct_upward_approximation(const DB_Row<U>& y,
                                           const dimension_type capacity) {
+  // Allocate the requested row capacity, then construct an outward
+  // approximation so conversion cannot strengthen any source upper bound.
   DB_Row<T>& x = *this;
   PPL_ASSERT(y.size() <= capacity && capacity <= max_size());
   allocate(capacity);

@@ -165,6 +165,8 @@ Linear_Expression_Impl<Row>
 ::linear_combine(const Linear_Expression_Impl<Row2>& y,
                  Coefficient_traits::const_reference c1,
                  Coefficient_traits::const_reference c2) {
+  // Combine the shared coordinate prefix, then handle coefficients beyond
+  // the shorter expression with the appropriate target or source scale.
   PPL_EXPECT(static_cast<const void*>(this) != static_cast<const void*>(&y));
   PPL_EXPECT(!coefficient_is_owned(c1));
   PPL_EXPECT(!coefficient_is_owned(c2));
@@ -196,6 +198,8 @@ Linear_Expression_Impl<Row>
 ::linear_combine_lax(const Linear_Expression_Impl<Row2>& y,
                      Coefficient_traits::const_reference c1,
                      Coefficient_traits::const_reference c2) {
+  // Combine the shared coordinate prefix, then handle coefficients beyond
+  // the shorter expression with the appropriate target or source scale.
   PPL_EXPECT(static_cast<const void*>(this) != static_cast<const void*>(&y));
   PPL_EXPECT(!coefficient_is_owned(c1));
   PPL_EXPECT(!coefficient_is_owned(c2));
@@ -335,6 +339,9 @@ template <typename Row>
 void
 Linear_Expression_Impl<Row>
 ::permute_space_dimensions(const std::vector<Variable>& cycle) {
+  // Rotate coefficients through the supplied variable cycle. A two-element
+  // cycle needs only a swap; longer cycles preserve one coefficient while
+  // shifting the rest, erasing the saved value if it is zero.
   const dimension_type n = cycle.size();
   if (n < 2) {
     return;
@@ -368,6 +375,8 @@ template <typename Row>
 template <typename Row2>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator+=(const Linear_Expression_Impl<Row2>& e) & {
+  // Handle self-addition in place before using the distinct-source linear
+  // combination path.
   if (static_cast<const void*>(this) == static_cast<const void*>(&e)) {
     {
       typename Row::iterator i = row.begin();
@@ -388,6 +397,9 @@ Linear_Expression_Impl<Row>::operator+=(const Linear_Expression_Impl<Row2>& e) &
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator+=(const Variable v) & {
+  // Extend the expression if the variable lies beyond its current dimension.
+  // After updating its coefficient, erase a cancelled entry so the sparse
+  // backend does not retain an unnecessary stored zero.
   const dimension_type v_space_dim = v.space_dimension();
   if (v_space_dim > Linear_Expression_Impl<Row>::max_space_dimension()) {
     throw std::length_error("Linear_Expression_Impl& "
@@ -413,6 +425,8 @@ template <typename Row>
 template <typename Row2>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator-=(const Linear_Expression_Impl<Row2>& e2) & {
+  // Self-subtraction clears the row directly; other sources use the shared
+  // linear combination path.
   if (static_cast<const void*>(this) == static_cast<const void*>(&e2)) {
     row.clear();
     PPL_ASSERT(OK());
@@ -428,6 +442,9 @@ Linear_Expression_Impl<Row>::operator-=(const Linear_Expression_Impl<Row2>& e2) 
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator-=(const Variable v) & {
+  // Extend the expression if the variable lies beyond its current dimension.
+  // After updating its coefficient, erase a cancelled entry so the sparse
+  // backend does not retain an unnecessary stored zero.
   const dimension_type v_space_dim = v.space_dimension();
   if (v_space_dim > Linear_Expression_Impl<Row>::max_space_dimension()) {
     throw std::length_error("Linear_Expression_Impl& "
@@ -452,6 +469,8 @@ Linear_Expression_Impl<Row>::operator-=(const Variable v) & {
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator*=(Coefficient_traits::const_reference n) & {
+  // Multiplication by zero clears the row; otherwise scale its stored
+  // coefficients, using the caller's non-aliasing factor.
   PPL_EXPECT(!coefficient_is_owned(n));
   if (n == 0) {
     row.clear();
@@ -474,6 +493,9 @@ Linear_Expression_Impl<Row>::operator*=(Coefficient_traits::const_reference n) &
 template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::operator/=(Coefficient_traits::const_reference n) & {
+  // Integer division may turn a stored coefficient into zero. Use the
+  // erasure result as the next iterator because removal invalidates the
+  // previous row position.
   PPL_EXPECT(!coefficient_is_owned(n));
   typename Row::iterator i = row.begin();
   const typename Row::iterator& i_end = row.end();
@@ -512,6 +534,9 @@ template <typename Row>
 Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>::add_mul_assign(Coefficient_traits::const_reference n,
                                             const Variable v) & {
+  // Extend the expression if the variable lies beyond its current dimension.
+  // After updating its coefficient, erase a cancelled entry so the sparse
+  // backend does not retain an unnecessary stored zero.
   PPL_EXPECT(!coefficient_is_owned(n));
   const dimension_type v_space_dim = v.space_dimension();
   if (v_space_dim > Linear_Expression_Impl<Row>::max_space_dimension()) {
@@ -542,6 +567,9 @@ Linear_Expression_Impl<Row>&
 Linear_Expression_Impl<Row>
 ::sub_mul_assign(Coefficient_traits::const_reference n,
                  const Variable v) & {
+  // Extend the expression if the variable lies beyond its current dimension.
+  // After updating its coefficient, erase a cancelled entry so the sparse
+  // backend does not retain an unnecessary stored zero.
   PPL_EXPECT(!coefficient_is_owned(n));
   const dimension_type v_space_dim = v.space_dimension();
   if (v_space_dim > Linear_Expression_Impl<Row>::max_space_dimension()) {
@@ -671,6 +699,8 @@ template <typename Row>
 void
 Linear_Expression_Impl<Row>
 ::set(dimension_type i, Coefficient_traits::const_reference n) {
+  // A zero coefficient can be represented by an absent row entry.
+  // Erase it through the row abstraction rather than forcing stored zeroes.
   if (n == 0) {
     row.reset(i);
   }
@@ -707,6 +737,8 @@ void
 Linear_Expression_Impl<Row>
 ::mul_assign(Coefficient_traits::const_reference n,
                    dimension_type start, dimension_type end) {
+  // Treat zero scaling as erasure of the selected window; otherwise visit
+  // only retained entries between its bounds.
   PPL_EXPECT(!coefficient_is_owned(n));
   if (n == 0) {
     typename Row::iterator i = row.lower_bound(start);
@@ -850,6 +882,8 @@ Linear_Expression_Impl<Row>
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::sign_normalize() {
+  // Use the first nonzero homogeneous coefficient to choose the row sign;
+  // when it is negative, negate the constant slot as well.
   typename Row::iterator i = row.lower_bound(1);
   typename Row::iterator i_end = row.end();
 
@@ -877,6 +911,8 @@ Linear_Expression_Impl<Row>::sign_normalize() {
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::negate(dimension_type first, dimension_type last) {
+  // Negate the selected coefficient window through the row interface;
+  // unstored zeroes require no work.
   PPL_ASSERT(first <= last);
   PPL_ASSERT(last <= row.size());
   typename Row::iterator i = row.lower_bound(first);
@@ -954,6 +990,8 @@ int
 Linear_Expression_Impl<Row>
 ::scalar_product_sign(const Linear_Expression_Impl<Row2>& y,
                       dimension_type start, dimension_type end) const {
+  // Accumulate the scalar product exactly before taking its sign, so
+  // individual term signs cannot incorrectly decide the sum's sign.
   PPL_DIRTY_TEMP_COEFFICIENT(result);
   scalar_product_assign(result, y, start, end);
   return sgn(result);
@@ -967,6 +1005,9 @@ bool
 Linear_Expression_Impl<Row>
 ::is_equal_to(const Linear_Expression_Impl<Row2>& y,
               dimension_type start, dimension_type end) const {
+  // Merge the ordered coefficient streams. An index absent from one row
+  // contributes zero; check unmatched tails rather than requiring identical
+  // storage patterns.
   const Linear_Expression_Impl<Row>& x = *this;
   PPL_ASSERT(start <= end);
   PPL_ASSERT(end <= x.row.size());
@@ -1023,6 +1064,9 @@ Linear_Expression_Impl<Row>
               Coefficient_traits::const_reference c1,
               Coefficient_traits::const_reference c2,
               dimension_type start, dimension_type end) const {
+  // Merge the ordered coefficient streams. An index absent from one row
+  // contributes zero; check unmatched tails rather than requiring identical
+  // storage patterns.
   const Linear_Expression_Impl<Row>& x = *this;
   PPL_ASSERT(start <= end);
   PPL_ASSERT(end <= x.row.size());
@@ -1566,6 +1610,8 @@ Linear_Expression_Impl<Row>::const_iterator
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::ascii_dump(std::ostream& s) const {
+  // Write the logical dimensions and coefficients in serialization order,
+  // including zero positions needed to reconstruct the complete value.
   s << "size " << (space_dimension() + 1) << " ";
   for (dimension_type i = 0; i < row.size(); ++i) {
     s << row.get(i);

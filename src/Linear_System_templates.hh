@@ -37,6 +37,8 @@ namespace Parma_Polyhedra_Library {
 template <typename Row>
 dimension_type
 Linear_System<Row>::num_lines_or_equalities() const {
+  // Count line or equality rows only after all pending rows have been
+  // processed, as required by the caller's normalization state.
   PPL_ASSERT(num_pending_rows() == 0);
   const Linear_System& x = *this;
   dimension_type n = 0;
@@ -144,6 +146,9 @@ PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY(Row, Linear_System<Row>)
 template <typename Row>
 bool
 Linear_System<Row>::ascii_load(std::istream& s) {
+  // Read the serialized dimensions and metadata before loading rows.
+  // Validate the resulting row shapes and ordering certificates rather
+  // than accepting a syntactically complete but inconsistent record.
   std::string str;
   if (!(s >> str) || (str != "topology")) {
     return false;
@@ -263,6 +268,8 @@ Linear_System<Row>::insert_no_ok(Row& r, Recycle_Input) {
 template <typename Row>
 void
 Linear_System<Row>::insert_pending_no_ok(Row& r, Recycle_Input) {
+  // Match dimensions and representation before stealing the row into the
+  // pending suffix. Swap its storage instead of copying coefficients.
   PPL_ASSERT(r.topology() == topology());
 
   r.set_representation(representation());
@@ -298,6 +305,8 @@ Linear_System<Row>::insert_pending(Row& r, Recycle_Input) {
 template <typename Row>
 void
 Linear_System<Row>::insert_pending(const Linear_System& r) {
+  // Snapshot the original row count so self-insertion copies only the
+  // original source sequence into the pending suffix.
   PPL_ASSERT(space_dimension() == r.space_dimension());
   const dimension_type original_rows = r.num_rows();
   for (dimension_type i = 0; i < original_rows; ++i) {
@@ -331,6 +340,8 @@ Linear_System<Row>::insert_pending(Linear_System& r, Recycle_Input) {
 template <typename Row>
 void
 Linear_System<Row>::insert(const Linear_System& y) {
+  // Preserve sortedness only when the inserted rows and their boundary
+  // with the existing sequence are ordered; pending rows prevent that proof.
   PPL_ASSERT(num_pending_rows() == 0);
   if (y.has_no_rows()) {
     return;
@@ -670,6 +681,9 @@ Linear_System<Row>::gauss(const dimension_type n_lines_or_equalities) {
 template <typename Row>
 dimension_type
 Linear_System<Row>::gauss_sparse(const dimension_type n_lines_or_equalities) {
+  // Choose the rightmost available sparse pivot, eliminate that column
+  // from the remaining rows, then continue strictly to its left. Record
+  // whether row swaps or elimination invalidated sorted order.
   PPL_ASSERT(representation() == SPARSE);
   PPL_ASSERT(n_lines_or_equalities > 0);
   dimension_type rank = 0;

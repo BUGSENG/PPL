@@ -29,6 +29,9 @@ template <typename Func1, typename Func2>
 void
 Sparse_Row::combine_needs_first(const Sparse_Row& y,
                                 const Func1& f, const Func2& g) {
+  // Merge ordered sparse positions, applying the supplied operation only
+  // where its operand requirements hold. Remove zero results and refresh
+  // iterators after tree edits that can invalidate stored positions.
   if (this == &y) {
     {
       iterator i = begin();
@@ -90,6 +93,9 @@ void
 Sparse_Row::combine_needs_second(const Sparse_Row& y,
                                  const Func1& g,
                                  const Func2& /* h */) {
+  // Merge ordered sparse positions, applying the supplied operation only
+  // where its operand requirements hold. Remove zero results and refresh
+  // iterators after tree edits that can invalidate stored positions.
   if (this == &y) {
     {
       iterator i = begin();
@@ -117,6 +123,9 @@ template <typename Func1, typename Func2, typename Func3>
 void
 Sparse_Row::combine(const Sparse_Row& y, const Func1& f,
                     const Func2& g, const Func3& h) {
+  // Merge ordered sparse positions, applying the supplied operation only
+  // where its operand requirements hold. Remove zero results and refresh
+  // iterators after tree edits that can invalidate stored positions.
   if (this == &y) {
     {
       iterator i = begin();

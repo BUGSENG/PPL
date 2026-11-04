@@ -107,6 +107,8 @@ EList<T>::~EList() {
 template <typename T>
 inline bool
 EList<T>::OK() const {
+  // Check each linked element in list order and stop at the first failed
+  // node invariant.
   {
     const_iterator i = begin();
     for (const_iterator lend = end(); i != lend; ++i) {

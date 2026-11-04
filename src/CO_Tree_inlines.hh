@@ -95,6 +95,9 @@ inline dimension_type
 CO_Tree::max_size() {
   // Force all capacity and density calculations to happen at compile time.
   enum : dimension_type { limit = []() constexpr {
+    // Both arrays need sentinel slots beyond the occupied complete-tree
+    // layout. Account for those before combining allocation bounds with
+    // the limit that keeps percentage arithmetic representable.
     constexpr std::size_t index_elements
       = C_Integer<std::size_t>::max/sizeof(dimension_type);
     constexpr std::size_t data_elements
@@ -110,6 +113,8 @@ CO_Tree::max_size() {
     if (data_capacity < bound) {
       bound = static_cast<dimension_type>(data_capacity);
     }
+    // Round down to a complete-tree capacity: every level is full in the
+    // allocated layout even though only some slots hold live coefficients.
     dimension_type capacity = 0;
     while (bound != 0) {
       capacity = (2*capacity)+1;
@@ -135,6 +140,9 @@ CO_Tree::dump_tree() const {
 
 inline CO_Tree::iterator
 CO_Tree::insert(const dimension_type key) {
+  // Find or create the key without overwriting an existing coefficient.
+  // The empty-tree case delegates storage creation to the value overload;
+  // otherwise the node search identifies the entry or its prospective parent.
   if (empty()) {
     return insert(key, Coefficient_zero());
   }
@@ -145,6 +153,8 @@ CO_Tree::insert(const dimension_type key) {
       return iterator(itr);
     }
     else {
+      // Only an absent key receives a new zero coefficient. Inserting may
+      // rebalance storage, so build the result from the returned live node.
       return iterator(insert_precise(key, Coefficient_zero(), itr));
     }
   }
@@ -152,6 +162,9 @@ CO_Tree::insert(const dimension_type key) {
 
 inline CO_Tree::iterator
 CO_Tree::insert(const dimension_type key, data_type_const_reference value) {
+  // Insert the key/value pair or replace the coefficient at an existing key.
+  // Create initial storage separately for an empty tree; the nonempty search
+  // passes an exact entry or prospective parent to the shared insertion code.
   if (empty()) {
     insert_in_empty_tree(key, value);
     const tree_iterator itr(*this);
@@ -167,6 +180,9 @@ CO_Tree::insert(const dimension_type key, data_type_const_reference value) {
 
 inline CO_Tree::iterator
 CO_Tree::erase(const dimension_type key) {
+  // Erase an exact key and return the following entry. An absent key must
+  // leave the tree unchanged but still return its first greater key, or end.
+  // The node search alone does not provide that successor guarantee.
   PPL_ASSERT(key != unused_index);
 
   if (empty()) {
@@ -180,6 +196,8 @@ CO_Tree::erase(const dimension_type key) {
     return erase(itr);
   }
 
+  // A failed search ends at an adjacent key. Advance a predecessor once;
+  // a successor already denotes the insertion gap following the query.
   iterator result(itr);
   if (result.index() < key) {
     ++result;
@@ -203,6 +221,9 @@ CO_Tree::erase(const iterator itr) {
 
 inline void
 CO_Tree::m_swap(CO_Tree& x) noexcept {
+  // Exchange the complete storage owners and layout metadata. Cached end
+  // objects belong to their respective trees, so rebuild their positions
+  // after exchanging arrays rather than swapping the cached objects.
   using std::swap;
   swap(max_depth, x.max_depth);
   swap(indexes, x.indexes);
@@ -271,6 +292,9 @@ CO_Tree::bisect(const dimension_type key) const {
 inline CO_Tree::iterator
 CO_Tree::bisect_in(const iterator first, const iterator last,
                    const dimension_type key) {
+  // Search the inclusive occupied-entry window by translating its endpoints
+  // to physical slots. Reconstruct the iterator from the shared search result,
+  // which may be an adjacent key inside that window when the key is absent.
   PPL_ASSERT(first != end());
   PPL_ASSERT(last != end());
   const dimension_type index
@@ -281,6 +305,9 @@ CO_Tree::bisect_in(const iterator first, const iterator last,
 inline CO_Tree::const_iterator
 CO_Tree::bisect_in(const const_iterator first, const const_iterator last,
                    const dimension_type key) const {
+  // Search the inclusive occupied-entry window by translating its endpoints
+  // to physical slots. Reconstruct the iterator from the shared search result,
+  // which may be an adjacent key inside that window when the key is absent.
   PPL_ASSERT(first != end());
   PPL_ASSERT(last != end());
   const dimension_type index
@@ -318,6 +345,9 @@ CO_Tree::fast_shift(const dimension_type i, const iterator itr) {
 inline void
 CO_Tree::insert_in_empty_tree(const dimension_type key,
                               data_type_const_reference value) {
+  // Allocate the initial complete-tree layout, then construct the first
+  // coefficient at its root. The slot must remain marked unused until that
+  // construction succeeds, so failure cannot expose an unconstructed value.
   PPL_ASSERT(empty());
   rebuild_bigger_tree();
   tree_iterator itr(*this);
@@ -335,6 +365,9 @@ inline bool
 CO_Tree::is_less_than_ratio(const dimension_type numer,
                             const dimension_type denom,
                             const dimension_type ratio) {
+  // Compare occupancy with a percentage threshold using exact integer cross
+  // products. The documented size bounds keep both products representable;
+  // a ratio equal to the threshold must not satisfy this strict comparison.
   PPL_ASSERT(ratio <= percentage_scale);
   // If these are true, no overflows are possible.
   PPL_ASSERT(denom <= unused_index/percentage_scale);
@@ -346,6 +379,9 @@ inline bool
 CO_Tree::is_greater_than_ratio(const dimension_type numer,
                                const dimension_type denom,
                                const dimension_type ratio) {
+  // Compare occupancy with a percentage threshold using exact integer cross
+  // products. The documented size bounds keep both products representable;
+  // a ratio equal to the threshold must not satisfy this strict comparison.
   PPL_ASSERT(ratio <= percentage_scale);
   // If these are true, no overflows are possible.
   PPL_ASSERT(denom <= unused_index/percentage_scale);
@@ -355,6 +391,9 @@ CO_Tree::is_greater_than_ratio(const dimension_type numer,
 
 inline void
 CO_Tree::rebuild_smaller_tree() {
+  // Move live coefficients into the next smaller complete-tree layout.
+  // The temporary receives the old arrays after the swap and releases them;
+  // each tree refreshes its own cached end positions during that exchange.
   PPL_ASSERT(reserved_size > 3);
   CO_Tree new_tree;
   new_tree.init(reserved_size / 2);
@@ -470,6 +509,9 @@ CO_Tree::const_iterator::operator=(const iterator& itr) & {
 
 inline CO_Tree::const_iterator&
 CO_Tree::const_iterator::operator++() & {
+  // Advance both parallel-array pointers past unused slots to the next
+  // greater stored key. The right sentinel terminates a scan past the last
+  // entry; that sentinel carries no dereferenceable coefficient.
   PPL_ASSERT(current_index != nullptr);
   PPL_ASSERT(current_data != nullptr);
 #if PPL_CO_TREE_EXTRA_DEBUG
@@ -487,6 +529,9 @@ CO_Tree::const_iterator::operator++() & {
 
 inline CO_Tree::const_iterator&
 CO_Tree::const_iterator::operator--() & {
+  // Move both parallel-array pointers backwards past holes to the preceding
+  // stored key. The caller must supply an entry after begin or a nonempty
+  // end position, so the scan reaches a live slot before the left sentinel.
   PPL_ASSERT(current_index != nullptr);
   PPL_ASSERT(current_data != nullptr);
   --current_index;
@@ -644,6 +689,9 @@ CO_Tree::iterator::operator=(const iterator& itr) & {
 
 inline CO_Tree::iterator&
 CO_Tree::iterator::operator++() & {
+  // Advance both parallel-array pointers past unused slots to the next
+  // greater stored key. The right sentinel terminates a scan past the last
+  // entry; that sentinel carries no dereferenceable coefficient.
   PPL_ASSERT(current_index != nullptr);
   PPL_ASSERT(current_data != nullptr);
 #if PPL_CO_TREE_EXTRA_DEBUG
@@ -662,6 +710,9 @@ CO_Tree::iterator::operator++() & {
 
 inline CO_Tree::iterator&
 CO_Tree::iterator::operator--() & {
+  // Move both parallel-array pointers backwards past holes to the preceding
+  // stored key. The caller must supply an entry after begin or a nonempty
+  // end position, so the scan reaches a live slot before the left sentinel.
   PPL_ASSERT(current_index != nullptr);
   PPL_ASSERT(current_data != nullptr);
   --current_index;
@@ -885,6 +936,9 @@ CO_Tree::basic_tree_iterator<Const>::get_parent() {
 template <bool Const>
 inline void
 CO_Tree::basic_tree_iterator<Const>::follow_left_children_with_value() {
+  // Find the minimum-key occupied node in the current complete subtree.
+  // Its in-order storage interval starts offset minus one slots to the left;
+  // the current occupied root guarantees that scanning right finds a value.
   PPL_ASSERT(index() != unused_index);
   const dimension_type* p = tree.indexes;
   p += i;
@@ -904,6 +958,9 @@ CO_Tree::basic_tree_iterator<Const>::follow_left_children_with_value() {
 template <bool Const>
 inline void
 CO_Tree::basic_tree_iterator<Const>::follow_right_children_with_value() {
+  // Find the maximum-key occupied node in the current complete subtree.
+  // Its in-order storage interval ends offset minus one slots to the right;
+  // the current occupied root guarantees that scanning left finds a value.
   PPL_ASSERT(index() != unused_index);
   const dimension_type* p = tree.indexes;
   p += i;

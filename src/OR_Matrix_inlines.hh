@@ -194,6 +194,8 @@ template <typename T>
 template <typename U>
 inline typename OR_Matrix<T>::template any_row_iterator<U>&
 OR_Matrix<T>::any_row_iterator<U>::operator++() {
+  // Advance between pseudo-triangular rows; consecutive row lengths
+  // share a parity-dependent increment rather than a fixed stride.
   ++e;
   dimension_type increment = e;
   if ((e % 2) != 0) {
@@ -222,6 +224,8 @@ template <typename T>
 template <typename U>
 inline typename OR_Matrix<T>::template any_row_iterator<U>&
 OR_Matrix<T>::any_row_iterator<U>::operator--() {
+  // Advance between pseudo-triangular rows; consecutive row lengths
+  // share a parity-dependent increment rather than a fixed stride.
   dimension_type decrement = e + 1;
   --e;
   if ((e % 2) != 0) {
@@ -280,6 +284,8 @@ template <typename Unsigned>
 inline std::enable_if_t<(static_cast<Unsigned>(-1) > 0),
                         typename OR_Matrix<T>::template any_row_iterator<U>&>
 OR_Matrix<T>::any_row_iterator<U>::operator+=(Unsigned m) {
+  // Sum the pseudo-triangular row strides in closed form. An odd
+  // displacement from an even row needs one parity correction.
   dimension_type n = m;
   dimension_type increment = n + ((n*n)/2) + (n*e);
   if (((e % 2) == 0) && ((n % 2) != 0)) {
@@ -466,6 +472,9 @@ OR_Matrix<T>::m_swap(OR_Matrix& y) {
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 inline dimension_type
 isqrt(dimension_type x) {
+  // Extract the integer square root one base-four digit at a time.
+  // The trial bit advances by two binary positions, so only integer
+  // subtraction and shifts are needed.
   dimension_type r = 0;
   const dimension_type FIRST_BIT_MASK
     = static_cast<dimension_type>(1)
@@ -606,6 +615,8 @@ OR_Matrix<T>::operator=(const OR_Matrix& y) {
 template <typename T>
 inline void
 OR_Matrix<T>::grow(const dimension_type new_dim) {
+  // Reuse the physical allocation when it can hold the requested packed
+  // matrix; otherwise allocate a replacement before exchanging storage.
   PPL_ASSERT(new_dim >= space_dim);
   if (new_dim > space_dim) {
     const dimension_type new_size = 2*new_dim*(new_dim + 1);
@@ -641,6 +652,8 @@ OR_Matrix<T>::shrink(const dimension_type new_dim) {
 template <typename T>
 inline void
 OR_Matrix<T>::resize_no_copy(const dimension_type new_dim) {
+  // Reuse the physical allocation when it can hold the requested packed
+  // matrix; otherwise allocate a replacement before exchanging storage.
   if (new_dim > space_dim) {
     const dimension_type new_size = 2*new_dim*(new_dim + 1);
     if (new_size <= vec_capacity) {
@@ -697,6 +710,9 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                     Temp& tmp0,
                     Temp& tmp1,
                     Temp& tmp2) {
+  // Accumulate the selected norm over stored matrix bounds. Matching
+  // positive infinities contribute zero; a finite/infinite mismatch makes
+  // the distance infinite. Apply directed rounding to finite differences.
   if (x.num_rows() != y.num_rows()) {
     return false;
   }

@@ -194,6 +194,8 @@ Linear_System<Row>::assign_with_pending(const Linear_System& y) {
 template <typename Row>
 inline void
 Linear_System<Row>::m_swap(Linear_System& y) {
+  // Exchange the owning storage together with its size and representation
+  // metadata, so each object receives one complete, consistent value.
   using std::swap;
   swap(rows, y.rows);
   swap(space_dimension_, y.space_dimension_);
@@ -220,6 +222,8 @@ Linear_System<Row>::clear() {
 template <typename Row>
 inline void
 Linear_System<Row>::mark_as_necessarily_closed() {
+  // Reinterpret the last coordinate consistently in the system metadata
+  // and every row when switching between ordinary and epsilon dimensions.
   PPL_ASSERT(topology() == NOT_NECESSARILY_CLOSED);
   row_topology = NECESSARILY_CLOSED;
   ++space_dimension_;
@@ -231,6 +235,8 @@ Linear_System<Row>::mark_as_necessarily_closed() {
 template <typename Row>
 inline void
 Linear_System<Row>::mark_as_not_necessarily_closed() {
+  // Reinterpret the last coordinate consistently in the system metadata
+  // and every row when switching between ordinary and epsilon dimensions.
   PPL_ASSERT(topology() == NECESSARILY_CLOSED);
   PPL_ASSERT(space_dimension() > 0);
   row_topology = NOT_NECESSARILY_CLOSED;
@@ -243,6 +249,8 @@ Linear_System<Row>::mark_as_not_necessarily_closed() {
 template <typename Row>
 inline void
 Linear_System<Row>::set_topology(Topology t) {
+  // Convert every row before recording the common topology, keeping the
+  // system's layout metadata consistent with its contents.
   if (topology() == t) {
     return;
   }
@@ -328,6 +336,8 @@ Linear_System<Row>::representation() const {
 template <typename Row>
 inline void
 Linear_System<Row>::set_representation(Representation r) {
+  // Convert each row to the requested dense or sparse representation and
+  // record the common representation used for subsequent insertions.
   representation_ = r;
   for (dimension_type i = 0; i < rows.size(); ++i) {
     rows[i].set_representation(r);
@@ -639,6 +649,8 @@ Linear_System<Row>::remove_rows(const std::vector<dimension_type>& indexes) {
 template <typename Row>
 inline void
 Linear_System<Row>::remove_trailing_rows(const dimension_type n) {
+  // Remove the trailing rows and clamp the pending boundary if the erased
+  // suffix included every remaining pending row.
   PPL_ASSERT(rows.size() >= n);
   rows.resize(rows.size() - n);
   if (first_pending_row() > rows.size()) {
@@ -651,6 +663,8 @@ template <typename Row>
 inline void
 Linear_System<Row>
 ::permute_space_dimensions(const std::vector<Variable>& cycle) {
+  // Apply the coordinate rearrangement to every row and invalidate sorted
+  // order, which can change when coefficients move between columns.
   for (dimension_type i = num_rows(); i-- > 0; ) {
     rows[i].permute_space_dimensions(cycle);
   }
@@ -662,6 +676,8 @@ template <typename Row>
 inline void
 Linear_System<Row>
 ::swap_space_dimensions(Variable v1, Variable v2) {
+  // Apply the coordinate rearrangement to every row and invalidate sorted
+  // order, which can change when coefficients move between columns.
   PPL_ASSERT(v1.space_dimension() <= space_dimension());
   PPL_ASSERT(v2.space_dimension() <= space_dimension());
   for (dimension_type k = num_rows(); k-- > 0; ) {
