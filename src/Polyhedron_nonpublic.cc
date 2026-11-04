@@ -1486,6 +1486,7 @@ PPL::Polyhedron::strongly_minimize_generators() const {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001338 */
 void
 PPL::Polyhedron::refine_no_check(const Constraint& c) {
   PPL_ASSERT(!marked_empty());
@@ -1528,6 +1529,10 @@ PPL::Polyhedron::refine_no_check(const Constraint& c) {
     // cause a change in the topology of `con_sys', which is wrong.
     // Thus, we insert a "topology corrected" copy of `c'.
     const Linear_Expression nc_expr(c.expression());
+    if (c.is_strict_inequality() && nc_expr.is_zero()) {
+      set_empty();
+      return;
+    }
     if (c.is_equality()) {
       if (adding_pending) {
         con_sys.insert_pending(nc_expr == 0);

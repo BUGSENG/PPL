@@ -50,9 +50,13 @@ Closed polyhedra can conservatively relax a strict boundary during refinement, w
 <<<
 VERIFICATION_CRITERIA: >>>
 Check pending and minimized histories, contradictions, strict topology admission/relaxation, zero dimensions, borrowed descriptor inputs and recycled ownership.
+Check strict zero contradictions separately from ordinary strict relaxation,
+with padded and unpadded dense/sparse rows, zero and positive dimensions,
+processed/pending histories, both refinement APIs and unchanged const inputs.
 <<<
 SOURCE: >>>
 ``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/addconstraint1.cc``; ``tests/Polyhedron/addconstraints1.cc``; ``tests/Polyhedron/addconstraints2.cc``; ``tests/Polyhedron/refinewithconstraint1.cc``; ``tests/Polyhedron/refinewithconstraints1.cc``; ``tests/Polyhedron/recycledsystems1.cc``.
+``src/Constraint_System.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

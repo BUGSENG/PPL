@@ -644,6 +644,63 @@ zero_dimensional_refinement_ignores_stored_tautological_rows() {
     && stored_scalar_tautologies_preserve_zero_dimensional_kind<NNC_Polyhedron>();
 }
 
+/*! @verifies PPL-SPEC-001338 Checks false strict constants and ordinary
+    strict relaxation with both row representations and cache histories. */
+bool
+closed_system_refinement_preserves_false_strict_constants() {
+  for (dimension_type n : {0U, 1U, 3U}) {
+    for (Representation rep : {DENSE, SPARSE}) {
+      for (bool padded : {false, true}) {
+        for (unsigned history = 0; history != 3; ++history) {
+          for (unsigned form = 0; form != (n ? 5U : 3U); ++form) {
+            Linear_Expression e(rep);
+            if (padded) e.set_space_dimension(n);
+            if (form == 1) e.set_inhomogeneous_term(1);
+            else if (form == 2) e.set_inhomogeneous_term(-1);
+            else if (form >= 3) {
+              if (!padded) e.set_space_dimension(1);
+              e.set_coefficient(Variable(0), 1);
+              if (form == 4) e.set_inhomogeneous_term(1);
+            }
+            const Constraint c(e > 0);
+            std::ostringstream before;
+            c.ascii_dump(before);
+            C_Polyhedron actual(n);
+            if (n) actual.add_constraint(Variable(0) >= -2);
+            if (history) (void)actual.minimized_generators();
+            if (history == 2 && n) actual.add_constraint(Variable(0) <= 3);
+            C_Polyhedron expected(actual);
+            if (form == 0 || form == 2) expected = C_Polyhedron(n, EMPTY);
+            else expected.add_constraint(e >= 0);
+            Constraint_System cs(rep); cs.insert(c); actual.refine_with_constraints(cs);
+            std::ostringstream after;
+            c.ascii_dump(after);
+            if (!actual.OK() || actual != expected || before.str() != after.str()
+                || actual.space_dimension() != n) return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001338 Checks dimension rejection and preservation. */
+bool
+system_refinement_rejects_excess_dimension() {
+  C_Polyhedron value(1);
+  const C_Polyhedron before(value);
+  Constraint_System cs;
+  cs.insert(Variable(1) >= 0);
+  try {
+    value.refine_with_constraints(cs);
+    return false;
+  } catch (const std::invalid_argument&) {
+  }
+  return value.OK() && value == before;
+}
+
+
 } // namespace
 
 BEGIN_MAIN
@@ -666,4 +723,6 @@ BEGIN_MAIN
   DO_TEST(repeated_nnc_equalities_reduce_affine_dimension);
   DO_TEST(cached_closed_polyhedra_accept_individual_nnc_closed_rows);
   DO_TEST(zero_dimensional_refinement_ignores_stored_tautological_rows);
+DO_TEST(closed_system_refinement_preserves_false_strict_constants);
+DO_TEST(system_refinement_rejects_excess_dimension);
 END_MAIN

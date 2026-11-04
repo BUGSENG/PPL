@@ -1818,6 +1818,7 @@ PPL::Polyhedron::refine_with_congruence(const Congruence& cg) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001338 */
 void
 PPL::Polyhedron::refine_with_constraints(const Constraint_System& cs) {
   // TODO: this is just an executable specification.
@@ -1883,6 +1884,10 @@ PPL::Polyhedron::refine_with_constraints(const Constraint_System& cs) {
       // wrong.  Thus, we insert a topology closed and "topology
       // corrected" version of `c'.
       const Linear_Expression nc_expr(c.expression());
+      if (c.is_strict_inequality() && nc_expr.is_zero()) {
+        set_empty();
+        return;
+      }
       if (c.is_equality()) {
         if (adding_pending) {
           con_sys.insert_pending(nc_expr == 0);
