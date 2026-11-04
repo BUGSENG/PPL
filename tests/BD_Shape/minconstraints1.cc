@@ -28,6 +28,17 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+// Bounded global coefficients use smaller controls, leaving room for the
+// exact-polyhedron oracle's intermediate coefficients. GMP coefficients retain
+// the full native precision and scale boundaries.
+int
+fixture_exponent(int exponent, int spare_bits) {
+  if (std::numeric_limits<Coefficient>::is_bounded)
+    return std::min(exponent,
+                    std::numeric_limits<Coefficient>::digits - spare_bits);
+  return exponent;
+}
+
 /*! @verifies PPL-SPEC-001064 */
 bool
 minimization_merges_opposing_bounds_and_derived_endpoint() {
@@ -126,11 +137,14 @@ equality_chain_export_avoids_rounded_offset_sum() {
   Coefficient k = 4;
   if (!std::numeric_limits<TBD_Shape::coefficient_type>::is_exact) {
     k = 1;
-    k <<= std::numeric_limits<TBD_Shape::coefficient_type>::digits;
+    mul_2exp_assign(k, k,
+                    fixture_exponent(
+                      std::numeric_limits<TBD_Shape::coefficient_type>::digits,
+                      5));
   }
 
-  // Each equality offset is representable. With floating-point bounds,
-  // their sum requires an extra significand bit: exporting an equality
+  // Each equality offset is representable. At the floating-point precision
+  // boundary their sum needs an extra significand bit: exporting an equality
   // directly between A and C must not use the rounded sum.
   bool ok = true;
   for (int sign = -1; sign <= 1; sign += 2) {
@@ -151,7 +165,10 @@ anchored_equality_export_preserves_binary_edge() {
   Coefficient k = 4;
   if (!std::numeric_limits<TBD_Shape::coefficient_type>::is_exact) {
     k = 1;
-    k <<= std::numeric_limits<TBD_Shape::coefficient_type>::digits;
+    mul_2exp_assign(k, k,
+                    fixture_exponent(
+                      std::numeric_limits<TBD_Shape::coefficient_type>::digits,
+                      5));
   }
 
   // The predecessor of B is A, whose predecessor is the constant node.
@@ -214,11 +231,13 @@ native_chain_constants(Coefficient& large, Coefficient& small) {
   small = 1;
   if (!std::numeric_limits<N>::is_exact) {
     large = 1;
-    large <<= std::numeric_limits<N>::digits;
+    mul_2exp_assign(large, large,
+                    fixture_exponent(std::numeric_limits<N>::digits, 5));
   }
   else if (std::numeric_limits<N>::is_bounded) {
     large = 1;
-    large <<= std::numeric_limits<N>::digits - 1;
+    mul_2exp_assign(large, large,
+                    fixture_exponent(std::numeric_limits<N>::digits - 1, 5));
     small = large;
   }
 }
@@ -283,8 +302,9 @@ native_reduction_preserves_tight_fractional_inequalities() {
   const Variable B(0), C(1), D(2);
   Coefficient denominator = 1, numerator = 1;
   if (!std::numeric_limits<N>::is_integer) {
-    denominator <<= std::numeric_limits<N>::is_exact
-      ? 53 : std::numeric_limits<N>::digits;
+    mul_2exp_assign(denominator, denominator,
+                    fixture_exponent(std::numeric_limits<N>::is_exact
+                                     ? 53 : std::numeric_limits<N>::digits, 5));
     numerator = (2*denominator)/3;
     if (numerator % 2 == 0)
       ++numerator;
@@ -317,7 +337,8 @@ projected_tiny_contradiction_invalidates_equality_forest() {
     return true;
   const Variable A(0), B(1), C(2), D(3);
   Coefficient denominator = 1;
-  denominator <<= std::numeric_limits<N>::digits + 2;
+  mul_2exp_assign(denominator, denominator,
+                  fixture_exponent(std::numeric_limits<N>::digits + 2, 5));
   TBD_Shape actual(4);
   actual.add_constraint(B-A == 1);
   actual.add_constraint(C-A == 1);
@@ -365,16 +386,16 @@ mutation_invalidates_cached_native_reduction() {
 }
 
 
-// Construct the mathematical dyadic in GMP, independently of native rounding.
+// Construct the mathematical dyadic independently of native rounding.
 void
 basis_dyadic_scale(int exponent, Coefficient& numerator,
                    Coefficient& denominator) {
   numerator = 1;
   denominator = 1;
   if (exponent < 0)
-    denominator <<= -exponent;
+    mul_2exp_assign(denominator, denominator, fixture_exponent(-exponent, 6));
   else
-    numerator <<= exponent;
+    mul_2exp_assign(numerator, numerator, fixture_exponent(exponent, 6));
 }
 
 template <typename Base>
@@ -395,14 +416,17 @@ basis_small_exponent() {
 }
 
 Coefficient
-basis_wide_offset() {
+basis_wide_offset(int spare_bits = 5) {
   typedef TBD_Shape::coefficient_type_base Base;
   Coefficient result = 1;
   if constexpr (std::numeric_limits<Base>::is_integer
                 && std::numeric_limits<Base>::is_bounded)
-    result <<= std::min(std::numeric_limits<Base>::digits - 2, 61);
+    mul_2exp_assign(result, result,
+                    fixture_exponent(
+                      std::min(std::numeric_limits<Base>::digits - 2, 61),
+                      spare_bits));
   else
-    result <<= 64;
+    mul_2exp_assign(result, result, fixture_exponent(64, spare_bits));
   return result;
 }
 
@@ -450,8 +474,9 @@ smallest_dyadic_strip_preserves_all_vertices() {
   basis_dyadic_scale(
     basis_small_exponent<TBD_Shape::coefficient_type_base>(),
     numerator, denominator);
-  // The smallest supported positive binary bound still distinguishes all
-  // four vertices. No choice of a minimized basis is prescribed.
+  // With GMP coefficients, reach the smallest supported positive binary bound.
+  // The bounded-coefficient control still checks all four exact vertices.
+  // No choice of a minimized basis is prescribed.
   return check_basis_strip(numerator, denominator);
 }
 
@@ -470,8 +495,9 @@ dyadic_strip_reduction_crosses_finite_scale_boundary() {
   else
     exponent = -5;
   bool ok = true;
-  // Both dyadics are representable. For binary32/binary64, their common
-  // scales lie on opposite sides of the finite scale-factor boundary.
+  // Both dyadics are representable. With GMP coefficients and binary32/64,
+  // straddle the finite scale-factor boundary. Bounded global coefficients
+  // exercise the same polygons at smaller scales.
   for (int offset : {0, -2}) {
     Coefficient numerator, denominator;
     basis_dyadic_scale(exponent+offset, numerator, denominator);
@@ -511,7 +537,8 @@ mixed_scale_equality_classes_preserve_literal_polygon() {
   basis_dyadic_scale(
     basis_small_exponent<TBD_Shape::coefficient_type_base>(),
     numerator, denominator);
-  const Coefficient large = basis_wide_offset();
+  // The five-dimensional oracle needs one extra bit of headroom.
+  const Coefficient large = basis_wide_offset(6);
   Constraint_System input;
   input.insert(A-B == large);
   input.insert(denominator*(C-D) == numerator);
@@ -543,9 +570,11 @@ large_cancelling_cycle_offsets_preserve_triangle() {
   Coefficient first = 1;
   if constexpr (std::numeric_limits<Base>::is_integer
                 && std::numeric_limits<Base>::is_bounded)
-    first <<= std::min(std::numeric_limits<Base>::digits - 3, 59);
+    mul_2exp_assign(first, first,
+                    fixture_exponent(
+                      std::min(std::numeric_limits<Base>::digits - 3, 59), 5));
   else
-    first <<= 59;
+    mul_2exp_assign(first, first, fixture_exponent(59, 5));
   bool ok = true;
   for (int factor : {1, 2}) {
     const Coefficient large = factor*first;
@@ -667,7 +696,7 @@ binary64_potential_boundary_preserves_exact_chain_facets() {
     using Shape = BD_Shape<double>;
     const Variable A(0), B(1), C(2), D(3);
     Coefficient h = 1;
-    h <<= 59;
+    mul_2exp_assign(h, h, 59);
     const Coefficient delta = 64;
     for (bool at_limit : {false, true}) {
       Coefficient last = 0;
