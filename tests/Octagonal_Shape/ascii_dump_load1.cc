@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <array>
 #include <sstream>
+#include <limits>
 
 #include "files.hh"
 #include <string>
@@ -767,6 +768,87 @@ octagonal_matching_dimension_records_roundtrip() {
   return true;
 }
 
+
+/*! @verifies PPL-SPEC-001228 */
+bool
+octagonal_records_reject_unsupported_dimensions() {
+
+  for (const std::string& incomplete : {std::string(), std::string("space_dim")}) {
+    TOctagonal_Shape value(1, EMPTY);
+    std::istringstream input(incomplete);
+    if (value.ascii_load(input)) {
+      return false;
+    }
+    value = TOctagonal_Shape(0, UNIVERSE);
+    if (!value.OK() || !value.is_universe()) {
+      return false;
+    }
+  }
+  const dimension_type high
+    = dimension_type(1) << (std::numeric_limits<dimension_type>::digits - 1);
+  for (dimension_type small : {dimension_type(0), dimension_type(1),
+                               dimension_type(3)}) {
+    const TOctagonal_Shape original(small, EMPTY);
+    std::ostringstream output;
+    original.ascii_dump(output);
+    const std::string valid = output.str();
+    const auto outer_end = valid.find('\n');
+    if (valid.find("space_dim ") != 0 || outer_end == std::string::npos) {
+      return false;
+    }
+    const auto status_end = valid.find('\n', outer_end + 1);
+    if (status_end == std::string::npos) {
+      return false;
+    }
+    const auto inner = status_end + 1;
+    const auto inner_end = valid.find_first_not_of("0123456789", inner);
+    if (inner_end == std::string::npos
+        || valid.substr(inner, inner_end - inner) != std::to_string(small)) {
+      return false;
+    }
+    std::string malformed = valid;
+    malformed.replace(inner, inner_end - inner, std::to_string(high + small));
+    malformed.replace(10, outer_end - 10, std::to_string(high + small));
+    TOctagonal_Shape value(2);
+    std::istringstream input(malformed);
+    if (value.ascii_load(input)) {
+      return false;
+    }
+    std::istringstream replacement(valid + " END");
+    std::string suffix;
+    if (!value.ascii_load(replacement) || !value.OK()
+        || value.space_dimension() != small || !value.is_empty()
+        || !(replacement >> suffix) || suffix != "END") {
+      return false;
+    }
+    std::ostringstream restored;
+    value.ascii_dump(restored);
+    if (restored.str() != valid) {
+      return false;
+    }
+  }
+  for (dimension_type unsupported : {TOctagonal_Shape::max_space_dimension() + 1,
+                                     not_a_dimension()}) {
+    TOctagonal_Shape value;
+    std::istringstream input("space_dim " + std::to_string(unsupported));
+    if (value.ascii_load(input)) {
+      return false;
+    }
+    value = TOctagonal_Shape(1, UNIVERSE);
+    std::ostringstream output;
+    value.ascii_dump(output);
+    TOctagonal_Shape restored;
+    std::istringstream valid(output.str() + " END");
+    std::string suffix;
+    if (!restored.ascii_load(valid) || !restored.OK()
+        || restored.space_dimension() != 1 || !restored.is_universe()
+        || !(valid >> suffix) || suffix != "END") {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -788,4 +870,5 @@ BEGIN_MAIN
   DO_TEST(roundtrip_signed_fractional_singletons);
   DO_TEST(private_octagonal_status_tests_conjunctions_of_legal_flags);
   DO_TEST(private_octagonal_status_zero_dimensional_reset_preserves_other_states);
+  DO_TEST(octagonal_records_reject_unsupported_dimensions);
 END_MAIN

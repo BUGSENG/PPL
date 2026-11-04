@@ -139,7 +139,7 @@ cycle_scale() {
     = !std::numeric_limits<Coeff>::is_exact
       ? std::numeric_limits<Coeff>::digits+1
       : (std::numeric_limits<Coeff>::is_bounded ? 2 : 25);
-  k <<= exponent;
+  mul_2exp_assign(k, k, exponent);
   return k;
 }
 
@@ -275,7 +275,7 @@ bounded_integer_overflow_does_not_hide_an_inconsistent_cycle() {
     return true;
 
   Coefficient q = 1;
-  q <<= std::numeric_limits<Coeff>::digits-1;
+  mul_2exp_assign(q, q, std::numeric_limits<Coeff>::digits-1);
   bool ok = true;
   for (int slack = -1; slack <= 1; ++slack) {
     Constraint_System cs;

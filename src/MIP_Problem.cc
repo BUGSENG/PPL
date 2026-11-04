@@ -3428,7 +3428,8 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   }
 
   if (!i_variables.ascii_load(s)
-      || (i_variables.space_dimension() > external_space_dim)
+      || (!i_variables.empty()
+          && (*i_variables.rbegin() >= external_space_dim))
       || (mapping.size() != mapping_size)) {
     return false;
   }

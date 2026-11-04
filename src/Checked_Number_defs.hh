@@ -904,6 +904,7 @@ PPL_DECLARE_FUNC2(idiv_assign_r)
     @satisfies PPL-SPEC-000507 Assigns the exact finite native remainder.
     @satisfies PPL-SPEC-000514 Assigns the exact signed unbounded remainder.
     @satisfies PPL-SPEC-000833 Assigns an exact native integer truncated quotient or remainder. */
+/*! @satisfies PPL-SPEC-001654 */
 PPL_DECLARE_FUNC2(rem_assign_r)
 /*!
   @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded gcd.

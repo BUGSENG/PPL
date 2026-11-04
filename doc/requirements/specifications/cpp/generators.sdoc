@@ -719,6 +719,10 @@ A reloaded generator needs valid rational scaling, nonzero directional data and 
 <<<
 VERIFICATION_CRITERIA: >>>
 Round-trip all kinds, rational points, gaps and trailing dimensions across destination storage. Compare independent geometric values and exact fields; reject malformed/truncated fields, missing slots, zero directions and invalid divisors/kinds, then exercise complete replacement. Reject invalid expression prefixes followed by otherwise valid kind/topology suffixes, checking that those suffixes remain unread.
+Reject complete zero line/ray records, nonpositive point divisors, missing
+NNC epsilon storage and inconsistent epsilon fields with assertions enabled
+or disabled, across destination storage. After false, perform only complete
+valid replacement before querying the target; preserve trailing input.
 <<<
 SOURCE: >>>
 ``src/Generator_defs.hh``; ``src/Generator_inlines.hh``; ``src/Generator.cc``;
@@ -1214,6 +1218,9 @@ accepted as valid systems. Trailing input shall remain available. Failure
 may modify a destination but shall leave it destructible and replaceable by a
 complete valid load. No rollback/cross-version format stability is promised;
 allocation and configured numerical exceptions may propagate.
+The decoded header dimension shall not exceed ``max_space_dimension()``,
+including when the record contains no rows; ``not_a_dimension()`` shall be
+rejected as an unsupported extent.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
@@ -1227,6 +1234,10 @@ A generator-system reload must retain supporting-point inclusion and closure dat
 <<<
 VERIFICATION_CRITERIA: >>>
 Round-trip empty positive-dimensional, direction-only, point/closure and all-kind systems across initial destination storage choices. Compare encoded dimensions/storage and independent generated-set examples; reject malformed/truncated rows and inconsistent structural fields.
+Check zero, positive and maximum admitted header dimensions, maximum plus
+one and the reserved non-dimension, even for empty row sequences. Exercise
+both storage choices, preserved trailing input and complete valid replacement
+after rejection.
 <<<
 SOURCE: >>>
 ``src/Generator_defs.hh``; ``src/Generator_inlines.hh``; ``src/Generator.cc``;

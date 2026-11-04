@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <limits>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -484,6 +485,110 @@ equality_tableaux_allow_searches_past_the_last_stored_entry() {
   return true;
 }
 
+
+std::string
+loaded_index_record(const std::string& original,
+                    const std::vector<dimension_type>& indices) {
+  std::ostringstream payload;
+  payload << "variables( " << indices.size() << " )\n";
+  for (dimension_type index : indices) {
+    payload << index << ' ';
+  }
+  payload << '\n';
+  std::string result(original);
+  const auto begin = result.find("integer_variables");
+  result.replace(begin, std::string::npos,
+                 "integer_variables\n" + payload.str());
+  return result;
+}
+
+/*! @verifies PPL-SPEC-001481 */
+bool
+mip_reload_rejects_wrapping_integer_indices() {
+  const dimension_type largest = std::numeric_limits<dimension_type>::max();
+  for (dimension_type dimension : {dimension_type(0), dimension_type(1),
+                                    dimension_type(3)}) {
+    for (bool processed : {false, true}) {
+      MIP_Problem original(dimension);
+      if (processed) {
+        (void) original.solve();
+      }
+      const std::string valid = dump(original);
+      const std::vector<std::vector<dimension_type>> invalid = {
+        {largest}, {0, largest}, {dimension},
+        {Variable::max_space_dimension()}};
+      for (const auto& indices : invalid) {
+        MIP_Problem value(2);
+        std::istringstream input(loaded_index_record(valid, indices));
+        if (value.ascii_load(input)) {
+          return false;
+        }
+        std::istringstream replacement(valid + " END");
+        std::string suffix;
+        if (!value.ascii_load(replacement) || !value.OK()
+            || value.space_dimension() != dimension
+            || !(replacement >> suffix) || suffix != "END") {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001481 */
+bool
+mip_reload_retains_valid_integer_index_sets() {
+  for (dimension_type dimension : {dimension_type(0), dimension_type(1),
+                                    dimension_type(3)}) {
+    std::vector<std::vector<dimension_type>> selections = {{}};
+    if (dimension != 0) {
+      selections.push_back({0});
+      selections.push_back({dimension - 1});
+      selections.push_back({dimension - 1, 0, dimension - 1});
+    }
+    for (const auto& indices : selections) {
+      Variables_Set expected;
+      for (dimension_type index : indices) {
+        expected.insert(Variable(index));
+      }
+      for (bool processed : {false, true}) {
+        MIP_Problem original(dimension);
+        original.add_to_integer_space_dimensions(expected);
+        if (processed) {
+          (void) original.solve();
+        }
+        MIP_Problem value(2);
+        std::istringstream input(loaded_index_record(dump(original), indices)
+                                 + " END");
+        std::string suffix;
+        if (!value.ascii_load(input) || !value.OK()
+            || value.space_dimension() != dimension
+            || value.integer_space_dimensions() != expected
+            || !(input >> suffix) || suffix != "END") {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+
+/*! @verifies PPL-SPEC-001481 */
+bool
+mip_reload_rejects_initialized_zero_column_tableaux() {
+  const MIP_Problem original(1);
+  const std::string valid = dump(original);
+  MIP_Problem value(2);
+  std::istringstream invalid(replace_token(valid, "initialized:", "YES"));
+  if (value.ascii_load(invalid)) {
+    return false;
+  }
+  std::istringstream replacement(valid);
+  return value.ascii_load(replacement) && value.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -496,4 +601,7 @@ DO_TEST(component_dimensions_relations_and_initialization_are_checked);
 DO_TEST(inconsistent_points_and_tableaux_are_rejected);
 DO_TEST(loaded_basic_columns_require_zero_off_diagonal_coefficients);
 DO_TEST(equality_tableaux_allow_searches_past_the_last_stored_entry);
+  DO_TEST(mip_reload_rejects_wrapping_integer_indices);
+  DO_TEST(mip_reload_retains_valid_integer_index_sets);
+  DO_TEST(mip_reload_rejects_initialized_zero_column_tableaux);
 END_MAIN

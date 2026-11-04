@@ -246,8 +246,7 @@ PPL::Grid_Generator::ascii_load(std::istream& s) {
     return false;
   }
 
-  PPL_ASSERT(OK());
-  return true;
+  return OK();
 }
 
 void

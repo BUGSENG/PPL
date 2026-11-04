@@ -1141,8 +1141,11 @@ void linear_combine(Sparse_Row& x, const Dense_Row& y,
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
-  Equivalent to <CODE>x[i] = x[i] * c1 + y[i] * c2</CODE>, for each i in
-  [start, end).
+  Combines dense and sparse rows of equal logical size.
+
+  For each index i, assigns x[i] = coeff1*x[i] + coeff2*y[i]
+  using the entry coefficients. Both scalars must be nonzero and independent
+  of coefficients modified by the operation.
 
   \relatesalso Sparse_Row
 */

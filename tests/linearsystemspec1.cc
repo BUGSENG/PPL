@@ -25,6 +25,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <iterator>
 #include <set>
 #include <sstream>
+#include <string>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -1194,6 +1195,77 @@ pending_copy_preserves_entry_sequences_and_metadata() {
          copied_pending_sequences<Grid_Generator>();
 }
 
+
+template <typename Row>
+bool
+linear_system_dimension_limits() {
+  using System = Linear_System<Row>;
+  const dimension_type maximum = System::max_space_dimension();
+  if (maximum >= not_a_dimension()) {
+    return false;
+  }
+  for (Topology topology : {NECESSARILY_CLOSED, NOT_NECESSARILY_CLOSED}) {
+    if constexpr (std::is_same_v<Row, Grid_Generator>) {
+      if (topology == NOT_NECESSARILY_CLOSED) {
+        continue;
+      }
+    }
+    for (Representation source : {DENSE, SPARSE}) {
+      const System empty(topology, source);
+      std::ostringstream header;
+      empty.ascii_dump(header);
+      const std::string framed = header.str();
+      const auto first = framed.find(" x ") + 3;
+      const auto last = framed.find_first_not_of("0123456789", first);
+      System original(topology, source);
+      original.insert(make_row<Row>(1, source, topology));
+      std::ostringstream valid;
+      original.ascii_dump(valid);
+      for (Representation target : {DENSE, SPARSE}) {
+        for (dimension_type dimension : {dimension_type(0), dimension_type(1),
+                                        dimension_type(3), maximum, maximum + 1,
+                                        not_a_dimension()}) {
+          std::string record = framed;
+          record.replace(first, last - first, std::to_string(dimension));
+          System value(topology, target);
+          std::istringstream input(record + " END");
+          const bool loaded = value.ascii_load(input);
+          if (loaded != (dimension <= maximum)) {
+            return false;
+          }
+          std::string suffix;
+          if (loaded && (!value.OK() || value.space_dimension() != dimension
+                         || value.representation() != source
+                         || value.topology() != topology
+                         || !value.has_no_rows()
+                         || !(input >> suffix) || suffix != "END")) {
+            return false;
+          }
+          std::istringstream replacement(valid.str() + " END");
+          if (!value.ascii_load(replacement) || !value.OK()
+              || !(replacement >> suffix) || suffix != "END") {
+            return false;
+          }
+          std::ostringstream restored;
+          value.ascii_dump(restored);
+          if (restored.str() != valid.str()) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000423 */
+bool
+linear_system_reload_checks_dimension_limits() {
+  return linear_system_dimension_limits<Constraint>()
+    && linear_system_dimension_limits<Generator>()
+    && linear_system_dimension_limits<Grid_Generator>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1210,4 +1282,5 @@ DO_TEST(equality_ascii_metadata_and_clear);
 DO_TEST(allocation_failure_and_memory_accounting);
 DO_TEST(ascii_reload_validates_common_metadata);
 DO_TEST(pending_copy_preserves_entry_sequences_and_metadata);
+DO_TEST(linear_system_reload_checks_dimension_limits);
 END_MAIN

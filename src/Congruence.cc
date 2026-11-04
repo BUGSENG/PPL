@@ -254,7 +254,7 @@ PPL::Congruence::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> modulus_)) {
+  if (!(s >> modulus_) || modulus_ < 0) {
     return false;
   }
 

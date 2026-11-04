@@ -541,28 +541,30 @@ Generator::ascii_load(std::istream& s) {
     }
   }
 
-  // Checking for equality of actual and declared types.
-  switch (type()) {
-  case Generator::LINE:
-    if (str != "L") {
+  const bool nnc = is_not_necessarily_closed();
+  if (nnc && expr.space_dimension() == 0) {
+    return false;
+  }
+  const Coefficient& divisor = expr.inhomogeneous_term();
+  if (str == "L" || str == "R") {
+    if (divisor != 0 || (nnc && epsilon_coefficient() != 0)
+        || expr.all_homogeneous_terms_are_zero()) {
       return false;
     }
-    break;
-  case Generator::RAY:
-    if (str != "R") {
+  }
+  else {
+    if (divisor <= 0) {
       return false;
     }
-    break;
-  case Generator::POINT:
-    if (str != "P") {
+    if (nnc) {
+      if (str == "P" ? epsilon_coefficient() <= 0
+                     : epsilon_coefficient() != 0) {
+        return false;
+      }
+    }
+    else if (str == "C") {
       return false;
     }
-    break;
-  case Generator::CLOSURE_POINT:
-    if (str != "C") {
-      return false;
-    }
-    break;
   }
 
   return true;

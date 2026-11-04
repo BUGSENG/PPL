@@ -329,11 +329,188 @@ struct Test {
   bool (*function)();
 };
 
+
+template <typename T>
+struct Remainder_Finite_Policy : Checked_Number_Transparent_Policy<T> {
+  static constexpr bool has_infinity = false;
+  static constexpr bool has_nan = false;
+  static inline unsigned calls = 0;
+  static void handle_result(Result r) {
+    ++calls;
+    if (r != V_EQ) throw std::runtime_error("inexact extended remainder");
+  }
+};
+
+template <typename T>
+T remainder_entry(int numerator) {
+  if constexpr (std::is_same_v<T, mpq_class>) {
+    mpq_class value(numerator, 2);
+    value.canonicalize();
+    return value;
+  }
+  else if constexpr (std::is_floating_point_v<T>) {
+    return T(numerator) / T(2);
+  }
+  else return T(numerator);
+}
+
+template <typename T>
+bool infinite_divisor_family() {
+  using F = Checked_Number<T, Remainder_Finite_Policy<T>>;
+  using E = Checked_Number<T, Extended_Number_Policy>;
+  for (int sign : {-1, 1}) {
+    for (int numerator : {-3, 0, 1, 5}) {
+      const T expected = remainder_entry<T>(numerator);
+      const F x(expected, ROUND_IGNORE);
+      const E y = sign < 0 ? E(MINUS_INFINITY, ROUND_IGNORE)
+                           : E(PLUS_INFINITY, ROUND_IGNORE);
+      const E source_y(y);
+      for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
+                                     ROUND_NOT_NEEDED}) {
+        for (bool strict : {false, true}) {
+          const Rounding_Dir dir = strict ? direction | ROUND_STRICT_RELATION
+                                          : direction;
+          E out(0, ROUND_IGNORE);
+          if (rem_assign_r(out, x, y, dir) != V_EQ
+              || out.raw_value() != expected) return false;
+          F dividend_alias(x);
+          Remainder_Finite_Policy<T>::calls = 0;
+          if (rem_assign_r(dividend_alias, dividend_alias, y, dir) != V_EQ
+              || dividend_alias.raw_value() != expected
+              || Remainder_Finite_Policy<T>::calls != 0) return false;
+          E divisor_alias(y);
+          if (rem_assign_r(divisor_alias, x, divisor_alias, dir) != V_EQ
+              || divisor_alias.raw_value() != expected) return false;
+        }
+      }
+      E same_x(expected, ROUND_IGNORE), same_out(0, ROUND_IGNORE);
+      if (rem_assign_r(same_out, same_x, y, ROUND_IGNORE) != V_EQ
+          || same_out.raw_value() != expected) return false;
+      F compound(x);
+      Remainder_Finite_Policy<T>::calls = 0;
+      if (&(compound %= y) != &compound || compound.raw_value() != expected
+          || Remainder_Finite_Policy<T>::calls != 1) return false;
+      // Inspect the special representation without applying GMP arithmetic.
+      if constexpr (std::is_same_v<T, mpq_class>) {
+        if (y.raw_value().get_num() != source_y.raw_value().get_num()
+            || y.raw_value().get_den() != source_y.raw_value().get_den()) return false;
+      }
+      else if constexpr (std::is_same_v<T, mpz_class>) {
+        if (infinity_sign(y) != infinity_sign(source_y)) return false;
+      }
+      else if (y.raw_value() != source_y.raw_value()) return false;
+      if (x.raw_value() != expected) return false;
+      const T finite_divisor_entry(2);
+      const F finite_divisor(finite_divisor_entry, ROUND_IGNORE);
+      const T finite_expected = [&] {
+        if constexpr (std::is_floating_point_v<T>
+                      || std::is_same_v<T, mpq_class>) {
+          return remainder_entry<T>(numerator == 5 ? 1 : numerator);
+        }
+        else return T(numerator % 2);
+      }();
+      F finite_out;
+      if (rem_assign_r(finite_out, x, finite_divisor, ROUND_IGNORE) != V_EQ
+          || finite_out.raw_value() != finite_expected) return false;
+      const E extended_finite_divisor(finite_divisor_entry, ROUND_IGNORE);
+      if (rem_assign_r(finite_out, x, extended_finite_divisor, ROUND_IGNORE)
+            != V_EQ || finite_out.raw_value() != finite_expected) return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001654 */
+bool mixed_policy_infinite_divisor_remainders() {
+  bool ok = infinite_divisor_family<int>()
+    && infinite_divisor_family<long long>()
+    && infinite_divisor_family<mpq_class>()
+    && infinite_divisor_family<mpz_class>();
+#if PPL_SUPPORTED_FLOAT
+  ok = infinite_divisor_family<float>() && ok;
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  ok = infinite_divisor_family<double>() && ok;
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  ok = infinite_divisor_family<long double>() && ok;
+#endif
+  return ok;
+}
+
+template <typename T>
+bool finite_extrema_remainders() {
+  using F = Checked_Number<T, Remainder_Finite_Policy<T>>;
+  using E = Checked_Number<T, Extended_Number_Policy>;
+  for (T entry : {std::numeric_limits<T>::min(),
+                  std::numeric_limits<T>::max()}) {
+    const F x(entry, ROUND_IGNORE);
+    for (int sign : {-1, 1}) {
+      const E y = sign < 0 ? E(MINUS_INFINITY, ROUND_IGNORE)
+                           : E(PLUS_INFINITY, ROUND_IGNORE);
+      F out(0, ROUND_IGNORE);
+      if (rem_assign_r(out, x, y, ROUND_IGNORE) != V_EQ
+          || out.raw_value() != entry) return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001654 */
+bool finite_native_extrema_with_infinite_divisors() {
+  return finite_extrema_remainders<int>()
+    && finite_extrema_remainders<long long>();
+}
+
+template <typename T>
+struct Remainder_Diagnostic_Policy : Recording_Policy<T, true, true> {
+  static constexpr bool check_inf_mod = true;
+};
+
+template <typename T>
+bool remainder_diagnostics_without_dispatch() {
+  using Policy = Remainder_Diagnostic_Policy<T>;
+  using Number = Checked_Number<T, Policy>;
+  const Number finite(T(2), ROUND_IGNORE);
+  const Number nan(NOT_A_NUMBER, ROUND_IGNORE);
+  for (bool first_nan : {false, true}) {
+    Number out;
+    Policy::reset();
+    const Result result = first_nan
+      ? rem_assign_r(out, nan, finite, ROUND_IGNORE)
+      : rem_assign_r(out, finite, nan, ROUND_IGNORE);
+    if (result != V_NAN || !is_not_a_number(out) || Policy::calls != 0)
+      return false;
+  }
+  for (int sign : {-1, 1}) {
+    const Number infinite = sign < 0 ? Number(MINUS_INFINITY, ROUND_IGNORE)
+                                     : Number(PLUS_INFINITY, ROUND_IGNORE);
+    Number out;
+    Policy::reset();
+    if (rem_assign_r(out, infinite, finite, ROUND_IGNORE) != V_INF_MOD
+        || !is_not_a_number(out) || Policy::calls != 0) return false;
+  }
+  Number finite_out;
+  Policy::reset();
+  return rem_assign_r(finite_out, finite, finite, ROUND_IGNORE) == V_EQ
+    && finite_out.raw_value() == 0 && Policy::calls == 0;
+}
+
+/*! @verifies PPL-SPEC-000551 */
+bool remainder_diagnostic_calls_do_not_dispatch_handlers() {
+  return remainder_diagnostics_without_dispatch<int>()
+    && remainder_diagnostics_without_dispatch<mpz_class>()
+    && remainder_diagnostics_without_dispatch<mpq_class>();
+}
+
 } // namespace
 
 int
 main() {
-  const Test tests[] = {{"native_wrappers", native_wrappers},
+  const Test tests[] = {{"mixed_policy_infinite_divisor_remainders", mixed_policy_infinite_divisor_remainders},
+                        {"finite_native_extrema_with_infinite_divisors", finite_native_extrema_with_infinite_divisors},
+                        {"remainder_diagnostic_calls_do_not_dispatch_handlers", remainder_diagnostic_calls_do_not_dispatch_handlers},
+                        {"native_wrappers", native_wrappers},
                         {"gmp_wrappers", gmp_wrappers},
                         {"floating_wrappers", floating_wrappers}};
   const int original = std::fegetround();

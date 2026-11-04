@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #endif
 #include <ppl.hh>
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <string>
 using namespace Parma_Polyhedra_Library;
@@ -161,6 +162,99 @@ public_unsigned_readable_output() {
   return text.str() == "-2*A <= 3, -A - B <= 2" &&
          after.str() == saved.str() && value.OK();
 }
+
+template <typename T>
+bool
+public_dimension_admission_type() {
+  using Tested_Shape = Octagonal_Shape<T>;
+
+  for (const std::string& incomplete : {std::string(), std::string("space_dim")}) {
+    Tested_Shape value(1, EMPTY);
+    std::istringstream input(incomplete);
+    if (value.ascii_load(input)) {
+      return false;
+    }
+    value = Tested_Shape(0, UNIVERSE);
+    if (!value.OK() || !value.is_universe()) {
+      return false;
+    }
+  }
+  const dimension_type high
+    = dimension_type(1) << (std::numeric_limits<dimension_type>::digits - 1);
+  for (dimension_type small : {dimension_type(0), dimension_type(1),
+                               dimension_type(3)}) {
+    const Tested_Shape original(small, EMPTY);
+    std::ostringstream output;
+    original.ascii_dump(output);
+    const std::string valid = output.str();
+    const auto outer_end = valid.find('\n');
+    if (valid.find("space_dim ") != 0 || outer_end == std::string::npos) {
+      return false;
+    }
+    const auto status_end = valid.find('\n', outer_end + 1);
+    if (status_end == std::string::npos) {
+      return false;
+    }
+    const auto inner = status_end + 1;
+    const auto inner_end = valid.find_first_not_of("0123456789", inner);
+    if (inner_end == std::string::npos
+        || valid.substr(inner, inner_end - inner) != std::to_string(small)) {
+      return false;
+    }
+    std::string malformed = valid;
+    malformed.replace(inner, inner_end - inner, std::to_string(high + small));
+    malformed.replace(10, outer_end - 10, std::to_string(high + small));
+    Tested_Shape value(2);
+    std::istringstream input(malformed);
+    if (value.ascii_load(input)) {
+      return false;
+    }
+    std::istringstream replacement(valid + " END");
+    std::string suffix;
+    if (!value.ascii_load(replacement) || !value.OK()
+        || value.space_dimension() != small || !value.is_empty()
+        || !(replacement >> suffix) || suffix != "END") {
+      return false;
+    }
+    std::ostringstream restored;
+    value.ascii_dump(restored);
+    if (restored.str() != valid) {
+      return false;
+    }
+  }
+  for (dimension_type unsupported : {Tested_Shape::max_space_dimension() + 1,
+                                     not_a_dimension()}) {
+    Tested_Shape value;
+    std::istringstream input("space_dim " + std::to_string(unsupported));
+    if (value.ascii_load(input)) {
+      return false;
+    }
+    value = Tested_Shape(1, UNIVERSE);
+    std::ostringstream output;
+    value.ascii_dump(output);
+    Tested_Shape restored;
+    std::istringstream valid(output.str() + " END");
+    std::string suffix;
+    if (!restored.ascii_load(valid) || !restored.OK()
+        || restored.space_dimension() != 1 || !restored.is_universe()
+        || !(valid >> suffix) || suffix != "END") {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001228 */
+bool
+public_octagonal_dimension_admission() {
+  bool ok = public_dimension_admission_type<mpq_class>()
+    && public_dimension_admission_type<long long>();
+#if PPL_SUPPORTED_DOUBLE
+  ok = public_dimension_admission_type<double>() && ok;
+#endif
+  return ok;
+}
+
 } // namespace
 
 int
@@ -169,7 +263,8 @@ main() {
   Init runtime;
 #endif
   return public_text_and_memory() && public_closed_record_replacement() &&
-             public_unsigned_readable_output()
+             public_unsigned_readable_output() &&
+             public_octagonal_dimension_admission()
            ? 0
            : 1;
 }

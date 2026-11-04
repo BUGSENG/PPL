@@ -686,12 +686,14 @@ public:
                                       dimension_type m_params);
 
   /*! \brief
-    Sets the space dimensions whose indexes which are in set \p p_vars
-    to be parameter space dimensions.
+    Sets the space dimensions whose indexes are in set \p p_vars
+    to be parameter space dimensions. Existing parameters may be selected
+    again, including after solver processing.
 
     \exception std::invalid_argument
-    Thrown if some index in \p p_vars does not correspond to
-    a space dimension in \p *this.
+    Thrown if some index in \p p_vars does not correspond to a space
+    dimension in \p *this, or denotes a decision dimension already
+    processed by the solver.
   */
   /*!
     @satisfies PPL-SPEC-001487
