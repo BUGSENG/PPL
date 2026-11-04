@@ -1268,11 +1268,8 @@ Pointset_Powerset<PSET>
     throw std::invalid_argument(s.str());
   }
 
-  // Omega reduction is required.
-  // TODO: check whether it would be more efficient to Omega-reduce x
-  // during the simplification process: when examining *si, we check
-  // if it has been made redundant by any of the elements preceding it
-  // (which have been already simplified).
+  // Reduce the original receiver before context enlargement to preserve
+  // the bound on the number of resulting disjuncts.
   x.omega_reduce();
   if (x.is_empty()) {
     return false;

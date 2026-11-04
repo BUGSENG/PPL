@@ -124,8 +124,55 @@ bool interrupted_context_simplification() {
     && exercise<Octagonal_Shape<mpq_class>>() && exercise<C_Polyhedron>()
     && exercise<NNC_Polyhedron>();
 }
+
+template <typename S>
+bool original_reduced_cardinality() {
+  using Cover = Pointset_Powerset<S>;
+  const Variable axis(0);
+  S weak(1), strong(1), context_piece(1);
+  weak.add_constraint(axis >= 0);
+  weak.add_constraint(axis <= 1);
+  strong.add_constraint(axis >= 0);
+  strong.add_constraint(axis <= 2);
+  context_piece.add_constraint(axis >= 0);
+  context_piece.add_constraint(2 * axis <= 3);
+  const Cover context(context_piece);
+  for (bool reverse : {false, true}) {
+    Cover value(1, EMPTY);
+    value.add_disjunct(reverse ? strong : weak);
+    value.add_disjunct(reverse ? weak : strong);
+    Cover reduced_original(value);
+    reduced_original.omega_reduce();
+    const auto bound = reduced_original.size();
+    Cover expected(value);
+    expected.intersection_assign(context);
+    if (bound != 1 || !value.simplify_using_context_assign(context)) {
+      return false;
+    }
+    // Inspect the raw size before any query that might reduce the result.
+    if (value.size() > bound) {
+      return false;
+    }
+    Cover actual(value);
+    actual.intersection_assign(context);
+    if (!actual.geometrically_equals(expected)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001412 */
+bool context_simplification_bounds_original_reduced_cardinality() {
+  return original_reduced_cardinality<Rational_Box>()
+    && original_reduced_cardinality<C_Polyhedron>()
+    && original_reduced_cardinality<NNC_Polyhedron>()
+    && original_reduced_cardinality<BD_Shape<mpq_class>>()
+    && original_reduced_cardinality<Octagonal_Shape<mpq_class>>();
+}
 } // namespace
 
 BEGIN_MAIN
 DO_TEST(interrupted_context_simplification);
+DO_TEST(context_simplification_bounds_original_reduced_cardinality);
 END_MAIN
