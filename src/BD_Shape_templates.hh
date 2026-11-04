@@ -411,7 +411,8 @@ BD_Shape<T>::time_elapse_assign(const BD_Shape& y) {
   }
   else {
     using namespace Implementation::Shape_Congruence_Queries;
-    Affine_Hull_Analysis x_analysis, y_analysis;
+    Affine_Hull_Analysis x_analysis;
+    Affine_Hull_Analysis y_analysis;
     if (!compute_feasible_potential(x_analysis)
         || !y.compute_feasible_potential(y_analysis)) {
       set_empty();
@@ -3943,7 +3944,8 @@ BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
         if (is_plus_infinity(bound) || (bound != y.dbm[i][j])) {
           continue;
         }
-        const dimension_type li = leaders[i], lj = leaders[j];
+        const dimension_type li = leaders[i];
+        const dimension_type lj = leaders[j];
         // H79 matches a current constraint's saturation face to a facet
         // or equality of the previous set. Equal zero-cycle classes give
         // an equality; between classes, reduction identifies the facets.
@@ -3970,7 +3972,8 @@ BD_Shape<T>::H79_widening_assign(const BD_Shape& y, unsigned* tp) {
     // Rounded closure and reduction do not supply exact support faces.
     // Embed native bounds losslessly and convert only the final result.
     const bool delayed = (tp != nullptr) && (*tp > 0);
-    BD_Shape<mpq_class> exact(*this), previous(y);
+    BD_Shape<mpq_class> exact(*this);
+    BD_Shape<mpq_class> previous(y);
     exact.H79_widening_assign(previous, tp);
     if (!delayed) {
       BD_Shape result(exact);
@@ -4013,11 +4016,13 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
 
   // Keep the entire intermediate result exact: rounding a native limit
   // before intersecting it with another limit can lose a difference bound.
-  BD_Shape<mpq_class> exact(*this), previous(y);
+  BD_Shape<mpq_class> exact(*this);
+  BD_Shape<mpq_class> previous(y);
   if (exact.is_empty() || previous.is_empty()) {
     return;
   }
-  Constraint_System native_limits, general_limits;
+  Constraint_System native_limits;
+  Constraint_System general_limits;
   {
     // General implication queries share one simplex basis. Native rows use
     // the exact graph directly and never construct a linear program.
@@ -4026,7 +4031,9 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
     PPL_DIRTY_TEMP_COEFFICIENT(numer);
     PPL_DIRTY_TEMP_COEFFICIENT(denom);
     for (const Constraint& c : cs) {
-      dimension_type num_vars = 0, i = 0, j = 0;
+      dimension_type num_vars = 0;
+      dimension_type i = 0;
+      dimension_type j = 0;
       if (BD_Shape_Helpers::extract_bounded_difference(c, num_vars, i, j,
                                                      coefficient)) {
         if (exact.relation_with(c).implies(Poly_Con_Relation::is_included())) {

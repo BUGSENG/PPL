@@ -774,7 +774,8 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
       ? sign(right.coefficient(Variable(right_w_id))) : 0;
     if (((left_t == 0) || (left_sign != 0))
         && ((right_t == 0) || (right_sign != 0))) {
-      dimension_type i, j;
+      dimension_type i;
+      dimension_type j;
       const bool double_bound = (left_t == 0) || (right_t == 0);
       if (left_t == 0) {
         i = (2*right_w_id) + (right_sign < 0);

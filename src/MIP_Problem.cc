@@ -1226,10 +1226,12 @@ namespace {
 // Fifteen leading bits per factor keep the squared product within uint64_t;
 // a separate power-of-two scale preserves arbitrarily large coefficients.
 struct Pricing_Bounds {
-  std::uint64_t lower, upper;
+  std::uint64_t lower;
+  std::uint64_t upper;
 };
 struct Pricing_Leading {
-  std::uint64_t lower, upper;
+  std::uint64_t lower;
+  std::uint64_t upper;
   mp_bitcnt_t shift;
 };
 /*! \brief Bounds an integer magnitude by a scaled leading-bit interval.
@@ -1255,7 +1257,8 @@ pricing_leading(const mpz_class& value, mpz_class& scratch) {
 bool
 pricing_add_square(Pricing_Bounds& result, const Pricing_Leading& a,
                    const Pricing_Leading& b, mp_bitcnt_t scale) {
-  std::uint64_t lo = a.lower * b.lower, hi = a.upper * b.upper;
+  std::uint64_t lo = a.lower * b.lower;
+  std::uint64_t hi = a.upper * b.upper;
   lo *= lo;
   hi *= hi;
   const auto shift = 2 * (a.shift + b.shift);
@@ -1301,8 +1304,8 @@ pricing_compare(const mpz_class& x, mp_bitcnt_t sx, const mpz_class& y,
   if (x == 0 || y == 0) {
     return mpz_cmp(x.get_mpz_t(), y.get_mpz_t());
   }
-  const auto bx = mpz_sizeinbase(x.get_mpz_t(), 2) + sx,
-             by = mpz_sizeinbase(y.get_mpz_t(), 2) + sy;
+  const auto bx = mpz_sizeinbase(x.get_mpz_t(), 2) + sx;
+  const auto by = mpz_sizeinbase(y.get_mpz_t(), 2) + sy;
   if (bx != by) {
     return bx > by ? 1 : -1;
   }
