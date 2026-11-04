@@ -693,9 +693,17 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   if constexpr ((std::is_same_v<Specialization, Rectilinear_Distance_Specialization<Temp>>)
                 || (std::is_same_v<Specialization, Euclidean_Distance_Specialization<Temp>>)
                 || (std::is_same_v<Specialization, L_Infinity_Distance_Specialization<Temp>>)) {
-    if ((x_space_dim >= 64) && (x.representation() == SPARSE)
+    // Use the sparse path for sufficiently large, sparsely populated vectors.
+    // These are performance-policy thresholds for selecting that algorithm.
+    //! First dimension considered by the sparse-distance heuristic.
+    constexpr dimension_type minimum_sparse_distance_dimension = 64;
+    //! Denominator limiting the permitted nonzero coordinate fraction.
+    constexpr dimension_type sparse_distance_density_denominator = 8;
+    if ((x_space_dim >= minimum_sparse_distance_dimension)
+        && (x.representation() == SPARSE)
         && (y.representation() == SPARSE)) {
-      const dimension_type maximum_nonzero = x_space_dim / 8;
+      const dimension_type maximum_nonzero
+        = x_space_dim / sparse_distance_density_denominator;
       if ((x.expression().num_zeroes(1, x_space_dim + 1)
              >= (x_space_dim - maximum_nonzero))
           && (y.expression().num_zeroes(1, x_space_dim + 1)

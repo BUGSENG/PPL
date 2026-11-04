@@ -449,8 +449,10 @@ Box<ITV>::Box(const Polyhedron& ph, const Complexity_Class complexity)
     const dimension_type limit = std::numeric_limits<dimension_type>::max();
     const dimension_type endpoint_budget
       = (space_dim <= (limit / 2)) ? (2 * space_dim) : limit;
+    //! Floor for the polynomial box-propagation pass budget.
+    constexpr dimension_type minimum_propagation_passes = 20;
     const dimension_type max_iterations
-      = std::max(dimension_type(20), endpoint_budget);
+      = std::max(minimum_propagation_passes, endpoint_budget);
     propagate_constraints_no_check(cs, max_iterations);
   }
   else if (complexity == SIMPLEX_COMPLEXITY) {

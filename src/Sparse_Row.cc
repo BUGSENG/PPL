@@ -466,7 +466,13 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
   // This condition is arbitrary. Changing it affects performance but not
   // correctness. The values have been tuned using some ppl_lpsol benchmarks
   // on 2 October 2010.
-  if ((counter == 0) || (counter < ((7 * size()) / 64))) {
+  //! Numerator of the benchmark-derived direct-insertion threshold.
+  constexpr dimension_type direct_insertion_ratio_numerator = 7;
+  //! Denominator of the direct-insertion threshold.
+  constexpr dimension_type direct_insertion_ratio_denominator = 64;
+  if ((counter == 0)
+      || (counter < ((direct_insertion_ratio_numerator * size())
+                    / direct_insertion_ratio_denominator))) {
     // Few insertions needed, do them directly.
     iterator i = begin();
     // This is a const reference to an internal iterator, that is kept valid.

@@ -295,9 +295,13 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
   typename OR_Matrix<N>::row_iterator mat_begin = matrix.row_begin();
 
   PPL_DIRTY_TEMP(N, tmp);
+  // Amortize the sparse coefficient cache only for sufficiently large spaces.
+  //! First dimension using the sparse coefficient-pointer cache.
+  constexpr dimension_type minimum_coefficient_cache_dimension = 64;
   const bool cache_coefficients
     = std::is_lvalue_reference_v<Coefficient_traits::const_reference>
-      && space_dim >= 64 && gs.representation() == SPARSE;
+      && space_dim >= minimum_coefficient_cache_dimension
+      && gs.representation() == SPARSE;
   std::unique_ptr<const Coefficient*[]> coefficients;
   bool mat_initialized = false;
   bool point_seen = false;

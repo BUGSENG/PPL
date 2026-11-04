@@ -1234,7 +1234,7 @@ public:
                    Bounded_Integer_Type_Representation r,
                    Bounded_Integer_Type_Overflow o,
                    const Constraint_System* cs_p = nullptr,
-                   unsigned complexity_threshold = 16,
+                   unsigned complexity_threshold = default_wrap_complexity_threshold,
                    bool wrap_individually = true);
 
   /*! \brief Repeatedly merges pairs whose base test certifies exact union.
