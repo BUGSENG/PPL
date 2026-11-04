@@ -782,6 +782,8 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                             Temp& tmp0,
                             Temp& tmp1,
                             Temp& tmp2) {
+  // Sum absolute entry differences through the shared matrix traversal,
+  // using its directed rounding and caller-provided scratch.
   return
     l_m_distance_assign<Rectilinear_Distance_Specialization<Temp> >(r, x, y,
                                                                     dir,
@@ -805,6 +807,8 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                           Temp& tmp0,
                           Temp& tmp1,
                           Temp& tmp2) {
+  // Select squared-difference accumulation and a final square root in the
+  // shared traversal, using directed rounding and caller-provided scratch.
   return
     l_m_distance_assign<Euclidean_Distance_Specialization<Temp> >(r, x, y,
                                                                   dir,
@@ -828,6 +832,8 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                            Temp& tmp0,
                            Temp& tmp1,
                            Temp& tmp2) {
+  // Select the largest absolute entry difference in the shared traversal,
+  // using its directed rounding and caller-provided scratch.
   return
     l_m_distance_assign<L_Infinity_Distance_Specialization<Temp> >(r, x, y,
                                                                    dir,
