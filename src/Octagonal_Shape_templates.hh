@@ -11192,7 +11192,7 @@ Octagonal_Shape<T>::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> space_dim)) {
+  if (!(s >> space_dim) || (space_dim > max_space_dimension())) {
     return false;
   }
 
