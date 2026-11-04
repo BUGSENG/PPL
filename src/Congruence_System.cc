@@ -29,6 +29,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Scalar_Products_defs.hh"
 #include "Scalar_Products_inlines.hh"
 #include "assertions.hh"
+#include <gmpxx.h>
+#include <type_traits>
 #include <string>
 #include <vector>
 #include <iostream>
@@ -178,6 +180,7 @@ PPL::Congruence_System::insert(const Congruence_System& y) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001656 */
 void
 PPL::Congruence_System::normalize_moduli() {
   const Congruence_System& cgs = *this;
@@ -201,6 +204,11 @@ PPL::Congruence_System::normalize_moduli() {
       --row;
       const Coefficient& modulus = cgs[row].modulus();
       if (modulus > 0) {
+        if constexpr (std::is_same_v<Coefficient, mpz_class>) {
+          if (modulus == lcm) {
+            continue;
+          }
+        }
         lcm_assign(lcm, lcm, modulus);
       }
     }

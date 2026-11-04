@@ -424,8 +424,7 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dimension_kinds) {
   PPL_ASSERT(cgs.space_dimension() != 0);
   // Changes here may also be required in the generator version above.
 
-  // TODO: Consider normalizing the moduli only when congruences are
-  //       added to con_sys.
+  // Normalize together to avoid rescaling earlier rows after each insertion.
   cgs.normalize_moduli();
 
   // NOTE: add one for the inhomogeneous term (but not the modulus).

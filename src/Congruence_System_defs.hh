@@ -601,6 +601,8 @@ private:
     modulus by the same positive ratio, preserving its relation. Empty
     systems and equality-only systems are unchanged. All LCM, ratio and
     scaling intermediates must be representable.
+
+    @satisfies PPL-SPEC-001656
   */
   void normalize_moduli();
 

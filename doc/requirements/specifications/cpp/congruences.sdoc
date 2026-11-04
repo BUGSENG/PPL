@@ -1304,3 +1304,69 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001656
+TITLE: Common-modulus normalization of congruence systems
+STATUS: DRAFT
+COMPONENT: GEOMETRIC_DESCRIPTORS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a valid congruence system with positive moduli :math:`m_1,\ldots,m_k`,
+``normalize_moduli()`` shall set every proper row's modulus to
+:math:`L=\operatorname{lcm}(m_1,\ldots,m_k)` and multiply its affine expression
+by :math:`L/m_i`. It shall preserve row order, row count, ambient dimension,
+storage representation and the relation denoted by every row. Modulus-zero
+equalities shall remain unchanged. Empty and equality-only systems shall
+remain unchanged.
+
+Every evaluated LCM, ratio and coefficient-scaling intermediate shall be
+representable in the configured coefficient profile. Initialization, lifetime,
+synchronization and failure guarantees shall follow [LINK: PPL-SPEC-000141].
+<<<
+INTERFACE: >>>
+Internal member of ``Parma_Polyhedra_Library::Congruence_System``:
+
+.. code-block:: cpp
+
+   void normalize_moduli();
+<<<
+RATIONALE: >>>
+Multiplying the expression and modulus by the same positive factor preserves
+their integral-quotient relation. A common positive modulus supports joint
+system transformations without changing the represented grid.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise public grid construction and normalization with empty systems,
+equalities, equal and unequal positive moduli, mixed row orders and both
+storage representations. Compare independent coordinate-period generator
+models and preserve copied sources. Include large GMP moduli and bounded
+profiles within representability limits. Inspect the exact row-scaling loop
+for order, count and representation preservation.
+<<<
+SOURCE: >>>
+``src/Congruence_System_defs.hh``; ``src/Congruence_System.cc``;
+``tests/gridvaluesspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000014
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000041
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

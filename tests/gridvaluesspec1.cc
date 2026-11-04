@@ -551,6 +551,110 @@ recycled_equalities_handle_nnc_storage_and_free_dimensions() {
   }
   return true;
 }
+
+/*! @verifies PPL-SPEC-001656
+ * @verifies PPL-SPEC-001245 */
+bool
+common_modulus_normalization_preserves_grids() {
+  const Variable x(0), y(1), z(2);
+  for (auto representation : {DENSE, SPARSE}) {
+    for (unsigned pattern = 0; pattern != 8; ++pattern) {
+      Congruence_System rows(3, representation);
+      unsigned periods[3] = {1, 1, 1};
+      bool constrained[3] = {false, false, false};
+      bool equality[3] = {false, false, false};
+      for (unsigned i = 0; i != (pattern == 0 ? 0 : 8); ++i) {
+        const unsigned coordinate = i % 3;
+        const unsigned modulus = pattern == 1 ? 0 : pattern == 2 ? 6
+          : pattern == 3 ? (i % 2 ? 3 : 6)
+          : pattern == 4 ? (i % 2 ? 2 : 3)
+          : pattern == 5 ? (i == 0 || i == 7 ? 0 : 6)
+          : pattern == 6 ? (i == 3 ? 0 : 1) : (i % 2 ? 5 : 6);
+        rows.insert(Congruence((Variable(coordinate) %= 0) / modulus,
+                               representation));
+        constrained[coordinate] = true;
+        if (modulus == 0) {
+          equality[coordinate] = true;
+        }
+        else {
+          // Compute the small independent period by divisibility, not
+          // through the library's LCM or normalization helpers.
+          const unsigned previous = periods[coordinate];
+          while (periods[coordinate] % modulus != 0) {
+            periods[coordinate] += previous;
+          }
+        }
+      }
+      std::ostringstream before;
+      rows.ascii_dump(before);
+      Grid_Generator_System generators(3);
+      generators.insert(grid_point());
+      for (unsigned i = 0; i != 3; ++i) {
+        if (!constrained[i]) {
+          generators.insert(grid_line(Variable(i)));
+        }
+        else if (!equality[i]) {
+          generators.insert(parameter(periods[i] * Variable(i)));
+        }
+      }
+      const Grid expected(generators);
+      for (bool recycle : {false, true}) {
+        Congruence_System donor(rows);
+        Grid value = recycle ? Grid(donor, Recycle_Input()) : Grid(donor);
+        std::ostringstream after;
+        rows.ascii_dump(after);
+        if (!value.OK() || value.space_dimension() != 3 || value != expected
+            || after.str() != before.str()) {
+          return false;
+        }
+        // Re-enter normalization through the dual-description machinery.
+        value.add_congruence((x %= 0) / 1);
+        if (constrained[0] && value != expected) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001656
+ * @verifies PPL-SPEC-001245 */
+bool
+large_common_moduli_preserve_periods() {
+#ifdef PPL_GMP_INTEGERS
+  const Variable x(0), y(1), z(2);
+  for (auto representation : {DENSE, SPARSE}) {
+    for (unsigned bits : {512U, 2048U, 8192U}) {
+      const mpz_class base = (mpz_class(1) << bits) + 17;
+      for (bool mixed : {false, true}) {
+        Congruence_System rows(3, representation);
+        for (unsigned i = 0; i != 8; ++i) {
+          rows.insert(Congruence((x %= 0) / (mixed && i % 2 ? 3 * base : base),
+                                 representation));
+        }
+        Grid_Generator_System generators(3);
+        generators.insert(grid_point());
+        generators.insert(parameter((mixed ? 3 * base : base) * x));
+        generators.insert(grid_line(y));
+        generators.insert(grid_line(z));
+        const Grid expected(generators);
+        std::ostringstream before;
+        rows.ascii_dump(before);
+        Grid value(rows);
+        (void)value.minimized_congruences();
+        std::ostringstream after;
+        rows.ascii_dump(after);
+        if (!value.OK() || value != expected || after.str() != before.str()) {
+          return false;
+        }
+      }
+    }
+  }
+#endif
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -564,4 +668,6 @@ DO_TEST(independent_ownership_and_exchange);
 DO_TEST(reloaded_dual_descriptions);
 DO_TEST(descriptor_edge_cases);
 DO_TEST(recycled_equalities_handle_nnc_storage_and_free_dimensions);
+DO_TEST(common_modulus_normalization_preserves_grids);
+DO_TEST(large_common_moduli_preserve_periods);
 END_MAIN

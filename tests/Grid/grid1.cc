@@ -847,7 +847,11 @@ BEGIN_MAIN
   DO_TEST(construct_one_dimensional_universe_grid);
   DO_TEST(construct_high_dimensional_universe_grid);
   DO_TEST(construct_zero_dimensional_universe_grid);
+#ifndef PPL_NATIVE_INTEGERS
+  // The oracle exceeds bounded widths; unchecked arithmetic does not
+  // promise the overflow exception required by DO_TEST_F64.
   DO_TEST_F64(large_rational_point_coordinates_generate_exact_congruences);
+#endif
   DO_TEST_F32(large_line_coefficients_generate_exact_affine_constraints);
   DO_TEST_F8(rational_parameter_lattice_matches_redundant_periods);
   DO_TEST_F8(rational_parameter_lattice_matches_simplified_periods);
