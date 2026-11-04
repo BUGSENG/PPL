@@ -1,0 +1,56 @@
+[DOCUMENT]
+TITLE: C++ command-line output pathname support
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001657
+TITLE: Native output pathname construction for polyhedral conversion
+STATUS: DRAFT
+COMPONENT: COMMAND_LINE_TOOLS
+APPLICABILITY: IF_CPP, THREAD_SAFE_BUILD
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+In the threaded PPL backend of ``ppl_lcdd``, ``build_output_name`` shall
+accept a non-null null-terminated input pathname and an optional
+null-terminated output-directory pathname. It shall return the native input
+basename followed by ``.out``, joined to the supplied nonempty directory or
+to ``.`` when that directory is null or empty. An empty basename shall yield
+``.out``. Native path separators and basename rules shall apply; in
+particular, a backslash in a POSIX basename shall be preserved. The inputs
+shall remain unchanged. The function shall not access the filesystem.
+Allocation and native pathname-conversion failures may propagate.
+<<<
+INTERFACE: >>>
+Internal function in ``demos/ppl_lcdd/ppl_lcdd.cc``:
+
+.. code-block:: cpp
+
+   std::string build_output_name(const char* path_out, const char* name_in);
+<<<
+RATIONALE: >>>
+Preserving characters inside a native basename avoids conflating distinct
+basenames when routing threaded conversion output into a directory.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare native basename and join semantics for null, empty and explicit
+directories, trailing separators, empty and long basenames and literal
+backslashes. Through the actual command line, convert distinct POSIX input
+names that previously collided and compare both result files with a known
+conversion, in default and explicit output directories.
+<<<
+SOURCE: >>>
+``demos/ppl_lcdd/ppl_lcdd.cc``;
+``demos/ppl_lcdd/outputnamespec1.cc``;
+``demos/ppl_lcdd/check_named_output``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000219
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000441
+  ROLE: Specifies

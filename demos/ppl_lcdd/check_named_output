@@ -57,6 +57,33 @@ else
   test ! -s "$workdir/multiple explicit stdout"
   cmp "$reference" "$workdir/multiple explicit/named input.ine.out"
   cmp "$reference" "$workdir/multiple explicit/second input.ine.out"
+
+  case $(uname -s) in
+    MINGW*|MSYS*|CYGWIN*) ;;
+    *)
+  # A POSIX backslash belongs to the basename, not to its directory.
+  # Use two distinct inputs that the former separator scan conflated.
+  backslash="$workdir/input files/left\right.ine"
+  plain="$workdir/input files/right.ine"
+  cp "$input" "$backslash"
+  cp "$input" "$plain"
+  long_name=$(printf '%0200d' 0).ine
+  cp "$input" "$workdir/input files/$long_name"
+  mkdir "$workdir/native default" "$workdir/native explicit"
+  cd "$workdir/native default"
+  "$PPL_LCDD" -o '' "$backslash" "$plain" \
+    "$workdir/input files/$long_name" >"$workdir/native stdout"
+  test ! -s "$workdir/native stdout"
+  cmp "$reference" 'left\right.ine.out'
+  cmp "$reference" 'right.ine.out'
+  cmp "$reference" "$long_name.out"
+  "$PPL_LCDD" -o "$workdir/native explicit/" "$backslash" "$plain" \
+    >"$workdir/native explicit stdout"
+  test ! -s "$workdir/native explicit stdout"
+  cmp "$reference" "$workdir/native explicit/left\right.ine.out"
+  cmp "$reference" "$workdir/native explicit/right.ine.out"
+    ;;
+  esac
 fi
 cmp "$PPL_LCDD_SRCDIR/examples/cube3.ine" "$input"
 cmp "$input" "$second"

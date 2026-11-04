@@ -42,6 +42,8 @@ site: http://bugseng.com/products/ppl/ . */
 #ifdef PPL_THREAD_SAFE
 #define MULTI_THREADED 1
 #include "Thread_Pool_defs.hh"
+#include <filesystem>
+#include <string_view>
 #else // !defined(PPL_THREAD_SAFE)
 #define MULTI_THREADED 0
 #endif // !defined(PPL_THREAD_SAFE)
@@ -1590,22 +1592,39 @@ write_polyhedron(std::ostream& out,
 }
 
 #if MULTI_THREADED
+/*! \brief Builds a native output pathname for a named input.
+
+  Append \c .out to the input basename and join it to \p path_out,
+  using the current directory when the output directory is null or empty.
+  Both strings must be null-terminated; \p name_in must be non-null.
+  Allocation and native pathname-conversion failures may propagate.
+
+  @satisfies PPL-SPEC-001657
+*/
 std::string
 build_output_name(const char* path_out, const char* name_in) {
-  // FIXME: make this platform independent.
-  std::string basename = name_in;
-  const size_t pos = basename.find_last_of("/\\");
-  if (pos != std::string::npos) {
-    basename = basename.substr(pos + 1, basename.length());
+  if constexpr (std::filesystem::path::preferred_separator == '/') {
+    std::string_view basename(name_in);
+    const std::size_t pos = basename.find_last_of('/');
+    if (pos != std::string_view::npos) {
+      basename.remove_prefix(pos + 1);
+    }
+    std::string result = (path_out && *path_out) ? path_out : ".";
+    if (result.back() != '/') {
+      result += '/';
+    }
+    const std::size_t name_position = result.size();
+    result += ".out";
+    result.insert(name_position, basename);
+    return result;
   }
-  basename += ".out";
-  std::string res = path_out ? path_out : "";
-  if (res.empty())
-    res += "./";
-  else if (res.back() != '/')
-    res += '/';
-  res += basename;
-  return res;
+  else {
+    std::filesystem::path basename = std::filesystem::path(name_in).filename();
+    basename += ".out";
+    const std::filesystem::path directory = (path_out && *path_out)
+      ? std::filesystem::path(path_out) : std::filesystem::path(".");
+    return (directory / basename).string();
+  }
 }
 #endif // MULTI_THREADED
 

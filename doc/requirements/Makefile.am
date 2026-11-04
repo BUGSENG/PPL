@@ -71,6 +71,7 @@ specifications/cpp/numerical-helpers.sdoc \
 specifications/cpp/scalar-support.sdoc \
 specifications/cpp/domain-support.sdoc \
 specifications/cpp/congruences.sdoc \
+specifications/cpp/command-line-output.sdoc \
 specifications/cpp/integer-conversions.sdoc \
 specifications/cpp/binary-float-representations.sdoc \
 specifications/cpp/hexadecimal-format-metadata.sdoc \

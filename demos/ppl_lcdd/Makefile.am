@@ -29,9 +29,17 @@ AM_CPPFLAGS = \
 
 bin_PROGRAMS = ppl_lcdd
 
+check_PROGRAMS =
+TESTS = check_named_output check_stdin_output
+
 if THREAD_SAFE
 
 PPL_LCDD_MODE = directory
+
+check_PROGRAMS += outputnamespec1
+TESTS += outputnamespec1
+outputnamespec1_SOURCES = outputnamespec1.cc
+outputnamespec1_LDADD = $(ppl_lcdd_LDADD)
 
 PPL_LCDD_MULTITHREADED_SOURCES = \
 Thread_Pool_defs.hh \
@@ -53,8 +61,6 @@ ppl_lcdd_LDADD = \
 $(top_builddir)/src/libppl.la \
 $(top_builddir)/utils/libppl_utils.a \
 @extra_libraries@
-
-TESTS = check_named_output check_stdin_output
 
 TESTS_ENVIRONMENT = \
 PPL_LCDD="$(abs_builddir)/ppl_lcdd$(EXEEXT)" \
@@ -81,7 +87,7 @@ $(top_builddir)/utils/libppl_utils.a \
 $(POLKA_LIBS) \
 @extra_libraries@
 
-check_PROGRAMS = polka_lcdd_limits
+check_PROGRAMS += polka_lcdd_limits
 polka_lcdd_limits_SOURCES = ppl_lcdd.cc
 polka_lcdd_limits_CPPFLAGS = $(polka_lcdd_CPPFLAGS) -DPPL_POLKA_MAX_ROWS=7
 polka_lcdd_limits_LDADD = $(polka_lcdd_LDADD)
