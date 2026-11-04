@@ -571,26 +571,30 @@ STATEMENT: >>>
 ``cast_linearize()`` shall require a floating-result cast node. For a
 floating argument it shall linearize that argument, propagating refusal.
 When the destination format contains every finite value representable by
-the source format, it shall retain the resulting form without adding cast
-error. Exact constant forms zero and one shall also require no added cast
-error. Otherwise it shall add the destination format's relative and absolute
-error enclosures.
+the source format, it shall retain the resulting form without added cast
+error. A constant enclosure certified by [LINK: PPL-SPEC-001659] shall
+also require no added cast error.
 
 For an integer argument it shall obtain a sound interval through
-``get_integer_expr_value()``, returning false on refusal, and construct a
-constant form. If the analyzer boundary format lacks some finite values
-of the destination format, its existing outward interval enclosure shall
-suffice without a further cast-error term; exact zero and one shall also
-remain unchanged. Other integer casts shall add destination-format relative
-and absolute error enclosures. Value-set comparisons shall use
-``is_less_precise_than()`` rather than a total rank on formats.
+``get_integer_expr_value()``, returning false on refusal. If the destination
+contains every finite value of the analyzer boundary format, it shall close
+any excluded finite endpoints of that interval and retain the resulting
+constant form without a further error term. Equality of formats shall satisfy
+this inclusion condition. Other integer enclosures certified by
+[LINK: PPL-SPEC-001659] shall remain unchanged without an error term.
 
-Where cast error is added, an unbounded input coefficient shall cause
-refusal before its relative-error form is constructed. Unbounded resulting
-coefficients shall return false and bounded coefficients true. Common
-numerical and entry-value rules
-shall follow [LINK: PPL-SPEC-000991]; unsupported selected error helpers
-may report their documented exceptions.
+Value-set inclusion shall use ``is_less_precise_than()``: the destination
+contains the analyzer exactly when
+``!is_less_precise_than(destination, analyzer)``. The converse difference
+predicate shall not establish inclusion for incomparable formats.
+
+In the remaining cases it shall add destination-format relative and absolute
+error enclosures. An unbounded input coefficient shall cause refusal before
+relative error is constructed. Unbounded resulting coefficients shall return
+false and bounded coefficients true. Error-free casts may retain admitted
+unbounded enclosures; success alone shall not certify finite coefficients.
+Common numerical and entry-value rules shall follow [LINK: PPL-SPEC-000991];
+unsupported selected error helpers may report their documented exceptions.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
@@ -605,17 +609,28 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
      Linear_Form<C>& result);
 <<<
 RATIONALE: >>>
-Cast reasoning depends on both modeled representability and the analyzer interval enclosure; metadata identities alone do not form a total precision order.
-
-Only casts that construct rounding error require finite coefficient
-magnitudes; an error-free cast can retain an admitted unbounded enclosure.
+Format value sets form a partial order. Lacking some destination values does
+not establish that every analyzer value belongs to the destination.
+Monotone rounding fixes representable finite enclosure endpoints, but may
+produce a previously excluded endpoint. Closing those endpoints preserves
+soundness of integer conversions. A closed constant enclosure with exact
+finite endpoints already contains every rounded result, even when not every
+interior value is exactly representable.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check widening/narrowing floating casts, exact zero/one, modeled128-bit integers without native128 arithmetic, integer-query refusal, nonrepresentable integer values and native analyzer/destination format relationships using rational rounding oracles.
+Check same-format, widening and narrowing casts, zero/one and other exact
+constants, padded zero dimensions and genuine symbolic forms. Compare integer
+and floating casts with independent exact-rational destination lattices.
+Include signed modeled128-bit integers without native128 arithmetic, oracle
+refusal/recovery, input/output store aliases and unsupported selected error
+helpers.
 
-Distinguish unbounded input refusal in an error-adding cast from an error-free
-widening cast that retains the same enclosure. Include integer oracle input
-and bounded successful recovery.
+Check binary32 analyzer enclosures of integers converted to IBM single,
+including an enclosure containing no destination value. Check integer casts
+whose open native endpoints can become rounded results, both for equal and
+wider destinations. Distinguish certified constant rays and universe from
+unbounded enclosures requiring an error term. Check open finite endpoints
+and nonrepresentable finite endpoints against directed rounding neighbors.
 <<<
 BIBLIOGRAPHY: >>>
 Mine04 | Section 5, floating-point cast linearization rule (PDF page index 6, zero-based).
@@ -625,6 +640,7 @@ SOURCE: >>>
 ``src/Float_inlines.hh``; ``src/Float_templates.hh``;
 ``tests/expressionlinearizationspec1.cc``; ``tests/expressionprotocolfixture.hh``;
 ``tests/Concrete_Expression/linearize.cc``;
+``tests/Concrete_Expression/castcontracts1.cc``;
 ``tests/Concrete_Expression/floatingcontracts1.cc``;
 ``tests/Concrete_Expression/ibmroundoff1.cc``; ``tests/expressionpublic1.cc``.
 <<<
@@ -715,6 +731,134 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001658
+TITLE: Native value membership in modeled floating formats
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a configured supported native binary floating type ``Boundary`` and one
+of the seven modeled ``Floating_Point_Format`` values,
+``cast_value_is_exact()`` shall return true exactly when the native value
+is finite and exactly representable in that modeled format. Both signs of
+zero shall be representable. Nonfinite native values shall return false.
+
+Binary format membership shall include normal and subnormal values within
+the finite range of binary16, binary32, binary64, binary128 and x87 extended.
+IBM single and double membership shall use their normalized radix-16 value
+sets, including zero, their finite exponent ranges and their respective
+significand precisions. Membership shall be symmetric under sign reversal.
+The checker shall require no dynamic storage and shall preserve the active
+rounding direction.
+<<<
+INTERFACE: >>>
+Header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library::Implementation``.
+
+.. code-block:: cpp
+
+   template <typename Boundary>
+   bool cast_value_is_exact(Boundary value, Floating_Point_Format format);
+<<<
+RATIONALE: >>>
+Exact destination-value membership permits an enclosure endpoint to be a
+fixed point of rounding. Classification through exact native scaling avoids
+rounding through the very destination format being examined.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare classifications with independent integer/rational lattice tests
+for every format. Include signed zero, both signs, subnormal and normal
+boundaries, exponent boundaries, exact and inexact significands, finite
+extremes, infinities and NaN. Exercise native precision both below and above
+the destination precision, including cases requiring no significand scaling.
+Check preservation of the active rounding direction.
+<<<
+SOURCE: >>>
+``src/linearize.hh``; ``tests/Concrete_Expression/castcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001659
+TITLE: Constant affine enclosures closed under destination rounding
+STATUS: DRAFT
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a linear form over admitted real intervals with a configured supported
+native floating boundary type and a known modeled destination format,
+``cast_interval_is_rounding_closed()`` shall return true exactly when all
+homogeneous coefficients are zero and the constant interval is nonempty,
+topologically closed, and has exactly representable finite endpoints as
+defined by [LINK: PPL-SPEC-001658]. Infinite abstract bounds shall impose no
+additional representability condition. Retained zero dimensions shall not
+prevent certification.
+
+A true result shall certify that rounding any admitted finite concrete value
+from the enclosure to a finite destination value remains in that enclosure.
+It shall not claim that every interior real value is exactly representable.
+False shall provide no such certificate. The checker shall preserve the
+represented form, its space dimension and the active rounding direction,
+and shall require no dynamic storage.
+<<<
+INTERFACE: >>>
+Header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library::Implementation``.
+
+.. code-block:: cpp
+
+   template <typename Interval>
+   bool cast_interval_is_rounding_closed(
+     const Linear_Form<Interval>& form, Floating_Point_Format format);
+<<<
+RATIONALE: >>>
+Monotone rounding fixes exactly representable finite endpoints. Therefore
+rounding maps a closed interval into itself. The same argument applies when
+one or both abstract bounds are infinite. A nonzero homogeneous coefficient
+prevents treating an affine form as a constant enclosure.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check scalar and zero-padded forms, nonzero homogeneous coefficients at
+several coordinates, empty intervals, finite open endpoints, closed bounded
+intervals, both half-lines and universe. Distinguish inexact lower and upper
+endpoints and singleton endpoints. Exercise certification through public
+integer and floating cast calls as well as directly. Check preserved values,
+dimensions and rounding direction.
+<<<
+SOURCE: >>>
+``src/linearize.hh``; ``tests/Concrete_Expression/castcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000082
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000442

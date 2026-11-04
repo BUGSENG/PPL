@@ -27,6 +27,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Linear_Form_defs.hh"
 #include "Box_defs.hh"
 #include <map>
+#include <cmath>
+#include <algorithm>
+#include <type_traits>
+#include <limits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -642,6 +646,122 @@ div_linearize(const Binary_Operator<Target>& bop_expr,
   return !result.overflows();
 }
 
+namespace Implementation {
+
+//! Whether a finite native value belongs to the modeled format's value set.
+/*! @satisfies PPL-SPEC-001658
+  \tparam Boundary A configured supported native binary floating type.
+  \param value The native value to classify; nonfinite values are rejected.
+  \param format One of the seven modeled floating-point formats.
+
+  Binary formats include subnormals; hexadecimal formats use normalized
+  radix-16 significands. Scaling the native frexp significand tests the
+  appropriate integer lattice without converting to the target format.
+*/
+template <typename Boundary>
+bool cast_value_is_exact(Boundary value, Floating_Point_Format format) {
+  if (!std::isfinite(value)) return false;
+  if (value == 0) return true;
+  int precision;
+  int minimum_exponent;
+  int maximum_exponent;
+  bool hexadecimal = false;
+  switch (format) {
+  case IEEE754_HALF:
+    precision = static_cast<int>(float_ieee754_half::MANTISSA_BITS) + 1;
+    minimum_exponent = 1 - float_ieee754_half::EXPONENT_BIAS
+      - static_cast<int>(float_ieee754_half::MANTISSA_BITS);
+    maximum_exponent = float_ieee754_half::EXPONENT_BIAS + 1;
+    break;
+  case IEEE754_SINGLE:
+    precision = static_cast<int>(float_ieee754_single::MANTISSA_BITS) + 1;
+    minimum_exponent = 1 - float_ieee754_single::EXPONENT_BIAS
+      - static_cast<int>(float_ieee754_single::MANTISSA_BITS);
+    maximum_exponent = float_ieee754_single::EXPONENT_BIAS + 1;
+    break;
+  case IEEE754_DOUBLE:
+    precision = static_cast<int>(float_ieee754_double::MANTISSA_BITS) + 1;
+    minimum_exponent = 1 - float_ieee754_double::EXPONENT_BIAS
+      - static_cast<int>(float_ieee754_double::MANTISSA_BITS);
+    maximum_exponent = float_ieee754_double::EXPONENT_BIAS + 1;
+    break;
+  case IEEE754_QUAD:
+    precision = static_cast<int>(float_ieee754_quad::MANTISSA_BITS) + 1;
+    minimum_exponent = 1 - float_ieee754_quad::EXPONENT_BIAS
+      - static_cast<int>(float_ieee754_quad::MANTISSA_BITS);
+    maximum_exponent = float_ieee754_quad::EXPONENT_BIAS + 1;
+    break;
+  case INTEL_DOUBLE_EXTENDED:
+    precision = static_cast<int>(float_intel_double_extended::MANTISSA_BITS) + 1;
+    minimum_exponent = 1 - float_intel_double_extended::EXPONENT_BIAS
+      - static_cast<int>(float_intel_double_extended::MANTISSA_BITS);
+    maximum_exponent = float_intel_double_extended::EXPONENT_BIAS + 1;
+    break;
+  case IBM_SINGLE:
+    precision = static_cast<int>(float_ibm_single::MANTISSA_BITS);
+    minimum_exponent = -4 * (float_ibm_single::EXPONENT_BIAS + 1);
+    maximum_exponent = 4 * (float_ibm_single::EXPONENT_BIAS - 1);
+    hexadecimal = true;
+    break;
+  case IBM_DOUBLE:
+    precision = static_cast<int>(float_ibm_double::MANTISSA_BITS);
+    minimum_exponent = -4 * (float_ibm_double::EXPONENT_BIAS + 1);
+    maximum_exponent = 4 * (float_ibm_double::EXPONENT_BIAS - 1);
+    hexadecimal = true;
+    break;
+  default:
+    return false;
+  }
+  int exponent;
+  const Boundary fraction = std::frexp(value, &exponent);
+  if (exponent <= minimum_exponent || exponent > maximum_exponent) {
+    return false;
+  }
+  const int shift = hexadecimal
+    ? precision + exponent - 4 * (exponent >= 0
+                                  ? (exponent + 3) / 4 : exponent / 4)
+    : std::min(precision, exponent - minimum_exponent);
+  // A native significand already has at most this many binary digits.
+  // Avoid unnecessary scaling, including overflow on a binary16 analyzer.
+  if (shift >= std::numeric_limits<Boundary>::digits) {
+    return true;
+  }
+  const Boundary scaled = std::ldexp(fraction, shift);
+  return scaled == std::trunc(scaled);
+}
+
+//! Certifies a constant closed enclosure as closed under rounding.
+/*! @satisfies PPL-SPEC-001659
+  \param form The affine enclosure whose represented value is preserved.
+  \param format One of the seven modeled floating-point formats.
+
+  The homogeneous coefficients must vanish and every finite endpoint must
+  be an exact target value. Infinite bounds impose no additional restriction.
+  Monotonicity of rounding then preserves the enclosure. Padded zero
+  dimensions are allowed. False is inconclusive.
+*/
+template <typename Interval>
+bool cast_interval_is_rounding_closed(const Linear_Form<Interval>& form,
+                                      Floating_Point_Format format) {
+  const Interval& constant = form.inhomogeneous_term();
+  if (constant.is_empty() || !constant.is_topologically_closed()) {
+    return false;
+  }
+  for (dimension_type i = form.space_dimension(); i-- > 0; ) {
+    if (form.coefficient(Variable(i)) != 0) return false;
+  }
+  using Boundary = typename Interval::boundary_type;
+  if constexpr (std::is_floating_point_v<Boundary>) {
+    return (constant.lower_is_boundary_infinity()
+            || cast_value_is_exact(constant.lower(), format))
+      && (constant.upper_is_boundary_infinity() || constant.is_singleton()
+          || cast_value_is_exact(constant.upper(), format));
+  }
+  return false;
+}
+
+} // namespace Implementation
+
 /*! @satisfies PPL-SPEC-000998
   \brief \relates Parma_Polyhedra_Library::Concrete_Expression
   Helper function used by <CODE>linearize</CODE> to linearize a cast
@@ -696,16 +816,8 @@ cast_linearize(const Cast_Operator<Target>& cast_expr,
     }
     if (!is_less_precise_than(analyzed_format,
                               cast_arg->type().floating_point_format())
-        || result == FP_Linear_Form(FP_Interval_Type(0))
-        || result == FP_Linear_Form(FP_Interval_Type(1))) {
-      /*
-        FIXME: find a general way to check if the casted constant
-        is exactly representable in the less precise format.
-      */
-      /*
-        We are casting to a more precise format or casting
-        a definitely safe value: do not add errors.
-      */
+        || Implementation::cast_interval_is_rounding_closed(result, analyzed_format)) {
+      // This enclosure already contains all rounded results.
       return true;
     }
   }
@@ -713,18 +825,17 @@ cast_linearize(const Cast_Operator<Target>& cast_expr,
     FP_Interval_Type expr_value;
     if (!oracle.get_integer_expr_value(*cast_arg, expr_value))
       return false;
+    // Target rounding fixes every finite native endpoint when the target
+    // contains the analyzer's value set. Close excluded endpoints first.
+    const bool contains_analyzer_values = !is_less_precise_than(
+      analyzed_format, Float<analyzer_format>::Binary::floating_point_format);
+    if (contains_analyzer_values) {
+      expr_value.topological_closure_assign();
+    }
     result = FP_Linear_Form(expr_value);
-    if (is_less_precise_than(Float<analyzer_format>::Binary::floating_point_format, analyzed_format)
-        || result == FP_Linear_Form(FP_Interval_Type(0))
-        || result == FP_Linear_Form(FP_Interval_Type(1))) {
-      /*
-        FIXME: find a general way to check if the casted constant
-        is exactly representable in the less precise format.
-      */
-      /*
-        We are casting to a more precise format or casting
-        a definitely safe value: do not add errors.
-      */
+    if (contains_analyzer_values
+        || Implementation::cast_interval_is_rounding_closed(result, analyzed_format)) {
+      // This enclosure already contains all rounded results.
       return true;
     }
   }
