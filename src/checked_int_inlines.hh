@@ -1083,6 +1083,7 @@ PPL_SPECIALIZE_ASSIGN(assign_int_mpq, unsigned long long, mpq_class)
 #error "Only two's complement is supported"
 #endif
 
+// -E> deliberate B.NOMAGICC :NATIVE_INTEGER_WIDTHS These assertions state native widths in bits.
 static_assert(std::numeric_limits<unsigned char>::digits == 8,
               "Unexpected max for unsigned char");
 static_assert(std::numeric_limits<unsigned short>::digits == 16,
@@ -1093,7 +1094,7 @@ static_assert((std::numeric_limits<unsigned long>::digits == 32)
               || (std::numeric_limits<unsigned long>::digits == 64),
               "Unexpected max for unsigned long");
 static_assert(std::numeric_limits<unsigned long long>::digits == 64,
-              "Unexpected max for unsigned long long");
+              "Unexpected max for unsigned long long"); // -E> L:NATIVE_INTEGER_WIDTHS
 
 
 template <typename T>
@@ -1175,9 +1176,10 @@ struct Larger<unsigned short> {
 
 template <>
 struct Larger<signed int> {
+  // -E> deliberate B.NOMAGICC :SIGNED_INT_FAST_PATHS These fast paths require a 64-bit unsigned long.
   static constexpr bool use_for_neg = (std::numeric_limits<unsigned long>::digits == 64);
   static constexpr bool use_for_add = (std::numeric_limits<unsigned long>::digits == 64);
-  static constexpr bool use_for_sub = (std::numeric_limits<unsigned long>::digits == 64);
+  static constexpr bool use_for_sub = (std::numeric_limits<unsigned long>::digits == 64); // -E> L:SIGNED_INT_FAST_PATHS
   static constexpr bool use_for_mul = true;
   typedef int_fast64_t type_for_neg;
   typedef int_fast64_t type_for_add;
@@ -1187,9 +1189,11 @@ struct Larger<signed int> {
 
 template <>
 struct Larger<unsigned int> {
+  // -E> deliberate B.NOMAGICC :UNSIGNED_INT_FAST_PATHS These fast paths require a 64-bit unsigned long.
   static constexpr bool use_for_neg = (std::numeric_limits<unsigned long>::digits == 64);
   static constexpr bool use_for_add = (std::numeric_limits<unsigned long>::digits == 64);
   static constexpr bool use_for_sub = (std::numeric_limits<unsigned long>::digits == 64);
+  // -E> L:UNSIGNED_INT_FAST_PATHS
   static constexpr bool use_for_mul = true;
   typedef int_fast64_t type_for_neg;
   typedef uint_fast64_t type_for_add;
@@ -1202,6 +1206,7 @@ struct Larger<signed long> {
   static constexpr bool use_for_neg = false;
   static constexpr bool use_for_add = false;
   static constexpr bool use_for_sub = false;
+  // -E> deliberate B.NOMAGICC 1 This fast path requires a 32-bit unsigned long.
   static constexpr bool use_for_mul = (std::numeric_limits<unsigned long>::digits == 32);
   typedef int_fast64_t type_for_neg;
   typedef int_fast64_t type_for_add;
@@ -1214,6 +1219,7 @@ struct Larger<unsigned long> {
   static constexpr bool use_for_neg = false;
   static constexpr bool use_for_add = false;
   static constexpr bool use_for_sub = false;
+  // -E> deliberate B.NOMAGICC 1 This fast path requires a 32-bit unsigned long.
   static constexpr bool use_for_mul = (std::numeric_limits<unsigned long>::digits == 32);
   typedef int_fast64_t type_for_neg;
   typedef uint_fast64_t type_for_add;

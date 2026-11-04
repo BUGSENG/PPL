@@ -44,6 +44,7 @@ not_a_dimension() {
 */
 inline int32_t
 hash_code_from_dimension(dimension_type dim) {
+  // -E> deliberate B.NOMAGICC 1 Reserve the sign bit of the 32-bit hash result.
   const dimension_type divisor = 1U << (32 - 1);
   dim = dim % divisor;
   return static_cast<int32_t>(dim);

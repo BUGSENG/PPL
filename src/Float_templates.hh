@@ -328,6 +328,7 @@ select_multiplication_operand(const FP_Interval_Type& first,
     return true;
   }
   typedef typename FP_Interval_Type::boundary_type Boundary;
+  // -E> deliberate B.NOMAGICC 1 The interval is initialized to exactly one half.
   const FP_Interval_Type half(static_cast<Boundary>(0.5));
   const auto half_width = [&half](const FP_Interval_Type& operand) {
     FP_Interval_Type upper(operand.upper());

@@ -46,8 +46,10 @@ namespace Implementation {
 template <unsigned Count, typename N>
 bool
 checked_sum_assign(N& sum, const N* const* addends, Rounding_Dir dir) {
+  // -E> deliberate B.NOMAGICC 1 Count is the documented number of addends.
   static_assert((Count == 2) || (Count == 3), "two or three addends required");
   bool exact = add_assign_r(sum, *addends[0], *addends[1], dir) == V_EQ;
+  // -E> deliberate B.NOMAGICC 1 Three addends require the second addition.
   if constexpr (Count == 3) {
     exact = (add_assign_r(sum, sum, *addends[2], dir) == V_EQ) && exact;
   }
@@ -316,6 +318,7 @@ ascii_load(std::istream& s, T& t) {
         unsigned half_byte_value;
         // Interpret single hex character.
         switch (str[(2*i) + j]) {
+        // -E> deliberate B.NOMAGICC :HEX_DIGITS These cases encode the hexadecimal digit values.
         case '0':
           half_byte_value = 0;
           break;
@@ -369,7 +372,7 @@ ascii_load(std::istream& s, T& t) {
         case 'F':
         case 'f':
           half_byte_value = 15;
-          break;
+          break; // -E> L:HEX_DIGITS
         default:
           return false;
         }

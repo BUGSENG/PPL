@@ -1160,10 +1160,11 @@ bool
 Octagonal_Shape<T>::native_quarter_grid_certificate(
   const std::vector<N>& point) const {
 #if PPL_SUPPORTED_DOUBLE
+  // -E> deliberate B.NOMAGICC :INTERIOR_FLOAT_WIDTH The condition checks binary value-bit precision.
   if constexpr (std::is_floating_point<coefficient_type_base>::value
                 && std::numeric_limits<coefficient_type_base>::is_iec559
                 && std::numeric_limits<coefficient_type_base>::radix == 2
-                && std::numeric_limits<coefficient_type_base>::digits > 64) {
+                && std::numeric_limits<coefficient_type_base>::digits > 64) { // -E> L:INTERIOR_FLOAT_WIDTH
     if constexpr (std::is_same<typename Float<coefficient_type_base>::Binary,
                                float_ieee754_quad>::value
                   && std::is_same<typename Float<double>::Binary,
@@ -1382,10 +1383,11 @@ Octagonal_Shape<T>::native_interior_certificate() const {
     }
   }
 #if PPL_SUPPORTED_DOUBLE
+  // -E> deliberate B.NOMAGICC :CANDIDATE_FLOAT_WIDTH The condition checks binary value-bit precision.
   if constexpr (std::is_floating_point<coefficient_type_base>::value
                 && std::numeric_limits<coefficient_type_base>::is_iec559
                 && std::numeric_limits<coefficient_type_base>::radix == 2
-                && std::numeric_limits<coefficient_type_base>::digits > 64) {
+                && std::numeric_limits<coefficient_type_base>::digits > 64) { // -E> L:CANDIDATE_FLOAT_WIDTH
     if constexpr (std::is_same<typename Float<coefficient_type_base>::Binary,
                                float_ieee754_quad>::value
                   && std::is_same<typename Float<double>::Binary,
@@ -1810,10 +1812,11 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
   for (dimension_type i = 0; (i < (2 * space_dim)) && origin_interior; ++i) {
     for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
       const N& bound = matrix_at(i, j);
+      // -E> deliberate B.NOMAGICC :COMPARISON_WORD_WIDTH The condition checks binary value-bit precision.
       if constexpr (std::is_floating_point<coefficient_type_base>::value
                     && std::numeric_limits<coefficient_type_base>::is_iec559
                     && std::numeric_limits<coefficient_type_base>::digits
-                         <= 64) {
+                         <= 64) { // -E> L:COMPARISON_WORD_WIDTH
         // Primitive IEEE comparison accepts +infinity without invoking
         // Checked_Number's mixed-policy comparison preconditions.
         if (i != j && !(raw_value(bound) > 0)) {
@@ -4994,11 +4997,12 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
         continue;
       }
       const std::size_t index = physical_offsets[i] + j;
+      // -E> deliberate B.NOMAGICC :NATIVE_BOUND_WIDTH The condition checks binary value-bit precision.
       if constexpr (std::is_floating_point<coefficient_type_base>::value
                     && std::numeric_limits<coefficient_type_base>::radix == 2
                     && std::numeric_limits<coefficient_type_base>::digits
          > (static_cast<int>(float_ieee754_double::MANTISSA_BITS) + 1)
-                    && std::numeric_limits<coefficient_type_base>::digits <= 64) {
+                    && std::numeric_limits<coefficient_type_base>::digits <= 64) { // -E> L:NATIVE_BOUND_WIDTH
         // Native floating scalar conversion.
         /*! \brief
           Converts a finite binary floating bound to a signed dyadic
@@ -10559,12 +10563,14 @@ Octagonal_Shape<T>::upper_bound_assign_if_exact(const Octagonal_Shape& y) {
               = (add_assign_r(lhs_copy, lhs, x_i_j, ROUND_UP) == V_EQ)
                 && lhs_exact;
             // Check 5th and 6th conditions using the original addends.
-            if (!Implementation::checked_sum_less<3, 3>
+            // -E> deliberate B.NOMAGICC :SUM_FIVE Both compared sums contain three addends.
+            if (!Implementation::checked_sum_less<3, 3> // -E> L:SUM_FIVE
                 (left_x, right_five, lhs_copy, lhs_x_exact)) {
               continue;
             }
             const N* const right_six[] = {&ub_k_j, &ub_cj_ell, &ub_i_ci};
-            if (!Implementation::checked_sum_less<3, 3>
+            // -E> deliberate B.NOMAGICC :SUM_SIX Both compared sums contain three addends.
+            if (!Implementation::checked_sum_less<3, 3> // -E> L:SUM_SIX
                 (left_x, right_six, lhs_copy, lhs_x_exact)) {
               continue;
             }
@@ -10574,12 +10580,14 @@ Octagonal_Shape<T>::upper_bound_assign_if_exact(const Octagonal_Shape& y) {
               = (add_assign_r(lhs_copy, lhs, y_k_ell, ROUND_UP) == V_EQ)
                 && lhs_exact;
             // Check 7th and 8th conditions using the original addends.
-            if (!Implementation::checked_sum_less<3, 3>
+            // -E> deliberate B.NOMAGICC :SUM_SEVEN Both compared sums contain three addends.
+            if (!Implementation::checked_sum_less<3, 3> // -E> L:SUM_SEVEN
                 (left_y, right_seven, lhs_copy, lhs_y_exact)) {
               continue;
             }
             const N* const right_eight[] = {&ub_k_j, &ub_i_ck, &ub_cell[ell]};
-            if (Implementation::checked_sum_less<3, 3>
+            // -E> deliberate B.NOMAGICC :SUM_EIGHT Both compared sums contain three addends.
+            if (Implementation::checked_sum_less<3, 3> // -E> L:SUM_EIGHT
                 (left_y, right_eight, lhs_copy, lhs_y_exact)) {
               return false;
             }

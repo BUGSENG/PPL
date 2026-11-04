@@ -867,14 +867,16 @@ struct Floating_Point_Error_Parameters {
 // HFP-Exponent-Underflow Exception, and the HLASM normalized value ranges.
 template <>
 struct Floating_Point_Error_Parameters<float_ibm_single> {
+  // -E> deliberate B.NOMAGICC :IBM_SINGLE_EXPONENTS Hexadecimal exponent-model constants.
   static const int ABSOLUTE_EXPONENT = -65;
-  static const int RELATIVE_EXPONENT = -5;
+  static const int RELATIVE_EXPONENT = -5; // -E> L:IBM_SINGLE_EXPONENTS
 };
 
 template <>
 struct Floating_Point_Error_Parameters<float_ibm_double> {
+  // -E> deliberate B.NOMAGICC :IBM_DOUBLE_EXPONENTS Hexadecimal exponent-model constants.
   static const int ABSOLUTE_EXPONENT = -65;
-  static const int RELATIVE_EXPONENT = -13;
+  static const int RELATIVE_EXPONENT = -13; // -E> L:IBM_DOUBLE_EXPONENTS
 };
 
 } // namespace Implementation

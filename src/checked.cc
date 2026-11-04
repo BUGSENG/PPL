@@ -72,6 +72,7 @@ inline int
 get_digit(char c, unsigned int base = decimal_radix) {
   unsigned int n{};
   switch (c) {
+  // -E> deliberate B.NOMAGICC :RADIX_DIGITS These cases give each character its digit value.
   case '0': n = 0; break;
   case '1': n = 1; break;
   case '2': n = 2; break;
@@ -107,7 +108,7 @@ get_digit(char c, unsigned int base = decimal_radix) {
   case 'w': case 'W': n = 32; break;
   case 'x': case 'X': n = 33; break;
   case 'y': case 'Y': n = 34; break;
-  case 'z': case 'Z': n = 35; break;
+  case 'z': case 'Z': n = 35; break; // -E> L:RADIX_DIGITS
   default:
     return -1;
   }

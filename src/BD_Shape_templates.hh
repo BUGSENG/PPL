@@ -3021,8 +3021,9 @@ BD_Shape<T>::BHZ09_upper_bound_assign_if_exact(const BD_Shape& y) {
                 const N& ub_i_ell = (i == ell) ? temp_zero : ub_i[ell];
                 const N* const left[] = {&x_i_j, &y_k_ell, &temp_one};
                 const N* const right[] = {&ub_i_ell, &ub_k_j};
+                // -E> deliberate B.NOMAGICC :BD_SUM_ARITIES The template arguments count the addends.
                 if (Implementation
-                    ::checked_sum_less<integer_upper_bound ? 3 : 2, 2>
+                    ::checked_sum_less<integer_upper_bound ? 3 : 2, 2> // -E> L:BD_SUM_ARITIES
                       (left, right)) {
                   return false;
                 }
@@ -8046,13 +8047,14 @@ BD_Shape<T>::compute_rounded_redundancy(
   };
   // Binary native bounds admit a common exact dyadic scale. Certify a
   // small enough range before changing any cross-component mask bit.
+  // -E> deliberate B.NOMAGICC :NATIVE_SIGNED_WIDTH Signed integer bounds must have fewer than 64 value bits.
   if constexpr ((std::is_floating_point<coefficient_type_base>::value
                  && std::numeric_limits<coefficient_type_base>::radix == 2)
                 || (std::numeric_limits<coefficient_type_base>::is_integer
                     && std::numeric_limits<coefficient_type_base>::is_bounded
                     && std::numeric_limits<coefficient_type_base>::is_signed
                     && std::numeric_limits<coefficient_type_base>::digits
-                         < 64)) {
+                         < 64)) { // -E> L:NATIVE_SIGNED_WIDTH
     /*! \brief
       Tries an exact common dyadic scale with certified int64 range.
 

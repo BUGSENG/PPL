@@ -309,17 +309,21 @@ inline void
 float_ieee754_double::build(const bool negative,
                             mpz_t mantissa, const int exponent) {
   unsigned long m{};
+  // -E> deliberate B.NOMAGICC 1 Test the native unsigned-long word width in bits.
   if constexpr (std::numeric_limits<unsigned long>::digits == 32) {
     // Consume the low word before extracting the remaining high fraction.
     lsp = static_cast<uint32_t>(mpz_get_ui(mantissa));
+    // -E> deliberate B.NOMAGICC 1 Consume the 32-bit low word of the mantissa.
     mpz_tdiv_q_2exp(mantissa, mantissa, 32);
     m = mpz_get_ui(mantissa);
   }
   else {
     m = mpz_get_ui(mantissa);
     lsp = static_cast<uint32_t>(m & LSP_MAX);
+    // -E> deliberate B.NOMAGICC 1 Discard the 32-bit low word already stored.
     m = static_cast<unsigned long>(static_cast<uint64_t>(m) >> 32);
   }
+  // -E> deliberate B.NOMAGICC 1 The low mantissa word occupies 32 bits.
   msp = static_cast<uint32_t>(m & ((1UL << (MANTISSA_BITS - 32)) - 1));
   if (negative) {
     msp |= MSP_SGN_MASK;
@@ -328,6 +332,7 @@ float_ieee754_double::build(const bool negative,
   PPL_ASSERT(exponent_repr >= 0
              && static_cast<unsigned int>(exponent_repr)
                 < (1U << EXPONENT_BITS));
+  // -E> deliberate B.NOMAGICC 1 The low mantissa word occupies 32 bits.
   msp |= static_cast<uint32_t>(exponent_repr) << (MANTISSA_BITS - 32);
 }
 
@@ -432,6 +437,7 @@ float_intel_double_extended::set_max(const bool negative) {
 inline void
 float_intel_double_extended::build(const bool negative,
                                    mpz_t mantissa, const int exponent) {
+  // -E> deliberate B.NOMAGICC 1 Test the native unsigned-long word width in bits.
   if constexpr (std::numeric_limits<unsigned long>::digits == 32) {
     // GMP exports no words for zero, so initialize the whole significand.
     lsp = 0;
@@ -549,6 +555,7 @@ float_ieee754_quad::build(const bool negative,
   (void) mpz_export(parts, nullptr, -1, sizeof(parts[0]), 0, std::size_t{0}, mantissa);
   lsp = parts[0];
   msp = parts[1];
+  // -E> deliberate B.NOMAGICC 1 The low mantissa word occupies 64 bits.
   msp &= ((static_cast<uint64_t>(1) << (MANTISSA_BITS - 64)) - 1);
   if (negative) {
     msp |= MSP_SGN_MASK;
@@ -557,6 +564,7 @@ float_ieee754_quad::build(const bool negative,
   PPL_ASSERT(exponent_repr >= 0
              && static_cast<unsigned int>(exponent_repr)
                 < (1U << EXPONENT_BITS));
+  // -E> deliberate B.NOMAGICC 1 The low mantissa word occupies 64 bits.
   msp |= static_cast<uint64_t>(exponent_repr) << (MANTISSA_BITS - 64);
 }
 
