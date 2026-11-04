@@ -2945,6 +2945,12 @@ private:
   void throw_dimension_incompatible(const char* method,
                                     const Generator& g) const;
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Throws std::invalid_argument with the method name and the dimensions
+    of this shape and the named linear expression.
+  */
+#endif
   void throw_dimension_incompatible(const char* method,
                                     const char* le_name,
                                     const Linear_Expression& le) const;

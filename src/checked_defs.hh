@@ -569,6 +569,15 @@ PPL_DECLARE_FUN3_0_1(sub_mul,
 PPL_DECLARE_FUN3_0_1(gcd,
                      Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief
+  Dispatches gcd and Bezout-coefficient assignment to a numeric specialization.
+
+  Select the implementation from all five storage types and their policies.
+  Forward the three destinations, two operands and rounding direction, and
+  return the specialization's Result without conversions or result handling.
+*/
+#endif
 PPL_DECLARE_FUN5_0_1(gcdext,
                      Result, PPL_NONCONST, To1, PPL_NONCONST, To2, PPL_NONCONST, To3,
                      const, From1, const, From2, Rounding_Dir)

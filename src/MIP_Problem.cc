@@ -1232,6 +1232,13 @@ struct Pricing_Leading {
   std::uint64_t lower, upper;
   mp_bitcnt_t shift;
 };
+/*! \brief Bounds an integer magnitude by a scaled leading-bit interval.
+
+    Retain at most fifteen leading bits and keep the discarded binary scale
+    separately. If bits are discarded, enlarge the upper endpoint by one
+    so the interval encloses the original magnitude without constructing a
+    large squared product. Use scratch for the truncated quotient.
+*/
 Pricing_Leading
 pricing_leading(const mpz_class& value, mpz_class& scratch) {
   Pricing_Leading r;
@@ -1464,6 +1471,13 @@ scale_square(double value, std::int64_t shift) {
   return std::ldexp(value, static_cast<int>(2 * shift));
 }
 
+/*! \brief Accumulates a squared coefficient-to-basis ratio for floating pricing.
+
+    The basis magnitude must be nonzero. Keep the sum normalized to a shared
+    binary exponent, rescaling the existing sum when a larger exponent is
+    encountered. Aligned squares below the double range contribute zero;
+    this is the approximate pricing heuristic, not an exact edge norm.
+*/
 void
 add_edge_square(Floating_Edge& edge, const Floating_Magnitude& coefficient,
                 const Floating_Magnitude& basis) {

@@ -2953,8 +2953,20 @@ protected:
   //@{
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 protected:
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Throws std::invalid_argument with the topology-specific class name,
+    method name and supplied reason.
+  */
+#endif
   void throw_invalid_argument(const char* method, const char* reason) const;
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Throws std::invalid_argument identifying this polyhedron and the
+    topology of the named polyhedron.
+  */
+#endif
   void throw_topology_incompatible(const char* method,
                                    const char* ph_name,
                                    const Polyhedron& ph) const;
@@ -2971,6 +2983,12 @@ protected:
                                    const char* gs_name,
                                    const Generator_System& gs) const;
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Throws std::invalid_argument reporting this dimension and the supplied
+    dimension under the other object's name.
+  */
+#endif
   void throw_dimension_incompatible(const char* method,
                                     const char* other_name,
                                     dimension_type other_dim) const;
@@ -3010,9 +3028,21 @@ protected:
   void throw_dimension_incompatible(const char* method,
                                     const char* lf_name,
                                     const Linear_Form<C>& lf) const;
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Throws std::invalid_argument reporting this dimension and the
+    dimension required to include the named variable.
+  */
+#endif
   void throw_dimension_incompatible(const char* method,
                                     const char* var_name,
                                     Variable var) const;
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Throws std::invalid_argument reporting this dimension and the required
+    space dimension.
+  */
+#endif
   void throw_dimension_incompatible(const char* method,
                                     dimension_type required_space_dim) const;
 
@@ -3033,9 +3063,21 @@ protected:
   check_obj_space_dimension_overflow(Object& input, Topology topol,
                                      const char* method, const char* reason);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Throws std::invalid_argument explaining why the named non-point
+    generator cannot initialize an empty polyhedron.
+  */
+#endif
   void throw_invalid_generator(const char* method,
                                const char* g_name) const;
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*! \brief
+    Throws std::invalid_argument explaining why the named nonempty
+    generator system cannot initialize an empty polyhedron without a point.
+  */
+#endif
   void throw_invalid_generators(const char* method,
                                 const char* gs_name) const;
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
