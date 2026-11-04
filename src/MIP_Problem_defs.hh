@@ -801,10 +801,6 @@ private:
   //! The internal state of the MIP problem.
   Status status;
 
-  // TODO: merge `status', `initialized', `pricing' and (maybe) `opt_mode'
-  // into a single bitset status word, so as to save space and allow
-  // for other control parameters.
-
   //! The pricing method in use.
   Control_Parameter_Value pricing;
 
