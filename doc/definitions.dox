@@ -63,8 +63,8 @@ The main features of the library are the following:
 - it is user friendly:
   you write <CODE>x + 2*y + 5*z \<= 7</CODE> when you mean it;
 - it is fully dynamic:
-  available virtual memory is the only limitation to the
-  dimension of anything;
+  dimensions are selected at runtime, within the library limits and
+  available memory;
 - it provides full support for the manipulation of convex polyhedra
   that are not topologically closed;
 - it is written in standard C++: meant to be portable;
