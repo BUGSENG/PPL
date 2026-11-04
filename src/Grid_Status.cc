@@ -80,6 +80,8 @@ get_field(std::istream& s, const char* const keyword, bool& positive) {
   @satisfies PPL-SPEC-001610 */
 void
 PPL::Grid::Status::ascii_dump(std::ostream& s) const {
+  // Write the signed status fields in the fixed order expected by ascii_load;
+  // spacing groups description, pending-row and saturation state.
   s << (test_zero_dim_univ() ? '+' : '-') << zero_dim_univ << ' '
     << (test_empty() ? '+' : '-') << empty << ' '
     << ' '
@@ -103,6 +105,9 @@ PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Grid::Status)
   @satisfies PPL-SPEC-001611 */
 bool
 PPL::Grid::Status::ascii_load(std::istream& s) {
+  // Read signed fields in producer order, rebuilding their dependent status
+  // through the setters. The final checks validate the reconstructed status
+  // and the record's separate zero-dimensional assertion.
   flags = ZERO_DIM_UNIV;
   PPL_UNINITIALIZED(bool, zero_dim_univ_field);
 
@@ -214,6 +219,9 @@ PPL::Grid::Status::ascii_load(std::istream& s) {
   @satisfies PPL-SPEC-001609 */
 bool
 PPL::Grid::Status::OK() const {
+// Check implications between cached status flags without examining grid rows.
+// Minimization requires a current description, and both descriptions cannot
+// simultaneously carry pending rows.
 #ifndef NDEBUG
   using std::endl;
   using std::cerr;

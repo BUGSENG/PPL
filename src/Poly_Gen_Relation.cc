@@ -29,6 +29,8 @@ namespace PPL = Parma_Polyhedra_Library;
 
 void
 PPL::Poly_Gen_Relation::ascii_dump(std::ostream& s) const {
+  // Consume recognized assertions from a local flag copy, inserting conjunction
+  // separators only while more assertions remain; preserve the relation itself.
   flags_t f = flags;
   if (f == NOTHING) {
     s << "NOTHING";

@@ -261,6 +261,8 @@ Grid::minimized_constraints() const {
 /*! @satisfies PPL-SPEC-001244 */
 inline void
 Grid::m_swap(Grid& y) noexcept {
+  // Exchange the complete grid state, including both descriptions and the
+  // metadata that records their dimensions, kinds and validity.
   using std::swap;
   swap(con_sys, y.con_sys);
   swap(gen_sys, y.gen_sys);
@@ -284,6 +286,8 @@ Grid::add_congruence(const Congruence& cg) {
 /*! @satisfies PPL-SPEC-001275 */
 inline void
 Grid::add_congruences(const Congruence_System& cgs) {
+  // Refine by the source congruences, handling empty and zero-dimensional values
+  // before updating the receiver's cached congruence description.
   // Space dimension compatibility check.
   if (space_dim < cgs.space_dimension()) {
     throw_dimension_incompatible("add_congruences(cgs)", "cgs", cgs);

@@ -71,6 +71,8 @@ Generator::set_is_ray_or_point_or_inequality() {
 
 inline void
 Generator::set_topology(const Topology x) {
+  // Change the stored layout and topology tag together; the extra trailing
+  // coordinate in an NNC generator is reserved for epsilon.
   if (topology() == x) {
     return;
   }
@@ -226,6 +228,8 @@ Generator::~Generator() {
 
 inline Generator&
 Generator::operator=(const Generator& g) & {
+  // Construct an independent replacement before exchanging owners, so a failed
+  // copy leaves the assignment target's preceding value intact.
   Generator tmp = g;
   swap(*this, tmp);
 
@@ -249,6 +253,9 @@ Generator::max_space_dimension() {
 
 inline void
 Generator::set_space_dimension_no_ok(const dimension_type space_dim) {
+  // Preserve epsilon as the trailing NNC coordinate while changing the ordinary
+  // dimension. Move it before shrinking storage and after growing storage;
+  // renormalize whenever coefficient removal can change the common factor.
   const dimension_type old_expr_space_dim = expr.space_dimension();
   if (topology() == NECESSARILY_CLOSED) {
     expr.set_space_dimension(space_dim);
@@ -303,6 +310,8 @@ Generator::is_ray() const {
 
 inline Generator::Type
 Generator::type() const {
+  // Decode the line/ray flags before interpreting the NNC epsilon coordinate,
+  // which distinguishes an included point from a closure point.
   if (is_line()) {
     return LINE;
   }
@@ -469,6 +478,8 @@ operator!=(const Generator& x, const Generator& y) {
 
 inline void
 Generator::ascii_dump(std::ostream& s) const {
+  // Export the complete expression before the generator-kind and topology
+  // tags, preserving distinctions such as a point versus its closure point.
 
   expr.ascii_dump(s);
 
@@ -499,6 +510,9 @@ Generator::ascii_dump(std::ostream& s) const {
 
 inline bool
 Generator::ascii_load(std::istream& s) {
+  // Read the raw expression before decoding kind and topology. Reinterpret its
+  // existing epsilon slot without resizing, then reject kind/divisor combinations
+  // that cannot represent a valid generator.
   std::string str;
 
   if (!expr.ascii_load(s)) {
@@ -599,6 +613,8 @@ l_m_distance_assign_impl(Checked_Number<To, Extended_Number_Policy>& r,
                          const Generator& x, const Generator& y,
                          const Rounding_Dir dir, Temp& tmp0,
                          Temp& tmp1, Temp& tmp2) {
+  // Accumulate the selected norm from exact rational coordinates, using directed
+  // rounding for each nonnegative difference and for the final result.
   const dimension_type x_space_dim = x.space_dimension();
   PPL_DIRTY_TEMP(mpq_class, x_coord);
   PPL_DIRTY_TEMP(mpq_class, y_coord);
@@ -608,10 +624,15 @@ l_m_distance_assign_impl(Checked_Number<To, Extended_Number_Policy>& r,
   assign_r(y_div, y.divisor(), ROUND_NOT_NEEDED);
 
   assign_r(tmp0, 0, ROUND_NOT_NEEDED);
+  // Normalize each coordinate by its divisor before taking the absolute
+  // difference; the specialization combines those differences into the norm.
   for (dimension_type i = x_space_dim; i-- > 0; ) {
     if constexpr (Skip_Common_Zero_Runs) {
       Coefficient_traits::const_reference x_coefficient = x.coefficient(Variable(i));
       Coefficient_traits::const_reference y_coefficient = y.coefficient(Variable(i));
+      // The support search returns raw coefficient slots, one above variable
+      // indices. Set the loop counter so its next decrement reaches the next
+      // possibly nonzero variable; the cached zero pair contributes nothing now.
       if ((x_coefficient == 0) && (y_coefficient == 0) && (i != 0)) {
         const dimension_type end = i + 1;
         const dimension_type x_last = x.expression().last_nonzero(1, end);
@@ -633,6 +654,8 @@ l_m_distance_assign_impl(Checked_Number<To, Extended_Number_Policy>& r,
     const Temp* tmp1p;
     const Temp* tmp2p;
 
+    // Round the larger coordinate in the requested direction and the smaller
+    // one oppositely, retaining a bound on their nonnegative difference.
     if (x_coord > y_coord) {
       maybe_assign(tmp1p, tmp1, x_coord, dir);
       maybe_assign(tmp2p, tmp2, y_coord, inverse(dir));
@@ -643,6 +666,8 @@ l_m_distance_assign_impl(Checked_Number<To, Extended_Number_Policy>& r,
     }
     sub_assign_r(tmp1, *tmp1p, *tmp2p, dir);
     if constexpr (Distance_Difference_Needs_Clamp<mpq_class, Temp>::value) {
+      // An outward lower approximation can cross zero during conversion.
+      // Clamping it to zero preserves a lower bound on a nonnegative distance.
       if (round_down(dir) && (sgn(tmp1) < 0)) {
         assign_r(tmp1, 0, ROUND_NOT_NEEDED);
       }
@@ -731,6 +756,8 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                             Temp& tmp0,
                             Temp& tmp1,
                             Temp& tmp2) {
+  // Delegate to the common point-distance traversal with the rectilinear
+  // accumulator, retaining its dimension, topology and rounding checks.
   return l_m_distance_assign<Rectilinear_Distance_Specialization<Temp> >
     (r, x, y, dir, tmp0, tmp1, tmp2);
 }
@@ -744,6 +771,8 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                             const Generator& x,
                             const Generator& y,
                             const Rounding_Dir dir) {
+  // Obtain pooled checked temporaries in the selected accumulator type, then
+  // delegate to the overload that shares dimension and rounding checks.
   typedef Checked_Number<Temp, Extended_Number_Policy> Checked_Temp;
   PPL_DIRTY_TEMP(Checked_Temp, tmp0);
   PPL_DIRTY_TEMP(Checked_Temp, tmp1);
@@ -775,6 +804,8 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                           Temp& tmp0,
                           Temp& tmp1,
                           Temp& tmp2) {
+  // Select the Euclidean norm accumulator while retaining the common
+  // generator-distance traversal, geometry checks and directed rounding.
   return l_m_distance_assign<Euclidean_Distance_Specialization<Temp> >
     (r, x, y, dir, tmp0, tmp1, tmp2);
 }
@@ -788,6 +819,8 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                           const Generator& x,
                           const Generator& y,
                           const Rounding_Dir dir) {
+  // Obtain pooled checked temporaries, then delegate to the Euclidean-distance
+  // overload that accepts reusable accumulator storage.
   typedef Checked_Number<Temp, Extended_Number_Policy> Checked_Temp;
   PPL_DIRTY_TEMP(Checked_Temp, tmp0);
   PPL_DIRTY_TEMP(Checked_Temp, tmp1);
@@ -819,6 +852,8 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                            Temp& tmp0,
                            Temp& tmp1,
                            Temp& tmp2) {
+  // Select the maximum-coordinate norm accumulator while retaining the shared
+  // geometry validation and directed-rounding traversal.
   return l_m_distance_assign<L_Infinity_Distance_Specialization<Temp> >
     (r, x, y, dir, tmp0, tmp1, tmp2);
 }
@@ -832,6 +867,8 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                            const Generator& x,
                            const Generator& y,
                            const Rounding_Dir dir) {
+  // Obtain pooled checked temporaries, then delegate to the maximum-distance
+  // overload that accepts reusable accumulator storage.
   typedef Checked_Number<Temp, Extended_Number_Policy> Checked_Temp;
   PPL_DIRTY_TEMP(Checked_Temp, tmp0);
   PPL_DIRTY_TEMP(Checked_Temp, tmp1);

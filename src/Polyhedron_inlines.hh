@@ -298,6 +298,9 @@ Polyhedron::clear_generators_up_to_date() const {
 
 inline bool
 Polyhedron::process_pending() const {
+  // Integrate the pending description and minimize the polyhedron. Constraint
+  // processing can discover emptiness; adding generators to a nonempty value
+  // cannot make it empty.
   PPL_ASSERT(space_dim > 0 && !marked_empty());
   PPL_ASSERT(has_something_pending());
 
@@ -352,6 +355,8 @@ Polyhedron::minimize(const Linear_Expression& expr,
 
 inline Constraint_System
 Polyhedron::simplified_constraints() const {
+  // Simplify an independent copy of the current constraints. Clear its pending
+  // partition so simplification treats every copied row as an ordinary constraint.
   PPL_ASSERT(constraints_are_up_to_date());
   Constraint_System cs(con_sys);
   if (cs.num_pending_rows() > 0) {
@@ -384,6 +389,9 @@ Polyhedron::generalized_refine_with_linear_form_inequality(
             const Linear_Form< Interval<FP_Format, Interval_Info> >& left,
             const Linear_Form< Interval<FP_Format, Interval_Info> >& right,
             const Relation_Symbol relsym) {
+  // Express a supported relation through directed linear-form inequalities.
+  // Equality needs both directions, greater-than relations reverse the operands,
+  // and disequality has no single supported convex refinement.
   switch (relsym) {
   case EQUAL:
     // TODO: see if we can handle this case more efficiently.

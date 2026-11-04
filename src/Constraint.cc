@@ -193,6 +193,8 @@ PPL::Constraint::linear_combine(const Constraint& y, const dimension_type i) {
 /*! \relates Parma_Polyhedra_Library::Constraint */
 int
 PPL::compare(const Constraint& x, const Constraint& y) {
+  // Order equalities before inequalities, then compare their affine rows.
+  // This kind-first order is shared by the sorting operations on linear systems.
   const bool x_is_line_or_equality = x.is_line_or_equality();
   const bool y_is_line_or_equality = y.is_line_or_equality();
   if (x_is_line_or_equality != y_is_line_or_equality) {
@@ -261,6 +263,8 @@ PPL_TLS const PPL::Constraint* PPL::Constraint::epsilon_leq_one_p = nullptr;
 
 void
 PPL::Constraint::initialize() {
+  // Construct all shared constraints under temporary ownership before publishing
+  // any pointer. A failed construction then releases the incomplete set.
   PPL_ASSERT(zero_dim_false_p == nullptr);
   PPL_ASSERT(zero_dim_positivity_p == nullptr);
   PPL_ASSERT(epsilon_geq_zero_p == nullptr);
@@ -283,6 +287,8 @@ PPL::Constraint::initialize() {
 
 void
 PPL::Constraint::finalize() {
+  // Release each shared constraint and clear its published pointer, completing
+  // the lifetime paired with initialize without leaving dangling global borrows.
   PPL_ASSERT(zero_dim_false_p != nullptr);
   delete zero_dim_false_p;
   zero_dim_false_p = nullptr;
@@ -302,6 +308,8 @@ PPL::Constraint::finalize() {
 
 void
 PPL::Constraint::ascii_dump(std::ostream& s) const {
+  // Write the raw coefficient row followed by relation and topology tags, so a
+  // loader can recover the complete stored constraint encoding.
   expr.ascii_dump(s);
 
   s << " ";
@@ -396,6 +404,8 @@ PPL::Constraint::ascii_load(std::istream& s) {
 
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Constraint& c) {
+  // Print homogeneous terms on the left and the negated constant on the right,
+  // using the public relation kind and the active formatter for variable names.
   PPL_DIRTY_TEMP_COEFFICIENT(cv);
   bool first = true;
   {

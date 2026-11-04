@@ -155,6 +155,8 @@ PPL::Generator_System::add_corresponding_points() {
 
 bool
 PPL::Generator_System::has_closure_points() const {
+  // Inspect the public iterator view, which suppresses closure points already
+  // represented by an adjacent matching included point.
   if (sys.is_necessarily_closed()) {
     return false;
   }
@@ -192,6 +194,8 @@ PPL::Generator_System::convert_into_non_necessarily_closed() {
 
 bool
 PPL::Generator_System::has_points() const {
+  // Distinguish included points from directions and closure points using the
+  // current topology, without repeating that topology test for every row.
   const Generator_System& gs = *this;
   // Avoiding the repeated tests on topology.
   if (sys.is_necessarily_closed()) {
@@ -214,6 +218,8 @@ PPL::Generator_System::has_points() const {
 
 void
 PPL::Generator_System_const_iterator::skip_forward() {
+  // Suppress a closure point only when its immediately following included
+  // point has the same location; unmatched closure points remain visible.
   const Linear_System<Generator>::const_iterator gsp_end = gsp->end();
   if (i != gsp_end) {
     Linear_System<Generator>::const_iterator i_next = i;

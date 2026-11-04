@@ -58,6 +58,8 @@ PPL::Polyhedron::finalize() {
 
 PPL::dimension_type
 PPL::Polyhedron::affine_dimension() const {
+  // Count independent equalities in a minimized constraint description;
+  // each removes one ambient degree of freedom, while an empty value returns zero.
   if (is_empty()) {
     return 0;
   }
@@ -1600,6 +1602,9 @@ PPL::Polyhedron::add_recycled_constraints(Constraint_System& cs) {
 */
 void
 PPL::Polyhedron::add_constraints(const Constraint_System& cs) {
+  // Copy directly only when dimensions and topology are already compatible.
+  // Refresh the required description first, then maintain pending-row and cache
+  // certificates as the added constraints are stored.
   if ((space_dim == 0) || (cs.topology() != topology())
       || (cs.space_dimension() != space_dim)) {
     Constraint_System copy = cs;
@@ -1724,6 +1729,9 @@ PPL::Polyhedron::add_recycled_generators(Generator_System& gs) {
 */
 void
 PPL::Polyhedron::add_generators(const Generator_System& gs) {
+  // Use direct row copying only for the compatible closed-domain fast path.
+  // Other topologies or cache states delegate through a recyclable copy; direct
+  // insertion must update the pending or stale-description status.
   if (!is_necessarily_closed() || !gs.is_necessarily_closed()
       || (gs.space_dimension() != space_dim) || (space_dim == 0)
       || has_pending_constraints() || !generators_are_up_to_date()) {
@@ -1747,6 +1755,9 @@ PPL::Polyhedron::add_generators(const Generator_System& gs) {
 
 void
 PPL::Polyhedron::add_congruences(const Congruence_System& cgs) {
+  // Collect equality congruences as linear constraints. An inconsistent proper
+  // congruence forces emptiness; other nontrivial periodic restrictions cannot
+  // be added exactly to a polyhedron.
   // Dimension-compatibility check.
   if (space_dim < cgs.space_dimension()) {
     throw_dimension_incompatible("add_congruences(cgs)", "cgs", cgs);
@@ -1793,6 +1804,8 @@ PPL::Polyhedron::refine_with_constraint(const Constraint& c) {
 
 void
 PPL::Polyhedron::refine_with_congruence(const Congruence& cg) {
+  // Intersect with equality information, handling proper periodic congruences
+  // conservatively because they have no general exact polyhedral representation.
   // Dimension-compatibility check.
   if (space_dim < cg.space_dimension()) {
     throw_dimension_incompatible("refine_with_congruence(cg)", "cg", cg);
@@ -2191,6 +2204,8 @@ template <typename Linear_System1, typename Row2>
 bool
 PPL::Polyhedron::add_to_system_and_check_independence(Linear_System1& eq_sys,
                                                       const Row2& eq) {
+  // Use elimination rank to distinguish an independent candidate from a
+  // redundant row, retaining only an extension that increases the rank.
   // Check if eq is linearly independent from eq_sys.
   PPL_ASSERT(eq.is_line_or_equality());
   eq_sys.insert(eq);
@@ -3969,6 +3984,9 @@ PPL::Polyhedron::topological_closure_assign() {
 */
 bool
 PPL::operator==(const Polyhedron& x, const Polyhedron& y) {
+  // Reject incompatible topology or dimensions, use a cached equivalence
+  // answer when available, then prove both inclusions while respecting newly
+  // discovered emptiness.
   // If the two polyhedra are topology-incompatible or dimension-incompatible,
   // then they cannot be the same polyhedron.
   if ((x.topology() != y.topology()) || (x.space_dim != y.space_dim)) {
@@ -4006,6 +4024,8 @@ PPL::operator==(const Polyhedron& x, const Polyhedron& y) {
 
 bool
 PPL::Polyhedron::contains(const Polyhedron& y) const {
+  // Use cached equivalence and known emptiness before testing reverse inclusion;
+  // refreshing descriptions can be part of determining semantic containment.
   const Polyhedron& x = *this;
 
   // Topology compatibility check.
@@ -4075,6 +4095,9 @@ PPL_OUTPUT_DEFINITIONS(Polyhedron)
 
 bool
 PPL::Polyhedron::ascii_load(std::istream& s) {
+  // Load the stored descriptions and saturation matrices incrementally while
+  // preserving the receiver's topology. Later parse failure does not roll back
+  // earlier field replacements.
   const Topology expected_topology = topology();
   std::string str;
 
@@ -4090,6 +4113,8 @@ PPL::Polyhedron::ascii_load(std::istream& s) {
     return false;
   }
 
+  // Both description records must use the target topology, even when their
+  // status says that a cached description is not current.
   if (!(s >> str) || (str != "con_sys")) {
     return false;
   }
@@ -4118,6 +4143,8 @@ PPL::Polyhedron::ascii_load(std::istream& s) {
     return false;
   }
 
+  // Restore the two incidence matrices only after both descriptions have
+  // been read; the final invariant check validates their combined state.
   if (!(s >> str) || (str != "sat_c")) {
     return false;
   }
@@ -4134,6 +4161,8 @@ PPL::Polyhedron::ascii_load(std::istream& s) {
     return false;
   }
 
+  // Reject malformed stored rows before relying on the whole-object
+  // invariants or exposing a successful load to callers.
   for (dimension_type i = con_sys.num_rows(); i-- > 0; ) {
     if (!con_sys[i].OK()) {
       return false;
@@ -4164,6 +4193,8 @@ PPL::Polyhedron::wrap_assign(const Variables_Set& vars,
                              const Constraint_System* cs_p,
                              unsigned complexity_threshold,
                              bool wrap_individually) {
+  // Dispatch to the concrete domain's wrapping implementation so topology
+  // rules and diagnostic class names match the receiver.
   if (is_necessarily_closed()) {
     Implementation::wrap_assign(static_cast<C_Polyhedron&>(*this),
                                 vars, w, r, o, cs_p,
@@ -4183,6 +4214,8 @@ PPL::Polyhedron::wrap_assign(const Variables_Set& vars,
   */
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Polyhedron& ph) {
+  // Print the empty value directly; otherwise obtain minimized constraints
+  // before formatting the polyhedron's public representation.
   if (ph.is_empty()) {
     s << "false";
   }

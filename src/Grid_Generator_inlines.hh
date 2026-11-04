@@ -170,6 +170,8 @@ Grid_Generator::space_dimension() const {
 
 inline void
 Grid_Generator::set_space_dimension(const dimension_type space_dim) {
+  // Keep the trailing auxiliary coordinate after the ordinary dimensions.
+  // Move it before truncating storage and after making room when growing.
   const dimension_type old_space_dim = space_dimension();
   if (space_dim > old_space_dim) {
     expr.set_space_dimension(space_dim + 1);
@@ -231,6 +233,8 @@ Grid_Generator::is_parameter_or_point() const {
 */
 inline void
 Grid_Generator::set_divisor(Coefficient_traits::const_reference d) {
+  // Select the divisor's representation-specific slot: a parameter uses its
+  // trailing coordinate and a point its constant slot. A line has no divisor.
   if (is_line()) {
     throw_invalid_argument("set_divisor(d)", "*this is a line");
   }

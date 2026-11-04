@@ -57,6 +57,8 @@ PPL::H79_Certificate::H79_Certificate(const Polyhedron& ph)
 
 int
 PPL::H79_Certificate::compare(const H79_Certificate& y) const {
+  // Compare certificate components in significance order: affine dimension
+  // first, followed by the number of constraints.
   if (affine_dim != y.affine_dim) {
     return (affine_dim > y.affine_dim) ? 1 : -1;
   }

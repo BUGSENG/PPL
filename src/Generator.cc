@@ -165,6 +165,9 @@ PPL::Generator::swap_space_dimensions(const Variable v1, const Variable v2) {
 
 bool
 PPL::Generator::remove_space_dimensions(const Variables_Set& vars) {
+  // Project the coordinates and detect a direction that collapses to zero.
+  // In that case leave a valid point representation and report the collapsed
+  // direction with false; surviving generators are strongly normalized.
   PPL_ASSERT(vars.space_dimension() <= space_dimension());
   expr.remove_space_dimensions(vars);
 
@@ -325,6 +328,9 @@ PPL::Generator::finalize() {
 
 void
 PPL::Generator::fancy_print(std::ostream& s) const {
+    // Print the generator kind and its homogeneous coordinates in the public
+    // variable format. Only points and closure points need a divisor; parentheses
+    // keep a nontrivial coordinate sum grouped before division.
     bool needed_divisor = false;
   bool extra_parentheses = false;
   const dimension_type num_variables = space_dimension();
@@ -396,10 +402,10 @@ PPL::Generator::fancy_print(std::ostream& s) const {
   s << ")";
 }
 
-/*! \brief Writes the named generator kind token: LINE, RAY, POINT or CLOSURE_POINT.
+/*! \brief Writes the generator in its public coordinate form.
 
-  Require an admitted enumeration value. Return the supplied stream; state
-  and exception masks govern output failure.
+  Delegate to fancy_print() using the active Variable formatter. Return the
+  supplied stream; state and exception masks govern output failure.
 
   \relates Parma_Polyhedra_Library::Generator
 */

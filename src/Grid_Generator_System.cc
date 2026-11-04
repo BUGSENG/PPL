@@ -32,6 +32,8 @@ namespace PPL = Parma_Polyhedra_Library;
 
 void
 PPL::Grid_Generator_System::insert(Grid_Generator_System& gs, Recycle_Input) {
+  // Align both systems' dimensions, then transfer each source generator into
+  // the destination. Clear the donor and leave no pending-row partition.
   const dimension_type gs_num_rows = gs.num_rows();
 
   if (space_dimension() < gs.space_dimension()) {
@@ -205,6 +207,8 @@ PPL::IO_Operators::operator<<(std::ostream& s,
 void
 PPL::Grid_Generator_System
 ::add_universe_rows_and_columns(const dimension_type dims) {
+  // Extend the generator description with an independent line for every new
+  // coordinate, leaving the preceding coordinates unrestricted by those lines.
   dimension_type col = sys.space_dimension();
 
   set_space_dimension(space_dimension() + dims);

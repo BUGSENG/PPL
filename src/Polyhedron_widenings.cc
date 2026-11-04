@@ -398,6 +398,8 @@ void
 PPL::Polyhedron::bounded_H79_extrapolation_assign(const Polyhedron& y,
                                                   const Constraint_System& cs,
                                                   unsigned* tp) {
+  // Retain bounds with a box widening, perform the limited H79 extrapolation,
+  // then intersect its result with those widened interval bounds.
   Rational_Box x_box(*this, ANY_COMPLEXITY);
   const Rational_Box y_box(y, ANY_COMPLEXITY);
   x_box.CC76_widening_assign(y_box);
@@ -618,6 +620,9 @@ void
 PPL::Polyhedron::modify_according_to_evolution(Linear_Expression& ray,
                                                const Linear_Expression& x,
                                                const Linear_Expression& y) {
+  // Construct candidate ray changes from the evolution of two-coordinate
+  // projections. Orientation and quadrant signs select components to discard;
+  // the caller later checks whether the candidate widening stabilizes.
   PPL_DIRTY_TEMP_COEFFICIENT(tmp);
   std::deque<bool> considered(x.space_dimension());
   Linear_Expression::const_iterator x_end = x.end();
@@ -956,6 +961,8 @@ PPL::Polyhedron
 ::bounded_BHRZ03_extrapolation_assign(const Polyhedron& y,
                                       const Constraint_System& cs,
                                       unsigned* tp) {
+  // Retain bounds with a box widening, perform the limited BHRZ03 extrapolation,
+  // then intersect its result with those widened interval bounds.
   Rational_Box x_box(*this, ANY_COMPLEXITY);
   const Rational_Box y_box(y, ANY_COMPLEXITY);
   x_box.CC76_widening_assign(y_box);

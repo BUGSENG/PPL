@@ -37,6 +37,8 @@ PPL::Variables_Set::Variables_Set(const Variable v, const Variable w)
 
 bool
 PPL::Variables_Set::OK() const {
+  // Validate every raw variable identifier against the exclusive upper bound;
+  // a set's ordering alone does not establish that its members are valid variables.
   {
     const_iterator i = begin();
     for (const_iterator set_end = end(); i != set_end; ++i) {
@@ -77,6 +79,8 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Variables_Set& vs) {
   @satisfies PPL-SPEC-000027 */
 void
 PPL::Variables_Set::ascii_dump(std::ostream& s) const {
+  // Write the count and raw identifiers, bypassing the active Variable-name
+  // formatter so the record retains a stable numeric representation.
   const dimension_type variables_set_size = size();
   s << "\nvariables( " << variables_set_size << " )\n";
   {
@@ -97,6 +101,8 @@ PPL_OUTPUT_DEFINITIONS(Variables_Set)
 
 bool
 PPL::Variables_Set::ascii_load(std::istream& s) {
+  // Read the framed raw-index sequence into a cleared set. Duplicate indices
+  // collapse naturally, and malformed input may leave only the accepted prefix.
   clear();
   std::string str;
   if (!(s >> str) || (str != "variables(")) {

@@ -59,6 +59,8 @@ PPL::Congruence::sign_normalize() {
 
 void
 PPL::Congruence::normalize() {
+  // Normalize the expression, then choose the nonnegative constant residue
+  // for a proper congruence; equalities have no periodic residue to reduce.
   PPL_ASSERT(OK());
   sign_normalize();
 
@@ -81,6 +83,9 @@ PPL::Congruence::normalize() {
 
 void
 PPL::Congruence::strong_normalize() {
+  // Reduce the normalized congruence by the gcd of all coefficients and its
+  // modulus. An all-zero expression uses the modulus itself as the gcd; zero
+  // and unit gcds need no division.
   normalize();
 
   Coefficient gcd = expr.gcd(dimension_type{0}, expr.space_dimension() + 1);
@@ -113,6 +118,9 @@ void
 PPL::Congruence
 ::affine_preimage(const Variable v, const Linear_Expression& replacement_expr,
                   Coefficient_traits::const_reference denominator) {
+  // Substitute the replacement while clearing its denominator. The variable's
+  // own coefficient needs separate treatment after combining the expressions,
+  // including the noninvertible case where that coefficient vanishes.
   PPL_DIRTY_TEMP_COEFFICIENT(c);
   c = expr.get(v);
 
@@ -158,6 +166,8 @@ void
 PPL::Congruence::throw_dimension_incompatible(const char* const method,
                                               const char* const v_name,
                                               const Variable v) const {
+  // Report the two admitted dimensions through the common exception builder,
+  // so this overload retains the diagnostic format used by other checks.
   std::ostringstream s;
   s << "this->space_dimension() == " << space_dimension() << ", "
     << v_name << ".space_dimension() == " << v.space_dimension() << ".";
@@ -175,6 +185,8 @@ PPL::Congruence::throw_dimension_incompatible(const char* const method,
 */
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Congruence& c) {
+  // Print the affine relation with implicit unit coefficients and a modulus
+  // suffix only for a proper congruence, using the active variable formatter.
   const dimension_type num_variables = c.space_dimension();
   PPL_DIRTY_TEMP_COEFFICIENT(cv);
   bool first = true;
@@ -245,6 +257,8 @@ PPL_OUTPUT_DEFINITIONS(Congruence)
 
 bool
 PPL::Congruence::ascii_load(std::istream& s) {
+  // Read the expression, the exact modulus marker and a nonnegative modulus.
+  // Failure may occur after part of the stored representation has been replaced.
   if (!expr.ascii_load(s)) {
     return false;
   }

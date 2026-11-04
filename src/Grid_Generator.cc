@@ -200,6 +200,8 @@ PPL::Grid_Generator
 
 void
 PPL::Grid_Generator::ascii_dump(std::ostream& s) const {
+  // Write the stored expression before the line, parameter or point tag,
+  // preserving the complete grid-generator encoding for the loader.
   expr.ascii_dump(s);
   s << ' ';
   switch (type()) {
@@ -223,6 +225,8 @@ PPL_OUTPUT_DEFINITIONS(Grid_Generator)
 */
 bool
 PPL::Grid_Generator::ascii_load(std::istream& s) {
+  // Read the expression before its kind tag. A point/parameter tag must agree
+  // with the loaded divisor encoding; malformed input can leave a partial value.
 
   if (!expr.ascii_load(s)) {
     return false;
@@ -274,10 +278,12 @@ PPL::Grid_Generator::linear_combine(const Grid_Generator& y,
 /*! \relates Parma_Polyhedra_Library::Grid_Generator */
 int
 PPL::compare(const Grid_Generator& x, const Grid_Generator& y) {
+  // Order line generators before the other grid-generator kinds, then compare
+  // their stored expressions using the common linear-system row order.
   const bool x_is_line_or_equality = x.is_line_or_equality();
   const bool y_is_line_or_equality = y.is_line_or_equality();
   if (x_is_line_or_equality != y_is_line_or_equality) {
-    // Equalities (lines) precede inequalities (ray/point).
+    // Lines precede parameters and points.
     return y_is_line_or_equality ? 2 : -2;
   }
 
@@ -324,6 +330,8 @@ PPL::Grid_Generator::all_homogeneous_terms_are_zero() const {
 
 void
 PPL::Grid_Generator::scale_to_divisor(Coefficient_traits::const_reference d) {
+  // Rescale rational numerators to the requested common divisor while keeping
+  // the kind-specific auxiliary columns separate from homogeneous coordinates.
   PPL_ASSERT(d != 0);
   if (is_line()) {
     return;
@@ -364,6 +372,8 @@ PPL::Grid_Generator::finalize() {
 
 void
 PPL::Grid_Generator::fancy_print(std::ostream& s) const {
+  // Print the kind and coordinate expression, adding parentheses and a divisor
+  // only when the rational point or parameter representation requires them.
   bool need_divisor = false;
   bool extra_parentheses = false;
   const dimension_type num_variables = space_dimension();
@@ -436,10 +446,10 @@ PPL::Grid_Generator::fancy_print(std::ostream& s) const {
   s << ")";
 }
 
-/*! \brief Writes the named generator kind token: LINE, PARAMETER or POINT.
+/*! \brief Writes the grid generator in its public coordinate form.
 
-  Require an admitted enumeration value. Return the supplied stream; state
-  and exception masks govern output failure.
+  Delegate to fancy_print() using the active Variable formatter. Return the
+  supplied stream; state and exception masks govern output failure.
 
   \relates Parma_Polyhedra_Library::Grid_Generator
 */

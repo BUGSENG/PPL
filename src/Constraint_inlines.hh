@@ -78,6 +78,8 @@ Constraint::set_is_ray_or_point_or_inequality() {
 
 inline void
 Constraint::set_topology(const Topology x) {
+  // Change the trailing epsilon slot together with the topology tag, keeping
+  // ordinary variable coefficients in their existing coordinates.
   if (topology() == x) {
     return;
   }
@@ -246,6 +248,9 @@ Constraint::max_space_dimension() {
 
 inline void
 Constraint::set_space_dimension_no_ok(const dimension_type space_dim) {
+  // Keep epsilon after the ordinary variable coordinates in NNC storage.
+  // Growing makes room before relocating epsilon; shrinking relocates it before
+  // truncation. Dropping coefficients can require a new normalization.
   const dimension_type old_expr_space_dim = expr.space_dimension();
   if (topology() == NECESSARILY_CLOSED) {
     expr.set_space_dimension(space_dim);
@@ -294,6 +299,8 @@ Constraint::is_inequality() const {
 
 inline Constraint::Type
 Constraint::type() const {
+  // Decode equality first, then distinguish strict NNC inequalities by the
+  // negative epsilon coefficient; closed inequalities have no such coordinate.
   if (is_equality()) {
     return EQUALITY;
   }
@@ -382,6 +389,8 @@ operator==(const Linear_Expression& e1, const Linear_Expression& e2) {
 /*! \relates Constraint */
 inline Constraint
 operator==(Variable v1, Variable v2) {
+  // Order the variables by dimension before forming their difference. Reversing
+  // the sign leaves an equality unchanged and ensures both coordinates fit.
   if (v1.space_dimension() > v2.space_dimension()) {
     swap(v1, v2);
   }
@@ -407,6 +416,8 @@ operator>=(const Linear_Expression& e1, const Linear_Expression& e2) {
 */
 inline Constraint
 operator>=(const Variable v1, const Variable v2) {
+  // Size the difference for both variables before setting their coefficients;
+  // the resulting closed constraint encodes the first variable above the second.
   Linear_Expression diff(Constraint::default_representation);
   diff.set_space_dimension(std::max(v1.space_dimension(),
                                     v2.space_dimension()));
@@ -418,6 +429,8 @@ operator>=(const Variable v1, const Variable v2) {
 /*! \relates Constraint */
 inline Constraint
 operator>(const Linear_Expression& e1, const Linear_Expression& e2) {
+  // Represent the strict comparison by an NNC inequality whose negative
+  // epsilon coefficient excludes the equality boundary.
   Linear_Expression diff(e1, Constraint::default_representation);
   diff -= e2;
   Constraint c(diff, Constraint::STRICT_INEQUALITY, NOT_NECESSARILY_CLOSED);
@@ -434,6 +447,8 @@ operator>(const Linear_Expression& e1, const Linear_Expression& e2) {
 */
 inline Constraint
 operator>(const Variable v1, const Variable v2) {
+  // Build the variable difference in NNC topology, then use a negative epsilon
+  // coefficient to exclude the equality boundary from the strict relation.
   Linear_Expression diff(Constraint::default_representation);
   diff.set_space_dimension(std::max(v1.space_dimension(),
                                     v2.space_dimension()));
@@ -468,6 +483,8 @@ operator>=(Coefficient_traits::const_reference n, const Linear_Expression& e) {
 /*! \relates Constraint */
 inline Constraint
 operator>(Coefficient_traits::const_reference n, const Linear_Expression& e) {
+  // Orient the affine difference for this strict comparison, then use the
+  // negative epsilon coefficient to exclude its equality boundary.
   Linear_Expression diff(e, Constraint::default_representation);
   neg_assign(diff);
   diff += n;
@@ -499,6 +516,8 @@ operator>=(const Linear_Expression& e, Coefficient_traits::const_reference n) {
 /*! \relates Constraint */
 inline Constraint
 operator>(const Linear_Expression& e, Coefficient_traits::const_reference n) {
+  // Orient the affine difference for this strict comparison, then use the
+  // negative epsilon coefficient to exclude its equality boundary.
   Linear_Expression diff(e, Constraint::default_representation);
   diff -= n;
   Constraint c(diff, Constraint::STRICT_INEQUALITY, NOT_NECESSARILY_CLOSED);

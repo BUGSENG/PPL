@@ -112,6 +112,8 @@ inline Congruence
 Congruence::create(Coefficient_traits::const_reference n,
                    const Linear_Expression& e,
                    const Representation r) {
+  // Form the difference first, then use modulus one to encode that difference
+  // as an integral congruence without borrowing the input expression's storage.
   Linear_Expression diff(e, r);
   diff -= n;
   const Congruence cg(diff, 1, Recycle_Input());

@@ -250,6 +250,8 @@ PPL::Grid::Grid(const Polyhedron& ph,
   @satisfies PPL-SPEC-001243 */
 PPL::Grid&
 PPL::Grid::operator=(const Grid& y) & {
+  // Copy only descriptions certified current by the source status. Stale
+  // cached descriptions need not be copied; the status governs which can be used.
   space_dim = y.space_dim;
   dim_kinds = y.dim_kinds;
   if (y.marked_empty()) {
@@ -274,6 +276,8 @@ PPL::Grid::operator=(const Grid& y) & {
   @satisfies PPL-SPEC-001248 */
 PPL::dimension_type
 PPL::Grid::affine_dimension() const {
+  // Use an available minimized description: generator count gives its affine
+  // rank, while independent equality congruences determine the codimension.
   if ((space_dim == 0) || is_empty()) {
     return 0;
   }
@@ -303,6 +307,8 @@ PPL::Grid::affine_dimension() const {
   @satisfies PPL-SPEC-001250 */
 const PPL::Congruence_System&
 PPL::Grid::congruences() const & {
+  // Borrow a current congruence description, constructing the canonical empty
+  // or zero-dimensional form and refreshing a stale cache when required.
   if (marked_empty()) {
     return con_sys;
   }
@@ -340,6 +346,8 @@ PPL::Grid::minimized_congruences() const {
   @satisfies PPL-SPEC-001250 */
 const PPL::Grid_Generator_System&
 PPL::Grid::grid_generators() const & {
+  // Borrow a current generator description. Refreshing that description can
+  // discover emptiness, in which case return its canonical empty system.
   if (space_dim == 0) {
     PPL_ASSERT(gen_sys.space_dimension() == 0
                && gen_sys.num_rows() == (marked_empty() ? 0U : 1U));
@@ -364,6 +372,8 @@ PPL::Grid::grid_generators() const & {
   @satisfies PPL-SPEC-001250 */
 const PPL::Grid_Generator_System&
 PPL::Grid::minimized_grid_generators() const & {
+  // Refresh or minimize the cached generator system before returning a borrow;
+  // an update may discover emptiness rather than produce a nonempty basis.
   if (space_dim == 0) {
     PPL_ASSERT(gen_sys.space_dimension() == 0
                && gen_sys.num_rows() == (marked_empty() ? 0U : 1U));
@@ -1319,6 +1329,8 @@ PPL::Grid::OK(bool check_not_empty) const {
 
 void
 PPL::Grid::add_constraints(const Constraint_System& cs) {
+  // Add supported constraint information one row at a time, stopping when the
+  // intersection is known empty; the grid conversion decides which rows apply.
   // The dimension of `cs' must be at most `space_dim'.
   if (space_dim < cs.space_dimension()) {
     throw_dimension_incompatible("add_constraints(cs)", "cs", cs);
@@ -1498,6 +1510,9 @@ PPL::Grid::add_recycled_grid_generators(Grid_Generator_System& gs) {
   @satisfies PPL-SPEC-001271 */
 void
 PPL::Grid::add_grid_generators(const Grid_Generator_System& gs) {
+  // Append generator copies while maintaining a single common divisor for
+  // points and parameters. Rescale the receiver only when that common divisor
+  // must change.
   if (space_dim < gs.space_dimension()) {
     throw_dimension_incompatible("add_grid_generators(gs)", "gs", gs);
   }
@@ -1561,6 +1576,8 @@ PPL::Grid::refine_with_constraint(const Constraint& c) {
 
 void
 PPL::Grid::refine_with_constraints(const Constraint_System& cs) {
+  // Apply the grid domain's conservative refinement for each constraint;
+  // consistent inequalities alone contribute no nontrivial grid restriction.
   // The dimension of `cs' must be at most `space_dim'.
   if (space_dim < cs.space_dimension()) {
     throw_dimension_incompatible("refine_with_constraints(cs)", "cs", cs);
@@ -1577,6 +1594,8 @@ PPL::Grid::refine_with_constraints(const Constraint_System& cs) {
 
 void
 PPL::Grid::unconstrain(const Variable var) {
+  // Free the selected coordinate by adding a line along it. That generator
+  // update invalidates the previously cached congruence description.
   // Dimension-compatibility check.
   if (space_dim < var.space_dimension()) {
     throw_dimension_incompatible("unconstrain(var)", var.space_dimension());
@@ -1719,6 +1738,8 @@ PPL::Grid::upper_bound_assign(const Grid& y) {
 
 bool
 PPL::Grid::upper_bound_assign_if_exact(const Grid& y) {
+  // Test a candidate upper bound on a copy: subtract the other grid and prove
+  // the remaining part is included here before committing the candidate value.
   const Grid& x = *this;
 
   // Dimension-compatibility check.
@@ -2918,6 +2939,9 @@ PPL::Grid::frequency(const Linear_Expression& expr,
   @satisfies PPL-SPEC-001251 */
 bool
 PPL::operator==(const Grid& x, const Grid& y) {
+  // Use compatible dimensions and cached equivalence results first, then test
+  // both inclusions. Emptiness discovered by the first inclusion can avoid the
+  // reverse test.
   if (x.space_dim != y.space_dim) {
     return false;
   }
@@ -2953,6 +2977,8 @@ PPL::operator==(const Grid& x, const Grid& y) {
   @satisfies PPL-SPEC-001253 */
 bool
 PPL::Grid::contains(const Grid& y) const {
+  // Use known emptiness and cached equivalence before testing reverse inclusion;
+  // semantic containment can require refreshing the stored descriptions.
   const Grid& x = *this;
 
   // Dimension-compatibility check.
@@ -3033,6 +3059,9 @@ PPL_OUTPUT_DEFINITIONS(Grid)
   @satisfies PPL-SPEC-001262 */
 bool
 PPL::Grid::ascii_load(std::istream& s) {
+  // Restore both descriptions and their status before the dimension-kind data.
+  // Invalidate minimized-form certificates that may depend on older reduction
+  // rules, so compatible stored values can be minimized again on demand.
   std::string str;
 
   if (!(s >> str) || (str != "space_dim")) {
@@ -3436,6 +3465,8 @@ PPL::Grid::drop_some_non_integer_points(const Variables_Set& vars,
   @satisfies PPL-SPEC-001260 */
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Grid& gr) {
+  // Print the empty or universal value directly; otherwise expose a minimized
+  // congruence description rather than stale cached rows.
   if (gr.is_empty()) {
     s << "false";
   }

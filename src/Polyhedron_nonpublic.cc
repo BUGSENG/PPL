@@ -310,6 +310,8 @@ PPL::Polyhedron::Polyhedron(const Topology topol,
 
 PPL::Polyhedron&
 PPL::Polyhedron::operator=(const Polyhedron& y) & {
+  // Copy the descriptions and incidence matrices certified current by the
+  // source, together with the status that determines which caches can be used.
   // Being a protected method, we simply assert that topologies do match.
   PPL_ASSERT(topology() == y.topology());
   space_dim = y.space_dim;
@@ -1551,6 +1553,8 @@ PPL::Polyhedron::refine_no_check(const Constraint& c) {
 
 bool
 PPL::Polyhedron::BHZ09_poly_hull_assign_if_exact(const Polyhedron& y) {
+  // Handle trivial exact-union cases before selecting the closed or NNC BHZ09
+  // test; only the topology-specific path needs the remaining geometric checks.
   Polyhedron& x = *this;
 
   // Private method: the caller must ensure the following.
@@ -1706,6 +1710,9 @@ PPL::Polyhedron::BHZ09_C_poly_hull_assign_if_exact(const Polyhedron& y) {
 
 bool
 PPL::Polyhedron::BHZ09_NNC_poly_hull_assign_if_exact(const Polyhedron& y) {
+  // Apply the three symmetric NNC exact-union conditions from BHZ09.
+  // Saturation-set checks handle the first two; closure-point and strict-face
+  // checks resolve the remaining boundary case before committing the hull.
   const Polyhedron& x = *this;
   // Private method: the caller must ensure the following.
   PPL_ASSERT(!x.is_necessarily_closed() && !y.is_necessarily_closed());
@@ -2598,6 +2605,8 @@ PPL::Polyhedron::positive_time_elapse_assign_impl(const Polyhedron& y) {
 void
 PPL::Polyhedron::throw_invalid_argument(const char* method,
                                         const char* reason) const {
+  // Build the exception with the concrete closed/NNC class name, keeping
+  // shared implementation diagnostics specific to the caller's public domain.
   std::ostringstream s;
   s << "PPL::";
   if (is_necessarily_closed()) {
@@ -2615,6 +2624,8 @@ void
 PPL::Polyhedron::throw_topology_incompatible(const char* method,
                                              const char* ph_name,
                                              const Polyhedron& ph) const {
+  // Report the receiver's method and the supplied operand's actual topology,
+  // so the shared base implementation identifies both incompatible domains.
   std::ostringstream s;
   s << "PPL::";
   if (is_necessarily_closed()) {
@@ -2682,6 +2693,8 @@ void
 PPL::Polyhedron::throw_dimension_incompatible(const char* method,
                                               const char* other_name,
                                               dimension_type other_dim) const {
+  // Report the two ambient dimensions through the common topology-specific
+  // exception format, using the supplied name for the other operand.
   std::ostringstream s;
   s << "PPL::"
     << (is_necessarily_closed() ? "C_" : "NNC_")
@@ -2754,6 +2767,8 @@ void
 PPL::Polyhedron::throw_dimension_incompatible(const char* method,
                                               const char* var_name,
                                               const Variable var) const {
+  // Report the receiver and variable dimensions in the topology-specific
+  // exception format used by the shared polyhedron implementation.
   std::ostringstream s;
   s << "PPL::";
   if (is_necessarily_closed()) {
@@ -2772,6 +2787,8 @@ void
 PPL::Polyhedron::
 throw_dimension_incompatible(const char* method,
                              dimension_type required_space_dim) const {
+  // Report the required ambient dimension separately from the receiver's,
+  // retaining the concrete closed/NNC class name in the diagnostic.
   std::ostringstream s;
   s << "PPL::";
   if (is_necessarily_closed()) {
@@ -2792,6 +2809,8 @@ PPL::Polyhedron::check_space_dimension_overflow(const dimension_type dim,
                                                 const Topology topol,
                                                 const char* method,
                                                 const char* reason) {
+  // Select the public domain name before delegating the overflow check, so
+  // failure identifies the same closed/NNC interface as the caller.
   const char* const domain = (topol == NECESSARILY_CLOSED)
     ? "PPL::C_Polyhedron::" : "PPL::NNC_Polyhedron::";
   return PPL::check_space_dimension_overflow(dim, max, domain, method, reason);
@@ -2809,6 +2828,8 @@ PPL::Polyhedron::check_space_dimension_overflow(const dimension_type dim,
 void
 PPL::Polyhedron::throw_invalid_generator(const char* method,
                                          const char* g_name) const {
+  // Explain why a non-point generator cannot seed the receiver's empty value,
+  // using the operand name and the concrete polyhedron topology.
   std::ostringstream s;
   s << "PPL::";
   if (is_necessarily_closed()) {
@@ -2826,6 +2847,8 @@ PPL::Polyhedron::throw_invalid_generator(const char* method,
 void
 PPL::Polyhedron::throw_invalid_generators(const char* method,
                                           const char* gs_name) const {
+  // Explain why a nonempty generator system without a point cannot seed an
+  // empty polyhedron, retaining the caller's operand and topology names.
   std::ostringstream s;
   s << "PPL::";
   if (is_necessarily_closed()) {

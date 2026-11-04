@@ -80,6 +80,8 @@ get_field(std::istream& s, const char* keyword, bool& positive) {
   @satisfies PPL-SPEC-001605 */
 void
 PPL::Polyhedron::Status::ascii_dump(std::ostream& s) const {
+  // Write the signed status fields in the fixed order expected by ascii_load,
+  // preserving the paired description, pending-row and saturation metadata.
   s << (test_zero_dim_univ() ? '+' : '-') << zero_dim_univ << ' '
     << (test_empty() ? '+' : '-') << empty << ' '
     << ' '
@@ -102,6 +104,9 @@ PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Polyhedron::Status)
   @satisfies PPL-SPEC-001606 */
 bool
 PPL::Polyhedron::Status::ascii_load(std::istream& s) {
+  // Read signed fields in producer order, reconstructing dependent status bits
+  // through their setters. Finally check the resulting status and the separate
+  // zero-dimensional assertion.
   flags = ZERO_DIM_UNIV;
   PPL_UNINITIALIZED(bool, zero_dim_univ_field);
 
@@ -211,6 +216,9 @@ PPL::Polyhedron::Status::ascii_load(std::istream& s) {
   @satisfies PPL-SPEC-001604 */
 bool
 PPL::Polyhedron::Status::OK() const {
+// Check consistency of the stored certificates without recomputing domain
+// values: minimized descriptions must be current, and pending descriptions
+// must satisfy the shared incidence-state restrictions.
 #ifndef NDEBUG
   using std::endl;
   using std::cerr;

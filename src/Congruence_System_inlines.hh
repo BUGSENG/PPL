@@ -133,6 +133,8 @@ Congruence_System::representation() const {
 
 inline void
 Congruence_System::set_representation(const Representation r) {
+  // Convert every row together with the representation tag. The conversion
+  // changes coefficient storage without changing the ambient coordinate space.
   if (representation_ == r) {
     return;
   }
@@ -247,6 +249,8 @@ Congruence_System::empty() const {
 
 inline void
 Congruence_System::m_swap(Congruence_System& y) noexcept {
+  // Exchange complete system owners: row storage, ambient dimension and
+  // representation must travel together so neither system retains stale metadata.
   using std::swap;
   swap(rows, y.rows);
   swap(space_dimension_, y.space_dimension_);

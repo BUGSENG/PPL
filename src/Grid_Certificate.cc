@@ -83,6 +83,8 @@ PPL::Grid_Certificate::Grid_Certificate(const Grid& gr)
 
 int
 PPL::Grid_Certificate::compare(const Grid_Certificate& y) const {
+  // Compare certificate signatures lexicographically: equality count has
+  // priority over the number of proper congruences.
   PPL_ASSERT(OK() && y.OK());
   if (num_equalities == y.num_equalities) {
     if (num_proper_congruences == y.num_proper_congruences) {

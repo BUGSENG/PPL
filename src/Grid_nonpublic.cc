@@ -246,6 +246,8 @@ PPL::Grid::quick_equivalence_test(const Grid& y) const {
 /*! @satisfies PPL-SPEC-001253 */
 bool
 PPL::Grid::is_included_in(const Grid& y) const {
+  // Prove inclusion by checking each generator of this grid against the other
+  // grid's defining congruences. Either cached description may need refreshing.
   // Private method: the caller must ensure the following.
   PPL_ASSERT(space_dim == y.space_dim);
   PPL_ASSERT(!marked_empty() && !y.marked_empty() && space_dim > 0);
@@ -439,6 +441,9 @@ PPL::Grid::max_min(const Linear_Expression& expr,
                    const char* method_call,
                    Coefficient& ext_n, Coefficient& ext_d, bool& included,
                    Generator* point) const {
+  // A bounded affine expression is constant on a nonempty grid. Obtain that
+  // value from a point, reduce the resulting fraction and optionally return
+  // the witnessing point.
   if (bounds(expr, method_call)) {
     if (marked_empty()) {
       return false;

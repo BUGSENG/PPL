@@ -91,6 +91,8 @@ PPL::BHRZ03_Certificate::BHRZ03_Certificate(const Polyhedron& ph)
 
 int
 PPL::BHRZ03_Certificate::compare(const BHRZ03_Certificate& y) const {
+  // Compare the certificate components in their significance order, including
+  // the ray histogram's priority for directions with more nonzero coordinates.
   PPL_ASSERT(OK() && y.OK());
   if (affine_dim != y.affine_dim) {
     return (affine_dim > y.affine_dim) ? 1 : -1;
@@ -230,6 +232,8 @@ PPL::BHRZ03_Certificate::compare(const Polyhedron& ph) const {
 
 bool
 PPL::BHRZ03_Certificate::OK() const {
+// Check that the certificate dimension and component counts form a
+// consistent signature before the certificate is used in comparisons.
 #ifndef NDEBUG
   using std::endl;
   using std::cerr;

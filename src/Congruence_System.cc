@@ -53,6 +53,8 @@ PPL::Congruence_System::Congruence_System(const Constraint_System& cs,
 void
 PPL::Congruence_System
 ::permute_space_dimensions(const std::vector<Variable>& cycle) {
+  // Apply the same coordinate cycle to every congruence, preserving the
+  // system's shared dimension and the association between variables and columns.
   for (dimension_type k = rows.size(); k-- > 0; ) {
     Congruence& rows_k = rows[k];
     rows_k.permute_space_dimensions(cycle);
@@ -89,6 +91,8 @@ PPL::Congruence_System::remove_rows(const dimension_type first,
 void
 PPL::Congruence_System
 ::set_space_dimension(const dimension_type new_space_dim) {
+  // Keep every row's ambient dimension synchronized with the system metadata;
+  // trailing zero coordinates are still part of that declared dimension.
   if (space_dimension() != new_space_dim) {
     space_dimension_ = new_space_dim;
     for (dimension_type i = num_rows(); i-- > 0; ) {
@@ -108,6 +112,8 @@ PPL::Congruence_System::swap_space_dimensions(const Variable v1,
 
 void
 PPL::Congruence_System::insert_verbatim(Congruence& cg, Recycle_Input) {
+  // Convert the incoming row to the system's storage representation and align
+  // both dimensions before transferring its coefficient owner into the new slot.
   PPL_ASSERT(cg.OK());
 
   cg.set_representation(representation());
@@ -128,6 +134,8 @@ PPL::Congruence_System::insert_verbatim(Congruence& cg, Recycle_Input) {
 
 void
 PPL::Congruence_System::insert(const Constraint& c) {
+  // Represent the equality as a zero-modulus congruence, normalize that row,
+  // and transfer it after extending the system dimension when necessary.
   if (c.space_dimension() > space_dimension()) {
     set_space_dimension(c.space_dimension());
   }
@@ -142,6 +150,8 @@ PPL::Congruence_System::insert(const Constraint& c) {
 
 void
 PPL::Congruence_System::insert(Congruence_System& cgs, Recycle_Input) {
+  // Transfer all source rows into the enlarged destination, aligning dimension
+  // and representation first. The donor is cleared after its rows are stolen.
   const dimension_type old_num_rows = num_rows();
   const dimension_type cgs_num_rows = cgs.num_rows();
   if (space_dimension() < cgs.space_dimension()) {
@@ -160,6 +170,8 @@ PPL::Congruence_System::insert(Congruence_System& cgs, Recycle_Input) {
 
 void
 PPL::Congruence_System::insert(const Congruence_System& y) {
+  // Append independent copies of the source congruences after aligning their
+  // ambient dimension with the enlarged destination system.
   Congruence_System& x = *this;
 
   const dimension_type x_num_rows = x.num_rows();
@@ -253,6 +265,8 @@ PPL::Congruence_System::const_iterator::skip_forward() {
 
 PPL::dimension_type
 PPL::Congruence_System::num_equalities() const {
+  // Count zero-modulus rows, which encode equalities rather than periodic
+  // constraints; the system may contain a mixture of both kinds.
   const Congruence_System& cgs = *this;
   dimension_type n = 0;
   for (dimension_type i = num_rows(); i-- > 0 ; ) {
@@ -265,6 +279,8 @@ PPL::Congruence_System::num_equalities() const {
 
 PPL::dimension_type
 PPL::Congruence_System::num_proper_congruences() const {
+  // Count the rows with nonzero modulus, keeping periodic congruences separate
+  // from the equality rows in the same system.
   const Congruence_System& cgs = *this;
   dimension_type n = 0;
   for (dimension_type i = num_rows(); i-- > 0 ; ) {
@@ -282,6 +298,8 @@ PPL::Congruence_System::num_proper_congruences() const {
 bool
 PPL::Congruence_System::
 satisfies_all_congruences(const Grid_Generator& g) const {
+  // A line must annihilate every congruence to admit all of its displacements.
+  // Points and parameters instead use equality or modulus-times-divisor tests.
   PPL_ASSERT(g.space_dimension() <= space_dimension());
 
   const Congruence_System& cgs = *this;
@@ -321,6 +339,8 @@ PPL::Congruence_System::
 affine_preimage(const Variable v,
                 const Linear_Expression& expr,
                 Coefficient_traits::const_reference denominator) {
+  // Substitute the affine expression into every row using the same positive
+  // denominator; dimension checks are shared by the whole substitution.
   PPL_ASSERT(v.space_dimension() <= space_dimension());
   PPL_ASSERT(expr.space_dimension() <= space_dimension());
   PPL_ASSERT(denominator > 0);
@@ -332,6 +352,8 @@ affine_preimage(const Variable v,
 
 void
 PPL::Congruence_System::ascii_dump(std::ostream& s) const {
+  // Write row count, ambient dimension and representation before the individual
+  // congruence records, retaining the shape even for an empty system.
   const Congruence_System& x = *this;
   const dimension_type x_num_rows = x.num_rows();
   const dimension_type x_space_dim = x.space_dimension();
@@ -349,6 +371,9 @@ PPL_OUTPUT_DEFINITIONS(Congruence_System)
   @satisfies PPL-SPEC-000160 */
 bool
 PPL::Congruence_System::ascii_load(std::istream& s) {
+  // Read the shape and storage representation before replacing individual
+  // rows. Loading is incremental: a later extraction failure does not restore
+  // the preceding system, and each accepted row must match the header dimension.
   std::string str;
   dimension_type num_rows{};
   dimension_type space_dim{};

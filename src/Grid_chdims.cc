@@ -32,6 +32,8 @@ void
 PPL::Grid::add_space_dimensions(Congruence_System& cgs,
                                 Grid_Generator_System& gs,
                                 const dimension_type dims) {
+  // Add unrestricted coordinates by introducing new line directions; update
+  // the dimension-kind metadata consistently with the enlarged descriptions.
   PPL_ASSERT(cgs.space_dimension() == gs.space_dimension());
   PPL_ASSERT(dims > 0);
 
@@ -50,6 +52,8 @@ void
 PPL::Grid::add_space_dimensions(Grid_Generator_System& gs,
                                 Congruence_System& cgs,
                                 const dimension_type dims) {
+  // Fix each new coordinate to zero with a unit equality, extend the generator
+  // rows with zero columns, then restore their common divisor convention.
   PPL_ASSERT(cgs.space_dimension() == gs.space_dimension());
   PPL_ASSERT(dims > 0);
 

@@ -169,6 +169,8 @@ PPL::Constraint_System::insert_pending(const Constraint& c) {
 
 void
 PPL::Constraint_System::insert_pending(Constraint& c, Recycle_Input) {
+  // Promote the closed side to NNC topology before transferring the pending
+  // row; the system and row must agree on whether an epsilon coordinate exists.
   if (sys.topology() != c.topology()) {
     if (sys.topology() == NECESSARILY_CLOSED) {
       sys.set_topology(NOT_NECESSARILY_CLOSED);
@@ -339,6 +341,9 @@ PPL::Constraint_System
 ::affine_preimage(const Variable v,
                   const Linear_Expression& expr,
                   Coefficient_traits::const_reference denominator) {
+  // Apply the same substitution to every affected constraint, clearing the
+  // positive denominator before replacing the selected variable coefficient.
+  // Unchanged rows need no new normalization.
   PPL_ASSERT(v.space_dimension() <= sys.space_dimension());
   PPL_ASSERT(expr.space_dimension() <= sys.space_dimension());
   PPL_ASSERT(denominator > 0);
@@ -370,6 +375,8 @@ PPL::Constraint_System
   }
 
   // Changed rows are normalized above; the remaining rows are unchanged.
+  // Substitution can change lexicographic row order even though each changed
+  // row is normalized, so only a singleton system remains known to be sorted.
   sys.set_sorted(sys.num_rows() <= 1);
 
   PPL_ASSERT(sys.OK());
