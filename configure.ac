@@ -37,8 +37,8 @@ AC_CONFIG_MACRO_DIR([m4])
 # the canonical system types.
 AC_CANONICAL_HOST
 
-# Use Automake.
-AM_INIT_AUTOMAKE([foreign no-define dist-bzip2 dist-zip dist-xz tar-ustar silent-rules 1.11])
+# The tests use the parallel harness enabled by default in Automake 1.13.
+AM_INIT_AUTOMAKE([foreign no-define dist-bzip2 dist-zip dist-xz tar-ustar silent-rules 1.13])
 
 AC_SUBST(VERSION)
 
@@ -970,8 +970,8 @@ AC_TYPE_UINTPTR_T
 PPL_CHECK_MCDC_COVERAGE
 
 
-# Libtool.
-LT_PREREQ([1.5.24])
+# LT_INIT uses the Libtool 2.2 macro interface.
+LT_PREREQ([2.2])
 LT_INIT([dlopen,win32-dll])
 AM_CONDITIONAL(ENABLE_SHARED, test x"$enable_shared" = xyes)
 AM_CONDITIONAL(ENABLE_STATIC, test x"$enable_static" = xyes)

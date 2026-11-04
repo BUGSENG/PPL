@@ -96,8 +96,8 @@ In order to use this version of the PPL you must make sure that:
 
 1. GMP version 6.3.0 or later is installed on your system;
 2. that this version was compiled with the C++ interface enabled;
-3. that this C++ interface was compiled with the same compiler
-   version with which you will compile the PPL;
+3. that the GMP C++ interface, the PPL and any C++ clients use
+   compatible C++ ABIs and runtime libraries;
 4. that your C and C++ compilers and your linker will find \_that\_
    version of GMP and not others that may be present in your system.
 
@@ -113,18 +113,19 @@ is absent.  The source distribution includes a patch for GMP 6.3.0.
 See README.gmp-relocation.md for the rationale, potential risks, build
 instructions and requirements for consistent headers and libraries.
 
-Some binary distributions of GMP may contain a version that was compiled
-with the C++ interface disabled, or compiled with a C++ compiler
-implementing a different ABI than the compiler you will use to compile
-the PPL.  In these (increasingly rare) cases the only reliable way to
-ensure points (1), (2) and (3) above is to visit GMP's home page at
+A binary distribution of GMP can be used if it meets the requirements
+above. If its C++ interface is disabled or its ABI or runtime library is
+incompatible, rebuild GMP with the C++ interface enabled and a compatible
+toolchain. Using the same compiler and compatible options for GMP and
+the PPL is one way to ensure compatibility.
 
-<http://gmplib.org/>
+GMP sources are available from its home page at
 
-and download the last available version.  Then decide where to install
-it and call this place in your file system \<GMP prefix\>.  Then, unless
-you have special needs, you can invoke the GMP's configure script with
-the options
+<https://gmplib.org/>
+
+Decide where to install GMP and call this place in your file system
+\<GMP prefix\>. Then, unless you have special needs, you can invoke
+GMP's configure script with the options
 
 ```
 --prefix=<GMP prefix> --enable-cxx
@@ -753,9 +754,10 @@ whether the version of PPL you have built has been miscompiled.
 
 ## 10. Using the Git Sources
 
-If you use the Git sources, then you need recent versions of Autoconf,
-Automake and Libtool installed.  After a `git clone` or `git pull`,
-run `autoreconf` to regenerate the configuration and build files.
+If you use the Git sources, you need GNU Autoconf 2.69 or later,
+GNU Automake 1.13 or later and GNU Libtool 2.2 or later installed, with
+their dependencies, including GNU M4 and Perl. After a `git clone` or
+`git pull`, run `autoreconf` to regenerate the configuration and build files.
 Use `autoreconf -f` to regenerate them regardless of their timestamps.
 
 To also refresh the bundled auxiliary scripts and Libtool macros from

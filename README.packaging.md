@@ -4,7 +4,7 @@ See below for the copying conditions.
 
 # Packaging the Parma Polyhedra Library
 
-This guide covers the development version leading to PPL 1.3.  It describes
+This guide covers PPL 2.0.  It describes
 upstream build and installation behavior; package names, dependency syntax,
 subpackage divisions and distribution policy belong in downstream recipes.
 See [README.configure.md](README.configure.md) for the complete configuration instructions and [NEWS.md](NEWS.md)
@@ -109,7 +109,7 @@ architectures or coefficient configurations are byte-identical.  A
 multiarch include directory, or a downstream-maintained dispatch header,
 can avoid collisions.  Any dispatch must cover that distribution's actual
 supported targets.  The retired Fedora wrappers' historical architecture
-list is not a supported-target list for PPL 1.3.
+list is not a supported-target list for PPL 2.0.
 
 Split runtime libraries, development headers, selected bindings and manuals
 according to downstream policy.  Libtool .la files and static archives may
