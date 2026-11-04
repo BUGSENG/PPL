@@ -9,111 +9,113 @@ See below for the copying conditions.
 Do you have all the documentation you need? If you don't or if you are
 unsure, the following is for you.
 
-There are two versions of the Parma Polyhedra Library's documentation:
+The API documentation has two families: `user` manuals describe the public
+interfaces and mathematical operations; `devref` manuals additionally describe
+implementation details.
 
-- a `user` manual, containing all and only the information needed by
-  people wishing to use the library;
-- a `devref` (developer reference) manual, also containing details
-  about the library implementation.
+Each family contains the core C++ manual and manuals for the C, Java, OCaml and
+Prolog interfaces. Interface manuals have configuration-independent versions and
+configuration-dependent versions describing the domain instances selected when
+the library was configured. The enabled interfaces determine which manuals can
+be regenerated in a particular build.
 
-Each of these versions can be obtained in several formats:
-
-- a PDF file suitable for browsing on the screen;
-- a (gzipped) PostScript file suitable for printing;
-- a (tarred and gzipped) collection of HTML pages suitable for browsing.
+Manuals are available as PDF, gzipped PostScript and tarred/gzipped HTML.
+The full requirements and software specifications form a separate browsable
+StrictDoc documentation set. They complement the API manuals with high-level
+requirements, low-level requirements, detailed contracts and traceability.
 
 ## The Documentation You May Already Have
 
-First of all, you may already have some documentation and all you need
-to do is to find it.
+Source releases can include prebuilt manuals in `doc/`. For version X.Y.Z,
+core user-manual filenames have the following forms:
 
-If you have downloaded a source (tar or zip) archive for PPL version
-X.Y.Z, you will find in the doc subdirectory the following set of user
-manuals:
-
-```
+```text
 ppl-user-X.Y.Z.pdf
 ppl-user-X.Y.Z.ps.gz
+ppl-user-X.Y.Z-html.tar.gz
 ```
 
-If you have installed a binary RPM package, then you have the same set
-of manuals. You can find them with the command `rpm -ql ppl` which
-will print, among other things, something like
+Interface filenames insert `c-interface`, `java-interface`, `ocaml-interface`
+or `prolog-interface` after `user`; configuration-dependent filenames also
+insert `configured`, for example `ppl-user-configured-c-interface-X.Y.Z.pdf`.
+Developer-reference filenames use `devref` in place of `user`.
 
-```
-/usr/share/doc/ppl-X.Y.Z
-/usr/share/doc/ppl-X.Y.Z/README.md
-/usr/share/doc/ppl-X.Y.Z/ppl-user-X.Y.Z.pdf
-/usr/share/doc/ppl-X.Y.Z/ppl-user-X.Y.Z.ps.gz
-```
+Binary distributions may put manuals in a separate documentation package.
+For example, `rpm -ql ppl-docs` lists files installed by an RPM documentation
+package of that name. Consult your distribution's package listing rather than
+assuming that all manuals are installed with the library.
 
 ## The Documentation You May Download
 
-If you are using the latest released version of the library, you will
-find all the documentation in all formats at
-http://bugseng.com/products/ppl/Documentation/ .
+The [project documentation page](https://support.bugseng.com/ppl/documentation/)
+links the manuals for the latest published release and, from PPL 2.0 onward,
+the matching full requirements and specifications. Use the manuals and release
+notes corresponding to the version of the library you use.
 
 ## The Documentation You May Build Yourself
 
-When all else fails (which is the case, for example, when you are
-using a Git version [1]) then you may build the documentation by
-yourself. In order to do that, you should have Doxygen 1.18.0 or later [2]
-and, if you want to build the HTML documentation, a recent
-version of Graphviz [3].  When you have all the tools installed and
-running, you should follow the following procedure.
+Manual regeneration requires Doxygen 1.18.0 or later. Rebuilding HTML also
+requires Graphviz and Perl; OCaml interface manuals additionally use `ocamldoc`.
+PDF and PostScript generation require the relevant TeX tools and packages.
+Creating documentation archives requires GNU tar with sorted-member and
+POSIX/PAX support, as described below. Installing prebuilt manuals does not
+require the tools used to regenerate them.
 
-First, you should determine which version of the library you are
-working with. The safest way is to go to the top source directory of
-the library and to locate the unique line in the file configure.ac
-containing the string "AC\_INIT". This will look like
+See [README.configure.md](../README.configure.md) for dependencies and build
+configuration, and [INSTALL](../INSTALL) for generic build instructions.
+The ordinary library build does not regenerate the API manuals. From the
+configured build directory, use these explicit targets:
 
-```
-AC_INIT([the Parma Polyhedra Library],[2.0pre1],[https://github.com/BUGSENG/PPL/issues],[ppl])
-```
+| Target in `doc/` | Manuals generated |
+| --- | --- |
+| `user-html`, `user-pdf`, `user-ps` | Configuration-independent user manuals in the selected format |
+| `user` | Those manuals in all three formats |
+| `user-configured-html`, `user-configured-pdf`, `user-configured-ps` | Configuration-dependent user manuals in the selected format |
+| `user-configured` | Those manuals in all three formats |
+| `user-all` | Both sets of user manuals in all formats |
+| Corresponding `devref` targets | Developer-reference manuals |
+| `world` | Both families, including configured manuals, in all formats |
 
-from which you determine that the version is 2.0pre1, the first
-prerelease of PPL 2.0.
+For example, these commands avoid embedding a version number in the target:
 
-Then, if you have not yet done it, build the library itself (see the
-building instructions in the file INSTALL [4] in the top source
-directory.  The default build process, while essential in order to
-produce the documentation, will not generate it directly. For this
-reason you should go to the doc subdirectory of your build directory
-(i.e., the one where you compiled the library) and build all the
-documents you want by executing a command of the form
-
-```
-make doc1 doc2 ...
+```sh
+make -C doc user-html
+make -C doc user-pdf devref-pdf
 ```
 
-Here, doc1, doc2 and so forth are the names of the documents to be built.
-Document names may be obtained from the following list by replacing
-X.Y.Z with the version number you have already determined, and by
-replacing KIND with either `user` or `devref`:
+Exact filenames such as `ppl-user-X.Y.Z.pdf` are also valid targets; X.Y.Z must
+match the configured library version. Prerelease numbers belong to that build,
+not to the website's published-release setting.
 
-```
-ppl-KIND-X.Y.Z.pdf
-ppl-KIND-X.Y.Z.ps.gz
-ppl-KIND-X.Y.Z-html.tar.gz
+## Requirements and specifications
+
+With StrictDoc 0.30.3 or later available, the ordinary build exports the
+requirements to `doc/requirements/export/html/index.html` in the build tree.
+Select an executable when configuring with
+`--with-strictdoc=/path/to/venv/bin/strictdoc`. An absent, outdated or unusable
+StrictDoc disables this optional output with a warning.
+
+`--disable-documentation` suppresses automatic export. When a suitable
+StrictDoc was found at configuration time, an explicit export is available:
+
+```sh
+make -C doc/requirements html
 ```
 
-For example, the command
-
-```
-make ppl-user-0.6.3pre4.pdf ppl-devref-0.6.3pre4.pdf
-```
-
-will build both kinds of manuals in a PDF format.  Alternatively, the
-command `make world` will build all the available documentation in all
-of the above formats.
+All requirement and specification sources are included in source distributions,
+independently of tool availability. See [requirements/README.md](requirements/README.md)
+for standalone export, grammar and validation guidance. The API manuals' native
+requirement references complement this full documentation; they do not replace
+its complete statements.
 
 ## Automatic manual installation
 
---disable-install-manuals skips automatic installation of HTML, PDF and
-PostScript, including prebuilt manuals. Text licences and notices are still
-installed. This is independent of --disable-documentation, which skips
-regeneration. Explicit install-html/install-pdf/install-ps targets remain
-available for documentation packages. See README.packaging.md for staging.
+`--disable-install-manuals` skips automatic installation of HTML, PDF and
+PostScript manuals, including prebuilt manuals. Text licences and notices are
+still installed. This is independent of `--disable-documentation`, which
+suppresses regeneration. Explicit `install-html`, `install-pdf` and `install-ps`
+targets remain available for documentation packages. See
+[README.packaging.md](../README.packaging.md) for staging and package checks.
 
 ## Reproducible documentation
 
@@ -158,7 +160,7 @@ documentation enabled, small HTML and PDF regressions also compare distinct
 source/build roots and verify the epoch-based date.  They require Doxygen,
 pdfTeX and the manual style's TeX packages.  Compare
 regenerated manuals too: normalizing an archive cannot make differing input
-content reproducible.  See README.packaging.md for staging and package tests.
+content reproducible.  See [README.packaging.md](../README.packaging.md) for staging and package tests.
 
 ## HTML navigation
 
@@ -214,12 +216,6 @@ command should be used to configure TeX system-wide).
 
 ---
 
-[1] http://bugseng.com/products/ppl/Download/Git
-[2] http://www.doxygen.org/
-[3] http://www.research.att.com/sw/tools/graphviz/
-
----
-
 Copyright (C) 2001-2010 Roberto Bagnara \<bagnara@cs.unipr.it\>
 
 Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
@@ -249,4 +245,4 @@ licenses along with the PPL, write to the Free Software Foundation,
 Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ .
+site: <https://support.bugseng.com/ppl/>.

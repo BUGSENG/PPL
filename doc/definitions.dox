@@ -33,7 +33,7 @@
   \defgroup PPL_CXX_interface C++ Language Interface
   \brief
   The core implementation of the Parma Polyhedra Library
-  is written in C++.
+  is written in C++20.
 
   See Namespace, Hierarchical and Compound indexes
   for additional information about each single data type.
@@ -42,7 +42,7 @@
 /*! \mainpage General Information on the PPL
 \section preamble The Main Features
 
-The Parma Polyhedra Library (PPL) is a modern C++ library for the
+The Parma Polyhedra Library (PPL) is a C++20 library for the
 manipulation of numerical information that can be represented by
 points in some \f$n\f$-dimensional vector space. For instance, one of
 the key domains the PPL supports is that of rational convex polyhedra
@@ -67,16 +67,36 @@ The main features of the library are the following:
   available memory;
 - it provides full support for the manipulation of convex polyhedra
   that are not topologically closed;
-- it is written in standard C++: meant to be portable;
-- it is exception-safe: never leaks resources or leaves invalid object
-  fragments around;
+- it is written in standard C++20: meant to be portable;
+- it is designed for exception safety, with documented operation-specific
+  failure guarantees;
 - it is rather efficient: and we hope to make it even more so;
 - it is thoroughly documented:
   perhaps not literate programming but close enough;
 - it has interfaces to other programming languages: including C, Java, OCaml
   and a number of Prolog systems;
 - it is free software: distributed under the terms of the
-  GNU Affero General Public License.
+  GNU Affero General Public License, version 3 only (AGPLv3-only).
+
+The PPL includes full high-level requirements, low-level requirements and
+software specifications, with traceability to implementation and tests.
+These complement the user manuals and API references by specifying
+preconditions, postconditions, exceptional behavior and other contracts.
+The complete sources are distributed with the library and published as
+browsable documentation.
+
+The maintained production C++ implementation complies with MISRA C++:2023
+incorporating Technical Corrigendum 1. The maintained production C
+implementation uses C18 and complies with MISRA C:2025. Compliance is
+supported by documented scope, assessments and deviations, including an
+explicit language-baseline deviation for C++20.
+
+The PPL has an extensive suite of unit and regression tests, providing
+extensive statement, branch and modified condition/decision coverage
+(MC/DC). Tests use independent mathematical oracles and exercise boundary
+cases, exceptional conditions, interruption and recovery, including failure
+injection. Coverage results identify the source version and build
+configuration assessed.
 
 In the following section we describe all the domains available to the PPL user.
 More detailed descriptions of these domains and the operations provided
