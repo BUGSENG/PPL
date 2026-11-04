@@ -26,6 +26,8 @@ namespace Parma_Polyhedra_Library {
 
 [[noreturn]] void
 throw_result_exception(const Result r) {
+  // Translate arithmetic result codes to the corresponding standard
+  // exception category; every path throws, including an unrecognized code.
   switch (r - V_UNREPRESENTABLE) {
   case V_EMPTY:
     throw std::domain_error("Exact result is not comparable to computable one.");

@@ -32,6 +32,8 @@ template<typename FP_Interval_Type, typename FP_Format>
 void
 Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::relative_error(const FP_Linear_Form& lf, FP_Linear_Form& result) {
+  // Apply the relative-error interval to each coefficient independently.
+  // Snapshot an aliased source before updating the result coefficients.
 
   if (&lf == &result) {
     FP_Linear_Form error;
@@ -89,6 +91,9 @@ Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::intervalize(const FP_Linear_Form& lf,
               const FP_Interval_Abstract_Store& store,
               FP_Interval_Type& result) {
+  // Enclose each coefficient-times-variable term with interval arithmetic
+  // and accumulate it with the constant term. Correlations not represented
+  // by the interval store are conservatively lost.
   result = FP_Interval_Type(lf.inhomogeneous_term());
   dimension_type dimension = lf.space_dimension();
   assert(dimension <= store.space_dimension());

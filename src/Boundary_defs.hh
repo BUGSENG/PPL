@@ -756,6 +756,9 @@ template <typename T, typename Info>
 inline Result
 adjust_boundary(const Boundary_Type type, T& x, Info& info,
                 bool open, Result r) {
+  // Convert directed arithmetic outcomes into cut metadata. Inexact
+  // outward results exclude the unattainable endpoint; infinities must use
+  // the representation supported by the destination policy.
   r = result_relation_class(r);
   if (type == LOWER) {
     switch (static_cast<unsigned>(r)) {

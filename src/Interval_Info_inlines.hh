@@ -51,6 +51,8 @@ Interval_Info_Null_Open<Policy>::ascii_dump(std::ostream& s) const {
 template <typename Policy>
 inline bool
 Interval_Info_Null_Open<Policy>::ascii_load(std::istream& s) {
+  // Accept only the two serialized openness tokens and leave the
+  // previous flag unchanged if extraction or token recognition fails.
   std::string str;
   if (!(s >> str)) {
     return false;
@@ -85,6 +87,8 @@ Interval_Info_Bitset<T, Policy>::ascii_dump(std::ostream& s) const {
 template <typename T, typename Policy>
 inline bool
 Interval_Info_Bitset<T, Policy>::ascii_load(std::istream& s) {
+  // Read the bitset as a hexadecimal word and restore the caller's
+  // formatting flags after the extraction returns normally.
   const std::ios::fmtflags old_flags = s.setf(std::ios::hex,
                                               std::ios::basefield);
   s >> bitset;

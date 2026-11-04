@@ -169,6 +169,9 @@ template <long Encoded_Max = C_Integer<long>::max,
           unsigned long Magnitude_Max = C_Integer<unsigned long>::max>
 static Result
 parse_number_part(std::istream& is, number_struct& numer) {
+  // Recognize optional sign and radix, then mantissa and exponent fields.
+  // Keep exponent sign separate from its magnitude so parsing can reject
+  // overflow without overflowing a signed intermediate.
   enum anonymous_enum { BASE, INTEGER, FRACTIONAL, EXPONENT } state = BASE;
   PPL_UNINITIALIZED(unsigned long, max_exp_div);
   PPL_UNINITIALIZED(int, max_exp_rem);

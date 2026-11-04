@@ -331,6 +331,8 @@ select_multiplication_operand(const FP_Interval_Type& first,
   // -E> deliberate B.NOMAGICC 1 The interval is initialized to exactly one half.
   const FP_Interval_Type half(static_cast<Boundary>(0.5));
   const auto half_width = [&half](const FP_Interval_Type& operand) {
+    // Scale the endpoints before subtracting so a representable half-width
+    // need not pass through an overflowing full-width subtraction.
     FP_Interval_Type upper(operand.upper());
     upper *= half;
     FP_Interval_Type lower(operand.lower());

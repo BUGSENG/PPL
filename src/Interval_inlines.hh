@@ -42,6 +42,8 @@ Interval<Boundary, Info>::total_memory_in_bytes() const {
 template <typename Boundary, typename Info>
 inline void
 Interval<Boundary, Info>::m_swap(Interval<Boundary, Info>& y) {
+  // Exchange both numeric cuts and their boundary metadata together,
+  // keeping endpoint openness and special encodings with their values.
   using std::swap;
   swap(lower(), y.lower());
   swap(upper(), y.upper());
@@ -182,6 +184,9 @@ inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
 Interval<Boundary, Info>::wrap_assign_stable(
   Bounded_Integer_Type_Width w, Bounded_Integer_Type_Representation r,
   const From& refinement) {
+  // A span covering a full modulus loses all wrapping information.
+  // Otherwise wrap its endpoints; an inverted result crosses the modulus
+  // cut and must be enclosed by joining its two refined components.
   if (lower_is_boundary_infinity() || upper_is_boundary_infinity()) {
     return assign(refinement);
   }
@@ -296,6 +301,9 @@ template <typename Boundary, typename Info>
 template <typename T>
 inline std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
 Interval<Boundary, Info>::contains(const T& y) const {
+  // Compare endpoint cuts, including their openness, after handling empty
+  // sets. Proper containment additionally needs a strict cut on at least
+  // one side.
   PPL_ASSERT(OK());
   PPL_ASSERT(f_OK(y));
   if (check_empty_arg(y)) {
@@ -312,6 +320,9 @@ template <typename Boundary, typename Info>
 template <typename T>
 inline std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
 Interval<Boundary, Info>::strictly_contains(const T& y) const {
+  // Compare endpoint cuts, including their openness, after handling empty
+  // sets. Proper containment additionally needs a strict cut on at least
+  // one side.
   PPL_ASSERT(OK());
   PPL_ASSERT(f_OK(y));
   if (check_empty_arg(y)) {
@@ -344,6 +355,8 @@ template <typename From>
 inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
                         I_Result>
 Interval<To_Boundary, To_Info>::assign(const From& x) {
+  // Convert both boundaries outward into temporary metadata before
+  // replacing the destination properties, allowing the source to alias it.
   PPL_ASSERT(f_OK(x));
   if (check_empty_arg(x)) {
     return assign(EMPTY);
@@ -364,6 +377,8 @@ template <typename From>
 inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
                         I_Result>
 Interval<To_Boundary, To_Info>::join_assign(const From& x) {
+  // The interval hull selects the least lower cut and greatest upper cut.
+  // Empty operands contribute nothing; boundary conversion remains outward.
   PPL_ASSERT(f_OK(x));
   if (check_empty_arg(*this)) {
     return assign(x);
@@ -386,6 +401,8 @@ inline std::enable_if_t<
    (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
   I_Result>
 Interval<To_Boundary, To_Info>::join_assign(const From1& x, const From2& y) {
+  // The interval hull selects the least lower cut and greatest upper cut.
+  // Empty operands contribute nothing; boundary conversion remains outward.
   PPL_ASSERT(f_OK(x));
   PPL_ASSERT(f_OK(y));
   if (check_empty_arg(x)) {
@@ -448,6 +465,8 @@ template <typename From>
 inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
                         I_Result>
 Interval<To_Boundary, To_Info>::intersect_assign(const From& x) {
+  // Intersection selects the greatest lower cut and least upper cut,
+  // including endpoint exclusion, then checks whether the cuts cross.
   PPL_ASSERT(f_OK(x));
   (void) max_assign(LOWER, lower(), info(), LOWER, f_lower(x), f_info(x));
   (void) min_assign(UPPER, upper(), info(), UPPER, f_upper(x), f_info(x));
@@ -463,6 +482,8 @@ inline std::enable_if_t<
   I_Result>
 Interval<To_Boundary, To_Info>::intersect_assign(const From1& x,
                                                  const From2& y) {
+  // Intersection selects the greatest lower cut and least upper cut,
+  // including endpoint exclusion, then checks whether the cuts cross.
   PPL_ASSERT(f_OK(x));
   PPL_ASSERT(f_OK(y));
   PPL_DIRTY_TEMP(To_Info, to_info);
@@ -520,6 +541,9 @@ inline std::enable_if_t<
   I_Result>
 Interval<To_Boundary, To_Info>::difference_assign(const From1& x,
                                                   const From2& y) {
+  // Removing an overlapping prefix or suffix changes one complementary
+  // cut. Removing an interior interval splits the set, so its interval hull
+  // remains the original interval.
   PPL_ASSERT(f_OK(x));
   PPL_ASSERT(f_OK(y));
   if (check_empty_arg(x)) {
@@ -566,6 +590,9 @@ inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
                         I_Result>
 Interval<To_Boundary, To_Info>::refine_existential(Relation_Symbol rel,
                                                    const From& x) {
+  // An existential inequality is bounded by the witness set's endpoint
+  // in the same direction. Disequality excludes a boundary only when the
+  // witness set is a singleton; an interior hole cannot be represented.
   PPL_ASSERT(OK());
   PPL_ASSERT(f_OK(x));
   if (check_empty_arg(x)) {
@@ -775,6 +802,9 @@ template <typename From>
 inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
                         I_Result>
 Interval<To_Boundary, To_Info>::neg_assign(const From& x) {
+  // Negation reverses lower and upper cuts. Preserve the converted lower
+  // endpoint separately so an aliased source remains readable while the
+  // other endpoint is written.
   PPL_ASSERT(f_OK(x));
   if (check_empty_arg(x)) {
     return assign(EMPTY);
@@ -801,6 +831,8 @@ inline std::enable_if_t<
    (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
   I_Result>
 Interval<To_Boundary, To_Info>::add_assign(const From1& x, const From2& y) {
+  // Use the endpoint directions of the arithmetic image, treating
+  // included infinity singletons before ordinary boundary arithmetic.
   PPL_ASSERT(f_OK(x));
   PPL_ASSERT(f_OK(y));
   if (check_empty_arg(x) || check_empty_arg(y)) {
@@ -844,6 +876,8 @@ inline std::enable_if_t<
    (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
   I_Result>
 Interval<To_Boundary, To_Info>::sub_assign(const From1& x, const From2& y) {
+  // Use the endpoint directions of the arithmetic image, treating
+  // included infinity singletons before ordinary boundary arithmetic.
   PPL_ASSERT(f_OK(x));
   PPL_ASSERT(f_OK(y));
   if (check_empty_arg(x) || check_empty_arg(y)) {
@@ -905,6 +939,9 @@ inline std::enable_if_t<
    (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
   I_Result>
 Interval<To_Boundary, To_Info>::mul_assign(const From1& x, const From2& y) {
+  // Select endpoint products by the signs of both operand intervals.
+  // When both straddle zero, compare the two candidate extrema on each
+  // side, preserving whether zero endpoints are attainable.
   PPL_ASSERT(f_OK(x));
   PPL_ASSERT(f_OK(y));
   if (check_empty_arg(x) || check_empty_arg(y)) {
@@ -1094,6 +1131,9 @@ inline std::enable_if_t<
    (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
   I_Result>
 Interval<To_Boundary, To_Info>::div_assign(const From1& x, const From2& y) {
+  // Choose quotient extrema from operand signs without evaluating a zero
+  // divisor endpoint. A divisor straddling zero may require a universal
+  // enclosure and a singularity flag; zero-only divisors have no defined image.
   PPL_ASSERT(f_OK(x));
   PPL_ASSERT(f_OK(y));
   if (check_empty_arg(x) || check_empty_arg(y)) {
@@ -1379,6 +1419,9 @@ Interval<Boundary, Info>::ascii_dump(std::ostream& s) const {
 template <typename Boundary, typename Info>
 inline bool
 Interval<Boundary, Info>::ascii_load(std::istream& s) {
+  // Reload endpoint metadata before the numeric boundary payloads.
+  // The format includes both payload fields even when metadata supplies
+  // an infinite cut.
   using Parma_Polyhedra_Library::ascii_load;
   std::string str;
   if (!(s >> str) || (str != "info")) {

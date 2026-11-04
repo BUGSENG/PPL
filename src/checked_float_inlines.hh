@@ -1611,6 +1611,9 @@ assign_float_mpz(T& to, const mpz_class& from, Rounding_Dir dir) {
 template <typename To_Policy, typename From_Policy, typename T>
 inline Result
 assign_float_mpq(T& to, const mpq_class& from, Rounding_Dir dir) {
+  // Derive a binary exponent and quotient significand from the exact
+  // rational. Retain a guard bit and division remainder to distinguish an
+  // exact value from a bound requiring a final directed adjustment.
   const mpz_class& numer = from.get_num();
   const mpz_class& denom = from.get_den();
   if (denom == 1) {

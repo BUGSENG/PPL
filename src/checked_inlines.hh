@@ -406,6 +406,9 @@ template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
 inline Result
 gcdext_exact(To1& to, To2& s, To3& t, const From1& x, const From2& y,
              Rounding_Dir dir) {
+  // Track the Euclidean remainder pair together with its two Bezout
+  // coefficient pairs. Each quotient step preserves the linear identities;
+  // restore the original operand signs after finding the nonnegative gcd.
   // In case this becomes a bottleneck, we may consider using the
   // Stehle'-Zimmermann algorithm (see R. Crandall and C. Pomerance,
   // Prime Numbers - A Computational Perspective, Second Edition,

@@ -209,6 +209,8 @@ Linear_Form<C>::m_swap(Linear_Form& y) {
 template <typename C>
 inline void
 Linear_Form<C>::ascii_dump(std::ostream& s) const {
+  // Serialize the constant and all variable coefficients after the
+  // dimension, so the complete owned linear form can be reconstructed.
   using namespace IO_Operators;
   dimension_type space_dim = space_dimension();
   s << space_dim << "\n";
@@ -221,6 +223,8 @@ Linear_Form<C>::ascii_dump(std::ostream& s) const {
 template <typename C>
 inline bool
 Linear_Form<C>::ascii_load(std::istream& s) {
+  // Resize to the declared dimension, then load the constant and every
+  // variable coefficient. A failed coefficient read can leave partial state.
   using namespace IO_Operators;
   dimension_type new_dim;
   if (!(s >> new_dim)) {
@@ -246,6 +250,8 @@ Linear_Form<C>::ascii_load(std::istream& s) {
 template <typename C>
 inline bool
 Linear_Form<C>::overflows() const {
+  // A bounded linear form requires finite interval endpoints in every
+  // coefficient, including the inhomogeneous term.
   if (!inhomogeneous_term().is_bounded()) {
     return true;
   }

@@ -34,6 +34,8 @@ template <typename C>
 std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
                  I_Result>
 Interval<Boundary, Info>::lower_extend(const C& c) {
+  // Extend only the requested side of the interval. Convert the admitted
+  // constraint outward; an already unbounded side needs no finite cutoff.
   PPL_ASSERT(OK());
   bool open{};
   switch (c.rel()) {
@@ -61,6 +63,8 @@ template <typename C>
 std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
                  I_Result>
 Interval<Boundary, Info>::upper_extend(const C& c) {
+  // Extend only the requested side of the interval. Convert the admitted
+  // constraint outward; an already unbounded side needs no finite cutoff.
   PPL_ASSERT(OK());
   bool open{};
   switch (c.rel()) {
@@ -88,6 +92,9 @@ template <typename From, typename Iterator>
 std::enable_if_t<Is_Interval<From>::value, void>
 Interval<Boundary, Info>::CC76_widening_assign(const From& y, Iterator first,
                                                Iterator last) {
+  // Move an unstable endpoint outward to the next supplied threshold,
+  // or to infinity when no threshold bounds it. Stable endpoints retain
+  // their previous cuts.
   // We assume that `y' is contained in or equal to `*this'.
   PPL_ASSERT(contains(y));
   Interval<Boundary, Info>& x = *this;
@@ -447,6 +454,8 @@ template <typename Boundary, typename Info>
 template <typename From>
 std::enable_if_t<Is_Interval<From>::value, bool>
 Interval<Boundary, Info>::simplify_using_context_assign(const From& y) {
+  // Weaken a bound only where the context already supplies an equally
+  // strong cut, preserving the intersection while simplifying this interval.
   if (check_empty_arg(*this) || check_empty_arg(y)) {
     return false;
   }

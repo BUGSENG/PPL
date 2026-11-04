@@ -109,6 +109,9 @@ float_ieee754_half::set_max(const bool negative) {
 inline void
 float_ieee754_half::build(const bool negative,
                           mpz_t mantissa, const int exponent) {
+  // Assemble the raw floating representation from the low significand bits,
+  // sign and biased exponent. The caller supplies an already scaled
+  // significand, so this operation performs no numerical rounding.
   word = static_cast<uint16_t>(mpz_get_ui(mantissa)
                                & ((1UL << MANTISSA_BITS) - 1));
   if (negative) {
@@ -200,6 +203,9 @@ float_ieee754_single::set_max(const bool negative) {
 inline void
 float_ieee754_single::build(const bool negative,
                             mpz_t mantissa, const int exponent) {
+  // Assemble the raw floating representation from the low significand bits,
+  // sign and biased exponent. The caller supplies an already scaled
+  // significand, so this operation performs no numerical rounding.
   word = static_cast<uint32_t>(mpz_get_ui(mantissa)
                                & ((1UL << MANTISSA_BITS) - 1));
   if (negative) {
@@ -216,6 +222,8 @@ float_ieee754_single::build(const bool negative,
   @satisfies PPL-SPEC-001585 */
 inline int
 float_ieee754_double::inf_sign() const {
+  // Recognize infinity from all stored significand and exponent words;
+  // the sign bit alone is insufficient to classify the payload.
   if (lsp != LSP_INF) {
     return 0;
   }
@@ -240,6 +248,8 @@ float_ieee754_double::is_nan() const {
   @satisfies PPL-SPEC-001585 */
 inline int
 float_ieee754_double::zero_sign() const {
+  // Require all magnitude words to encode zero before interpreting its
+  // sign bit, preserving the distinction between positive and negative zero.
   if (lsp != LSP_ZERO) {
     return 0;
   }
@@ -340,6 +350,8 @@ float_ieee754_double::build(const bool negative,
   @satisfies PPL-SPEC-001585 */
 inline int
 float_intel_double_extended::inf_sign() const {
+  // Recognize infinity from all stored significand and exponent words;
+  // the sign bit alone is insufficient to classify the payload.
   if (lsp != LSP_INF) {
     return 0;
   }
@@ -365,6 +377,8 @@ float_intel_double_extended::is_nan() const {
   @satisfies PPL-SPEC-001585 */
 inline int
 float_intel_double_extended::zero_sign() const {
+  // Require all magnitude words to encode zero before interpreting its
+  // sign bit, preserving the distinction between positive and negative zero.
   if (lsp != LSP_ZERO) {
     return 0;
   }
@@ -458,6 +472,8 @@ float_intel_double_extended::build(const bool negative,
   @satisfies PPL-SPEC-001585 */
 inline int
 float_ieee754_quad::inf_sign() const {
+  // Recognize infinity from all stored significand and exponent words;
+  // the sign bit alone is insufficient to classify the payload.
   if (lsp != LSP_INF) {
     return 0;
   }
@@ -482,6 +498,8 @@ float_ieee754_quad::is_nan() const {
   @satisfies PPL-SPEC-001585 */
 inline int
 float_ieee754_quad::zero_sign() const {
+  // Require all magnitude words to encode zero before interpreting its
+  // sign bit, preserving the distinction between positive and negative zero.
   if (lsp != LSP_ZERO) {
     return 0;
   }

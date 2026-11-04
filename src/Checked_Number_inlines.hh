@@ -1017,6 +1017,8 @@ exact_div_assign(Checked_Number<T, Policy>& x,
 template <typename From>
 inline std::enable_if_t<Is_Native_Or_Checked<From>::value, int>
 sgn(const From& x) {
+  // Map a definite checked relation to the conventional integer sign.
+  // An unordered result has no sign and follows the exceptional path.
   Result_Relation r
     = Checked::sgn_ext<typename Native_Checked_From_Wrapper<From>::Policy>
         (Native_Checked_From_Wrapper<From>::raw_value(x));
@@ -1041,6 +1043,8 @@ inline std::enable_if_t<Is_Native_Or_Checked<From1>::value &&
                           Is_Native_Or_Checked<From2>::value,
                         int>
 cmp(const From1& x, const From2& y) {
+  // Map a definite checked comparison to negative, zero or positive.
+  // An unordered result cannot be represented by that three-way interface.
   Result_Relation r
     = Checked::cmp_ext<typename Native_Checked_From_Wrapper<From1>::Policy,
                        typename Native_Checked_From_Wrapper<From2>::Policy>
@@ -1101,6 +1105,8 @@ input(T& x, std::istream& is, Rounding_Dir dir) {
 template <typename T, typename Policy>
 inline std::istream& operator>>(std::istream& is,
                                 Checked_Number<T, Policy>& x) {
+  // Translate an unrecognized numeric token to stream failure; other
+  // conversion outcomes are handled by the destination's numeric policy.
   Result r = input(x, is, Policy::ROUND_DEFAULT_INPUT);
   if (r == V_CVT_STR_UNK) {
     is.setstate(std::ios::failbit);

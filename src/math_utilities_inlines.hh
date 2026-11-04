@@ -33,6 +33,8 @@ inline void
 normalize2(Coefficient_traits::const_reference x,
            Coefficient_traits::const_reference y,
            Coefficient& n_x, Coefficient& n_y) {
+  // Divide both coefficients by their positive gcd to obtain a primitive
+  // pair; the caller excludes the all-zero pair, whose gcd would be zero.
   PPL_DIRTY_TEMP_COEFFICIENT(gcd);
   gcd_assign(gcd, x, y);
   exact_div_assign(n_x, x, gcd);
@@ -49,6 +51,8 @@ low_bits_mask(const unsigned n) {
 template <typename T>
 inline std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
 numer_denom(const T& from, Coefficient& numer, Coefficient& denom) {
+  // Convert through an exact rational before extracting numerator and
+  // denominator, avoiding a rounded intermediate representation.
   PPL_ASSERT(!is_not_a_number(from)
          && !is_minus_infinity(from)
          && !is_plus_infinity(from));
@@ -99,6 +103,9 @@ is_even(const T& x) {
 template <typename T>
 inline std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
 is_additive_inverse(const T& x, const T& y) {
+  // For bounded native integers, negate only a nonnegative signed operand
+  // and compare the other side, avoiding negation of the minimum value.
+  // Unsigned values can be additive inverses only when both are zero.
   using Raw = std::remove_cvref_t<decltype
     (Native_Checked_From_Wrapper<T>::raw_value(x))>;
   using Policy = typename Native_Checked_From_Wrapper<T>::Policy;
@@ -124,6 +131,9 @@ is_additive_inverse(const T& x, const T& y) {
 
 inline bool
 is_canonical(const mpq_class& x) {
+  // For a positive denominator, canonicalization preserves that
+  // denominator exactly when the original fraction is already reduced.
+  // Normalize a copy so the test does not change its argument.
   if (x.get_den() <= 0) {
     return false;
   }
