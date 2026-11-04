@@ -231,9 +231,6 @@ PPL::Grid::quick_equivalence_test(const Grid& y) const {
     }
   }
 
-  // TODO: Consider minimizing the systems and re-performing these
-  //       checks.
-
   if (css_normalized) {
     if (x.con_sys == y.con_sys) {
       return Grid::TVB_TRUE;
