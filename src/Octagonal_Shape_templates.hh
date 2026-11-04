@@ -4696,9 +4696,6 @@ Octagonal_Shape<T>
     const dimension_type rs_i = i_iter.row_size();
     row_reference x_i = *i_iter;
     const N& x_i_v = (v < rs_i) ? x_i[v] : x_cv[ci];
-    // TODO: see if it is possible to optimize this inner loop
-    // by splitting it into several parts, so as to avoid
-    // conditional expressions.
     for (dimension_type j = 0; j < n_rows; ++j) {
       const dimension_type cj = coherent_index(j);
       row_reference x_cj = *(m_begin + cj);
