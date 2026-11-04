@@ -38,8 +38,10 @@ namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
-  No-op function that force the compiler to store the argument and
-  to reread it from memory if needed (thus preventing CSE).
+  Compiler-specific memory observation, with an unused-argument fallback.
+
+  GNU-compatible compilers observe the argument through a read/write memory
+  operand. The fallback only marks the argument used.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*!
@@ -51,7 +53,7 @@ PPL_CC_FLUSH(const T& x) {
 #if defined(__GNUC__)
   __asm__ __volatile__ ("" : "+m" (const_cast<T&>(x)));
 #else
-  // FIXME: is it possible to achieve the same effect in a portable way?
+  // This fallback only marks the argument used.
   PPL_USED(x);
 #endif
 }
