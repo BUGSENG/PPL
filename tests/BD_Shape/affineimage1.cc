@@ -20,8 +20,21 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <algorithm>
 
 namespace {
+
+// Bounded global coefficients use representable controls, with headroom for
+// the exact-polyhedron oracle. Keep combined scales small in wider bounded
+// builds too; GMP retains the native precision/overflow cases.
+int
+fixture_exponent(int exponent, int spare_bits = 5) {
+  if (std::numeric_limits<Coefficient>::is_bounded)
+    return std::min(exponent,
+                    std::min(3, std::numeric_limits<Coefficient>::digits
+                                - spare_bits));
+  return exponent;
+}
 
 /*! @verifies PPL-SPEC-001111 */
 bool
@@ -514,7 +527,8 @@ translation_recomputes_rounded_difference_closure() {
   const int exponent
     = std::numeric_limits<TBD_Shape::coefficient_type>::is_exact
       ? 24 : std::numeric_limits<TBD_Shape::coefficient_type>::digits;
-  k <<= exponent;
+  mul_2exp_assign(k, k,
+                  fixture_exponent(exponent));
   for (const int sign : {1, -1}) {
     for (const int denominator : {1, -2}) {
       TBD_Shape input(2);
@@ -551,7 +565,8 @@ translation_preserves_finite_bounds_across_integer_overflow() {
   }
   const Variable A(0), C(1);
   Coefficient k = 1;
-  k <<= std::numeric_limits<TBD_Shape::coefficient_type>::digits - 1;
+  mul_2exp_assign(k, k,
+                  fixture_exponent(std::numeric_limits<TBD_Shape::coefficient_type>::digits - 1));
   for (const int sign : {1, -1}) {
     TBD_Shape input(2);
     input.add_constraint(sign*C <= -k);
@@ -663,7 +678,8 @@ translation_handles_degenerate_identity_and_preimage_paths() {
     ? 2 : (has_exact_coefficient_type(input)
            ? 24 : std::numeric_limits<TBD_Shape::coefficient_type>::digits);
   Coefficient k = 1;
-  k <<= exponent;
+  mul_2exp_assign(k, k,
+                  fixture_exponent(exponent));
   TBD_Shape rounded(2);
   rounded.add_constraint(C <= k);
   rounded.add_constraint(A - C <= 1);

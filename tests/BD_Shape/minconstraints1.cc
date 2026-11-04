@@ -784,11 +784,14 @@ check_component_representative_export(BD_Shape<Raw>& actual,
 template <typename Raw>
 bool
 component_representative_history(unsigned history) {
-#if PPL_GMP_INTEGERS
   const Variable A(0), B(1), C(2), D(3), E(4);
+  // Bounded coefficients exercise every history with a small integral
+  // offset. GMP retains the native precision boundary and exact-type scale.
+  const unsigned exponent = std::numeric_limits<Coefficient>::is_bounded
+    ? 1 : (std::numeric_limits<Raw>::is_exact
+           ? 4 : std::numeric_limits<Raw>::digits);
   Coefficient h = 1;
-  mul_2exp_assign(h, h, std::numeric_limits<Raw>::is_exact
-                        ? 4 : std::numeric_limits<Raw>::digits);
+  mul_2exp_assign(h, h, exponent);
   Constraint_System input;
   input.set_space_dimension(5);
   const bool upper = history == 1;
@@ -837,9 +840,6 @@ component_representative_history(unsigned history) {
         || !check_component_representative_export(copy, input))
       return false;
   }
-#else
-  (void) history;
-#endif // PPL_GMP_INTEGERS
   return true;
 }
 

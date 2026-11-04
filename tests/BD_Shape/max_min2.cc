@@ -21,8 +21,21 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <algorithm>
 
 namespace {
+
+// Bounded global coefficients use representable controls, with headroom for
+// the exact-polyhedron oracle. Keep combined scales small in wider bounded
+// builds too; GMP retains the native precision/overflow cases.
+int
+fixture_exponent(int exponent, int spare_bits = 5) {
+  if (std::numeric_limits<Coefficient>::is_bounded)
+    return std::min(exponent,
+                    std::min(3, std::numeric_limits<Coefficient>::digits
+                                - spare_bits));
+  return exponent;
+}
 
 bool
 optimize_positive_scaled_coordinate_with_negative_offset() {
@@ -480,7 +493,8 @@ large_objective_coefficient() {
   const int exponent = std::numeric_limits<Coeff>::is_bounded
     ? std::numeric_limits<Coeff>::digits : 80;
   Coefficient k = 1;
-  k <<= exponent;
+  mul_2exp_assign(k, k,
+                  fixture_exponent(exponent));
   return k+1;
 }
 

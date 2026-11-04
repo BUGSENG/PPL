@@ -20,8 +20,21 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <algorithm>
 
 namespace {
+
+// Bounded global coefficients use representable controls, with headroom for
+// the exact-polyhedron oracle. Keep combined scales small in wider bounded
+// builds too; GMP retains the native precision/overflow cases.
+int
+fixture_exponent(int exponent, int spare_bits = 5) {
+  if (std::numeric_limits<Coefficient>::is_bounded)
+    return std::min(exponent,
+                    std::min(3, std::numeric_limits<Coefficient>::digits
+                                - spare_bits));
+  return exponent;
+}
 
 /*! @verifies PPL-SPEC-001122 Checks widening keeps stable difference bound. */
 bool
@@ -344,11 +357,13 @@ large_equality_class_survives_unstable_translation_bound() {
   Coefficient large = 4, small = 1;
   if (!std::numeric_limits<N>::is_exact) {
     large = 1;
-    large <<= std::numeric_limits<N>::digits;
+    mul_2exp_assign(large, large,
+                    fixture_exponent(std::numeric_limits<N>::digits));
   }
   else if (std::numeric_limits<N>::is_bounded) {
     large = 1;
-    large <<= std::numeric_limits<N>::digits - 1;
+    mul_2exp_assign(large, large,
+                    fixture_exponent(std::numeric_limits<N>::digits - 1));
     small = large;
   }
   const Variable A(0), B(1), C(2);

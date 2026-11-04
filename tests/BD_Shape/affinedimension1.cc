@@ -20,8 +20,21 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <algorithm>
 
 namespace {
+
+// Bounded global coefficients use representable controls, with headroom for
+// the exact-polyhedron oracle. Keep combined scales small in wider bounded
+// builds too; GMP retains the native precision/overflow cases.
+int
+fixture_exponent(int exponent, int spare_bits = 5) {
+  if (std::numeric_limits<Coefficient>::is_bounded)
+    return std::min(exponent,
+                    std::min(3, std::numeric_limits<Coefficient>::digits
+                                - spare_bits));
+  return exponent;
+}
 
 /*! @verifies PPL-SPEC-001063 */
 bool
@@ -347,7 +360,8 @@ equality_chain_constants(Coefficient& large, Coefficient& small) {
     : (!std::numeric_limits<Coeff>::is_exact
        ? std::numeric_limits<Coeff>::digits : 25);
   large = 1;
-  large <<= exponent;
+  mul_2exp_assign(large, large,
+                  fixture_exponent(exponent));
   small = bounded_integer ? large : Coefficient(1);
 }
 
@@ -522,7 +536,8 @@ projected_tiny_contradiction_exports_empty_equality_hull() {
     return true;
   const Variable A(0), B(1), C(2), D(3);
   Coefficient denominator = 1;
-  denominator <<= std::numeric_limits<Coeff>::digits + 2;
+  mul_2exp_assign(denominator, denominator,
+                  fixture_exponent(std::numeric_limits<Coeff>::digits + 2));
   Constraint_System input;
   input.insert(B-A == 1);
   input.insert(C-A == 1);

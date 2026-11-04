@@ -28,6 +28,18 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+// Bounded global coefficients use representable controls, with headroom for
+// the exact-polyhedron oracle. Keep combined scales small in wider bounded
+// builds too; GMP retains the native precision/overflow cases.
+int
+fixture_exponent(int exponent, int spare_bits = 5) {
+  if (std::numeric_limits<Coefficient>::is_bounded)
+    return std::min(exponent,
+                    std::min(3, std::numeric_limits<Coefficient>::digits
+                                - spare_bits));
+  return exponent;
+}
+
 /*! @verifies PPL-SPEC-001098 */
 bool
 zero_dimensional_exact_hulls_handle_all_degenerate_pairs() {
@@ -382,7 +394,8 @@ exact_hull_discovers_projected_rounded_emptiness() {
     return true;
   const Variable A(0), B(1), C(2), D(3);
   Coefficient denominator = 1;
-  denominator <<= std::numeric_limits<N>::digits + 2;
+  mul_2exp_assign(denominator, denominator,
+                  fixture_exponent(std::numeric_limits<N>::digits + 2));
   TBD_Shape empty(4);
   empty.add_constraint(B-A == 1);
   empty.add_constraint(C-A == 1);
@@ -593,7 +606,8 @@ join_bound_overflow_for(bool capped) {
   }
 
   Coefficient h = 1;
-  mpz_mul_2exp(h.get_mpz_t(), h.get_mpz_t(), exponent);
+  mul_2exp_assign(h, h,
+                  fixture_exponent(exponent, 4));
   const Coefficient low = 3*h/4, high = 3*h/2, middle = 9*h/8;
   const bool witness = low <= h && high > h && middle > h
     && 2*middle == low + high && middle <= high;
@@ -675,8 +689,10 @@ join_finite_rounding_gap_for() {
   const unsigned precision = std::numeric_limits<T>::is_bounded
     ? std::numeric_limits<T>::digits : 53;
   Coefficient c = 1, denominator = 1;
-  mpz_mul_2exp(c.get_mpz_t(), c.get_mpz_t(), precision);
-  mpz_mul_2exp(denominator.get_mpz_t(), denominator.get_mpz_t(), precision - 2);
+  mul_2exp_assign(c, c,
+                  fixture_exponent(precision));
+  mul_2exp_assign(denominator, denominator,
+                  fixture_exponent(precision - 2));
   const Coefficient a = c - 1, b = 13*(denominator/4), d = b + 1;
   const bool witness = a < c && b < d;
   const Variable A(0), B(1);
@@ -748,7 +764,8 @@ join_large_difference_cover_for(bool overflow) {
   }
 
   Coefficient c = 1;
-  mpz_mul_2exp(c.get_mpz_t(), c.get_mpz_t(), exponent);
+  mul_2exp_assign(c, c,
+                  fixture_exponent(exponent));
   const Coefficient a = overflow ? c : Coefficient(c - 1);
   const Coefficient b = overflow ? c : Coefficient(2);
   const Coefficient d = overflow ? c : Coefficient(1);

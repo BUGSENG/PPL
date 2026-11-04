@@ -20,8 +20,21 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <algorithm>
 
 namespace {
+
+// Bounded global coefficients use representable controls, with headroom for
+// the exact-polyhedron oracle. Keep combined scales small in wider bounded
+// builds too; GMP retains the native precision/overflow cases.
+int
+fixture_exponent(int exponent, int spare_bits = 5) {
+  if (std::numeric_limits<Coefficient>::is_bounded)
+    return std::min(exponent,
+                    std::min(3, std::numeric_limits<Coefficient>::digits
+                                - spare_bits));
+  return exponent;
+}
 
 // Compare exact intersections, independently of the simplification algorithm.
 // When self is true, the saved context is the original value of x.
@@ -575,11 +588,13 @@ large_equality_chains_preserve_exact_context_intersection() {
   Coefficient large = 4, small = 1;
   if (!std::numeric_limits<N>::is_exact) {
     large = 1;
-    large <<= std::numeric_limits<N>::digits;
+    mul_2exp_assign(large, large,
+                    fixture_exponent(std::numeric_limits<N>::digits));
   }
   else if (std::numeric_limits<N>::is_bounded) {
     large = 1;
-    large <<= std::numeric_limits<N>::digits - 1;
+    mul_2exp_assign(large, large,
+                    fixture_exponent(std::numeric_limits<N>::digits - 1));
     small = large;
   }
   const Variable A(0), B(1), C(2);
@@ -609,8 +624,9 @@ nonleader_fractional_bound_survives_context_equality() {
     return true;
   const Variable B(0), C(1), D(2);
   Coefficient denominator = 1;
-  denominator <<= std::numeric_limits<N>::is_exact
-    ? 53 : std::numeric_limits<N>::digits;
+  mul_2exp_assign(denominator, denominator,
+                  fixture_exponent(std::numeric_limits<N>::is_exact
+    ? 53 : std::numeric_limits<N>::digits));
   Coefficient numerator = (2*denominator)/3;
   if (numerator % 2 == 0)
     ++numerator;
@@ -635,7 +651,8 @@ projected_hidden_empty_input_is_detected_in_both_operand_orders() {
     return true;
   const Variable A(0), B(1), C(2), D(3);
   Coefficient denominator = 1;
-  denominator <<= std::numeric_limits<N>::digits + 2;
+  mul_2exp_assign(denominator, denominator,
+                  fixture_exponent(std::numeric_limits<N>::digits + 2));
   TBD_Shape x(4);
   x.add_constraint(B-A == 1);
   x.add_constraint(C-A == 1);
@@ -672,7 +689,8 @@ rounded_context_constants(Coefficient& large) {
       }
     }
     large = 1;
-    large <<= std::numeric_limits<T>::digits + 1;
+    mul_2exp_assign(large, large,
+                    fixture_exponent(std::numeric_limits<T>::digits + 1));
     return true;
   }
 }

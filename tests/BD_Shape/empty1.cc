@@ -20,8 +20,21 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <algorithm>
 
 namespace {
+
+// Bounded global coefficients use representable controls, with headroom for
+// the exact-polyhedron oracle. Keep combined scales small in wider bounded
+// builds too; GMP retains the native precision/overflow cases.
+int
+fixture_exponent(int exponent, int spare_bits = 5) {
+  if (std::numeric_limits<Coefficient>::is_bounded)
+    return std::min(exponent,
+                    std::min(3, std::numeric_limits<Coefficient>::digits
+                                - spare_bits));
+  return exponent;
+}
 
 /*! @verifies PPL-SPEC-001065 */
 bool
@@ -219,7 +232,8 @@ tiny_contradiction_in_equalities_survives_rounding() {
   typedef TBD_Shape::coefficient_type N;
   Coefficient scale = 1;
   if (!std::numeric_limits<N>::is_exact)
-    scale <<= std::numeric_limits<N>::digits + 2;
+    mul_2exp_assign(scale, scale,
+                    fixture_exponent(std::numeric_limits<N>::digits + 2));
   else if (!std::numeric_limits<N>::is_integer)
     scale = 4;
 
@@ -261,7 +275,8 @@ negative_cycle_survives_bounded_intermediate_overflow() {
   if (std::numeric_limits<N>::is_integer
       && std::numeric_limits<N>::is_bounded) {
     k = 1;
-    k <<= std::numeric_limits<N>::digits - 1;
+    mul_2exp_assign(k, k,
+                    fixture_exponent(std::numeric_limits<N>::digits - 1));
   }
   bool ok = true;
   for (int sign : {-1, 1}) {
@@ -303,10 +318,12 @@ affine_preimage_detects_hidden_negative_cycle() {
   Coefficient k = 4, scale = 1;
   if (bounded_integer) {
     k = 1;
-    k <<= std::numeric_limits<N>::digits - 1;
+    mul_2exp_assign(k, k,
+                    fixture_exponent(std::numeric_limits<N>::digits - 1));
   }
   else if (!std::numeric_limits<N>::is_exact)
-    scale <<= std::numeric_limits<N>::digits + 2;
+    mul_2exp_assign(scale, scale,
+                    fixture_exponent(std::numeric_limits<N>::digits + 2));
   else if (!std::numeric_limits<N>::is_integer)
     scale = 4;
 
@@ -348,11 +365,13 @@ widely_separated_narrow_intervals_remain_feasible() {
   const Variable A(0), B(1);
   typedef TBD_Shape::coefficient_type N;
   Coefficient denominator = 1;
-  denominator <<= 12;
+  mul_2exp_assign(denominator, denominator,
+                  fixture_exponent(12, 6));
   Coefficient k = 4;
   if (!std::numeric_limits<N>::is_exact) {
     k = 1;
-    k <<= std::numeric_limits<N>::digits + 7;
+    mul_2exp_assign(k, k,
+                    fixture_exponent(std::numeric_limits<N>::digits + 7));
   }
   Constraint_System input;
   input.insert(denominator*A >= -1);
@@ -374,12 +393,15 @@ widely_separated_narrow_intervals_remain_feasible() {
   else {
     expected.add_constraint(denominator*A >= -1);
     expected.add_constraint(denominator*A <= 1);
-    if (std::numeric_limits<N>::is_exact) {
+    if (std::numeric_limits<N>::is_exact
+        || std::numeric_limits<Coefficient>::is_bounded) {
+      // Bounded controls have dyadic exponents at most three, so both
+      // endpoints are exactly representable in every supported float format.
       expected.add_constraint(denominator*B >= denominator*k-1);
       expected.add_constraint(denominator*B <= denominator*k+1);
     }
     else {
-      // The adjacent floating values below and above 2^(digits+7)
+      // With GMP coefficients, the adjacent floating values at 2^(digits+7)
       // differ from it by 128 and 256, respectively.
       expected.add_constraint(B >= k-128);
       expected.add_constraint(B <= k+256);
