@@ -545,6 +545,8 @@ termination_test_MS(const Constraint_System& cs) {
   @satisfies PPL-SPEC-001508 */
 bool
 one_affine_ranking_function_MS(const Constraint_System& cs, Generator& mu) {
+  // Combine the unit-decrease and nonnegativity certificates in one
+  // feasibility problem, sharing the ranking coefficients between them.
   Constraint_System cs_mip;
   fill_constraint_systems_MS(cs, cs_mip, cs_mip);
 
@@ -555,6 +557,8 @@ one_affine_ranking_function_MS(const Constraint_System& cs, Generator& mu) {
   const Generator fp = mip.feasible_point();
   PPL_ASSERT(fp.is_point());
   const dimension_type n = cs.space_dimension() / 2;
+  // The first n coordinates are slopes and the next is the constant.
+  // Drop auxiliary multipliers while retaining the point's divisor.
   const Linear_Expression le(fp.expression(), n + 1);
   mu = point(le, fp.divisor());
   return true;
@@ -761,7 +765,9 @@ termination_test_PR_original(const Constraint_System& cs) {
   Linear_Expression le_ineq;
   fill_constraint_system_PR_original(cs, cs_mip, le_ineq);
 
-  // Turn minimization problem into satisfiability.
+  // The multiplier constraints and le_ineq are homogeneous. Scaling a
+  // feasible multiplier tuple by a positive factor preserves feasibility
+  // and can make any negative le_ineq at most -1.
   cs_mip.insert(le_ineq <= -1);
 
   const MIP_Problem mip(cs_mip.space_dimension(), cs_mip);
@@ -794,7 +800,9 @@ termination_test_PR(const Constraint_System& cs_before,
   Variable::set_output_function(p_default_output_function);
 #endif
 
-  // Turn minimization problem into satisfiability.
+  // This before/after certificate also has homogeneous multiplier
+  // constraints. As in termination_test_PR_original(), positive scaling
+  // makes strict negativity equivalent to le_ineq <= -1.
   cs_mip.insert(le_ineq <= -1);
 
   const MIP_Problem mip(cs_mip.space_dimension(), cs_mip);
