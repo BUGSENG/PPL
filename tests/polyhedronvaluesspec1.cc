@@ -384,9 +384,92 @@ worker_initialization_lifetime() {
 #endif
 }
 
+/*! Zero-dimensional descriptors retain topology admission and source ownership.
+ * @verifies PPL-SPEC-001319 Checks constant conjunctions and const-input histories.
+ * @verifies PPL-SPEC-001320 Checks empty, supported and closure-only systems.
+ */
+bool
+zero_dimensional_descriptor_construction() {
+  for (Representation rep : {DENSE, SPARSE}) {
+    const Linear_Expression zero(Coefficient(0), rep);
+    for (unsigned kind = 0; kind != 3; ++kind) {
+      Constraint_System rows(rep);
+      for (unsigned n = 0; n != 5; ++n) {
+        rows.insert(kind == 0 ? zero >= 0 : kind == 1 ? zero >= 1 : zero > 0);
+      }
+      std::ostringstream before;
+      rows.ascii_dump(before);
+      const NNC_Polyhedron nnc(rows);
+      if (nnc.space_dimension() != 0 || nnc.is_empty() != (kind != 0)) {
+        return false;
+      }
+      if (kind != 2) {
+        const C_Polyhedron closed(rows);
+        if (closed.space_dimension() != 0 || closed.is_empty() != (kind != 0)) {
+          return false;
+        }
+      } else {
+        try {
+          const C_Polyhedron invalid(rows);
+          return false;
+        } catch (const std::invalid_argument&) {
+        }
+      }
+      std::ostringstream after;
+      rows.ascii_dump(after);
+      if (before.str() != after.str()) {
+        return false;
+      }
+    }
+    for (unsigned kind = 0; kind != 4; ++kind) {
+      Generator_System rows(rep);
+      if (kind == 1) {
+        rows.insert(closure_point(zero, 1, rep));
+        rows.insert(point(zero, 1, rep));
+      } else if (kind == 2) {
+        rows.insert(point(zero, 1, rep));
+        rows.insert(closure_point(zero, 1, rep));
+      } else if (kind == 3) {
+        rows.insert(closure_point(zero, 1, rep));
+      }
+      std::ostringstream before;
+      rows.ascii_dump(before);
+      for (bool closed : {false, true}) {
+        const bool reject = kind == 3 || (closed && kind == 2);
+        try {
+          if (closed) {
+            const C_Polyhedron value(rows);
+            if (reject || value.space_dimension() != 0
+                || value.is_empty() != (kind == 0)) {
+              return false;
+            }
+          } else {
+            const NNC_Polyhedron value(rows);
+            if (reject || value.space_dimension() != 0
+                || value.is_empty() != (kind == 0)) {
+              return false;
+            }
+          }
+        } catch (const std::invalid_argument&) {
+          if (!reject) {
+            return false;
+          }
+        }
+      }
+      std::ostringstream after;
+      rows.ascii_dump(after);
+      if (before.str() != after.str()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(zero_dimensional_descriptor_construction);
 DO_TEST(included_and_closure_points);
 DO_TEST(dimensions_and_limits);
 DO_TEST(owned_copy_assignment_exchange);

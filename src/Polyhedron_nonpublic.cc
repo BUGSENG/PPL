@@ -100,46 +100,41 @@ PPL::Polyhedron::Polyhedron(const Topology topol, const Constraint_System& cs)
     sat_g() {
   // Protecting against space dimension overflow is up to the caller.
   PPL_ASSERT(cs.space_dimension() <= max_space_dimension());
+  space_dim = cs.space_dimension();
 
-  // TODO: this implementation is just an executable specification.
-  Constraint_System cs_copy = cs;
-
-  // Try to adapt `cs_copy' to the required topology.
-  const dimension_type cs_copy_space_dim = cs_copy.space_dimension();
-  if (!cs_copy.adjust_topology_and_space_dimension(topol, cs_copy_space_dim)) {
-    throw_topology_incompatible((topol == NECESSARILY_CLOSED)
-                                ? "C_Polyhedron(cs)"
-                                : "NNC_Polyhedron(cs)", "cs", cs_copy);
-  }
-  // Set the space dimension.
-  space_dim = cs_copy_space_dim;
-
-  if (space_dim > 0) {
-    // Stealing the rows from `cs_copy'.
-    using std::swap;
-    swap(con_sys, cs_copy);
-    if (con_sys.num_pending_rows() > 0) {
-      // Even though `cs_copy' has pending constraints, since the
-      // generators of the polyhedron are not up-to-date, the
-      // polyhedron cannot have pending constraints. By integrating
-      // the pending part of `con_sys' we may loose sortedness.
-      con_sys.set_sorted(false);
-      con_sys.unset_pending_rows();
+  // A zero-dimensional conjunction needs no owned copy or topology padding.
+  if (space_dim == 0) {
+    if (topol == NECESSARILY_CLOSED && cs.has_strict_inequalities()) {
+      throw_topology_incompatible("C_Polyhedron(cs)", "cs", cs);
     }
-    con_sys.add_low_level_constraints();
-    set_constraints_up_to_date();
-  }
-  else {
-    // Here `space_dim == 0'.
-    // See if an inconsistent constraint has been passed.
-    for (dimension_type i = cs_copy.num_rows(); i-- > 0; ) {
-      if (cs_copy[i].is_inconsistent()) {
-        // Inconsistent constraint found: the polyhedron is empty.
+    for (dimension_type i = cs.num_rows(); i-- > 0; ) {
+      if (cs[i].is_inconsistent()) {
         set_empty();
         break;
       }
     }
+    PPL_ASSERT_HEAVY(OK());
+    return;
   }
+
+  // Positive-dimensional results own independent rows. Copying already gives
+  // the right dimension; only a topology change needs another row pass.
+  Constraint_System cs_copy = cs;
+  if (cs_copy.sys.topology() != topol
+      && !cs_copy.adjust_topology_and_space_dimension(topol, space_dim)) {
+    throw_topology_incompatible((topol == NECESSARILY_CLOSED)
+                                ? "C_Polyhedron(cs)"
+                                : "NNC_Polyhedron(cs)", "cs", cs_copy);
+  }
+  using std::swap;
+  swap(con_sys, cs_copy);
+  if (con_sys.num_pending_rows() > 0) {
+    // Integrating pending rows may lose sortedness.
+    con_sys.set_sorted(false);
+    con_sys.unset_pending_rows();
+  }
+  con_sys.add_low_level_constraints();
+  set_constraints_up_to_date();
   PPL_ASSERT_HEAVY(OK());
 }
 
@@ -215,47 +210,36 @@ PPL::Polyhedron::Polyhedron(const Topology topol, const Generator_System& gs)
                              ? "C_Polyhedron(gs)"
                              : "NNC_Polyhedron(gs)", "gs");
   }
-  // TODO: this implementation is just an executable specification.
-  Generator_System gs_copy = gs;
+  space_dim = gs.space_dimension();
 
-  const dimension_type gs_copy_space_dim = gs_copy.space_dimension();
-  // Try to adapt `gs_copy' to the required topology.
-  if (!gs_copy.adjust_topology_and_space_dimension(topol, gs_copy_space_dim)) {
-    throw_topology_incompatible((topol == NECESSARILY_CLOSED)
-                                ? "C_Polyhedron(gs)"
-                                : "NNC_Polyhedron(gs)", "gs", gs_copy);
-  }
-
-  if (gs_copy_space_dim > 0) {
-    // Stealing the rows from `gs_copy'.
-    using std::swap;
-    swap(gen_sys, gs_copy);
-    // In a generator system describing a NNC polyhedron,
-    // for each point we must also have the corresponding closure point.
-    if (topol == NOT_NECESSARILY_CLOSED) {
-      gen_sys.add_corresponding_closure_points();
+  // A supported zero-dimensional system denotes universe. The user-visible
+  // closure-point check must still precede accepting a closed result.
+  if (space_dim == 0) {
+    if (topol == NECESSARILY_CLOSED && gs.has_closure_points()) {
+      throw_topology_incompatible("C_Polyhedron(gs)", "gs", gs);
     }
-    if (gen_sys.num_pending_rows() > 0) {
-      // Even though `gs_copy' has pending generators, since the
-      // constraints of the polyhedron are not up-to-date, the
-      // polyhedron cannot have pending generators. By integrating the
-      // pending part of `gen_sys' we may lose sortedness.
-      gen_sys.set_sorted(false);
-      gen_sys.unset_pending_rows();
-    }
-    // Generators are now up-to-date.
-    set_generators_up_to_date();
-
-    // Set the space dimension.
-    space_dim = gs_copy_space_dim;
     PPL_ASSERT_HEAVY(OK());
     return;
   }
 
-  // Here `gs_copy.num_rows > 0' and `gs_copy_space_dim == 0':
-  // we already checked for both the topology-compatibility
-  // and the supporting point.
-  space_dim = 0;
+  Generator_System gs_copy = gs;
+  if (gs_copy.sys.topology() != topol
+      && !gs_copy.adjust_topology_and_space_dimension(topol, space_dim)) {
+    throw_topology_incompatible((topol == NECESSARILY_CLOSED)
+                                ? "C_Polyhedron(gs)"
+                                : "NNC_Polyhedron(gs)", "gs", gs_copy);
+  }
+  using std::swap;
+  swap(gen_sys, gs_copy);
+  // Every NNC included point also needs its closure companion.
+  if (topol == NOT_NECESSARILY_CLOSED) {
+    gen_sys.add_corresponding_closure_points();
+  }
+  if (gen_sys.num_pending_rows() > 0) {
+    gen_sys.set_sorted(false);
+    gen_sys.unset_pending_rows();
+  }
+  set_generators_up_to_date();
   PPL_ASSERT_HEAVY(OK());
 }
 

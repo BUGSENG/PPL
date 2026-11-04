@@ -89,10 +89,13 @@ Checked_Number<T, Policy>
   std::memcpy(&v, &source, sizeof(T));
 }
 
+// Native scalar default-initialization does no work. Initialized GMP storage
+// supports policy-aware copying (including integer special encodings) and
+// conversion with ordinary cleanup if conversion or its handler throws.
+// Direct GMP copying also allocates storage for zero-valued integers.
 template <typename T, typename Policy>
 inline
 Checked_Number<T, Policy>::Checked_Number(const Checked_Number& y) {
-  // TODO: avoid default construction of value member.
   Checked::copy<Policy, Policy>(v, y.raw_value());
 }
 
@@ -102,7 +105,6 @@ inline
 Checked_Number<T, Policy>
 ::Checked_Number(const Checked_Number<From, From_Policy>& y,
                  Rounding_Dir dir) {
-  // TODO: avoid default construction of value member.
   Policy::handle_result(check_result(Checked::assign_ext<Policy, From_Policy>
                                      (v,
                                       y.raw_value(),
@@ -116,7 +118,6 @@ template <typename From, typename From_Policy>
 inline
 Checked_Number<T, Policy>
 ::Checked_Number(const Checked_Number<From, From_Policy>& y) {
-  // TODO: avoid default construction of value member.
   Rounding_Dir dir = Policy::ROUND_DEFAULT_CONSTRUCTOR;
   Policy::handle_result(check_result(Checked::assign_ext<Policy, From_Policy>
                                      (v,
@@ -125,7 +126,6 @@ Checked_Number<T, Policy>
                                      dir));
 }
 
-// TODO: avoid default construction of value member.
 #define PPL_DEFINE_CTOR(type) \
 template <typename T, typename Policy> \
 inline \
