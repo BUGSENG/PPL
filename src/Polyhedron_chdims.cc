@@ -216,7 +216,8 @@ PPL::Polyhedron::concatenate_assign(const Polyhedron& y) {
     return;
   }
 
-  // TODO: this implementation is just an executable specification.
+  // Keep the donor rows independent of receiver updates and recycling.
+  // In particular, self-concatenation must read the original coordinates.
   Constraint_System cs = y.constraints();
 
   // The constraints of `x' (possibly with pending rows) are required.

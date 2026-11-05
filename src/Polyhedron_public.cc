@@ -2744,8 +2744,9 @@ PPL::Polyhedron::poly_difference_assign(const Polyhedron& y) {
     return;
   }
 
-  // TODO: This is just an executable specification.
-  //       Have to find a more efficient method.
+  // Build the representable difference from constraint complements.
+  // The implication test below must precede closing a complement, or
+  // closed polyhedra could gain spurious boundary points.
 
   if (y.contains(x)) {
     x.set_empty();

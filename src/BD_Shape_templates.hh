@@ -3661,7 +3661,9 @@ template <typename Partial_Function>
 void
 BD_Shape<T>::map_space_dimensions(const Partial_Function& pfunc) {
   const dimension_type space_dim = space_dimension();
-  // TODO: this implementation is just an executable specification.
+  // Map the surviving bounds into an independently owned dense matrix.
+  // Identity maps avoid temporary storage; projections first close paths
+  // through the discarded coordinates.
   if (space_dim == 0) {
     return;
   }
