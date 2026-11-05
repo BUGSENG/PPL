@@ -275,5 +275,26 @@ class RequirementLinks(unittest.TestCase):
                             self.assertEqual(snapshot(self.directory), before_failure)
 
 
+
+class RequirementsDistribution(unittest.TestCase):
+    def test_all_strictdoc_sources_are_registered_for_distribution(self):
+        root = Path(__file__).resolve().parent
+        lines = iter((root / "Makefile.am").read_text().splitlines())
+        for line in lines:
+            if line.startswith("requirements_sources ="):
+                sources = line.partition("=")[2]
+                while sources.rstrip().endswith("\\"):
+                    sources = sources.rstrip()[:-1] + " " + next(lines)
+                break
+        else:
+            self.fail("requirements_sources is missing from Makefile.am")
+        registered = {name for name in sources.split()
+                      if Path(name).suffix in {".sdoc", ".sgra"}}
+        present = {path.relative_to(root).as_posix()
+                   for pattern in ("*.sdoc", "*.sgra")
+                   for path in root.rglob(pattern) if path.is_file()}
+        self.assertEqual(registered, present)
+
+
 if __name__ == "__main__":
     unittest.main()
