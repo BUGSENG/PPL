@@ -84,11 +84,11 @@ public:
 #endif // PPL_DB_ROW_EXTRA_DEBUG
 
 private:
-  //! Private and unimplemented: copy construction is not allowed.
-  DB_Row_Impl_Handler(const DB_Row_Impl_Handler&);
+  //! Copy construction is not allowed.
+  DB_Row_Impl_Handler(const DB_Row_Impl_Handler&) = delete;
 
-  //! Private and unimplemented: copy assignment is not allowed.
-  DB_Row_Impl_Handler& operator=(const DB_Row_Impl_Handler&);
+  //! Copy assignment is not allowed.
+  DB_Row_Impl_Handler& operator=(const DB_Row_Impl_Handler&) = delete;
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -699,11 +699,11 @@ private:
 #endif
   ];
 
-  //! Private and unimplemented: copy construction is not allowed.
-  Impl(const Impl& y);
+  //! Copy construction is not allowed.
+  Impl(const Impl& y) = delete;
 
-  //! Private and unimplemented: assignment is not allowed.
-  Impl& operator=(const Impl&);
+  //! Assignment is not allowed.
+  Impl& operator=(const Impl&) = delete;
 
   //! Exception-safe copy construction mechanism.
   void copy_construct(const Impl& y);

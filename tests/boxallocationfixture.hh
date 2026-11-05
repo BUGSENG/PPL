@@ -117,7 +117,6 @@ void
 operator delete[](void* p) noexcept {
   ::operator delete(p);
 }
-#if __cplusplus >= 201402L
 void
 operator delete(void* p, std::size_t) noexcept {
   ::operator delete(p);
@@ -127,5 +126,4 @@ void
 operator delete[](void* p, std::size_t) noexcept {
   ::operator delete(p);
 }
-#endif
 #endif // !defined(PPL_boxallocationfixture_hh)

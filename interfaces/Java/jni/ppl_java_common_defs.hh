@@ -245,10 +245,10 @@ private:
   //! Resets \p field to \c nullptr, deleting the global reference (if any).
   void clear_cache(JNIEnv* env, jclass& field);
 
-  // Private and not implemented: copy construction not allowed.
-  Java_Class_Cache(const Java_Class_Cache&);
-  // Private and not implemented: copy assignment not allowed.
-  Java_Class_Cache& operator=(const Java_Class_Cache&);
+  // Copy construction is not allowed.
+  Java_Class_Cache(const Java_Class_Cache&) = delete;
+  // Copy assignment is not allowed.
+  Java_Class_Cache& operator=(const Java_Class_Cache&) = delete;
 };
 
 //! A cache for field and method IDs of Java classes.
@@ -423,10 +423,10 @@ struct Java_TLS_Cache {
   void set_Variable_Stringifier_data(JNIEnv* env, jobject j_stringifier);
 
 private:
-  // Private and not implemented: copy construction not allowed.
-  Java_TLS_Cache(const Java_TLS_Cache&);
-  // Private and not implemented: copy assignment not allowed.
-  Java_TLS_Cache& operator=(const Java_TLS_Cache&);
+  // Copy construction is not allowed.
+  Java_TLS_Cache(const Java_TLS_Cache&) = delete;
+  // Copy assignment is not allowed.
+  Java_TLS_Cache& operator=(const Java_TLS_Cache&) = delete;
 };
 
 //! The cached class references.

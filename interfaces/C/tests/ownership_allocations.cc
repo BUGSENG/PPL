@@ -72,10 +72,8 @@ void operator delete(void* p) noexcept {
 }
 void* operator new[](std::size_t size) { return ::operator new(size); }
 void operator delete[](void* p) noexcept { ::operator delete(p); }
-#if __cplusplus >= 201402L
 void operator delete(void* p, std::size_t) noexcept { ::operator delete(p); }
 void operator delete[](void* p, std::size_t) noexcept { ::operator delete(p); }
-#endif
 
 namespace {
 // The implementation uses direct opaque views of C++ objects. Checking identity
