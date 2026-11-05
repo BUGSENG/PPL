@@ -29,9 +29,15 @@ pipeline {
                 sh '''
                     mkdir build
                     cd build
-                    ../configure --enable-interfaces='c cxx' --enable-check=quick \
-                        --disable-documentation --disable-install-manuals --without-strictdoc \
-                        --disable-ppl_lpsol --disable-ppl_lcdd --disable-ppl_pips
+                    ../configure --enable-interfaces='c cxx' \
+		                 --enable-check=quick \
+                                 --disable-documentation \
+                                 --disable-install-manuals \
+                                 --without-strictdoc \
+                                 --enable-cxx \
+                                 --disable-ppl_lpsol \
+                                 --disable-ppl_lcdd \
+                                 --disable-ppl_pips
                 '''
             }
         }
