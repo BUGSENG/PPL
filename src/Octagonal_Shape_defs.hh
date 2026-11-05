@@ -46,11 +46,116 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Interval_types.hh"
 #include "Linear_Form_types.hh"
 #include <vector>
+#include <bit>
+#include <cstdint>
+#include <limits>
+#include <utility>
+#include "assertions.hh"
 #include <cstddef>
 #include <climits>
 #include <iosfwd>
 
 namespace Parma_Polyhedra_Library {
+
+namespace Implementation {
+namespace Octagonal_Shapes {
+
+/*! \brief A contiguous bit mask for physical coherent matrix entries.
+
+    Rows use the same triangular bounds as OR_Matrix. Each row starts at a
+    word boundary; equal-width groups of rows make offsets computable without
+    a row directory. The owner allocates one zeroed buffer, including empty
+    rows, instead of allocating each nonempty Bit_Row separately. Set bits
+    retain the producer's canonical entries, including zero-class cycles.
+*/
+class Packed_Redundancy {
+  using Word = std::uint64_t;
+  static constexpr size_t word_bits = std::numeric_limits<Word>::digits;
+
+  static size_t offset(size_t row) {
+    const size_t group = row / word_bits;
+    return (word_bits / 2) * group * (group + 1)
+      + (row % word_bits) * (group + 1);
+  }
+
+  std::vector<Word> words;
+  size_t num_rows = 0;
+
+  static unsigned long count_ones(const Word* row, size_t size) {
+    unsigned long count = 0;
+    for (size_t i = 0; i < size; ++i) {
+      count += std::popcount(row[i]);
+    }
+    return count;
+  }
+
+public:
+  class Const_Row {
+    const Word* words;
+    size_t size;
+  public:
+    Const_Row(const Word* data, size_t n) : words(data), size(n) { }
+    bool operator[](unsigned long bit) const {
+      PPL_ASSERT(bit / word_bits < size);
+      return (words[bit / word_bits] >> (bit % word_bits)) & 1;
+    }
+    unsigned long count_ones() const {
+      return Packed_Redundancy::count_ones(words, size);
+    }
+  };
+
+  class Row {
+    Word* words;
+    size_t size;
+  public:
+    Row(Word* data, size_t n) : words(data), size(n) { }
+    bool operator[](unsigned long bit) const {
+      return Const_Row(words, size)[bit];
+    }
+    void set(unsigned long bit) {
+      PPL_ASSERT(bit / word_bits < size);
+      words[bit / word_bits] |= Word(1) << (bit % word_bits);
+    }
+    void clear(unsigned long bit) {
+      PPL_ASSERT(bit / word_bits < size);
+      words[bit / word_bits] &= ~(Word(1) << (bit % word_bits));
+    }
+    unsigned long count_ones() const {
+      return Packed_Redundancy::count_ones(words, size);
+    }
+  };
+
+  Packed_Redundancy() = default;
+  explicit Packed_Redundancy(size_t rows) { resize(rows); }
+  bool empty() const { return num_rows == 0; }
+  size_t size() const { return num_rows; }
+
+  // Called with an empty mask and an existing OR_Matrix's even row count.
+  // The matrix's allocation bound also bounds the smaller packed mask and
+  // the products in offset(). Leave the owner unchanged if allocation fails.
+  void resize(size_t rows) {
+    PPL_ASSERT(empty() && rows % 2 == 0);
+    words.assign(offset(rows), Word(0));
+    num_rows = rows;
+  }
+
+  Row operator[](size_t row) {
+    PPL_ASSERT(row < num_rows);
+    return Row(words.data() + offset(row), row / word_bits + 1);
+  }
+  Const_Row operator[](size_t row) const {
+    PPL_ASSERT(row < num_rows);
+    return Const_Row(words.data() + offset(row), row / word_bits + 1);
+  }
+  void swap(Packed_Redundancy& y) noexcept {
+    words.swap(y.words);
+    std::swap(num_rows, y.num_rows);
+  }
+};
+
+} // namespace Octagonal_Shapes
+} // namespace Implementation
+
 
 namespace IO_Operators {
 
@@ -2534,6 +2639,12 @@ private:
     Congruence_System* cgs, dimension_type& affine_dim,
     std::vector<Bit_Row>* non_redundant = nullptr) const;
 
+  // Share the equality-forest analysis with both physical mask owners.
+  template <typename Redundancy>
+  bool native_affine_forest_certificate_impl(
+    Congruence_System* cgs, dimension_type& affine_dim,
+    Redundancy* non_redundant) const;
+
   /*! \brief
     Certifies the exact triangle and strong-coherence closure inequalities.
 
@@ -2591,7 +2702,8 @@ private:
     to \p target follows; the original target bound is not automatically
     retained.
   */
-  bool rounded_entry_implied(const std::vector<Bit_Row>& retained,
+  template <typename Redundancy>
+  bool rounded_entry_implied(const Redundancy& retained,
                              const std::vector<mpq_class>& potential,
                              dimension_type source, dimension_type target,
                              const Octagonal_Shape* context) const;
@@ -2600,14 +2712,15 @@ private:
     Selects an irredundant equivalent subset of original physical entries.
 
     Requires a certified nonempty shape and an initially empty output
-    vector. A set bit in \p retained keeps an entry and its coherent
+    mask. A set bit in \p retained keeps an entry and its coherent
     counterpart. Greedy deletion uses exact retained-graph implication, so a
     bound indispensable at its turn remains indispensable as other bounds
     are removed. Worst-case time is \f$O(n^4)\f$, with linear rational
     workspace and a quadratic mask.
   */
+  template <typename Redundancy>
   void compute_rounded_non_redundant_entries(
-    std::vector<Bit_Row>& retained) const;
+    Redundancy& retained) const;
 
   /*! \brief
     Checks equivalence and irredundancy of a supplied physical entry mask.
@@ -2666,7 +2779,8 @@ private:
     It is assumed that the OS is not empty and strongly closed;
     moreover, argument \p non_redundant is assumed to be empty.
   */
-  void non_redundant_matrix_entries(std::vector<Bit_Row>& non_redundant) const;
+  template <typename Redundancy>
+  void non_redundant_matrix_entries(Redundancy& non_redundant) const;
 
   /*! \brief
     Tries an exact native-word certificate for original irredundant facets.
@@ -2679,7 +2793,8 @@ private:
     \p mask only on true; false requests another reduction path and leaves
     the mask uncommitted.
   */
-  bool native_strict_reduction_certificate(std::vector<Bit_Row>& mask) const;
+  template <typename Redundancy>
+  bool native_strict_reduction_certificate(Redundancy& mask) const;
 
   //! Removes the redundant constraints from \c this->matrix. @satisfies PPL-SPEC-001216
   void strong_reduction_assign() const;

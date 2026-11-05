@@ -768,9 +768,45 @@ empty_positive_dimension_with_universe_context() {
   return true;
 }
 
+
+/*! @verifies PPL-SPEC-001176 Checks retained facets and equality cycles
+    when the last signed coordinates cross packed-word boundaries. */
+bool
+context_simplification_preserves_high_coordinate_intersections() {
+  for (dimension_type dim : {33U, 65U}) {
+    const Variable last(dim - 1), previous(dim - 2);
+    for (bool tied : {false, true}) {
+      TOctagonal_Shape frame(dim, UNIVERSE);
+      for (dimension_type i = 0; i < dim; ++i) {
+        frame.add_constraint(Variable(i) >= 0);
+        frame.add_constraint(Variable(i) <= 2);
+      }
+      if (tied) {
+        frame.add_constraint(previous == last);
+      }
+      TOctagonal_Shape value(frame), context(frame), expected(frame);
+      value.add_constraint(last <= 1);
+      context.add_constraint(last >= 1);
+      expected.add_constraint(last == 1);
+      const TOctagonal_Shape original(value), saved_context(context);
+      if (!value.simplify_using_context_assign(context)
+          || !value.contains(original) || value == original
+          || context != saved_context || !value.OK() || !context.OK()) {
+        return false;
+      }
+      value.intersection_assign(context);
+      if (value != expected || !value.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(context_simplification_preserves_high_coordinate_intersections);
   DO_TEST(empty_positive_dimension_with_universe_context);
   DO_TEST(disjoint_translated_square_needs_one_separating_halfspace);
   DO_TEST(disjoint_diagonal_translation_retains_heuristic_upper_bounds);

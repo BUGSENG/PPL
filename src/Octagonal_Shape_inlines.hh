@@ -972,7 +972,8 @@ Octagonal_Shape<T>::generalized_refine_with_linear_form_inequality(
   // by this convex refinement operation.
   switch (relsym) {
   case EQUAL:
-    // TODO: see if we can handle this case more efficiently.
+    // Keep both directed refinements ordered: general forms can use
+    // bounds established by the preceding direction.
     refine_with_linear_form_inequality(left, right);
     refine_with_linear_form_inequality(right, left);
     break;
