@@ -12,6 +12,10 @@ pipeline {
         string(name: 'JOBS', defaultValue: '20', description: 'Number of parallel make jobs')
     }
 
+    environment {
+        BUILDDIR = "${WORKSPACE}/build"
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -27,9 +31,9 @@ pipeline {
         stage('Configure') {
             steps {
                 sh '''
-                    mkdir build
-                    cd build
-                    ../configure --enable-interfaces='c cxx' --enable-check=quick \
+                    mkdir "$BUILDDIR"
+                    cd "$BUILDDIR"
+                    "$WORKSPACE/configure" --enable-interfaces='c cxx' --enable-check=quick \
                         --disable-documentation --disable-install-manuals --without-strictdoc \
                         --disable-ppl_lpsol --disable-ppl_lcdd --disable-ppl_pips
                 '''
@@ -41,13 +45,13 @@ pipeline {
                     case "$JOBS" in
                         ''|*[!0-9]*|0*) echo 'JOBS must be a positive integer' >&2; exit 1 ;;
                     esac
-                    make -C build -j "$JOBS"
+                    make -C "$BUILDDIR" -j "$JOBS"
                 '''
             }
         }
         stage('Test') {
             steps {
-                sh 'make -C build -j "$JOBS" check'
+                sh 'make -C "$BUILDDIR" -j "$JOBS" check'
             }
         }
     }
