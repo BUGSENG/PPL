@@ -1478,9 +1478,64 @@ multiplication_selection_matches_exact_dyadic_widths_and_ties() {
            Interval<Boundary, Tracked_Interval_Info>>();
 }
 
+
+/*! @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-001007 */
+bool
+multiplication_orientations_have_incomparable_precision() {
+  using ITV = FP_Interval;
+  using Form = FP_Linear_Form;
+  using Format = std::conditional_t<
+    ANALYZED_FP_FORMAT == IEEE754_SINGLE, float_ieee754_single,
+    std::conditional_t<ANALYZED_FP_FORMAT == IEEE754_DOUBLE,
+                       float_ieee754_double, float_ieee754_quad>>;
+  using Legacy_Format = Three_Field_Format<Format>;
+  const auto type = Concrete_Expression_Type::floating_point(ANALYZED_FP_FORMAT);
+  const Integer_Interval zero(0);
+  const Approximable_Reference<C_Expr> x(type, zero, 0), y(type, zero, 1);
+  const Binary_Operator<C_Expr> xy(type, Binary_Operator<C_Expr>::MUL, &x, &y);
+  const Binary_Operator<C_Expr> yx(type, Binary_Operator<C_Expr>::MUL, &y, &x);
+  Oracle<ITV> oracle;
+  const ITV unit = interval<ITV>(0, 1);
+  oracle.store.set_interval(Variable(0), unit);
+  oracle.store.set_interval(Variable(1), unit);
+  const FP_Linear_Form_Abstract_Store symbolic;
+  Form first, second, owning_first, owning_second;
+  Multiplication_Floating_Point_Expression<ITV, Legacy_Format> old_xy(
+    new Variable_Floating_Point_Expression<ITV, Legacy_Format>(0),
+    new Variable_Floating_Point_Expression<ITV, Legacy_Format>(1));
+  Multiplication_Floating_Point_Expression<ITV, Legacy_Format> old_yx(
+    new Variable_Floating_Point_Expression<ITV, Legacy_Format>(1),
+    new Variable_Floating_Point_Expression<ITV, Legacy_Format>(0));
+  if (!linearize(xy, oracle, symbolic, first)
+      || !linearize(yx, oracle, symbolic, second)
+      || !old_xy.linearize(oracle.store, symbolic, owning_first)
+      || !old_yx.linearize(oracle.store, symbolic, owning_second)) return false;
+  const auto upper_at = [](const Form& form, int a, int b) {
+    ITV value = form.inhomogeneous_term();
+    value += form.coefficient(Variable(0)) * ITV(a);
+    value += form.coefficient(Variable(1)) * ITV(b);
+    return value.upper();
+  };
+  // The rounding allowance is much smaller than these separating thresholds.
+  // At (1,0), [0,1]y is tighter; at (0,1), [0,1]x is tighter.
+  for (const Form* form : {&first, &owning_first}) {
+    if (!(upper_at(*form, 1, 0) < 0.25 && upper_at(*form, 0, 1) > 0.75)) {
+      return false;
+    }
+  }
+  for (const Form* form : {&second, &owning_second}) {
+    if (!(upper_at(*form, 0, 1) < 0.25 && upper_at(*form, 1, 0) > 0.75)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(multiplication_orientations_have_incomparable_precision);
 DO_TEST(cache_contracts);
 DO_TEST(multiplication_contracts);
 DO_TEST(legacy_descriptors);

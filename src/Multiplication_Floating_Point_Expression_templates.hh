@@ -38,15 +38,10 @@ bool Multiplication_Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::linearize(const FP_Interval_Abstract_Store& int_store,
             const FP_Linear_Form_Abstract_Store& lf_store,
             FP_Linear_Form& result) const {
-  /*
-    FIXME: We currently adopt the "Interval-Size Local" strategy in order to
-    decide which of the two linear forms must be intervalized, as described
-    in Section 6.2.4 ("Multiplication Strategies") of Antoine Mine's Ph.D.
-    thesis "Weakly Relational Numerical Abstract Domains".
-    In this Section are also described other multiplication strategies, such
-    as All-Cases, Relative-Size Local, Simplification-Driven Global and
-    Homogeneity Global.
-  */
+  // Use Interval-Size Local selection (Mine, Section 6.2.4): retain the
+  // symbolic operand selected from outward interval widths. The two affine
+  // orientations need not be comparable; a globally best choice is not
+  // promised by this local strategy.
 
   // Here we choose which of the two linear forms must be intervalized.
 
