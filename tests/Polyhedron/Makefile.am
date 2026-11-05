@@ -766,3 +766,12 @@ rankingpairs1_SOURCES = rankingpairs1.cc
 
 ORIGINAL_TESTS += saturationreuse1
 saturationreuse1_SOURCES = saturationreuse1.cc
+
+ORIGINAL_TESTS += saturationgroups1
+saturationgroups1_SOURCES = saturationgroups1.cc
+
+if ENABLE_STATIC
+ORIGINAL_TESTS += saturationgroupsfailure1
+saturationgroupsfailure1_SOURCES = saturationgroupsfailure1.cc ../throw_on_allocation.hh
+saturationgroupsfailure1_LDFLAGS = -static
+endif ENABLE_STATIC
