@@ -31,6 +31,7 @@ check_options_test \
 check_incremental_test \
 check_quiet_test \
 check_objective_test \
+check_bounds_test \
 check_worker_output_test \
 expected_mpz \
 expected_mpz_a \
@@ -76,7 +77,7 @@ $(top_builddir)/src/libppl.la \
 
 check_PROGRAMS = timings1 timings1_noassert memory1 outputname1 outputname1_windows exactlp1
 TESTS = $(check_PROGRAMS) check_output_test check_options_test \
-check_incremental_test check_quiet_test check_objective_test
+check_incremental_test check_quiet_test check_objective_test check_bounds_test
 if THREAD_SAFE
 TESTS += check_worker_output_test
 endif THREAD_SAFE
