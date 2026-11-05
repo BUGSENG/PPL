@@ -1410,6 +1410,9 @@ public:
     Thrown if \p denominator is zero or if \p expr and \p *this are
     dimension-incompatible or if \p var is not a space dimension of \p
     *this.
+    Also thrown if the relation is NOT_EQUAL, or if an ordered relation
+    is paired with a nonzero modulus. These admission checks apply to
+    empty grids as well.
     @satisfies PPL-SPEC-001289
   */
   void
@@ -1450,6 +1453,9 @@ public:
     Thrown if \p denominator is zero or if \p expr and \p *this are
     dimension-incompatible or if \p var is not a space dimension of \p
     *this.
+    Also thrown if the relation is NOT_EQUAL, or if an ordered relation
+    is paired with a nonzero modulus. These admission checks apply to
+    empty grids as well.
     @satisfies PPL-SPEC-001290
   */
   void
@@ -1484,6 +1490,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with \p lhs or \p
     rhs.
+    Also thrown if the relation is NOT_EQUAL, or if an ordered relation
+    is paired with a nonzero modulus. These admission checks apply to
+    empty grids as well.
     @satisfies PPL-SPEC-001291
   */
   void
@@ -1516,6 +1525,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with \p lhs or \p
     rhs.
+    Also thrown if the relation is NOT_EQUAL, or if an ordered relation
+    is paired with a nonzero modulus. These admission checks apply to
+    empty grids as well.
     @satisfies PPL-SPEC-001292
   */
   void

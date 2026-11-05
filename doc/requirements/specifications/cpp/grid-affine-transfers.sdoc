@@ -179,9 +179,9 @@ denote the same period. Defaults are denominator one and modulus zero.
 Borrowed scalars shall use their entry values. For an ordered inequality and
 zero modulus, it shall conservatively cylindrify the target. ``NOT_EQUAL`` and
 ordered relations with nonzero modulus are unsupported and shall throw
-``std::invalid_argument`` when processed; marked-empty early return may
-precede these relation checks. Zero denominator and dimension errors shall be
-rejected before mutation.
+``std::invalid_argument`` before mutation, including on empty receivers.
+Zero denominator and dimension errors shall likewise be rejected before
+mutation.
 
 The initialization, lifetime, synchronization and computational-arithmetic
 conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
@@ -211,6 +211,8 @@ An integer target period represents modular nondeterminism; ignoring an
 ordered bound still gives a sound coarse grid abstraction.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check every ordered relation with positive/negative nonzero moduli on marked-empty, unclassified contradictory and nonempty receivers. Require rejection without receiver mutation; zero-modulus ordered relations retain their documented coordinate frame.
+
 Use independent rational image generators plus the target period, signed and
 zero moduli, singular maps, borrowed denominators/moduli, inequality
 cylindrification and rejection controls.
@@ -219,6 +221,7 @@ BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
 <<<
 SOURCE: >>>
+``tests/Grid/affineadmission1.cc``; ``tests/affinecontractmatrix1.cc``;
 ``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
 ``src/Grid_nonpublic.cc``; ``tests/Grid/generalizedaffineimage1.cc``;
 ``tests/Grid/generalizedaffineimage2.cc``; ``tests/gridoperationsspec1.cc``;
@@ -291,6 +294,8 @@ Inverse modular substitution must retain both denominator and modulus until
 the induced inverse period has been formed.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check every ordered relation with positive/negative nonzero moduli on marked-empty, unclassified contradictory and nonempty receivers. Require rejection without receiver mutation; zero-modulus ordered relations retain their documented coordinate frame.
+
 Check rational range and congruence substitution independently for unit,
 negative, nonunit and zero target coefficients, signed moduli, singular
 preimages, borrowed scalar owners and relation/dimension errors.
@@ -299,6 +304,7 @@ BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
 <<<
 SOURCE: >>>
+``tests/Grid/affineadmission1.cc``; ``tests/affinecontractmatrix1.cc``;
 ``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
 ``src/Grid_nonpublic.cc``; ``tests/Grid/generalizedaffinepreimage1.cc``;
 ``tests/Grid/generalizedaffinepreimage2.cc``;
@@ -346,9 +352,9 @@ equality and is the default; modulus sign is immaterial. Constant ``lhs``
 shall constrain the old state without assigning a coordinate. The modulus
 shall use its entry value even if borrowed. Ordered inequalities with zero
 modulus shall conservatively cylindrify the assigned coordinates.
-``NOT_EQUAL`` or an ordered relation with nonzero modulus shall be rejected
-when processed; marked-empty early return may precede relation checks. Excess
-expression dimensions shall throw ``std::invalid_argument`` before mutation.
+``NOT_EQUAL`` or an ordered relation with nonzero modulus shall throw
+``std::invalid_argument`` before mutation, including on empty receivers.
+Excess expression dimensions shall likewise be rejected before mutation.
 
 The initialization, lifetime, synchronization and computational-arithmetic
 conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
@@ -376,6 +382,8 @@ The expression overload is a simultaneous relation, so it must preserve the
 pre-update meaning of the right-hand side.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check every ordered relation with positive/negative nonzero moduli on marked-empty, unclassified contradictory and nonempty receivers. Require rejection without receiver mutation; zero-modulus ordered relations retain their documented coordinate frame.
+
 Check independent projected generator/range calculations for overlapping and
 disjoint expression supports, constant sides, signed/zero moduli, borrowed
 moduli, inequality cylindrification and invalid dimensions.
@@ -384,6 +392,7 @@ BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
 <<<
 SOURCE: >>>
+``tests/Grid/affineadmission1.cc``; ``tests/affinecontractmatrix1.cc``;
 ``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
 ``src/Grid_nonpublic.cc``; ``tests/Grid/generalizedaffineimage3.cc``;
 ``tests/gridoperationsspec1.cc``; ``tests/gridaffineborrow1.cc``;
@@ -456,6 +465,8 @@ The inverse relation constrains the old right-hand-side value by the possible
 new left-hand-side values.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check every ordered relation with positive/negative nonzero moduli on marked-empty, unclassified contradictory and nonempty receivers. Require rejection without receiver mutation; zero-modulus ordered relations retain their documented coordinate frame.
+
 Use independent rational range and congruence calculations for both expression
 supports, constant cases, signed periods, borrowed moduli, inequalities and
 dimension/relation rejection.
@@ -464,6 +475,7 @@ BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
 <<<
 SOURCE: >>>
+``tests/Grid/affineadmission1.cc``; ``tests/affinecontractmatrix1.cc``;
 ``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
 ``src/Grid_nonpublic.cc``; ``tests/Grid/generalizedaffinepreimage3.cc``;
 ``tests/gridoperationsspec1.cc``; ``tests/gridaffineborrow1.cc``;

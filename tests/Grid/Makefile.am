@@ -333,3 +333,6 @@ generatoridentitycodec1_SOURCES = generatoridentitycodec1.cc
 # Grids constructed from consumed external generator systems.
 TESTS += gridrecycledgenerators1
 gridrecycledgenerators1_SOURCES = gridrecycledgenerators1.cc
+
+TESTS += affineadmission1
+affineadmission1_SOURCES = affineadmission1.cc

@@ -7,10 +7,6 @@ need an identified benefit and compatible contracts.
 
 ## Correctness and portability
 
-- Compare the existing affine image and preimage contracts across domains
-  for consistent relations, argument conditions and source entry-value
-  semantics. Document intentional differences in precision and supported
-  arithmetic, and correct unintended inconsistencies.
 - Complete the supported configuration matrix for interfaced interval domains,
   identifying boundary types, checked-number policies and exported bindings.
   Add tests for missing supported combinations and document arithmetic
@@ -22,10 +18,6 @@ need an identified benefit and compatible contracts.
   inexact-flag observation. Identify which tests exercise unavailable-status
   paths, add missing profile tests and document result-relation restrictions.
   Distinguish unavailable observation from unavailable FPU control.
-- Define and complete a checklist for the remaining multistep numerical
-  source/destination aliasing audit, building on existing borrowed-input
-  regressions. Check source entry-value semantics for each supported aliasing
-  case and add regression tests for newly identified gaps.
 - Maintain a current per-configuration list of uncovered reachable
   `MIP_Problem` behavior using branch and MC/DC coverage results. Add tests
   for missing branches, numerical outcomes and solver states, and keep
@@ -33,6 +25,10 @@ need an identified benefit and compatible contracts.
 - Complete target-specific reproduction of outstanding downstream test/link
   failures and validate upstream fixes in downstream package rebuilds. Record
   the target, toolchain, configuration and remaining omissions.
+- Resolve the checked-int8 overflow in the coupled Grid intersection controls
+  in `tests/gridoperationsspec1.cc`. Distinguish avoidable implementation
+  growth from fixtures that exceed the admitted intermediate range,
+  preserving the independent set-operation oracles.
 
 ## Domains and interfaces
 
@@ -58,13 +54,3 @@ need an identified benefit and compatible contracts.
 - Add Minkowski addition. The existing reference is K. Fukuda,
   "From the zonotope construction to the Minkowski addition of convex
   polytopes", *J. Symbolic Comput.*, 38(4):1261--1272, 2004.
-
-## Shared mechanisms and build support
-
-- Assess a generic implementation of widening with tokens while preserving
-  each operator's convergence conditions and token behavior.
-- Assess shared status-class mechanisms where behavior is duplicated,
-  preserving domain-specific flags, invariants and serialization contracts.
-- Assess whether a constrained swap helper offers a benefit over the existing
-  generic and type-specific swaps, preserving ADL, constant-time ownership
-  exchange and `noexcept` guarantees.

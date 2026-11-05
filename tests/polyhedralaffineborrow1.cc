@@ -121,6 +121,21 @@ test(int op, int owner, int history, int fixture) {
 }
 
 template <class P>
+Coefficient_traits::const_reference
+minimal_scalar(const P& value, int op) {
+  if (op == 3) {
+    const Variable x(0);
+    for (const auto& c : value.constraints()) {
+      if (c.coefficient(x) != 0) {
+        return c.coefficient(x);
+      }
+    }
+    throw std::logic_error("Missing constraint scalar in affine fixture.");
+  }
+  return value.generators().begin()->divisor();
+}
+
+template <class P>
 int
 minimal_test(int op) {
   const Variable x(0), y(1);
@@ -132,18 +147,9 @@ minimal_test(int op) {
     expected.add_constraint(x + 3 * y >= 6);
   } else {
     actual = P(Generator_System(point(x + 3 * y, 2)));
-    const Coefficient* scalar = nullptr;
-    if (op == 3) {
-      for (const auto& c : actual.constraints()) {
-        if (c.coefficient(x) != 0) {
-          scalar = &c.coefficient(x);
-          break;
-        }
-      }
-    } else {
-      scalar = &actual.generators().begin()->divisor();
-    }
-    const Coefficient& d = *scalar;
+    // Preserve a real borrow for reference-returning profiles and extend
+    // the returned value's lifetime for value-returning profiles.
+    const Coefficient& d = minimal_scalar(actual, op);
     if (op == 0) {
       actual.affine_image(x, x, d);
       expected = P(Generator_System(point(x + 6 * y, 4)));

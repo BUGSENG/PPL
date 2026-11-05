@@ -2275,6 +2275,12 @@ generalized_affine_image(const Variable var,
                            "r is the disequality relation symbol");
   }
 
+  // Validate the relation before taking a marked-empty shortcut.
+  if ((relsym != EQUAL) && (modulus != 0)) {
+    throw_invalid_argument("generalized_affine_image(v, r, e, d, m)",
+                           "r != EQUAL && m != 0");
+  }
+
   // Any image of an empty grid is empty.
   if (marked_empty()) {
     return;
@@ -2283,11 +2289,6 @@ generalized_affine_image(const Variable var,
   // If relsym is not EQUAL, then we return a safe approximation
   // by adding a line in the direction of var.
   if (relsym != EQUAL) {
-
-    if (modulus != 0) {
-      throw_invalid_argument("generalized_affine_image(v, r, e, d, m)",
-                             "r != EQUAL && m != 0");
-    }
 
     if (!generators_are_up_to_date()) {
       (void) minimize();
@@ -2374,14 +2375,15 @@ generalized_affine_preimage(const Variable var,
                            "r is the disequality relation symbol");
   }
 
+  // Validate the relation before taking a marked-empty shortcut.
+  if ((relsym != EQUAL) && (modulus != 0)) {
+    throw_invalid_argument("generalized_affine_preimage(v, r, e, d, m)",
+                           "r != EQUAL && m != 0");
+  }
+
   // If relsym is not EQUAL, then we return a safe approximation
   // by adding a line in the direction of var.
   if (relsym != EQUAL) {
-
-    if (modulus != 0) {
-      throw_invalid_argument("generalized_affine_preimage(v, r, e, d, m)",
-                             "r != EQUAL && m != 0");
-    }
 
     if (!generators_are_up_to_date()) {
       (void) minimize();
@@ -2496,6 +2498,12 @@ generalized_affine_image(const Linear_Expression& lhs,
                            "r is the disequality relation symbol");
   }
 
+  // Validate the relation before taking a marked-empty shortcut.
+  if ((relsym != EQUAL) && (modulus != 0)) {
+    throw_invalid_argument("generalized_affine_image(e1, r, e2, m)",
+                           "r != EQUAL && m != 0");
+  }
+
   // Any image of an empty grid is empty.
   if (marked_empty()) {
     return;
@@ -2504,11 +2512,6 @@ generalized_affine_image(const Linear_Expression& lhs,
   // If relsym is not EQUAL, then we return a safe approximation
   // by adding a line in the direction of var.
   if (relsym != EQUAL) {
-
-    if (modulus != 0) {
-      throw_invalid_argument("generalized_affine_image(e1, r, e2, m)",
-                             "r != EQUAL && m != 0");
-    }
 
     if (!generators_are_up_to_date()) {
       (void) minimize();
@@ -2637,6 +2640,12 @@ generalized_affine_preimage(const Linear_Expression& lhs,
                            "r is the disequality relation symbol");
   }
 
+  // Validate the relation before taking a marked-empty shortcut.
+  if ((relsym != EQUAL) && (modulus != 0)) {
+    throw_invalid_argument("generalized_affine_preimage(e1, r, e2, m)",
+                           "r != EQUAL && m != 0");
+  }
+
   // Any preimage of an empty grid is empty.
   if (marked_empty()) {
     return;
@@ -2645,11 +2654,6 @@ generalized_affine_preimage(const Linear_Expression& lhs,
   // If relsym is not EQUAL, then we return a safe approximation
   // by adding a line in the direction of var.
   if (relsym != EQUAL) {
-
-    if (modulus != 0) {
-      throw_invalid_argument("generalized_affine_preimage(e1, r, e2, m)",
-                             "r != EQUAL && m != 0");
-    }
 
     if (!generators_are_up_to_date()) {
       (void) minimize();

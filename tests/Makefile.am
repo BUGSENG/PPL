@@ -1970,3 +1970,8 @@ TESTS += smallconstantassign1
 check_PROGRAMS += smallconstantassign1
 smallconstantassign1_SOURCES = smallconstantassign1.cc
 smallconstantassign1_LDADD = $(float1_LDADD)
+
+TESTS += affinecontractmatrix1
+check_PROGRAMS += affinecontractmatrix1
+affinecontractmatrix1_SOURCES = affinecontractmatrix1.cc
+affinecontractmatrix1_LDADD = $(float1_LDADD)
