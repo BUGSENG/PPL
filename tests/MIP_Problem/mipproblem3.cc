@@ -812,6 +812,10 @@ negative_integer_optimum_has_certified_witness() {
   return den > 0 && num == -5*den;
 }
 
+/*! \brief Checks a rational optimum whose numerator needs more than 32 bits.
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+*/
 bool
 high_precision_optimum_has_expected_rational_point() {
   Variable A(0);
@@ -1635,7 +1639,7 @@ BEGIN_MAIN
   DO_TEST(optimal_value_with_half_integral_unused_coordinates);
 #ifndef PPL_NATIVE_INTEGERS
   DO_TEST_F64(negative_integer_optimum_has_certified_witness);
-  DO_TEST_F64(high_precision_optimum_has_expected_rational_point);
+  DO_TEST_F32(high_precision_optimum_has_expected_rational_point);
   DO_TEST_F64(large_coefficient_problem_reoptimizes_both_modes);
 #endif
   DO_TEST(textbook_pricing_optimum);
