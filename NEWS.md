@@ -172,6 +172,10 @@ instructions.
 
 #### Selective language interfaces
 
+The available box aliases and their endpoint policies are documented in
+`README.interfaced-boxes.md`. Integer endpoint storage does not give these
+real-valued interval domains machine-integer wrapping semantics.
+
 Generated bindings now handle restricted domain selections consistently.
 Operations requiring additional domain interfaces are provided only when
 their dependencies are satisfied.
@@ -248,10 +252,16 @@ available without that interface where supported.
   applicable, and avoided unnecessary reconstruction of completed
   results.
 
+- Avoided copied intersections for trivial polyhedron disjointness
+  queries, reduced coefficient reconstruction during dimension expansion,
+  and grouped equal saturation sets before independence checks.
+
 ### Runtime and language bindings
 
 - Strengthened thread initialization and finalization, timeout cleanup
-  and interruption-state handling.
+  and interruption-state handling. `README.thread-safe.md` documents
+  worker lifetimes, shared-object synchronization and binding restrictions,
+  with a public-header example also checked as an installed client.
 
 - Deterministic timeout budgets in thread-safe C and Java builds belong
   to the calling initialized thread. Resetting one budget preserves
@@ -315,6 +325,8 @@ available without that interface where supported.
   installations. Cross-compilation, nonstandard prefixes and platform
   compiler/linker handling have been improved.
 
+- Custom build rules respect Automake's silent-mode selection.
+
 - Manual generation and automatic installation are controlled separately.
   `--disable-documentation` suppresses regeneration;
   `--disable-install-manuals` suppresses automatic manual installation.
@@ -367,6 +379,15 @@ available without that interface where supported.
   native floating-point formats, dense and sparse representations,
   assertions-enabled and assertions-disabled builds, and thread-safe
   configurations.
+
+- Added independent rational-oracle checks across the admitted box aliases
+  and explicit checks of their endpoint-policy selection.
+
+- Added a separate maintainer driver for reproducible restricted numerical
+  profiles. It checks unavailable inexact-status observation and disabled
+  floating-point support in coherent builds, requiring every selected test
+  to run and pass. These checks complement ordinary `make check`; see
+  `README.configure.md`.
 
 ### Optional GMP relocation extension
 

@@ -417,17 +417,15 @@ another OCaml library root. Shared builds support an ordinary OCaml runtime
 and native plugins where available. See interfaces/OCaml/README.ocaml.md for
 linking, loading and the migration from MLGMP coefficient types.
 
-The C++ interface provides access to all the numerical abstractions
-provided by the PPL.  The majority of these (we are talking about
-hundreds of different numerical abstractions) are provided by means
-of C++ templates.  The other languages interfaced to the PPL, except
-Java, do not have this facility.  Moreover, at the time of writing
-we do not know if and to which extent C++ templates can be mapped
-onto Java generics.  As a result, for all the language interfaces
-but the C++ one, the instantiation of the template-based numerical
-abstractions must be done at library-compile-time (instead of
-application-compile-time).  A small set of instantiations is enabled
-by default.  Currently this set is given by
+The C++ interface exposes the library's numerical abstractions, including
+template-based domains that C++ applications can instantiate for supported
+coefficient types and policies. The C, Java, OCaml and Prolog bindings
+export concrete domain instantiations selected when the library is built.
+Java generics do not change that selection: adding a C++ template
+instantiation to a binding requires the corresponding generated interface
+and native implementation.
+
+A small set of instantiations is enabled by default. This set is given by
 
 ```
 Polyhedron (which stands for both C_Polyhedron and NNC_Polyhedron),
@@ -451,13 +449,13 @@ BD_Shape<double>,
 Octagonal_Shape<double>.
 ```
 
-To enable a different set of instantiations, the configure option
+To enable a different set of instantiations, use the configure option
 
 ```
 --enable-instantiations=INSTANTIATIONS
 ```
 
-The list of of possibilities for the `INSTANTIATIONS` argument can be
+The list of possibilities for the `INSTANTIATIONS` argument can be
 obtained by omitting the argument, i.e., with the configure option
 
 ```
@@ -1554,7 +1552,7 @@ licenses along with the PPL, write to the Free Software Foundation,
 Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ .
+site: <https://support.bugseng.com/ppl/>.
 
 See [README.thread-safe.md](README.thread-safe.md) for worker lifetimes,
 shared-object synchronization, binding restrictions and the tested example.
