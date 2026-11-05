@@ -176,6 +176,11 @@ integer_polygon_optimum_is_literal_vertex() {
   return pg == point(3*A + 5*B);
 }
 
+/*! \brief Checks the exact vertex and value of a small rational optimum.
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 bool
 exact_steepest_edge_pricing_returns_rational_vertex() {
   Variable A(0);
@@ -194,9 +199,7 @@ exact_steepest_edge_pricing_returns_rational_vertex() {
 
   MIP_Problem mip(cs.space_dimension(), cs.begin(), cs.end(), cost,
                   MAXIMIZATION);
-  // Disallow floating point based steepest-edge pricing, so that
-  // predictable overflow behavior is obtained when configured
-  // to use checked 8-bit integers as coefficients.
+  // Exercise exact steepest-edge pricing at a nonintegral optimum.
   mip.set_control_parameter(MIP_Problem::PRICING_STEEPEST_EDGE_EXACT);
 
   if (mip.solve() != OPTIMIZED_MIP_PROBLEM)
@@ -207,7 +210,9 @@ exact_steepest_edge_pricing_returns_rational_vertex() {
   using namespace Parma_Polyhedra_Library::IO_Operators;
   nout << pg << endl;
 
-  return pg == point(-2*A + 10*B, 7);
+  Coefficient numerator, denominator;
+  mip.optimal_value(numerator, denominator);
+  return pg == point(-2*A + 10*B, 7) && numerator == 8 && denominator == 7;
 }
 
 bool
@@ -1635,7 +1640,7 @@ BEGIN_MAIN
   DO_TEST(default_zero_dimensional_problem_has_origin_optimum);
   DO_TEST(scalar_constraint_changes_zero_dimensional_feasibility);
   DO_TEST(integer_polygon_optimum_is_literal_vertex);
-  DO_TEST_F8(exact_steepest_edge_pricing_returns_rational_vertex);
+  DO_TEST(exact_steepest_edge_pricing_returns_rational_vertex);
   DO_TEST(optimal_value_with_half_integral_unused_coordinates);
 #ifndef PPL_NATIVE_INTEGERS
   DO_TEST_F64(negative_integer_optimum_has_certified_witness);
