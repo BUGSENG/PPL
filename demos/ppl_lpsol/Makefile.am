@@ -26,6 +26,7 @@ ppl_lpsol.c \
 check_output \
 lpsol_test_functions \
 run_lpsol \
+skip_legacy_mps \
 check_output_test \
 check_options_test \
 check_incremental_test \
@@ -217,6 +218,10 @@ ECHO_SIMPLEX_NOCHECK = echo "***" ./ppl_lpsol$(EXEEXT) -s -p1 -oobtained
 # Save the status even for an expected bounded-coefficient overflow.
 RECORD_STATUS = status=$$?; echo $$status >>obtained_status || exit 1
 
+if USE_NATIVE_INTEGERS
+TESTS += skip_legacy_mps
+else !USE_NATIVE_INTEGERS
+
 check-local: ppl_lpsol$(EXEEXT)
 	: >obtained
 	: >obtained_status
@@ -300,6 +305,8 @@ check-local: ppl_lpsol$(EXEEXT)
 	LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
 	AWK="$(AWK)" SED="$(SED)" $(SHELL) $(srcdir)/check_output \
 	  $(srcdir)/$(EXPECTED) obtained obtained_status "$(host_os)"
+
+endif !USE_NATIVE_INTEGERS
 
 endif HAVE_GLPK
 endif BUILD_C_INTERFACE
