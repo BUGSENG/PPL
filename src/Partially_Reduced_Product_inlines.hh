@@ -683,6 +683,20 @@ Partially_Reduced_Product<D1, D2, R>
 }
 
 template <typename D1, typename D2, typename R>
+template <typename Widening1, typename Widening2>
+inline void
+Partially_Reduced_Product<D1, D2, R>
+::widening_assign_with(const Partially_Reduced_Product& y,
+                       Widening1&& widening1, Widening2&& widening2,
+                       unsigned* tp) {
+  reduce();
+  y.reduce();
+  clear_reduced_flag();
+  std::forward<Widening1>(widening1)(d1, y.d1, tp);
+  std::forward<Widening2>(widening2)(d2, y.d2, tp);
+}
+
+template <typename D1, typename D2, typename R>
 inline void
 Partially_Reduced_Product<D1, D2, R>
 ::add_space_dimensions_and_embed(dimension_type m) {

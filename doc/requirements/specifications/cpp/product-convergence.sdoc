@@ -20,6 +20,20 @@ operands, apply each default component widening using the same optional token
 budget, and mark reduction unknown. The resulting intersection shall contain
 both input products.
 
+``widening_assign_with(y, widening1, widening2, tokens)`` shall perform the
+same input reductions and receiver reduction-state invalidation, then invoke
+``widening1`` on the first pair of components before invoking ``widening2`` on
+the second pair. Both shall receive the same optional token pointer. Callables
+shall be forwarded with their supplied value categories, without copying or
+storing them. They shall meet the selected component widening's preconditions
+and preserve its ambient dimension and upper-bound guarantees.
+
+If a component callable throws, the exception shall propagate, subsequent
+callables shall not be invoked, and earlier component and token effects shall
+remain. The receiver shall be marked for lazy reduction. No whole-operation
+rollback shall be promised. The existing ``widening_assign`` member shall remain
+unambiguous when taking its address.
+
 For direct and smash policies, the component convergence guarantees shall be
 preserved under their iteration and finite-delay conditions. For information-
 sharing policies, this operation shall be treated as componentwise extrapolation
@@ -40,15 +54,26 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
 .. code-block:: cpp
 
    void widening_assign(const Partially_Reduced_Product&, unsigned* tokens=nullptr);
+   template <typename Widening1, typename Widening2>
+   void widening_assign_with(const Partially_Reduced_Product&,
+                             Widening1&&, Widening2&&, unsigned* tokens=nullptr);
 <<<
 RATIONALE: >>>
-Restoring a discarded constraint through another component can prevent finite stabilization.
+Restoring a discarded constraint through another component can prevent finite
+stabilization. Caller-selected component widenings expose the component
+domains' precision choices without changing the default operation or storing
+additional state in the product.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check upper-bound inclusion, shared token changes, direct/smash stabilization and a sharing-reduction counterexample; review history separation.
+Check upper-bound inclusion, shared token changes, direct/smash stabilization
+and a sharing-reduction counterexample; review history separation. Compare
+selected component algorithms with independent component calls using the same
+token budget. Check lvalue and rvalue noncopyable callables, component invocation
+order, exceptions in either callable, deferred reduction after exceptions,
+default member-address compatibility and self-aliasing.
 <<<
 SOURCE: >>>
-``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/widening1.cc``.
+``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/widening1.cc``; ``tests/Partially_Reduced_Product/selectedwidenings1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

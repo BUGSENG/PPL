@@ -89,6 +89,7 @@ refinewithcongruences1 \
 refinewithconstraints1 \
 relations1 \
 shapepreservingproduct1 \
+selectedwidenings1 \
 smashproduct1 \
 spacedims1 \
 timeelapse1 \
@@ -270,3 +271,5 @@ reverse_partiallyreducedproduct4_SOURCES = partiallyreducedproduct4.cc
 reverse_partiallyreducedproduct4_CXXFLAGS = $(DERIVED_CXXFLAGS)
 reverse_smashproduct1_SOURCES = smashproduct1.cc
 reverse_smashproduct1_CXXFLAGS = $(DERIVED_CXXFLAGS)
+
+selectedwidenings1_SOURCES = selectedwidenings1.cc

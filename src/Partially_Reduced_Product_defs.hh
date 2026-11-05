@@ -22,6 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_PARTIALLY_REDUCED_PRODUCT_DEFS_HH
 #define PPL_PARTIALLY_REDUCED_PRODUCT_DEFS_HH 1
 
+#include <utility>
+
 #include "Partially_Reduced_Product_types.hh"
 #include "globals_types.hh"
 #include "Coefficient_defs.hh"
@@ -1692,8 +1694,6 @@ public:
   */
   void topological_closure_assign();
 
-  // TODO: Add a way to call other widenings.
-
   /*! \brief
     Applies the default widening of each component to \p *this and \p y.
 
@@ -1731,6 +1731,24 @@ public:
   */
   void widening_assign(const Partially_Reduced_Product& y,
                        unsigned* tp = nullptr);
+
+  /*! \brief Applies caller-selected widenings to the two reduced components.
+
+    Each callable receives the writable component, the corresponding reduced
+    component of \p y and the same token pointer \p tp. The first callable
+    is invoked before the second; callables are forwarded without copying.
+    Selected component widening preconditions apply, including compatible
+    dimensions and containment. If a component callable throws, earlier
+    effects remain and the result is marked for lazy reduction.
+
+    The convergence qualifications of widening_assign() also apply.
+
+    @satisfies PPL-SPEC-001463
+  */
+  template <typename Widening1, typename Widening2>
+  void widening_assign_with(const Partially_Reduced_Product& y,
+                            Widening1&& widening1, Widening2&& widening2,
+                            unsigned* tp = nullptr);
 
   /*! \brief
     Possibly tightens \p *this by dropping some points with non-integer
