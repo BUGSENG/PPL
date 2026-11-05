@@ -181,14 +181,14 @@ ppl_java_Termination.lo \
 @required_instantiations_java_cxx_objects@
 
 ppl_java_implementation_domains.cc.stamp: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I../.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I../.. \
 		-I$(srcdir) -I$(srcdir)/.. -I$(srcdir)/../.. \
 		$(srcdir)/ppl_interface_generator_java_classes_cc_files.m4 \
                 > ppl_java_cc_blob
-	$(top_srcdir)/utils/cm_cleaner.sh ./ppl_java_cc_blob
-	$(top_srcdir)/utils/cm_splitter.sh ./ppl_java_cc_blob
-	rm -f ppl_java_cc_blob
-	echo timestamp >$@
+	$(AM_V_at)$(top_srcdir)/utils/cm_cleaner.sh ./ppl_java_cc_blob
+	$(AM_V_at)$(top_srcdir)/utils/cm_splitter.sh ./ppl_java_cc_blob
+	$(AM_V_at)rm -f ppl_java_cc_blob
+	$(AM_V_at)echo timestamp >$@
 
 CLEANFILES = \
 ppl_java_Termination.cc \
@@ -196,7 +196,7 @@ ppl_java_Termination.cc \
 ppl_java_implementation_domains.cc.stamp
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 # A selection of these files, which depends on the configure options,
 # is built by the `ppl_java_implementation_domains.cc.stamp' target.

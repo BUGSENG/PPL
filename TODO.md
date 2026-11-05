@@ -79,4 +79,3 @@ need an identified benefit and compatible contracts.
 - Assess whether a constrained swap helper offers a benefit over the existing
   generic and type-specific swaps, preserving ADL, constant-time ownership
   exchange and `noexcept` guarantees.
-- Extend silent mode to the remaining custom Automake rules.

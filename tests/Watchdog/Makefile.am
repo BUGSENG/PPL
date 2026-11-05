@@ -70,10 +70,10 @@ watchdog2_LDADD =
 check_PROGRAMS = $(TESTS)
 
 $(top_builddir)/tests/libppl_tests.a:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
 
 $(top_builddir)/src/libppl.la:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
 
 TESTS += watchdoglifecyclespec1 watchdogunavailablespec1 \
   watchdognosigactionspec1 watchdognosigmaskspec1

@@ -428,12 +428,12 @@ EXTRA_DIST = generatorconstructionfixture.hh coordinatemappingfixture.hh valgrin
 if BUILD_CXX_INTERFACE
 
 installcheck-local:
-	test -f "$(DESTDIR)$(includedir)/ppl.hh"
-	@ppl_found=no; for ppl_suffix in a so dylib sl dll.a lib; do \
+	$(AM_V_at)test -f "$(DESTDIR)$(includedir)/ppl.hh"
+	$(AM_V_at)ppl_found=no; for ppl_suffix in a so dylib sl dll.a lib; do \
 	  test ! -f "$(DESTDIR)$(libdir)/libppl.$$ppl_suffix" || ppl_found=yes; \
 	done; test "$$ppl_found" = yes || { \
 	  echo "Missing installed libppl in $(DESTDIR)$(libdir)" >&2; exit 1; }
-	@for ppl_client in partialfunction coordinates coordinates-manual coefficient \
+	$(AM_V_at)for ppl_client in partialfunction coordinates coordinates-manual coefficient \
 	    linearexpression linearexpression-manual constraint constraint-manual \
 	    congruence congruence-manual generator generator-manual \
 	    gridgenerator gridgenerator-manual numeric numeric-manual \
@@ -598,7 +598,7 @@ endif BUILD_CXX_INTERFACE
 .PHONY: check-ocaml-unsigned-types
 check-local: check-ocaml-unsigned-types
 check-ocaml-unsigned-types: ocaml_integer_conversion1
-	@for mode in SIGNED FLOAT; do \
+	$(AM_V_at)for mode in SIGNED FLOAT; do \
 	  if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) \
 	      $(AM_CXXFLAGS) $(CXXFLAGS) -DNDEBUG \
 	      -DPPL_OCAML_TEST_INVALID_$$mode \
@@ -634,8 +634,8 @@ CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
 MOSTLYCLEANFILES = variable2.dat densematrix1.dat linearsystem1.dat
 
 clean-local:
-	rm -f *-installed$(EXEEXT)
-	rm -rf *-installed$(EXEEXT).dSYM
+	$(AM_V_at)rm -f *-installed$(EXEEXT)
+	$(AM_V_at)rm -rf *-installed$(EXEEXT).dSYM
 
 TESTS += constraintcrop1
 check_PROGRAMS += constraintcrop1

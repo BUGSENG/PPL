@@ -271,9 +271,9 @@ test_requirement_links.py test_doxygen_test_filter.py test_doxygen_requirements.
 
 if HAVE_PYTHON3
 check-local:
-	PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_requirement_links.py"
-	PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_doxygen_test_filter.py"
-	PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_doxygen_requirements.py" "$(PERL)"
+	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_requirement_links.py"
+	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_doxygen_test_filter.py"
+	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_doxygen_requirements.py" "$(PERL)"
 endif HAVE_PYTHON3
 
 if HAVE_STRICTDOC
@@ -286,12 +286,12 @@ endif BUILD_DOCUMENTATION
 html-local: $(requirements_html_index)
 
 $(requirements_html_index): $(requirements_sources) Makefile
-	rm -rf export
-	PYTHONDONTWRITEBYTECODE=1 "$(STRICTDOC)" export "$(abs_srcdir)" \
+	$(AM_V_GEN)rm -rf export
+	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(STRICTDOC)" export "$(abs_srcdir)" \
 	  --output-dir "$(abs_builddir)/export" --formats html --no-parallelization \
 	  && test -f "$@" && touch "$@" \
 	  || { rm -rf export; exit 1; }
 endif HAVE_STRICTDOC
 
 clean-local:
-	rm -rf export
+	$(AM_V_at)rm -rf export

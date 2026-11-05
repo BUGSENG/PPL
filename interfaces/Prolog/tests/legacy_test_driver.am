@@ -20,12 +20,12 @@ $(basename $(LEGACY_TEST_DRIVER)).xwam \
 $(basename $(LEGACY_TEST_DRIVER)).po $(basename $(LEGACY_TEST_DRIVER)).itf
 
 $(LEGACY_TEST_DRIVER): $(srcdir)/$(LEGACY_TEST_DRIVER_SOURCE) $(LEGACY_TEST_SELECTOR) Makefile
-	$(AWK) -v polyhedron=@has_polyhedron_interface@ \
+	$(AM_V_GEN)$(AWK) -v polyhedron=@has_polyhedron_interface@ \
 	  -f $(LEGACY_TEST_SELECTOR) $(srcdir)/$(LEGACY_TEST_DRIVER_SOURCE) >$@.tmp
-	mv -f $@.tmp $@
+	$(AM_V_at)mv -f $@.tmp $@
 
 ../tests/pl_check_selected.pl: $(top_srcdir)/interfaces/Prolog/tests/pl_check.pl $(LEGACY_TEST_SELECTOR) Makefile
-	$(MAKE) $(AM_MAKEFLAGS) -C ../tests pl_check_selected.pl
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C ../tests pl_check_selected.pl
 
 # Refresh copied CLP(Q) input programs when their sources change.
 ack.clpq: $(top_srcdir)/interfaces/Prolog/tests/ack.clpq

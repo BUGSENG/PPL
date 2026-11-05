@@ -8,4 +8,4 @@
 generated-test-driver:
 
 ../tests/ppl_prolog_generated_test_main.pl: generated-test-driver
-	$(MAKE) $(AM_MAKEFLAGS) -C ../tests ensure-generated-tests
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C ../tests ensure-generated-tests

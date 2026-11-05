@@ -51,7 +51,7 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
 ppl_interface_generator_sicstus_sd_cc.m4
 
 ppl_sicstus_sd.cc: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
            $(srcdir)/ppl_interface_generator_sicstus_sd_cc.m4 > $@
 
 bin_PROGRAMS = ppl_sicstus
@@ -85,13 +85,13 @@ if BUILD_SICSTUS_PROLOG_INTERFACE
 all-local: ppl_sicstus$(SICSTUS_FOREIGN_RESOURCE_SUFFIX)
 
 ppl_sicstus$(SICSTUS_FOREIGN_RESOURCE_SUFFIX): ppl_sicstus.la
-	rm -f $@
-	$(LN_S) .libs/$@ $@
+	$(AM_V_GEN)rm -f $@
+	$(AM_V_at)$(LN_S) .libs/$@ $@
 
 endif BUILD_SICSTUS_PROLOG_INTERFACE
 
 ppl_sicstus_shared_glue.c: ppl_sicstus.pl Makefile
-	"$(SICSTUS_SPLFR)" --nocompile --namebase=ppl_sicstus_shared \
+	$(AM_V_GEN)"$(SICSTUS_SPLFR)" --nocompile --namebase=ppl_sicstus_shared \
 		$(srcdir)/ppl_sicstus.pl
 
 else !ENABLE_SHARED
@@ -234,7 +234,7 @@ endif ENABLE_SHARED
 # Configure selects the SICStus runtime linkage separately from PPL's
 # shared/static selection and arranges lookup of the installed boot files.
 ppl_sicstus$(EXEEXT): $(ppl_sicstus_OBJECTS) ppl_sicstus.s.o $(top_builddir)/src/libppl.la Makefile
-	$(LIBTOOL) --mode=link --tag=CXX \
+	$(AM_V_GEN)$(LIBTOOL) $(AM_V_lt) --mode=link --tag=CXX \
 		"$(SICSTUS_SPLD)" $(SICSTUS_TOOL_CXX_OPTIONS) \
 			$(SICSTUS_SPLD_RUNTIME_OPTIONS) --development --main=prolog --userhook \
 			--cflag="$(AM_CPPFLAGS) $(CPPFLAGS) $(CFLAGS)" \
@@ -246,7 +246,7 @@ ppl_sicstus$(EXEEXT): $(ppl_sicstus_OBJECTS) ppl_sicstus.s.o $(top_builddir)/src
 if ENABLE_STATIC
 
 ppl_sicstus.s.o: ppl_sicstus.pl libppl_sicstus.la Makefile
-	"$(SICSTUS_SPLFR)" $(SICSTUS_TOOL_CXX_OPTIONS) --static \
+	$(AM_V_GEN)"$(SICSTUS_SPLFR)" $(SICSTUS_TOOL_CXX_OPTIONS) --static \
 		--namebase=ppl_sicstus_static \
 		--cflag="$(AM_CPPFLAGS) $(CPPFLAGS) $(CFLAGS)" -o $@ \
 		$(srcdir)/ppl_sicstus.pl \
@@ -258,7 +258,7 @@ ppl_sicstus.s.o: ppl_sicstus.pl libppl_sicstus.la Makefile
 else !ENABLE_STATIC
 
 ppl_sicstus.s.o: ppl_sicstus.pl libppl_sicstus.la Makefile
-	"$(SICSTUS_SPLFR)" $(SICSTUS_TOOL_CXX_OPTIONS) --static \
+	$(AM_V_GEN)"$(SICSTUS_SPLFR)" $(SICSTUS_TOOL_CXX_OPTIONS) --static \
 		--namebase=ppl_sicstus_static \
 		--cflag="$(AM_CPPFLAGS) $(CPPFLAGS) $(CFLAGS)" -o $@ \
 		$(srcdir)/ppl_sicstus.pl \
@@ -307,58 +307,58 @@ include $(top_srcdir)/interfaces/Prolog/tests/generated_test_driver.am
 # The selected legacy driver resides in the build directory. SICStus resolves
 # its relative ensure_loaded directive there, independently of VPATH.
 test-loader.stamp: $(srcdir)/ppl_sicstus.pl Makefile
-	@if test "$(abs_srcdir)" != "$(abs_builddir)"; then \
+	$(AM_V_GEN)if test "$(abs_srcdir)" != "$(abs_builddir)"; then \
 	  cp -f "$(srcdir)/ppl_sicstus.pl" ppl_sicstus.pl; \
 	fi
-	touch $@
+	$(AM_V_at)touch $@
 
 clean-local:
-	@if test "$(abs_srcdir)" != "$(abs_builddir)"; then \
+	$(AM_V_at)if test "$(abs_srcdir)" != "$(abs_builddir)"; then \
 	  rm -f ppl_sicstus.pl; \
 	fi
 
 check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test
 
 pl_check_test: test-loader.stamp ppl_sicstus ppl_sicstus.pl $(LEGACY_TEST_DRIVER) ../tests/pl_check_selected.pl $(LEGACY_EXPECTED_PCHK)
-	cp -f ../tests/pl_check_selected.pl pl_check.pl
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)cp -f ../tests/pl_check_selected.pl pl_check.pl
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		./ppl_sicstus -l $(LEGACY_TEST_DRIVER) \
         --goal "main."  \
 			>obtained_pchk
-	rm -f pl_check.pl
-	diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
+	$(AM_V_at)rm -f pl_check.pl
+	$(AM_V_at)diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
 
 $(CLPQ_TESTS):
-	cp -f $(srcdir)/../tests/$@ .
+	$(AM_V_GEN)cp -f $(srcdir)/../tests/$@ .
 
 clpq_test: ppl_sicstus ppl_sicstus.pl sp_clpq.pl ../tests/clpq.pl ../tests/script_clpq $(EXPECTED_CLPQ) $(CLPQ_TESTS)
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
 	  -dlopen ../../../src/libppl.la \
 	  ./ppl_sicstus -l $(srcdir)/sp_clpq.pl \
 	    --goal "main('$(top_srcdir)/interfaces/Prolog/tests/clpq')." \
 	      <$(srcdir)/../tests/script_clpq >obtained_clpq
-	diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
+	$(AM_V_at)diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
 
 clpq2_test: ppl_sicstus ppl_sicstus.pl sp_clpq.pl ../tests/clpq2.pl ../tests/script_clpq2 $(EXPECTED_CLPQ2) $(CLPQ_TESTS)
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
           -dlopen ../../../src/libppl.la \
 	  ./ppl_sicstus -l $(srcdir)/sp_clpq.pl \
 	    --goal "main('$(top_srcdir)/interfaces/Prolog/tests/clpq2')." \
 	      <$(srcdir)/../tests/script_clpq2 >obtained_clpq2
-	diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
+	$(AM_V_at)diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
 
 ppl_prolog_generated_test: ppl_sicstus ppl_sicstus.pl sp_prolog_generated_test.pl ../tests/ppl_prolog_generated_test_main.pl ../tests/expected_pgt
-	cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
-	cp -f ../tests/ppl_prolog_generated_test_main.pl .
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
+	$(AM_V_at)cp -f ../tests/ppl_prolog_generated_test_main.pl .
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		./ppl_sicstus -l $(srcdir)/sp_prolog_generated_test.pl \
         --goal "main."  \
 			>obtained_pgt
-	rm -f ppl_prolog_generated_test_common.pl
-	rm -f ppl_prolog_generated_test_main.pl
-	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
+	$(AM_V_at)rm -f ppl_prolog_generated_test_common.pl
+	$(AM_V_at)rm -f ppl_prolog_generated_test_main.pl
+	$(AM_V_at)diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
 
 CLEANFILES = \
 test-loader.stamp \
@@ -375,7 +375,7 @@ $(CLPQ_TESTS) \
 obtained_clpq obtained_clpq2 obtained_pchk obtained_pgt
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 # A selection of these files, which depends on the configure options,
 # is built by the `ppl_prolog_domains.cc.stamp' in parent's directory
@@ -385,4 +385,4 @@ $(nodist_EXTRA_libppl_sicstus_la_SOURCES):
 # The foreign resources and executable link the core library. Build it
 # recursively when this backend is invoked directly before the src directory.
 $(top_builddir)/src/libppl.la:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la

@@ -43,6 +43,10 @@ $ make install
 After successful completion of these steps the PPL is completely
 installed on the system and can be used as expected.
 
+Use `make V=0` for concise build output and `make V=1` for full command
+lines. Configure with `--enable-silent-rules` to make concise output the
+default. Diagnostics and test results remain visible in both modes.
+
 On the other hand, the PPL `configure` shell script provides many
 options to customize the build and installation process.  The
 `INSTALL` file gives a detailed description of the non PPL-specific

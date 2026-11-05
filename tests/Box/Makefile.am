@@ -131,9 +131,9 @@ TESTS = run_tests.stamp
 
 .PHONY: run_tests.stamp
 run_tests.stamp: run_tests
-	+MAKE="$(MAKE)" $(srcdir)/run_tests
-	echo "true" >run_tests.stamp
-	chmod +x run_tests.stamp
+	+$(AM_V_at)MAKE="$(MAKE)" $(srcdir)/run_tests
+	$(AM_V_at)echo "true" >run_tests.stamp
+	$(AM_V_at)chmod +x run_tests.stamp
 
 XFAIL_TESTS =
 
@@ -155,13 +155,13 @@ $(DOUBLE_INSTANCES) \
 $(FLOAT_INSTANCES)
 
 print_check_PROGRAMS:
-	echo $(check_PROGRAMS)
+	$(AM_V_GEN)echo $(check_PROGRAMS)
 
 print_INSTANCES:
 if THOROUGH_MAKE_CHECK
-	echo $(INSTANCES)
+	$(AM_V_GEN)echo $(INSTANCES)
 else
-	@set -- $(INSTANCES); echo "$$1"
+	$(AM_V_at)set -- $(INSTANCES); echo "$$1"
 endif
 
 #
@@ -323,13 +323,13 @@ DISTCLEANFILES = \
 dirty_marker
 
 $(top_builddir)/utils/libppl_utils.a:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a
 
 $(top_builddir)/tests/libppl_tests.a:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
 
 $(top_builddir)/src/libppl.la:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
 
 intervalcontracts1_SOURCES = intervalcontracts1.cc
 

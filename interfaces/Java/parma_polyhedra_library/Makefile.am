@@ -161,21 +161,21 @@ BUILT_SOURCES = \
 java_classes.stamp
 
 java_classes.stamp: $(all_java_sources)
-	$(CLASSPATH_ENV) $(JAVAC) -h . -d $(JAVAROOT) \
+	$(AM_V_GEN)$(CLASSPATH_ENV) $(JAVAC) -h . -d $(JAVAROOT) \
 		$(AM_JAVACFLAGS) $(JAVACFLAGS) \
 		$(all_java_sources)
-	echo timestamp >$@
+	$(AM_V_at)echo timestamp >$@
 endif BUILD_JAVA_INTERFACE
 
 source_generation.stamp: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I../.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I../.. \
 		-I$(srcdir) -I$(srcdir)/.. -I$(srcdir)/../.. \
 		$(srcdir)/ppl_interface_generator_java_classes_java.m4 \
 			> java_blob
-	$(top_srcdir)/utils/cm_cleaner.sh ./java_blob
-	$(top_srcdir)/utils/cm_splitter.sh ./java_blob
-	rm -f java_blob
-	echo timestamp >$@
+	$(AM_V_at)$(top_srcdir)/utils/cm_cleaner.sh ./java_blob
+	$(AM_V_at)$(top_srcdir)/utils/cm_splitter.sh ./java_blob
+	$(AM_V_at)rm -f java_blob
+	$(AM_V_at)echo timestamp >$@
 
 $(required_instantiations_java_sources): source_generation.stamp
 
@@ -247,4 +247,4 @@ Variable_Stringifier.class \
 Variables_Set.class
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4

@@ -72,14 +72,20 @@ JAVACFLAGS = -classpath $(CLASSPATH)
 
 PPL_DLOPEN = -dlopen ../../../src/libppl.la
 
+# Java-only Makefiles do not receive Automake's Libtool verbosity variable.
+ppl_java_v_lt = $(ppl_java_v_lt_$(V))
+ppl_java_v_lt_ = $(ppl_java_v_lt_$(AM_DEFAULT_VERBOSITY))
+ppl_java_v_lt_0 = --silent
+ppl_java_v_lt_1 =
+
 java_test_environment = \
-$(LIBTOOL) --mode=execute $(PPL_DLOPEN) \
+$(LIBTOOL) $(ppl_java_v_lt) --mode=execute $(PPL_DLOPEN) \
 	$(JAVA) -classpath .:../ppl_java.jar \
 		-Dppl.thread_safe=$(java_test_thread_safe) \
 		-Djava.library.path=../jni/.libs
 
 ppl_java_generated_tests.java: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I../.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I../.. \
 		-I$(srcdir) -I$(srcdir)/.. -I$(srcdir)/../.. \
 		$(srcdir)/ppl_interface_generator_java_test_java.m4 \
 			> $@
@@ -89,7 +95,7 @@ if THREAD_SAFE
 java_test_thread_safe = true
 
 check_thread_safety:
-	$(java_test_environment) Variable_Output_thread_safe1
+	$(AM_V_at)$(java_test_environment) Variable_Output_thread_safe1
 
 else !THREAD_SAFE
 
@@ -100,11 +106,11 @@ check_thread_safety:
 endif !THREAD_SAFE
 
 check-local: ppl_java_generated_tests.java check_thread_safety check-test-schemas-local
-	$(java_test_environment) ppl_java_generated_tests
-	$(java_test_environment) Termination_test1
-	$(java_test_environment) Linear_Expression_test1
-	$(java_test_environment) Parma_Polyhedra_Library_test1
-	@case " @required_instantiations_java_sources@ " in \
+	$(AM_V_at)$(java_test_environment) ppl_java_generated_tests
+	$(AM_V_at)$(java_test_environment) Termination_test1
+	$(AM_V_at)$(java_test_environment) Linear_Expression_test1
+	$(AM_V_at)$(java_test_environment) Parma_Polyhedra_Library_test1
+	$(AM_V_at)case " @required_instantiations_java_sources@ " in \
 	*" Polyhedron.java "*) \
 	  $(JAVAC) $(JAVACFLAGS) -d . \
 	    $(srcdir)/C_Polyhedron_test1.java \
@@ -127,10 +133,10 @@ ppl_java_generated_tests.java
 endif ENABLE_SHARED
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 .PHONY: check-test-schemas-local
 check-test-schemas-local:
-	$(SHELL) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4" \
+	$(AM_V_at)$(SHELL) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4" \
 	  "$(top_srcdir)/interfaces/ppl_interface_generator_common_procedure_generators.m4" \
 	  "$(srcdir)/../ppl_interface_generator_java_procedure_generators.m4"

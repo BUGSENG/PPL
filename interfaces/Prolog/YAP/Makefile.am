@@ -44,7 +44,7 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
 ppl_interface_generator_yap_cc.m4
 
 ppl_yap.cc: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
            $(srcdir)/ppl_interface_generator_yap_cc.m4 > $@
 
 if ENABLE_SHARED
@@ -211,57 +211,57 @@ include $(top_srcdir)/interfaces/Prolog/tests/generated_test_driver.am
 check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test
 
 pl_check_test: $(LEGACY_TEST_DRIVER) ppl_yap.pl ../tests/pl_check_selected.pl $(LEGACY_EXPECTED_PCHK)
-	cp -f ../tests/pl_check_selected.pl pl_check.pl
-	echo "main." >script_pchk
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)cp -f ../tests/pl_check_selected.pl pl_check.pl
+	$(AM_V_at)echo "main." >script_pchk
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen ppl_yap.la \
 		$(YAP_PROLOG) -l $(LEGACY_TEST_DRIVER) \
 			<script_pchk >obtained_pchk
-	rm -f pl_check.pl
-	diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
+	$(AM_V_at)rm -f pl_check.pl
+	$(AM_V_at)diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
 
 $(CLPQ_TESTS):
-	cp -f $(srcdir)/../tests/$@ .
+	$(AM_V_GEN)cp -f $(srcdir)/../tests/$@ .
 
 clpq_test: yap_clpq.pl ppl_yap.pl ../tests/clpq.pl ../tests/script_clpq $(EXPECTED_CLPQ) $(CLPQ_TESTS)
-	echo "main." >script_clpq
-	cat $(srcdir)/../tests/script_clpq >>script_clpq
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)echo "main." >script_clpq
+	$(AM_V_at)cat $(srcdir)/../tests/script_clpq >>script_clpq
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen ppl_yap.la \
 		$(YAP_PROLOG) -l $(srcdir)/yap_clpq.pl \
 			<script_clpq >obtained_clpq
-	diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
+	$(AM_V_at)diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
 
 clpq2_test: yap_clpq2.pl ppl_yap.pl ../tests/clpq2.pl ../tests/script_clpq2 $(EXPECTED_CLPQ2) $(CLPQ_TESTS)
-	echo "main." >script_clpq2
-	cat $(srcdir)/../tests/script_clpq2 >>script_clpq2
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)echo "main." >script_clpq2
+	$(AM_V_at)cat $(srcdir)/../tests/script_clpq2 >>script_clpq2
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen ppl_yap.la \
 		$(YAP_PROLOG) -l $(srcdir)/yap_clpq2.pl \
 			<script_clpq2 >obtained_clpq2
-	diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
+	$(AM_V_at)diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
 
 ppl_prolog_generated_test: yap_prolog_generated_test.pl ppl_yap.pl  ../tests/expected_pgt
-	cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
-	if [ $(abs_srcdir) != `pwd` ]; then \
+	$(AM_V_at)cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
+	$(AM_V_at)if [ $(abs_srcdir) != `pwd` ]; then \
           cp -f $(srcdir)/yap_prolog_generated_test.pl . ; \
 	fi
-	cp -f ../tests/ppl_prolog_generated_test_main.pl . ; \
+	$(AM_V_at)cp -f ../tests/ppl_prolog_generated_test_main.pl . ; \
 	echo "main." >script_pgt
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen ppl_yap.la \
 		$(YAP_PROLOG) -l yap_prolog_generated_test.pl \
 			<script_pgt >obtained_pgt
-	rm -f ppl_prolog_generated_test_common.pl
-	if [ $(abs_srcdir) != `pwd` ]; then \
+	$(AM_V_at)rm -f ppl_prolog_generated_test_common.pl
+	$(AM_V_at)if [ $(abs_srcdir) != `pwd` ]; then \
 	  rm -f yap_prolog_generated_test.pl; \
         fi
-	rm -f ppl_prolog_generated_test_main.pl
-	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
+	$(AM_V_at)rm -f ppl_prolog_generated_test_main.pl
+	$(AM_V_at)diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
 
 endif ENABLE_SHARED
 
@@ -277,7 +277,7 @@ obtained_clpq obtained_clpq2 obtained_pchk obtained_pgt \
 $(CLPQ_TESTS)
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 # A selection of these files, which depends on the configure options,
 # is built by the `ppl_prolog_domains.cc.stamp' in parent's directory

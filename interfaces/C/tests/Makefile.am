@@ -198,16 +198,16 @@ EXTRA_DIST = check_domain_dependencies
 # compilation, so the script also works with compiler wrappers.
 # Each case supplies its own PPL headers instead of the configured domains.
 check-local:
-	$(SHELL) "$(srcdir)/check_domain_dependencies" \
+	$(AM_V_at)$(SHELL) "$(srcdir)/check_domain_dependencies" \
 	  "$(top_srcdir)" "$(top_builddir)" "$(M4)" \
 	  $(CC) $(DEFS) $(DEFAULT_INCLUDES) @extra_includes@ $(CPPFLAGS) \
 	  $(AM_CFLAGS) $(CFLAGS)
 if GCC
-	$(SHELL) "$(srcdir)/check_domain_dependencies" \
+	$(AM_V_at)$(SHELL) "$(srcdir)/check_domain_dependencies" \
 	  "$(top_srcdir)" "$(top_builddir)" "$(M4)" \
 	  $(CC) $(DEFS) $(DEFAULT_INCLUDES) @extra_includes@ $(CPPFLAGS) \
 	  $(AM_CFLAGS) $(CFLAGS) $(legacy_c_client_flags)
 endif GCC
 
 $(top_builddir)/interfaces/C/libppl_c.la:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/C libppl_c.la
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/C libppl_c.la

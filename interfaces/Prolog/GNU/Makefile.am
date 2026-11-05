@@ -159,7 +159,7 @@ $(NO_UNDEFINED_FLAG) \
 -avoid-version
 
 ppl_gprolog.pl: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
            $(srcdir)/ppl_interface_generator_gprolog_pl.m4 > $@
 
 pkgdata_DATA = ppl_gprolog.pl
@@ -186,18 +186,18 @@ endif !ENABLE_STATIC
 # Search the build tree before user paths, which may contain another PPL.
 # Pass configured linker flags also when linking via gplc.
 ppl_gprolog$(EXEEXT): libppl_gprolog.la ppl_gprolog.pl
-	"$(GPLC)" --c-compiler "$(CXX)" -o $@ \
+	$(AM_V_GEN)"$(GPLC)" --c-compiler "$(CXX)" -o $@ \
 		ppl_gprolog.pl $(LIBPPL_GPROLOG) \
 		-L '$(AM_CXXFLAGS) $(CXXFLAGS) -L$(top_builddir)/src/.libs $(AM_LDFLAGS) $(LDFLAGS) -lppl @GNU_PROLOG_LIBS@'
 
 gp_clpq: libppl_gprolog.la ppl_gprolog.pl gp_clpq.pl ../tests/clpq.pl
-	"$(GPLC)" --c-compiler "$(CXX)" -o $@ \
+	$(AM_V_GEN)"$(GPLC)" --c-compiler "$(CXX)" -o $@ \
 		ppl_gprolog.pl $(srcdir)/gp_clpq.pl \
 		$(srcdir)/../tests/clpq.pl $(LIBPPL_GPROLOG) \
 		-L '$(AM_CXXFLAGS) $(CXXFLAGS) -L$(top_builddir)/src/.libs $(AM_LDFLAGS) $(LDFLAGS) -lppl @GNU_PROLOG_LIBS@'
 
 gp_clpq2: libppl_gprolog.la ppl_gprolog.pl gp_clpq.pl ../tests/clpq2.pl
-	"$(GPLC)" --c-compiler "$(CXX)" -o $@ \
+	$(AM_V_GEN)"$(GPLC)" --c-compiler "$(CXX)" -o $@ \
 		ppl_gprolog.pl $(srcdir)/gp_clpq.pl \
 		$(srcdir)/../tests/clpq2.pl $(LIBPPL_GPROLOG) \
 		-L '$(AM_CXXFLAGS) $(CXXFLAGS) -L$(top_builddir)/src/.libs $(AM_LDFLAGS) $(LDFLAGS) -lppl @GNU_PROLOG_LIBS@'
@@ -252,51 +252,51 @@ include $(top_srcdir)/interfaces/Prolog/tests/generated_test_driver.am
 check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test
 
 pl_check_test: $(LEGACY_TEST_DRIVER) ../tests/pl_check_selected.pl $(LEGACY_EXPECTED_PCHK)
-	echo "['../tests/pl_check_selected.pl', '$(LEGACY_TEST_DRIVER)']." \
+	$(AM_V_at)echo "['../tests/pl_check_selected.pl', '$(LEGACY_TEST_DRIVER)']." \
 		>script_pchk
-	echo "main." >>script_pchk
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)echo "main." >>script_pchk
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_gprolog.la \
 		./ppl_gprolog <script_pchk
-	diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
+	$(AM_V_at)diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
 
 $(CLPQ_TESTS):
-	cp -f $(srcdir)/../tests/$@ .
+	$(AM_V_GEN)cp -f $(srcdir)/../tests/$@ .
 
 clpq_test: gp_clpq ../tests/script_clpq $(EXPECTED_CLPQ) $(CLPQ_TESTS)
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_gprolog.la \
 		./gp_clpq <$(SCRIPT_CLPQ) >obtained_clpq
-	diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
+	$(AM_V_at)diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
 
 clpq2_test: gp_clpq2 ../tests/script_clpq2 $(EXPECTED_CLPQ2) $(CLPQ_TESTS)
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_gprolog.la \
 		./gp_clpq2 <$(SCRIPT_CLPQ2) >obtained_clpq2
-	diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
+	$(AM_V_at)diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
 
 ppl_prolog_generated_test: gnu_prolog_generated_test.pl  ../tests/ppl_prolog_generated_test_main.pl ../tests/expected_pgt
-	cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
-	if [ $(abs_srcdir) != `pwd` ]; then \
+	$(AM_V_at)cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
+	$(AM_V_at)if [ $(abs_srcdir) != `pwd` ]; then \
           cp -f $(srcdir)/gnu_prolog_generated_test.pl . ; \
 	fi
-	cp -f ../tests/ppl_prolog_generated_test_main.pl .
-	echo "['ppl_prolog_generated_test_main.pl', 'gnu_prolog_generated_test.pl']." \
+	$(AM_V_at)cp -f ../tests/ppl_prolog_generated_test_main.pl .
+	$(AM_V_at)echo "['ppl_prolog_generated_test_main.pl', 'gnu_prolog_generated_test.pl']." \
 		>script_pgt
-	echo "main." >>script_pgt
-	GLOBALSZ=131072 $(LIBTOOL) --mode=execute \
+	$(AM_V_at)echo "main." >>script_pgt
+	$(AM_V_at)GLOBALSZ=131072 $(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_gprolog.la \
 		./ppl_gprolog <script_pgt
-	rm -f ppl_prolog_generated_test_common.pl
-	if [ $(abs_srcdir) != `pwd` ]; then \
+	$(AM_V_at)rm -f ppl_prolog_generated_test_common.pl
+	$(AM_V_at)if [ $(abs_srcdir) != `pwd` ]; then \
 	  rm -f gnu_prolog_generated_test.pl; \
         fi
-	rm -f ppl_prolog_generated_test_main.pl
-	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
+	$(AM_V_at)rm -f ppl_prolog_generated_test_main.pl
+	$(AM_V_at)diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
 
 CLEANFILES = \
 $(LEGACY_TEST_DRIVER_CLEAN) \
@@ -310,7 +310,7 @@ $(CLPQ_TESTS) \
 script_pchk script_pgt
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 # A selection of these files, which depends on the configure options,
 # is built by the `ppl_prolog_domains.cc.stamp' in parent's directory

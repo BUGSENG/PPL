@@ -34,10 +34,10 @@ dist_noinst_HEADERS = \
 instchk.hh
 
 ppl-config.h: config.h $(srcdir)/ppl-config.sed
-	$(SED) -f $(srcdir)/ppl-config.sed config.h >$@
+	$(AM_V_GEN)$(SED) -f $(srcdir)/ppl-config.sed config.h >$@
 
 ppl-config.h.in: $(srcdir)/config.h.in $(srcdir)/ppl-config.sed
-	$(SED) -f $(srcdir)/ppl-config.sed $(srcdir)/config.h.in >$@
+	$(AM_V_GEN)$(SED) -f $(srcdir)/ppl-config.sed $(srcdir)/config.h.in >$@
 
 DISTCHECK_CONFIGURE_FLAGS = \
 --enable-shared
@@ -46,13 +46,13 @@ DISTCHECK_CONFIGURE_FLAGS = \
 # hence we list it in `EXTRA_DIST';  but we do not want to distribute
 # it, hence we erase it in `dist-hook'.
 dist-hook:
-	rm -f $(distdir)/ppl-config.h \
+	$(AM_V_at)rm -f $(distdir)/ppl-config.h \
 	&& $(SED) -e "s/^enableval=thorough$$/enableval=quick/g" \
 	          -e "s/^default_interfaces=\$${available_interfaces}$$/default_interfaces=\$${non_prolog_interfaces}/g" \
 		<$(distdir)/configure.ac >$(distdir)/configure.ac.new \
 	&& touch -r $(distdir)/configure.ac $(distdir)/configure.ac.new \
 	&& mv -f $(distdir)/configure.ac.new $(distdir)/configure.ac
-	$(SED) -e "s/^enableval=thorough$$/enableval=quick/g" \
+	$(AM_V_at)$(SED) -e "s/^enableval=thorough$$/enableval=quick/g" \
 	          -e "s/^default_interfaces=\$${available_interfaces}$$/default_interfaces=\$${non_prolog_interfaces}/g" \
 		<$(distdir)/configure >$(distdir)/configure.new \
 	&& touch -r $(distdir)/configure $(distdir)/configure.new \
@@ -104,32 +104,32 @@ coverage_environment = \
 
 # Keep fixture profiles separate from any enclosing coverage collection.
 check-local:
-	LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" AR="$(AR)" \
+	$(AM_V_at)LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" AR="$(AR)" \
 	  $(SHELL) "$(abs_srcdir)/devtools/check_coverage" \
 	  "$(abs_srcdir)" "$(abs_builddir)" c \
 	  $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS)
-	LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" AR="$(AR)" \
+	$(AM_V_at)LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" AR="$(AR)" \
 	  $(SHELL) "$(abs_srcdir)/devtools/check_coverage" \
 	  "$(abs_srcdir)" "$(abs_builddir)" c++ \
 	  $(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS)
 
 coverage:
-	+$(coverage_environment) $(SHELL) "$(abs_srcdir)/devtools/coverage" \
+	+$(AM_V_at)$(coverage_environment) $(SHELL) "$(abs_srcdir)/devtools/coverage" \
 	  run "$(abs_builddir)" "$(abs_srcdir)" $(MAKE) $(AM_MAKEFLAGS)
 
 coverage-report:
-	$(coverage_environment) $(SHELL) "$(abs_srcdir)/devtools/coverage" \
+	$(AM_V_at)$(coverage_environment) $(SHELL) "$(abs_srcdir)/devtools/coverage" \
 	  report "$(abs_builddir)" "$(abs_srcdir)"
 
 else !MCDC_COVERAGE_ENABLED
 coverage coverage-report:
-	@echo 'Configure with --enable-mcdc-coverage to use this target.' >&2
-	@exit 1
+	$(AM_V_at)echo 'Configure with --enable-mcdc-coverage to use this target.' >&2
+	$(AM_V_at)exit 1
 endif !MCDC_COVERAGE_ENABLED
 
 # Also allow cleanup after reconfiguring with coverage disabled.
 coverage-clean:
-	$(SHELL) "$(abs_srcdir)/devtools/coverage" \
+	$(AM_V_at)$(SHELL) "$(abs_srcdir)/devtools/coverage" \
 	  clean "$(abs_builddir)" "$(abs_srcdir)"
 
 distclean-local: coverage-clean

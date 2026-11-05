@@ -46,8 +46,8 @@ REQUIRED_INSTANTIATIONS_CANONICAL_NAMES = \
 BUILT_SOURCES = ppl_interface_instantiations.m4
 
 ppl_interface_instantiations.m4: Makefile
-	echo "m4_define(\`m4_interface_classes_names', \`$(REQUIRED_INSTANTIATIONS_CANONICAL_NAMES)')" > $@
-	echo "m4_define(\`m4_cplusplus_classes_names', \`$(REQUIRED_INSTANTIATIONS)')" >> $@
+	$(AM_V_GEN)echo "m4_define(\`m4_interface_classes_names', \`$(REQUIRED_INSTANTIATIONS_CANONICAL_NAMES)')" > $@
+	$(AM_V_at)echo "m4_define(\`m4_cplusplus_classes_names', \`$(REQUIRED_INSTANTIATIONS)')" >> $@
 
 noinst_HEADERS = \
 interfaced_boxes.hh \
@@ -62,7 +62,7 @@ ppl_interface_generator_common_procedure_generators.m4 \
 ppl_interface_generator_copyright
 
 check-local:
-	if test -n "$(C_SUBDIR)$(JAVA_SUBDIR)$(OCAML_SUBDIR)$(PROLOG_SUBDIR)"; then \
+	$(AM_V_at)if test -n "$(C_SUBDIR)$(JAVA_SUBDIR)$(OCAML_SUBDIR)$(PROLOG_SUBDIR)"; then \
 	  $(SHELL) "$(srcdir)/check_instantiations" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
 	  GREP="$(GREP)" EGREP="$(EGREP)" \
@@ -122,7 +122,7 @@ installed_ocaml_shared = no
 endif !OCAML_SHARED
 
 installcheck-local:
-	PPL_INSTALLED_INCLUDEDIR="$(DESTDIR)$(includedir)" \
+	$(AM_V_at)PPL_INSTALLED_INCLUDEDIR="$(DESTDIR)$(includedir)" \
 	PPL_INSTALLED_LIBDIR="$(DESTDIR)$(libdir)" \
 	PPL_INSTALLED_PKGLIBDIR="$(DESTDIR)$(pkglibdir)" \
 	PPL_INSTALLED_DATADIR="$(DESTDIR)$(pkgdatadir)" \
