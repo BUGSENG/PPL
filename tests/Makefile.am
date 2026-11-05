@@ -1952,3 +1952,8 @@ TESTS += extendeddivisorcontract1
 check_PROGRAMS += extendeddivisorcontract1
 extendeddivisorcontract1_SOURCES = extendeddivisorcontract1.cc
 extendeddivisorcontract1_LDADD = $(float1_LDADD)
+
+TESTS += smallconstantassign1
+check_PROGRAMS += smallconstantassign1
+smallconstantassign1_SOURCES = smallconstantassign1.cc
+smallconstantassign1_LDADD = $(float1_LDADD)

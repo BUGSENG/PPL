@@ -64,6 +64,7 @@ SOURCE: >>>
 ``src/checked_int_inlines.hh`` ; ``src/Checked_Number_defs.hh`` and
 ``src/Checked_Number_inlines.hh`` ; ``tests/integerconversionspec1.cc`` ;
 ``tests/numericpublic1.cc``.
+``tests/smallconstantassign1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

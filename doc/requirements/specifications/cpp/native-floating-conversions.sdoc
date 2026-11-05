@@ -76,6 +76,7 @@ every hardware mode for uniform exact embeddings.
 SOURCE: >>>
 ``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
 ``src/Checked_Number_inlines.hh``; ``tests/nativefloatingconversionspec1.cc``.
+``tests/smallconstantassign1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -155,6 +156,7 @@ inexact-information fallbacks, source preservation and hardware direction.
 SOURCE: >>>
 ``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
 ``src/Checked_Number_inlines.hh``; ``tests/nativefloatingconversionspec1.cc``.
+``tests/smallconstantassign1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

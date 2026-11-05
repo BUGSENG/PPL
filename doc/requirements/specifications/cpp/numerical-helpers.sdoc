@@ -449,6 +449,7 @@ SOURCE: >>>
 ``src/checked_mpq_inlines.hh``;
 ``src/checked_mpz_inlines.hh``;
 ``tests/rawnumericspec1.cc``.
+``tests/smallconstantassign1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -66,9 +66,6 @@ need an identified benefit and compatible contracts.
   already reuses the original generator system and batches multiple images.
 - Measure the copy and intersection costs of `Polyhedron::is_disjoint_from()`
   and compare any proposed shortcut across separated and overlapping inputs.
-- Measure small-constant checked assignment using the existing `assign_r`
-  interface before adding a fast path. Preserve the admitted values,
-  exactness requests and result-policy semantics.
 
 ## Shared mechanisms and build support
 
