@@ -221,6 +221,8 @@ odd_equality_with_even_coefficients_has_no_integer_point() {
 
 
 // The finite cube makes complete enumeration an independent integer oracle.
+// Selected fixtures use radius one so conversion and invariant checks fit
+// checked-int8; the interval-history fixture retains its radius-two cube.
 // Strict comparisons are evaluated directly in GMP, without row tightening.
 enum Integer_Facet_Relation { INTEGER_GT, INTEGER_GE, INTEGER_EQ };
 
@@ -252,11 +254,12 @@ satisfies_integer_facets(std::initializer_list<Integer_Facet> facets,
 
 NNC_Polyhedron
 bounded_integer_model(dimension_type dimension,
-                      std::initializer_list<Integer_Facet> facets) {
+                      std::initializer_list<Integer_Facet> facets,
+                      int radius = 2) {
   NNC_Polyhedron ph(dimension, UNIVERSE);
   for (dimension_type i = 0; i < dimension; ++i) {
-    ph.add_constraint(Variable(i) >= -2);
-    ph.add_constraint(Variable(i) <= 2);
+    ph.add_constraint(Variable(i) >= -radius);
+    ph.add_constraint(Variable(i) <= radius);
   }
   for (const Integer_Facet& facet : facets) {
     Linear_Expression lhs;
@@ -285,16 +288,16 @@ check_bounded_integer_model(const NNC_Polyhedron& ph,
                             std::initializer_list<Integer_Facet> facets,
                             unsigned expected_count,
                             const std::array<int, 3>& rational_numerators,
-                            int rational_denominator) {
+                            int rational_denominator, int radius = 2) {
   if (dimension == 0 || dimension > 3 || ph.space_dimension() != dimension
-      || rational_denominator <= 0
+      || rational_denominator <= 0 || radius <= 0
       || !satisfies_integer_facets(facets, rational_numerators,
                                   rational_denominator))
     return false;
   unsigned count = 0;
-  const int b_radius = dimension >= 2 ? 2 : 0;
-  const int c_radius = dimension == 3 ? 2 : 0;
-  for (int a = -2; a <= 2; ++a)
+  const int b_radius = dimension >= 2 ? radius : 0;
+  const int c_radius = dimension == 3 ? radius : 0;
+  for (int a = -radius; a <= radius; ++a)
     for (int b = -b_radius; b <= b_radius; ++b)
       for (int c = -c_radius; c <= c_radius; ++c)
         if (satisfies_integer_facets(facets, {{a, b, c}}, 1))
@@ -307,8 +310,8 @@ check_bounded_integer_model(const NNC_Polyhedron& ph,
   dimension_type i = 0;
   for (int numerator : rational_numerators) {
     if (i < dimension) {
-      if (numerator < -2*rational_denominator
-          || numerator > 2*rational_denominator)
+      if (numerator < -radius*rational_denominator
+          || numerator > radius*rational_denominator)
         return false;
       rational_point += numerator * Variable(i);
     }
@@ -344,8 +347,8 @@ strict_negative_nonunit_sum_gap() {
   const std::initializer_list<Integer_Facet> facets = {
     {{{-2, -4, 0}}, 1, INTEGER_GT}, {{{1, 2, 0}}, -1, INTEGER_GT}
   };
-  const NNC_Polyhedron ph = bounded_integer_model(2, facets);
-  return check_bounded_integer_model(ph, 2, facets, 0, {{-3, 0, 0}}, 4);
+  const NNC_Polyhedron ph = bounded_integer_model(2, facets, 1);
+  return check_bounded_integer_model(ph, 2, facets, 0, {{-3, 0, 0}}, 4, 1);
 }
 
 bool
@@ -377,13 +380,13 @@ strict_divisible_cutoff_excludes_boundary() {
 
 bool
 strict_coprime_oblique_equality_feasible() {
-  // F=A+2B must be 1; 2A-B=2 then gives the unique integer (1,0).
+  // F=A+2B must be 1; A-B=1 then gives the unique integer (1,0).
   const std::initializer_list<Integer_Facet> facets = {
     {{{3, 6, 0}}, 1, INTEGER_GT}, {{{-1, -2, 0}}, -1, INTEGER_GE},
-    {{{2, -1, 0}}, 2, INTEGER_EQ}
+    {{{1, -1, 0}}, 1, INTEGER_EQ}
   };
-  const NNC_Polyhedron ph = bounded_integer_model(2, facets);
-  return check_bounded_integer_model(ph, 2, facets, 1, {{14, -2, 0}}, 15);
+  const NNC_Polyhedron ph = bounded_integer_model(2, facets, 1);
+  return check_bounded_integer_model(ph, 2, facets, 1, {{5, -1, 0}}, 6, 1);
 }
 
 bool
@@ -393,19 +396,19 @@ strict_coprime_oblique_equality_infeasible() {
     {{{3, 6, 0}}, 1, INTEGER_GT}, {{{-1, -2, 0}}, -1, INTEGER_GE},
     {{{2, -1, 0}}, 1, INTEGER_EQ}
   };
-  const NNC_Polyhedron ph = bounded_integer_model(2, facets);
-  return check_bounded_integer_model(ph, 2, facets, 0, {{8, 1, 0}}, 15);
+  const NNC_Polyhedron ph = bounded_integer_model(2, facets, 1);
+  return check_bounded_integer_model(ph, 2, facets, 0, {{8, 1, 0}}, 15, 1);
 }
 
 bool
 strict_three_coordinate_lattice_slice() {
-  // F=A-B+C=1 gives 3A+2B=2; only (A,B,C)=(0,1,2) fits the cube.
+  // F=A-B+C=0 gives 2A+B=1; only (A,B,C)=(0,1,1) fits the cube.
   const std::initializer_list<Integer_Facet> facets = {
-    {{{4, -4, 4}}, 1, INTEGER_GT}, {{{-1, 1, -1}}, -1, INTEGER_GE},
-    {{{2, 3, -1}}, 1, INTEGER_EQ}
+    {{{2, -2, 2}}, -1, INTEGER_GT}, {{{-1, 1, -1}}, 0, INTEGER_GE},
+    {{{1, 2, -1}}, 1, INTEGER_EQ}
   };
-  const NNC_Polyhedron ph = bounded_integer_model(3, facets);
-  return check_bounded_integer_model(ph, 3, facets, 1, {{1, 0, 0}}, 2);
+  const NNC_Polyhedron ph = bounded_integer_model(3, facets, 1);
+  return check_bounded_integer_model(ph, 3, facets, 1, {{1, 1, -1}}, 4, 1);
 }
 
 
@@ -454,6 +457,8 @@ check_closed_integer_oracle(const C_Polyhedron& ph,
   return ph.OK() && mip.OK();
 }
 
+// Small unit-square fixtures retain every signed GCD/remainder case while
+// keeping conversion, invariant and MIP-oracle intermediates within int8.
 bool
 nonstrict_signed_gcd_strips() {
   const Variable A(0), B(1);
@@ -461,19 +466,19 @@ nonstrict_signed_gcd_strips() {
     for (int sign : {-1, 1}) {
       for (int rhs = -gcd-1; rhs <= gcd+1; ++rhs) {
         Constraint_System cs;
-        cs.insert(A >= -2); cs.insert(A <= 2);
-        cs.insert(B >= -2); cs.insert(B <= 2);
+        cs.insert(A >= 0); cs.insert(A <= 1);
+        cs.insert(B >= 0); cs.insert(B <= 1);
         C_Polyhedron ph(cs);
         // Populate integer generators before adding pending constraints.
         // Those cached points cannot justify skipping the new rows.
         ph.generators();
-        const Linear_Expression lhs = sign*gcd*A + 2*gcd*B;
+        const Linear_Expression lhs = sign*gcd*A + gcd*B;
         cs.insert(lhs >= rhs);
         ph.add_constraint(lhs >= rhs);
         bool halfspace_expected = false, strip_expected = false;
-        for (int a = -2; a <= 2; ++a) {
-          for (int b = -2; b <= 2; ++b) {
-            const int value = sign*gcd*a + 2*gcd*b;
+        for (int a = 0; a <= 1; ++a) {
+          for (int b = 0; b <= 1; ++b) {
+            const int value = sign*gcd*a + gcd*b;
             halfspace_expected |= value >= rhs;
             strip_expected |= value >= rhs && value <= rhs+1;
           }
@@ -497,14 +502,14 @@ signed_gcd_equalities_and_pending_cuts() {
     for (int sign : {-1, 1}) {
       for (int rhs = -gcd-1; rhs <= gcd+1; ++rhs) {
         Constraint_System cs;
-        cs.insert(A >= -2); cs.insert(A <= 2);
-        cs.insert(B >= -2); cs.insert(B <= 2);
+        cs.insert(A >= 0); cs.insert(A <= 1);
+        cs.insert(B >= 0); cs.insert(B <= 1);
         const Linear_Expression lhs = sign*gcd*A + gcd*B;
         cs.insert(lhs == rhs);
         C_Polyhedron ph(cs);
         bool equality_expected = false, cut_expected = false;
-        for (int a = -2; a <= 2; ++a) {
-          for (int b = -2; b <= 2; ++b) {
+        for (int a = 0; a <= 1; ++a) {
+          for (int b = 0; b <= 1; ++b) {
             const bool equal = sign*gcd*a + gcd*b == rhs;
             equality_expected |= equal;
             cut_expected |= equal && a-b >= 1;
