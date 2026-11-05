@@ -23,9 +23,6 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ .
 
-Define here as empty any known schematic method macros for which
-the definition is not yet implemented.
-
 m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code',
 `dnl
 #include "parma_polyhedra_library_@CLASS@_Iterator.h"

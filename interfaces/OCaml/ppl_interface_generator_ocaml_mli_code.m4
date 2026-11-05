@@ -28,9 +28,6 @@ dnl
 m4_define(`ppl_delete_@CLASS@_code', `')
 m4_define(`ppl_delete_@CLASS@_iterator_code', `')
 
-Define here as empty any known schematic method macros for which
-the definition is not yet implemented.
-
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension_code',
 `dnl
 val ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension:

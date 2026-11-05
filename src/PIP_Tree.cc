@@ -28,12 +28,6 @@ site: http://bugseng.com/products/ppl/ . */
 #include <memory>
 #include <map>
 
-#if 0
-#define NOISY_PIP_TREE_STRUCTURE 1
-#define NOISY_PIP 1
-#define VERY_NOISY_PIP 1
-#endif
-
 namespace Parma_Polyhedra_Library {
 
 namespace {
@@ -80,8 +74,8 @@ struct Safe_Ptr {
   ~Safe_Ptr() { delete raw; }
 private:
   T* raw;
-  Safe_Ptr(const Safe_Ptr&); // Disabled.
-  Safe_Ptr& operator=(const Safe_Ptr&); // Disabled.
+  Safe_Ptr(const Safe_Ptr&) = delete;
+  Safe_Ptr& operator=(const Safe_Ptr&) = delete;
 };
 
 typedef Safe_Ptr<PIP_Tree_Node> Safe_Node;

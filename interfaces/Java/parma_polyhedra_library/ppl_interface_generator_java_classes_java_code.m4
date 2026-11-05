@@ -23,9 +23,6 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ .
 
-Define here as empty any known schematic method macros for which
-the definition is not yet implemented.
-
 m4_define(`m4_class_build_cpp_object1_code',
 `dnl
 ___END_OF_FILE___
