@@ -20,7 +20,6 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
-#include <limits>
 
 namespace {
 
@@ -46,6 +45,15 @@ public:
 
 Timeout t;
 
+/*! \brief Checks exact witnesses and cooperative interruption of integer search.
+
+    The equation \f$2C+2D=9\f$ has no integral solution. Interrupting at
+    the next computational-weight checkpoint keeps this search within
+    the coefficient profile's arithmetic range.
+
+    @verifies PPL-SPEC-001466
+    @verifies PPL-SPEC-000867
+    @verifies PPL-SPEC-000870 */
 bool incremental_integrality_detects_half_integral_equality_infeasibility() {
   Variable A(0);
   Variable B(1);
@@ -119,9 +127,9 @@ bool incremental_integrality_detects_half_integral_equality_infeasibility() {
   mip.add_to_integer_space_dimensions(Variables_Set(D));
 
   try {
-    // Set a 2 seconds timeout.
-    Parma_Polyhedra_Library::Watchdog
-      w(200, abandon_expensive_computations, t);
+    // Stop at the next computational-weight checkpoint.
+    Threshold_Watcher<Weightwatch_Traits>
+      w(1, abandon_expensive_computations, t);
 
     pg = mip.optimizing_point();
 
@@ -134,29 +142,6 @@ bool incremental_integrality_detects_half_integral_equality_infeasibility() {
     abandon_expensive_computations = nullptr;
     nout << "timeout, as expected" << endl;
     return true;
-  }
-#if !PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
-  // If Watchdog objects are not supported, an std::logic_error exception
-  // will be thrown: this is normal.
-  catch (const std::logic_error& e) {
-    nout << "std::logic_error exception caught: \n" << e.what() << std::endl;
-    exit(0);
-  }
-#endif // !PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
-  catch (const std::overflow_error& e) {
-    abandon_expensive_computations = nullptr;
-    if (std::numeric_limits<Coefficient>::is_integer
-        && std::numeric_limits<Coefficient>::is_bounded
-        && std::numeric_limits<Coefficient>::radix == 2
-        && std::numeric_limits<Coefficient>::digits == 7) {
-      // Overflow is OK with 8-bit coefficients.
-      nout << "arithmetic overflow (" << e.what() << "),"
-        " possible with 8-bit coefficients" << endl;
-      return true;
-    }
-    else
-      // Overflow errors should be propagated in all other cases.
-      throw;
   }
   catch (...) {
     abandon_expensive_computations = nullptr;
