@@ -589,9 +589,68 @@ mip_reload_rejects_initialized_zero_column_tableaux() {
   return value.ascii_load(replacement) && value.OK();
 }
 
+/*! \brief Rejects solved status labels while dimensions are pending.
+  @verifies PPL-SPEC-001481 Checks pending-dimension status consistency,
+  valid reload controls and preservation of bounded and empty results.
+*/
+bool
+pending_dimensions_require_an_admissible_status() {
+  const Variable x(0);
+  MIP_Problem solved(1);
+  solved.add_constraint(x >= 0);
+  solved.add_constraint(x <= 2);
+  solved.set_objective_function(x);
+  if (solved.solve() != OPTIMIZED_MIP_PROBLEM) {
+    return false;
+  }
+  solved.add_space_dimensions_and_embed(1);
+  const std::string valid = dump(solved);
+  const std::string marker = "status: PARTIALLY_SATISFIABLE";
+  const auto position = valid.find(marker);
+  if (position == std::string::npos ||
+      valid.find(marker, position + 1) != std::string::npos) {
+    return false;
+  }
+  MIP_Problem loaded;
+  std::istringstream good(valid);
+  if (!loaded.ascii_load(good) || !loaded.OK() ||
+      loaded.space_dimension() != 2 ||
+      loaded.solve() != OPTIMIZED_MIP_PROBLEM) {
+    return false;
+  }
+  Coefficient n, d;
+  loaded.optimal_value(n, d);
+  if (n != 2 || d != 1) {
+    return false;
+  }
+  for (const char* status : {"SATISFIABLE", "OPTIMIZED", "UNBOUNDED"}) {
+    auto invalid = valid;
+    invalid.replace(position, marker.size(),
+                    std::string("status: ") + status);
+    MIP_Problem rejected;
+    std::istringstream input(invalid);
+    if (rejected.ascii_load(input)) {
+      return false;
+    }
+  }
+  MIP_Problem empty(1);
+  empty.add_constraint(x >= 1);
+  empty.add_constraint(x <= 0);
+  if (empty.solve() != UNFEASIBLE_MIP_PROBLEM) {
+    return false;
+  }
+  empty.add_space_dimensions_and_embed(1);
+  MIP_Problem reloaded;
+  std::istringstream impossible(dump(empty));
+  return reloaded.ascii_load(impossible) && reloaded.OK() &&
+         reloaded.space_dimension() == 2 &&
+         reloaded.solve() == UNFEASIBLE_MIP_PROBLEM;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(pending_dimensions_require_an_admissible_status);
 DO_TEST(populated_destinations_replace_all_solver_states);
 DO_TEST(malformed_counts_dimensions_and_cached_states_are_rejected);
 DO_TEST(solved_copies_keep_processed_and_pending_constraint_histories);
