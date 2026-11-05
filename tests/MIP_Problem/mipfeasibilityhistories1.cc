@@ -723,10 +723,44 @@ infeasibility_survives_bulk_additions() {
   return true;
 }
 
+/*! \brief Checks direction changes from a cached unbounded state.
+
+  On x >= 0, maximizing x is unbounded, whereas minimizing x gives zero,
+  attained at x = 0. Changing direction back restores unboundedness.
+
+  @verifies PPL-SPEC-001474
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+*/
+bool
+unbounded_cache_is_invalidated_by_mode_changes() {
+  const Variable x(0);
+  for (const auto pricing : pricings) {
+    MIP_Problem problem(1);
+    problem.set_control_parameter(pricing);
+    problem.add_constraint(x >= 0);
+    problem.set_objective_function(x);
+    if (problem.solve() != UNBOUNDED_MIP_PROBLEM) {
+      return false;
+    }
+    problem.set_optimization_mode(MINIMIZATION);
+    if (!literal_optimum(problem, 0)
+        || problem.optimizing_point().coefficient(x) != 0) {
+      return false;
+    }
+    problem.set_optimization_mode(MAXIMIZATION);
+    if (problem.solve() != UNBOUNDED_MIP_PROBLEM || !problem.OK()) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
 DO_TEST(infeasibility_survives_bulk_additions);
+DO_TEST(unbounded_cache_is_invalidated_by_mode_changes);
 DO_TEST(batched_remerges_preserve_literal_optima);
 DO_TEST(first_integer_feasibility_has_literal_positive_witness);
 DO_TEST(first_integer_feasibility_has_literal_negative_witness);
