@@ -7,10 +7,6 @@ need an identified benefit and compatible contracts.
 
 ## Correctness and portability
 
-- Complete configuration coverage for numerical backends without IEEE
-  inexact-flag observation. Identify which tests exercise unavailable-status
-  paths, add missing profile tests and document result-relation restrictions.
-  Distinguish unavailable observation from unavailable FPU control.
 - Maintain a current per-configuration list of uncovered reachable
   `MIP_Problem` behavior using branch and MC/DC coverage results. Add tests
   for missing branches, numerical outcomes and solver states, and keep

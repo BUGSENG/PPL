@@ -1558,3 +1558,48 @@ site: http://bugseng.com/products/ppl/ .
 
 See [README.thread-safe.md](README.thread-safe.md) for worker lifetimes,
 shared-object synchronization, binding restrictions and the tested example.
+
+### Restricted numerical-backend verification
+
+The optional Python 3 driver `devtools/check-numerical-profiles` makes fresh,
+coherent library, helper and test builds. It is a maintainer command, outside
+ordinary `make check`. Use a new build directory outside the source tree:
+
+```sh
+CXXFLAGS='-O2 -std=c++20' devtools/check-numerical-profiles \
+  --build-root=/path/to/new-numerical-profiles --jobs=2
+```
+
+Set `CC`, `CXX`, `CPPFLAGS`, `CFLAGS`, `CXXFLAGS`, `LDFLAGS` and `MAKE` as needed
+for the toolchain. Pass extra configure options using repeated
+`--configure-arg=--option=value` arguments, for example a nonstandard GMP
+installation or a selected coefficient type. `--profile=no-inexact` and
+`--profile=no-fpu` select one profile. The driver retains logs, configured
+capabilities and explicit test results in each build directory and requires
+PASS from every selected test; a SKIP cannot validate the profile.
+
+| Profile | FPU control | Native floating formats | Inexact observation |
+| --- | --- | --- | --- |
+| Ordinary configured build | As detected | As admitted by configure | As detected |
+| `no-inexact` | Required | At least one retained | Disabled in the private generated capability header before compiling any library or client |
+| `no-fpu` | Disabled by `--disable-fpmath` | Disabled | Backend unavailable |
+
+The `no-inexact` override models the C99 backend's unavailable status path. It
+is not an installed configuration, a product configure option, or evidence
+that the host physically lacks IEEE flags. Native x87 and SPARC status access
+is outside that simulation. The profile must execute
+`numericexactnessnostatus1`, rather than skip it. It also runs conversion,
+inexact-selection, result-protocol, small-constant and interfaced-box tests.
+
+Unavailable inexact observation can weaken a reported comparison relation
+without weakening the outward numerical bound. A relation containing equality
+does not prove that rounding occurred or that the bound is inexact. Exact
+construction and assignment prerequisites remain in force. Assertion-enabled
+wrappers can select a different status path from release wrappers; repeat with
+`--configure-arg=--disable-assertions` when checking those paths.
+
+Unavailable FPU control is a different configuration: rounded native floating
+instantiations are not admitted, and unsupported backend control/status calls
+report `std::logic_error`. The `no-fpu` profile runs the unavailable-backend,
+inexact-selection, result-protocol, small-constant and remaining ten box-alias
+tests. It must not be used to claim coverage of admitted floating arithmetic.
