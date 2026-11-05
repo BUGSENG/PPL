@@ -40,6 +40,19 @@ AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 
 include $(top_srcdir)/tests/test_driver.am
 
+# These tests expose broken nonvolatile-vector restoration after exceptions
+# (LLVM issue 231806). Keep the scope selected and report explicit SKIPs.
+if !CXX_VECTOR_UNWINDING_WORKS
+LOG_COMPILER = $(SHELL) -c 'case "$$0" in \
+  */bdshapeaffineallocationsspec1|bdshapeaffineallocationsspec1|\
+  */bdshapeevolutionfailure1|bdshapeevolutionfailure1|\
+  */octagonalshapeevolutionfailure1|octagonalshapeevolutionfailure1|\
+  */polyhedronconstraintconversionfailure1|polyhedronconstraintconversionfailure1) \
+    printf "%s\n" "SKIP: C++ exception vector-register check: @PPL_CXX_VECTOR_UNWIND_RESULT@ (see README.configure.md)"; \
+    exit 77;; \
+  esac; exec "$$0" "$$@"'
+endif
+
 TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   cstreambuf1 longdouble1 \
   initialization1 initialization2 expressiontype1 version1 pendinglist1 \

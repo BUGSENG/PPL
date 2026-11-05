@@ -225,37 +225,39 @@ PowerPC64 ELFv2 Exception Runtime
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Some LLVM libunwind implementations fail to restore nonvolatile vector
-registers when resuming after a C++ exception.  This can corrupt live C++
-values, including during recovery from an allocation failure.  The compiler
-version and library filename alone do not identify an affected runtime.
-See LLVM issue 231806:
+registers after a C++ exception. This can corrupt live C++ values during
+allocation-failure recovery. It was observed on FreeBSD 16.0-CURRENT,
+powerpc64le ELFv2, with base Clang 21.1.8 and /lib/libgcc_s.so.1. See:
 
 <https://github.com/llvm/llvm-project/issues/231806>
 
-Use a corrected exception runtime or a compatible GNU unwinder.  On the
-affected FreeBSD configuration, selecting the GNU unwinder installed by
-the GCC 15 port allowed the failing PPL tests to pass without changing
-their executables or the base libc++ and libcxxrt libraries.  For example,
-for an uninstalled shared build with GMP in /usr/local:
+Configure checks the selected compiler and runtime instead of identifying
+this defect from the platform name or compiler version. On PowerPC64
+ELFv2, it checks ordinary-return and throw/catch preservation of every
+nonvolatile vector register v20 through v31, using the configured flags.
+Other targets report `not-needed` for this architecture-specific check.
+The existing memory-limiting and runtime-linkage checks remain separate.
 
-```
-ppl_build=/absolute/path/to/ppl-build
-ppl_run_libs="/usr/local/lib/gcc15:$ppl_build/src/.libs:/usr/local/lib"
-env LD_LIBRARY_PATH="$ppl_run_libs" gmake -C "$ppl_build" check
-```
+If the probe fails, `make check` reports SKIP, with a reason in each log,
+for these four affected tests without executing their programs:
 
-Verify the selected libraries using the same environment:
+* bdshapeaffineallocationsspec1
+* bdshapeevolutionfailure1
+* octagonalshapeevolutionfailure1
+* polyhedronconstraintconversionfailure1
 
-```
-env LD_LIBRARY_PATH="$ppl_run_libs" \
-  ldd "$ppl_build/tests/.libs/bdshapeaffineallocationsspec1"
-```
+Their build and existing static-library selection rules remain intact.
+Other tests, including the independent checked-scalar/operator tests,
+retain their ordinary results. These SKIPs are explicit coverage gaps;
+they do not establish that exception recovery works on the platform.
+PPL does not patch, replace, or select another runtime as part of this check.
 
-The output should select libppl from the matching build and libgcc\_s.so.1
-from /usr/local/lib/gcc15.  Adjust the paths for the installed compiler,
-PPL build and GMP libraries.  This selection applies only to the command
-and its children; affected client applications also need a working
-exception runtime.  Keep the exception and allocation-failure tests enabled.
+Cross-compilation reports `unknown` and skips the same tests when the
+probe cannot be executed. After verifying the target's runtime separately,
+the result may be supplied as `ppl_cv_cxx_vector_unwind=yes` to configure.
+The cached results are `yes`, `no`, `unknown`, and `not-needed`; discard a
+stale configure cache when changing the compiler, flags, or runtime.
+Probe diagnostics are retained in config.log.
 
 Intel LLVM C/C++ Compilers
 ~~~~~~~~~~~~~~~~~~~~~~~~~

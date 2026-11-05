@@ -45,3 +45,144 @@ extern "C" int ppl_cxx_runtime_probe(int n) {
 ])
 AC_SUBST([PPL_CXX_LIBS])
 ])
+
+
+dnl A link or resource-limit check cannot establish register preservation.
+dnl Test the selected C++ compiler/runtime without changing its flags.
+AC_DEFUN([PPL_CHECK_CXX_VECTOR_UNWIND], [
+AC_REQUIRE([AC_PROG_CXX])
+AC_LANG_PUSH([C++])
+AC_CACHE_CHECK([whether C++ exceptions preserve nonvolatile vector registers],
+  [ppl_cv_cxx_vector_unwind], [
+  AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+#if !defined(__powerpc64__) || !defined(__ELF__) \
+    || !defined(_CALL_ELF) || _CALL_ELF != 2
+# error "not a PowerPC64 ELFv2 target"
+#endif
+int main() { return 0; }
+  ]])], [
+    AC_RUN_IFELSE([AC_LANG_SOURCE([[
+/* Check callee-saved vector registers across native C++ exception unwinding.
+   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+
+// Keep this witness independent of PPL objects and replacement allocators.
+extern "C" int puts(const char*);
+
+#if defined(__powerpc64__) && defined(__ELF__) && defined(__ALTIVEC__) \
+    && defined(_CALL_ELF) && _CALL_ELF == 2 \
+    && (defined(__GNUC__) || defined(__clang__))
+namespace {
+using Quad = unsigned int __attribute__((vector_size(16)));
+
+// The clobber makes the compiler save the caller's register and emit its
+// unwind rule. Ordinary return and exception unwinding must both restore it.
+#define DEFINE_REGISTER_CHECK(n)                                           \
+  __attribute__((noinline)) void damage_##n(bool throwing) {                \
+    __asm__ volatile("vspltisw " #n ",-1" ::: "v" #n);                     \
+    if (throwing) {                                                        \
+      throw n;                                                             \
+    }                                                                      \
+  }                                                                        \
+  __attribute__((noinline)) bool check_##n(bool throwing) {                 \
+    register Quad value __asm__("v" #n) = {17U, 29U, 43U, 71U};             \
+    __asm__ volatile("" : "+v"(value));                                    \
+    bool caught = false;                                                   \
+    try {                                                                  \
+      damage_##n(throwing);                                                 \
+    } catch (int number) {                                                 \
+      caught = number == n;                                                \
+    } catch (...) {                                                        \
+      return false;                                                        \
+    }                                                                      \
+    __asm__ volatile("" : "+v"(value));                                    \
+    return caught == throwing && value[0] == 17U && value[1] == 29U          \
+      && value[2] == 43U && value[3] == 71U;                                \
+  }
+
+DEFINE_REGISTER_CHECK(20)
+DEFINE_REGISTER_CHECK(21)
+DEFINE_REGISTER_CHECK(22)
+DEFINE_REGISTER_CHECK(23)
+DEFINE_REGISTER_CHECK(24)
+DEFINE_REGISTER_CHECK(25)
+DEFINE_REGISTER_CHECK(26)
+DEFINE_REGISTER_CHECK(27)
+DEFINE_REGISTER_CHECK(28)
+DEFINE_REGISTER_CHECK(29)
+DEFINE_REGISTER_CHECK(30)
+DEFINE_REGISTER_CHECK(31)
+#undef DEFINE_REGISTER_CHECK
+} // namespace
+#endif
+
+int
+main() {
+#if defined(__powerpc64__) && defined(__ELF__) && defined(__ALTIVEC__) \
+    && defined(_CALL_ELF) && _CALL_ELF == 2 \
+    && (defined(__GNUC__) || defined(__clang__))
+  bool passed = true;
+#define CHECK_REGISTER(n)                                                 \
+  if (!check_##n(false)) {                                                 \
+    puts("v" #n ": ordinary-return control failed");                       \
+    passed = false;                                                       \
+  }                                                                       \
+  if (!check_##n(true)) {                                                  \
+    puts("v" #n ": exception register restoration failed");                \
+    passed = false;                                                       \
+  }
+  CHECK_REGISTER(20)
+  CHECK_REGISTER(21)
+  CHECK_REGISTER(22)
+  CHECK_REGISTER(23)
+  CHECK_REGISTER(24)
+  CHECK_REGISTER(25)
+  CHECK_REGISTER(26)
+  CHECK_REGISTER(27)
+  CHECK_REGISTER(28)
+  CHECK_REGISTER(29)
+  CHECK_REGISTER(30)
+  CHECK_REGISTER(31)
+#undef CHECK_REGISTER
+  return passed ? 0 : 1;
+#else
+  puts("SKIP: this witness requires PowerPC64 ELFv2 with AltiVec");
+  return 77;
+#endif
+}
+
+    ]])], [ppl_cv_cxx_vector_unwind=yes],
+      [ppl_cv_cxx_vector_unwind=no],
+      [ppl_cv_cxx_vector_unwind=unknown])
+  ], [ppl_cv_cxx_vector_unwind=not-needed])
+])
+AC_LANG_POP([C++])
+AS_CASE([$ppl_cv_cxx_vector_unwind],
+  [yes|not-needed], [],
+  [no], [AC_MSG_WARN([C++ exception vector-register preservation is unavailable; four dependent allocation-failure tests will be skipped. See README.configure.md.])],
+  [unknown], [AC_MSG_WARN([cannot verify C++ exception vector-register preservation while cross-compiling; four dependent allocation-failure tests will be skipped. See README.configure.md.])],
+  [AC_MSG_ERROR([invalid ppl_cv_cxx_vector_unwind value: $ppl_cv_cxx_vector_unwind])])
+PPL_CXX_VECTOR_UNWIND_RESULT=$ppl_cv_cxx_vector_unwind
+AC_SUBST([PPL_CXX_VECTOR_UNWIND_RESULT])
+AM_CONDITIONAL([CXX_VECTOR_UNWINDING_WORKS],
+  [test "x$ppl_cv_cxx_vector_unwind" = xyes \
+    || test "x$ppl_cv_cxx_vector_unwind" = xnot-needed])
+])

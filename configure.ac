@@ -2062,6 +2062,9 @@ AC_SUBST(extra_includes)
 # Discovery metadata needs private link dependencies without build flags.
 PPL_CHECK_CXX_RUNTIME_LIBS
 
+# Detect exception-runtime defects before selecting allocation-failure tests.
+PPL_CHECK_CXX_VECTOR_UNWIND
+
 # ocamlmklib accepts ordinary library flags, not Libtool's .la inputs.
 OCAML_STUB_LIBS=
 for ppl_library in $extra_libraries $PPL_CXX_LIBS; do
