@@ -750,6 +750,10 @@ high_precision_continuous_optimum_matches_polyhedral_optimizer() {
   return maximum && num == num1 && den == den1 && pg == pg1;
 }
 
+/*! @verifies PPL-SPEC-001474
+    @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001477
+    @verifies PPL-SPEC-001479 */
 bool
 repeat_objective_and_mode_reoptimization_with_status_checks() {
   Variable A(0);
@@ -1694,11 +1698,13 @@ BEGIN_MAIN
 #ifndef PPL_NATIVE_INTEGERS
   DO_TEST_F64(large_coefficient_optimum_then_incremental_infeasibility);
 #endif
+#if !defined(PPL_NATIVE_INTEGERS) || PPL_COEFFICIENT_BITS > 32
   DO_TEST_F32(reoptimize_after_objective_and_mode_changes);
 #ifndef PPL_NATIVE_INTEGERS
   DO_TEST_F64(high_precision_continuous_optimum_matches_polyhedral_optimizer);
 #endif
   DO_TEST_F32(repeat_objective_and_mode_reoptimization_with_status_checks);
+#endif
 #ifndef PPL_NATIVE_INTEGERS
   DO_TEST_F64(solve_high_precision_continuous_fixture);
 #endif

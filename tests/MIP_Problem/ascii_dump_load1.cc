@@ -87,6 +87,7 @@ reject_corrupted_mip_space_dimension_header() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001481 */
 bool
 reject_corrupted_optimization_mode() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -154,6 +155,7 @@ roundtrip_solved_infeasible_problem() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001481 */
 bool
 reject_corrupted_tableau_basis() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -952,9 +954,13 @@ mip_mapping_rows_reject_each_wrong_second_arrow() {
 BEGIN_MAIN
   DO_TEST(roundtrip_solved_continuous_problem);
   DO_TEST(reject_corrupted_mip_space_dimension_header);
+#if !defined(PPL_NATIVE_INTEGERS) || PPL_COEFFICIENT_BITS > 8
   DO_TEST_F8(reject_corrupted_optimization_mode);
+#endif
   DO_TEST(roundtrip_solved_infeasible_problem);
+#if !defined(PPL_NATIVE_INTEGERS) || PPL_COEFFICIENT_BITS > 16
   DO_TEST_F16(reject_corrupted_tableau_basis);
+#endif
   DO_TEST(roundtrip_unsolved_infeasible_problem);
   DO_TEST(roundtrip_unsolved_unbounded_problem);
   DO_TEST(roundtrip_unsolved_bounded_optimum);
