@@ -64,8 +64,6 @@ need an identified benefit and compatible contracts.
 - Profile `Polyhedron::expand_space_dimension()` with many replicas and
   relevant constraints before choosing an optimization. Coordinate folding
   already reuses the original generator system and batches multiple images.
-- Measure the copy and intersection costs of `Polyhedron::is_disjoint_from()`
-  and compare any proposed shortcut across separated and overlapping inputs.
 
 ## Shared mechanisms and build support
 

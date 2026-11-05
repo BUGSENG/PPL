@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include <type_traits>
 
 namespace {
 
@@ -148,9 +149,77 @@ closed_half_strip_meets_cone_at_origin() {
   return !disjoint;
 }
 
+
+template <typename PH>
+bool
+trivial_disjointness_values() {
+  for (dimension_type dim : {0U, 1U, 3U}) {
+    const PH empty(dim, EMPTY), universe(dim), distinct_universe(dim);
+    if (universe.is_disjoint_from(distinct_universe)
+        || !empty.is_disjoint_from(empty) || !empty.is_disjoint_from(universe)
+        || !universe.is_disjoint_from(empty)
+        || universe.is_disjoint_from(universe)) {
+      return false;
+    }
+    if (dim != 0) {
+      PH nonempty(dim);
+      nonempty.add_constraint(Variable(0) >= 0);
+      nonempty.add_constraint(Variable(0) <= 1);
+      const PH distinct = nonempty;
+      if (nonempty.is_disjoint_from(nonempty)
+          || nonempty.is_disjoint_from(distinct)) {
+        return false;
+      }
+      nonempty.minimized_generators();
+      if (nonempty.is_disjoint_from(nonempty)) { return false; }
+      PH latent_empty(dim);
+      latent_empty.add_constraint(Variable(0) >= 0);
+      latent_empty.add_constraint(Variable(0) <= -1);
+      if (!latent_empty.is_disjoint_from(latent_empty)
+          || latent_empty != empty || !latent_empty.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001331 */
+bool
+self_empty_and_zero_dimensional_disjointness() {
+  return trivial_disjointness_values<C_Polyhedron>()
+      && trivial_disjointness_values<NNC_Polyhedron>();
+}
+
+/*! @verifies PPL-SPEC-001331 */
+bool
+trivial_disjointness_still_rejects_incompatible_arguments() {
+  for (Degenerate_Element left : {EMPTY, UNIVERSE}) {
+    for (Degenerate_Element right : {EMPTY, UNIVERSE}) {
+      for (dimension_type dim : {0U, 2U}) {
+        C_Polyhedron x(dim, left), other(dim + 1, right);
+        NNC_Polyhedron incompatible(dim, right);
+        bool topology = true, dimension = false;
+        // The derived test driver replaces C_Polyhedron with NNC_Polyhedron.
+        if constexpr (!std::is_same_v<C_Polyhedron, NNC_Polyhedron>) {
+          topology = false;
+          try { (void) x.is_disjoint_from(incompatible); }
+          catch (const std::invalid_argument&) { topology = true; }
+        }
+        try { (void) x.is_disjoint_from(other); }
+        catch (const std::invalid_argument&) { dimension = true; }
+        if (!topology || !dimension) { return false; }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(self_empty_and_zero_dimensional_disjointness);
+  DO_TEST(trivial_disjointness_still_rejects_incompatible_arguments);
   DO_TEST(orthogonal_displaced_segments_are_disjoint);
   DO_TEST(closed_half_strip_intersects_sloping_cone);
   DO_TEST(offset_closed_half_strips_touch);

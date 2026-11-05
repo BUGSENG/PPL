@@ -4222,6 +4222,20 @@ PPL::Polyhedron::contains(const Polyhedron& y) const {
 
 bool
 PPL::Polyhedron::is_disjoint_from(const Polyhedron& y) const {
+  // A set intersects itself exactly when it is nonempty.
+  if (this == &y) {
+    return is_empty();
+  }
+  // Validate compatibility before returning a trivial set relation.
+  if (marked_empty() || y.marked_empty() || space_dim == 0) {
+    if (topology() != y.topology()) {
+      throw_topology_incompatible("intersection_assign(y)", "y", y);
+    }
+    if (space_dim != y.space_dim) {
+      throw_dimension_incompatible("intersection_assign(y)", "y", y);
+    }
+    return marked_empty() || y.marked_empty();
+  }
   Polyhedron z = *this;
   z.intersection_assign(y);
   return z.is_empty();
