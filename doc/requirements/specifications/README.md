@@ -2605,3 +2605,4 @@ complete-tree cursor in PPL-SPEC-001629.
 | --- | --- |
 | PPL-SPEC-001660 | Extended greatest common divisor and least common multiple |
 | PPL-SPEC-001661 | Floating storage for exact integral Bezout computation |
+| PPL-SPEC-001662 | Finite Bezout domain and nonfinite operand rejection |

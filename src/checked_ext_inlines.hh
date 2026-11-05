@@ -1128,8 +1128,19 @@ gcd_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
-/*!
-  @satisfies PPL-SPEC-000843 Delegates finite Bezout assignment. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Rejects nonfinite operands before finite Bezout assignment.
+
+  A greatest divisibility element does not supply integer Bezout
+  coefficients. Preserve both coefficient outputs on NaN or infinity and
+  assign a NaN-class result to the gcd output through its own policy.
+  Finite inputs retain the selected gcdext implementation's numerical
+  domain, output separation and representability requirements.
+
+  @satisfies PPL-SPEC-001662 Rejects specials before coefficient updates.
+  @satisfies PPL-SPEC-000843 Delegates finite Bezout assignment.
+*/
+#endif
 template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
           typename From1_Policy, typename From2_Policy,
           typename To1, typename To2, typename To3,
@@ -1137,22 +1148,15 @@ template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
 inline Result
 gcdext_ext(To1& to, To2& s, To3& t, const From1& x, const From2& y,
            Rounding_Dir dir) {
-  if (is_nan<From1_Policy>(x) || is_nan<From2_Policy>(y)) {
+  // Bezout coefficients require finite inputs. Reject specials before
+  // touching s or t; only the gcd output receives the NaN-class result.
+  if (is_nan<From1_Policy>(x) || is_nan<From2_Policy>(y)
+      || is_minf<From1_Policy>(x) || is_pinf<From1_Policy>(x)
+      || is_minf<From2_Policy>(y) || is_pinf<From2_Policy>(y)) {
     return assign_special<To1_Policy>(to, VC_NAN, ROUND_IGNORE);
   }
-  else if (is_minf<From1_Policy>(x) || is_pinf<From1_Policy>(x)) {
-    s = 0;
-    t = (y > 0) ? -1 : 1;
-    return abs_ext<To1_Policy, From2_Policy>(to, y, dir);
-  }
-  else if (is_minf<From2_Policy>(y) || is_pinf<From2_Policy>(y)) {
-    s = (x > 0) ? -1 : 1;
-    t = 0;
-    return abs_ext<To1_Policy, From1_Policy>(to, x, dir);
-  }
-  else {
-    return gcdext<To1_Policy, To2_Policy, To3_Policy, From1_Policy, From2_Policy>(to, s, t, x, y, dir);
-  }
+  return gcdext<To1_Policy, To2_Policy, To3_Policy,
+                From1_Policy, From2_Policy>(to, s, t, x, y, dir);
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS

@@ -1947,3 +1947,8 @@ TESTS += floatingbezout1
 check_PROGRAMS += floatingbezout1
 floatingbezout1_SOURCES = floatingbezout1.cc
 floatingbezout1_LDADD = $(float1_LDADD)
+
+TESTS += extendeddivisorcontract1
+check_PROGRAMS += extendeddivisorcontract1
+extendeddivisorcontract1_SOURCES = extendeddivisorcontract1.cc
+extendeddivisorcontract1_LDADD = $(float1_LDADD)

@@ -160,3 +160,86 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001662
+TITLE: Finite Bezout domain and nonfinite operand rejection
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For admitted same-raw-storage argument combinations, ``gcdext_assign_r``
+shall recognize each source's NaN and infinities using that source's own
+policy before updating the coefficient outputs. With any such nonfinite
+operand, it shall request NaN assignment to ``g`` through the gcd output's
+policy and leave ``s`` and ``t`` unchanged. This shall include either
+infinity sign, two infinite operands and NaN/infinity combinations. No
+generalized Bezout identity shall be asserted for infinite operands.
+
+A destination policy admitting NaN shall produce its NaN representation and
+return ``V_NAN``. Otherwise the result shall be ``V_NAN | V_UNREPRESENTABLE``
+with no value promise for ``g``. Rejection shall apply to supported ordinary
+rounding requests and their strict-relation forms; ``ROUND_NOT_NEEDED``
+shall require admitted finite input and an exact representable computation.
+
+Finite inputs shall retain [LINK: PPL-SPEC-000843] for native integers and
+[LINK: PPL-SPEC-000518] for unbounded integers. Supported floating storage
+shall require finite integral source values and exact representable
+conversions and Euclidean coefficient intermediates. A successful result
+shall have nonnegative ``g`` and coefficients satisfying
+:math:`xs+yt=g`, without requiring a particular coefficient pair.
+The extended gcd/lcm convention in [LINK: PPL-SPEC-001660] shall not expand
+this finite Bezout domain.
+
+The raw storage shall be a supported native integer, ``mpz_class`` or native
+floating-point type, shared by all five arguments. Arguments may be raw or
+use admitted checked policies. All three outputs shall be live, pairwise
+distinct and separate from both sources. Sources may be the same object
+and shall retain their entry values. Objects shall be synchronized and
+resources sufficient. The operation shall require no rounding default or
+result handler and shall invoke no handler; named assignment shall retain
+the single-handler protocol in [LINK: PPL-SPEC-000909]. Surviving outputs
+shall remain live and reassignable after rejection, without a rollback
+promise for ``g``.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+The signature denotes admitted raw/checked argument combinations:
+
+.. code-block:: cpp
+
+   template <typename G, typename S, typename T, typename X, typename Y>
+   Result gcdext_assign_r(G& g, S& s, T& t,
+                          const X& x, const Y& y, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+An extra greatest element in the divisibility order determines gcd/lcm but
+does not provide an integer linear identity involving infinity. Explicit
+rejection avoids presenting an arbitrary signed selector as a Bezout result
+or relying on multiplication of zero by infinity.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent finite gcd values and exact Bezout reconstruction across
+source signs, zeros, ordinary raw endpoints and supported numerical profiles.
+Cross infinities and NaN with each other and finite partners in both orders.
+Check unchanged coefficient sentinels and sources, destination policies with
+and without NaN, supported rejection requests, output recovery and exactly
+one named-operation handler decision after the output update.
+<<<
+SOURCE: >>>
+``src/checked_ext_inlines.hh``; ``src/Checked_Number_defs.hh``;
+``src/Checked_Number_inlines.hh``; ``tests/extendeddivisorcontract1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

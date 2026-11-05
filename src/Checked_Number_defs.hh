@@ -973,26 +973,33 @@ std::enable_if_t<Is_Native_Or_Checked<To1>::value \
      const From1& x, const From2& y, \
      Rounding_Dir dir);
 
-/*! \brief Assigns a nonnegative gcd and finite Bezout coefficients.
+/*! \brief
+  Assigns a nonnegative gcd and Bezout coefficients for finite inputs.
 
   Successful finite computation gives to = s*x + t*y; the coefficient pair
-  need not be unique. Native floating storage requires integral sources and
-  exactly representable magnitudes, Euclidean integer quotients, remainders
-  and coefficient intermediates. The selected integer implementation's
-  representability requirements apply to integer storage.
-  Outputs must be pairwise distinct and separate from both sources.
+  need not be unique. The selected finite implementation's input and
+  intermediate representability requirements apply. Native floating storage
+  requires integral sources and exactly representable magnitudes, Euclidean
+  integer quotients, remainders and coefficient intermediates.
 
-  \param to Gcd output.
+  Either source's admitted NaN or infinity requests NaN assignment to to,
+  leaving s and t unchanged. Divisibility conventions at infinity do not
+  extend the finite Bezout identity. Outputs must be pairwise distinct and
+  separate from both sources, which may be the same object.
+
+  \param to Gcd output, or the destination-policy NaN outcome on rejection.
   \param s Coefficient of x.
   \param t Coefficient of y.
-  \param x First finite source.
-  \param y Second finite source; it may share storage with x.
-  \param dir Rounding request for an exact representable computation.
-  \return The numerical outcome. No result handler is invoked.
+  \param x First source, interpreted using its own policy.
+  \param y Second source, interpreted using its own policy.
+  \param dir Rounding request; ROUND_NOT_NEEDED requires valid finite input.
+  \return The numerical outcome; unsupported NaN adds V_UNREPRESENTABLE
+  without promising a value in to. No result handler is invoked.
 
   @satisfies PPL-SPEC-000518 Assigns an unbounded gcd and Bezout coefficients.
   @satisfies PPL-SPEC-000843 Assigns bounded gcd and Bezout coefficients.
   @satisfies PPL-SPEC-001661 Computes finite integral floating Bezout outputs.
+  @satisfies PPL-SPEC-001662 Rejects specials before coefficient updates.
 */
 PPL_DECLARE_FUNC4(gcdext_assign_r)
 
