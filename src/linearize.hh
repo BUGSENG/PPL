@@ -722,7 +722,13 @@ bool cast_value_is_exact(Boundary value, Floating_Point_Format format) {
     return true;
   }
   const Boundary scaled = std::ldexp(fraction, shift);
-  return scaled == std::trunc(scaled);
+  // Equality with an integer-rounded value is independent of direction.
+  if constexpr (std::numeric_limits<Boundary>::digits <= 64) {
+    return scaled == std::rint(scaled);
+  }
+  else {
+    return scaled == std::trunc(scaled);
+  }
 }
 
 //! Certifies a constant closed enclosure as closed under rounding.

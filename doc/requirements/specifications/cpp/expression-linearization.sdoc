@@ -774,7 +774,8 @@ Header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library::Implementation``.
 RATIONALE: >>>
 Exact destination-value membership permits an enclosure endpoint to be a
 fixed point of rounding. Classification through exact native scaling avoids
-rounding through the very destination format being examined.
+rounding through the very destination format being examined. Equality with
+an integer-rounded value tests integrality in any rounding direction.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare classifications with independent integer/rational lattice tests
@@ -782,7 +783,10 @@ for every format. Include signed zero, both signs, subnormal and normal
 boundaries, exponent boundaries, exact and inexact significands, finite
 extremes, infinities and NaN. Exercise native precision both below and above
 the destination precision, including cases requiring no significand scaling.
-Check preservation of the active rounding direction.
+Check classification and direction preservation in all four IEEE rounding
+directions, including exact values and halfway/inexact significands. Exercise
+actual native significand precisions both up to 64 bits and above 64 bits;
+inspect the compiled precision selection and the retained wide-format path.
 <<<
 SOURCE: >>>
 ``src/linearize.hh``; ``tests/Concrete_Expression/castcontracts1.cc``.
@@ -843,6 +847,8 @@ one or both abstract bounds are infinite. A nonzero homogeneous coefficient
 prevents treating an affine form as a constant enclosure.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check exact and halfway singleton neighbors at each smaller destination
+precision, including x87 precision when the native boundary is binary128.
 Check scalar and zero-padded forms, nonzero homogeneous coefficients at
 several coordinates, empty intervals, finite open endpoints, closed bounded
 intervals, both half-lines and universe. Distinguish inexact lower and upper
