@@ -25,10 +25,11 @@ need an identified benefit and compatible contracts.
 - Complete target-specific reproduction of outstanding downstream test/link
   failures and validate upstream fixes in downstream package rebuilds. Record
   the target, toolchain, configuration and remaining omissions.
-- Resolve the checked-int8 overflow in the coupled Grid intersection controls
-  in `tests/gridoperationsspec1.cc`. Distinguish avoidable implementation
-  growth from fixtures that exceed the admitted intermediate range,
-  preserving the independent set-operation oracles.
+- Repair the existing checked-int8 failures in `tests/gridrelationsspec1.cc`,
+  `tests/gridinsertionspec1.cc`, `tests/gridsingleinsertionspec1.cc` and
+  `tests/gridconvergencespec1.cc`. Distinguish out-of-range fixture arithmetic
+  from implementation defects while preserving the independent coset oracles
+  and convergence checks.
 
 ## Domains and interfaces
 

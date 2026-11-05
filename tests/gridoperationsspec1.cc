@@ -40,6 +40,15 @@ using F = R::Factor;
 using P = R::Product;
 using Oracle_Matrix = std::vector<std::vector<Q>>;
 using Vector = std::vector<Q>;
+// Assertions and deferred conversions also use Coefficient arithmetic.
+// Keep the full-size fixtures for every profile except checked int8.
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+constexpr bool small_coefficients = true;
+#else
+constexpr bool small_coefficients = false;
+#endif
+const int positive_step = small_coefficients ? 2 : 3;
+const int other_step = small_coefficients ? 1 : 2;
 std::map<std::string, std::pair<unsigned, unsigned>> totals;
 
 void
@@ -163,12 +172,12 @@ Grid
 joined(P a, P b, bool coupled) {
   Grid_Generator_System gs(dimension_type(2));
   if (!R::empty(a)) {
-    for (const auto& row : R::generators(a, coupled)) {
+    for (const auto& row : R::generators<small_coefficients>(a, coupled)) {
       gs.insert(row);
     }
   }
   if (!R::empty(b)) {
-    for (const auto& row : R::generators(b, coupled)) {
+    for (const auto& row : R::generators<small_coefficients>(b, coupled)) {
       gs.insert(row);
     }
   }
@@ -177,7 +186,7 @@ joined(P a, P b, bool coupled) {
 
 Grid
 expected(P p, bool coupled) {
-  return Grid(R::congruences(p, coupled));
+  return Grid(R::congruences<small_coefficients>(p, coupled));
 }
 
 Grid_Generator
@@ -202,7 +211,7 @@ transformed(P p, bool coupled, const Oracle_Matrix& a, const Vector& offset) {
     return Grid(a.size(), EMPTY);
   }
   Grid_Generator_System gs(dimension_type(a.size()));
-  const auto source = R::generators(p, coupled);
+  const auto source = R::generators<small_coefficients>(p, coupled);
   for (const auto& g : source) {
     Vector out(a.size(), Q(0));
     const bool point = g.is_point();
@@ -241,7 +250,7 @@ Grid
 substituted(P p, bool coupled, unsigned var, const Vector& coefficients,
             Q constant, Q denominator) {
   Congruence_System out(2);
-  const auto input = R::congruences(p, coupled);
+  const auto input = R::congruences<small_coefficients>(p, coupled);
   for (const auto& row : input) {
     Linear_Expression e;
     e.set_space_dimension(2);
@@ -272,13 +281,13 @@ substituted(P p, bool coupled, unsigned var, const Vector& coefficients,
  */
 void
 set_operations() {
-  const auto ps = R::products();
+  const auto ps = R::products<small_coefficients>();
   for (auto a : ps) {
     for (auto b : ps) {
       for (bool coupled : {false, true}) {
         for (unsigned history = 0; history < 6; ++history) {
-          Grid x = R::value(a, coupled, history),
-               y = R::value(b, coupled, (history + 2) % 6);
+          Grid x = R::value<small_coefficients>(a, coupled, history),
+               y = R::value<small_coefficients>(b, coupled, (history + 2) % 6);
           const Grid oldx = x, oldy = y;
           Grid result = x;
           result.intersection_assign(y);
@@ -337,14 +346,14 @@ set_operations() {
  */
 void
 affine_and_coordinates() {
-  for (auto p : R::products()) {
+  for (auto p : R::products<small_coefficients>()) {
     for (bool coupled : {false, true}) {
       for (unsigned history = 0; history < 6; ++history) {
-        const Grid original = R::value(p, coupled, history);
+        const Grid original = R::value<small_coefficients>(p, coupled, history);
         for (unsigned var = 0; var < 2; ++var) {
-          for (int av : {-2, 0, 1, 3}) {
-            for (int other : {-1, 0, 2}) {
-              for (int denominator : {-3, 1, 2}) {
+          for (int av : {-2, 0, 1, positive_step}) {
+            for (int other : {-1, 0, other_step}) {
+              for (int denominator : {-positive_step, 1, 2}) {
                 Vector coefficients(2);
                 coefficients[var] = av;
                 coefficients[1 - var] = other;
@@ -471,7 +480,7 @@ affine_and_coordinates() {
  */
 void
 widening() {
-  const auto ps = R::products();
+  const auto ps = R::products<small_coefficients>();
   for (auto a : ps) {
     for (auto b : ps) {
       if (R::contains(a, b)) {
@@ -479,8 +488,9 @@ widening() {
           for (unsigned history = 0; history < 6; ++history) {
             for (unsigned variant = 0; variant < 3; ++variant) {
               for (unsigned token : {0, 1}) {
-                Grid result = R::value(a, coupled, history),
-                     small = R::value(b, coupled, (history + 1) % 6);
+                Grid result = R::value<small_coefficients>(a, coupled, history),
+                     small = R::value<small_coefficients>(
+                       b, coupled, (history + 1) % 6);
                 const Grid old = result;
                 unsigned t = token;
                 if (variant == 0) {
@@ -525,35 +535,43 @@ append_literal(Congruence_System& out, const Congruence_System& rows,
  */
 void
 dimension_combinations() {
-  for (auto a : R::products()) {
-    for (auto b : R::products()) {
+  for (auto a : R::products<small_coefficients>()) {
+    for (auto b : R::products<small_coefficients>()) {
       for (bool coupled : {false, true}) {
         for (unsigned history = 0; history < 3; ++history) {
-          Grid result = R::value(a, coupled, history),
-               other = R::value(b, coupled, history + 2);
+          Grid result = R::value<small_coefficients>(a, coupled, history),
+               other = R::value<small_coefficients>(b, coupled, history + 2);
           Congruence_System wanted(4);
-          append_literal(wanted, R::congruences(a, coupled), 0, 4);
-          append_literal(wanted, R::congruences(b, coupled), 2, 4);
+          append_literal(wanted,
+                         R::congruences<small_coefficients>(a, coupled),
+                         0, 4);
+          append_literal(wanted,
+                         R::congruences<small_coefficients>(b, coupled),
+                         2, 4);
           result.concatenate_assign(other);
           record("concatenation", result == Grid(wanted));
         }
       }
     }
   }
-  for (auto a : R::products()) {
+  for (auto a : R::products<small_coefficients>()) {
     for (bool coupled : {false, true}) {
       for (unsigned history = 0; history < 6; ++history) {
-        const Grid original = R::value(a, coupled, history);
+        const Grid original = R::value<small_coefficients>(a, coupled, history);
         Congruence_System cartesian(4);
-        append_literal(cartesian, R::congruences(a, coupled), 0, 4);
-        append_literal(cartesian, R::congruences(a, coupled), 2, 4);
+        append_literal(cartesian,
+                       R::congruences<small_coefficients>(a, coupled),
+                       0, 4);
+        append_literal(cartesian,
+                       R::congruences<small_coefficients>(a, coupled),
+                       2, 4);
         Grid result = original;
         result.concatenate_assign(result);
         record("self-concatenation", result == Grid(cartesian));
         for (unsigned var = 0; var < 2; ++var) {
           for (unsigned m : {0, 1, 2}) {
             Congruence_System wanted(2 + m);
-            const auto source = R::congruences(a, coupled);
+            const auto source = R::congruences<small_coefficients>(a, coupled);
             append_literal(wanted, source, 0, 2 + m);
             for (const auto& row : source) {
               if (row.coefficient(Variable(var)) != 0) {
@@ -604,15 +622,16 @@ dimension_combinations() {
  */
 void
 generalized_variables() {
-  for (auto a : R::products()) {
+  for (auto a : R::products<small_coefficients>()) {
     for (bool coupled : {false, true}) {
       for (unsigned history = 0; history < 3; ++history) {
         for (unsigned var = 0; var < 2; ++var) {
-          for (int av : {-2, 1, 3}) {
-            for (int other : {0, 2}) {
-              for (int d : {-2, 1, 3}) {
-                for (int modulus : {-3, 0, 2}) {
-                  Grid original = R::value(a, coupled, history);
+          for (int av : {-2, 1, positive_step}) {
+            for (int other : {0, other_step}) {
+              for (int d : {-2, 1, positive_step}) {
+                for (int modulus : {-positive_step, 0, 2}) {
+                  Grid original =
+                    R::value<small_coefficients>(a, coupled, history);
                   const Linear_Expression e =
                     av * Variable(var) + other * Variable(1 - var) + 1;
                   Oracle_Matrix forward = identity();
@@ -657,9 +676,9 @@ generalized_variables() {
                                {'R', 0, 0},
                                {'P', Q(1) / 2, 0},
                                {'Z', Q(1) / 2, Q(3) / 2}}) {
-    for (int constant : {-2, 0, 1, 3}) {
-      for (int d : {-3, 1, 2}) {
-        for (int modulus : {-2, 0, 3}) {
+    for (int constant : {-2, 0, 1, positive_step}) {
+      for (int d : {-positive_step, 1, 2}) {
+        for (int modulus : {-2, 0, positive_step}) {
           P model{f, {'P', 0, 0}};
           Grid target = transformed(model, false, {{1, 0}}, Vector(1));
           F broaden = f;
@@ -685,18 +704,18 @@ generalized_variables() {
  */
 void
 evolution_and_restrictions() {
-  for (auto a : R::products()) {
-    for (auto b : R::products()) {
+  for (auto a : R::products<small_coefficients>()) {
+    for (auto b : R::products<small_coefficients>()) {
       for (bool coupled : {false, true}) {
         for (unsigned history = 0; history < 3; ++history) {
-          Grid result = R::value(a, coupled, history),
-               other = R::value(b, coupled, history + 2);
+          Grid result = R::value<small_coefficients>(a, coupled, history),
+               other = R::value<small_coefficients>(b, coupled, history + 2);
           Grid_Generator_System wanted(dimension_type(2));
           if (!R::empty(a) && !R::empty(b)) {
-            for (const auto& row : R::generators(a, coupled)) {
+            for (const auto& row : R::generators<small_coefficients>(a, coupled)) {
               wanted.insert(row);
             }
-            for (const auto& row : R::generators(b, coupled)) {
+            for (const auto& row : R::generators<small_coefficients>(b, coupled)) {
               Vector v(2);
               for (unsigned i = 0; i < 2; ++i) {
                 v[i] = V::rational(row.coefficient(Variable(i))) /
@@ -714,14 +733,15 @@ evolution_and_restrictions() {
       }
     }
   }
-  for (auto a : R::products()) {
+  for (auto a : R::products<small_coefficients>()) {
     for (bool coupled : {false, true}) {
       for (unsigned history = 0; history < 6; ++history) {
         for (unsigned mask = 0; mask < 4; ++mask) {
-          Grid result = R::value(a, coupled, history);
+          Grid result = R::value<small_coefficients>(a, coupled, history);
           const Grid original = result;
           Variables_Set vars;
-          Congruence_System wanted = R::congruences(a, coupled);
+          Congruence_System wanted =
+            R::congruences<small_coefficients>(a, coupled);
           for (unsigned i = 0; i < 2; ++i) {
             if (mask & (1U << i)) {
               vars.insert(Variable(i));
@@ -841,6 +861,37 @@ conversion_checks() {
  */
 void
 wrapping_controls() {
+  if constexpr (small_coefficients) {
+    // Even BITS_8 needs the frequency 256, outside signed-int8 coefficients.
+    // Check the range error explicitly, plus the empty/unselected shortcuts.
+    for (const auto& input : R::products<small_coefficients>()) {
+      for (bool sign : {false, true}) {
+        for (bool impossible : {false, true}) {
+          Grid actual = transformed(input, false, {{1, 0}}, Vector(1));
+          const Grid entry(actual);
+          const bool empty = actual.is_empty();
+          Variables_Set none;
+          actual.wrap_assign(
+            none, BITS_8, sign ? SIGNED_2_COMPLEMENT : UNSIGNED,
+            impossible ? OVERFLOW_IMPOSSIBLE : OVERFLOW_WRAPS);
+          record("integer-wrap-unselected", actual == entry);
+          bool overflow = false;
+          try {
+            actual.wrap_assign(Variables_Set(Variable(0)), BITS_8,
+              sign ? SIGNED_2_COMPLEMENT : UNSIGNED,
+              impossible ? OVERFLOW_IMPOSSIBLE : OVERFLOW_WRAPS);
+          } catch (const std::overflow_error&) {
+            overflow = true;
+          }
+          record("integer-wrap-frequency-overflow", overflow != empty);
+          if (empty) {
+            record("integer-wrap-empty", actual.is_empty());
+          }
+        }
+      }
+    }
+    return;
+  }
   for (int numerator : {1, 2, 3, 128, 256, 257, 512, 768, 1024}) {
     for (int denominator : {1, 3}) {
       for (int phase : {-900, -300, -1, 0, 1, 133, 300, 900}) {
@@ -929,13 +980,15 @@ add_range(Congruence_System& rows, const Linear_Expression& rhs, F range) {
 void
 generalized_expressions() {
   const Variable x(0), y(1);
-  const std::vector<Vector> lefts{{0, 0}, {1, 0}, {-2, 0}, {0, 3}, {2, -1}};
-  const std::vector<Vector> rights{{0, 0}, {1, 0}, {1, 2}, {0, -2}};
-  for (auto a : R::products()) {
+  const std::vector<Vector> lefts{
+    {0, 0}, {1, 0}, {-2, 0}, {0, positive_step}, {2, -1}};
+  const std::vector<Vector> rights{
+    {0, 0}, {1, 0}, {1, other_step}, {0, -other_step}};
+  for (auto a : R::products<small_coefficients>()) {
     for (unsigned history = 0; history < 3; ++history) {
       for (auto left : lefts) {
         for (auto right : rights) {
-          for (int modulus : {-3, 0, 2}) {
+          for (int modulus : {-positive_step, 0, 2}) {
             const Linear_Expression lhs =
                                       R::coefficient(integer(left[0])) * x +
                                       R::coefficient(integer(left[1])) * y +
@@ -944,12 +997,14 @@ generalized_expressions() {
                                       R::coefficient(integer(right[0])) * x +
                                       R::coefficient(integer(right[1])) * y -
                                       2;
-            const Grid original = R::value(a, false, history);
+            const Grid original =
+              R::value<small_coefficients>(a, false, history);
             Grid result = original, wanted(2, EMPTY);
             const bool assigned0 = left[0] != 0, assigned1 = left[1] != 0;
             if (!R::empty(a)) {
               if (!assigned0 && !assigned1) {
-                Congruence_System rows = R::congruences(a, false);
+                Congruence_System rows =
+                  R::congruences<small_coefficients>(a, false);
                 rows.insert((lhs %= rhs) / modulus);
                 wanted = Grid(rows);
               } else {
@@ -1007,7 +1062,7 @@ generalized_expressions() {
                 range.kind = range.h == 0 ? 'P' : 'Z';
               }
               if (!assigned0 && !assigned1) {
-                rows = R::congruences(a, false);
+                rows = R::congruences<small_coefficients>(a, false);
                 rows.insert((lhs %= rhs) / modulus);
               } else {
                 for (unsigned i = 0; i < 2; ++i) {

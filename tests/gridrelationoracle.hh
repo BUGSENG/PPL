@@ -45,9 +45,27 @@ struct Product {
   }
 };
 
+// Small selects smaller fixture coefficients and a unimodular basis.
+// Other suites retain the original products and determinant-7 basis by default.
+template <bool Small = false>
 inline std::vector<Product>
 products() {
   const Factor e{'E', 0, 0}, r{'R', 0, 0}, z{'Z', 0, 1};
+  if constexpr (Small) {
+    // Keep fractional phases, distinct cosets and coprime integer periods.
+    return {{r, r},
+            {e, r},
+            {{'P', fraction(1, 2), 0}, r},
+            {{'Z', 0, 3}, r},
+            {{'Z', 1, 2}, r},
+            {{'Z', fraction(1, 2), 1}, {'P', 0, 0}},
+            {{'Z', fraction(-1, 2), fraction(1, 2)}, {'Z', 0, 1}},
+            {{'P', fraction(1, 2), 0}, {'P', 0, 0}},
+            {r, {'Z', fraction(1, 2), 2}},
+            {{'Z', 0, fraction(1, 2)}, {'Z', -1, 1}},
+            {{'Z', fraction(1, 2), 1}, z},
+            {{'P', 0, 0}, {'Z', 0, 2}}};
+  }
   return {{r, r},
           {e, r},
           {{'P', fraction(1, 2), 0}, r},
@@ -150,14 +168,20 @@ numerators(const std::array<Q, 2>& p, mpz_class& denominator) {
   return e;
 }
 
+template <bool Small = false>
 inline std::array<Q, 2>
 inverse(const Q& u, const Q& v, bool coupled) {
   if (!coupled) {
     return {u, v};
   }
+  if constexpr (Small) {
+    // Invert u = x + y, v = y without the denominator growth of det -7.
+    return {u - v, v};
+  }
   return {(u + 2 * v) / 7, (3 * u - v) / 7};
 }
 
+template <bool Small = false>
 inline Congruence_System
 congruences(const Product& a, bool coupled) {
   Congruence_System rows;
@@ -168,9 +192,10 @@ congruences(const Product& a, bool coupled) {
   }
   const Variable x(0), y(1);
   const std::array<Linear_Expression, 2> forms =
-    coupled ? std::array<Linear_Expression, 2>{x + 2 * y, 3 * x - y}
-            : std::array<Linear_Expression, 2>{Linear_Expression(x),
-                                               Linear_Expression(y)};
+    !coupled ? std::array<Linear_Expression, 2>{Linear_Expression(x),
+                                              Linear_Expression(y)}
+    : Small ? std::array<Linear_Expression, 2>{x + y, Linear_Expression(y)}
+            : std::array<Linear_Expression, 2>{x + 2 * y, 3 * x - y};
   for (unsigned i = 0; i < 2; ++i) {
     const auto& f = a[i];
     if (f.kind == 'R') {
@@ -187,6 +212,7 @@ congruences(const Product& a, bool coupled) {
   return rows;
 }
 
+template <bool Small = false>
 inline Grid_Generator_System
 generators(const Product& a, bool coupled, bool redundant = false) {
   if (empty(a)) {
@@ -195,7 +221,7 @@ generators(const Product& a, bool coupled, bool redundant = false) {
   }
   Grid_Generator_System gs;
   mpz_class d;
-  const auto p = inverse(a[0].p, a[1].p, coupled);
+  const auto p = inverse<Small>(a[0].p, a[1].p, coupled);
   const auto origin = numerators(p, d);
   gs.insert(grid_point(origin, coefficient(d)));
   for (unsigned i = 0; i < 2; ++i) {
@@ -203,7 +229,8 @@ generators(const Product& a, bool coupled, bool redundant = false) {
       continue;
     }
     const Q step = a[i].kind == 'Z' ? a[i].h : Q(1);
-    auto v = inverse(i == 0 ? step : Q(0), i == 1 ? step : Q(0), coupled);
+    auto v = inverse<Small>(i == 0 ? step : Q(0),
+                             i == 1 ? step : Q(0), coupled);
     const auto e = numerators(v, d);
     if (a[i].kind == 'R') {
       gs.insert(grid_line(e));
@@ -223,10 +250,12 @@ generators(const Product& a, bool coupled, bool redundant = false) {
   return gs;
 }
 
+template <bool Small = false>
 inline Grid
 value(const Product& a, bool coupled, unsigned history) {
-  Grid result = history < 2 ? Grid(congruences(a, coupled))
-                            : Grid(generators(a, coupled, history == 4));
+  Grid result = history < 2
+                  ? Grid(congruences<Small>(a, coupled))
+                  : Grid(generators<Small>(a, coupled, history == 4));
   if (history == 1) {
     result.minimized_congruences();
   }

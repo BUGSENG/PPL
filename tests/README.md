@@ -94,6 +94,16 @@ demonstrate that ordinary domain operations can produce the rejected state.
 [README.configure.md](../README.configure.md) explains how to measure coverage and distinguish these
 cases from missing tests of supported behavior.
 
+`gridoperationsspec1.cc` keeps its Cartesian and coupled operation matrix
+in checked-int8 builds using smaller rational fixtures and a unimodular
+coordinate shear. This leaves room for deferred conversions and assertion
+dot products while retaining fractional phases, distinct cosets, coprime
+periods and all six construction histories. Other coefficient profiles and
+other suites retain the original fixtures. Since 8-bit wrapping requires
+the coefficient 256, checked-int8 controls check the expected overflow on
+nonempty selected grids and the empty/unselected shortcuts; wider profiles
+retain the residue and range-intersection oracles.
+
 ## Using a test as an example
 
 In order to get an idea of how to use the PPL, several new users have
