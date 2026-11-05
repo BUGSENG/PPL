@@ -440,6 +440,12 @@ EXTRA_DIST = generatorconstructionfixture.hh coordinatemappingfixture.hh valgrin
 
 if BUILD_CXX_INTERFACE
 
+if THREAD_SAFE
+thread_safe_installed_clients = threadsafe
+else
+thread_safe_installed_clients =
+endif
+
 installcheck-local:
 	$(AM_V_at)test -f "$(DESTDIR)$(includedir)/ppl.hh"
 	$(AM_V_at)ppl_found=no; for ppl_suffix in a so dylib sl dll.a lib; do \
@@ -474,9 +480,11 @@ installcheck-local:
 	    bdshapedistance bdshapedistance-manual \
 	    octagonalshapevalues octagonalshapevalues-manual \
 	    octagonalshapeconversions octagonalshapeconversions-manual \
-	    octagonalshapeoperations octagonalshapeoperations-manual; do \
+	    octagonalshapeoperations octagonalshapeoperations-manual \
+	    $(thread_safe_installed_clients); do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
+	    threadsafe) ppl_client_source=threadsafepublic1.cc ;; \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
 	    coefficient) ppl_client_source=coefficient3.cc ;; \
 	    linearexpression) ppl_client_source=linearexpressionpublic1.cc ;; \
@@ -1975,3 +1983,9 @@ TESTS += affinecontractmatrix1
 check_PROGRAMS += affinecontractmatrix1
 affinecontractmatrix1_SOURCES = affinecontractmatrix1.cc
 affinecontractmatrix1_LDADD = $(float1_LDADD)
+
+# Public-header worker example; ordinary builds report an explicit skip.
+TESTS += threadsafepublic1
+check_PROGRAMS += threadsafepublic1
+threadsafepublic1_SOURCES = threadsafepublic1.cc
+threadsafepublic1_LDADD = $(fpu1_LDADD)

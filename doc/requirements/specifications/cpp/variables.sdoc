@@ -415,6 +415,7 @@ by restoration and unchanged coordinate values. In thread-safe builds initialize
 workers through the supported thread protocol and check isolated pointers and
 output on separate streams while preserving the parent pointer. Review the
 shared-pointer and callback-state synchronization conditions in other builds.
+Check independent public-header workers, default formatter and precision, parent-state isolation and worker rounding restoration.
 <<<
 SOURCE: >>>
 ``src/Variable_defs.hh``, ``src/Variable_inlines.hh`` and ``src/Variable.cc``:
@@ -422,6 +423,7 @@ formatter type, accessors and configured pointer storage.
 ``src/Init.cc``: default formatter installation at thread initialization.
 ``tests/variable1.cc``: ``variable_formatter_pointer_round_trips_without_calls``
 and ``variable_formatters_are_thread_local``.
+``tests/threadsafepublic1.cc``: Check independent public-header workers, default formatter and precision, parent-state isolation and worker rounding restoration.
 <<<
 RELATIONS:
 - TYPE: Parent

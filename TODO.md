@@ -11,9 +11,6 @@ need an identified benefit and compatible contracts.
   identifying boundary types, checked-number policies and exported bindings.
   Add tests for missing supported combinations and document arithmetic
   restrictions.
-- Consolidate the user-facing guarantees and remaining restrictions of
-  `--enable-thread-safe`. Map those guarantees to existing concurrency tests
-  and add tests for uncovered supported behavior.
 - Complete configuration coverage for numerical backends without IEEE
   inexact-flag observation. Identify which tests exercise unavailable-status
   paths, add missing profile tests and document result-relation restrictions.

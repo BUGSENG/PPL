@@ -133,3 +133,5 @@ coverage-clean:
 	  clean "$(abs_builddir)" "$(abs_srcdir)"
 
 distclean-local: coverage-clean
+
+EXTRA_DIST += README.thread-safe.md

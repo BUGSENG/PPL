@@ -80,6 +80,7 @@ formatter, precision and rounding restoration, and absence of an owner from a
 failed construction. Check restoration of a preceding signal action and
 preservation of caller-owned timer state and pending notifications on failure.
 Review guard noncopying and serialized first/last-owner prerequisites.
+Check independent public-header workers, default formatter and precision, parent-state isolation and worker rounding restoration.
 <<<
 SOURCE: >>>
 ``src/initializer.hh``: per-translation-unit automatic owner.
@@ -89,6 +90,7 @@ SOURCE: >>>
 initialization across translation units.
 ``tests/initialization3.cc``: first-owner failure, resource cleanup and retry.
 ``tests/initialization4.cc``: native rounding-initialization failure fixture.
+``tests/threadsafepublic1.cc``: Check independent public-header workers, default formatter and precision, parent-state isolation and worker rounding restoration.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -269,6 +271,7 @@ restoration on worker exit and caller-state isolation. Exercise both direct
 guards and the manual entry protocol in their supported contexts. Review
 partial-construction cleanup with injected failures and object cleanup before
 thread and whole-library finalization.
+Check independent public-header workers, default formatter and precision, parent-state isolation and worker rounding restoration.
 <<<
 SOURCE: >>>
 ``src/Init_defs.hh`` and ``src/Init.cc``: ``Thread_Init`` and initialized state.
@@ -278,6 +281,7 @@ SOURCE: >>>
 ``tests/initialization2.cc``: direct worker guard within an automatic lifetime.
 ``tests/initialization3.cc``: manual and direct thread-entry failure and retry.
 ``tests/initialization4.cc``: failure after native thread rounding initialization.
+``tests/threadsafepublic1.cc``: Check independent public-header workers, default formatter and precision, parent-state isolation and worker rounding restoration.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -353,6 +357,7 @@ and isolation from the calling thread. Compile and inspect the no-control
 configuration so that no unsupported rounding-control operation is introduced.
 Keep rounding direction checks distinct from claims about the complete
 floating-point environment.
+Check independent public-header workers, default formatter and precision, parent-state isolation and worker rounding restoration.
 <<<
 SOURCE: >>>
 ``src/Init_defs.hh`` and ``src/Init_inlines.hh``: rounding-exchange interface.
@@ -361,6 +366,7 @@ SOURCE: >>>
 ``tests/initialization2.cc``: restoration by a direct worker guard.
 ``tests/initialization3.cc``: restoration after failed thread construction.
 ``tests/initialization4.cc``: restoration after native rounding state changes.
+``tests/threadsafepublic1.cc``: Check independent public-header workers, default formatter and precision, parent-state isolation and worker rounding restoration.
 <<<
 RELATIONS:
 - TYPE: Parent
