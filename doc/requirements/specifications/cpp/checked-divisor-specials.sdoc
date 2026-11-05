@@ -89,3 +89,74 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001661
+TITLE: Floating storage for exact integral Bezout computation
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For supported native floating storage ``F`` and finite integral source
+entry values :math:`x,y`, ``gcdext_assign_r`` shall assign a
+nonnegative gcd :math:`g` and integral coefficients
+:math:`s,t` satisfying :math:`xs+yt=g`. Two zero
+sources shall give zero. No particular coefficient pair shall be required.
+
+Sources, their absolute values, conversions, mathematical Euclidean integer
+quotients, remainders, and every evaluated coefficient product, difference
+and sign restoration shall be finite and exactly representable in the
+selected storage. A noninteger rounded division temporary may be used to
+derive the exact integer quotient. The requested result shall be ``V_EQ``
+for admitted ordinary and strict requests, including ``ROUND_NOT_NEEDED``.
+
+All five arguments shall have the same raw type ``F``, either raw or
+wrapped in admitted checked policies; the finite inputs shall be admitted
+by their source policies. The three outputs shall be live, independent
+and distinct from both sources. Sources may share an object and shall
+retain their values. The configured floating-rounding protocol and
+nontrapping arithmetic environment shall be in force, available resources
+shall suffice, and objects shall be synchronized. The hardware rounding
+direction shall be preserved. No rounding default or result handler
+shall be required or invoked.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+The signature denotes supported same-raw-storage combinations:
+
+.. code-block:: cpp
+
+   template <typename G, typename S, typename T, typename X, typename Y>
+   Result gcdext_assign_r(G& g, S& s, T& t,
+                          const X& x, const Y& y, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Floating storage does not make real division into Euclidean integer
+division. For positive magnitudes with a representable integer quotient,
+downward division remains between that quotient and the next integer;
+truncation therefore recovers the exact Euclidean quotient.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent exact gcds, integral coefficients and unbounded Bezout
+reconstruction over small signed and zero inputs. Include a positive ratio
+just below three that upward division can round to three, both source
+orders, sign combinations and valid result requests. Establish the exact
+representability of every required recurrence intermediate.
+<<<
+SOURCE: >>>
+``src/checked_inlines.hh``; ``src/checked_float_inlines.hh``;
+``tests/floatingbezout1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

@@ -973,9 +973,27 @@ std::enable_if_t<Is_Native_Or_Checked<To1>::value \
      const From1& x, const From2& y, \
      Rounding_Dir dir);
 
-/*!
+/*! \brief Assigns a nonnegative gcd and finite Bezout coefficients.
+
+  Successful finite computation gives to = s*x + t*y; the coefficient pair
+  need not be unique. Native floating storage requires integral sources and
+  exactly representable magnitudes, Euclidean integer quotients, remainders
+  and coefficient intermediates. The selected integer implementation's
+  representability requirements apply to integer storage.
+  Outputs must be pairwise distinct and separate from both sources.
+
+  \param to Gcd output.
+  \param s Coefficient of x.
+  \param t Coefficient of y.
+  \param x First finite source.
+  \param y Second finite source; it may share storage with x.
+  \param dir Rounding request for an exact representable computation.
+  \return The numerical outcome. No result handler is invoked.
+
   @satisfies PPL-SPEC-000518 Assigns an unbounded gcd and Bezout coefficients.
-    @satisfies PPL-SPEC-000843 Assigns bounded gcd and Bezout coefficients. */
+  @satisfies PPL-SPEC-000843 Assigns bounded gcd and Bezout coefficients.
+  @satisfies PPL-SPEC-001661 Computes finite integral floating Bezout outputs.
+*/
 PPL_DECLARE_FUNC4(gcdext_assign_r)
 
 #undef PPL_DECLARE_FUNC4

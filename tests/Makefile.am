@@ -1942,3 +1942,8 @@ generatorconstructionallocationsspec1_LDADD = $(float1_LDADD)
 generatorconstructionallocationsspec1_LDFLAGS = -static
 
 EXTRA_DIST += README.md
+
+TESTS += floatingbezout1
+check_PROGRAMS += floatingbezout1
+floatingbezout1_SOURCES = floatingbezout1.cc
+floatingbezout1_LDADD = $(float1_LDADD)

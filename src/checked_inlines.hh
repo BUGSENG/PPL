@@ -391,11 +391,15 @@ gcd_exact(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   Require finite integral inputs, three independent outputs disjoint from
   input storage, and representable conversions and recurrence intermediates.
   The Euclidean coefficient pairs track the current gcd candidate and
-  remainder; restore the signs of the original operands at the end. The
-  zero/zero convention is gcd = 0, s = 0, t = 1. A failed magnitude or sign
+  remainder; restore the signs of the original operands at the end.
+  Floating storage needs an integer quotient: divide nonnegative magnitudes
+  downward before truncation, preserving the exact representable Euclidean
+  quotient even at a rounding boundary. Integer storage keeps native division.
+  The zero/zero convention is gcd = 0, s = 0, t = 1. A failed magnitude or sign
   conversion returns its Result without general rollback. Successful
   coefficient choices need not be unique.
 
+  @satisfies PPL-SPEC-001661 Uses integer quotients in floating storage.
   @satisfies PPL-SPEC-000843
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
@@ -465,7 +469,17 @@ gcdext_exact(To1& to, To2& s, To3& t, const From1& x, const From2& y,
     To3 v2 = 1;
     To1 v3 = static_cast<To1>(a_y);
     while (true) {
-      To1 q = to / v3;
+      To1 q(0);
+      if constexpr (std::is_floating_point_v<To1>) {
+        // Both magnitudes are positive. Round down before truncation so
+        // a quotient just below an integer cannot round across it.
+        (void) div<To1_Policy, To1_Policy, To1_Policy>
+          (q, to, v3, ROUND_DOWN);
+        q = std::trunc(q);
+      }
+      else {
+        q = to / v3;
+      }
       // Remainder, next candidate GCD.
       To1 t3 = to - q*v3;
       To2 t1 = s - static_cast<To2>(q)*v1;
