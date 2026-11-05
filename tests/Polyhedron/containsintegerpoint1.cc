@@ -603,8 +603,24 @@ coprime_skew_line_integer_witness() {
   C_Polyhedron constrained(2);
   constrained.add_constraint(3*A - 2*B == 1);
   // At line parameter 1/3 the fractional anchor reaches (1,1).
-  return check_unbounded_integer_geometry(C_Polyhedron(gs), constrained,
-                                           true, point(A + B));
+  if (!check_unbounded_integer_geometry(C_Polyhedron(gs), constrained,
+                                         true, point(A + B)))
+    return false;
+
+  // The Bezout certificate can initially find a point behind a ray's
+  // anchor. An integral shift along its primitive direction reaches (1,2).
+  Generator_System ray_gs;
+  ray_gs.insert(point(-A, 3));
+  ray_gs.insert(ray(2*A + 3*B));
+  C_Polyhedron ray_constrained(2);
+  ray_constrained.add_constraint(3*A - 2*B == -1);
+  ray_constrained.add_constraint(3*A >= -1);
+  return check_unbounded_integer_geometry(C_Polyhedron(ray_gs),
+                                         ray_constrained, true,
+                                         point(A + 2*B))
+    && check_unbounded_integer_geometry(NNC_Polyhedron(ray_gs),
+                                       NNC_Polyhedron(ray_constrained),
+                                       true, point(A + 2*B));
 }
 
 bool
@@ -624,17 +640,35 @@ skew_line_integer_offset_obstruction() {
 bool
 fractional_anchor_two_axis_rays() {
   const Variable A(0), B(1);
-  Generator_System gs;
-  gs.set_space_dimension(2);
-  gs.insert(point(A + B, 2));
-  gs.insert(ray(A));
-  gs.insert(ray(B));
-  C_Polyhedron constrained(2);
-  constrained.add_constraint(2*A >= 1);
-  constrained.add_constraint(2*B >= 1);
-  // Half a step along each independent ray gives the integer point (1,1).
-  return check_unbounded_integer_geometry(C_Polyhedron(gs), constrained,
-                                           true, point(A + B));
+  for (int a_direction : {-1, 0, 1}) {
+    for (int b_direction : {-1, 0, 1}) {
+      Generator_System gs;
+      gs.insert(point(3*A + 2*B, 6));
+      gs.insert(a_direction == 0 ? line(A) : ray(a_direction*A));
+      gs.insert(b_direction == 0 ? line(B) : ray(b_direction*B));
+      C_Polyhedron constrained(2);
+      if (a_direction > 0)
+        constrained.add_constraint(2*A >= 1);
+      else if (a_direction < 0)
+        constrained.add_constraint(2*A <= 1);
+      if (b_direction > 0)
+        constrained.add_constraint(3*B >= 1);
+      else if (b_direction < 0)
+        constrained.add_constraint(3*B <= 1);
+      // Each independent direction can round its anchor coordinate in
+      // the allowed sign; a line permits either sign.
+      const Generator witness
+        = point((a_direction > 0 ? 1 : 0)*A
+                + (b_direction > 0 ? 1 : 0)*B);
+      if (!check_unbounded_integer_geometry(C_Polyhedron(gs), constrained,
+                                           true, witness)
+          || !check_unbounded_integer_geometry(NNC_Polyhedron(gs),
+                                              NNC_Polyhedron(constrained),
+                                              true, witness))
+        return false;
+    }
+  }
+  return true;
 }
 
 bool
@@ -721,8 +755,23 @@ open_transverse_strip_with_line() {
   constrained.add_constraint(3*B > 1);
   constrained.add_constraint(3*B < 2);
   // The unbounded A coordinate cannot repair the open fractional B strip.
-  return check_unbounded_integer_geometry(NNC_Polyhedron(gs), constrained,
-                                           false, point(B, 2));
+  if (!check_unbounded_integer_geometry(NNC_Polyhedron(gs), constrained,
+                                         false, point(B, 2)))
+    return false;
+
+  // A different closure anchor allows interpolation to B=1. Looking only
+  // at the included point's fractional B=3/2 would wrongly reject (1,1).
+  Generator_System closure_gs;
+  closure_gs.insert(closure_point(Linear_Expression(0)));
+  closure_gs.insert(point(A + 3*B, 2));
+  closure_gs.insert(ray(A));
+  NNC_Polyhedron closure_constrained(2);
+  closure_constrained.add_constraint(B > 0);
+  closure_constrained.add_constraint(2*B <= 3);
+  closure_constrained.add_constraint(3*A - B >= 0);
+  return check_unbounded_integer_geometry(NNC_Polyhedron(closure_gs),
+                                         closure_constrained, true,
+                                         point(A + B));
 }
 
 // The only point of R^0 is integral; the empty set has no point at all.

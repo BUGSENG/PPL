@@ -608,6 +608,161 @@ PPL::Polyhedron::is_topologically_closed() const {
   return marked_empty() || !con_sys.has_strict_inequalities();
 }
 
+namespace {
+
+enum class Generator_Integer_Test { inconclusive, absent, present };
+
+// Decide the lattice intersection of a rational anchor plus one integer
+// direction. If sum(s_i*r_i)=gcd(r), let A=sum(s_i*a_i), p=a/d and v=r/gcd(r).
+// The primitive direction v has an integral Bezout combination equal to one,
+// so an integral point exists exactly when every a_i-v_i*A is divisible by d.
+// Adding an integral multiple of v can make the ray parameter nonnegative.
+Generator_Integer_Test
+single_direction_integer_test(const PPL::Generator& anchor,
+                              const PPL::Generator& direction,
+                              PPL::dimension_type dimension) {
+  using namespace Parma_Polyhedra_Library;
+  // Exact scratch arithmetic also covers bounded coefficient builds.
+  PPL_DIRTY_TEMP(mpz_class, divisor);
+  PPL_DIRTY_TEMP(mpz_class, gcd);
+  PPL_DIRTY_TEMP(mpz_class, value);
+  PPL_DIRTY_TEMP(mpz_class, next_gcd);
+  PPL_DIRTY_TEMP(mpz_class, next_value);
+  PPL_DIRTY_TEMP(mpz_class, s);
+  PPL_DIRTY_TEMP(mpz_class, t);
+  PPL_DIRTY_TEMP(mpz_class, direction_value);
+  PPL_DIRTY_TEMP(mpz_class, anchor_value);
+  gcd = 0;
+  value = 0;
+  for (dimension_type j = 0; j < dimension; ++j) {
+    assign_r(direction_value, direction.coefficient(Variable(j)),
+             ROUND_NOT_NEEDED);
+    if (direction_value == 0) {
+      continue;
+    }
+    assign_r(anchor_value, anchor.coefficient(Variable(j)), ROUND_NOT_NEEDED);
+    mpz_gcdext(next_gcd.get_mpz_t(), s.get_mpz_t(), t.get_mpz_t(),
+               gcd.get_mpz_t(), direction_value.get_mpz_t());
+    mpz_mul(next_value.get_mpz_t(), s.get_mpz_t(), value.get_mpz_t());
+    mpz_addmul(next_value.get_mpz_t(), t.get_mpz_t(), anchor_value.get_mpz_t());
+    mpz_swap(gcd.get_mpz_t(), next_gcd.get_mpz_t());
+    mpz_swap(value.get_mpz_t(), next_value.get_mpz_t());
+    if (gcd == 1) {
+      break;
+    }
+  }
+  if (gcd == 0) {
+    return Generator_Integer_Test::inconclusive;
+  }
+  assign_r(divisor, anchor.divisor(), ROUND_NOT_NEEDED);
+  for (dimension_type j = 0; j < dimension; ++j) {
+    assign_r(direction_value, direction.coefficient(Variable(j)),
+             ROUND_NOT_NEEDED);
+    mpz_divexact(direction_value.get_mpz_t(), direction_value.get_mpz_t(),
+                 gcd.get_mpz_t());
+    assign_r(anchor_value, anchor.coefficient(Variable(j)), ROUND_NOT_NEEDED);
+    mpz_submul(anchor_value.get_mpz_t(), direction_value.get_mpz_t(),
+               value.get_mpz_t());
+    if (!mpz_divisible_p(anchor_value.get_mpz_t(), divisor.get_mpz_t())) {
+      return Generator_Integer_Test::absent;
+    }
+  }
+  return Generator_Integer_Test::present;
+}
+
+// The complete raw range includes unmatched closure points. Restrict this
+// certificate to one rational anchor location, so closure faces and convex
+// combinations of different anchors retain the complete MIP fallback.
+// Keep certificate scratch state out of the immediate point query.
+template <typename Iterator>
+#if defined(__GNUC__)
+__attribute__((noinline))
+#endif
+Generator_Integer_Test
+cached_generator_integer_test(Iterator begin, Iterator end,
+                              PPL::dimension_type dimension) {
+  using namespace Parma_Polyhedra_Library;
+  const Generator* anchor = nullptr;
+  const Generator* direction = nullptr;
+  dimension_type directions = 0;
+  for (Iterator i = begin; i != end; ++i) {
+    const Generator& g = *i;
+    if (g.is_line_or_ray()) {
+      direction = &g;
+      ++directions;
+    }
+    else if (anchor == nullptr && g.is_point()) {
+      anchor = &g;
+    }
+  }
+  if (anchor == nullptr || directions == 0) {
+    return Generator_Integer_Test::inconclusive;
+  }
+  for (Iterator i = begin; i != end; ++i) {
+    const Generator& g = *i;
+    if (g.is_line_or_ray()) {
+      continue;
+    }
+    if (g.divisor() != anchor->divisor()) {
+      return Generator_Integer_Test::inconclusive;
+    }
+    for (dimension_type j = 0; j < dimension; ++j) {
+      if (g.coefficient(Variable(j)) != anchor->coefficient(Variable(j))) {
+        return Generator_Integer_Test::inconclusive;
+      }
+    }
+  }
+  std::vector<bool> flexible;
+  bool only_axis_directions = true;
+  for (Iterator i = begin; i != end; ++i) {
+    const Generator& g = *i;
+    if (!g.is_line_or_ray()) {
+      continue;
+    }
+    dimension_type axis = not_a_dimension();
+    bool multiple = false;
+    for (dimension_type j = 0; j < dimension; ++j) {
+      if (g.coefficient(Variable(j)) != 0) {
+        if (axis != not_a_dimension()) {
+          multiple = true;
+          break;
+        }
+        axis = j;
+      }
+    }
+    if (!multiple && axis != not_a_dimension()) {
+      if (flexible.empty()) {
+        flexible.assign(dimension, false);
+      }
+      flexible[axis] = true;
+    }
+    else {
+      only_axis_directions = false;
+    }
+  }
+  // Signed axis rays round their coordinates independently; lines
+  // permit either sign. All coordinates without a direction are fixed.
+  if (only_axis_directions) {
+    PPL_DIRTY_TEMP_COEFFICIENT(remainder);
+    for (dimension_type j = 0; j < dimension; ++j) {
+      if (!flexible[j]) {
+        rem_assign_r(remainder, anchor->coefficient(Variable(j)),
+                     anchor->divisor(), ROUND_NOT_NEEDED);
+        if (remainder != 0) {
+          return Generator_Integer_Test::absent;
+        }
+      }
+    }
+    return Generator_Integer_Test::present;
+  }
+  if (directions == 1) {
+    return single_direction_integer_test(*anchor, *direction, dimension);
+  }
+  return Generator_Integer_Test::inconclusive;
+}
+
+} // namespace
+
 bool
 PPL::Polyhedron::contains_integer_point() const {
   // Any empty polyhedron does not contain integer points.
@@ -629,14 +784,23 @@ PPL::Polyhedron::contains_integer_point() const {
 
   // An integral point generator is an immediate witness.  A ray or line
   // alone is insufficient: its rational affine offset can miss the integer
-  // lattice.  The remaining cases are decided by the MIP fallback below.
-  // FIXME: use rays and lines to construct further integer witnesses without
-  // invoking MIP, where their affine offsets permit it.
+  // lattice. Cached single-anchor axis cones and one-direction affine
+  // sets admit exact certificates; other cases use the MIP fallback.
   PPL_ASSERT(!has_pending_constraints());
   if (generators_are_up_to_date()) {
     for (dimension_type i = gen_sys.num_rows(); i-- > 0; ) {
       if (gen_sys[i].is_point() && (gen_sys[i].divisor() == 1)) {
         return true;
+      }
+    }
+    // Avoid conversion to constraints when the cached generating family
+    // already gives an exact lattice certificate. A current constraint
+    // description retains its existing inexpensive MIP setup path.
+    if (!constraints_are_up_to_date() || has_pending_generators()) {
+      const Generator_Integer_Test result = cached_generator_integer_test(
+        gen_sys.sys.begin(), gen_sys.sys.end(), space_dim);
+      if (result != Generator_Integer_Test::inconclusive) {
+        return result == Generator_Integer_Test::present;
       }
     }
   }
