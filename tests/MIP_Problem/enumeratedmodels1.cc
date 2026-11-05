@@ -367,31 +367,49 @@ check_model(Model model) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 binary_odd_cycle_cover_optima() {
   return check_model(Model::ODD_CYCLE);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 binary_set_packing_optima() {
   return check_model(Model::SET_PACKING);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 binary_facility_linking_optima() {
   return check_model(Model::FACILITY_LINKING);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 integer_weighted_capacity_optima() {
   return check_model(Model::WEIGHTED_CAPACITY);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 integer_exact_resource_residues() {
   return check_model(Model::EXACT_RESOURCES);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 integer_balanced_flow_optima() {
   return check_model(Model::BALANCED_FLOW);
@@ -411,11 +429,17 @@ integer_signed_balance_optima() {
   return check_model(Model::SIGNED_BALANCE);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 integer_infeasible_parity_after_feasible_cut() {
   return check_model(Model::PARITY_CUT);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 mixed_weighted_capacity_endpoints() {
   return check_model(Model::MIXED_CAPACITY);
@@ -713,26 +737,41 @@ bounded_plane_pricing_matrix(unsigned family) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 oblique_plane_optima_match_exact_vertex_and_slice_oracles() {
   return bounded_plane_pricing_matrix(0);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 reflected_plane_optima_match_exact_vertex_and_slice_oracles() {
   return bounded_plane_pricing_matrix(1);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 parallel_rows_preserve_mixed_integer_pricing_answers() {
   return bounded_plane_pricing_matrix(2);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 thin_strips_preserve_mixed_integer_pricing_answers() {
   return bounded_plane_pricing_matrix(3);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 oblique_equalities_preserve_mixed_integer_pricing_answers() {
   return bounded_plane_pricing_matrix(4);
@@ -743,21 +782,33 @@ dependent_equalities_preserve_mixed_integer_pricing_answers() {
   return bounded_plane_pricing_matrix(5);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 constant_rows_preserve_mixed_integer_pricing_answers() {
   return bounded_plane_pricing_matrix(6);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 fractional_singletons_preserve_mixed_integer_pricing_answers() {
   return bounded_plane_pricing_matrix(7);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 near_parallel_rows_preserve_mixed_integer_pricing_answers() {
   return bounded_plane_pricing_matrix(8);
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool
 axis_cuts_preserve_mixed_integer_pricing_answers() {
   return bounded_plane_pricing_matrix(9);
@@ -766,24 +817,24 @@ axis_cuts_preserve_mixed_integer_pricing_answers() {
 } // namespace
 
 BEGIN_MAIN
-DO_TEST(binary_odd_cycle_cover_optima);
-DO_TEST(binary_set_packing_optima);
-DO_TEST(binary_facility_linking_optima);
-DO_TEST(integer_weighted_capacity_optima);
-DO_TEST(integer_exact_resource_residues);
-DO_TEST(integer_balanced_flow_optima);
-DO_TEST(integer_signed_balance_optima);
-DO_TEST(integer_infeasible_parity_after_feasible_cut);
-DO_TEST(mixed_weighted_capacity_endpoints);
-DO_TEST(mixed_two_sided_window_endpoints);
-DO_TEST(oblique_plane_optima_match_exact_vertex_and_slice_oracles);
-DO_TEST(reflected_plane_optima_match_exact_vertex_and_slice_oracles);
-DO_TEST(parallel_rows_preserve_mixed_integer_pricing_answers);
-DO_TEST(thin_strips_preserve_mixed_integer_pricing_answers);
-DO_TEST(oblique_equalities_preserve_mixed_integer_pricing_answers);
+DO_TEST_COEFFICIENT_PROFILE(binary_odd_cycle_cover_optima, 16);
+DO_TEST_COEFFICIENT_PROFILE(binary_set_packing_optima, 16);
+DO_TEST_COEFFICIENT_PROFILE(binary_facility_linking_optima, 16);
+DO_TEST_COEFFICIENT_PROFILE(integer_weighted_capacity_optima, 32);
+DO_TEST_COEFFICIENT_PROFILE(integer_exact_resource_residues, 32);
+DO_TEST_COEFFICIENT_PROFILE(integer_balanced_flow_optima, 16);
+DO_TEST_COEFFICIENT_PROFILE(integer_signed_balance_optima, 16);
+DO_TEST_COEFFICIENT_PROFILE(integer_infeasible_parity_after_feasible_cut, 16);
+DO_TEST_COEFFICIENT_PROFILE(mixed_weighted_capacity_endpoints, 32);
+DO_TEST_COEFFICIENT_PROFILE(mixed_two_sided_window_endpoints, 32);
+DO_TEST_COEFFICIENT_PROFILE(oblique_plane_optima_match_exact_vertex_and_slice_oracles, 32);
+DO_TEST_COEFFICIENT_PROFILE(reflected_plane_optima_match_exact_vertex_and_slice_oracles, 32);
+DO_TEST_COEFFICIENT_PROFILE(parallel_rows_preserve_mixed_integer_pricing_answers, 16);
+DO_TEST_COEFFICIENT_PROFILE(thin_strips_preserve_mixed_integer_pricing_answers, 16);
+DO_TEST_COEFFICIENT_PROFILE(oblique_equalities_preserve_mixed_integer_pricing_answers, 32);
 DO_TEST(dependent_equalities_preserve_mixed_integer_pricing_answers);
-DO_TEST(constant_rows_preserve_mixed_integer_pricing_answers);
-DO_TEST(fractional_singletons_preserve_mixed_integer_pricing_answers);
-DO_TEST(near_parallel_rows_preserve_mixed_integer_pricing_answers);
-DO_TEST(axis_cuts_preserve_mixed_integer_pricing_answers);
+DO_TEST_COEFFICIENT_PROFILE(constant_rows_preserve_mixed_integer_pricing_answers, 16);
+DO_TEST_COEFFICIENT_PROFILE(fractional_singletons_preserve_mixed_integer_pricing_answers, 16);
+DO_TEST_COEFFICIENT_PROFILE(near_parallel_rows_preserve_mixed_integer_pricing_answers, 16);
+DO_TEST_COEFFICIENT_PROFILE(axis_cuts_preserve_mixed_integer_pricing_answers, 16);
 END_MAIN

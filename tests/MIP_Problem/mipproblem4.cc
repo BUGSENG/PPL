@@ -802,6 +802,9 @@ bool dependent_equalities_vertex_extrema() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool dependent_equalities_signed_coordinates() {
   for (unsigned mask = 0; mask != 16; ++mask) {
     Dependent_MIP_Model model;
@@ -814,6 +817,9 @@ bool dependent_equalities_signed_coordinates() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool dependent_equalities_translated_coordinates() {
   const int translations[][4] = {{-3,2,-1,4}, {2,-2,5,-3}, {0,1,-2,0}};
   for (const auto& translation : translations) {
@@ -1745,13 +1751,37 @@ affine_simplex_pricing_matrix(unsigned scenario) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool affine_tetrahedron_pricing_matches_four_literal_vertices() { return affine_simplex_pricing_matrix(0); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool sparse_affine_tetrahedron_retains_its_literal_vertex_extrema() { return affine_simplex_pricing_matrix(1); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool rational_tetrahedron_pricing_matches_exact_vertex_extrema() { return affine_simplex_pricing_matrix(2); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool sparse_rational_tetrahedron_keeps_dependent_equalities_consistent() { return affine_simplex_pricing_matrix(3); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool reflected_tetrahedron_pricing_preserves_negative_coordinates() { return affine_simplex_pricing_matrix(4); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool sparse_reflected_tetrahedron_preserves_cached_objective_changes() { return affine_simplex_pricing_matrix(5); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool rational_reflections_keep_auxiliary_equalities_and_extrema() { return affine_simplex_pricing_matrix(6); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool sparse_rational_reflections_keep_all_pricing_extrema() { return affine_simplex_pricing_matrix(7); }
 
 #ifdef PPL_GMP_INTEGERS
@@ -1850,6 +1880,7 @@ large_basis_pricing_preserves_public_queries() {
   return true;
 }
 
+
 } // namespace
 
 BEGIN_MAIN
@@ -1876,8 +1907,8 @@ BEGIN_MAIN
   DO_TEST(mixed_dimension_extension);
   DO_TEST(pending_existing_integer_objective);
   DO_TEST(dependent_equalities_vertex_extrema);
-  DO_TEST(dependent_equalities_signed_coordinates);
-  DO_TEST(dependent_equalities_translated_coordinates);
+  DO_TEST_COEFFICIENT_PROFILE(dependent_equalities_signed_coordinates, 16);
+  DO_TEST_COEFFICIENT_PROFILE(dependent_equalities_translated_coordinates, 16);
   DO_TEST(dependent_equalities_scaled_rows);
   DO_TEST(dependent_equalities_row_order);
   DO_TEST(dependent_equalities_redundant_affine_rows);
@@ -1907,12 +1938,12 @@ BEGIN_MAIN
   DO_TEST(memory_loaded_solved_multiprecision_history);
   DO_TEST(integer_index_payload_is_counted);
   DO_TEST(integer_index_memory_copy_clear_and_swap_history);
-  DO_TEST(affine_tetrahedron_pricing_matches_four_literal_vertices);
-  DO_TEST(sparse_affine_tetrahedron_retains_its_literal_vertex_extrema);
-  DO_TEST(rational_tetrahedron_pricing_matches_exact_vertex_extrema);
-  DO_TEST(sparse_rational_tetrahedron_keeps_dependent_equalities_consistent);
-  DO_TEST(reflected_tetrahedron_pricing_preserves_negative_coordinates);
-  DO_TEST(sparse_reflected_tetrahedron_preserves_cached_objective_changes);
-  DO_TEST(rational_reflections_keep_auxiliary_equalities_and_extrema);
-  DO_TEST(sparse_rational_reflections_keep_all_pricing_extrema);
+  DO_TEST_COEFFICIENT_PROFILE(affine_tetrahedron_pricing_matches_four_literal_vertices, 32);
+  DO_TEST_COEFFICIENT_PROFILE(sparse_affine_tetrahedron_retains_its_literal_vertex_extrema, 32);
+  DO_TEST_COEFFICIENT_PROFILE(rational_tetrahedron_pricing_matches_exact_vertex_extrema, 64);
+  DO_TEST_COEFFICIENT_PROFILE(sparse_rational_tetrahedron_keeps_dependent_equalities_consistent, 64);
+  DO_TEST_COEFFICIENT_PROFILE(reflected_tetrahedron_pricing_preserves_negative_coordinates, 32);
+  DO_TEST_COEFFICIENT_PROFILE(sparse_reflected_tetrahedron_preserves_cached_objective_changes, 32);
+  DO_TEST_COEFFICIENT_PROFILE(rational_reflections_keep_auxiliary_equalities_and_extrema, 64);
+  DO_TEST_COEFFICIENT_PROFILE(sparse_rational_reflections_keep_all_pricing_extrema, 64);
 END_MAIN
