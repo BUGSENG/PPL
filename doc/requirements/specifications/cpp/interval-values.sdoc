@@ -71,11 +71,13 @@ Explicit ownership and initial-state rules permit temporary storage without maki
 <<<
 VERIFICATION_CRITERIA: >>>
 Check preset type/policy traits, initialization before native reads, independent copies and assignments, self-assignment, source destruction, open endpoints, empty/universe values and large GMP endpoint allocation.
+Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
 ``src/Rational_Interval.hh``; ``src/Integer_Interval.hh``;
 ``tests/intervalvaluesspec1.cc``.
+``tests/interfacedboxpolicies1.cc``: Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 RELATIONS:
 - TYPE: Parent

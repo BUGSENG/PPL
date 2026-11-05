@@ -59,11 +59,13 @@ A box is a dimensioned Cartesian set, so zero-dimensional universe, empty produc
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare independent Cartesian membership descriptions, empty factors and zero-dimensional empty/universe; instantiate rational and integral core value operations without automatic or explicit PPL initialization; separately check coordinate-validation outcomes under initialized library/thread context.
+Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 SOURCE: >>>
 ``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
 ``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
 ``tests/Box/intervalcontracts1.cc``.
+``tests/interfacedboxpolicies1.cc``: Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -184,11 +186,13 @@ Copying a dimensioned product must preserve meaning while retaining independent 
 <<<
 VERIFICATION_CRITERIA: >>>
 Check copy construction under each complexity argument, assignment between different dimensions, empty/nonempty/lazy states, returned identity and self-assignment. Mutate/destroy donor and receiver independently and check retained endpoint values.
+Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 SOURCE: >>>
 ``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
 ``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
 ``tests/Box/intervalcontracts1.cc``.
+``tests/interfacedboxpolicies1.cc``: Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -430,11 +434,13 @@ The public factor view must hide meaningless factor storage in an empty Cartesia
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare every active factor with literal endpoints, check shared empty denotation in all small positive dimensions, out-of-range rejection on empty/nonempty values and live borrowed-reference histories without invalidating mutations.
+Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 SOURCE: >>>
 ``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
 ``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
 ``tests/Box/intervalcontracts1.cc``.
+``tests/interfacedboxpolicies1.cc``: Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -493,11 +499,13 @@ Factor replacement is a low-level coordinate operation whose one-dimensional emp
 <<<
 VERIFICATION_CRITERIA: >>>
 Replace each active factor, including same/other-factor source references, preserved other coordinates and empty results. Check one-dimensional empty recovery, higher-dimensional empty retention, invalid variables and subsequent repeated classification queries.
+Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 SOURCE: >>>
 ``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
 ``src/Rational_Box.hh``; ``tests/boxvaluesspec1.cc``; ``tests/boxpublic1.cc``;
 ``tests/Box/intervalcontracts1.cc``.
+``tests/interfacedboxpolicies1.cc``: Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 RELATIONS:
 - TYPE: Parent

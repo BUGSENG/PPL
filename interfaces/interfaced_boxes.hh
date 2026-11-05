@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! \brief Selects the endpoint metadata used by the corresponding box aliases.
+  @satisfies PPL-SPEC-000701 Selects open and special endpoint representations.
+*/
 struct Z_Box_Interval_Info_Policy {
   static constexpr bool store_special = true;
   static constexpr bool store_open = false;
@@ -43,6 +46,9 @@ typedef Interval_Info_Bitset<unsigned int,
 
 typedef Box<Interval<mpz_class, Z_Box_Interval_Info> > Z_Box;
 
+/*! \brief Selects the endpoint metadata used by the corresponding box aliases.
+  @satisfies PPL-SPEC-000701 Selects open and special endpoint representations.
+*/
 struct Floating_Point_Box_Interval_Info_Policy {
   static constexpr bool store_special = false;
   static constexpr bool store_open = true;
@@ -69,6 +75,9 @@ Double_Box;
 typedef Box<Interval<long double, Floating_Point_Box_Interval_Info> >
 Long_Double_Box;
 
+/*! \brief Selects the endpoint metadata used by the corresponding box aliases.
+  @satisfies PPL-SPEC-000701 Selects open and special endpoint representations.
+*/
 struct Native_Integer_Box_Interval_Info_Policy {
   static constexpr bool store_special = true;
   static constexpr bool store_open = false;

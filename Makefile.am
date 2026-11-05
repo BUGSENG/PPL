@@ -135,3 +135,5 @@ coverage-clean:
 distclean-local: coverage-clean
 
 EXTRA_DIST += README.thread-safe.md
+
+EXTRA_DIST += README.interfaced-boxes.md

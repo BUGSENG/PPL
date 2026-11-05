@@ -7,10 +7,6 @@ need an identified benefit and compatible contracts.
 
 ## Correctness and portability
 
-- Complete the supported configuration matrix for interfaced interval domains,
-  identifying boundary types, checked-number policies and exported bindings.
-  Add tests for missing supported combinations and document arithmetic
-  restrictions.
 - Complete configuration coverage for numerical backends without IEEE
   inexact-flag observation. Identify which tests exercise unavailable-status
   paths, add missing profile tests and document result-relation restrictions.

@@ -1989,3 +1989,9 @@ TESTS += threadsafepublic1
 check_PROGRAMS += threadsafepublic1
 threadsafepublic1_SOURCES = threadsafepublic1.cc
 threadsafepublic1_LDADD = $(fpu1_LDADD)
+
+TESTS += interfacedboxpolicies1
+check_PROGRAMS += interfacedboxpolicies1
+interfacedboxpolicies1_SOURCES = interfacedboxpolicies1.cc
+interfacedboxpolicies1_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/interfaces
+interfacedboxpolicies1_LDADD = $(float1_LDADD)

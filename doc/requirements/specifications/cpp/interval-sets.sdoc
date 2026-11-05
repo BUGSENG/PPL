@@ -73,11 +73,13 @@ Assignment must distinguish mathematical set preservation from outward endpoint 
 <<<
 VERIFICATION_CRITERIA: >>>
 Check empty, universe, finite singleton, all finite endpoint topologies, rays and self-assignment. Compare exact same-profile results with an independent real-set model. Check inexact rational-to-integer enclosure, separate-source preservation and admitted included-infinity assignments. For scalar two, self-assignment, copied intervals, both included infinities and rounded conversions, check every returned definite claim against the independently known resulting set and entry-to-result change.
+Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
 ``tests/intervalsetsspec1.cc``; ``tests/Box/intervalcontracts1.cc``;
 ``tests/intervalresultsspec1.cc``.
+``tests/interfacedboxpolicies1.cc``: Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 RELATIONS:
 - TYPE: Parent
