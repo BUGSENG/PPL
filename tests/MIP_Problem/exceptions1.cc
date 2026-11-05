@@ -866,11 +866,20 @@ iterator_integer_constructor_distinguishes_integer_and_rational_optima() {
   return true;
 }
 
+/*! \brief Checks which coordinates the constructor requires to be integral.
+
+    In \f$[1/2,3/2]^2\f$, each selected integer coordinate is one.
+    An unselected coordinate attains its lower or upper endpoint when
+    minimizing or maximizing the sum, respectively.
+
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479 */
 bool
 iterator_integer_constructor_integrates_only_selected_coordinates() {
   const Variable A(0), B(1);
   const std::vector<Constraint> constraints{
-    2*A >= 1, 2*A <= 5, 3*B >= 1, 3*B <= 4
+    2*A >= 1, 2*A <= 3, 2*B >= 1, 2*B <= 3
   };
   for (unsigned selected : {1U, 2U, 3U}) {
     Variables_Set integers;
@@ -880,23 +889,27 @@ iterator_integer_constructor_integrates_only_selected_coordinates() {
       integers.insert(B);
     for (auto mode : {MINIMIZATION, MAXIMIZATION}) {
       MIP_Problem problem(2, constraints.begin(), constraints.end(), integers,
-                          3*A+2*B, mode);
+                          A+B, mode);
       if (!problem.OK() || problem.solve() != OPTIMIZED_MIP_PROBLEM
           || problem.integer_space_dimensions() != integers)
         return false;
       Coefficient numerator, denominator;
       problem.optimal_value(numerator, denominator);
-      // A in [1/2,5/2], B in [1/3,4/3]. Positive coefficients
-      // make the independent coordinate endpoints exact extrema.
-      const int expected_numerator = selected == 1
-        ? (mode == MAXIMIZATION ? 26 : 11)
-        : selected == 2 ? (mode == MAXIMIZATION ? 19 : 7)
-        : (mode == MAXIMIZATION ? 8 : 5);
-      const int expected_denominator = selected == 1 ? 3
-        : selected == 2 ? 2 : 1;
-      if (denominator <= 0
-          || expected_denominator*numerator != expected_numerator*denominator)
+      // Both coordinates lie in [1/2,3/2]. A selected integer must
+      // equal 1; an unselected coordinate attains its rational endpoint.
+      const bool both = selected == 3;
+      const int expected_twice = both ? 4
+        : mode == MAXIMIZATION ? 5 : 3;
+      if (denominator <= 0 || 2*numerator != expected_twice*denominator)
         return false;
+      const Generator& p = problem.optimizing_point();
+      for (const Variable variable : {A, B}) {
+        const bool integral = integers.count(variable.id()) != 0;
+        const int coordinate_twice = integral ? 2
+          : mode == MAXIMIZATION ? 3 : 1;
+        if (2*p.coefficient(variable) != coordinate_twice*p.divisor())
+          return false;
+      }
     }
   }
   return true;
