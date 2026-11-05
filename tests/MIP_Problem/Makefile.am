@@ -123,3 +123,5 @@ pricing1_SOURCES = pricing1.cc pricing1_impl.cc
 
 TESTS += iteratoradmission1
 iteratoradmission1_SOURCES = iteratoradmission1.cc
+
+EXTRA_DIST += coefficient_test.hh
