@@ -2595,7 +2595,7 @@ complete-tree cursor in PPL-SPEC-001629.
 
 | Document | Identifiers |
 | --- | --- |
-| [Numerical helpers](cpp/numerical-helpers.sdoc) | PPL-SPEC-001630 through PPL-SPEC-001638; PPL-SPEC-001650 |
+| [Numerical helpers](cpp/numerical-helpers.sdoc) | PPL-SPEC-001630 through PPL-SPEC-001638; PPL-SPEC-001650; PPL-SPEC-001663 |
 
 ## C++ checked divisor special values
 

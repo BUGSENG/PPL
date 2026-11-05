@@ -708,3 +708,59 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001663
+TITLE: Native integer overflow primitives
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For each standard native integer storage type other than bool, the internal
+``Checked::Integer_Overflow::add``, ``sub`` and ``mul`` primitives shall accept
+two values and a destination of the same storage type. They shall return
+true exactly when the mathematical result lies outside that storage type's
+native range. They shall always assign the value congruent to the result modulo :math:`2^N`, with
+:math:`N` the storage width, including on overflow. The destination may alias either input.
+
+Available compiler builtins and portable emulations shall satisfy the same
+contract without overflowing signed arithmetic. Policy-reserved infinity and
+NaN representations, rounding directions and result handlers shall remain
+the responsibility of the checked-arithmetic layer. Selection of a builtin
+shall not change [LINK: PPL-SPEC-000831] or [LINK: PPL-SPEC-000834].
+
+When the corresponding builtin is unavailable or explicitly disabled, the
+checked-arithmetic layer shall retain its existing wider-carrier and range
+guard algorithms, without runtime dispatch to an alternative implementation.
+<<<
+RATIONALE: >>>
+Separate machine-range detection from checked-number policy semantics.
+Select the builtin path only for signed, checked, finite-only policies with
+no configured wider carrier. Retain established arithmetic paths where builtin replacement has no measured
+benefit. In particular, no-builtin configurations need no new arithmetic cost.
+Retain established checked arithmetic on i686: new kernels changed PIE
+code placement enough to regress unchanged operations. Compiler availability
+remains independent of target selection for checked arithmetic.
+<<<
+VERIFICATION: >>>
+Compare raw results against an independent mathematical integer oracle for
+all byte pairs, wider boundary pairs and deterministic wider random pairs.
+Check the result even on overflow, input/output aliases and constant
+expressions. Repeat with builtins disabled and with unsigned plain char.
+Run the existing checked arithmetic and accumulation tests with builtin and
+legacy paths, including directed overflow and reserved finite endpoints.
+Compare generated arithmetic code and representative workload timings.
+<<<
+SOURCE: >>>
+``src/Integer_Overflow.hh``; ``src/compiler.hh``;
+``src/checked_int_inlines.hh``; ``tests/integeroverflowspec1.cc``;
+``tests/nativeintegerarithmeticspec1.cc``;
+``tests/nativeintegeraccumulationspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000001
+  ROLE: Specifies

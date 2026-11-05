@@ -1995,3 +1995,12 @@ check_PROGRAMS += interfacedboxpolicies1
 interfacedboxpolicies1_SOURCES = interfacedboxpolicies1.cc
 interfacedboxpolicies1_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/interfaces
 interfacedboxpolicies1_LDADD = $(float1_LDADD)
+
+# Exercise the raw primitive contract independently of checked policy dispatch.
+TESTS += integeroverflowspec1 integeroverflowportable1
+check_PROGRAMS += integeroverflowspec1 integeroverflowportable1
+integeroverflowspec1_SOURCES = integeroverflowspec1.cc
+integeroverflowspec1_LDADD = @extra_libraries@
+integeroverflowportable1_SOURCES = integeroverflowspec1.cc
+integeroverflowportable1_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_DISABLE_INTEGER_OVERFLOW_BUILTINS
+integeroverflowportable1_LDADD = @extra_libraries@
