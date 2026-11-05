@@ -160,7 +160,7 @@ VERIFICATION_CRITERIA: >>>
 Check all constructor forms, single-pass ranges, rejected strict/dimensioned inputs, source independence and allocation failure after each acquired constraint.
 <<<
 SOURCE: >>>
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/constructorownership1.cc``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/exceptions1.cc``.
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/constructorownership1.cc``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/exceptions1.cc``; ``tests/MIP_Problem/iteratoradmission1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

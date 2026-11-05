@@ -120,3 +120,6 @@ EXTRA_DIST = branching_test.hh
 
 TESTS += pricing1
 pricing1_SOURCES = pricing1.cc pricing1_impl.cc
+
+TESTS += iteratoradmission1
+iteratoradmission1_SOURCES = iteratoradmission1.cc
