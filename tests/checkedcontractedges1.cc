@@ -653,6 +653,7 @@ supported_number_theory_matrix(bool least_multiple) {
   return good;
 }
 
+/*! @verifies PPL-SPEC-001660 Checks gcd specials and output aliases. */
 bool
 checked_gcd_finite_and_infinite_operand_matrix() {
   std::fenv_t saved;
@@ -665,6 +666,7 @@ checked_gcd_finite_and_infinite_operand_matrix() {
   return std::fesetenv(&saved) == 0 && good;
 }
 
+/*! @verifies PPL-SPEC-001660 Checks lcm specials and output aliases. */
 bool
 checked_lcm_finite_and_infinite_operand_matrix() {
   std::fenv_t saved;

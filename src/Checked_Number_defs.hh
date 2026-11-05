@@ -906,13 +906,44 @@ PPL_DECLARE_FUNC2(idiv_assign_r)
     @satisfies PPL-SPEC-000833 Assigns an exact native integer truncated quotient or remainder. */
 /*! @satisfies PPL-SPEC-001654 */
 PPL_DECLARE_FUNC2(rem_assign_r)
-/*!
+/*! \brief Assigns the nonnegative gcd with policy-admitted infinities.
+
+  Infinity is greatest for magnitude divisibility, above zero. Its sign
+  does not matter: gcd(infinity, a) is abs(a), and two infinities give
+  positive infinity. Finite operands retain the selected gcd prerequisites.
+  A source-policy NaN takes precedence over infinity handling.
+
+  \param to Destination; it may alias either source.
+  \param x First source, interpreted using its own policy.
+  \param y Second source, interpreted using its own policy.
+  \param dir Rounding request for the selected numerical operation.
+  \return The numerical outcome, including destination-policy rejection
+  of an unsupported special value. A rejected payload has no value promise.
+
   @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded gcd.
-    @satisfies PPL-SPEC-000841 Assigns a same-storage native integer gcd or lcm. */
+  @satisfies PPL-SPEC-000841 Assigns a same-storage native integer gcd or lcm.
+  @satisfies PPL-SPEC-001660 Implements the extended divisibility convention.
+*/
 PPL_DECLARE_FUNC2(gcd_assign_r)
-/*!
+/*! \brief Assigns the nonnegative lcm with policy-admitted infinities.
+
+  Either infinity makes the result positive infinity, including when the
+  other operand is zero. This is the join for magnitude divisibility with
+  infinity above zero, rather than a rule for multiplying extended reals.
+  Finite operands retain the selected lcm prerequisites; a source-policy
+  NaN takes precedence over infinity handling.
+
+  \param to Destination; it may alias either source.
+  \param x First source, interpreted using its own policy.
+  \param y Second source, interpreted using its own policy.
+  \param dir Rounding request for the selected numerical operation.
+  \return The numerical outcome, including destination-policy rejection
+  of an unsupported special value. A rejected payload has no value promise.
+
   @satisfies PPL-SPEC-000517 Assigns the nonnegative unbounded lcm.
-    @satisfies PPL-SPEC-000841 Assigns a same-storage native integer gcd or lcm. */
+  @satisfies PPL-SPEC-000841 Assigns a same-storage native integer gcd or lcm.
+  @satisfies PPL-SPEC-001660 Implements the extended divisibility convention.
+*/
 PPL_DECLARE_FUNC2(lcm_assign_r)
 /*!
   @satisfies PPL-SPEC-000512 Accumulates an exact unbounded integer product.
@@ -944,7 +975,7 @@ std::enable_if_t<Is_Native_Or_Checked<To1>::value \
 
 /*!
   @satisfies PPL-SPEC-000518 Assigns an unbounded gcd and Bezout coefficients.
-    @satisfies PPL-SPEC-000843 Assigns bounded native gcd and Bezout coefficients. */
+    @satisfies PPL-SPEC-000843 Assigns bounded gcd and Bezout coefficients. */
 PPL_DECLARE_FUNC4(gcdext_assign_r)
 
 #undef PPL_DECLARE_FUNC4

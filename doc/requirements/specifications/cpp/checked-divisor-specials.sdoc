@@ -1,0 +1,91 @@
+[DOCUMENT]
+TITLE: C++ checked divisor special values
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001660
+TITLE: Extended greatest common divisor and least common multiple
+STATUS: DRAFT
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For admitted argument types, ``gcd_assign_r`` and ``lcm_assign_r`` shall
+interpret each source's specials according to that source's own policy.
+A source-policy NaN shall take precedence over infinity and shall request
+NaN assignment through the destination policy.
+
+For non-NaN inputs, magnitudes shall use the nonnegative-integer divisibility
+order with one additional greatest element :math:`\infty`, above
+zero as well as positive integers. The signs of infinities shall not affect
+these divisor operations. With either source infinite, the gcd shall be the
+other source's magnitude; two infinities shall give positive infinity.
+With either source infinite, the lcm shall be positive infinity, including
+when the other source is zero.
+
+These mathematical values shall be independent of destination
+representability. Computing the selected absolute value or special-value
+assignment shall retain that operation's destination-policy range checks,
+rounding and result code. An unsupported NaN shall return a NaN-class result
+with ``V_UNREPRESENTABLE`` and no destination-value promise. An unsupported
+positive infinity shall retain the selected special-assignment outcome,
+including any directed finite bound. Finite-input gcd/lcm shall retain
+[LINK: PPL-SPEC-000841] for native integers and [LINK: PPL-SPEC-000517]
+for unbounded integers; floating storage shall require finite integral
+operands and representable Euclidean intermediates.
+
+All arguments shall have the same admitted raw storage type: a standard
+native integer, ``mpz_class``, or a supported native floating-point type.
+Each argument may be raw or use an admitted ``Checked_Number`` policy.
+The destination may alias either source, and the sources may be the same
+object. Every source value shall mean its entry value; distinct sources
+shall retain their values. Live storage, supported numerical operations,
+sufficient resources and synchronization shall be required. Calls shall
+use an admitted rounding request and shall invoke no result handler.
+``ROUND_NOT_NEEDED`` shall require an exact representable result and
+admitted intermediates. No coefficient-profile limit shall replace the
+selected scalar storage's own range and resource conditions.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+The signatures denote the admitted raw/checked argument combinations:
+
+.. code-block:: cpp
+
+   template <typename To, typename X, typename Y>
+   Result gcd_assign_r(To& to, const X& x, const Y& y, Rounding_Dir dir);
+   template <typename To, typename X, typename Y>
+   Result lcm_assign_r(To& to, const X& x, const Y& y, Rounding_Dir dir);
+<<<
+RATIONALE: >>>
+Adding a greatest divisibility element preserves the ordinary finite meanings
+and defines the existing infinity/zero cases without applying extended-real
+multiplication to divisor operations. This lattice convention alone does not
+define Bezout coefficients for infinity.
+<<<
+VERIFICATION_CRITERIA: >>>
+Cross finite negative, zero and positive operands with both infinity signs
+and NaN. Use independent finite gcd/lcm values and the explicit greatest-
+element convention. Check source/output aliases, source-policy classification,
+destination policies with and without specials, supported requests, unchanged
+distinct sources and output recovery after an unrepresentable outcome.
+<<<
+SOURCE: >>>
+``src/checked_ext_inlines.hh``; ``src/Checked_Number_defs.hh``;
+``tests/checkedcontractedges1.cc``, whose number-theory oracle records
+the added-greatest-element convention.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

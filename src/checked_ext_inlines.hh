@@ -1097,12 +1097,23 @@ sqrt_ext(To& to, const From& x, Rounding_Dir dir) {
   return sqrt<To_Policy, From_Policy>(to, x, dir);
 }
 
-/*!
-  @satisfies PPL-SPEC-000841 Delegates finite native integer gcd calculation. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Applies the extended divisibility convention before finite gcd.
+
+  Source policies distinguish admitted NaNs and signed infinities from
+  ordinary values. Destination assignment retains its own policy and the
+  requested rounding; the finite delegate retains its numerical domain.
+
+  @satisfies PPL-SPEC-001660 Selects the NaN, infinity or finite gcd path.
+  @satisfies PPL-SPEC-000841 Delegates finite native integer gcd calculation.
+*/
+#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
 gcd_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
+  // Infinity is the new greatest element for divisibility, above zero.
+  // Meeting it with the other magnitude returns that magnitude.
   if (is_nan<From1_Policy>(x) || is_nan<From2_Policy>(y)) {
     return assign_special<To_Policy>(to, VC_NAN, ROUND_IGNORE);
   }
@@ -1118,7 +1129,7 @@ gcd_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 }
 
 /*!
-  @satisfies PPL-SPEC-000843 Delegates finite native integer Bezout assignment. */
+  @satisfies PPL-SPEC-000843 Delegates finite Bezout assignment. */
 template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
           typename From1_Policy, typename From2_Policy,
           typename To1, typename To2, typename To3,
@@ -1144,12 +1155,23 @@ gcdext_ext(To1& to, To2& s, To3& t, const From1& x, const From2& y,
   }
 }
 
-/*!
-  @satisfies PPL-SPEC-000841 Delegates finite native integer lcm calculation. */
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Applies the extended divisibility convention before finite lcm.
+
+  Propagate source-policy NaNs first. Either admitted infinity yields
+  positive infinity through destination-policy assignment; finite values
+  retain the selected lcm implementation's numerical requirements.
+
+  @satisfies PPL-SPEC-001660 Selects the NaN, infinity or finite lcm path.
+  @satisfies PPL-SPEC-000841 Delegates finite native integer lcm calculation.
+*/
+#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
 lcm_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
+  // The join with the added greatest element is infinity even for zero.
+  // This convention does not interpret infinity as an ordinary integer.
   if (is_nan<From1_Policy>(x) || is_nan<From2_Policy>(y)) {
     return assign_special<To_Policy>(to, VC_NAN, ROUND_IGNORE);
   }

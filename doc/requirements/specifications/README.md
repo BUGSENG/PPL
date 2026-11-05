@@ -2596,3 +2596,11 @@ complete-tree cursor in PPL-SPEC-001629.
 | Document | Identifiers |
 | --- | --- |
 | [Numerical helpers](cpp/numerical-helpers.sdoc) | PPL-SPEC-001630 through PPL-SPEC-001638; PPL-SPEC-001650 |
+
+## C++ checked divisor special values
+
+[C++ checked divisor special values](cpp/checked-divisor-specials.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001660 | Extended greatest common divisor and least common multiple |
