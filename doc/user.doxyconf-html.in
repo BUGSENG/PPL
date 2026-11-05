@@ -273,7 +273,12 @@ SEARCH_INCLUDES        = YES
 INCLUDE_PATH           =
 INCLUDE_FILE_PATTERNS  =
 PREDEFINED             =
-EXPAND_AS_DEFINED      = PPL_OUTPUT_DECLARATIONS
+EXPAND_AS_DEFINED      = PPL_OUTPUT_DECLARATIONS \
+                         PPL_U \
+                         PPL_DECLARE_FUNC1_A \
+                         PPL_DECLARE_FUNC1_B \
+                         PPL_DECLARE_FUNC2 \
+                         PPL_DECLARE_FUNC4
 SKIP_FUNCTION_MACROS   = YES
 #---------------------------------------------------------------------------
 # Configuration options related to external references

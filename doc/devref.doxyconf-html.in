@@ -289,7 +289,12 @@ INCLUDE_FILE_PATTERNS  =
 PREDEFINED             = PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS \
                          "PPL_OUTPUT_DECLARATIONS:=void ascii_dump() const; void ascii_dump(std::ostream& s) const; void print() const;"
 EXPAND_AS_DEFINED      = PPL_OUTPUT_DECLARATIONS \
-                         PPL_USE_SPARSE_MATRIX
+                         PPL_USE_SPARSE_MATRIX \
+                         PPL_U \
+                         PPL_DECLARE_FUNC1_A \
+                         PPL_DECLARE_FUNC1_B \
+                         PPL_DECLARE_FUNC2 \
+                         PPL_DECLARE_FUNC4
 SKIP_FUNCTION_MACROS   = YES
 #---------------------------------------------------------------------------
 # Configuration options related to external references
