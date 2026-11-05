@@ -453,13 +453,21 @@ PPL::Polyhedron::expand_space_dimension(Variable var, dimension_type m) {
       continue;
     }
 
+    // A newly embedded coordinate has zero coefficient in the original row.
+    if (m == 1) {
+      Constraint new_c = c;
+      new_c.swap_space_dimensions(var, Variable(old_dim));
+      new_constraints.insert(new_c, Recycle_Input());
+      continue;
+    }
+
     Constraint c_template = c;
     c_template.expr.set_coefficient(var, Coefficient_zero());
 
     // Each relevant constraint results in `m' new constraints.
     for (dimension_type dst_d = old_dim; dst_d < (old_dim+m); ++dst_d) {
       Constraint new_c = c_template;
-      (void) add_mul_assign(new_c.expr, coeff, Variable(dst_d));
+      new_c.expr.set_coefficient(Variable(dst_d), coeff);
       new_c.sign_normalize();
       PPL_ASSERT(new_c.OK());
       new_constraints.insert(new_c, Recycle_Input());

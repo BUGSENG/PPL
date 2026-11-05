@@ -59,12 +59,6 @@ need an identified benefit and compatible contracts.
   "From the zonotope construction to the Minkowski addition of convex
   polytopes", *J. Symbolic Comput.*, 38(4):1261--1272, 2004.
 
-## Performance investigations
-
-- Profile `Polyhedron::expand_space_dimension()` with many replicas and
-  relevant constraints before choosing an optimization. Coordinate folding
-  already reuses the original generator system and batches multiple images.
-
 ## Shared mechanisms and build support
 
 - Assess a generic implementation of widening with tokens while preserving
