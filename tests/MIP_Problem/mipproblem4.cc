@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "coefficient_test.hh"
 #include <memory>
 #include <climits>
 #include <sstream>
@@ -725,13 +726,14 @@ bool dependent_check(const MIP_Problem& mip, const Dependent_MIP_Model& m,
   if (!point.OK() || !point.is_point()
       || point.space_dimension() != m.dimension || point.divisor() <= 0)
     return false;
-  const Coefficient& divisor = point.divisor();
+  const auto& divisor = MIP_Coefficient_Test::integer(point.divisor());
   for (auto i = mip.constraints_begin(); i != mip.constraints_end(); ++i) {
     const Constraint& c = *i;
-    Coefficient value = c.inhomogeneous_term()*divisor;
+    mpz_class value
+      = MIP_Coefficient_Test::integer(c.inhomogeneous_term())*divisor;
     for (dimension_type j = 0; j != c.space_dimension(); ++j)
-      add_mul_assign(value, c.coefficient(Variable(j)),
-                     point.coefficient(Variable(j)));
+      value += MIP_Coefficient_Test::integer(c.coefficient(Variable(j)))
+        *MIP_Coefficient_Test::integer(point.coefficient(Variable(j)));
     if (c.is_equality() ? value != 0 : value < 0) return false;
   }
   Variables_Set expected_integer_dimensions;
@@ -742,19 +744,23 @@ bool dependent_check(const MIP_Problem& mip, const Dependent_MIP_Model& m,
   const auto& integer_dimensions = mip.integer_space_dimensions();
   if (integer_dimensions != expected_integer_dimensions) return false;
   for (const auto dimension : integer_dimensions) {
-    if (point.coefficient(Variable(dimension)) % divisor != 0) return false;
+    if (MIP_Coefficient_Test::integer(point.coefficient(Variable(dimension)))
+          % divisor != 0) return false;
   }
   const int expected = dependent_expected_twice(m, o, mode);
-  Coefficient literal = 0;
+  mpz_class literal = 0;
   const int coefficients[] = {o.x, o.y, o.z, o.w};
   for (unsigned i = 0; i != 4; ++i) {
-    const Coefficient coordinate = m.sign[i]
-      *(point.coefficient(Variable(m.index[i]))-m.shift[i]*divisor);
-    add_mul_assign(literal, Coefficient(coefficients[i]), coordinate);
+    const mpz_class coordinate = m.sign[i]
+      *(MIP_Coefficient_Test::integer(point.coefficient(Variable(m.index[i])))
+        -m.shift[i]*divisor);
+    literal += coefficients[i]*coordinate;
   }
-  add_mul_assign(literal, Coefficient(o.constant), divisor);
-  const bool ok = denominator > 0 && 2*numerator == expected*denominator
-    && literal*denominator == numerator*divisor;
+  literal += o.constant*divisor;
+  const auto& exact_n = MIP_Coefficient_Test::integer(numerator);
+  const auto& exact_d = MIP_Coefficient_Test::integer(denominator);
+  const bool ok = exact_d > 0 && 2*exact_n == expected*exact_d
+    && literal*exact_d == exact_n*divisor;
   if (!ok) {
     using namespace Parma_Polyhedra_Library::IO_Operators;
     nout << "Dependent equalities: objective=" << mip.objective_function()
@@ -1117,7 +1123,9 @@ frontier_value(const MIP_Problem& problem, Coefficient_traits::const_reference n
                Coefficient_traits::const_reference d) {
   Coefficient actual_n, actual_d;
   problem.optimal_value(actual_n, actual_d);
-  return actual_d > 0 && d*actual_n == n*actual_d;
+  return actual_d > 0
+    && MIP_Coefficient_Test::integer(d)*MIP_Coefficient_Test::integer(actual_n)
+       == MIP_Coefficient_Test::integer(n)*MIP_Coefficient_Test::integer(actual_d);
 }
 
 bool

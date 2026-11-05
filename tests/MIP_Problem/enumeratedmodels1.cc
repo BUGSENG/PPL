@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "coefficient_test.hh"
 
 #include <algorithm>
 #include <array>
@@ -287,16 +288,20 @@ check_result(MIP_Problem& problem, Model model, const Weights& weights,
   }
   Coefficient numerator, denominator;
   problem.optimal_value(numerator, denominator);
-  if (denominator <= 0 || numerator * expected.value.get_den() !=
-                            denominator * expected.value.get_num()) {
+  if (denominator <= 0
+      || MIP_Coefficient_Test::integer(numerator) * expected.value.get_den()
+           != MIP_Coefficient_Test::integer(denominator)
+              * expected.value.get_num()) {
     return false;
   }
   Coefficient evaluated_numerator, evaluated_denominator;
   problem.evaluate_objective_function(answer, evaluated_numerator,
                                       evaluated_denominator);
   return evaluated_denominator > 0 &&
-         evaluated_numerator * expected.value.get_den() ==
-           evaluated_denominator * expected.value.get_num();
+         MIP_Coefficient_Test::integer(evaluated_numerator)
+           * expected.value.get_den()
+         == MIP_Coefficient_Test::integer(evaluated_denominator)
+            * expected.value.get_num();
 }
 
 bool
