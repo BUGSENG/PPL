@@ -1746,9 +1746,106 @@ bool sparse_reflected_tetrahedron_preserves_cached_objective_changes() { return 
 bool rational_reflections_keep_auxiliary_equalities_and_extrema() { return affine_simplex_pricing_matrix(6); }
 bool sparse_rational_reflections_keep_all_pricing_extrema() { return affine_simplex_pricing_matrix(7); }
 
+#ifdef PPL_GMP_INTEGERS
+bool
+large_basis_value(const MIP_Problem& problem, const mpq_class& expected) {
+  if (problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()) {
+    return false;
+  }
+  Coefficient numerator, denominator;
+  problem.optimal_value(numerator, denominator);
+  mpq_class actual(numerator, denominator);
+  actual.canonicalize();
+  if (actual != expected) {
+    nout << "expected " << expected << ", obtained " << actual << '\n';
+    return false;
+  }
+  return true;
+}
+
+#endif
+
+/*! \brief Checks pricing with multiprecision rational vertices.
+
+    For \f$a,b,c > 1\f$, the box has coordinate maxima
+    \f$1/a,1/b,1/c\f$. An integral coordinate must be zero; imposing
+    \f$ax=1\f$ after requiring
+    integral x therefore makes the region empty.
+
+    @verifies PPL-SPEC-001475
+    @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480
+    @verifies PPL-SPEC-001481 */
+bool
+large_basis_pricing_preserves_public_queries() {
+#ifdef PPL_GMP_INTEGERS
+  const Variable x(0), y(1), z(2);
+  for (unsigned bits : {1024U, 1100U, 4096U}) {
+    const mpz_class a = (mpz_class(1) << bits) + 1;
+    const mpz_class b = a + 2;
+    const mpz_class c = a + 4;
+    mpq_class upper = mpq_class(1, a) + mpq_class(1, b) + mpq_class(1, c);
+    upper.canonicalize();
+    for (const auto pricing : {MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+                              MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+                              MIP_Problem::PRICING_TEXTBOOK}) {
+      MIP_Problem problem(3);
+      problem.set_control_parameter(pricing);
+      problem.add_constraint(x >= 0);
+      problem.add_constraint(y >= 0);
+      problem.add_constraint(z >= 0);
+      problem.add_constraint(a * x <= 1);
+      problem.add_constraint(b * y <= 1);
+      problem.add_constraint(c * z <= 1);
+      problem.set_objective_function(x + y + z);
+      if (!large_basis_value(problem, upper)) {
+        return false;
+      }
+      const Generator& vertex = problem.optimizing_point();
+      if (a * vertex.coefficient(x) != vertex.divisor()
+          || b * vertex.coefficient(y) != vertex.divisor()
+          || c * vertex.coefficient(z) != vertex.divisor()) {
+        return false;
+      }
+      std::ostringstream output;
+      problem.ascii_dump(output);
+      MIP_Problem reloaded;
+      std::istringstream input(output.str());
+      if (!reloaded.ascii_load(input) || !large_basis_value(reloaded, upper)) {
+        return false;
+      }
+      problem.set_optimization_mode(MINIMIZATION);
+      if (!large_basis_value(problem, mpq_class(0))) {
+        return false;
+      }
+      problem.set_optimization_mode(MAXIMIZATION);
+      problem.add_to_integer_space_dimensions(Variables_Set(x));
+      mpq_class mixed_upper = mpq_class(1, b) + mpq_class(1, c);
+      mixed_upper.canonicalize();
+      if (!large_basis_value(problem, mixed_upper)
+          || problem.optimizing_point().coefficient(x) != 0) {
+        return false;
+      }
+      problem.add_to_integer_space_dimensions(Variables_Set(y, z));
+      if (!large_basis_value(problem, mpq_class(0))) {
+        return false;
+      }
+      problem.add_constraint(a * x == 1);
+      if (problem.is_satisfiable()
+          || problem.solve() != UNFEASIBLE_MIP_PROBLEM || !problem.OK()) {
+        return false;
+      }
+    }
+  }
+#endif
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(large_basis_pricing_preserves_public_queries);
   DO_TEST(zero_dimensional_satisfiability_then_mode_change);
   DO_TEST(embedded_free_dimension_extends_cached_optimizing_point);
   DO_TEST(copy_pending_continuous);
