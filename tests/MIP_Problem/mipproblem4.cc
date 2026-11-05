@@ -1880,10 +1880,133 @@ large_basis_pricing_preserves_public_queries() {
   return true;
 }
 
+/*! \brief Checks reference products beyond a bounded coefficient range.
+
+    The constant optimum is \f$16\f$. Comparing it with \f$0/16\f$
+    requires the exact product \f$16 \cdot 16 = 256\f$ in the oracle.
+    @verifies PPL-SPEC-001479 */
+bool
+exact_reference_products_keep_large_cross_products() {
+  const Coefficient sixteen(16);
+  const mpz_class square = MIP_Coefficient_Test::integer(sixteen)
+                          *MIP_Coefficient_Test::integer(sixteen);
+  if (square != 256 || square == 0) {
+    return false;
+  }
+  MIP_Problem problem;
+  problem.set_objective_function(Linear_Expression(16));
+  if (problem.solve() != OPTIMIZED_MIP_PROBLEM
+      || !frontier_value(problem, sixteen, Coefficient(1))
+      || frontier_value(problem, Coefficient(0), sixteen)) {
+    return false;
+  }
+  problem.set_objective_function(Linear_Expression(-16));
+  return problem.solve() == OPTIMIZED_MIP_PROBLEM
+    && frontier_value(problem, Coefficient(-16), Coefficient(1))
+    && !frontier_value(problem, Coefficient(0), sixteen);
+}
+
+/*! \brief Checks the affine image of a literal three-vertex triangle.
+
+    The region \f$x,y \ge 0,\ x+y \le 1,\ a=x-y\f$ has vertices
+    \f$(0,0,0), (1,0,1), (0,1,-1)\f$. Linear extrema occur there.
+    Integral \f$x,y\f$ preserve these extrema; \f$2x=1\f$ is then infeasible.
+    @verifies PPL-SPEC-001475
+    @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
+bool
+small_affine_simplex_has_literal_vertex_optima() {
+  const Variable x(0), y(1), a(2);
+  const std::array<Variable, 3> axes{{x,y,a}};
+  const std::array<std::array<int, 3>, 3> vertices{{
+    {{0,0,0}}, {{1,0,1}}, {{0,1,-1}}
+  }};
+  const std::array<std::array<int, 3>, 3> costs{{
+    {{1,1,0}}, {{0,0,1}}, {{-1,1,0}}
+  }};
+  for (const auto pricing : {MIP_Problem::PRICING_TEXTBOOK,
+                             MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+                             MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT}) {
+    for (const bool pending : {false, true}) {
+      MIP_Problem problem(3);
+      problem.set_control_parameter(pricing);
+      problem.add_constraint(x >= 0);
+      problem.add_constraint(y >= 0);
+      problem.add_constraint(x+y <= 1);
+      if (pending) {
+        problem.set_objective_function(x+y);
+        if (problem.solve() != OPTIMIZED_MIP_PROBLEM
+            || !frontier_value(problem, Coefficient(1), Coefficient(1))) {
+          return false;
+        }
+        problem.add_constraint(a+y == x);
+        problem.add_constraint(a == x-y);
+      }
+      else {
+        problem.add_constraint(a == x-y);
+        problem.add_constraint(a+y == x);
+      }
+      for (const auto& cost : costs) {
+        Linear_Expression objective;
+        for (unsigned i = 0; i != 3; ++i) {
+          objective += cost[i]*axes[i];
+        }
+        problem.set_objective_function(objective);
+        for (const auto mode : {MINIMIZATION, MAXIMIZATION}) {
+          int expected = 0;
+          bool first = true;
+          for (const auto& vertex : vertices) {
+            int value = 0;
+            for (unsigned i = 0; i != 3; ++i) {
+              value += cost[i]*vertex[i];
+            }
+            if (first || (mode == MINIMIZATION ? value < expected
+                                               : value > expected)) {
+              expected = value;
+            }
+            first = false;
+          }
+          problem.set_optimization_mode(mode);
+          if (problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()
+              || !frontier_value(problem, Coefficient(expected), Coefficient(1))) {
+            return false;
+          }
+          const auto& point = problem.optimizing_point();
+          const auto& d = MIP_Coefficient_Test::integer(point.divisor());
+          const auto& px = MIP_Coefficient_Test::integer(point.coefficient(x));
+          const auto& py = MIP_Coefficient_Test::integer(point.coefficient(y));
+          if (!point.is_point() || d <= 0 || px < 0 || py < 0 || px+py > d
+              || MIP_Coefficient_Test::integer(point.coefficient(a)) != px-py) {
+            return false;
+          }
+        }
+      }
+      problem.add_to_integer_space_dimensions(Variables_Set(x,y));
+      problem.set_objective_function(a);
+      for (const auto mode : {MINIMIZATION, MAXIMIZATION}) {
+        problem.set_optimization_mode(mode);
+        const int expected = mode == MINIMIZATION ? -1 : 1;
+        if (problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()
+            || !frontier_value(problem, Coefficient(expected), Coefficient(1))) {
+          return false;
+        }
+      }
+      problem.add_constraint(2*x == 1);
+      if (problem.is_satisfiable() || problem.solve() != UNFEASIBLE_MIP_PROBLEM
+          || !problem.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
 
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(exact_reference_products_keep_large_cross_products);
+  DO_TEST(small_affine_simplex_has_literal_vertex_optima);
   DO_TEST(large_basis_pricing_preserves_public_queries);
   DO_TEST(zero_dimensional_satisfiability_then_mode_change);
   DO_TEST(embedded_free_dimension_extends_cached_optimizing_point);

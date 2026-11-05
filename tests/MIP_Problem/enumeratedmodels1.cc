@@ -814,9 +814,59 @@ axis_cuts_preserve_mixed_integer_pricing_answers() {
   return bounded_plane_pricing_matrix(9);
 }
 
+/*! \brief Checks profile admission without relying on solver arithmetic.
+
+    Wrong results remain failures, exact successes remain successes, and
+    only a narrower checked profile admits an overflow exception. Native
+    fixtures below their completion width must not invoke their callback.
+*/
+bool
+coefficient_profile_preserves_test_outcomes() {
+  bool called = false;
+  auto wrong = MIP_Coefficient_Test::coefficient_case<1>([&] {
+    called = true;
+    return false;
+  });
+  if (wrong() || !called) return false;
+  auto correct = MIP_Coefficient_Test::coefficient_case<64>([] {
+    return true;
+  });
+  if (!correct()) return false;
+  called = false;
+  auto overflow = MIP_Coefficient_Test::coefficient_case<64>([&]() -> bool {
+    called = true;
+    throw std::overflow_error("coefficient profile control");
+  });
+  bool propagated = false;
+  try {
+    if (!overflow()) return false;
+  }
+  catch (const std::overflow_error&) {
+    propagated = true;
+  }
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS < 64
+  if (called || propagated) return false;
+#elif defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS < 64
+  if (!called || propagated) return false;
+#else
+  if (!called || !propagated) return false;
+#endif
+  auto other = MIP_Coefficient_Test::coefficient_case<1>([]() -> bool {
+    throw std::logic_error("coefficient profile control");
+  });
+  try {
+    other();
+  }
+  catch (const std::logic_error&) {
+    return true;
+  }
+  return false;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(coefficient_profile_preserves_test_outcomes);
 DO_TEST_COEFFICIENT_PROFILE(binary_odd_cycle_cover_optima, 16);
 DO_TEST_COEFFICIENT_PROFILE(binary_set_packing_optima, 16);
 DO_TEST_COEFFICIENT_PROFILE(binary_facility_linking_optima, 16);
