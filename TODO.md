@@ -12,7 +12,8 @@ need an identified benefit and compatible contracts.
   for missing branches, numerical outcomes and solver states, and keep
   infeasibility justifications separate from reachable coverage gaps.
 - Complete target-specific reproduction of outstanding downstream test/link
-  failures and validate upstream fixes in downstream package rebuilds. Record
+  failures and validate upstream fixes in downstream package rebuilds.
+  Include Windows runtime validation of the static MinGW profile. Record
   the target, toolchain, configuration and remaining omissions.
 
 ## Domains and interfaces

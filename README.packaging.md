@@ -186,7 +186,7 @@ ppl-config on the build host.  Cross compilation cannot establish runtime
 floating-point or binding behavior; run those checks on the target or an
 appropriate emulator and record what could not be tested.
 
-## 5. Discovery and the 1.3 transition
+## 5. Discovery and the 2.0 transition
 
 The installed ppl-config executable reports the configured installation:
 
@@ -230,7 +230,7 @@ DESTDIR itself is never recorded in the metadata.  No CMake imported targets
 are supplied.
 
 The development branch declares a core libtool ABI change from 14 to 15
-and a C interface ABI change from 4 to 6.  Do not treat 1.3 as a drop-in
+and a C interface ABI change from 4 to 6.  Do not treat 2.0 as a drop-in
 binary replacement for 1.2.  [NEWS.md](NEWS.md) also describes intentional C API
 constructor, getter and ownership changes and the Java drop\_disjunct return
 type change.  Rebuild reverse dependencies and bindings, check public API
