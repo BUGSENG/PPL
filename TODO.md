@@ -14,11 +14,6 @@ need an identified benefit and compatible contracts.
 - Complete target-specific reproduction of outstanding downstream test/link
   failures and validate upstream fixes in downstream package rebuilds. Record
   the target, toolchain, configuration and remaining omissions.
-- Repair the existing checked-int8 failures in `tests/gridrelationsspec1.cc`,
-  `tests/gridinsertionspec1.cc`, `tests/gridsingleinsertionspec1.cc` and
-  `tests/gridconvergencespec1.cc`. Distinguish out-of-range fixture arithmetic
-  from implementation defects while preserving the independent coset oracles
-  and convergence checks.
 
 ## Domains and interfaces
 

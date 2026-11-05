@@ -94,15 +94,28 @@ demonstrate that ordinary domain operations can produce the rejected state.
 [README.configure.md](../README.configure.md) explains how to measure coverage and distinguish these
 cases from missing tests of supported behavior.
 
-`gridoperationsspec1.cc` keeps its Cartesian and coupled operation matrix
-in checked-int8 builds using smaller rational fixtures and a unimodular
-coordinate shear. This leaves room for deferred conversions and assertion
-dot products while retaining fractional phases, distinct cosets, coprime
-periods and all six construction histories. Other coefficient profiles and
-other suites retain the original fixtures. Since 8-bit wrapping requires
-the coefficient 256, checked-int8 controls check the expected overflow on
-nonempty selected grids and the empty/unselected shortcuts; wider profiles
-retain the residue and range-intersection oracles.
+The Grid relation, insertion, operation and convergence controls select
+smaller rational fixtures for checked-int8. Deferred conversions, assertion
+dot products and widening pivot cross-products all use the configured
+coefficient type. A unimodular coordinate shear retains oblique lines and
+parameters while leaving room for these intermediates. Fractional phases,
+distinct cosets, coprime periods and all six construction histories remain
+in the Cartesian product controls. The insertion controls retain their
+original scalar inputs and a fractional supporting hyperplane; membership
+probes include points on that hyperplane in each profile.
+
+The convergence test scales its complete ascending sequence to horizontal
+periods from 8 down to 1/8 and vertical period 1 in checked-int8. This keeps
+all six strict ascents, cache strategies and token delays. Its lattice
+matrix uses periods through 2, including half-integer phases and nonzero
+shears, to keep widening cross-products representable. Wider profiles use
+the original sequence and lattice periods through 4. The independent
+certificate-rank matrix runs in both profiles.
+
+Since 8-bit wrapping requires the coefficient 256, checked-int8 operation
+controls check the expected overflow on nonempty selected grids and the
+empty/unselected shortcuts. Wider profiles retain the residue and
+range-intersection oracles and the original determinant-7 fixtures.
 
 ## Using a test as an example
 

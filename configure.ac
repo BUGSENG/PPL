@@ -988,7 +988,7 @@ if test x"$have_gmp" = xno
 then
   AC_MSG_ERROR([Cannot find GMP version 6.3.0 or higher.
 GMP is the GNU Multi-Precision library:
-see http://www.swox.com/gmp/ for more information.
+see https://gmplib.org/ for more information.
 When compiling the GMP library, do not forget to enable the C++ interface:
 add --enable-cxx to the configuration options.])
 fi

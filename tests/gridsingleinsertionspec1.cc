@@ -47,10 +47,10 @@ single_generators_follow_independent_coset_calculations() {
         for (unsigned history = 0; history < 6; ++history) {
           for (auto storage : {DENSE, SPARSE}) {
             Grid value =
-              R::value({base, {'P', V::fraction(2, 3), 0}}, coupled, history);
+              R::value({base, {'P', O::fixed_ordinate(), 0}}, coupled, history);
             mpz_class denominator;
             const auto coordinates = R::inverse(
-              input.value, input.kind == 'P' ? V::fraction(2, 3) : O::Q(0),
+              input.value, input.kind == 'P' ? O::fixed_ordinate() : O::Q(0),
               coupled);
             const auto e = R::numerators(coordinates, denominator);
             const Grid_Generator g =
