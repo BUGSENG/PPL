@@ -198,7 +198,9 @@ endif OCAML_NATIVE_PLUGIN
 
 OCAML_STUB_OUTPUTS = libppl_ocaml.a $(ocamlstub_DATA)
 .PHONY: ensure-ocaml-stubs
-ensure-ocaml-stubs:
+# Finish the stamp and its prerequisites in this make before a recursive
+# recovery can rebuild them, so the two makes cannot compile the same objects.
+ensure-ocaml-stubs: ppl_ocaml_stubs.stamp
 	$(AM_V_at)for output in $(OCAML_STUB_OUTPUTS); do \
 	  if test ! -f "$$output"; then rm -f ppl_ocaml_stubs.stamp; break; fi; \
 	done
