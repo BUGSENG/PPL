@@ -7,21 +7,32 @@ need an identified benefit and compatible contracts.
 
 ## Correctness and portability
 
-- Review the consistency of `*affine*image()` specifications across domains,
-  retaining intentional differences in precision and supported arithmetic.
-- Review the checked-number policies used by interfaced interval domains;
-  extend their tests and document the supported configurations.
-- Document the guarantees and remaining restrictions of `--enable-thread-safe`,
-  and extend concurrency tests where coverage is missing.
-- Review numerical profiles on systems without the IEEE inexact flag and
-  document or test the remaining restrictions.
-- Audit multistep numerical updates for source/destination aliasing. Preserve
-  every source's entry value when an earlier update could overwrite a later
-  input, and add regression tests for the affected operations.
-- Measure coverage of reachable `MIP_Problem` behavior and add tests for
-  uncovered branches, numerical outcomes and solver states.
-- Reproduce reported downstream test/link failures on the affected targets
-  and validate upstream packaging fixes in downstream rebuilds.
+- Compare the existing affine image and preimage contracts across domains
+  for consistent relations, argument conditions and source entry-value
+  semantics. Document intentional differences in precision and supported
+  arithmetic, and correct unintended inconsistencies.
+- Complete the supported configuration matrix for interfaced interval domains,
+  identifying boundary types, checked-number policies and exported bindings.
+  Add tests for missing supported combinations and document arithmetic
+  restrictions.
+- Consolidate the user-facing guarantees and remaining restrictions of
+  `--enable-thread-safe`. Map those guarantees to existing concurrency tests
+  and add tests for uncovered supported behavior.
+- Complete configuration coverage for numerical backends without IEEE
+  inexact-flag observation. Identify which tests exercise unavailable-status
+  paths, add missing profile tests and document result-relation restrictions.
+  Distinguish unavailable observation from unavailable FPU control.
+- Define and complete a checklist for the remaining multistep numerical
+  source/destination aliasing audit, building on existing borrowed-input
+  regressions. Check source entry-value semantics for each supported aliasing
+  case and add regression tests for newly identified gaps.
+- Maintain a current per-configuration list of uncovered reachable
+  `MIP_Problem` behavior using branch and MC/DC coverage results. Add tests
+  for missing branches, numerical outcomes and solver states, and keep
+  infeasibility justifications separate from reachable coverage gaps.
+- Complete target-specific reproduction of outstanding downstream test/link
+  failures and validate upstream fixes in downstream package rebuilds. Record
+  the target, toolchain, configuration and remaining omissions.
 
 ## Domains and interfaces
 
