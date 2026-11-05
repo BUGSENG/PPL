@@ -573,9 +573,99 @@ cast_refusal_and_output_aliasing() {
   }
 }
 
+
+// The integer oracle owns the whole integer subtree, including its overflow
+// and language semantics. No native bounded-coefficient arithmetic is used.
+class Integer_Tree_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
+public:
+  const Concrete_Expression<C_Expr>* expected = nullptr;
+  int answer = 0;
+  bool available = true;
+  mutable unsigned integer_queries = 0;
+  mutable unsigned other_queries = 0;
+
+  bool get_integer_expr_value(const Concrete_Expression<C_Expr>& expression,
+                              FP_Interval& result) const override {
+    ++integer_queries;
+    if (!available || &expression != expected) return false;
+    result = FP_Interval(answer);
+    return true;
+  }
+  bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>&,
+                             FP_Interval&) const override {
+    ++other_queries;
+    return false;
+  }
+  bool get_interval(dimension_type, FP_Interval&) const override {
+    ++other_queries;
+    return false;
+  }
+  bool get_associated_dimensions(const Approximable_Reference<C_Expr>&,
+                                 std::set<dimension_type>&) const override {
+    ++other_queries;
+    return false;
+  }
+};
+
+/*! @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000998 */
+bool
+integer_operator_trees_are_delegated_as_whole_cast_operands() {
+  using Op = Binary_Operator<C_Expr>;
+  const std::array<Concrete_Expression_BOP, 6> operations = {{
+    Op::REM, Op::BAND, Op::BOR, Op::BXOR, Op::LSHIFT, Op::RSHIFT
+  }};
+  const std::array<int, 6> answers = {{1, 0, 43, 43, 320, 5}};
+  const Integer_Constant<C_Expr> left(integer_type(), Integer_Interval(40));
+  const Integer_Constant<C_Expr> right(integer_type(), Integer_Interval(3));
+  for (unsigned i = 0; i != operations.size(); ++i) {
+    const Op expression(integer_type(), operations[i], &left, &right);
+    for (const auto format : formats) {
+      const Cast_Operator<C_Expr> cast(floating_type(format), &expression);
+      Integer_Tree_Oracle oracle;
+      oracle.expected = &expression;
+      oracle.answer = answers[i];
+      Form result;
+      oracle.available = false;
+      if (linearize(cast, oracle, Store(), result)
+          || oracle.integer_queries != 1 || oracle.other_queries != 0) {
+        return false;
+      }
+      oracle.available = true;
+      if (!linearize(cast, oracle, Store(), result)
+          || result != Form(FP_Interval(answers[i]))
+          || oracle.integer_queries != 2 || oracle.other_queries != 0) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000993 */
+bool
+unsupported_floating_binary_operators_refuse_without_queries() {
+  using Op = Binary_Operator<C_Expr>;
+  const Floating_Point_Constant<C_Expr> left("40", sizeof("40")), right("3", sizeof("3"));
+  const auto type = floating_type(ANALYZED_FP_FORMAT);
+  for (const Concrete_Expression_BOP operation :
+       {Op::REM, Op::BAND, Op::BOR, Op::BXOR, Op::LSHIFT, Op::RSHIFT}) {
+    const Op expression(type, operation, &left, &right);
+    Integer_Tree_Oracle oracle;
+    Form result;
+    if (linearize(expression, oracle, Store(), result)
+        || oracle.integer_queries != 0 || oracle.other_queries != 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(integer_operator_trees_are_delegated_as_whole_cast_operands);
+  DO_TEST(unsupported_floating_binary_operators_refuse_without_queries);
   DO_TEST(native_cast_membership_matches_rational_lattices);
   DO_TEST(constant_cast_certificates_handle_endpoints_and_dimensions);
   DO_TEST(integer_casts_enclose_independent_destination_neighbors);

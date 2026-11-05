@@ -963,7 +963,9 @@ linearize(const Concrete_Expression<Target>& expr,
     case Binary_Operator<Target>::BXOR:
     case Binary_Operator<Target>::LSHIFT:
     case Binary_Operator<Target>::RSHIFT:
-      // FIXME: can we do better?
+      // Integer remainder, bitwise and shift expressions are evaluated by
+      // the integer oracle when enclosed by a floating cast. They are not
+      // floating-result operations supported by this dispatcher.
       return false;
     default:
       PPL_UNREACHABLE;
