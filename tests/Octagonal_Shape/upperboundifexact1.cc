@@ -1338,9 +1338,48 @@ join_failed_gap_then_exact_recovery() {
     && C_Polyhedron(bridge) == C_Polyhedron(bridge_cs);
 }
 
+
+/*! @verifies PPL-SPEC-001173 Checks gaps and touching pieces whose
+    distinguishing facets cross packed-word boundaries. */
+bool
+exact_join_checks_high_coordinate_facets_and_cycles() {
+  for (dimension_type dim : {33U, 65U}) {
+    const Variable last(dim - 1), previous(dim - 2);
+    for (bool tied : {false, true}) {
+      TOctagonal_Shape frame(dim, UNIVERSE);
+      for (dimension_type i = 0; i < dim; ++i) {
+        frame.add_constraint(Variable(i) >= 0);
+        frame.add_constraint(Variable(i) <= 4);
+      }
+      if (tied) {
+        frame.add_constraint(previous == last);
+      }
+      TOctagonal_Shape left(frame), right(frame);
+      left.add_constraint(last <= 1);
+      right.add_constraint(last >= 3);
+      const TOctagonal_Shape saved_left(left), saved_right(right);
+      if (left.upper_bound_assign_if_exact(right)
+          || left != saved_left || right != saved_right) {
+        return false;
+      }
+      left = frame;
+      right = frame;
+      left.add_constraint(last <= 2);
+      right.add_constraint(last >= 2);
+      const TOctagonal_Shape saved_touching_right(right);
+      if (!left.upper_bound_assign_if_exact(right) || left != frame
+          || right != saved_touching_right || !left.OK() || !right.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(exact_join_checks_high_coordinate_facets_and_cycles);
   DO_TEST(zero_dimensional_exact_hulls_handle_all_degenerate_pairs);
   DO_TEST(separated_rectangles_reject_exact_hull);
   DO_TEST(touching_rectangles_have_exact_hull);

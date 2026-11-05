@@ -517,20 +517,22 @@ struct Model {
         !encloses(out, {{0, 0, 0}}, 1)) {
       return false;
     }
-    const Constant relative_sample(wide, Rational_Interval(3));
+    const mpq_class relative_value = 3 + pow2(-25);
+    const Constant relative_sample(wide, Rational_Interval(relative_value));
     const Cast relative_cast(single, &relative_sample);
     const mpq_class u = pow2(-23);
     if (!linearize(relative_cast, oracle, store, out) ||
-        !contains(out.inhomogeneous_term(), 3 * (1 - u)) ||
-        !contains(out.inhomogeneous_term(), 3 * (1 + u))) {
+        !contains(out.inhomogeneous_term(), relative_value * (1 - u)) ||
+        !contains(out.inhomogeneous_term(), relative_value * (1 + u))) {
       return false;
     }
     const mpq_class tiny = pow2(-149);
-    const Constant absolute_sample(wide, Rational_Interval(tiny));
+    const mpq_class absolute_value = 3 * pow2(-150);
+    const Constant absolute_sample(wide, Rational_Interval(absolute_value));
     const Cast absolute_cast(single, &absolute_sample);
     if (!linearize(absolute_cast, oracle, store, out) ||
-        !contains(out.inhomogeneous_term(), tiny * (1 - u) - tiny) ||
-        !contains(out.inhomogeneous_term(), tiny * (1 + u) + tiny)) {
+        !contains(out.inhomogeneous_term(), absolute_value * (1 - u) - tiny) ||
+        !contains(out.inhomogeneous_term(), absolute_value * (1 + u) + tiny)) {
       return false;
     }
     const auto integer_type = Concrete_Expression_Type::bounded_integer(
@@ -973,7 +975,10 @@ struct Model {
                   return cast_linearize(cast, oracle, store, output);
                 }
               };
-              if (evaluate() || bad.value != literal ||
+              // Closed constant rays and universe are already closed under
+              // the destination rounding; the arithmetic parents need error.
+              const bool error_free_cast = operation == 3;
+              if (evaluate() != error_free_cast || bad.value != literal ||
                   store.at(1) != entry.at(1) || (!alias && store != entry)) {
                 return false;
               }

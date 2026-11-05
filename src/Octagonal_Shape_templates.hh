@@ -1705,6 +1705,15 @@ bool
 Octagonal_Shape<T>::native_affine_forest_certificate(
   Congruence_System* cgs, dimension_type& affine_dim,
   std::vector<Bit_Row>* non_redundant) const {
+  return native_affine_forest_certificate_impl(cgs, affine_dim, non_redundant);
+}
+
+template <typename T>
+template <typename Redundancy>
+bool
+Octagonal_Shape<T>::native_affine_forest_certificate_impl(
+  Congruence_System* cgs, dimension_type& affine_dim,
+  Redundancy* non_redundant) const {
   const dimension_type size = matrix.num_rows();
   // This shortcut handles nonsingular components only. Fixed coordinates
   // and cross-component inequalities retain the general tight-edge analysis.
@@ -1776,7 +1785,7 @@ Octagonal_Shape<T>::native_affine_forest_certificate(
     }
   }
   if (non_redundant != nullptr) {
-    std::vector<Bit_Row> selected(size);
+    Redundancy selected(size);
     for (dimension_type i = 0; i < size; ++i) {
       if ((parent[i] != i) && (leaders[i] < leaders[i ^ 1])) {
         // Both physical bounds are original inverse directions of one
@@ -1949,9 +1958,10 @@ Octagonal_Shape<T>::rounded_affine_hull(Congruence_System* cgs) const {
     @satisfies PPL-SPEC-001154
 */
 template <typename T>
+template <typename Redundancy>
 bool
 Octagonal_Shape<T>::rounded_entry_implied(
-  const std::vector<Bit_Row>& retained, const std::vector<mpq_class>& potential,
+  const Redundancy& retained, const std::vector<mpq_class>& potential,
   dimension_type source, dimension_type target,
   const Octagonal_Shape* context) const {
   const dimension_type size = matrix.num_rows();
@@ -2050,9 +2060,10 @@ Octagonal_Shape<T>::rounded_entry_implied(
     @satisfies PPL-SPEC-001154
 */
 template <typename T>
+template <typename Redundancy>
 void
 Octagonal_Shape<T>::compute_rounded_non_redundant_entries(
-  std::vector<Bit_Row>& retained) const {
+  Redundancy& retained) const {
   const dimension_type size = matrix.num_rows();
   retained.resize(size);
   for (dimension_type i = 0; i < size; ++i) {
@@ -4930,9 +4941,10 @@ Octagonal_Shape<T>::strong_reduction_assign() const {
     @satisfies PPL-SPEC-001154
 */
 template <typename T>
+template <typename Redundancy>
 bool
 Octagonal_Shape<T>::native_strict_reduction_certificate(
-  std::vector<Bit_Row>& mask) const {
+  Redundancy& mask) const {
 #if defined(__SIZEOF_INT128__)
   // Extended floating mantissas need a wider common dyadic scale. Other
   // coefficient types retain the ordinary 64-bit hardware path.
@@ -5224,7 +5236,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
   if (complete_bounded) {
     // A single physical triangle pass can both certify exact native strong
     // closure and select its facets, avoiding a second full Floyd closure.
-    std::vector<Bit_Row> canonical_mask(size);
+    Redundancy canonical_mask(size);
     bool canonical = true;
     for (dimension_type i = 0; (i < size) && canonical; ++i) {
       for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
@@ -5362,7 +5374,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
   }
   // Without zero classes the octagon is full-dimensional. Strict triangle
   // and strong-half margins identify exactly its original facet bounds.
-  std::vector<Bit_Row> selected(size);
+  Redundancy selected(size);
   for (dimension_type i = 0; i < size; ++i) {
     for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
       if ((i == j) || is_plus_infinity(matrix_at(i, j))) {
@@ -5413,9 +5425,10 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
     @satisfies PPL-SPEC-001154
 */
 template <typename T>
+template <typename Redundancy>
 void
 Octagonal_Shape<T>
-::non_redundant_matrix_entries(std::vector<Bit_Row>& non_redundant) const {
+::non_redundant_matrix_entries(Redundancy& non_redundant) const {
   // Private method: the caller has to ensure the following.
   PPL_ASSERT(space_dim > 0 && !marked_empty() && marked_strongly_closed());
   PPL_ASSERT(non_redundant.empty());
@@ -5434,7 +5447,7 @@ Octagonal_Shape<T>
     }
     if (!native_affine_certificate()) {
       dimension_type forest_dimension;
-      if (native_affine_forest_certificate(nullptr, forest_dimension,
+      if (native_affine_forest_certificate_impl(nullptr, forest_dimension,
                                            &non_redundant)) {
         return;
       }
@@ -5811,8 +5824,7 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
   const bool bool_result = !target.is_empty();
 
   // Compute redundancy information for x and ...
-  // TODO: provide a nicer data structure for redundancy.
-  std::vector<Bit_Row> x_non_redundant;
+  Implementation::Octagonal_Shapes::Packed_Redundancy x_non_redundant;
   x.non_redundant_matrix_entries(x_non_redundant);
   // ... count the non-redundant constraints.
   dimension_type x_num_non_redundant = 0;
@@ -5946,7 +5958,7 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
     if (i != x_leaders[i]) {
       continue;
     }
-    const Bit_Row& x_non_redundant_i = x_non_redundant[i];
+    const auto x_non_redundant_i = x_non_redundant[i];
     const dimension_type row_size = OR_Matrix<N>::row_size(i);
     const dimension_type ci = coherent_index(i);
     // With singleton classes, lower-variable entries are later coherent
@@ -10486,10 +10498,9 @@ Octagonal_Shape<T>::upper_bound_assign_if_exact(const Octagonal_Shape& y) {
   ub.upper_bound_assign(y);
 
   // Compute redundancy information for x and y.
-  // TODO: provide a nicer data structure for redundancy.
-  std::vector<Bit_Row> x_non_red;
+  Implementation::Octagonal_Shapes::Packed_Redundancy x_non_red;
   x.non_redundant_matrix_entries(x_non_red);
-  std::vector<Bit_Row> y_non_red;
+  Implementation::Octagonal_Shapes::Packed_Redundancy y_non_red;
   y.non_redundant_matrix_entries(y_non_red);
 
   PPL_DIRTY_TEMP(N, lhs);
@@ -10506,7 +10517,7 @@ Octagonal_Shape<T>::upper_bound_assign_if_exact(const Octagonal_Shape& y) {
   const row_iterator ub_m_begin = ub.matrix.row_begin();
 
   for (dimension_type i = n_rows; i-- > 0; ) {
-    const Bit_Row& x_non_red_i = x_non_red[i];
+    const auto x_non_red_i = x_non_red[i];
     using namespace Implementation::Octagonal_Shapes;
     const dimension_type ci = coherent_index(i);
     const dimension_type row_size_i = OR_Matrix<N>::row_size(i);
@@ -10530,7 +10541,7 @@ Octagonal_Shape<T>::upper_bound_assign_if_exact(const Octagonal_Shape& y) {
       row_reference ub_cj = *(ub_m_begin + cj);
       const N& ub_cj_j = ub_cj[j];
       for (dimension_type k = 0; k < n_rows; ++k) {
-        const Bit_Row& y_non_red_k = y_non_red[k];
+        const auto y_non_red_k = y_non_red[k];
         const dimension_type ck = coherent_index(k);
         const dimension_type row_size_k = OR_Matrix<N>::row_size(k);
         row_reference x_k = *(x_m_begin + k);
@@ -10733,12 +10744,11 @@ Octagonal_Shape<T>
   ub.upper_bound_assign(ty);
 
   // Compute redundancy information for tx and ty.
-  // TODO: provide a nicer data structure for redundancy.
   // NOTE: there is no need to identify all redundancies, since this is
   // an optimization; hence we reuse the strong-reduction helper methods.
-  std::vector<Bit_Row> tx_non_red;
+  Implementation::Octagonal_Shapes::Packed_Redundancy tx_non_red;
   tx.non_redundant_matrix_entries(tx_non_red);
-  std::vector<Bit_Row> ty_non_red;
+  Implementation::Octagonal_Shapes::Packed_Redundancy ty_non_red;
   ty.non_redundant_matrix_entries(ty_non_red);
 
   PPL_DIRTY_TEMP(N, lhs_i_j);
@@ -10761,7 +10771,7 @@ Octagonal_Shape<T>
   const row_iterator ub_m_begin = ub.matrix.row_begin();
 
   for (dimension_type i = n_rows; i-- > 0; ) {
-    const Bit_Row& tx_non_red_i = tx_non_red[i];
+    const auto tx_non_red_i = tx_non_red[i];
     using namespace Implementation::Octagonal_Shapes;
     const dimension_type ci = coherent_index(i);
     const dimension_type row_size_i = OR_Matrix<N>::row_size(i);
@@ -10786,7 +10796,7 @@ Octagonal_Shape<T>
       row_reference ub_cj = *(ub_m_begin + cj);
       const N& ub_cj_j = ub_cj[j];
       for (dimension_type k = 0; k < n_rows; ++k) {
-        const Bit_Row& ty_non_red_k = ty_non_red[k];
+        const auto ty_non_red_k = ty_non_red[k];
         const dimension_type ck = coherent_index(k);
         const dimension_type row_size_k = OR_Matrix<N>::row_size(k);
         row_reference tx_k = *(tx_m_begin + k);

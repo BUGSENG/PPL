@@ -394,7 +394,8 @@ Polyhedron::generalized_refine_with_linear_form_inequality(
   // and disequality has no single supported convex refinement.
   switch (relsym) {
   case EQUAL:
-    // TODO: see if we can handle this case more efficiently.
+    // Recompute the intervalization box after the first refinement;
+    // reusing its entry bounds can weaken the reverse filter.
     refine_with_linear_form_inequality(left, right, false);
     refine_with_linear_form_inequality(right, left, false);
     break;
