@@ -5,13 +5,6 @@ requirements and tests before starting work. Performance changes need a
 concrete workload and comparative measurements; shared-mechanism proposals
 need an identified benefit and compatible contracts.
 
-## Correctness and portability
-
-- Maintain a current per-configuration list of uncovered reachable
-  `MIP_Problem` behavior using branch and MC/DC coverage results. Add tests
-  for missing branches, numerical outcomes and solver states, and keep
-  infeasibility justifications separate from reachable coverage gaps.
-
 ## Domains and interfaces
 
 - Add the domain of bounded integers.
