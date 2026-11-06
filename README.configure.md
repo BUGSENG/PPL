@@ -736,6 +736,20 @@ verify the stored native PipLib references with `--check`. Running these
 tests requires neither PIPS nor PipLib. The fixture provenance records the
 original signed constraints and their conversion to nonnegative unknowns.
 
+For native PIP comparisons, a separate optional development tool is supplied
+under `devtools/pip-benchmarks/`. Build it explicitly using its `build` script
+and existing compatible PPL and GMP builds; optional `--piplib-prefix` and
+`--isl-prefix` arguments enable the corresponding backends. It downloads or
+installs nothing and adds no dependency to the ordinary PPL build. This tool
+is separate from the `ppl_pips --check` verifier enabled by `--with-isl`.
+
+The adapter compares ordinary nonnegative integer lexicographic PIP problems,
+with separate construction, solving, first complete result serialization and
+destruction phases. These timing boundaries differ from the website's
+existing whole-process comparison tables. See
+[devtools/pip-benchmarks/README.md](devtools/pip-benchmarks/README.md) for the
+build command, supported inputs, control checks and measurement protocol.
+
 An optional developer comparison program, `polylib_lcdd`, uses GMP
 PolyLib for the same closed rational polyhedron conversions.  It is
 disabled by default and is not installed.  To build it and run its

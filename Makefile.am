@@ -142,7 +142,7 @@ EXTRA_DIST += devtools/check-numerical-profiles
 
 # Explicit opt-in native PIP comparison tools; no default build dependency.
 EXTRA_DIST += \
-  devtools/pip-benchmarks/README \
+  devtools/pip-benchmarks/README.md \
   devtools/pip-benchmarks/phase_driver.cc \
   devtools/pip-benchmarks/canonical_parser.hh \
   devtools/pip-benchmarks/build \

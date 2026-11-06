@@ -90,6 +90,35 @@ improvements.
   and the budgeted result can depend on minimized-constraint order.
   The operation does not promise an exact integer hull.
 
+- The C++ overload
+  `Polyhedron::contains_integer_point(const Variables_Set&) const`
+  tests whether a polyhedron contains a point integral on the selected
+  coordinates, leaving other coordinates real. It respects excluded NNC
+  boundaries. An empty selection tests nonemptiness; selecting every
+  coordinate gives the existing all-coordinate integer-point query.
+
+### Mixed-integer constraints and exact feasibility
+
+- `MIP_Problem` accepts strict inequalities in construction and insertion
+  when every coordinate with a nonzero coefficient is declared integer.
+  Unused continuous coordinates do not prevent admission. Admitted strict
+  rows are stored in equivalent closed form and can be used for ordinary
+  exact feasibility checking and optimization. Strict rows involving
+  continuous coordinates remain invalid for this class.
+
+- The C++ free function
+  `is_mixed_integer_satisfiable(const Constraint_System&, const Variables_Set&)`
+  tests exact feasibility with selected integer coordinates, including
+  strict inequalities involving continuous coordinates. It preserves the
+  input system and selection, and retains the meaning of excluded
+  boundaries. Integer-supported strict rows are closed exactly; other
+  strict rows share one additional continuous slack coordinate whose
+  positive exact optimum decides feasibility, without a floating-point
+  epsilon. This is a feasibility query, rather than optimization of an
+  arbitrary objective over an open region. Invalid selected indexes raise
+  `std::invalid_argument`; exceeding MIP dimension capacity, including a
+  needed slack coordinate, raises `std::length_error`.
+
 ### Compatibility and migration from PPL 1.2
 
 #### Toolchains and dependencies
@@ -353,6 +382,16 @@ available without that interface where supported.
 - Optional ISL-based checking for `ppl_pips` verifies symbolic reference
   answers and PPL results against the full integer lexicographic minimum,
   including feasibility domains. Enable it with `--with-isl`.
+
+- An explicitly built native PIP comparison adapter compares ordinary
+  nonnegative integer lexicographic PIP problems using PPL and optional
+  PipLib and ISL backends. It records construction, solving, first complete
+  result serialization and destruction separately. Its phase measurements
+  have different boundaries from the website's existing whole-process
+  comparison tables. It adds no ordinary build dependency and installs or
+  downloads nothing. See
+  [devtools/pip-benchmarks/README.md](devtools/pip-benchmarks/README.md)
+  for build, input, validation and timing details.
 
 - Optional GMP PolyLib and standalone Polka comparison programs are
   available for development and conversion comparisons. They are

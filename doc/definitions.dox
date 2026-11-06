@@ -78,6 +78,11 @@ The main features of the library are the following:
 - it is free software: distributed under the terms of the
   GNU Affero General Public License, version 3 only (AGPLv3-only).
 
+The library also provides exact linear and mixed-integer optimization,
+exact feasibility queries with strict inequalities, and polyhedral
+integer-point queries on selected coordinates. See
+Section \ref Mixed_Integer_Optimization_and_Feasibility.
+
 The PPL includes full high-level requirements, low-level requirements and
 software specifications, with traceability to implementation and tests.
 These complement the user manuals and API references by specifying
@@ -440,6 +445,86 @@ descriptors since they are also used in <EM>generic</EM> PPL operations.
   </UL>
 </LI>
 </OL>
+
+
+\section Mixed_Integer_Optimization_and_Feasibility Exact Mixed-Integer Optimization and Feasibility
+
+The class
+\link Parma_Polyhedra_Library::MIP_Problem \c MIP_Problem \endlink
+represents linear and mixed-integer linear optimization problems using exact
+arithmetic. The declared integer subset restricts the selected coordinates
+to integers; all other coordinates range over the reals. The class supports
+feasibility queries and optimization of linear objectives.
+
+\subsection Integer_Supported_Strict_Constraints Strict Constraints over Integer Coordinates
+
+Construction and constraint insertion accept a strict inequality exactly
+when every coordinate with a nonzero coefficient is declared integer.
+Unused continuous coordinates do not prevent admission. Without a declared
+integer subset, only strict constant rows are admitted. Dimension validation
+precedes conversion, and a strict row depending on a continuous coordinate
+raises \c std::invalid_argument.
+
+Admitted strict rows are stored in integer-equivalent closed form. For
+example, \f$3x-128>0\f$ becomes \f$x\ge43\f$ when \f$x\f$ is integer.
+Constraint views and reloadable storage expose the canonical closed rows;
+the input descriptors are preserved. These rows can participate in ordinary
+exact feasibility checking and optimization with \c MIP_Problem.
+
+\subsection Exact_Strict_Mixed_Integer_Feasibility Exact Feasibility with Strict Inequalities
+
+The C++ free function
+\link Parma_Polyhedra_Library::is_mixed_integer_satisfiable \c is_mixed_integer_satisfiable \endlink
+also handles strict inequalities involving continuous coordinates:
+
+\code
+bool is_mixed_integer_satisfiable(const Constraint_System& cs,
+                                 const Variables_Set& integer_dimensions);
+\endcode
+
+It returns true exactly when the constraint system has a point whose selected
+coordinates are integers, with all other coordinates real. Strict boundaries
+retain their membership meaning. The constraint system and integer selection
+are preserved. An empty selection gives ordinary real feasibility; empty
+systems, zero dimensions and constant rows retain their mathematical meaning.
+
+Integer-supported strict rows are first converted to equivalent closed rows.
+For remaining strict rows \f$a_i x+b_i>0\f$, the query introduces one shared
+continuous slack coordinate \f$s\f$, replaces each row by
+\f$a_i x+b_i\ge s\f$, and imposes \f$0\le s\le1\f$.
+The system is feasible exactly when the resulting mixed-integer problem has
+a positive exact maximum for \f$s\f$. An infeasible transformed system or a
+zero maximum gives false. No floating-point epsilon is used. This function
+tests feasibility; it does not optimize an arbitrary user objective over an
+open region.
+
+A selected index outside the constraint system's ambient dimension raises
+\c std::invalid_argument. The ordinary \c MIP_Problem dimension limit
+applies; strict rows involving continuous coordinates require capacity for
+one additional coordinate, and insufficient capacity raises
+\c std::length_error. Integer-supported strict rows do not require this
+extra coordinate. The documented initialization, synchronization, arithmetic
+and resource conditions of \c MIP_Problem also apply.
+
+\subsection Selected_Coordinate_Integer_Point_Queries Integer-Point Queries on Selected Coordinates
+
+The C++ overload
+<CODE>Polyhedron::contains_integer_point(const Variables_Set&) const</CODE>
+tests whether a closed or not necessarily closed polyhedron contains a point
+whose selected coordinates are integers. Other coordinates remain real;
+they are not required to be nonintegral. An empty selection tests
+nonemptiness; selecting every coordinate gives the existing all-coordinate
+integer-point query. Excluded NNC boundary points never count as contained
+points. For example, the singleton \f$x=0,y=1/2\f$ satisfies a selection
+containing only \f$x\f$, but not one containing both coordinates.
+
+The query preserves the represented polyhedron, although logically const
+constraint extraction may normalize its caches. An out-of-dimension selected
+index raises \c std::invalid_argument before querying or normalization. If
+a required mixed-feasibility encoding exceeds the MIP dimension limit,
+\c std::length_error is raised. The operation follows the documented
+initialization, synchronization, arithmetic and resource conditions of
+\link Parma_Polyhedra_Library::Polyhedron \c Polyhedron \endlink.
 
 
 \section Upward_Approximation Upward Approximation
