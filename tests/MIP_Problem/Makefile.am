@@ -134,3 +134,7 @@ integralstrict1_SOURCES = integralstrict1.cc
 
 TESTS += strictfeasibility1
 strictfeasibility1_SOURCES = strictfeasibility1.cc
+
+TESTS += constraintrecovery1
+constraintrecovery1_SOURCES = constraintrecovery1.cc recovery_impl.cc
+EXTRA_DIST += recovery_test.hh

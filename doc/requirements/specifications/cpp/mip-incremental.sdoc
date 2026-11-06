@@ -23,8 +23,17 @@ coordinates, preserve old coordinates and reject ``m > max - dimension`` with
 refer to the modified problem; earlier results may be reused only when still
 valid for it.
 
+If allocation fails during ``add_constraints``, an already appended prefix may
+remain. The surviving problem shall remain valid for subsequent queries under
+the common valid-use conditions. Those queries shall describe exactly the
+retained constraints, objective and integer subset. Cached non-infeasibility
+results invalidated by retained rows shall be recomputed; known infeasibility
+shall remain valid. Input descriptors shall be preserved. Rollback to the
+entry constraint sequence is not required.
+
 The initialization, arithmetic, ownership and exceptional-completion conditions
-in [LINK: PPL-SPEC-001466] shall apply.
+in [LINK: PPL-SPEC-001466] shall apply, with the allocation-failure recovery
+guarantee specified above.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``MIP_Problem`` or the concrete type named below.
@@ -36,13 +45,13 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
    void add_space_dimensions_and_embed(dimension_type m);
 <<<
 RATIONALE: >>>
-Incremental storage reuse must agree with a fresh problem containing exactly the accumulated constraints and coordinates.
+Incremental storage reuse must agree with a fresh problem containing exactly the retained constraints and coordinates. Conjoining constraints can invalidate feasible points and optima, whereas an empty feasible set remains empty after further constraints.
 <<<
 VERIFICATION_CRITERIA: >>>
-Compare incremental and fresh instances after feasible/infeasible changes, growth after optimization, empty systems and invalid/extreme dimensions.
+Compare incremental and fresh instances after feasible/infeasible changes, growth after optimization, empty systems and invalid/extreme dimensions. Inject allocation failures before any append and after retained prefixes from pending, feasible, optimized, unbounded and infeasible states. Check subsequent satisfiability, witnesses, optimization status and exact values, together with input and original-source preservation.
 <<<
 SOURCE: >>>
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/exceptions1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``.
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/exceptions1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``; ``tests/MIP_Problem/constraintrecovery1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -149,7 +158,7 @@ VERIFICATION_CRITERIA: >>>
 Change signs, constants and modes after each solver status; compare optimal witnesses and values against a fresh equivalent problem.
 <<<
 SOURCE: >>>
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``.
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``; ``tests/MIP_Problem/constraintrecovery1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

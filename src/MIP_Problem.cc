@@ -443,7 +443,11 @@ PPL::MIP_Problem::add_constraint(const Constraint& c) {
   PPL_ASSERT(OK());
 }
 
-/*! @satisfies PPL-SPEC-001668 */
+/*! Conjoins admitted rows, preserving a queryable model after allocation failure.
+    A retained prefix invalidates cached non-infeasibility conclusions.
+    @satisfies PPL-SPEC-001472
+    @satisfies PPL-SPEC-001668
+*/
 void
 PPL::MIP_Problem::add_constraints(const Constraint_System& cs) {
   // Append validated nonstrict constraints while preserving any known
@@ -462,11 +466,11 @@ PPL::MIP_Problem::add_constraints(const Constraint_System& cs) {
     PPL_ASSERT(OK());
     return;
   }
-  for (const Constraint& current_constraint : std::as_const(cs)) {
-    add_constraint_helper(current_constraint);
-  }
   if (status != UNSATISFIABLE) {
     status = PARTIALLY_SATISFIABLE;
+  }
+  for (const Constraint& current_constraint : std::as_const(cs)) {
+    add_constraint_helper(current_constraint);
   }
   PPL_ASSERT(OK());
 }
