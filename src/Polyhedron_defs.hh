@@ -687,6 +687,21 @@ public:
   */
   bool contains_integer_point() const;
 
+  /*! Tests existence of a point integral on exactly the selected coordinates.
+      Other coordinates remain real; excluded NNC boundaries are respected.
+      An empty selection asks for nonemptiness; selecting every coordinate
+      has the existing all-coordinate integer-point meaning. Constraint
+      extraction may normalize the receiver's caches.
+
+      \exception std::invalid_argument
+      A selected coordinate is outside the ambient dimension.
+      \exception std::length_error
+      A required mixed-feasibility slack coordinate exceeds its MIP limit.
+      @satisfies PPL-SPEC-001670
+  */
+  bool contains_integer_point(const Variables_Set& integer_dimensions) const;
+
+
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p var is constrained in
     \p *this.

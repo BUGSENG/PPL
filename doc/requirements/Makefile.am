@@ -253,6 +253,7 @@ specifications/cpp/mip-incremental.sdoc \
 specifications/cpp/mip-persistence.sdoc \
 specifications/cpp/mip-solving.sdoc \
 specifications/cpp/mip-values.sdoc \
+specifications/cpp/polyhedron-selected-integer.sdoc \
 specifications/cpp/mip-strict-feasibility.sdoc \
 specifications/cpp/mip-strict-kernels.sdoc \
 specifications/cpp/mip-strict-admission.sdoc \

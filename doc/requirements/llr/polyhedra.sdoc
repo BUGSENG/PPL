@@ -259,3 +259,24 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-HLR-000002
   ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000453
+TITLE: Selected-coordinate polyhedral integer witnesses
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+The C++ polyhedral facility shall test existence of a represented point integral on a caller-selected coordinate subset, leaving other coordinates real. Under the input and arithmetic preconditions, true shall mean that such a point exists. Empty selection shall mean nonemptiness and selecting all coordinates shall retain the all-coordinate integer-point meaning, including excluded NNC boundaries.
+<<<
+RATIONALE: >>>
+Mixed integer states often constrain only selected program coordinates. Requiring every coordinate to be integral would incorrectly reject valid mixed witnesses.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently enumerate rational singleton cases with selected integral coordinates; check open boundaries, empty/universe and zero-dimensional sets, both topologies, cache and pending histories, reload, all/empty selections and invalid indices.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines

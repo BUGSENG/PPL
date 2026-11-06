@@ -4557,3 +4557,17 @@ PPL::Polyhedron::minkowski_sum_assign(const Polyhedron& y) {
   m_swap(result);
   PPL_ASSERT_HEAVY(OK());
 }
+
+/*! @satisfies PPL-SPEC-001670 */
+bool
+PPL::Polyhedron::contains_integer_point(
+    const Variables_Set& integer_dimensions) const {
+  if (integer_dimensions.space_dimension() > space_dim) {
+    throw_dimension_incompatible("contains_integer_point(integer_dimensions)",
+                                 integer_dimensions.space_dimension());
+  }
+  if (integer_dimensions.size() == space_dim) {
+    return contains_integer_point();
+  }
+  return is_mixed_integer_satisfiable(constraints(), integer_dimensions);
+}

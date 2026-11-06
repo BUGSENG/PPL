@@ -32,7 +32,10 @@ need an identified benefit and compatible contracts.
   [paper](https://theory.stanford.edu/~sipma/papers/svmcai06.pdf)), and
   `BecchiZ19`, Section 3.2, "Revisiting Polyhedral Analysis for Hybrid Systems"
   (SAS 2019, [paper](https://www.cs.unipr.it/~zaffanella/Papers/PDF/SAS19.pdf)).
-- Support strict inequalities in MIP problems.
+- Complete general optimization over strict mixed-integer systems, with explicit
+  attained/unattained bound and witness semantics. Closing the feasible set
+  can introduce infeasible integer layers, so closure alone is
+  insufficient for optimizing the original open mixed-integer problem.
 - Complete recursive `Pointset_Powerset` and `Partially_Reduced_Product`
   support beyond the simple-component boundary documented in
   `README.configure.md`: powerset constraint extraction for product reduction,

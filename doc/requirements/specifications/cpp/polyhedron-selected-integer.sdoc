@@ -1,0 +1,74 @@
+[DOCUMENT]
+TITLE: C++ Selected-coordinate integer-point existence
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001670
+TITLE: Selected-coordinate integer-point existence
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``contains_integer_point(integer_dimensions)`` shall return true exactly
+when the entry polyhedron contains a point whose selected coordinates are
+integers. Other coordinates shall remain real, and excluded NNC boundaries
+shall not be introduced. Empty selection shall test nonemptiness; selecting
+all coordinates shall have the existing [LINK: PPL-SPEC-001330] meaning.
+
+A selected index outside the ambient dimension shall raise
+``std::invalid_argument`` before querying or normalizing the receiver.
+The represented value shall be preserved; logically const constraint extraction
+may normalize caches under [LINK: PPL-SPEC-001327]. If a required mixed
+feasibility encoding exceeds the MIP dimension limit, ``std::length_error``
+shall be raised under [LINK: PPL-SPEC-001669].
+
+The initialization, lifetime, synchronization, arithmetic-profile and failure
+conditions of [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. No general rollback after resource or arithmetic exceptions is
+required beyond those common conditions and the explicit guarantees above.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   bool Polyhedron::contains_integer_point(
+       const Variables_Set& integer_dimensions) const;
+<<<
+RATIONALE: >>>
+For :math:`x=0,y=1/2`, selecting only :math:`x` admits the point, while
+requiring both coordinates to be integral does not. The all-coordinate case
+can reuse the established integer-point algorithm; proper subsets use exact
+mixed feasibility with the original boundary conditions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check rational singleton enumeration, strict integer-empty intervals with feasible unselected real coordinates, all/empty masks, empty/universe and zero dimensions, both topologies, pending constraints and generators, reload, source-value preservation and rejected indices.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_public.cc``;
+``tests/Polyhedron/selectedinteger1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000453
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies

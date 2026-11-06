@@ -790,3 +790,6 @@ chvatalcuts1_SOURCES = chvatalcuts1.cc
 
 ORIGINAL_TESTS += hh95extrapolation1
 hh95extrapolation1_SOURCES = hh95extrapolation1.cc
+
+ORIGINAL_TESTS += selectedinteger1
+selectedinteger1_SOURCES = selectedinteger1.cc
