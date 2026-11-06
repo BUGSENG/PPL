@@ -701,7 +701,7 @@ m4_pushdef(`m4_Polyhedron_b_class_represent_replacements',
 
 m4_define(`ppl_@CLASS@_@MEMBYTES@_constpoly_doc',
  `dnl
-m4_pushdef(`m4_a_membytes_replacements', `total, external')
+m4_pushdef(`m4_a_membytes_replacements', `external, total')
 <P><CODE>ppl_@CLASS@_@MEMBYTES@(+Handle, ?Number)</CODE><BR>
 <EM>Unifies \c Number with the size of the @A_MEMBYTES@ memory in
 bytes occupied by the m4_this_ppl_one_object referenced by \c Handle.</EM>

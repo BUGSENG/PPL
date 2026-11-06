@@ -484,6 +484,26 @@ that are included with all instantiations of the Prolog interfaces.
 Here we describe the predicates available for PPL objects
 defining mixed integer (linear) programming problems.
 
+\anchor Prolog_MIP_Strict_Constraints
+A strict inequality is admitted exactly when every coordinate with a
+nonzero coefficient has already been declared integer. Unused continuous
+coordinates do not prevent admission. Admitted strict rows are stored in
+integer-equivalent closed form: for example, \f$3x-128>0\f$ becomes
+\f$x\ge43\f$ when \f$x\f$ is integer. Constraint queries expose these
+stored closed rows. A strict row depending on a continuous coordinate is
+rejected through the interface's invalid-argument exception mechanism.
+
+The constructors taking a dimension and optionally constraints, objective
+and mode initially leave every coordinate real. To use nonconstant strict
+constraints, first create a problem with
+<CODE>ppl_new_MIP_Problem_from_space_dimension/2</CODE>, declare the required
+integer coordinates with <CODE>ppl_MIP_Problem_add_to_integer_space_dimensions/2</CODE>,
+then insert the constraints with <CODE>ppl_MIP_Problem_add_constraint/2</CODE> or
+<CODE>ppl_MIP_Problem_add_constraints/2</CODE>. The input constraint terms are
+preserved. See
+\extref{Integer_Supported_Strict_Constraints, Strict Constraints over Integer Coordinates}
+for the native admission and normalization rules.
+
 <P><CODE>
   ppl_new_MIP_Problem_from_space_dimension(+Dimension_Type, -Handle)
 </CODE><BR>
@@ -504,6 +524,11 @@ defining mixed integer (linear) programming problems.
    objective function <CODE>Lin_Expr</CODE> and optimization mode
    <CODE>Optimization_Mode</CODE>.
    <CODE>Handle</CODE> is unified with the handle for \f$\mathrm{MIP}\f$.</EM>
+
+   No coordinates are declared integer by this constructor, so any strict
+   rows in <CODE>Constraint_System</CODE> must be constant. For nonconstant
+   strict constraints, use the construction and declaration order in
+   \ref Prolog_MIP_Strict_Constraints.
 
 <P><CODE>
   ppl_new_MIP_Problem_from_MIP_Problem(+Handle_1, -Handle_2)
@@ -553,6 +578,9 @@ defining mixed integer (linear) programming problems.
    representing the feasible region for the MIP Problem
    referenced by <CODE>Handle</CODE>.</EM>
 
+   Admitted strict inequalities appear in their stored integer-equivalent
+   closed form.
+
 <P><CODE>
   ppl_MIP_Problem_objective_function(+Handle, ?Lin_Expr)
 </CODE><BR>
@@ -591,6 +619,9 @@ defining mixed integer (linear) programming problems.
    so that the variables in <CODE>Vars_List</CODE> are added to
    the set of integer space dimensions.</EM>
 
+   Declare these dimensions before inserting strict inequalities that depend
+   on them; see \ref Prolog_MIP_Strict_Constraints.
+
 <P><CODE>
   ppl_MIP_Problem_add_constraint(+Handle, +Constraint)
 </CODE><BR>
@@ -598,6 +629,12 @@ defining mixed integer (linear) programming problems.
    <EM>Updates the MIP Problem referenced by <CODE>Handle</CODE>
    so that the feasible region is represented by the original constraint
    system together with the constraint <CODE>Constraint</CODE>.</EM>
+
+   A strict inequality must satisfy the integer-support condition in
+   \ref Prolog_MIP_Strict_Constraints and is stored in equivalent closed form.
+   A strict row depending on a continuous coordinate is rejected through the
+   interface's invalid-argument exception mechanism. The input constraint
+   term is preserved.
 
 <P><CODE>
   ppl_MIP_Problem_add_constraints(+Handle, +Constraint_System)
@@ -607,6 +644,12 @@ defining mixed integer (linear) programming problems.
    so that the feasible region is represented by the original constraint
    system together with all the constraints in
    <CODE>Constraint_System</CODE>.</EM>
+
+   Every strict inequality must satisfy the integer-support condition in
+   \ref Prolog_MIP_Strict_Constraints and is stored in equivalent closed form.
+   A strict row depending on a continuous coordinate is rejected through the
+   interface's invalid-argument exception mechanism. The input constraint
+   terms are preserved.
 
 <P><CODE>
   ppl_MIP_Problem_set_objective_function(+Handle, +Lin_Expr)

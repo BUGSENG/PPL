@@ -990,6 +990,26 @@ PPL_TYPE_DECLARATION(Grid_Generator_System_const_iterator)
 
   The types and functions for MIP problems provide an interface
   towards \extref{Parma_Polyhedra_Library::MIP_Problem, MIP_Problem}.
+
+  \anchor C_MIP_Strict_Constraints
+  A strict inequality is admitted exactly when every coordinate with a
+  nonzero coefficient has already been declared integer. Unused continuous
+  coordinates do not prevent admission. Admitted strict rows are stored in
+  integer-equivalent closed form: for example, \f$3x-128>0\f$ becomes
+  \f$x\ge43\f$ when \f$x\f$ is integer. Constraint queries expose these
+  stored closed rows. A strict row depending on a continuous coordinate is
+  rejected as an invalid argument.
+
+  The constructors taking a dimension and optionally constraints, objective
+  and mode initially leave every coordinate real. To use nonconstant strict
+  constraints, first create a problem with
+  \c ppl_new_MIP_Problem_from_space_dimension, declare the required integer
+  coordinates with \c ppl_MIP_Problem_add_to_integer_space_dimensions, then
+  insert the constraints with \c ppl_MIP_Problem_add_constraint or
+  \c ppl_MIP_Problem_add_constraints. The copied input constraints are
+  preserved. See
+  \extref{Integer_Supported_Strict_Constraints, Strict Constraints over Integer Coordinates}
+  for the native admission and normalization rules.
 */
 PPL_TYPE_DECLARATION(MIP_Problem)
 
@@ -3018,6 +3038,10 @@ ppl_new_MIP_Problem_from_space_dimension PPL_PROTO((ppl_MIP_Problem_t* pmip,
   Builds a MIP problem of space dimension \p d having feasible region \p cs,
   objective function \p le and optimization mode \p m; writes a handle to
   it at address \p pmip.
+
+  No coordinates are declared integer by this constructor, so any strict
+  rows in \p cs must be constant. For nonconstant strict constraints, use
+  the construction and declaration order in \ref C_MIP_Strict_Constraints.
   @satisfies PPL-SPEC-001539
 */
 int
@@ -3096,6 +3120,9 @@ ppl_MIP_Problem_number_of_constraints PPL_PROTO((ppl_const_MIP_Problem_t mip,
   Writes at address \p pc a const handle to the \p i-th constraint
   defining the feasible region of the MIP problem \p mip.
 
+  For an admitted strict inequality, this is the stored integer-equivalent
+  closed row.
+
   The index must be smaller than the number of constraints in \p mip.
   The non-null result is borrowed from \p mip and must not be modified
   or deleted; see \ref C_MIP_Borrowed_Handles for invalidation rules.
@@ -3161,6 +3188,8 @@ PPL_PROTO((ppl_MIP_Problem_t mip, ppl_dimension_type d));
   Sets the space dimensions that are specified in first \p n positions
   of the array \p ds to be integer dimensions of problem \p mip.
   The presence of duplicates in \p ds is a waste but an innocuous one.
+  Declare these dimensions before inserting strict inequalities that depend
+  on them; see \ref C_MIP_Strict_Constraints.
   @satisfies PPL-SPEC-001541
 */
 int
@@ -3170,6 +3199,10 @@ PPL_PROTO((ppl_MIP_Problem_t mip, ppl_dimension_type ds[], size_t n));
 /*! \relates ppl_MIP_Problem_tag \brief
   Modifies the feasible region of the MIP problem \p mip by adding a copy
   of the constraint \p c.
+  A strict inequality must satisfy the integer-support condition in
+  \ref C_MIP_Strict_Constraints and is stored in equivalent closed form.
+  A strict row depending on a continuous coordinate is rejected as an
+  invalid argument. The input constraint is preserved.
   @satisfies PPL-SPEC-001541
 */
 int
@@ -3179,6 +3212,10 @@ ppl_MIP_Problem_add_constraint PPL_PROTO((ppl_MIP_Problem_t mip,
 /*! \relates ppl_MIP_Problem_tag \brief
   Modifies the feasible region of the MIP problem \p mip by adding a copy
   of the constraints in \p cs.
+  Every strict inequality must satisfy the integer-support condition in
+  \ref C_MIP_Strict_Constraints and is stored in equivalent closed form.
+  A strict row depending on a continuous coordinate is rejected as an
+  invalid argument. The input constraint system is preserved.
   @satisfies PPL-SPEC-001541
 */
 int

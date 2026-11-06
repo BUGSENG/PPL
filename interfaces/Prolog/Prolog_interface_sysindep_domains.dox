@@ -306,11 +306,11 @@ unifying some of their arguments with the results.
   atom \c false.</EM>
 
 <P><CODE>ppl_Polyhedron_external_memory_in_bytes(+Handle, ?Number)</CODE><BR>
-<EM>Unifies \c Number with the size of the total memory in
+<EM>Unifies \c Number with the size of the external memory in
 bytes occupied by the polyhedron referenced by \c Handle.</EM>
 
 <P><CODE>ppl_Polyhedron_total_memory_in_bytes(+Handle, ?Number)</CODE><BR>
-<EM>Unifies \c Number with the size of the external memory in
+<EM>Unifies \c Number with the size of the total memory in
 bytes occupied by the polyhedron referenced by \c Handle.</EM>
 
 

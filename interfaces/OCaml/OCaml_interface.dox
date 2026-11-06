@@ -264,6 +264,26 @@ included with all instantiations of the OCaml interfaces.
 Here we describe some functions available for PPL objects
 defining mixed integer (linear) programming problems.
 
+\anchor OCaml_MIP_Strict_Constraints
+A strict inequality is admitted exactly when every coordinate with a
+nonzero coefficient has already been declared integer. Unused continuous
+coordinates do not prevent admission. Admitted strict rows are stored in
+integer-equivalent closed form: for example, \f$3x-128>0\f$ becomes
+\f$x\ge43\f$ when \f$x\f$ is integer. Constraint queries expose these
+stored closed rows. A strict row depending on a continuous coordinate
+raises <CODE>Invalid_argument</CODE>.
+
+The constructors taking a dimension and optionally constraints, objective
+and mode initially leave every coordinate real. To use nonconstant strict
+constraints, first create a problem with
+<CODE>ppl_new_MIP_Problem_from_space_dimension</CODE>, declare the required
+integer coordinates with <CODE>ppl_MIP_Problem_add_to_integer_space_dimensions</CODE>,
+then insert the constraints with <CODE>ppl_MIP_Problem_add_constraint</CODE> or
+<CODE>ppl_MIP_Problem_add_constraints</CODE>. The input constraint values are
+preserved. See
+\extref{Integer_Supported_Strict_Constraints, Strict Constraints over Integer Coordinates}
+for the native admission and normalization rules.
+
 <H2><CODE>
   ppl_new_MIP_Problem_from_space_dimension dimension
 </CODE></H2>
@@ -278,6 +298,10 @@ defining mixed integer (linear) programming problems.
    dimension <CODE>dimension</CODE>, a feasible region represented by
    <CODE>constraint_system</CODE>, objective function <CODE>lin_expr</CODE>
    and optimization mode <CODE>optimization_mode</CODE>.
+   No coordinates are declared integer by this constructor, so any strict
+   rows in <CODE>constraint_system</CODE> must be constant. For nonconstant
+   strict constraints, use the construction and declaration order in
+   \ref OCaml_MIP_Strict_Constraints.
 
 <H2><CODE>
   ppl_MIP_Problem_get_control_parameter handle param_name
@@ -314,6 +338,8 @@ defining mixed integer (linear) programming problems.
    Returns a list of the constraints in the constraints system
    representing the feasible region for the MIP Problem
    referenced by <CODE>handle</CODE>.
+   Admitted strict inequalities appear in their stored integer-equivalent
+   closed form.
 
 <H2><CODE>
   ppl_MIP_Problem_objective_function handle
@@ -347,6 +373,8 @@ defining mixed integer (linear) programming problems.
    Updates the MIP Problem referenced by <CODE>handle</CODE>
    so that the variables in <CODE>vars_list</CODE> are added to
    the set of integer space dimensions.
+   Declare these dimensions before inserting strict inequalities that depend
+   on them; see \ref OCaml_MIP_Strict_Constraints.
 
 <H2><CODE>
   ppl_MIP_Problem_add_constraint handle constraint
@@ -354,6 +382,10 @@ defining mixed integer (linear) programming problems.
    Updates the MIP Problem referenced by <CODE>handle</CODE>
    so that the feasible region is represented by the original constraint
    system together with the constraint <CODE>constraint</CODE>.
+   A strict inequality must satisfy the integer-support condition in
+   \ref OCaml_MIP_Strict_Constraints and is stored in equivalent closed form.
+   A strict row depending on a continuous coordinate raises
+   <CODE>Invalid_argument</CODE>. The input constraint value is preserved.
 
 <H2><CODE>
   ppl_MIP_Problem_add_constraints handle constraint_system
@@ -361,6 +393,10 @@ defining mixed integer (linear) programming problems.
    Updates the MIP Problem referenced by <CODE>handle</CODE>
    so that the feasible region is represented by the original constraint
    system together with all the constraints in <CODE>constraint_system</CODE>.
+   Every strict inequality must satisfy the integer-support condition in
+   \ref OCaml_MIP_Strict_Constraints and is stored in equivalent closed form.
+   A strict row depending on a continuous coordinate raises
+   <CODE>Invalid_argument</CODE>. The input constraint values are preserved.
 
 <H2><CODE>
   ppl_MIP_Problem_set_objective_function handle lin_expr
