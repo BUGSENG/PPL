@@ -21,7 +21,7 @@
 
 AUTOMAKE_OPTIONS = -Wno-unsupported
 
-SICSTUS_CFLI_FILES = sicstus_cfli.h sicstus_cfli.ic sicstus_cfli.cc
+SICSTUS_CFLI_FILES = sicstus_cfli.h sicstus_cfli.ic
 
 EXTRA_DIST = \
 README.sicstus.md \
