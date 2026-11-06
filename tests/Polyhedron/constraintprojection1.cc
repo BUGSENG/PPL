@@ -1,0 +1,95 @@
+/* Removing space dimensions from a polyhedron.
+   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: http://bugseng.com/products/ppl/ . */
+
+#include "projection_test.hh"
+using namespace projection_test;
+namespace {
+/*! @verifies PPL-SPEC-001356
+    @verifies PPL-SPEC-001679
+*/
+bool one_sided_projection_matches_literals() {
+  const Variable x(0),y(1),z(2);
+  for(bool negative:{false,true})for(bool strict:{false,true}) {
+    Constraint_System cs;cs.set_space_dimension(5);
+    cs.insert(y>=0);cs.insert(y<=2);
+    const Linear_Expression e=negative?Linear_Expression(-x+y):Linear_Expression(x-y);
+    cs.insert(strict?Constraint(e>1):Constraint(e>=1));
+    NNC_Polyhedron expected(4);expected.add_constraint(Variable(0)>=0);expected.add_constraint(Variable(0)<=2);
+    check_rows<NNC_Polyhedron>(cs,Variables_Set(x),&expected);
+    if(!strict){C_Polyhedron ce(4);ce.add_constraint(Variable(0)>=0);ce.add_constraint(Variable(0)<=2);check_rows<C_Polyhedron>(cs,Variables_Set(x),&ce);}
+  }
+  for(bool strict:{false,true}) {
+    Constraint_System cs;cs.set_space_dimension(5);
+    cs.insert(strict?Constraint(x-y>z):Constraint(x-y>=z));
+    cs.insert(x>=0);cs.insert(y<=0);
+    Variables_Set vars(x,y);NNC_Polyhedron expected(3);
+    check_rows<NNC_Polyhedron>(cs,vars,&expected);
+    if(!strict){C_Polyhedron ce(3);check_rows<C_Polyhedron>(cs,vars,&ce);}
+  }
+  Constraint_System cs;cs.set_space_dimension(5);cs.insert(y>0);
+  NNC_Polyhedron expected(4);expected.add_constraint(Variable(0)>0);
+  check_rows<NNC_Polyhedron>(cs,Variables_Set(x),&expected);
+  return true;
+}
+/*! @verifies PPL-SPEC-001356
+    @verifies PPL-SPEC-001679
+*/
+bool projection_keeps_constant_meanings() {
+  const Variable x(0);
+  Constraint_System cs;cs.set_space_dimension(5);cs.insert(x>=0);cs.insert(0*x>=1);
+  check_rows<C_Polyhedron>(cs,Variables_Set(x));
+  Constraint_System none;none.set_space_dimension(5);
+  Variables_Set all;for(dimension_type i=0;i<5;++i)all.insert(i);
+  C_Polyhedron zero(0);check_rows<C_Polyhedron>(none,all,&zero);
+  return true;
+}
+/*! @verifies PPL-SPEC-001356 */
+bool projection_preserves_entry_checks() {
+  for(dimension_type n:{dimension_type{0},dimension_type{1},dimension_type{5}}) {
+    C_Polyhedron p(n),empty(n,EMPTY);const auto before=dump(p);
+    p.remove_space_dimensions(Variables_Set());require(dump(p)==before,"empty selection no cache work");
+    Variables_Set all;for(dimension_type i=0;i<n;++i)all.insert(i);
+    p.remove_space_dimensions(all);empty.remove_space_dimensions(all);
+    require(p.is_universe()&&empty.is_empty()&&p.space_dimension()==0&&empty.space_dimension()==0,"all-coordinate projection");
+  }
+  C_Polyhedron p(5,EMPTY);const auto before=dump(p);bool caught=false;
+  try{p.remove_space_dimensions(Variables_Set(Variable(5)));}catch(const std::invalid_argument&){caught=true;}
+  require(caught&&dump(p)==before,"invalid indices precede empty shortcut");
+  return true;
+}
+/*! @verifies PPL-SPEC-001356
+    @verifies PPL-SPEC-001679
+*/
+bool projection_preserves_cache_histories() {
+  const Variable x(0);
+  NNC_Polyhedron p(one_sided_rows());check_seed(p,Variables_Set(x));
+  (void)p.minimized_generators();check_seed(p,Variables_Set(x));
+  p.add_constraint(Variable(1)<=1);check_seed(p,Variables_Set(x));
+  C_Polyhedron g(box_rows(5));(void)g.minimized_generators();g.add_generator(point(3*x));check_seed(g,Variables_Set(x));
+  return true;
+}
+}
+BEGIN_MAIN
+DO_TEST(one_sided_projection_matches_literals);
+DO_TEST(projection_keeps_constant_meanings);
+DO_TEST(projection_preserves_entry_checks);
+DO_TEST(projection_preserves_cache_histories);
+END_MAIN

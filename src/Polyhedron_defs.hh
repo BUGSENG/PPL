@@ -2431,6 +2431,15 @@ private:
   //! @satisfies PPL-SPEC-001675
   bool use_generator_support_for_join(size_t candidates) const;
 
+  /*! Attempts a bounded exact projection from current constraints.
+
+    Requires a valid nonempty selection, current constraints, no pending
+    generators and an unmarked receiver. A false result preserves all state.
+    A true result replaces the receiver with its exact coordinate projection.
+    @satisfies PPL-SPEC-001679
+  */
+  bool try_constraint_projection(const Variables_Set& vars);
+
 
   //! Returns <CODE>true</CODE> if the polyhedron can have something pending.
   bool can_have_something_pending() const;

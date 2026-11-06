@@ -2636,3 +2636,9 @@ complete-tree cursor in PPL-SPEC-001629.
 | [PPL-SPEC-001676](cpp/polyhedron-joins.sdoc) | Homogeneous candidate directions |
 | [PPL-SPEC-001677](cpp/polyhedron-joins.sdoc) | Tight directional weak join and NNC attainment |
 | [PPL-SPEC-001678](cpp/polyhedron-joins.sdoc) | Rational support-bound comparison |
+
+## C++ constraint-based projection
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001679](cpp/polyhedron-constraint-projection.sdoc) | Bounded exact projection from current constraints |

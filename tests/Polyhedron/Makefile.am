@@ -806,3 +806,12 @@ TESTS += joinfailure1
 joinfailure1_SOURCES = joinfailure1.cc joins_test.hh ../throw_on_allocation.hh
 joinfailure1_LDFLAGS = -static
 endif ENABLE_STATIC
+
+TESTS += constraintprojection1 constraintprojectionpolicy1
+constraintprojection1_SOURCES = constraintprojection1.cc projection_test.hh
+constraintprojectionpolicy1_SOURCES = constraintprojectionpolicy1.cc projection_test.hh
+if ENABLE_STATIC
+TESTS += constraintprojectionfailure1
+constraintprojectionfailure1_SOURCES = constraintprojectionfailure1.cc projection_test.hh ../throw_on_allocation.hh
+constraintprojectionfailure1_LDFLAGS = -static
+endif ENABLE_STATIC

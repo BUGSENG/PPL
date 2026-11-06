@@ -220,6 +220,7 @@ specifications/cpp/floating-dyadics.sdoc \
 specifications/cpp/polyhedron-affine.sdoc \
 specifications/cpp/polyhedron-convergence.sdoc \
 specifications/cpp/polyhedron-coordinates.sdoc \
+specifications/cpp/polyhedron-constraint-projection.sdoc \
 specifications/cpp/polyhedron-evolution.sdoc \
 specifications/cpp/polyhedron-minkowski-sum.sdoc \
 specifications/cpp/polyhedron-joins.sdoc \

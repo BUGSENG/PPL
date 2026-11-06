@@ -316,6 +316,53 @@ PPL::Polyhedron::concatenate_assign(const Polyhedron& y) {
   PPL_ASSERT_HEAVY(OK());
 }
 
+/*! Projects directly from a small current constraint description.
+    Rejection precedes row copying and coefficient algebra. Temporary rows
+    own their data; only a completed result is swapped into the receiver.
+    @satisfies PPL-SPEC-001679
+*/
+bool
+PPL::Polyhedron::try_constraint_projection(const Variables_Set& vars) {
+  // This path is called only for current H data with no pending generators.
+  PPL_ASSERT(constraints_are_up_to_date() && !has_pending_generators());
+  // Avoid speculative algebra on small inputs or large descriptions.
+  if (space_dim < 5 || con_sys.num_rows() > 64) {
+    return false;
+  }
+  for (const dimension_type index : vars) {
+    const Variable v(index);
+    size_t positive = 0, negative = 0;
+    bool equality = false;
+    for (const Constraint& c : con_sys) {
+      const int sign = sgn(c.coefficient(v));
+      positive += sign > 0;
+      negative += sign < 0;
+      equality |= sign != 0 && c.is_equality();
+    }
+    if (equality || (positive != 0 && negative != 0)) {
+      return false;
+    }
+  }
+  Constraint_System projected;
+  projected.set_space_dimension(space_dim - vars.size());
+  const auto emit = [&](const Constraint& c) {
+    Constraint reduced(c);
+    reduced.remove_space_dimensions(vars);
+    projected.insert(reduced, Recycle_Input());
+  };
+  for (const Constraint& c : con_sys) {
+    bool retained = true;
+    for (const dimension_type index : vars) {
+      if (c.coefficient(Variable(index)) != 0) { retained = false; break; }
+    }
+    if (retained) { emit(c); }
+  }
+  Polyhedron result(topology(), projected, Recycle_Input());
+  m_swap(result);
+  PPL_ASSERT_HEAVY(OK());
+  return true;
+}
+
 void
 PPL::Polyhedron::remove_space_dimensions(const Variables_Set& vars) {
   // The removal of no dimensions from any polyhedron is a no-op.
@@ -334,16 +381,25 @@ PPL::Polyhedron::remove_space_dimensions(const Variables_Set& vars) {
 
   const dimension_type new_space_dim = space_dim - vars.size();
 
-  // We need updated generators; note that keeping pending generators
-  // is useless because the constraints will be dropped anyway.
-  if (marked_empty()
-      || (has_something_pending() && !remove_pending_to_obtain_generators())
-      || (!generators_are_up_to_date() && !update_generators())) {
-    // Removing dimensions from the empty polyhedron:
-    // we clear `con_sys' since it could have contained the
-    // unsatisfiable constraint of the wrong dimension.
+  // Try the bounded constraint path before converting an H description.
+  // Otherwise obtain current generators, integrating pending rows.
+  bool empty = marked_empty();
+  if (!empty) {
+    if (has_something_pending()) {
+      if (has_pending_constraints() && try_constraint_projection(vars)) {
+        return;
+      }
+      empty = !remove_pending_to_obtain_generators();
+    }
+    if (!empty && !generators_are_up_to_date()) {
+      if (try_constraint_projection(vars)) {
+        return;
+      }
+      empty = !update_generators();
+    }
+  }
+  if (empty) {
     con_sys.clear();
-    // Update the space dimension.
     space_dim = new_space_dim;
     PPL_ASSERT_HEAVY(OK());
     return;

@@ -237,10 +237,10 @@ RATIONALE: >>>
 Projection retains consequences among surviving coordinates, including strict boundary information.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check relational elimination, unbounded directions that vanish, all/none/prefix selection, zero dimensions, pending histories and rejected indices.
+Check relational elimination, unbounded directions that vanish, all/none/prefix selection, zero dimensions, pending histories and rejected indices. Compare the constraint and generator routes under [LINK: PPL-SPEC-001679], including unchanged rejection state, profile selection and allocation failures.
 <<<
 SOURCE: >>>
-``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/removespacedims1.cc``; ``tests/Polyhedron/removespacedims2.cc``; ``src/Polyhedron_chdims.cc``.
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/removespacedims1.cc``; ``tests/Polyhedron/removespacedims2.cc``; ``src/Polyhedron_chdims.cc``; ``tests/Polyhedron/constraintprojection1.cc``; ``tests/Polyhedron/constraintprojectionpolicy1.cc``; ``tests/Polyhedron/constraintprojectionfailure1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
