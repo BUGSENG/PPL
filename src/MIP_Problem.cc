@@ -655,6 +655,11 @@ PPL::MIP_Problem::add_space_dimensions_and_embed(const dimension_type m) {
   PPL_ASSERT(OK());
 }
 
+/*! Preserves query consistency when integer-set allocation retains a prefix.
+    Unchanged restrictions retain their cached state; new restrictions invalidate
+    non-infeasibility conclusions, including when insertion throws.
+    @satisfies PPL-SPEC-001473
+*/
 void
 PPL::MIP_Problem
 ::add_to_integer_space_dimensions(const Variables_Set& i_vars) {
@@ -665,7 +670,14 @@ PPL::MIP_Problem
                                 "incompatible.");
   }
   const dimension_type original_size = i_variables.size();
-  i_variables.insert(i_vars.begin(), i_vars.end());
+  try {
+    i_variables.insert(i_vars.begin(), i_vars.end());
+  } catch (...) {
+    if ((i_variables.size() != original_size) && (status != UNSATISFIABLE)) {
+      status = PARTIALLY_SATISFIABLE;
+    }
+    throw;
+  }
   // If a new integral variable was inserted, set the internal status to
   // PARTIALLY_SATISFIABLE.
   if ((i_variables.size() != original_size) && (status != UNSATISFIABLE)) {

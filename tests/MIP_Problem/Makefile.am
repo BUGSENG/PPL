@@ -138,3 +138,6 @@ strictfeasibility1_SOURCES = strictfeasibility1.cc
 TESTS += constraintrecovery1
 constraintrecovery1_SOURCES = constraintrecovery1.cc recovery_impl.cc
 EXTRA_DIST += recovery_test.hh
+
+TESTS += integerrecovery1
+integerrecovery1_SOURCES = integerrecovery1.cc recovery_impl.cc
