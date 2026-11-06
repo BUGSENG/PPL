@@ -92,6 +92,16 @@ write_all([Phrase|Phrases]):-
    ),
    write_all(Phrases).
 
+% Constructor fixtures preserve literal geometry and disjoint alternatives.
+ppl_constructor_description(_, empty(0)).
+ppl_constructor_description(_, universe(0)).
+ppl_constructor_description(_, empty(2)).
+ppl_constructor_description(_, universe(2)).
+ppl_constructor_description(_, tuple([2,4])).
+ppl_constructor_description(Class,
+                            disjuncts(1, [singleton(0), singleton(2)])) :-
+   atom_concat(ppl_Pointset_Powerset_, _, Class).
+
 %%%%%%%%%%%% predicates for variable generation %%%%%%%%%%%%%%%%%%
 
 % make_var_list(+I,+Dimension,?Variable_List)

@@ -11,10 +11,6 @@ need an identified benefit and compatible contracts.
   `MIP_Problem` behavior using branch and MC/DC coverage results. Add tests
   for missing branches, numerical outcomes and solver states, and keep
   infeasibility justifications separate from reachable coverage gaps.
-- Complete target-specific reproduction of outstanding downstream test/link
-  failures and validate upstream fixes in downstream package rebuilds.
-  Include Windows runtime validation of the static MinGW profile. Record
-  the target, toolchain, configuration and remaining omissions.
 
 ## Domains and interfaces
 
@@ -23,12 +19,30 @@ need an identified benefit and compatible contracts.
   system instead of an abstract element as its argument.
 - Implement the extrapolation operators referenced by `HenzingerH95` and
   `HenzingerPW01`.
-- Implement `Polyhedron::envelope_assign(const Polyhedron&)`.
+- Specify and assess `Polyhedron::envelope_assign(const Polyhedron&)`.
+  The likely reference is the envelope of `BemporadFT01`, Section 3: given
+  inequality systems C1 and C2, retain the inequalities in their union that
+  both operands satisfy. This overapproximates the polyhedral hull; unlike
+  weak join, it does not move bounds. Before implementation, choose a
+  representation/minimization contract (redundant inequalities can change
+  the result), equality handling and NNC semantics, and identify a client
+  workload. The original 2003 entry records no mathematical contract.
+- Consider implementing weak join (constraint hull) for polyhedra: use the
+  constraint directions present in either operand and compute the tightest
+  bounds enclosing both operands. Specify the representation, equality and
+  NNC contracts, and compare LP-based and generator-based implementations
+  on application workloads. See `SankaranarayananCSM06`, Definition 5,
+  "Efficient Strongly Relational Polyhedral Analysis" (VMCAI 2006,
+  [paper](https://theory.stanford.edu/~sipma/papers/svmcai06.pdf)), and
+  `BecchiZ19`, Section 3.2, "Revisiting Polyhedral Analysis for Hybrid Systems"
+  (SAS 2019, [paper](https://www.cs.unipr.it/~zaffanella/Papers/PDF/SAS19.pdf)).
 - Support strict inequalities in MIP problems.
-- Audit the supported combinations of nested `Pointset_Powerset` and
-  `Partially_Reduced_Product` domains. Fill identified operation and test gaps,
-  and expose the corresponding functionality through the selected C, Java,
-  OCaml and Prolog interfaces.
+- Complete recursive `Pointset_Powerset` and `Partially_Reduced_Product`
+  support beyond the simple-component boundary documented in
+  `README.configure.md`: powerset constraint extraction for product reduction,
+  product integer-point queries and geometric-coverage conversions. Validate
+  each supported operation and extend binding instantiation/capability selection.
+  Conversions among selected nonrecursive products and powersets are exposed.
 - Allow GMP-coefficient and checked-integer-coefficient PPL variants to coexist
   in the same application.
 - Extend integer-convex-hull approximations with useful cutting-plane methods,

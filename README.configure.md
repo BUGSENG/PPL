@@ -480,6 +480,34 @@ operations for Grid powersets.  For C or NNC polyhedron disjuncts, select
 powerset remain available without that standalone interface.  Prolog's
 handle-based disjunct operations also remain available.
 
+Composite constructors follow the selected C++ conversion capabilities.
+A selected product interface can be constructed from another selected product.
+A selected powerset interface can be constructed from another selected powerset
+or product. The plain and complexity-qualified constructors are exported in C,
+Java, OCaml and Prolog. A product cannot be constructed directly from a powerset;
+there is no corresponding C++ constructor. Constructor availability does not
+require the simple component domains to have their own selected interfaces.
+Conversions retain the C++ constructor's approximation semantics; converting
+a powerset disjunct to a weaker domain can lose precision.
+
+These conversions do not nest a composite domain inside another domain.
+The supported binding instantiations use simple disjunct/component domains.
+Configure rejects recursive powerset/product arguments. Individual C++ members
+can work for additional combinations, but that does not establish support for
+the complete composite interface. The audit below exercised compositions built
+from `C_Polyhedron` and `Grid`:
+
+| Recursive C++ composition | Confirmed operations | Missing capability |
+| --- | --- | --- |
+| Product with a product component | Value/copy, refinement, affine image, generator relation, constraint extraction | Recursive binding selection remains unsupported. |
+| Constraints product with a powerset component | — | Powerset constraint extraction required by reduction. |
+| Powerset with a product disjunct | Value/copy, refinement, affine image, generator relation | Product integer-point query and geometric-coverage conversion. |
+| Powerset with a powerset disjunct | Value/copy, refinement, affine image, generator relation, integer-point query | Geometric-coverage conversion. |
+
+This table records exercised operations, not an exhaustive list of all working
+members. Recursive support requires the missing mathematical contracts and
+operations, matching binding capability selection and dedicated tests.
+
 In the C, Prolog and OCaml interfaces, functions that compute all affine ranking
 functions require the `Polyhedron` instantiation for their output objects.
 They are generated only when both `Polyhedron` and the input domain are selected.

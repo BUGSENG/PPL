@@ -211,3 +211,6 @@ endif GCC
 
 $(top_builddir)/interfaces/C/libppl_c.la:
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/C libppl_c.la
+
+TESTS += compositeconversions
+compositeconversions_SOURCES = compositeconversions.c

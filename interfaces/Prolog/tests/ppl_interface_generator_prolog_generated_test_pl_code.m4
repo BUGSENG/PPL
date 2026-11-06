@@ -227,36 +227,45 @@ m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_code',
 `
 ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_2_test :-
   (
-   clean_ppl_new_@FRIEND@_from_space_dimension(0, universe, PS),
+   ppl_constructor_description(ppl_@FRIEND@, Description),
+  (
+   ppl_@FRIEND@_build_literal(Description, PS),
    clean_ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@(PS, PS1),
-   ppl_@FRIEND@_OK(`(PS)'),
+   ppl_@A_FRIEND@_OK(PS),
    ppl_@CLASS@_OK(PS1),
-   ppl_delete_@FRIEND@(`(PS)'),
+   ppl_@TOPOLOGY@@CLASS@_has_literal(PS1, Description),
+   ppl_@CLASS@_refine_with_constraint(PS1, 0 = 1),
+   ppl_@CLASS@_is_empty(PS1),
+   ppl_@FRIEND@_has_literal(PS, Description),
+   ppl_delete_@A_FRIEND@(PS),
    ppl_delete_@CLASS@(PS1)
   ->
-   fail ; true).
+   fail ; true)
+  ).
 
 ')
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_code',
 `
 ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_3_test :-
-  (member(Complexity, [polynomial, simplex, any]),
-   member(Dim, [0, 1]),
-   member(Kind, [empty, universe]),
   (
-   clean_ppl_new_@FRIEND@_from_space_dimension(Dim, Kind, PS),
+   member(Complexity, [polynomial, simplex, any]),
+   ppl_constructor_description(ppl_@FRIEND@, Description),
+  (
+   ppl_@FRIEND@_build_literal(Description, PS),
    clean_ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity(PS, PS1,
                                                           Complexity),
-   ppl_@FRIEND@_OK(`(PS)'),
+   ppl_@A_FRIEND@_OK(PS),
    ppl_@CLASS@_OK(PS1),
-   ppl_@CLASS@_space_dimension(PS1, Dim),
-   (Kind == empty -> ppl_@CLASS@_is_empty(PS1)
-   ; ppl_@CLASS@_is_universe(PS1)),
-   ppl_delete_@FRIEND@(`(PS)'),
+   ppl_@TOPOLOGY@@CLASS@_has_literal(PS1, Description),
+   ppl_@CLASS@_refine_with_constraint(PS1, 0 = 1),
+   ppl_@CLASS@_is_empty(PS1),
+   ppl_@FRIEND@_has_literal(PS, Description),
+   ppl_delete_@A_FRIEND@(PS),
    ppl_delete_@CLASS@(PS1)
   ->
-   fail ; true)).
+   fail ; true)
+  ).
 
 ')
 

@@ -56,6 +56,7 @@ marked_pointers.hh
 EXTRA_DIST = \
 check_instantiations \
 check_generator_capabilities \
+check_composite_constructors \
 ppl_interface_generator_common.m4 \
 ppl_interface_generator_common_dat.m4 \
 ppl_interface_generator_common_procedure_generators.m4 \
@@ -67,6 +68,8 @@ check-local:
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
 	  GREP="$(GREP)" EGREP="$(EGREP)" \
 	  $(SHELL) "$(srcdir)/check_generator_capabilities" \
+	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
+	  $(SHELL) "$(srcdir)/check_composite_constructors" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)"; \
 	fi
 
