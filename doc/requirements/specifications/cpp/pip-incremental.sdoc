@@ -157,9 +157,15 @@ New parameter-only constraints change the admissible initial context as well as 
 <<<
 VERIFICATION_CRITERIA: >>>
 Add equations, strict and non-strict inequalities, parameter-only contradictions and empty dimensioned systems before/after solving; compare against fresh literal models.
+Exercise bulk copies with both row representations. Allocation failure before
+an append shall retain the prior mathematical rows and cached status; after
+successful prefix copies, that prefix shall remain valid pending work and
+support solution queries and retry with the unappended suffix. Empty bulk
+additions shall not allocate or invalidate cached results.
 <<<
 SOURCE: >>>
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/PIP_Problem/exceptions1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``.
+``tests/PIP_Problem/bulkconstraints1.cc``; ``tests/PIP_Problem/bulkparser1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

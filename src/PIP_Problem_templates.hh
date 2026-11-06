@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_PIP_PROBLEM_TEMPLATES_HH 1
 
 #include "Variables_Set_defs.hh"
+#include <iterator>
 
 namespace Parma_Polyhedra_Library {
 
@@ -58,18 +59,37 @@ PIP_Problem::PIP_Problem(dimension_type dim,
                             "dim exceeds the maximum allowed "
                             "space dimension.");
   }
-  // Check the constraints.
+  // Sized ranges and genuinely multipass iterators can reserve before the
+  // first copy. Do not consume an ordinary single-pass iterator to count it.
+  if constexpr (std::sized_sentinel_for<In, In> || std::forward_iterator<In>) {
+    auto count = [&] {
+      if constexpr (std::sized_sentinel_for<In, In>) {
+        return last - first;
+      }
+      else {
+        return std::distance(first, last);
+      }
+    }();
+    const auto size = static_cast<Constraint_Sequence::size_type>(count);
+    if (count < 0 || static_cast<decltype(count)>(size) != count) {
+      throw std::length_error("PPL::PIP_Problem: too many constraints.");
+    }
+    reserve_additional_constraints(size);
+  }
+
+  // Check and copy each constraint once, including proxy/value iterators.
   for (In i = first; i != last; ++i) {
-    if (i->space_dimension() > dim) {
+    const Constraint& constraint = *i;
+    if (constraint.space_dimension() > dim) {
       std::ostringstream s;
       s << "PPL::PIP_Problem::"
         << "PIP_Problem(dim, first, last, p_vars):\n"
         << "range [first, last) contains a constraint having space "
-        << "dimension == " << i->space_dimension()
+        << "dimension == " << constraint.space_dimension()
         << " that exceeds this->space_dimension == " << dim << ".";
       throw std::invalid_argument(s.str());
     }
-    input_cs.push_back(*i);
+    input_cs.push_back(constraint);
   }
   PPL_ASSERT(OK());
 }

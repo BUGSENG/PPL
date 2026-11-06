@@ -958,6 +958,9 @@ public:
   dimension_type get_big_parameter_dimension() const;
 
 private:
+  //! Reserves pending storage without repeatedly defeating geometric growth.
+  void reserve_additional_constraints(Constraint_Sequence::size_type count);
+
   //! Initializes the control parameters with default values.
   void control_parameters_init();
 

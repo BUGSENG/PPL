@@ -124,3 +124,9 @@ EXTRA_DIST = pip_test_oracle.hh
 
 TESTS += compatibilityworkspace1
 compatibilityworkspace1_SOURCES = compatibilityworkspace1.cc
+
+# Bulk pending-input reservation and single-pass ownership regressions.
+TESTS += bulkconstraints1
+bulkconstraints1_SOURCES = bulkconstraints1.cc
+TESTS += bulkparser1
+bulkparser1_SOURCES = bulkparser1.cc
