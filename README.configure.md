@@ -221,8 +221,7 @@ GMP with it, select that toolchain and GMP installation together:
   --with-gmp=/path/to/gmp
 ```
 
-Opt-in Portability Compiler Evidence
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+### Opt-in Portability Compiler Evidence
 
 `--enable-portability-compile-evidence` adds `-save-temps=obj` only to the
 BD_Shape `frequency1` test translation unit, after configure verifies that
@@ -240,8 +239,7 @@ localize compiler/header/preprocessor faults but do not establish that a
 previous failure was a compiler bug. Enabling diagnostics requires a new,
 separately approved run; it never changes an already-running campaign.
 
-Shared C++ Allocation Interception
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+### Shared C++ Allocation Interception
 
 Some test fixtures replace executable `operator new` and `operator delete`
 to induce allocation failure or observe owned storage. A shared library can
@@ -273,8 +271,7 @@ accounting and cleanup assertions are unchanged on supported configurations.
 The guard does not prove PPL rollback correctness or rule out an independent
 library defect. Other fixtures keep their original execution and results.
 
-PowerPC64 ELFv2 Exception Runtime
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+### PowerPC64 ELFv2 Exception Runtime
 
 Some LLVM libunwind implementations fail to restore nonvolatile vector
 registers after a C++ exception. This can corrupt live C++ values during
@@ -319,8 +316,7 @@ The cached results are `yes`, `no`, `unknown`, and `not-needed`; discard a
 stale configure cache when changing the compiler, flags, or runtime.
 Probe diagnostics are retained in config.log.
 
-Intel LLVM C/C++ Compilers
-~~~~~~~~~~~~~~~~~~~~~~~~~
+### Intel LLVM C/C++ Compilers
 
 Use `icx` for C and `icpx` for C++ on Linux.  Current Intel LLVM compilers
 use Clang's language and diagnostic interface; the obsolete Intel Classic
