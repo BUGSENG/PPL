@@ -1949,6 +1949,25 @@ generated_operations() {
 #endif
 
 /*! @verifies PPL-SPEC-001515 */
+
+/*! @verifies PPL-SPEC-001541
+    @verifies PPL-SPEC-001540 */
+void mip_integral_strict_admission() {
+  const Variable x(0);
+  HANDLE(MIP_Problem, problem);
+  OK(ppl_new_MIP_Problem_from_space_dimension(&problem.value, 1));
+  ppl_dimension_type selected[] = {0};
+  OK(ppl_MIP_Problem_add_to_integer_space_dimensions(problem.value, selected, 1));
+  auto e = expression(3*x-2);
+  HANDLE(Constraint, row);
+  OK(ppl_new_Constraint(&row.value, e.value, PPL_CONSTRAINT_TYPE_GREATER_THAN));
+  OK(ppl_MIP_Problem_add_constraint(problem.value, row.value));
+  CHECK(ppl_MIP_Problem_is_satisfiable(problem.value) == 1);
+  ppl_const_Constraint_t stored;
+  OK(ppl_MIP_Problem_constraint_at_index(problem.value, 0, &stored));
+  CHECK(ppl_Constraint_type(stored) == PPL_CONSTRAINT_TYPE_GREATER_OR_EQUAL);
+}
+
 void
 library_sessions() {
   // Keep a native client alive while the C interface owns its own session.
@@ -1978,6 +1997,7 @@ library_sessions() {
   descriptors();
   systems();
   mixed_integer();
+  mip_integral_strict_admission();
   parametric_integer();
   selected_domains();
   conversion_matrix();

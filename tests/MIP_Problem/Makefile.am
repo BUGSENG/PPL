@@ -128,3 +128,6 @@ EXTRA_DIST += coefficient_test.hh
 
 TESTS += coveragegaps1
 coveragegaps1_SOURCES = coveragegaps1.cc
+
+TESTS += integralstrict1
+integralstrict1_SOURCES = integralstrict1.cc

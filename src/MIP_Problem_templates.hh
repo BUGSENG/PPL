@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-001668 */
 template <typename In>
 MIP_Problem::MIP_Problem(const dimension_type dim,
                          In first, In last,
@@ -79,12 +80,6 @@ MIP_Problem::MIP_Problem(const dimension_type dim,
   // Check the constraints.
   try {
     for (In i = first; i != last; ++i) {
-      if (i->is_strict_inequality()) {
-        throw std::invalid_argument("PPL::MIP_Problem::"
-                                    "MIP_Problem(dim, first, last, int_vars,"
-                                    "obj, mode):\nrange [first, last) contains"
-                                    "a strict inequality constraint.");
-      }
       if (i->space_dimension() > dim) {
         std::ostringstream s;
         s << "PPL::MIP_Problem::"
@@ -94,7 +89,12 @@ MIP_Problem::MIP_Problem(const dimension_type dim,
           "this->space_dimension == " << dim << ".";
         throw std::invalid_argument(s.str());
       }
-      add_constraint_helper(*i);
+      if (i->is_strict_inequality()) {
+        add_integral_strict_constraint(*i);
+      }
+      else {
+        add_constraint_helper(*i);
+      }
     }
     PPL_ASSERT(OK());
   } catch (...) {
@@ -112,6 +112,7 @@ MIP_Problem::MIP_Problem(const dimension_type dim,
   }
 }
 
+/*! @satisfies PPL-SPEC-001668 */
 template <typename In>
 MIP_Problem::MIP_Problem(dimension_type dim,
                          In first, In last,
@@ -152,13 +153,6 @@ MIP_Problem::MIP_Problem(dimension_type dim,
   // Check the constraints.
   try {
     for (In i = first; i != last; ++i) {
-      if (i->is_strict_inequality()) {
-        throw std::invalid_argument("PPL::MIP_Problem::"
-                                    "MIP_Problem(dim, first, last, obj, mode):"
-                                    "\n"
-                                    "range [first, last) contains a strict "
-                                    "inequality constraint.");
-      }
       if (i->space_dimension() > dim) {
         std::ostringstream s;
         s << "PPL::MIP_Problem::"
@@ -168,7 +162,12 @@ MIP_Problem::MIP_Problem(dimension_type dim,
           "this->space_dimension == " << dim << ".";
         throw std::invalid_argument(s.str());
       }
-      add_constraint_helper(*i);
+      if (i->is_strict_inequality()) {
+        add_integral_strict_constraint(*i);
+      }
+      else {
+        add_constraint_helper(*i);
+      }
     }
     PPL_ASSERT(OK());
   } catch (...) {

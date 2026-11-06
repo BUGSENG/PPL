@@ -2615,3 +2615,6 @@ complete-tree cursor in PPL-SPEC-001629.
 | [PPL-SPEC-001665](cpp/polyhedron-hpw01.sdoc) | HPW01 closed-polyhedron extrapolation |
 | [PPL-SPEC-001666](cpp/polyhedron-chvatal.sdoc) | Bounded Chvatal half-pair refinement |
 | [PPL-SPEC-001667](cpp/polyhedron-hh95.sdoc) | HH95 closed-polyhedron edge extrapolation |
+
+| [PPL-SPEC-001668](cpp/mip-strict-admission.sdoc) | Integer-supported strict MIP admission |
+| [PPL-SPEC-001671](cpp/mip-strict-kernels.sdoc) | Strict-row support and admission kernels |

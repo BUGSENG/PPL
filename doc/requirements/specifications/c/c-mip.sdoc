@@ -112,8 +112,9 @@ Public header: ``<ppl_c.h>``.
    int ppl_MIP_Problem_optimization_mode(ppl_const_MIP_Problem_t mip);
 <<<
 RATIONALE: >>>
-Original descriptors must remain distinct from the transformed simplex
-representation.
+Canonical admitted descriptors must remain distinct from the transformed
+simplex representation. Integer-supported strict rows use the closed storage
+described by [LINK: PPL-SPEC-001668].
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare exact descriptors and index lists after additions, copy and solving;
@@ -152,7 +153,8 @@ LANGUAGE: C
 VISIBILITY: Public
 STATEMENT: >>>
 MIP clear, dimension growth, integer-coordinate selection, constraint additions
-and objective/mode replacement shall forward the corresponding native updates.
+and objective/mode replacement shall forward the corresponding native updates,
+including integer-supported strict admission under [LINK: PPL-SPEC-001668].
 Counted dimension arrays shall identify selected coordinates, with duplicates
 having set semantics. Completed later queries shall describe the updated
 problem; native admission errors shall retain their categories. Clear shall

@@ -28,7 +28,8 @@ package parma_polyhedra_library;
   The MIP problem is specified by providing:
    - the dimension of the vector space;
    - the feasible region, by means of a finite set of linear equality
-     and non-strict inequality constraints;
+     and non-strict inequality constraints; strict rows over declared integer
+     support are stored in equivalent closed form;
    - the subset of the unknown variables that range over the integers
      (the other variables implicitly ranging over the reals);
    - the objective function, described by a Linear_Expression;
@@ -91,7 +92,7 @@ public class MIP_Problem extends PPL_Object {
       Thrown if \p dim exceeds <CODE>max_space_dimension()</CODE>.
 
       \exception Invalid_Argument_Exception
-      Thrown if the constraint system contains any strict inequality
+      Thrown if the constraint system contains a strict inequality depending on continuous coordinates
       or if the space dimension of the constraint system (resp., the
       objective function) is strictly greater than \p dim.
     */
@@ -196,7 +197,7 @@ public class MIP_Problem extends PPL_Object {
       Adds a copy of constraint \p c to the MIP problem.
 
       \exception Invalid_Argument_Exception
-      Thrown if the constraint \p c is a strict inequality or if its space
+      Thrown if the constraint \p c depends strictly on a continuous coordinate or if its space
       dimension is strictly greater than the space dimension of \p this.
     */
     public native void add_constraint(Constraint c);
@@ -205,7 +206,7 @@ public class MIP_Problem extends PPL_Object {
       Adds a copy of the constraints in \p cs to the MIP problem.
 
       \exception Invalid_Argument_Exception
-      Thrown if the constraint system \p cs contains any strict inequality
+      Thrown if the constraint system \p cs contains a strict inequality depending on continuous coordinates
       or if its space dimension is strictly greater than the space dimension
       of \p this.
     */

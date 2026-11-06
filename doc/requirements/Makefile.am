@@ -253,6 +253,8 @@ specifications/cpp/mip-incremental.sdoc \
 specifications/cpp/mip-persistence.sdoc \
 specifications/cpp/mip-solving.sdoc \
 specifications/cpp/mip-values.sdoc \
+specifications/cpp/mip-strict-kernels.sdoc \
+specifications/cpp/mip-strict-admission.sdoc \
 specifications/cpp/pip-incremental.sdoc \
 specifications/cpp/pip-persistence.sdoc \
 specifications/cpp/pip-solving.sdoc \

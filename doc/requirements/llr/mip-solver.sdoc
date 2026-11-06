@@ -12,19 +12,19 @@ COMPONENT: MIP_SOLVER
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis
 STATEMENT: >>>
-The mixed integer solver shall interpret a supported problem as a finite set of linear equalities and non-strict inequalities over the declared vector space, together with a linear objective, an optimization direction, and a designated subset of integer coordinates. Coordinates outside that subset shall remain real-valued. The solver shall reject strict inequalities and dimension-incompatible problem data through the documented input-validation mechanism.
+The mixed integer solver shall interpret a supported problem as a finite set of linear equalities and non-strict inequalities over the declared vector space, together with a linear objective, an optimization direction, and a designated subset of integer coordinates. Coordinates outside that subset shall remain real-valued. The solver shall admit strict inequalities whose nonzero variable support is declared integral, storing equivalent closed rows under those integer restrictions. It shall reject strict inequalities depending on continuous coordinates and dimension-incompatible problem data through the documented input-validation mechanism.
 <<<
 RATIONALE: >>>
 Correct optimization depends on preserving the distinction between integer and real coordinates and on avoiding silent reinterpretation of unsupported constraints.
 <<<
 VERIFICATION_CRITERIA: >>>
-Compare bounded mixed integer instances against independent enumeration of integer coordinates and rational optimization of the remaining coordinates. Include empty integer subsets, all-integer problems, zero-dimensional problems, strict-inequality rejection, and incompatible constraint, objective, and integer-coordinate dimensions.
+Compare bounded mixed integer instances against independent enumeration of integer coordinates and rational optimization of the remaining coordinates. Include empty integer subsets, all-integer problems, zero-dimensional problems, integer-supported strict admission, continuous-support strict rejection, and incompatible constraint, objective, and integer-coordinate dimensions.
 <<<
 BIBLIOGRAPHY: >>>
 Schrijver99 | Whole work; background on linear and integer programming, not a source for interface-specific obligations.
 <<<
 SOURCE: >>>
-src/MIP_Problem_defs.hh: class overview and construction preconditions define the feasible region, integer-coordinate subset, objective, optimization direction, and rejection of strict inequalities and incompatible dimensions.
+src/MIP_Problem_defs.hh: class overview and construction preconditions define the feasible region, integer-coordinate subset, objective, optimization direction, and strict-row admission rules and rejection of incompatible dimensions.
 tests/MIP_Problem/exceptions1.cc: input-validation cases.
 tests/MIP_Problem/enumeratedmodels1.cc: bounded independently evaluated problem models.
 <<<
@@ -121,6 +121,27 @@ tests/MIP_Problem/mipfeasibilityhistories1.cc: repeated queries and problem chan
 <<<
 COMMENT: >>>
 Verification covers incremental mixed-integer problem changes and subsequent query validity. Verification compares modified problems with freshly reconstructed equivalents and checks that invalidated results are not exposed as current. Successful mathematical results assume valid inputs, documented caller preconditions, and arithmetic representable under the selected configuration; resource or arithmetic failures are not successful results.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000005
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000451
+TITLE: Integer-supported strict MIP admission
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+The C++ mixed integer solver shall admit strict rows whose nonzero variable support is declared integral. Under the arithmetic preconditions, canonical closed storage shall preserve exactly the feasible set with its declared integer coordinates, objective values and existing optimization-result meaning. Rows depending on continuous coordinates shall remain unsupported by stored MIP optimization models.
+<<<
+RATIONALE: >>>
+Strict inequalities over integer-valued linear forms have exact closed equivalents. The declared integer subset, rather than the problem being globally all-integer, determines eligibility.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare integer-supported rows with integer arithmetic, include signs, constants, homogeneous GCD reduction, all construction/insertion forms, canonical descriptor queries and reload. Check rejection before value updates for unsupported bulk input.
 <<<
 RELATIONS:
 - TYPE: Parent

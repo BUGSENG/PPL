@@ -34,7 +34,7 @@ reject_adding_strict_constraint_system() {
 
   try {
     // This tries to build an invalid MIP_Problem object: the feasible
-    // region can not be defined using strict inequalities.
+    // strict row depends on a continuous coordinate.
     mip.add_constraints(cs);
   }
   catch (std::invalid_argument& e) {
@@ -552,7 +552,7 @@ constraint_system_constructor_reaches_strict_guard_with_valid_objective() {
     constraints.insert(lower ? A > -3 : A < 3);
     for (auto mode : {MINIMIZATION, MAXIMIZATION}) {
       if (!expect_constraint_system_constructor_rejection(
-            1, constraints, Linear_Expression(A+1), mode, "strict inequalities"))
+            1, constraints, Linear_Expression(A+1), mode, "strict inequality"))
         return false;
     }
   }
@@ -620,7 +620,7 @@ constraint_system_constructor_recovers_after_rejected_attempts() {
     if (!expect_constraint_system_constructor_rejection(
           1, oversized, objective, mode, "cs.space_dimension")
         || !expect_constraint_system_constructor_rejection(
-          1, strict, objective, mode, "strict inequalities"))
+          1, strict, objective, mode, "strict inequality"))
       return false;
     Constraint_System supported;
     supported.insert(2*A >= 1);
@@ -741,7 +741,7 @@ iterator_integer_constructor_rejects_incompatible_objective() {
 bool
 iterator_integer_constructor_rejects_late_strict_rows() {
   const Variable A(0);
-  const Variables_Set integers(A);
+  const Variables_Set integers;
   for (bool lower : {false, true}) {
     // Vector order ensures two copied constraints precede the rejected row.
     const std::vector<Constraint> constraints{
@@ -954,7 +954,7 @@ iterator_integer_constructor_recovers_after_late_rejections() {
   for (auto mode : {MINIMIZATION, MAXIMIZATION}) {
     for (bool integer_overload : {false, true}) {
       if (!expect_iterator_constructor_rejection(
-            1, strict, integers, Linear_Expression(A+5), mode,
+            1, strict, Variables_Set(), Linear_Expression(A+5), mode,
             integer_overload, false, "a strict inequality constraint")
           || !expect_iterator_constructor_rejection(
             1, oversized, integers, Linear_Expression(A+5), mode,

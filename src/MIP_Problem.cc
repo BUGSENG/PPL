@@ -31,6 +31,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Scalar_Products_defs.hh"
 #include "Scalar_Products_inlines.hh"
 #include "math_utilities_defs.hh"
+#include <vector>
 
 #ifndef PPL_NOISY_SIMPLEX
 #define PPL_NOISY_SIMPLEX 0
@@ -214,6 +215,112 @@ unsigned mip_recursion_level = 0;
 } // namespace
 #endif // PPL_NOISY_SIMPLEX
 
+
+namespace {
+
+/*! Tests the nonzero variable support, ignoring trailing zero coordinates.
+    Require a live strict constraint and a valid integer-index set.
+    @satisfies PPL-SPEC-001671
+*/
+bool
+mip_strict_support_is_integral(const PPL::Constraint& c,
+                               const PPL::Variables_Set& integers) {
+  const auto expression = c.expression();
+  const PPL::dimension_type end = c.space_dimension() + 1;
+  PPL::dimension_type position = expression.first_nonzero(1, end);
+  while (position != end) {
+    if (integers.find(position - 1) == integers.end()) {
+      return false;
+    }
+    position = expression.first_nonzero(position + 1, end);
+  }
+  return true;
+}
+
+/*! Converts a strict row whose variable support is integral to a closed row.
+    For homogeneous GCD g, a*x+b>0 is equivalent to
+    (a/g)*x >= floor(-b/g)+1. Divide before adjusting the constant to avoid
+    unnecessary coefficient growth. Require the admitted exact arithmetic
+    profile, including intermediate GCD and quotient values.
+    @satisfies PPL-SPEC-001671
+*/
+PPL::Constraint
+mip_closed_integral_strict(const PPL::Constraint& c) {
+  const PPL::Coefficient g
+    = c.expression().gcd(1, c.space_dimension() + 1);
+  if (g == 0) {
+    return c.is_tautological() ? PPL::Constraint::zero_dim_positivity()
+                              : PPL::Constraint::zero_dim_false();
+  }
+  PPL::Linear_Expression expression(c.expression());
+  if (g != 1) {
+    expression /= g;
+  }
+  if (c.inhomogeneous_term() < 0
+      || coordinate_is_integral(c.inhomogeneous_term(), g)) {
+    expression -= 1;
+  }
+  return expression >= 0;
+}
+
+} // namespace
+
+/*! Validates, canonicalizes and appends one strict row with integral support.
+    Caller has checked dimensions. Validation/conversion failure preserves the
+    model; completed append invalidates any cached non-infeasibility result.
+    @satisfies PPL-SPEC-001671
+*/
+#if defined(__GNUC__)
+__attribute__((noinline))
+#endif
+void
+PPL::MIP_Problem::add_integral_strict_constraint(const Constraint& c) {
+  if (!mip_strict_support_is_integral(c, i_variables)) {
+    throw std::invalid_argument("MIP_Problem: a strict inequality constraint "
+                                "depends on a continuous coordinate.");
+  }
+  const Constraint closed = mip_closed_integral_strict(c);
+  add_constraint_helper(closed);
+  if (status != UNSATISFIABLE) {
+    status = PARTIALLY_SATISFIABLE;
+  }
+}
+
+/*! Preconverts strict rows before appending any part of the supplied system.
+    Caller has checked dimensions and the presence of strict rows. Invalid
+    support or conversion failure preserves the model. A later allocation
+    failure can leave an appended prefix with provisional solution state.
+    @satisfies PPL-SPEC-001671
+*/
+#if defined(__GNUC__)
+__attribute__((noinline))
+#endif
+void
+PPL::MIP_Problem::add_integral_strict_constraints(const Constraint_System& cs) {
+  std::vector<Constraint> closed;
+  for (const Constraint& c : cs) {
+    if (c.is_strict_inequality()) {
+      if (!mip_strict_support_is_integral(c, i_variables)) {
+        throw std::invalid_argument("MIP_Problem: a strict inequality constraint "
+                                    "depends on a continuous coordinate.");
+      }
+      closed.push_back(mip_closed_integral_strict(c));
+    }
+  }
+  if (status != UNSATISFIABLE) {
+    status = PARTIALLY_SATISFIABLE;
+  }
+  std::size_t next = 0;
+  for (const Constraint& c : cs) {
+    if (c.is_strict_inequality()) {
+      add_constraint_helper(closed[next++]);
+    }
+    else {
+      add_constraint_helper(c);
+    }
+  }
+}
+
 PPL::MIP_Problem::MIP_Problem(const dimension_type dim)
   : external_space_dim(dim),
     internal_space_dim(0),
@@ -288,15 +395,15 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
       << " exceeds dim == " << dim << ".";
     throw std::invalid_argument(s.str());
   }
-  if (cs.has_strict_inequalities()) {
-    throw std::invalid_argument("PPL::MIP_Problem::"
-                                "MIP_Problem(d, cs, obj, m):\n"
-                                "cs contains strict inequalities.");
-  }
-  // Actually copy the constraints.
+  // Actually copy the admitted canonical constraints.
   try {
-    for (const Constraint& current_constraint : std::as_const(cs)) {
-      add_constraint_helper(current_constraint);
+    if (cs.has_strict_inequalities()) {
+      add_constraints(cs);
+    }
+    else {
+      for (const Constraint& current_constraint : std::as_const(cs)) {
+        add_constraint_helper(current_constraint);
+      }
     }
     PPL_ASSERT(OK());
   } catch (...) {
@@ -311,6 +418,7 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
   }
 }
 
+/*! @satisfies PPL-SPEC-001668 */
 void
 PPL::MIP_Problem::add_constraint(const Constraint& c) {
   // Append validated nonstrict constraints while preserving any known
@@ -324,8 +432,9 @@ PPL::MIP_Problem::add_constraint(const Constraint& c) {
     throw std::invalid_argument(s.str());
   }
   if (c.is_strict_inequality()) {
-    throw std::invalid_argument("PPL::MIP_Problem::add_constraint(c):\n"
-                                "c is a strict inequality.");
+    add_integral_strict_constraint(c);
+    PPL_ASSERT(OK());
+    return;
   }
   add_constraint_helper(c);
   if (status != UNSATISFIABLE) {
@@ -334,6 +443,7 @@ PPL::MIP_Problem::add_constraint(const Constraint& c) {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-001668 */
 void
 PPL::MIP_Problem::add_constraints(const Constraint_System& cs) {
   // Append validated nonstrict constraints while preserving any known
@@ -348,8 +458,9 @@ PPL::MIP_Problem::add_constraints(const Constraint_System& cs) {
     throw std::invalid_argument(s.str());
   }
   if (cs.has_strict_inequalities()) {
-    throw std::invalid_argument("PPL::MIP_Problem::add_constraints(cs):\n"
-                                "cs contains strict inequalities.");
+    add_integral_strict_constraints(cs);
+    PPL_ASSERT(OK());
+    return;
   }
   for (const Constraint& current_constraint : std::as_const(cs)) {
     add_constraint_helper(current_constraint);

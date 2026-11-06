@@ -75,7 +75,8 @@ void swap(MIP_Problem& x, MIP_Problem& y) noexcept;
   The MIP problem is specified by providing:
    - the dimension of the vector space;
    - the feasible region, by means of a finite set of linear equality
-     and non-strict inequality constraints;
+     and non-strict inequality constraints; admitted strict rows over declared
+     integer support are stored in equivalent closed form;
    - the subset of the unknown variables that range over the integers
      (the other variables implicitly ranging over the reals);
    - the objective function, described by a Linear_Expression;
@@ -152,7 +153,7 @@ public:
     Thrown if \p dim exceeds <CODE>max_space_dimension()</CODE>.
 
     \exception std::invalid_argument
-    Thrown if a constraint in the sequence is a strict inequality,
+    Thrown if a constraint in the sequence is a strict inequality depending on a continuous coordinate,
     if the space dimension of a constraint (resp., of the
     objective function or of the integer variables) or the space dimension
     of the integer variable set is strictly greater than \p dim.
@@ -193,7 +194,7 @@ public:
     Thrown if \p dim exceeds <CODE>max_space_dimension()</CODE>.
 
     \exception std::invalid_argument
-    Thrown if a constraint in the sequence is a strict inequality
+    Thrown if a constraint in the sequence is a strict inequality depending on a continuous coordinate
     or if the space dimension of a constraint (resp., of the
     objective function or of the integer variables) is strictly
     greater than \p dim.
@@ -228,7 +229,7 @@ public:
     Thrown if \p dim exceeds <CODE>max_space_dimension()</CODE>.
 
     \exception std::invalid_argument
-    Thrown if the constraint system contains any strict inequality
+    Thrown if the constraint system contains a strict inequality depending on continuous coordinates
     or if the space dimension of the constraint system (resp., the
     objective function) is strictly greater than \p dim.
   */
@@ -499,7 +500,7 @@ class const_iterator {
     Adds a copy of constraint \p c to the MIP problem.
 
     \exception std::invalid_argument
-    Thrown if the constraint \p c is a strict inequality or if its space
+    Thrown if the constraint \p c is a strict inequality depending on a continuous coordinate or if its space
     dimension is strictly greater than the space dimension of \p *this.
   */
   /*!
@@ -511,7 +512,7 @@ class const_iterator {
     Adds a copy of the constraints in \p cs to the MIP problem.
 
     \exception std::invalid_argument
-    Thrown if the constraint system \p cs contains any strict inequality
+    Thrown if the constraint system \p cs contains a strict inequality depending on continuous coordinates
     or if its space dimension is strictly greater than the space dimension
     of \p *this.
   */
@@ -879,6 +880,16 @@ private:
   */
   MIP_Problem(const MIP_Problem& y, Inherit_Constraints);
 
+  /*! Validates, closes and appends one strict row over integral support.
+      @satisfies PPL-SPEC-001671
+  */
+  void add_integral_strict_constraint(const Constraint& c);
+
+  /*! Preconverts strict rows before appending a dimension-compatible system.
+      @satisfies PPL-SPEC-001671
+  */
+  void add_integral_strict_constraints(const Constraint_System& cs);
+
   //! Helper method: implements exception safe addition.
   void add_constraint_helper(const Constraint& c);
 
@@ -1236,6 +1247,7 @@ private:
                                         const Variables_Set& i_vars,
                                         dimension_type& branching_index);
 };
+
 
 #include "MIP_Problem_inlines.hh"
 #include "MIP_Problem_templates.hh"

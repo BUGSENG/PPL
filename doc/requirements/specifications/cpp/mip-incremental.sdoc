@@ -14,8 +14,9 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-Constraint additions shall conjoin copies of the supplied constraints.
-Strict inequalities and dimension-incompatible descriptors shall raise
+Constraint additions shall conjoin canonical admitted copies of the supplied
+constraints under [LINK: PPL-SPEC-001668]. Unsupported continuous-support
+strict rows and dimension-incompatible descriptors shall raise
 ``std::invalid_argument``. Dimension growth shall append unrestricted real
 coordinates, preserve old coordinates and reject ``m > max - dimension`` with
 ``std::length_error`` before adding extents. Subsequent completed queries shall

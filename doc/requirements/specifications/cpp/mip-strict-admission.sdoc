@@ -1,0 +1,83 @@
+[DOCUMENT]
+TITLE: C++ Integer-supported strict MIP admission
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001668
+TITLE: Integer-supported strict MIP admission
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+A strict row :math:`ax+b>0` shall be admitted by ``MIP_Problem`` construction
+and insertion exactly when every coordinate with nonzero coefficient in
+:math:`a` is in the declared integer subset. Unused continuous coordinates
+shall not prevent admission. Constructors without an integer subset shall
+therefore admit only strict constant rows. Dimension validation shall precede
+normalization. Unsupported support shall raise ``std::invalid_argument``.
+
+Under the arithmetic preconditions, the admitted row shall be stored as an
+integer-equivalent closed row. For positive homogeneous GCD :math:`g`, its
+meaning shall be :math:`(a/g)x\ge\lfloor-b/g\rfloor+1`; constant rows shall
+retain their truth value. Constraint views and reloadable storage shall expose
+these canonical closed rows in admitted input order. Integer declarations
+shall restrict the selected coordinates to integers. Optimization results and
+witnesses shall satisfy [LINK: PPL-SPEC-001476], [LINK: PPL-SPEC-001478] and
+[LINK: PPL-SPEC-001479].
+
+Single-row validation/conversion failure shall not append a row. Bulk strict
+support validation and conversion shall complete before any row is appended.
+A later allocation failure may leave an appended prefix with provisional
+solution state; known infeasibility shall remain valid. Input descriptors shall
+be preserved.
+
+The initialization, lifetime, synchronization, arithmetic-profile and failure
+conditions of [LINK: PPL-SPEC-001466] shall apply, including intermediate
+calculations. No general rollback after resource or arithmetic exceptions is
+required beyond those common conditions and the explicit guarantees above.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+
+The constructors in [LINK: PPL-SPEC-001469] and the following members:
+
+.. code-block:: cpp
+
+   void MIP_Problem::add_constraint(const Constraint&);
+   void MIP_Problem::add_constraints(const Constraint_System&);
+<<<
+RATIONALE: >>>
+An integer-valued primitive form is strictly greater than :math:`-b/g`
+exactly when it is at least :math:`\lfloor-b/g\rfloor+1`. Dividing before
+adjusting the constant avoids unnecessary coefficient growth, such as
+:math:`3x-128>0` becoming :math:`x\ge43`. Nonstrict input retains its existing
+admission path; strict-only work is outlined.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check integer truth tables, constant true/false rows, partially integral support, trailing zero coordinates, canonical views, cached feasible/infeasible/optimized states, all constructor forms, single-pass ranges, invalid dimensions, bulk validation before append, resource-failure state validity, reload and C-wrapper forwarding.
+<<<
+SOURCE: >>>
+``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_templates.hh``;
+``src/MIP_Problem.cc``; ``tests/MIP_Problem/integralstrict1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000451
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
