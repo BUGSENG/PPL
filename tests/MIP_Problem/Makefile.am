@@ -144,3 +144,6 @@ integerrecovery1_SOURCES = integerrecovery1.cc recovery_impl.cc
 
 TESTS += borrowediterator1
 borrowediterator1_SOURCES = borrowediterator1.cc
+
+TESTS += exactpricingkeys1
+exactpricingkeys1_SOURCES = exactpricingkeys1.cc
