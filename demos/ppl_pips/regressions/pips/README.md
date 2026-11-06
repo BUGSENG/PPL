@@ -3,8 +3,8 @@
 Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 
 These regression encodings, expected results, and provenance documentation
-are part of PPL and are distributed under the GNU General Public License,
-version 3 or (at your option) any later version.  See COPYING in the PPL
+are part of PPL and are distributed under the GNU Affero General Public License,
+version 3 only.  See COPYING in the PPL
 source distribution.
 
 The twelve problems come from actual solver calls made while running seven
