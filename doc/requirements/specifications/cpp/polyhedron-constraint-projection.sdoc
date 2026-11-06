@@ -33,9 +33,9 @@ If more than one coordinate is selected, each input row shall mention at
 most one selected coordinate. This independence restriction shall not apply
 to the one-sided path. Prefer a pivot whose coefficient is
 :math:`1` or :math:`-1`. For an equality :math:`E=ax+r=0` and another row
-:math:`C=bx+s\mathrel{\triangleright}0`, with :math:`b\ne0` and
+:math:`C=bx+s\triangleright 0`, with :math:`b\ne0` and
 :math:`g=\gcd(|a|,|b|)`, replace that row by
-:math:`(|a|/g)C-\operatorname{sgn}(a)(b/g)E\mathrel{\triangleright}0`.
+:math:`(|a|/g)C-\operatorname{sgn}(a)(b/g)E\triangleright 0`.
 The original relation kind shall be preserved. Rows independent of the pivot
 shall be transferred unchanged and tautological results omitted. Each
 eliminated equality shall reduce the predicted stored-row bound by one;
@@ -47,10 +47,10 @@ one-sided path, adding no elimination products to their admitted range.
 For GMP coefficients, a selected coordinate without an equality pivot may
 also have both coefficient signs. At most 16 positive/negative pairs per
 coordinate and a predicted stored-row bound of 64 shall be admitted. For
-:math:`a x+r\mathrel{\triangleright}0` and
-:math:`-b x+s\mathrel{\triangleright}0`, with :math:`a,b>0` and
+:math:`a x+r\triangleright 0` and
+:math:`-b x+s\triangleright 0`, with :math:`a,b>0` and
 :math:`g=\gcd(a,b)`, emit the cancelled positive combination
-:math:`(b/g)r+(a/g)s\mathrel{\triangleright}0`. It shall be strict exactly
+:math:`(b/g)r+(a/g)s\triangleright 0`. It shall be strict exactly
 when either input is strict. Rows with zero coefficient shall be retained,
 and tautological combinations omitted. The predicted row count for a
 coordinate without an equality shall replace its positive and negative
