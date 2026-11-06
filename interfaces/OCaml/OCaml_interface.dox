@@ -482,6 +482,16 @@ minimum of the feasible variable vectors, when one exists. The solution
 tree describes these parameter-dependent minima and the parameter regions
 with no feasible solution.
 
+Tree handles retain their owning problem: a root or child handle remains
+usable after the problem's OCaml handle or its parent-node handle is garbage
+collected. Calls to problem mutators invalidate existing tree handles before
+the native update is attempted, including both sets of handles in a swap.
+Even a no-op or failed update may invalidate handles. Every tree operation,
+including predicates and operations on bottom handles, raises
+<CODE>Invalid_argument</CODE> for an invalidated handle. Obtain a new solution
+handle after an update. Repeated solving queries without updates preserve
+existing handles.
+
 <H2><CODE>
   ppl_new_PIP_Problem_from_space_dimension dimension
 </CODE></H2>

@@ -271,6 +271,14 @@ val ppl_MIP_Problem_ascii_dump:
 
 type pip_problem
 
+(** A checked view of a PIP solution tree. Root and child handles retain
+    the owning problem, so they remain usable after its OCaml handle and
+    parent-node handles have been collected. Calls to problem mutators
+    invalidate all existing tree handles; swap invalidates both problems.
+    Even a no-op or failed update may invalidate handles. Any tree operation
+    on an invalidated handle raises [Invalid_argument], including predicates
+    and operations on bottom handles. Obtain a new solution handle after
+    an update. Repeated solving queries without updates preserve handles. *)
 type pip_tree_node
 
 type artificial_parameter = linear_expression * Z.t

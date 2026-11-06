@@ -88,7 +88,7 @@ PPL_DLOPEN = -dlopen ../../../src/libppl.la
 if HAVE_OCAMLC
 
 OCAMLC_TESTS = \
-test1 optimization1 zarith1 \
+test1 optimization1 zarith1 pip_lifetime1 pip_values1 \
 ppl_ocaml_generated_test
 
 endif HAVE_OCAMLC
@@ -96,7 +96,7 @@ endif HAVE_OCAMLC
 if HAVE_OCAMLOPT
 
 OCAMLOPT_TESTS = \
-test1_opt optimization1_opt zarith1_opt \
+test1_opt optimization1_opt zarith1_opt pip_lifetime1_opt pip_values1_opt \
 ppl_ocaml_generated_test_opt
 
 endif HAVE_OCAMLOPT
@@ -118,6 +118,8 @@ check_PROGRAMS = $(TESTS)
 # legacy objects as well as the generated tests when that signature changes.
 test1.cmo test1.cmx optimization1.cmo optimization1.cmx zarith1.cmo zarith1.cmx \
 polyhedron1.cmo polyhedron1.cmx \
+pip_lifetime1.cmo pip_lifetime1.cmx \
+pip_values1.cmo pip_values1.cmx \
 ppl_ocaml_generated_test.cmo ppl_ocaml_generated_test.cmx \
 ppl_ocaml_test_common.cmo ppl_ocaml_test_common.cmx: ../ppl_ocaml.cmi
 
@@ -154,6 +156,28 @@ zarith1_opt$(EXEEXT): zarith1.cmx ../ppl_ocaml.cmxa
 	$(AM_V_GEN)$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ -cc "$(CXX)" \
 	  $(OCAMLOPT_COMPILE_FLAGS) $(BUILT_PPL_FLAGS) $(OCAMLOPT_LINK_FLAGS) \
 	  zarith.cmxa ppl_ocaml.cmxa zarith1.cmx
+
+pip_lifetime1_SOURCES = pip_lifetime1.ml
+pip_lifetime1_opt_SOURCES = pip_lifetime1.ml
+pip_lifetime1$(EXEEXT): pip_lifetime1.cmo ../ppl_ocaml.cma
+	$(AM_V_GEN)$(OCAMLC_ENV) $(OCAMLC) -o $@ -cc "$(CXX)" \
+	  $(OCAMLC_COMPILE_FLAGS) $(BUILT_PPL_FLAGS) $(OCAMLC_LINK_FLAGS) \
+	  $(OCAML_TEST_DLLPATH) zarith.cma ppl_ocaml.cma pip_lifetime1.cmo
+pip_lifetime1_opt$(EXEEXT): pip_lifetime1.cmx ../ppl_ocaml.cmxa
+	$(AM_V_GEN)$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ -cc "$(CXX)" \
+	  $(OCAMLOPT_COMPILE_FLAGS) $(BUILT_PPL_FLAGS) $(OCAMLOPT_LINK_FLAGS) \
+	  zarith.cmxa ppl_ocaml.cmxa pip_lifetime1.cmx
+
+pip_values1_SOURCES = pip_values1.ml
+pip_values1_opt_SOURCES = pip_values1.ml
+pip_values1$(EXEEXT): pip_values1.cmo ../ppl_ocaml.cma
+	$(AM_V_GEN)$(OCAMLC_ENV) $(OCAMLC) -o $@ -cc "$(CXX)" \
+	  $(OCAMLC_COMPILE_FLAGS) $(BUILT_PPL_FLAGS) $(OCAMLC_LINK_FLAGS) \
+	  $(OCAML_TEST_DLLPATH) zarith.cma ppl_ocaml.cma pip_values1.cmo
+pip_values1_opt$(EXEEXT): pip_values1.cmx ../ppl_ocaml.cmxa
+	$(AM_V_GEN)$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ -cc "$(CXX)" \
+	  $(OCAMLOPT_COMPILE_FLAGS) $(BUILT_PPL_FLAGS) $(OCAMLOPT_LINK_FLAGS) \
+	  zarith.cmxa ppl_ocaml.cmxa pip_values1.cmx
 
 # Test paths belong only to these executables, never to installed archives.
 OCAML_TEST_DLLPATH = -dllpath "$(abs_builddir)/.." \
