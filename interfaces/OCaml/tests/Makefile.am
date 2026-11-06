@@ -32,7 +32,10 @@ CHECKER =
 
 endif !VALGRIND_TESTS_ENABLED
 
-TESTS_ENVIRONMENT = $(CHECKER)
+test_coefficient_environment = \
+PPL_TEST_CHECKED_COEFFICIENTS=$(test_checked_coefficients)
+
+TESTS_ENVIRONMENT = $(test_coefficient_environment) $(CHECKER)
 
 include $(top_srcdir)/tests/test_driver.am
 
@@ -161,7 +164,8 @@ if HAVE_OCAML_TOPLEVEL
 check-local: check-toplevel
 .PHONY: check-toplevel
 check-toplevel: ../ppl_ocaml.cma
-	$(AM_V_at)CAML_LD_LIBRARY_PATH="$(abs_builddir)/..:@zarith_dir@/../stublibs:@zarith_dir@$${CAML_LD_LIBRARY_PATH:+:$$CAML_LD_LIBRARY_PATH}" \
+	$(AM_V_at)$(test_coefficient_environment) \
+	  CAML_LD_LIBRARY_PATH="$(abs_builddir)/..:@zarith_dir@/../stublibs:@zarith_dir@$${CAML_LD_LIBRARY_PATH:+:$$CAML_LD_LIBRARY_PATH}" \
 	$(LIBTOOL) $(AM_V_lt) --mode=execute $(PPL_DLOPEN) \
 	  "$(OCAML)" -noinit -I "@zarith_dir@" -I .. \
 	  zarith.cma ppl_ocaml.cma "$(srcdir)/zarith1.ml"
@@ -172,7 +176,8 @@ if OCAML_NATIVE_PLUGIN
 check-local: check-native-plugins
 .PHONY: check-native-plugins
 check-native-plugins: loading_native ppl_ocaml_generated_test.cmxs zarith1.cmxs ../ppl_ocaml.cmxs
-	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute $(PPL_DLOPEN) \
+	$(AM_V_at)$(test_coefficient_environment) \
+	$(LIBTOOL) $(AM_V_lt) --mode=execute $(PPL_DLOPEN) \
 	  ./loading_native "@zarith_dir@/zarith.cmxs" ../ppl_ocaml.cmxs \
 	  ./ppl_ocaml_generated_test.cmxs ./zarith1.cmxs
 loading_native: loading_native.cmx Makefile
@@ -229,14 +234,14 @@ nodist_ppl_ocaml_generated_test_opt_SOURCES = ppl_ocaml_generated_test.ml
 # Keep overflow expectations tied to the configured policy. Native profiles
 # must not execute wrapping fixtures whose intermediates exceed their range.
 if USE_CHECKED_INTEGERS
-wrap_test_checked_coefficients = true
+test_checked_coefficients = true
 else
-wrap_test_checked_coefficients = false
+test_checked_coefficients = false
 endif
 
 ppl_ocaml_generated_test.ml: $(interface_generator_dependencies) Makefile
 	$(AM_V_GEN)$(M4) --prefix-builtin \
-		-Dm4_test_checked_coefficients=$(wrap_test_checked_coefficients) -I../.. \
+		-Dm4_test_checked_coefficients=$(test_checked_coefficients) -I../.. \
 		-I$(srcdir) -I$(srcdir)/.. -I$(srcdir)/../.. \
 		$(srcdir)/ppl_interface_generator_ocaml_test_ml.m4 \
 			> $@

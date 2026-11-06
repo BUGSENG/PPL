@@ -106,7 +106,9 @@ public class Variable_Output_test1 {
                     return false;
 
             long id = 0x100000001L;
-            if (pip.max_space_dimension() > id) {
+            // The native limit is unsigned. With one-byte coefficients its
+            // value can occupy the sign bit of the returned Java long.
+            if (Long.compareUnsigned(pip.max_space_dimension(), id) > 0) {
                 // Exercise the upper half of the Java long on 64-bit hosts.
                 if (!new Variable(id).toString().equals("wide_" + id))
                     return false;

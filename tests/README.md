@@ -39,6 +39,12 @@ After a failure, save the suite's `test-suite.log` and the individual
 failures in the Powerset suite are collected in
 `tests/Powerset/test-suite.log` relative to the top-level build directory.
 
+The OCaml Zarith tests receive the coefficient policy from the configured
+Makefiles in compiled, toplevel and native-plugin runs. For direct execution,
+set `PPL_TEST_CHECKED_COEFFICIENTS=true` for a `checked-intN` build, or `false`
+for `native-intN` and GMP builds. Checked profiles require out-of-range
+conversion to throw; native profiles exercise conversions only within range.
+
 ## Adding tests for core coverage
 
 Use valid public operations and documented preconditions to reach an
