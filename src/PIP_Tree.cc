@@ -23,10 +23,12 @@ site: http://bugseng.com/products/ppl/ . */
 #include "PIP_Tree_defs.hh"
 #include "PIP_Problem_defs.hh"
 #include "PIP_Divisibility.hh"
+#include "PIP_Compatibility.hh"
 #include <algorithm>
 #include <climits>
 #include <memory>
 #include <map>
+#include <stdexcept>
 
 namespace Parma_Polyhedra_Library {
 
@@ -2467,32 +2469,126 @@ PIP_Solution_Node::row_sign(const Row& x,
   return computed_sign;
 }
 
+namespace {
+
+// Do not use Sparse_Row's ordinary assignment here: CO_Tree assignment
+// destroys and reallocates all coefficient storage. Retaining stored zeroes
+// is harmless to the simplex predicates, which inspect coefficient values.
+// This also preserves admitted bounded-coefficient assignment semantics.
+void
+copy_compatibility_row(PIP_Tree_Node::Row& target,
+                       const PIP_Tree_Node::Row& source) {
+  PPL_ASSERT(&target != &source);
+  PPL_ASSERT(target.size() == source.size());
+  for (auto i = target.begin(), end = target.end(); i != end; ++i) {
+    *i = 0;
+  }
+  for (auto i = source.begin(), end = source.end(); i != end; ++i) {
+    target[i.index()] = *i;
+  }
+}
+
+void
+zero_compatibility_row(PIP_Tree_Node::Row& row, dimension_type columns) {
+  row.resize(columns);
+  for (auto i = row.begin(), end = row.end(); i != end; ++i) {
+    *i = 0;
+  }
+}
+
+} // namespace
+
+void
+PIP_Implementation::Compatibility_Workspace
+::add_zero_row(Matrix<Row>& target) {
+  if (recycled_rows.empty()) {
+    target.add_zero_rows(1);
+    return;
+  }
+  Row& row = recycled_rows.back();
+  zero_compatibility_row(row, target.num_columns());
+  target.add_recycled_row(row);
+  recycled_rows.pop_back();
+}
+
+void
+PIP_Implementation::Compatibility_Workspace
+::load_context(const Matrix<Row>& context, const Row* extra) {
+  PPL_ASSERT(&context != &tableau);
+  const dimension_type source_rows = context.num_rows();
+  if (extra != nullptr && source_rows == Matrix<Row>::max_num_rows()) {
+    throw std::length_error("PIP compatibility context has too many rows");
+  }
+  const dimension_type requested_rows = source_rows + (extra != nullptr);
+  // A failed Dense_Row growth may leave individually valid rows with
+  // differing widths. Repair each before Matrix::resize checks its invariant.
+  for (dimension_type i = 0; i != tableau.num_rows(); ++i) {
+    tableau[i].resize(context.num_columns());
+  }
+  tableau.resize(tableau.num_rows(), context.num_columns());
+  while (tableau.num_rows() > requested_rows) {
+    if (recycled_rows.size() == Matrix<Row>::max_num_rows()) {
+      throw std::length_error("PIP compatibility row pool is too large");
+    }
+    recycled_rows.resize(recycled_rows.size() + 1);
+    swap(recycled_rows.back(), tableau[tableau.num_rows() - 1]);
+    tableau.remove_trailing_rows(1);
+  }
+  while (tableau.num_rows() < requested_rows) {
+    add_zero_row(tableau);
+  }
+  for (dimension_type i = 0; i != source_rows; ++i) {
+    copy_compatibility_row(tableau[i], context[i]);
+  }
+  if (extra != nullptr) {
+    copy_compatibility_row(tableau[source_rows], *extra);
+  }
+  PPL_ASSERT(tableau.OK());
+}
+
+bool
+PIP_Implementation::compatibility_check(const Matrix<PIP_Tree_Node::Row>& context,
+                                        const PIP_Tree_Node::Row& row,
+                                        Compatibility_Workspace& workspace) {
+  workspace.load_context(context, &row);
+  return compatibility_check(workspace.tableau, workspace);
+}
+
 bool
 PIP_Tree_Node::compatibility_check(const Matrix<Row>& context, const Row& row) {
-  // Callers provide the same logical parameter columns as context.
-  // Matrix<Row> stores each row's capacity independently; add_row()
-  // copies row before growing the matrix, so capacities need not match.
-  Matrix<Row> s(context);
-  s.add_row(row);
-  return compatibility_check(s);
+  PIP_Implementation::Compatibility_Workspace workspace;
+  return PIP_Implementation::compatibility_check(context, row, workspace);
 }
 
 bool
 PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
+  PIP_Implementation::Compatibility_Workspace workspace;
+  return PIP_Implementation::compatibility_check(s, workspace);
+}
+
+bool
+PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
+                                        Compatibility_Workspace& workspace) {
+  typedef PIP_Tree_Node::Row Row;
   PPL_ASSERT(s.OK());
   // Note: num_rows may increase.
   dimension_type num_rows = s.num_rows();
   const dimension_type num_columns = s.num_columns();
   const dimension_type num_vars = num_columns - 1;
 
-  std::vector<Coefficient> scaling(num_rows, 1);
-  std::vector<bool> basis;
+  auto& scaling = workspace.scaling;
+  scaling.assign(num_rows, Coefficient(1));
+  auto& basis = workspace.basis;
+  basis.clear();
   basis.reserve(num_vars + num_rows);
-  std::vector<dimension_type> mapping;
+  auto& mapping = workspace.mapping;
+  mapping.clear();
   mapping.reserve(num_vars + num_rows);
-  std::vector<dimension_type> var_row;
+  auto& var_row = workspace.var_row;
+  var_row.clear();
   var_row.reserve(num_rows);
-  std::vector<dimension_type> var_column;
+  auto& var_column = workspace.var_column;
+  var_column.clear();
   var_column.reserve(num_columns);
 
   // Column 0 is the constant term, not a variable
@@ -2561,11 +2657,11 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
         var_row.push_back(mapping.size());
         basis.push_back(false);
         mapping.push_back(num_rows);
-        s.add_zero_rows(1);
+        workspace.add_zero_row(s);
         Row& cut = s[num_rows];
         ++num_rows;
         const Row& s_mi = s[mi];
-        cut = s_mi;
+        copy_compatibility_row(cut, s_mi);
         {
           Row::iterator j = cut.begin();
           for (Row::iterator j_end = cut.end(); j != j_end; ++j) {
@@ -2604,9 +2700,10 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
       mapping[var_pj] = pi;
     }
 
-    // Create an identity row corresponding to basic variable pj.
-    s.add_zero_rows(1);
-    Row& pivot = s[num_rows];
+    // Reuse an owned identity-row slot instead of appending and destroying
+    // a matrix row on every pivot. Its previous entries become stored zeroes.
+    Row& pivot = workspace.pivot;
+    zero_compatibility_row(pivot, num_columns);
     pivot[pj] = 1;
 
     // Swap identity row with the pivot row previously found.
@@ -2693,8 +2790,8 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
         WEIGHT_ADD(97);
       }
     }
-    // Drop pivot to restore proper matrix size.
-    s.remove_trailing_rows(1);
+    // The old pivot row remains owned by workspace until the next pivot.
+    // The working matrix has retained its logical size throughout.
   }
 
   // This point should be unreachable.
@@ -2950,6 +3047,9 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
   // Reset current solution as invalid.
   solution_valid = false;
 
+  // Each recursive solve owns a distinct frame-local workspace. Repeated
+  // compatibility queries here can reuse it without aliasing the live context.
+  PIP_Implementation::Compatibility_Workspace compatibility_workspace;
   Matrix<Row> ctx(context);
   Variables_Set all_params(params);
   const dimension_type num_art_params = artificial_parameters.size();
@@ -3021,14 +3121,16 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         const Row& t_i = tableau.t[i];
         Row_Sign new_sign = ZERO;
         // Check compatibility for constraint t_i(z) >= 0.
-        if (compatibility_check(ctx, t_i)) {
+        if (PIP_Implementation::compatibility_check(ctx, t_i,
+                                               compatibility_workspace)) {
           new_sign = POSITIVE;
         }
         // Check compatibility for constraint t_i(z) < 0,
         // i.e., -t_i(z) - 1 >= 0.
         Row t_i_complement(num_params);
         complement_assign(t_i_complement, t_i, tableau_denom);
-        if (compatibility_check(ctx, t_i_complement)) {
+        if (PIP_Implementation::compatibility_check(ctx, t_i_complement,
+                                               compatibility_workspace)) {
           new_sign = (new_sign == POSITIVE) ? MIXED : NEGATIVE;
         }
         // Update sign for parameter row i.
@@ -3090,7 +3192,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         pos_rem_assign(mod, row0, tableau_denom);
         row0 -= (mod == 0) ? tableau_denom : mod;
         WEIGHT_ADD(210);
-        const bool compatible = compatibility_check(ctx, row);
+        const bool compatible = PIP_Implementation::compatibility_check(ctx, row,
+                                               compatibility_workspace);
         // Maybe update sign (and first_* indices).
         if (compatible) {
           // Sign is still mixed.
@@ -3136,7 +3239,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           // Preserve that face unless a big parameter fixes a strict sign.
           const Row& t_i = tableau.t[i];
           if (((big_dimension == not_a_dim) || (t_i.get(big_dimension) == 0))
-              && compatibility_check(ctx, t_i)) {
+              && PIP_Implementation::compatibility_check(ctx, t_i,
+                                               compatibility_workspace)) {
             ctx.add_row(t_i);
             add_constraint(t_i, all_params);
             sign[i] = POSITIVE;

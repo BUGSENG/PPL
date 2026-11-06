@@ -43,7 +43,10 @@ literal optima and bounded integer enumeration, including sparse dimension gaps,
 strict rows and coefficients larger than a native machine word.
 Exercise absent and explicitly stored zero coordinates during compatibility
 pivots, with independently bounded integer blocks and differing physical
-row capacities.
+row capacities. Exercise owned compatibility scratch across feasible and
+infeasible queries, changing row/column counts, nested active calls and retries
+after cancellation, allocation failure and checked-coefficient overflow. Confirm
+that original contexts and candidate rows retain their complete stored form.
 <<<
 SOURCE: >>>
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/zerofaces1.cc``;
@@ -55,7 +58,9 @@ SOURCE: >>>
 ``tests/PIP_Problem/pip_test_oracle.hh``;
 ``tests/PIP_Problem/compatibilitysingleton1.cc``;
 ``tests/PIP_Problem/pipdivisibility1.cc``;
-``tests/PIP_Problem/compatibilityzero1.cc``.
+``tests/PIP_Problem/compatibilityzero1.cc``;
+``src/PIP_Compatibility.hh``;
+``tests/PIP_Problem/compatibilityworkspace1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -115,7 +120,9 @@ SOURCE: >>>
 ``tests/PIP_Problem/pip_test_oracle.hh``;
 ``tests/PIP_Problem/compatibilitysingleton1.cc``;
 ``tests/PIP_Problem/pipdivisibility1.cc``;
-``tests/PIP_Problem/compatibilityzero1.cc``.
+``tests/PIP_Problem/compatibilityzero1.cc``;
+``src/PIP_Compatibility.hh``;
+``tests/PIP_Problem/compatibilityworkspace1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -177,7 +184,9 @@ SOURCE: >>>
 ``tests/PIP_Problem/compatibilitysingleton1.cc``;
 ``tests/PIP_Problem/compatibilitycandidates1.cc``;
 ``tests/PIP_Problem/pipdivisibility1.cc``;
-``tests/PIP_Problem/compatibilityzero1.cc``.
+``tests/PIP_Problem/compatibilityzero1.cc``;
+``src/PIP_Compatibility.hh``;
+``tests/PIP_Problem/compatibilityworkspace1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

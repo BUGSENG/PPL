@@ -121,3 +121,6 @@ pipdivisibility1_SOURCES = pipdivisibility1.cc
 TESTS += compatibilityzero1
 compatibilityzero1_SOURCES = compatibilityzero1.cc
 EXTRA_DIST = pip_test_oracle.hh
+
+TESTS += compatibilityworkspace1
+compatibilityworkspace1_SOURCES = compatibilityworkspace1.cc

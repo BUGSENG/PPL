@@ -1,0 +1,65 @@
+/* Private owned workspace for repeated integer PIP compatibility checks.
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it under
+terms of the GNU Affero General Public License as published by the Free
+Software Foundation; version 3 of the License only. The PPL is distributed
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public
+License for more details. You should have received a copy of that license
+along with the PPL; see COPYING. If not, see <https://www.gnu.org/licenses/>. */
+
+#ifndef PPL_PIP_COMPATIBILITY_HH
+#define PPL_PIP_COMPATIBILITY_HH 1
+
+#include "PIP_Tree_defs.hh"
+#include "Swapping_Vector_defs.hh"
+#include <vector>
+
+namespace Parma_Polyhedra_Library {
+namespace PIP_Implementation {
+
+// One active solve invocation owns this storage. Recursive invocations use
+// distinct workspaces; nothing is borrowed from a problem or another frame.
+// Failed/cancelled checks may leave scratch state, which load_context and
+// compatibility_check reinitialize before it is consulted again.
+struct Compatibility_Workspace {
+  typedef PIP_Tree_Node::Row Row;
+
+  Matrix<Row> tableau;
+  Swapping_Vector<Row> recycled_rows;
+  Row pivot;
+  std::vector<Coefficient> scaling;
+  std::vector<bool> basis;
+  std::vector<dimension_type> mapping;
+  std::vector<dimension_type> var_row;
+  std::vector<dimension_type> var_column;
+
+  Compatibility_Workspace() : tableau(0, 0), pivot(0) {}
+  Compatibility_Workspace(const Compatibility_Workspace&) = delete;
+  Compatibility_Workspace& operator=(const Compatibility_Workspace&) = delete;
+
+  // Restore the mathematical context into owned storage. Keep existing tree
+  // entries (possibly as stored zeroes) so coefficient objects and backing
+  // allocations can survive a succession of simplex tests. Shrinking column
+  // counts still drops out-of-range entries through the ordinary row resize.
+  void load_context(const Matrix<Row>& context, const Row* extra);
+
+  // Append a mathematically zero row, recycling an inactive owned cut row
+  // where available. Neither matrix may borrow a row from recycled_rows.
+  void add_zero_row(Matrix<Row>& target);
+};
+
+bool compatibility_check(Matrix<PIP_Tree_Node::Row>& tableau,
+                         Compatibility_Workspace& workspace);
+
+bool compatibility_check(const Matrix<PIP_Tree_Node::Row>& context,
+                         const PIP_Tree_Node::Row& row,
+                         Compatibility_Workspace& workspace);
+
+} // namespace PIP_Implementation
+} // namespace Parma_Polyhedra_Library
+
+#endif // !defined(PPL_PIP_COMPATIBILITY_HH)
