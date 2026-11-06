@@ -88,8 +88,36 @@ bool triangular_rejections_and_storage_bounds() {
   rejected_unchanged(C_Polyhedron(opposite), first_coordinates(2));
   return true;
 }
+
+/*! @verifies PPL-SPEC-001679
+    @verifies PPL-SPEC-001684
+*/
+bool residual_plans_and_rejections() {
+  for (bool negative : {false, true}) {
+    expected_policy<NNC_Polyhedron>(residual_rows(negative), first_coordinates(3));
+    expected_policy<NNC_Polyhedron>(residual_rows(negative), first_coordinates(4));
+  }
+  // The helper also accepts a zero-pivot plan under its stated preconditions.
+  Constraint_System none;
+  none.set_space_dimension(6);
+  none.insert(Variable(0) + Variable(1) > 0);
+  NNC_Polyhedron p(none), reference(4);
+#if PPL_COEFFICIENT_BITS == 0
+  require(coupled_attempt(p, first_coordinates(2)) && p == reference,
+          "zero-pivot one-sided plan");
+#else
+  require(!coupled_attempt(p, first_coordinates(2)), "bounded helper rejection");
+#endif
+  none.insert(-Variable(0) >= 0);
+  NNC_Polyhedron opposite(none);
+  const auto before = dump(opposite);
+  require(!coupled_attempt(opposite, first_coordinates(2)) && dump(opposite) == before,
+          "opposite-sign residual rejects unchanged");
+  return true;
+}
 }
 BEGIN_MAIN
 DO_TEST(triangular_plans_and_pivot_selection);
 DO_TEST(triangular_rejections_and_storage_bounds);
+DO_TEST(residual_plans_and_rejections);
 END_MAIN

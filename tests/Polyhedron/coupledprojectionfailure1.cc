@@ -81,8 +81,18 @@ bool triangular_rejection_allocates_nothing() {
   }
   return true;
 }
+
+/*! @verifies PPL-SPEC-001356
+    @verifies PPL-SPEC-001683
+    @verifies PPL-SPEC-001684
+*/
+bool residual_allocation_cleanup() {
+  failure_cases(NNC_Polyhedron(residual_rows()), first_coordinates(3));
+  return true;
+}
 }
 BEGIN_MAIN
 DO_TEST(triangular_allocation_cleanup);
 DO_TEST(triangular_rejection_allocates_nothing);
+DO_TEST(residual_allocation_cleanup);
 END_MAIN

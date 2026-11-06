@@ -94,9 +94,40 @@ bool triangular_cache_histories_and_random_systems() {
 #endif
   return true;
 }
+
+/*! @verifies PPL-SPEC-001356
+    @verifies PPL-SPEC-001683
+    @verifies PPL-SPEC-001684
+*/
+bool residual_one_sided_projection() {
+  for (bool negative : {false, true}) {
+    auto cs = residual_rows(negative);
+    NNC_Polyhedron expected(3);
+    check_rows<NNC_Polyhedron>(cs, first_coordinates(3), &expected);
+    // Absent selected columns must be compacted too.
+    check_rows<NNC_Polyhedron>(cs, first_coordinates(4));
+    cs.insert(Variable(4) > 0);
+    check_rows<NNC_Polyhedron>(cs, first_coordinates(3));
+  }
+  Variables_Set vars;
+  for (dimension_type j : {1U, 3U, 6U, 8U}) { vars.insert(j); }
+  Constraint_System cs;
+  cs.set_space_dimension(10);
+  cs.insert(2*Variable(1) == Variable(0));
+  for (int row = 0; row != 3; ++row) {
+    cs.insert((row + 1)*Variable(3) - (row + 1)*Variable(6)
+              + (row + 1)*Variable(8) + Variable(1) > Variable(2));
+  }
+  check_rows<NNC_Polyhedron>(cs, vars);
+#if PPL_COEFFICIENT_BITS == 0 || PPL_COEFFICIENT_BITS >= 64
+  random_residual(300);
+#endif
+  return true;
+}
 }
 BEGIN_MAIN
 DO_TEST(triangular_projection_and_literals);
 DO_TEST(triangular_noncontiguous_and_redundant_rows);
 DO_TEST(triangular_cache_histories_and_random_systems);
+DO_TEST(residual_one_sided_projection);
 END_MAIN

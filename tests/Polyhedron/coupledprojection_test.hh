@@ -88,5 +88,37 @@ inline void random_complete(unsigned trials) {
     check_rows<NNC_Polyhedron>(cs, Variables_Set(x, y));
   }
 }
+inline Constraint_System residual_rows(bool negative = false) {
+  Constraint_System cs;
+  cs.set_space_dimension(6);
+  const Variable x(0), y(1), z(2);
+  cs.insert(2*x == Variable(4));
+  cs.insert((negative ? -y : y) + x > Variable(5));
+  cs.insert((negative ? y : -y) - z < x);
+  return cs;
+}
+inline void random_residual(unsigned trials) {
+  std::mt19937 random(612975);
+  const Variable x(0), y(1);
+  for (unsigned trial = 0; trial != trials; ++trial) {
+    Constraint_System cs;
+    cs.set_space_dimension(6);
+    for (dimension_type j = 2; j != 6; ++j) {
+      cs.insert(Variable(j) >= -2); cs.insert(Variable(j) <= 2);
+    }
+    int a = int(random()%5) - 2;
+    if (!a) { a = 1; }
+    cs.insert(a*x == Variable(2) + int(random()%3) - 1);
+    const int side = trial%2 ? 1 : -1;
+    for (unsigned row = 0; row != 3; ++row) {
+      Linear_Expression e(int(random()%5) - 2);
+      e += side*(1 + int(random()%2))*y;
+      e += (1 + int(random()%2))*x;
+      for (unsigned j = 2; j != 6; ++j) { e += (int(random()%5) - 2)*Variable(j); }
+      cs.insert(trial%2 ? Constraint(e > 0) : Constraint(e >= 0));
+    }
+    check_rows<NNC_Polyhedron>(cs, Variables_Set(x, y));
+  }
+}
 }
 #endif

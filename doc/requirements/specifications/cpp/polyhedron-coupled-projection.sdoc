@@ -110,14 +110,17 @@ With GMP coefficients it shall reject selections above four coordinates.
 For each equality record the support on selected coordinates in bounded
 stack metadata. Repeatedly select an equality whose support on remaining
 selected coordinates is exactly one coordinate, record that coordinate,
-and remove it from the remaining set. If this peeling cannot remove the
-entire selection, reject before scratch-row copying or coefficient algebra.
+and remove it from the remaining set. When peeling stops, every remaining selected coordinate shall have no
+equality support and at most one coefficient sign across inequalities;
+otherwise reject before scratch-row copying or coefficient algebra.
+Absent selected columns shall impose no restriction.
 
-After a complete plan is found, copy the owned rows. For each planned
+After an admissible plan is found, copy the owned rows. For each planned
 coordinate choose an equality with nonzero coefficient and zero coefficients
-on all later planned coordinates, preferring coefficient :math:`1` or
+on all later planned and residual selected coordinates, preferring coefficient :math:`1` or
 :math:`-1`, and apply [LINK: PPL-SPEC-001683]. Such a pivot shall exist.
-Compact the final rows, preserve their relations, and replace the receiver
+After substitution discard rows involving any residual selected coordinate.
+Compact the retained rows, preserve their relations, and replace the receiver
 only by swapping in a completed same-topology polyhedron. At most four
 substitution passes shall occur; row count shall never exceed its input
 bound. A false result shall preserve every receiver field and shall allocate
@@ -138,6 +141,15 @@ positive nonzero factor, preserving their supports. The static support plan
 remains valid, later pivots remain available and no pairwise row generation
 is necessary. Every pivot removes one row and possibly tautologies, bounding
 the work without building a generator description.
+
+
+A residual coordinate has no equality coefficient and a globally consistent
+inequality sign. A chosen pivot has zero residual coefficients, so every
+substitution preserves those signs. For each assignment of retained
+coordinates satisfying unaffected rows, send all residual variables far
+enough in their permitted directions. Every row involving them then grows
+positively, also satisfying strict inequalities. Dropping these rows is
+therefore exact even with several coupled residual coordinates.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare literal results and an independent generator route on closed and
@@ -147,6 +159,11 @@ dimensions, one through four selected coordinates and exact limits. Check
 cycle, large-selection and bounded-profile rejection, complete unchanged
 ASCII state and zero C++ allocation on rejection. Exercise public cache
 histories, reload, random systems and allocation failures.
+
+Cover no, partial and complete equality plans, positive/negative and absent
+residual columns, coupled residual strict and weak rows, and rejection of
+remaining equalities or opposite-sign inequalities. Independently verify
+their mathematical projections and unchanged state on every rejection.
 <<<
 BIBLIOGRAPHY: >>>
 Williams86 | Sections on elimination and Fourier's method (exact real projection).

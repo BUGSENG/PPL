@@ -113,7 +113,7 @@ RATIONALE: >>>
 Assignments and backward analysis require a precise distinction between transporting states forward and selecting their preimages.
 <<<
 VERIFICATION_CRITERIA: >>>
-Derive transformed constraints or generators independently for invertible maps, projections, constant assignments and maps preserving lower-dimensional sets. Include strict boundaries and every supported coefficient configuration in which the calculation completes. For coordinate removal, compare independent constraint and generator routes on coupled affine equalities, including nonunit signed coefficients, noncontiguous selections, redundant or inconsistent rows and open boundaries.
+Derive transformed constraints or generators independently for invertible maps, projections, constant assignments and maps preserving lower-dimensional sets. Include strict boundaries and every supported coefficient configuration in which the calculation completes. For coordinate removal, compare independent constraint and generator routes on coupled affine equalities, including nonunit signed coefficients, noncontiguous selections, redundant or inconsistent rows and open boundaries. Include coupled residual one-sided coordinates following equality substitution and fallback cases with opposite signs.
 <<<
 SOURCE: >>>
 doc/definitions.dox: Images and Preimages of Affine Transfer Relations; Single-Update Affine Functions.

@@ -544,7 +544,7 @@ PPL::Polyhedron::try_constraint_projection(const Variables_Set& vars) {
 }
 
 /*! Projects small coupled systems with a structurally triangular equality
-    plan. Rejection uses only bounded stack metadata and sign/support queries;
+    plan and optional residual one-sided coordinates. Rejection uses only bounded stack metadata and sign/support queries;
     row copying and coefficient algebra start only after the plan is complete.
     @satisfies PPL-SPEC-001684
 */
@@ -592,7 +592,24 @@ PPL::Polyhedron::try_coupled_equality_projection(const Variables_Set& vars) {
       }
     }
     if (!found) {
-      return false;
+      for (size_t j = 0; j != count; ++j) {
+        if ((remaining & (1U << j)) == 0) {
+          continue;
+        }
+        bool positive = false, negative = false;
+        for (const Constraint& c : con_sys) {
+          const int sign = sgn(c.coefficient(Variable(indices[j])));
+          if (sign != 0 && c.is_equality()) {
+            return false;
+          }
+          positive |= sign > 0;
+          negative |= sign < 0;
+        }
+        if (positive && negative) {
+          return false;
+        }
+      }
+      break;
     }
   }
   std::vector<Constraint> rows;
@@ -614,6 +631,12 @@ PPL::Polyhedron::try_coupled_equality_projection(const Variables_Set& vars) {
           break;
         }
       }
+      for (size_t j = 0; leaf && j != count; ++j) {
+        if ((remaining & (1U << j)) != 0
+            && rows[i].coefficient(Variable(indices[j])) != 0) {
+          leaf = false;
+        }
+      }
       if (leaf) {
         pivot = i;
         if (rows[i].coefficient(v) == 1 || rows[i].coefficient(v) == -1) {
@@ -627,6 +650,17 @@ PPL::Polyhedron::try_coupled_equality_projection(const Variables_Set& vars) {
   Constraint_System projected;
   projected.set_space_dimension(space_dim - vars.size());
   for (Constraint& c : rows) {
+    bool retained = true;
+    for (size_t j = 0; j != count; ++j) {
+      if ((remaining & (1U << j)) != 0
+          && c.coefficient(Variable(indices[j])) != 0) {
+        retained = false;
+        break;
+      }
+    }
+    if (!retained) {
+      continue;
+    }
     c.remove_space_dimensions(vars);
     projected.insert(c, Recycle_Input());
   }
