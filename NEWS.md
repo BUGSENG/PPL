@@ -46,6 +46,32 @@ improvements.
 
 ### New polyhedral operations
 
+- The C++ operation `Polyhedron::envelope_assign(const Polyhedron&)`
+  computes an enclosing approximation from the operands' entry constraint
+  descriptions. It retains exactly the candidate inequalities satisfied
+  by both operands, splitting each equality into its two inequalities.
+  It applies to dimension- and topology-compatible closed or NNC
+  polyhedra. Precision can depend on redundant rows and the descriptions
+  materialized at entry; candidate descriptions are not forcibly minimized.
+
+- The C++ operation `Polyhedron::weak_join_assign(const Polyhedron&)`
+  computes tight enclosing bounds along the nonzero directions of the
+  operands' entry constraint descriptions, with equalities contributing
+  both directions. It omits directions unbounded below on either operand.
+  For NNC polyhedra, a finite limiting bound is strict exactly when neither
+  operand attains the infimum over their union. For the same entry
+  descriptions, the result contains the polyhedral hull and is contained
+  in the envelope. Precision can depend on redundant directions and the
+  descriptions materialized at entry.
+
+  Both operations preserve ambient dimension and topology. Empty operands
+  are neutral, self-application preserves the represented value, and a
+  distinct source retains its represented value. Incompatible operands raise
+  `std::invalid_argument`. These operations are enclosing approximations;
+  they do not guarantee an exact polyhedral hull or convergence of an
+  iteration. See the user manual for their coefficient, resource and
+  exception contracts.
+
 - The C++ operation `Polyhedron::minkowski_sum_assign(const Polyhedron&)`
   computes the exact Minkowski sum of dimension- and topology-compatible
   operands. It preserves excluded NNC boundaries, permits self-aliasing and

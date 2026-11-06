@@ -37,6 +37,9 @@ The PPL supports:
 
 - Polyhedral Minkowski addition and time elapse.
 
+- Polyhedral envelopes and weak joins computed from constraint descriptions,
+  for closed and not necessarily closed polyhedra.
+
 - Polyhedral H79 and BHRZ03 widenings, with HPW01 and HH95
   extrapolations for closed polyhedra.
 

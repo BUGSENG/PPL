@@ -1149,6 +1149,57 @@ the intersection and poly-hull operators defined above
 are the binary <EM>meet</EM> and the binary <EM>join</EM>
 operators on the lattices \f$\Pset_n\f$ and \f$\CPset_n\f$.
 
+\subsection Polyhedral_Envelope_and_Weak_Join Polyhedral Envelope and Weak Join
+
+The C++ operations \c Polyhedron::envelope_assign() and
+\c Polyhedron::weak_join_assign() compute enclosing approximations of the
+union of two dimension- and topology-compatible polyhedra. Both are
+available for closed and not necessarily closed polyhedra.
+
+The operations use the operands' entry constraint descriptions, as
+obtained by \c constraints() without requesting additional minimization.
+Each equality contributes its two opposite non-strict inequalities.
+The <EM>envelope</EM> is the intersection of exactly those candidate
+inequalities satisfied by both operands; see \cite BemporadFT01.
+Each retained half-space contains the union, so the envelope contains
+the polyhedral hull.
+
+The <EM>weak join</EM> instead uses the distinct nonzero homogeneous
+directions of these candidate inequalities; see \cite SankaranarayananCSM06.
+For each direction \f$a\f$ bounded below on both nonempty operands
+\f$\cP\f$ and \f$\cQ\f$, let
+\f[
+  m_a = \min\bigl(\inf_{p\in\cP} a\cdot p,
+                  \inf_{q\in\cQ} a\cdot q\bigr).
+\f]
+The result intersects the half-spaces \f$a\cdot x\ge m_a\f$.
+Directions unbounded below on either operand are omitted.
+In NNC topology the bound is strict, \f$a\cdot x>m_a\f$, exactly when
+neither operand attains this infimum over their union. Thus a tie with
+attainment in either operand includes the limiting boundary.
+The closed-polyhedron construction is extended with the NNC boundary
+semantics described in \cite BagnaraHZ10CGTA.
+
+For the same entry descriptions, writing \f$W\f$ for the weak join and
+\f$E\f$ for the envelope gives
+\f[
+  \cP\uplus\cQ \sseq W \sseq E.
+\f]
+Both approximations can be less precise than the polyhedral hull.
+Their precision can depend on redundant inequalities and on the
+constraint descriptions materialized at entry. Descriptions are captured
+before support queries can normalize internal caches, and no particular
+minimal output description is promised.
+
+Both operations preserve ambient dimension and topology. Empty is
+neutral, self-application preserves the represented value, and a distinct
+source retains its represented value, although internal caches may be
+normalized. Incompatible dimensions or topologies raise
+\c std::invalid_argument. These enclosing approximations do not guarantee
+convergence of an iteration. The common initialization, lifetime,
+synchronization, coefficient-profile and failure contracts apply,
+including conditions on intermediate arithmetic.
+
 \subsection Convex_Polyhedral_Difference Convex Polyhedral Difference
 
 For any pair of NNC polyhedra \f$\cP_1, \cP_2 \in \Pset_n\f$,
