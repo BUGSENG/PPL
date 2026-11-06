@@ -163,3 +163,12 @@ TESTS += strictwitnessfailure1
 strictwitnessfailure1_SOURCES = strictwitnessfailure1.cc
 strictwitnessfailure1_LDFLAGS = -static
 endif
+
+TESTS += strictoptimization1 strictoptimizationpolicy1
+strictoptimization1_SOURCES = strictoptimization1.cc
+strictoptimizationpolicy1_SOURCES = strictoptimizationpolicy1.cc
+if ENABLE_STATIC
+TESTS += strictoptimizationfailure1
+strictoptimizationfailure1_SOURCES = strictoptimizationfailure1.cc
+strictoptimizationfailure1_LDFLAGS = -static
+endif

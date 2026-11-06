@@ -1274,6 +1274,34 @@ bool is_mixed_integer_satisfiable(const Constraint_System& cs,
                                  const Variables_Set& integer_dimensions,
                                 Generator& witness);
 
+/*! Classifies infeasibility, unboundedness and attained/unattained finite bounds.
+    @satisfies PPL-SPEC-001682
+*/
+enum class Mixed_Integer_Optimization_Status {
+  INFEASIBLE, UNBOUNDED, ATTAINED, UNATTAINED
+};
+
+/*! Optimizes the original strict mixed-integer feasible set.
+    Require valid mode and distinct scalar output objects. A finite bound
+    assigns its exact numerator and positive denominator, plus a POINT when
+    attained or a CLOSURE_POINT when unattained. The limit belongs to the
+    closure of a nonempty original fiber at its returned integer coordinates.
+    Infeasible and unbounded results preserve all output arguments.
+    Invalid dimensions throw invalid_argument. Insufficient capacity for
+    any required auxiliary coordinates throws length_error.
+    A margin denominator beyond the configured signed coefficient range
+    throws overflow_error. Solving and output construction retain the
+    library's configured-arithmetic and resource preconditions.
+    @satisfies PPL-SPEC-001682
+*/
+Mixed_Integer_Optimization_Status
+optimize_mixed_integer(const Constraint_System& cs,
+                       const Variables_Set& integer_dimensions,
+                       const Linear_Expression& objective,
+                       Optimization_Mode mode,
+                       Coefficient& numerator, Coefficient& denominator,
+                       Generator& extremum);
+
 } // namespace Parma_Polyhedra_Library
 
 #include "MIP_Problem_inlines.hh"

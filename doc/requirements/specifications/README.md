@@ -2621,6 +2621,8 @@ complete-tree cursor in PPL-SPEC-001629.
 
 | [PPL-SPEC-001669](cpp/mip-strict-feasibility.sdoc) | Exact strict mixed-integer feasibility |
 | [PPL-SPEC-001680](cpp/mip-feasibility-witness.sdoc) | Exact strict mixed-integer feasibility witnesses |
+| [PPL-SPEC-001681](cpp/mip-strict-optimization.sdoc) | Uniform strict-margin denominator |
+| [PPL-SPEC-001682](cpp/mip-strict-optimization.sdoc) | Exact general strict mixed-integer optimization |
 
 | [PPL-SPEC-001670](cpp/polyhedron-selected-integer.sdoc) | Selected-coordinate integer-point existence |
 

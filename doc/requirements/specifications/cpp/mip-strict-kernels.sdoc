@@ -15,7 +15,7 @@ LANGUAGE: CPP
 VISIBILITY: Internal
 STATEMENT: >>>
 ``mip_strict_support_is_integral`` shall return true exactly when all nonzero
-visible variable coefficients of the supplied strict row refer to indices in
+visible variable coefficients of the supplied row of any relation refer to indices in
 the supplied integer subset. It shall ignore the constant, hidden NNC epsilon
 coordinate and zero coefficients, without changing either input.
 
@@ -57,11 +57,12 @@ RATIONALE: >>>
 Nonzero traversal makes support checking depend on represented coefficients rather than sparse ambient extent. A positive GCD permits exact divisibility testing without another GCD or a signed minimum divided by minus one. Preconversion isolates strict validation from model mutation.
 <<<
 VERIFICATION_CRITERIA: >>>
-Exercise every sign/divisibility combination, empty and mixed support, sparse trailing coordinates, constant truth, homogeneous GCD one/non-one, canonical integer equivalence, rejected support and append-failure cache validity through the public APIs.
+Exercise equality, weak and strict row support, every sign/divisibility combination, empty and mixed support, sparse trailing coordinates, constant truth, homogeneous GCD one/non-one, canonical integer equivalence, rejected support and append-failure cache validity through the public APIs.
 <<<
 SOURCE: >>>
 ``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``;
-``tests/MIP_Problem/integralstrict1.cc``.
+``tests/MIP_Problem/integralstrict1.cc``;
+``tests/MIP_Problem/strictoptimizationpolicy1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

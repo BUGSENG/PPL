@@ -99,4 +99,44 @@ inline void witness_case(const Constraint_System& cs,const Variables_Set& intege
   require(dump(cs)==input&&dump(integers)==selected,"feasibility inputs preserved");
 }
 }
+
+namespace strict_mip_test {
+using Status=Mixed_Integer_Optimization_Status;
+struct Answer {Status status;mpq_class value=0;};
+inline Answer reference_optimization(const Constraint_System& cs,const Variables_Set& integers,
+                                     const Linear_Expression& f,Optimization_Mode mode) {
+  Answer result{Status::INFEASIBLE};
+  enumerate_fibers(cs,integers,[&](const NNC_Polyhedron& p){
+    if(p.is_empty()||result.status==Status::UNBOUNDED)return;
+    if(!(mode==MAXIMIZATION?p.bounds_from_above(f):p.bounds_from_below(f))){result.status=Status::UNBOUNDED;return;}
+    Coefficient n,d;bool attained=false;
+    require(mode==MAXIMIZATION?p.maximize(f,n,d,attained):p.minimize(f,n,d,attained),"fiber bound exists");
+    mpq_class value(integer(n),integer(d));value.canonicalize();
+    if(result.status==Status::INFEASIBLE||(mode==MAXIMIZATION?value>result.value:value<result.value))result={attained?Status::ATTAINED:Status::UNATTAINED,value};
+    else if(value==result.value&&attained)result.status=Status::ATTAINED;
+  });return result;
+}
+inline void validate_extremum(const Constraint_System& cs,const Variables_Set& integers,
+                              const Linear_Expression& f,Status status,
+                              Coefficient_traits::const_reference n,
+                              Coefficient_traits::const_reference d,const Generator& p) {
+  require(d>0,"positive value denominator");
+  validate_point(cs,integers,p,status==Status::UNATTAINED);
+  mpq_class value(integer(n),integer(d));value.canonicalize();require(evaluate(f,p)==value,"exact extremum value");
+  if(status==Status::UNATTAINED){NNC_Polyhedron fiber(cs);
+    for(dimension_type j:integers)fiber.add_constraint(p.divisor()*Variable(j)==p.coefficient(Variable(j)));
+    require(!fiber.is_empty(),"limit has a nonempty original integer fiber");}
+}
+inline void optimization_case(const Constraint_System& cs,const Variables_Set& integers,
+                              const Linear_Expression& f,Optimization_Mode mode,
+                              Status expected,const mpq_class& value=mpq_class(0)) {
+  const auto input=dump(cs),selected=dump(integers),objective=dump(f);
+  Coefficient n=53,d=7;Generator p(point(3*Variable(0)));const auto entry=dump(p);
+  const auto status=optimize_mixed_integer(cs,integers,f,mode,n,d,p);require(status==expected,"optimization status");
+  if(status==Status::ATTAINED||status==Status::UNATTAINED){validate_extremum(cs,integers,f,status,n,d,p);mpq_class actual(integer(n),integer(d));actual.canonicalize();require(actual==value,"independent bound");}
+  else require(n==53&&d==7&&dump(p)==entry,"terminal status preserves all outputs");
+  require(dump(cs)==input&&dump(integers)==selected&&dump(f)==objective,"optimization inputs preserved");
+}
+}
+
 #endif
