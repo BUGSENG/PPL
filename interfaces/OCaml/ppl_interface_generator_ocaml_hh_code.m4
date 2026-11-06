@@ -31,13 +31,16 @@ namespace OCaml {
 //! Give access to the embedded @CLASS@* in \p v.
 inline @CPP_CLASS@*
 p_@CLASS@_val(value v) {
-  return unmark(*reinterpret_cast<@CPP_CLASS@**>(Data_custom_val(v)));
+  check_ocaml_domain_view(v);
+  return unmark(*reinterpret_cast<@CPP_CLASS@**>(
+                  Data_custom_val(ocaml_domain_native_block(v))));
 }
 
 //! Give access to the embedded @CLASS@* in \p v.
 inline @CPP_CLASS@*&
 actual_p_@CLASS@_val(value v) {
-  return *reinterpret_cast<@CPP_CLASS@**>(Data_custom_val(v));
+  return *reinterpret_cast<@CPP_CLASS@**>(
+            Data_custom_val(ocaml_domain_native_block(v)));
 }
 
 inline void
@@ -49,10 +52,12 @@ custom_@CLASS@_finalize(value v) {
 inline value
 unregistered_value_p_@CLASS@(const @CPP_CLASS@& ph) {
   extern struct custom_operations @CLASS@_custom_operations;
-  value v = caml_alloc_custom(&@CLASS@_custom_operations,
-			      sizeof(@CPP_CLASS@*), 0, 1);
+  CAMLparam0();
+  CAMLlocal1(v);
+  v = caml_alloc_custom(&@CLASS@_custom_operations,
+                        sizeof(@CPP_CLASS@*), 0, 1);
   actual_p_@CLASS@_val(v) = const_cast<@CPP_CLASS@*>(&ph);
-  return v;
+  CAMLreturn(wrap_owned_ocaml_domain(v, &ph));
 }
 
 } // namespace OCaml

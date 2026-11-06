@@ -917,6 +917,13 @@ with no feasible solution.
   <CODE>unfeasible</CODE>, if the PIP problem is not satisfiable;
   <CODE>optimized</CODE>, if the PIP problem admits an optimal solution.</EM>
 
+<P>A PIP tree handle borrows storage from its problem; it does not own a copy
+of the tree. Keep the problem alive and unchanged while using a root or child
+handle. After clearing or swapping the problem, or changing its constraints,
+space, parameters or solver controls, obtain a fresh root and traverse the
+new tree. Deleting the problem ends the lifetime of all its tree handles.
+The current Prolog binding does not detect expired tree handles.
+
 <P><CODE>
   ppl_PIP_Problem_solution(+Handle, ?PIP_Tree_Node)
 </CODE><BR>
@@ -987,8 +994,10 @@ with no feasible solution.
   ppl_PIP_Tree_Node_artificials(+Handle, ?Artificial_Parameter_List)
 </CODE><BR>
    <EM>Unifies <CODE>Artificial_Parameter_List</CODE> with a list of
-   the artificial parameters in the PIP tree node
-   referenced by <CODE>Handle</CODE>.</EM>
+   the artificial parameters in the PIP tree node referenced by
+   <CODE>Handle</CODE>, in native introduction order. Their coordinate
+   indices follow the original coordinates and the artificial parameters
+   inherited from ancestor nodes.</EM>
 
 <P><CODE>
   ppl_PIP_Tree_Node_OK(+Handle)

@@ -32,6 +32,16 @@ public class PPL_Object {
     //! Stores the value of the C++ pointer.
     long ptr;
 
+    // Powerset views retain the container directly, not their parent cursor.
+    private PPL_Object view_owner;
+    private Object view_generation;
+    private Object generation;
+    private boolean view_container;
+
+    final void enable_view_container() { view_container = true; }
+    private void renew_generation() { generation = new Object(); }
+
+
     //! Builds an object that points to `null'.
     protected PPL_Object() {
         ptr = 0;

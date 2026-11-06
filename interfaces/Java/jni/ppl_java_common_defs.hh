@@ -397,6 +397,12 @@ struct Java_FMID_Cache {
   jmethodID Poly_Gen_Relation_init_ID;
   // PPL_Object.
   jfieldID PPL_Object_ptr_ID;
+  jfieldID PPL_Object_view_owner_ID;
+  jfieldID PPL_Object_view_generation_ID;
+  jfieldID PPL_Object_generation_ID;
+  jfieldID PPL_Object_view_container_ID;
+  jmethodID PPL_Object_renew_generation_ID;
+
   // Relation_Symbol.
   jfieldID Relation_Symbol_EQUAL_ID;
   jfieldID Relation_Symbol_GREATER_OR_EQUAL_ID;

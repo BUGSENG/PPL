@@ -591,6 +591,22 @@ Java_parma_1polyhedra_1library_PPL_1Object_initIDs
   jfieldID fID = env->GetFieldID(j_ppl_object_class, "ptr", "J");
   CHECK_RESULT_ASSERT(env, fID);
   cached_FMIDs.PPL_Object_ptr_ID = fID;
+  cached_FMIDs.PPL_Object_view_owner_ID = env->GetFieldID(
+    j_ppl_object_class, "view_owner", "Lparma_polyhedra_library/PPL_Object;");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PPL_Object_view_owner_ID);
+  cached_FMIDs.PPL_Object_view_generation_ID = env->GetFieldID(
+    j_ppl_object_class, "view_generation", "Ljava/lang/Object;");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PPL_Object_view_generation_ID);
+  cached_FMIDs.PPL_Object_generation_ID = env->GetFieldID(
+    j_ppl_object_class, "generation", "Ljava/lang/Object;");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PPL_Object_generation_ID);
+  cached_FMIDs.PPL_Object_view_container_ID = env->GetFieldID(
+    j_ppl_object_class, "view_container", "Z");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PPL_Object_view_container_ID);
+  cached_FMIDs.PPL_Object_renew_generation_ID = env->GetMethodID(
+    j_ppl_object_class, "renew_generation", "()V");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PPL_Object_renew_generation_ID);
+
 }
 
 JNIEXPORT void JNICALL

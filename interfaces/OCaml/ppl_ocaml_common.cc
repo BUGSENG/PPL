@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_ocaml_common_defs.hh"
+#include <algorithm>
 
 namespace Parma_Polyhedra_Library {
 
@@ -65,6 +66,98 @@ mpz_class_val(value val) {
 }
 
 } // anonymous namespace
+
+// Owned powersets: (native custom block, current token).
+// Iterators: (native custom block, owner, captured token).
+// Read-only disjuncts: the same triple plus a fourth tag field.
+// Every OCaml reference is in a scanned tuple, never in native custom data.
+value
+ocaml_domain_native_block(value domain) {
+  return Tag_val(domain) == Custom_tag ? domain : Field(domain, 0);
+}
+
+void
+check_ocaml_domain_view(value domain) {
+  if (Tag_val(domain) == Custom_tag || Wosize_val(domain) == 2) return;
+  value owner = Field(domain, 1);
+  if (Field(domain, 2) == Val_unit
+      || Field(domain, 2) != Field(owner, 1)) {
+    throw std::invalid_argument("PPL OCaml powerset view is no longer valid.");
+  }
+}
+
+value
+ocaml_powerset_token(value owner) {
+  CAMLparam1(owner);
+  CAMLlocal1(token);
+  token = Field(owner, 1);
+  if (token == Val_unit) {
+    token = caml_alloc_tuple(1);
+    Store_field(token, 0, Val_unit);
+    Store_field(owner, 1, token);
+  }
+  CAMLreturn(token);
+}
+
+value
+wrap_ocaml_domain_view(value native, value owner, value token, bool read_only) {
+  CAMLparam3(native, owner, token);
+  CAMLlocal1(view);
+  view = caml_alloc_tuple(read_only ? 4 : 3);
+  Store_field(view, 0, native);
+  Store_field(view, 1, owner);
+  Store_field(view, 2, token);
+  if (read_only) Store_field(view, 3, Val_unit);
+  CAMLreturn(view);
+}
+
+void
+require_ocaml_iterator_owner(value iterator, value owner) {
+  check_ocaml_domain_view(iterator);
+  if (Field(iterator, 1) != owner) {
+    throw std::invalid_argument("PPL OCaml iterator belongs to another powerset.");
+  }
+}
+
+void
+prepare_ocaml_domain_call(unsigned writable, bool stable,
+                          std::initializer_list<value> domains) {
+  // A fixed root array avoids native resources across an OCaml exception.
+  value roots[8];
+  const auto count = domains.size();
+  if (count > 8) throw std::logic_error("Too many domain arguments.");
+  std::copy(domains.begin(), domains.end(), roots);
+  CAMLparamN(roots, count);
+  CAMLlocal1(token);
+  try {
+    unsigned bit = 1;
+    for (size_t i = 0; i < count; ++i, bit <<= 1) {
+      check_ocaml_domain_view(roots[i]);
+      if ((writable & bit) != 0 && Tag_val(roots[i]) != Custom_tag
+          && Wosize_val(roots[i]) == 4) {
+        throw std::invalid_argument("Borrowed powerset disjuncts are read-only; "
+                                    "make an owned copy to modify one.");
+      }
+    }
+    if (!stable) {
+      for (size_t i = 0; i < count; ++i) {
+        bool repeated = false;
+        for (size_t j = 0; j < i; ++j) repeated = repeated || roots[i] == roots[j];
+        if (!repeated && Tag_val(roots[i]) != Custom_tag
+            && Wosize_val(roots[i]) == 2 && Field(roots[i], 1) != Val_unit) {
+          token = caml_alloc_tuple(1);
+          Store_field(token, 0, Val_unit);
+          Store_field(roots[i], 1, token);
+        }
+      }
+    }
+  }
+  catch (...) {
+    CAMLdrop;
+    throw;
+  }
+  CAMLreturn0;
+}
 
 value
 build_ocaml_coefficient(const Coefficient& ppl_coeff) {
@@ -1558,11 +1651,14 @@ ppl_PIP_Tree_Node_artificials(value caml_node) try {
   if (ppl_node == 0)
     throw std::invalid_argument("ppl_PIP_Tree_Node_artificials(node):\n"
                                 "node is bottom.");
-  for (PIP_Tree_Node::Artificial_Parameter_Sequence::const_iterator
-         v_begin = ppl_node->art_parameter_begin(),
-         v_end = ppl_node->art_parameter_end(); v_begin != v_end; ++v_begin) {
+  result = Val_emptylist;
+  // Prepending reverses traversal order: visit the stored sequence backwards.
+  auto first = ppl_node->art_parameter_begin();
+  auto current = ppl_node->art_parameter_end();
+  while (current != first) {
+    --current;
     new_tail = caml_alloc_tuple(2);
-    Store_field(new_tail, 0, build_ocaml_artificial_parameter(*v_begin));
+    Store_field(new_tail, 0, build_ocaml_artificial_parameter(*current));
     Store_field(new_tail, 1, result);
     result = new_tail;
   }

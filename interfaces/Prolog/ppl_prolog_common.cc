@@ -3043,10 +3043,13 @@ ppl_PIP_Tree_Node_artificials(Prolog_term_ref t_tree_node,
 
     Prolog_term_ref tail = Prolog_new_term_ref();
     Prolog_put_nil(tail);
-    for (PIP_Tree_Node::Artificial_Parameter_Sequence::const_iterator
-           i = node->art_parameter_begin(),
-           arts_end = node->art_parameter_end(); i != arts_end; ++i)
-      Prolog_construct_cons(tail, artificial_parameter_term(*i), tail);
+    // Preserve introduction order when constructing the list by prepending.
+    auto first = node->art_parameter_begin();
+    auto current = node->art_parameter_end();
+    while (current != first) {
+      --current;
+      Prolog_construct_cons(tail, artificial_parameter_term(*current), tail);
+    }
 
     if (Prolog_unify(t_artlist, tail))
       return PROLOG_SUCCESS;

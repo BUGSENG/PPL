@@ -609,6 +609,9 @@ m4_define(`ppl_@CLASS@_get_disjunct_code',
 `dnl
 ___END_OF_FILE___
 ___BEGIN_OF_FILE___ @CLASS@_Iterator.java << ___END_OF_FILE___
+  /*! Returns a read-only view retaining the powerset. Make an owned copy
+      before modifying it. A change or normalizing query on the powerset
+      invalidates the view; later access throws Invalid_Argument_Exception. */
   public native @DISJUNCT_TOPOLOGY@@DISJUNCT@ get_disjunct();
 
 ')

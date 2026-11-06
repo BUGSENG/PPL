@@ -23,6 +23,8 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_ppl_java_common_inlines_hh 1
 
 #include <cassert>
+#include <initializer_list>
+#include <cstring>
 
 namespace Parma_Polyhedra_Library {
 
@@ -115,6 +117,109 @@ is_java_marked(JNIEnv* env, jobject ppl_object) {
   const void* ptr = reinterpret_cast<const void*>(pointer_value);
   assert(reinterpret_cast<jlong>(ptr) == pointer_value);
   return marked(ptr);
+}
+
+// Domain/iterator access is checked separately from raw access used by
+// finalizers and the PIP-specific ownership implementation.
+inline void*
+get_domain_ptr(JNIEnv* env, jobject object) {
+  if (object == nullptr) {
+    throw std::invalid_argument("PPL Java domain handle is null.");
+  }
+  jobject owner = env->GetObjectField(object,
+                                     cached_FMIDs.PPL_Object_view_owner_ID);
+  if (owner != nullptr) {
+    jobject captured = env->GetObjectField(object,
+                            cached_FMIDs.PPL_Object_view_generation_ID);
+    jobject current = env->GetObjectField(owner,
+                            cached_FMIDs.PPL_Object_generation_ID);
+    if (get_ptr(env, owner) == nullptr || captured == nullptr
+        || !env->IsSameObject(captured, current)) {
+      throw std::invalid_argument("PPL Java powerset view is no longer valid.");
+    }
+  }
+  void* pointer = get_ptr(env, object);
+  if (pointer == nullptr) {
+    throw std::invalid_argument("PPL Java domain handle has been released.");
+  }
+  return pointer;
+}
+
+inline jobject
+java_view_owner(JNIEnv* env, jobject view) {
+  (void) get_domain_ptr(env, view);
+  jobject owner = env->GetObjectField(view,
+                                     cached_FMIDs.PPL_Object_view_owner_ID);
+  if (owner == nullptr) {
+    throw std::invalid_argument("PPL Java iterator has no owning powerset.");
+  }
+  return owner;
+}
+
+inline void
+bind_java_view(JNIEnv* env, jobject view, jobject owner) {
+  (void) get_domain_ptr(env, owner);
+  jobject token = env->GetObjectField(owner,
+                                     cached_FMIDs.PPL_Object_generation_ID);
+  if (token == nullptr) {
+    env->CallVoidMethod(owner, cached_FMIDs.PPL_Object_renew_generation_ID);
+    CHECK_EXCEPTION_THROW(env);
+    token = env->GetObjectField(owner, cached_FMIDs.PPL_Object_generation_ID);
+  }
+  env->SetObjectField(view, cached_FMIDs.PPL_Object_view_owner_ID, owner);
+  env->SetObjectField(view, cached_FMIDs.PPL_Object_view_generation_ID, token);
+  CHECK_EXCEPTION_THROW(env);
+}
+
+inline void
+require_java_iterator_owner(JNIEnv* env, jobject iterator, jobject owner) {
+  if (!env->IsSameObject(java_view_owner(env, iterator), owner)) {
+    throw std::invalid_argument("PPL Java iterator belongs to another powerset.");
+  }
+}
+
+// All opaque arguments are checked before any token is changed. Native
+// pointers already acquired for this call remain usable during the operation.
+inline void
+prepare_java_domain_call(JNIEnv* env, unsigned writable, bool stable,
+                         std::initializer_list<jobject> objects) {
+  unsigned bit = 1;
+  for (jobject object : objects) {
+    (void) get_domain_ptr(env, object);
+    if ((writable & bit) != 0 && is_java_marked(env, object)
+        && env->GetObjectField(object,
+                              cached_FMIDs.PPL_Object_view_owner_ID) != nullptr) {
+      throw std::invalid_argument("Borrowed powerset disjuncts are read-only; "
+                                  "make an owned copy to modify one.");
+    }
+    bit <<= 1;
+  }
+  if (stable) return;
+  for (auto i = objects.begin(); i != objects.end(); ++i) {
+    bool repeated = false;
+    for (auto j = objects.begin(); j != i; ++j)
+      repeated = repeated || env->IsSameObject(*i, *j);
+    if (!repeated
+        && env->GetBooleanField(*i, cached_FMIDs.PPL_Object_view_container_ID)
+        && env->GetObjectField(*i, cached_FMIDs.PPL_Object_generation_ID) != nullptr) {
+      env->CallVoidMethod(*i, cached_FMIDs.PPL_Object_renew_generation_ID);
+      CHECK_EXCEPTION_THROW(env);
+    }
+  }
+}
+
+// Clear fields even for a borrowed or already invalidated view. This releases
+// Java ownership links, and makes explicit release and finalization idempotent.
+template <typename Domain>
+inline void
+release_java_domain(JNIEnv* env, jobject object) {
+  Domain* pointer = static_cast<Domain*>(get_ptr(env, object));
+  bool borrowed = is_java_marked(env, object);
+  set_ptr(env, object, static_cast<Domain*>(nullptr));
+  env->SetObjectField(object, cached_FMIDs.PPL_Object_view_owner_ID, nullptr);
+  env->SetObjectField(object, cached_FMIDs.PPL_Object_view_generation_ID, nullptr);
+  env->SetObjectField(object, cached_FMIDs.PPL_Object_generation_ID, nullptr);
+  if (!borrowed) delete pointer;
 }
 
 inline void

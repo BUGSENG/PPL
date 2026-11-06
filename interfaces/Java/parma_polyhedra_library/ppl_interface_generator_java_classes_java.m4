@@ -95,6 +95,7 @@ public class NNC_Polyhedron extends Polyhedron {
 ',
 m4_this_class_kind, Pointset_Powerset,
 `
+  { enable_view_container(); }
 ___END_OF_FILE___
 ___BEGIN_OF_FILE___ m4_this_class`'_Iterator.java << ___END_OF_FILE___
 /* PPL Java interface: m4_this_class`'_Iterator definition.
@@ -111,7 +112,6 @@ public class m4_this_class`'_Iterator extends PPL_Object {
 
   private m4_this_class`'_Iterator() {};
 
-  private native void build_ppl_object(m4_this_class obj);
 ')`'dnl
 m4_undefine(`m4_this_class')`'dnl
 m4_undefine(`m4_this_cplusplus_class')`'dnl

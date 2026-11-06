@@ -49,11 +49,39 @@ extern "C" {
 
 } // extern "C"
 
+#include <initializer_list>
+#include <cstring>
+
 namespace Parma_Polyhedra_Library {
 
 namespace Interfaces {
 
 namespace OCaml {
+
+value ocaml_domain_native_block(value domain);
+void check_ocaml_domain_view(value domain);
+value ocaml_powerset_token(value owner);
+value wrap_ocaml_domain_view(value native, value owner, value token,
+                             bool read_only);
+void require_ocaml_iterator_owner(value iterator, value owner);
+void prepare_ocaml_domain_call(unsigned writable, bool stable,
+                               std::initializer_list<value> domains);
+
+template <typename Domain>
+inline value wrap_owned_ocaml_domain(value native, const Domain*) {
+  return native;
+}
+
+template <typename Domain>
+inline value
+wrap_owned_ocaml_domain(value native, const Pointset_Powerset<Domain>*) {
+  CAMLparam1(native);
+  CAMLlocal1(owner);
+  owner = caml_alloc_tuple(2);
+  Store_field(owner, 0, native);
+  Store_field(owner, 1, Val_unit);
+  CAMLreturn(owner);
+}
 
 template <typename U_Int>
 U_Int value_to_unsigned(value v);

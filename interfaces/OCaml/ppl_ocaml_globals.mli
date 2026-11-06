@@ -353,6 +353,8 @@ val ppl_PIP_Problem_ascii_dump:
 val ppl_PIP_Tree_Node_constraints:
   pip_tree_node -> constraint_system
 
+(** Local artificial parameters in native introduction order. Their coordinate
+    indices follow the original coordinates and inherited artificials. *)
 val ppl_PIP_Tree_Node_artificials:
   pip_tree_node -> artificial_parameter list
 

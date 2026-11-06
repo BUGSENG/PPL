@@ -954,7 +954,9 @@ run(() -> {
                     check(name + ": successor",cursor.equals(begin));
                 } finally { begin.free(); }
             }
-            check(name + ": empty endpoint",cursor.equals(end) && domain.is_empty());
+            @CLASS@_Iterator freshEnd=domain.end_iterator();
+            try { check(name + ": empty endpoint",cursor.equals(freshEnd) && domain.is_empty()); }
+            finally { freshEnd.free(); }
         } finally { release(cursor,end); }
     }
 });
@@ -1533,6 +1535,8 @@ run(() -> {
         try {
             domain.drop_disjuncts(first,first);
             check(name + ": empty range",domain.geometrically_equals(f.set(0,2,4)) && domain.size()==3);
+            release(first,last);
+            first=domain.begin_iterator(); last=domain.end_iterator();
             domain.drop_disjuncts(first,last);
             check(name + ": full range",domain.is_empty() && domain.size()==0);
         } finally { release(first,last); }

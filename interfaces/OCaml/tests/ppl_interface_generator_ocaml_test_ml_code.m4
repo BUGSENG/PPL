@@ -993,7 +993,17 @@ m4_ocaml_powerset_fixture_helpers
     (ppl_@CLASS@_iterator_equals_iterator first duplicate);
   check_bool (name ^ ": source cursor preserved") true
     (ppl_@CLASS@_iterator_equals_iterator first (ppl_@CLASS@_begin_iterator domain));
-  check_set (name ^ ": input preserved") [0; 2; 4] domain
+  check_set (name ^ ": input preserved") [0; 2; 4] domain;
+  powerset_iterator_lifetimes
+    (fun () -> ppl_new_@CLASS@_from_space_dimension 1 Universe)
+    ppl_@CLASS@_begin_iterator ppl_@CLASS@_end_iterator
+    ppl_new_@CLASS@_iterator_from_iterator
+    ppl_@CLASS@_increment_iterator ppl_@CLASS@_decrement_iterator
+    ppl_@CLASS@_iterator_equals_iterator
+    ppl_@CLASS@_drop_disjunct ppl_@CLASS@_drop_disjuncts
+    (fun p -> ppl_@CLASS@_refine_with_constraint p (v0 =/ linear_expression_of_int 1))
+    ppl_@CLASS@_is_empty ppl_@CLASS@_swap ppl_@CLASS@_size
+    ppl_@CLASS@_space_dimension ppl_@CLASS@_OK ppl_@CLASS@_ascii_dump
 );;
 ')
 
@@ -1071,7 +1081,16 @@ m4_ocaml_powerset_fixture_helpers
   ppl_@CLASS@_drop_disjuncts domain middle after_middle;
   check_set (name ^ ": partial range survivors") [List.nth ordered 0; List.nth ordered 2] domain;
   ppl_@CLASS@_drop_disjunct domain (ppl_@CLASS@_begin_iterator domain);
-  check_set (name ^ ": single deletion survivor") [List.nth ordered 2] domain
+  check_set (name ^ ": single deletion survivor") [List.nth ordered 2] domain;
+  powerset_disjunct_lifetimes
+    (fun () -> ppl_new_@CLASS@_from_space_dimension 1 Universe)
+    ppl_@CLASS@_begin_iterator ppl_@CLASS@_end_iterator
+    ppl_@CLASS@_get_disjunct
+    ppl_new_@DISJUNCT_TOPOLOGY@@DISJUNCT@_from_@DISJUNCT_TOPOLOGY@@DISJUNCT@
+    ppl_@DISJUNCT@_space_dimension
+    (fun p -> ppl_@DISJUNCT@_refine_with_constraint p (v0 =/ linear_expression_of_int 1))
+    ppl_@CLASS@_add_disjunct
+    (fun p -> ppl_@CLASS@_refine_with_constraint p (v0 =/ linear_expression_of_int 1))
 );;
 ')
 

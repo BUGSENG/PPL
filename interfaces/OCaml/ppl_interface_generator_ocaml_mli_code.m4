@@ -435,6 +435,9 @@ val ppl_@CLASS@_@BEGINEND@_iterator:
 
 m4_define(`ppl_@CLASS@_get_disjunct_code',
 `dnl
+(** Read-only view retaining its powerset. Copy before modifying it.
+    Changes and normalizing queries on the owner invalidate existing views;
+    subsequent access raises [Invalid_argument]. *)
 val ppl_@CLASS@_get_disjunct:
   @!CLASS@_iterator  ->  @!DISJUNCT@
 

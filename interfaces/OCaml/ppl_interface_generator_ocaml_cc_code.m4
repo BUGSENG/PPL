@@ -97,6 +97,7 @@ ppl_@CLASS@_relation_with_@RELATION_REPRESENT@(value ph, value c) try {
   CAMLparam2(ph, c);
   const @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
   @!RELATION_REPRESENT@ ppl_c = build_ppl_@!RELATION_REPRESENT@(c);
+  prepare_ocaml_domain_call(0, false, {ph});
   Poly_@!A_RELATION_REPRESENT@_Relation r = pph.relation_with(ppl_c);
   CAMLreturn(build_ocaml_poly_@A_RELATION_REPRESENT@_relation(r));
 }
@@ -111,6 +112,7 @@ CAMLprim value
 ppl_@CLASS@_@DIMENSION@(value ph) try {
   CAMLparam1(ph);
   const @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(0, std::strcmp("@DIMENSION@", "space_dimension") == 0, {ph});
   dimension_type d = pph.@DIMENSION@();
   CAMLreturn(ppl_dimension_to_value(d));
 }
@@ -125,6 +127,7 @@ CAMLprim value
 ppl_@CLASS@_@HAS_PROPERTY@(value ph) try {
   CAMLparam1(ph);
   const @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(0, std::strcmp("@HAS_PROPERTY@", "size") == 0, {ph});
   CAMLreturn(Val_bool(pph.@HAS_PROPERTY@()));
 }
 CATCH_ALL
@@ -138,6 +141,7 @@ CAMLprim value
 ppl_@CLASS@_@SIMPLIFY@(value ph) try {
   CAMLparam1(ph);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.@SIMPLIFY@();
   CAMLreturn(Val_unit);
 }
@@ -153,6 +157,7 @@ ppl_@CLASS@_bounds_from_@ABOVEBELOW@(value ph, value le) try {
   CAMLparam2(ph, le);
   const @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
   Linear_Expression ple = build_ppl_Linear_Expression(le);
+  prepare_ocaml_domain_call(0, false, {ph});
   CAMLreturn(Val_bool(pph.bounds_from_@ABOVEBELOW@(ple)));
 }
 CATCH_ALL
@@ -167,6 +172,7 @@ ppl_@CLASS@_add_@CLASS_REPRESENT@(value ph, value c) try {
   CAMLparam2(ph, c);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
   @!CLASS_REPRESENT@ pc = build_ppl_@!CLASS_REPRESENT@(c);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.add_@CLASS_REPRESENT@(pc);
   CAMLreturn(Val_unit);
 }
@@ -182,6 +188,7 @@ ppl_@CLASS@_add_@CLASS_REPRESENT@s(value ph, value cs) try {
   CAMLparam2(ph, cs);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
   @!CLASS_REPRESENT@_System pcs = build_ppl_@!CLASS_REPRESENT@_System(cs);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.add_@CLASS_REPRESENT@s(pcs);
   CAMLreturn(Val_unit);
 }
@@ -197,6 +204,7 @@ ppl_@CLASS@_refine_with_@REFINE_REPRESENT@(value ph, value c) try {
   CAMLparam2(ph, c);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
   @!REFINE_REPRESENT@ pc = build_ppl_@!REFINE_REPRESENT@(c);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.refine_with_@REFINE_REPRESENT@(pc);
   CAMLreturn(Val_unit);
 }
@@ -212,6 +220,7 @@ ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s(value ph, value cs) try {
   CAMLparam2(ph, cs);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
   @!REFINE_REPRESENT@_System pcs = build_ppl_@!REFINE_REPRESENT@_System(cs);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.refine_with_@REFINE_REPRESENT@s(pcs);
   CAMLreturn(Val_unit);
 }
@@ -227,6 +236,7 @@ ppl_@CLASS@_@COMPARISON@_@CLASS@(value ph1, value ph2) try {
   CAMLparam2(ph1, ph2);
   const @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   const @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
+  prepare_ocaml_domain_call(0, false, {ph1, ph2});
   CAMLreturn(Val_bool(pph1.@COMPARISON@(pph2)));
 }
 CATCH_ALL
@@ -241,6 +251,7 @@ ppl_@CLASS@_equals_@CLASS@(value ph1, value ph2) try {
   CAMLparam2(ph1, ph2);
   const @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   const @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
+  prepare_ocaml_domain_call(0, false, {ph1, ph2});
   CAMLreturn(Val_bool(pph1 == pph2));
 }
 CATCH_ALL
@@ -255,6 +266,7 @@ ppl_@CLASS@_@BINOP@(value ph1, value ph2) try {
   CAMLparam2(ph1, ph2);
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   const @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   pph1.@BINOP@(pph2);
   CAMLreturn(Val_unit);
 }
@@ -274,6 +286,7 @@ ppl_@CLASS@_positive_time_elapse_assign(value ph1, value ph2) try {
       = static_cast<C_Polyhedron&>(*p_Polyhedron_val(ph1));
     const C_Polyhedron& yy
       = static_cast<const C_Polyhedron&>(*p_Polyhedron_val(ph2));
+    prepare_ocaml_domain_call(1, false, {ph1, ph2});
     xx.positive_time_elapse_assign(yy);
   }
   else {
@@ -281,6 +294,7 @@ ppl_@CLASS@_positive_time_elapse_assign(value ph1, value ph2) try {
       = static_cast<NNC_Polyhedron&>(*p_Polyhedron_val(ph1));
     const NNC_Polyhedron& yy
       = static_cast<const NNC_Polyhedron&>(*p_Polyhedron_val(ph2));
+    prepare_ocaml_domain_call(1, false, {ph1, ph2});
     xx.positive_time_elapse_assign(yy);
   }
   CAMLreturn(Val_unit);
@@ -297,6 +311,7 @@ ppl_@CLASS@_simplify_using_context_assign(value ph1, value ph2) try {
   CAMLparam2(ph1, ph2);
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   const @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   CAMLreturn(Val_bool(pph1.simplify_using_context_assign(pph2)));
 }
 CATCH_ALL
@@ -312,6 +327,7 @@ ppl_@CLASS@_add_space_dimensions_@EMBEDPROJECT@
   CAMLparam2(ph, d);
   const dimension_type dd = value_to_ppl_dimension(d);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.add_space_dimensions_@EMBEDPROJECT@(dd);
   CAMLreturn(Val_unit);
 }
@@ -326,6 +342,7 @@ CAMLprim value
 ppl_@CLASS@_remove_space_dimensions(value ph, value caml_vset) try {
   CAMLparam2(ph, caml_vset);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.remove_space_dimensions(build_ppl_Variables_Set(caml_vset));
   CAMLreturn(Val_unit);
 }
@@ -341,6 +358,7 @@ ppl_@CLASS@_remove_higher_space_dimensions(value ph, value d) try {
   CAMLparam2(ph, d);
   const dimension_type dd = value_to_ppl_dimension(d);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.remove_higher_space_dimensions(dd);
   CAMLreturn(Val_unit);
 }
@@ -366,6 +384,7 @@ ppl_@CLASS@_fold_space_dimensions
       break;
     caml_vset = Field(caml_vset, 1);
   }
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.fold_space_dimensions(ppl_vset, Variable(ppl_dim));
   CAMLreturn(Val_unit);
 }
@@ -389,6 +408,7 @@ ppl_@CLASS@_map_space_dimensions(value ph, value caml_mapped_dims) try {
     pfunc.insert(domain_dim, codomain_dim);
     caml_mapped_dims = Field(caml_mapped_dims, 1);
   }
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.map_space_dimensions(pfunc);
   CAMLreturn(Val_unit);
 }
@@ -407,6 +427,7 @@ ppl_@CLASS@_expand_space_dimension
   const Variable var = build_ppl_Variable(var_index);
   const dimension_type c_m = value_to_ppl_dimension(m);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.expand_space_dimension(var, c_m);
   CAMLreturn(Val_unit);
 }
@@ -423,6 +444,7 @@ ppl_@CLASS@_drop_some_non_integer_points
   CAMLparam1(ph);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
   const Complexity_Class ppl_cc = build_ppl_Complexity_Class(caml_cc);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.drop_some_non_integer_points(ppl_cc);
   CAMLreturn(Val_unit);
 }
@@ -448,6 +470,7 @@ ppl_@CLASS@_drop_some_non_integer_points_2
     caml_vset = Field(caml_vset, 1);
   }
   const Complexity_Class ppl_cc = build_ppl_Complexity_Class(caml_cc);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.drop_some_non_integer_points(ppl_vset, ppl_cc);
   CAMLreturn(Val_unit);
 }
@@ -462,6 +485,7 @@ CAMLprim value
 ppl_@CLASS@_get_@CLASS_REPRESENT@s(value ph) try {
   CAMLparam1(ph);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(0, false, {ph});
   CAMLreturn(build_ocaml_@CLASS_REPRESENT@_system(pph.@CLASS_REPRESENT@s()));
 }
 CATCH_ALL
@@ -475,6 +499,7 @@ CAMLprim value
 ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s(value ph) try {
   CAMLparam1(ph);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(0, false, {ph});
   CAMLreturn(build_ocaml_@CLASS_REPRESENT@_system(pph.minimized_@CLASS_REPRESENT@s()));
 }
 CATCH_ALL
@@ -488,6 +513,7 @@ CAMLprim value
 ppl_@CLASS@_constrains(value ph, value var) try {
   CAMLparam2(ph, var);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(0, false, {ph});
   CAMLreturn(Val_bool(pph.constrains(build_ppl_Variable(var))));
 }
 CATCH_ALL
@@ -501,6 +527,7 @@ CAMLprim value
 ppl_@CLASS@_unconstrain_space_dimension(value ph, value var) try {
   CAMLparam2(ph, var);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.unconstrain(build_ppl_Variable(var));
   CAMLreturn(Val_unit);
 }
@@ -515,6 +542,7 @@ CAMLprim value
 ppl_@CLASS@_unconstrain_space_dimensions(value ph, value caml_vset) try {
   CAMLparam2(ph, caml_vset);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.unconstrain(build_ppl_Variables_Set(caml_vset));
   CAMLreturn(Val_unit);
 }
@@ -530,6 +558,7 @@ ppl_@CLASS@_bounded_@AFFIMAGE@(value ph, value var, value lb_expr,
 				    value ub_expr, value coeff) try {
   CAMLparam5(ph, var, lb_expr, ub_expr, coeff);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.bounded_@AFFIMAGE@(build_ppl_Variable(var),
 			   build_ppl_Linear_Expression(lb_expr),
  			   build_ppl_Linear_Expression(ub_expr),
@@ -549,6 +578,7 @@ ppl_@CLASS@_@AFFIMAGE@
   CAMLparam4(ph, var, expr, coeff);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
   build_ppl_Linear_Expression(expr);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.@AFFIMAGE@(build_ppl_Variable(var),
 		   build_ppl_Linear_Expression(expr),
 		   build_ppl_Coefficient(coeff));
@@ -567,6 +597,7 @@ ppl_@CLASS@_generalized_@AFFIMAGE@1
   CAMLparam4(ph, le1, rel_sym, le2);
   build_ppl_relsym(rel_sym);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.generalized_@AFFIMAGE@(build_ppl_Linear_Expression(le1),
 			       build_ppl_relsym(rel_sym),
 			       build_ppl_Linear_Expression(le2));
@@ -584,6 +615,7 @@ ppl_@CLASS@_generalized_@AFFIMAGE@2
 (value ph, value int_val, value rel_sym, value le, value caml_coeff) try {
   CAMLparam5(ph, int_val, rel_sym, le, caml_coeff);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.generalized_@AFFIMAGE@(build_ppl_Variable(int_val),
 			       build_ppl_relsym(rel_sym),
 			       build_ppl_Linear_Expression(le),
@@ -605,6 +637,7 @@ ppl_@CLASS@_generalized_@AFFIMAGE@1_with_congruence
   CAMLxparam1(caml_modulus);
   build_ppl_relsym(rel_sym);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.generalized_@AFFIMAGE@(build_ppl_Variable(int_val),
 			       build_ppl_relsym(rel_sym),
 			       build_ppl_Linear_Expression(le),
@@ -634,6 +667,7 @@ ppl_@CLASS@_generalized_@AFFIMAGE@1_lhs_rhs_with_congruence
   CAMLparam5(ph, le1, rel_sym, le2, caml_modulus);
   build_ppl_relsym(rel_sym);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.generalized_@AFFIMAGE@(build_ppl_Linear_Expression(le1),
 			     build_ppl_relsym(rel_sym),
 			     build_ppl_Linear_Expression(le2),
@@ -652,6 +686,7 @@ ppl_@CLASS@_@WIDEN@_widening_assign(value ph1, value ph2) try {
   CAMLparam2(ph1, ph2);
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   const @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   pph1.@WIDEN@_widening_assign(pph2);
   CAMLreturn(Val_unit);
 }
@@ -670,6 +705,7 @@ ppl_@CLASS@_@WIDEN@_widening_assign_with_tokens
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   const @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
   unsigned u_tokens = value_to_unsigned<unsigned>(tokens);
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   pph1.@WIDEN@_widening_assign(pph2, &u_tokens);
   CAMLreturn(Val_long(u_tokens));
 }
@@ -685,6 +721,7 @@ ppl_@CLASS@_widening_assign(value ph1, value ph2) try {
   CAMLparam2(ph1, ph2);
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   const @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   pph1.widening_assign(pph2);
   CAMLreturn(Val_unit);
 }
@@ -702,6 +739,7 @@ ppl_@CLASS@_widening_assign_with_tokens
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   const @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
   unsigned u_tokens = value_to_unsigned<unsigned>(tokens);
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   pph1.widening_assign(pph2, &u_tokens);
   CAMLreturn(Val_long(u_tokens));
 }
@@ -720,6 +758,7 @@ ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_tokens
   const @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
   const @!CONSTRAINER@_System ppl_cs = build_ppl_@!CONSTRAINER@_System(caml_cs);
   unsigned u_tokens = value_to_unsigned<unsigned>(tokens);
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   pph1.@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign(pph2, ppl_cs,
 							 &u_tokens);
   CAMLreturn(Val_long(u_tokens));
@@ -739,6 +778,7 @@ ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign(value ph1,
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   const @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
   const @!CONSTRAINER@_System ppl_cs = build_ppl_@!CONSTRAINER@_System(caml_cs);
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   pph1.@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign(pph2, ppl_cs);
   CAMLreturn(Val_unit);
 }
@@ -758,6 +798,7 @@ ppl_@CLASS@_has_@UPPERLOWER@_bound(value ph, value var) try {
   PPL_DIRTY_TEMP_COEFFICIENT(num);
   PPL_DIRTY_TEMP_COEFFICIENT(den);
   bool is_closed = false;
+  prepare_ocaml_domain_call(0, false, {ph});
   bool ppl_return_value = pph.has_@UPPERLOWER@_bound(vv, num, den, is_closed);
   caml_return_value = caml_alloc(4, 0);
   Store_field(caml_return_value, 0, Val_bool(ppl_return_value));
@@ -781,6 +822,7 @@ ppl_@CLASS@_@MAXMIN@(value ph, value caml_le) try {
   PPL_DIRTY_TEMP_COEFFICIENT(den);
   bool is_supremum = false;
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(0, false, {ph});
   bool ppl_return_value = pph.@MAXMIN@(build_ppl_Linear_Expression(caml_le),
 				      num, den, is_supremum);
   caml_return_value = caml_alloc(4, 0);
@@ -806,6 +848,7 @@ ppl_@CLASS@_@MAXMIN@_with_point(value ph, value caml_le) try {
   bool is_supremum = false;
   Generator g = point();
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(0, false, {ph});
   bool ppl_return_value = pph.@MAXMIN@(build_ppl_Linear_Expression(caml_le),
 				      num, den, is_supremum, g);
   caml_return_value = caml_alloc(5, 0);
@@ -832,6 +875,7 @@ ppl_@CLASS@_frequency(value ph, value caml_le) try {
   PPL_DIRTY_TEMP_COEFFICIENT(v_num);
   PPL_DIRTY_TEMP_COEFFICIENT(v_den);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(0, false, {ph});
   bool ppl_return_value = pph.frequency(build_ppl_Linear_Expression(caml_le),
 				        f_num, f_den, v_num, v_den);
   caml_return_value = caml_alloc(5, 0);
@@ -853,6 +897,7 @@ CAMLprim value
 ppl_@CLASS@_OK(value ph) try {
   CAMLparam1(ph);
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(0, true, {ph});
   CAMLreturn(Val_bool(pph.OK()));
 }
 CATCH_ALL
@@ -866,6 +911,7 @@ CAMLprim value
 ppl_@CLASS@_@MEMBYTES@(value ph) try {
   CAMLparam1(ph);
   const @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
+  prepare_ocaml_domain_call(0, true, {ph});
   CAMLreturn(Val_long(pph.@MEMBYTES@()));
 }
 CATCH_ALL
@@ -880,6 +926,7 @@ ppl_@CLASS@_swap(value ph1, value ph2) try {
   CAMLparam2(ph1, ph2);
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
+  prepare_ocaml_domain_call(3, false, {ph1, ph2});
   swap(pph1, pph2);
   CAMLreturn(Val_unit);
 }
@@ -894,6 +941,7 @@ CAMLprim value
 ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@(value ph) try {
   CAMLparam1(ph);
   @B_FRIEND@& pph = *(reinterpret_cast<@B_FRIEND@*>(p_@A_FRIEND@_val(ph)));
+  prepare_ocaml_domain_call(0, false, {ph});
   const @CPP_CLASS@& ppl_value
     = *(reinterpret_cast<@CPP_CLASS@*>(new @TOPOLOGY@@CPP_CLASS@(pph)));
   CAMLreturn(unregistered_value_p_@CLASS@(ppl_value));
@@ -910,6 +958,7 @@ ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity(value ph, value caml_cc)
   CAMLparam1(ph);
   @B_FRIEND@& pph = *(reinterpret_cast<@B_FRIEND@*>( p_@A_FRIEND@_val(ph)));
   const Complexity_Class ppl_cc = build_ppl_Complexity_Class(caml_cc);
+  prepare_ocaml_domain_call(0, false, {ph});
   @CPP_CLASS@& ppl_value
     = *(reinterpret_cast<@CPP_CLASS@*>(new @TOPOLOGY@@CPP_CLASS@(pph, ppl_cc)));
   CAMLreturn(unregistered_value_p_@CLASS@(ppl_value));
@@ -941,6 +990,7 @@ m4_define(`m4_ub_exact_for_polyhedron_domains',
       = static_cast<C_Polyhedron&>(*p_Polyhedron_val(ph1));
     const C_Polyhedron& yy
       = static_cast<const C_Polyhedron&>(*p_Polyhedron_val(ph2));
+    prepare_ocaml_domain_call(1, false, {ph1, ph2});
     CAMLreturn(Val_bool(xx.upper_bound_assign_if_exact(yy)));
   }
   else {
@@ -948,6 +998,7 @@ m4_define(`m4_ub_exact_for_polyhedron_domains',
       = static_cast<NNC_Polyhedron&>(*p_Polyhedron_val(ph1));
     const NNC_Polyhedron& yy
       = static_cast<const NNC_Polyhedron&>(*p_Polyhedron_val(ph2));
+    prepare_ocaml_domain_call(1, false, {ph1, ph2});
     CAMLreturn(Val_bool(xx.upper_bound_assign_if_exact(yy)));
   }
 ')
@@ -957,6 +1008,7 @@ m4_define(`m4_ub_exact_for_non_polyhedron_domains',
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   const @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
 
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   CAMLreturn(Val_bool(pph1.@UB_EXACT@(pph2)));
 ')
 
@@ -969,6 +1021,7 @@ ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign
   CAMLparam2(ph1, ph2);
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   pph1.@EXTRAPOLATION@_extrapolation_assign(pph2);
   CAMLreturn(Val_unit);
 }
@@ -987,6 +1040,7 @@ ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_with_tokens
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   const @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
   unsigned u_tokens = value_to_unsigned<unsigned>(tokens);
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   pph1.@EXTRAPOLATION@_extrapolation_assign(pph2, &u_tokens);
   CAMLreturn(Val_long(u_tokens));
 }
@@ -1003,6 +1057,7 @@ ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign(value ph1,
   CAMLparam2(ph1, ph2);
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   const @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   pph1.@EXTRAPOLATION@_narrowing_assign(pph2);
   CAMLreturn(Val_unit);
 }
@@ -1019,7 +1074,10 @@ ppl_@CLASS@_@BEGINEND@_iterator(value t_pps) try {
   @CPP_CLASS@& pps = *p_@CLASS@_val(t_pps);
   @CPP_CLASS@::iterator& ppl_value
     = *new @CPP_CLASS@::iterator(pps.@BEGINEND@());
-  CAMLreturn(unregistered_value_p_@CLASS@_iterator(ppl_value));
+  CAMLlocal2(native, token);
+  native = unregistered_value_p_@CLASS@_iterator(ppl_value);
+  token = ocaml_powerset_token(t_pps);
+  CAMLreturn(wrap_ocaml_domain_view(native, t_pps, token, false));
 }
 CATCH_ALL
 
@@ -1034,11 +1092,16 @@ ppl_@CLASS@_get_disjunct(value caml_it) try {
   CAMLparam1(caml_it);
   CAMLlocal1(caml_return_value);
   @CPP_CLASS@::iterator& cpp_it  = *p_@CLASS@_iterator_val(caml_it);
+  auto& container = *p_@CLASS@_val(Field(caml_it, 1));
+  if (cpp_it == container.end()) {
+    throw std::invalid_argument("Cannot dereference a powerset end iterator.");
+  }
   const @DISJUNCT_TOPOLOGY@@A_DISJUNCT@& disjunct = cpp_it->pointset();
   caml_return_value = unregistered_value_p_@DISJUNCT@(disjunct);
   actual_p_@DISJUNCT@_val(caml_return_value)
     = const_cast<@DISJUNCT_TOPOLOGY@@A_DISJUNCT@*>(mark(&disjunct));
-  CAMLreturn(caml_return_value);
+  CAMLreturn(wrap_ocaml_domain_view(caml_return_value, Field(caml_it, 1),
+                                     Field(caml_it, 2), true));
 }
 CATCH_ALL
 
@@ -1054,6 +1117,7 @@ ppl_@CLASS@_add_disjunct(value t_pps, value caml_item_to_add) try {
   @DISJUNCT_TOPOLOGY@@A_DISJUNCT@& item
     = *(reinterpret_cast<@DISJUNCT_TOPOLOGY@@A_DISJUNCT@*>
           (p_@DISJUNCT@_val(caml_item_to_add)));
+  prepare_ocaml_domain_call(1, false, {t_pps, caml_item_to_add});
   pps.add_disjunct(item);
   CAMLreturn(Val_unit);
 }
@@ -1069,7 +1133,13 @@ ppl_@CLASS@_drop_disjunct(value t_pps, value caml_item_to_drop) try {
   CAMLparam2(t_pps, caml_item_to_drop);
   @CPP_CLASS@& pps = *p_@CLASS@_val(t_pps);
   @CPP_CLASS@::iterator& itr = *p_@CLASS@_iterator_val(caml_item_to_drop);
+  require_ocaml_iterator_owner(caml_item_to_drop, t_pps);
+  if (itr == pps.end()) {
+    throw std::invalid_argument("Cannot drop a powerset end iterator.");
+  }
+  prepare_ocaml_domain_call(1, false, {t_pps, caml_item_to_drop});
   itr = pps.drop_disjunct(itr);
+  Store_field(caml_item_to_drop, 2, Field(t_pps, 1));
   CAMLreturn(Val_unit);
 }
 CATCH_ALL
@@ -1086,6 +1156,12 @@ ppl_@CLASS@_drop_disjuncts
   @CPP_CLASS@& pps = *p_@CLASS@_val(t_pps);
   @CPP_CLASS@::iterator& itr1 = *p_@CLASS@_iterator_val(caml_item1_to_drop);
   @CPP_CLASS@::iterator& itr2 = *p_@CLASS@_iterator_val(caml_item2_to_drop);
+  require_ocaml_iterator_owner(caml_item1_to_drop, t_pps);
+  require_ocaml_iterator_owner(caml_item2_to_drop, t_pps);
+  auto scan = itr1;
+  while (scan != itr2 && scan != pps.end()) ++scan;
+  if (scan != itr2) throw std::invalid_argument("Invalid powerset iterator range.");
+  prepare_ocaml_domain_call(1, false, {t_pps, caml_item1_to_drop, caml_item2_to_drop});
   pps.drop_disjuncts(itr1, itr2);
   CAMLreturn(Val_unit);
 }
@@ -1098,7 +1174,9 @@ m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code',
 //! Give access to the embedded @CLASS@* in \p v.
 inline @CPP_CLASS@::iterator*&
 p_@CLASS@_iterator_val(value v) {
-  return *reinterpret_cast<@CPP_CLASS@::iterator**>(Data_custom_val(v));
+  check_ocaml_domain_view(v);
+  return *reinterpret_cast<@CPP_CLASS@::iterator**>(
+            Data_custom_val(ocaml_domain_native_block(v)));
 }
 
 void
@@ -1120,7 +1198,8 @@ inline value
 unregistered_value_p_@CLASS@_iterator(const @CPP_CLASS@::iterator& ph) {
   value v = caml_alloc_custom(&@CLASS@_iterator_custom_operations,
                               sizeof(@CPP_CLASS@::iterator*), 0, 1);
-  p_@CLASS@_iterator_val(v) = const_cast<@CPP_CLASS@::iterator*>(&ph);
+  *reinterpret_cast<@CPP_CLASS@::iterator**>(Data_custom_val(v))
+    = const_cast<@CPP_CLASS@::iterator*>(&ph);
   return v;
 }
 
@@ -1132,7 +1211,9 @@ ppl_new_@CLASS@_iterator_from_iterator(value y) try {
     = *(reinterpret_cast<@CPP_CLASS@::iterator*>( p_@CLASS@_iterator_val(y)));
   @CPP_CLASS@::iterator& ppl_value
     = *(reinterpret_cast<@CPP_CLASS@::iterator*>(new @CPP_CLASS@::iterator(yy)));
-  CAMLreturn(unregistered_value_p_@CLASS@_iterator(ppl_value));
+  CAMLlocal1(native);
+  native = unregistered_value_p_@CLASS@_iterator(ppl_value);
+  CAMLreturn(wrap_ocaml_domain_view(native, Field(y, 1), Field(y, 2), false));
 }
 CATCH_ALL
 
@@ -1145,6 +1226,11 @@ CAMLprim value
 ppl_@CLASS@_@INCDEC@_iterator(value caml_itr) try {
   CAMLparam1(caml_itr);
   @CPP_CLASS@::iterator& itr = *p_@CLASS@_iterator_val(caml_itr);
+  auto& container = *p_@CLASS@_val(Field(caml_itr, 1));
+  if ((std::strcmp("@INCDEC@", "increment") == 0 && itr == container.end())
+      || (std::strcmp("@INCDEC@", "decrement") == 0 && itr == container.begin())) {
+    throw std::invalid_argument("Cannot move a powerset iterator past its boundary.");
+  }
   m4_@INCDEC@_cpp_name()itr;
   CAMLreturn(Val_unit);
 }
@@ -1163,6 +1249,9 @@ ppl_@CLASS@_iterator_equals_iterator(value caml_itr1, value caml_itr2) try {
   CAMLparam2(caml_itr1, caml_itr2);
   @CPP_CLASS@::iterator& itr1 = *p_@CLASS@_iterator_val(caml_itr1);
   @CPP_CLASS@::iterator& itr2 = *p_@CLASS@_iterator_val(caml_itr2);
+  if (Field(caml_itr1, 1) != Field(caml_itr2, 1)) {
+    throw std::invalid_argument("Iterators belong to different powersets.");
+  }
   if (itr1 == itr2)
     CAMLreturn(Val_bool(true));
   else
@@ -1182,6 +1271,7 @@ ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign
   CAMLparam2(ph1, ph2);
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   pph1.BHZ03_widening_assign<@A_DISJUNCT_WIDEN@_Certificate>
     (pph2,
      widen_fun_ref<@A_DISJUNCT@>(&@DISJUNCT_TOPOLOGY@@A_DISJUNCT@::@DISJUNCT_WIDEN@_widening_assign));;
@@ -1202,6 +1292,7 @@ ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign
   @CPP_CLASS@& pph2 = *p_@CLASS@_val(ph2);
   unsigned cpp_max_disj
     = value_to_unsigned<unsigned>(max_disj);
+  prepare_ocaml_domain_call(1, false, {ph1, ph2});
   pph1.BGP99_extrapolation_assign
     (pph2,
      widen_fun_ref(&@DISJUNCT_TOPOLOGY@@A_DISJUNCT@::@DISJUNCT_WIDEN@_widening_assign),
@@ -1221,6 +1312,7 @@ ppl_@CLASS@_ascii_dump(value ph1) try {
   CAMLparam1(ph1);
   @CPP_CLASS@& pph1 = *p_@CLASS@_val(ph1);
   std::ostringstream s;
+  prepare_ocaml_domain_call(0, true, {ph1});
   pph1.ascii_dump(s);
   CAMLreturn(caml_copy_string(s.str().c_str()));
 }
@@ -1259,6 +1351,7 @@ m4_define(`m4_linear_partition_for_polyhedron_domains',
       = reinterpret_cast<C_Polyhedron&>(*p_Polyhedron_val(ph1));
     C_Polyhedron& pph2
       = reinterpret_cast<C_Polyhedron&>(*p_Polyhedron_val(ph2));
+      prepare_ocaml_domain_call(0, false, {ph1, ph2});
     std::pair<C_Polyhedron|COMMA| Pointset_Powerset<NNC_Polyhedron> >
       r = linear_partition(pph1, pph2);
     rfh = new C_Polyhedron(0, EMPTY);
@@ -1271,6 +1364,7 @@ m4_define(`m4_linear_partition_for_polyhedron_domains',
       = reinterpret_cast<NNC_Polyhedron&>(*p_Polyhedron_val(ph1));
     NNC_Polyhedron& pph2
       = reinterpret_cast<NNC_Polyhedron&>(*p_Polyhedron_val(ph2));
+      prepare_ocaml_domain_call(0, false, {ph1, ph2});
     std::pair<NNC_Polyhedron|COMMA| Pointset_Powerset<NNC_Polyhedron> >
       r = linear_partition(pph1, pph2);
     rfh = new NNC_Polyhedron(0, EMPTY);
@@ -1286,6 +1380,7 @@ m4_define(`m4_linear_partition_for_non_polyhedron_domains',
     = reinterpret_cast<@CPP_CLASS@&>(*p_@CLASS@_val(ph1));
   @CPP_CLASS@& pph2
     = reinterpret_cast<@CPP_CLASS@&>(*p_@CLASS@_val(ph2));
+    prepare_ocaml_domain_call(0, false, {ph1, ph2});
   std::pair<@CPP_CLASS@|COMMA| Pointset_Powerset<NNC_Polyhedron> >
     r = linear_partition(pph1, pph2);
   rfh = new @CPP_CLASS@(0, EMPTY);
@@ -1305,6 +1400,7 @@ ppl_@CLASS@_approximate_@PARTITION@(value ph1, value ph2) try {
   @CPP_CLASS@& pph2
     = reinterpret_cast<@CPP_CLASS@&>(*p_@CPP_CLASS@_val(ph2));
   bool is_finite = false;
+    prepare_ocaml_domain_call(0, false, {ph1, ph2});
   std::pair<@CPP_CLASS@|COMMA| Pointset_Powerset<Grid> >
     r = approximate_partition(pph1, pph2, is_finite);
   @CPP_CLASS@* rfh = new @CPP_CLASS@(0, EMPTY);
@@ -1331,6 +1427,7 @@ ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@(value pset) try {
   CAMLparam1(pset);
   const @TOPOLOGY@@CPP_CLASS@& ppset
      = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset)));
+  prepare_ocaml_domain_call(0, false, {pset});
   CAMLreturn(Val_bool(termination_test_@TERMINATION_ID@(ppset)));
 }
 CATCH_ALL
@@ -1349,6 +1446,7 @@ CAMLprim value
      = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset_before)));
   const @TOPOLOGY@@CPP_CLASS@& ppset_after
      = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset_after)));
+  prepare_ocaml_domain_call(0, false, {pset_before, pset_after});
   CAMLreturn(Val_bool(termination_test_@TERMINATION_ID@_2(ppset_before,
                                                           ppset_after)));
 }
@@ -1368,6 +1466,7 @@ CAMLprim value
   const @TOPOLOGY@@CPP_CLASS@& ppset
      = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset)));
   Generator g(point());
+  prepare_ocaml_domain_call(0, false, {pset});
   bool ppl_return_value = one_affine_ranking_function_@TERMINATION_ID@
     (ppset, g);
   caml_return_value = caml_alloc(2, 0);
@@ -1393,6 +1492,7 @@ CAMLprim value
   const @TOPOLOGY@@CPP_CLASS@& ppset_after
      = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset_after)));
   Generator g(point());
+  prepare_ocaml_domain_call(0, false, {pset_before, pset_after});
   bool ppl_return_value = one_affine_ranking_function_@TERMINATION_ID@_2
     (ppset_before, ppset_after, g);
   caml_return_value = caml_alloc(2, 0);
@@ -1416,6 +1516,7 @@ CAMLprim value
   const @TOPOLOGY@@CPP_CLASS@& ppset
      = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset)));
   @A_TERMINATION_ID@Polyhedron* ph = new @A_TERMINATION_ID@Polyhedron();
+  prepare_ocaml_domain_call(0, false, {pset});
   all_affine_ranking_functions_@TERMINATION_ID@(ppset, *ph);
   CAMLreturn(unregistered_value_p_Polyhedron(*ph));
 }
@@ -1437,6 +1538,7 @@ CAMLprim value
   const @TOPOLOGY@@CPP_CLASS@& ppset_after
      = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset_after)));
   @A_TERMINATION_ID@Polyhedron* ph = new @A_TERMINATION_ID@Polyhedron();
+  prepare_ocaml_domain_call(0, false, {pset_before, pset_after});
   all_affine_ranking_functions_@TERMINATION_ID@_2(ppset_before, ppset_after, *ph);
   CAMLreturn(unregistered_value_p_Polyhedron(*ph));
 }
@@ -1457,6 +1559,7 @@ CAMLprim value
      = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset)));
   C_Polyhedron* ph_decreasing = new C_Polyhedron();
   C_Polyhedron* ph_bounded = new C_Polyhedron();
+  prepare_ocaml_domain_call(0, false, {pset});
   all_affine_quasi_ranking_functions_MS(ppset, *ph_decreasing, *ph_bounded);
   caml_return_value = caml_alloc(2, 0);
   Store_field(caml_return_value, 0,
@@ -1484,6 +1587,7 @@ CAMLprim value
      = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset_after)));
   C_Polyhedron* ph_decreasing = new C_Polyhedron();
   C_Polyhedron* ph_bounded = new C_Polyhedron();
+  prepare_ocaml_domain_call(0, false, {pset_before, pset_after});
   all_affine_quasi_ranking_functions_MS_2(ppset_before, ppset_after,
                                           *ph_decreasing, *ph_bounded);
   caml_return_value = caml_alloc(2, 0);
@@ -1521,6 +1625,7 @@ ppl_@CLASS@_wrap_assign_native
   const Constraint_System ppl_cs = build_ppl_Constraint_System(cs);
   const unsigned ppl_complexity = value_to_unsigned<unsigned>(complexity);
   const bool ppl_wrap_ind = Bool_val(wrap_ind);
+  prepare_ocaml_domain_call(1, false, {ph});
   pph.wrap_assign(ppl_vset,
                   build_ppl_bounded_integer_type_width(width),
                   build_ppl_bounded_integer_type_representation(rep),
@@ -1547,6 +1652,7 @@ extern "C" CAMLprim value
 ppl_C_@CLASS@_HH95_extrapolation_assign(value lhs, value rhs) try {
   CAMLparam2(lhs, rhs);
   C_Polyhedron& ph = Interfaces::closed_polyhedron_for_interfaces(*p_@CLASS@_val(lhs));
+  prepare_ocaml_domain_call(1, false, {lhs, rhs});
   ph.HH95_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*p_@CLASS@_val(rhs)));
   CAMLreturn(Val_unit);
 }
@@ -1561,6 +1667,7 @@ extern "C" CAMLprim value
 ppl_C_@CLASS@_HPW01_extrapolation_assign(value lhs, value rhs) try {
   CAMLparam2(lhs, rhs);
   C_Polyhedron& ph = Interfaces::closed_polyhedron_for_interfaces(*p_@CLASS@_val(lhs));
+  prepare_ocaml_domain_call(1, false, {lhs, rhs});
   ph.HPW01_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*p_@CLASS@_val(rhs)));
   CAMLreturn(Val_unit);
 }
@@ -1575,6 +1682,7 @@ extern "C" CAMLprim value
 ppl_C_@CLASS@_refine_with_chvatal_cuts(value lhs, value rhs) try {
   CAMLparam2(lhs, rhs);
   C_Polyhedron& ph = Interfaces::closed_polyhedron_for_interfaces(*p_@CLASS@_val(lhs));
+  prepare_ocaml_domain_call(1, false, {lhs});
   ph.refine_with_chvatal_cuts(value_to_ppl_dimension(rhs));
   CAMLreturn(Val_unit);
 }
@@ -1591,6 +1699,7 @@ ppl_@CLASS@_time_elapse_assign_with_generators(value ph, value rates) try {
   Polyhedron& domain = *p_@CLASS@_val(ph);
   Generator_System gs = build_ppl_Generator_System(rates);
   Interfaces::complete_generator_space_for_interfaces(gs, domain.space_dimension());
+  prepare_ocaml_domain_call(1, false, {ph});
   domain.time_elapse_assign(gs);
   CAMLreturn(Val_unit);
 }
@@ -1605,6 +1714,7 @@ extern "C" CAMLprim value
 ppl_@CLASS@_contains_integer_point_in_dimensions(value ph, value integers) try {
   CAMLparam2(ph, integers);
   const Variables_Set indices = build_ppl_Variables_Set(integers);
+  prepare_ocaml_domain_call(0, false, {ph});
   CAMLreturn(Val_bool(p_@CLASS@_val(ph)->contains_integer_point(indices)));
 }
 CATCH_ALL

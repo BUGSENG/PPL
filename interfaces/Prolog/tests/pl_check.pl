@@ -2291,6 +2291,7 @@ mip_eval :-
 %%%%%%%%%%%%%%%%% PIP_Problem tests %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 pip_problem :-
+  pip_artificial_order,
   pip_from_cons,
   pip_from_pip,
   pip_swap,
@@ -2477,6 +2478,88 @@ pip_solution :-
   ppl_PIP_Tree_Node_OK(Node),
   !,
   ppl_delete_PIP_Problem(PIP).
+
+% Multiple local artificials and inherited scope must use native coordinate
+% order. Evaluate result values independently of any Polyhedron interface.
+pip_artificial_order :-
+  pip_artificial_order_case(solution, independent),
+  pip_artificial_order_case(optimizing, independent),
+  pip_artificial_order_case(solution, inherited),
+  pip_artificial_order_case(optimizing, inherited).
+
+pip_artificial_order_case(Getter, Case) :-
+  make_vars(4, [X,Y,P,Q]),
+  (Case == independent -> Rows = [2*X >= P+1,3*Y >= Q+1]
+  ; Rows = [2*X >= P+1,3*Y >= Q,X >= Y]),
+  clean_ppl_new_PIP_Problem(4, Rows, [P,Q], Problem),
+  catch((pip_artificial_order_grid(Getter,Case,Problem,0,0) -> Outcome=ok
+         ; Outcome=failed), Error, Outcome=error(Error)),
+  ppl_delete_PIP_Problem(Problem),
+  % The legacy group accepts some old arithmetic overflows. This regression
+  % admits none: wrap exceptions so that group-level overflow handling fails.
+  (Outcome == ok -> true
+  ; Outcome=error(Exception) -> throw(error(pip_artificial_order_failed,Exception))
+  ; fail).
+
+pip_artificial_get(solution, Problem, Node) :- ppl_PIP_Problem_solution(Problem,Node).
+pip_artificial_get(optimizing, Problem, Node) :- ppl_PIP_Problem_optimizing_solution(Problem,Node).
+
+pip_artificial_order_grid(_,_,_,9,_) :- !.
+pip_artificial_order_grid(Getter,Case,Problem,P,9) :- !,
+  Next is P+1, pip_artificial_order_grid(Getter,Case,Problem,Next,0).
+pip_artificial_order_grid(Getter,Case,Problem,P,Q) :-
+  pip_artificial_get(Getter,Problem,Node),
+  (Case == independent -> ppl_PIP_Tree_Node_artificials(Node,[_,_]) ; true),
+  pip_interpret_tree(Node,[0,0,P,Q],X,Y),
+  (Case == independent -> Expected_Y is (Q+3)//3, Expected_X is (P+2)//2
+  ; Expected_Y is (Q+2)//3, Half is (P+2)//2,
+    (Half >= Expected_Y -> Expected_X=Half ; Expected_X=Expected_Y)),
+  X =:= Expected_X, Y =:= Expected_Y,
+  Next is Q+1, pip_artificial_order_grid(Getter,Case,Problem,P,Next).
+
+pip_interpret_tree(Node,Values,X,Y) :-
+  \+ ppl_PIP_Tree_Node_is_bottom(Node),
+  ppl_PIP_Tree_Node_artificials(Node,Artificials),
+  pip_extend_artificials(Artificials,Values,Extended),
+  ppl_PIP_Tree_Node_constraints(Node,Guards),
+  (pip_guards(Guards,Extended) -> Admitted=yes ; Admitted=no),
+  (ppl_PIP_Tree_Node_is_solution(Node) ->
+    Admitted == yes,
+    ppl_PIP_Tree_Node_parametric_values(Node,'$VAR'(0),EX),
+    ppl_PIP_Tree_Node_parametric_values(Node,'$VAR'(1),EY),
+    pip_affine_value(EX,Extended,X), pip_affine_value(EY,Extended,Y)
+  ; (Admitted == yes -> ppl_PIP_Tree_Node_true_child(Node,Child)
+     ; ppl_PIP_Tree_Node_false_child(Node,Child)),
+    pip_interpret_tree(Child,Extended,X,Y)).
+
+pip_extend_artificials([],Values,Values).
+pip_extend_artificials([Numerator/Denominator|Rest],Values,Extended) :-
+  Denominator > 0, pip_affine_value(Numerator,Values,N),
+  Truncated is N//Denominator, Remainder is N-Truncated*Denominator,
+  (Remainder < 0 -> Floor is Truncated-1 ; Floor=Truncated),
+  append(Values,[Floor],Next), pip_extend_artificials(Rest,Next,Extended).
+
+pip_affine_value(Expression,Values,Value) :-
+  expression_coefficients(Expression,1,[],Coefficients),
+  pip_affine_coefficients(Coefficients,Values,0,Value).
+pip_affine_coefficients([],_,Value,Value).
+pip_affine_coefficients([Index-Coefficient|Rest],Values,Acc,Value) :-
+  (Index =:= -1 -> Term=Coefficient
+  ; pip_value_at(Index,Values,Coordinate), Term is Coefficient*Coordinate),
+  Next is Acc+Term, pip_affine_coefficients(Rest,Values,Next,Value).
+pip_value_at(0,[Value|_],Value) :- !.
+pip_value_at(Index,[_|Rest],Value) :-
+  Next is Index-1, pip_value_at(Next,Rest,Value).
+
+pip_guards([],_).
+pip_guards([Guard|Rest],Values) :-
+  pip_guard(Guard,Values), pip_guards(Rest,Values).
+pip_guard(A >= B,Values) :-
+  pip_affine_value(A,Values,X),pip_affine_value(B,Values,Y),X >= Y.
+pip_guard(A =< B,Values) :-
+  pip_affine_value(A,Values,X),pip_affine_value(B,Values,Y),X =< Y.
+pip_guard(A = B,Values) :-
+  pip_affine_value(A,Values,X),pip_affine_value(B,Values,Y),X =:= Y.
 
 %%%%%%%%%%%%%%%% Tool to compare linear expressions %%%%%%%%%%%%%%%%%%%%%%%
 
