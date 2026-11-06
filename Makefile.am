@@ -139,3 +139,12 @@ EXTRA_DIST += README.thread-safe.md
 EXTRA_DIST += README.interfaced-boxes.md
 
 EXTRA_DIST += devtools/check-numerical-profiles
+
+# Explicit opt-in native PIP comparison tools; no default build dependency.
+EXTRA_DIST += \
+  devtools/pip-benchmarks/README \
+  devtools/pip-benchmarks/phase_driver.cc \
+  devtools/pip-benchmarks/canonical_parser.hh \
+  devtools/pip-benchmarks/build \
+  devtools/pip-benchmarks/check \
+  devtools/pip-benchmarks/test_native.cc
