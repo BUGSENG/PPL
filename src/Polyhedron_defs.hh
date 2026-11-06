@@ -2440,6 +2440,13 @@ private:
   */
   bool try_constraint_projection(const Variables_Set& vars);
 
+  /*! Attempts an exact coupled equality projection with at most four selected
+      coordinates. Require the same valid H-only state and row ceiling as the
+      ordinary constraint projection. False preserves every receiver field.
+      @satisfies PPL-SPEC-001684
+  */
+  bool try_coupled_equality_projection(const Variables_Set& vars);
+
 
   //! Returns <CODE>true</CODE> if the polyhedron can have something pending.
   bool can_have_something_pending() const;

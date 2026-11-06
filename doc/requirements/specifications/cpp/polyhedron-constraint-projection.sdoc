@@ -30,13 +30,16 @@ This path shall be available for every supported coefficient profile.
 
 For GMP coefficients, algebraic elimination shall additionally be attempted.
 If more than one coordinate is selected, each input row shall mention at
-most one selected coordinate. This independence restriction shall not apply
+most one selected coordinate, or the bounded coupled planner in
+[LINK: PPL-SPEC-001684] shall be attempted instead. This independence
+restriction shall not apply
 to the one-sided path. Prefer a pivot whose coefficient is
 :math:`1` or :math:`-1`. For an equality :math:`E=ax+r=0` and another row
 :math:`C=bx+s\triangleright 0`, with :math:`b\ne0` and
 :math:`g=\gcd(|a|,|b|)`, replace that row by
 :math:`(|a|/g)C-\operatorname{sgn}(a)(b/g)E\triangleright 0`.
-The original relation kind shall be preserved. Rows independent of the pivot
+The shared equality kernel [LINK: PPL-SPEC-001683] shall implement this
+substitution. The original relation kind shall be preserved. Rows independent of the pivot
 shall be transferred unchanged and tautological results omitted. Each
 eliminated equality shall reduce the predicted stored-row bound by one;
 one-sided elimination shall subtract the number of rows involving that
@@ -106,7 +109,7 @@ coefficients, coupled one-sided coordinates, constant false rows, all/none
 coordinate selection, open boundaries, reload, source/cache histories and
 selection rejection. Directly check both dimension and stored-row limits,
 exact accepted results, unchanged state on rejection, and allocation
-failures before and after completed result replacement. Cover positive/negative and unit/nonunit pivots, duplicate and contradictory rows, unaffected-row transfers, independence rejection and profile selection. Check every strictness combination, gcd reduction, pair and predicted-row limits, multicoordinate independent pairs and generator fallback.
+failures before and after completed result replacement. Cover positive/negative and unit/nonunit pivots, duplicate and contradictory rows, unaffected-row transfers, independence rejection, coupled-planner delegation and profile selection. Check every strictness combination, gcd reduction, pair and predicted-row limits, multicoordinate independent pairs and generator fallback.
 <<<
 BIBLIOGRAPHY: >>>
 Williams86 | Sections on elimination and Fourier's method (exact real projection).

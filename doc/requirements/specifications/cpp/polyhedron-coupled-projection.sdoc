@@ -1,0 +1,182 @@
+[DOCUMENT]
+TITLE: C++ Coupled constraint projection
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001683
+TITLE: Exact equality-pivot elimination
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+With GMP coefficients, ``project_constraint_equality(rows, v, pivot)`` shall
+require owned valid rows of one ambient dimension, an in-range pivot index,
+an equality at that index and a nonzero pivot coefficient of ``v``.
+For the pivot :math:`E=ax+r=0` and another row
+:math:`C=bx+s\triangleright 0`, a nonzero :math:`b` shall be
+cancelled by :math:`(|a|/g)C-\operatorname{sgn}(a)(b/g)E`, where
+:math:`g=\gcd(|a|,|b|)`. The relation kind shall be retained. Rows with zero
+coefficient shall be transferred unchanged; tautological results shall be
+omitted. The pivot shall be removed, every remaining coefficient of ``v``
+shall be zero, and the result shall represent the exact existential
+elimination of that coordinate. Row count shall not increase.
+
+The row vector shall retain its ambient coordinate numbering; physical
+coordinate compaction belongs to its caller. Temporaries shall own their
+data. Exceptions shall obey [LINK: PPL-SPEC-001316] without a rollback
+guarantee for this scratch vector. The receiver shall not be modified by
+scratch-vector failures before the caller's completed-result replacement.
+<<<
+INTERFACE: >>>
+File-local helper in the unnamed namespace of ``src/Polyhedron_chdims.cc``.
+
+.. code-block:: cpp
+
+   void project_constraint_equality(std::vector<Constraint>& rows,
+                                    Variable v, size_t pivot);
+<<<
+RATIONALE: >>>
+The multiplier of the original relation is positive, so equality, weak and
+strict inequality meanings are preserved. On the pivot equality, subtracting
+its multiple preserves equivalence. The pivot determines the eliminated
+coordinate uniquely from every assignment satisfying the substituted rows;
+existential elimination is therefore exact. Dividing cancellation factors
+by their positive gcd reduces coefficient growth.
+<<<
+VERIFICATION_CRITERIA: >>>
+Through public coordinate removal and the production projection selector,
+exercise both pivot signs, unit and nonunit coefficients, all relation kinds,
+gcd reduction, unchanged rows, tautological and contradictory results.
+Compare literal projections and an independently materialized generator
+route. Exercise allocation failures and verify valid receiver state.
+<<<
+BIBLIOGRAPHY: >>>
+Williams86 | Sections on elimination and Fourier's method (exact real projection).
+BagnaraHZ10CGTA | Sections 2.1–2.3 (NNC membership and strict boundaries).
+<<<
+SOURCE: >>>
+``src/Polyhedron_chdims.cc``;
+``tests/Polyhedron/constraintprojection1.cc``;
+``tests/Polyhedron/constraintprojectionpolicy1.cc``;
+``tests/Polyhedron/coupledprojection1.cc``;
+``tests/Polyhedron/coupledprojectionpolicy1.cc``;
+``tests/Polyhedron/coupledprojectionfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000034
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001684
+TITLE: Bounded exact coupled constraint projection
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``try_coupled_equality_projection(vars)`` shall require an unmarked receiver
+with current constraints, no pending generators, ambient dimension at least
+five, at most 64 stored rows and a nonempty in-range selection. It shall
+attempt the exact projection [LINK: PPL-SPEC-001356], preserving topology
+and relative coordinate order. With bounded coefficients it shall reject.
+With GMP coefficients it shall reject selections above four coordinates.
+
+For each equality record the support on selected coordinates in bounded
+stack metadata. Repeatedly select an equality whose support on remaining
+selected coordinates is exactly one coordinate, record that coordinate,
+and remove it from the remaining set. If this peeling cannot remove the
+entire selection, reject before scratch-row copying or coefficient algebra.
+
+After a complete plan is found, copy the owned rows. For each planned
+coordinate choose an equality with nonzero coefficient and zero coefficients
+on all later planned coordinates, preferring coefficient :math:`1` or
+:math:`-1`, and apply [LINK: PPL-SPEC-001683]. Such a pivot shall exist.
+Compact the final rows, preserve their relations, and replace the receiver
+only by swapping in a completed same-topology polyhedron. At most four
+substitution passes shall occur; row count shall never exceed its input
+bound. A false result shall preserve every receiver field and shall allocate
+no C++ storage. Exceptions shall obey [LINK: PPL-SPEC-001316], without
+strengthening its guarantees to the false-result preservation guarantee.
+<<<
+INTERFACE: >>>
+Private member of ``Parma_Polyhedra_Library::Polyhedron``.
+
+.. code-block:: cpp
+
+   bool try_coupled_equality_projection(const Variables_Set& vars);
+<<<
+RATIONALE: >>>
+A leaf pivot has zero coefficients on every other remaining selected
+coordinate. Substitution consequently multiplies those coefficients by a
+positive nonzero factor, preserving their supports. The static support plan
+remains valid, later pivots remain available and no pairwise row generation
+is necessary. Every pivot removes one row and possibly tautologies, bounding
+the work without building a generator description.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare literal results and an independent generator route on closed and
+NNC systems. Cover reversed elimination order, selected support patterns,
+signed/unit/nonunit pivots, redundant or inconsistent rows, noncontiguous
+dimensions, one through four selected coordinates and exact limits. Check
+cycle, large-selection and bounded-profile rejection, complete unchanged
+ASCII state and zero C++ allocation on rejection. Exercise public cache
+histories, reload, random systems and allocation failures.
+<<<
+BIBLIOGRAPHY: >>>
+Williams86 | Sections on elimination and Fourier's method (exact real projection).
+BagnaraHZ10CGTA | Sections 2.1–2.3 (NNC membership and strict boundaries).
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_chdims.cc``;
+``tests/Polyhedron/coupledprojection1.cc``;
+``tests/Polyhedron/coupledprojectionpolicy1.cc``;
+``tests/Polyhedron/coupledprojectionfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000034
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

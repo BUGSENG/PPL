@@ -51,6 +51,7 @@ bool one_sided_allocation_cleanup() {
 }
 /*! @verifies PPL-SPEC-001679
     @verifies PPL-SPEC-001356
+    @verifies PPL-SPEC-001683
 */
 bool equality_allocation_cleanup() {
   return allocation_cases(NNC_Polyhedron(equality_rows()),Variables_Set(Variable(0)));

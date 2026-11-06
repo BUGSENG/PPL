@@ -107,13 +107,13 @@ APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis
 STATEMENT: >>>
 Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions,
-for a valid deterministic rational affine transformation, successful polyhedral image and inverse-image operations shall denote, respectively, the exact image and exact inverse image of the input polyhedron under that transformation.
+for a valid deterministic rational affine transformation, successful polyhedral image and inverse-image operations shall denote, respectively, the exact image and exact inverse image of the input polyhedron under that transformation. Removing selected real coordinates shall compute their exact existential projection, retaining the order of the surviving coordinates and the closed or NNC topology.
 <<<
 RATIONALE: >>>
 Assignments and backward analysis require a precise distinction between transporting states forward and selecting their preimages.
 <<<
 VERIFICATION_CRITERIA: >>>
-Derive transformed constraints or generators independently for invertible maps, projections, constant assignments and maps preserving lower-dimensional sets. Include strict boundaries and every supported coefficient configuration in which the calculation completes.
+Derive transformed constraints or generators independently for invertible maps, projections, constant assignments and maps preserving lower-dimensional sets. Include strict boundaries and every supported coefficient configuration in which the calculation completes. For coordinate removal, compare independent constraint and generator routes on coupled affine equalities, including nonunit signed coefficients, noncontiguous selections, redundant or inconsistent rows and open boundaries.
 <<<
 SOURCE: >>>
 doc/definitions.dox: Images and Preimages of Affine Transfer Relations; Single-Update Affine Functions.

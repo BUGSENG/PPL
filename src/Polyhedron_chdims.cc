@@ -317,6 +317,57 @@ PPL::Polyhedron::concatenate_assign(const Polyhedron& y) {
   PPL_ASSERT_HEAVY(OK());
 }
 
+#if PPL_COEFFICIENT_BITS == 0
+namespace {
+/*! Eliminates one real coordinate using a selected equality pivot.
+    Require a nonzero pivot coefficient and valid owned rows. Positive
+    cancellation factors preserve each relation; tautologies are omitted.
+    @satisfies PPL-SPEC-001683
+*/
+#if defined(__GNUC__)
+__attribute__((always_inline))
+#endif
+inline void
+project_constraint_equality(std::vector<PPL::Constraint>& rows,
+                            const PPL::Variable v, size_t pivot) {
+  using namespace PPL;
+  const Linear_Expression equation(rows[pivot].expression());
+  const Coefficient a = rows[pivot].coefficient(v);
+  std::vector<Constraint> next;
+  next.reserve(rows.size() - 1);
+  for (size_t i = 0; i != rows.size(); ++i) {
+    if (i == pivot) {
+      continue;
+    }
+    const Constraint& c = rows[i];
+    if (c.coefficient(v) == 0) {
+      next.emplace_back();
+      next.back().m_swap(rows[i]);
+      continue;
+    }
+    Coefficient first, second;
+    normalize2(a, c.coefficient(v), first, second);
+    if (a < 0) {
+      first = -first;
+    }
+    else {
+      second = -second;
+    }
+    Linear_Expression e(c.expression());
+    e.linear_combine(equation, first, second);
+    Constraint reduced = c.is_equality() ? Constraint(e == 0)
+                        : c.is_strict_inequality() ? Constraint(e > 0)
+                        : Constraint(e >= 0);
+    if (!reduced.is_tautological()) {
+      next.emplace_back();
+      next.back().m_swap(reduced);
+    }
+  }
+  rows.swap(next);
+}
+} // namespace
+#endif
+
 /*! Projects directly from a small current constraint description.
     Rejection precedes row copying and coefficient algebra. Temporary rows
     own their data; only a completed result is swapped into the receiver.
@@ -372,15 +423,19 @@ PPL::Polyhedron::try_constraint_projection(const Variables_Set& vars) {
     PPL_ASSERT_HEAVY(OK());
     return true;
   }
-  // Algebraic cases require independent selected coordinates. This makes
-  // pair counts predictable before copying or multiplying coefficients.
+  // Independent selected coordinates permit predictable pair counts.
+  // Coupled rows use the separate bounded equality planner.
   if (vars.size() > 1) {
     for (const Constraint& c : con_sys) {
       bool found = false;
       for (const dimension_type index : vars) {
         if (c.coefficient(Variable(index)) != 0) {
           if (found) {
+#if PPL_COEFFICIENT_BITS == 0
+            return try_coupled_equality_projection(vars);
+#else
             return false;
+#endif
           }
           found = true;
         }
@@ -429,39 +484,7 @@ PPL::Polyhedron::try_constraint_projection(const Variables_Set& vars) {
       }
     }
     if (pivot != rows.size()) {
-      const Linear_Expression equation(rows[pivot].expression());
-      const Coefficient a = rows[pivot].coefficient(v);
-      std::vector<Constraint> next;
-      next.reserve(rows.size() - 1);
-      for (size_t i = 0; i != rows.size(); ++i) {
-        if (i == pivot) {
-          continue;
-        }
-        const Constraint& c = rows[i];
-        if (c.coefficient(v) == 0) {
-            next.emplace_back();
-          next.back().m_swap(rows[i]);
-          continue;
-        }
-        Coefficient first, second;
-        normalize2(a, c.coefficient(v), first, second);
-        if (a < 0) {
-          first = -first;
-        }
-        else {
-          second = -second;
-        }
-        Linear_Expression e(c.expression());
-        e.linear_combine(equation, first, second);
-        Constraint reduced = c.is_equality() ? Constraint(e == 0)
-                            : c.is_strict_inequality() ? Constraint(e > 0)
-                            : Constraint(e >= 0);
-        if (!reduced.is_tautological()) {
-          next.emplace_back();
-          next.back().m_swap(reduced);
-        }
-      }
-      rows.swap(next);
+      project_constraint_equality(rows, v, pivot);
       continue;
     }
 #endif
@@ -518,6 +541,102 @@ PPL::Polyhedron::try_constraint_projection(const Variables_Set& vars) {
   m_swap(result);
   PPL_ASSERT_HEAVY(OK());
   return true;
+}
+
+/*! Projects small coupled systems with a structurally triangular equality
+    plan. Rejection uses only bounded stack metadata and sign/support queries;
+    row copying and coefficient algebra start only after the plan is complete.
+    @satisfies PPL-SPEC-001684
+*/
+bool
+PPL::Polyhedron::try_coupled_equality_projection(const Variables_Set& vars) {
+#if PPL_COEFFICIENT_BITS == 0
+  if (vars.size() > 4) {
+    return false;
+  }
+  const size_t count = vars.size();
+  dimension_type indices[4], order[4];
+  unsigned masks[64];
+  size_t position = 0, equations = 0;
+  for (dimension_type index : vars) {
+    indices[position++] = index;
+  }
+  for (const Constraint& c : con_sys) {
+    if (!c.is_equality()) {
+      continue;
+    }
+    unsigned support = 0;
+    for (size_t j = 0; j != count; ++j) {
+      if (c.coefficient(Variable(indices[j])) != 0) {
+        support |= 1U << j;
+      }
+    }
+    masks[equations++] = support;
+  }
+  unsigned remaining = (1U << count) - 1;
+  size_t pivots = 0;
+  while (remaining != 0) {
+    bool found = false;
+    for (size_t i = 0; i != equations; ++i) {
+      unsigned active = masks[i] & remaining;
+      if (active != 0 && (active & (active - 1)) == 0) {
+        size_t j = 0;
+        while ((active & 1U) == 0) {
+          active >>= 1;
+          ++j;
+        }
+        order[pivots++] = indices[j];
+        remaining &= ~(1U << j);
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      return false;
+    }
+  }
+  std::vector<Constraint> rows;
+  rows.reserve(con_sys.num_rows());
+  for (const Constraint& c : con_sys) {
+    rows.push_back(c);
+  }
+  for (size_t step = 0; step != pivots; ++step) {
+    const Variable v(order[step]);
+    size_t pivot = rows.size();
+    for (size_t i = 0; i != rows.size(); ++i) {
+      if (!rows[i].is_equality() || rows[i].coefficient(v) == 0) {
+        continue;
+      }
+      bool leaf = true;
+      for (size_t j = step + 1; j != pivots; ++j) {
+        if (rows[i].coefficient(Variable(order[j])) != 0) {
+          leaf = false;
+          break;
+        }
+      }
+      if (leaf) {
+        pivot = i;
+        if (rows[i].coefficient(v) == 1 || rows[i].coefficient(v) == -1) {
+          break;
+        }
+      }
+    }
+    PPL_ASSERT(pivot != rows.size());
+    project_constraint_equality(rows, v, pivot);
+  }
+  Constraint_System projected;
+  projected.set_space_dimension(space_dim - vars.size());
+  for (Constraint& c : rows) {
+    c.remove_space_dimensions(vars);
+    projected.insert(c, Recycle_Input());
+  }
+  Polyhedron result(topology(), projected, Recycle_Input());
+  m_swap(result);
+  PPL_ASSERT_HEAVY(OK());
+  return true;
+#else
+  return false;
+#endif
 }
 
 void

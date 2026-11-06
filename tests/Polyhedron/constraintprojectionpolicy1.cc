@@ -43,7 +43,9 @@ bool one_sided_policy_limits_and_rejection() {
 #endif
   return true;
 }
-/*! @verifies PPL-SPEC-001679 */
+/*! @verifies PPL-SPEC-001679
+    @verifies PPL-SPEC-001683
+*/
 bool equality_policy_pivots_and_independence() {
   const Variable x(0),y(1),z(2);
   for(int a:{-2,-1,1,2}) {

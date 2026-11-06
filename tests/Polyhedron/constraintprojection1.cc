@@ -88,6 +88,7 @@ bool projection_preserves_cache_histories() {
 }
 /*! @verifies PPL-SPEC-001356
     @verifies PPL-SPEC-001679
+    @verifies PPL-SPEC-001683
 */
 bool equality_projection_preserves_relations() {
   const Variable x(0),y(1),z(2);
