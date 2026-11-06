@@ -2291,6 +2291,7 @@ mip_eval :-
 %%%%%%%%%%%%%%%%% PIP_Problem tests %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 pip_problem :-
+  pip_handle_lifetimes,
   pip_artificial_order,
   pip_from_cons,
   pip_from_pip,
@@ -2478,6 +2479,195 @@ pip_solution :-
   ppl_PIP_Tree_Node_OK(Node),
   !,
   ppl_delete_PIP_Problem(PIP).
+
+% PPL-LLR-000212: PIP handles are checked independently of allocation tracking.
+pip_handle_lifetimes :-
+  catch(pip_handle_cases, Exception,
+        throw(error(pip_handle_lifetime_failed, Exception))).
+
+pip_handle_cases :-
+  pip_handle_invalidators([clear, dimensions, parameters, constraint,
+                          constraints, cutting, pivot, big_parameter,
+                          rejected_parameter, self_swap, delete]),
+  pip_handle_swap,
+  pip_handle_queries_and_copies,
+  pip_handle_kinds_and_terms,
+  pip_handle_unification(300),
+  pip_handle_reinitialization.
+
+pip_expect_invalid(Goal) :-
+  catch((call(Goal) -> Result=success ; Result=failure),
+        Exception, Result=exception(Exception)),
+  ( Result=exception(Error), functor(Error,ppl_invalid_argument,_) -> true
+  ; throw(error(expected_pip_invalid_argument, Goal-Result)) ).
+
+pip_handle_fixture(branching, Problem) :-
+  make_vars(4,[X,Y,P,Q]),
+  ppl_new_PIP_Problem(4,[2*X>=P+1,3*Y>=Q,X>=Y],[P,Q],Problem).
+pip_handle_fixture(bottom, Problem) :-
+  make_vars(4,[_,_,P,Q]),
+  ppl_new_PIP_Problem(4,[0>=1],[P,Q],Problem).
+
+pip_handle_nodes(Node,[Node|Children]) :-
+  ( ppl_PIP_Tree_Node_is_decision(Node) ->
+      ppl_PIP_Tree_Node_true_child(Node,True),
+      ppl_PIP_Tree_Node_false_child(Node,False),
+      pip_handle_nodes(True,Trues), pip_handle_nodes(False,Falses),
+      append(Trues,Falses,Children)
+  ; Children=[] ).
+
+pip_handle_invalidators([]).
+pip_handle_invalidators([Case|Cases]) :-
+  pip_handle_invalidate_case(Case,branching),
+  pip_handle_invalidate_case(Case,bottom),
+  pip_handle_invalidators(Cases).
+pip_handle_invalidate_case(Case,Kind) :-
+  pip_handle_fixture(Kind,Problem),
+  ppl_PIP_Problem_solution(Problem,Root),
+  (Kind=branching -> ppl_PIP_Tree_Node_is_decision(Root)
+  ; ppl_PIP_Tree_Node_is_bottom(Root)),
+  pip_handle_nodes(Root,Nodes),
+  pip_handle_mutate(Case,Problem),
+  pip_handles_all_stale(Nodes),
+  ( Case=delete ->
+      pip_expect_invalid(ppl_PIP_Problem_space_dimension(Problem,_)),
+      pip_expect_invalid(ppl_PIP_Problem_solution(Problem,_)),
+      pip_expect_invalid(ppl_new_PIP_Problem_from_PIP_Problem(Problem,_)),
+      pip_expect_invalid(ppl_delete_PIP_Problem(Problem))
+  ; ppl_PIP_Problem_solution(Problem,Fresh),
+    (ppl_PIP_Tree_Node_is_bottom(Fresh) -> true
+    ; ppl_PIP_Tree_Node_OK(Fresh)),
+    ppl_delete_PIP_Problem(Problem) ).
+
+pip_handle_mutate(clear,P) :- ppl_PIP_Problem_clear(P).
+pip_handle_mutate(dimensions,P) :- ppl_PIP_Problem_add_space_dimensions_and_embed(P,1,1).
+pip_handle_mutate(parameters,P) :-
+  make_vars(4,[_,_,A,_]), ppl_PIP_Problem_add_to_parameter_space_dimensions(P,[A]).
+pip_handle_mutate(constraint,P) :-
+  make_vars(1,[X]), ppl_PIP_Problem_add_constraint(P,X>=0).
+pip_handle_mutate(constraints,P) :-
+  make_vars(1,[X]), ppl_PIP_Problem_add_constraints(P,[X>=0]).
+pip_handle_mutate(cutting,P) :- ppl_PIP_Problem_set_control_parameter(P,cutting_strategy_deepest).
+pip_handle_mutate(pivot,P) :- ppl_PIP_Problem_set_control_parameter(P,pivot_row_strategy_max_column).
+pip_handle_mutate(big_parameter,P) :-
+  (catch(ppl_PIP_Problem_set_big_parameter_dimension(P,2),E,
+         (functor(E,ppl_invalid_argument,_) -> true ; throw(E))) -> true ; fail).
+pip_handle_mutate(rejected_parameter,P) :-
+  make_vars(5,[_,_,_,_,X]),
+  % The native operation rejects an out-of-space parameter, after the
+  % registry has already invalidated the previous generation.
+  pip_expect_invalid(ppl_PIP_Problem_add_to_parameter_space_dimensions(P,[X])).
+pip_handle_mutate(self_swap,P) :- ppl_PIP_Problem_swap(P,P).
+pip_handle_mutate(delete,P) :- ppl_delete_PIP_Problem(P).
+
+pip_handles_all_stale([]).
+pip_handles_all_stale([N|Ns]) :-
+  make_vars(1,[X]),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(N)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_solution(N)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_decision(N)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_OK(N)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_constraints(N,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_artificials(N,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_parametric_values(N,X,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_true_child(N,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_false_child(N,_)),
+  pip_handles_all_stale(Ns).
+
+pip_handle_swap :-
+  pip_handle_fixture(branching,A), pip_handle_fixture(bottom,B),
+  ppl_PIP_Problem_solution(A,AN), ppl_PIP_Problem_solution(B,BN),
+  pip_handle_nodes(AN,As), pip_handle_nodes(BN,Bs),
+  ppl_PIP_Problem_swap(A,B),
+  pip_handles_all_stale(As), pip_handles_all_stale(Bs),
+  ppl_PIP_Problem_solution(A,NewA), ppl_PIP_Problem_solution(B,NewB),
+  ppl_PIP_Tree_Node_is_bottom(NewA), ppl_PIP_Tree_Node_is_decision(NewB),
+  ppl_delete_PIP_Problem(A), ppl_delete_PIP_Problem(B).
+
+pip_handle_queries_and_copies :-
+  pip_handle_fixture(branching,P), ppl_PIP_Problem_solution(P,N),
+  ppl_PIP_Problem_is_satisfiable(P), ppl_PIP_Problem_solve(P,optimized),
+  ppl_PIP_Problem_solution(P,N1), N==N1,
+  ppl_PIP_Problem_optimizing_solution(P,N2), N==N2,
+  ppl_PIP_Problem_constraints(P,Rows),
+  ppl_PIP_Problem_parameter_space_dimensions(P,Parameters),
+  ppl_PIP_Problem_space_dimension(P,4),
+  ppl_PIP_Problem_get_control_parameter(P,cutting_strategy,_),
+  ppl_PIP_Problem_OK(P),
+  pip_expect_invalid(ppl_PIP_Problem_add_space_dimensions_and_embed(P,-1,0)),
+  pip_expect_invalid(ppl_PIP_Problem_add_constraints(P,malformed)),
+  pip_expect_invalid(ppl_PIP_Problem_set_control_parameter(P,malformed)),
+  ppl_PIP_Tree_Node_OK(N),
+  ppl_PIP_Tree_Node_constraints(N,NodeRows),
+  ppl_PIP_Tree_Node_true_child(N,Child),
+  ppl_PIP_Tree_Node_true_child(N,ChildAgain), Child==ChildAgain,
+  ppl_new_PIP_Problem_from_PIP_Problem(P,Copy), P\==Copy,
+  ppl_PIP_Problem_solution(Copy,CopyNode),
+  ppl_delete_PIP_Problem(P),
+  pip_handles_all_stale([N,Child]), ppl_PIP_Tree_Node_OK(CopyNode),
+  % Copied Prolog values remain usable after owner deletion.
+  length(Rows,3), length(Parameters,2), pip_handle_list_like(NodeRows),
+  ppl_delete_PIP_Problem(Copy).
+
+% Avoid dependence on the optional is_list/1 predicate of each Prolog system.
+pip_handle_list_like([]).
+pip_handle_list_like([_|Tail]) :- pip_handle_list_like(Tail).
+
+pip_handle_kinds_and_terms :-
+  pip_handle_fixture(bottom,P), ppl_PIP_Problem_solution(P,Bottom),
+  ppl_PIP_Tree_Node_is_bottom(Bottom),
+  \+ ppl_PIP_Tree_Node_is_solution(Bottom),
+  \+ ppl_PIP_Tree_Node_is_decision(Bottom),
+  pip_expect_invalid(ppl_PIP_Tree_Node_constraints(Bottom,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_artificials(Bottom,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_OK(Bottom)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_true_child(Bottom,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_false_child(Bottom,_)),
+  make_vars(1,[X]),
+  pip_expect_invalid(ppl_PIP_Tree_Node_parametric_values(Bottom,X,_)),
+  ppl_new_PIP_Problem(1,[X>=1],[],Q), ppl_PIP_Problem_solution(Q,Leaf),
+  ppl_PIP_Tree_Node_is_solution(Leaf),
+  pip_expect_invalid(ppl_PIP_Tree_Node_true_child(Leaf,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_false_child(Leaf,_)),
+  pip_handle_fixture(branching,R), ppl_PIP_Problem_solution(R,Decision),
+  pip_expect_invalid(ppl_PIP_Tree_Node_parametric_values(Decision,X,_)),
+  pip_expect_invalid(ppl_PIP_Problem_space_dimension(Leaf,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(P)),
+  catch(ppl_PIP_Tree_Node_is_bottom(0), BadHandleError, true),
+  BadHandleError=ppl_invalid_argument(found(0),expected(handle),
+                                     where('ppl_PIP_Tree_Node_is_bottom/1')),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(ppl_pip_tree(0,1,1))),
+  pip_expect_invalid(ppl_PIP_Problem_space_dimension(ppl_pip_problem(-1),_)),
+  pip_expect_invalid(ppl_PIP_Problem_space_dimension(ppl_pip_problem(_),_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(ppl_pip_tree(a,1,1))),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(ppl_pip_tree(1,1))),
+  pip_expect_invalid(ppl_PIP_Problem_space_dimension(ppl_pip_problem(1.0e30),_)),
+  Leaf=ppl_pip_tree(Owner,Generation,Node),
+  Unknown is Node+10000, WrongGeneration is Generation+1,
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(ppl_pip_tree(Owner,Generation,Unknown))),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(ppl_pip_tree(Owner,WrongGeneration,Node))),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(ppl_pip_tree(Owner,Generation,0))),
+  ppl_delete_PIP_Problem(P), ppl_delete_PIP_Problem(Q), ppl_delete_PIP_Problem(R).
+
+pip_handle_unification(0) :- !.
+pip_handle_unification(N) :-
+  ppl_new_PIP_Problem_from_space_dimension(0,P),
+  \+ ppl_new_PIP_Problem_from_space_dimension(0,P),
+  \+ ppl_new_PIP_Problem(0,[],[],P),
+  \+ ppl_new_PIP_Problem_from_PIP_Problem(P,P),
+  ppl_PIP_Problem_solution(P,Node),
+  \+ ppl_PIP_Problem_solution(P,not_a_handle),
+  ppl_PIP_Problem_solution(P,NodeAgain), Node==NodeAgain,
+  ppl_PIP_Tree_Node_OK(Node), ppl_delete_PIP_Problem(P),
+  Next is N-1, pip_handle_unification(Next).
+
+pip_handle_reinitialization :-
+  pip_handle_fixture(branching,P), ppl_PIP_Problem_solution(P,N),
+  ppl_finalize, ppl_finalize, ppl_initialize, ppl_initialize,
+  ppl_new_PIP_Problem_from_space_dimension(0,Q), P\==Q,
+  pip_expect_invalid(ppl_PIP_Problem_space_dimension(P,_)),
+  pip_handles_all_stale([N]),
+  ppl_delete_PIP_Problem(Q).
 
 % Multiple local artificials and inherited scope must use native coordinate
 % order. Evaluate result values independently of any Polyhedron interface.

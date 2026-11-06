@@ -19,6 +19,11 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: http://bugseng.com/products/ppl/ .
 
+AM_CPPFLAGS = -I$(srcdir)/..
+check_PROGRAMS = pip_handles1
+TESTS = pip_handles1
+pip_handles1_SOURCES = pip_handles1.cc
+
 CLPQ_TESTS_NONSTRICT = \
 ack.clpq \
 ackn.clpq \
