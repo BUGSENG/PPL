@@ -86,10 +86,24 @@ dyadic_conversion(bool octagonal) {
               : quadrilateral(-6, -4, -6, 4, 5, 7, 5, 15, 4, true);
   const C_Polyhedron actual(converted);
   const Shape<mpq_class> reconstructed(converted);
-  return source.OK() && saved.OK() && converted.OK() && reconstructed.OK() &&
-         source == saved && actual == expected &&
-         C_Polyhedron(source) == expected &&
-         C_Polyhedron(reconstructed) == expected;
+  if (!source.OK() || !saved.OK() || !converted.OK() || !reconstructed.OK() ||
+      source != saved || actual != expected ||
+      C_Polyhedron(source) != expected ||
+      C_Polyhedron(reconstructed) != expected) {
+    return false;
+  }
+  // Query every literal point and the free-coordinate line through the
+  // native generator-relation path. These dyadic bounds have small exact
+  // numerators and denominators even with wider native floating types.
+  const Generator_System& witnesses = expected.generators();
+  for (Generator_System::const_iterator i = witnesses.begin(),
+                                        end = witnesses.end();
+       i != end; ++i) {
+    if (!converted.relation_with(*i).implies(Poly_Gen_Relation::subsumes())) {
+      return false;
+    }
+  }
+  return true;
 }
 
 template <template <typename> class Shape, typename Native>
@@ -112,7 +126,9 @@ nonbinary_conversion(bool octagonal) {
   }
   const Shape<mpq_class> saved(source);
   const Shape<Native> converted(source);
-  const C_Polyhedron actual(converted);
+  // Observe native bounds exactly without exporting their dyadic numerators
+  // to the configured (possibly bounded) polyhedral coefficient type.
+  const Shape<mpq_class> actual(converted);
   const C_Polyhedron expected =
     octagonal ? quadrilateral(-13, -7, -4, -16, 2, 8, 11, -1, 30)
               : quadrilateral(-10, -13, -10, -4, 5, 2, 5, 11, 15);
@@ -121,22 +137,14 @@ nonbinary_conversion(bool octagonal) {
   const C_Polyhedron coarse_outer =
     octagonal ? quadrilateral(-1, 0, 0, -1, 0, 1, 1, 0)
               : quadrilateral(-1, -2, -1, 0, 1, 0, 1, 2);
-  if (!source.OK() || !saved.OK() || !converted.OK() || !(source == saved) ||
-      C_Polyhedron(source) != expected || !actual.contains(expected) ||
-      !coarse_outer.contains(actual)) {
-    return false;
-  }
-  // Also query each exact rational vertex as a membership witness. This
-  // exercises the native domain's generator-relation conversion path.
-  const Generator_System& vertices = expected.generators();
-  for (Generator_System::const_iterator i = vertices.begin(),
-                                        end = vertices.end();
-       i != end; ++i) {
-    if (!converted.relation_with(*i).implies(Poly_Gen_Relation::subsumes())) {
-      return false;
-    }
-  }
-  return true;
+  const Shape<mpq_class> exact_expected(expected);
+  const Shape<mpq_class> exact_outer(coarse_outer);
+  // Exact containment includes every literal rational vertex. Native
+  // generator-relation checks belong to the dyadic fixture above: rounded
+  // nonbinary bounds may need more integer bits than Coefficient provides.
+  return source.OK() && saved.OK() && converted.OK() && actual.OK() &&
+         source == saved && C_Polyhedron(source) == expected &&
+         actual.contains(exact_expected) && exact_outer.contains(actual);
 }
 
 template <template <typename> class Shape, typename Native>

@@ -25,6 +25,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cstdio>
 #include <array>
 #include <memory>
+#include <filesystem>
+#include <system_error>
+#include <utility>
 #include <limits>
 #include <algorithm>
 #include <cstring>
@@ -536,6 +539,47 @@ rational_interval_callback_parser_preserves_trailing_input() {
 }
 
 using Literal_File = std::unique_ptr<std::FILE, int (*)(std::FILE*)>;
+
+// Own a named file independently of source paths, including prefix-mapped
+// __FILE__ values. Atomic directory creation separates concurrent test runs.
+class Readonly_File_Path {
+  std::filesystem::path directory_;
+  std::filesystem::path file_;
+
+public:
+  Readonly_File_Path() {
+    for (unsigned attempt = 0; attempt != 128; ++attempt) {
+      auto directory = std::filesystem::path("ppl-cstreambuf1-"
+                                             + std::to_string(attempt));
+      auto file = directory / "readonly-input";
+      std::error_code error;
+      if (std::filesystem::create_directory(directory, error)) {
+        directory_ = std::move(directory);
+        file_ = std::move(file);
+        return;
+      }
+      if (error && error != std::errc::file_exists) {
+        return;
+      }
+    }
+  }
+
+  ~Readonly_File_Path() {
+    if (!directory_.empty()) {
+      std::error_code ignored;
+      std::filesystem::remove(file_, ignored);
+      std::filesystem::remove(directory_, ignored);
+    }
+  }
+
+  Readonly_File_Path(const Readonly_File_Path&) = delete;
+  Readonly_File_Path& operator=(const Readonly_File_Path&) = delete;
+
+  const std::filesystem::path&
+  get() const {
+    return file_;
+  }
+};
 
 Literal_File
 make_literal_file(const char* bytes, std::size_t count) {
@@ -1623,10 +1667,28 @@ stdio_explicit_putback_replaces_the_last_byte_and_preserves_the_suffix() {
 /*! @verifies PPL-SPEC-001576 */
 bool
 stdio_readonly_output_refusal_is_reported() {
-  Literal_File file(std::fopen(__FILE__, "rb"), std::fclose);
-  if (!file) {
+  Readonly_File_Path path;
+  if (path.get().empty()) {
     return false;
   }
+  const std::string filename = path.get().string();
+  const char literal[] = {'a', 'b', 'c'};
+  {
+    Literal_File writable(std::fopen(filename.c_str(), "wb"), std::fclose);
+    if (!writable ||
+        std::fwrite(literal, 1, sizeof(literal), writable.get()) !=
+          sizeof(literal)) {
+      return false;
+    }
+  }
+  Literal_File file(std::fopen(filename.c_str(), "rb"), std::fclose);
+  char actual[sizeof(literal)] = {};
+  if (!file ||
+      std::fread(actual, 1, sizeof(actual), file.get()) != sizeof(actual) ||
+      std::memcmp(actual, literal, sizeof(actual)) != 0) {
+    return false;
+  }
+  std::rewind(file.get());
   File_Stream_Buffer buffer(file.get());
   if (buffer.sputn("XYZ", 3) != 0 || !std::ferror(file.get())) {
     return false;
