@@ -279,6 +279,60 @@ stored_zero_cost_entries_are_skipped_in_both_phases()
   return n == 0;
 }
 
+// Nonnegativity and x_i + z <= 0 force x_i = z = 0. The remaining
+// coordinate satisfies 0 <= v <= 1, so the literal objective extrema are known.
+bool
+stalled_model(unsigned n, bool improve, bool reload)
+{
+  const Variable v(0), z(n + 1);
+  MIP_Problem p(n + 2);
+  p.set_control_parameter(MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT);
+  p.add_constraint(v >= 0);
+  p.add_constraint(z >= 0);
+  p.add_constraint(2 * v + z <= 2);
+  Linear_Expression objective(improve ? v : 0 * v);
+  for (unsigned i = 1; i <= n; ++i) {
+    const Variable x(i);
+    p.add_constraint(x >= 0);
+    p.add_constraint(x + z <= 0);
+    objective += x;
+  }
+  if (!p.is_satisfiable())
+    return false;
+  p.set_objective_function(objective);
+  if (reload && !roundtrip(p))
+    return false;
+  if (!literal(p, improve ? 1 : 0))
+    return false;
+  const auto& g = p.optimizing_point();
+  for (unsigned i = 1; i <= n + 1; ++i)
+    if (g.coefficient(Variable(i)) != 0)
+      return false;
+  if (improve && g.coefficient(v) != g.divisor())
+    return false;
+  p.set_objective_function(-objective);
+  p.set_optimization_mode(MINIMIZATION);
+  return literal(p, improve ? -1 : 0);
+}
+
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
+bool
+small_stalled_model_keeps_exact_optima()
+{
+  return stalled_model(6, false, false) && stalled_model(6, true, true);
+}
+
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
+bool
+floating_pricing_crosses_stall_limit_and_resumes_improvement()
+{
+  return stalled_model(205, false, false) && stalled_model(205, true, true);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -286,4 +340,6 @@ DO_TEST(zero_basis_is_rejected_before_reuse);
 DO_TEST(duplicate_basis_is_rejected);
 DO_TEST_COEFFICIENT_PROFILE(explicit_zero_rows_survive_reload_and_artificial_cleanup, 16);
 DO_TEST(stored_zero_cost_entries_are_skipped_in_both_phases);
+DO_TEST(small_stalled_model_keeps_exact_optima);
+DO_TEST_COEFFICIENT_PROFILE(floating_pricing_crosses_stall_limit_and_resumes_improvement, 16);
 END_MAIN
