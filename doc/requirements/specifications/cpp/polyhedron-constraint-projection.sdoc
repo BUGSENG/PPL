@@ -31,8 +31,7 @@ This path shall be available for every supported coefficient profile.
 For GMP coefficients, algebraic elimination shall additionally be attempted.
 If more than one coordinate is selected, each input row shall mention at
 most one selected coordinate. This independence restriction shall not apply
-to the one-sided path. A selected coordinate with both inequality signs
-shall require an equality pivot. Prefer a pivot whose coefficient is
+to the one-sided path. Prefer a pivot whose coefficient is
 :math:`1` or :math:`-1`. For an equality :math:`E=ax+r=0` and another row
 :math:`C=bx+s\mathrel{\triangleright}0`, with :math:`b\ne0` and
 :math:`g=\gcd(|a|,|b|)`, replace that row by
@@ -44,6 +43,21 @@ one-sided elimination shall subtract the number of rows involving that
 coordinate. A predicted count above 64 shall reject the attempt before
 scratch copying. Bounded-coefficient profiles shall retain only the
 one-sided path, adding no elimination products to their admitted range.
+
+For GMP coefficients, a selected coordinate without an equality pivot may
+also have both coefficient signs. At most 16 positive/negative pairs per
+coordinate and a predicted stored-row bound of 64 shall be admitted. For
+:math:`a x+r\mathrel{\triangleright}0` and
+:math:`-b x+s\mathrel{\triangleright}0`, with :math:`a,b>0` and
+:math:`g=\gcd(a,b)`, emit the cancelled positive combination
+:math:`(b/g)r+(a/g)s\mathrel{\triangleright}0`. It shall be strict exactly
+when either input is strict. Rows with zero coefficient shall be retained,
+and tautological combinations omitted. The predicted row count for a
+coordinate without an equality shall replace its positive and negative
+rows by their pair count. These counts shall be checked before copying or
+coefficient algebra. Independence of selected coordinates makes the counts
+stable across elimination and bounds the total emitted pair count by 64.
+Bounded-coefficient profiles shall retain only the one-sided path.
 
 A false result shall preserve all receiver state, including materialized
 caches. Rejection shall precede scratch-row copying and coefficient algebra.
@@ -79,7 +93,11 @@ Multiplying a relation by a positive scalar preserves its kind. Subtracting
 a multiple of an equality preserves equivalence on that equality; dividing
 cancellation factors by their positive gcd reduces intermediate growth.
 Independence prevents elimination from changing another selected
-coordinate's rows, so eligibility and work limits can be checked upfront.
+coordinate's rows, so eligibility and work limits can be checked upfront. Opposite-sign pairs express every lower/upper compatibility condition.
+A strict bound requires strict compatibility in that pair. All compatible
+finite bounds admit a real witness, proving exactness. Independent pair
+results mention no remaining selected coordinate; the predicted final row
+bound therefore also bounds the total pair count.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare with literal projections and with the existing generator route on
@@ -88,7 +106,7 @@ coefficients, coupled one-sided coordinates, constant false rows, all/none
 coordinate selection, open boundaries, reload, source/cache histories and
 selection rejection. Directly check both dimension and stored-row limits,
 exact accepted results, unchanged state on rejection, and allocation
-failures before and after completed result replacement. Cover positive/negative and unit/nonunit pivots, duplicate and contradictory rows, unaffected-row transfers, independence rejection and profile selection.
+failures before and after completed result replacement. Cover positive/negative and unit/nonunit pivots, duplicate and contradictory rows, unaffected-row transfers, independence rejection and profile selection. Check every strictness combination, gcd reduction, pair and predicted-row limits, multicoordinate independent pairs and generator fallback.
 <<<
 BIBLIOGRAPHY: >>>
 Williams86 | Sections on elimination and Fourier's method (exact real projection).

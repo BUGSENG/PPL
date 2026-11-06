@@ -36,7 +36,11 @@ bool one_sided_policy_limits_and_rejection() {
   Constraint_System upper;upper.set_space_dimension(5);upper.insert(x<=y);
   accepted_exact(C_Polyhedron(upper),Variables_Set(x));
   Constraint_System both;both.set_space_dimension(5);both.insert(x>=0);both.insert(x<=1);
+#if PPL_COEFFICIENT_BITS == 0
+  accepted_exact(C_Polyhedron(both),Variables_Set(x));
+#else
   rejected_unchanged(C_Polyhedron(both),Variables_Set(x));
+#endif
   return true;
 }
 /*! @verifies PPL-SPEC-001679 */
@@ -84,8 +88,59 @@ bool equality_policy_pivots_and_independence() {
 #endif
   return true;
 }
+/*! @verifies PPL-SPEC-001679 */
+bool pair_policy_limits_and_predicted_rows() {
+  const Variable x(0),y(1),z(2);
+  Constraint_System pairs;pairs.set_space_dimension(5);
+  for(int i=0;i<4;++i){pairs.insert(x+i*y>=-i);pairs.insert(-x+i*z>=-i);}
+#if PPL_COEFFICIENT_BITS == 0
+  accepted_exact(C_Polyhedron(pairs),Variables_Set(x));
+#else
+  rejected_unchanged(C_Polyhedron(pairs),Variables_Set(x));
+#endif
+  Constraint_System too_many;too_many.set_space_dimension(5);too_many.insert(x>=0);
+  for(int i=0;i<17;++i)too_many.insert(-x+i*y>=-i);
+  rejected_unchanged(C_Polyhedron(too_many),Variables_Set(x));
+  auto at_limit=pairs;for(int i=0;i<47;++i)at_limit.insert(Variable(3)>=-i);
+#if PPL_COEFFICIENT_BITS == 0
+  accepted_exact(C_Polyhedron(at_limit),Variables_Set(x));
+#else
+  rejected_unchanged(C_Polyhedron(at_limit),Variables_Set(x));
+#endif
+  at_limit.insert(Variable(3)>=-47);rejected_unchanged(C_Polyhedron(at_limit),Variables_Set(x));
+  Constraint_System coupled;coupled.set_space_dimension(5);coupled.insert(x-y>=0);coupled.insert(-x+y>=-1);
+  rejected_unchanged(C_Polyhedron(coupled),Variables_Set(x,y));
+  Constraint_System independent;independent.set_space_dimension(5);
+  independent.insert(x-z>=0);independent.insert(-x+z>=-1);independent.insert(y>=0);independent.insert(y<=2);
+#if PPL_COEFFICIENT_BITS == 0
+  accepted_exact(C_Polyhedron(independent),Variables_Set(x,y));
+#else
+  rejected_unchanged(C_Polyhedron(independent),Variables_Set(x,y));
+#endif
+  // Exercise every open/closed pairing directly against the production helper.
+  for(unsigned mask=0;mask<4;++mask) {
+    Constraint_System open;open.set_space_dimension(5);
+    open.insert(mask&1?Constraint(x>2*y):Constraint(x>=2*y));
+    open.insert(mask&2?Constraint(3*x<z):Constraint(3*x<=z));
+#if PPL_COEFFICIENT_BITS == 0
+    accepted_exact(NNC_Polyhedron(open),Variables_Set(x));
+#else
+    rejected_unchanged(NNC_Polyhedron(open),Variables_Set(x));
+#endif
+  }
+  Constraint_System contradictory;contradictory.set_space_dimension(5);
+  contradictory.insert(x>=1);contradictory.insert(x<=0);
+  contradictory.insert(y>=0);contradictory.insert(y<=1);
+#if PPL_COEFFICIENT_BITS == 0
+  accepted_exact(C_Polyhedron(contradictory),Variables_Set(x,y));
+#else
+  rejected_unchanged(C_Polyhedron(contradictory),Variables_Set(x,y));
+#endif
+  return true;
+}
 }
 BEGIN_MAIN
 DO_TEST(one_sided_policy_limits_and_rejection);
 DO_TEST(equality_policy_pivots_and_independence);
+DO_TEST(pair_policy_limits_and_predicted_rows);
 END_MAIN

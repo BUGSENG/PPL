@@ -20,5 +20,7 @@ need an identified benefit and compatible contracts.
   Conversions among selected nonrecursive products and powersets are exposed.
 - Allow GMP-coefficient and checked-integer-coefficient PPL variants to coexist
   in the same application.
-- Consider constraint-only methods for projections and upper bounds using
-  the MIP solver, with explicit precision and complexity contracts.
+- Evaluate constraint-only projection beyond the bounded direct-elimination
+  cases, and upper bounds beyond the implemented envelope and weak join.
+  Assess MIP or parametric linear-programming methods against generator-based
+  methods, with explicit precision and complexity contracts.

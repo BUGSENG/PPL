@@ -344,7 +344,7 @@ PPL::Polyhedron::try_constraint_projection(const Variables_Set& vars) {
     if (equality || (positive != 0 && negative != 0)) {
       only_one_sided = false;
 #if PPL_COEFFICIENT_BITS == 0
-      if (!equality) {
+      if (!equality && positive * negative > 16) {
         return false;
       }
 #else
@@ -480,7 +480,34 @@ PPL::Polyhedron::try_constraint_projection(const Variables_Set& vars) {
       }
     }
     else {
-      PPL_UNREACHABLE;
+#if PPL_COEFFICIENT_BITS == 0
+      const size_t count = positive.size() * negative.size();
+      PPL_ASSERT(count <= 16 && zero.size() + count <= 64);
+      next.reserve(zero.size() + count);
+      for (size_t i : zero) {
+        next.emplace_back();
+        next.back().m_swap(rows[i]);
+      }
+      for (size_t i : positive) {
+        for (size_t j : negative) {
+          Coefficient first, second;
+          const Coefficient negative = -rows[j].coefficient(v);
+          normalize2(negative, rows[i].coefficient(v), first, second);
+          Linear_Expression e(rows[i].expression());
+          const Linear_Expression other(rows[j].expression());
+          e.linear_combine(other, first, second);
+          const bool strict = rows[i].is_strict_inequality()
+                              || rows[j].is_strict_inequality();
+          Constraint reduced = strict ? Constraint(e > 0) : Constraint(e >= 0);
+          if (!reduced.is_tautological()) {
+            next.emplace_back();
+            next.back().m_swap(reduced);
+          }
+        }
+      }
+#else
+      return false;
+#endif
     }
     rows.swap(next);
   }

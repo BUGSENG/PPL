@@ -90,5 +90,10 @@ inline Constraint_System equality_rows() {
   cs.insert(3*Variable(0)+Variable(2)>0);
   return cs;
 }
+inline Constraint_System pair_rows() {
+  Constraint_System cs;cs.set_space_dimension(5);
+  cs.insert(Variable(0)>=2*Variable(1));cs.insert(3*Variable(0)<Variable(2));
+  return cs;
+}
 }
 #endif
