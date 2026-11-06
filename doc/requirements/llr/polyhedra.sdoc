@@ -210,3 +210,28 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-HLR-000002
   ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000449
+TITLE: Bounded Chvatal half-pair refinement
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions, the C++ closed-polyhedron facility shall provide a bounded pass of Chvatal cuts from pairs of inequalities, following the existing all-coordinate integer-point tightening. The result shall remain inside the entry set and retain every entry point integral in all coordinates. Zero budget shall perform the existing tightening alone; exact integer hull computation shall not be implied.
+<<<
+RATIONALE: >>>
+Combining inequalities can establish integer bounds that separate-row tightening cannot infer. A caller-selected pair budget limits the additional search for such bounds.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare integer membership by independent bounded enumeration and derive cuts analytically, including negative odd constants. Check a triangle on which the pass strictly improves existing tightening, exhausted and zero budgets, equality rows, empty and unbounded inputs, repeated calls and coefficient-profile prerequisites.
+<<<
+BIBLIOGRAPHY: >>>
+Chvatal73DM | Whole work (background on Chvatal cutting planes).
+NemhauserW88 | Whole work (integer-programming background).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines

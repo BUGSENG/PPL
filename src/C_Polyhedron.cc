@@ -147,3 +147,54 @@ PPL::C_Polyhedron::HPW01_extrapolation_assign(const C_Polyhedron& y) {
   m_swap(result);
   PPL_ASSERT_HEAVY(OK());
 }
+
+/*! @satisfies PPL-SPEC-001666 */
+void
+PPL::C_Polyhedron::refine_with_chvatal_cuts(dimension_type max_pair_tests) {
+  drop_some_non_integer_points();
+  if (max_pair_tests == 0 || is_empty()) {
+    return;
+  }
+  const Constraint_System& entry = minimized_constraints();
+  Constraint_System cuts;
+  dimension_type remaining = max_pair_tests;
+  // Minimized closed systems store their equalities before inequalities.
+  auto first = entry.begin();
+  while (first != entry.end() && first->is_equality()) {
+    ++first;
+  }
+  for (auto i = first; i != entry.end() && remaining != 0; ++i) {
+    auto j = i;
+    for (++j; j != entry.end() && remaining != 0; ++j) {
+      --remaining;
+      const Coefficient constant
+        = i->inhomogeneous_term() + j->inhomogeneous_term();
+      if (constant % 2 == 0) {
+        continue;
+      }
+      Linear_Expression expression;
+      expression.set_space_dimension(space_dimension());
+      bool even = true;
+      for (dimension_type k = 0; k < space_dimension(); ++k) {
+        const Variable v(k);
+        const Coefficient sum = i->coefficient(v) + j->coefficient(v);
+        if (sum % 2 != 0) {
+          even = false;
+          break;
+        }
+        expression.set_coefficient(v, sum / 2);
+      }
+      if (even) {
+        // Floor, including a negative odd constant, preserves integer points.
+        PPL_DIRTY_TEMP_COEFFICIENT(rounded);
+        div_2exp_assign_r(rounded, constant, 1, ROUND_DOWN);
+        expression.set_inhomogeneous_term(rounded);
+        cuts.insert(expression >= 0);
+      }
+    }
+  }
+  if (!cuts.empty()) {
+    add_recycled_constraints(cuts);
+  }
+  PPL_ASSERT_HEAVY(OK());
+}

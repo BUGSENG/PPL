@@ -2613,3 +2613,4 @@ complete-tree cursor in PPL-SPEC-001629.
 | --- | --- |
 | [PPL-SPEC-001664](cpp/polyhedron-minkowski-sum.sdoc) | Exact polyhedral Minkowski addition |
 | [PPL-SPEC-001665](cpp/polyhedron-hpw01.sdoc) | HPW01 closed-polyhedron extrapolation |
+| [PPL-SPEC-001666](cpp/polyhedron-chvatal.sdoc) | Bounded Chvatal half-pair refinement |

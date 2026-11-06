@@ -222,6 +222,7 @@ specifications/cpp/polyhedron-convergence.sdoc \
 specifications/cpp/polyhedron-coordinates.sdoc \
 specifications/cpp/polyhedron-evolution.sdoc \
 specifications/cpp/polyhedron-minkowski-sum.sdoc \
+specifications/cpp/polyhedron-chvatal.sdoc \
 specifications/cpp/polyhedron-hpw01.sdoc \
 specifications/cpp/polyhedron-floating-forms.sdoc \
 specifications/cpp/polyhedron-operations.sdoc \

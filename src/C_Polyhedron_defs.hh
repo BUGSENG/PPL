@@ -327,6 +327,26 @@ public:
 
 
   /*! \brief
+    Refines all-coordinate integer-point approximation using Chvatal cuts.
+
+    First perform drop_some_non_integer_points(). Inspect at most
+    \p max_pair_tests distinct inequality pairs from the resulting minimized
+    constraint description, in its iteration order. If their summed normal
+    is even, add the half-sum with its constant rounded downward. Skip an
+    even constant, whose half-sum gives no additional precision. Apply the
+    collected cuts together, without iterating the cutting pass.
+
+    Preserve every entry integer point and introduce no point outside the
+    entry set. The budget bounds pair examination, not normalization time.
+    No exact integer hull or representation-independent budgeted result is
+    promised. Zero budget performs only the existing tightening.
+
+    @satisfies PPL-SPEC-001666
+  */
+  void refine_with_chvatal_cuts(dimension_type max_pair_tests);
+
+
+  /*! \brief
     Extrapolates the entry receiver using \p y by the HPW01 rule.
 
     Retain the affine equalities of their closed hull and exactly its facet

@@ -784,3 +784,6 @@ minkowskisum1_SOURCES = minkowskisum1.cc
 
 ORIGINAL_TESTS += hpw01extrapolation1
 hpw01extrapolation1_SOURCES = hpw01extrapolation1.cc
+
+ORIGINAL_TESTS += chvatalcuts1
+chvatalcuts1_SOURCES = chvatalcuts1.cc

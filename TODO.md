@@ -42,9 +42,5 @@ need an identified benefit and compatible contracts.
   Conversions among selected nonrecursive products and powersets are exposed.
 - Allow GMP-coefficient and checked-integer-coefficient PPL variants to coexist
   in the same application.
-- Extend integer-convex-hull approximations with useful cutting-plane methods,
-  beyond the existing integer-point tightening operations. Consider Gomory and
-  Chvatal cuts and Andersen--Cornuejols reduce-and-split cuts; see
-  `NemhauserW88` in the bibliography.
 - Consider constraint-only methods for projections and upper bounds using
   the MIP solver, with explicit precision and complexity contracts.

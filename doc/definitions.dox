@@ -1999,6 +1999,18 @@ tokens are used. The approximated fixpoint computation will start with
 a fixed number \f$k\f$ of tokens, which will be used if and when needed.
 When there are no tokens left, the widening is always applied.
 
+\subsection Chvatal_Half_Pair_Cuts Bounded Chvatal Half-Pair Cuts
+
+The closed-polyhedron operation refine_with_chvatal_cuts first performs the
+existing integer-point tightening. It then examines a caller-bounded prefix
+of distinct inequality pairs from the minimized description. For
+\f$a x+b\ge0\f$ and \f$c x+d\ge0\f$, an even summed normal permits the cut
+\f$((a+c)/2)x+\lfloor(b+d)/2\rfloor\ge0\f$.
+The pass skips even summed constants, applies cuts together, and preserves
+all points integral in every coordinate. The pair budget does not bound
+normalization time, and a budgeted result may depend on minimized-row order.
+See \cite Chvatal73DM and \cite NemhauserW88.
+
 \subsection Extrapolation_Operators Extrapolation Operators
 
 Besides the two widening operators, the library also implements several
