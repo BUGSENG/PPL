@@ -2065,6 +2065,9 @@ PPL_CHECK_CXX_RUNTIME_LIBS
 # Detect exception-runtime defects before selecting allocation-failure tests.
 PPL_CHECK_CXX_VECTOR_UNWIND
 
+# Verify shared-library replacement allocation before selecting its fixtures.
+PPL_CHECK_CXX_NEW_INTERPOSITION
+
 # ocamlmklib accepts ordinary library flags, not Libtool's .la inputs.
 OCAML_STUB_LIBS=
 for ppl_library in $extra_libraries $PPL_CXX_LIBS; do

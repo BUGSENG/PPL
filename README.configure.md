@@ -221,6 +221,39 @@ GMP with it, select that toolchain and GMP installation together:
   --with-gmp=/path/to/gmp
 ```
 
+Shared C++ Allocation Interception
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Some test fixtures replace executable `operator new` and `operator delete`
+to induce allocation failure or observe owned storage. A shared library can
+bind those functions to its C++ runtime instead of the executable. AIX XCOFF
+loader tables exposed this mismatch in an otherwise valid shared PPL build.
+
+Configure builds a small shared library and executable with the selected
+C++ compiler, flags and Libtool mode. It verifies the executable positive
+control, both shared allocation/deallocation interception, and consumption
+of a real induced `std::bad_alloc`. No PPL or external library is changed.
+Static-only builds report `not-needed`; cross compilation reports `unknown`.
+Build/loader failures remain `unknown`, with their diagnostics in config.log.
+The cache variable is `ppl_cv_cxx_new_interposition` (`yes`, `no`, `unknown`,
+`not-needed`); discard a stale cache after changing compiler/link settings.
+
+When shared interception is unavailable, the following complete programs
+remain selected and built but report explicit SKIP (exit 77):
+
+* variablesset1, boxqueriesspec1, boxrefinementspec1
+* bdshapetextspec1, gridpersistencespec1
+* CO_Tree/cotreespec1, CO_Tree/cotreemutationspec1
+* MIP_Problem/integralstrict1
+* PIP_Problem/bulkconstraints1, PIP_Problem/compatibilityworkspace1
+* PIP_Problem/ownedconstraints1
+
+These are coverage gaps, including nonallocation subcases in those programs.
+No failed injection is accepted as PASS, and the original recovery, retry,
+accounting and cleanup assertions are unchanged on supported configurations.
+The guard does not prove PPL rollback correctness or rule out an independent
+library defect. Other fixtures keep their original execution and results.
+
 PowerPC64 ELFv2 Exception Runtime
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
