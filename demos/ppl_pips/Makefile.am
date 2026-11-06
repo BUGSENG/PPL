@@ -78,6 +78,7 @@ endif HAVE_PPL_PIPS_ISL
 ppl_pips_LDADD += @extra_libraries@
 
 TESTS = check_parser check_cpu check_semantics check_pips_captures
+TESTS += check_piplib_examples
 TESTS += check_output_cache
 
 if HAVE_PPL_PIPS_ISL
@@ -88,6 +89,7 @@ TESTS_ENVIRONMENT = \
 PPL_PIPS="$(abs_builddir)/ppl_pips$(EXEEXT)" \
 PPL_PIPS_SRCDIR="$(abs_srcdir)" \
 PPL_PIPS_ISL="@ppl_pips_isl@" \
+PPL_PIPS_COEFFICIENT="@coefficient_mnemonic@" \
 PPL_PIPS_TEXT_MD5SUM="$(TEXT_MD5SUM)" \
 PPL_PIPS_CHECKER="$(CHECKER)" \
 CONFIG_SHELL="$(SHELL)"
@@ -229,3 +231,64 @@ $(top_builddir)/utils/libppl_utils.a:
 
 $(top_builddir)/src/libppl.la:
 	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+
+# Additional attributed upstream fixtures; external PIPLib is not needed.
+EXTRA_DIST += \
+check_piplib_examples \
+regressions/piplib/LICENSE.piplib \
+regressions/piplib/inventory.json \
+regressions/piplib/NOTICE \
+regressions/piplib/README \
+regressions/piplib/crescat.dat \
+regressions/piplib/crescat.expected \
+regressions/piplib/crescat.ll \
+regressions/piplib/discr.dat \
+regressions/piplib/discr.expected \
+regressions/piplib/discr.ll \
+regressions/piplib/equus.dat \
+regressions/piplib/equus.expected \
+regressions/piplib/equus.ll \
+regressions/piplib/esced.dat \
+regressions/piplib/esced.expected \
+regressions/piplib/esced.ll \
+regressions/piplib/negative.expected \
+regressions/piplib/negative.ll \
+regressions/piplib/negative.pip \
+regressions/piplib/provenance.json \
+regressions/piplib/small.expected \
+regressions/piplib/small.ll \
+regressions/piplib/small.pip \
+regressions/piplib/sven.expected \
+regressions/piplib/sven.ll \
+regressions/piplib/sven.pip \
+regressions/piplib/test10i.dat \
+regressions/piplib/test10i.expected \
+regressions/piplib/test10i.ll \
+regressions/piplib/test11i.dat \
+regressions/piplib/test11i.expected \
+regressions/piplib/test11i.ll \
+regressions/piplib/test2i.dat \
+regressions/piplib/test2i.expected \
+regressions/piplib/test2i.ll \
+regressions/piplib/test4i.dat \
+regressions/piplib/test4i.expected \
+regressions/piplib/test4i.ll \
+regressions/piplib/test5i.dat \
+regressions/piplib/test5i.expected \
+regressions/piplib/test5i.ll \
+regressions/piplib/test6i.dat \
+regressions/piplib/test6i.expected \
+regressions/piplib/test6i.ll \
+regressions/piplib/test7i.dat \
+regressions/piplib/test7i.expected \
+regressions/piplib/test7i.ll \
+regressions/piplib/test8i.dat \
+regressions/piplib/test8i.expected \
+regressions/piplib/test8i.ll \
+regressions/piplib/test9i.dat \
+regressions/piplib/test9i.expected \
+regressions/piplib/test9i.ll \
+regressions/piplib/upstream/esced.ll \
+regressions/piplib/upstream/negative.ll \
+regressions/piplib/upstream/small.ll \
+regressions/piplib/upstream/sven.ll
