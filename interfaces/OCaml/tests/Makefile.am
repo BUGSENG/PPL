@@ -226,8 +226,17 @@ nodist_ppl_ocaml_generated_test_SOURCES = ppl_ocaml_generated_test.ml
 
 nodist_ppl_ocaml_generated_test_opt_SOURCES = ppl_ocaml_generated_test.ml
 
-ppl_ocaml_generated_test.ml: $(interface_generator_dependencies)
-	$(AM_V_GEN)$(M4) --prefix-builtin -I../.. \
+# Keep overflow expectations tied to the configured policy. Native profiles
+# must not execute wrapping fixtures whose intermediates exceed their range.
+if USE_CHECKED_INTEGERS
+wrap_test_checked_coefficients = true
+else
+wrap_test_checked_coefficients = false
+endif
+
+ppl_ocaml_generated_test.ml: $(interface_generator_dependencies) Makefile
+	$(AM_V_GEN)$(M4) --prefix-builtin \
+		-Dm4_test_checked_coefficients=$(wrap_test_checked_coefficients) -I../.. \
 		-I$(srcdir) -I$(srcdir)/.. -I$(srcdir)/../.. \
 		$(srcdir)/ppl_interface_generator_ocaml_test_ml.m4 \
 			> $@

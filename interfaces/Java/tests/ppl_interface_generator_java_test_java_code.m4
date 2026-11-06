@@ -1441,10 +1441,38 @@ run(() -> {
             Bounded_Integer_Type_Overflow.OVERFLOW_WRAPS,new Constraint_System(),16,true);
         f.same(name + ": empty selection",before,domain);
         dimensions.add(new Variable(0));
-        domain.wrap_assign(dimensions,Bounded_Integer_Type_Width.BITS_8,Bounded_Integer_Type_Representation.UNSIGNED,
+        @TOPOLOGY@@CLASS@ empty=f.element(2,Degenerate_Element.EMPTY);
+        empty.wrap_assign(dimensions,Bounded_Integer_Type_Width.BITS_8,Bounded_Integer_Type_Representation.UNSIGNED,
             Bounded_Integer_Type_Overflow.OVERFLOW_WRAPS,new Constraint_System(),16,true);
-        f.same(name + ": representable",before,domain);
-        if(exact_halves("@CLASS@")) {
+        f.same(name + ": empty domain",f.element(2,Degenerate_Element.EMPTY),empty);
+        Variables_Set outside=new Variables_Set(); outside.add(new Variable(2));
+        boolean invalid=false;
+        try {
+            domain.wrap_assign(outside,Bounded_Integer_Type_Width.BITS_8,Bounded_Integer_Type_Representation.UNSIGNED,
+                Bounded_Integer_Type_Overflow.OVERFLOW_WRAPS,new Constraint_System(),16,true);
+        }
+        catch (Invalid_Argument_Exception e) { invalid=true; }
+        check(name + ": invalid dimension rejected",invalid);
+        f.same(name + ": rejected dimension preserves input",before,domain);
+
+        // Generic wrapping constructs 256 in Coefficient before value updates.
+        // Boxes use unbounded limits. Native arithmetic must stay within range.
+        int bits=Coefficient.bits();
+        boolean narrow=bits>0 && bits<10;
+        boolean box="@CLASS@".endsWith("_Box");
+        boolean checked=m4_ifdef(`m4_test_checked_coefficients', `m4_test_checked_coefficients', `false');
+        if (!narrow || box || checked) {
+            boolean overflow=false;
+            try {
+                domain.wrap_assign(dimensions,Bounded_Integer_Type_Width.BITS_8,Bounded_Integer_Type_Representation.UNSIGNED,
+                    Bounded_Integer_Type_Overflow.OVERFLOW_WRAPS,new Constraint_System(),16,true);
+            }
+            catch (Overflow_Error_Exception e) { overflow=true; }
+            check(name + ": exact arithmetic outcome",overflow==(narrow && !box));
+            f.same(name + ": representable value or early overflow",before,domain);
+        }
+        // Both the literal input 258 and the generic limit 256 must fit.
+        if (!narrow && exact_halves("@CLASS@")) {
             @TOPOLOGY@@CLASS@ wrapped=f.make(2,eq(x(0),n(258)),eq(x(1),n(4)));
             wrapped.wrap_assign(dimensions,Bounded_Integer_Type_Width.BITS_8,Bounded_Integer_Type_Representation.UNSIGNED,
                 Bounded_Integer_Type_Overflow.OVERFLOW_WRAPS,new Constraint_System(),16,true);

@@ -1252,10 +1252,33 @@ m4_ocaml_fixture_helpers
   let before = copy domain in
   ppl_@CLASS@_wrap_assign domain [] Bits_8 Unsigned Overflow_Wraps [] 16 1;
   check_domain (name ^ ": empty selection") before domain;
-  ppl_@CLASS@_wrap_assign domain [0] Bits_8 Unsigned Overflow_Wraps [] 16 1;
-  check_domain (name ^ ": representable value preserved") before domain;
-  (* A nonzero wrap must change the selected coordinate and preserve its frame. *)
-  if test_exact_halves "@CLASS@" then (
+  let empty = ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 2 Empty in
+  ppl_@CLASS@_wrap_assign empty [0] Bits_8 Unsigned Overflow_Wraps [] 16 1;
+  check_domain (name ^ ": empty domain")
+    (ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 2 Empty) empty;
+  let invalid = try
+    ppl_@CLASS@_wrap_assign domain [2] Bits_8 Unsigned Overflow_Wraps [] 16 1;
+    false
+  with Invalid_argument _ -> true in
+  check (name ^ ": invalid dimension rejected") invalid;
+  check_domain (name ^ ": rejected dimension preserves input") before domain;
+
+  (* Generic wrapping constructs 256 in Coefficient before value updates.
+     Boxes use unbounded limits. Native arithmetic must stay within range. *)
+  let bits = ppl_Coefficient_bits () in
+  let narrow = bits > 0 && bits < 10 in
+  let box = has_fragment "@CLASS@" "_Box" in
+  let checked = m4_ifdef(`m4_test_checked_coefficients', `m4_test_checked_coefficients', `false') in
+  if not narrow || box || checked then (
+    let overflow = try
+      ppl_@CLASS@_wrap_assign domain [0] Bits_8 Unsigned Overflow_Wraps [] 16 1;
+      false
+    with PPL_arithmetic_overflow _ -> true in
+    check_bool (name ^ ": exact arithmetic outcome") (narrow && not box) overflow;
+    check_domain (name ^ ": representable value or early overflow") before domain
+  );
+  (* Both the literal input 258 and the generic limit 256 must fit. *)
+  if not narrow && test_exact_halves "@CLASS@" then (
     let wrapped = make 2 [v0 =/ linear_expression_of_int 258; v1 =/ linear_expression_of_int 4] in
     ppl_@CLASS@_wrap_assign wrapped [0] Bits_8 Unsigned Overflow_Wraps [] 16 1;
     check_domain (name ^ ": wrapped coordinate and preserved frame")

@@ -84,8 +84,17 @@ $(LIBTOOL) $(ppl_java_v_lt) --mode=execute $(PPL_DLOPEN) \
 		-Dppl.thread_safe=$(java_test_thread_safe) \
 		-Djava.library.path=../jni/.libs
 
-ppl_java_generated_tests.java: $(interface_generator_dependencies)
-	$(AM_V_GEN)$(M4) --prefix-builtin -I../.. \
+# Keep overflow expectations tied to the configured policy. Native profiles
+# must not execute wrapping fixtures whose intermediates exceed their range.
+if USE_CHECKED_INTEGERS
+wrap_test_checked_coefficients = true
+else
+wrap_test_checked_coefficients = false
+endif
+
+ppl_java_generated_tests.java: $(interface_generator_dependencies) Makefile
+	$(AM_V_GEN)$(M4) --prefix-builtin \
+		-Dm4_test_checked_coefficients=$(wrap_test_checked_coefficients) -I../.. \
 		-I$(srcdir) -I$(srcdir)/.. -I$(srcdir)/../.. \
 		$(srcdir)/ppl_interface_generator_java_test_java.m4 \
 			> $@
