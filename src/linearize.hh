@@ -938,7 +938,9 @@ linearize(const Concrete_Expression<Target>& expr,
       result.negate();
       return true;
     case Unary_Operator<Target>::BNOT:
-      throw std::runtime_error("PPL internal error: unimplemented");
+      throw std::runtime_error(
+        "linearize(): bitwise complement is unsupported "
+        "for floating-point expressions");
       break;
     default:
       PPL_UNREACHABLE;
