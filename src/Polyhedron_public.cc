@@ -4403,3 +4403,63 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Polyhedron& ph) {
   }
   return s;
 }
+
+/*! @satisfies PPL-SPEC-001360 */
+void
+PPL::Polyhedron::time_elapse_assign(const Generator_System& rates) {
+  if (rates.space_dimension() != space_dim) {
+    throw_dimension_incompatible("time_elapse_assign(rates)", "rates", rates);
+  }
+  if (is_necessarily_closed() && rates.has_closure_points()) {
+    throw_topology_incompatible("time_elapse_assign(rates)", "rates", rates);
+  }
+  if (!rates.empty() && !rates.has_points()) {
+    throw_invalid_generators("time_elapse_assign(rates)", "rates");
+  }
+  if (marked_empty() || rates.empty()) {
+    set_empty();
+    return;
+  }
+  if (space_dim == 0) {
+    return;
+  }
+
+  // Finish reading rates before normalizing or modifying the receiver:
+  // rates may be its borrowed generator system.
+  Generator_System directions;
+  directions.set_space_dimension(space_dim);
+  directions.sys.rows.reserve(rates.num_rows());
+  for (const Generator& rate : rates) {
+    Generator direction = rate;
+    if (!rate.is_line_or_ray()) {
+      direction.expr.set_inhomogeneous_term(Coefficient_zero());
+      if (direction.is_not_necessarily_closed()) {
+        direction.set_epsilon_coefficient(Coefficient_zero());
+      }
+      if (direction.expr.all_homogeneous_terms_are_zero()) {
+        continue;
+      }
+      direction.expr.normalize();
+    }
+    directions.insert(direction, Recycle_Input());
+  }
+  if ((has_pending_constraints() && !process_pending_constraints())
+      || (!generators_are_up_to_date() && !update_generators())) {
+    set_empty();
+    return;
+  }
+  if (directions.empty()) {
+    return;
+  }
+  (void) directions.adjust_topology_and_space_dimension(topology(), space_dim);
+  if (can_have_something_pending()) {
+    gen_sys.sys.insert_pending(directions.sys, Recycle_Input());
+    set_generators_pending();
+  }
+  else {
+    gen_sys.sys.insert(directions.sys, Recycle_Input());
+    clear_constraints_up_to_date();
+    clear_generators_minimized();
+  }
+  PPL_ASSERT_HEAVY(OK(true));
+}

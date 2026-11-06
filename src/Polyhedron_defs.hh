@@ -1731,6 +1731,23 @@ public:
   void time_elapse_assign(const Polyhedron& y);
 
   /*! \brief
+    Computes ordinary time elapse using the rate polyhedron denoted by
+    \p rates, without constructing that polyhedron.
+
+    The system must have the receiver's dimension. A nonempty system must
+    contain an included point. Empty rates give the empty result; a singleton
+    zero rate leaves the represented set unchanged. A closed receiver rejects
+    user-visible closure points. An independent input system is preserved.
+    A borrowed generator view of the receiver is also permitted: its entry
+    generators are read before receiver updates, after which the ordinary
+    validity rules for borrowed views apply.
+    \exception std::invalid_argument
+    Thrown for incompatible dimension or topology, or missing supporting point.
+    @satisfies PPL-SPEC-001360
+  */
+  void time_elapse_assign(const Generator_System& rates);
+
+  /*! \brief
     Assigns to \p *this (the best approximation of) the result of
     computing the
     \ref Positive_Time_Elapse_Operator "positive time-elapse"

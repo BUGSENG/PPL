@@ -262,7 +262,10 @@ Pointset_Powerset<PSET>::time_elapse_assign(const Pointset_Powerset& y) {
   }
   Pointset_Powerset& x = *this;
   x.pairwise_apply_assign(y,
-                          Det_PSET::lift_op_assign(std::mem_fn(&PSET::time_elapse_assign)));
+                          Det_PSET::lift_op_assign(
+                            [](PSET& left, const PSET& right) {
+                              left.time_elapse_assign(right);
+                            }));
 }
 
 template <typename PSET>

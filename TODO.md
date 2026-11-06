@@ -15,8 +15,6 @@ need an identified benefit and compatible contracts.
 ## Domains and interfaces
 
 - Add the domain of bounded integers.
-- Review `time_elapse_assign()` against applications that need a generator
-  system instead of an abstract element as its argument.
 - Implement the extrapolation operators referenced by `HenzingerH95` and
   `HenzingerPW01`.
 - Specify and assess `Polyhedron::envelope_assign(const Polyhedron&)`.

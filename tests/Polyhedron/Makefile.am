@@ -775,3 +775,6 @@ ORIGINAL_TESTS += saturationgroupsfailure1
 saturationgroupsfailure1_SOURCES = saturationgroupsfailure1.cc ../throw_on_allocation.hh
 saturationgroupsfailure1_LDFLAGS = -static
 endif ENABLE_STATIC
+
+ORIGINAL_TESTS += timeelapsegenerators1
+timeelapsegenerators1_SOURCES = timeelapsegenerators1.cc

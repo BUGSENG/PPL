@@ -213,7 +213,7 @@ RATIONALE: >>>
 The progression parameter and the abstract domain hull both affect time-elapse meaning; grid progression is not ordinary continuous-time progression.
 <<<
 VERIFICATION_CRITERIA: >>>
-Independently derive generated sets and their required domain enclosures. Include zero time, negative direction values, strictly positive-time boundary cases where supported, empty source or direction sets and grid examples whose generated set is not itself a grid. Check only the precision promised for the assessed domain and variant.
+Independently derive generated sets and their required domain enclosures. Include zero time, negative direction values, strictly positive-time boundary cases where supported, empty source or direction sets and grid examples whose generated set is not itself a grid. Check only the precision promised for the assessed domain and variant. Where abstract-element and generator rate descriptions are both supported, verify their semantic equivalence, input preservation and compatibility rules.
 <<<
 BIBLIOGRAPHY: >>>
 HalbwachsPR97 | Whole work (background on continuous time-elapse analysis).
