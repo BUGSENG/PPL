@@ -778,3 +778,6 @@ endif ENABLE_STATIC
 
 ORIGINAL_TESTS += timeelapsegenerators1
 timeelapsegenerators1_SOURCES = timeelapsegenerators1.cc
+
+ORIGINAL_TESTS += minkowskisum1
+minkowskisum1_SOURCES = minkowskisum1.cc

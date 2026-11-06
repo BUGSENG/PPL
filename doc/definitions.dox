@@ -1593,6 +1593,22 @@ the computed result has the same space dimension of the original polyhedron.
 A variant of the operator above allows for the cylindrification of
 a polyhedron with respect to a finite set of variables.
 
+\subsection Minkowski_Addition Minkowski Addition
+
+For dimension- and topology-compatible polyhedra
+\f$\cP,\cQ\sseq\Rset^n\f$, Minkowski addition computes exactly
+\f[
+  \cP+\cQ=\{\,p+q\mid p\in\cP,\ q\in\cQ\,\}.
+\f]
+Empty is absorbing and the ambient dimension is unchanged. NNC operands retain
+the membership meaning of excluded boundary points. In a generator description,
+finite generators are paired by addition, with an included output point when
+both input generators are included points and a closure point otherwise.
+Ray and line directions from both operands generate the resulting unbounded
+directions. The C++ operation is
+\c Polyhedron::minkowski_sum_assign(). See \cite Fukuda04JSC for background
+on Minkowski addition of convex polytopes.
+
 \subsection Time_Elapse_Operator Time-Elapse Operator
 
 The <EM>time-elapse</EM> operator has been defined in

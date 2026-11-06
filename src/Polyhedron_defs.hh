@@ -1748,6 +1748,22 @@ public:
   void time_elapse_assign(const Generator_System& rates);
 
   /*! \brief
+    Assigns to \p *this the exact Minkowski sum
+    \f$\{p+q \mid p\in P, q\in Q\}\f$ of the entry operands.
+
+    Dimensions and topologies must agree. Empty is absorbing; dimension and
+    topology are preserved. Excluded NNC boundaries retain their meaning.
+    Self-aliasing is permitted. A distinct operand retains its represented set.
+    Intermediate arithmetic must meet the configured coefficient conditions.
+
+    \exception std::invalid_argument
+    Thrown for incompatible dimension or topology.
+
+    @satisfies PPL-SPEC-001664
+  */
+  void minkowski_sum_assign(const Polyhedron& y);
+
+  /*! \brief
     Assigns to \p *this (the best approximation of) the result of
     computing the
     \ref Positive_Time_Elapse_Operator "positive time-elapse"

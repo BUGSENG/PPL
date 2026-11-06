@@ -158,3 +158,31 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-HLR-000002
   ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000447
+TITLE: Exact polyhedral Minkowski addition
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions, the C++ polyhedral facility shall provide exact Minkowski addition for dimension- and topology-compatible polyhedra. The completed result shall denote the set of sums of one state from each entry operand, preserving the receiver's ambient dimension and topology and the boundary-membership meaning of not-necessarily-closed operands. Empty shall be absorbing.
+<<<
+RATIONALE: >>>
+Adding independently varying state sets is needed to combine displacements, disturbances and numerical effects. The operation differs from convex hull and from multiplying a rate by an arbitrary nonnegative duration. Excluded boundaries remain semantically significant.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive literal sums of closed, open and half-open intervals, lower-dimensional sets, rational points and unbounded polyhedra. Compare with an independent Cartesian-product, linear-image and projection construction where the coefficient profile admits that construction. Check commutativity, self-addition, empty and zero-dimensional operands, and preservation of a distinct source. Exercise each supported coefficient profile under its intermediate-range preconditions.
+<<<
+BIBLIOGRAPHY: >>>
+Fukuda04JSC | Whole work (background on Minkowski addition of convex polytopes).
+BagnaraHZ10CGTA | Sections 2.1–2.3, Definition 2.2 (closed and NNC generator semantics).
+<<<
+SOURCE: >>>
+doc/definitions.dox: Minkowski sum definition and Minkowski Addition.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines

@@ -49,6 +49,3 @@ need an identified benefit and compatible contracts.
   `NemhauserW88` in the bibliography.
 - Consider constraint-only methods for projections and upper bounds using
   the MIP solver, with explicit precision and complexity contracts.
-- Add Minkowski addition. The existing reference is K. Fukuda,
-  "From the zonotope construction to the Minkowski addition of convex
-  polytopes", *J. Symbolic Comput.*, 38(4):1261--1272, 2004.

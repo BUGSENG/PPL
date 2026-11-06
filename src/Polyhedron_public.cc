@@ -4463,3 +4463,97 @@ PPL::Polyhedron::time_elapse_assign(const Generator_System& rates) {
   }
   PPL_ASSERT_HEAVY(OK(true));
 }
+
+/*! @satisfies PPL-SPEC-001664 */
+void
+PPL::Polyhedron::minkowski_sum_assign(const Polyhedron& y) {
+  if (topology() != y.topology()) {
+    throw_topology_incompatible("minkowski_sum_assign(y)", "y", y);
+  }
+  if (space_dim != y.space_dim) {
+    throw_dimension_incompatible("minkowski_sum_assign(y)", "y", y);
+  }
+  if (is_empty() || y.is_empty()) {
+    set_empty();
+    return;
+  }
+  if (space_dim == 0) {
+    return;
+  }
+  if (this == &y) {
+    // Convexity gives P+P = 2P; avoid the quadratic pair construction.
+    Polyhedron result(*this);
+    for (dimension_type i = 0; i < space_dim; ++i) {
+      const Variable v(i);
+      result.affine_image(v, 2*v);
+    }
+    m_swap(result);
+    return;
+  }
+  const Generator_System* x_generators = &generators();
+  const Generator_System* y_generators = &y.generators();
+  Generator_System sorted_x;
+  Generator_System sorted_y;
+  // Sorting pairs closure companions with their included points so the
+  // public iterator suppresses redundant finite generators without DD.
+  if (!is_necessarily_closed() && !x_generators->is_sorted()) {
+    sorted_x.assign_with_pending(*x_generators);
+    sorted_x.unset_pending_rows();
+    sorted_x.sort_rows();
+    x_generators = &sorted_x;
+  }
+  if (!is_necessarily_closed() && !y_generators->is_sorted()) {
+    sorted_y.assign_with_pending(*y_generators);
+    sorted_y.unset_pending_rows();
+    sorted_y.sort_rows();
+    y_generators = &sorted_y;
+  }
+  const Generator_System& xs = *x_generators;
+  const Generator_System& ys = *y_generators;
+  Generator_System sums;
+  sums.set_space_dimension(space_dim);
+  PPL_DIRTY_TEMP_COEFFICIENT(common);
+  PPL_DIRTY_TEMP_COEFFICIENT(x_scale);
+  PPL_DIRTY_TEMP_COEFFICIENT(y_scale);
+  PPL_DIRTY_TEMP_COEFFICIENT(sum_divisor);
+  for (const Generator& xg : xs) {
+    if (xg.is_line_or_ray()) {
+      sums.insert(xg);
+      continue;
+    }
+    for (const Generator& yg : ys) {
+      if (yg.is_line_or_ray()) {
+        continue;
+      }
+      Generator sum = xg;
+      if (xg.divisor() == yg.divisor()) {
+        sum.expr.linear_combine(yg.expr, Coefficient_one(), Coefficient_one(),
+                                1, space_dim + 1);
+      }
+      else {
+        gcd_assign(common, xg.divisor(), yg.divisor());
+        exact_div_assign(x_scale, yg.divisor(), common);
+        exact_div_assign(y_scale, xg.divisor(), common);
+        sum_divisor = xg.divisor() * x_scale;
+        sum.expr.linear_combine(yg.expr, x_scale, y_scale, 1, space_dim + 1);
+        sum.expr.set_inhomogeneous_term(sum_divisor);
+      }
+      if (sum.is_not_necessarily_closed()) {
+        sum.set_epsilon_coefficient((xg.is_point() && yg.is_point())
+                                    ? sum.expr.inhomogeneous_term()
+                                    : Coefficient_zero());
+      }
+      sum.expr.normalize();
+      PPL_ASSERT_HEAVY(sum.OK());
+      sums.insert(sum, Recycle_Input());
+    }
+  }
+  for (const Generator& yg : ys) {
+    if (yg.is_line_or_ray()) {
+      sums.insert(yg);
+    }
+  }
+  Polyhedron result(topology(), sums, Recycle_Input());
+  m_swap(result);
+  PPL_ASSERT_HEAVY(OK());
+}
