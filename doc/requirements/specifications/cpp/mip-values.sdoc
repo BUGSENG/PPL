@@ -158,9 +158,14 @@ RATIONALE: >>>
 Admission must precede mathematical solving, and partial acquisition must not leak owned constraints.
 <<<
 VERIFICATION_CRITERIA: >>>
+Exercise metadata and row-dimension rejection using live borrowed MIP constraint
+iterators, including rejection before any copy and after an acquired prefix.
+Check that the owner retains its value and the failed construction releases
+its copies.
 Check all constructor forms, single-pass ranges, integer-supported strict rows, rejected continuous-support strict/dimensioned inputs, source independence and allocation failure after each acquired constraint.
 <<<
 SOURCE: >>>
+``tests/MIP_Problem/borrowediterator1.cc``;
 ``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/constructorownership1.cc``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/exceptions1.cc``; ``tests/MIP_Problem/iteratoradmission1.cc``.
 <<<
 RELATIONS:
