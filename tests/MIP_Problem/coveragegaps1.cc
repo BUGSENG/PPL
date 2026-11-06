@@ -333,6 +333,55 @@ floating_pricing_crosses_stall_limit_and_resumes_improvement()
   return stalled_model(205, false, false) && stalled_model(205, true, true);
 }
 
+/*! @verifies PPL-SPEC-001651
+    @verifies PPL-SPEC-001475 */
+bool
+suffix_case(unsigned count, unsigned pattern)
+{
+  const Variable half(count);
+  MIP_Problem p(count + 1);
+  Variables_Set integers;
+  for (unsigned i = 0; i < count; ++i) {
+    Variable x(i);
+    integers.insert(i);
+    if ((pattern == 3 && i == 60) || (pattern == 4 && i == 4))
+      p.add_constraint(2 * x == 1);
+    else
+      p.add_constraint(x ==
+                       ((pattern == 1 && i < 5) ||
+                                (pattern == 3 && (i < 4 || (i >= 40 && i < 44)))
+                            ? 1
+                            : 0));
+  }
+  p.add_constraint(2 * half == 1);
+  if (p.solve() != OPTIMIZED_MIP_PROBLEM || !p.OK())
+    return false;
+  p.add_to_integer_space_dimensions(integers);
+  const bool expected = pattern != 3 && pattern != 4;
+  if (p.solve() !=
+          (expected ? OPTIMIZED_MIP_PROBLEM : UNFEASIBLE_MIP_PROBLEM) ||
+      !p.OK())
+    return false;
+  return p.is_satisfiable() == expected && p.OK();
+}
+
+/*! @verifies PPL-SPEC-001651
+    @verifies PPL-SPEC-001475 */
+bool
+four_selected_integral_coordinates_leave_continuous_half()
+{
+  return suffix_case(4, 0);
+}
+
+/*! @verifies PPL-SPEC-001651
+    @verifies PPL-SPEC-001475 */
+bool
+production_suffix_uses_scalar_dense_and_sparse_suffixes()
+{
+  return suffix_case(5, 0) && suffix_case(5, 4) && suffix_case(70, 0) &&
+         suffix_case(70, 1) && suffix_case(70, 3);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -342,4 +391,6 @@ DO_TEST_COEFFICIENT_PROFILE(explicit_zero_rows_survive_reload_and_artificial_cle
 DO_TEST(stored_zero_cost_entries_are_skipped_in_both_phases);
 DO_TEST(small_stalled_model_keeps_exact_optima);
 DO_TEST_COEFFICIENT_PROFILE(floating_pricing_crosses_stall_limit_and_resumes_improvement, 16);
+DO_TEST(four_selected_integral_coordinates_leave_continuous_half);
+DO_TEST(production_suffix_uses_scalar_dense_and_sparse_suffixes);
 END_MAIN
