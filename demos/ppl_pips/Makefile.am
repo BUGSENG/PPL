@@ -47,6 +47,14 @@ ppl_pips_LDADD = \
 $(top_builddir)/src/libppl.la \
 $(top_builddir)/utils/libppl_utils.a
 
+check_PROGRAMS = check_output_cache
+check_output_cache_SOURCES = check_output_cache.cc
+check_output_cache_CPPFLAGS = $(AM_CPPFLAGS)
+check_output_cache_LDADD = \
+$(top_builddir)/src/libppl.la \
+$(top_builddir)/utils/libppl_utils.a \
+@extra_libraries@
+
 if HAVE_PPL_PIPS_ISL
 
 ppl_pips_SOURCES += \
@@ -56,7 +64,7 @@ ppl_pips_reference.cc
 ppl_pips_CPPFLAGS += $(ISL_CPPFLAGS) -DPPL_PIPS_HAVE_ISL
 ppl_pips_LDADD += $(ISL_LIBS)
 
-check_PROGRAMS = check_verifier_limits
+check_PROGRAMS += check_verifier_limits
 check_verifier_limits_SOURCES = \
 check_verifier_limits.cc \
 ppl_pips_check.hh \
@@ -70,6 +78,7 @@ endif HAVE_PPL_PIPS_ISL
 ppl_pips_LDADD += @extra_libraries@
 
 TESTS = check_parser check_cpu check_semantics check_pips_captures
+TESTS += check_output_cache
 
 if HAVE_PPL_PIPS_ISL
 TESTS += check_verifier_limits

@@ -4516,7 +4516,16 @@ PIP_Solution_Node
   Coefficient_traits::const_reference denom = tableau.denominator();
   for (dimension_type i = num_pip_vars; i-- > 0; ) {
     Linear_Expression& sol_i = solution[i];
-    sol_i = Linear_Expression(0);
+    // Reuse the expression implementation instead of constructing and
+    // copying a temporary zero for every decision variable. A stale cache
+    // loaded with another representation still gets the historical default.
+    if (sol_i.representation() == Linear_Expression::default_representation) {
+      sol_i.set_space_dimension(0);
+      sol_i.set_inhomogeneous_term(Coefficient_zero());
+    }
+    else {
+      sol_i = Linear_Expression(0);
+    }
     if (basis[i]) {
       continue;
     }

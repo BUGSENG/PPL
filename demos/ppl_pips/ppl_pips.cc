@@ -125,67 +125,6 @@ PPL::PIP_Problem::Control_Parameter_Value pivot_row_strategy
 
 long loop_iterations = 1;
 
-void
-pip_display_sol(std::ostream& out,
-                const Parma_Polyhedra_Library::PIP_Tree pip,
-                const Parma_Polyhedra_Library::Variables_Set& parameters,
-                const Parma_Polyhedra_Library::Variables_Set& vars,
-                Parma_Polyhedra_Library::dimension_type space_dimension,
-                const int indent = 0) {
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-
-  if (!pip) {
-    out << std::setw(indent*2) << "" << "_|_" << std::endl;
-  }
-  else {
-    for (PPL::PIP_Tree_Node::Artificial_Parameter_Sequence::const_iterator
-           i = pip->art_parameter_begin(),
-           i_end = pip->art_parameter_end();
-         i != i_end;
-         ++i) {
-      out << std::setw(indent*2) << "" << "Parameter "
-          << PPL::Linear_Expression(PPL::Variable(space_dimension++))
-          << " = " << *i << std::endl;
-    }
-    const PPL::Constraint_System& constraints = pip->constraints();
-    const bool constraints_empty = constraints.empty();
-    if (!constraints_empty) {
-      out << std::setw(indent*2) << "" << "if ";
-      for (PPL::Constraint_System::const_iterator
-             cs_begin = constraints.begin(),
-             cs_end = constraints.end(),
-             i = cs_begin; i != cs_end; ++i) {
-        out << ((i == cs_begin) ? "" : " and ") << *i;
-      }
-      out << " then" << std::endl;
-    }
-    const PPL::PIP_Decision_Node* const decision_node_p = pip->as_decision();
-    if (decision_node_p) {
-      pip_display_sol(out, decision_node_p->child_node(true),
-                      parameters, vars, space_dimension, indent+1);
-      out << std::setw(indent*2) << "" << "else" << std::endl;
-      pip_display_sol(out, decision_node_p->child_node(false),
-                      parameters, vars, space_dimension, indent+1);
-    }
-    else {
-      const PPL::PIP_Solution_Node* const solution_node_p = pip->as_solution();
-      out << std::setw(indent*2 + (constraints_empty ? 0 : 2)) << "" << "{";
-      for (PPL::Variables_Set::const_iterator
-             v_begin = vars.begin(),
-             v_end = vars.end(),
-             i = v_begin; i != v_end; ++i) {
-        out << ((i == v_begin) ? "" : " ; ")
-            << solution_node_p->parametric_values(PPL::Variable(*i));
-      }
-      out << "}" << std::endl;
-      if (!constraints_empty) {
-        out << std::setw(indent*2) << "" << "else" << std::endl;
-        out << std::setw(indent*2 + 2) << "" << "_|_" << std::endl;
-      }
-    }
-  }
-}
-
 class PIP_Parser {
 public:
   PIP_Parser() : pip() {
@@ -210,15 +149,18 @@ public:
 
   //! Output the solution in "if-then-else" format.
   void output_solution_tree(std::ostream& out) {
-    const PPL::Variables_Set& params = pip.parameter_space_dimensions();
-    PPL::Variables_Set vars;
-    for (PPL::dimension_type i = 0; i < pip.space_dimension(); ++i) {
-      if (params.count(i) == 0) {
-        vars.insert(i);
-      }
-    }
     const PPL::PIP_Tree solution = pip.solution();
-    pip_display_sol(out, solution, params, vars, pip.space_dimension());
+    if (solution) {
+      // The shared printer builds parameter coordinates once per traversal
+      // and reads each leaf's materialized expressions directly.
+      solution->print(out);
+    }
+    else {
+      out << "_|_\n";
+    }
+    // Make completed output and stream failures observable without flushing
+    // every line while the tree is still being formatted.
+    out.flush();
   }
 
   typedef std::vector<PPL::Coefficient> Coeff_Vector;
