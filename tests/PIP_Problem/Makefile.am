@@ -134,3 +134,7 @@ bulkparser1_SOURCES = bulkparser1.cc
 # FIRST pivot sign-query scheduling and deferred-sign regressions.
 TESTS += firstnegative1
 firstnegative1_SOURCES = firstnegative1.cc
+
+# Actual owned sparse values and conservative iterator fallback coverage.
+TESTS += ownedconstraints1
+ownedconstraints1_SOURCES = ownedconstraints1.cc

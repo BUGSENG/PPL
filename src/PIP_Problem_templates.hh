@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "Variables_Set_defs.hh"
 #include <iterator>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -77,9 +78,14 @@ PIP_Problem::PIP_Problem(dimension_type dim,
     reserve_additional_constraints(size);
   }
 
-  // Check and copy each constraint once, including proxy/value iterators.
+  // Only a non-const Constraint value belongs to this invocation. Keep the
+  // original const-reference binding for lvalues, const values and proxies;
+  // in particular, preserve a proxy's conversion value category.
+  using Input_Reference
+    = std::conditional_t<std::is_same_v<decltype(*first), Constraint>,
+                         Constraint&&, const Constraint&>;
   for (In i = first; i != last; ++i) {
-    const Constraint& constraint = *i;
+    Input_Reference constraint = *i;
     if (constraint.space_dimension() > dim) {
       std::ostringstream s;
       s << "PPL::PIP_Problem::"
@@ -88,6 +94,16 @@ PIP_Problem::PIP_Problem(dimension_type dim,
         << "dimension == " << constraint.space_dimension()
         << " that exceeds this->space_dimension == " << dim << ".";
       throw std::invalid_argument(s.str());
+    }
+    if constexpr (std::is_same_v<decltype(*i), Constraint>) {
+      if (constraint.representation() == SPARSE) {
+        // Construct a valid empty row before transferring the owned value.
+        // Allocation failure leaves the temporary untouched; swap is noexcept
+        // and preserves its complete normalized state and representation.
+        input_cs.emplace_back(SPARSE);
+        input_cs.back().m_swap(constraint);
+        continue;
+      }
     }
     input_cs.push_back(constraint);
   }
