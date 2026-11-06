@@ -61,6 +61,35 @@ improvements.
   view of the receiver is read before receiver updates and is then subject
   to the usual invalidation rules.
 
+- The C++ operation
+  `C_Polyhedron::HPW01_extrapolation_assign(const C_Polyhedron&)`
+  retains the affine equalities of the operands' closed hull and exactly
+  those facet inequalities whose boundaries meet the entry receiver.
+  The result contains both operands. Empty operands are neutral and
+  self-extrapolation preserves the represented set. The operation does
+  not guarantee convergence of an iteration.
+
+- The C++ operation
+  `C_Polyhedron::HH95_extrapolation_assign(const C_Polyhedron&)`
+  extends the operands' closed hull along directions from old hull
+  vertices to adjacent new hull vertices, with vertices classified
+  modulo the hull's lineality. Empty operands are neutral and
+  self-extrapolation preserves the represented set. The operation does
+  not guarantee convergence; neither HH95 nor HPW01 universally
+  dominates the other in precision. Both operations require compatible
+  ambient dimensions.
+
+- The C++ operation
+  `C_Polyhedron::refine_with_chvatal_cuts(dimension_type max_pair_tests)`
+  tightens the integer-point approximation and then examines at most the
+  requested number of distinct inequality pairs for additional half-pair
+  cuts. It preserves all entry points integral in every coordinate and
+  introduces no point outside the entry polyhedron. The pair budget
+  bounds pair examination rather than normalization time; a zero budget
+  performs only the initial tightening. Cuts are applied in one pass,
+  and the budgeted result can depend on minimized-constraint order.
+  The operation does not promise an exact integer hull.
+
 ### Compatibility and migration from PPL 1.2
 
 #### Toolchains and dependencies

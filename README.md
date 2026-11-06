@@ -37,6 +37,12 @@ The PPL supports:
 
 - Polyhedral Minkowski addition and time elapse.
 
+- Polyhedral H79 and BHRZ03 widenings, with HPW01 and HH95
+  extrapolations for closed polyhedra.
+
+- Bounded Chvátal half-pair cuts for refining integer-point
+  approximations of closed polyhedra.
+
 - Boxes, bounded-difference shapes and octagonal shapes, offering
   different complexity and precision tradeoffs, with a choice of integer,
   rational and floating-point coefficient types.
