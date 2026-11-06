@@ -44,6 +44,23 @@ improvements.
   The C and Java interfaces support independent deterministic computation
   budgets for initialized threads.
 
+### New polyhedral operations
+
+- The C++ operation `Polyhedron::minkowski_sum_assign(const Polyhedron&)`
+  computes the exact Minkowski sum of dimension- and topology-compatible
+  operands. It preserves excluded NNC boundaries, permits self-aliasing and
+  treats the empty set as absorbing. Intermediate arithmetic must meet the
+  configured coefficient conditions.
+
+- The C++ overload `Polyhedron::time_elapse_assign(const Generator_System&)`
+  uses the rate polyhedron described by the supplied generators without
+  constructing that polyhedron. Nonempty rates require an included point;
+  closed receivers reject user-visible closure points. Empty rates give an
+  empty result, while a singleton zero rate leaves the represented set
+  unchanged. Independent input systems are preserved. A borrowed generator
+  view of the receiver is read before receiver updates and is then subject
+  to the usual invalidation rules.
+
 ### Compatibility and migration from PPL 1.2
 
 #### Toolchains and dependencies

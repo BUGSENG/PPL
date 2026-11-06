@@ -35,6 +35,8 @@ The PPL supports:
   of linear equalities and strict or non-strict inequalities with rational
   coefficients.
 
+- Polyhedral Minkowski addition and time elapse.
+
 - Boxes, bounded-difference shapes and octagonal shapes, offering
   different complexity and precision tradeoffs, with a choice of integer,
   rational and floating-point coefficient types.
