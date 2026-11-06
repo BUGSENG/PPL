@@ -787,3 +787,6 @@ hpw01extrapolation1_SOURCES = hpw01extrapolation1.cc
 
 ORIGINAL_TESTS += chvatalcuts1
 chvatalcuts1_SOURCES = chvatalcuts1.cc
+
+ORIGINAL_TESTS += hh95extrapolation1
+hh95extrapolation1_SOURCES = hh95extrapolation1.cc

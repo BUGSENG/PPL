@@ -327,6 +327,23 @@ public:
 
 
   /*! \brief
+    Extrapolates the entry receiver using \p y by the HH95 edge rule.
+
+    Add to their closed hull the directions from each old hull vertex to
+    each adjacent new hull vertex. Classify and compare vertices modulo
+    the hull's lineality. Empty is neutral; self-extrapolation preserves the
+    set. This operation does not promise convergence of an iteration or a
+    universal precision ordering with HPW01 extrapolation.
+
+    \exception std::invalid_argument
+    Thrown for incompatible ambient dimensions, before value updates.
+
+    @satisfies PPL-SPEC-001667
+  */
+  void HH95_extrapolation_assign(const C_Polyhedron& y);
+
+
+  /*! \brief
     Refines all-coordinate integer-point approximation using Chvatal cuts.
 
     First perform drop_some_non_integer_points(). Inspect at most

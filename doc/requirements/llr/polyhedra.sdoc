@@ -235,3 +235,27 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-HLR-000002
   ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000450
+TITLE: HH95 closed-polyhedron edge extrapolation
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions, the C++ closed-polyhedron facility shall provide HH95 edge extrapolation of dimension-compatible operands. It shall add to their closed hull the directions from old hull vertices to adjacent new hull vertices, interpreting the construction modulo the hull lineality. Empty shall be neutral. The result shall contain both operands, without implying stabilization or universal precision ordering relative to HPW01.
+<<<
+RATIONALE: >>>
+Adjacent old/new vertices determine candidate continuing directions. Quotienting out lineality gives a well-defined extension when the hull contains lines, while retaining its free directions.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare against independent minimal-face dimension tests and literal geometric results. Include nonsimple vertices, affine hulls, unbounded rays and lines, rational vertices, empty/self/zero-dimensional operands, cache histories and dimension rejection.
+<<<
+BIBLIOGRAPHY: >>>
+HenzingerH95 | Extrapolation construction (extreme points, rays and adjacent old/new vertices).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines

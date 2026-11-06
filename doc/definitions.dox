@@ -2049,6 +2049,22 @@ generators saturates it. Empty is neutral. The resulting operator contains
 both operands, but does not guarantee convergence of an iteration.
 See \cite HenzingerPW01, Section 3.3.
 
+\subsubsection HH95_Extrapolation HH95 Edge Extrapolation
+
+For nonempty closed polyhedra P and Q, form their closed hull H and factor
+out its lineality L. A vertex of the pointed quotient is old when it belongs
+to (P+L)/L. For every adjacent old/new vertex pair, add the direction from
+the old vertex to the new one to H. Choices of representatives differ only
+by a direction in L, which H already contains. Empty is neutral.
+
+The operator does not guarantee convergence. Neither HH95 nor HPW01
+universally dominates the other: for P = [0,1]^2 and Q = [-1,2]^2, HH95
+returns Q while HPW01 returns the whole plane. Conversely, for
+P = [0,1]^2 and Q = {(2,0)}, HPW01 retains y >= 0, while HH95's direction
+from (1,1) to (2,0) crosses that boundary. See \cite HenzingerH95 for
+the edge construction; the quotient specifies its extension to hulls with
+lines.
+
 \section Intervals_and_Boxes Intervals and Boxes
 
 The PPL provides support for computations on non-relational domains,

@@ -15,7 +15,6 @@ need an identified benefit and compatible contracts.
 ## Domains and interfaces
 
 - Add the domain of bounded integers.
-- Implement the extrapolation operator referenced by `HenzingerH95`.
 - Specify and assess `Polyhedron::envelope_assign(const Polyhedron&)`.
   The likely reference is the envelope of `BemporadFT01`, Section 3: given
   inequality systems C1 and C2, retain the inequalities in their union that
