@@ -257,6 +257,7 @@ specifications/cpp/mip-solving.sdoc \
 specifications/cpp/mip-values.sdoc \
 specifications/cpp/polyhedron-selected-integer.sdoc \
 specifications/cpp/mip-strict-feasibility.sdoc \
+specifications/cpp/mip-feasibility-witness.sdoc \
 specifications/cpp/mip-strict-kernels.sdoc \
 specifications/cpp/mip-strict-admission.sdoc \
 specifications/cpp/pip-incremental.sdoc \

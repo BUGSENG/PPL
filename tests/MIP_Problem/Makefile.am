@@ -154,3 +154,12 @@ pricingoverflow1_SOURCES = pricingoverflow1.cc pricingoverflow1_impl.cc
 TESTS += pricingoverflowpublic1 pricingoverflowfallback1
 pricingoverflowpublic1_SOURCES = pricingoverflowpublic1.cc
 pricingoverflowfallback1_SOURCES = pricingoverflowpublic1.cc pricingoverflow1_impl.cc
+
+EXTRA_DIST += strict_mip_test.hh
+TESTS += strictwitness1
+strictwitness1_SOURCES = strictwitness1.cc
+if ENABLE_STATIC
+TESTS += strictwitnessfailure1
+strictwitnessfailure1_SOURCES = strictwitnessfailure1.cc
+strictwitnessfailure1_LDFLAGS = -static
+endif

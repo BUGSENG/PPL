@@ -1265,6 +1265,15 @@ namespace Parma_Polyhedra_Library {
 bool is_mixed_integer_satisfiable(const Constraint_System& cs,
                                  const Variables_Set& integer_dimensions);
 
+/*! Tests exact feasibility, assigning a feasible POINT on true.
+    False preserves witness. Inputs and arithmetic preconditions are those of
+    the Boolean overload, including capacity for a needed slack coordinate.
+    @satisfies PPL-SPEC-001680
+*/
+bool is_mixed_integer_satisfiable(const Constraint_System& cs,
+                                 const Variables_Set& integer_dimensions,
+                                Generator& witness);
+
 } // namespace Parma_Polyhedra_Library
 
 #include "MIP_Problem_inlines.hh"

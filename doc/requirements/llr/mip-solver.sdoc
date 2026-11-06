@@ -156,13 +156,13 @@ COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Review
 STATEMENT: >>>
-PPL shall provide a C++ exact feasibility query for finite systems of linear equalities and weak or strict inequalities with a selected subset of integer coordinates. Under the input, dimension and arithmetic preconditions, true shall mean that at least one point satisfies every row and integer restriction; false shall mean none exists. No positive fixed numerical tolerance shall replace strict satisfaction.
+PPL shall provide a C++ exact feasibility query for finite systems of linear equalities and weak or strict inequalities with a selected subset of integer coordinates. Under the input, dimension and arithmetic preconditions, true shall mean that at least one point satisfies every row and integer restriction; false shall mean none exists. No positive fixed numerical tolerance shall replace strict satisfaction. When a feasibility witness is requested, a true result shall provide a point satisfying every original row and integer restriction; a false result shall preserve the supplied witness.
 <<<
 RATIONALE: >>>
-A closed relaxation can admit points or integer layers excluded by strict boundaries. A continuous slack variable tests simultaneous positive slack without changing the integer subset.
+A closed relaxation can admit points or integer layers excluded by strict boundaries. A continuous slack variable tests simultaneous positive slack without changing the integer subset. Its positive maximizing point also supplies an exact feasibility witness.
 <<<
 VERIFICATION_CRITERIA: >>>
-Compare strict intervals, empty integer intervals, mixed-coordinate slices and excluded integer layers with independent reasoning and slack optimization. Exercise source preservation, constants, unsupported index sets and auxiliary dimension limits.
+Compare strict intervals, empty integer intervals, mixed-coordinate slices and excluded integer layers with independent reasoning and slack optimization. Exercise source preservation, constants, unsupported index sets and auxiliary dimension limits. Independently evaluate returned witness coordinates and verify that false preserves the prior witness.
 <<<
 RELATIONS:
 - TYPE: Parent
