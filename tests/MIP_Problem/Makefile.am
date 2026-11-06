@@ -125,3 +125,6 @@ TESTS += iteratoradmission1
 iteratoradmission1_SOURCES = iteratoradmission1.cc
 
 EXTRA_DIST += coefficient_test.hh
+
+TESTS += coveragegaps1
+coveragegaps1_SOURCES = coveragegaps1.cc

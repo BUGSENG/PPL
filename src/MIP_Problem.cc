@@ -3419,7 +3419,8 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
 
   for (dimension_type i = 0; i != base_size; ++i) {
     dimension_type base_value{};
-    if (!(s >> base_value) || (base_value >= tableau.num_columns())) {
+    if (!(s >> base_value) || (base_value == 0)
+        || (base_value >= tableau.num_columns())) {
       return false;
     }
     base.push_back(base_value);
