@@ -906,27 +906,27 @@ with no feasible solution.
   <CODE>optimized</CODE>, if the PIP problem admits an optimal solution.</EM>
 
 <P><CODE>
-  ppl_PIP_Problem_solution(+Handle1, ?Handle2)
+  ppl_PIP_Problem_solution(+Handle, ?PIP_Tree_Node)
 </CODE><BR>
-  <EM>Solves the PIP problem referenced by <CODE>Handle1</CODE> and
-  creates a PIP tree node \f$\mathrm{Node}\f$ representing this a solution
-  if it exists and bottom otherwise
-  \c Handle_2 is unified with the handle for \f$\mathrm{Sol}\f$.</EM>
+  <EM>Solves the PIP problem referenced by <CODE>Handle</CODE> and
+  unifies <CODE>PIP_Tree_Node</CODE> with a handle to its solution tree,
+  or a handle representing bottom if no solution exists.</EM>
 
 <P><CODE>
   ppl_PIP_Problem_optimizing_solution(+Handle, ?PIP_Tree_Node)
 </CODE><BR>
-  <EM>Solves the PIP problem referenced by <CODE>Handle1</CODE> and
-  creates a PIP tree node \f$\mathrm{Node}\f$ representing this an optimizing
-  solution if a solution exists and bottom otherwise
-  \c Handle_2 is unified with the handle for \f$\mathrm{Sol}\f$.</EM>
+  <EM>Solves the PIP problem referenced by <CODE>Handle</CODE> and
+  unifies <CODE>PIP_Tree_Node</CODE> with a handle to its optimizing solution
+  tree, or a handle representing bottom if no solution exists.</EM>
 
 <P><CODE>
-  ppl_PIP_Problem_has_big_parameter_dimension(+Handle, +Dimension_Type)
+  ppl_PIP_Problem_has_big_parameter_dimension(+Handle, ?Dimension_Type)
 </CODE><BR>
    <EM>Succeeds if and only if the PIP Problem referenced by
-       <CODE>Handle</CODE> has a dimension \p dim for the big parameter
-       and \p Dimension_Type unifies with \p dim.</EM>
+       <CODE>Handle</CODE> has a designated big parameter and
+       <CODE>Dimension_Type</CODE> unifies with its coordinate index.
+       Fails if no big parameter is set or the supplied dimension does
+       not unify with that index.</EM>
 
 <P><CODE>
   ppl_PIP_Problem_set_big_parameter_dimension(+Handle, +Dimension_Type)
@@ -1014,3 +1014,13 @@ with no feasible solution.
    An exception is thrown if this is not a decision node.</EM>
 
 */ /* \page PI_SI_Features */
+
+/*! \page ppl_prolog_strict_mixed_feasibility Strict mixed-integer feasibility
+The predicate \c ppl_is_mixed_integer_satisfiable(+Dimension,+Constraints,+Integers)
+succeeds exactly when the constraint list has a point in the explicit ambient
+space with the selected coordinates integral. Other coordinates remain real.
+Strict inequalities retain their membership meaning; all inputs are preserved.
+An empty constraint list denotes the universe in Dimension coordinates.
+Out-of-space constraint variables and integer indices are errors.
+This standalone predicate is available independently of selected domain types.
+*/

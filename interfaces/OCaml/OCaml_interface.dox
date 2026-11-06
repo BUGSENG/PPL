@@ -679,16 +679,21 @@ with no feasible solution.
    as well as artificial parameters.
 
 <H2><CODE>
-  ppl_PIP_Tree_Node_true_child handle var
+  ppl_PIP_Tree_Node_true_child handle
 </CODE></H2>
    Returns a handle to the child on the true branch of the
-   PIP tree node represented by <CODE>handle</CODE>.
+   PIP decision node represented by <CODE>handle</CODE>.
+   Raises <CODE>Invalid_argument</CODE> if <CODE>handle</CODE> represents
+   bottom or a solution node.
 
 <H2><CODE>
-  ppl_PIP_Tree_Node_false_child handle var
+  ppl_PIP_Tree_Node_false_child handle
 </CODE></H2>
    Returns a handle to the child on the false branch of the
-   PIP tree node represented by <CODE>handle</CODE>.
+   PIP decision node represented by <CODE>handle</CODE>. If the false branch
+   is absent, the returned handle represents bottom.
+   Raises <CODE>Invalid_argument</CODE> if <CODE>handle</CODE> represents
+   bottom or a solution node.
 
 <BR>
 
