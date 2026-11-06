@@ -73,6 +73,7 @@ check-local:
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
 	  $(SHELL) "$(srcdir)/check_composite_constructors" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
+	  GREP="$(GREP)" EGREP="$(EGREP)" \
 	  $(SHELL) "$(srcdir)/check_new_operations" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)"; \
 	fi

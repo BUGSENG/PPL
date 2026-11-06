@@ -3,6 +3,8 @@
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # Distributed under the GNU Affero General Public License, version 3 only.
 set -eu
+: "${GREP:=grep}"
+: "${EGREP:=$GREP -E}"
 source_dir=$(cd "$1" && pwd)
 build_dir=$(cd "$2" && pwd)
 m4=$3
@@ -67,7 +69,8 @@ for selection in none grid powerset polyhedron mixed; do
       # Generated tests append arity/test suffixes to their predicate names.
       case $generator in *tests*) pattern="ppl_(C_)?Polyhedron_${operation}" ;; esac
       status=0
-      grep -E "$pattern" "$case_dir/normalized" >/dev/null || status=$?
+      # Configure may select a command plus arguments (for example ggrep -E).
+      (set -f; $EGREP "$pattern" "$case_dir/normalized") >/dev/null || status=$?
       case $status in 0|1) ;; *) exit "$status" ;; esac
       if { test "$expected" = yes && test "$status" != 0; } ||
          { test "$expected" = no && test "$status" = 0; }; then
@@ -77,7 +80,7 @@ for selection in none grid powerset polyhedron mixed; do
     done
     case $generator in
       Prolog/Ciao/*|Prolog/GNU/*|Prolog/YAP/*|Prolog/SWI/*|Prolog/SICStus/*|Prolog/XSB/*)
-        grep 'ppl_is_mixed_integer_satisfiable' "$case_dir/output" >/dev/null || {
+        (set -f; $GREP 'ppl_is_mixed_integer_satisfiable' "$case_dir/output") >/dev/null || {
           echo "Standalone feasibility missing: $selection: $generator" >&2; exit 1;
         } ;;
     esac
