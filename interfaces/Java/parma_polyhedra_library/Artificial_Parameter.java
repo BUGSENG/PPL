@@ -28,7 +28,7 @@ package parma_polyhedra_library;
   parameters, including the previously-defined artificials)
   by an integer denominator (a Coefficient object).
   The dimensions of the artificial parameters (if any) in a tree node
-  have consecutive indices starting from <code>dim+1</code>, where the value
+  have consecutive indices starting from <code>dim</code>, where the value
   of \c dim is computed as follows:
    - for the tree root node, \c dim is the space dimension of the PIP_Problem;
    - for any other node of the tree, it is recusrively obtained by adding

@@ -188,6 +188,22 @@ build_linear_expression(JNIEnv* env, const R& r) {
   return j_ret;
 }
 
+template <typename R>
+inline jobject
+build_affine_expression(JNIEnv* env, const R& r) {
+  jobject homogeneous = build_linear_expression(env, r);
+  if (r.inhomogeneous_term() == 0) {
+    return homogeneous;
+  }
+  jobject constant
+    = build_java_linear_expression_coefficient(env, r.inhomogeneous_term());
+  jobject result = env->CallObjectMethod(homogeneous,
+                                         cached_FMIDs.Linear_Expression_sum_ID,
+                                         constant);
+  CHECK_EXCEPTION_THROW(env);
+  return result;
+}
+
 inline Variable
 build_cxx_variable(JNIEnv* env, jobject j_var) {
   return Variable(jtype_to_unsigned<dimension_type>

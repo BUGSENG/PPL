@@ -908,12 +908,17 @@ set_ptr(JNIEnv* env, jobject ppl_object,
         const T* address, bool to_be_marked = false);
 
 /*! \brief
-  Builds a Java parma_polyhedra_library::Linear_Expression
-  from the C++ constraint/congruence \p r.
+  Builds a Java parma_polyhedra_library::Linear_Expression from the
+  homogeneous part of the C++ constraint/congruence/generator \p r.
 */
 template <typename R>
 jobject
 build_linear_expression(JNIEnv* env, const R& r);
+
+//! Builds the complete affine expression, including the constant term.
+template <typename R>
+jobject
+build_affine_expression(JNIEnv* env, const R& r);
 
 } // namespace Java
 

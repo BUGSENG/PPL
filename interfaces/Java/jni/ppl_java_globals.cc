@@ -2132,7 +2132,7 @@ Java_parma_1polyhedra_1library_PIP_1Solution_1Node_parametric_1values
     PIP_Solution_Node* pip
       = reinterpret_cast<PIP_Solution_Node*>(get_ptr(env, j_this));
     Variable v = build_cxx_variable(env, j_var);
-    return build_linear_expression(env, pip->parametric_values(v));
+    return build_affine_expression(env, pip->parametric_values(v));
   }
   CATCH_ALL;
   return 0;

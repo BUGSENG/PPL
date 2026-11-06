@@ -27,9 +27,15 @@ let x = Variable 0
 let scalar () = ppl_new_PIP_Problem 1 [Greater_Or_Equal (x, c 1)] []
 let branching () =
   let i = Variable 0 and j = Variable 1 and n = Variable 2 and m = Variable 3 in
+  let narrow = ppl_Coefficient_bits () = 8 in
+  let j_coefficient, bound, i_coefficient, offset =
+    if narrow then 1, 6, 1, 0 else 3, 8, 4, 4
+  in
+  (* Keep the branching shape without out-of-range narrow intermediates. *)
   ppl_new_PIP_Problem 4
-    [Greater_Or_Equal (Times (Z.of_int 3,j), Plus (Times (Z.of_int (-2),i),c 8));
-     Less_Or_Equal (j, Minus (Times (Z.of_int 4,i),c 4));
+    [Greater_Or_Equal (Times (Z.of_int j_coefficient,j),
+                      Plus (Times (Z.of_int (-2),i),c bound));
+     Less_Or_Equal (j, Minus (Times (Z.of_int i_coefficient,i),c offset));
      Less_Or_Equal (i,n); Less_Or_Equal (j,m)] [2;3]
 let rec leaf node =
   if ppl_PIP_Tree_Node_is_solution node then node
