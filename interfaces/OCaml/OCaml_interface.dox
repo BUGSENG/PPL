@@ -475,20 +475,29 @@ for the native admission and normalization rules.
 Here we describe some functions available for PPL objects
 defining parametric integer programming problems.
 
+All problem variables and parameters range over nonnegative integers.
+Constraints involving only parameters define the initial context. For each
+parameter assignment in that context, the solver computes the lexicographic
+minimum of the feasible variable vectors, when one exists. The solution
+tree describes these parameter-dependent minima and the parameter regions
+with no feasible solution.
+
 <H2><CODE>
   ppl_new_PIP_Problem_from_space_dimension dimension
 </CODE></H2>
-   Return a handle to a PIP Problem \f$\mathrm{PIP}\f$ with the
-   feasible region the vector space of dimension <CODE>dimension</CODE>,
-   empty constraint_system and empty set of parametric variables.
+   Return a handle to a PIP Problem \f$\mathrm{PIP}\f$ of dimension
+   <CODE>dimension</CODE>, with no explicit constraints and no parameters.
+   Every coordinate is a nonnegative integer, and the lexicographic minimum
+   is the origin.
 
 <H2><CODE>
   ppl_new_PIP_Problem dimension constraint_system vars_list
 </CODE></H2>
    Return a handle to a PIP Problem \f$\mathrm{PIP}\f$ having space
-   dimension <CODE>dimension</CODE>, a feasible region represented by
-   <CODE>constraint_system</CODE> and parametric variables represented
-   by <CODE>vars_list</CODE>.
+   dimension <CODE>dimension</CODE>, with constraints
+   <CODE>constraint_system</CODE> and parameter dimensions selected by
+   <CODE>vars_list</CODE>. All coordinates, including parameters, are
+   implicitly restricted to nonnegative integers.
 
 <H2><CODE>
   ppl_PIP_Problem_get_control_parameter handle param_name
@@ -618,12 +627,6 @@ defining parametric integer programming problems.
    Returns a string containing an ASCII dump of the internal representation
    of the PIP_Problem referenced by <CODE>handle</CODE>. Useful for
    debugging purposes.
-
-<H2><CODE>
-  ppl_PIP_Tree_Node_swap handle_1 handle_2
-</CODE></H2>
-   Swaps the PIP tree node referenced by <CODE>handle_1</CODE>
-   with the one referenced by <CODE>handle_2</CODE>.
 
 <H2><CODE>
   ppl_PIP_Tree_Node_OK handle

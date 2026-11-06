@@ -292,16 +292,16 @@ The specification uses the following grammar rules:
             | optimized
 
  Control_Parameter_Name --> pricing            for MIP problems
-                        | control_strategy     for PIP problems
+                        | cutting_strategy     for PIP problems
                         | pivot_row_strategy   for PIP problems
 
  Control_Parameter_Value
              --> pricing_steepest_edge_float
             | pricing_steepest_edge_exact
             | pricing_textbook
-            | control_strategy_first
-            | control_strategy_deepest
-            | control_strategy_all
+            | cutting_strategy_first
+            | cutting_strategy_deepest
+            | cutting_strategy_all
             | pivot_row_strategy_first
             | pivot_row_strategy_max_column
 
@@ -757,13 +757,21 @@ for the native admission and normalization rules.
 Here we describe some functions available for PPL objects
 defining parametric integer programming problems.
 
+All problem variables and parameters range over nonnegative integers.
+Constraints involving only parameters define the initial context. For each
+parameter assignment in that context, the solver computes the lexicographic
+minimum of the feasible variable vectors, when one exists. The solution
+tree describes these parameter-dependent minima and the parameter regions
+with no feasible solution.
+
 <P><CODE>
   ppl_new_PIP_Problem_from_space_dimension(+Dimension_Type, -Handle)
 </CODE><BR>
 
-   <EM>Creates a PIP Problem \f$\mathrm{PIP}\f$ with the
-   feasible region the vector space of dimension <CODE>dimension</CODE>,
-   empty constraint_system and empty set of parametric variables.
+   <EM>Creates a PIP Problem \f$\mathrm{PIP}\f$ of dimension
+   <CODE>Dimension_Type</CODE>, with no explicit constraints and no parameters.
+   Every coordinate is a nonnegative integer, and the lexicographic minimum
+   is the origin.
    <CODE>Handle</CODE> is unified with the handle for \f$\mathrm{PIP}\f$.</EM>
 
 <P><CODE>
@@ -779,9 +787,10 @@ defining parametric integer programming problems.
 </CODE><BR>
 
    <EM>Creates a PIP Problem \f$\mathrm{PIP}\f$ having space
-   dimension <CODE>dimension</CODE>, a feasible region represented by
-   <CODE>constraint_system</CODE> and parametric variables represented
-   by <CODE>Vars_List</CODE>.
+   dimension <CODE>Dimension_Type</CODE>, with constraints
+   <CODE>Constraint_System</CODE> and parameter dimensions selected by
+   <CODE>Vars_List</CODE>. All coordinates, including parameters, are
+   implicitly restricted to nonnegative integers.
    <CODE>Handle</CODE> is unified with the handle for \f$\mathrm{PIP}\f$.</EM>
 
 <P><CODE>
@@ -870,6 +879,16 @@ defining parametric integer programming problems.
    <EM>Updates the PIP Problem referenced by <CODE>Handle</CODE>
    so that the value for the relevant control parameter name is
    changed to <CODE>Control_Parameter_Value</CODE>.</EM>
+
+   With the interface initialized, the following query selects the
+   <CODE>cutting_strategy_all</CODE> value, reads it back into
+   <CODE>Strategy</CODE>, and deletes the problem:
+\code
+?- ppl_new_PIP_Problem_from_space_dimension(0, PIP),
+   ppl_PIP_Problem_set_control_parameter(PIP, cutting_strategy_all),
+   ppl_PIP_Problem_get_control_parameter(PIP, cutting_strategy, Strategy),
+   ppl_delete_PIP_Problem(PIP).
+\endcode
 
 <P><CODE>
   ppl_PIP_Problem_is_satisfiable(+Handle)
