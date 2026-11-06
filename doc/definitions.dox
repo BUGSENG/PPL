@@ -2028,6 +2028,15 @@ with the box obtained as a result of applying the
 to the smallest \ref Intervals_and_Boxes "boxes"
 enclosing the two argument polyhedra.
 
+\subsubsection HPW01_Extrapolation HPW01 Extrapolation
+
+For nonempty closed polyhedra P and Q, form their closed hull H. Keep the
+affine-hull equalities and precisely the facet halfspaces of H whose
+boundary meets P. A valid facet meets P exactly when one of P's point
+generators saturates it. Empty is neutral. The resulting operator contains
+both operands, but does not guarantee convergence of an iteration.
+See \cite HenzingerPW01, Section 3.3.
+
 \section Intervals_and_Boxes Intervals and Boxes
 
 The PPL provides support for computations on non-relational domains,

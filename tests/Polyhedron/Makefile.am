@@ -781,3 +781,6 @@ timeelapsegenerators1_SOURCES = timeelapsegenerators1.cc
 
 ORIGINAL_TESTS += minkowskisum1
 minkowskisum1_SOURCES = minkowskisum1.cc
+
+ORIGINAL_TESTS += hpw01extrapolation1
+hpw01extrapolation1_SOURCES = hpw01extrapolation1.cc

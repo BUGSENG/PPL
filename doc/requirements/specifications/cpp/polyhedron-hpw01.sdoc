@@ -1,0 +1,82 @@
+[DOCUMENT]
+TITLE: C++ HPW01 closed-polyhedron extrapolation
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001665
+TITLE: HPW01 closed-polyhedron extrapolation
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For nonempty entry receiver :math:`P` and operand :math:`Q` in
+:math:`\mathbb R^n`, ``HPW01_extrapolation_assign(y)`` shall replace the receiver
+by the intersection of the affine-hull equalities of
+:math:`H=\operatorname{clconv}(P\cup Q)` and exactly those facet halfspaces of
+:math:`H` whose boundary intersects :math:`P`. The result shall contain
+:math:`H` and preserve ambient dimension and closed topology.
+
+Empty in either operand shall be neutral. Self-aliasing shall use the entry
+operand twice and preserve its set. A distinct operand shall preserve its
+represented value. Incompatible dimensions shall throw
+``std::invalid_argument`` before receiver value updates, including for empty
+operands. The set shall be independent of redundant input descriptors and
+initially materialized representations. No stabilization or universal precision
+ordering with HH95 extrapolation shall be required.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions of [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Logically const queries may normalize caches while preserving
+the represented set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+No general rollback after an arithmetic or resource exception is required
+beyond that common contract.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``; member of ``C_Polyhedron``.
+
+.. code-block:: cpp
+
+   void HPW01_extrapolation_assign(const C_Polyhedron& y);
+<<<
+RATIONALE: >>>
+For a facet valid on :math:`P`, its slack on points and recession rays is
+nonnegative and its homogeneous slack on lines is zero. Its boundary meets
+:math:`P` exactly when a finite point generator has zero slack. Testing these
+products implements the boundary-intersection definition without solving one
+feasibility problem per facet. Equalities remain valid on both operands.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare with public-API boundary intersections and independently known literal results. Include nonsimple and lower-dimensional hulls, rays, lines, rational vertices, changing affine hulls, pending constraints/generators, reloads, empty and zero-dimensional cases, self-aliasing and argument validation. Exhibit a strictly ascending extrapolation sequence and the nested-square precision-ordering counterexample.
+<<<
+BIBLIOGRAPHY: >>>
+HenzingerPW01 | Section 3.3 (operator definition).
+<<<
+SOURCE: >>>
+``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron.cc``;
+``tests/Polyhedron/hpw01extrapolation1.cc``; ``doc/definitions.dox``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000448
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

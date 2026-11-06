@@ -324,6 +324,22 @@ public:
     @satisfies PPL-SPEC-001361
   */
   void positive_time_elapse_assign(const Polyhedron& y);
+
+
+  /*! \brief
+    Extrapolates the entry receiver using \p y by the HPW01 rule.
+
+    Retain the affine equalities of their closed hull and exactly its facet
+    inequalities whose boundary meets the entry receiver. Empty is neutral.
+    Self-extrapolation preserves the set. This operation does not promise
+    convergence of an iteration.
+
+    \exception std::invalid_argument
+    Thrown for incompatible ambient dimensions, before value updates.
+
+    @satisfies PPL-SPEC-001665
+  */
+  void HPW01_extrapolation_assign(const C_Polyhedron& y);
 };
 
 #include "C_Polyhedron_inlines.hh"

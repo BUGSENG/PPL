@@ -186,3 +186,27 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-HLR-000002
   ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000448
+TITLE: HPW01 closed-polyhedron extrapolation
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+Assuming all intermediate calculations satisfy the selected arithmetic profile's documented preconditions, the C++ closed-polyhedron facility shall provide the HPW01 extrapolation of two dimension-compatible operands. The result shall contain both operands and retain precisely the affine equalities and supporting facet inequalities of their closed hull whose boundary meets the first operand. Empty shall be neutral. The operation shall not imply stabilization of an iteration.
+<<<
+RATIONALE: >>>
+Facet contact retains bounds supported by previously reached states while removing boundaries reached only by the new states. This extrapolation has a different mathematical purpose from a widening with a convergence guarantee.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive literal facet-contact results for bounded, unbounded and lower-dimensional sets; compare generator saturation with independent boundary intersections. Exercise empty and zero-dimensional operands, self-aliasing, source preservation, representation histories and incompatible dimensions.
+<<<
+BIBLIOGRAPHY: >>>
+HenzingerPW01 | Section 3.3 (extrapolation construction).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines

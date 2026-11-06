@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "NNC_Polyhedron_defs.hh"
 #include "Grid_defs.hh"
 #include "algorithms.hh"
+#include "Scalar_Products_inlines.hh"
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -105,3 +106,44 @@ PPL::C_Polyhedron::positive_time_elapse_assign(const Polyhedron& y) {
   *this = nnc_this;
 }
 
+
+/*! @satisfies PPL-SPEC-001665 */
+void
+PPL::C_Polyhedron::HPW01_extrapolation_assign(const C_Polyhedron& y) {
+  if (space_dimension() != y.space_dimension()) {
+    throw_dimension_incompatible("HPW01_extrapolation_assign(y)", "y", y);
+  }
+  if (this == &y) {
+    return;
+  }
+  if (is_empty()) {
+    *this = y;
+    return;
+  }
+  if (y.is_empty() || space_dimension() == 0) {
+    return;
+  }
+  C_Polyhedron hull(*this);
+  hull.upper_bound_assign(y);
+  const Constraint_System& facets = hull.minimized_constraints();
+  const Generator_System& points = generators();
+  Constraint_System kept;
+  kept.set_space_dimension(space_dimension());
+  for (const Constraint& c : facets) {
+    bool touches = c.is_equality();
+    if (!touches) {
+      for (const Generator& g : points) {
+        if (g.is_point() && Scalar_Products::sign(c, g) == 0) {
+          touches = true;
+          break;
+        }
+      }
+    }
+    if (touches) {
+      kept.insert(c);
+    }
+  }
+  C_Polyhedron result(kept, Recycle_Input());
+  m_swap(result);
+  PPL_ASSERT_HEAVY(OK());
+}

@@ -2606,3 +2606,10 @@ complete-tree cursor in PPL-SPEC-001629.
 | PPL-SPEC-001660 | Extended greatest common divisor and least common multiple |
 | PPL-SPEC-001661 | Floating storage for exact integral Bezout computation |
 | PPL-SPEC-001662 | Finite Bezout domain and nonfinite operand rejection |
+
+## C++ geometric evolution and extrapolation
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001664](cpp/polyhedron-minkowski-sum.sdoc) | Exact polyhedral Minkowski addition |
+| [PPL-SPEC-001665](cpp/polyhedron-hpw01.sdoc) | HPW01 closed-polyhedron extrapolation |
