@@ -981,7 +981,7 @@ m4_define(`m4_binop_replacements',
          `intersection_assign, upper_bound_assign, difference_assign,
           concatenate_assign, time_elapse_assign')
 m4_define(`m4_Polyhedron_binop_replacements',
-         `m4_binop_replacements, poly_hull_assign, poly_difference_assign')
+         `m4_binop_replacements, poly_hull_assign, poly_difference_assign, minkowski_sum_assign')
 
 dnl  The different kinds of "upper_bound_if_exact" binary operators.
 m4_define(`m4_ub_exact_replacements', `upper_bound_assign_if_exact')

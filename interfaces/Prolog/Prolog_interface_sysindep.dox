@@ -481,6 +481,18 @@ that are included with all instantiations of the Prolog interfaces.
 
 \anchor mip_predicates
 <H3> Predicates for MIP_Problem </H3>
+
+\anchor ppl_prolog_strict_mixed_feasibility
+<P><CODE>
+  ppl_is_mixed_integer_satisfiable(+Dimension, +Constraints, +Integers)
+</CODE><BR>
+  <EM>Succeeds exactly when the constraint list has a point in the explicit
+  ambient space with the listed variable coordinates integral. Other coordinates
+  remain real. Strict inequalities retain their membership meaning and all
+  inputs are preserved. An empty constraint list denotes the universe in
+  <CODE>Dimension</CODE> coordinates. Out-of-space constraint variables and
+  integer indices are errors. This standalone predicate is available
+  independently of selected domain types.</EM>
 Here we describe the predicates available for PPL objects
 defining mixed integer (linear) programming problems.
 
@@ -1014,13 +1026,3 @@ with no feasible solution.
    An exception is thrown if this is not a decision node.</EM>
 
 */ /* \page PI_SI_Features */
-
-/*! \page ppl_prolog_strict_mixed_feasibility Strict mixed-integer feasibility
-The predicate \c ppl_is_mixed_integer_satisfiable(+Dimension,+Constraints,+Integers)
-succeeds exactly when the constraint list has a point in the explicit ambient
-space with the selected coordinates integral. Other coordinates remain real.
-Strict inequalities retain their membership meaning; all inputs are preserved.
-An empty constraint list denotes the universe in Dimension coordinates.
-Out-of-space constraint variables and integer indices are errors.
-This standalone predicate is available independently of selected domain types.
-*/

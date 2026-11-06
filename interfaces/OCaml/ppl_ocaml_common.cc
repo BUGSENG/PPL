@@ -1790,3 +1790,15 @@ ppl_reset_deterministic_timeout(value unit) try {
   CAMLreturn(Val_unit);
 }
 CATCH_ALL
+
+/*! @satisfies PPL-SPEC-001669 */
+extern "C" CAMLprim value
+ppl_is_mixed_integer_satisfiable(value dimension, value constraints,
+                                value integers) try {
+  CAMLparam3(dimension, constraints, integers);
+  const dimension_type dim = value_to_ppl_dimension(dimension);
+  const bool result = Interfaces::mixed_integer_satisfiable_for_interfaces(
+    dim, build_ppl_Constraint_System(constraints), build_ppl_Variables_Set(integers));
+  CAMLreturn(Val_bool(result));
+}
+CATCH_ALL

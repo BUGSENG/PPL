@@ -3250,6 +3250,16 @@ ppl_MIP_Problem_set_optimization_mode PPL_PROTO((ppl_MIP_Problem_t mip,
 int
 ppl_MIP_Problem_is_satisfiable PPL_PROTO((ppl_const_MIP_Problem_t mip));
 
+/*! Tests exact strict mixed-integer feasibility in an explicit ambient space.
+  Inputs are preserved. Returns 1/0 for feasible/infeasible and a negative
+  error code for invalid dimensions or native exceptions.
+  @satisfies PPL-SPEC-001669
+*/
+int
+ppl_is_mixed_integer_satisfiable
+PPL_PROTO((ppl_dimension_type dimension, ppl_const_Constraint_System_t cs,
+           const ppl_dimension_type integers[], size_t n));
+
 /*! \relates ppl_MIP_Problem_tag \brief
   Solves the MIP problem \p mip, returning an exit status.
 

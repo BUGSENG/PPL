@@ -2263,3 +2263,17 @@ Java_parma_1polyhedra_1library_Partial_1Function_finalize
   if (!is_java_marked(env, j_this))
     delete pfunc;
 }
+
+/*! @satisfies PPL-SPEC-001669 */
+JNIEXPORT jboolean JNICALL
+Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_is_1mixed_1integer_1satisfiable
+(JNIEnv* env, jclass, jlong dimension, jobject constraints, jobject integers) {
+  try {
+    const dimension_type dim = jtype_to_unsigned<dimension_type>(dimension);
+    return Interfaces::mixed_integer_satisfiable_for_interfaces(
+      dim, build_cxx_constraint_system(env, constraints),
+      build_cxx_variables_set(env, integers));
+  }
+  CATCH_ALL;
+  return false;
+}

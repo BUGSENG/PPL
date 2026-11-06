@@ -1604,3 +1604,64 @@ ppl_@CLASS@_wrap_assign
 CATCH_ALL
 
 ')
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`int
+ppl_C_@CLASS@_HH95_extrapolation_assign(ppl_@CLASS@_t lhs, ppl_const_@CLASS@_t rhs) try {
+  C_Polyhedron& value = Interfaces::closed_polyhedron_for_interfaces(*to_nonconst(lhs));
+  value.HH95_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*to_const(rhs)));
+  return 0;
+}
+CATCH_ALL
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`int
+ppl_C_@CLASS@_HPW01_extrapolation_assign(ppl_@CLASS@_t lhs, ppl_const_@CLASS@_t rhs) try {
+  C_Polyhedron& value = Interfaces::closed_polyhedron_for_interfaces(*to_nonconst(lhs));
+  value.HPW01_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*to_const(rhs)));
+  return 0;
+}
+CATCH_ALL
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`int
+ppl_C_@CLASS@_refine_with_chvatal_cuts(ppl_@CLASS@_t lhs, ppl_dimension_type budget) try {
+  C_Polyhedron& value = Interfaces::closed_polyhedron_for_interfaces(*to_nonconst(lhs));
+  value.refine_with_chvatal_cuts(budget);
+  return 0;
+}
+CATCH_ALL
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`int
+ppl_@CLASS@_time_elapse_assign_with_generators(ppl_@CLASS@_t ph, ppl_const_Generator_System_t rates) try {
+  to_nonconst(ph)->time_elapse_assign(*to_const(rates));
+  return 0;
+}
+CATCH_ALL
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`int
+ppl_@CLASS@_contains_integer_point_in_dimensions(ppl_const_@CLASS@_t ph,
+ const ppl_dimension_type ds[], size_t n) try {
+  Variables_Set integers;
+  for (size_t i = 0; i < n; ++i) {
+    integers.insert(ds[i]);
+  }
+  return to_const(ph)->contains_integer_point(integers) ? 1 : 0;
+}
+CATCH_ALL
+
+')

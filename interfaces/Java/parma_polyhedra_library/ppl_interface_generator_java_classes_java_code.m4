@@ -776,3 +776,62 @@ ___BEGIN_OF_FILE___ Termination.java << ___END_OF_FILE___
         (@TOPOLOGY@@CLASS@ p_before, @TOPOLOGY@@CLASS@ p_after,
          Polyhedron ph_decreasing, Polyhedron ph_bounded);
 ')
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`dnl
+___END_OF_FILE___
+___BEGIN_OF_FILE___ C_@CLASS@.java << ___END_OF_FILE___
+    /*! Adds the HH95 old-to-new hull-edge directions to the closed hull.
+        Empty is neutral and self-extrapolation preserves the set. No convergence
+        guarantee is made. Operands must be closed and dimension-compatible. */
+    public native void HH95_extrapolation_assign (C_@CLASS@ rhs);
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`dnl
+___END_OF_FILE___
+___BEGIN_OF_FILE___ C_@CLASS@.java << ___END_OF_FILE___
+    /*! Retains the affine equalities of the closed hull and the hull facets
+        whose boundary meets the entry receiver. Empty is neutral and
+        self-extrapolation preserves the set. No convergence guarantee is made.
+        Operands must be closed and dimension-compatible. */
+    public native void HPW01_extrapolation_assign (C_@CLASS@ rhs);
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`dnl
+___END_OF_FILE___
+___BEGIN_OF_FILE___ C_@CLASS@.java << ___END_OF_FILE___
+    /*! First tightens individual constraints for integer points and then
+        examines at most the given number of minimized inequality pairs for
+        Chvatal half-pair cuts. Preserves every integer point and introduces no
+        point outside the entry set. Zero budget still performs the initial
+        tightening. The budget bounds pair examination rather than normalization
+        time. Requires a closed operand. */
+    public native void refine_with_chvatal_cuts (long budget);
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`dnl
+___END_OF_FILE___
+___BEGIN_OF_FILE___ @CLASS@.java << ___END_OF_FILE___
+    /*! Uses generator rates|COMMA| zero-extending omitted coordinates. */
+    public native void time_elapse_assign_with_generators(Generator_System rates);
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`dnl
+___END_OF_FILE___
+___BEGIN_OF_FILE___ @CLASS@.java << ___END_OF_FILE___
+    /*! Tests feasibility with exactly the selected coordinates integral. */
+    public native boolean contains_integer_point_in_dimensions(Variables_Set integers);
+
+')

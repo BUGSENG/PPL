@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #define PPL_NO_AUTOMATIC_INITIALIZATION
 #include "ppl.hh"
+#include "interfaced_polyhedra.hh"
 #include "ppl_prolog_sysdep.hh"
 #include "interfaced_boxes.hh"
 #include <set>
@@ -1078,5 +1079,10 @@ using namespace Parma_Polyhedra_Library;
 using namespace Parma_Polyhedra_Library::Interfaces::Prolog;
 
 #include "ppl_prolog_common_inlines.hh"
+
+extern "C" Prolog_foreign_return_type
+ppl_is_mixed_integer_satisfiable(Prolog_term_ref dimension,
+                                Prolog_term_ref constraints,
+                                Prolog_term_ref integers);
 
 #endif // !defined(PPL_ppl_prolog_common_defs_hh)

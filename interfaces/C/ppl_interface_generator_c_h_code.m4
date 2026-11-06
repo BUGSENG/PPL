@@ -1164,3 +1164,72 @@ PPL_PROTO((ppl_const_@CLASS@_const_iterator_t ps,
            ppl_const_@DISJUNCT@_t* d));
 
 ')
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  Adds the HH95 old-to-new hull-edge directions to the closed hull.
+  Empty is neutral and self-extrapolation preserves the set. No convergence
+  guarantee is made. Operands must be closed and dimension-compatible.
+*/
+int
+ppl_C_@CLASS@_HH95_extrapolation_assign
+PPL_PROTO((ppl_@CLASS@_t lhs, ppl_const_@CLASS@_t rhs));
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  Retains the affine equalities of the closed hull and the hull facets
+  whose boundary meets the entry receiver. Empty is neutral and
+  self-extrapolation preserves the set. No convergence guarantee is made.
+  Operands must be closed and dimension-compatible.
+*/
+int
+ppl_C_@CLASS@_HPW01_extrapolation_assign
+PPL_PROTO((ppl_@CLASS@_t lhs, ppl_const_@CLASS@_t rhs));
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  First tightens individual constraints for integer points and then
+  examines at most the given number of minimized inequality pairs for
+  Chvatal half-pair cuts. Preserves every integer point and introduces no
+  point outside the entry set. Zero budget still performs the initial
+  tightening. The budget bounds pair examination rather than normalization
+  time. Requires a closed operand.
+*/
+int
+ppl_C_@CLASS@_refine_with_chvatal_cuts
+PPL_PROTO((ppl_@CLASS@_t lhs, ppl_dimension_type budget));
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  Computes ordinary time elapse using generator rates in the same ambient
+  dimension. Empty rates give the empty result. A nonempty system must
+  contain an included supporting point. Borrowed receiver generators are
+  accepted and read before mutation.
+*/
+int
+ppl_@CLASS@_time_elapse_assign_with_generators
+PPL_PROTO((ppl_@CLASS@_t ph, ppl_const_Generator_System_t rates));
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  Tests existence of a point integral in exactly the listed coordinates.
+  Other coordinates remain real. An empty list tests ordinary feasibility.
+  Out-of-space indices are errors. Inputs are preserved.
+*/
+int
+ppl_@CLASS@_contains_integer_point_in_dimensions
+PPL_PROTO((ppl_const_@CLASS@_t ph, const ppl_dimension_type ds[], size_t n));
+
+')

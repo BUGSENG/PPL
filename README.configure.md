@@ -508,6 +508,36 @@ This table records exercised operations, not an exhaustive list of all working
 members. Recursive support requires the missing mathematical contracts and
 operations, matching binding capability selection and dedicated tests.
 
+The selected `Polyhedron` interface also exports Minkowski addition,
+generator-based time elapse, selected-coordinate integer-point queries,
+HH95/HPW01 extrapolation and bounded Chvatal cuts. HH95, HPW01 and Chvatal
+cut refinement require closed operands: Java declares them on `C_Polyhedron`;
+C, OCaml and Prolog use the `ppl_C_Polyhedron_` prefix and reject NNC handles before casting.
+Minkowski operands must have matching topology and ambient dimension.
+
+Generator-rate entry points use the suffix `time_elapse_assign_with_generators`.
+The C entry point preserves the dimension of its opaque generator system and
+requires a match with the receiver. Java, OCaml and Prolog generator lists
+have no separate ambient-dimension field: omitted coordinates are zero-extended
+to the receiver dimension; higher coordinates are rejected. Empty rate systems
+give the empty result, zero rates preserve the set, and a nonempty system needs
+an included supporting point. C accepts a borrowed receiver generator system.
+
+`contains_integer_point_in_dimensions` tests exactly the listed integer
+coordinates, leaving the other coordinates real. An empty selection therefore
+tests ordinary feasibility. Coordinate indices outside the ambient space are
+errors. Inputs and coordinate lists are preserved.
+
+The standalone `is_mixed_integer_satisfiable` query remains available without
+any selected domain interface. Its arguments are the ambient dimension,
+constraint system/list and integer-coordinate list/set. C, OCaml and Prolog
+prefix the name with `ppl_`; Java declares the static method on
+`Parma_Polyhedra_Library`. An explicit dimension preserves the meaning of empty
+lists and unused coordinates. Rows or integer indices outside that dimension
+are rejected. The query preserves strict boundaries and inputs and returns
+feasibility, rather than optimizing a user objective. Native arithmetic,
+resource and timeout errors follow each language interface's usual conventions.
+
 In the C, Prolog and OCaml interfaces, functions that compute all affine ranking
 functions require the `Polyhedron` instantiation for their output objects.
 They are generated only when both `Polyhedron` and the input domain are selected.

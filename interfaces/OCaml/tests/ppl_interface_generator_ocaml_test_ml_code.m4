@@ -495,6 +495,7 @@ m4_ocaml_fixture_helpers
   let before_right = copy right in
   ppl_@CLASS@_@BINOP@ left right;
   let expected = match operation with
+    | "minkowski_sum_assign" -> point 6
     | "intersection_assign" -> ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension 1 Empty
     | "upper_bound_assign" | "poly_hull_assign" -> make 1 []
     | "difference_assign" | "poly_difference_assign" -> point 2
@@ -1695,4 +1696,81 @@ m4_ocaml_fixture_helpers
   check_bool (name ^ ": exact union") true (ppl_@CLASS@_geometrically_equals_@CLASS@ left expected);
   check_domain (name ^ ": right preserved") before_right right
 );;
+')
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`let () = run_case (fun () ->
+  let make rows = ppl_new_C_@CLASS@_from_constraints rows in
+  let left = make [v0 >=/ linear_expression_of_int 0; v0 <=/ linear_expression_of_int 1] in
+  let right = make [v0 =/ linear_expression_of_int 2] in
+  ppl_C_@CLASS@_HH95_extrapolation_assign left right;
+  check "HH95_extrapolation_assign literal result"
+    (ppl_@CLASS@_equals_@CLASS@ left (make [v0 >=/ linear_expression_of_int 0]));
+  check "HH95_extrapolation_assign source preserved"
+    (ppl_@CLASS@_equals_@CLASS@ right (make [v0 =/ linear_expression_of_int 2]))
+);;
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`let () = run_case (fun () ->
+  let make rows = ppl_new_C_@CLASS@_from_constraints rows in
+  let left = make [v0 >=/ linear_expression_of_int 0; v0 <=/ linear_expression_of_int 1] in
+  let right = make [v0 =/ linear_expression_of_int 2] in
+  ppl_C_@CLASS@_HPW01_extrapolation_assign left right;
+  check "HPW01_extrapolation_assign literal result"
+    (ppl_@CLASS@_equals_@CLASS@ left (make [v0 >=/ linear_expression_of_int 0]));
+  check "HPW01_extrapolation_assign source preserved"
+    (ppl_@CLASS@_equals_@CLASS@ right (make [v0 =/ linear_expression_of_int 2]))
+);;
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`let () = run_case (fun () ->
+  let rows = [v0 +/ v1 >=/ linear_expression_of_int 0;
+              v0 -/ v1 >=/ linear_expression_of_int 1] in
+  let ph = ppl_new_C_@CLASS@_from_constraints rows in
+  ppl_C_@CLASS@_refine_with_chvatal_cuts ph 0;
+  check "zero cut budget"
+    (ppl_@CLASS@_equals_@CLASS@ ph (ppl_new_C_@CLASS@_from_constraints rows));
+  ppl_C_@CLASS@_refine_with_chvatal_cuts ph 1;
+  check "literal Chvatal cut"
+    (ppl_@CLASS@_equals_@CLASS@ ph (ppl_new_C_@CLASS@_from_constraints
+      ((v0 >=/ linear_expression_of_int 1)::rows)))
+);;
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`let () = run_case (fun () ->
+  m4_ocaml_fixture_helpers
+  let ph = make 2 [v0 =/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4] in
+  let rates = [Point(v0, Z.one)] in
+  ppl_@CLASS@_time_elapse_assign_with_generators ph rates;
+  check_domain "generator rate literal result"
+    (make 2 [v0 >=/ linear_expression_of_int 2; v1 =/ linear_expression_of_int 4]) ph;
+  ppl_@CLASS@_time_elapse_assign_with_generators ph [];
+  check_bool "empty generator rates" true (ppl_@CLASS@_is_empty ph)
+);;
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`let () = run_case (fun () ->
+  m4_ocaml_fixture_helpers
+  let ph = make 2 [Z.of_int 2 */ v0 =/ linear_expression_of_int 1;
+                   v1 =/ linear_expression_of_int 1] in
+  check_bool "selected integer coordinate" true
+    (ppl_@CLASS@_contains_integer_point_in_dimensions ph [1]);
+  check_bool "all integer coordinates" false
+    (ppl_@CLASS@_contains_integer_point_in_dimensions ph [0;1]);
+  check_bool "real coordinates" true
+    (ppl_@CLASS@_contains_integer_point_in_dimensions ph [])
+);;
+
 ')

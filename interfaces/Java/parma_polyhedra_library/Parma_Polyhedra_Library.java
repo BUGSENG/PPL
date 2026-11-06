@@ -164,6 +164,14 @@ package parma_polyhedra_library;
 /*! \ingroup PPL_Java_interface */
 public class Parma_Polyhedra_Library {
 
+    /*! Tests exact strict mixed-integer feasibility in the given dimension.
+        Inputs are preserved; indices/constraints outside that space are errors.
+        @satisfies PPL-SPEC-001669
+    */
+    public static native boolean is_mixed_integer_satisfiable
+        (long dimension, Constraint_System constraints, Variables_Set integers);
+
+
     //! \name Library initialization and finalization
     //@{
 

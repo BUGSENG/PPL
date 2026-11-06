@@ -115,6 +115,7 @@ check_PROGRAMS = $(TESTS)
 # legacy objects as well as the generated tests when that signature changes.
 test1.cmo test1.cmx optimization1.cmo optimization1.cmx zarith1.cmo zarith1.cmx \
 polyhedron1.cmo polyhedron1.cmx \
+ppl_ocaml_generated_test.cmo ppl_ocaml_generated_test.cmx \
 ppl_ocaml_test_common.cmo ppl_ocaml_test_common.cmx: ../ppl_ocaml.cmi
 
 test1_SOURCES = test1.ml

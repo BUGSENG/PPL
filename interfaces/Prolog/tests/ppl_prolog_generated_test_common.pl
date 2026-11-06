@@ -1149,6 +1149,9 @@ ppl_exact_join_case(Class, Left, singleton(3), Known, Expected) :-
    -> Expected = true, Known = disjuncts(1, [Left, singleton(3)])
    ; Expected = false, Known = Left).
 
+ppl_binary_case(minkowski_sum_assign, _, tuple([2,4]), tuple([1,3]), tuple([3,7])).
+ppl_binary_case(minkowski_sum_assign, _, empty(1), singleton(2), empty(1)).
+ppl_binary_case(minkowski_sum_assign, _, singleton(2), empty(1), empty(1)).
 ppl_binary_case(intersection_assign, _, singleton(2), singleton(2), singleton(2)).
 ppl_binary_case(intersection_assign, _, singleton(2), singleton(4), empty(1)).
 ppl_binary_case(intersection_assign, _, universe(1), singleton(4), singleton(4)).
@@ -1228,3 +1231,16 @@ ppl_simplify_case(pairwise_reduce, Class, _, disjuncts(1, [Left,Right]), Whole, 
    (ppl_test_base_class(Class, ppl_Grid)
    -> Left = lattice(0,2), Right = lattice(1,2), Whole = lattice(0,1)
    ; Left = interval(0,2), Right = interval(2,4), Whole = interval(0,4)).
+
+% Standalone coverage runs with every selected-domain configuration.
+ppl_check_strict_mixed_integer_feasibility :-
+  make_vars(2, [A,B]),
+  (ppl_is_mixed_integer_satisfiable(2, [A > 0,A < 1], [B]),
+   \+ ppl_is_mixed_integer_satisfiable(2, [A > 0,A < 1], [A,B]),
+   ppl_is_mixed_integer_satisfiable(2, [], [A,B]),
+   ppl_is_mixed_integer_satisfiable(0, [], []),
+   catch((ppl_is_mixed_integer_satisfiable(1, [], [A,B]), fail), _, true),
+   catch((ppl_is_mixed_integer_satisfiable(-1, [], []), fail), _, true),
+   catch((ppl_is_mixed_integer_satisfiable(2, [A > 0|bad_tail], []), fail), _, true)
+  -> write_success(ppl_is_mixed_integer_satisfiable)
+  ; write_error(ppl_is_mixed_integer_satisfiable)).

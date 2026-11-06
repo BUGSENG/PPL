@@ -1599,3 +1599,75 @@ Java_parma_1polyhedra_1library_Termination_all_1affine_1quasi_1ranking_1function
 }
 
 ')
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`dnl
+JNIEXPORT void JNICALL
+Java_parma_1polyhedra_1library_C_1@1CLASS@_HH95_1extrapolation_1assign
+(JNIEnv* env, jobject self, jobject rhs) try {
+  C_Polyhedron& value = Interfaces::closed_polyhedron_for_interfaces(
+    *reinterpret_cast<Polyhedron*>(get_ptr(env, self)));
+  value.HH95_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*reinterpret_cast<Polyhedron*>(get_ptr(env, rhs))));
+}
+CATCH_ALL
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`dnl
+JNIEXPORT void JNICALL
+Java_parma_1polyhedra_1library_C_1@1CLASS@_HPW01_1extrapolation_1assign
+(JNIEnv* env, jobject self, jobject rhs) try {
+  C_Polyhedron& value = Interfaces::closed_polyhedron_for_interfaces(
+    *reinterpret_cast<Polyhedron*>(get_ptr(env, self)));
+  value.HPW01_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*reinterpret_cast<Polyhedron*>(get_ptr(env, rhs))));
+}
+CATCH_ALL
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`dnl
+JNIEXPORT void JNICALL
+Java_parma_1polyhedra_1library_C_1@1CLASS@_refine_1with_1chvatal_1cuts
+(JNIEnv* env, jobject self, jlong budget) try {
+  C_Polyhedron& value = Interfaces::closed_polyhedron_for_interfaces(
+    *reinterpret_cast<Polyhedron*>(get_ptr(env, self)));
+  value.refine_with_chvatal_cuts(jtype_to_unsigned<dimension_type>(budget));
+}
+CATCH_ALL
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`dnl
+JNIEXPORT void JNICALL
+Java_parma_1polyhedra_1library_@1CLASS@_time_1elapse_1assign_1with_1generators
+(JNIEnv* env, jobject self, jobject rates) try {
+  Polyhedron& ph = *reinterpret_cast<Polyhedron*>(get_ptr(env, self));
+  Generator_System gs = build_cxx_generator_system(env, rates);
+  Interfaces::complete_generator_space_for_interfaces(gs, ph.space_dimension());
+  ph.time_elapse_assign(gs);
+}
+CATCH_ALL
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`dnl
+JNIEXPORT jboolean JNICALL
+Java_parma_1polyhedra_1library_@1CLASS@_contains_1integer_1point_1in_1dimensions
+(JNIEnv* env, jobject self, jobject integers) {
+  try {
+    const Polyhedron& ph = *reinterpret_cast<Polyhedron*>(get_ptr(env, self));
+    return ph.contains_integer_point(build_cxx_variables_set(env, integers));
+  }
+  CATCH_ALL;
+  return false;
+}
+
+')

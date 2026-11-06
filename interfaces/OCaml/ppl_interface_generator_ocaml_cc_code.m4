@@ -1540,3 +1540,73 @@ ppl_@CLASS@_wrap_assign_bytecode(value * argv, int)
 
 ')
 
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`dnl
+extern "C" CAMLprim value
+ppl_C_@CLASS@_HH95_extrapolation_assign(value lhs, value rhs) try {
+  CAMLparam2(lhs, rhs);
+  C_Polyhedron& ph = Interfaces::closed_polyhedron_for_interfaces(*p_@CLASS@_val(lhs));
+  ph.HH95_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*p_@CLASS@_val(rhs)));
+  CAMLreturn(Val_unit);
+}
+CATCH_ALL
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`dnl
+extern "C" CAMLprim value
+ppl_C_@CLASS@_HPW01_extrapolation_assign(value lhs, value rhs) try {
+  CAMLparam2(lhs, rhs);
+  C_Polyhedron& ph = Interfaces::closed_polyhedron_for_interfaces(*p_@CLASS@_val(lhs));
+  ph.HPW01_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*p_@CLASS@_val(rhs)));
+  CAMLreturn(Val_unit);
+}
+CATCH_ALL
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`dnl
+extern "C" CAMLprim value
+ppl_C_@CLASS@_refine_with_chvatal_cuts(value lhs, value rhs) try {
+  CAMLparam2(lhs, rhs);
+  C_Polyhedron& ph = Interfaces::closed_polyhedron_for_interfaces(*p_@CLASS@_val(lhs));
+  ph.refine_with_chvatal_cuts(value_to_ppl_dimension(rhs));
+  CAMLreturn(Val_unit);
+}
+CATCH_ALL
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`dnl
+extern "C" CAMLprim value
+ppl_@CLASS@_time_elapse_assign_with_generators(value ph, value rates) try {
+  CAMLparam2(ph, rates);
+  Polyhedron& domain = *p_@CLASS@_val(ph);
+  Generator_System gs = build_ppl_Generator_System(rates);
+  Interfaces::complete_generator_space_for_interfaces(gs, domain.space_dimension());
+  domain.time_elapse_assign(gs);
+  CAMLreturn(Val_unit);
+}
+CATCH_ALL
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`dnl
+extern "C" CAMLprim value
+ppl_@CLASS@_contains_integer_point_in_dimensions(value ph, value integers) try {
+  CAMLparam2(ph, integers);
+  const Variables_Set indices = build_ppl_Variables_Set(integers);
+  CAMLreturn(Val_bool(p_@CLASS@_val(ph)->contains_integer_point(indices)));
+}
+CATCH_ALL
+
+')

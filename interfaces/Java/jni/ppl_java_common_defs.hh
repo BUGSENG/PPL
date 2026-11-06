@@ -24,6 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #define PPL_NO_AUTOMATIC_INITIALIZATION
 #include "ppl.hh"
+#include "interfaced_polyhedra.hh"
 
 #include <jni.h>
 #include "interfaced_boxes.hh"

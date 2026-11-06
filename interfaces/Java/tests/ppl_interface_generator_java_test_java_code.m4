@@ -274,6 +274,7 @@ run(() -> {
         left.@BINOP@(right);
         switch(operation) {
         case "intersection_assign": expected=f.element(1,Degenerate_Element.EMPTY); break;
+        case "minkowski_sum_assign": expected=f.point(6); break;
         case "upper_bound_assign": case "poly_hull_assign": expected=f.make(1); break;
         case "difference_assign": case "poly_difference_assign": expected=f.point(2); break;
         case "concatenate_assign": expected=f.make(2,eq(x(0),n(2)),eq(x(1),n(4))); break;
@@ -1532,4 +1533,85 @@ run(() -> {
         }
     }
 });
+')
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`run(() -> {
+    String name = "ppl_C_@CLASS@_HH95_extrapolation_assign";
+    try (Fixture<C_@CLASS@> f = new Fixture<C_@CLASS@>(C_@CLASS@.class)) {
+        C_@CLASS@ left=f.make(1,ge(x(0),n(0)),le(x(0),n(1))), right=f.point(2);
+        left.HH95_extrapolation_assign(right);
+        f.same(name,f.make(1,ge(x(0),n(0))),left);
+        f.same(name + ": source",f.point(2),right);
+        C_@CLASS@ same=f.point(1); same.HH95_extrapolation_assign(same);
+        f.same(name + ": self",f.point(1),same);
+    }
+});
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`run(() -> {
+    String name = "ppl_C_@CLASS@_HPW01_extrapolation_assign";
+    try (Fixture<C_@CLASS@> f = new Fixture<C_@CLASS@>(C_@CLASS@.class)) {
+        C_@CLASS@ left=f.make(1,ge(x(0),n(0)),le(x(0),n(1))), right=f.point(2);
+        left.HPW01_extrapolation_assign(right);
+        f.same(name,f.make(1,ge(x(0),n(0))),left);
+        f.same(name + ": source",f.point(2),right);
+        C_@CLASS@ same=f.point(1); same.HPW01_extrapolation_assign(same);
+        f.same(name + ": self",f.point(1),same);
+    }
+});
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`run(() -> {
+    String name = "ppl_C_@CLASS@_refine_with_chvatal_cuts";
+    try (Fixture<C_@CLASS@> f = new Fixture<C_@CLASS@>(C_@CLASS@.class)) {
+        C_@CLASS@ ph=f.make(2,ge(x(0).sum(x(1)),n(0)),ge(x(0).subtract(x(1)),n(1)));
+        C_@CLASS@ before=f.copy(ph);
+        ph.refine_with_chvatal_cuts(0); f.same(name + ": zero budget",before,ph);
+        ph.refine_with_chvatal_cuts(1);
+        f.same(name,f.make(2,ge(x(0).sum(x(1)),n(0)),ge(x(0).subtract(x(1)),n(1)),ge(x(0),n(1))),ph);
+    }
+});
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`run(() -> {
+    String name = "ppl_@CLASS@_time_elapse_assign_with_generators";
+    try (Fixture<@TOPOLOGY@@CLASS@> f = new Fixture<@TOPOLOGY@@CLASS@>(@TOPOLOGY@@CLASS@.class)) {
+        @TOPOLOGY@@CLASS@ ph=f.make(2,eq(x(0),n(2)),eq(x(1),n(4)));
+        Generator_System rates=new Generator_System();
+        rates.add(Generator.point(x(0),new Coefficient(1)));
+        ph.time_elapse_assign_with_generators(rates);
+        f.same(name,f.make(2,ge(x(0),n(2)),eq(x(1),n(4))),ph);
+        check(name + ": rates preserved",rates.size()==1);
+        ph.time_elapse_assign_with_generators(new Generator_System());
+        check(name + ": empty rates",ph.is_empty());
+    }
+});
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`run(() -> {
+    String name = "ppl_@CLASS@_contains_integer_point_in_dimensions";
+    try (Fixture<@TOPOLOGY@@CLASS@> f = new Fixture<@TOPOLOGY@@CLASS@>(@TOPOLOGY@@CLASS@.class)) {
+        @TOPOLOGY@@CLASS@ ph=f.make(2,eq(times(2,x(0)),n(1)),eq(x(1),n(1)));
+        Variables_Set indices=new Variables_Set(); indices.add(new Variable(1));
+        check(name + ": selected",ph.contains_integer_point_in_dimensions(indices));
+        indices.add(new Variable(0));
+        check(name + ": all",!ph.contains_integer_point_in_dimensions(indices));
+        check(name + ": real",ph.contains_integer_point_in_dimensions(new Variables_Set()));
+        f.same(name + ": source",f.make(2,eq(times(2,x(0)),n(1)),eq(x(1),n(1))),ph);
+    }
+});
+
 ')

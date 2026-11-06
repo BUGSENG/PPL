@@ -3121,3 +3121,33 @@ ppl_PIP_Tree_Node_OK(Prolog_term_ref t_pip) {
   }
   CATCH_ALL;
 }
+
+/*! @satisfies PPL-SPEC-001669 */
+extern "C" Prolog_foreign_return_type
+ppl_is_mixed_integer_satisfiable(Prolog_term_ref dimension,
+                                Prolog_term_ref constraints,
+                                Prolog_term_ref integers) {
+  static const char* where = "ppl_is_mixed_integer_satisfiable/3";
+  try {
+    const dimension_type dim = term_to_unsigned<dimension_type>(dimension, where);
+    Constraint_System cs;
+    Variables_Set indices;
+    Prolog_term_ref item = Prolog_new_term_ref();
+    Prolog_term_ref tail = Prolog_new_term_ref();
+    Prolog_put_term(tail, constraints);
+    while (Prolog_is_cons(tail)) {
+      Prolog_get_cons(tail, item, tail);
+      cs.insert(build_constraint(item, where));
+    }
+    check_nil_terminating(tail, where);
+    Prolog_put_term(tail, integers);
+    while (Prolog_is_cons(tail)) {
+      Prolog_get_cons(tail, item, tail);
+      indices.insert(term_to_Variable(item, where).id());
+    }
+    check_nil_terminating(tail, where);
+    return Interfaces::mixed_integer_satisfiable_for_interfaces(
+      dim, std::move(cs), indices) ? PROLOG_SUCCESS : PROLOG_FAILURE;
+  }
+  CATCH_ALL;
+}

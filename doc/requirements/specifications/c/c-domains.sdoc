@@ -951,6 +951,11 @@ coefficient/witness outputs shall obey native nonaliasing restrictions. False
 or inconclusive results shall not be interpreted as a numerical proof beyond
 the native contract.
 
+The selected-coordinate integer-point query shall decide existence with
+exactly the listed coordinates integral and all others real. An empty list
+shall test ordinary feasibility. Out-of-space indices shall be rejected and
+the represented input shall be preserved, as specified in [LINK: PPL-SPEC-001670].
+
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
 <<<
@@ -959,6 +964,8 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
 
 .. code-block:: c
 
+   int ppl_Polyhedron_contains_integer_point_in_dimensions(
+       ppl_const_Polyhedron_t ph, const ppl_dimension_type ds[], size_t n);
    int ppl_Polyhedron_space_dimension(ppl_const_Polyhedron_t ph,
                                       ppl_dimension_type *m);
    int ppl_Polyhedron_affine_dimension(ppl_const_Polyhedron_t ph,
@@ -1781,6 +1788,7 @@ bounded/unbounded optimization/frequency results for configured arithmetic
 types.
 <<<
 SOURCE: >>>
+``interfaces/C/tests/newoperations.c``;
 ``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
 ``interfaces/C/ppl_interface_generator_c_h_code.m4``;
 ``interfaces/C/tests/ccontractsspec1.cc``;
@@ -1967,6 +1975,15 @@ outcomes shall retain their native meaning. Dimension, topology, inclusion and
 ownership preconditions shall apply to the corresponding native arguments;
 designated admission failures shall be translated.
 
+Minkowski addition shall preserve the exact closed/NNC value contract in
+[LINK: PPL-SPEC-001664]. Generator-based time elapse shall preserve
+[LINK: PPL-SPEC-001360], including matching system dimension and borrowed
+receiver input. HH95, HPW01 and bounded Chvatal refinement shall require closed
+operands and reject NNC handles before a derived-class cast. Their native
+contracts in [LINK: PPL-SPEC-001667], [LINK: PPL-SPEC-001665] and
+[LINK: PPL-SPEC-001666] shall apply, including the pair-budget scope.
+These entry points shall be generated only with the Polyhedron interface.
+
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
 <<<
@@ -1975,6 +1992,16 @@ Public header: ``<ppl_c.h>``. The concrete domain names below are available when
 
 .. code-block:: c
 
+   int ppl_Polyhedron_minkowski_sum_assign(ppl_Polyhedron_t lhs,
+                                           ppl_const_Polyhedron_t rhs);
+   int ppl_Polyhedron_time_elapse_assign_with_generators(
+       ppl_Polyhedron_t ph, ppl_const_Generator_System_t rates);
+   int ppl_C_Polyhedron_HH95_extrapolation_assign(ppl_Polyhedron_t lhs,
+                                                 ppl_const_Polyhedron_t rhs);
+   int ppl_C_Polyhedron_HPW01_extrapolation_assign(ppl_Polyhedron_t lhs,
+                                                  ppl_const_Polyhedron_t rhs);
+   int ppl_C_Polyhedron_refine_with_chvatal_cuts(ppl_Polyhedron_t ph,
+                                                ppl_dimension_type budget);
    int ppl_Polyhedron_topological_closure_assign(ppl_Polyhedron_t ph);
    int ppl_Polyhedron_add_constraint(ppl_Polyhedron_t ph,
                                      ppl_const_Constraint_t c);
@@ -2599,6 +2626,7 @@ Compare independent mathematical oracles and fresh native models, exactness
 booleans, empty operands, aliases and rejected dimensions.
 <<<
 SOURCE: >>>
+``interfaces/interfaced_polyhedra.hh``; ``interfaces/C/tests/newoperations.c``;
 ``interfaces/C/ppl_interface_generator_c_cc_code.m4``;
 ``interfaces/C/ppl_interface_generator_c_h_code.m4``;
 ``interfaces/C/tests/ccontractsspec1.cc``;

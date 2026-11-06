@@ -2132,3 +2132,104 @@ m4_define(`ppl_@CLASS@_frequency_code',
 }
 
 ')
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`extern "C" Prolog_foreign_return_type
+ppl_C_@CLASS@_HH95_extrapolation_assign(Prolog_term_ref lhs, Prolog_term_ref rhs) {
+  static const char* where = "ppl_C_@CLASS@_HH95_extrapolation_assign/2";
+  try {
+    Polyhedron* ph = term_to_handle<Polyhedron>(lhs, where);
+    PPL_CHECK(ph);
+    const Polyhedron* other = term_to_handle<Polyhedron>(rhs, where);
+    PPL_CHECK(other);
+    Interfaces::closed_polyhedron_for_interfaces(*ph).HH95_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*other));
+    return PROLOG_SUCCESS;
+  }
+  CATCH_ALL;
+}
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`extern "C" Prolog_foreign_return_type
+ppl_C_@CLASS@_HPW01_extrapolation_assign(Prolog_term_ref lhs, Prolog_term_ref rhs) {
+  static const char* where = "ppl_C_@CLASS@_HPW01_extrapolation_assign/2";
+  try {
+    Polyhedron* ph = term_to_handle<Polyhedron>(lhs, where);
+    PPL_CHECK(ph);
+    const Polyhedron* other = term_to_handle<Polyhedron>(rhs, where);
+    PPL_CHECK(other);
+    Interfaces::closed_polyhedron_for_interfaces(*ph).HPW01_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*other));
+    return PROLOG_SUCCESS;
+  }
+  CATCH_ALL;
+}
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`extern "C" Prolog_foreign_return_type
+ppl_C_@CLASS@_refine_with_chvatal_cuts(Prolog_term_ref lhs, Prolog_term_ref rhs) {
+  static const char* where = "ppl_C_@CLASS@_refine_with_chvatal_cuts/2";
+  try {
+    Polyhedron* ph = term_to_handle<Polyhedron>(lhs, where);
+    PPL_CHECK(ph);
+    Interfaces::closed_polyhedron_for_interfaces(*ph).refine_with_chvatal_cuts(term_to_unsigned<dimension_type>(rhs, where));
+    return PROLOG_SUCCESS;
+  }
+  CATCH_ALL;
+}
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`extern "C" Prolog_foreign_return_type
+ppl_@CLASS@_time_elapse_assign_with_generators(Prolog_term_ref object, Prolog_term_ref rates) {
+  static const char* where = "ppl_@CLASS@_time_elapse_assign_with_generators/2";
+  try {
+    Polyhedron* ph = term_to_handle<Polyhedron>(object, where);
+    PPL_CHECK(ph);
+    Generator_System gs;
+    Prolog_term_ref item = Prolog_new_term_ref();
+    Prolog_term_ref tail = Prolog_new_term_ref();
+    Prolog_put_term(tail, rates);
+    while (Prolog_is_cons(tail)) {
+      Prolog_get_cons(tail, item, tail);
+      gs.insert(build_generator(item, where));
+    }
+    check_nil_terminating(tail, where);
+    Interfaces::complete_generator_space_for_interfaces(gs, ph->space_dimension());
+    ph->time_elapse_assign(gs);
+    return PROLOG_SUCCESS;
+  }
+  CATCH_ALL;
+}
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`extern "C" Prolog_foreign_return_type
+ppl_@CLASS@_contains_integer_point_in_dimensions(Prolog_term_ref object, Prolog_term_ref integers) {
+  static const char* where = "ppl_@CLASS@_contains_integer_point_in_dimensions/2";
+  try {
+    const Polyhedron* ph = term_to_handle<Polyhedron>(object, where);
+    PPL_CHECK(ph);
+    Variables_Set indices;
+    Prolog_term_ref item = Prolog_new_term_ref();
+    Prolog_term_ref tail = Prolog_new_term_ref();
+    Prolog_put_term(tail, integers);
+    while (Prolog_is_cons(tail)) {
+      Prolog_get_cons(tail, item, tail);
+      indices.insert(term_to_Variable(item, where).id());
+    }
+    check_nil_terminating(tail, where);
+    return ph->contains_integer_point(indices) ? PROLOG_SUCCESS : PROLOG_FAILURE;
+  }
+  CATCH_ALL;
+}
+
+')

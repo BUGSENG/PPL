@@ -58,6 +58,31 @@ public class Parma_Polyhedra_Library_test1 {
     }
 
 
+    public static boolean test_strict_mixed_integer_feasibility() {
+        Linear_Expression x = new Linear_Expression_Variable(new Variable(0));
+        Linear_Expression zero = new Linear_Expression_Coefficient(new Coefficient(0));
+        Linear_Expression one = new Linear_Expression_Coefficient(new Coefficient(1));
+        Constraint_System rows = new Constraint_System();
+        rows.add(new Constraint(x, Relation_Symbol.GREATER_THAN, zero));
+        rows.add(new Constraint(x, Relation_Symbol.LESS_THAN, one));
+        Variables_Set integers = new Variables_Set(); integers.add(new Variable(1));
+        if (!Parma_Polyhedra_Library.is_mixed_integer_satisfiable(2, rows, integers)) return false;
+        integers.add(new Variable(0));
+        if (Parma_Polyhedra_Library.is_mixed_integer_satisfiable(2, rows, integers)) return false;
+        if (rows.size()!=2 || integers.size()!=2) return false;
+        if (!Parma_Polyhedra_Library.is_mixed_integer_satisfiable(2, new Constraint_System(), integers)) return false;
+        if (!Parma_Polyhedra_Library.is_mixed_integer_satisfiable(0, new Constraint_System(), new Variables_Set())) return false;
+        try {
+            Parma_Polyhedra_Library.is_mixed_integer_satisfiable(1, rows, integers);
+            return false;
+        } catch (Invalid_Argument_Exception expected) { }
+        try {
+            Parma_Polyhedra_Library.is_mixed_integer_satisfiable(-1, rows, integers);
+            return false;
+        } catch (Invalid_Argument_Exception expected) { }
+        return true;
+    }
+
     public static void main(String[] args) {
         Parma_Polyhedra_Library.initialize_library();
         boolean test_result_ok =

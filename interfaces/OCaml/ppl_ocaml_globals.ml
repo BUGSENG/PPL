@@ -433,3 +433,7 @@ external ppl_PIP_Tree_Node_true_child:
 external ppl_PIP_Tree_Node_false_child:
   pip_tree_node -> pip_tree_node
       = "ppl_PIP_Tree_Node_false_child"
+
+external ppl_is_mixed_integer_satisfiable:
+  int -> constraint_system -> int list -> bool
+  = "ppl_is_mixed_integer_satisfiable"

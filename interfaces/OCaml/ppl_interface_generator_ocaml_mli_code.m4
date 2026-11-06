@@ -592,3 +592,51 @@ val ppl_@CLASS@_wrap_assign: @!CLASS@
                              -> int -> int -> unit
 
 ')
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`dnl
+(** Adds the HH95 old-to-new hull-edge directions to the closed hull.
+    Empty is neutral and self-extrapolation preserves the set. No convergence
+    guarantee is made. Operands must be closed and dimension-compatible. *)
+val ppl_C_@CLASS@_HH95_extrapolation_assign: @!CLASS@ -> @!CLASS@ -> unit
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`dnl
+(** Retains the affine equalities of the closed hull and the hull facets
+    whose boundary meets the entry receiver. Empty is neutral and
+    self-extrapolation preserves the set. No convergence guarantee is made.
+    Operands must be closed and dimension-compatible. *)
+val ppl_C_@CLASS@_HPW01_extrapolation_assign: @!CLASS@ -> @!CLASS@ -> unit
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`dnl
+(** First tightens individual constraints for integer points and then
+    examines at most the given number of minimized inequality pairs for
+    Chvatal half-pair cuts. Preserves every integer point and introduces no
+    point outside the entry set. Zero budget still performs the initial
+    tightening. The budget bounds pair examination rather than normalization
+    time. Requires a closed operand. *)
+val ppl_C_@CLASS@_refine_with_chvatal_cuts: @!CLASS@ -> int -> unit
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`dnl
+(** Rate coordinates are zero-extended to the receiver dimension. *)
+val ppl_@CLASS@_time_elapse_assign_with_generators: @!CLASS@ -> generator_system -> unit
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`dnl
+val ppl_@CLASS@_contains_integer_point_in_dimensions: @!CLASS@ -> int list -> bool
+
+')

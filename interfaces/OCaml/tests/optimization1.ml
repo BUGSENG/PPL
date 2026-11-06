@@ -96,7 +96,23 @@ let test_invalid_arguments () =
   expect_invalid "out-of-range PIP parameter"
     (fun () -> ignore (ppl_new_PIP_Problem 1 [] [1]))
 
+let test_strict_mixed_feasibility () =
+  let rows = [Greater_Than(x,zero); Less_Than(x,one)] in
+  check_bool "strict selected integer coordinate" true
+    (ppl_is_mixed_integer_satisfiable 2 rows [1]);
+  check_bool "strict integer open interval" false
+    (ppl_is_mixed_integer_satisfiable 2 rows [0;1]);
+  check_bool "empty rows retain ambient dimension" true
+    (ppl_is_mixed_integer_satisfiable 2 [] [0;1]);
+  check_bool "zero-dimensional universe" true
+    (ppl_is_mixed_integer_satisfiable 0 [] []);
+  expect_invalid "out-of-space integer coordinate"
+    (fun () -> ignore(ppl_is_mixed_integer_satisfiable 1 rows [1]));
+  expect_invalid "negative ambient dimension"
+    (fun () -> ignore(ppl_is_mixed_integer_satisfiable (-1) [] []))
+
 let () =
+  test_strict_mixed_feasibility ();
   test_mip_booleans ();
   test_pip_booleans ();
   test_pip_constructors ();

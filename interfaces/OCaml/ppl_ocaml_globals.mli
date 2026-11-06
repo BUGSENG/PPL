@@ -371,3 +371,8 @@ val ppl_PIP_Tree_Node_true_child:
 
 val ppl_PIP_Tree_Node_false_child:
   pip_tree_node -> pip_tree_node
+
+(** Exact strict mixed-integer feasibility in an explicit ambient space.
+    Inputs are preserved; out-of-space rows and integer indices are errors. *)
+val ppl_is_mixed_integer_satisfiable:
+  int -> constraint_system -> int list -> bool

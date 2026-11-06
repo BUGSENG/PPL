@@ -145,7 +145,8 @@ m4_divert`'dnl
 
 check_all :-
   (noisy(_) -> true; make_quiet),
-  ppl_initialize, `'dnl
+  ppl_initialize,
+  ppl_check_strict_mixed_integer_feasibility, `'dnl
 m4_patsubst(m4_gen_code, COMMA, `,')
   ppl_finalize.
 m4_popdef(`m4_one_class_code')`'dnl
