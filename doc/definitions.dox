@@ -1745,15 +1745,14 @@ This operator also requires as a precondition that \f$\cP \sseq \cQ\f$
 and it is guaranteed to provide a result which is at least as precise as
 the H79-widening.
 
-Both widening operators can be applied to NNC polyhedra.
-The user is warned that, in such a case, the results may not closely
-match the geometric intuition which is at the base of the
-specification of the two widenings. The reason is that, in the current
-implementation, the widenings are not directly applied to the NNC
-polyhedra, but rather to their internal representations.
-Implementation work is in progress and future versions of the library
-may provide an even better integration of the two widenings with the
-domain of NNC polyhedra.
+Both widening operators also support NNC polyhedra, using internal epsilon
+representations to handle excluded boundary points. Containment of the NNC
+pointsets need not imply containment of particular epsilon representations.
+The implementation reconciles these representations before H79 constraint
+selection, including the H79 last resort of BHRZ03. This preparation preserves
+the previous polyhedron's represented set; normalization may update its
+internal caches. Section \ref NNC_Widening_Certificates explains the scope of
+the certificate-compatibility argument and the required normalization.
 
 \note
 As is the case for the other operators on polyhedra, the
@@ -1772,9 +1771,13 @@ Note that, in the above context, a call such as
 <CODE>p.H79_widening_assign(q)</CODE> is likely to result in undefined
 behavior, since the precondition \f$\cQ \sseq \cP\f$ will be missed
 (unless it happens that \f$\cP = \cQ\f$).
-The same observation holds for all flavors of widenings and extrapolation
-operators that are implemented in the library and for all the language
-interfaces.
+This operand order and containment precondition apply to H79 and BHRZ03
+widenings and their limited and bounded extrapolations, including through
+the language interfaces. Other extrapolations have their own contracts.
+In particular, \ref HPW01_Extrapolation "HPW01 extrapolation" and
+\ref HH95_Extrapolation "HH95 edge extrapolation" accept dimension-compatible
+closed polyhedra without requiring either operand to contain the other.
+They form the operands' closed hull as part of the computation.
 
 
 \subsubsection NNC_Widening_Certificates NNC polyhedra and widening certificates
