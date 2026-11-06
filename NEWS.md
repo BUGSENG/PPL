@@ -123,7 +123,7 @@ improvements.
   boundaries. An empty selection tests nonemptiness; selecting every
   coordinate gives the existing all-coordinate integer-point query.
 
-### Mixed-integer constraints and exact feasibility
+### Mixed-integer constraints, exact feasibility and optimization
 
 - `MIP_Problem` accepts strict inequalities in construction and insertion
   when every coordinate with a nonzero coefficient is declared integer.
@@ -140,10 +140,27 @@ improvements.
   boundaries. Integer-supported strict rows are closed exactly; other
   strict rows share one additional continuous slack coordinate whose
   positive exact optimum decides feasibility, without a floating-point
-  epsilon. This is a feasibility query, rather than optimization of an
-  arbitrary objective over an open region. Invalid selected indexes raise
-  `std::invalid_argument`; exceeding MIP dimension capacity, including a
-  needed slack coordinate, raises `std::length_error`.
+  epsilon. Invalid selected indexes raise `std::invalid_argument`;
+  exceeding MIP dimension capacity, including a needed slack coordinate,
+  raises `std::length_error`.
+
+- The overload
+  `is_mixed_integer_satisfiable(const Constraint_System&, const Variables_Set&, Generator&)`
+  also returns a feasible `POINT` satisfying the original strict boundaries
+  and designated integrality restrictions. A false result preserves the
+  supplied witness, and both input descriptors are preserved.
+
+- The C++ free function `optimize_mixed_integer()` optimizes an affine
+  objective over systems with strict inequalities and selected integer
+  coordinates, including strict rows involving continuous coordinates.
+  `Mixed_Integer_Optimization_Status` distinguishes `INFEASIBLE`, `UNBOUNDED`,
+  `ATTAINED` and `UNATTAINED`. A finite result supplies the exact rational
+  bound and either an optimizing `POINT` or a limiting `CLOSURE_POINT` in
+  the closure of a nonempty feasible fiber at its returned integer
+  coordinates. Infeasible and unbounded results preserve all output
+  arguments. The operation uses exact arithmetic without a floating-point
+  epsilon. See the user manual for auxiliary-dimension capacity,
+  coefficient-range and exceptional-completion conditions.
 
 ### Compatibility and migration from PPL 1.2
 

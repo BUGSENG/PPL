@@ -56,12 +56,12 @@ The PPL supports:
 - Finite powersets and products of numerical abstractions.
 
 - Linear and mixed-integer linear optimization using exact arithmetic,
-  including strict inequalities whose nonzero coefficients refer only to
-  declared integer variables.
+  including strict inequalities involving continuous variables and exact
+  attained or unattained finite bounds.
 
 - Exact feasibility checking for systems with strict inequalities and a
-  selected subset of integer variables; the remaining variables range over
-  the reals.
+  selected subset of integer variables, with optional feasible-point
+  witnesses; the remaining variables range over the reals.
 
 - Polyhedral integer-point queries on selected coordinates, respecting
   excluded boundaries of NNC polyhedra.

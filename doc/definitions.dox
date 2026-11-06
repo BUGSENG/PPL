@@ -495,8 +495,21 @@ continuous slack coordinate \f$s\f$, replaces each row by
 The system is feasible exactly when the resulting mixed-integer problem has
 a positive exact maximum for \f$s\f$. An infeasible transformed system or a
 zero maximum gives false. No floating-point epsilon is used. This function
-tests feasibility; it does not optimize an arbitrary user objective over an
-open region.
+tests feasibility. The overload with an output generator also returns a
+feasible point:
+
+\code
+bool is_mixed_integer_satisfiable(const Constraint_System& cs,
+                                 const Variables_Set& integer_dimensions,
+                                 Generator& witness);
+\endcode
+
+A true result assigns a \c POINT of the original ambient dimension that
+satisfies every original constraint and selected integrality restriction.
+The witness owns its representation independently of the local solver.
+A false result preserves the supplied witness. Both input descriptors are
+preserved. The same mathematical interpretation and dimension-capacity
+conditions apply to both overloads.
 
 A selected index outside the constraint system's ambient dimension raises
 \c std::invalid_argument. The ordinary \c MIP_Problem dimension limit
@@ -505,6 +518,74 @@ one additional coordinate, and insufficient capacity raises
 \c std::length_error. Integer-supported strict rows do not require this
 extra coordinate. The documented initialization, synchronization, arithmetic
 and resource conditions of \c MIP_Problem also apply.
+
+\subsection Exact_Strict_Mixed_Integer_Optimization Exact Optimization with Strict Inequalities
+
+The C++ free function
+\link Parma_Polyhedra_Library::optimize_mixed_integer \c optimize_mixed_integer \endlink
+optimizes an affine objective over the original mixed-integer feasible set,
+including strict inequalities involving continuous coordinates:
+
+\code
+enum class Mixed_Integer_Optimization_Status {
+  INFEASIBLE, UNBOUNDED, ATTAINED, UNATTAINED
+};
+
+Mixed_Integer_Optimization_Status
+optimize_mixed_integer(const Constraint_System& cs,
+                       const Variables_Set& integer_dimensions,
+                       const Linear_Expression& objective,
+                       Optimization_Mode mode,
+                       Coefficient& numerator, Coefficient& denominator,
+                       Generator& extremum);
+\endcode
+
+The selected coordinates are integer and the others are real. The mode is
+\c MINIMIZATION or \c MAXIMIZATION, and the two scalar output objects must
+be distinct. The input constraint system, integer selection and objective
+are preserved. The returned status has one of four meanings:
+
+<UL>
+<LI>\c INFEASIBLE: the original system has no feasible point.</LI>
+<LI>\c UNBOUNDED: the original system is feasible and its objective is
+unbounded in the requested direction.</LI>
+<LI>\c ATTAINED: the finite optimum is attained at a feasible point.</LI>
+<LI>\c UNATTAINED: the finite supremum or infimum is not attained.</LI>
+</UL>
+
+Both finite results assign the exact bound as \c numerator/denominator,
+with positive denominator, and an extremum generator of the original
+ambient dimension. An attained result supplies a \c POINT satisfying the
+original constraints and integer restrictions at that value. An unattained
+result supplies a \c CLOSURE_POINT at the bound, satisfying the weakened
+constraints and belonging to the closure of a nonempty original feasible
+fiber at the returned integer coordinates. Infeasible and unbounded results
+preserve all three output arguments.
+
+For example, with no integer coordinates, maximizing \f$x\f$ over
+\f$0<x<1\f$ returns \c UNATTAINED with bound 1 and a closure point at
+\f$x=1\f$. Maximizing over \f$0<x\le1\f$ instead returns \c ATTAINED
+with bound 1 and a point at \f$x=1\f$. A constant objective is attained
+exactly when the original feasible set is nonempty.
+
+The construction uses exact arithmetic without a floating-point epsilon.
+For a nonconstant objective with strict rows involving continuous
+coordinates, its general encoding copies the continuous coordinates while
+sharing the integer coordinates. If there are \f$n\f$ original coordinates
+and \f$r\f$ continuous coordinates, this path requires MIP capacity for
+\f$n+r\f$ coordinates. Constant objectives use the feasibility-witness
+query and its capacity conditions. Systems with no continuously supported
+strict rows use the ordinary MIP model and exact integer-strict normalization.
+
+An integer index or objective dimension outside the system's ambient
+dimension raises \c std::invalid_argument. Insufficient capacity for required
+auxiliary coordinates raises \c std::length_error. With bounded signed
+coefficients, a required strict-margin denominator beyond the configured
+range raises \c std::overflow_error. The common initialization,
+synchronization, configured-arithmetic and resource conditions apply to all
+intermediate computations and output assignments. If an exception occurs
+during solving, copying or output assignment, the common exception guarantees
+apply.
 
 \subsection Selected_Coordinate_Integer_Point_Queries Integer-Point Queries on Selected Coordinates
 
