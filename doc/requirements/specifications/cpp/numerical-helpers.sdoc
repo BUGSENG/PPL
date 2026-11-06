@@ -736,6 +736,25 @@ When the corresponding builtin is unavailable or explicitly disabled, the
 checked-arithmetic layer shall retain its existing wider-carrier and range
 guard algorithms, without runtime dispatch to an alternative implementation.
 <<<
+INTERFACE: >>>
+Internal source header: ``Integer_Overflow.hh``; namespace
+``Parma_Polyhedra_Library::Checked::Integer_Overflow``.
+
+.. code-block:: cpp
+
+   template <typename T>
+   constexpr bool add(T x, T y, T& out) noexcept;
+   template <typename T>
+   constexpr bool sub(T x, T y, T& out) noexcept;
+   template <typename T>
+   constexpr bool mul(T x, T y, T& out) noexcept;
+   template <typename T>
+   constexpr bool portable_add(T x, T y, T& out) noexcept;
+   template <typename T>
+   constexpr bool portable_sub(T x, T y, T& out) noexcept;
+   template <typename T>
+   constexpr bool portable_mul(T x, T y, T& out) noexcept;
+<<<
 RATIONALE: >>>
 Separate machine-range detection from checked-number policy semantics.
 Select the builtin path only for signed, checked, finite-only policies with
@@ -745,7 +764,7 @@ Retain established checked arithmetic on i686: new kernels changed PIE
 code placement enough to regress unchanged operations. Compiler availability
 remains independent of target selection for checked arithmetic.
 <<<
-VERIFICATION: >>>
+VERIFICATION_CRITERIA: >>>
 Compare raw results against an independent mathematical integer oracle for
 all byte pairs, wider boundary pairs and deterministic wider random pairs.
 Check the result even on overflow, input/output aliases and constant
