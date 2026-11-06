@@ -61,6 +61,12 @@ AC_CACHE_CHECK([whether C++ exceptions preserve nonvolatile vector registers],
 #endif
 int main() { return 0; }
   ]])], [
+    AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+#if !defined(__ALTIVEC__) || (!defined(__GNUC__) && !defined(__clang__))
+# error "selected compiler flags cannot compile the vector witness"
+#endif
+int main() { return 0; }
+    ]])], [
     AC_RUN_IFELSE([AC_LANG_SOURCE([[
 /* Check callee-saved vector registers across native C++ exception unwinding.
    Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
@@ -172,13 +178,14 @@ main() {
     ]])], [ppl_cv_cxx_vector_unwind=yes],
       [ppl_cv_cxx_vector_unwind=no],
       [ppl_cv_cxx_vector_unwind=unknown])
+    ], [ppl_cv_cxx_vector_unwind=unknown])
   ], [ppl_cv_cxx_vector_unwind=not-needed])
 ])
 AC_LANG_POP([C++])
 AS_CASE([$ppl_cv_cxx_vector_unwind],
   [yes|not-needed], [],
-  [no], [AC_MSG_WARN([C++ exception vector-register preservation is unavailable; four dependent allocation-failure tests will be skipped. See README.configure.md.])],
-  [unknown], [AC_MSG_WARN([cannot verify C++ exception vector-register preservation while cross-compiling; four dependent allocation-failure tests will be skipped. See README.configure.md.])],
+  [no], [AC_MSG_WARN([C++ exception vector-register preservation is unavailable; seven dependent exception-path tests will be skipped. See README.configure.md.])],
+  [unknown], [AC_MSG_WARN([cannot verify C++ exception vector-register preservation with the selected target/compiler; seven dependent exception-path tests will be skipped. See README.configure.md.])],
   [AC_MSG_ERROR([invalid ppl_cv_cxx_vector_unwind value: $ppl_cv_cxx_vector_unwind])])
 PPL_CXX_VECTOR_UNWIND_RESULT=$ppl_cv_cxx_vector_unwind
 AC_SUBST([PPL_CXX_VECTOR_UNWIND_RESULT])

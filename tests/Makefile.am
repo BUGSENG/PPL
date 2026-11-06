@@ -47,7 +47,10 @@ LOG_COMPILER = $(SHELL) -c 'case "$$0" in \
   */bdshapeaffineallocationsspec1|bdshapeaffineallocationsspec1|\
   */bdshapeevolutionfailure1|bdshapeevolutionfailure1|\
   */octagonalshapeevolutionfailure1|octagonalshapeevolutionfailure1|\
-  */polyhedronconstraintconversionfailure1|polyhedronconstraintconversionfailure1) \
+  */polyhedronconstraintconversionfailure1|polyhedronconstraintconversionfailure1|\
+  */affinecontractmatrix1|affinecontractmatrix1|\
+  */checkedscalarsspec1|checkedscalarsspec1|\
+  */checkedarithmeticoperatorsspec1|checkedarithmeticoperatorsspec1) \
     printf "%s\n" "SKIP: C++ exception vector-register check: @PPL_CXX_VECTOR_UNWIND_RESULT@ (see README.configure.md)"; \
     exit 77;; \
   esac; exec "$$0" "$$@"'

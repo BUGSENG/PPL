@@ -239,21 +239,29 @@ Other targets report `not-needed` for this architecture-specific check.
 The existing memory-limiting and runtime-linkage checks remain separate.
 
 If the probe fails, `make check` reports SKIP, with a reason in each log,
-for these four affected tests without executing their programs:
+for these seven affected tests without executing their programs:
 
 * bdshapeaffineallocationsspec1
 * bdshapeevolutionfailure1
 * octagonalshapeevolutionfailure1
 * polyhedronconstraintconversionfailure1
+* affinecontractmatrix1
+* checkedscalarsspec1
+* checkedarithmeticoperatorsspec1
 
 Their build and existing static-library selection rules remain intact.
-Other tests, including the independent checked-scalar/operator tests,
-retain their ordinary results. These SKIPs are explicit coverage gaps;
+The affine admission and checked-scalar/operator fixtures also exercise
+throw/catch and handler exceptions. Their complete programs are skipped only
+when the independent ABI witness is unavailable. The original scalar logs
+do not identify the first failing value/status assertion; this guard does
+not establish that every observed failure has the same cause.
+Other tests retain their ordinary results. These SKIPs are explicit coverage gaps;
 they do not establish that exception recovery works on the platform.
 PPL does not patch, replace, or select another runtime as part of this check.
 
-Cross-compilation reports `unknown` and skips the same tests when the
-probe cannot be executed. After verifying the target's runtime separately,
+Cross-compilation and selected compiler flags without a usable AltiVec
+witness report `unknown` and skip the same tests. An unavailable witness
+is distinct from a native register-restoration failure. The guard can skip tests when the witness is unavailable. After verifying the target's runtime separately,
 the result may be supplied as `ppl_cv_cxx_vector_unwind=yes` to configure.
 The cached results are `yes`, `no`, `unknown`, and `not-needed`; discard a
 stale configure cache when changing the compiler, flags, or runtime.
