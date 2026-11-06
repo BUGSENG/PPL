@@ -217,3 +217,4 @@ compositeconversions_SOURCES = compositeconversions.c
 
 TESTS += newoperations
 newoperations_SOURCES = newoperations.c
+nodist_EXTRA_newoperations_SOURCES = dummy.cc
