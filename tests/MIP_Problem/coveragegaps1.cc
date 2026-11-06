@@ -382,6 +382,56 @@ production_suffix_uses_scalar_dense_and_sparse_suffixes()
          suffix_case(70, 1) && suffix_case(70, 3);
 }
 
+/*! @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
+bool
+large_exact_pricing_preserves_rectangle_extrema()
+{
+#ifdef PPL_GMP_INTEGERS
+  const Variable x(0), y(1), u(2), v(3);
+  const mpz_class H = (mpz_class(1) << 1100) + 3,
+                  K = (mpz_class(1) << 1200) + 1;
+  // The equalities give 0 <= u <= 1/(K*H), 0 <= v <= 1. For positive
+  // a and b, the exact maximum of a*u + b*v is a/(K*H) + b.
+  for (int pattern = 0; pattern < 5; ++pattern) {
+    MIP_Problem p(4);
+    p.set_control_parameter(MIP_Problem::PRICING_STEEPEST_EDGE_EXACT);
+    p.add_constraint(x >= 0);
+    p.add_constraint(y >= 0);
+    p.add_constraint(u >= 0);
+    p.add_constraint(v >= 0);
+    p.add_constraint(H * x + (K * H) * u == 1);
+    p.add_constraint(H * y + v == 1);
+    p.set_objective_function(x + y);
+    if (p.solve() != OPTIMIZED_MIP_PROBLEM || !p.OK())
+      return false;
+    mpz_class a = pattern == 1   ? mpz_class(2 * K)
+                  : pattern == 3 ? mpz_class(K + 1)
+                  : pattern == 4 ? mpz_class(K - 1)
+                                 : K;
+    mpz_class b = pattern == 2 ? 2 : 1;
+    p.set_objective_function(a * u + b * v);
+    if (p.solve() != OPTIMIZED_MIP_PROBLEM || !p.OK())
+      return false;
+    Coefficient n, d;
+    p.optimal_value(n, d);
+    mpq_class expected(a, K * H);
+    expected.canonicalize();
+    expected += b;
+    if (n * expected.get_den() != d * expected.get_num())
+      return false;
+    auto& q = p.optimizing_point();
+    if (H * q.coefficient(x) + (K * H) * q.coefficient(u) != q.divisor() ||
+        H * q.coefficient(y) + q.coefficient(v) != q.divisor())
+      return false;
+  }
+
+#else
+  nout << "SKIP: large-coefficient pricing fixture requires GMP coefficients\n";
+#endif
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -393,4 +443,5 @@ DO_TEST(small_stalled_model_keeps_exact_optima);
 DO_TEST_COEFFICIENT_PROFILE(floating_pricing_crosses_stall_limit_and_resumes_improvement, 16);
 DO_TEST(four_selected_integral_coordinates_leave_continuous_half);
 DO_TEST(production_suffix_uses_scalar_dense_and_sparse_suffixes);
+DO_TEST(large_exact_pricing_preserves_rectangle_extrema);
 END_MAIN
