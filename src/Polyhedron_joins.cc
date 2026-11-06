@@ -184,6 +184,44 @@ public:
   }
 };
 
+/*! Extracts distinct normalized homogeneous directions from candidate rows.
+    @satisfies PPL-SPEC-001676
+*/
+Polyhedron_Join_Rows
+polyhedron_join_directions(const Polyhedron_Join_Rows& xs,
+                           const Polyhedron_Join_Rows& ys) {
+  Polyhedron_Join_Rows directions;
+  for (const Polyhedron_Join_Rows* rows : {&xs, &ys}) {
+    for (const PPL::Constraint& c : *rows) {
+      PPL::Linear_Expression e(c.expression());
+      e.set_inhomogeneous_term(0);
+      directions.insert(e >= 0);
+    }
+  }
+  return directions;
+}
+
+/*! Orders finite rational bounds with positive denominators.
+    Equal denominators and unequal numerator signs avoid unnecessary products.
+    @satisfies PPL-SPEC-001678
+*/
+int
+polyhedron_join_compare_bounds(const Polyhedron_Join_Bound& x,
+                               const Polyhedron_Join_Bound& y) {
+  PPL_ASSERT(x.finite && y.finite);
+  if (x.denominator == y.denominator) {
+    return (x.numerator > y.numerator) - (x.numerator < y.numerator);
+  }
+  const int x_sign = (x.numerator > 0) - (x.numerator < 0);
+  const int y_sign = (y.numerator > 0) - (y.numerator < 0);
+  if (x_sign != y_sign) {
+    return x_sign - y_sign;
+  }
+  const PPL::Coefficient left = x.numerator * y.denominator;
+  const PPL::Coefficient right = y.numerator * x.denominator;
+  return (left > right) - (left < right);
+}
+
 } // namespace
 
 /*! Chooses support evaluation without building a large generator system.
@@ -240,6 +278,60 @@ PPL::Polyhedron::envelope_assign(const Polyhedron& y) {
     }
   }
   Polyhedron result(topology(), kept, Recycle_Input());
+  m_swap(result);
+  PPL_ASSERT_HEAVY(OK());
+}
+
+void
+PPL::Polyhedron::weak_join_assign(const Polyhedron& y) {
+  if (topology() != y.topology()) {
+    throw_topology_incompatible("weak_join_assign(y)", "y", y);
+  }
+  if (space_dim != y.space_dim) {
+    throw_dimension_incompatible("weak_join_assign(y)", "y", y);
+  }
+  if (this == &y || y.marked_empty()) {
+    return;
+  }
+  if (marked_empty()) {
+    Polyhedron result(y);
+    m_swap(result);
+    return;
+  }
+  const Polyhedron_Join_Rows xs = polyhedron_join_inequalities(constraints());
+  Polyhedron_Join_Support a(*this, use_generator_support_for_join(xs.size()));
+  if (a.empty()) {
+    Polyhedron result(y);
+    m_swap(result);
+    return;
+  }
+  const Polyhedron_Join_Rows ys = polyhedron_join_inequalities(y.constraints());
+  Polyhedron_Join_Support b(y, y.use_generator_support_for_join(ys.size()));
+  if (b.empty()) {
+    return;
+  }
+  Constraint_System bounds;
+  bounds.set_space_dimension(space_dim);
+  for (const Constraint& c : polyhedron_join_directions(xs, ys)) {
+    const Linear_Expression e(c.expression());
+    const Polyhedron_Join_Bound x_bound = a.minimum(e);
+    const Polyhedron_Join_Bound y_bound = b.minimum(e);
+    if (!x_bound.finite || !y_bound.finite) {
+      continue;
+    }
+    const int comparison = polyhedron_join_compare_bounds(x_bound, y_bound);
+    const Polyhedron_Join_Bound& bound
+      = comparison <= 0 ? x_bound : y_bound;
+    const bool included = (comparison <= 0 && a.attained(e, x_bound))
+      || (comparison >= 0 && b.attained(e, y_bound));
+    if (included) {
+      bounds.insert(bound.denominator * e >= bound.numerator);
+    }
+    else {
+      bounds.insert(bound.denominator * e > bound.numerator);
+    }
+  }
+  Polyhedron result(topology(), bounds, Recycle_Input());
   m_swap(result);
   PPL_ASSERT_HEAVY(OK());
 }

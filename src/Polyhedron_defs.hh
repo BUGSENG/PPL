@@ -1295,6 +1295,19 @@ public:
   */
   void envelope_assign(const Polyhedron& y);
 
+  /*! \brief Computes tight enclosing bounds in the entry constraint directions.
+
+    Equalities contribute both directions. Unbounded directions are omitted;
+    NNC bounds are strict exactly when the union infimum is unattained.
+    Candidate descriptions are not forcibly minimized. Empty is neutral.
+
+    \exception std::invalid_argument
+    The operands are dimension-incompatible or topology-incompatible.
+    @satisfies PPL-SPEC-001677
+  */
+  void weak_join_assign(const Polyhedron& y);
+
+
 
   /*! \brief
     Assigns to \p *this

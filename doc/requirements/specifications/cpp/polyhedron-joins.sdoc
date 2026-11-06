@@ -103,6 +103,9 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000455
+  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001674
@@ -169,6 +172,9 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000311
   ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000455
+  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001675
@@ -205,4 +211,140 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000455
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001676
+TITLE: Homogeneous directions for weak polyhedral join
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Given candidate rows captured from two nonempty operands after tautology removal and equality splitting, ``polyhedron_join_directions`` shall return one normalized non-strict zero-constant row for every distinct positive-scaling class of their homogeneous parts. Orientations shall be preserved. Inputs shall be preserved. Each input row shall have a nonzero homogeneous part under these preconditions.
+<<<
+INTERFACE: >>>
+Translation unit: ``src/Polyhedron_joins.cc``; anonymous namespace.
+
+.. code-block:: cpp
+
+   Polyhedron_Join_Rows polyhedron_join_directions(
+       const Polyhedron_Join_Rows& xs, const Polyhedron_Join_Rows& ys);
+<<<
+RATIONALE: >>>
+A non-tautological constant row is inconsistent, so it cannot occur in a nonempty operand. A second zero-vector scan is unnecessary under the stated preconditions. Zeroing constants and using normalized inequality ordering identifies equal directions without identifying opposite orientations.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check positive scalings, opposite orientations from equalities, repeated directions with different constants and independence of input rows. Check their effects on literal weak joins with and without an additional redundant direction.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_joins.cc``;
+``tests/Polyhedron/polyhedralweakjoin1.cc``; ``tests/Polyhedron/joinfailure1.cc``; ``tests/Polyhedron/joinsupport1_impl.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000455
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001677
+TITLE: Weak join with exact directional bounds and NNC attainment
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``weak_join_assign(y)`` shall capture the constraint descriptions of the entry receiver :math:`P` and source :math:`Q` through ``constraints()`` without an additional minimization request. Split equalities into both opposite inequalities, and let :math:`D` contain their distinct nonzero homogeneous directions. For nonempty operands, for each :math:`a\in D` bounded below on both sets, let :math:`m_a=\min(\inf_{p\in P}a\cdot p,\inf_{q\in Q}a\cdot q)`. The completed receiver shall denote the intersection of :math:`a\cdot x\ge m_a`, omitting unbounded directions. In NNC topology the inequality shall be strict exactly when no point of either operand attains :math:`m_a`.
+
+Candidates shall be captured before support queries can normalize their caches. Precision may depend on redundant directions and materialized descriptions; no minimal output description is required. The result shall contain the polyhedral hull and be contained in the envelope for the same entry descriptions. Empty shall be neutral, self-aliasing shall preserve the value, and a distinct source shall preserve its represented value. Ambient dimension and topology shall be preserved. Incompatible dimensions or topologies shall raise ``std::invalid_argument`` before querying or normalizing either operand.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure conditions of [LINK: PPL-SPEC-001316] shall apply, including intermediate calculations. Logical cache normalization may change materialized descriptions while preserving represented values. Resource and arithmetic exceptions shall obey that common contract.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. The member is inherited by ``C_Polyhedron`` and ``NNC_Polyhedron``.
+
+.. code-block:: cpp
+
+   void Polyhedron::weak_join_assign(const Polyhedron& y);
+<<<
+RATIONALE: >>>
+Each directional bound is the strongest half-space of that orientation containing both operands. Its infimum value and attainment determine whether the limiting boundary is included. Every retained envelope inequality is implied by the corresponding tight bound, proving the ordering between hull, weak join and envelope. The conference definition specifies this construction for closed polyhedra; the journal reference supplies NNC membership semantics for the stated attainment extension.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check literal scalar endpoint combinations, rational bounds and independently derived multidimensional examples with distinct directions. Exercise both bound orderings, equal and unequal denominators, sign changes, ties with one or both minima attained, unbounded directions, incompatible operands, aliasing, unknown empty sets, pending/cache histories, reload, source-value preservation and assessed allocation failures. Compare independent generator support oracles with the LP path.
+<<<
+BIBLIOGRAPHY: >>>
+SankaranarayananCSM06 | Section 3, Definition 5 (weak join and equality splitting).
+BagnaraHZ10CGTA | Sections 2.1–2.3 (NNC semantics).
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_joins.cc``;
+``tests/Polyhedron/polyhedralweakjoin1.cc``; ``tests/Polyhedron/joinfailure1.cc``; ``tests/Polyhedron/joinsupport1_impl.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000455
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001678
+TITLE: Comparison of finite rational support bounds
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For finite bounds with positive denominators, ``polyhedron_join_compare_bounds`` shall return a negative, zero or positive integer exactly when the first quotient is smaller than, equal to or greater than the second. Equal denominators shall compare numerators without products; unequal numerator signs shall compare signs without products. Otherwise cross-products shall be compared under the selected coefficient profile's intermediate-range conditions. Inputs shall be preserved.
+<<<
+INTERFACE: >>>
+Translation unit: ``src/Polyhedron_joins.cc``; anonymous namespace.
+
+.. code-block:: cpp
+
+   int polyhedron_join_compare_bounds(const Polyhedron_Join_Bound& x,
+                                     const Polyhedron_Join_Bound& y);
+<<<
+RATIONALE: >>>
+Common integral bounds and equal-denominator rational endpoints need no cross-products. Sign differences also determine order directly. Avoiding those products removes allocations for large GMP values and avoids unnecessary bounded-integer overflow.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare with independent arbitrary-precision rational ordering over equal and unequal positive denominators and every numerator-sign pairing. Include zero, equal quotients and bounded-coefficient endpoint cases where the avoided products would overflow.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_joins.cc``;
+``tests/Polyhedron/polyhedralweakjoin1.cc``; ``tests/Polyhedron/joinfailure1.cc``; ``tests/Polyhedron/joinsupport1_impl.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000455
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
   ROLE: Specifies

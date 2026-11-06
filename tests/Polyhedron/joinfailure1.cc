@@ -57,7 +57,12 @@ template<class Action> bool allocation_failures(Action action) {
     @verifies PPL-SPEC-001674
 */
 bool envelope_allocation_failures() {return allocation_failures(Envelope{});}
+/*! @verifies PPL-SPEC-001677
+    @verifies PPL-SPEC-001674
+*/
+bool weak_join_allocation_failures() {return allocation_failures(Weak_Join{});}
 }
 BEGIN_MAIN
 DO_TEST(envelope_allocation_failures);
+DO_TEST(weak_join_allocation_failures);
 END_MAIN

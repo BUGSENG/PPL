@@ -101,4 +101,41 @@ template<class P> void check_envelope(const P& x, const P& y, const P& literal) 
     [](P a, P b) { return reference_envelope(a, b); });
 }
 } // namespace joins_test
+namespace joins_test {
+struct Weak_Join {
+  template<class P> void operator()(P& x,const P& y) const { x.weak_join_assign(y); }
+};
+inline mpz_class integer(const Coefficient& c) {
+  mpz_class result;assign_r(result,c,ROUND_NOT_NEEDED);return result;
+}
+struct Constraint_Less {
+  bool operator()(const Constraint& a,const Constraint& b)const{return compare(a,b)<0;}
+};
+template<class P>P reference_weak_join(P x,P y) {
+  const auto xs=rows(x.constraints()),ys=rows(y.constraints());
+  if(x.is_empty())return y;if(y.is_empty())return x;
+  std::set<Constraint,Constraint_Less> directions;
+  for(const auto* rs:{&xs,&ys})for(const auto& c:*rs) {
+    Linear_Expression e(c.expression());e.set_inhomogeneous_term(0);
+    if(!e.all_homogeneous_terms_are_zero())directions.insert(e>=0);
+  }
+  Constraint_System kept;kept.set_space_dimension(x.space_dimension());
+  for(const Constraint& c:directions) {
+    const Linear_Expression e(c.expression());Coefficient xn,xd,yn,yd;bool xi,yi;
+    if(!x.minimize(e,xn,xd,xi)||!y.minimize(e,yn,yd,yi))continue;
+    mpq_class xv(integer(xn),integer(xd)),yv(integer(yn),integer(yd));xv.canonicalize();yv.canonicalize();
+    const bool take_x=xv<=yv;const Coefficient& n=take_x?xn:yn;const Coefficient& d=take_x?xd:yd;
+    const bool included=(xv<=yv&&xi)||(yv<=xv&&yi);
+    kept.insert(included?Constraint(d*e>=n):Constraint(d*e>n));
+  }
+  return P(kept,Recycle_Input());
+}
+template<class P>void check_weak(const P& x,const P& y,const P& expected) {
+  check_operation(x,y,expected,Weak_Join{},[](P a,P b){return reference_weak_join(a,b);});
+  P weak(x),env(x),source(y);weak.weak_join_assign(source);
+  source=P(y);env.envelope_assign(source);
+  require(env.contains(weak),"weak join refines the same-description envelope");
+}
+} // namespace joins_test
+
 #endif

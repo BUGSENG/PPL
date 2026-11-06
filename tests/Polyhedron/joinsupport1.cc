@@ -23,8 +23,12 @@ site: http://bugseng.com/products/ppl/ . */
 bool join_candidates_preserve_rows();
 bool join_support_matches_literal_bounds();
 bool join_backend_thresholds();
+bool join_directions_are_distinct();
+bool join_bound_comparisons_match_rationals();
 BEGIN_MAIN
 DO_TEST(join_candidates_preserve_rows);
 DO_TEST(join_support_matches_literal_bounds);
 DO_TEST(join_backend_thresholds);
+DO_TEST(join_directions_are_distinct);
+DO_TEST(join_bound_comparisons_match_rationals);
 END_MAIN

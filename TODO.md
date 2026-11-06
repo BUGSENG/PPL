@@ -8,15 +8,6 @@ need an identified benefit and compatible contracts.
 ## Domains and interfaces
 
 - Add the domain of bounded integers.
-- Consider implementing weak join (constraint hull) for polyhedra: use the
-  constraint directions present in either operand and compute the tightest
-  bounds enclosing both operands. Specify the representation, equality and
-  NNC contracts, and compare LP-based and generator-based implementations
-  on application workloads. See `SankaranarayananCSM06`, Definition 5,
-  "Efficient Strongly Relational Polyhedral Analysis" (VMCAI 2006,
-  [paper](https://theory.stanford.edu/~sipma/papers/svmcai06.pdf)), and
-  `BecchiZ19`, Section 3.2, "Revisiting Polyhedral Analysis for Hybrid Systems"
-  (SAS 2019, [paper](https://www.cs.unipr.it/~zaffanella/Papers/PDF/SAS19.pdf)).
 - Complete general optimization over strict mixed-integer systems, with explicit
   attained/unattained bound and witness semantics. Closing the feasible set
   can introduce infeasible integer layers, so closure alone is

@@ -2633,3 +2633,6 @@ complete-tree cursor in PPL-SPEC-001629.
 | [PPL-SPEC-001673](cpp/polyhedron-joins.sdoc) | Captured inequality candidates |
 | [PPL-SPEC-001674](cpp/polyhedron-joins.sdoc) | Exact support queries and boundary attainment |
 | [PPL-SPEC-001675](cpp/polyhedron-joins.sdoc) | Support backend selection |
+| [PPL-SPEC-001676](cpp/polyhedron-joins.sdoc) | Homogeneous candidate directions |
+| [PPL-SPEC-001677](cpp/polyhedron-joins.sdoc) | Tight directional weak join and NNC attainment |
+| [PPL-SPEC-001678](cpp/polyhedron-joins.sdoc) | Rational support-bound comparison |

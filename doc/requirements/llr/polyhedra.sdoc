@@ -310,3 +310,33 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-HLR-000002
   ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000455
+TITLE: Tight enclosing bounds in selected polyhedral directions
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+The C++ polyhedral facility shall provide a weak join of dimension- and topology-compatible polyhedra using the distinct nonzero homogeneous directions of their entry constraint descriptions, with each equality contributing both directions. For each direction bounded below on both nonempty operands, the result shall use the infimum over their union; unbounded directions shall be omitted. An NNC result shall exclude a finite limiting boundary exactly when neither operand attains that union infimum. The result shall contain the polyhedral hull and shall be contained in the envelope for the same descriptions. Ambient dimension and topology shall be preserved; empty shall be neutral, self-application shall preserve the represented value, and incompatible operands shall be rejected before changing that value.
+
+No forced minimization of input descriptions shall be required; redundant directions may affect precision. Successful computed-result guarantees shall assume the interface contracts' initialization, lifetime, synchronization, arithmetic-profile and resource preconditions, including required intermediate calculations.
+<<<
+RATIONALE: >>>
+Tight support bounds in existing directions improve the enclosing approximation while avoiding construction of all hull directions. The journal reference supplies the boundary semantics; the cited conference definition supplies the specific weak-join construction and its equality convention. The NNC attainment rule follows from validity of the resulting half-spaces.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive literal directional bounds for boxes, points, rational endpoints, distinct directions, redundant rows, lower-dimensional and unbounded sets. Check both optimal-value orderings and ties, one or both operands attaining the union infimum, empty or zero-dimensional inputs, source preservation and compatibility rejection. Compare LP and generator results for the same captured descriptions and measure their delta costs.
+<<<
+BIBLIOGRAPHY: >>>
+SankaranarayananCSM06 | Section 3, Definition 5 (weak join and equality splitting).
+BagnaraHZ10CGTA | Sections 2.1–2.3 (NNC semantics).
+<<<
+COMMENT: >>>
+Software behavior is allocated to interface contracts and verified with independent half-space and geometric models, operation tests and analysis of boundary membership.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines
