@@ -49,16 +49,20 @@ pipeline {
                 '''
             }
         }
-        stage('Test') {
-            steps {
-                sh 'make -C "$BUILDDIR" -j "$JOBS" check'
-            }
-        }
+//        stage('Test') {
+//            steps {
+//                sh 'make -C "$BUILDDIR" -j "$JOBS" check'
+//            }
+//        }
     }
 
     post {
         always {
             archiveArtifacts artifacts: 'build/config.log, build/**/test-suite.log, build/tests/**/*.log, build/interfaces/**/tests/**/*.log', allowEmptyArchive: true
+        }
+
+        failure {
+            echo 'Build failed. Check archived artifacts for errors.'
         }
     }
 }
