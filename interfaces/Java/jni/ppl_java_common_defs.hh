@@ -380,6 +380,11 @@ struct Java_FMID_Cache {
   jfieldID PIP_Problem_Control_Parameter_Value_PIVOT_ROW_STRATEGY_FIRST_ID;
   jfieldID PIP_Problem_Control_Parameter_Value_PIVOT_ROW_STRATEGY_MAX_COLUMN_ID;
   jmethodID PIP_Problem_Control_Parameter_Value_ordinal_ID;
+  // PIP problem ownership and borrowed tree views.
+  jfieldID PIP_Problem_tree_token_ID;
+  jmethodID PIP_Problem_invalidate_tree_views_ID;
+  jfieldID PIP_Tree_Node_owner_ID;
+  jfieldID PIP_Tree_Node_owner_token_ID;
   // PIP_Problem_Status.
   jfieldID PIP_Problem_Status_UNFEASIBLE_PIP_PROBLEM_ID;
   jfieldID PIP_Problem_Status_OPTIMIZED_PIP_PROBLEM_ID;
