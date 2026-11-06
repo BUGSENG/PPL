@@ -130,3 +130,7 @@ TESTS += bulkconstraints1
 bulkconstraints1_SOURCES = bulkconstraints1.cc
 TESTS += bulkparser1
 bulkparser1_SOURCES = bulkparser1.cc
+
+# FIRST pivot sign-query scheduling and deferred-sign regressions.
+TESTS += firstnegative1
+firstnegative1_SOURCES = firstnegative1.cc

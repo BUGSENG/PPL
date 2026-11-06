@@ -3141,6 +3141,12 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           if (i == first_mixed) {
             first_mixed = not_a_dim;
           }
+          if (pip.control_parameters[PIP_Problem::PIVOT_ROW_STRATEGY]
+              == PIP_Problem::PIVOT_ROW_STRATEGY_FIRST) {
+            // Later rows cannot change the first eligible pivot row.
+            // Leave their signs conservative until the next iteration.
+            break;
+          }
         }
         else if (new_sign == MIXED) {
           if (first_mixed == not_a_dim) {
@@ -3209,6 +3215,12 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           }
           if (first_mixed == i) {
             first_mixed = not_a_dim;
+          }
+          if (pip.control_parameters[PIP_Problem::PIVOT_ROW_STRATEGY]
+              == PIP_Problem::PIVOT_ROW_STRATEGY_FIRST) {
+            // The nonpositive row has a positive pivot coefficient.
+            // Its zero face is handled by the existing pivot path.
+            break;
           }
         }
       }
