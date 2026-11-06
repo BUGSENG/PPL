@@ -138,7 +138,11 @@ public class PIP_Problem extends PPL_Object {
     //! \name Functions that Do Not Modify the PIP_Problem
     /*@{*/
 
-    //! Returns the maximum space dimension an PIP_Problem can handle.
+    /*! Returns the maximum space dimension admitted by this Java interface.
+        The result is the smaller of the native PIP_Problem limit and
+        <CODE>Long.MAX_VALUE</CODE>, and is always nonnegative. Availability
+        of memory and other resources still limits actual constructions.
+    */
     public native long max_space_dimension();
 
     //! Returns the space dimension of the PIP problem.
@@ -224,6 +228,10 @@ public class PIP_Problem extends PPL_Object {
 
       The new space dimensions will be those having the highest indexes
       in the new PIP problem; they are initially unconstrained.
+
+      \exception Length_Error_Exception
+      Thrown if the total would exceed <CODE>max_space_dimension()</CODE>.
+      This check precedes changes to the problem.
     */
     public native void add_space_dimensions_and_embed(long pip_vars,
                                                       long pip_params);

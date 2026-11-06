@@ -365,7 +365,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1DIMENSION@
   try {
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_ptr(env, j_this));
-    return this_ptr->@DIMENSION@();
+    return java_unsigned_value(this_ptr->@DIMENSION@());
   }
   CATCH_ALL;
   return 0;
@@ -1262,7 +1262,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1MEMBYTES@
   try {
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_ptr(env, j_this));
-    return this_ptr->@MEMBYTES@();
+    return java_unsigned_value(this_ptr->@MEMBYTES@());
   }
   CATCH_ALL;
   return 0;

@@ -857,7 +857,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_max_1space_1dimension
   try {
     MIP_Problem* mip
       = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
-    return mip->max_space_dimension();
+    return java_dimension_limit(mip->max_space_dimension());
   }
   CATCH_ALL;
   return 0;
@@ -869,7 +869,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_space_1dimension
   try {
     MIP_Problem* mip
       = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
-    return mip->space_dimension();
+    return java_unsigned_value(mip->space_dimension());
   }
   CATCH_ALL;
   return 0;
@@ -1002,6 +1002,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_add_1space_1dimensions_1and_1embed
     MIP_Problem* mip
       = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
     dimension_type ppl_dim = jtype_to_unsigned<dimension_type>(j_dim);
+    check_java_dimension_growth(mip->space_dimension(), ppl_dim,
+                                dimension_type{0}, mip->max_space_dimension());
     mip->add_space_dimensions_and_embed(ppl_dim);
   }
   CATCH_ALL;
@@ -1224,7 +1226,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_total_1memory_1in_1bytes
   try {
     MIP_Problem* mip
       = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
-    return mip->total_memory_in_bytes();
+    return java_unsigned_value(mip->total_memory_in_bytes());
   }
   CATCH_ALL;
   return 0;
@@ -1603,7 +1605,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_total_1memory_1in_1bytes
   try {
     PIP_Problem* pip
       = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
-    return pip->total_memory_in_bytes();
+    return java_unsigned_value(pip->total_memory_in_bytes());
   }
   CATCH_ALL;
   return 0;
@@ -1615,7 +1617,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_external_1memory_1in_1bytes
   try {
     PIP_Problem* pip
       = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
-    return pip->external_memory_in_bytes();
+    return java_unsigned_value(pip->external_memory_in_bytes());
   }
   CATCH_ALL;
   return 0;
@@ -1671,7 +1673,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_max_1space_1dimension
   try {
     PIP_Problem* pip
       = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
-    return pip->max_space_dimension();
+    return java_dimension_limit(pip->max_space_dimension());
   }
   CATCH_ALL;
   return 0;
@@ -1683,7 +1685,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_space_1dimension
   try {
     PIP_Problem* pip
       = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
-    return pip->space_dimension();
+    return java_unsigned_value(pip->space_dimension());
   }
   CATCH_ALL;
   return 0;
@@ -1732,10 +1734,21 @@ Java_parma_1polyhedra_1library_PIP_1Problem_number_1of_1parameter_1space_1dimens
   try {
     PIP_Problem* pip
       = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
-    return pip->parameter_space_dimensions().size();
+    return java_unsigned_value(pip->parameter_space_dimensions().size());
   }
   CATCH_ALL;
   return 0;
+}
+
+JNIEXPORT void JNICALL
+Java_parma_1polyhedra_1library_PIP_1Problem_clear
+(JNIEnv* env, jobject j_this_pip_problem) {
+  try {
+    PIP_Problem* pip
+      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
+    pip->clear();
+  }
+  CATCH_ALL;
 }
 
 JNIEXPORT void JNICALL
@@ -1746,6 +1759,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_add_1space_1dimensions_1and_1embed
       = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
     dimension_type ppl_dim_vars = jtype_to_unsigned<dimension_type>(j_dim_vars);
     dimension_type ppl_dim_pars = jtype_to_unsigned<dimension_type>(j_dim_pars);
+    check_java_dimension_growth(pip->space_dimension(), ppl_dim_vars,
+                                ppl_dim_pars, pip->max_space_dimension());
     pip->add_space_dimensions_and_embed(ppl_dim_vars, ppl_dim_pars);
   }
   CATCH_ALL;
@@ -2041,7 +2056,7 @@ Java_parma_1polyhedra_1library_PIP_1Tree_1Node_number_1of_1artificials
 (JNIEnv* env , jobject j_this) {
   try {
     PIP_Tree_Node* pip = reinterpret_cast<PIP_Tree_Node*>(get_ptr(env, j_this));
-    return pip->art_parameter_count();
+    return java_unsigned_value(pip->art_parameter_count());
   }
   CATCH_ALL;
   return 0;

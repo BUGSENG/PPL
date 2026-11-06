@@ -538,6 +538,16 @@ are rejected. The query preserves strict boundaries and inputs and returns
 feasibility, rather than optimizing a user objective. Native arithmetic,
 resource and timeout errors follow each language interface's usual conventions.
 
+In Java, `MIP_Problem.max_space_dimension()` and
+`PIP_Problem.max_space_dimension()` return the smaller of the native limit
+and `Long.MAX_VALUE`. These are nonnegative bounds in the Java dimension
+range; they do not promise that resources permit allocating that many
+coordinates. Dimension growth for these problems rejects totals beyond that
+bound before changing the problem, including the combined PIP variable and
+parameter increments. Negative dimension arguments remain invalid.
+Dimension-count and memory-size getters return exact nonnegative Java `long`
+values; a native result outside that range raises `Overflow_Error_Exception`.
+
 In the C, Prolog and OCaml interfaces, functions that compute all affine ranking
 functions require the `Polyhedron` instantiation for their output objects.
 They are generated only when both `Polyhedron` and the input domain are selected.

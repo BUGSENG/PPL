@@ -57,6 +57,12 @@ Variable_Output_thread_safe1.java
 
 if ENABLE_SHARED
 
+AM_CPPFLAGS = @JNIFLAGS@ -I$(srcdir)/../jni
+
+check_PROGRAMS = unsignedlimits1
+TESTS = unsignedlimits1
+unsignedlimits1_SOURCES = unsignedlimits1.cc
+
 check_JAVA = \
 ppl_java_generated_tests.java \
 Test_Executor.java \

@@ -462,6 +462,7 @@ installcheck-local:
 	    boxaffine boxaffine-manual boxqueries boxqueries-manual \
 	    boxconvergence boxconvergence-manual \
 	    boxnormalization boxnormalization-manual \
+	    boxstate \
 	    wrapping wrapping-manual boxconversions boxconversions-manual \
 	    boxdistances boxdistances-manual \
 	    bdshapevalues bdshapevalues-manual \
@@ -471,6 +472,9 @@ installcheck-local:
 	    bdshapeaffine bdshapeaffine-manual \
 	    bdshapeconvergence bdshapeconvergence-manual \
 	    bdshapeevolution bdshapeevolution-manual \
+	    octagonalshapecoordinates octagonalshapecoordinates-manual \
+	    octagonalshapeaffine octagonalshapeaffine-manual \
+	    octagonalshapeconvergence octagonalshapeconvergence-manual \
 	    octagonalshapeevolution octagonalshapeevolution-manual \
 	    octagonalshapedistance octagonalshapedistance-manual \
 	    octagonalshapetextmemory octagonalshapetextmemory-manual \
@@ -535,6 +539,7 @@ installcheck-local:
 	    boxnormalization) ppl_client_source=boxnormalizationpublic1.cc ;; \
 	    boxnormalization-manual) ppl_client_source=boxnormalizationpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    boxstate) ppl_client_source=boxstatepublic1.cc ;; \
 	    wrapping) ppl_client_source=wrappingpublic1.cc ;; \
 	    wrapping-manual) ppl_client_source=wrappingpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
@@ -564,6 +569,15 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    bdshapeevolution) ppl_client_source=bdshapeevolutionpublic1.cc ;; \
 	    bdshapeevolution-manual) ppl_client_source=bdshapeevolutionpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapecoordinates) ppl_client_source=octagonalshapecoordinatespublic1.cc ;; \
+	    octagonalshapecoordinates-manual) ppl_client_source=octagonalshapecoordinatespublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapeaffine) ppl_client_source=octagonalshapeaffinepublic1.cc ;; \
+	    octagonalshapeaffine-manual) ppl_client_source=octagonalshapeaffinepublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapeconvergence) ppl_client_source=octagonalshapeconvergencepublic1.cc ;; \
+	    octagonalshapeconvergence-manual) ppl_client_source=octagonalshapeconvergencepublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    octagonalshapeevolution) ppl_client_source=octagonalshapeevolutionpublic1.cc ;; \
 	    octagonalshapeevolution-manual) ppl_client_source=octagonalshapeevolutionpublic1.cc; \
@@ -650,7 +664,14 @@ CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
   watchdog-installed$(EXEEXT) watchdog-manual-installed$(EXEEXT) \
   linearform-installed$(EXEEXT) linearform-manual-installed$(EXEEXT) \
   box-installed$(EXEEXT) box-manual-installed$(EXEEXT) \
-  expression-installed$(EXEEXT) expression-manual-installed$(EXEEXT)
+  expression-installed$(EXEEXT) expression-manual-installed$(EXEEXT) \
+  boxstate-installed$(EXEEXT) \
+  octagonalshapecoordinates-installed$(EXEEXT) \
+  octagonalshapecoordinates-manual-installed$(EXEEXT) \
+  octagonalshapeaffine-installed$(EXEEXT) \
+  octagonalshapeaffine-manual-installed$(EXEEXT) \
+  octagonalshapeconvergence-installed$(EXEEXT) \
+  octagonalshapeconvergence-manual-installed$(EXEEXT)
 
 MOSTLYCLEANFILES = variable2.dat densematrix1.dat linearsystem1.dat
 

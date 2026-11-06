@@ -120,7 +120,11 @@ public class MIP_Problem extends PPL_Object {
     //! \name Functions that Do Not Modify the MIP_Problem
     /*@{*/
 
-    //! Returns the maximum space dimension an MIP_Problem can handle.
+    /*! Returns the maximum space dimension admitted by this Java interface.
+        The result is the smaller of the native MIP_Problem limit and
+        <CODE>Long.MAX_VALUE</CODE>, and is always nonnegative. Availability
+        of memory and other resources still limits actual constructions.
+    */
     public native long max_space_dimension();
 
     //! Returns the space dimension of the MIP problem.

@@ -91,6 +91,7 @@ endif !HOST_OS_MINGW
 endif !HOST_OS_DARWIN
 
 libppl_java_la_SOURCES = \
+ppl_java_limits.hh \
 ppl_java_common_defs.hh \
 ppl_java_common_inlines.hh \
 ppl_java_common.cc \
