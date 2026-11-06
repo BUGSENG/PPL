@@ -84,5 +84,11 @@ template<class P>void accepted_exact(P p,const Variables_Set& vars) {
   reference.remove_space_dimensions(vars);
   require(attempt(p,vars)&&p==reference&&p.OK(),"accepted exact projection");
 }
+inline Constraint_System equality_rows() {
+  Constraint_System cs;cs.set_space_dimension(5);
+  cs.insert(2*Variable(0)-Variable(1)+1==0);
+  cs.insert(3*Variable(0)+Variable(2)>0);
+  return cs;
+}
 }
 #endif

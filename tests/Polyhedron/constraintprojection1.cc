@@ -86,10 +86,29 @@ bool projection_preserves_cache_histories() {
   C_Polyhedron g(box_rows(5));(void)g.minimized_generators();g.add_generator(point(3*x));check_seed(g,Variables_Set(x));
   return true;
 }
+/*! @verifies PPL-SPEC-001356
+    @verifies PPL-SPEC-001679
+*/
+bool equality_projection_preserves_relations() {
+  const Variable x(0),y(1),z(2);
+  for(int a:{-6,-2,-1,1,2,6})for(int b:{-3,-1,1,3,9})for(unsigned kind=0;kind<3;++kind) {
+    Constraint_System cs;cs.set_space_dimension(5);cs.insert(a*z+y-1==0);
+    const Linear_Expression e=b*z+x;
+    cs.insert(kind==0?Constraint(e==0):kind==1?Constraint(e>=0):Constraint(e>0));
+    check_rows<NNC_Polyhedron>(cs,Variables_Set(z));
+    if(kind!=2)check_rows<C_Polyhedron>(cs,Variables_Set(z));
+  }
+  Constraint_System duplicates;duplicates.set_space_dimension(5);
+  duplicates.insert(x-y==0);duplicates.insert(x-y==0);duplicates.insert(x-y>=0);
+  check_rows<C_Polyhedron>(duplicates,Variables_Set(x));
+  duplicates.insert(x-y>0);check_rows<NNC_Polyhedron>(duplicates,Variables_Set(x));
+  return true;
+}
 }
 BEGIN_MAIN
 DO_TEST(one_sided_projection_matches_literals);
 DO_TEST(projection_keeps_constant_meanings);
 DO_TEST(projection_preserves_entry_checks);
 DO_TEST(projection_preserves_cache_histories);
+DO_TEST(equality_projection_preserves_relations);
 END_MAIN
