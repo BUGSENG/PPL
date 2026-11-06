@@ -127,7 +127,7 @@ TESTS = run_tests.stamp
 
 .PHONY: run_tests.stamp
 run_tests.stamp: run_tests
-	+$(AM_V_at)MAKE="$(MAKE)" $(srcdir)/run_tests
+	+$(AM_V_at)MAKE="$(MAKE)" PPL_BD_COMPILE_EVIDENCE="@PPL_BD_COMPILE_EVIDENCE@" $(srcdir)/run_tests
 	$(AM_V_at)echo "true" >run_tests.stamp
 	$(AM_V_at)chmod +x run_tests.stamp
 
@@ -336,3 +336,9 @@ EXTRA_DIST = dimensionlimits1.cc
 
 check_PROGRAMS += closedhistorycontexts1
 closedhistorycontexts1_SOURCES = closedhistorycontexts1.cc
+
+# Disabled by default. Keep only this translation unit's compiler artifacts.
+if BD_COMPILE_EVIDENCE
+frequency1_CXXFLAGS = $(AM_CXXFLAGS) -save-temps=obj
+CLEANFILES += frequency1.ii frequency1.s frequency1-frequency1.ii frequency1-frequency1.s
+endif

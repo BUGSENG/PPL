@@ -2067,6 +2067,7 @@ PPL_CHECK_CXX_VECTOR_UNWIND
 
 # Verify shared-library replacement allocation before selecting its fixtures.
 PPL_CHECK_CXX_NEW_INTERPOSITION
+PPL_CHECK_BD_COMPILE_EVIDENCE
 
 # ocamlmklib accepts ordinary library flags, not Libtool's .la inputs.
 OCAML_STUB_LIBS=

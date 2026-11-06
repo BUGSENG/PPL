@@ -141,3 +141,34 @@ AS_CASE([$ppl_cv_cxx_new_interposition],
 PPL_CXX_NEW_INTERPOSITION_RESULT=$ppl_cv_cxx_new_interposition
 AC_SUBST([PPL_CXX_NEW_INTERPOSITION_RESULT])
 ])
+
+
+dnl Opt-in diagnostic artifacts, never a replacement for an original failure.
+AC_DEFUN([PPL_CHECK_BD_COMPILE_EVIDENCE], [
+AC_ARG_ENABLE([portability-compile-evidence],
+  [AS_HELP_STRING([--enable-portability-compile-evidence],
+    [retain BD_Shape frequency1 compiler intermediates for diagnosis])],
+  [], [enable_portability_compile_evidence=no])
+AS_CASE([$enable_portability_compile_evidence], [yes|no], [],
+  [AC_MSG_ERROR([--enable-portability-compile-evidence accepts yes or no])])
+AS_IF([test "x$enable_portability_compile_evidence" = xyes], [
+  AC_MSG_CHECKING([whether C++ compilation can save preprocessed evidence])
+  ppl_evidence_save_CXXFLAGS=$CXXFLAGS
+  CXXFLAGS="-save-temps=obj $CXXFLAGS"
+  AC_LANG_PUSH([C++])
+  AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+#include <string>
+int main() { std::string value("abcd"); value.erase(1, 2); return value.size() != 2; }
+  ]])], [AS_IF([test -s conftest.ii], [ppl_evidence_works=yes], [ppl_evidence_works=no])],
+       [ppl_evidence_works=no])
+  AC_LANG_POP([C++])
+  CXXFLAGS=$ppl_evidence_save_CXXFLAGS
+  AC_MSG_RESULT([$ppl_evidence_works])
+  AS_IF([test "x$ppl_evidence_works" != xyes],
+    [AC_MSG_ERROR([the selected compiler cannot retain requested -save-temps=obj evidence])])
+])
+PPL_BD_COMPILE_EVIDENCE=$enable_portability_compile_evidence
+AC_SUBST([PPL_BD_COMPILE_EVIDENCE])
+AM_CONDITIONAL([BD_COMPILE_EVIDENCE],
+  [test "x$enable_portability_compile_evidence" = xyes])
+])

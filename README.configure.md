@@ -221,6 +221,25 @@ GMP with it, select that toolchain and GMP installation together:
   --with-gmp=/path/to/gmp
 ```
 
+Opt-in Portability Compiler Evidence
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+`--enable-portability-compile-evidence` adds `-save-temps=obj` only to the
+BD_Shape `frequency1` test translation unit, after configure verifies that
+the selected C++ compiler actually emits a nonempty preprocessed file.
+The option is disabled by default and does not change library compilation.
+
+When a BD_Shape profile fails, its driver retains any such preprocessed
+input and assembly under a unique `compile-evidence-PROFILE-PID` directory.
+The files use `.log` suffixes for ordinary evidence harvesting. Successful
+profiles clean their temporary intermediates. Failed profiles still return
+failure; no retry, SKIP or private success substitutes for the original result.
+
+These artifacts describe an instrumented compilation. They can help
+localize compiler/header/preprocessor faults but do not establish that a
+previous failure was a compiler bug. Enabling diagnostics requires a new,
+separately approved run; it never changes an already-running campaign.
+
 Shared C++ Allocation Interception
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
