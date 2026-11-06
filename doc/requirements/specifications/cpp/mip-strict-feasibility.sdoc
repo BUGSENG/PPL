@@ -1,0 +1,81 @@
+[DOCUMENT]
+TITLE: C++ Exact strict mixed-integer feasibility
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001669
+TITLE: Exact strict mixed-integer feasibility
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``is_mixed_integer_satisfiable(cs, integer_dimensions)`` shall return true
+exactly when :math:`\{x\in\mathbb R^n\mid cs(x),\ x_i\in\mathbb Z
+\text{ for selected }i\}` is nonempty, where :math:`n` is the system's ambient
+dimension. Other coordinates shall remain real, and every strict boundary shall
+retain its membership meaning. The inputs shall be preserved.
+
+A selected index outside that dimension shall raise ``std::invalid_argument``.
+The ordinary MIP dimension limit shall apply. If a strict row depends on a
+continuous coordinate, one additional continuous coordinate shall be required;
+insufficient dimension capacity shall raise ``std::length_error``.
+Integer-supported strict rows shall use exact closed normalization without
+requiring that extra coordinate. Empty selections, empty systems, zero
+dimensions and constant rows shall retain their mathematical meanings.
+
+For remaining strict rows :math:`a_i x+b_i>0`, feasibility shall be decided by
+a shared continuous slack :math:`s`, with :math:`a_i x+b_i\ge s`,
+:math:`0\le s\le1`, and exact maximization of :math:`s`. Integer indices shall
+remain unchanged and shall exclude :math:`s`. Infeasibility or optimum zero
+shall yield false; a positive exact optimum shall yield true. This interface
+shall not optimize an arbitrary user objective over an open feasible set.
+
+The initialization, lifetime, synchronization, arithmetic-profile and failure
+conditions of [LINK: PPL-SPEC-001466] shall apply, including intermediate
+calculations. No general rollback after resource or arithmetic exceptions is
+required beyond those common conditions and the explicit guarantees above.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   bool is_mixed_integer_satisfiable(const Constraint_System& cs,
+                                    const Variables_Set& integer_dimensions);
+<<<
+RATIONALE: >>>
+Any strict witness has a positive minimum slack across the finitely many
+strict rows; taking its minimum with one gives a feasible positive :math:`s`.
+Conversely, a positive slack witness satisfies every original strict row.
+The slack objective is bounded by one. Closing integer-supported rows first
+avoids unnecessary auxiliary dimensions and optimization. The comparisons use
+exact rational values, not a chosen floating-point epsilon.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check independent always-slack and literal finite-coordinate witnesses, closed and open unit intervals, incompatible integer declarations, mixed slices with only closure-feasible integer layers, rational positive slacks, false/tautological constants, input preservation. Review dimension-capacity rejection through the checked dimension-growth operation.
+<<<
+SOURCE: >>>
+``src/MIP_Problem_defs.hh``; ``src/MIP_Problem.cc``;
+``tests/MIP_Problem/strictfeasibility1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000452
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

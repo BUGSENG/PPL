@@ -3641,3 +3641,55 @@ PPL::IO_Operators::operator<<(std::ostream& s, const MIP_Problem& mip) {
   s << "\nInteger variables: " << mip.integer_space_dimensions();
   return s;
 }
+
+/*! @satisfies PPL-SPEC-001669 */
+bool
+PPL::is_mixed_integer_satisfiable(const Constraint_System& cs,
+                                 const Variables_Set& integer_dimensions) {
+  const dimension_type n = cs.space_dimension();
+  if (integer_dimensions.space_dimension() > n) {
+    throw std::invalid_argument("is_mixed_integer_satisfiable: "
+                                "integer coordinate exceeds the ambient dimension.");
+  }
+  MIP_Problem model(n);
+  model.add_to_integer_space_dimensions(integer_dimensions);
+  if (!cs.has_strict_inequalities()) {
+    model.add_constraints(cs);
+    return model.is_satisfiable();
+  }
+  bool uses_slack = false;
+  for (const Constraint& c : cs) {
+    if (!c.is_strict_inequality()) {
+      model.add_constraint(c);
+    }
+    else if (mip_strict_support_is_integral(c, integer_dimensions)) {
+      model.add_constraint(mip_closed_integral_strict(c));
+    }
+    else {
+      if (!uses_slack) {
+        // Dimension growth performs the capacity check before changing state.
+        model.add_space_dimensions_and_embed(1);
+        uses_slack = true;
+      }
+      Linear_Expression row(c.expression());
+      row.set_space_dimension(n + 1);
+      row.set_coefficient(Variable(n), -1);
+      model.add_constraint(row >= 0);
+    }
+  }
+  if (!uses_slack) {
+    return model.is_satisfiable();
+  }
+  const Variable slack(n);
+  model.add_constraint(slack >= 0);
+  model.add_constraint(slack <= 1);
+  model.set_objective_function(slack);
+  model.set_optimization_mode(MAXIMIZATION);
+  if (model.solve() == UNFEASIBLE_MIP_PROBLEM) {
+    return false;
+  }
+  PPL_DIRTY_TEMP_COEFFICIENT(numerator);
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  model.optimal_value(numerator, denominator);
+  return numerator > 0;
+}

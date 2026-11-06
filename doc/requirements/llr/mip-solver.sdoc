@@ -147,3 +147,24 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-HLR-000005
   ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000452
+TITLE: Strict mixed-integer feasibility
+STATUS: DRAFT
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide a C++ exact feasibility query for finite systems of linear equalities and weak or strict inequalities with a selected subset of integer coordinates. Under the input, dimension and arithmetic preconditions, true shall mean that at least one point satisfies every row and integer restriction; false shall mean none exists. No positive fixed numerical tolerance shall replace strict satisfaction.
+<<<
+RATIONALE: >>>
+A closed relaxation can admit points or integer layers excluded by strict boundaries. A continuous slack variable tests simultaneous positive slack without changing the integer subset.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare strict intervals, empty integer intervals, mixed-coordinate slices and excluded integer layers with independent reasoning and slack optimization. Exercise source preservation, constants, unsupported index sets and auxiliary dimension limits.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000005
+  ROLE: Refines

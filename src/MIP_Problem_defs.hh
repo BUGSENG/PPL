@@ -1249,6 +1249,24 @@ private:
 };
 
 
+namespace Parma_Polyhedra_Library {
+
+/*! Tests exact feasibility with selected integer coordinates and strict rows.
+    Strict rows over integral support are closed exactly. Other strict rows
+    share a continuous slack variable whose positive optimum decides feasibility.
+    The input system and integer-index set are preserved.
+
+    \exception std::invalid_argument
+    An integer index is outside the constraint system's ambient dimension.
+    \exception std::length_error
+    The MIP dimension limit is exceeded, including a needed slack coordinate.
+    @satisfies PPL-SPEC-001669
+*/
+bool is_mixed_integer_satisfiable(const Constraint_System& cs,
+                                 const Variables_Set& integer_dimensions);
+
+} // namespace Parma_Polyhedra_Library
+
 #include "MIP_Problem_inlines.hh"
 #include "MIP_Problem_templates.hh"
 

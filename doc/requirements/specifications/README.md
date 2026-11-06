@@ -2618,3 +2618,5 @@ complete-tree cursor in PPL-SPEC-001629.
 
 | [PPL-SPEC-001668](cpp/mip-strict-admission.sdoc) | Integer-supported strict MIP admission |
 | [PPL-SPEC-001671](cpp/mip-strict-kernels.sdoc) | Strict-row support and admission kernels |
+
+| [PPL-SPEC-001669](cpp/mip-strict-feasibility.sdoc) | Exact strict mixed-integer feasibility |

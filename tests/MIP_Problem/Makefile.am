@@ -131,3 +131,6 @@ coveragegaps1_SOURCES = coveragegaps1.cc
 
 TESTS += integralstrict1
 integralstrict1_SOURCES = integralstrict1.cc
+
+TESTS += strictfeasibility1
+strictfeasibility1_SOURCES = strictfeasibility1.cc
