@@ -674,115 +674,81 @@ of the operation's contracts.
 ### GCC Coverage
 
 GCC's `gcov` instrumentation and `lcov` provide an alternative workflow.
-Use a separate build directory and configure, for example, with:
+Use a separate build directory, select GCC C and C++ compilers, and configure,
+for example, with:
 
 ```sh
-/path/to/ppl/configure --enable-coverage --disable-optimization \
-    --enable-assertions --enable-more-assertions
+CC=/path/to/gcc CXX=/path/to/g++ \
+  /path/to/ppl/configure --enable-coverage --disable-optimization \
+    --enable-check=thorough --enable-assertions --enable-more-assertions
 ```
 
-This is a different configuration from LLVM MC/DC coverage; the two
-instrumentation options cannot be combined. The commands below collect and
-present the GCC data.
+Add the usual dependency and interface options for the configuration being
+assessed. This is a different configuration from LLVM MC/DC coverage; the two
+instrumentation options cannot be combined. Use a `gcov` version matching the
+selected GCC, and select it with `lcov`'s `--gcov-tool` option when needed.
 
-Running the tests (with `make check`) produces many .gcno and .gcda
-files in src/.libs and in the test directories.  These are data
-files for the `gcov` program. All the coverage data produced can be
-automatically collected by `lcov` using the following command:
+Build and run the configured test suite with `make` and `make check`. From the
+top-level build directory, collect the generated `.gcno` and `.gcda` data and
+produce HTML reports:
 
-```
-$ lcov --directory . --capture --output-file ppl-lcov.info
-```
-
-To generate HTML pages with the graphical view of the captured data,
-use the `genhtml` command:
-
-```
-$ genhtml ppl-lcov.info --output-directory ppl-lcov-html
+```sh
+lcov --directory . --capture --output-file ppl-lcov.info
+genhtml ppl-lcov.info --output-directory ppl-lcov-html
 ```
 
-Coverage info can now be seen by pointing your favorite browser to
-file ppl-lcov-html/index.html. The annotated sources will look like
-the following (plus color information), where the value on the left
-hand side of the colon is the number of executions of the corresponding
-line of code (see also below on the use of coverage counters):
+Open `ppl-lcov-html/index.html` to inspect the annotated sources. Retain the
+source revision, compiler and reporting-tool versions, build configuration,
+selected test suite and raw coverage data with the report. Repeated test runs
+add to the counters; capture the data and regenerate the report after running
+more tests. For a fresh measurement in the same instrumented build, reset the
+counters before running the tests:
 
- 1636 :   PPL\_DIRTY\_TEMP(N, sum);
- 9828 :   for (dimension\_type k = num\_dimensions + 1; k-- \> 0; ) {
- 6556 :     const DB\_Row\<N\>& x\_dbm\_k = x.dbm[k];
-39648 :     for (dimension\_type i = num\_dimensions + 1; i-- \> 0; ) {
-26536 :       DB\_Row\<N\>& x\_dbm\_i = x.dbm[i];
-26536 :       const N& x\_dbm\_i\_k = x\_dbm\_i[k];
-26536 :       if (!is\_plus\_infinity(x\_dbm\_i\_k))
-55128 :         for (dimension\_type j = num\_dimensions + 1; j-- \> 0; ) {
-36904 :           const N& x\_dbm\_k\_j = x\_dbm\_k[j];
-36904 :           if (!is\_plus\_infinity(x\_dbm\_k\_j)) {
-      :             // Rounding upward for correctness.
-12136 :             add\_assign\_r(sum, x\_dbm\_i\_k, x\_dbm\_k\_j, ROUND\_UP);
-12136 :             min\_assign(x\_dbm\_i[j], sum);
-      :           }
-      :         }
-      :     }
-      :   }
-
-Note that the collection of coverage information is incremental:
-running again any tests will add to coverage counters (in order
-to see the changes, coverage data has to be re-captured using the
-`lcov` command and HTML pages re-generated using the `genhtml` command).
-Coverage counters can be reset to zero by issuing the command:
-
-```
-$ lcov --directory . --zerocounters
+```sh
+lcov --directory . --zerocounters
 ```
 
-As said above, `lcov` is just a wrapper on top of `gcov`. The direct
-use of `gcov` produces plain-text based coverage information.
-For example:
+The matching `gcov` can also read the coverage-note files directly to produce
+plain-text `.gcov` reports. Their paths and names depend on the compiler and
+build layout. Include branch probabilities with:
 
-```
-$ cd src
-$ gcov -o .libs Grid_public.cc
-```
-
-will produce a file called Grid\_public.cc.gcov containing the
-coverage information for Grid\_public.cc.  In a similar way
-
-```
-$ cd tests/Grid
-$ gcov *.cc
+```sh
+gcov --branch-probabilities /path/to/object.gcno
 ```
 
-will produce a file call tests/Grid/ppl.hh.gcov containing coverage
-information for the header files.
+The first fields in each annotated source line are its execution count and
+source line number. `#####` marks an executable line that was not
+executed; `-` marks a line without an execution count.
 
-Below is a section from a .gcov file.  The first column is the
-number of times the line was run, the second is the line number of the
-line in the source file.  Line 1006 has been run 48245 times.  Lines
-1007, 1002 and 1013 have yet to be run.  It would be very difficult
-to run line 1007, since this requires a Linear\_System that does not
-satisfy the invariants for its class and the PPL does everything it
-can to make that impossible without fiddling with memory using raw
-memory pointers.  Similarly for line 1013.  However, the fact that
-line 1012 has never been run is suspicious and may indicate an area
-that needs testing.
+For illustration, calling `is_nonnegative(0)` and `is_nonnegative(1)` gives this
+excerpt from a report produced with GCC 16, without optimization:
 
-     -: 1001:bool
- 48245: 1002:PPL::Generator\_System::OK() const {
-     -: 1003:  // A Generator\_System must be a valid Linear\_System; do not check for
-     -: 1004:  // strong normalization, since this will be done when
-     -: 1005:  // checking each individual generator.
- 48245: 1006:  if (!Linear\_System::OK(false))
- #####: 1007:    return false;
-     -: 1008:
-     -: 1009:  // Checking each generator in the system.
- 48245: 1010:  const Generator\_System& x = \*this;
- 96490: 1011:  for (dimension\_type i = num\_rows(); i-- \> 0; )
- #####: 1012:    if (!x[i].OK())
- #####: 1013:      return false;
-     -: 1014:
-     -: 1015:  // All checks passed.
- 48245: 1016:  return true;
-     -: 1017:}
+```text
+        2:    1:bool is_nonnegative(int value) {
+        2:    2:  if (value < 0)
+branch  0 taken 0% (fallthrough)
+branch  1 taken 100%
+    #####:    3:    return false;
+        2:    4:  return true;
+        -:    5:}
+```
+
+Line 2 was executed twice, but its negative-input branch was never taken and
+line 3 was not executed. A negative argument and a check of the returned result
+would exercise that behavior. Inspect branch outcomes and MC/DC independence
+pairs as well as line counts when reviewing the corresponding reports; line
+execution alone does not establish those forms of coverage.
+
+For the PPL, investigate each cold counter against the measured configuration,
+callers, entry invariants and documented contract. Distinguish missing tests of
+reachable supported behavior from disabled configurations, helpers without
+callers and consistency-rejection diagnostics. A documented consistency checker
+can have direct unit tests of rejection while its components remain valid;
+this does not establish that ordinary domain operations can produce the
+rejected state. Keep these categories and their explanations alongside the raw
+counters. Do not manufacture invalid domains to execute numerical operations.
+See [tests/README.md](tests/README.md) and the coverage guidance in
+[README.configure.md](README.configure.md#11-measuring-mcdc-and-branch-coverage).
 
 ---
 

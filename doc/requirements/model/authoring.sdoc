@@ -298,7 +298,16 @@ encode every compiler, operating system or optimization flag preemptively.
 [TEXT]
 TITLE: Bibliography and journal preference
 STATEMENT: >>>
-Use the existing authoritative BibTeX entries in doc/ppl.bib.
+Use the existing authoritative BibTeX entries in ``doc/ppl.bib``, relative
+to the PPL source root. Website bibliography downloads and rendered entries
+are generated from this file; make corrections in the source bibliography.
+The separate ``doc/ppl_citations.bib`` records known publications citing the
+PPL and the research underpinning it.
+
+Consult papers linked from the published bibliography at
+https://support.bugseng.com/ppl/documentation/bibliography/.
+Local copies may also be available in the companion ``w3ppl`` repository under
+``public/documentation/``, relative to its root.
 Do not infer a paper's identity from its filename alone.
 
 BIBLIOGRAPHY is a String field. Each nonblank line contains an exact BibTeX
