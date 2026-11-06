@@ -1390,8 +1390,10 @@ pricing_leading(const mpz_class& value, mpz_class& scratch) {
   return r;
 }
 
-// Outward rounding encloses a squared product divided by 2^scale.  On
-// overflow, leave the sum unchanged and retain exact evaluation instead.
+/*! Adds an outward enclosure of a squared product divided by 2^scale.
+    On overflow, leave the sum unchanged and retain exact evaluation.
+    @satisfies PPL-SPEC-001480
+*/
 bool
 pricing_add_square(Pricing_Bounds& result, const Pricing_Leading& a,
                    const Pricing_Leading& b, mp_bitcnt_t scale) {
@@ -1422,7 +1424,12 @@ pricing_add_square(Pricing_Bounds& result, const Pricing_Leading& a,
       hi = (hi >> n) + ((hi & ((std::uint64_t{1} << n) - 1)) != 0);
     }
   }
+#if defined(PPL_TEST_PRICING_ACCUMULATOR_LIMIT)
+  constexpr std::uint64_t limit = PPL_TEST_PRICING_ACCUMULATOR_LIMIT;
+  if (hi > limit || result.upper > limit - hi) {
+#else
   if (result.upper > std::numeric_limits<std::uint64_t>::max() - hi) {
+#endif
     return false;
   }
   result.lower += lo;

@@ -147,3 +147,6 @@ borrowediterator1_SOURCES = borrowediterator1.cc
 
 TESTS += exactpricingkeys1
 exactpricingkeys1_SOURCES = exactpricingkeys1.cc
+
+TESTS += pricingoverflow1
+pricingoverflow1_SOURCES = pricingoverflow1.cc pricingoverflow1_impl.cc
