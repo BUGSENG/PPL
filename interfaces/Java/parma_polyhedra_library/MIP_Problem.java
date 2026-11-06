@@ -49,6 +49,12 @@ package parma_polyhedra_library;
   variants of a given MIP_Problem: currently, incremental resolution
   supports the addition of space dimensions, the addition of constraints,
   the change of objective function and the change of optimization mode.
+
+  Explicit release and finalization clear the native handle and are idempotent.
+  Native access through a released handle, and copying a null or released
+  problem, raise Invalid_Argument_Exception. Argument conversion may invoke
+  Java callbacks;
+  native access checks the receiver after those callbacks return.
 */
 public class MIP_Problem extends PPL_Object {
 

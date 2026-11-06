@@ -2291,6 +2291,7 @@ mip_eval :-
 %%%%%%%%%%%%%%%%% PIP_Problem tests %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 pip_problem :-
+  domain_handle_lifetimes,
   pip_handle_lifetimes,
   pip_artificial_order,
   pip_from_cons,
@@ -2479,6 +2480,154 @@ pip_solution :-
   ppl_PIP_Tree_Node_OK(Node),
   !,
   ppl_delete_PIP_Problem(PIP).
+
+% PPL-LLR-000212: generated domain/iterator ownership and read-only views.
+domain_handle_lifetimes :-
+  catch((domain_view_classes,domain_partition_outputs), E,
+        throw(error(domain_handle_lifetime_failed,E))).
+domain_view_classes :-
+  domain_view_if_selected('Pointset_Powerset_C_Polyhedron','Polyhedron','C_Polyhedron'),
+  domain_view_if_selected('Pointset_Powerset_NNC_Polyhedron','Polyhedron','NNC_Polyhedron'),
+  domain_view_if_selected('Pointset_Powerset_Grid','Grid','Grid').
+domain_call(Class, Suffix, Args) :-
+  atom_concat(ppl_,Class,Prefix), atom_concat(Prefix,Suffix,Name),
+  Goal=..[Name|Args], call(Goal).
+domain_constructor(Class, Name) :-
+  atom_concat(ppl_new_,Class,Prefix),
+  atom_concat(Prefix,'_from_space_dimension',Name).
+domain_make(Class, Kind, Owner) :-
+  domain_constructor(Class,Name), Goal=..[Name,1,Kind,Owner], call(Goal).
+domain_view_if_selected(Class, Simple, Topology) :-
+  domain_constructor(Class,Name),
+  (current_predicate(Name/3) -> domain_view_cases(Class,Simple,Topology) ; true).
+domain_bad_iterator(Class, I) :-
+  pip_expect_invalid(domain_call(Class,'_increment_iterator',[I])),
+  pip_expect_invalid(domain_call(Class,'_iterator_equals_iterator',[I,I])),
+  pip_expect_invalid(domain_call(Class,'_get_disjunct',[I,_])).
+domain_bad_view(Class, Owner, View) :-
+  pip_expect_invalid(domain_call(Class,'_add_disjunct',[Owner,View])).
+domain_delete_iterators(_,[]).
+domain_delete_iterators(C,[I|Is]) :-
+  domain_delete_iterator(C,I),
+  domain_delete_iterators(C,Is).
+domain_delete_iterator(C,I) :-
+  atom_concat(ppl_delete_,C,P),atom_concat(P,'_iterator',Name),
+  G=..[Name,I],call(G).
+domain_delete(C,O) :- atom_concat(ppl_delete_,C,Name),G=..[Name,O],call(G).
+
+domain_view_cases(C, Simple, Topology) :-
+  domain_make(C,universe,P), domain_make(C,universe,Q),
+  domain_call(C,'_begin_iterator',[P,I]),
+  domain_call(C,'_end_iterator',[P,End]),
+  domain_call(C,'_begin_iterator',[Q,Foreign]),
+  atom_concat(ppl_new_,C,CopyPrefix),
+  atom_concat(CopyPrefix,'_iterator_from_iterator',CopyName),
+  CopyGoal=..[CopyName,I,Copy],call(CopyGoal),
+  pip_expect_invalid(domain_call(C,'_decrement_iterator',[I])),
+  pip_expect_invalid(domain_call(C,'_increment_iterator',[End])),
+  pip_expect_invalid(domain_call(C,'_get_disjunct',[End,_])),
+  pip_expect_invalid(domain_call(C,'_iterator_equals_iterator',[I,Foreign])),
+  pip_expect_invalid(domain_call(C,'_drop_disjunct',[P,Foreign])),
+  pip_expect_invalid(domain_call(C,'_drop_disjuncts',[P,End,I])),
+  pip_expect_invalid(domain_call(C,'_drop_disjunct',[P,End])),
+  domain_call(C,'_get_disjunct',[I,V]),
+  domain_call(C,'_get_disjunct',[I,Again]),V==Again,
+  domain_readonly_if_selected(C,Simple,Topology,P,V),
+  domain_call(C,'_space_dimension',[P,1]),domain_call(C,'_size',[P,1]),
+  domain_call(C,'_OK',[P]),
+  domain_call(C,'_iterator_equals_iterator',[I,Copy]),
+  % Aliased input must be read before invalidating the receiver's generation.
+  domain_call(C,'_add_disjunct',[P,V]),domain_call(C,'_size',[P,2]),
+  domain_bad_iterator(C,I),domain_bad_iterator(C,End),domain_bad_iterator(C,Copy),
+  domain_bad_view(C,Q,V),domain_delete_iterators(C,[I,End,Copy]),
+  domain_call(C,'_begin_iterator',[P,BeforeQuery]),
+  domain_call(C,'_is_universe',[P]),
+  domain_call(C,'_size',[P,1]),
+  domain_bad_iterator(C,BeforeQuery),domain_delete_iterator(C,BeforeQuery),
+  % Both sides of a swap invalidate, including mathematical no-ops.
+  domain_call(C,'_begin_iterator',[P,PI]),
+  domain_call(C,'_swap',[P,Q]),
+  domain_bad_iterator(C,PI),domain_bad_iterator(C,Foreign),
+  domain_delete_iterators(C,[PI,Foreign]),
+  domain_call(C,'_begin_iterator',[Q,QI]),
+  domain_call(C,'_get_disjunct',[QI,QV]),
+  domain_call(C,'_add_disjunct',[P,QV]),
+  domain_call(C,'_begin_iterator',[P,Drop]),
+  DuplicateGoal=..[CopyName,Drop,Dup],call(DuplicateGoal),
+  domain_call(C,'_get_disjunct',[Drop,Removed]),
+  domain_call(C,'_drop_disjunct',[P,Drop]),
+  domain_call(C,'_size',[P,1]),
+  domain_call(C,'_begin_iterator',[P,Fresh]),
+  domain_call(C,'_iterator_equals_iterator',[Drop,Fresh]),
+  domain_bad_iterator(C,Dup),domain_bad_view(C,Q,Removed),
+  domain_delete_iterators(C,[Dup,Fresh]),
+  domain_call(C,'_drop_disjuncts',[P,Drop,Drop]),
+  domain_bad_iterator(C,Drop),domain_delete_iterator(C,Drop),
+  domain_call(C,'_begin_iterator',[P,Retained]),
+  domain_call(C,'_get_disjunct',[Retained,Borrowed]),
+  domain_delete(C,P),
+  domain_bad_iterator(C,Retained),domain_bad_view(C,Q,Borrowed),
+  domain_delete_iterator(C,Retained),
+  pip_expect_invalid(domain_delete_iterator(C,Retained)),
+  pip_expect_invalid(domain_call(C,'_space_dimension',[P,_])),
+  domain_delete_iterator(C,QI),domain_delete(C,Q),
+  domain_failed_outputs(C,3),
+  domain_make(C,universe,Old),domain_call(C,'_begin_iterator',[Old,OldI]),
+  domain_call(C,'_get_disjunct',[OldI,OldV]),
+  ppl_finalize,ppl_initialize,
+  domain_make(C,universe,New),Old\==New,
+  domain_bad_iterator(C,OldI),domain_bad_view(C,New,OldV),
+  pip_expect_invalid(domain_delete_iterator(C,OldI)),
+  domain_delete(C,New).
+
+domain_readonly_if_selected(C,Simple,Topology,P,V) :-
+  domain_constructor(Topology,Name),
+  (current_predicate(Name/3) ->
+    pip_expect_invalid(domain_call(Simple,'_add_space_dimensions_and_embed',[V,1])),
+    pip_expect_invalid(domain_delete(Simple,V)),
+    atom_concat(ppl_new_,Topology,Prefix),
+    atom_concat(Prefix,'_from_',CopyBase),atom_concat(CopyBase,Topology,CopyName),
+    G=..[CopyName,V,Owned],call(G),
+    pip_expect_invalid(domain_call(Simple,'_swap',[V,Owned])),
+    domain_call(Simple,'_add_space_dimensions_and_embed',[Owned,1]),
+    domain_call(Simple,'_space_dimension',[Owned,2]),
+    domain_call(Simple,'_space_dimension',[V,1]),domain_call(C,'_OK',[P]),
+    domain_delete(Simple,Owned)
+  ; true).
+domain_failed_outputs(_,0) :- !.
+domain_failed_outputs(C,N) :-
+  domain_make(C,universe,P),
+  domain_constructor(C,Name),G=..[Name,1,universe,P],\+call(G),
+  domain_call(C,'_space_dimension',[P,1]),
+  domain_call(C,'_begin_iterator',[P,I]),
+  \+domain_call(C,'_begin_iterator',[P,not_an_iterator]),
+  \+domain_call(C,'_get_disjunct',[I,not_a_view]),
+  domain_delete_iterator(C,I),domain_delete(C,P),
+  Next is N-1,domain_failed_outputs(C,Next).
+
+% Multi-result constructors must release both outputs if either unification fails.
+domain_partition_outputs :-
+  domain_partition_if_selected('Polyhedron','_linear_partition',4,
+    'C_Polyhedron','Polyhedron','Pointset_Powerset_NNC_Polyhedron'),
+  domain_partition_if_selected('Polyhedron','_linear_partition',4,
+    'NNC_Polyhedron','Polyhedron','Pointset_Powerset_NNC_Polyhedron'),
+  domain_partition_if_selected('Grid','_approximate_partition',5,
+    'Grid','Grid','Pointset_Powerset_Grid').
+domain_partition_if_selected(Class, Suffix, Arity, Topology, Simple, Powerset) :-
+  atom_concat(ppl_,Class,Prefix),atom_concat(Prefix,Suffix,Name),
+  (current_predicate(Name/Arity) ->
+    domain_make(Topology,universe,P),domain_make(Topology,universe,Q),
+    domain_partition_call(Name,Arity,P,Q,R,S),
+    domain_call(Simple,'_space_dimension',[R,1]),
+    domain_call(Powerset,'_space_dimension',[S,1]),
+    \+domain_partition_call(Name,Arity,P,Q,not_a_domain,_),
+    \+domain_partition_call(Name,Arity,P,Q,_,not_a_domain),
+    domain_call(Simple,'_space_dimension',[R,1]),
+    domain_delete(Simple,R),domain_delete(Powerset,S),
+    domain_delete(Simple,P),domain_delete(Simple,Q)
+  ; true).
+domain_partition_call(Name,4,P,Q,R,S) :- G=..[Name,P,Q,R,S],call(G).
+domain_partition_call(Name,5,P,Q,R,S) :- G=..[Name,P,Q,_,R,S],call(G).
 
 % PPL-LLR-000212: PIP handles are checked independently of allocation tracking.
 pip_handle_lifetimes :-

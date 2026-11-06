@@ -27,6 +27,13 @@ site: http://bugseng.com/products/ppl/ . */
 #include "interfaced_polyhedra.hh"
 #include "ppl_prolog_sysdep.hh"
 #include "interfaced_boxes.hh"
+#include "ppl_prolog_domain_handles.hh"
+#include <initializer_list>
+#include <cstring>
+#include <type_traits>
+#if defined(PPL_THREAD_SAFE) && PPL_THREAD_SAFE
+#include <mutex>
+#endif
 #include <set>
 #include <vector>
 #include <exception>
@@ -691,6 +698,121 @@ term_to_handle(Prolog_term_ref t, const char* where) {
       return static_cast<T*>(p);
   }
   throw ppl_handle_mismatch(t, where);
+}
+
+// The interface lock protects decoding through native use, including release.
+class Prolog_Interface_Lock {
+public:
+  explicit Prolog_Interface_Lock(bool require_initialized = true);
+private:
+#if defined(PPL_THREAD_SAFE) && PPL_THREAD_SAFE
+  std::unique_lock<std::mutex> lock_;
+#endif
+};
+extern Domain_Handle_Registry domain_registry;
+using Domain_Reference = Domain_Handle_Registry::Reference;
+Domain_Reference prolog_domain_reference(Prolog_term_ref, const char*);
+Domain_Handle_Registry::Id prolog_iterator_id(Prolog_term_ref, const char*);
+Prolog_term_ref prolog_domain_term(Domain_Reference);
+Prolog_term_ref prolog_iterator_term(Domain_Handle_Registry::Id);
+void prepare_prolog_domains(unsigned writable, bool stable,
+                            std::initializer_list<Prolog_term_ref>, const char*);
+void erase_prolog_domain(Prolog_term_ref, const char*);
+void require_prolog_iterator_owner(Prolog_term_ref, Prolog_term_ref, const char*);
+
+template <typename T>
+using Prolog_Domain_Type = std::conditional_t<
+  std::is_base_of_v<Polyhedron, std::remove_const_t<T>>, Polyhedron,
+  std::remove_const_t<T>>;
+template <typename T> inline constexpr bool prolog_is_powerset = false;
+template <typename T>
+inline constexpr bool prolog_is_powerset<Pointset_Powerset<T>> = true;
+
+template <typename T> T* term_to_domain(Prolog_term_ref term, const char* where) {
+  using D = Prolog_Domain_Type<T>;
+  D* p = domain_registry.get<D>(prolog_domain_reference(term, where));
+  if constexpr (std::is_same_v<std::remove_const_t<T>, C_Polyhedron>) {
+    if (!Interfaces::is_necessarily_closed_for_interfaces(*p))
+      throw std::invalid_argument("Expected a closed polyhedron handle.");
+  }
+  else if constexpr (std::is_same_v<std::remove_const_t<T>, NNC_Polyhedron>) {
+    if (Interfaces::is_necessarily_closed_for_interfaces(*p))
+      throw std::invalid_argument("Expected an NNC polyhedron handle.");
+  }
+  return static_cast<T*>(p);
+}
+
+// Roll back new objects if any output unification fails or raises.
+template <typename T> class Prolog_Domain_Result {
+  static_assert(!std::is_same_v<T, Polyhedron>,
+                "Retain the concrete polyhedron ownership type.");
+  using D = Prolog_Domain_Type<T>;
+  Domain_Handle_Registry::Id id_;
+  bool keep_ = false;
+public:
+  explicit Prolog_Domain_Result(std::unique_ptr<T> pointer)
+    : id_(domain_registry.insert_as<D>(std::move(pointer),
+                                        prolog_is_powerset<D>)) { }
+  Prolog_Domain_Result(const Prolog_Domain_Result&) = delete;
+  Prolog_Domain_Result& operator=(const Prolog_Domain_Result&) = delete;
+  ~Prolog_Domain_Result() { if (!keep_) domain_registry.discard(id_); }
+  Prolog_term_ref term() const { return prolog_domain_term({id_}); }
+  void commit() { keep_ = true; }
+};
+template <typename T>
+bool unify_new_prolog_domain(Prolog_term_ref term, std::unique_ptr<T> pointer) {
+  Prolog_Domain_Result<T> result(std::move(pointer));
+  if (!Prolog_unify(term, result.term())) return false;
+  result.commit();
+  return true;
+}
+template <typename T> bool unify_new_prolog_domain(Prolog_term_ref term, T* p) {
+  return unify_new_prolog_domain(term, std::unique_ptr<T>(p));
+}
+// Keep concrete output types through allocation, registration and rollback.
+template <typename First, typename Second>
+bool unify_new_prolog_domain_pair(Prolog_term_ref out_first,
+                                  Prolog_term_ref out_second,
+                                  std::pair<First, Second>& values) {
+  auto x = std::make_unique<First>(0, EMPTY);
+  auto y = std::make_unique<Second>(0, EMPTY);
+  // Use the native swaps also for C/NNC derived polyhedra.
+  Parma_Polyhedra_Library::swap(*x, values.first);
+  Parma_Polyhedra_Library::swap(*y, values.second);
+  Prolog_Domain_Result<First> first(std::move(x));
+  Prolog_Domain_Result<Second> second(std::move(y));
+  if (!Prolog_unify(out_first, first.term())
+      || !Prolog_unify(out_second, second.term())) return false;
+  first.commit(); second.commit();
+  return true;
+}
+template <typename T> T* term_to_iterator(Prolog_term_ref term, const char* where) {
+  return domain_registry.get_iterator<T>(prolog_iterator_id(term, where));
+}
+template <typename Set>
+Set* prolog_iterator_owner(Prolog_term_ref term, const char* where) {
+  using It = typename Set::iterator;
+  auto& it = domain_registry.iterator(prolog_iterator_id(term, where),
+                                      Domain_Handle_Registry::type<It>());
+  return domain_registry.get<Set>({it.owner});
+}
+template <typename It>
+bool unify_new_prolog_iterator(Prolog_term_ref out, Domain_Handle_Registry::Id owner,
+                               std::unique_ptr<It> pointer) {
+  auto id = domain_registry.insert_iterator(owner, std::move(pointer));
+  try {
+    if (Prolog_unify(out, prolog_iterator_term(id))) return true;
+  }
+  catch (...) { domain_registry.discard_iterator(id); throw; }
+  domain_registry.discard_iterator(id);
+  return false;
+}
+template <typename T>
+bool unify_prolog_disjunct(Prolog_term_ref out, Domain_Handle_Registry::Id owner,
+                           const T* pointer) {
+  using D = Prolog_Domain_Type<T>;
+  D* native = const_cast<D*>(static_cast<const D*>(pointer));
+  return Prolog_unify(out, prolog_domain_term(domain_registry.publish(owner, native)));
 }
 
 enum Boundary_Kind {

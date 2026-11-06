@@ -185,6 +185,9 @@ static Prolog_atom a_ppl_overflow_error;
 static Prolog_atom a_ppl_domain_error;
 static Prolog_atom a_ppl_length_error;
 static Prolog_atom a_ppl_invalid_argument;
+static Prolog_atom a_domain_handle;
+static Prolog_atom a_domain_view;
+static Prolog_atom a_domain_iterator;
 static Prolog_atom a_pip_problem_handle;
 static Prolog_atom a_pip_tree_handle;
 static Prolog_atom a_ppl_logic_error;
@@ -287,6 +290,9 @@ const Prolog_Interface_Atom prolog_interface_atoms[] = {
   { &a_true,                     "true" },
   { &a_false,                    "false" },
 
+  { &a_domain_handle,            "ppl_domain" },
+  { &a_domain_view,              "ppl_domain_view" },
+  { &a_domain_iterator,          "ppl_domain_iterator" },
   { &a_pip_problem_handle,       "ppl_pip_problem" },
   { &a_pip_tree_handle,          "ppl_pip_tree" },
   { &a_ppl_invalid_argument,     "ppl_invalid_argument" },
@@ -1539,19 +1545,20 @@ namespace {
 using PIP_Registry = PIP_Handle_Registry<PIP_Problem, PIP_Tree_Node>;
 PIP_Registry pip_registry;
 #if defined(PPL_THREAD_SAFE) && PPL_THREAD_SAFE
-std::mutex pip_registry_mutex;
-class PIP_Registry_Lock : public std::lock_guard<std::mutex> {
-public:
-  PIP_Registry_Lock() : std::lock_guard<std::mutex>(pip_registry_mutex) { }
-};
-#else
-// Ordinary builds retain the library's single-threaded access contract.
-class PIP_Registry_Lock {
-public:
-  PIP_Registry_Lock() { }
-};
+std::mutex interface_mutex;
 #endif
 } // namespace
+
+Domain_Handle_Registry domain_registry;
+
+Prolog_Interface_Lock::Prolog_Interface_Lock(bool require_initialized)
+#if defined(PPL_THREAD_SAFE) && PPL_THREAD_SAFE
+  : lock_(interface_mutex)
+#endif
+{
+  if (require_initialized && !Prolog_interface_initialized)
+    throw std::invalid_argument("PPL Prolog interface is not initialized.");
+}
 
 void
 check_nil_terminating(Prolog_term_ref t, const char* where) {
@@ -1799,7 +1806,7 @@ ppl_max_space_dimension(Prolog_term_ref t_msd) {
 extern "C" Prolog_foreign_return_type
 ppl_initialize() {
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock(false);
     if (Prolog_interface_initialized)
       return PROLOG_SUCCESS;
     // Initialize the core library.
@@ -1820,12 +1827,13 @@ ppl_initialize() {
 extern "C" Prolog_foreign_return_type
 ppl_finalize() {
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock(false);
     if (!Prolog_interface_initialized)
       return PROLOG_SUCCESS;
 
     // PIP terms survive Prolog GC/backtracking; withdraw all identities before
     // releasing native storage and preserve the monotonic identity sequence.
+    domain_registry.clear_all();
     pip_registry.clear_all();
     Prolog_interface_initialized = false;
     // Finalize the core library.
@@ -2618,12 +2626,98 @@ PIP_Node_View pip_node(Prolog_term_ref term, const char* where,
 
 } // namespace
 
+namespace Parma_Polyhedra_Library::Interfaces::Prolog {
+
+Domain_Reference
+prolog_domain_reference(Prolog_term_ref term, const char* where) {
+  if (!Prolog_is_compound(term)) throw ppl_handle_mismatch(term, where);
+  Prolog_atom name; size_t arity;
+  Prolog_get_compound_name_arity(term, &name, &arity);
+  if (name == a_domain_handle && arity == 1)
+    return {pip_handle_argument(term, 1, where)};
+  if (name == a_domain_view && arity == 3) {
+    auto owner = pip_handle_argument(term, 1, where);
+    auto generation = pip_handle_argument(term, 2, where);
+    auto view = pip_handle_argument(term, 3, where);
+    if (view != 0 && generation != 0) return {owner, generation, view};
+  }
+  throw ppl_handle_mismatch(term, where);
+}
+
+Domain_Handle_Registry::Id
+prolog_iterator_id(Prolog_term_ref term, const char* where) {
+  check_pip_functor(term, a_domain_iterator, 1, where);
+  return pip_handle_argument(term, 1, where);
+}
+
+Prolog_term_ref prolog_domain_term(Domain_Reference ref) {
+  Prolog_term_ref term = Prolog_new_term_ref();
+  int ok;
+  if (ref.view == 0)
+    ok = Prolog_construct_compound(term, a_domain_handle, pip_id_term(ref.owner));
+  else
+    ok = Prolog_construct_compound(term, a_domain_view, pip_id_term(ref.owner),
+                                  pip_id_term(ref.generation), pip_id_term(ref.view));
+  if (!ok) throw std::bad_alloc();
+  return term;
+}
+
+Prolog_term_ref prolog_iterator_term(Domain_Handle_Registry::Id id) {
+  Prolog_term_ref term = Prolog_new_term_ref();
+  if (!Prolog_construct_compound(term, a_domain_iterator, pip_id_term(id)))
+    throw std::bad_alloc();
+  return term;
+}
+
+void erase_prolog_domain(Prolog_term_ref term, const char* where) {
+  domain_registry.erase(prolog_domain_reference(term, where));
+}
+
+void prepare_prolog_domains(unsigned writable, bool stable,
+                            std::initializer_list<Prolog_term_ref> terms,
+                            const char* where) {
+  Domain_Reference refs[8];
+  if (terms.size() > 8) throw std::logic_error("Too many domain arguments.");
+  unsigned bit = 1; size_t n = 0;
+  for (auto term : terms) {
+    auto ref = prolog_domain_reference(term, where);
+    (void) domain_registry.resolve(ref);
+    if ((writable & bit) != 0) domain_registry.require_writable(ref);
+    refs[n++] = ref; bit <<= 1;
+  }
+  if (stable) return;
+  for (size_t i = 0; i < n; ++i)
+    if (refs[i].view == 0) domain_registry.check_invalidation(refs[i].owner);
+  for (size_t i = 0; i < n; ++i) {
+    bool repeated = false;
+    for (size_t j = 0; j < i; ++j)
+      repeated = repeated || (refs[i].owner == refs[j].owner && refs[j].view == 0);
+    if (refs[i].view == 0 && !repeated) domain_registry.invalidate(refs[i].owner);
+  }
+}
+
+void require_prolog_iterator_owner(Prolog_term_ref term, Prolog_term_ref owner,
+                                   const char* where) {
+  auto id = prolog_iterator_id(term, where);
+  // Call sites have already checked the iterator's native type and generation.
+  auto ref = prolog_domain_reference(owner, where);
+  (void) domain_registry.resolve(ref);
+  if (ref.view != 0)
+    throw std::invalid_argument("Expected an owned powerset.");
+  // Type-independent identity comparison is safe after typed iterator lookup.
+  // The owner ID is obtained by the registry's checked iterator metadata.
+  if (domain_registry.iterator_owner_id(id) != ref.owner)
+    throw std::invalid_argument("Iterator belongs to another powerset.");
+}
+
+} // namespace Parma_Polyhedra_Library::Interfaces::Prolog
+
 extern "C" Prolog_foreign_return_type
 ppl_new_PIP_Problem_from_space_dimension
 (Prolog_term_ref t_nd, Prolog_term_ref t_pip) {
   static const char* where = "ppl_new_PIP_Problem_from_space_dimension/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     dimension_type d = term_to_unsigned<dimension_type>(t_nd, where);
     if (unify_new_pip(t_pip, std::unique_ptr<PIP_Problem>(new PIP_Problem(d))))
@@ -2639,7 +2733,7 @@ ppl_new_PIP_Problem(Prolog_term_ref t_dim,
                     Prolog_term_ref t_pip) {
   static const char* where = "ppl_new_PIP_Problem/4";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     dimension_type dim = term_to_unsigned<dimension_type>(t_dim, where);
     Constraint_System cs;
@@ -2675,7 +2769,7 @@ ppl_new_PIP_Problem_from_PIP_Problem(Prolog_term_ref t_pip_source,
                                      Prolog_term_ref t_pip) {
   static const char* where = "ppl_new_PIP_Problem_from_PIP_Problem/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_source_owner = get_pip_owner(t_pip_source, where);
     PIP_Problem* pip_source = pip_source_owner.problem.get();
@@ -2689,7 +2783,7 @@ extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_swap(Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_PIP_Problem_swap/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& lhs_owner = get_pip_owner(t_lhs, where);
     PIP_Problem* lhs = lhs_owner.problem.get();
@@ -2706,7 +2800,7 @@ extern "C" Prolog_foreign_return_type
 ppl_delete_PIP_Problem(Prolog_term_ref t_pip) {
   static const char* where = "ppl_delete_PIP_Problem/1";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     pip_registry.erase(pip_owner.id);
@@ -2719,7 +2813,7 @@ extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_space_dimension(Prolog_term_ref t_pip, Prolog_term_ref t_sd) {
   static const char* where = "ppl_PIP_Problem_space_dimension/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -2734,7 +2828,7 @@ ppl_PIP_Problem_parameter_space_dimensions(Prolog_term_ref t_pip,
                                            Prolog_term_ref t_vlist) {
   static const char* where = "ppl_PIP_Problem_parameter_space_dimensions/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -2758,7 +2852,7 @@ ppl_PIP_Problem_constraints(Prolog_term_ref t_pip,
                             Prolog_term_ref t_clist) {
   static const char* where = "ppl_PIP_Problem_constraints/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -2779,7 +2873,7 @@ extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_clear(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Problem_clear/1";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -2798,7 +2892,7 @@ ppl_PIP_Problem_add_space_dimensions_and_embed
   static const char* where
     = "ppl_PIP_Problem_add_space_dimensions_and_embed/3";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -2817,7 +2911,7 @@ ppl_PIP_Problem_add_to_parameter_space_dimensions(Prolog_term_ref t_pip,
   static const char* where
     = "ppl_PIP_Problem_add_to_parameter_space_dimensions/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -2845,7 +2939,7 @@ extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_add_constraint(Prolog_term_ref t_pip, Prolog_term_ref t_c) {
   static const char* where = "ppl_PIP_Problem_add_constraint/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -2862,7 +2956,7 @@ ppl_PIP_Problem_add_constraints(Prolog_term_ref t_pip,
                                 Prolog_term_ref t_clist) {
   static const char* where = "ppl_PIP_Problem_add_constraints/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -2892,7 +2986,7 @@ ppl_PIP_Problem_get_control_parameter(Prolog_term_ref t_pip,
                                       Prolog_term_ref t_cp_value) {
   static const char* where = "ppl_PIP_Problem_get_control_parameter/3";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -2948,7 +3042,7 @@ ppl_PIP_Problem_set_control_parameter(Prolog_term_ref t_pip,
                                       Prolog_term_ref t_cp_value) {
   static const char* where = "ppl_PIP_Problem_set_control_parameter/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -2979,7 +3073,7 @@ ppl_PIP_Problem_has_big_parameter_dimension(Prolog_term_ref t_pip,
                                             Prolog_term_ref t_d) {
   static const char* where = "ppl_PIP_Problem_has_big_parameter_dimension/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -2997,7 +3091,7 @@ ppl_PIP_Problem_set_big_parameter_dimension(Prolog_term_ref t_pip,
                                             Prolog_term_ref t_d) {
   static const char* where = "ppl_PIP_Problem_set_big_parameter_dimension/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -3013,7 +3107,7 @@ extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_is_satisfiable(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Problem_is_satisfiable/1";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -3027,7 +3121,7 @@ extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_solve(Prolog_term_ref t_pip, Prolog_term_ref t_status) {
   static const char* where = "ppl_PIP_Problem_solve/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -3056,7 +3150,7 @@ ppl_PIP_Problem_solution(Prolog_term_ref t_pip,
                          Prolog_term_ref t_pip_tree) {
   static const char* where = "ppl_PIP_Problem_solution/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -3072,7 +3166,7 @@ ppl_PIP_Problem_optimizing_solution(Prolog_term_ref t_pip,
                                     Prolog_term_ref t_pip_tree) {
   static const char* where = "ppl_PIP_Problem_optimizing_solution/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -3087,7 +3181,7 @@ extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_OK(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Problem_OK/1";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -3101,7 +3195,7 @@ extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_ascii_dump(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Problem_ascii_dump/1";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto& pip_owner = get_pip_owner(t_pip, where);
     PIP_Problem* pip = pip_owner.problem.get();
@@ -3116,7 +3210,7 @@ ppl_PIP_Tree_Node_constraints(Prolog_term_ref t_pip,
                               Prolog_term_ref t_cs) {
   static const char* where = "ppl_PIP_Tree_Node_constraints/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto pip_view = pip_node(t_pip, where, false);
     const PIP_Tree_Node* pip = pip_view.node;
@@ -3139,7 +3233,7 @@ extern "C" Prolog_foreign_return_type
 ppl_PIP_Tree_Node_is_solution(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Tree_Node_is_solution/1";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto pip_view = pip_node(t_pip, where, true);
     const PIP_Tree_Node* pip = pip_view.node;
@@ -3155,7 +3249,7 @@ extern "C" Prolog_foreign_return_type
 ppl_PIP_Tree_Node_is_decision(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Tree_Node_is_decision/1";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto pip_view = pip_node(t_pip, where, true);
     const PIP_Tree_Node* pip = pip_view.node;
@@ -3171,7 +3265,7 @@ extern "C" Prolog_foreign_return_type
 ppl_PIP_Tree_Node_is_bottom(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Tree_Node_is_bottom/1";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto pip_view = pip_node(t_pip, where, true);
     const PIP_Tree_Node* pip = pip_view.node;
@@ -3189,7 +3283,7 @@ ppl_PIP_Tree_Node_artificials(Prolog_term_ref t_tree_node,
                               Prolog_term_ref t_artlist) {
   static const char* where = "ppl_PIP_Tree_Node_artificials/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto node_view = pip_node(t_tree_node, where, false);
     const PIP_Tree_Node* node = node_view.node;
@@ -3216,7 +3310,7 @@ ppl_PIP_Tree_Node_parametric_values(Prolog_term_ref t_pip,
                                             Prolog_term_ref t_le) {
   static const char* where = "ppl_PIP_Tree_Node_parametric_values/3";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto view = pip_node(t_pip, where);
     const PIP_Solution_Node* pip = view.node->as_solution();
@@ -3234,7 +3328,7 @@ ppl_PIP_Tree_Node_true_child(Prolog_term_ref t_pip,
                                      Prolog_term_ref t_ptree) {
   static const char* where = "ppl_PIP_Tree_Node_true_child/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto view = pip_node(t_pip, where);
     const PIP_Decision_Node* pip = view.node->as_decision();
@@ -3252,7 +3346,7 @@ ppl_PIP_Tree_Node_false_child(Prolog_term_ref t_pip,
                                       Prolog_term_ref t_ptree) {
   static const char* where = "ppl_PIP_Tree_Node_false_child/2";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto view = pip_node(t_pip, where);
     const PIP_Decision_Node* pip = view.node->as_decision();
@@ -3269,7 +3363,7 @@ extern "C" Prolog_foreign_return_type
 ppl_PIP_Tree_Node_OK(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Tree_Node_OK/1";
   try {
-    PIP_Registry_Lock pip_lock;
+    Prolog_Interface_Lock pip_lock;
     require_pip_initialized();
     auto pip_view = pip_node(t_pip, where, false);
     const PIP_Tree_Node* pip = pip_view.node;

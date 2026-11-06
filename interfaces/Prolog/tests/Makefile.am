@@ -20,9 +20,10 @@
 # site: http://bugseng.com/products/ppl/ .
 
 AM_CPPFLAGS = -I$(srcdir)/..
-check_PROGRAMS = pip_handles1
-TESTS = pip_handles1
+check_PROGRAMS = pip_handles1 domain_handles1
+TESTS = pip_handles1 domain_handles1
 pip_handles1_SOURCES = pip_handles1.cc
+domain_handles1_SOURCES = domain_handles1.cc
 
 CLPQ_TESTS_NONSTRICT = \
 ack.clpq \

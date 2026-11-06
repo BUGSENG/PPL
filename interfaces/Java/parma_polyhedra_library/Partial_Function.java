@@ -28,6 +28,8 @@ package parma_polyhedra_library;
   When passed to such a method, its source indices must be existing
   dimensions and its target indices must form a contiguous range starting
   at zero. Undefined source dimensions are removed.
+  Explicit release and finalization clear the native handle and are idempotent.
+  Subsequent native operations raise Invalid_Argument_Exception.
 */
 public class Partial_Function extends PPL_Object {
 
@@ -47,7 +49,8 @@ public class Partial_Function extends PPL_Object {
       not already occur as a target, even in an identical binding.
 
       Duplicate indices are diagnosed by assertions in debug builds.
-      Violating a precondition has undefined behavior.
+      Negative or unrepresentable indices raise Invalid_Argument_Exception.
+      Violating the remaining preconditions has undefined behavior.
     */
     public native void insert(long i, long j);
 
@@ -72,6 +75,7 @@ public class Partial_Function extends PPL_Object {
 
       The function returns a negative value if the partial function
       is not defined on domain value \p i.
+      Negative or unrepresentable indices raise Invalid_Argument_Exception.
     */
     public native long maps(long i);
 

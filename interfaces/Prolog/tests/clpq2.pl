@@ -182,7 +182,7 @@ solve(Topology, Atom, [Poly|Polys], Polys_Out) :-
 
   % Copy the current polyhedron and work on the copy.
   Polys_Soln_Out = [Poly_Soln|_],
-  ppl_new_C_Polyhedron_from_C_Polyhedron(Poly_Soln, Poly_Soln_Copy),
+  ppl_new_NNC_Polyhedron_from_NNC_Polyhedron(Poly_Soln, Poly_Soln_Copy),
   % On backtracking, clean up the unwanted polyhedron
   cleanup(Poly_Soln_Copy),
 

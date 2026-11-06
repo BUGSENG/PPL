@@ -32,6 +32,7 @@ ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(Prolog_term_ref t_nd,
                                                Prolog_term_ref t_ph) {
   static const char* where = "ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension/3";
   try {
+    Prolog_Interface_Lock interface_lock;
     @TOPOLOGY@@CPP_CLASS@* ph;
     Prolog_atom uoe = term_to_universe_or_empty(t_uoe, where);
 
@@ -45,15 +46,8 @@ ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(Prolog_term_ref t_nd,
                                                                       where),
                                      UNIVERSE);
     }
-    Prolog_term_ref tmp = Prolog_new_term_ref();
-    Prolog_put_address(tmp, ph);
-    if (Prolog_unify(t_ph, tmp)) {
-      PPL_REGISTER(ph);
+    if (unify_new_prolog_domain(t_ph, ph))
       return PROLOG_SUCCESS;
-    }
-    else {
-      delete ph;
-    }
   }
   CATCH_ALL;
 }
@@ -68,20 +62,16 @@ ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@
   static const char* where
     = "ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@/2";
   try {
+    Prolog_Interface_Lock interface_lock;
     @TOPOLOGY@@CPP_CLASS@* ph;
     const @B_FRIEND@* const ph_source
       = static_cast<const @B_FRIEND@*>
-        (term_to_handle<@B_FRIEND@ >(t_ph_source, where));
-    PPL_CHECK(ph_source);
+        (term_to_domain<@B_FRIEND@ >(t_ph_source, where));
+    prepare_prolog_domains(0, false, {t_ph_source}, where);
+
     ph = new @TOPOLOGY@@CPP_CLASS@(*ph_source);
-    Prolog_term_ref tmp = Prolog_new_term_ref();
-    Prolog_put_address(tmp, ph);
-    if (Prolog_unify(t_ph, tmp)) {
-      PPL_REGISTER(ph);
+    if (unify_new_prolog_domain(t_ph, ph))
       return PROLOG_SUCCESS;
-    }
-    else
-      delete ph;
   }
   CATCH_ALL;
 }
@@ -98,10 +88,11 @@ ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity(
   static const char* where =
                    "ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity/3";
   try {
+    Prolog_Interface_Lock interface_lock;
     @TOPOLOGY@@CPP_CLASS@* ph;
     const @B_FRIEND@* ph_source
         = static_cast<const @B_FRIEND@*>
-        (term_to_handle<@B_FRIEND@ >(t_ph_source, where));
+        (term_to_domain<@B_FRIEND@ >(t_ph_source, where));
 
     Prolog_atom p_cc = term_to_complexity_class(t_cc, where);
     Complexity_Class cc;
@@ -111,18 +102,12 @@ ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity(
       cc = SIMPLEX_COMPLEXITY;
     else
       cc = ANY_COMPLEXITY;
+    prepare_prolog_domains(0, false, {t_ph_source}, where);
 
-    PPL_CHECK(ph_source);
     ph = new @TOPOLOGY@@CPP_CLASS@(*ph_source, cc);
 
-    Prolog_term_ref tmp = Prolog_new_term_ref();
-    Prolog_put_address(tmp, ph);
-    if (Prolog_unify(t_ph, tmp)) {
-      PPL_REGISTER(ph);
+    if (unify_new_prolog_domain(t_ph, ph))
       return PROLOG_SUCCESS;
-    }
-    else
-      delete ph;
   }
   CATCH_ALL;
 }
@@ -137,6 +122,7 @@ m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_code',
   static const char* where =
     "ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s/2";
   try {
+    Prolog_Interface_Lock interface_lock;
     @!BUILD_REPRESENT@_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
 
@@ -152,14 +138,8 @@ m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_code',
 
     @TOPOLOGY@@CPP_CLASS@* ph;
     ph = new @TOPOLOGY@@CPP_CLASS@(cs@RECYCLE@);
-    Prolog_term_ref tmp = Prolog_new_term_ref();
-    Prolog_put_address(tmp, ph);
-    if (Prolog_unify(t_ph, tmp)) {
-      PPL_REGISTER(ph);
+    if (unify_new_prolog_domain(t_ph, ph))
       return PROLOG_SUCCESS;
-    }
-    else
-      delete ph;
   }
   CATCH_ALL;
 }
@@ -171,10 +151,11 @@ m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_code',
   ppl_@CLASS@_swap(Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_@CLASS@_swap/2";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
+    prepare_prolog_domains(3, false, {t_lhs, t_rhs}, where);
     swap(*lhs, *rhs);
     return PROLOG_SUCCESS;
   }
@@ -188,9 +169,10 @@ m4_define(`ppl_delete_@CLASS@_code',
   ppl_delete_@CLASS@(Prolog_term_ref t_ph) {
   static const char* where = "ppl_delete_@CLASS@/1";
   try {
-    const @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_UNREGISTER(ph);
-    delete ph;
+    Prolog_Interface_Lock interface_lock;
+    const @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+    (void) ph;
+    erase_prolog_domain(t_ph, where);
     return PROLOG_SUCCESS;
   }
   CATCH_ALL;
@@ -203,8 +185,10 @@ m4_define(`ppl_@CLASS@_@DIMENSION@_code',
   ppl_@CLASS@_@DIMENSION@(Prolog_term_ref t_ph, Prolog_term_ref t_sd) {
   static const char* where = "ppl_@CLASS@_@DIMENSION@/2";
   try {
-    const @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    const @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(0, std::strcmp("@DIMENSION@", "space_dimension") == 0, {t_ph}, where);
     if (unify_ulong(t_sd, ph->@DIMENSION@()))
       return PROLOG_SUCCESS;
   }
@@ -219,12 +203,13 @@ m4_define(`ppl_@CLASS@_get_@CLASS_REPRESENT@s_code',
                                    Prolog_term_ref t_glist) {
   static const char* where = "ppl_@CLASS@_get_@CLASS_REPRESENT@s/2";
   try {
+    Prolog_Interface_Lock interface_lock;
     const @CPP_CLASS@* const ph
-      = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+      = term_to_domain<@CPP_CLASS@ >(t_ph, where);
 
     Prolog_term_ref tail = Prolog_new_term_ref();
     Prolog_put_nil(tail);
+    prepare_prolog_domains(0, false, {t_ph}, where);
     const @!CLASS_REPRESENT@_System& gs = ph->@CLASS_REPRESENT@s();
     for (@!CLASS_REPRESENT@_System::const_iterator i = gs.begin(),
            gs_end = gs.end(); i != gs_end; ++i)
@@ -244,12 +229,13 @@ m4_define(`ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s_code',
                                              Prolog_term_ref t_glist) {
   static const char* where = "ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s/2";
   try {
+    Prolog_Interface_Lock interface_lock;
     const @CPP_CLASS@* const ph
-      = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+      = term_to_domain<@CPP_CLASS@ >(t_ph, where);
 
     Prolog_term_ref tail = Prolog_new_term_ref();
     Prolog_put_nil(tail);
+    prepare_prolog_domains(0, false, {t_ph}, where);
     const @!CLASS_REPRESENT@_System& gs = ph->minimized_@CLASS_REPRESENT@s();
     for (@!CLASS_REPRESENT@_System::const_iterator i = gs.begin(),
            gs_end = gs.end(); i != gs_end; ++i)
@@ -264,24 +250,16 @@ m4_define(`ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s_code',
 ')
 
 m4_define(`ppl_@CLASS@_@BEGINEND@_iterator_code',
-  `extern "C" Prolog_foreign_return_type
-  ppl_@CLASS@_@BEGINEND@_iterator(Prolog_term_ref t_pps,
-                                  Prolog_term_ref t_it) {
+`extern "C" Prolog_foreign_return_type
+ppl_@CLASS@_@BEGINEND@_iterator(Prolog_term_ref t_pps, Prolog_term_ref t_it) {
   static const char* where = "ppl_@CLASS@_@BEGINEND@_iterator/2";
   try {
-    @CPP_CLASS@* pps = term_to_handle<@CPP_CLASS@ >(t_pps, where);
-    PPL_CHECK(pps);
-
-    @CPP_CLASS@::iterator* i = new @CPP_CLASS@::iterator(pps->@BEGINEND@());
-    Prolog_term_ref t_i = Prolog_new_term_ref();
-    Prolog_put_address(t_i, i);
-
-    if (Prolog_unify(t_it, t_i)) {
-      PPL_REGISTER(i);
+    Prolog_Interface_Lock interface_lock;
+    auto* pps = term_to_domain<@CPP_CLASS@>(t_pps, where);
+    auto owner = prolog_domain_reference(t_pps, where);
+    if (unify_new_prolog_iterator(t_it, owner.owner,
+          std::make_unique<@CPP_CLASS@::iterator>(pps->@BEGINEND@())))
       return PROLOG_SUCCESS;
-    }
-    else
-      delete i;
   }
   CATCH_ALL;
 }
@@ -290,24 +268,15 @@ m4_define(`ppl_@CLASS@_@BEGINEND@_iterator_code',
 
 m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code',
 `extern "C" Prolog_foreign_return_type
-ppl_new_@CLASS@_iterator_from_iterator(Prolog_term_ref t_source,
-                                       Prolog_term_ref t_it) {
+ppl_new_@CLASS@_iterator_from_iterator(Prolog_term_ref t_source, Prolog_term_ref t_it) {
   static const char* where = "ppl_new_@CLASS@_iterator_from_iterator/2";
   try {
-    const @CPP_CLASS@::iterator* source
-      = term_to_handle<const @CPP_CLASS@::iterator>(t_source, where);
-    PPL_CHECK(source);
-
-    @CPP_CLASS@::iterator* it = new @CPP_CLASS@::iterator(*source);
-    Prolog_term_ref t_i = Prolog_new_term_ref();
-    Prolog_put_address(t_i, it);
-
-    if (Prolog_unify(t_it, t_i)) {
-      PPL_REGISTER(it);
+    Prolog_Interface_Lock interface_lock;
+    auto* source = term_to_iterator<@CPP_CLASS@::iterator>(t_source, where);
+    auto id = prolog_iterator_id(t_source, where);
+    if (unify_new_prolog_iterator(t_it, domain_registry.iterator_owner_id(id),
+          std::make_unique<@CPP_CLASS@::iterator>(*source)))
       return PROLOG_SUCCESS;
-    }
-    else
-      delete it;
   }
   CATCH_ALL;
 }
@@ -315,14 +284,13 @@ ppl_new_@CLASS@_iterator_from_iterator(Prolog_term_ref t_source,
 ')
 
 m4_define(`ppl_delete_@CLASS@_iterator_code',
-  `extern "C" Prolog_foreign_return_type
-  ppl_delete_@CLASS@_iterator(Prolog_term_ref t_it) {
+`extern "C" Prolog_foreign_return_type
+ppl_delete_@CLASS@_iterator(Prolog_term_ref t_it) {
   static const char* where = "ppl_delete_@CLASS@_iterator/1";
   try {
-    const @CPP_CLASS@::iterator* it
-      = term_to_handle<@CPP_CLASS@::iterator >(t_it, where);
-    PPL_UNREGISTER(it);
-    delete it;
+    Prolog_Interface_Lock interface_lock;
+    domain_registry.erase_iterator<@CPP_CLASS@::iterator>(
+      prolog_iterator_id(t_it, where));
     return PROLOG_SUCCESS;
   }
   CATCH_ALL;
@@ -331,13 +299,16 @@ m4_define(`ppl_delete_@CLASS@_iterator_code',
 ')
 
 m4_define(`ppl_@CLASS@_@INCDEC@_iterator_code',
-  `extern "C" Prolog_foreign_return_type
-  ppl_@CLASS@_@INCDEC@_iterator(Prolog_term_ref t_it) {
-  static const char* where = "ppl_@CLASS@_@INCDEC@_iterator/2";
+`extern "C" Prolog_foreign_return_type
+ppl_@CLASS@_@INCDEC@_iterator(Prolog_term_ref t_it) {
+  static const char* where = "ppl_@CLASS@_@INCDEC@_iterator/1";
   try {
-    @CPP_CLASS@::iterator* it
-      = term_to_handle<@CPP_CLASS@::iterator >(t_it, where);
-    PPL_CHECK(it);
+    Prolog_Interface_Lock interface_lock;
+    auto* it = term_to_iterator<@CPP_CLASS@::iterator>(t_it, where);
+    auto* owner = prolog_iterator_owner<@CPP_CLASS@>(t_it, where);
+    if ((std::strcmp("@INCDEC@", "increment") == 0 && *it == owner->end())
+        || (std::strcmp("@INCDEC@", "decrement") == 0 && *it == owner->begin()))
+      throw std::invalid_argument("Cannot move iterator past its boundary.");
     @B_INCDEC@(*it);
     return PROLOG_SUCCESS;
   }
@@ -347,21 +318,17 @@ m4_define(`ppl_@CLASS@_@INCDEC@_iterator_code',
 ')
 
 m4_define(`ppl_@CLASS@_iterator_equals_iterator_code',
-  `extern "C" Prolog_foreign_return_type
-  ppl_@CLASS@_iterator_equals_iterator(Prolog_term_ref t_it1,
-                                       Prolog_term_ref t_it2) {
+`extern "C" Prolog_foreign_return_type
+ppl_@CLASS@_iterator_equals_iterator(Prolog_term_ref t_it1, Prolog_term_ref t_it2) {
   static const char* where = "ppl_@CLASS@_iterator_equals_iterator/2";
   try {
-    @CPP_CLASS@::iterator* it1
-      = term_to_handle<@CPP_CLASS@::iterator >(t_it1, where);
-    PPL_CHECK(it1);
-    @CPP_CLASS@::iterator* it2
-      = term_to_handle<@CPP_CLASS@::iterator >(t_it2, where);
-    PPL_CHECK(it2);
-    if (*it1 == *it2)
-      return PROLOG_SUCCESS;
-    else
-      return PROLOG_FAILURE;
+    Prolog_Interface_Lock interface_lock;
+    auto* first = term_to_iterator<@CPP_CLASS@::iterator>(t_it1, where);
+    auto* second = term_to_iterator<@CPP_CLASS@::iterator>(t_it2, where);
+    if (domain_registry.iterator_owner_id(prolog_iterator_id(t_it1, where))
+        != domain_registry.iterator_owner_id(prolog_iterator_id(t_it2, where)))
+      throw std::invalid_argument("Iterators belong to different powersets.");
+    return *first == *second ? PROLOG_SUCCESS : PROLOG_FAILURE;
   }
   CATCH_ALL;
 }
@@ -369,24 +336,19 @@ m4_define(`ppl_@CLASS@_iterator_equals_iterator_code',
 ')
 
 m4_define(`ppl_@CLASS@_get_disjunct_code',
-  `extern "C" Prolog_foreign_return_type
-  ppl_@CLASS@_get_disjunct(Prolog_term_ref t_it,
-                           Prolog_term_ref t_disj) {
+`extern "C" Prolog_foreign_return_type
+ppl_@CLASS@_get_disjunct(Prolog_term_ref t_it, Prolog_term_ref t_disj) {
   static const char* where = "ppl_@CLASS@_get_disjunct/2";
   try {
-    const @CPP_CLASS@::iterator* it
-      = term_to_handle<@CPP_CLASS@::iterator >(t_it, where);
-    PPL_CHECK(it);
-
-    @DISJUNCT_TOPOLOGY@@A_DISJUNCT@* disj
-      = const_cast<@DISJUNCT_TOPOLOGY@@A_DISJUNCT@*>(&((*it)->pointset()));
-    Prolog_term_ref t_d = Prolog_new_term_ref();
-    Prolog_put_address(t_d, disj);
-
-    if (Prolog_unify(t_disj, t_d)) {
-      PPL_WEAK_REGISTER(disj);
+    Prolog_Interface_Lock interface_lock;
+    auto* it = term_to_iterator<@CPP_CLASS@::iterator>(t_it, where);
+    auto* owner = prolog_iterator_owner<@CPP_CLASS@>(t_it, where);
+    if (*it == owner->end())
+      throw std::invalid_argument("Cannot dereference an end iterator.");
+    if (unify_prolog_disjunct(t_disj,
+          domain_registry.iterator_owner_id(prolog_iterator_id(t_it, where)),
+          &((*it)->pointset())))
       return PROLOG_SUCCESS;
-    }
   }
   CATCH_ALL;
 }
@@ -394,21 +356,20 @@ m4_define(`ppl_@CLASS@_get_disjunct_code',
 ')
 
 m4_define(`ppl_@CLASS@_drop_disjunct_code',
-  `extern "C" Prolog_foreign_return_type
-  ppl_@CLASS@_drop_disjunct(Prolog_term_ref t_pps,
-                            Prolog_term_ref t_it) {
-  static const char* where = "ppl_@CLASS@_drop_disjuncts/2";
+`extern "C" Prolog_foreign_return_type
+ppl_@CLASS@_drop_disjunct(Prolog_term_ref t_pps, Prolog_term_ref t_it) {
+  static const char* where = "ppl_@CLASS@_drop_disjunct/2";
   try {
-    @CPP_CLASS@* pps = term_to_handle<@CPP_CLASS@ >(t_pps, where);
-    PPL_CHECK(pps);
-
-    @CPP_CLASS@::iterator* it
-      = term_to_handle<@CPP_CLASS@::iterator >(t_it, where);
-    PPL_CHECK(it);
-
-    @CPP_CLASS@::iterator& i = *it;
-    i = pps->drop_disjunct(i);
-
+    Prolog_Interface_Lock interface_lock;
+    auto* pps = term_to_domain<@CPP_CLASS@>(t_pps, where);
+    auto* it = term_to_iterator<@CPP_CLASS@::iterator>(t_it, where);
+    require_prolog_iterator_owner(t_it, t_pps, where);
+    if (*it == pps->end())
+      throw std::invalid_argument("Cannot drop an end iterator.");
+    prepare_prolog_domains(1, false, {t_pps}, where);
+    *it = pps->drop_disjunct(*it);
+    domain_registry.refresh_iterator<@CPP_CLASS@::iterator>(
+      prolog_iterator_id(t_it, where), prolog_domain_reference(t_pps, where).owner);
     return PROLOG_SUCCESS;
   }
   CATCH_ALL;
@@ -417,26 +378,21 @@ m4_define(`ppl_@CLASS@_drop_disjunct_code',
 ')
 
 m4_define(`ppl_@CLASS@_drop_disjuncts_code',
-  `extern "C" Prolog_foreign_return_type
-  ppl_@CLASS@_drop_disjuncts(Prolog_term_ref t_pps,
-                             Prolog_term_ref t_it1,
-                             Prolog_term_ref t_it2) {
+`extern "C" Prolog_foreign_return_type
+ppl_@CLASS@_drop_disjuncts(Prolog_term_ref t_pps, Prolog_term_ref t_it1, Prolog_term_ref t_it2) {
   static const char* where = "ppl_@CLASS@_drop_disjuncts/3";
   try {
-    @CPP_CLASS@* pps = term_to_handle<@CPP_CLASS@ >(t_pps, where);
-    PPL_CHECK(pps);
-
-    @CPP_CLASS@::iterator* it1
-      = term_to_handle<@CPP_CLASS@::iterator >(t_it1, where);
-    PPL_CHECK(it1);
-    @CPP_CLASS@::iterator* it2
-      = term_to_handle<@CPP_CLASS@::iterator >(t_it2, where);
-    PPL_CHECK(it2);
-
-    @CPP_CLASS@::iterator& i1 = *it1;
-    @CPP_CLASS@::iterator& i2 = *it2;
-    pps->drop_disjuncts(i1, i2);
-
+    Prolog_Interface_Lock interface_lock;
+    auto* pps = term_to_domain<@CPP_CLASS@>(t_pps, where);
+    auto* first = term_to_iterator<@CPP_CLASS@::iterator>(t_it1, where);
+    auto* last = term_to_iterator<@CPP_CLASS@::iterator>(t_it2, where);
+    require_prolog_iterator_owner(t_it1, t_pps, where);
+    require_prolog_iterator_owner(t_it2, t_pps, where);
+    auto scan = *first;
+    while (scan != *last && scan != pps->end()) ++scan;
+    if (scan != *last) throw std::invalid_argument("Invalid iterator range.");
+    prepare_prolog_domains(1, false, {t_pps}, where);
+    pps->drop_disjuncts(*first, *last);
     return PROLOG_SUCCESS;
   }
   CATCH_ALL;
@@ -449,12 +405,14 @@ m4_define(`ppl_@CLASS@_add_disjunct_code',
   ppl_@CLASS@_add_disjunct(Prolog_term_ref t_ph, Prolog_term_ref t_d) {
   static const char* where = "ppl_@CLASS@_add_disjunct/2";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     @DISJUNCT_TOPOLOGY@@A_DISJUNCT@* d =
       static_cast<@DISJUNCT_TOPOLOGY@@A_DISJUNCT@*>
-      (term_to_handle<@DISJUNCT_TOPOLOGY@@A_DISJUNCT@ >(t_d, where));
-    PPL_CHECK(d);
+      (term_to_domain<@DISJUNCT_TOPOLOGY@@A_DISJUNCT@ >(t_d, where));
+
+    prepare_prolog_domains(1, false, {t_ph, t_d}, where);
     ph->add_disjunct(*d);
     return PROLOG_SUCCESS;
   }
@@ -471,26 +429,11 @@ ppl_@CLASS@_linear_@PARTITION@(Prolog_term_ref t_ph,
                              Prolog_term_ref t_inters,
                              Prolog_term_ref t_pset) {
   try {
+    Prolog_Interface_Lock interface_lock;
     static const char* where = "ppl_@CLASS@_linear_partition/4";
-    @CPP_CLASS@* rfh;
-    Pointset_Powerset<NNC_Polyhedron>* rsh;
 `m4_ifelse(m4_current_interface, `Polyhedron',
   `m4_linear_partition_for_polyhedron_domains',
            `m4_linear_partition_for_non_polyhedron_domains')'
-    Prolog_term_ref t_r_first = Prolog_new_term_ref();
-    Prolog_term_ref t_r_second = Prolog_new_term_ref();
-    Prolog_put_address(t_r_first, rfh);
-    Prolog_put_address(t_r_second, rsh);
-    if (Prolog_unify(t_inters, t_r_first)
-        && Prolog_unify(t_pset, t_r_second)) {
-      PPL_REGISTER(rfh);
-      PPL_REGISTER(rsh);
-      return PROLOG_SUCCESS;
-    }
-    else {
-      delete rfh;
-      delete rsh;
-    }
   }
   CATCH_ALL;
 }
@@ -498,44 +441,38 @@ ppl_@CLASS@_linear_@PARTITION@(Prolog_term_ref t_ph,
 ')
 
 m4_define(`m4_linear_partition_for_polyhedron_domains',
-`    const Polyhedron* xph = term_to_handle<Polyhedron>(t_ph, where);
+`    const Polyhedron* xph = term_to_domain<Polyhedron>(t_ph, where);
     if (Interfaces::is_necessarily_closed_for_interfaces(*xph)) {
-      const C_Polyhedron* ph = term_to_handle<C_Polyhedron>(t_ph, where);
-      const C_Polyhedron* qh = term_to_handle<C_Polyhedron>(t_qh, where);
-      PPL_CHECK(ph);
-      PPL_CHECK(qh);
+      const C_Polyhedron* ph = term_to_domain<C_Polyhedron>(t_ph, where);
+      const C_Polyhedron* qh = term_to_domain<C_Polyhedron>(t_qh, where);
+      prepare_prolog_domains(0, false, {t_ph, t_qh}, where);
+
       std::pair<C_Polyhedron|COMMA| Pointset_Powerset<NNC_Polyhedron> >
         r = linear_partition(*ph, *qh);
-      rfh = new C_Polyhedron(0, EMPTY);
-      rsh = new Pointset_Powerset<NNC_Polyhedron>(0, EMPTY);
-      swap(*rfh, r.first);
-      swap(*rsh, r.second);
+      if (unify_new_prolog_domain_pair(t_inters, t_pset, r))
+        return PROLOG_SUCCESS;
     }
     else {
-      const NNC_Polyhedron* ph = term_to_handle<NNC_Polyhedron>(t_ph, where);
-      const NNC_Polyhedron* qh = term_to_handle<NNC_Polyhedron>(t_qh, where);
-      PPL_CHECK(ph);
-      PPL_CHECK(qh);
+      const NNC_Polyhedron* ph = term_to_domain<NNC_Polyhedron>(t_ph, where);
+      const NNC_Polyhedron* qh = term_to_domain<NNC_Polyhedron>(t_qh, where);
+      prepare_prolog_domains(0, false, {t_ph, t_qh}, where);
+
       std::pair<NNC_Polyhedron|COMMA| Pointset_Powerset<NNC_Polyhedron> >
         r = linear_partition(*ph, *qh);
-      rfh = new NNC_Polyhedron(0, EMPTY);
-      rsh = new Pointset_Powerset<NNC_Polyhedron>(0, EMPTY);
-      swap(*rfh, r.first);
-      swap(*rsh, r.second);
+      if (unify_new_prolog_domain_pair(t_inters, t_pset, r))
+        return PROLOG_SUCCESS;
     }
 ')
 
 m4_define(`m4_linear_partition_for_non_polyhedron_domains',
-`  const @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-  const @CPP_CLASS@* qh = term_to_handle<@CPP_CLASS@ >(t_qh, where);
-  PPL_CHECK(ph);
-  PPL_CHECK(qh);
+`  const @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+  const @CPP_CLASS@* qh = term_to_domain<@CPP_CLASS@ >(t_qh, where);
+  prepare_prolog_domains(0, false, {t_ph, t_qh}, where);
+
   std::pair<@CPP_CLASS@|COMMA| Pointset_Powerset<NNC_Polyhedron> >
     r = linear_partition(*ph, *qh);
-  rfh = new @CPP_CLASS@(0, EMPTY);
-  rsh = new Pointset_Powerset<NNC_Polyhedron>(0, EMPTY);
-  swap(*rfh, r.first);
-  swap(*rsh, r.second);
+  if (unify_new_prolog_domain_pair(t_inters, t_pset, r))
+    return PROLOG_SUCCESS;
 ')
 
 m4_define(`ppl_@CLASS@_approximate_@PARTITION@_code',
@@ -548,42 +485,26 @@ m4_define(`ppl_@CLASS@_approximate_@PARTITION@_code',
                                     Prolog_term_ref t_pset) {
   static const char* where = "ppl_@CLASS@_approximate_partition/5";
   try {
+    Prolog_Interface_Lock interface_lock;
     const @CLASS@* ph =
-      term_to_handle<@CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+      term_to_domain<@CLASS@ >(t_ph, where);
+
     const @CLASS@* qh =
-      term_to_handle<@CLASS@ >(t_qh, where);
-    PPL_CHECK(qh);
+      term_to_domain<@CLASS@ >(t_qh, where);
+
     bool finite;
+    prepare_prolog_domains(0, false, {t_ph, t_qh}, where);
 
     std::pair<@CLASS@|COMMA| Pointset_Powerset<Grid> > r =
       approximate_partition(*ph, *qh, finite);
 
-    std::unique_ptr<@CLASS@> rfh(new @CLASS@(EMPTY));
-    swap(*rfh, r.first);
-
-    std::unique_ptr<Pointset_Powerset<Grid> > rsh
-      (new Pointset_Powerset<Grid>(EMPTY));
-    swap(*rsh, r.second);
-
     Prolog_term_ref t_b = Prolog_new_term_ref();
-    Prolog_term_ref t_r_first = Prolog_new_term_ref();
-    Prolog_term_ref t_r_second = Prolog_new_term_ref();
     Prolog_atom a = (finite ? a_true : a_false);
     Prolog_put_atom(t_b, a);
 
-    Prolog_put_address(t_r_first, rfh.get());
-    Prolog_put_address(t_r_second, rsh.get());
-
     if (Prolog_unify(t_finite, t_b)
-        && Prolog_unify(t_inters, t_r_first)
-        && Prolog_unify(t_pset, t_r_second)) {
-      PPL_REGISTER(rfh.get());
-      PPL_REGISTER(rsh.get());
-      rfh.release();
-      rsh.release();
+        && unify_new_prolog_domain_pair(t_inters, t_pset, r))
       return PROLOG_SUCCESS;
-    }
   }
   CATCH_ALL;
 }
@@ -598,8 +519,10 @@ m4_define(`ppl_@CLASS@_relation_with_@RELATION_REPRESENT@_code',
   static const char* where =
     "ppl_@CLASS@_relation_with_@RELATION_REPRESENT@/3";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+prepare_prolog_domains(0, false, {t_ph}, where);
 relation_with_@RELATION_REPRESENT@_code
       if (Prolog_unify(t_r, tail))
         return PROLOG_SUCCESS;
@@ -712,9 +635,11 @@ m4_define(`ppl_@CLASS@_@HAS_PROPERTY@_code',
   ppl_@CLASS@_@HAS_PROPERTY@(Prolog_term_ref t_ph) {
   static const char* where = "ppl_@CLASS@_@HAS_PROPERTY@/1";
   try {
+    Prolog_Interface_Lock interface_lock;
     const @CPP_CLASS@* const ph
-      = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+      = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(0, std::strcmp("@HAS_PROPERTY@", "size") == 0, {t_ph}, where);
     if (ph->@HAS_PROPERTY@())
       return PROLOG_SUCCESS;
   }
@@ -728,8 +653,10 @@ m4_define(`ppl_@CLASS@_@SIMPLIFY@_code',
   ppl_@CLASS@_@SIMPLIFY@(Prolog_term_ref t_ph) {
   static const char* where = "ppl_@CLASS@_@SIMPLIFY@/1";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->@SIMPLIFY@();
     return PROLOG_SUCCESS;
   }
@@ -744,8 +671,10 @@ m4_define(`ppl_@CLASS@_unconstrain_space_dimension_code',
                            Prolog_term_ref t_v) {
   static const char* where = "ppl_@CLASS@__unconstrain/1";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->unconstrain(term_to_Variable(t_v, where));
     return PROLOG_SUCCESS;
   }
@@ -760,8 +689,9 @@ m4_define(`ppl_@CLASS@_unconstrain_space_dimensions_code',
                            Prolog_term_ref t_vlist) {
   static const char* where = "ppl_@CLASS@__unconstrain/1";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     Variables_Set unconstrain_variables;
     Prolog_term_ref v = Prolog_new_term_ref();
     Prolog_term_ref t_vlist_tail = Prolog_new_term_ref();
@@ -773,6 +703,7 @@ m4_define(`ppl_@CLASS@_unconstrain_space_dimensions_code',
 
     // Check the list is properly terminated.
     check_nil_terminating(t_vlist_tail, where);
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->unconstrain(unconstrain_variables);
     return PROLOG_SUCCESS;
   }
@@ -787,8 +718,10 @@ m4_define(`ppl_@CLASS@_constrains_code',
                           Prolog_term_ref t_v) {
   static const char* where = "ppl_@CLASS@__constrains/1";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(0, false, {t_ph}, where);
     if (ph->constrains(term_to_Variable(t_v, where)))
       return PROLOG_SUCCESS;
   }
@@ -803,9 +736,11 @@ m4_define(`ppl_@CLASS@_bounds_from_@ABOVEBELOW@_code',
                                        Prolog_term_ref t_expr) {
   static const char* where = "ppl_@CLASS@_bounds_from_@ABOVEBELOW@/2";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     const Linear_Expression l = build_linear_expression(t_expr, where);
+    prepare_prolog_domains(0, false, {t_ph}, where);
     if (ph->bounds_from_@ABOVEBELOW@(l))
       return PROLOG_SUCCESS;
   }
@@ -822,12 +757,14 @@ m4_define(`ppl_@CLASS@_has_@UPPERLOWER@_bound_code',
                        Prolog_term_ref t_closed) {
   static const char* where = "ppl_@CLASS@_has_@UPPERLOWER@_bound/5";
   try {
-    const @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    const @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     const Variable v = term_to_Variable(t_v, where);
     PPL_DIRTY_TEMP_COEFFICIENT(n);
     PPL_DIRTY_TEMP_COEFFICIENT(d);
     bool closed;
+    prepare_prolog_domains(0, false, {t_ph}, where);
     if (ph->has_@UPPERLOWER@_bound(v, n, d, closed)) {
       Prolog_term_ref t = Prolog_new_term_ref();
       Prolog_atom a = (closed ? a_true : a_false);
@@ -850,13 +787,15 @@ m4_define(`ppl_@CLASS@_@MAXMIN@_code',
                        Prolog_term_ref t_maxmin) {
   static const char* where = "ppl_@CLASS@_@MAXMIN@/5";
   try {
+    Prolog_Interface_Lock interface_lock;
     const @CPP_CLASS@* const ph
-      = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+      = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     const Linear_Expression le = build_linear_expression(t_le_expr, where);
     PPL_DIRTY_TEMP_COEFFICIENT(n);
     PPL_DIRTY_TEMP_COEFFICIENT(d);
     bool maxmin;
+    prepare_prolog_domains(0, false, {t_ph}, where);
     if (ph->@MAXMIN@(le, n, d, maxmin)) {
       Prolog_term_ref t = Prolog_new_term_ref();
       const Prolog_atom a = (maxmin ? a_true : a_false);
@@ -881,13 +820,15 @@ ppl_@CLASS@_@MAXMIN@_with_point
  Prolog_term_ref t_maxmin, Prolog_term_ref t_g) {
   static const char* where = "ppl_@CLASS@_@MAXMIN@_with_point/6";
   try {
-    const @CPP_CLASS@* const ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    const @CPP_CLASS@* const ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     const Linear_Expression le = build_linear_expression(t_le_expr, where);
     PPL_DIRTY_TEMP_COEFFICIENT(n);
     PPL_DIRTY_TEMP_COEFFICIENT(d);
     bool maxmin;
     Generator g(point());
+    prepare_prolog_domains(0, false, {t_ph}, where);
     if (ph->@MAXMIN@(le, n, d, maxmin, g)) {
       Prolog_term_ref t = Prolog_new_term_ref();
       const Prolog_atom a = (maxmin ? a_true : a_false);
@@ -910,10 +851,11 @@ m4_define(`ppl_@CLASS@_@COMPARISON@_@CLASS@_code',
                                    Prolog_term_ref t_rhs) {
   static const char* where = "ppl_@CLASS@_@COMPARISON@_@CLASS@/2";
   try {
-    const @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    const @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
+    prepare_prolog_domains(0, false, {t_lhs, t_rhs}, where);
     if (lhs->@COMPARISON@(*rhs))
       return PROLOG_SUCCESS;
   }
@@ -927,10 +869,11 @@ m4_define(`ppl_@CLASS@_equals_@CLASS@_code',
   ppl_@CLASS@_equals_@CLASS@(Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_@CLASS@_equals_@CLASS@/2";
   try {
-    const @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    const @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
+    prepare_prolog_domains(0, false, {t_lhs, t_rhs}, where);
     if (*lhs == *rhs)
       return PROLOG_SUCCESS;
   }
@@ -944,8 +887,10 @@ m4_define(`ppl_@CLASS@_OK_code',
   ppl_@CLASS@_OK(Prolog_term_ref t_ph) {
   static const char* where = "ppl_@CLASS@_OK/1";
   try {
-    const @CPP_CLASS@* const ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    const @CPP_CLASS@* const ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(0, true, {t_ph}, where);
     if (ph->OK())
       return PROLOG_SUCCESS;
   }
@@ -959,8 +904,10 @@ m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@_code',
   ppl_@CLASS@_add_@CLASS_REPRESENT@(Prolog_term_ref t_ph, Prolog_term_ref t_c) {
   static const char* where = "ppl_@CLASS@_add_@CLASS_REPRESENT@/2";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->add_@CLASS_REPRESENT@(build_@CLASS_REPRESENT@(t_c, where));
     return PROLOG_SUCCESS;
   }
@@ -975,8 +922,10 @@ m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@_code',
                                              Prolog_term_ref t_c) {
   static const char* where = "ppl_@CLASS@_refine_with_@REFINE_REPRESENT@/2";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->refine_with_@REFINE_REPRESENT@(build_@REFINE_REPRESENT@(t_c, where));
     return PROLOG_SUCCESS;
   }
@@ -991,8 +940,9 @@ m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@s_code',
                                    Prolog_term_ref t_clist) {
   static const char* where = "ppl_@CLASS@_add_@CLASS_REPRESENT@s/2";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     @!CLASS_REPRESENT@_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
 
@@ -1006,6 +956,7 @@ m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@s_code',
     // Check the list is properly terminated.
     check_nil_terminating(t_clist_tail, where);
 
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->add_@CLASS_REPRESENT@s(cs);
     return PROLOG_SUCCESS;
   }
@@ -1020,8 +971,9 @@ m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s_code',
                                    Prolog_term_ref t_clist) {
   static const char* where = "ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s/2";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     @!REFINE_REPRESENT@_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
 
@@ -1035,6 +987,7 @@ m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s_code',
     // Check the list is properly terminated.
     check_nil_terminating(t_clist_tail, where);
 
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->refine_with_@REFINE_REPRESENT@s(cs);
     return PROLOG_SUCCESS;
   }
@@ -1056,10 +1009,10 @@ bop_assign(Prolog_term_ref t_lhs,
            void (@CPP_CLASS@::* bop_assign)(const @CPP_CLASS@&),
            const char* where) {
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     (lhs->*bop_assign)(*rhs);
     return PROLOG_SUCCESS;
   }
@@ -1082,10 +1035,11 @@ m4_define(`ppl_@CLASS@_@BINOP@_code',
   (Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_@CLASS@_@BINOP@";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     lhs->@BINOP@(*rhs);
     return PROLOG_SUCCESS;
   }
@@ -1100,19 +1054,20 @@ m4_define(`ppl_@CLASS@_positive_time_elapse_assign_code',
   (Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_@CLASS@_positive_time_elapse_assign";
   try {
-    const Polyhedron* xlhs = term_to_handle<Polyhedron >(t_lhs, where);
+    Prolog_Interface_Lock interface_lock;
+    const Polyhedron* xlhs = term_to_domain<Polyhedron >(t_lhs, where);
     if (Interfaces::is_necessarily_closed_for_interfaces(*xlhs)) {
-      C_Polyhedron* lhs = term_to_handle<C_Polyhedron >(t_lhs, where);
-      const C_Polyhedron* rhs = term_to_handle<C_Polyhedron >(t_rhs, where);
-      PPL_CHECK(lhs);
-      PPL_CHECK(rhs);
+      C_Polyhedron* lhs = term_to_domain<C_Polyhedron >(t_lhs, where);
+      const C_Polyhedron* rhs = term_to_domain<C_Polyhedron >(t_rhs, where);
+
+      prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
       lhs->positive_time_elapse_assign(*rhs);
     }
     else {
-      NNC_Polyhedron* lhs = term_to_handle<NNC_Polyhedron >(t_lhs, where);
-      const NNC_Polyhedron* rhs = term_to_handle<NNC_Polyhedron >(t_rhs, where);
-      PPL_CHECK(lhs);
-      PPL_CHECK(rhs);
+      NNC_Polyhedron* lhs = term_to_domain<NNC_Polyhedron >(t_lhs, where);
+      const NNC_Polyhedron* rhs = term_to_domain<NNC_Polyhedron >(t_rhs, where);
+
+      prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
       lhs->positive_time_elapse_assign(*rhs);
     }
     return PROLOG_SUCCESS;
@@ -1128,11 +1083,12 @@ m4_define(`ppl_@CLASS@_simplify_using_context_assign_code',
   (Prolog_term_ref t_lhs, Prolog_term_ref t_rhs, Prolog_term_ref t_b) {
   static const char* where = "ppl_@CLASS@_simplify_using_context_assign";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
     Prolog_term_ref t_is_intersect = Prolog_new_term_ref();
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     Prolog_atom is_intersect
       = (lhs->simplify_using_context_assign(*rhs) ? a_true : a_false);
     Prolog_put_atom(t_is_intersect, is_intersect);
@@ -1150,6 +1106,7 @@ m4_define(`ppl_@CLASS@_@UB_EXACT@_code',
   (Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_@CLASS@_@UB_EXACT@";
   try {
+    Prolog_Interface_Lock interface_lock;
 `m4_ifelse(m4_current_interface, `Polyhedron',
   `m4_ub_exact_for_polyhedron_domains',
            `m4_ub_exact_for_non_polyhedron_domains')'
@@ -1160,28 +1117,28 @@ m4_define(`ppl_@CLASS@_@UB_EXACT@_code',
 ')
 
 m4_define(`m4_ub_exact_for_polyhedron_domains',
-`   const Polyhedron* xlhs = term_to_handle<Polyhedron >(t_lhs, where);
+`   const Polyhedron* xlhs = term_to_domain<Polyhedron >(t_lhs, where);
  if (Interfaces::is_necessarily_closed_for_interfaces(*xlhs)) {
-     C_Polyhedron* lhs = term_to_handle<C_Polyhedron >(t_lhs, where);
-     const C_Polyhedron* rhs = term_to_handle<C_Polyhedron >(t_rhs, where);
-     PPL_CHECK(lhs);
-     PPL_CHECK(rhs);
+     C_Polyhedron* lhs = term_to_domain<C_Polyhedron >(t_lhs, where);
+     const C_Polyhedron* rhs = term_to_domain<C_Polyhedron >(t_rhs, where);
+
+     prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
      return lhs->@UB_EXACT@(*rhs) ? PROLOG_SUCCESS : PROLOG_FAILURE;
    }
    else {
-     NNC_Polyhedron* lhs = term_to_handle<NNC_Polyhedron >(t_lhs, where);
-     const NNC_Polyhedron* rhs = term_to_handle<NNC_Polyhedron >(t_rhs, where);
-     PPL_CHECK(lhs);
-     PPL_CHECK(rhs);
+     NNC_Polyhedron* lhs = term_to_domain<NNC_Polyhedron >(t_lhs, where);
+     const NNC_Polyhedron* rhs = term_to_domain<NNC_Polyhedron >(t_rhs, where);
+
+     prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
      return lhs->@UB_EXACT@(*rhs) ? PROLOG_SUCCESS : PROLOG_FAILURE;
    }
 ')
 
 m4_define(`m4_ub_exact_for_non_polyhedron_domains',
-`   @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+`   @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     return lhs->@UB_EXACT@(*rhs) ? PROLOG_SUCCESS : PROLOG_FAILURE;
 ')
 
@@ -1192,8 +1149,10 @@ m4_define(`ppl_@CLASS@_@AFFIMAGE@_code',
    Prolog_term_ref t_v, Prolog_term_ref t_le, Prolog_term_ref t_d) {
   const char* where = "ppl_@CLASS@_@AFFIMAGE@/4";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->@AFFIMAGE@(term_to_Variable(t_v, where),
                    build_linear_expression(t_le, where),
                    term_to_Coefficient(t_d, where));
@@ -1212,8 +1171,10 @@ m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence_code',
    Prolog_term_ref t_d, Prolog_term_ref t_m) {
   static const char* where = "ppl_@CLASS@_generalized_@AFFIMAGE@/6";
   try {
-    @CLASS@* ph = term_to_handle<@CLASS@>(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CLASS@* ph = term_to_domain<@CLASS@>(t_ph, where);
+
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->generalized_@AFFIMAGE@(term_to_Variable(t_v, where),
                                term_to_relation_symbol(t_r, where),
                                build_linear_expression(t_le, where),
@@ -1234,8 +1195,10 @@ m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_code',
    Prolog_term_ref t_d) {
   static const char* where = "ppl_@CLASS@_generalized_@AFFIMAGE@/5";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->generalized_@AFFIMAGE@(term_to_Variable(t_v, where),
                                term_to_relation_symbol(t_r, where),
                                build_linear_expression(t_le, where),
@@ -1255,8 +1218,10 @@ m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence_code',
    Prolog_term_ref t_m) {
   static const char* where = "ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs/5";
   try {
-    @CLASS@* ph = term_to_handle<@CLASS@>(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CLASS@* ph = term_to_domain<@CLASS@>(t_ph, where);
+
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->generalized_@AFFIMAGE@(build_linear_expression(t_lhs, where),
                                term_to_relation_symbol(t_r, where),
                                build_linear_expression(t_rhs, where),
@@ -1275,9 +1240,11 @@ m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_code',
    Prolog_term_ref t_lhs, Prolog_term_ref t_r, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs/4";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     Relation_Symbol r = term_to_relation_symbol(t_r, where);
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->generalized_@AFFIMAGE@(build_linear_expression(t_lhs, where),
                                r,
                                build_linear_expression(t_rhs, where));
@@ -1296,8 +1263,10 @@ m4_define(`ppl_@CLASS@_bounded_@AFFIMAGE@_code',
    Prolog_term_ref t_d) {
   static const char* where = "ppl_@CLASS@_bounded_@AFFIMAGE@/5";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->bounded_@AFFIMAGE@(term_to_Variable(t_v, where),
                            build_linear_expression(t_lb_le, where),
                            build_linear_expression(t_ub_le, where),
@@ -1315,8 +1284,10 @@ m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
   (Prolog_term_ref t_pset) {
   static const char* where = "ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@/1";
   try {
-    @TOPOLOGY@@CPP_CLASS@* pset = term_to_handle<@TOPOLOGY@@CPP_CLASS@ >(t_pset, where);
-    PPL_CHECK(pset);
+    Prolog_Interface_Lock interface_lock;
+    @TOPOLOGY@@CPP_CLASS@* pset = term_to_domain<@TOPOLOGY@@CPP_CLASS@ >(t_pset, where);
+    prepare_prolog_domains(0, false, {t_pset}, where);
+
     if (Parma_Polyhedra_Library::termination_test_@TERMINATION_ID@(*pset))
       return PROLOG_SUCCESS;
   }
@@ -1332,12 +1303,13 @@ m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
   static const char* where
       = "ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2/2";
   try {
+    Prolog_Interface_Lock interface_lock;
     @TOPOLOGY@@CPP_CLASS@* pset_before
-       = term_to_handle<@TOPOLOGY@@CPP_CLASS@ >(t_pset_before, where);
+       = term_to_domain<@TOPOLOGY@@CPP_CLASS@ >(t_pset_before, where);
     @TOPOLOGY@@CPP_CLASS@* pset_after
-       = term_to_handle<@TOPOLOGY@@CPP_CLASS@ >(t_pset_after, where);
-    PPL_CHECK(pset_before);
-    PPL_CHECK(pset_after);
+       = term_to_domain<@TOPOLOGY@@CPP_CLASS@ >(t_pset_after, where);
+    prepare_prolog_domains(0, false, {t_pset_before, t_pset_after}, where);
+
     if (Parma_Polyhedra_Library
         ::termination_test_@TERMINATION_ID@_2(*pset_before, *pset_after))
       return PROLOG_SUCCESS;
@@ -1355,9 +1327,11 @@ m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_co
   static const char* where
      = "ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@/2";
   try {
-    @TOPOLOGY@@CPP_CLASS@* pset = term_to_handle<@TOPOLOGY@@CPP_CLASS@ >(t_pset, where);
+    Prolog_Interface_Lock interface_lock;
+    @TOPOLOGY@@CPP_CLASS@* pset = term_to_domain<@TOPOLOGY@@CPP_CLASS@ >(t_pset, where);
     Generator gg(point());
-    PPL_CHECK(pset);
+    prepare_prolog_domains(0, false, {t_pset}, where);
+
     if (Parma_Polyhedra_Library
         ::one_affine_ranking_function_@TERMINATION_ID@(*pset, gg)
         && Prolog_unify(t_g, generator_term(gg)))
@@ -1377,13 +1351,14 @@ m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_
   static const char* where
      = "ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2/3";
   try {
+    Prolog_Interface_Lock interface_lock;
     @TOPOLOGY@@CPP_CLASS@* pset_before
-       = term_to_handle<@TOPOLOGY@@CPP_CLASS@ >(t_pset_before, where);
+       = term_to_domain<@TOPOLOGY@@CPP_CLASS@ >(t_pset_before, where);
     @TOPOLOGY@@CPP_CLASS@* pset_after
-       = term_to_handle<@TOPOLOGY@@CPP_CLASS@ >(t_pset_after, where);
+       = term_to_domain<@TOPOLOGY@@CPP_CLASS@ >(t_pset_after, where);
     Generator gg(point());
-    PPL_CHECK(pset_before);
-    PPL_CHECK(pset_after);
+    prepare_prolog_domains(0, false, {t_pset_before, t_pset_after}, where);
+
     if (Parma_Polyhedra_Library
         ::one_affine_ranking_function_@TERMINATION_ID@_2(*pset_before,
                                                          *pset_after,
@@ -1404,19 +1379,15 @@ m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_c
   static const char* where =
       "ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@/2";
   try {
-    @TOPOLOGY@@CPP_CLASS@* pset = term_to_handle<@TOPOLOGY@@CPP_CLASS@ >(t_pset, where);
-    PPL_CHECK(pset);
-    @A_TERMINATION_ID@Polyhedron* ph = new @A_TERMINATION_ID@Polyhedron();
+    Prolog_Interface_Lock interface_lock;
+    @TOPOLOGY@@CPP_CLASS@* pset = term_to_domain<@TOPOLOGY@@CPP_CLASS@ >(t_pset, where);
+    prepare_prolog_domains(0, false, {t_pset}, where);
+
+    std::unique_ptr<@A_TERMINATION_ID@Polyhedron> ph(new @A_TERMINATION_ID@Polyhedron());
     Parma_Polyhedra_Library
       ::all_affine_ranking_functions_@TERMINATION_ID@(*pset, *ph);
-    Prolog_term_ref tmp = Prolog_new_term_ref();
-    Prolog_put_address(tmp, ph);
-    if (Prolog_unify(t_ph, tmp)) {
-      PPL_REGISTER(ph);
+    if (unify_new_prolog_domain(t_ph, std::move(ph)))
       return PROLOG_SUCCESS;
-    }
-    else
-      delete ph;
   }
   CATCH_ALL;
 }
@@ -1432,25 +1403,20 @@ m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2
   static const char* where =
       "ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2/3";
   try {
+    Prolog_Interface_Lock interface_lock;
     @TOPOLOGY@@CPP_CLASS@* pset_before
-       = term_to_handle<@TOPOLOGY@@CPP_CLASS@ >(t_pset_before, where);
+       = term_to_domain<@TOPOLOGY@@CPP_CLASS@ >(t_pset_before, where);
     @TOPOLOGY@@CPP_CLASS@* pset_after
-       = term_to_handle<@TOPOLOGY@@CPP_CLASS@ >(t_pset_after, where);
-    PPL_CHECK(pset_before);
-    PPL_CHECK(pset_after);
-    @A_TERMINATION_ID@Polyhedron* ph = new @A_TERMINATION_ID@Polyhedron();
+       = term_to_domain<@TOPOLOGY@@CPP_CLASS@ >(t_pset_after, where);
+    prepare_prolog_domains(0, false, {t_pset_before, t_pset_after}, where);
+
+    std::unique_ptr<@A_TERMINATION_ID@Polyhedron> ph(new @A_TERMINATION_ID@Polyhedron());
     Parma_Polyhedra_Library
       ::all_affine_ranking_functions_@TERMINATION_ID@_2(*pset_before,
                                                         *pset_after,
                                                         *ph);
-    Prolog_term_ref tmp = Prolog_new_term_ref();
-    Prolog_put_address(tmp, ph);
-    if (Prolog_unify(t_ph, tmp)) {
-      PPL_REGISTER(ph);
+    if (unify_new_prolog_domain(t_ph, std::move(ph)))
       return PROLOG_SUCCESS;
-    }
-    else
-      delete ph;
   }
   CATCH_ALL;
 }
@@ -1466,26 +1432,21 @@ m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_code',
   static const char* where =
       "ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@/3";
   try {
-    @TOPOLOGY@@CPP_CLASS@* pset = term_to_handle<@TOPOLOGY@@CPP_CLASS@ >(t_pset, where);
-    PPL_CHECK(pset);
-    C_Polyhedron* ph_decreasing = new C_Polyhedron();
-    C_Polyhedron* ph_bounded = new C_Polyhedron();
+    Prolog_Interface_Lock interface_lock;
+    @TOPOLOGY@@CPP_CLASS@* pset = term_to_domain<@TOPOLOGY@@CPP_CLASS@ >(t_pset, where);
+    prepare_prolog_domains(0, false, {t_pset}, where);
+
+    std::unique_ptr<C_Polyhedron> ph_decreasing(new C_Polyhedron());
+    std::unique_ptr<C_Polyhedron> ph_bounded(new C_Polyhedron());
     Parma_Polyhedra_Library
       ::all_affine_quasi_ranking_functions_MS(*pset,
                                               *ph_decreasing, *ph_bounded);
-    Prolog_term_ref tmp_decreasing = Prolog_new_term_ref();
-    Prolog_put_address(tmp_decreasing, ph_decreasing);
-    Prolog_term_ref tmp_bounded = Prolog_new_term_ref();
-    Prolog_put_address(tmp_bounded, ph_bounded);
-    if (Prolog_unify(t_ph_decreasing, tmp_decreasing)
-        && Prolog_unify(t_ph_bounded, tmp_bounded)) {
-      PPL_REGISTER(ph_decreasing);
-      PPL_REGISTER(ph_bounded);
+    Prolog_Domain_Result<C_Polyhedron> decreasing(std::move(ph_decreasing));
+    Prolog_Domain_Result<C_Polyhedron> bounded(std::move(ph_bounded));
+    if (Prolog_unify(t_ph_decreasing, decreasing.term())
+        && Prolog_unify(t_ph_bounded, bounded.term())) {
+      decreasing.commit(); bounded.commit();
       return PROLOG_SUCCESS;
-    }
-    else {
-      delete ph_decreasing;
-      delete ph_bounded;
     }
   }
   CATCH_ALL;
@@ -1503,30 +1464,24 @@ m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2_code',
   static const char* where =
       "ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2/4";
   try {
+    Prolog_Interface_Lock interface_lock;
     @TOPOLOGY@@CPP_CLASS@* pset_before
-       = term_to_handle<@TOPOLOGY@@CPP_CLASS@ >(t_pset_before, where);
+       = term_to_domain<@TOPOLOGY@@CPP_CLASS@ >(t_pset_before, where);
     @TOPOLOGY@@CPP_CLASS@* pset_after
-       = term_to_handle<@TOPOLOGY@@CPP_CLASS@ >(t_pset_after, where);
-    PPL_CHECK(pset_before);
-    PPL_CHECK(pset_after);
-    C_Polyhedron* ph_decreasing = new C_Polyhedron();
-    C_Polyhedron* ph_bounded = new C_Polyhedron();
+       = term_to_domain<@TOPOLOGY@@CPP_CLASS@ >(t_pset_after, where);
+    prepare_prolog_domains(0, false, {t_pset_before, t_pset_after}, where);
+
+    std::unique_ptr<C_Polyhedron> ph_decreasing(new C_Polyhedron());
+    std::unique_ptr<C_Polyhedron> ph_bounded(new C_Polyhedron());
     Parma_Polyhedra_Library
       ::all_affine_quasi_ranking_functions_MS_2(*pset_before, *pset_after,
                                                 *ph_decreasing, *ph_bounded);
-    Prolog_term_ref tmp_decreasing = Prolog_new_term_ref();
-    Prolog_put_address(tmp_decreasing, ph_decreasing);
-    Prolog_term_ref tmp_bounded = Prolog_new_term_ref();
-    Prolog_put_address(tmp_bounded, ph_bounded);
-    if (Prolog_unify(t_ph_decreasing, tmp_decreasing)
-        && Prolog_unify(t_ph_bounded, tmp_bounded)) {
-      PPL_REGISTER(ph_decreasing);
-      PPL_REGISTER(ph_bounded);
+    Prolog_Domain_Result<C_Polyhedron> decreasing(std::move(ph_decreasing));
+    Prolog_Domain_Result<C_Polyhedron> bounded(std::move(ph_bounded));
+    if (Prolog_unify(t_ph_decreasing, decreasing.term())
+        && Prolog_unify(t_ph_bounded, bounded.term())) {
+      decreasing.commit(); bounded.commit();
       return PROLOG_SUCCESS;
-    }
-    else {
-      delete ph_decreasing;
-      delete ph_bounded;
     }
   }
   CATCH_ALL;
@@ -1541,11 +1496,12 @@ m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_with_tokens_code',
    Prolog_term_ref t_ti, Prolog_term_ref t_to) {
   static const char* where = "ppl_@CLASS@_@WIDEN@_widening_assign_with_tokens/4";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
     unsigned t = term_to_unsigned<unsigned>(t_ti, where);
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     lhs->@WIDEN@_widening_assign(*rhs, &t);
     if (unify_long(t_to, t))
       return PROLOG_SUCCESS;
@@ -1561,10 +1517,11 @@ m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_code',
   (Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_@CLASS@_@WIDEN@_widening_assign/2";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     lhs->@WIDEN@_widening_assign(*rhs, nullptr);
     return PROLOG_SUCCESS;
   }
@@ -1580,11 +1537,12 @@ m4_define(`ppl_@CLASS@_widening_assign_with_tokens_code',
    Prolog_term_ref t_ti, Prolog_term_ref t_to) {
   static const char* where = "ppl_@CLASS@_widening_assign_with_tokens/4";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
     unsigned t = term_to_unsigned<unsigned>(t_ti, where);
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     lhs->widening_assign(*rhs, &t);
     if (unify_long(t_to, t))
       return PROLOG_SUCCESS;
@@ -1600,10 +1558,11 @@ m4_define(`ppl_@CLASS@_widening_assign_code',
   (Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_@CLASS@_widening_assign/2";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     lhs->widening_assign(*rhs, nullptr);
     return PROLOG_SUCCESS;
   }
@@ -1619,12 +1578,12 @@ m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_with_tokens_code',
    Prolog_term_ref t_ti, Prolog_term_ref t_to) {
   static const char* where = "ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_with_tokens/4";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
 
     unsigned t = term_to_unsigned<unsigned>(t_ti, where);
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     lhs->@EXTRAPOLATION@_extrapolation_assign(*rhs, &t);
     if (unify_long(t_to, t))
       return PROLOG_SUCCESS;
@@ -1640,11 +1599,11 @@ m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_code',
   (Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign/2";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
 
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     lhs->@EXTRAPOLATION@_extrapolation_assign(*rhs, nullptr);
     return PROLOG_SUCCESS;
   }
@@ -1659,10 +1618,11 @@ m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign_code',
   (Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign/2";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     lhs->@EXTRAPOLATION@_narrowing_assign(*rhs);
     return PROLOG_SUCCESS;
   }
@@ -1671,7 +1631,6 @@ m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign_code',
 
 ')
 
-
 m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_code',
   `extern "C" Prolog_foreign_return_type
 
@@ -1679,11 +1638,12 @@ m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign
                                                                           Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign/2";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    PPL_CHECK(lhs);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
 
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     lhs->BHZ03_widening_assign<@A_DISJUNCT_WIDEN@_Certificate>
       (*rhs,
        widen_fun_ref<@A_DISJUNCT@>(&@DISJUNCT_TOPOLOGY@@A_DISJUNCT@::@DISJUNCT_WIDEN@_widening_assign));
@@ -1702,11 +1662,12 @@ m4_define(`ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign_code',
                                                           Prolog_term_ref t_d) {
   static const char* where = "ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign/3";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    PPL_CHECK(lhs);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
 
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     lhs->BGP99_extrapolation_assign
       (*rhs,
        widen_fun_ref(&@DISJUNCT_TOPOLOGY@@A_DISJUNCT@::@DISJUNCT_WIDEN@_widening_assign),
@@ -1725,10 +1686,10 @@ m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_to
    Prolog_term_ref t_ti, Prolog_term_ref t_to) {
   static const char* where = "ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_tokens/5";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
     @!CONSTRAINER@_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
 
@@ -1743,6 +1704,7 @@ m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_to
     check_nil_terminating(t_clist_tail, where);
 
     unsigned t = term_to_unsigned<unsigned>(t_ti, where);
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     lhs->@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign(*rhs, cs, &t);
     if (unify_long(t_to, t))
       return PROLOG_SUCCESS;
@@ -1758,10 +1720,10 @@ m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_code',
   (Prolog_term_ref t_lhs, Prolog_term_ref t_rhs, Prolog_term_ref t_clist) {
   static const char* where = "ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign/3";
   try {
-    @CPP_CLASS@* lhs = term_to_handle<@CPP_CLASS@ >(t_lhs, where);
-    const @CPP_CLASS@* rhs = term_to_handle<@CPP_CLASS@ >(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* lhs = term_to_domain<@CPP_CLASS@ >(t_lhs, where);
+    const @CPP_CLASS@* rhs = term_to_domain<@CPP_CLASS@ >(t_rhs, where);
+
     @!CONSTRAINER@_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
 
@@ -1775,6 +1737,7 @@ m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_code',
     // Check the list is properly terminated.
     check_nil_terminating(t_clist_tail, where);
 
+    prepare_prolog_domains(1, false, {t_lhs, t_rhs}, where);
     lhs->@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign(*rhs, cs, nullptr);
     return PROLOG_SUCCESS;
   }
@@ -1789,9 +1752,11 @@ m4_define(`ppl_@CLASS@_add_space_dimensions_@EMBEDPROJECT@_code',
   (Prolog_term_ref t_ph, Prolog_term_ref t_nnd) {
   static const char* where = "ppl_@CLASS@_add_space_dimensions_@EMBEDPROJECT@/2";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     dimension_type d = term_to_unsigned<dimension_type>(t_nnd, where);
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->add_space_dimensions_@EMBEDPROJECT@(d);
     return PROLOG_SUCCESS;
   }
@@ -1806,8 +1771,9 @@ m4_define(`ppl_@CLASS@_remove_space_dimensions_code',
   (Prolog_term_ref t_ph, Prolog_term_ref t_vlist) {
   static const char* where = "ppl_@CLASS@_remove_space_dimensions/2";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     Variables_Set dead_variables;
     Prolog_term_ref v = Prolog_new_term_ref();
     Prolog_term_ref t_vlist_tail = Prolog_new_term_ref();
@@ -1820,6 +1786,7 @@ m4_define(`ppl_@CLASS@_remove_space_dimensions_code',
     // Check the list is properly terminated.
     check_nil_terminating(t_vlist_tail, where);
 
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->remove_space_dimensions(dead_variables);
     return PROLOG_SUCCESS;
   }
@@ -1834,8 +1801,10 @@ m4_define(`ppl_@CLASS@_remove_higher_space_dimensions_code',
   (Prolog_term_ref t_ph, Prolog_term_ref t_nd) {
   static const char* where = "ppl_@CLASS@_remove_higher_space_dimensions/2";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->remove_higher_space_dimensions(term_to_unsigned<dimension_type>(t_nd,
                                                                         where));
     return PROLOG_SUCCESS;
@@ -1851,8 +1820,10 @@ m4_define(`ppl_@CLASS@_expand_space_dimension_code',
   (Prolog_term_ref t_ph, Prolog_term_ref t_v, Prolog_term_ref t_nd) {
   static const char* where = "ppl_@CLASS@_expand_space_dimension/3";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->expand_space_dimension(term_to_Variable(t_v, where),
                                term_to_unsigned<dimension_type>(t_nd, where));
     return PROLOG_SUCCESS;
@@ -1868,8 +1839,9 @@ m4_define(`ppl_@CLASS@_fold_space_dimensions_code',
   (Prolog_term_ref t_ph, Prolog_term_ref t_vlist, Prolog_term_ref t_v) {
   static const char* where = "ppl_@CLASS@_fold_space_dimensions/3";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     Variables_Set fold_variables;
     Prolog_term_ref v = Prolog_new_term_ref();
     Prolog_term_ref t_vlist_tail = Prolog_new_term_ref();
@@ -1882,6 +1854,7 @@ m4_define(`ppl_@CLASS@_fold_space_dimensions_code',
     // Check the list is properly terminated.
     check_nil_terminating(t_vlist_tail, where);
 
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->fold_space_dimensions(fold_variables, term_to_Variable(t_v, where));
     return PROLOG_SUCCESS;
   }
@@ -1896,9 +1869,10 @@ m4_define(`ppl_@CLASS@_map_space_dimensions_code',
   (Prolog_term_ref t_ph, Prolog_term_ref t_pfunc) {
   static const char* where = "ppl_@CLASS@_map_space_dimensions/2";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
     dimension_type space_dim = ph->space_dimension();
-    PPL_CHECK(ph);
+
     Partial_Function pfunc;
     Prolog_term_ref t_pair = Prolog_new_term_ref();
     Prolog_term_ref t_pfunc_tail = Prolog_new_term_ref();
@@ -1923,6 +1897,7 @@ m4_define(`ppl_@CLASS@_map_space_dimensions_code',
 
     // Check the list is properly terminated.
     check_nil_terminating(t_pfunc_tail, where);
+    prepare_prolog_domains(1, false, {t_ph}, where);
 
     ph->map_space_dimensions(pfunc);
     return PROLOG_SUCCESS;
@@ -1938,8 +1913,9 @@ m4_define(`ppl_@CLASS@_drop_some_non_integer_points_code',
   (Prolog_term_ref t_ph, Prolog_term_ref t_cc) {
   static const char* where = "ppl_@CLASS@_drop_some_non_integer_points/2";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     Prolog_atom p_cc = term_to_complexity_class(t_cc, where);
     Complexity_Class cc;
     if (p_cc == a_polynomial)
@@ -1949,6 +1925,7 @@ m4_define(`ppl_@CLASS@_drop_some_non_integer_points_code',
     else
       cc = ANY_COMPLEXITY;
 
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->drop_some_non_integer_points(cc);
     return PROLOG_SUCCESS;
   }
@@ -1963,8 +1940,9 @@ m4_define(`ppl_@CLASS@_drop_some_non_integer_points_2_code',
   (Prolog_term_ref t_ph, Prolog_term_ref t_vlist, Prolog_term_ref t_cc) {
   static const char* where = "ppl_@CLASS@_drop_some_non_integer_points_2/3";
   try {
-    @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     Variables_Set variables;
     Prolog_term_ref v = Prolog_new_term_ref();
     Prolog_term_ref t_vlist_tail = Prolog_new_term_ref();
@@ -1986,6 +1964,7 @@ m4_define(`ppl_@CLASS@_drop_some_non_integer_points_2_code',
     else
       cc = ANY_COMPLEXITY;
 
+    prepare_prolog_domains(1, false, {t_ph}, where);
     ph->drop_some_non_integer_points(variables, cc);
     return PROLOG_SUCCESS;
   }
@@ -2000,8 +1979,10 @@ m4_define(`ppl_@CLASS@_ascii_dump_code',
   (Prolog_term_ref t_ph) {
   static const char* where = "ppl_@CLASS@_ascii_dump/1";
   try {
-    const @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    const @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
+    prepare_prolog_domains(0, true, {t_ph}, where);
     ph->ascii_dump(std::cout);
     return PROLOG_SUCCESS;
   }
@@ -2016,9 +1997,10 @@ m4_define(`ppl_@CLASS@_@MEMBYTES@_code',
                          Prolog_term_ref t_m) {
   static const char* where = "ppl_@CLASS@_@MEMBYTES@/2";
   try {
-    @CPP_CLASS@* pps = term_to_handle<@CPP_CLASS@ >(t_pps, where);
-    PPL_CHECK(pps);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* pps = term_to_domain<@CPP_CLASS@ >(t_pps, where);
 
+    prepare_prolog_domains(0, true, {t_pps}, where);
     if (unify_ulong(t_m, pps->@MEMBYTES@()))
       return PROLOG_SUCCESS;
   }
@@ -2040,7 +2022,8 @@ m4_define(`ppl_@CLASS@_wrap_assign_code',
       Prolog_term_ref t_ind) {
   static const char* where = "ppl_@CLASS@_wrap_assign/8";
   try {
-    @CPP_CLASS@* pph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
+    Prolog_Interface_Lock interface_lock;
+    @CPP_CLASS@* pph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
 
     Variables_Set vars;
     Prolog_term_ref v = Prolog_new_term_ref();
@@ -2097,6 +2080,7 @@ m4_define(`ppl_@CLASS@_wrap_assign_code',
     Prolog_atom p_ind = term_to_boolean(t_ind, where);
     bool ind = (p_ind == a_true) ? true : false;
 
+    prepare_prolog_domains(1, false, {t_ph}, where);
     pph->wrap_assign(vars, w, r, o, &cs, complexity, ind);
     return PROLOG_SUCCESS;
   }
@@ -2113,13 +2097,15 @@ m4_define(`ppl_@CLASS@_frequency_code',
                         Prolog_term_ref t_valn, Prolog_term_ref t_vald) {
   static const char* where = "ppl_@CLASS@_frequency/6";
   try {
-    const @CPP_CLASS@* ph = term_to_handle<@CPP_CLASS@ >(t_ph, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    const @CPP_CLASS@* ph = term_to_domain<@CPP_CLASS@ >(t_ph, where);
+
     const Linear_Expression le = build_linear_expression(t_le_expr, where);
     PPL_DIRTY_TEMP_COEFFICIENT(freqn);
     PPL_DIRTY_TEMP_COEFFICIENT(freqd);
     PPL_DIRTY_TEMP_COEFFICIENT(valn);
     PPL_DIRTY_TEMP_COEFFICIENT(vald);
+    prepare_prolog_domains(0, false, {t_ph}, where);
     if (ph->frequency(le, freqn, freqd, valn, vald)) {
       if (Prolog_unify_Coefficient(t_freqn, freqn)
           && Prolog_unify_Coefficient(t_freqd, freqd)
@@ -2138,10 +2124,12 @@ m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
 ppl_C_@CLASS@_HH95_extrapolation_assign(Prolog_term_ref lhs, Prolog_term_ref rhs) {
   static const char* where = "ppl_C_@CLASS@_HH95_extrapolation_assign/2";
   try {
-    Polyhedron* ph = term_to_handle<Polyhedron>(lhs, where);
-    PPL_CHECK(ph);
-    const Polyhedron* other = term_to_handle<Polyhedron>(rhs, where);
-    PPL_CHECK(other);
+    Prolog_Interface_Lock interface_lock;
+    Polyhedron* ph = term_to_domain<Polyhedron>(lhs, where);
+
+    const Polyhedron* other = term_to_domain<Polyhedron>(rhs, where);
+    prepare_prolog_domains(1, false, {lhs, rhs}, where);
+
     Interfaces::closed_polyhedron_for_interfaces(*ph).HH95_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*other));
     return PROLOG_SUCCESS;
   }
@@ -2150,16 +2138,17 @@ ppl_C_@CLASS@_HH95_extrapolation_assign(Prolog_term_ref lhs, Prolog_term_ref rhs
 
 ')
 
-
 m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
 `extern "C" Prolog_foreign_return_type
 ppl_C_@CLASS@_HPW01_extrapolation_assign(Prolog_term_ref lhs, Prolog_term_ref rhs) {
   static const char* where = "ppl_C_@CLASS@_HPW01_extrapolation_assign/2";
   try {
-    Polyhedron* ph = term_to_handle<Polyhedron>(lhs, where);
-    PPL_CHECK(ph);
-    const Polyhedron* other = term_to_handle<Polyhedron>(rhs, where);
-    PPL_CHECK(other);
+    Prolog_Interface_Lock interface_lock;
+    Polyhedron* ph = term_to_domain<Polyhedron>(lhs, where);
+
+    const Polyhedron* other = term_to_domain<Polyhedron>(rhs, where);
+    prepare_prolog_domains(1, false, {lhs, rhs}, where);
+
     Interfaces::closed_polyhedron_for_interfaces(*ph).HPW01_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*other));
     return PROLOG_SUCCESS;
   }
@@ -2168,14 +2157,15 @@ ppl_C_@CLASS@_HPW01_extrapolation_assign(Prolog_term_ref lhs, Prolog_term_ref rh
 
 ')
 
-
 m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
 `extern "C" Prolog_foreign_return_type
 ppl_C_@CLASS@_refine_with_chvatal_cuts(Prolog_term_ref lhs, Prolog_term_ref rhs) {
   static const char* where = "ppl_C_@CLASS@_refine_with_chvatal_cuts/2";
   try {
-    Polyhedron* ph = term_to_handle<Polyhedron>(lhs, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    Polyhedron* ph = term_to_domain<Polyhedron>(lhs, where);
+    prepare_prolog_domains(1, false, {lhs}, where);
+
     Interfaces::closed_polyhedron_for_interfaces(*ph).refine_with_chvatal_cuts(term_to_unsigned<dimension_type>(rhs, where));
     return PROLOG_SUCCESS;
   }
@@ -2184,14 +2174,14 @@ ppl_C_@CLASS@_refine_with_chvatal_cuts(Prolog_term_ref lhs, Prolog_term_ref rhs)
 
 ')
 
-
 m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
 `extern "C" Prolog_foreign_return_type
 ppl_@CLASS@_time_elapse_assign_with_generators(Prolog_term_ref object, Prolog_term_ref rates) {
   static const char* where = "ppl_@CLASS@_time_elapse_assign_with_generators/2";
   try {
-    Polyhedron* ph = term_to_handle<Polyhedron>(object, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    Polyhedron* ph = term_to_domain<Polyhedron>(object, where);
+
     Generator_System gs;
     Prolog_term_ref item = Prolog_new_term_ref();
     Prolog_term_ref tail = Prolog_new_term_ref();
@@ -2202,6 +2192,7 @@ ppl_@CLASS@_time_elapse_assign_with_generators(Prolog_term_ref object, Prolog_te
     }
     check_nil_terminating(tail, where);
     Interfaces::complete_generator_space_for_interfaces(gs, ph->space_dimension());
+    prepare_prolog_domains(1, false, {object}, where);
     ph->time_elapse_assign(gs);
     return PROLOG_SUCCESS;
   }
@@ -2210,14 +2201,14 @@ ppl_@CLASS@_time_elapse_assign_with_generators(Prolog_term_ref object, Prolog_te
 
 ')
 
-
 m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
 `extern "C" Prolog_foreign_return_type
 ppl_@CLASS@_contains_integer_point_in_dimensions(Prolog_term_ref object, Prolog_term_ref integers) {
   static const char* where = "ppl_@CLASS@_contains_integer_point_in_dimensions/2";
   try {
-    const Polyhedron* ph = term_to_handle<Polyhedron>(object, where);
-    PPL_CHECK(ph);
+    Prolog_Interface_Lock interface_lock;
+    const Polyhedron* ph = term_to_domain<Polyhedron>(object, where);
+
     Variables_Set indices;
     Prolog_term_ref item = Prolog_new_term_ref();
     Prolog_term_ref tail = Prolog_new_term_ref();
@@ -2227,6 +2218,7 @@ ppl_@CLASS@_contains_integer_point_in_dimensions(Prolog_term_ref object, Prolog_
       indices.insert(term_to_Variable(item, where).id());
     }
     check_nil_terminating(tail, where);
+    prepare_prolog_domains(0, false, {object}, where);
     return ph->contains_integer_point(indices) ? PROLOG_SUCCESS : PROLOG_FAILURE;
   }
   CATCH_ALL;

@@ -124,6 +124,15 @@ on the use of the interface.
   Once a handle has been used as an argument in
   <CODE>ppl_delete_Polyhedron/1</CODE>,
   it becomes invalid.
+- Numerical-domain handles are checked for their native type and live owner.
+  A deleted handle, a stale borrowed view or a handle of an incompatible type
+  raises an invalid-argument exception. Powerset disjunct handles are read-only:
+  copy a disjunct into an owned domain before modifying it. Deleting a borrowed
+  disjunct through a domain deletion predicate is an error. Powerset iterator
+  objects are owned separately and must be explicitly deleted, even after their
+  owner has changed or has been deleted. Finalization releases all remaining
+  numerical domains and iterator objects. Reinitialization never revives old
+  handles. MIP problem handles retain their documented lifetime preconditions.
 - For a PPL object with space dimension \p k,
   the identifiers used for the PPL variables
   must lie between 0 and \f$k-1\f$ and correspond to the indices of the
@@ -391,8 +400,9 @@ that are included with all instantiations of the Prolog interfaces.
   Once this is executed, the next call to an interface predicate must
   either be to <CODE>ppl_initialize</CODE> or to <CODE>ppl_finalize</CODE>.
   Multiple calls to <CODE>ppl_finalize</CODE> do no harm.
-  Finalization also releases all remaining PIP problems and invalidates their
-  problem and tree handles; subsequent initialization does not revive them.</EM>
+  Finalization also releases all remaining numerical domains, powerset iterator
+  objects and PIP problems and invalidates their handles and borrowed views;
+  subsequent initialization does not revive them.</EM>
 
 <P><CODE> ppl_set_timeout_exception_atom(+Atom) </CODE><BR>
 
