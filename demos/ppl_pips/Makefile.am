@@ -238,7 +238,7 @@ check_piplib_examples \
 regressions/piplib/LICENSE.piplib \
 regressions/piplib/inventory.json \
 regressions/piplib/NOTICE \
-regressions/piplib/README \
+regressions/piplib/README.md \
 regressions/piplib/crescat.dat \
 regressions/piplib/crescat.expected \
 regressions/piplib/crescat.ll \
