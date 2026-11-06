@@ -150,3 +150,7 @@ exactpricingkeys1_SOURCES = exactpricingkeys1.cc
 
 TESTS += pricingoverflow1
 pricingoverflow1_SOURCES = pricingoverflow1.cc pricingoverflow1_impl.cc
+
+TESTS += pricingoverflowpublic1 pricingoverflowfallback1
+pricingoverflowpublic1_SOURCES = pricingoverflowpublic1.cc
+pricingoverflowfallback1_SOURCES = pricingoverflowpublic1.cc pricingoverflow1_impl.cc

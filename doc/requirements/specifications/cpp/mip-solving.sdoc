@@ -124,6 +124,7 @@ BIBLIOGRAPHY: >>>
 Schrijver99 | Whole work; background on linear and integer optimization.
 <<<
 SOURCE: >>>
+``tests/MIP_Problem/pricingoverflowpublic1.cc``;
 ``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem2.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``;
 ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/mipproblem3.cc``; ``tests/MIP_Problem/mipproblem4.cc``; ``tests/MIP_Problem/exceptions1.cc``.
 <<<
@@ -345,6 +346,8 @@ RATIONALE: >>>
 Pivot selection can alter effort and resource use without changing the mathematical optimization task.
 <<<
 VERIFICATION_CRITERIA: >>>
+Compare independent public optimization results before and after objective
+replacement under both ordinary and reduced-limit exact pricing.
 Exercise both reduced-limit overflow guards, the exact accumulation boundary
 and preservation of the complete candidate sequence on fallback. Retain the
 full-width helper boundary tests.
@@ -370,6 +373,7 @@ Check zero and sole eligible columns with consecutive basis coefficients near
 the coefficient limit, whose LCM would overflow, in sparse and dense layouts.
 <<<
 SOURCE: >>>
+``tests/MIP_Problem/pricingoverflowpublic1.cc``;
 ``tests/MIP_Problem/pricingoverflow1.cc``;
 ``tests/MIP_Problem/pricingoverflow1_impl.cc``;
 ``tests/MIP_Problem/exactpricingkeys1.cc``;
