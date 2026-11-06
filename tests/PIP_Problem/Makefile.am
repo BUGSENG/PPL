@@ -142,3 +142,7 @@ ownedconstraints1_SOURCES = ownedconstraints1.cc
 # A real integer PIP problem with an independently proved optimum.
 TESTS += brisebarre1
 brisebarre1_SOURCES = brisebarre1.cc
+
+# Exact original integer-row rounding and fallback answers.
+TESTS += integerrows1
+integerrows1_SOURCES = integerrows1.cc

@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <algorithm>
 #include <climits>
 #include <memory>
+#include <optional>
 #include <map>
 #include <stdexcept>
 
@@ -2806,13 +2807,11 @@ PIP_Solution_Node
                  const Constraint_Sequence& input_cs,
                  const Variables_Set& parameters) {
 
-  // An ordinary problem with a pristine tableau has no substitutions yet:
-  // the original variables will form the identity basis and denom is one.
-  // Keep all existing-tableau, parameter and big-parameter updates on the
-  // general path below, where contributions may have to be accumulated.
-  const bool initial_ordinary_tableau
-    = parameters.empty()
-      && pip.big_parameter_dimension == not_a_dimension()
+  // With a pristine tableau the original variables form the identity
+  // basis and denom is one, including when ordinary parameters are present.
+  // Transformed, incremental and big-parameter rows keep their existing path.
+  const bool initial_identity_tableau
+    = pip.big_parameter_dimension == not_a_dimension()
       && pip.internal_space_dim == 0 && first_pending_constraint == 0
       && tableau.s.num_rows() == 0 && tableau.t.num_rows() == 0
       && tableau.s.num_columns() == 0 && tableau.t.num_columns() <= 1
@@ -2821,6 +2820,19 @@ PIP_Solution_Node
       && big_dimension == not_a_dimension()
       && special_equality_row == 0 && artificial_parameters.empty()
       && tableau.denominator() == 1;
+  const bool initial_ordinary_tableau
+    = initial_identity_tableau && parameters.empty();
+
+#ifdef PPL_GMP_INTEGERS
+  // Borrow once, and only on the admitted fresh path. In particular, a new
+  // cache allocation can fail before any tableau or mapping is changed here.
+  std::optional<Dirty_Temp<Coefficient>> integer_row_temp;
+  if (initial_identity_tableau) {
+    integer_row_temp.emplace();
+  }
+  Coefficient* const integer_row_gcd
+    = integer_row_temp ? &integer_row_temp->item() : nullptr;
+#endif
 
   // Make sure a parameter column exists, for the inhomogeneous term.
   if (tableau.t.num_columns() == 0) {
@@ -2900,6 +2912,11 @@ PIP_Solution_Node
     for (Constraint_Sequence::const_iterator c_end = input_cs.end();
          c_iter != c_end; ++c_iter) {
       const Constraint& constraint = *c_iter;
+#ifdef PPL_GMP_INTEGERS
+      if (integer_row_gcd != nullptr) {
+        *integer_row_gcd = 0;
+      }
+#endif
       // (Tentatively) Add new rows to s and t matrices.
       // These will be removed at the end if they turn out to be useless.
       const dimension_type row_id = tableau.s.num_rows();
@@ -2938,6 +2955,12 @@ PIP_Solution_Node
             // fresh row assignment equals adding its coefficient times one.
             WEIGHT_ADD(140);
             hint = v_row.insert(hint, i.variable().id(), *i);
+#ifdef PPL_GMP_INTEGERS
+            if ((integer_row_gcd != nullptr) && (*integer_row_gcd != 1)) {
+              gcd_assign(*integer_row_gcd, *integer_row_gcd, *i);
+              WEIGHT_ADD(24);
+            }
+#endif
           }
         }
         else {
@@ -2959,6 +2982,14 @@ PIP_Solution_Node
             PPL_ASSERT(p_index + v_index == i.variable().id() + 1);
             const bool is_parameter = (1 == parameters.count(dim - 1));
             Coefficient_traits::const_reference coeff_i = *i;
+#ifdef PPL_GMP_INTEGERS
+            // All original unknown AND ordinary parameter coefficients are
+            // integral. The constant is deliberately excluded from this gcd.
+            if ((integer_row_gcd != nullptr) && (*integer_row_gcd != 1)) {
+              gcd_assign(*integer_row_gcd, *integer_row_gcd, coeff_i);
+              WEIGHT_ADD(24);
+            }
+#endif
 
             WEIGHT_ADD(140);
             if (is_parameter) {
@@ -2991,6 +3022,37 @@ PIP_Solution_Node
         tableau.t.remove_trailing_rows(1);
       }
       else {
+#ifdef PPL_GMP_INTEGERS
+        if ((integer_row_gcd != nullptr) && (*integer_row_gcd > 1)
+            && (!constraint.is_equality()
+                || coefficient_is_divisible(p_row.get(dimension_type{0}),
+                                            *integer_row_gcd))) {
+          // For original integer coordinates, a*z+b >= 0 is equivalent to
+          // (a/g)*z+floor(b/g) >= 0. Strict rows already have b replaced by
+          // b-1 above. These are private copied rows, not real Constraints.
+          // An equality reaches this block only when its constant is
+          // divisible by g; otherwise it keeps the original solver path.
+          WEIGHT_BEGIN();
+          for (Row::iterator i = v_row.begin(), end = v_row.end();
+               i != end; ++i) {
+            exact_div_assign(*i, *i, *integer_row_gcd);
+            WEIGHT_ADD(22);
+          }
+          for (Row::iterator i = p_row.begin(), end = p_row.end();
+               i != end; ++i) {
+            if (i.index() == 0) {
+              // GMP floor division handles negative constants correctly.
+              Coefficient& constant = *i;
+              mpz_fdiv_q(constant.get_mpz_t(), constant.get_mpz_t(),
+                         integer_row_gcd->get_mpz_t());
+            }
+            else {
+              exact_div_assign(*i, *i, *integer_row_gcd);
+            }
+            WEIGHT_ADD(22);
+          }
+        }
+#endif
         const dimension_type var_id = mapping.size();
         sign.push_back(row_sign(p_row, big_dimension));
         basis.push_back(false);
