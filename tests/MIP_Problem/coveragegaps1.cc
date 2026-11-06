@@ -24,12 +24,19 @@ site: http://bugseng.com/products/ppl/ . */
 #include <array>
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace {
 
 const auto prices = std::array{MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
                                MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
                                MIP_Problem::PRICING_TEXTBOOK};
+
+#if PPL_USE_SPARSE_MATRIX
+using Row = Sparse_Row;
+#else
+using Row = Dense_Row;
+#endif
 
 bool
 literal(MIP_Problem& p, int expected)
@@ -86,8 +93,197 @@ zero_basis_is_rejected_before_reuse()
   return true;
 }
 
+bool
+roundtrip(MIP_Problem& p)
+{
+  std::stringstream s;
+  p.ascii_dump(s);
+  MIP_Problem q;
+  if (!q.ascii_load(s) || !q.OK())
+    return false;
+  swap(p, q);
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001481 */
+bool
+duplicate_basis_is_rejected()
+{
+  const Variable x(0), y(1);
+  MIP_Problem p(2);
+  p.add_constraint(x >= 1);
+  p.add_constraint(y >= 1);
+  p.set_optimization_mode(MINIMIZATION);
+  p.set_objective_function(x + y);
+  if (p.solve() != OPTIMIZED_MIP_PROBLEM)
+    return false;
+  std::stringstream out;
+  p.ascii_dump(out);
+  std::string text = out.str();
+  auto begin = text.find("base("), end = text.find("last_generator", begin);
+  std::istringstream b(text.substr(begin + 5));
+  dimension_type n, first;
+  std::string closing;
+  if (!(b >> n >> closing >> first) || n != 2 || closing != ")")
+    return false;
+  auto close = text.find(')', begin);
+  text.replace(close + 1, end - close - 1,
+               "\n" + std::to_string(first) + " " + std::to_string(first) +
+                   "\n");
+  MIP_Problem q;
+  std::istringstream in(text);
+  return !q.ascii_load(in);
+}
+
+/*! @verifies PPL-SPEC-001481
+    @verifies PPL-SPEC-001475
+    @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001480 */
+bool
+explicit_zero_rows_survive_reload_and_artificial_cleanup()
+{
+  const Variable x(0), y(1), z(2);
+  for (auto price : prices) {
+    MIP_Problem p(3);
+    p.set_control_parameter(price);
+    p.add_constraint(y >= 0);
+    p.add_constraint(z >= 0);
+    p.add_constraint(x - y >= 0);
+    p.add_constraint(x - 2 * y >= 0);
+    p.set_objective_function(x);
+    p.set_optimization_mode(MINIMIZATION);
+    if (!literal(p, 0))
+      return false;
+    std::stringstream ss;
+    p.ascii_dump(ss);
+    std::string s = ss.str();
+    auto a = s.find("tableau\n"), b = s.find("working_cost(", a);
+    if (a == std::string::npos || b == std::string::npos)
+      return false;
+    Matrix<Row> m;
+    std::istringstream in(s.substr(a + 8));
+    if (!m.ascii_load(in))
+      return false;
+#if PPL_USE_SPARSE_MATRIX
+    for (dimension_type i = 0; i < m.num_rows(); ++i)
+      for (dimension_type j = 0; j < m.num_columns(); ++j)
+        if (m[i].get(j) == 0)
+          m[i].insert(j, Coefficient(0));
+#endif
+    std::stringstream rows;
+    m.ascii_dump(rows);
+    s.replace(a + 8, b - a - 8, rows.str() + "\n");
+    MIP_Problem q;
+    std::istringstream input(s);
+    if (!q.ascii_load(input) || !q.OK() || !literal(q, 0))
+      return false;
+    q.add_constraint(x >= 0);
+    if (!literal(q, 0))
+      return false;
+    q.set_objective_function(x + y);
+    q.set_optimization_mode(MAXIMIZATION);
+    q.add_constraint(x + y <= 2);
+    if (!literal(q, 2))
+      return false;
+    q.add_to_integer_space_dimensions(Variables_Set(x, y));
+    if (!literal(q, 2) || !roundtrip(q) || !literal(q, 2))
+      return false;
+  }
+  return true;
+}
+
+bool
+retain_zeroes_at_basis_positions(MIP_Problem& p)
+{
+  std::stringstream out;
+  p.ascii_dump(out);
+  std::string s = out.str();
+  auto a = s.find("tableau\n"), b = s.find("working_cost(", a);
+  if (a == std::string::npos || b == std::string::npos)
+    return false;
+  Matrix<Row> rows;
+  std::istringstream in(s.substr(a + 8));
+  if (!rows.ascii_load(in))
+    return false;
+#if PPL_USE_SPARSE_MATRIX
+  const auto base_start = s.find("base(");
+  if (base_start == std::string::npos)
+    return false;
+  std::istringstream basis(s.substr(base_start + 5));
+  dimension_type count{};
+  std::string close;
+  if (!(basis >> count >> close) || close != ")"
+      || count != rows.num_rows())
+    return false;
+  std::vector<dimension_type> keys(count);
+  for (auto& key : keys) {
+    if (!(basis >> key) || key >= rows.num_columns())
+      return false;
+  }
+  for (dimension_type i = 0; i < rows.num_rows(); ++i) {
+    for (auto j : keys)
+      if (rows[i].get(j) == 0)
+        rows[i].insert(j, Coefficient(0));
+    if (rows[i].get(0) == 0)
+      rows[i].insert(0, Coefficient(0));
+  }
+#endif
+  std::stringstream matrix;
+  rows.ascii_dump(matrix);
+  s.replace(a + 8, b - a - 8, matrix.str() + "\n");
+  MIP_Problem q;
+  std::istringstream input(s);
+  if (!q.ascii_load(input) || !q.OK())
+    return false;
+  swap(q, p);
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001475
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480
+    @verifies PPL-SPEC-001481 */
+bool
+stored_zero_cost_entries_are_skipped_in_both_phases()
+{
+  Variable x(0), y(1), z(2);
+  // Unused coordinates retain the sparse direct-insertion path without
+  // changing either mathematical problem or its objective value.
+  MIP_Problem p(40);
+  p.add_constraint(x == 1);
+  p.add_constraint(2 * y == 1);
+  if (p.solve() != OPTIMIZED_MIP_PROBLEM ||
+      !retain_zeroes_at_basis_positions(p))
+    return false;
+  p.set_objective_function(y);
+  if (p.solve() != OPTIMIZED_MIP_PROBLEM || !p.OK())
+    return false;
+  Coefficient n, d;
+  p.optimal_value(n, d);
+  if (n != 1 || d != 2)
+    return false;
+  MIP_Problem q(40);
+  q.add_constraint(z == 0);
+  q.add_constraint(y >= 0);
+  q.add_constraint(x - y >= 0);
+  q.add_constraint(x - 2 * y >= 0);
+  q.set_objective_function(x);
+  q.set_optimization_mode(MINIMIZATION);
+  if (q.solve() != OPTIMIZED_MIP_PROBLEM ||
+      !retain_zeroes_at_basis_positions(q))
+    return false;
+  q.add_constraint(x >= 0);
+  if (q.solve() != OPTIMIZED_MIP_PROBLEM || !q.OK())
+    return false;
+  q.optimal_value(n, d);
+  return n == 0;
+}
+
 } // namespace
 
 BEGIN_MAIN
 DO_TEST(zero_basis_is_rejected_before_reuse);
+DO_TEST(duplicate_basis_is_rejected);
+DO_TEST_COEFFICIENT_PROFILE(explicit_zero_rows_survive_reload_and_artificial_cleanup, 16);
+DO_TEST(stored_zero_cost_entries_are_skipped_in_both_phases);
 END_MAIN
