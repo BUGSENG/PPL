@@ -8,14 +8,6 @@ need an identified benefit and compatible contracts.
 ## Domains and interfaces
 
 - Add the domain of bounded integers.
-- Specify and assess `Polyhedron::envelope_assign(const Polyhedron&)`.
-  The likely reference is the envelope of `BemporadFT01`, Section 3: given
-  inequality systems C1 and C2, retain the inequalities in their union that
-  both operands satisfy. This overapproximates the polyhedral hull; unlike
-  weak join, it does not move bounds. Before implementation, choose a
-  representation/minimization contract (redundant inequalities can change
-  the result), equality handling and NNC semantics, and identify a client
-  workload. The original 2003 entry records no mathematical contract.
 - Consider implementing weak join (constraint hull) for polyhedra: use the
   constraint directions present in either operand and compute the tightest
   bounds enclosing both operands. Specify the representation, equality and

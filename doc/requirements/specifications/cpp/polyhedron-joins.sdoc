@@ -1,0 +1,208 @@
+[DOCUMENT]
+TITLE: C++ polyhedral envelope and weak join
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001672
+TITLE: Polyhedral envelope from entry constraint descriptions
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``envelope_assign(y)`` shall capture the constraint descriptions of the entry receiver :math:`P` and source :math:`Q`, as obtained by ``constraints()`` without an additional minimization request. Each equality shall supply both opposite non-strict inequalities. The completed receiver shall denote exactly the intersection of those candidate inequalities satisfied by both operands. Included or excluded NNC boundaries shall retain their inequality meaning. Ambient dimension and topology shall be preserved.
+
+Descriptions shall be captured before support queries can normalize their caches. Precision may depend on redundant inequalities or the descriptions materialized at entry. No particular minimal output description is required. Empty shall be neutral, self-aliasing shall preserve the value, and a distinct source shall preserve its represented value. Incompatible dimensions or topologies shall raise ``std::invalid_argument`` before querying or normalizing either operand.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure conditions of [LINK: PPL-SPEC-001316] shall apply, including intermediate calculations. Logical cache normalization may change materialized descriptions while preserving represented values. Resource and arithmetic exceptions shall obey that common contract.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. The member is inherited by ``C_Polyhedron`` and ``NNC_Polyhedron``.
+
+.. code-block:: cpp
+
+   void Polyhedron::envelope_assign(const Polyhedron& y);
+<<<
+RATIONALE: >>>
+Every retained half-space contains both entry sets, so their intersection contains the polyhedral hull. Equality splitting permits retention of one valid side when the other side excludes an operand. A candidate description can include additional valid directions through redundant inequalities, which explains its precision dependence.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check literal boxes, points, rays and lines, alternate affine descriptions and a redundant diagonal cut. Check all scalar endpoint-openness combinations both with generator queries and in higher-dimensional LP cylinders. Exercise unknown empty sets, including strict systems whose closure is nonempty; compatibility rejection before empty shortcuts; aliasing, pending descriptions, source-value preservation, reload and assessed allocation failures.
+<<<
+BIBLIOGRAPHY: >>>
+BemporadFT01 | Section 3, equation (3) (envelope definition); Section 4, Algorithm 4.1, steps 1–2.
+BagnaraHZ10CGTA | Sections 2.1–2.3 (NNC boundary semantics).
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_joins.cc``;
+``tests/Polyhedron/polyhedralenvelope1.cc``; ``tests/Polyhedron/joinfailure1.cc``; ``tests/Polyhedron/joinsupport1_impl.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000454
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001673
+TITLE: Captured inequality candidates for polyhedral approximations
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a valid constraint system, ``polyhedron_join_inequalities`` shall return owned candidate rows equivalent to its non-tautological inequalities, replacing each equality by its two opposite non-strict inequalities. Rows equivalent under the normalized constraint ordering shall occur once. The input shall be preserved. The ordering predicate shall agree with the sign of ``compare(x,y)``. Capturing the returned rows shall not request polyhedral minimization. Arithmetic-profile conditions shall include constructing both equality orientations.
+<<<
+INTERFACE: >>>
+Translation unit: ``src/Polyhedron_joins.cc``; anonymous namespace.
+
+.. code-block:: cpp
+
+   struct Polyhedron_Join_Less {
+     bool operator()(const Constraint& x, const Constraint& y) const;
+   };
+   using Polyhedron_Join_Rows
+     = std::set<Constraint, Polyhedron_Join_Less>;
+   Polyhedron_Join_Rows
+   polyhedron_join_inequalities(const Constraint_System& cs);
+<<<
+RATIONALE: >>>
+Owned snapshots keep candidate selection independent of later cache updates. Opposite inequalities preserve equality meaning while allowing different validity outcomes on the other operand.
+<<<
+VERIFICATION_CRITERIA: >>>
+Directly check tautologies, inconsistent constants, equality orientations, strict and non-strict rows, duplicates, ordering and source independence. Check their public envelope effects on descriptions that minimization would otherwise replace.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_joins.cc``;
+``tests/Polyhedron/polyhedralenvelope1.cc``; ``tests/Polyhedron/joinfailure1.cc``; ``tests/Polyhedron/joinsupport1_impl.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000454
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001674
+TITLE: Exact support queries for polyhedral approximations
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Polyhedron_Join_Support`` shall borrow its source polyhedron and own any temporary LP. With generator mode selected, it shall use the existing exact polyhedral queries. Otherwise it shall build and reuse a continuous MIP model of the system obtained by weakening strict inequalities. It shall establish original-set emptiness: an infeasible weakened system is empty; a feasible weakened system with strict rows shall additionally be checked by exact feasibility of the original system.
+
+For a nonempty source and an in-dimension expression, ``minimum`` shall return ``finite == false`` exactly when the expression is unbounded below. A finite result shall have a positive denominator and its numerator/denominator shall equal the source infimum. For the corresponding finite result, ``attained`` shall return true exactly when the original source contains an infimizing point. The LP route shall decide this by feasibility of the original system intersected with the equality face; systems without strict rows shall attain every finite infimum. The presence of strict rows shall be determined once during construction.
+
+``includes`` shall accept a non-strict or strict candidate inequality and return true exactly when every source point satisfies it. Its source shall be nonempty. For a strict row, a zero infimum shall imply validity exactly when that infimum is unattained.
+
+Source objects shall remain alive while queries are issued, and their represented values shall be preserved. The LP route shall borrow an unchanged original description. Generator queries may normalize caches. After the final query, destruction shall release only owned LP state, without querying the borrowed source. Non-finite numerical fields and the LP-side cached attainment field are unspecified. The common conditions of [LINK: PPL-SPEC-001316] shall apply.
+<<<
+INTERFACE: >>>
+Translation unit: ``src/Polyhedron_joins.cc``; anonymous namespace.
+
+.. code-block:: cpp
+
+   struct Polyhedron_Join_Bound {
+     bool finite;
+     Coefficient numerator;
+     Coefficient denominator;
+     bool attained;
+   };
+   class Polyhedron_Join_Support {
+   public:
+     Polyhedron_Join_Support(const Polyhedron& p, bool use_generators);
+     bool empty() const;
+     Polyhedron_Join_Bound minimum(const Linear_Expression& e);
+     bool attained(const Linear_Expression& e,
+                   const Polyhedron_Join_Bound& bound) const;
+     bool includes(const Constraint& c);
+   };
+<<<
+RATIONALE: >>>
+For a nonempty finite linear system, weakening strict rows gives its closure: convex combinations with an original feasible point approach every point of the weakened system while satisfying all original strict rows. Infima therefore agree. Original feasibility must be established separately because weakening can turn an empty strict system into a nonempty closed one. Equality-face feasibility exactly characterizes attainment. Changing an LP objective preserves feasibility, so a completed solve is either optimized or downward unbounded.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare both backends with literal rational infima, attained and unattained boundaries, unbounded expressions and all validity sign cases. Include contradictory closed systems and strict-empty systems with feasible and infeasible closures. Verify temporary ownership, source-value preservation, repeated objective changes and cleanup under assessed allocation failures.
+<<<
+BIBLIOGRAPHY: >>>
+BagnaraHZ10CGTA | Sections 2.1–2.3 (closed and NNC polyhedra and membership).
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_joins.cc``;
+``tests/Polyhedron/polyhedralenvelope1.cc``; ``tests/Polyhedron/joinfailure1.cc``; ``tests/Polyhedron/joinsupport1_impl.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000454
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001675
+TITLE: Support backend selection for polyhedral approximations
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For a valid polyhedron and the number of captured nontrivial candidate inequalities, ``use_generator_support_for_join`` shall return true when the ambient dimension reaches the MIP dimension ceiling, when generators are current with no pending constraints and at most 64 stored generator rows, or when the dimension is at most four and there are at most eight candidates. Otherwise it shall return false. The query shall preserve the object and shall not materialize either representation. The dimension-ceiling route shall avoid an unavailable additional LP slack coordinate.
+<<<
+INTERFACE: >>>
+Private ``Polyhedron`` member in ``src/Polyhedron_defs.hh``.
+
+.. code-block:: cpp
+
+   bool use_generator_support_for_join(size_t candidates) const;
+<<<
+RATIONALE: >>>
+Small descriptions and small current generator systems avoid LP setup. Larger H-descriptions avoid vertex enumeration; larger current generator systems avoid repeated long scans. The decision changes cost rather than the bound semantics.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check both sides of the candidate-count, dimension and generator-count thresholds, with pending constraints and current versus stale generators. Review the capacity-boundary route separately where materializing the necessary dimension is not feasible. Compare operation results across backend choices.
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_joins.cc``;
+``tests/Polyhedron/polyhedralenvelope1.cc``; ``tests/Polyhedron/joinfailure1.cc``; ``tests/Polyhedron/joinsupport1_impl.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000454
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

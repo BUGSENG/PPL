@@ -518,6 +518,7 @@ Grid_Certificate.cc \
 Partial_Function.cc \
 Polyhedron_nonpublic.cc \
 Polyhedron_public.cc \
+Polyhedron_joins.cc \
 Polyhedron_chdims.cc \
 Polyhedron_widenings.cc \
 C_Polyhedron.cc \

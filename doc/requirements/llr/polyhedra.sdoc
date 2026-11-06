@@ -280,3 +280,33 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-HLR-000002
   ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000454
+TITLE: Constraint-description polyhedral envelope
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+The C++ polyhedral facility shall provide the envelope of dimension- and topology-compatible polyhedra. Candidates shall be the inequalities in the entry constraint descriptions, with each equality contributing its two opposite inequalities. The result shall be the intersection of the candidates satisfied by both operands, preserving the ambient dimension and topology. No forced minimization of the candidate descriptions shall be required; redundant rows and different materialized descriptions may affect precision. Empty shall be neutral and self-application shall preserve the represented value. Incompatible dimensions or topologies shall be rejected before changing the receiver's represented value.
+
+Successful computed-result guarantees shall assume the interface contracts' initialization, lifetime, synchronization, arithmetic-profile and resource preconditions, including all required intermediate calculations.
+<<<
+RATIONALE: >>>
+Retaining already valid half-spaces provides an enclosing approximation for merging reachable-state descriptions without introducing new directions or moving bounds. The chosen H-descriptions are part of the approximation policy; treating the result as representation independent would obscure that policy.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive literal retained-inequality results for closed and NNC sets, equalities, redundant descriptions, rational points, unbounded sets and empty or zero-dimensional operands. Check strict-bound validity, source-value preservation, self-application and compatibility rejection. Compare generator and LP support evaluation on the same captured candidate descriptions and assess their costs on reachability-merge fixtures.
+<<<
+BIBLIOGRAPHY: >>>
+BemporadFT01 | Section 3 (definition of the envelope of H-polyhedra); Section 4, Algorithm 4.1, steps 1–2.
+BagnaraHZ10CGTA | Sections 2.1–2.3 (closed and NNC polyhedral semantics).
+<<<
+COMMENT: >>>
+Software behavior is allocated to interface contracts and verified with independent half-space and geometric models, operation tests and analysis of boundary membership.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000002
+  ROLE: Refines

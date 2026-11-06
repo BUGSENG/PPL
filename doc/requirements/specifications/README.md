@@ -2622,3 +2622,14 @@ complete-tree cursor in PPL-SPEC-001629.
 | [PPL-SPEC-001669](cpp/mip-strict-feasibility.sdoc) | Exact strict mixed-integer feasibility |
 
 | [PPL-SPEC-001670](cpp/polyhedron-selected-integer.sdoc) | Selected-coordinate integer-point existence |
+
+## C++ polyhedral enclosing approximations
+
+[Polyhedral envelope and weak join](cpp/polyhedron-joins.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001672](cpp/polyhedron-joins.sdoc) | Envelope from entry constraint descriptions |
+| [PPL-SPEC-001673](cpp/polyhedron-joins.sdoc) | Captured inequality candidates |
+| [PPL-SPEC-001674](cpp/polyhedron-joins.sdoc) | Exact support queries and boundary attainment |
+| [PPL-SPEC-001675](cpp/polyhedron-joins.sdoc) | Support backend selection |

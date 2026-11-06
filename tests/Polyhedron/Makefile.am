@@ -793,3 +793,13 @@ hh95extrapolation1_SOURCES = hh95extrapolation1.cc
 
 ORIGINAL_TESTS += selectedinteger1
 selectedinteger1_SOURCES = selectedinteger1.cc
+
+TESTS += polyhedralenvelope1 joinsupport1
+polyhedralenvelope1_SOURCES = polyhedralenvelope1.cc joins_test.hh
+joinsupport1_SOURCES = joinsupport1.cc joinsupport1_impl.cc
+
+if ENABLE_STATIC
+TESTS += joinfailure1
+joinfailure1_SOURCES = joinfailure1.cc joins_test.hh ../throw_on_allocation.hh
+joinfailure1_LDFLAGS = -static
+endif ENABLE_STATIC

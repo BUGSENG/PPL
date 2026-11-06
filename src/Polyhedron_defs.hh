@@ -1282,6 +1282,20 @@ public:
   //! @satisfies PPL-SPEC-001342
   void upper_bound_assign(const Polyhedron& y);
 
+  /*! \brief Retains the entry inequalities satisfied by both operands.
+
+    Candidate rows come from the entry constraint descriptions, without
+    forced minimization; equalities contribute both inequalities. Precision
+    may depend on redundant rows and the materialized descriptions. Empty is
+    neutral. A distinct source preserves its represented value.
+
+    \exception std::invalid_argument
+    The operands are dimension-incompatible or topology-incompatible.
+    @satisfies PPL-SPEC-001672
+  */
+  void envelope_assign(const Polyhedron& y);
+
+
   /*! \brief
     Assigns to \p *this
     the \ref Convex_Polyhedral_Difference "poly-difference"
@@ -2399,6 +2413,11 @@ private:
     either pending constraints or pending generators.
   */
   bool has_something_pending() const;
+
+  //! Selects the support backend for the captured candidate count.
+  //! @satisfies PPL-SPEC-001675
+  bool use_generator_support_for_join(size_t candidates) const;
+
 
   //! Returns <CODE>true</CODE> if the polyhedron can have something pending.
   bool can_have_something_pending() const;
