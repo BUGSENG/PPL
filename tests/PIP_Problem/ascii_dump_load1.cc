@@ -1649,9 +1649,9 @@ BEGIN_MAIN
   DO_TEST(print_default_pip_problem);
   DO_TEST(solved_parameterized_problem_roundtrip_and_memory_queries);
   DO_TEST(artificial_parameter_roundtrip_preserves_ratio);
-  DO_TEST_F8(roundtrip_piecewise_solution_tree);
+  DO_TEST(roundtrip_piecewise_solution_tree);
   DO_TEST(reject_malformed_artificial_parameter_tokens);
-  DO_TEST_F8(reject_malformed_solution_tree_and_tableau_tokens);
+  DO_TEST(reject_malformed_solution_tree_and_tableau_tokens);
   DO_TEST(propagate_solution_constraint_load_rejection);
   DO_TEST(solution_expression_memory_is_accounted);
   DO_TEST(parameter_index_storage_is_accounted);

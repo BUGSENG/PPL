@@ -289,7 +289,7 @@ nonfixedpoint_constraint_sharing_histories() {
       // This redundant public constraint clears the reduction cache.
       // A second sharing pass may tighten the Box without changing the
       // represented triangle or invalidating either component.
-      value.refine_with_constraint(u >= -100*h);
+      value.refine_with_constraint(u >= -h);
       ok = check_nonfixedpoint_triangle<P, Box_First>
         (value, projection, triangle, "redundant refinement") && ok;
       value.m_swap(saved);
