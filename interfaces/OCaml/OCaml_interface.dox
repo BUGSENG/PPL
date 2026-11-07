@@ -166,6 +166,59 @@ on the use of the OCaml interface.
 \endcode
   allow run-time checking of information about the version being used.
 
+\anchor OCaml_Domain_Contracts
+<H2>Shared Domain Operation Contracts</H2>
+
+The configured OCamldoc reference describes every selected domain operation
+beside its OCaml signature. The native domain defines its mathematical,
+topological and approximation preconditions. Coefficients use Zarith
+<code>Z.t</code>; coordinate indices are zero-based and must fit the relevant
+ambient space. Constraint and generator lists have no separate ambient dimension
+field, so the dimensions carried by their expressions matter when
+constructing a value from a representation system.
+
+Constructors return independently owned, garbage-collected native values.
+Copying an OCaml handle alone shares the same native object; use a copying
+constructor for an independent value. Representation getters return OCaml
+copies. Mutators update their indicated handle in place, commonly returning
+<code>unit</code>. Partitions return new owned result handles. There are no
+public domain-deletion functions: keep owners and thread/library state valid
+according to the <A HREF="#OCaml_Interface_Overview">overview lifetime rules</A>.
+Borrowed PIP and powerset views retain their owners, but retention does not
+prevent mutation invalidation. A copied OCaml expression or list is distinct
+from a borrowed native view.
+
+Boolean results must be interpreted by operation. A predicate tests a
+property; an exactness query reports whether exactness was established;
+an optimization or frequency query reports whether a result is available.
+Optimization returns <code>(bounded, numerator, denominator, attained)</code>,
+with a fifth witness component in the witness overload. Read components after
+<code>bounded</code> only on true. False can indicate emptiness, an unbounded
+objective, or a native failure to obtain a bound under its approximation or
+overflow rules. A true result retains the precision guarantees of the native
+overload: bounded-difference and octagonal optimization without a witness
+can return outward approximations when arithmetic rounds or overflows.
+Integral octagonal closure can also round. The attainment flag concerns the
+actual extremum, not necessarily its approximate bound.
+
+A widening or extrapolation function ending in <code>_with_tokens</code>
+takes a nonnegative delay counter and returns the remaining counter; the
+handle is still updated in place. Observe native widening and extrapolation
+preconditions. A complexity policy does not make an approximate operation
+exact.
+
+Termination and ranking functions use the MS or PR methods. A single
+transition description has dimension 2n: after-state coordinates occupy
+0 through n-1 and before-state coordinates n through 2n-1. The <code>_2</code>
+forms take an n-dimensional before description and a 2n-dimensional after
+relation with the same after-first ordering. True certifies termination;
+false is inconclusive. One-witness functions return a boolean and a coefficient
+point, meaningful only on true. All-ranking functions return owned coefficient-space
+polyhedra: closed for MS and NNC for PR. MS quasi-ranking functions
+return the decreasing and bounded closed coefficient spaces. Functions
+returning these polyhedra require the Polyhedron instantiation; tests and
+one-witness functions remain available for the selected simple domains.
+
 \anchor OCaml_function_descriptions
 <H2> Function Descriptions </H2>
 

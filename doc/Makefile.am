@@ -375,9 +375,16 @@ USER_CONFIGURED_OCAML_INTERFACE_STUFF = \
 $(USER_OCAML_INTERFACE_STUFF) \
 $(top_builddir)/interfaces/OCaml/ppl_ocaml.mli
 
+CONFIGURED_OCAML_IMPLEMENTATION_FILES = \
+$(top_builddir)/interfaces/OCaml/ppl_ocaml_domains.hh \
+$(addprefix $(top_builddir)/interfaces/OCaml/, \
+  @required_instantiations_ocaml_cxx_headers@ \
+  @required_instantiations_ocaml_cxx_sources@)
+
 DEVREF_CONFIGURED_OCAML_INTERFACE_STUFF = \
 $(DEVREF_OCAML_INTERFACE_STUFF) \
-$(top_builddir)/interfaces/OCaml/ppl_ocaml.mli
+$(top_builddir)/interfaces/OCaml/ppl_ocaml.mli \
+$(CONFIGURED_OCAML_IMPLEMENTATION_FILES)
 
 endif BUILD_OCAML_INTERFACE
 
@@ -1589,7 +1596,8 @@ $(DOX_LICENSE_INPUT) \
 doxygen-source/interfaces/OCaml/OCaml_interface.dox \
 doxygen-source/interfaces/OCaml/ppl_ocaml_common.cc \
 doxygen-source/interfaces/OCaml/ppl_ocaml_common_defs.hh \
-doxygen-source/interfaces/OCaml/ppl_ocaml_common_inlines.hh
+doxygen-source/interfaces/OCaml/ppl_ocaml_common_inlines.hh \
+$(patsubst $(top_builddir)/%,doxygen-build/%,$(CONFIGURED_OCAML_IMPLEMENTATION_FILES))
 
 user-configured-ocaml-interface.latex-dir: \
 user-language-interface.doxyconf \
