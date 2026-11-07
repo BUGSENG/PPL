@@ -947,10 +947,12 @@ pdf_manual_headers = user.tex devref.tex user-language-interface.tex devref-lang
 
 doxygen_latex_dirs = $(patsubst ppl-%-@VERSION@-html,%.latex-dir,$(HTML_DIRS))
 requirement_specifications = $(wildcard $(srcdir)/requirements/specifications/*/*.sdoc)
+requirement_registry_inputs = $(wildcard $(srcdir)/requirements/hlr/*.sdoc \
+$(srcdir)/requirements/llr/*.sdoc) $(requirement_specifications)
 
-requirements.dox: $(requirement_specifications) $(srcdir)/requirements-to-doxygen
+requirements.dox: $(requirement_registry_inputs) $(srcdir)/requirements-to-doxygen
 	$(AM_V_GEN)tmp="$@.$$$$.tmp"; \
-	  $(PERL) $(srcdir)/requirements-to-doxygen $(requirement_specifications) >"$$tmp" \
+	  $(PERL) $(srcdir)/requirements-to-doxygen $(requirement_registry_inputs) >"$$tmp" \
 	  && mv -f "$$tmp" "$@" || { rm -f "$$tmp"; exit 1; }
 
 $(HTML_DIRS) $(doxygen_latex_dirs): $(srcdir)/run-doxygen requirements.dox
@@ -1778,7 +1780,7 @@ endif BUILD_JAVA_INTERFACE
 # (distributed files should never depend upon non-distributed built files).
 
 manual_source_inputs = $(addprefix $(srcdir)/,$(filter-out $(pdf_manual_headers) ../src/ppl_include_files.hh,$(1)))
-manual_registry_sources = $(requirement_specifications) $(srcdir)/requirements-to-doxygen \
+manual_registry_sources = $(requirement_registry_inputs) $(srcdir)/requirements-to-doxygen \
 $(srcdir)/run-doxygen $(srcdir)/fix-html-navigation $(srcdir)/Makefile.am $(top_srcdir)/configure.ac
 
 $(USER_CORE_HTML_MANUAL): $(srcdir)/user.doxyconf-html.in \
