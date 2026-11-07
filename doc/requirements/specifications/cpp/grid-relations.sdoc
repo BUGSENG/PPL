@@ -408,9 +408,13 @@ A congruence dimension greater than the grid dimension shall throw
 ``std::invalid_argument`` before distinguished-value shortcuts. Smaller
 descriptors shall have zero coefficients in the remaining coordinates.
 
-The valid-use, initialization, arithmetic-profile and synchronization
-conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
-calculations. Logically const queries may normalize cached descriptions;
+Scalar products, rational point differences and modulus/divisor products
+used solely for relation classification shall be exact even when their
+intermediates exceed the configured coefficient range. The valid-use,
+initialization, arithmetic-profile and synchronization conditions in
+[LINK: PPL-SPEC-001241] shall apply; cached descriptor conversion and
+normalization remain subject to the configured arithmetic profile.
+Logically const queries may normalize cached descriptions;
 success shall preserve all operands' mathematical values and ambient dimensions.
 Borrowed views shall follow [LINK: PPL-SPEC-001250]. Supported failures may
 propagate; surviving ownership shall permit destruction without a general
@@ -499,9 +503,16 @@ A constraint dimension greater than the grid dimension shall throw
 Strict boundary behavior shall apply also to constant constraints and zero
 dimensions.
 
-The valid-use, initialization, arithmetic-profile and synchronization
-conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
-calculations. Logically const queries may normalize cached descriptions;
+Strict constraints extracted from NNC polyhedra shall retain their mathematical
+relation when queried against a larger-dimensional grid.
+
+Scalar products, rational point differences and modulus/divisor products
+used solely for relation classification shall be exact even when their
+intermediates exceed the configured coefficient range. The valid-use,
+initialization, arithmetic-profile and synchronization conditions in
+[LINK: PPL-SPEC-001241] shall apply; cached descriptor conversion and
+normalization remain subject to the configured arithmetic profile.
+Logically const queries may normalize cached descriptions;
 success shall preserve all operands' mathematical values and ambient dimensions.
 Borrowed views shall follow [LINK: PPL-SPEC-001250]. Supported failures may
 propagate; surviving ownership shall permit destruction without a general

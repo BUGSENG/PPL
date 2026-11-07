@@ -30,6 +30,18 @@ using namespace Parma_Polyhedra_Library;
 using Q = mpq_class;
 using Grid_Value_Oracle::fraction;
 
+// Identical public generator records prove equal mathematical grids without
+// converting either description. If the records differ, retain the native
+// full equality check, allowing equivalent cache/normalization changes.
+inline bool
+same_value(const Grid& left, const Grid& right) {
+  std::ostringstream x, y;
+  left.grid_generators().ascii_dump(x);
+  right.grid_generators().ascii_dump(y);
+  return x.str() == y.str() || left == right;
+}
+
+
 #if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
 inline constexpr bool small_coefficients = true;
 #else

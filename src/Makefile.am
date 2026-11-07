@@ -471,6 +471,7 @@ Threshold_Watcher_inlines.hh \
 Threshold_Watcher_templates.hh
 
 NESTED_INCLUDE_FILES = \
+Coefficient_Row_Products.hh \
 Integer_Overflow.hh \
 Ph_Status_idefs.hh \
 Grid_Status_idefs.hh \

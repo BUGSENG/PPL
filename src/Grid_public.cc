@@ -26,9 +26,342 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Scalar_Products_inlines.hh"
 #include "Polyhedron_defs.hh"
 #include "assertions.hh"
+#include "Coefficient_Row_Products.hh"
+#include "Integer_Overflow.hh"
+#include "Linear_Expression_Impl_defs.hh"
+#include <limits>
+#include <type_traits>
 #include <iostream>
 
 namespace PPL = Parma_Polyhedra_Library;
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+namespace {
+using namespace Parma_Polyhedra_Library;
+using Grid_Comparison_Integer = Checked_Number<
+  std::conditional_t<(PPL_COEFFICIENT_BITS <= 16), int32_t, int64_t>,
+  Bounded_Integer_Coefficient_Policy>;
+
+template <typename Integer, typename Left_Row, typename Right_Row>
+void
+comparison_scalar_product(Integer& result, const Left_Row& x,
+                           const Right_Row& y, dimension_type end) {
+  if constexpr (std::is_same_v<Integer, Grid_Comparison_Integer>) {
+    using Wide = std::remove_cvref_t<decltype(result.raw_value())>;
+    using Native = std::remove_cvref_t<decltype(Coefficient().raw_value())>;
+    // At most end products occur. Each has magnitude at most
+    // 2^(2*digits(Native)), so short rows admit unchecked wider addition.
+    constexpr uintmax_t safe_terms = [] {
+      if constexpr (2 * std::numeric_limits<Native>::digits
+                      < std::numeric_limits<Wide>::digits) {
+        return uintmax_t(std::numeric_limits<Wide>::max()
+                         >> (2 * std::numeric_limits<Native>::digits));
+      }
+      else {
+        return uintmax_t(0);
+      }
+    }();
+    const auto evaluate = [&]<bool Check_Addition>() {
+      Wide& sum = result.raw_value();
+      sum = 0;
+      const auto accumulate = [&](Coefficient_traits::const_reference lhs,
+                                   Coefficient_traits::const_reference rhs) {
+        const Wide a = lhs.raw_value(), b = rhs.raw_value();
+        Wide product;
+        if constexpr (2 * std::numeric_limits<Native>::digits
+                        <= std::numeric_limits<Wide>::digits) {
+          product = a * b;
+        }
+        else if (Checked::Integer_Overflow::mul(a, b, product)) {
+          throw std::overflow_error("Grid relation product exceeds carrier");
+        }
+        if constexpr (Check_Addition) {
+          if (Checked::Integer_Overflow::add(sum, product, sum)) {
+            throw std::overflow_error("Grid relation sum exceeds carrier");
+          }
+        }
+        else {
+          sum += product;
+        }
+        return true;
+      };
+      Implementation::visit_coefficient_products(x, y, 0, end, accumulate);
+    };
+    if (end <= safe_terms) {
+      evaluate.template operator()<false>();
+    }
+    else {
+      evaluate.template operator()<true>();
+    }
+  }
+  else {
+    result = 0;
+    PPL_DIRTY_TEMP(Integer, a);
+    PPL_DIRTY_TEMP(Integer, b);
+    const auto accumulate = [&](Coefficient_traits::const_reference left,
+                                 Coefficient_traits::const_reference right) {
+      assign_r(a, left, ROUND_NOT_NEEDED);
+      assign_r(b, right, ROUND_NOT_NEEDED);
+      mpz_addmul(result.get_mpz_t(), a.get_mpz_t(), b.get_mpz_t());
+      return true;
+    };
+    Implementation::visit_coefficient_products(x, y, 0, end, accumulate);
+  }
+}
+
+template <typename Integer>
+void
+comparison_scalar_product(Integer& result,
+                           const Linear_Expression_Interface& left,
+                           const Linear_Expression_Interface& right,
+                           dimension_type end) {
+  if (left.representation() == DENSE) {
+    const auto& x = static_cast<const Linear_Expression_Impl<Dense_Row>&>
+      (left).row_data();
+    if (right.representation() == DENSE) {
+      const auto& y = static_cast<const Linear_Expression_Impl<Dense_Row>&>
+        (right).row_data();
+      comparison_scalar_product(result, x, y, end);
+    }
+    else {
+      const auto& y = static_cast<const Linear_Expression_Impl<Sparse_Row>&>
+        (right).row_data();
+      comparison_scalar_product(result, x, y, end);
+    }
+  }
+  else {
+    const auto& x = static_cast<const Linear_Expression_Impl<Sparse_Row>&>
+      (left).row_data();
+    if (right.representation() == DENSE) {
+      const auto& y = static_cast<const Linear_Expression_Impl<Dense_Row>&>
+        (right).row_data();
+      comparison_scalar_product(result, x, y, end);
+    }
+    else {
+      const auto& y = static_cast<const Linear_Expression_Impl<Sparse_Row>&>
+        (right).row_data();
+      comparison_scalar_product(result, x, y, end);
+    }
+  }
+}
+
+template <typename Integer, typename Scalar_Product>
+Poly_Con_Relation
+comparison_congruence_relation(const Grid_Generator_System& gen_sys,
+                                const Congruence& cg,
+                                Scalar_Product&& scalar_product) {
+  // Return one of the relations
+  // 'strictly_intersects'   a strict subset of the grid points satisfy cg
+  // 'is_included'           every grid point satisfies cg
+  // 'is_disjoint'           cg and the grid occupy separate spaces.
+  // There is always a point.
+  // Scalar product of the congruence and the first point that
+  // satisfies the congruence.
+  PPL_DIRTY_TEMP(Integer, point_sp);
+  point_sp = 0;
+
+  PPL_DIRTY_TEMP(Integer, div);
+  assign_r(div, cg.modulus(), ROUND_NOT_NEEDED);
+
+  PPL_DIRTY_TEMP(Integer, sp);
+
+  bool known_to_intersect = false;
+  bool divisor_initialized = false;
+  bool parameter_precedes_point = false;
+
+  for (const Grid_Generator& g : std::as_const(gen_sys)) {
+    if (!divisor_initialized && !g.is_line()) {
+      // Points and parameters share a divisor.  Use their common numerator
+      // units for both scalar products and the congruence modulus.
+      assign_r(sp, g.divisor(), ROUND_NOT_NEEDED);
+      div *= sp;
+      divisor_initialized = true;
+    }
+    scalar_product(sp, g);
+
+    switch (g.type()) {
+
+    case Grid_Generator::POINT:
+      if (cg.is_proper_congruence()) {
+        sp %= div;
+      }
+      if (parameter_precedes_point) {
+        parameter_precedes_point = false;
+        if ((sp == 0) || (cg.is_equality() && (sp % div == 0))) {
+          // Earlier nonzero parameters preclude inclusion, but their subgroup
+          // contains a translation of this first point that satisfies cg.
+          return Poly_Con_Relation::strictly_intersects();
+        }
+      }
+      if (sp == 0) {
+        // The point satisfies the congruence.
+        if (point_sp == 0) {
+          // Any previous points satisfied the congruence.
+          known_to_intersect = true;
+        }
+        else {
+          return Poly_Con_Relation::strictly_intersects();
+        }
+      }
+      else {
+        if (point_sp == 0) {
+          if (known_to_intersect) {
+            return Poly_Con_Relation::strictly_intersects();
+          }
+          // Assign `sp' to `point_sp' as `sp' is the scalar product
+          // of cg and a point g and is non-zero.
+          point_sp = sp;
+        }
+        else {
+          // A previously considered point p failed to satisfy cg such that
+          // `point_sp' = `scalar_prod(p, cg)'
+          // so, if we consider the parameter g-p instead of g, we have
+          // scalar_prod(g-p, cg) = scalar_prod(g, cg) - scalar_prod(p, cg)
+          //                      = sp - point_sp
+          sp -= point_sp;
+
+          if (sp != 0) {
+            // Find the GCD between sp and the previous GCD.
+            if constexpr (std::is_same_v<Integer, mpz_class>) {
+              mpz_gcd(div.get_mpz_t(), div.get_mpz_t(), sp.get_mpz_t());
+            }
+            else {
+              gcd_assign(div, div, sp);
+            }
+            if (point_sp % div == 0) {
+              // There is a point in the grid satisfying cg.
+              return Poly_Con_Relation::strictly_intersects();
+            }
+          }
+        }
+      }
+      break;
+
+    case Grid_Generator::PARAMETER:
+      if (cg.is_proper_congruence()) {
+        sp %= div;
+      }
+      if (sp == 0) {
+        // Parameter g satisfies the cg so the relation depends
+        // entirely on the other generators.
+        break;
+      }
+      if (known_to_intersect) {
+        // At least one point satisfies cg.  However, the sum of such
+        // a point and the parameter g fails to satisfy cg (due to g).
+        return Poly_Con_Relation::strictly_intersects();
+      }
+      if (point_sp == 0) {
+        parameter_precedes_point = true;
+      }
+      // Find the GCD between sp and the previous GCD.
+      if constexpr (std::is_same_v<Integer, mpz_class>) {
+        mpz_gcd(div.get_mpz_t(), div.get_mpz_t(), sp.get_mpz_t());
+      }
+      else {
+        gcd_assign(div, div, sp);
+      }
+      if (point_sp != 0) {
+        // At least one of any previously encountered points fails to
+        // satisfy cg.
+        if (point_sp % div == 0) {
+          // There is also a grid point that satisfies cg.
+          return Poly_Con_Relation::strictly_intersects();
+        }
+      }
+      break;
+
+    case Grid_Generator::LINE:
+      if (sp == 0) {
+        // Line g satisfies the cg so the relation depends entirely on
+        // the other generators.
+        break;
+      }
+
+      // Line g intersects the congruence.
+      //
+      // There is a point p in the grid.  Suppose <p*cg> = p_sp.  Then
+      // (-p_sp/sp)*g + p is a point that satisfies cg: <((-p_sp/sp)*g
+      // + p).cg> = -(p_sp/sp)*sp + p_sp) = 0.  If p does not satisfy
+      // `cg' and hence is not in the grid defined by `cg', the grid
+      // `*this' strictly intersects the `cg' grid.  On the other
+      // hand, if `p' is in the grid defined by `cg' so that p_sp = 0,
+      // then <p+g.cg> = p_sp + sp != 0; thus `p+g' is a point in
+      // *this that does not satisfy `cg' and hence `p+g' is a point
+      // in *this not in the grid defined by `cg'; therefore `*this'
+      // strictly intersects the `cg' grid.
+      return Poly_Con_Relation::strictly_intersects();
+    }
+  }
+
+  if (point_sp == 0) {
+    if (cg.is_equality()) {
+      // Every generator satisfied the cg.
+      return Poly_Con_Relation::is_included()
+        && Poly_Con_Relation::saturates();
+    }
+    else {
+      // Every generator satisfied the cg.
+      return Poly_Con_Relation::is_included();
+    }
+  }
+
+  PPL_ASSERT(!known_to_intersect);
+  return Poly_Con_Relation::is_disjoint();
+}
+
+// Supporting-point differences are tested as rational values rather than
+// being installed as new parameters in the receiver's generator system.
+template <typename Integer, typename Scalar_Product>
+Poly_Con_Relation
+comparison_constraint_relation(const Grid_Generator_System& gen_sys,
+                                 const Constraint& c,
+                                 Scalar_Product&& scalar_product) {
+  PPL_DIRTY_TEMP(Integer, first_value);
+  PPL_DIRTY_TEMP(Integer, first_divisor);
+  PPL_DIRTY_TEMP(Integer, value);
+  PPL_DIRTY_TEMP(Integer, other);
+  bool have_point = false, included = false, saturates = false;
+  const Grid_Generator* first_point = nullptr;
+  bool divisor_ready = false;
+  for (const Grid_Generator& g : std::as_const(gen_sys)) {
+    scalar_product(value, g);
+    if (g.is_point()) {
+      if (!have_point) {
+        have_point = true;
+        first_value = value;
+        first_point = &g;
+        saturates = value == 0;
+        included = value > 0;
+      }
+      else {
+        if (!divisor_ready) {
+          assign_r(first_divisor, first_point->divisor(), ROUND_NOT_NEEDED);
+          divisor_ready = true;
+        }
+        assign_r(other, g.divisor(), ROUND_NOT_NEEDED);
+        other *= first_value;
+        value *= first_divisor;
+        if (value != other) {
+          return Poly_Con_Relation::strictly_intersects();
+        }
+      }
+    }
+    else if (value != 0) {
+      return Poly_Con_Relation::strictly_intersects();
+    }
+  }
+  PPL_ASSERT(have_point);
+  if (saturates) {
+    return Poly_Con_Relation::saturates()
+      && (c.is_strict_inequality() ? Poly_Con_Relation::is_disjoint()
+                                   : Poly_Con_Relation::is_included());
+  }
+  return included ? Poly_Con_Relation::is_included()
+                  : Poly_Con_Relation::is_disjoint();
+}
+} // namespace
+#endif
 
 /*!
   @satisfies PPL-SPEC-001243 */
@@ -443,6 +776,19 @@ PPL::Grid::relation_with(const Congruence& cg) const {
       && Poly_Con_Relation::is_disjoint();
   }
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  const auto scalar_product = [&](auto& result, const Grid_Generator& g) {
+    comparison_scalar_product(result, *cg.expr.impl, *g.expr.impl,
+                                cg.space_dimension() + 1);
+  };
+  try {
+    return comparison_congruence_relation<Grid_Comparison_Integer>(
+      gen_sys, cg, scalar_product);
+  }
+  catch (const std::overflow_error&) {
+    return comparison_congruence_relation<mpz_class>(gen_sys, cg, scalar_product);
+  }
+#else
   // Return one of the relations
   // 'strictly_intersects'   a strict subset of the grid points satisfy cg
   // 'is_included'           every grid point satisfies cg
@@ -590,6 +936,7 @@ PPL::Grid::relation_with(const Congruence& cg) const {
 
   PPL_ASSERT(!known_to_intersect);
   return Poly_Con_Relation::is_disjoint();
+#endif
 }
 
 /*!
@@ -721,12 +1068,34 @@ PPL::Grid::relation_with(const Constraint& c) const {
       && Poly_Con_Relation::is_disjoint();
   }
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  const auto scalar_product = [&](auto& result, const Grid_Generator& g) {
+    comparison_scalar_product(result, *c.expr.impl, *g.expr.impl,
+                                c.space_dimension() + 1);
+  };
+  try {
+    return comparison_constraint_relation<Grid_Comparison_Integer>(
+      gen_sys, c, scalar_product);
+  }
+  catch (const std::overflow_error&) {
+    return comparison_constraint_relation<mpz_class>(gen_sys, c, scalar_product);
+  }
+#else
   // Return one of the relations
   // 'strictly_intersects'   a strict subset of the grid points satisfy c
   // 'is_included'           every grid point satisfies c
   // 'is_disjoint'           c and the grid occupy separate spaces.
   // There is always a point.
 
+  const dimension_type scalar_end = c.space_dimension() + 1;
+  const auto scalar_product = [&](Coefficient& value, const Grid_Generator& g) {
+    c.expr.scalar_product_assign(value, g.expr, 0, scalar_end);
+  };
+  const auto scalar_sign = [&](const Grid_Generator& g) {
+    PPL_DIRTY_TEMP_COEFFICIENT(value);
+    scalar_product(value, g);
+    return sgn(value);
+  };
   bool point_is_included = false;
   bool point_saturates = false;
   const Grid_Generator* first_point = nullptr;
@@ -737,7 +1106,7 @@ PPL::Grid::relation_with(const Constraint& c) const {
       {
         if (first_point == nullptr) {
           first_point = &g;
-          const int sign = Scalar_Products::sign(c, g);
+          const int sign = scalar_sign(g);
           if (sign == 0) {
             point_saturates = true;
           }
@@ -749,28 +1118,24 @@ PPL::Grid::relation_with(const Constraint& c) const {
           }
           break;
         }
-        // Not the first point: convert `g' to be a parameter
-        // and fall through into the parameter case.
-        Grid_Generator& gen = const_cast<Grid_Generator&>(g);
-        const Grid_Generator& point = *first_point;
-        const Coefficient& p_div = point.divisor();
-        const Coefficient& g_div = gen.divisor();
-        gen.expr.linear_combine(point.expr, p_div, -g_div,
-                                1, gen.expr.space_dimension());
-        gen.expr.set_inhomogeneous_term(g_div * p_div);
-        gen.strong_normalize();
-        gen.set_is_parameter();
-        PPL_ASSERT(gen.OK());
+        // Distinct rational images supply an unbounded parameter image.
+        // Compare them without temporarily changing a live point's kind.
+        PPL_DIRTY_TEMP_COEFFICIENT(value);
+        PPL_DIRTY_TEMP_COEFFICIENT(first_value);
+        scalar_product(value, g);
+        scalar_product(first_value, *first_point);
+        value *= first_point->divisor();
+        first_value *= g.divisor();
+        if (value != first_value) {
+          return Poly_Con_Relation::strictly_intersects();
+        }
+        break;
       }
-      FALLTHROUGH;
-      // Fall through.
 
     case Grid_Generator::PARAMETER:
     case Grid_Generator::LINE:
       {
-        const int sign = c.is_strict_inequality()
-          ? Scalar_Products::reduced_sign(c.expr, g.expr)
-          : Scalar_Products::sign(c.expr, g.expr);
+        const int sign = scalar_sign(g);
         if (sign != 0) {
           return Poly_Con_Relation::strictly_intersects();
         }
@@ -794,6 +1159,7 @@ PPL::Grid::relation_with(const Constraint& c) const {
   }
 
   return Poly_Con_Relation::is_disjoint();
+#endif
 }
 
 /*!

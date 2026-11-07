@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "gridrelationoracle.hh"
 
 namespace {
 
@@ -488,7 +489,7 @@ bool nonboundary_affine_annihilator_constraints_have_literal_constant_truth_valu
         || input.relation_with(normal<6)!=Poly_Con_Relation::is_disjoint()
         || input.relation_with(normal==7)!=(Poly_Con_Relation::saturates()&&Poly_Con_Relation::is_included()))return false;
   }
-  return input==saved && input.OK();
+  return Grid_Relation_Oracle::same_value(input,saved) && input.OK();
 }
 /*! @verifies PPL-SPEC-001257 */
 bool unbounded_lattice_forms_strictly_intersect_halfspaces_and_selected_equality_layers() {
@@ -500,7 +501,7 @@ bool unbounded_lattice_forms_strictly_intersect_halfspaces_and_selected_equality
   // form=9/4+(17/12)k: k=0 and1 attain these two layers; no k attains0.
   return input.relation_with(4*form==9)==Poly_Con_Relation::strictly_intersects()
     && input.relation_with(3*form==11)==Poly_Con_Relation::strictly_intersects()
-    && input.relation_with(form==0)==Poly_Con_Relation::is_disjoint() && input==saved && input.OK();
+    && input.relation_with(form==0)==Poly_Con_Relation::is_disjoint() && Grid_Relation_Oracle::same_value(input,saved) && input.OK();
 }
 /*! @verifies PPL-SPEC-001257 */
 bool inequality_queries_discover_latent_empty_grids_before_any_emptiness_prequery() {
@@ -528,7 +529,101 @@ bool constraint_dimension_rejections_leave_literal_constant_query_followups_avai
 }
 } // namespace
 
+namespace {
+
+/*! @verifies PPL-SPEC-001256
+    @verifies PPL-SPEC-001257 */
+bool
+wide_point_differences_do_not_limit_relation_classification() {
+  const Variable A(0), B(1);
+  for (Representation rep : {DENSE, SPARSE}) {
+    Grid_Generator_System generators;
+    generators.set_representation(rep);
+    generators.insert(grid_point(120*A + 11*B, 11));
+    generators.insert(grid_point(121*A + 11*B, 11));
+    generators.insert(grid_line(A));
+    const Grid input(generators);
+    const Grid saved(input);
+    // B=1 and A is free. Point cross-products used to construct a cached
+    // displacement exceed int8, although every input and relation fits.
+    if (input.relation_with(13*B >= 14) != Poly_Con_Relation::is_disjoint()
+        || input.relation_with(13*B < 14) != Poly_Con_Relation::is_included()
+        || input.relation_with(13*B > 13)
+             != (Poly_Con_Relation::saturates()
+                 && Poly_Con_Relation::is_disjoint())
+        || input.relation_with(A >= 0)
+             != Poly_Con_Relation::strictly_intersects()
+        || input.relation_with((13*B %= 14) / 17)
+             != Poly_Con_Relation::is_disjoint()
+        || !Grid_Relation_Oracle::same_value(input, saved) || !input.OK())
+      {
+        return false;
+      }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001256
+    @verifies PPL-SPEC-001257 */
+bool
+wide_rational_point_comparisons_preserve_all_relation_flags() {
+  const dimension_type n
+    = std::numeric_limits<int32_t>::max() / (127 * 127 * 127) + 2;
+  Linear_Expression coordinates(DENSE), normal(DENSE);
+  coordinates.set_space_dimension(n);
+  normal.set_space_dimension(n);
+  for (dimension_type i = 0; i < n; ++i) {
+    const int value = i + 1 == n ? 126 : 127;
+    coordinates.set_coefficient(Variable(i), value);
+    normal.set_coefficient(Variable(i), value);
+  }
+  Grid_Generator_System generators;
+  generators.set_representation(DENSE);
+  generators.insert(grid_point(coordinates, 127));
+  coordinates.set_coefficient(Variable(n - 1), 125);
+  generators.insert(grid_point(coordinates, 127));
+  const Grid input(generators);
+  // The scalar image is (s-126*k)/127, with
+  // s=(n-1)*127^2+126^2. Comparing the supporting images by
+  // cross-products exceeds int32 although both scalar numerators fit.
+  const auto intersects = Poly_Con_Relation::strictly_intersects();
+  const auto equality = (n - 1) % 126 == 0
+    ? intersects : Poly_Con_Relation::is_disjoint();
+  return input.relation_with(normal >= 0) == intersects
+    && input.relation_with(normal > 0) == intersects
+    && input.relation_with(-normal > 0) == intersects
+    && input.relation_with((normal == 0) / 0) == equality
+    && input.relation_with((normal %= 0) / 125) == intersects
+    && input.relation_with((normal %= 1) / 125) == intersects;
+}
+
+} // namespace
+
+namespace {
+
+/*! @verifies PPL-SPEC-001257 */
+bool
+strict_polyhedron_constraints_ignore_unused_grid_coordinates() {
+  const Variable A(0), B(1), C(2);
+  NNC_Polyhedron positive(1), negative(1);
+  positive.add_constraint(A > 0);
+  negative.add_constraint(A < 0);
+  const Constraint greater = *positive.constraints().begin();
+  const Constraint less = *negative.constraints().begin();
+  Grid_Generator_System generators;
+  generators.insert(grid_point(A + 10*B + 20*C));
+  generators.insert(grid_line(B));
+  const Grid grid(generators);
+  return grid.relation_with(greater) == Poly_Con_Relation::is_included()
+    && grid.relation_with(less) == Poly_Con_Relation::is_disjoint();
+}
+
+} // namespace
+
 BEGIN_MAIN
+  DO_TEST(strict_polyhedron_constraints_ignore_unused_grid_coordinates);
+  DO_TEST(wide_point_differences_do_not_limit_relation_classification);
+  DO_TEST(wide_rational_point_comparisons_preserve_all_relation_flags);
   DO_TEST(singleton_is_included_in_satisfied_inequality);
   DO_TEST(affine_line_classifies_halfspaces_and_equalities);
   DO_TEST(singleton_saturates_its_coordinate_equality);
