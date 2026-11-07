@@ -974,11 +974,11 @@ devref.latex-dir: devref.doxyconf-latex $(DEVREF_CORE_STUFF)
 
 ppl-user-@VERSION@.pdf: user.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user.latex-dir refman.pdf \
-	    && mv -f user.latex-dir/refman.pdf $@
+	    && cp -f user.latex-dir/refman.pdf $@
 
 ppl-devref-@VERSION@.pdf: devref.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C devref.latex-dir refman.pdf \
-	    && mv -f devref.latex-dir/refman.pdf $@
+	    && cp -f devref.latex-dir/refman.pdf $@
 
 $(USER_CORE_HTML_DIR): user.doxyconf-html $(filter-out $(pdf_manual_headers),$(USER_CORE_STUFF))
 	$(AM_V_GEN)rm -rf $@
@@ -1062,11 +1062,11 @@ $(DEVREF_C_INTERFACE_STUFF)
 
 ppl-user-c-interface-@VERSION@.pdf: user-c-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-c-interface.latex-dir refman.pdf \
-	    && mv -f user-c-interface.latex-dir/refman.pdf $@
+	    && cp -f user-c-interface.latex-dir/refman.pdf $@
 
 ppl-devref-c-interface-@VERSION@.pdf: devref-c-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C devref-c-interface.latex-dir refman.pdf \
-	    && mv -f devref-c-interface.latex-dir/refman.pdf $@
+	    && cp -f devref-c-interface.latex-dir/refman.pdf $@
 
 ppl-user-c-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
@@ -1154,11 +1154,11 @@ $(DEVREF_PROLOG_INTERFACE_STUFF)
 
 ppl-user-prolog-interface-@VERSION@.pdf: user-prolog-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-prolog-interface.latex-dir refman.pdf \
-	    && mv -f user-prolog-interface.latex-dir/refman.pdf $@
+	    && cp -f user-prolog-interface.latex-dir/refman.pdf $@
 
 ppl-devref-prolog-interface-@VERSION@.pdf: devref-prolog-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C devref-prolog-interface.latex-dir refman.pdf \
-	    && mv -f devref-prolog-interface.latex-dir/refman.pdf $@
+	    && cp -f devref-prolog-interface.latex-dir/refman.pdf $@
 
 ppl-user-prolog-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
@@ -1246,11 +1246,11 @@ $(DEVREF_OCAML_INTERFACE_STUFF)
 
 ppl-user-ocaml-interface-@VERSION@.pdf: user-ocaml-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-ocaml-interface.latex-dir refman.pdf \
-	    && mv -f user-ocaml-interface.latex-dir/refman.pdf $@
+	    && cp -f user-ocaml-interface.latex-dir/refman.pdf $@
 
 ppl-devref-ocaml-interface-@VERSION@.pdf: devref-ocaml-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C devref-ocaml-interface.latex-dir refman.pdf \
-	    && mv -f devref-ocaml-interface.latex-dir/refman.pdf $@
+	    && cp -f devref-ocaml-interface.latex-dir/refman.pdf $@
 
 ppl-user-ocaml-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
@@ -1334,11 +1334,11 @@ $(DEVREF_JAVA_INTERFACE_STUFF)
 
 ppl-user-java-interface-@VERSION@.pdf: user-java-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-java-interface.latex-dir refman.pdf \
-	    && mv -f user-java-interface.latex-dir/refman.pdf $@
+	    && cp -f user-java-interface.latex-dir/refman.pdf $@
 
 ppl-devref-java-interface-@VERSION@.pdf: devref-java-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C devref-java-interface.latex-dir refman.pdf \
-	    && mv -f devref-java-interface.latex-dir/refman.pdf $@
+	    && cp -f devref-java-interface.latex-dir/refman.pdf $@
 
 ppl-user-java-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
@@ -1424,12 +1424,12 @@ $(DEVREF_CONFIGURED_C_INTERFACE_STUFF)
 ppl-user-configured-c-interface-@VERSION@.pdf: \
 user-configured-c-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-configured-c-interface.latex-dir refman.pdf \
-	  && mv -f user-configured-c-interface.latex-dir/refman.pdf $@
+	  && cp -f user-configured-c-interface.latex-dir/refman.pdf $@
 
 ppl-devref-configured-c-interface-@VERSION@.pdf: \
 devref-configured-c-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C devref-configured-c-interface.latex-dir refman.pdf \
-	    && mv -f devref-configured-c-interface.latex-dir/refman.pdf $@
+	    && cp -f devref-configured-c-interface.latex-dir/refman.pdf $@
 
 ppl-user-configured-c-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
@@ -1520,13 +1520,13 @@ ppl-user-configured-prolog-interface-@VERSION@.pdf: \
 user-configured-prolog-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-configured-prolog-interface.latex-dir \
 	    refman.pdf \
-	    && mv -f user-configured-prolog-interface.latex-dir/refman.pdf $@
+	    && cp -f user-configured-prolog-interface.latex-dir/refman.pdf $@
 
 ppl-devref-configured-prolog-interface-@VERSION@.pdf: \
 devref-configured-prolog-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C devref-configured-prolog-interface.latex-dir \
 	    refman.pdf \
-	    && mv -f devref-configured-prolog-interface.latex-dir/refman.pdf $@
+	    && cp -f devref-configured-prolog-interface.latex-dir/refman.pdf $@
 
 ppl-user-configured-prolog-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
@@ -1612,13 +1612,13 @@ ppl-user-configured-ocaml-interface-@VERSION@.pdf: \
 user-configured-ocaml-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-configured-ocaml-interface.latex-dir \
 	    refman.pdf \
-	    && mv -f user-configured-ocaml-interface.latex-dir/refman.pdf $@
+	    && cp -f user-configured-ocaml-interface.latex-dir/refman.pdf $@
 
 ppl-devref-configured-ocaml-interface-@VERSION@.pdf: \
 devref-configured-ocaml-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C devref-configured-ocaml-interface.latex-dir \
 	    refman.pdf \
-	    && mv -f devref-configured-ocaml-interface.latex-dir/refman.pdf $@
+	    && cp -f devref-configured-ocaml-interface.latex-dir/refman.pdf $@
 
 ppl-user-configured-ocaml-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
@@ -1715,13 +1715,13 @@ ppl-user-configured-java-interface-@VERSION@.pdf: \
 user-configured-java-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-configured-java-interface.latex-dir \
 	    refman.pdf \
-	    && mv -f user-configured-java-interface.latex-dir/refman.pdf $@
+	    && cp -f user-configured-java-interface.latex-dir/refman.pdf $@
 
 ppl-devref-configured-java-interface-@VERSION@.pdf: \
 devref-configured-java-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C devref-configured-java-interface.latex-dir \
 	    refman.pdf \
-	    && mv -f devref-configured-java-interface.latex-dir/refman.pdf $@
+	    && cp -f devref-configured-java-interface.latex-dir/refman.pdf $@
 
 ppl-user-configured-java-interface-@VERSION@-html: \
 user-language-interface.doxyconf \
