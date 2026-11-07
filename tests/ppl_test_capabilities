@@ -17,7 +17,8 @@ case $unwind in
     case ${program##*/} in
       bdshapeaffineallocationsspec1|bdshapeevolutionfailure1|\
       octagonalshapeevolutionfailure1|polyhedronconstraintconversionfailure1|\
-      affinecontractmatrix1|checkedscalarsspec1|checkedarithmeticoperatorsspec1)
+      affinecontractmatrix1|checkedscalarsspec1|checkedarithmeticoperatorsspec1|\
+      saturationgroupsfailure1)
         echo "SKIP: C++ exception vector-register check: $unwind (see README.configure.md)"
         exit 77 ;;
     esac ;;

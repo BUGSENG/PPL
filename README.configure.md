@@ -301,7 +301,7 @@ Other targets report `not-needed` for this architecture-specific check.
 The existing memory-limiting and runtime-linkage checks remain separate.
 
 If the probe fails, `make check` reports SKIP, with a reason in each log,
-for these seven affected tests without executing their programs:
+for these eight affected tests without executing their programs:
 
 * bdshapeaffineallocationsspec1
 * bdshapeevolutionfailure1
@@ -310,6 +310,7 @@ for these seven affected tests without executing their programs:
 * affinecontractmatrix1
 * checkedscalarsspec1
 * checkedarithmeticoperatorsspec1
+* Polyhedron/saturationgroupsfailure1
 
 Their build and existing static-library selection rules remain intact.
 The affine admission and checked-scalar/operator fixtures also exercise
@@ -317,6 +318,11 @@ throw/catch and handler exceptions. Their complete programs are skipped only
 when the independent ABI witness is unavailable. The original scalar logs
 do not identify the first failing value/status assertion; this guard does
 not establish that every observed failure has the same cause.
+The saturation-groups fixture injects allocation and checkpoint exceptions.
+Its original SIGSEGV occurred while destroying constraints, but the exact
+corrupting write and phase were not recorded. Its guard is conservative;
+it does not prove the runtime caused that crash. Phase diagnostics remain
+enabled when the independent capability permits execution.
 Other tests retain their ordinary results. These SKIPs are explicit coverage gaps;
 they do not establish that exception recovery works on the platform.
 PPL does not patch, replace, or select another runtime as part of this check.

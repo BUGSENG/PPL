@@ -399,12 +399,20 @@ generator_cancellation_retains_the_dual_value() {
 } // namespace
 
 BEGIN_MAIN
+  std::cerr << "saturation-groups phase: workspace_allocation_failures_leave_rows_and_saturations_untouched\n";
   DO_TEST(workspace_allocation_failures_leave_rows_and_saturations_untouched);
+  std::cerr << "saturation-groups phase: zero_or_one_inequality_uses_only_legacy_backsub_storage\n";
   DO_TEST(zero_or_one_inequality_uses_only_legacy_backsub_storage);
+  std::cerr << "saturation-groups phase: sort_and_plan_cancellation_changes_no_owning_row\n";
   DO_TEST(sort_and_plan_cancellation_changes_no_owning_row);
+  std::cerr << "saturation-groups phase: protected_equalities_restore_after_planning_cancellation\n";
   DO_TEST(protected_equalities_restore_after_planning_cancellation);
+  std::cerr << "saturation-groups phase: closed_allocation_failures_recover_the_conjunction\n";
   DO_TEST(closed_allocation_failures_recover_the_conjunction);
+  std::cerr << "saturation-groups phase: nnc_allocation_failures_recover_the_conjunction\n";
   DO_TEST(nnc_allocation_failures_recover_the_conjunction);
+  std::cerr << "saturation-groups phase: fresh_and_pending_constraint_cancellation_recovers\n";
   DO_TEST(fresh_and_pending_constraint_cancellation_recovers);
+  std::cerr << "saturation-groups phase: generator_cancellation_retains_the_dual_value\n";
   DO_TEST(generator_cancellation_retains_the_dual_value);
 END_MAIN

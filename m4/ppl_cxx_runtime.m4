@@ -184,8 +184,8 @@ main() {
 AC_LANG_POP([C++])
 AS_CASE([$ppl_cv_cxx_vector_unwind],
   [yes|not-needed], [],
-  [no], [AC_MSG_WARN([C++ exception vector-register preservation is unavailable; seven dependent exception-path tests will be skipped. See README.configure.md.])],
-  [unknown], [AC_MSG_WARN([cannot verify C++ exception vector-register preservation with the selected target/compiler; seven dependent exception-path tests will be skipped. See README.configure.md.])],
+  [no], [AC_MSG_WARN([C++ exception vector-register preservation is unavailable; eight dependent exception-path tests will be skipped. See README.configure.md.])],
+  [unknown], [AC_MSG_WARN([cannot verify C++ exception vector-register preservation with the selected target/compiler; eight dependent exception-path tests will be skipped. See README.configure.md.])],
   [AC_MSG_ERROR([invalid ppl_cv_cxx_vector_unwind value: $ppl_cv_cxx_vector_unwind])])
 PPL_CXX_VECTOR_UNWIND_RESULT=$ppl_cv_cxx_vector_unwind
 AC_SUBST([PPL_CXX_VECTOR_UNWIND_RESULT])
