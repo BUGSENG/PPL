@@ -70,8 +70,11 @@ gplc --c-compiler "$CXX" -o myprog \
   -L "$PPL_FLAGS"
 ```
 
-Use the actual shared adapter filename instead of the .a archive if static
-libraries were disabled.
+This example requires the static GNU Prolog adapter archive. Keep static
+libraries enabled (`--enable-static`) when configuring PPL for this form of
+linking. A loadable module is not a portable substitute for the archive; on
+macOS it is a bundle and cannot be linked into an executable. Alternatively,
+consult the program in the installed `ppl_gprolog` interpreter.
 
 The operating-system loader must be able to locate any shared PPL/GMP
 libraries at runtime. Static-only PPL installations need the full dependency

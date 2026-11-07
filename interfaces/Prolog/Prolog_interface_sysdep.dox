@@ -26,13 +26,13 @@ site: http://bugseng.com/products/ppl/ . */
 
 The Ciao Prolog interface to the PPL is an importable Prolog module
 backed by shared libraries.  Configure with
-<CODE>--enable-interfaces=ciao_prolog</CODE> and leave shared libraries
+<CODE>\--enable-interfaces=ciao_prolog</CODE> and leave shared libraries
 enabled.  See <CODE>interfaces/Prolog/Ciao/README.ciao.md</CODE> for build
 and usage instructions.
 
 The command <CODE>make install</CODE> installs the module and its native
 foreign interface in <CODE>prefix/lib/ppl</CODE> (or the corresponding
-directory if a custom <CODE>--libdir</CODE> was selected).
+directory if a custom <CODE>\--libdir</CODE> was selected).
 Import it in your Ciao program with:
 \code
 :- use_module('/path/to/prefix/lib/ppl/ppl_ciao').
@@ -44,66 +44,82 @@ Call <CODE>ppl_initialize/0</CODE> before other PPL predicates and
 \anchor GNU_Prolog
 <H2>GNU Prolog</H2>
 
-The GNU Prolog interface to the PPL is available both as a
-``PPL enhanced'' GNU Prolog interpreter and as a library that can be
-linked to GNU Prolog programs.
-The only GNU Prolog version that is known to work is a patched
-version of the ``unstable version'' tagged
-<A HREF="ftp://ftp.inria.fr/INRIA/Projects/contraintes/gprolog/unstable/gprolog-20040608.tgz">20040608</A>
-(which unpacks to a directory called <CODE>gprolog-1.2.18</CODE>).
-The patch is contained in the
-<CODE>interfaces/Prolog/GNU/README.gprolog.md</CODE> file of the PPL's distribution.
+The GNU Prolog interface to the PPL is available both as a PPL-enhanced
+interpreter and as a library that can be linked to GNU Prolog programs.
+GNU Prolog 1.3.2(20100322) or later is supported. Put the installed
+<code>gprolog</code> and <code>gplc</code> programs on <code>PATH</code>.
+See <code>interfaces/Prolog/GNU/README.gprolog.md</code> for configuration
+and installed-client checks.
 
-So that it can be used with the GNU Prolog PPL interface
-(and, for that matter, with any foreign code),
-the GNU Prolog installation must be configured with the
-<CODE>--disable-regs</CODE> option.
+Configuration obtains the include path and fixed-register options from
+<code>gplc</code> and checks that the selected C++ compiler accepts the
+runtime's register ABI. A GNU Prolog runtime built with
+<code>\--disable-regs</code> requires no fixed-register options. Otherwise,
+use a compatible C++ compiler. An explicit request for an incompatible
+interface fails; automatic selection warns and omits it.
 
-<H3>The <CODE>ppl_gprolog</CODE> Executable</H3>
+<H3>The <code>ppl_gprolog</code> Executable</H3>
 
-If an appropriate version of GNU Prolog is installed on the machine
-on which you compiled the library, the command <CODE>make install</CODE>
-will install the executable <CODE>ppl_gprolog</CODE> in the directory
-<CODE>prefix/bin</CODE>.
-The <CODE>ppl_gprolog</CODE> executable is simply the GNU Prolog
-interpreter with the Parma Polyhedra Library linked in.
-The only thing you should do to use the library is to
-call <CODE>ppl_initialize/0</CODE> before any other PPL predicate
-and to call <CODE>ppl_finalize/0</CODE> when you are done with the
-library.
+The command <code>make install</code> installs <code>ppl_gprolog</code> in
+<code>bindir</code>. It is a GNU Prolog interpreter with PPL linked in.
+Call <code>ppl_initialize/0</code> before other PPL predicates and
+<code>ppl_finalize/0</code> when finished.
 
-<H3>Linking the Library To GNU Prolog Programs</H3>
+<H3>Linking PPL to GNU Prolog Programs</H3>
 
-In order to allow linking GNU Prolog programs to the PPL,
-the following files are installed in the directory
-<CODE>prefix/lib/ppl</CODE>:
-<CODE>ppl_gprolog.pl</CODE> contains the required foreign declarations;
-<CODE>libppl_gprolog.*</CODE> contain the executable code for the
-GNU Prolog interface in various formats (static library, shared library,
-libtool library).
-If your GNU Prolog program is constituted by, say, <CODE>source1.pl</CODE>
-and <CODE>source2.pl</CODE> and you want to create the executable
-<CODE>myprog</CODE>, your compilation command may look like
-\code
-gplc -o myprog prefix/lib/ppl/ppl_gprolog.pl source1.pl source2.pl \
-  -L '-Lprefix/lib/ppl -lppl_gprolog -Lprefix/lib -lppl -lgmpxx -lgmp -lstdc++'
+The foreign declarations <code>ppl_gprolog.pl</code> are installed in
+<code>pkgdatadir</code>. The adapter libraries <code>libppl_gprolog.*</code>
+are in <code>pkglibdir</code>, and the core library is in <code>libdir</code>.
+These directories are defined in \ref PI_Compilation.
+
+Save the following domain-independent example as <code>example.pl</code>.
+It solves a MIP problem with a constant objective, checks that the optimal
+value is <code>7</code>, and releases the problem explicitly:
+
+\verbatim
+main :-
+    ppl_initialize,
+    ppl_new_MIP_Problem(1, [], 7, max, Problem),
+    ppl_MIP_Problem_solve(Problem, optimized),
+    ppl_MIP_Problem_optimal_value(Problem, 7, 1),
+    ppl_delete_MIP_Problem(Problem),
+    ppl_version(Version),
+    format('PPL ~w~nOptimal value: 7~n', [Version]),
+    ppl_finalize.
+
+:- initialization(main).
+\endverbatim
+
+Choose the C++ compiler and options used for PPL and GMP. Let that driver
+select its C++ runtime instead of hardcoding <code>-lstdc++</code>.
+Set the following variables to the installation's actual directories, then
+compile and run the example:
+
+\code{.sh}
+CXX='c++ -std=c++20'
+PPL_DATA_DIR='<pkgdatadir>'
+PPL_ADAPTER='<pkglibdir>/libppl_gprolog.a'
+PPL_FLAGS=$(ppl-config --interface=C++ --application --ldflags)
+gplc --c-compiler "$CXX" --no-top-level -o example \
+  "$PPL_DATA_DIR/ppl_gprolog.pl" example.pl "$PPL_ADAPTER" \
+  -L "$PPL_FLAGS"
+./example
 \endcode
 
-GNU Prolog uses several stacks to execute a Prolog program each with a
-pre-defined default size.  If the size of a stack is too small for the
-application an overflow will occur.  To change the default size of a
-stack, the user has to set the value of the relevant environment
-variable; in particular, to execute some of the tests, we found it
-necessary to increase the size of GLOBALSZ.
-Thus, for the above example, the compilation command would be
-\code
-GLOBALSZ=32768 gplc -o myprog prefix/lib/ppl/ppl_gprolog.pl source1.pl source2.pl \
-  -L '-Lprefix/lib/ppl -lppl_gprolog -Lprefix/lib -lppl -lgmpxx -lgmp -lstdc++'
-\endcode
-More information on
-adjusting the size of the stacks can be found in Section 3.3 in the
-<A HREF="http://www.gprolog.org/manual/gprolog.html">GNU Prolog
-Manual</A>
+This example requires the static GNU Prolog adapter archive. Keep static
+libraries enabled (<code>\--enable-static</code>) when configuring PPL for
+this form of linking. A loadable module is not a portable substitute for
+the archive; on macOS it is a bundle and cannot be linked into an executable.
+The operating-system loader must find any shared PPL/GMP libraries. A static-only PPL installation needs the
+full dependency closure in the link flags. Omit
+<code>\--no-top-level</code> when an interactive Prolog shell is wanted.
+The same example can be consulted by the installed <code>ppl_gprolog</code>
+interpreter without linking another client.
+
+GNU Prolog has separately sized execution stacks. If an application needs
+larger stacks, set the relevant environment variables when running it;
+for example, <code>GLOBALSZ=32768 ./example</code> increases the global stack.
+Consult the GNU Prolog manual supplied with the runtime for its stack settings.
 
 \anchor SICStus_Prolog
 <H2>SICStus Prolog</H2>
@@ -128,47 +144,56 @@ load <CODE>prefix/lib/ppl/ppl_sicstus.pl</CODE>.
 In order to dynamically load the library from SICStus Prolog you should
 simply load <CODE>prefix/lib/ppl/ppl_sicstus.pl</CODE>.
 Notice that, for dynamic linking to work, you should have configured
-the library with the <CODE>--enable-shared</CODE> option.
+the library with the <CODE>\--enable-shared</CODE> option.
 
 
 \anchor SWI_Prolog
 <H2>SWI-Prolog</H2>
 
-The SWI-Prolog interface to the PPL is available
-both as a statically linked module or as a dynamically linked one.
-Only SWI-Prolog version 5.6.0 and later versions are supported.
+The SWI-Prolog interface to the PPL is available as a dynamically loaded
+module or, when shared libraries are disabled, in a prelinked interpreter.
+SWI-Prolog 5.6.0 or later is supported. Configuration needs the selected
+interpreter, its foreign-interface headers and its matching
+<code>swipl-ld</code> or <code>plld</code> build tool. Running the tests also
+requires <code>library(plunit)</code>.
 
-<H3>The <CODE>ppl_pl</CODE> Executable</H3>
+<H3>The <code>ppl_pl</code> Executable</H3>
 
-If an appropriate version of SWI-Prolog is installed on the machine
-on which you compiled the library, the command <CODE>make install</CODE>
-will install the executable <CODE>ppl_pl</CODE> in the directory
-<CODE>prefix/bin</CODE>.
-The <CODE>ppl_pl</CODE> executable is simply the SWI-Prolog
-shell with the Parma Polyhedra Library statically linked:
-from within <CODE>ppl_pl</CODE> all the services of the library
-are available without further action.
+When shared libraries are disabled, <code>make install</code> installs
+<code>ppl_pl</code> in <code>bindir</code>. This is an SWI-Prolog shell with
+PPL linked in; its PPL predicates are available without a separate loader.
+Shared builds install the native module instead. In those builds,
+<code>ppl_pl</code> remains a build-tree regression-test executable.
 
 <H3>Loading the SWI-Prolog Interface Dynamically</H3>
 
-In order to dynamically load the library from SWI-Prolog you should
-simply load <CODE>prefix/lib/ppl/ppl_swiprolog.pl</CODE>.
-This will invoke <CODE>ppl_initialize/0</CODE> and
-<CODE>ppl_finalize/0</CODE> automatically.
-Alternatively, you can load the library directly with
-\code
-:- load_foreign_library('prefix/lib/ppl/libppl_swiprolog').
-\endcode
-This will call <CODE>ppl_initialize/0</CODE> automatically.
-Analogously,
-\code
-:- unload_foreign_library('prefix/lib/ppl/libppl_swiprolog').
-\endcode
-will, as part of the unload process, invoke <CODE>ppl_finalize/0</CODE>.
+With shared libraries enabled, consult the installed loader in
+<code>pkgdatadir</code>, normally <code>prefix/share/ppl</code>:
 
-Notice that, for dynamic linking to work, you should have configured
-the library with the <CODE>--enable-shared</CODE> option.
+\verbatim
+:- consult('<pkgdatadir>/ppl_swiprolog.pl').
+\endverbatim
 
+The native module is in <code>pkglibdir</code>, normally
+<code>libdir/ppl</code>. The generated loader resolves its actual platform
+filename relative to the script's location, including custom
+<code>\--libdir</code> and <code>\--datadir</code> layouts. It does not rely
+on the application's working directory or on adding <code>pkglibdir</code>
+to SWI-Prolog's foreign-library search path. See \ref PI_Compilation for
+relocation, staging and runtime-library requirements.
+
+Loading the native module invokes <code>ppl_initialize/0</code>
+automatically. Unloading it with <code>unload_foreign_library/1</code>
+invokes <code>ppl_finalize/0</code>. For direct module loading, use its actual
+installed filename, including the platform suffix; for example:
+
+\verbatim
+:- load_foreign_library('<pkglibdir>/libppl_swiprolog.so').
+:- unload_foreign_library('<pkglibdir>/libppl_swiprolog.so').
+\endverbatim
+
+See <code>interfaces/Prolog/SWI/README.swiprolog.md</code> for build,
+loading and installed-client checks.
 
 \anchor XSB_Prolog
 <H2>XSB</H2>
@@ -177,34 +202,43 @@ The XSB Prolog interface to the PPL is available
 as a dynamically linked module.
 XSB 5.0.0 or later is required.
 
-In order to dynamically load the library from XSB you should
-load the <CODE>ppl_xsb</CODE> module and import the predicates
-you need.
-For things to work, you may have to copy the files
-<CODE>prefix/lib/ppl/ppl_xsb.xwam</CODE>
-and
-<CODE>prefix/lib/ppl/ppl_xsb.so</CODE>
-in your current directory or in one of the XSB library directories.
-
+Load the installed <code>ppl_xsb</code> module from <code>pkgdatadir</code>,
+normally <code>prefix/share/ppl</code>, and import the predicates you need.
+Keep <code>ppl_xsb.xwam</code> and its companion native module together in
+that directory. Use the actual configured <code>datadir</code>; no copy into
+the application's working directory is needed.
+See <code>interfaces/Prolog/XSB/README.xsb.md</code> for configuration and
+runtime requirements.
 
 \anchor YAP_Prolog
 <H2>YAP</H2>
 
-The YAP Prolog interface to the PPL is available
-as a dynamically linked module.
-Only YAP versions following 5.1.0 and CVS HEAD versions starting from
-4 January 2006 are supported.  Notice that support for unbounded
-integers in YAP is young and may have errors that could affect
-programs using the PPL (see, e.g.,
-<A HREF="http://www.cs.unipr.it/pipermail/ppl-devel/2006-January/007780.html">http://www.cs.unipr.it/pipermail/ppl-devel/2006-January/007780.html</A>).
+The YAP Prolog interface to the PPL is a dynamically loaded module.
+YAP 5.1.1 or later is supported. Configuration needs the <code>yap</code>
+executable, the <code>Yap/c_interface.h</code> development header and the
+YAP library. Use compiler and linker search options when these are outside
+the toolchain's ordinary search paths.
 
-In order to dynamically load the library from YAP you should
-simply load <CODE>prefix/lib/ppl/ppl_yap.pl</CODE>.
-This will invoke <CODE>ppl_initialize/0</CODE> automatically;
-it is the programmer's responsibility to call <CODE>ppl_finalize/0</CODE>
-when the PPL library is no longer needed.
-Notice that, for dynamic linking to work, you should have configured
-the library with the <CODE>--enable-shared</CODE> option.
+With shared libraries enabled, consult the installed loader in
+<code>pkgdatadir</code>, normally <code>prefix/share/ppl</code>:
+
+\verbatim
+:- consult('<pkgdatadir>/ppl_yap.pl').
+\endverbatim
+
+The native module is in <code>pkglibdir</code>, normally
+<code>libdir/ppl</code>. The generated script resolves its actual platform
+filename relative to the loader's location, including custom
+<code>\--libdir</code> and <code>\--datadir</code> layouts. Keep that relative
+layout when relocating the installation; <code>DESTDIR</code> is not embedded
+in the loader. The operating-system loader must also find PPL and GMP.
+
+Loading the module invokes <code>ppl_initialize/0</code> automatically.
+Call <code>ppl_finalize/0</code> when the application no longer needs PPL.
+See <code>interfaces/Prolog/YAP/README.yap.md</code> and run
+<code>make installcheck</code> with the selected YAP
+runtime to check the installed loader and predicates. If installation used
+<code>DESTDIR</code>, use the same staging directory for this check.
 
 */ /* \page PI_SD_Features */
 

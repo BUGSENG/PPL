@@ -31,17 +31,40 @@
 
 /*! \page PI_Compilation Compilation and Installation
 
-When the Parma Polyhedra Library is configured, it tests for the existence
-of each supported Prolog system.  If a supported Prolog system is
-correctly installed in a standard location, things are arranged
-so that the corresponding interface is built and installed.
+When the Parma Polyhedra Library is configured, it checks the selected
+Prolog runtimes, their foreign-interface development files and the build
+tools needed by each interface. Put the intended runtime and its tools on
+<code>PATH</code> before configuring. The runtime, PPL and GMP must use
+compatible architectures and linking conventions. See the runtime-specific
+sections in \ref PI_SD_Features and the corresponding README files under
+<code>interfaces/Prolog/</code>.
 
-The Prolog interface files are all installed in the directory
-<CODE>prefix/lib/ppl</CODE>.  Since this includes shared and
-dynamically loaded libraries, you must make your dynamic
-linker/loader aware of this fact.  If you use a GNU/Linux system,
-try the commands <CODE>man ld.so</CODE> and <CODE>man ldconfig</CODE>
-for more information.
+Installation uses the directories selected by configure:
+- <code>bindir</code>, normally <code>prefix/bin</code>, contains installed
+  PPL-enhanced interpreters, when provided by the selected interface and build.
+- <code>libdir</code>, normally <code>prefix/lib</code>, contains the core PPL
+  libraries.
+- <code>pkglibdir</code> is <code>libdir/ppl</code>. It contains the GNU Prolog,
+  SWI-Prolog and YAP native adapters, and the Ciao and SICStus module files
+  installed with their native resources.
+- <code>pkgdatadir</code> is <code>datadir/ppl</code>, normally
+  <code>prefix/share/ppl</code>. It contains GNU Prolog's foreign declarations,
+  the generated SWI-Prolog and YAP loader scripts, and XSB's compiled module
+  and companion native module.
+
+Use the actual configured directories in the examples, including any
+<code>\--bindir</code>, <code>\--libdir</code> or <code>\--datadir</code>
+overrides. The SWI-Prolog and YAP scripts locate their native modules relative
+to their own installed location, using the layout selected during the build.
+Keep that relative layout when relocating an installation. <code>DESTDIR</code>
+is an installation staging directory and is not part of the final loader paths.
+
+The operating-system loader must also be able to find any shared PPL, GMP
+and Prolog runtime libraries. On GNU/Linux, <code>man ld.so</code> and
+<code>man ldconfig</code> describe the system's library search configuration.
+Run <code>make installcheck</code> to check the installed clients and loaders
+supported by the selected interfaces. If installation used <code>DESTDIR</code>,
+use the same staging directory for this check.
 
 Numerical-domain, MIP problem and PIP problem handles are always checked for
 native type and live ownership. Powerset iterators and borrowed domain and
