@@ -971,10 +971,12 @@ Pointset_Powerset<PSET>::affine_dimension() const {
       PSET pi(si->pointset());
       if (!pi.is_empty()) {
         C_Polyhedron phi(space_dim);
-        const Constraint_System& cs = pi.minimized_constraints();
-        for (const Constraint& c : std::as_const(cs)) {
-          if (c.is_equality()) {
-            phi.add_constraint(c);
+        // An irredundant inequality system need not expose equalities.
+        // Recover the affine hull from the base domain's congruences.
+        const Congruence_System cgs = pi.minimized_congruences();
+        for (const Congruence& cg : cgs) {
+          if (cg.is_equality()) {
+            phi.add_constraint(Constraint(cg));
           }
         }
         x_ph.poly_hull_assign(phi);

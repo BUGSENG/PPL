@@ -78,6 +78,12 @@ dnl ==================================================================
 dnl Prefix extra code for each domain.
 m4_pushdef(`m4_pre_extra_class_code', `
     public static boolean test_`'m4_interface_class$1`'() throws Exception {
+        return Tests_`'m4_interface_class$1`'.executeDomainTests();
+    }
+
+    // Each domain has its own constant pool; all generated tests still run.
+    private static class Tests_`'m4_interface_class$1`' {
+    public static boolean executeDomainTests() throws Exception {
         globally_ok = true;
     try {
 
@@ -92,6 +98,7 @@ catch (parma_polyhedra_library.Overflow_Error_Exception e) {
 System.gc();
 return globally_ok;
 
+    }
     }
 
 ')
