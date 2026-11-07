@@ -82,6 +82,8 @@ ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity
   case 2:
     *pph = to_nonconst(new @TOPOLOGY@@CPP_CLASS@(phh, ANY_COMPLEXITY));
     break;
+  default:
+    throw std::invalid_argument("invalid C complexity selector");
   }
   return 0;
 }
@@ -1022,6 +1024,8 @@ ppl_@CLASS@_drop_some_non_integer_points
   case 2:
     pph.drop_some_non_integer_points(ANY_COMPLEXITY);
     break;
+  default:
+    throw std::invalid_argument("invalid C complexity selector");
   }
   return 0;
 }
@@ -1051,6 +1055,8 @@ ppl_@CLASS@_drop_some_non_integer_points_2
   case 2:
     pph.drop_some_non_integer_points(vars, ANY_COMPLEXITY);
     break;
+  default:
+    throw std::invalid_argument("invalid C complexity selector");
   }
   return 0;
 }

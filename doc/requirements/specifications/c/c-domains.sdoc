@@ -20,6 +20,11 @@ complexity-policy guarantees. Each successful new result shall be independently
 owned. Borrowed inputs shall obey their documented lifetime and mutation
 restrictions. Failure cleanup shall not leak partially acquired owned results.
 
+Complexity-taking constructors shall accept the public polynomial, simplex
+and any-complexity selectors. An unrecognized selector shall report
+``PPL_ERROR_INVALID_ARGUMENT`` without constructing a result or changing the
+output handle.
+
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
 <<<
@@ -1974,6 +1979,10 @@ corresponding native value and approximation contracts. Boolean exactness
 outcomes shall retain their native meaning. Dimension, topology, inclusion and
 ownership preconditions shall apply to the corresponding native arguments;
 designated admission failures shall be translated.
+
+Integer-point refinement operations shall accept the public polynomial,
+simplex and any-complexity selectors. An unrecognized selector shall report
+``PPL_ERROR_INVALID_ARGUMENT`` and leave the receiver unchanged.
 
 Minkowski addition shall preserve the exact closed/NNC value contract in
 [LINK: PPL-SPEC-001664]. Generator-based time elapse shall preserve
