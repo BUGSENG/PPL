@@ -110,9 +110,11 @@ With GMP coefficients it shall reject selections above four coordinates.
 For each equality record the support on selected coordinates in bounded
 stack metadata. Repeatedly select an equality whose support on remaining
 selected coordinates is exactly one coordinate, record that coordinate,
-and remove it from the remaining set. When peeling stops, every remaining selected coordinate shall have no
-equality support and at most one coefficient sign across inequalities;
-otherwise reject before scratch-row copying or coefficient algebra.
+and remove it from the remaining set. When peeling stops, inspect remaining
+selected coordinates in ascending order. If an equality has nonzero support
+on the coordinate being inspected, delegate to
+[LINK: PPL-SPEC-001685] and return its result. Otherwise opposite signs
+shall reject before scratch-row copying or coefficient algebra.
 Absent selected columns shall impose no restriction.
 
 After an admissible plan is found, copy the owned rows. For each planned
@@ -121,10 +123,12 @@ on all later planned and residual selected coordinates, preferring coefficient :
 :math:`-1`, and apply [LINK: PPL-SPEC-001683]. Such a pivot shall exist.
 After substitution discard rows involving any residual selected coordinate.
 Compact the retained rows, preserve their relations, and replace the receiver
-only by swapping in a completed same-topology polyhedron. At most four
-substitution passes shall occur; row count shall never exceed its input
-bound. A false result shall preserve every receiver field and shall allocate
-no C++ storage. Exceptions shall obey [LINK: PPL-SPEC-001316], without
+only by swapping in a completed same-topology polyhedron. On this structural
+equality/one-sided path, at most four substitution passes shall occur and
+row count shall not exceed its input bound. Delegated paths shall obey
+their respective contracts and work bounds. A false result shall preserve every receiver field and shall allocate
+no C++ storage. The delegated rank preflight may perform GMP coefficient
+algebra before returning false. Exceptions shall obey [LINK: PPL-SPEC-001316], without
 strengthening its guarantees to the false-result preservation guarantee.
 <<<
 INTERFACE: >>>
@@ -156,7 +160,7 @@ Compare literal results and an independent generator route on closed and
 NNC systems. Cover reversed elimination order, selected support patterns,
 signed/unit/nonunit pivots, redundant or inconsistent rows, noncontiguous
 dimensions, one through four selected coordinates and exact limits. Check
-cycle, large-selection and bounded-profile rejection, complete unchanged
+singular-cycle, large-selection and bounded-profile rejection, complete unchanged
 ASCII state and zero C++ allocation on rejection. Exercise public cache
 histories, reload, random systems and allocation failures.
 

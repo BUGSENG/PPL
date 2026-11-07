@@ -825,3 +825,12 @@ TESTS += coupledprojectionfailure1
 coupledprojectionfailure1_SOURCES = coupledprojectionfailure1.cc coupledprojection_test.hh projection_test.hh ../throw_on_allocation.hh
 coupledprojectionfailure1_LDFLAGS = -static
 endif ENABLE_STATIC
+
+TESTS += advancedprojection1 advancedprojectionpolicy1
+advancedprojection1_SOURCES = advancedprojection1.cc advancedprojection_test.hh projection_test.hh
+advancedprojectionpolicy1_SOURCES = advancedprojectionpolicy1.cc advancedprojection_test.hh projection_test.hh
+if ENABLE_STATIC
+TESTS += advancedprojectionfailure1
+advancedprojectionfailure1_SOURCES = advancedprojectionfailure1.cc advancedprojection_test.hh projection_test.hh ../throw_on_allocation.hh
+advancedprojectionfailure1_LDFLAGS = -static
+endif ENABLE_STATIC

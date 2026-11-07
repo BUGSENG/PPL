@@ -600,7 +600,7 @@ PPL::Polyhedron::try_coupled_equality_projection(const Variables_Set& vars) {
         for (const Constraint& c : con_sys) {
           const int sign = sgn(c.coefficient(Variable(indices[j])));
           if (sign != 0 && c.is_equality()) {
-            return false;
+            return try_binary_equality_projection(vars);
           }
           positive |= sign > 0;
           negative |= sign < 0;
@@ -661,6 +661,65 @@ PPL::Polyhedron::try_coupled_equality_projection(const Variables_Set& vars) {
     if (!retained) {
       continue;
     }
+    c.remove_space_dimensions(vars);
+    projected.insert(c, Recycle_Input());
+  }
+  Polyhedron result(topology(), projected, Recycle_Input());
+  m_swap(result);
+  PPL_ASSERT_HEAVY(OK());
+  return true;
+#else
+  return false;
+#endif
+}
+
+
+/*! Projects two selected coordinates using a full-rank equality pair.
+    Preflight tests the exact two-by-two determinant before scratch copying.
+    @satisfies PPL-SPEC-001685
+*/
+bool
+PPL::Polyhedron::try_binary_equality_projection(const Variables_Set& vars) {
+#if PPL_COEFFICIENT_BITS == 0
+  if (vars.size() != 2) { return false; }
+  auto it = vars.begin();
+  const Variable x(*it++), y(*it);
+  size_t position = 0, pivot = 0;
+  bool have_pivot = false, independent = false;
+  Coefficient a, b;
+  for (const Constraint& c : con_sys) {
+    if (c.is_equality()) {
+      if (!have_pivot) {
+        if (c.coefficient(x) != 0) {
+          pivot = position;
+          a = c.coefficient(x); b = c.coefficient(y);
+          have_pivot = true;
+        }
+      }
+      else {
+        const Coefficient determinant = a*c.coefficient(y) - b*c.coefficient(x);
+        if (determinant != 0) { independent = true; break; }
+      }
+    }
+    ++position;
+  }
+  if (!independent) { return false; }
+  std::vector<Constraint> rows;
+  rows.reserve(con_sys.num_rows());
+  for (const Constraint& c : con_sys) { rows.push_back(c); }
+  project_constraint_equality(rows, x, pivot);
+  pivot = rows.size();
+  for (size_t i = 0; i != rows.size(); ++i) {
+    if (rows[i].is_equality() && rows[i].coefficient(y) != 0) {
+      pivot = i;
+      if (rows[i].coefficient(y) == 1 || rows[i].coefficient(y) == -1) { break; }
+    }
+  }
+  PPL_ASSERT(pivot != rows.size());
+  project_constraint_equality(rows, y, pivot);
+  Constraint_System projected;
+  projected.set_space_dimension(space_dim - 2);
+  for (Constraint& c : rows) {
     c.remove_space_dimensions(vars);
     projected.insert(c, Recycle_Input());
   }

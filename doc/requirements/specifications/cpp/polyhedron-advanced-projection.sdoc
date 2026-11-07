@@ -1,0 +1,97 @@
+[DOCUMENT]
+TITLE: C++ Advanced constraint projection
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001685
+TITLE: Two-coordinate full-rank equality projection
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``try_binary_equality_projection(vars)`` shall require a valid unmarked
+receiver with current constraints, no pending generators, at least five
+ambient dimensions, at most 64 stored rows and a nonempty in-range selection.
+It shall reject bounded coefficient profiles and selections other than two.
+Let the selected coordinates in ascending order be :math:`x,y`.
+
+Scan the logical input rows in order. Select the first equality with a
+nonzero :math:`x` coefficient. For this row's selected coefficients
+:math:`a,b`, scan subsequent equalities for coefficients :math:`c,d` with
+:math:`ad-bc\ne0`, using exact GMP arithmetic. Without such a later row,
+return false. This opportunistic scan need not find an earlier independent
+row preceding its selected first pivot.
+
+After this rank test, copy the owned rows and eliminate :math:`x` with that
+pivot using [LINK: PPL-SPEC-001683]. Choose a remaining equality with nonzero
+:math:`y` coefficient, preferring :math:`1` or :math:`-1`, and eliminate
+:math:`y` with the same kernel. Such a second pivot shall exist. Compact the
+two coordinates, retaining the other coordinates' order, and swap in a
+completed same-topology polyhedron. True shall denote the exact projection
+[LINK: PPL-SPEC-001356], with no increase in logical row count.
+
+False shall preserve all receiver state and allocate no C++ storage.
+The determinant preflight may allocate GMP temporary storage. Exceptions
+shall obey [LINK: PPL-SPEC-001316]; rejection preservation shall not impose
+a stronger exceptional-completion guarantee.
+<<<
+INTERFACE: >>>
+Private member of ``Parma_Polyhedra_Library::Polyhedron``.
+
+.. code-block:: cpp
+
+   bool try_binary_equality_projection(const Variables_Set& vars);
+<<<
+RATIONALE: >>>
+A nonzero determinant makes the two equations uniquely determine the two
+selected coordinates for every retained assignment. Eliminating one
+coordinate leaves a nonzero coefficient for the other in an independent
+equation. Positive equality substitution preserves every weak or strict
+relation and yields the exact existential projection. Each pass removes
+one pivot, so no pair generation or row growth is needed.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare literal and independently materialized generator projections through
+the public API. Cover both pivot signs, nonunit coefficients, independent
+and dependent cycles, row order, additional inequalities/equalities, strict
+boundaries, constants, absent columns and noncontiguous coordinates. Check
+exact rejection state and zero C++ allocation before copying. Exercise
+owned-row allocation failures, profile selection, cache histories and reload.
+<<<
+BIBLIOGRAPHY: >>>
+Williams86 | Sections on elimination and Fourier's method (exact real projection).
+BagnaraHZ10CGTA | Sections 2.1–2.3 (NNC membership and strict boundaries).
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_chdims.cc``;
+``tests/Polyhedron/advancedprojection1.cc``;
+``tests/Polyhedron/advancedprojectionpolicy1.cc``;
+``tests/Polyhedron/advancedprojectionfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000034
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

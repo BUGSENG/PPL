@@ -2447,6 +2447,11 @@ private:
   */
   bool try_coupled_equality_projection(const Variables_Set& vars);
 
+  /*! Attempts exact elimination of two coordinates with a full-rank equality pair.
+      @satisfies PPL-SPEC-001685
+  */
+  bool try_binary_equality_projection(const Variables_Set& vars);
+
 
   //! Returns <CODE>true</CODE> if the polyhedron can have something pending.
   bool can_have_something_pending() const;

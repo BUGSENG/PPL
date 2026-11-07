@@ -63,7 +63,7 @@ bool triangular_rejection_allocates_nothing() {
   Constraint_System cycle;
   cycle.set_space_dimension(6);
   cycle.insert(Variable(0) - Variable(1) == Variable(4));
-  cycle.insert(Variable(0) + Variable(1) == Variable(5));
+  cycle.insert(2*Variable(0) - 2*Variable(1) == Variable(5));
   for (unsigned kind = 0; kind != 3; ++kind) {
     auto cs = kind == 0 ? cycle : triangular_rows(4);
     auto vars = first_coordinates(kind == 1 ? 5 : 2);

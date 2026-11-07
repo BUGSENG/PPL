@@ -68,7 +68,11 @@ bool triangular_rejections_and_storage_bounds() {
   cycle.set_space_dimension(6);
   cycle.insert(x - y == Variable(4));
   cycle.insert(x + y == Variable(5));
+#if PPL_COEFFICIENT_BITS == 0
+  accepted_exact(C_Polyhedron(cycle), first_coordinates(2));
+#else
   rejected_unchanged(C_Polyhedron(cycle), first_coordinates(2));
+#endif
   auto large = triangular_rows(4);
   rejected_unchanged(NNC_Polyhedron(large), first_coordinates(5));
   auto at_limit = triangular_rows();
