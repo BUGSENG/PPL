@@ -41,7 +41,7 @@ TESTS =
 if BUILD_DOCUMENTATION
 SUBDIRS += requirements
 TESTS += check-reproducible check-html-navigation check-doxygen-version check-install-manuals
-TESTS += check-reproducible-pdf check-reproducible-html
+TESTS += check-reproducible-pdf check-reproducible-html check-parallel-html-archive
 endif BUILD_DOCUMENTATION
 LOG_COMPILER = $(SHELL)
 TESTS_ENVIRONMENT = DOC_TAR="$(DOC_TAR)" SHELL="$(SHELL)" \
@@ -1758,45 +1758,61 @@ endif BUILD_JAVA_INTERFACE
 
 ############################################################################
 
-# Ad-hoc rules for distributed HTML manuals.
-# These follow the guidelines of Section 27.5 of the Automake manual
-# (distributed files should never depend upon non-distributed built files).
+# During regeneration, archives and manuals importing their tag files must
+# share the same render target in the parent make graph. Keep these build-only
+# dependencies disabled when using prebuilt documentation without its tools.
+if BUILD_DOCUMENTATION
+core_html_render_dependency = $(USER_CORE_HTML_DIR)
+c_html_render_dependency = $(USER_C_INTERFACE_HTML_DIR)
+prolog_html_render_dependency = $(USER_PROLOG_INTERFACE_HTML_DIR)
+ocaml_html_render_dependency = $(USER_OCAML_INTERFACE_HTML_DIR)
+java_html_render_dependency = $(USER_JAVA_INTERFACE_HTML_DIR)
+endif BUILD_DOCUMENTATION
+
+# Distributed archives retain source-only prerequisites when using prebuilt
+# documentation. Regeneration also uses the render dependencies above, so a
+# recursive archive build cannot race another consumer of the same HTML tree.
 
 manual_source_inputs = $(addprefix $(srcdir)/,$(filter-out $(pdf_manual_headers) ../src/ppl_include_files.hh,$(1)))
 manual_registry_sources = $(requirement_specifications) $(srcdir)/requirements-to-doxygen \
 $(srcdir)/run-doxygen $(srcdir)/fix-html-navigation $(srcdir)/Makefile.am $(top_srcdir)/configure.ac
 
-$(USER_CORE_HTML_MANUAL): $(srcdir)/user.doxyconf-html.in \
+$(USER_CORE_HTML_MANUAL): $(core_html_render_dependency) $(srcdir)/user.doxyconf-html.in \
 $(call manual_source_inputs,$(USER_CORE_STUFF)) $(wildcard $(PPL_SOURCE_FILES)) \
 $(srcdir)/../src/Makefile.am $(manual_registry_sources) $(srcdir)/make-archive
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_CORE_HTML_DIR)
 	$(AM_V_at)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_CORE_HTML_DIR)" "$@"
 
-$(USER_C_INTERFACE_HTML_MANUAL): $(USER_CORE_HTML_MANUAL) \
+$(USER_C_INTERFACE_HTML_MANUAL): $(c_html_render_dependency) $(USER_CORE_HTML_MANUAL) \
 $(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_C_INTERFACE_STUFF)) \
 $(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_C_INTERFACE_HTML_DIR)
 	$(AM_V_at)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_C_INTERFACE_HTML_DIR)" "$@"
 
-$(USER_PROLOG_INTERFACE_HTML_MANUAL): $(USER_CORE_HTML_MANUAL) \
+$(USER_PROLOG_INTERFACE_HTML_MANUAL): $(prolog_html_render_dependency) $(USER_CORE_HTML_MANUAL) \
 $(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_PROLOG_INTERFACE_STUFF)) \
 $(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_PROLOG_INTERFACE_HTML_DIR)
 	$(AM_V_at)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_PROLOG_INTERFACE_HTML_DIR)" "$@"
 
-$(USER_OCAML_INTERFACE_HTML_MANUAL): $(USER_CORE_HTML_MANUAL) \
+$(USER_OCAML_INTERFACE_HTML_MANUAL): $(ocaml_html_render_dependency) $(USER_CORE_HTML_MANUAL) \
 $(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_OCAML_INTERFACE_STUFF)) \
 $(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_OCAML_INTERFACE_HTML_DIR)
 	$(AM_V_at)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_OCAML_INTERFACE_HTML_DIR)" "$@"
 
-$(USER_JAVA_INTERFACE_HTML_MANUAL): $(USER_CORE_HTML_MANUAL) \
+$(USER_JAVA_INTERFACE_HTML_MANUAL): $(java_html_render_dependency) $(USER_CORE_HTML_MANUAL) \
 $(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_JAVA_INTERFACE_STUFF)) \
 $(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_JAVA_INTERFACE_HTML_DIR)
 	$(AM_V_at)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_JAVA_INTERFACE_HTML_DIR)" "$@"
 
 ############################################################################
+
+# Configured user manuals and all developer-reference HTML manuals use this
+# rule.  The distribution user manuals above retain their source prerequisites.
+%-html.tar.gz: %-html $(srcdir)/make-archive
+	$(AM_V_GEN)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$<" "$@"
 
 %.tar: % $(srcdir)/make-archive
 	$(AM_V_GEN)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$<" "$@"
@@ -1820,6 +1836,7 @@ README.doc.md \
 check-reproducible \
 check-reproducible-pdf \
 check-reproducible-html \
+check-parallel-html-archive \
 check-html-navigation \
 check-doxygen-version \
 check-install-manuals \
