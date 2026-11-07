@@ -86,8 +86,11 @@ on the use of the OCaml interface.
      - weakly relational, which consist of BD_Shape_N and
        Octagonal_Shape_N
        where N is one of the numeric types
-       short, signed_char, int, long, long_long,
-       mpz_class, mpq_class;<BR>
+       <code>int8_t</code>, <code>int16_t</code>, <code>int32_t</code>,
+       <code>int64_t</code>, <code>mpz_class</code>, <code>mpq_class</code>,
+       <code>float</code>, <code>double</code> or <code>long_double</code>.
+       The last name is the interface spelling of C++ <code>long double</code>;
+       floating-point instances require support for the corresponding format.<BR>
      - boxes which consist of
        Int8_Box, Int16_Box,
        Int32_Box, Int64_Box,
@@ -100,9 +103,14 @@ on the use of the OCaml interface.
     a simple domain.
   - The product domains consist of
     Direct_Product_S_T,
-    Smash_Product_S_T and
-    Constraints_Product_S_T where S
-    and T are simple domains.
+    Smash_Product_S_T,
+    Constraints_Product_S_T and
+    Shape_Preserving_Product_S_T, for compatible component domains S and T.
+  These are families supported by the interface generator. The installed
+  <code>Ppl_ocaml</code> module contains only the valid instances selected
+  with <code>\--enable-instantiations</code> when PPL was configured.
+  Consult its configuration-dependent OCamldoc reference for the available
+  types and functions; see \ref OCamldoc_Documentation.
 - In the following, any of the above numerical
   abstract domains  is called a PPL <EM>domain</EM>
   and any element of a PPL domain is called a <EM>PPL object</EM>.
@@ -436,11 +444,12 @@ for the native admission and normalization rules.
 <H2><CODE>
   ppl_MIP_Problem_solve handle
 </CODE></H2>
-  Solves the MIP problem  referenced by
-  <CODE>handle</CODE> and returns 0, if the MIP problem is not satisfiable;
-  1, if the MIP problem is satisfiable but
-  there is no finite bound to the value of the objective function;
-  2, if the MIP problem admits an optimal solution.
+  Solves the MIP problem referenced by <code>handle</code> and returns
+  a value of type <code>mip_problem_status</code>:
+  <code>Unfeasible_Mip_Problem</code> if the problem is not satisfiable;
+  <code>Unbounded_Mip_Problem</code> if it is satisfiable but its objective
+  has no finite optimum; or <code>Optimized_Mip_Problem</code> if it admits
+  an optimal solution.
 
 <H2><CODE>
   ppl_MIP_Problem_feasible_point handle
@@ -849,66 +858,48 @@ ppl_new_C_Polyhedron_from_NNC_Polyhedron handle
    and false, otherwise.
 
 <H2><CODE> ppl_Polyhedron_maximize handle lin_expr </CODE></H2>
-  Returns a record
-  <CODE>bool_1 * coefficient_1 * coefficient_2 * bool_2</CODE> where:
-  <CODE>bool_1</CODE> is true if the polyhedron \f$P\f$ referenced by
-  <CODE>handle</CODE> is not empty
-  and <CODE>lin_expr</CODE> is bounded from above in \f$P\f$ and
-  false, otherwise.
-  <CODE>coefficient_1</CODE> is the numerator of
-  the supremum value and <CODE>coefficient_2</CODE> the denominator
-  of the supremum value.
-  If the supremum is also the maximum, <CODE>bool_2</CODE> is true
-  and false, otherwise.
+  Returns a tuple of type <code>bool * Z.t * Z.t * bool</code>, written
+  <code>(bounded, numerator, denominator, attained)</code>.
+  <code>bounded</code> is true exactly when the polyhedron referenced by
+  <code>handle</code> is nonempty and <code>lin_expr</code> is bounded above
+  on it. In that case, <code>numerator/denominator</code> is its supremum,
+  and <code>attained</code> is true exactly when that value is attained.
+  If <code>bounded</code> is false, do not interpret the other components.
 
 <H2><CODE>
   ppl_Polyhedron_maximize_with_point handle lin_expr
- </CODE></H2>
-  Returns a record
-  <CODE>bool_1 * coefficient_1 * coefficient_2 * bool_2 * Point</CODE>
-  <CODE>bool_1</CODE> is true if the polyhedron \f$P\f$ referenced by
-  <CODE>handle</CODE> is not empty
-  and <CODE>lin_expr</CODE> is bounded from above in \f$P\f$ and
-  false, otherwise.
-  <CODE>coefficient_1</CODE> is the numerator of
-  the supremum value and <CODE>coefficient_2</CODE> the denominator
-  of the supremum value.
-  If the supremum is also the maximum, <CODE>bool_2</CODE> is true
-  and false, otherwise.
-  <CODE>Point</CODE> is the point or closure point where
-  <CODE>lin_expr</CODE> reaches the supremum.
+</CODE></H2>
+  Returns a five-element tuple of type
+  <code>bool * Z.t * Z.t * bool * linear_generator</code>.
+  The first four components have the same meaning as for
+  <code>ppl_Polyhedron_maximize</code>. When <code>bounded</code> is true,
+  the fifth component, <code>witness</code>, is a <code>Point</code> if the supremum is attained
+  or a <code>Closure_Point</code> if it is not. The objective has the
+  supremum value at that generator. If <code>bounded</code> is false,
+  do not interpret the other components, including the generator.
 
 <H2><CODE>
   ppl_Polyhedron_minimize handle lin_expr
 </CODE></H2>
-  Returns a record
-  <CODE>bool_1 * coefficient_1 * coefficient_2 * bool_2</CODE>
-  <CODE>bool_1</CODE> is true if the polyhedron \f$P\f$ referenced by
-  <CODE>handle</CODE> is not empty
-  and <CODE>lin_expr</CODE> is bounded from below in \f$P\f$ and
-  false, otherwise.
-  <CODE>coefficient_1</CODE> is the numerator of
-  the infinum value and <CODE>coefficient_2</CODE> the denominator
-  of the infinum value.
-  If the infinum is also the minimum, <CODE>bool_2</CODE> is true
-  and false, otherwise.
+  Returns a tuple of type <code>bool * Z.t * Z.t * bool</code>, written
+  <code>(bounded, numerator, denominator, attained)</code>.
+  <code>bounded</code> is true exactly when the polyhedron referenced by
+  <code>handle</code> is nonempty and <code>lin_expr</code> is bounded below
+  on it. In that case, <code>numerator/denominator</code> is its infimum,
+  and <code>attained</code> is true exactly when that value is attained.
+  If <code>bounded</code> is false, do not interpret the other components.
 
 <H2><CODE>
   ppl_Polyhedron_minimize_with_point handle lin_expr
 </CODE></H2>
-  Returns a record
-  <CODE>bool_1 * coefficient_1 * coefficient_2 * bool_2</CODE>
-  <CODE>bool_1</CODE> is true if the polyhedron \f$P\f$ referenced by
-  <CODE>handle</CODE> is not empty
-  and <CODE>lin_expr</CODE> is bounded from below in \f$P\f$ and
-  false, otherwise.
-  <CODE>coefficient_1</CODE> is the numerator of
-  the infinum value and <CODE>coefficient_2</CODE> the denominator
-  of the infinum value.
-  If the infinum is also the minimum, <CODE>bool_2</CODE> is true
-  and false, otherwise.
-  <CODE>Point</CODE> is the point or closure point where
-  <CODE>lin_expr</CODE> reaches the infinum.
+  Returns a five-element tuple of type
+  <code>bool * Z.t * Z.t * bool * linear_generator</code>.
+  The first four components have the same meaning as for
+  <code>ppl_Polyhedron_minimize</code>. When <code>bounded</code> is true,
+  the fifth component, <code>witness</code>, is a <code>Point</code> if the infimum is attained
+  or a <code>Closure_Point</code> if it is not. The objective has the
+  infimum value at that generator. If <code>bounded</code> is false,
+  do not interpret the other components, including the generator.
 
 <H2><CODE> ppl_Polyhedron_is_topologically_closed handle </CODE></H2>
    Returns true if the polyhedron referenced by
