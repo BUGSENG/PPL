@@ -40,7 +40,7 @@ TESTS =
 
 if BUILD_DOCUMENTATION
 SUBDIRS += requirements
-TESTS += check-reproducible check-html-navigation check-doxygen-version check-install-manuals
+TESTS += check-reproducible check-html-navigation check-documentation-source check-doxygen-version check-install-manuals
 TESTS += check-reproducible-pdf check-reproducible-html check-parallel-html-archive
 endif BUILD_DOCUMENTATION
 LOG_COMPILER = $(SHELL)
@@ -1083,6 +1083,7 @@ $(filter-out $(pdf_manual_headers),$(USER_C_INTERFACE_STUFF)) $(USER_CORE_HTML_D
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-c-interface-@VERSION@-html: \
+$(srcdir)/publish-documentation-source \
 devref-language-interface.doxyconf \
 $(filter-out $(pdf_manual_headers),$(DEVREF_C_INTERFACE_STUFF)) $(DEVREF_CORE_HTML_DIR)
 	$(AM_V_GEN)rm -rf $@
@@ -1094,6 +1095,8 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_C_INTERFACE_STUFF)) $(DEVREF_CORE_HT
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-c-interface-html
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-c-interface-html
+	$(AM_V_at)$(PERL) $(srcdir)/publish-documentation-source \
+	    $(srcdir)/../interfaces/C/C_interface.dox "$@/C__interface_8dox_source.html"
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 # (System Independent) Prolog Language Interface Targets
@@ -1838,6 +1841,8 @@ check-reproducible-pdf \
 check-reproducible-html \
 check-parallel-html-archive \
 check-html-navigation \
+check-documentation-source \
+publish-documentation-source \
 check-doxygen-version \
 check-install-manuals \
 run-doxygen \
