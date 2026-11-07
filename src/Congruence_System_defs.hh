@@ -580,6 +580,8 @@ protected:
     divisibility by modulus times its own divisor for proper congruences.
     The system must already satisfy the caller's nonempty-grid protocol;
     this helper does not detect inconsistent descriptions by itself.
+    Satisfaction intermediates are evaluated exactly even when their scalar
+    products or modulus-times-divisor products exceed Coefficient's range.
   */
   bool satisfies_all_congruences(const Grid_Generator& g) const;
 

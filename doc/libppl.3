@@ -3,10 +3,12 @@
 .SH NAME
 libppl \- the C++ interface of the Parma Polyhedra Library
 .SH SYNOPSIS
+.nf
 .B #include <ppl.hh>
 .sp
-c++ file.cc
-.B -lppl
+c++ \-std=c++20 $(pkg-config \-\-cflags ppl) \-c file.cc \-o file.o
+c++ file.o $(pkg-config \-\-libs ppl) \-o myprogram
+.fi
 
 .SH DESCRIPTION
 This is a short overview on how to use the Parma Polyhedra Library (PPL)
@@ -15,8 +17,15 @@ Note that the PPL has interfaces also for C, Java, OCaml and a number
 of Prolog systems: look elsewhere for documentation on those.
 Note also that the present document does not describe the library
 functionality, its classes or its methods and functions: see
-.IR "The Parma Polyhedra Library User's Manual (version 1.2)"
+.IR "The Parma Polyhedra Library User's Manual"
 for this kind of information.
+
+Use manuals matching the version reported by
+.B ppl-config \-\-version.
+
+PPL 2.0 C++ clients require C++20 and a compatible C++ ABI and runtime
+with the PPL and GMP libraries. Building the PPL also requires a C18
+compiler (C18 is also called C17 by compiler toolchains).
 
 .SH "INCLUDING THE HEADER FILE"
 The C++ interface of the PPL has only one header file, named
@@ -24,47 +33,66 @@ The C++ interface of the PPL has only one header file, named
 .sp
 .B #include <ppl.hh>
 .sp
-Of course, you must make sure you installed the PPL in a place where
-the compiler can find it, either by itself or with the help of a suitable
-.B -Idir
-command line option (see the file \fIINSTALL\fP for information
-on how to configure the library so that it is installed in the
-place of your choice).
+Use the installed compiler flags described under LINKING WITH THE LIBRARY
+so that the compiler finds the matching installed header. Installation and
+prefix selection are described in the source distribution's
+.I INSTALL
+and
+.I README.configure.md
+files.
 
 .SH "INITIALIZING AND FINALIZING THE LIBRARY"
-The mere inclusion of \fIppl.hh\fP in at least one file of your
-project will cause the automatic initialization and finalization
-of the library.
-However, there are situations in which automatic initialization
-and finalization is not desirable (e.g., if the application fiddles
-with the GMP's memory allocation functions).  In those cases,
-.B every
-inclusion of \fIppl.hh\fP must take the form
+Including
+.I ppl.hh
+normally provides an automatic initialization owner in each participating
+translation unit. The first owner initializes the library and its calling
+thread; the last owner's destruction finalizes that lifetime.
+First-owner construction and last-owner destruction must be serialized
+and occur on the same thread. All dependent PPL objects must be destroyed,
+and borrowed views must cease to be used, before the last owner is destroyed.
+.PP
+For explicit lifetime management, define
+.B PPL_NO_AUTOMATIC_INITIALIZATION
+consistently before the first inclusion of
+.I ppl.hh
+in every participating C++ client translation unit:
 .sp
 .nf
-.B #define PPL_NO_AUTOMATIC_INITIALIZATION
-.B #include <ppl.hh>
+#define PPL_NO_AUTOMATIC_INITIALIZATION
+#include <ppl.hh>
 .fi
 .sp
-When automatic initialization and finalization is disabled you must
-.B absolutely
-call the function
-.sp
-.B void Parma_Polyhedra_Library::initialize()
-.sp
-before using the library.
-It is also a good norm to call the function
-.sp
-.B void Parma_Polyhedra_Library::finalize()
-.sp
-when you are done with the library.
-Objects that depend on initialized library data, such as linear expressions
-and numerical abstractions, must be destroyed before calling this function.
-Do not use such data after finalization.
+Call
+.B Parma_Polyhedra_Library::initialize()
+before constructing dependent PPL objects, destroy those objects, then call
+.B Parma_Polyhedra_Library::finalize()
+on the same thread. These entry points are no-ops when automatic
+initialization is enabled.
+.PP
+Concurrent computations require a library configured with
+.B \-\-enable-thread-safe.
+Automatic initialization does not initialize additional worker threads.
+In automatic mode, each worker needs a
+.B Parma_Polyhedra_Library::Thread_Init
+guard before creating or using dependent PPL objects. Destroy those
+objects before the guard. In explicit initialization mode, pair
+.B Parma_Polyhedra_Library::thread_initialize()
+and
+.B Parma_Polyhedra_Library::thread_finalize()
+in each additional worker, completing dependent-object cleanup before
+thread finalization. The library-initializing thread already has its
+thread state and does not perform this additional worker entry or exit.
+.PP
+Join all workers after they have completed PPL use and thread cleanup,
+before ending the library's initialized lifetime. Use independently owned
+objects in different workers, or synchronize every access to shared
+objects, including queries that can update internal caches. See
+.I README.thread\-safe.md
+and the matching user manual for the full lifetime and synchronization rules.
 
 .SH "USING THE LIBRARY"
 Keeping in mind that there is no substitute for a careful reading of
-.IR "The Parma Polyhedra Library User's Manual (version 1.2)",
+.IR "The Parma Polyhedra Library User's Manual",
 you can find many examples of use in the directories
 .B tests
 (see the
@@ -75,103 +103,56 @@ and
 of the source distribution.
 
 .SH "LINKING WITH THE LIBRARY"
-Linking with the C++ interface of the Parma Polyhedra Library is best done
-using the C++ compiler itself: usually, specifying the
-.B -lppl
-command line option is enough.  In fact, if you use a shared version
-of the library, this automatically records the dependency from the GMP
-library, something that the linker ought to deal with gracefully.
-Otherwise you will have to add
-.B -lgmpxx -lgmp
-to the command line.
-Things are more complex if you installed the PPL into some nonstandard
-place.  In this case you will have to use the
-.B -Ldir
-option and, if you use a shared version of the library,
-possible take further steps: see the documentation of your system
-for more information on this subject
-(the
-.IR "Program Library HOWTO"
-is especially valuable for GNU/Linux users).
-
-.SH "IMPLEMENTING MEMORY-GUARDED COMPUTATIONS"
-One of the interesting features of the Parma Polyhedra Library is the
-possibility to implement memory-guarded computations.  The idea is that
-you can limit the amount of virtual memory available to the process,
-launch a PPL computation, and be ready to catch an
-.B std::bad_alloc
-exception.  Since the library is exception-safe, you can take the
-appropriate corrective measures (e.g., simplify the polyhedra and/or select
-less precise though less complex algorithms), and restart the computation.
-In order to do that, you should define alternative memory allocation functions
-for GMP that throw
-.B std::bad_alloc
-upon memory exhaustion.
-For instance:
+Use the installed
+.B pkg-config
+module
+.B ppl
+to obtain the configured include paths, library paths and dependencies,
+as in the synopsis. The metadata includes the required GMP dependencies
+and platform flags.
+.PP
+When linking against static PPL libraries, request their private dependencies:
 .sp
 .nf
-#include <new>
-#include <cstdlib>
-
-extern "C" void*
-cxx_malloc(size_t size) {
-  void* p = malloc(size);
-  if (p != 0 || size == 0)
-    return p;
-
-  throw std::bad_alloc();
-}
-
-extern "C" void*
-cxx_realloc(void* q, size_t, size_t new_size) {
-  void* p = realloc(q, new_size);
-  if (p != 0 || new_size == 0)
-    return p;
-
-  throw std::bad_alloc();
-}
-
-extern "C" void
-cxx_free(void* p, size_t) {
-  free(p);
-}
+c++ file.o $(pkg-config \-\-static \-\-libs ppl) \-o myprogram
 .fi
 .sp
-Then you must install these functions and this can be done in two different
-ways:
-.IP (1)
-If your C++ compiler supports
-.B __attribute__ ((weak))
-and you do not have any other special needs, then you can simply link
-to your application a C function
-.B ppl_set_GMP_memory_allocation_functions(void)
-such as
+The
+.B pkg-config \-\-static
+option supplies dependency flags; selecting static libraries remains the
+linker's responsibility.
+.PP
+The installed
+.B ppl-config
+program is an alternative source of configuration information:
 .sp
 .nf
-extern "C" void
-ppl_set_GMP_memory_allocation_functions(void) {
-  mp_set_memory_functions(cxx_malloc, cxx_realloc, cxx_free);
-}
+ppl-config \-\-interface=C++ \-\-application \-\-cppflags \-\-cxxflags \-\-ldflags
 .fi
 .sp
-This is all that you have to do, whether or not you use the automatic
-initialization feature of the library (see above): in any case
-the initialization procedure will automatically call
-.B ppl_set_GMP_memory_allocation_functions(void).
-.IP (2)
-If your C++ compiler does not support
-.B __attribute__ ((weak))
-then you cannot use the automatic initialization feature of the library
-(see above) and should write a main program of the form
-.sp
-.nf
-int main() {
-  // The ordering of the following function calls is important.
-  mp_set_memory_functions(cxx_malloc, cxx_realloc, cxx_free);
-  Parma_Polyhedra_Library::initialize();
-  ...
-.fi
-.sp
+See
+.B ppl-config \-\-help
+and
+.I README.packaging.md
+in the source distribution for output formats and usage.
+.PP
+For a nonstandard installation prefix, make the installed
+.B .pc
+files discoverable through
+.B PKG_CONFIG_PATH.
+Shared-library loading may also require platform-specific runtime search
+paths; consult your compiler and operating-system documentation.
+
+.SH "ALLOCATION FAILURES AND EXCEPTION SAFETY"
+Recoverable C++ allocation failures can be reported by throwing
+.B std::bad_alloc.
+The failure guarantees are defined per operation. Consult the operation's
+contract before inspecting, modifying or retrying a surviving object;
+unchanged-value rollback is guaranteed only where explicitly specified.
+.PP
+Fatal GMP allocation failure and process termination are outside these
+recoverable-exception guarantees. PPL initialization leaves the current
+GMP memory-allocation functions unchanged.
 
 .SH "USING NATIVE FLOATING POINT NUMBERS"
 At initialization time, the Parma Polyhedra Library sets the FPU rounding
@@ -199,7 +180,7 @@ before invoking any PPL interface related to such abstractions.
 .BR ppl-config(1)
 .sp
 Roberto Bagnara, Patricia M. Hill, and Enea Zaffanella.
-.IR "The Parma Polyhedra Library User's Manual (version 1.2)",
+.IR "The Parma Polyhedra Library User's Manual",
 available (in several formats) at
 \fBhttp://bugseng.com/products/ppl/\fR .
 .sp
@@ -213,7 +194,7 @@ The latest version of the Parma Polyhedra Library and all the documentation
 is available at \fBhttp://bugseng.com/products/ppl/\fR .
 
 .SH AUTHOR
-See the file \fBCREDITS\fR in the source distribution or use the command
+See the file \fBCREDITS.md\fR in the source distribution or use the command
 \fBppl\-config \-\-credits\fR for a list of contributors.
 
 .SH "REPORTING BUGS"

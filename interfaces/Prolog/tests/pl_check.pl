@@ -2091,6 +2091,7 @@ time_out(T) :-
 %%%%%%%%%%%%%%%%% MIP_Problem tests %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 mip_problem :-
+  mip_handle_lifetimes,
   mip_from_cons,
   mip_from_mip,
   mip_swap,
@@ -2102,6 +2103,135 @@ mip_problem :-
   mip_set,
   mip_solve,
   mip_eval.
+
+% PPL-LLR-000212: MIP ownership uses the checked numerical-object registry.
+mip_handle_lifetimes :-
+  catch(mip_handle_cases, E, throw(error(mip_handle_lifetime_failed,E))).
+
+mip_handle_cases :-
+  ppl_new_MIP_Problem_from_space_dimension(1,Good),
+  mip_reject_handles([_,0,-1,invalid,[],[invalid],ppl_domain(0),
+    ppl_domain(-1),ppl_domain(invalid),ppl_domain(2147483646),
+    ppl_domain(1,2),ppl_domain_view(1,1,1),ppl_domain_iterator(1)],Good),
+  ppl_new_PIP_Problem_from_space_dimension(1,PIP),
+  mip_foreign_rejects(PIP,Good),
+  pip_expect_invalid(ppl_PIP_Problem_space_dimension(Good,_)),
+  pip_expect_invalid(ppl_delete_PIP_Problem(Good)),
+  ppl_PIP_Problem_space_dimension(PIP,1),ppl_delete_PIP_Problem(PIP),
+  mip_wrong_domain_if_selected('Grid','Grid',Good),
+  mip_wrong_domain_if_selected('C_Polyhedron','Polyhedron',Good),
+  mip_wrong_domain_if_selected('NNC_Polyhedron','Polyhedron',Good),
+  mip_wrong_powerset_if_selected('Pointset_Powerset_Grid',Good),
+  mip_wrong_powerset_if_selected('Pointset_Powerset_C_Polyhedron',Good),
+  mip_wrong_powerset_if_selected('Pointset_Powerset_NNC_Polyhedron',Good),
+  ppl_new_MIP_Problem_from_MIP_Problem(Good,Old),ppl_delete_MIP_Problem(Old),
+  ppl_new_MIP_Problem_from_MIP_Problem(Good,Fresh),Old\==Fresh,
+  mip_foreign_rejects(Old,Good),ppl_MIP_Problem_space_dimension(Fresh,1),
+  ppl_delete_MIP_Problem(Fresh),ppl_delete_MIP_Problem(Good),
+  mip_owned_copy_and_updates,
+  mip_failed_outputs(300),
+  ppl_new_MIP_Problem_from_space_dimension(1,High),
+  High=..[_,Id],integer(Id),Id>127,ppl_delete_MIP_Problem(High),
+  mip_handle_reinitialization.
+
+mip_reject_handles([],_).
+mip_reject_handles([Bad|Rest],Good) :-
+  mip_foreign_rejects(Bad,Good),mip_reject_handles(Rest,Good).
+
+% Every handle-taking entry, including both swap operands and copy/delete.
+mip_foreign_rejects(Bad,Good) :-
+  make_vars(1,[X]),
+  pip_expect_invalid(ppl_new_MIP_Problem_from_MIP_Problem(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_swap(Bad,Good)),
+  pip_expect_invalid(ppl_MIP_Problem_swap(Good,Bad)),
+  pip_expect_invalid(ppl_delete_MIP_Problem(Bad)),
+  pip_expect_invalid(ppl_MIP_Problem_space_dimension(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_integer_space_dimensions(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_constraints(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_objective_function(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_optimization_mode(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_clear(Bad)),
+  pip_expect_invalid(ppl_MIP_Problem_add_space_dimensions_and_embed(Bad,1)),
+  pip_expect_invalid(ppl_MIP_Problem_add_to_integer_space_dimensions(Bad,[X])),
+  pip_expect_invalid(ppl_MIP_Problem_add_constraint(Bad,X>=0)),
+  pip_expect_invalid(ppl_MIP_Problem_add_constraints(Bad,[X>=0])),
+  pip_expect_invalid(ppl_MIP_Problem_set_objective_function(Bad,X)),
+  pip_expect_invalid(ppl_MIP_Problem_set_optimization_mode(Bad,min)),
+  pip_expect_invalid(ppl_MIP_Problem_set_control_parameter(Bad,pricing_textbook)),
+  pip_expect_invalid(ppl_MIP_Problem_get_control_parameter(Bad,pricing,_)),
+  pip_expect_invalid(ppl_MIP_Problem_is_satisfiable(Bad)),
+  pip_expect_invalid(ppl_MIP_Problem_solve(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_feasible_point(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_optimizing_point(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_optimal_value(Bad,_,_)),
+  pip_expect_invalid(ppl_MIP_Problem_evaluate_objective_function(Bad,point(X),_,_)),
+  pip_expect_invalid(ppl_MIP_Problem_OK(Bad)),
+  pip_expect_invalid(ppl_MIP_Problem_ascii_dump(Bad)),
+  ppl_MIP_Problem_space_dimension(Good,1),ppl_MIP_Problem_OK(Good).
+
+mip_wrong_domain_if_selected(Topology,Class,Good) :-
+  domain_constructor(Topology,Name),
+  (domain_predicate_available(Name,3) ->
+    domain_make(Topology,universe,Domain),mip_foreign_rejects(Domain,Good),
+    pip_expect_invalid(domain_call(Class,'_space_dimension',[Good,_])),
+    pip_expect_invalid(domain_delete(Class,Good)),
+    domain_call(Class,'_space_dimension',[Domain,1]),domain_delete(Class,Domain)
+  ; true).
+mip_wrong_powerset_if_selected(Class,Good) :-
+  domain_constructor(Class,Name),
+  (domain_predicate_available(Name,3) ->
+    domain_make(Class,universe,Set),domain_call(Class,'_begin_iterator',[Set,I]),
+    domain_call(Class,'_get_disjunct',[I,View]),
+    mip_foreign_rejects(Set,Good),mip_foreign_rejects(I,Good),
+    mip_foreign_rejects(View,Good),
+    domain_call(Class,'_get_disjunct',[I,View]),
+    domain_call(Class,'_size',[Set,1]),domain_call(Class,'_OK',[Set]),
+    domain_delete_iterator(Class,I),domain_delete(Class,Set)
+  ; true).
+
+mip_owned_copy_and_updates :-
+  make_vars(1,[X]),ppl_new_MIP_Problem(1,[X>=0,X=<3],X,max,P),
+  ppl_MIP_Problem_add_to_integer_space_dimensions(P,[X]),
+  ppl_MIP_Problem_set_control_parameter(P,pricing_textbook),
+  ppl_new_MIP_Problem_from_MIP_Problem(P,Q),
+  ppl_MIP_Problem_clear(P),ppl_MIP_Problem_space_dimension(P,0),
+  ppl_MIP_Problem_space_dimension(Q,1),ppl_MIP_Problem_solve(Q,optimized),
+  ppl_MIP_Problem_optimal_value(Q,3,1),
+  ppl_MIP_Problem_evaluate_objective_function(Q,point(2*X),2,1),
+  ppl_MIP_Problem_integer_space_dimensions(Q,[X]),
+  ppl_MIP_Problem_optimization_mode(Q,max),
+  ppl_MIP_Problem_get_control_parameter(Q,pricing,pricing_textbook),
+  ppl_MIP_Problem_swap(P,Q),ppl_MIP_Problem_swap(P,P),
+  ppl_MIP_Problem_space_dimension(P,1),ppl_MIP_Problem_space_dimension(Q,0),
+  ppl_MIP_Problem_set_optimization_mode(P,min),
+  ppl_MIP_Problem_set_objective_function(P,X),
+  ppl_MIP_Problem_add_constraint(P,X>=1),
+  ppl_MIP_Problem_add_constraints(P,[X=<2]),
+  ppl_MIP_Problem_add_space_dimensions_and_embed(P,0),
+  ppl_MIP_Problem_solve(P,optimized),ppl_MIP_Problem_optimal_value(P,1,1),
+  ppl_MIP_Problem_OK(P),ppl_MIP_Problem_OK(Q),
+  ppl_delete_MIP_Problem(P),ppl_delete_MIP_Problem(Q).
+
+mip_failed_outputs(0) :- !.
+mip_failed_outputs(N) :-
+  ppl_new_MIP_Problem_from_space_dimension(1,P),
+  \+ppl_new_MIP_Problem_from_space_dimension(1,not_a_handle),
+  \+ppl_new_MIP_Problem_from_space_dimension(1,P),
+  \+ppl_new_MIP_Problem(1,[],0,max,not_a_handle),
+  \+ppl_new_MIP_Problem(1,[],0,max,P),
+  \+ppl_new_MIP_Problem_from_MIP_Problem(P,not_a_handle),
+  \+ppl_new_MIP_Problem_from_MIP_Problem(P,P),
+  ppl_MIP_Problem_space_dimension(P,1),ppl_delete_MIP_Problem(P),
+  Next is N-1,mip_failed_outputs(Next).
+
+mip_handle_reinitialization :-
+  ppl_new_MIP_Problem_from_space_dimension(1,Old),
+  ppl_new_MIP_Problem_from_MIP_Problem(Old,Copy),
+  ppl_finalize,ppl_initialize,
+  ppl_new_MIP_Problem_from_space_dimension(1,Fresh),
+  Old\==Fresh,Copy\==Fresh,
+  mip_foreign_rejects(Old,Fresh),mip_foreign_rejects(Copy,Fresh),
+  ppl_delete_MIP_Problem(Fresh).
 
 mip_from_cons :-
   make_vars(3, [A, B, C]),
@@ -2291,6 +2421,9 @@ mip_eval :-
 %%%%%%%%%%%%%%%%% PIP_Problem tests %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 pip_problem :-
+  domain_handle_lifetimes,
+  pip_handle_lifetimes,
+  pip_artificial_order,
   pip_from_cons,
   pip_from_pip,
   pip_swap,
@@ -2477,6 +2610,429 @@ pip_solution :-
   ppl_PIP_Tree_Node_OK(Node),
   !,
   ppl_delete_PIP_Problem(PIP).
+
+% PPL-LLR-000212: generated domain/iterator ownership and read-only views.
+domain_handle_lifetimes :-
+  catch((domain_view_classes,domain_partition_outputs), E,
+        throw(error(domain_handle_lifetime_failed,E))).
+domain_view_classes :-
+  domain_view_if_selected('Pointset_Powerset_C_Polyhedron','Polyhedron','C_Polyhedron'),
+  domain_view_if_selected('Pointset_Powerset_NNC_Polyhedron','Polyhedron','NNC_Polyhedron'),
+  domain_view_if_selected('Pointset_Powerset_Grid','Grid','Grid').
+domain_call(Class, Suffix, Args) :-
+  atom_concat(ppl_,Class,Prefix), atom_concat(Prefix,Suffix,Name),
+  Goal=..[Name|Args], call(Goal).
+% Ciao keeps imported foreign predicates in their defining module.
+domain_predicate_available(Name, Arity) :-
+  (prolog_system('Ciao') -> current_predicate(Name/Arity,ppl_ciao)
+  ; current_predicate(Name/Arity)).
+domain_constructor(Class, Name) :-
+  atom_concat(ppl_new_,Class,Prefix),
+  atom_concat(Prefix,'_from_space_dimension',Name).
+domain_make(Class, Kind, Owner) :-
+  domain_constructor(Class,Name), Goal=..[Name,1,Kind,Owner], call(Goal).
+domain_view_if_selected(Class, Simple, Topology) :-
+  domain_constructor(Class,Name),
+  (domain_predicate_available(Name,3) -> domain_view_cases(Class,Simple,Topology) ; true).
+domain_bad_iterator(Class, I) :-
+  pip_expect_invalid(domain_call(Class,'_increment_iterator',[I])),
+  pip_expect_invalid(domain_call(Class,'_iterator_equals_iterator',[I,I])),
+  pip_expect_invalid(domain_call(Class,'_get_disjunct',[I,_])).
+domain_bad_view(Class, Owner, View) :-
+  pip_expect_invalid(domain_call(Class,'_add_disjunct',[Owner,View])).
+domain_delete_iterators(_,[]).
+domain_delete_iterators(C,[I|Is]) :-
+  domain_delete_iterator(C,I),
+  domain_delete_iterators(C,Is).
+domain_delete_iterator(C,I) :-
+  atom_concat(ppl_delete_,C,P),atom_concat(P,'_iterator',Name),
+  G=..[Name,I],call(G).
+domain_delete(C,O) :- atom_concat(ppl_delete_,C,Name),G=..[Name,O],call(G).
+
+domain_view_cases(C, Simple, Topology) :-
+  domain_make(C,universe,P), domain_make(C,universe,Q),
+  domain_call(C,'_begin_iterator',[P,I]),
+  domain_call(C,'_end_iterator',[P,End]),
+  domain_call(C,'_begin_iterator',[Q,Foreign]),
+  atom_concat(ppl_new_,C,CopyPrefix),
+  atom_concat(CopyPrefix,'_iterator_from_iterator',CopyName),
+  CopyGoal=..[CopyName,I,Copy],call(CopyGoal),
+  pip_expect_invalid(domain_call(C,'_decrement_iterator',[I])),
+  pip_expect_invalid(domain_call(C,'_increment_iterator',[End])),
+  pip_expect_invalid(domain_call(C,'_get_disjunct',[End,_])),
+  pip_expect_invalid(domain_call(C,'_iterator_equals_iterator',[I,Foreign])),
+  pip_expect_invalid(domain_call(C,'_drop_disjunct',[P,Foreign])),
+  pip_expect_invalid(domain_call(C,'_drop_disjuncts',[P,End,I])),
+  pip_expect_invalid(domain_call(C,'_drop_disjunct',[P,End])),
+  domain_call(C,'_get_disjunct',[I,V]),
+  domain_call(C,'_get_disjunct',[I,Again]),V==Again,
+  domain_readonly_if_selected(C,Simple,Topology,P,V),
+  domain_call(C,'_space_dimension',[P,1]),domain_call(C,'_size',[P,1]),
+  domain_call(C,'_OK',[P]),
+  domain_call(C,'_iterator_equals_iterator',[I,Copy]),
+  % Aliased input must be read before invalidating the receiver's generation.
+  domain_call(C,'_add_disjunct',[P,V]),domain_call(C,'_size',[P,2]),
+  domain_bad_iterator(C,I),domain_bad_iterator(C,End),domain_bad_iterator(C,Copy),
+  domain_bad_view(C,Q,V),domain_delete_iterators(C,[I,End,Copy]),
+  domain_call(C,'_begin_iterator',[P,BeforeQuery]),
+  domain_call(C,'_is_universe',[P]),
+  domain_call(C,'_size',[P,1]),
+  domain_bad_iterator(C,BeforeQuery),domain_delete_iterator(C,BeforeQuery),
+  % Both sides of a swap invalidate, including mathematical no-ops.
+  domain_call(C,'_begin_iterator',[P,PI]),
+  domain_call(C,'_swap',[P,Q]),
+  domain_bad_iterator(C,PI),domain_bad_iterator(C,Foreign),
+  domain_delete_iterators(C,[PI,Foreign]),
+  domain_call(C,'_begin_iterator',[Q,QI]),
+  domain_call(C,'_get_disjunct',[QI,QV]),
+  domain_call(C,'_add_disjunct',[P,QV]),
+  domain_call(C,'_begin_iterator',[P,Drop]),
+  DuplicateGoal=..[CopyName,Drop,Dup],call(DuplicateGoal),
+  domain_call(C,'_get_disjunct',[Drop,Removed]),
+  domain_call(C,'_drop_disjunct',[P,Drop]),
+  domain_call(C,'_size',[P,1]),
+  domain_call(C,'_begin_iterator',[P,Fresh]),
+  domain_call(C,'_iterator_equals_iterator',[Drop,Fresh]),
+  domain_bad_iterator(C,Dup),domain_bad_view(C,Q,Removed),
+  domain_delete_iterators(C,[Dup,Fresh]),
+  domain_call(C,'_drop_disjuncts',[P,Drop,Drop]),
+  domain_bad_iterator(C,Drop),domain_delete_iterator(C,Drop),
+  domain_call(C,'_begin_iterator',[P,Retained]),
+  domain_call(C,'_get_disjunct',[Retained,Borrowed]),
+  domain_delete(C,P),
+  domain_bad_iterator(C,Retained),domain_bad_view(C,Q,Borrowed),
+  domain_delete_iterator(C,Retained),
+  pip_expect_invalid(domain_delete_iterator(C,Retained)),
+  pip_expect_invalid(domain_call(C,'_space_dimension',[P,_])),
+  domain_delete_iterator(C,QI),domain_delete(C,Q),
+  domain_failed_outputs(C,3),
+  domain_make(C,universe,Old),domain_call(C,'_begin_iterator',[Old,OldI]),
+  domain_call(C,'_get_disjunct',[OldI,OldV]),
+  ppl_finalize,ppl_initialize,
+  domain_make(C,universe,New),Old\==New,
+  domain_bad_iterator(C,OldI),domain_bad_view(C,New,OldV),
+  pip_expect_invalid(domain_delete_iterator(C,OldI)),
+  domain_delete(C,New).
+
+domain_readonly_if_selected(C,Simple,Topology,P,V) :-
+  domain_constructor(Topology,Name),
+  (domain_predicate_available(Name,3) ->
+    pip_expect_invalid(domain_call(Simple,'_add_space_dimensions_and_embed',[V,1])),
+    pip_expect_invalid(domain_delete(Simple,V)),
+    atom_concat(ppl_new_,Topology,Prefix),
+    atom_concat(Prefix,'_from_',CopyBase),atom_concat(CopyBase,Topology,CopyName),
+    G=..[CopyName,V,Owned],call(G),
+    pip_expect_invalid(domain_call(Simple,'_swap',[V,Owned])),
+    domain_call(Simple,'_add_space_dimensions_and_embed',[Owned,1]),
+    domain_call(Simple,'_space_dimension',[Owned,2]),
+    domain_call(Simple,'_space_dimension',[V,1]),domain_call(C,'_OK',[P]),
+    domain_delete(Simple,Owned)
+  ; true).
+domain_failed_outputs(_,0) :- !.
+domain_failed_outputs(C,N) :-
+  domain_make(C,universe,P),
+  domain_constructor(C,Name),G=..[Name,1,universe,P],\+call(G),
+  domain_call(C,'_space_dimension',[P,1]),
+  domain_call(C,'_begin_iterator',[P,I]),
+  \+domain_call(C,'_begin_iterator',[P,not_an_iterator]),
+  \+domain_call(C,'_get_disjunct',[I,not_a_view]),
+  domain_delete_iterator(C,I),domain_delete(C,P),
+  Next is N-1,domain_failed_outputs(C,Next).
+
+% Multi-result constructors must release both outputs if either unification fails.
+domain_partition_outputs :-
+  domain_partition_if_selected('Polyhedron','_linear_partition',4,
+    'C_Polyhedron','Polyhedron','Pointset_Powerset_NNC_Polyhedron'),
+  domain_partition_if_selected('Polyhedron','_linear_partition',4,
+    'NNC_Polyhedron','Polyhedron','Pointset_Powerset_NNC_Polyhedron'),
+  domain_partition_if_selected('Grid','_approximate_partition',5,
+    'Grid','Grid','Pointset_Powerset_Grid').
+domain_partition_if_selected(Class, Suffix, Arity, Topology, Simple, Powerset) :-
+  atom_concat(ppl_,Class,Prefix),atom_concat(Prefix,Suffix,Name),
+  (domain_predicate_available(Name,Arity) ->
+    domain_make(Topology,universe,P),domain_make(Topology,universe,Q),
+    domain_partition_call(Name,Arity,P,Q,R,S),
+    domain_call(Simple,'_space_dimension',[R,1]),
+    domain_call(Powerset,'_space_dimension',[S,1]),
+    \+domain_partition_call(Name,Arity,P,Q,not_a_domain,_),
+    \+domain_partition_call(Name,Arity,P,Q,_,not_a_domain),
+    domain_call(Simple,'_space_dimension',[R,1]),
+    domain_delete(Simple,R),domain_delete(Powerset,S),
+    domain_delete(Simple,P),domain_delete(Simple,Q)
+  ; true).
+domain_partition_call(Name,4,P,Q,R,S) :- G=..[Name,P,Q,R,S],call(G).
+domain_partition_call(Name,5,P,Q,R,S) :- G=..[Name,P,Q,_,R,S],call(G).
+
+% PPL-LLR-000212: PIP handles are checked independently of allocation tracking.
+pip_handle_lifetimes :-
+  catch(pip_handle_cases, Exception,
+        throw(error(pip_handle_lifetime_failed, Exception))).
+
+pip_handle_cases :-
+  pip_handle_invalidators([clear, dimensions, parameters, constraint,
+                          constraints, cutting, pivot, big_parameter,
+                          rejected_parameter, self_swap, delete]),
+  pip_handle_swap,
+  pip_handle_queries_and_copies,
+  pip_handle_kinds_and_terms,
+  pip_handle_unification(300),
+  pip_handle_reinitialization.
+
+pip_expect_invalid(Goal) :-
+  catch((call(Goal) -> Result=success ; Result=failure),
+        Exception, Result=exception(Exception)),
+  ( Result=exception(Error), functor(Error,ppl_invalid_argument,_) -> true
+  ; throw(error(expected_pip_invalid_argument, Goal-Result)) ).
+
+pip_handle_fixture(branching, Problem) :-
+  make_vars(4,[X,Y,P,Q]),
+  ppl_new_PIP_Problem(4,[2*X>=P+1,3*Y>=Q,X>=Y],[P,Q],Problem).
+pip_handle_fixture(bottom, Problem) :-
+  make_vars(4,[_,_,P,Q]),
+  ppl_new_PIP_Problem(4,[0>=1],[P,Q],Problem).
+
+pip_handle_nodes(Node,[Node|Children]) :-
+  ( ppl_PIP_Tree_Node_is_decision(Node) ->
+      ppl_PIP_Tree_Node_true_child(Node,True),
+      ppl_PIP_Tree_Node_false_child(Node,False),
+      pip_handle_nodes(True,Trues), pip_handle_nodes(False,Falses),
+      append(Trues,Falses,Children)
+  ; Children=[] ).
+
+pip_handle_invalidators([]).
+pip_handle_invalidators([Case|Cases]) :-
+  pip_handle_invalidate_case(Case,branching),
+  pip_handle_invalidate_case(Case,bottom),
+  pip_handle_invalidators(Cases).
+pip_handle_invalidate_case(Case,Kind) :-
+  pip_handle_fixture(Kind,Problem),
+  ppl_PIP_Problem_solution(Problem,Root),
+  (Kind=branching -> ppl_PIP_Tree_Node_is_decision(Root)
+  ; ppl_PIP_Tree_Node_is_bottom(Root)),
+  pip_handle_nodes(Root,Nodes),
+  pip_handle_mutate(Case,Problem),
+  pip_handles_all_stale(Nodes),
+  ( Case=delete ->
+      pip_expect_invalid(ppl_PIP_Problem_space_dimension(Problem,_)),
+      pip_expect_invalid(ppl_PIP_Problem_solution(Problem,_)),
+      pip_expect_invalid(ppl_new_PIP_Problem_from_PIP_Problem(Problem,_)),
+      pip_expect_invalid(ppl_delete_PIP_Problem(Problem))
+  ; ppl_PIP_Problem_solution(Problem,Fresh),
+    (ppl_PIP_Tree_Node_is_bottom(Fresh) -> true
+    ; ppl_PIP_Tree_Node_OK(Fresh)),
+    ppl_delete_PIP_Problem(Problem) ).
+
+pip_handle_mutate(clear,P) :- ppl_PIP_Problem_clear(P).
+pip_handle_mutate(dimensions,P) :- ppl_PIP_Problem_add_space_dimensions_and_embed(P,1,1).
+pip_handle_mutate(parameters,P) :-
+  make_vars(4,[_,_,A,_]), ppl_PIP_Problem_add_to_parameter_space_dimensions(P,[A]).
+pip_handle_mutate(constraint,P) :-
+  make_vars(1,[X]), ppl_PIP_Problem_add_constraint(P,X>=0).
+pip_handle_mutate(constraints,P) :-
+  make_vars(1,[X]), ppl_PIP_Problem_add_constraints(P,[X>=0]).
+pip_handle_mutate(cutting,P) :- ppl_PIP_Problem_set_control_parameter(P,cutting_strategy_deepest).
+pip_handle_mutate(pivot,P) :- ppl_PIP_Problem_set_control_parameter(P,pivot_row_strategy_max_column).
+pip_handle_mutate(big_parameter,P) :-
+  (catch(ppl_PIP_Problem_set_big_parameter_dimension(P,2),E,
+         (functor(E,ppl_invalid_argument,_) -> true ; throw(E))) -> true ; fail).
+pip_handle_mutate(rejected_parameter,P) :-
+  make_vars(5,[_,_,_,_,X]),
+  % The native operation rejects an out-of-space parameter, after the
+  % registry has already invalidated the previous generation.
+  pip_expect_invalid(ppl_PIP_Problem_add_to_parameter_space_dimensions(P,[X])).
+pip_handle_mutate(self_swap,P) :- ppl_PIP_Problem_swap(P,P).
+pip_handle_mutate(delete,P) :- ppl_delete_PIP_Problem(P).
+
+pip_handles_all_stale([]).
+pip_handles_all_stale([N|Ns]) :-
+  make_vars(1,[X]),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(N)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_solution(N)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_decision(N)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_OK(N)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_constraints(N,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_artificials(N,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_parametric_values(N,X,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_true_child(N,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_false_child(N,_)),
+  pip_handles_all_stale(Ns).
+
+pip_handle_swap :-
+  pip_handle_fixture(branching,A), pip_handle_fixture(bottom,B),
+  ppl_PIP_Problem_solution(A,AN), ppl_PIP_Problem_solution(B,BN),
+  pip_handle_nodes(AN,As), pip_handle_nodes(BN,Bs),
+  ppl_PIP_Problem_swap(A,B),
+  pip_handles_all_stale(As), pip_handles_all_stale(Bs),
+  ppl_PIP_Problem_solution(A,NewA), ppl_PIP_Problem_solution(B,NewB),
+  ppl_PIP_Tree_Node_is_bottom(NewA), ppl_PIP_Tree_Node_is_decision(NewB),
+  ppl_delete_PIP_Problem(A), ppl_delete_PIP_Problem(B).
+
+pip_handle_queries_and_copies :-
+  pip_handle_fixture(branching,P), ppl_PIP_Problem_solution(P,N),
+  ppl_PIP_Problem_is_satisfiable(P), ppl_PIP_Problem_solve(P,optimized),
+  ppl_PIP_Problem_solution(P,N1), N==N1,
+  ppl_PIP_Problem_optimizing_solution(P,N2), N==N2,
+  ppl_PIP_Problem_constraints(P,Rows),
+  ppl_PIP_Problem_parameter_space_dimensions(P,Parameters),
+  ppl_PIP_Problem_space_dimension(P,4),
+  ppl_PIP_Problem_get_control_parameter(P,cutting_strategy,_),
+  ppl_PIP_Problem_OK(P),
+  pip_expect_invalid(ppl_PIP_Problem_add_space_dimensions_and_embed(P,-1,0)),
+  pip_expect_invalid(ppl_PIP_Problem_add_constraints(P,malformed)),
+  pip_expect_invalid(ppl_PIP_Problem_set_control_parameter(P,malformed)),
+  ppl_PIP_Tree_Node_OK(N),
+  ppl_PIP_Tree_Node_constraints(N,NodeRows),
+  ppl_PIP_Tree_Node_true_child(N,Child),
+  ppl_PIP_Tree_Node_true_child(N,ChildAgain), Child==ChildAgain,
+  ppl_new_PIP_Problem_from_PIP_Problem(P,Copy), P\==Copy,
+  ppl_PIP_Problem_solution(Copy,CopyNode),
+  ppl_delete_PIP_Problem(P),
+  pip_handles_all_stale([N,Child]), ppl_PIP_Tree_Node_OK(CopyNode),
+  % Copied Prolog values remain usable after owner deletion.
+  length(Rows,3), length(Parameters,2), pip_handle_list_like(NodeRows),
+  ppl_delete_PIP_Problem(Copy).
+
+% Avoid dependence on the optional is_list/1 predicate of each Prolog system.
+pip_handle_list_like([]).
+pip_handle_list_like([_|Tail]) :- pip_handle_list_like(Tail).
+
+pip_handle_kinds_and_terms :-
+  pip_handle_fixture(bottom,P), ppl_PIP_Problem_solution(P,Bottom),
+  ppl_PIP_Tree_Node_is_bottom(Bottom),
+  \+ ppl_PIP_Tree_Node_is_solution(Bottom),
+  \+ ppl_PIP_Tree_Node_is_decision(Bottom),
+  pip_expect_invalid(ppl_PIP_Tree_Node_constraints(Bottom,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_artificials(Bottom,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_OK(Bottom)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_true_child(Bottom,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_false_child(Bottom,_)),
+  make_vars(1,[X]),
+  pip_expect_invalid(ppl_PIP_Tree_Node_parametric_values(Bottom,X,_)),
+  ppl_new_PIP_Problem(1,[X>=1],[],Q), ppl_PIP_Problem_solution(Q,Leaf),
+  ppl_PIP_Tree_Node_is_solution(Leaf),
+  pip_expect_invalid(ppl_PIP_Tree_Node_true_child(Leaf,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_false_child(Leaf,_)),
+  pip_handle_fixture(branching,R), ppl_PIP_Problem_solution(R,Decision),
+  pip_expect_invalid(ppl_PIP_Tree_Node_parametric_values(Decision,X,_)),
+  pip_expect_invalid(ppl_PIP_Problem_space_dimension(Leaf,_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(P)),
+  catch(ppl_PIP_Tree_Node_is_bottom(0), BadHandleError, true),
+  BadHandleError=ppl_invalid_argument(found(0),expected(handle),
+                                     where('ppl_PIP_Tree_Node_is_bottom/1')),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(ppl_pip_tree(0,1,1))),
+  pip_expect_invalid(ppl_PIP_Problem_space_dimension(ppl_pip_problem(-1),_)),
+  pip_expect_invalid(ppl_PIP_Problem_space_dimension(ppl_pip_problem(_),_)),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(ppl_pip_tree(a,1,1))),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(ppl_pip_tree(1,1))),
+  pip_expect_invalid(ppl_PIP_Problem_space_dimension(ppl_pip_problem(1.0e30),_)),
+  Leaf=ppl_pip_tree(Owner,Generation,Node),
+  Unknown is Node+10000, WrongGeneration is Generation+1,
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(ppl_pip_tree(Owner,Generation,Unknown))),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(ppl_pip_tree(Owner,WrongGeneration,Node))),
+  pip_expect_invalid(ppl_PIP_Tree_Node_is_bottom(ppl_pip_tree(Owner,Generation,0))),
+  ppl_delete_PIP_Problem(P), ppl_delete_PIP_Problem(Q), ppl_delete_PIP_Problem(R).
+
+pip_handle_unification(0) :- !.
+pip_handle_unification(N) :-
+  ppl_new_PIP_Problem_from_space_dimension(0,P),
+  \+ ppl_new_PIP_Problem_from_space_dimension(0,P),
+  \+ ppl_new_PIP_Problem(0,[],[],P),
+  \+ ppl_new_PIP_Problem_from_PIP_Problem(P,P),
+  ppl_PIP_Problem_solution(P,Node),
+  \+ ppl_PIP_Problem_solution(P,not_a_handle),
+  ppl_PIP_Problem_solution(P,NodeAgain), Node==NodeAgain,
+  ppl_PIP_Tree_Node_OK(Node), ppl_delete_PIP_Problem(P),
+  Next is N-1, pip_handle_unification(Next).
+
+pip_handle_reinitialization :-
+  pip_handle_fixture(branching,P), ppl_PIP_Problem_solution(P,N),
+  ppl_finalize, ppl_finalize, ppl_initialize, ppl_initialize,
+  ppl_new_PIP_Problem_from_space_dimension(0,Q), P\==Q,
+  pip_expect_invalid(ppl_PIP_Problem_space_dimension(P,_)),
+  pip_handles_all_stale([N]),
+  ppl_delete_PIP_Problem(Q).
+
+% Multiple local artificials and inherited scope must use native coordinate
+% order. Evaluate result values independently of any Polyhedron interface.
+pip_artificial_order :-
+  pip_artificial_order_case(solution, independent),
+  pip_artificial_order_case(optimizing, independent),
+  pip_artificial_order_case(solution, inherited),
+  pip_artificial_order_case(optimizing, inherited).
+
+pip_artificial_order_case(Getter, Case) :-
+  make_vars(4, [X,Y,P,Q]),
+  (Case == independent -> Rows = [2*X >= P+1,3*Y >= Q+1]
+  ; Rows = [2*X >= P+1,3*Y >= Q,X >= Y]),
+  clean_ppl_new_PIP_Problem(4, Rows, [P,Q], Problem),
+  catch((pip_artificial_order_grid(Getter,Case,Problem,0,0) -> Outcome=ok
+         ; Outcome=failed), Error, Outcome=error(Error)),
+  ppl_delete_PIP_Problem(Problem),
+  % The legacy group accepts some old arithmetic overflows. This regression
+  % admits none: wrap exceptions so that group-level overflow handling fails.
+  (Outcome == ok -> true
+  ; Outcome=error(Exception) -> throw(error(pip_artificial_order_failed,Exception))
+  ; fail).
+
+pip_artificial_get(solution, Problem, Node) :- ppl_PIP_Problem_solution(Problem,Node).
+pip_artificial_get(optimizing, Problem, Node) :- ppl_PIP_Problem_optimizing_solution(Problem,Node).
+
+pip_artificial_order_grid(_,_,_,9,_) :- !.
+pip_artificial_order_grid(Getter,Case,Problem,P,9) :- !,
+  Next is P+1, pip_artificial_order_grid(Getter,Case,Problem,Next,0).
+pip_artificial_order_grid(Getter,Case,Problem,P,Q) :-
+  pip_artificial_get(Getter,Problem,Node),
+  (Case == independent -> ppl_PIP_Tree_Node_artificials(Node,[_,_]) ; true),
+  pip_interpret_tree(Node,[0,0,P,Q],X,Y),
+  (Case == independent -> Expected_Y is (Q+3)//3, Expected_X is (P+2)//2
+  ; Expected_Y is (Q+2)//3, Half is (P+2)//2,
+    (Half >= Expected_Y -> Expected_X=Half ; Expected_X=Expected_Y)),
+  X =:= Expected_X, Y =:= Expected_Y,
+  Next is Q+1, pip_artificial_order_grid(Getter,Case,Problem,P,Next).
+
+pip_interpret_tree(Node,Values,X,Y) :-
+  \+ ppl_PIP_Tree_Node_is_bottom(Node),
+  ppl_PIP_Tree_Node_artificials(Node,Artificials),
+  pip_extend_artificials(Artificials,Values,Extended),
+  ppl_PIP_Tree_Node_constraints(Node,Guards),
+  (pip_guards(Guards,Extended) -> Admitted=yes ; Admitted=no),
+  (ppl_PIP_Tree_Node_is_solution(Node) ->
+    Admitted == yes,
+    ppl_PIP_Tree_Node_parametric_values(Node,'$VAR'(0),EX),
+    ppl_PIP_Tree_Node_parametric_values(Node,'$VAR'(1),EY),
+    pip_affine_value(EX,Extended,X), pip_affine_value(EY,Extended,Y)
+  ; (Admitted == yes -> ppl_PIP_Tree_Node_true_child(Node,Child)
+     ; ppl_PIP_Tree_Node_false_child(Node,Child)),
+    pip_interpret_tree(Child,Extended,X,Y)).
+
+pip_extend_artificials([],Values,Values).
+pip_extend_artificials([Numerator/Denominator|Rest],Values,Extended) :-
+  Denominator > 0, pip_affine_value(Numerator,Values,N),
+  Truncated is N//Denominator, Remainder is N-Truncated*Denominator,
+  (Remainder < 0 -> Floor is Truncated-1 ; Floor=Truncated),
+  append(Values,[Floor],Next), pip_extend_artificials(Rest,Next,Extended).
+
+pip_affine_value(Expression,Values,Value) :-
+  expression_coefficients(Expression,1,[],Coefficients),
+  pip_affine_coefficients(Coefficients,Values,0,Value).
+pip_affine_coefficients([],_,Value,Value).
+pip_affine_coefficients([Index-Coefficient|Rest],Values,Acc,Value) :-
+  (Index =:= -1 -> Term=Coefficient
+  ; pip_value_at(Index,Values,Coordinate), Term is Coefficient*Coordinate),
+  Next is Acc+Term, pip_affine_coefficients(Rest,Values,Next,Value).
+pip_value_at(0,[Value|_],Value) :- !.
+pip_value_at(Index,[_|Rest],Value) :-
+  Next is Index-1, pip_value_at(Next,Rest,Value).
+
+pip_guards([],_).
+pip_guards([Guard|Rest],Values) :-
+  pip_guard(Guard,Values), pip_guards(Rest,Values).
+pip_guard(A >= B,Values) :-
+  pip_affine_value(A,Values,X),pip_affine_value(B,Values,Y),X >= Y.
+pip_guard(A =< B,Values) :-
+  pip_affine_value(A,Values,X),pip_affine_value(B,Values,Y),X =< Y.
+pip_guard(A = B,Values) :-
+  pip_affine_value(A,Values,X),pip_affine_value(B,Values,Y),X =:= Y.
 
 %%%%%%%%%%%%%%%% Tool to compare linear expressions %%%%%%%%%%%%%%%%%%%%%%%
 

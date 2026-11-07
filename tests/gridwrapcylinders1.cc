@@ -25,6 +25,12 @@ namespace {
 
 using Grid_Powerset = Pointset_Powerset<Grid>;
 
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+constexpr bool small_coefficients = true;
+#else
+constexpr bool small_coefficients = false;
+#endif
+
 bool
 matches(const Grid_Powerset& actual, const Grid_Powerset& expected) {
   return actual.space_dimension() == expected.space_dimension() &&
@@ -47,8 +53,53 @@ add_point(Grid_Powerset& grids, const Linear_Expression& coordinates,
   grids.add_disjunct(singleton);
 }
 
+// Even the narrowest supported wrapping width needs a frequency of 256.
+// Use representable inputs so the checked-int8 exception comes from the
+// requested wrapping operation, rather than from construction of a fixture.
+bool
+wrapping_frequency_range_error(Bounded_Integer_Type_Width width,
+                               Bounded_Integer_Type_Representation sign,
+                               Bounded_Integer_Type_Overflow overflow,
+                               bool simultaneous = false) {
+  const Variable A(0), B(1);
+  Variables_Set selected(A);
+  if (simultaneous) {
+    selected.insert(B);
+  }
+  Grid_Powerset source(2, EMPTY);
+  add_point(source, A - B, 2);
+  add_point(source, -A + B, 2);
+  add_point(source, 0 * B);
+  Grid_Powerset unselected(source), empty(2, EMPTY);
+  unselected.wrap_assign(Variables_Set(), width, sign, overflow);
+  empty.wrap_assign(selected, width, sign, overflow);
+  if (!matches(unselected, source) || !empty.is_empty() ||
+      empty.space_dimension() != 2 || !empty.OK()) {
+    return false;
+  }
+  for (bool individually : {false, true}) {
+    Grid_Powerset actual(source);
+    bool caught = false;
+    try {
+      actual.wrap_assign(selected, width, sign, overflow,
+                         nullptr, 16, individually);
+    } catch (const std::overflow_error&) {
+      caught = true;
+    }
+    // Destroy the failed receiver without querying its state.
+    if (!caught) {
+      return false;
+    }
+  }
+  return source.OK();
+}
+
 bool
 unsigned_byte_wrapping_preserves_finite_disjunctive_image() {
+  if constexpr (small_coefficients) {
+    return wrapping_frequency_range_error(
+      BITS_8, UNSIGNED, OVERFLOW_WRAPS);
+  }
   const Variable A(0);
   const std::array<int, 10> inputs = {
     {-513, -257, -256, -1, 0, 255, 256, 257, 511, 512}};
@@ -74,6 +125,10 @@ unsigned_byte_wrapping_preserves_finite_disjunctive_image() {
 
 bool
 signed_byte_wrapping_uses_twos_complement_boundary_images() {
+  if constexpr (small_coefficients) {
+    return wrapping_frequency_range_error(
+      BITS_8, SIGNED_2_COMPLEMENT, OVERFLOW_WRAPS);
+  }
   const Variable A(0);
   const std::array<int, 10> inputs = {
     {-385, -129, -128, -1, 0, 127, 128, 255, 256, 384}};
@@ -101,6 +156,10 @@ signed_byte_wrapping_uses_twos_complement_boundary_images() {
 
 bool
 simultaneous_wrapping_retains_correlation_between_disjuncts() {
+  if constexpr (small_coefficients) {
+    return wrapping_frequency_range_error(
+      BITS_8, UNSIGNED, OVERFLOW_WRAPS, true);
+  }
   const Variable A(0), B(1);
   Grid_Powerset source(2, EMPTY);
   add_point(source, 257 * A - B);
@@ -137,6 +196,10 @@ rational_slice(int first_coordinate) {
 
 bool
 signed_word_wrapping_preserves_unwrapped_rational_progressions() {
+  if constexpr (small_coefficients) {
+    return wrapping_frequency_range_error(
+      BITS_16, SIGNED_2_COMPLEMENT, OVERFLOW_WRAPS);
+  }
   const Variable A(0), B(1);
   Grid_Powerset actual(2, EMPTY), expected(2, EMPTY);
   for (int x : {65537, -65537, 32768, -32769}) {
@@ -157,6 +220,10 @@ signed_word_wrapping_preserves_unwrapped_rational_progressions() {
 
 bool
 impossible_overflow_discards_only_out_of_range_disjuncts() {
+  if constexpr (small_coefficients) {
+    return wrapping_frequency_range_error(
+      BITS_8, UNSIGNED, OVERFLOW_IMPOSSIBLE);
+  }
   const Variable A(0);
   Grid_Powerset actual(1, EMPTY);
   for (int x : {-1, 0, 1, 255, 256}) {
@@ -184,10 +251,20 @@ bool
 set_cylindrification_preserves_two_distinct_rational_slices() {
   const Variable A(0), B(1), C(2);
   Grid first(3, EMPTY), second(3, EMPTY);
-  first.add_grid_generator(grid_point(3 * A - 6 * B + 10 * C, 6));
-  first.add_grid_generator(parameter(2 * A + 3 * B));
-  second.add_grid_generator(grid_point(-4 * A + 8 * B + C, 2));
-  second.add_grid_generator(parameter(3 * A + 2 * C));
+  // Keep two disjoint fractional slices and an oblique progression in
+  // each input. Smaller dyadic coordinates leave room for Grid conversion
+  // and membership-query intermediates in the checked-int8 profile.
+  if constexpr (small_coefficients) {
+    first.add_grid_generator(grid_point(A - 2 * B + C, 4));
+    first.add_grid_generator(parameter(A + B));
+    second.add_grid_generator(grid_point(-A + 2 * B + C, 2));
+    second.add_grid_generator(parameter(A + C));
+  } else {
+    first.add_grid_generator(grid_point(3 * A - 6 * B + 10 * C, 6));
+    first.add_grid_generator(parameter(2 * A + 3 * B));
+    second.add_grid_generator(grid_point(-4 * A + 8 * B + C, 2));
+    second.add_grid_generator(parameter(3 * A + 2 * C));
+  }
   Grid_Powerset actual(3, EMPTY);
   actual.add_disjunct(first);
   actual.add_disjunct(second);
@@ -202,22 +279,26 @@ set_cylindrification_preserves_two_distinct_rational_slices() {
   actual.unconstrain(freed);
 
   Grid first_cylinder(3, EMPTY), second_cylinder(3, EMPTY);
-  first_cylinder.add_grid_generator(grid_point(5 * C, 3));
+  const int first_numerator = small_coefficients ? 1 : 5;
+  const int first_denominator = small_coefficients ? 4 : 3;
+  first_cylinder.add_grid_generator(
+    grid_point(first_numerator * C, first_denominator));
   first_cylinder.add_grid_generator(grid_line(A));
   first_cylinder.add_grid_generator(grid_line(B));
   second_cylinder.add_grid_generator(grid_point(C, 2));
-  second_cylinder.add_grid_generator(parameter(2 * C));
+  second_cylinder.add_grid_generator(
+    parameter((small_coefficients ? 1 : 2) * C));
   second_cylinder.add_grid_generator(grid_line(A));
   second_cylinder.add_grid_generator(grid_line(B));
   Grid_Powerset expected(3, EMPTY);
   expected.add_disjunct(first_cylinder);
   expected.add_disjunct(second_cylinder);
   return matches(actual, expected) && saved.OK() &&
-         has_point(actual, A - B + 5 * C, 3) &&
+         has_point(actual, A - B + first_numerator * C, first_denominator) &&
          has_point(actual, 2 * A + 7 * B + C, 2) &&
          has_point(actual, -A + 5 * C, 2) && !has_point(actual, A + B + C) &&
-         !has_point(actual, A + B + 3 * C, 2) &&
-         !has_point(saved, A - B + 5 * C, 3);
+         !has_point(actual, A + B + 3 * C, small_coefficients ? 4 : 2) &&
+         !has_point(saved, A - B + first_numerator * C, first_denominator);
 }
 
 bool

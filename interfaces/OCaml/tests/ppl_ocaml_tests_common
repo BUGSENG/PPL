@@ -369,3 +369,93 @@ let congruences_widen_previous =
   [(v0, linear_expression_of_int 0, Z.of_int 4)];;
 let congruences_widen_expected = [];;
 let congruences_widen_limits = [];;
+
+(* Powerset views retain their root, and reject stale/native-unsafe access. *)
+let view_gc () = Gc.full_major (); Gc.full_major (); Gc.compact ();;
+let invalid_view text action =
+  try action (); failwith ("accepted " ^ text)
+  with Invalid_argument message ->
+    let n = String.length text in
+    let rec contains i = i + n <= String.length message &&
+      (String.sub message i n = text || contains (i+1)) in
+    check ("wrong view error: " ^ message) (contains 0);;
+
+let powerset_iterator_lifetimes make first last copy next prev equal drop range
+                                refine query swap size dimension ok dump =
+  let retention mode =
+    let owner = Weak.create 1 and parent = Weak.create 1 in
+    let make_view () =
+      let p = make () in Weak.set owner 0 (Some p);
+      let i = first p in Weak.set parent 0 (Some i);
+      if mode = 0 then i else if mode = 1 then last p else copy i in
+    let view = make_view () in
+    view_gc ();
+    check "cursor must retain powerset" (Weak.check owner 0);
+    if mode = 2 then check "copy must not retain parent cursor" (not (Weak.check parent 0));
+    check "retained cursor usable" (equal view (copy view));
+    ignore (Sys.opaque_identity view) in
+  List.iter retention [0;1;2];
+  let weak = Weak.create 1 in
+  let exercise () =
+    let p = make () in Weak.set weak 0 (Some p);
+    let i = first p in view_gc ();
+    check "owner retained" (Weak.check weak 0);
+    check "cursor valid" (equal i (copy i)) in
+  exercise (); view_gc ();
+  check "owner leaked after final view" (not (Weak.check weak 0));
+  let p = make () and q = make () in
+  let i = first p and e = last p and foreign = first q in
+  invalid_view "boundary" (fun () -> prev i);
+  invalid_view "boundary" (fun () -> next e);
+  invalid_view "different powersets" (fun () -> ignore (equal i foreign));
+  invalid_view "another powerset" (fun () -> drop p foreign);
+  invalid_view "range" (fun () -> range p e i);
+  invalid_view "end iterator" (fun () -> drop p e);
+  let duplicate = copy i in
+  drop p i;
+  check "drop cursor must advance" (equal i (last p));
+  invalid_view "no longer valid" (fun () -> next duplicate);
+  invalid_view "no longer valid" (fun () -> next e);
+  let p = make () and q = make () in
+  let i = first p and j = first q in
+  swap p q;
+  invalid_view "no longer valid" (fun () -> next i);
+  invalid_view "no longer valid" (fun () -> next j);
+  let i = first p in ignore (query p);
+  invalid_view "no longer valid" (fun () -> next i);
+  let i = first p in
+  ignore (size p); ignore (dimension p); ignore (ok p); ignore (dump p);
+  next i;
+  let i = first p in refine p;
+  invalid_view "no longer valid" (fun () -> next i);
+  (* Stale iterator finalization must never touch the native list. *)
+  view_gc ();;
+
+let powerset_disjunct_lifetimes make first last get copy dimension refine add
+                                 root_refine =
+  let owner = Weak.create 1 and parent = Weak.create 1 in
+  let detached () =
+    let p = make () in Weak.set owner 0 (Some p);
+    let i = first p in Weak.set parent 0 (Some i); get i in
+  let view = detached () in view_gc ();
+  check "disjunct must retain root" (Weak.check owner 0);
+  check "disjunct need not retain cursor" (not (Weak.check parent 0));
+  check "retained disjunct usable" (dimension view = 1);
+  invalid_view "read-only" (fun () -> refine view);
+  let owned = copy view in refine owned;
+  let p = make () in
+  let i = first p in let borrowed = get i in
+  invalid_view "end iterator" (fun () -> ignore (get (last p)));
+  add p borrowed;
+  invalid_view "no longer valid" (fun () -> ignore (dimension borrowed));
+  check "owned copy independent" (dimension owned = 1);
+  let fresh = get (first p) in root_refine p;
+  invalid_view "no longer valid" (fun () -> ignore (dimension fresh));
+  let weak = Weak.create 1 in
+  let release () =
+    let p = make () in Weak.set weak 0 (Some p);
+    let v = get (first p) in view_gc ();
+    check "view retains root" (Weak.check weak 0);
+    check "view valid" (dimension v = 1) in
+  release (); view_gc ();
+  check "disjunct owner leaked" (not (Weak.check weak 0));;

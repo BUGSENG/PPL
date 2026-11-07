@@ -7,24 +7,24 @@ IMPORT_FROM_FILE: @ppl
 [LLR]
 UID: PPL-LLR-000101
 TITLE: Mixed integer problem interpretation
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis
 STATEMENT: >>>
-The mixed integer solver shall interpret a supported problem as a finite set of linear equalities and non-strict inequalities over the declared vector space, together with a linear objective, an optimization direction, and a designated subset of integer coordinates. Coordinates outside that subset shall remain real-valued. The solver shall reject strict inequalities and dimension-incompatible problem data through the documented input-validation mechanism.
+The incremental mixed integer solver shall interpret a supported stored problem as a finite set of linear equalities and non-strict inequalities over the declared vector space, together with a linear objective, an optimization direction, and a designated subset of integer coordinates. Coordinates outside that subset shall remain real-valued. The solver shall admit strict inequalities whose nonzero variable support is declared integral, storing equivalent closed rows under those integer restrictions. It shall reject strict inequalities depending on continuous coordinates and dimension-incompatible problem data through the documented input-validation mechanism.
 <<<
 RATIONALE: >>>
 Correct optimization depends on preserving the distinction between integer and real coordinates and on avoiding silent reinterpretation of unsupported constraints.
 <<<
 VERIFICATION_CRITERIA: >>>
-Compare bounded mixed integer instances against independent enumeration of integer coordinates and rational optimization of the remaining coordinates. Include empty integer subsets, all-integer problems, zero-dimensional problems, strict-inequality rejection, and incompatible constraint, objective, and integer-coordinate dimensions.
+Compare bounded mixed integer instances against independent enumeration of integer coordinates and rational optimization of the remaining coordinates. Include empty integer subsets, all-integer problems, zero-dimensional problems, integer-supported strict admission, continuous-support strict rejection, and incompatible constraint, objective, and integer-coordinate dimensions.
 <<<
 BIBLIOGRAPHY: >>>
 Schrijver99 | Whole work; background on linear and integer programming, not a source for interface-specific obligations.
 <<<
 SOURCE: >>>
-src/MIP_Problem_defs.hh: class overview and construction preconditions define the feasible region, integer-coordinate subset, objective, optimization direction, and rejection of strict inequalities and incompatible dimensions.
+src/MIP_Problem_defs.hh: class overview and construction preconditions define the feasible region, integer-coordinate subset, objective, optimization direction, and strict-row admission rules and rejection of incompatible dimensions.
 tests/MIP_Problem/exceptions1.cc: input-validation cases.
 tests/MIP_Problem/enumeratedmodels1.cc: bounded independently evaluated problem models.
 <<<
@@ -39,12 +39,12 @@ RELATIONS:
 [LLR]
 UID: PPL-LLR-000102
 TITLE: Correct completed optimization outcomes
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis
 STATEMENT: >>>
-When an optimization request completes successfully within the configured arithmetic preconditions, the mixed integer solver shall distinguish infeasibility, unboundedness in the requested optimization direction, and attainment of a finite optimum. Infeasibility shall mean that no point satisfies both the linear constraints and the designated integrality restrictions; unboundedness shall require feasibility.
+When an optimization request on the incremental stored problem model completes successfully within the configured arithmetic preconditions, the mixed integer solver shall distinguish infeasibility, unboundedness in the requested optimization direction, and attainment of a finite optimum. Infeasibility shall mean that no point satisfies both the linear constraints and the designated integrality restrictions; unboundedness shall require feasibility.
 <<<
 RATIONALE: >>>
 Clients need to distinguish absence of feasible solutions from absence of a finite objective bound.
@@ -71,12 +71,12 @@ RELATIONS:
 [LLR]
 UID: PPL-LLR-000103
 TITLE: Feasible and optimal witnesses
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis
 STATEMENT: >>>
-For valid problem data satisfying the solve and result-access operations' stated input and computational-arithmetic preconditions, a feasible witness returned from a successfully solved feasible mixed integer problem shall satisfy every constraint and every designated integrality restriction. Under the same conditions, an optimal witness returned from a successfully optimized problem shall additionally attain the reported objective value, and objective values shall be represented as rational values without loss of information.
+For valid stored problem data satisfying the incremental solver's solve and result-access operations' stated input and computational-arithmetic preconditions, a feasible witness returned from a successfully solved feasible mixed integer problem shall satisfy every constraint and every designated integrality restriction. Under the same conditions, an optimal witness returned from a successfully optimized problem shall additionally attain the reported objective value, and objective values shall be represented as rational values without loss of information.
 
 Requests for witnesses that do not exist shall be rejected through the documented result-access mechanism.
 <<<
@@ -101,7 +101,7 @@ RELATIONS:
 [LLR]
 UID: PPL-LLR-000104
 TITLE: Incremental problem changes preserve semantics
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis
@@ -121,6 +121,91 @@ tests/MIP_Problem/mipfeasibilityhistories1.cc: repeated queries and problem chan
 <<<
 COMMENT: >>>
 Verification covers incremental mixed-integer problem changes and subsequent query validity. Verification compares modified problems with freshly reconstructed equivalents and checks that invalidated results are not exposed as current. Successful mathematical results assume valid inputs, documented caller preconditions, and arithmetic representable under the selected configuration; resource or arithmetic failures are not successful results.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000005
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000451
+TITLE: Integer-supported strict MIP admission
+STATUS: APPROVED
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+The C++ mixed integer solver shall admit strict rows whose nonzero variable support is declared integral. Under the arithmetic preconditions, canonical closed storage shall preserve exactly the feasible set with its declared integer coordinates, objective values and existing optimization-result meaning. Rows depending on continuous coordinates shall remain unsupported by stored MIP optimization models.
+<<<
+RATIONALE: >>>
+Strict inequalities over integer-valued linear forms have exact closed equivalents. The declared integer subset, rather than the problem being globally all-integer, determines eligibility.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare integer-supported rows with integer arithmetic, include signs, constants, homogeneous GCD reduction, all construction/insertion forms, canonical descriptor queries and reload. Check rejection before value updates for unsupported bulk input.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000005
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000452
+TITLE: Strict mixed-integer feasibility
+STATUS: APPROVED
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide a C++ exact feasibility query for finite systems of linear equalities and weak or strict inequalities with a selected subset of integer coordinates. Under the input, dimension and arithmetic preconditions, true shall mean that at least one point satisfies every row and integer restriction; false shall mean none exists. No positive fixed numerical tolerance shall replace strict satisfaction. When a feasibility witness is requested, a true result shall provide a point satisfying every original row and integer restriction; a false result shall preserve the supplied witness.
+<<<
+RATIONALE: >>>
+A closed relaxation can admit points or integer layers excluded by strict boundaries. A continuous slack variable tests simultaneous positive slack without changing the integer subset. Its positive maximizing point also supplies an exact feasibility witness.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare strict intervals, empty integer intervals, mixed-coordinate slices and excluded integer layers with independent reasoning and slack optimization. Exercise source preservation, constants, unsupported index sets and auxiliary dimension limits. Independently evaluate returned witness coordinates and verify that false preserves the prior witness.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000005
+  ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000456
+TITLE: General strict mixed-integer optimization
+STATUS: APPROVED
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Review
+STATEMENT: >>>
+PPL shall provide C++ optimization over finite systems of linear equalities
+and weak or strict inequalities with a selected subset of integer coordinates.
+Under the input, dimension and configured-arithmetic preconditions, a completed
+request shall distinguish infeasibility, feasible unboundedness in the requested
+direction, an attained finite optimum, and an unattained finite bound. A finite
+bound shall be returned as an exact rational value. An attained result shall
+provide a feasible optimizing point; an unattained result shall provide a limit
+point with the reported objective value in the closure of a nonempty original
+fiber at its integer coordinates. Infeasible and unbounded results shall
+preserve the supplied value and point outputs. Inputs shall retain their values.
+No fixed positive numerical tolerance shall replace strict satisfaction.
+<<<
+RATIONALE: >>>
+Closing strict boundaries can introduce entirely infeasible integer layers.
+A limit is valid only when it is approachable while retaining its integer
+coordinates in the original feasible set. A rational closed auxiliary model
+can represent exactly those valid limits, followed by a separate attainment
+query in the original strict system.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check both optimization directions, all four outcomes, rational bounds, constant
+objectives and zero dimensions. Include closure-only integer layers and
+unbounded integer ranges. Compare bounded integer fibers with independent
+polyhedral optimization, evaluate every returned point and objective directly,
+and establish nonempty original fibers for returned limits. Exercise range and
+capacity rejection, output/input preservation and allocation failures.
+<<<
+BIBLIOGRAPHY: >>>
+Meyer74 | Abstract (rational constraint coefficients suffice for attainment in feasible bounded closed mixed-integer problems).
 <<<
 RELATIONS:
 - TYPE: Parent

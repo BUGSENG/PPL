@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001142
 TITLE: Rectilinear distance of bounded-difference closed-bound tables
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: BOUNDED_DIFFERENCES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -105,7 +105,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001143
 TITLE: Euclidean distance of bounded-difference closed-bound tables
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: BOUNDED_DIFFERENCES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -207,7 +207,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001144
 TITLE: Maximum-coordinate distance of bounded-difference closed-bound tables
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: BOUNDED_DIFFERENCES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -305,7 +305,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001145
 TITLE: Bounded-difference distance normalization, boundaries and workspaces
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: BOUNDED_DIFFERENCES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

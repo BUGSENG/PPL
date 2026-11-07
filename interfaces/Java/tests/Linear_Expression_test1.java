@@ -25,6 +25,98 @@ public class Linear_Expression_test1 {
         System.loadLibrary("ppl_java");
     }
 
+    private static Linear_Expression constant(Coefficient value) {
+        return new Linear_Expression_Coefficient(value);
+    }
+
+    private static Linear_Expression constant(int value) {
+        return constant(new Coefficient(value));
+    }
+
+    private static boolean same_expression(Linear_Expression actual,
+                                            Linear_Expression expected) {
+        return actual.subtract(expected).is_zero();
+    }
+
+    public static boolean test_pip_constant_and_affine_values_preserve_constants() {
+        Linear_Expression x = new Linear_Expression_Variable(new Variable(0));
+        Linear_Expression p = new Linear_Expression_Variable(new Variable(1));
+        Variables_Set parameters = new Variables_Set();
+        parameters.add(new Variable(1));
+        for (int offset : new int[] {-3, 0, 4}) {
+            Constraint_System constraints = new Constraint_System();
+            constraints.add(new Constraint(x, Relation_Symbol.GREATER_OR_EQUAL,
+                p.sum(constant(offset))));
+            constraints.add(new Constraint(p, Relation_Symbol.GREATER_OR_EQUAL,
+                constant(3)));
+            PIP_Problem problem = new PIP_Problem(2, constraints, parameters);
+            try {
+                PIP_Solution_Node solution = problem.solution().as_solution();
+                if (solution == null || !same_expression(
+                    solution.parametric_values(new Variable(0)),
+                    p.sum(constant(offset))))
+                    return false;
+            } finally {
+                problem.free();
+            }
+        }
+        Coefficient[] values = Coefficient.bits() == 0
+            ? new Coefficient[] {new Coefficient(0), new Coefficient(1),
+                new Coefficient(7), new Coefficient(
+                    java.math.BigInteger.ONE.shiftLeft(130).add(
+                        java.math.BigInteger.ONE))}
+            : new Coefficient[] {new Coefficient(0), new Coefficient(1),
+                new Coefficient(7)};
+        for (Coefficient value : values) {
+            Constraint_System constraints = new Constraint_System();
+            constraints.add(new Constraint(x, Relation_Symbol.GREATER_OR_EQUAL,
+                constant(value)));
+            PIP_Problem problem = new PIP_Problem(1, constraints,
+                new Variables_Set());
+            try {
+                PIP_Solution_Node solution = problem.solution().as_solution();
+                PIP_Solution_Node optimized =
+                    problem.optimizing_solution().as_solution();
+                if (solution == null || optimized == null
+                    || !same_expression(solution.parametric_values(new Variable(0)),
+                                        constant(value))
+                    || !same_expression(optimized.parametric_values(new Variable(0)),
+                                        constant(value)))
+                    return false;
+            } finally {
+                problem.free();
+            }
+        }
+        return true;
+    }
+
+    public static boolean test_pip_artificial_numerators_preserve_constants() {
+        Linear_Expression x = new Linear_Expression_Variable(new Variable(0));
+        Linear_Expression p = new Linear_Expression_Variable(new Variable(1));
+        Constraint_System constraints = new Constraint_System();
+        constraints.add(new Constraint(x.times(new Coefficient(2)),
+            Relation_Symbol.GREATER_OR_EQUAL, p.sum(constant(1))));
+        Variables_Set parameters = new Variables_Set();
+        parameters.add(new Variable(1));
+        PIP_Problem problem = new PIP_Problem(2, constraints, parameters);
+        try {
+            PIP_Solution_Node solution = problem.solution().as_solution();
+            if (solution == null || solution.number_of_artificials() != 1
+                || solution.artificials().size() != 1)
+                return false;
+            Artificial_Parameter artificial = solution.artificials().get(0);
+            return same_expression(artificial.linear_expression(), p.sum(constant(1)))
+                && artificial.denominator().getBigInteger().equals(
+                    java.math.BigInteger.valueOf(2))
+                && same_expression(solution.parametric_values(new Variable(0)),
+                    p.sum(constant(1)).subtract(new Linear_Expression_Variable(
+                        new Variable(2))))
+                && problem.OK();
+        } finally {
+            problem.free();
+        }
+    }
+
     // Preserve the supplied argument across Constraint's Java-side clone.
     // Its id() callback must be reached while converting the expression in JNI.
     private static class Callback_Expression extends Linear_Expression_Variable {

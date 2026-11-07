@@ -19,6 +19,12 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: http://bugseng.com/products/ppl/ .
 
+AM_CPPFLAGS = -I$(srcdir)/..
+check_PROGRAMS = pip_handles1 domain_handles1
+TESTS = pip_handles1 domain_handles1
+pip_handles1_SOURCES = pip_handles1.cc
+domain_handles1_SOURCES = domain_handles1.cc
+
 CLPQ_TESTS_NONSTRICT = \
 ack.clpq \
 ackn.clpq \
@@ -61,15 +67,15 @@ check-local: ensure-generated-tests pl_check_selected.pl check-generated-test-bo
 
 .PHONY: check-generated-test-bodies check-legacy-test-selector
 check-generated-test-bodies:
-	$(SHELL) $(srcdir)/check_test_bodies_test "$(AWK)" $(srcdir)/check_test_bodies.awk
+	$(AM_V_at)$(SHELL) $(srcdir)/check_test_bodies_test "$(AWK)" $(srcdir)/check_test_bodies.awk
 
 check-legacy-test-selector:
-	$(SHELL) $(srcdir)/check_test_driver_selector "$(AWK)" $(srcdir)
+	$(AM_V_at)$(SHELL) $(srcdir)/check_test_driver_selector "$(AWK)" $(srcdir)
 
 pl_check_selected.pl: pl_check.pl select_test_driver.awk Makefile
-	$(AWK) -v polyhedron=@has_polyhedron_interface@ \
+	$(AM_V_GEN)$(AWK) -v polyhedron=@has_polyhedron_interface@ \
 	  -f $(srcdir)/select_test_driver.awk $(srcdir)/pl_check.pl >$@.tmp
-	mv -f $@.tmp $@
+	$(AM_V_at)mv -f $@.tmp $@
 
 interface_generator_dependencies = \
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
@@ -90,17 +96,17 @@ ppl_prolog_generated_test_main.pl \
 
 .PHONY: ensure-generated-tests
 ensure-generated-tests:
-	@set -e; for generated in $(generated_test_sources); do \
+	$(AM_V_at)set -e; for generated in $(generated_test_sources); do \
 	  if test ! -f "$$generated"; then \
 	    rm -f ppl_prolog_generated_test.stamp; break; \
 	  fi; \
 	done
-	$(MAKE) $(AM_MAKEFLAGS) ppl_prolog_generated_test.stamp
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) ppl_prolog_generated_test.stamp
 
 # Concurrent backend checks may regenerate the same sources. Prepare and check
 # each complete result privately, then publish whole files and finally the stamp.
 ppl_prolog_generated_test.stamp: $(interface_generator_dependencies)
-	@set -e; test_tmpdir=`mktemp -d ppl-prolog-tests.XXXXXX`; \
+	$(AM_V_GEN)set -e; test_tmpdir=`mktemp -d ppl-prolog-tests.XXXXXX`; \
 	trap 'rm -rf "$$test_tmpdir"' 0; trap 'exit 1' 1 2 15; \
 	$(M4) --prefix-builtin -I../.. \
 	  -I$(srcdir) -I$(srcdir)/.. -I$(srcdir)/../.. \
@@ -127,4 +133,4 @@ ppl_prolog_generated_test.stamp \
 ppl_prolog_generated_test_main.pl
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4

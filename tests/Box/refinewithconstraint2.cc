@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 
 #include <initializer_list>
 
@@ -99,7 +100,7 @@ check_unsigned_boundary_refinement(const Rational_Box& input,
 
   // Independently optimize the exact real intersection. The literal bounds
   // must be its smallest box with closed unsigned integral endpoints.
-  NNC_Polyhedron exact(4);
+  Rational_Reference::Polyhedron exact(4);
   exact.add_constraints(input.constraints());
   exact.add_constraint(refinement);
   Rational_Box rounded(4);
@@ -412,10 +413,10 @@ unsigned_sequential_box_filters() {
     return false;
   actual.refine_with_constraint(B - C >= 1);
   // A=6,B=3 is admitted by the second box but not the initial equality.
-  NNC_Polyhedron witness(4, EMPTY);
+  Rational_Reference::Polyhedron witness(4, EMPTY);
   witness.add_generator(point(6*A + 3*B + 2*C + 7*Variable(3)));
-  NNC_Polyhedron result(literal.constraints());
-  NNC_Polyhedron exact(input.constraints());
+  Rational_Reference::Polyhedron result(literal.constraints());
+  Rational_Reference::Polyhedron exact(input.constraints());
   exact.add_constraint(A + B == 6);
   print_constraints(actual, "*** sequential unsigned-boundary box filters ***");
   return actual.OK() && actual.space_dimension() == 4

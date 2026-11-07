@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include <limits>
 #include <initializer_list>
 
@@ -394,86 +395,108 @@ exact_integer_hull_discovers_overflow_hidden_emptiness() {
   empty.add_constraint(D-A <= -65);
   // These four bounds sum to -1. Native closure can miss the contradiction
   // after bounded arithmetic overflows; exact reduction must discover it.
-  if (!C_Polyhedron(empty).is_empty())
+  if (!Rational_Reference::Polyhedron(empty).is_empty())
     return false;
   BD_Shape<int8_t> nonempty(4);
   nonempty.add_constraint(A >= 0);
   nonempty.add_constraint(A <= 1);
   nonempty.add_constraint(B-C == 2);
-  const C_Polyhedron expected(nonempty);
+  const Rational_Reference::Polyhedron expected(nonempty);
   for (bool reverse : {false, true}) {
     BD_Shape<int8_t> x(reverse ? nonempty : empty);
     const BD_Shape<int8_t> y(reverse ? empty : nonempty);
     if (!x.integer_upper_bound_assign_if_exact(y) || !x.OK()
-        || C_Polyhedron(x) != expected)
+        || Rational_Reference::Polyhedron(x) != expected)
       return false;
   }
   BD_Shape<int8_t> both(empty);
   return both.integer_upper_bound_assign_if_exact(empty) && both.OK()
-    && C_Polyhedron(both).is_empty();
+    && Rational_Reference::Polyhedron(both).is_empty();
 }
 
-template<typename T>
-bool check_integer_join_bounds(const char* label, unsigned kind) {
-  Coefficient h=1;
-  const unsigned exponent=std::numeric_limits<T>::is_bounded
-    ?std::numeric_limits<T>::digits-2:1023;
-  mpz_mul_2exp(h.get_mpz_t(),h.get_mpz_t(),exponent);
-  const Variable A(0),B(1);
-  bool ok=true;
+template <typename T>
+bool
+check_integer_join_bounds(const char* label, unsigned kind) {
+  using Reference = Rational_Reference::Polyhedron;
+  const unsigned exponent = std::numeric_limits<T>::is_bounded
+    ? std::numeric_limits<T>::digits - 2 : 1023;
+  const mpz_class h = mpz_class(1) << exponent;
+  const mpz_class large = 2 * h;
+  const Variable A(0), B(1);
+  bool ok = true;
   if (kind == 0) {
-  for(int distance:{1,2})for(bool reverse:{false,true}) {
-    Constraint_System left,right,hull;
-    left.insert(A==h);right.insert(A==h+distance);
-    hull.insert(A>=h);hull.insert(A<=h+distance);
-    BD_Shape<T> x(reverse?right:left),y(reverse?left:right);
-    const C_Polyhedron before_x(reverse?right:left),before_y(reverse?left:right);
-    const bool exact_inputs=C_Polyhedron(x)==before_x&&C_Polyhedron(y)==before_y;
-    const bool answer=x.integer_upper_bound_assign_if_exact(y);
-    const bool expected=distance==1;
-    const bool correct=answer==expected&&C_Polyhedron(x)==(expected?C_Polyhedron(hull):before_x)
-      &&C_Polyhedron(y)==before_y&&x.OK()&&y.OK()&&exact_inputs;
-    nout<<label<<": integer_points distance="<<distance<<", reverse="<<reverse
-      <<", expected="<<expected<<", answer="<<answer<<", pass="<<correct<<'\n';ok=correct&&ok;
+    for (int distance : {1, 2}) for (bool reverse : {false, true}) {
+      Reference left(1), right(1), hull(1);
+      left.add_bound(A, EQUAL, h);
+      right.add_bound(A, EQUAL, h + distance);
+      hull.add_bound(A, GREATER_OR_EQUAL, h);
+      hull.add_bound(A, LESS_OR_EQUAL, h + distance);
+      const Reference before_x(reverse ? right : left);
+      const Reference before_y(reverse ? left : right);
+      auto x = before_x.template bd_shape<T>();
+      const auto y = before_y.template bd_shape<T>();
+      const bool exact_inputs = Reference(x) == before_x
+        && Reference(y) == before_y;
+      const bool answer = x.integer_upper_bound_assign_if_exact(y);
+      const bool expected = distance == 1;
+      const bool correct = answer == expected
+        && Reference(x) == (expected ? hull : before_x)
+        && Reference(y) == before_y && x.OK() && y.OK() && exact_inputs;
+      nout << label << ": integer_points distance=" << distance
+           << ", reverse=" << reverse << ", expected=" << expected
+           << ", answer=" << answer << ", pass=" << correct << '\n';
+      ok = correct && ok;
+    }
   }
-  }
-  Coefficient large=2*h;
   if (kind == 1) {
-  for(bool capped:{false,true})for(bool reverse:{false,true}) {
-    Constraint_System left,right;
-    left.insert(A<=large);left.set_space_dimension(2);right.insert(B<=large);
-    if(capped){left.insert(B<=3*large/2);right.insert(A<=3*large/2);}
-    BD_Shape<T> x(reverse?right:left),y(reverse?left:right);
-    const C_Polyhedron before_x(reverse?right:left),before_y(reverse?left:right);
-    const bool exact_inputs=C_Polyhedron(x)==before_x&&C_Polyhedron(y)==before_y;
-    const bool answer=x.integer_upper_bound_assign_if_exact(y);
-    // (large,large+2),(large+2,large) are integral operand witnesses;
-    // their integral midpoint (large+1,large+1) is outside both.
-    const bool correct=!answer&&C_Polyhedron(x)==before_x&&C_Polyhedron(y)==before_y
-      &&x.OK()&&y.OK()&&exact_inputs;
-    nout<<label<<": integer_overflow capped="<<capped<<", reverse="<<reverse
-      <<", expected=0, answer="<<answer<<", pass="<<correct<<'\n';ok=correct&&ok;
-  }
+    for (bool capped : {false, true}) for (bool reverse : {false, true}) {
+      Reference left(2), right(2);
+      left.add_bound(A, LESS_OR_EQUAL, large);
+      right.add_bound(B, LESS_OR_EQUAL, large);
+      if (capped) {
+        left.add_bound(B, LESS_OR_EQUAL, mpq_class(large) * 3 / 2);
+        right.add_bound(A, LESS_OR_EQUAL, mpq_class(large) * 3 / 2);
+      }
+      const Reference before_x(reverse ? right : left);
+      const Reference before_y(reverse ? left : right);
+      auto x = before_x.template bd_shape<T>();
+      const auto y = before_y.template bd_shape<T>();
+      const bool exact_inputs = Reference(x) == before_x
+        && Reference(y) == before_y;
+      const bool answer = x.integer_upper_bound_assign_if_exact(y);
+      // (large,large+2) and (large+2,large) have an integral midpoint
+      // outside both operands, with or without the caps.
+      const bool correct = !answer && Reference(x) == before_x
+        && Reference(y) == before_y && x.OK() && y.OK() && exact_inputs;
+      nout << label << ": integer_overflow capped=" << capped
+           << ", reverse=" << reverse << ", answer=" << answer
+           << ", pass=" << correct << '\n';
+      ok = correct && ok;
+    }
   }
   if (kind == 2) {
-  // The sum of the two selected owners is maximum finite; the extra
-  // theorem offset +1 itself overflows in a bounded coefficient type.
-  for(bool reverse:{false,true}) {
-    Coefficient cap=3*large/2;
-    Constraint_System left,right;
-    left.insert(A<=large);left.insert(B<=cap);
-    right.insert(A<=cap);right.insert(B<=large-1);
-    BD_Shape<T> x(reverse?right:left),y(reverse?left:right);
-    const C_Polyhedron before_x(reverse?right:left),before_y(reverse?left:right);
-    const bool exact_inputs=C_Polyhedron(x)==before_x&&C_Polyhedron(y)==before_y;
-    const bool answer=x.integer_upper_bound_assign_if_exact(y);
-    // Operand points (large,large+1) and (large+2,large-1) have
-    // integral midpoint (large+1,large) violating both owners.
-    const bool correct=!answer&&C_Polyhedron(x)==before_x&&C_Polyhedron(y)==before_y
-      &&x.OK()&&y.OK()&&exact_inputs;
-    nout<<label<<": integer_offset_overflow reverse="<<reverse
-      <<", expected=0, answer="<<answer<<", pass="<<correct<<'\n';ok=correct&&ok;
-  }
+    for (bool reverse : {false, true}) {
+      Reference left(2), right(2);
+      const mpq_class cap = mpq_class(large) * 3 / 2;
+      left.add_bound(A, LESS_OR_EQUAL, large);
+      left.add_bound(B, LESS_OR_EQUAL, cap);
+      right.add_bound(A, LESS_OR_EQUAL, cap);
+      right.add_bound(B, LESS_OR_EQUAL, large - 1);
+      const Reference before_x(reverse ? right : left);
+      const Reference before_y(reverse ? left : right);
+      auto x = before_x.template bd_shape<T>();
+      const auto y = before_y.template bd_shape<T>();
+      const bool exact_inputs = Reference(x) == before_x
+        && Reference(y) == before_y;
+      const bool answer = x.integer_upper_bound_assign_if_exact(y);
+      // (large,large+1) and (large+2,large-1) have the integral
+      // midpoint (large+1,large), violating both selected owners.
+      const bool correct = !answer && Reference(x) == before_x
+        && Reference(y) == before_y && x.OK() && y.OK() && exact_inputs;
+      nout << label << ": integer_offset_overflow reverse=" << reverse
+           << ", answer=" << answer << ", pass=" << correct << '\n';
+      ok = correct && ok;
+    }
   }
   return ok;
 }

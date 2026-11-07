@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-000917
 TITLE: Floating-related traits and conditional inexact state access
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

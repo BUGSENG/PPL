@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "gridrelationoracle.hh"
 #include <algorithm>
 #include <stdexcept>
 #include <vector>
@@ -423,7 +424,7 @@ bool coupled_lattice_residues_distinguish_inclusion_disjointness_and_strict_inte
         || input.relation_with((periodic%=28)/17)!=Poly_Con_Relation::is_disjoint()
         || input.relation_with((periodic%=27)/34)!=Poly_Con_Relation::strictly_intersects())return false;
   }
-  return input==saved && input.OK();
+  return Grid_Relation_Oracle::same_value(input,saved) && input.OK();
 }
 /*! @verifies PPL-SPEC-001256 */
 bool coprime_parameter_images_meet_every_residue_but_not_every_sublattice() {
@@ -434,7 +435,7 @@ bool coprime_parameter_images_meet_every_residue_but_not_every_sublattice() {
     if (input.relation_with((integer_image%=residue)/modulus)
         !=Poly_Con_Relation::strictly_intersects())return false;
   return input.relation_with((integer_image%=0)/1)==Poly_Con_Relation::is_included()
-    && input==saved && input.OK();
+    && Grid_Relation_Oracle::same_value(input,saved) && input.OK();
 }
 /*! @verifies PPL-SPEC-001256 */
 bool a_released_real_direction_changes_periodic_residues_to_strict_intersections() {
@@ -446,7 +447,7 @@ bool a_released_real_direction_changes_periodic_residues_to_strict_intersections
         || input.relation_with((transverse==residue)/0)!=Poly_Con_Relation::strictly_intersects())return false;
   }
   return input.relation_with((normal==7)/0)==(Poly_Con_Relation::is_included()&&Poly_Con_Relation::saturates())
-    && input.relation_with((normal==8)/0)==Poly_Con_Relation::is_disjoint() && input==saved && input.OK();
+    && input.relation_with((normal==8)/0)==Poly_Con_Relation::is_disjoint() && Grid_Relation_Oracle::same_value(input,saved) && input.OK();
 }
 /*! @verifies PPL-SPEC-001256 */
 bool congruence_queries_discover_latent_empty_grids_and_preserve_rejection_inputs() {

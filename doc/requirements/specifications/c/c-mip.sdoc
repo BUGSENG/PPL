@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001539
 TITLE: C mixed integer problem values
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: C_INTERFACE
 APPLICABILITY: IF_C
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -73,7 +73,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001540
 TITLE: C mixed integer descriptors and borrowing
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: C_INTERFACE
 APPLICABILITY: IF_C
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -112,8 +112,9 @@ Public header: ``<ppl_c.h>``.
    int ppl_MIP_Problem_optimization_mode(ppl_const_MIP_Problem_t mip);
 <<<
 RATIONALE: >>>
-Original descriptors must remain distinct from the transformed simplex
-representation.
+Canonical admitted descriptors must remain distinct from the transformed
+simplex representation. Integer-supported strict rows use the closed storage
+described by [LINK: PPL-SPEC-001668].
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare exact descriptors and index lists after additions, copy and solving;
@@ -144,7 +145,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001541
 TITLE: C mixed integer incremental updates
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: C_INTERFACE
 APPLICABILITY: IF_C
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -152,7 +153,8 @@ LANGUAGE: C
 VISIBILITY: Public
 STATEMENT: >>>
 MIP clear, dimension growth, integer-coordinate selection, constraint additions
-and objective/mode replacement shall forward the corresponding native updates.
+and objective/mode replacement shall forward the corresponding native updates,
+including integer-supported strict admission under [LINK: PPL-SPEC-001668].
 Counted dimension arrays shall identify selected coordinates, with duplicates
 having set semantics. Completed later queries shall describe the updated
 problem; native admission errors shall retain their categories. Clear shall
@@ -212,7 +214,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001542
 TITLE: C mixed integer solution outcomes and witnesses
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: C_INTERFACE
 APPLICABILITY: IF_C
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -228,6 +230,13 @@ denominator values to existing coefficient objects under native admission and
 nonaliasing prerequisites. Solver-computing calls may invalidate earlier
 borrowed witnesses.
 
+The standalone strict mixed-integer query shall decide the exact feasibility
+contract in [LINK: PPL-SPEC-001669] using its explicit ambient dimension.
+Unused coordinates and empty systems shall retain that dimension. Out-of-space
+rows or integer coordinates shall be rejected. Constraint-system dimension
+completion shall occur on a copy, preserving the input and its metadata.
+The standalone query shall remain available with no selected domain interface.
+
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
 <<<
@@ -236,6 +245,10 @@ Public header: ``<ppl_c.h>``.
 
 .. code-block:: c
 
+   int ppl_is_mixed_integer_satisfiable(ppl_dimension_type dimension,
+                                        ppl_const_Constraint_System_t cs,
+                                        const ppl_dimension_type integers[],
+                                        size_t n);
    int ppl_MIP_Problem_is_satisfiable(ppl_const_MIP_Problem_t mip);
    int ppl_MIP_Problem_solve(ppl_const_MIP_Problem_t mip);
    int ppl_MIP_Problem_evaluate_objective_function(ppl_const_MIP_Problem_t mip,
@@ -257,6 +270,7 @@ Check all three solve outcomes, exact rational objectives, mixed integrality,
 witness satisfaction, failure outputs and repeated/incremental solving.
 <<<
 SOURCE: >>>
+``interfaces/interfaced_polyhedra.hh``; ``interfaces/C/tests/newoperations.c``;
 ``interfaces/C/ppl_c_header.h``;
 ``interfaces/C/ppl_c_implementation_common.cc``;
 ``interfaces/C/tests/ccontractsspec1.cc``.
@@ -281,7 +295,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001543
 TITLE: C mixed integer controls, validity and memory
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: C_INTERFACE
 APPLICABILITY: IF_C
 VERIFICATION_METHODS: Test, Analysis, Inspection

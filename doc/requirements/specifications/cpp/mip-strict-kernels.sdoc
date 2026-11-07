@@ -1,0 +1,82 @@
+[DOCUMENT]
+TITLE: C++ Strict-row support and admission kernels
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001671
+TITLE: Strict-row support and admission kernels
+STATUS: APPROVED
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``mip_strict_support_is_integral`` shall return true exactly when all nonzero
+visible variable coefficients of the supplied row of any relation refer to indices in
+the supplied integer subset. It shall ignore the constant, hidden NNC epsilon
+coordinate and zero coefficients, without changing either input.
+
+For an integer-supported strict row, ``mip_closed_integral_strict`` shall
+produce the closed equivalent defined in [LINK: PPL-SPEC-001668], handling
+constant truth values separately. Its GCD, quotient and adjustment operations
+shall satisfy the selected exact arithmetic profile's intermediate-value
+preconditions. Inputs shall retain their value.
+
+``add_integral_strict_constraint`` requires dimension compatibility and a
+strict input. It shall validate support, convert, append and invalidate any
+cached non-infeasibility conclusion. Validation, conversion or pre-append
+allocation failure shall preserve the model.
+
+``add_integral_strict_constraints`` requires dimension compatibility and a
+system containing strict rows. It shall validate and convert all strict rows
+before appending any source row. Conversion failure shall preserve the model;
+subsequent append failure may leave a prefix with provisional solution state.
+Both helpers shall preserve known infeasibility.
+
+The initialization, lifetime, synchronization, arithmetic-profile and failure
+conditions of [LINK: PPL-SPEC-001466] shall apply, including intermediate
+calculations. No general rollback after resource or arithmetic exceptions is
+required beyond those common conditions and the explicit guarantees above.
+<<<
+INTERFACE: >>>
+File-local helpers: unnamed namespace in ``src/MIP_Problem.cc``.
+Private member declarations: ``src/MIP_Problem_defs.hh``, class
+``Parma_Polyhedra_Library::MIP_Problem``.
+
+.. code-block:: cpp
+
+   bool mip_strict_support_is_integral(const Constraint&, const Variables_Set&);
+   Constraint mip_closed_integral_strict(const Constraint&);
+   void MIP_Problem::add_integral_strict_constraint(const Constraint&);
+   void MIP_Problem::add_integral_strict_constraints(const Constraint_System&);
+<<<
+RATIONALE: >>>
+Nonzero traversal makes support checking depend on represented coefficients rather than sparse ambient extent. A positive GCD permits exact divisibility testing without another GCD or a signed minimum divided by minus one. Preconversion isolates strict validation from model mutation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise equality, weak and strict row support, every sign/divisibility combination, empty and mixed support, sparse trailing coordinates, constant truth, homogeneous GCD one/non-one, canonical integer equivalence, rejected support and append-failure cache validity through the public APIs.
+<<<
+SOURCE: >>>
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``;
+``tests/MIP_Problem/integralstrict1.cc``;
+``tests/MIP_Problem/strictoptimizationpolicy1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000451
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

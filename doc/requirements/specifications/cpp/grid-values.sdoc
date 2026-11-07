@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001241
 TITLE: Rational-grid values, coefficient profile and valid use
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -41,6 +41,30 @@ range and resource prerequisites. Exact guarantees shall apply when these
 preconditions hold; bounded coefficient storage shall not silently turn the
 grid into an integer-coordinate domain.
 
+When eliminating an equality from a proper congruence, an unrepresentable
+inhomogeneous difference shall be replaced by an equivalent exact residue
+modulo the positive row modulus. Range requirements shall continue to apply
+to modulus scaling and homogeneous coefficients; real coordinates shall not
+permit reducing homogeneous coefficients modulo that modulus.
+
+Diagonal LCMs used in either description-conversion direction shall be exact
+even when the working value exceeds the configured coefficient range. Each
+quotient stored in a destination row shall still fit that range. Cancelling
+a positive factor shared by proper congruence rows shall include their
+moduli and stored integrality row, while preserving zero-modulus equalities.
+
+Elimination of a nonzero column between two proper congruences, or between
+points and parameters, shall store its known zero and positive GCD without
+requiring cancelling products in that column to fit the coefficient range.
+Assertion checks of the corresponding Bezout identity shall not add a
+bounded intermediate-product prerequisite. Non-pivot two-product linear
+combinations shall be evaluated exactly before applying stored-result range
+requirements, including when native carrier products overflow. An
+unrepresentable proper-congruence constant shall use an exact equivalent
+residue modulo its positive row modulus. Homogeneous coefficients and
+generator coordinates shall still fit their selected storage; homogeneous
+terms shall not be reduced modulo a congruence modulus.
+
 Independent objects shall own independent values. Mutation, destruction and
 operations that may update caches shall be externally synchronized against
 other uses of the same object. Failed construction shall release the
@@ -70,13 +94,26 @@ Use independent literal congruences and rational point/parameter/line
 models. Include fractional offsets, continuous directions, discrete periodic
 sets, multiple supporting points, redundant generators, order permutations,
 free coordinates and empty/universe in zero dimensions. Inspect configured
-coefficient admission, initialization and failure ownership.
+coefficient admission, initialization and failure ownership. Exercise equality
+elimination with positive and negative constant differences outside the
+coefficient range, equal pivot coefficients, and constant products exceeding
+the native accumulator. Exercise conversion with nonprimitive proper rows,
+working diagonal LCMs outside the coefficient range, and representable stored
+quotients in both directions. Eliminate coprime columns with products outside
+the coefficient range, and verify Bezout identities with large opposing
+products, in both descriptions and representations. Compare against literal
+rational generators. Exercise cancellation in non-pivot homogeneous terms,
+wide modular constant combinations and genuinely unrepresentable stored
+results. Include large Bezout products exceeding the native carrier.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, Definition 1 and The Generator Representation (PDF page indices 6–7, zero-based).
 <<<
 SOURCE: >>>
-``src/Grid_defs.hh``; ``src/Grid_nonpublic.cc``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
+``src/Grid_defs.hh``; ``src/Grid_nonpublic.cc``; ``src/Grid_simplify.cc``;
+``src/Grid_conversion.cc``; ``src/Linear_Expression_Impl_defs.hh``;
+``tests/Grid/congruences1.cc``; ``tests/gridvaluesspec1.cc``;
+``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -104,7 +141,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001242
 TITLE: Dimensioned empty and universe grid construction
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -172,7 +209,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001243
 TITLE: Owned grid copying, assignment and destruction
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -245,7 +282,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001244
 TITLE: Whole grid value exchange
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -306,7 +343,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001245
 TITLE: Exact grid construction from congruence systems
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -385,7 +422,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001246
 TITLE: Exact grid construction from generator systems
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -464,7 +501,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001247
 TITLE: Grid construction from equality constraint systems
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -543,7 +580,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001248
 TITLE: Ambient and affine grid dimensions
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -621,7 +658,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001249
 TITLE: Exact foundational grid classification
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -720,7 +757,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001250
 TITLE: Borrowed congruence and generator views of grid values
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

@@ -43,6 +43,9 @@ check-test-schemas \
 Test_Executor.java \
 Termination_test1.java \
 Linear_Expression_test1.java \
+PIP_Lifetime_test1.java \
+Powerset_Lifetime_test1.java \
+Native_Handle_test1.java \
 C_Polyhedron_test1.java \
 NNC_Polyhedron_test1.java \
 MIP_Problem_test1.java \
@@ -57,11 +60,20 @@ Variable_Output_thread_safe1.java
 
 if ENABLE_SHARED
 
+AM_CPPFLAGS = @JNIFLAGS@ -I$(srcdir)/../jni
+
+check_PROGRAMS = unsignedlimits1
+TESTS = unsignedlimits1
+unsignedlimits1_SOURCES = unsignedlimits1.cc
+
 check_JAVA = \
 ppl_java_generated_tests.java \
 Test_Executor.java \
 Termination_test1.java \
 Linear_Expression_test1.java \
+PIP_Lifetime_test1.java \
+Powerset_Lifetime_test1.java \
+Native_Handle_test1.java \
 Parma_Polyhedra_Library_test1.java \
 Custom_Variable_Stringifier.java \
 Variable_Output_thread_safe1.java \
@@ -72,14 +84,29 @@ JAVACFLAGS = -classpath $(CLASSPATH)
 
 PPL_DLOPEN = -dlopen ../../../src/libppl.la
 
+# Java-only Makefiles do not receive Automake's Libtool verbosity variable.
+ppl_java_v_lt = $(ppl_java_v_lt_$(V))
+ppl_java_v_lt_ = $(ppl_java_v_lt_$(AM_DEFAULT_VERBOSITY))
+ppl_java_v_lt_0 = --silent
+ppl_java_v_lt_1 =
+
 java_test_environment = \
-$(LIBTOOL) --mode=execute $(PPL_DLOPEN) \
+$(LIBTOOL) $(ppl_java_v_lt) --mode=execute $(PPL_DLOPEN) \
 	$(JAVA) -classpath .:../ppl_java.jar \
 		-Dppl.thread_safe=$(java_test_thread_safe) \
 		-Djava.library.path=../jni/.libs
 
-ppl_java_generated_tests.java: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I../.. \
+# Keep overflow expectations tied to the configured policy. Native profiles
+# must not execute wrapping fixtures whose intermediates exceed their range.
+if USE_CHECKED_INTEGERS
+wrap_test_checked_coefficients = true
+else
+wrap_test_checked_coefficients = false
+endif
+
+ppl_java_generated_tests.java: $(interface_generator_dependencies) Makefile
+	$(AM_V_GEN)$(M4) --prefix-builtin \
+		-Dm4_test_checked_coefficients=$(wrap_test_checked_coefficients) -I../.. \
 		-I$(srcdir) -I$(srcdir)/.. -I$(srcdir)/../.. \
 		$(srcdir)/ppl_interface_generator_java_test_java.m4 \
 			> $@
@@ -89,7 +116,7 @@ if THREAD_SAFE
 java_test_thread_safe = true
 
 check_thread_safety:
-	$(java_test_environment) Variable_Output_thread_safe1
+	$(AM_V_at)$(java_test_environment) Variable_Output_thread_safe1
 
 else !THREAD_SAFE
 
@@ -100,11 +127,14 @@ check_thread_safety:
 endif !THREAD_SAFE
 
 check-local: ppl_java_generated_tests.java check_thread_safety check-test-schemas-local
-	$(java_test_environment) ppl_java_generated_tests
-	$(java_test_environment) Termination_test1
-	$(java_test_environment) Linear_Expression_test1
-	$(java_test_environment) Parma_Polyhedra_Library_test1
-	@case " @required_instantiations_java_sources@ " in \
+	$(AM_V_at)$(java_test_environment) ppl_java_generated_tests
+	$(AM_V_at)$(java_test_environment) Termination_test1
+	$(AM_V_at)$(java_test_environment) Linear_Expression_test1
+	$(AM_V_at)$(java_test_environment) PIP_Lifetime_test1
+	$(AM_V_at)$(java_test_environment) Powerset_Lifetime_test1
+	$(AM_V_at)$(java_test_environment) Native_Handle_test1
+	$(AM_V_at)$(java_test_environment) Parma_Polyhedra_Library_test1
+	$(AM_V_at)case " @required_instantiations_java_sources@ " in \
 	*" Polyhedron.java "*) \
 	  $(JAVAC) $(JAVACFLAGS) -d . \
 	    $(srcdir)/C_Polyhedron_test1.java \
@@ -127,10 +157,10 @@ ppl_java_generated_tests.java
 endif ENABLE_SHARED
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 .PHONY: check-test-schemas-local
 check-test-schemas-local:
-	$(SHELL) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4" \
+	$(AM_V_at)$(SHELL) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4" \
 	  "$(top_srcdir)/interfaces/ppl_interface_generator_common_procedure_generators.m4" \
 	  "$(srcdir)/../ppl_interface_generator_java_procedure_generators.m4"

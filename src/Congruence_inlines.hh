@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_CONGRUENCE_INLINES_HH
 #define PPL_CONGRUENCE_INLINES_HH 1
 
+#include "Integer_Overflow.hh"
 #include <sstream>
 
 namespace Parma_Polyhedra_Library {
@@ -263,7 +264,40 @@ Congruence::is_equality() const {
 inline bool
 Congruence::is_equal_at_dimension(const Variable v,
                                   const Congruence& cg) const {
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  if constexpr (PPL_COEFFICIENT_BITS <= 32) {
+    using Integer = std::conditional_t<(PPL_COEFFICIENT_BITS <= 16),
+                                       int32_t, int64_t>;
+    const Integer left = Integer(coefficient(v).raw_value())
+      * Integer(cg.modulus().raw_value());
+    const Integer right = Integer(cg.coefficient(v).raw_value())
+      * Integer(modulus().raw_value());
+    return left == right;
+  }
+  else {
+    int64_t left_native, right_native;
+    if (!Checked::Integer_Overflow::mul(int64_t(coefficient(v).raw_value()),
+                                        int64_t(cg.modulus().raw_value()),
+                                        left_native)
+        && !Checked::Integer_Overflow::mul(int64_t(cg.coefficient(v).raw_value()),
+                                           int64_t(modulus().raw_value()),
+                                           right_native)) {
+      return left_native == right_native;
+    }
+    PPL_DIRTY_TEMP(mpz_class, left);
+    PPL_DIRTY_TEMP(mpz_class, right);
+    PPL_DIRTY_TEMP(mpz_class, factor);
+    assign_r(left, coefficient(v), ROUND_NOT_NEEDED);
+    assign_r(factor, cg.modulus(), ROUND_NOT_NEEDED);
+    left *= factor;
+    assign_r(right, cg.coefficient(v), ROUND_NOT_NEEDED);
+    assign_r(factor, modulus(), ROUND_NOT_NEEDED);
+    right *= factor;
+    return left == right;
+  }
+#else
   return coefficient(v) * cg.modulus() == cg.coefficient(v) * modulus();
+#endif
 }
 
 inline memory_size_type

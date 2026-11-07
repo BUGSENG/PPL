@@ -171,6 +171,11 @@ OCAMLOPT_ENV = $(OCAMLC_ENV)
 OCAMLOPT_COMPILE_FLAGS = $(OCAMLC_COMPILE_FLAGS)
 OCAMLOPT_LINK_FLAGS = $(OCAMLC_LINK_FLAGS)
 
+# ocamlmklib accepts library flags directly; compiler-driver options need
+# its linker-option wrapper. Archive metadata keeps the original C flags.
+OCAMLMKLIB_LINK_FLAGS = $(foreach flag,@OCAML_STUB_LIBS@,\
+$(if $(filter -pthread,$(flag)),-ldopt $(flag),$(flag)))
+
 # Use the C++ compiler's Libtool-discovered PIC policy for shared OCaml stubs.
 AM_CXXFLAGS = @OCAML_PIC_FLAGS@
 
@@ -198,34 +203,36 @@ endif OCAML_NATIVE_PLUGIN
 
 OCAML_STUB_OUTPUTS = libppl_ocaml.a $(ocamlstub_DATA)
 .PHONY: ensure-ocaml-stubs
-ensure-ocaml-stubs:
-	@for output in $(OCAML_STUB_OUTPUTS); do \
+# Finish the stamp and its prerequisites in this make before a recursive
+# recovery can rebuild them, so the two makes cannot compile the same objects.
+ensure-ocaml-stubs: ppl_ocaml_stubs.stamp
+	$(AM_V_at)for output in $(OCAML_STUB_OUTPUTS); do \
 	  if test ! -f "$$output"; then rm -f ppl_ocaml_stubs.stamp; break; fi; \
 	done
-	$(MAKE) $(AM_MAKEFLAGS) ppl_ocaml_stubs.stamp
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) ppl_ocaml_stubs.stamp
 
 $(OCAML_STUB_OUTPUTS): ensure-ocaml-stubs
-	test -f $@
+	$(AM_V_at)test -f $@
 
 ppl_ocaml_stubs.stamp: libppl_ocaml_stubs.a $(top_builddir)/src/libppl.la Makefile
-	"$(OCAMLMKLIB)" -oc ppl_ocaml $(OCAML_STUB_MODE) \
+	$(AM_V_GEN)"$(OCAMLMKLIB)" -oc ppl_ocaml $(OCAML_STUB_MODE) \
 	  ppl_ocaml_common.$(OBJEXT) @required_instantiations_ocaml_cxx_objects@ \
-	  -L$(top_builddir)/src/.libs -lppl @OCAML_STUB_LIBS@ -ldopt "$(LDFLAGS)"
+	  -L$(top_builddir)/src/.libs -lppl $(OCAMLMKLIB_LINK_FLAGS) -ldopt "$(LDFLAGS)"
 if OCAML_SHARED
 if OCAML_DARWIN
-	$(LIBTOOL) --tag=CXX --mode=link $(CXX) $(AM_CXXFLAGS) $(CXXFLAGS) \
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --tag=CXX --mode=link $(CXX) $(AM_CXXFLAGS) $(CXXFLAGS) \
 	  $(LDFLAGS) -module -avoid-version -shared -shrext @OCAML_EXT_DLL@ \
 	  -rpath "$(ocamlstubdir)" -o dllppl_ocaml.la \
 	  ppl_ocaml_common.$(OBJEXT) @required_instantiations_ocaml_cxx_objects@ \
 	  $(top_builddir)/src/libppl.la @extra_libraries@
-	cp -f .libs/dllppl_ocaml@OCAML_EXT_DLL@ .
+	$(AM_V_at)cp -f .libs/dllppl_ocaml@OCAML_EXT_DLL@ .
 endif OCAML_DARWIN
 endif OCAML_SHARED
-	test -f libppl_ocaml.a
-	echo timestamp >$@
+	$(AM_V_at)test -f libppl_ocaml.a
+	$(AM_V_at)echo timestamp >$@
 
 ppl_ocaml.cmxs: ppl_ocaml.cmxa libppl_ocaml.a Makefile
-	$(OCAMLOPT_ENV) $(OCAMLOPT) -shared -linkall $(OCAML_NATIVE_PLUGIN_CC) \
+	$(AM_V_GEN)$(OCAMLOPT_ENV) $(OCAMLOPT) -shared -linkall $(OCAML_NATIVE_PLUGIN_CC) \
 	  $(OCAMLOPT_COMPILE_FLAGS) -ccopt "-L$(top_builddir)/src/.libs" \
 	  -ccopt "-L." -o $@ ppl_ocaml.cmxa
 
@@ -245,7 +252,7 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
 ../ppl_interface_generator_copyright
 
 ppl_ocaml.cma: ppl_ocaml_globals.cmo ppl_ocaml.cmo libppl_ocaml.a Makefile
-	$(OCAMLC_ENV) $(OCAMLC) -o $@ -a $(OCAML_BYTECODE_MODE) \
+	$(AM_V_GEN)$(OCAMLC_ENV) $(OCAMLC) -o $@ -a $(OCAML_BYTECODE_MODE) \
 		ppl_ocaml_globals.cmo ppl_ocaml.cmo \
 		$(OCAMLC_COMPILE_FLAGS) -cclib -lppl_ocaml \
 		$(OCAMLC_LINK_FLAGS)
@@ -253,76 +260,76 @@ ppl_ocaml.cma: ppl_ocaml_globals.cmo ppl_ocaml.cmo libppl_ocaml.a Makefile
 ppl_ocaml.cmxa: \
 	ppl_ocaml_globals.cmx ppl_ocaml_globals.o \
 ppl_ocaml.cmx ppl_ocaml.o libppl_ocaml.a Makefile
-	$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ -a \
+	$(AM_V_GEN)$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ -a \
 		ppl_ocaml_globals.cmx ppl_ocaml.cmx \
 		$(OCAMLOPT_COMPILE_FLAGS) -cclib -lppl_ocaml \
 		$(OCAMLOPT_LINK_FLAGS)
 
 ppl_ocaml.a: ppl_ocaml.cmxa
-	@if test -f $@; then :; else \
+	$(AM_V_GEN)if test -f $@; then :; else \
 	    rm -f ppl_ocaml.cmxa; \
 	    $(MAKE) $(AM_MAKEFLAGS) ppl_ocaml.cmxa; \
 	fi
 
 ppl_ocaml.cmo: ppl_ocaml.ml ppl_ocaml.cmi ppl_ocaml_globals.cmi
-	$(OCAMLC_ENV) $(OCAMLC) -o $@ -c $(OCAMLC_COMPILE_FLAGS) ppl_ocaml.ml
+	$(AM_V_GEN)$(OCAMLC_ENV) $(OCAMLC) -o $@ -c $(OCAMLC_COMPILE_FLAGS) ppl_ocaml.ml
 
 ppl_ocaml.cmx: ppl_ocaml.ml ppl_ocaml.cmi ppl_ocaml_globals.cmi
-	$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ -c $(OCAMLOPT_COMPILE_FLAGS) \
+	$(AM_V_GEN)$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ -c $(OCAMLOPT_COMPILE_FLAGS) \
 		ppl_ocaml.ml
 
 ppl_ocaml.o: ppl_ocaml.cmx
-	@if test -f $@; then :; else \
+	$(AM_V_GEN)if test -f $@; then :; else \
 	    rm -f ppl_ocaml.cmx; \
 	    $(MAKE) $(AM_MAKEFLAGS) ppl_ocaml.cmx; \
 	fi
 
 ppl_ocaml.cmi: ppl_ocaml.mli
-	$(OCAMLC_ENV) $(OCAMLC) -o $@ -c $(OCAMLC_COMPILE_FLAGS) ppl_ocaml.mli
+	$(AM_V_GEN)$(OCAMLC_ENV) $(OCAMLC) -o $@ -c $(OCAMLC_COMPILE_FLAGS) ppl_ocaml.mli
 
 ppl_ocaml_globals.cmo: ppl_ocaml_globals.ml ppl_ocaml_globals.cmi
-	$(OCAMLC_ENV) $(OCAMLC) -o $@ -c $(OCAMLC_COMPILE_FLAGS) \
+	$(AM_V_GEN)$(OCAMLC_ENV) $(OCAMLC) -o $@ -c $(OCAMLC_COMPILE_FLAGS) \
 	    $(srcdir)/ppl_ocaml_globals.ml
 
 ppl_ocaml_globals.cmx: \
 	ppl_ocaml_globals.ml ppl_ocaml_globals.cmi
-	$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ -c $(OCAMLOPT_COMPILE_FLAGS) \
+	$(AM_V_GEN)$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ -c $(OCAMLOPT_COMPILE_FLAGS) \
 	    $(srcdir)/ppl_ocaml_globals.ml
 
 ppl_ocaml_globals.o: ppl_ocaml_globals.cmx
-	@if test -f $@; then :; else \
+	$(AM_V_GEN)if test -f $@; then :; else \
 	    rm -f ppl_ocaml_globals.cmx; \
 	    $(MAKE) $(AM_MAKEFLAGS) ppl_ocaml_globals.cmx; \
 	fi
 
 ppl_ocaml_globals.cmi: ppl_ocaml_globals.mli
-	$(OCAMLC_ENV) $(OCAMLC) -o $@ -c $(OCAMLC_COMPILE_FLAGS) \
+	$(AM_V_GEN)$(OCAMLC_ENV) $(OCAMLC) -o $@ -c $(OCAMLC_COMPILE_FLAGS) \
 	    $(srcdir)/ppl_ocaml_globals.mli
 
 ppl_ocaml.ml: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
 	    $(srcdir)/ppl_interface_generator_ocaml_ml.m4 > $@
 
 ppl_ocaml.mli: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
 	    $(srcdir)/ppl_interface_generator_ocaml_mli.m4 > $@
 
 ppl_ocaml_domains_cc_files.stamp: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
 	    $(srcdir)/ppl_interface_generator_ocaml_cc_files.m4 \
 		> ppl_ocaml_cc_blob
-	$(top_srcdir)/utils/cm_cleaner.sh ./ppl_ocaml_cc_blob
-	$(top_srcdir)/utils/cm_splitter.sh ./ppl_ocaml_cc_blob
-	rm -f ppl_ocaml_cc_blob
-	echo timestamp >$@
+	$(AM_V_at)$(top_srcdir)/utils/cm_cleaner.sh ./ppl_ocaml_cc_blob
+	$(AM_V_at)$(top_srcdir)/utils/cm_splitter.sh ./ppl_ocaml_cc_blob
+	$(AM_V_at)rm -f ppl_ocaml_cc_blob
+	$(AM_V_at)echo timestamp >$@
 
 ppl_ocaml_domains.hh: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
 	    $(srcdir)/ppl_interface_generator_ocaml_hh_files.m4 \
 		> ppl_ocaml_hh_blob
-	$(top_srcdir)/utils/cm_cleaner.sh ./ppl_ocaml_hh_blob
-	$(top_srcdir)/utils/cm_splitter.sh ./ppl_ocaml_hh_blob
-	rm -f ppl_ocaml_hh_blob
+	$(AM_V_at)$(top_srcdir)/utils/cm_cleaner.sh ./ppl_ocaml_hh_blob
+	$(AM_V_at)$(top_srcdir)/utils/cm_splitter.sh ./ppl_ocaml_hh_blob
+	$(AM_V_at)rm -f ppl_ocaml_hh_blob
 
 MOSTLYCLEANFILES = \
 libppl_ocaml.a dllppl_ocaml@OCAML_EXT_DLL@ dllppl_ocaml.la ppl_ocaml_stubs.stamp \
@@ -349,7 +356,7 @@ ppl_ocaml.mli \
 ppl_ocaml_domains_cc_files.stamp
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 # A selection of these files, which depends on the configure options,
 # is built by the `ppl_ocaml_domains_cc_files.stamp' target.

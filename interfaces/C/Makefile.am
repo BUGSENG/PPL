@@ -86,14 +86,14 @@ LIBPPL_C_LT_AGE =      0
 if HAVE_PERL
 
 ppl_c.h: ppl_c_header.h ppl_c_version.h ppl_c_domains.h Makefile $(top_builddir)/utils/build_header
-	$(top_builddir)/utils/build_header \
+	$(AM_V_GEN)$(top_builddir)/utils/build_header \
 		-I $(top_builddir)/interfaces/C -I $(top_srcdir)/src \
 		$(top_srcdir)/interfaces/C/ppl_c_header.h >$@
 
 else !HAVE_PERL
 
 ppl_c.h:	ppl_c.h.dist
-	cp -f ppl_c.h.dist $@
+	$(AM_V_GEN)cp -f ppl_c.h.dist $@
 
 endif !HAVE_PERL
 
@@ -105,7 +105,7 @@ ppl_c_implementation_domains.cc.stamp
 # ppl_c.h is not distributed.
 # ppl_c.h.dist, which is distributed, is a copy of ppl_c.h.
 dist-hook:
-	mv -f $(distdir)/ppl_c.h $(distdir)/ppl_c.h.dist
+	$(AM_V_at)mv -f $(distdir)/ppl_c.h $(distdir)/ppl_c.h.dist
 
 interface_generator_dependencies = \
 $(interface_generator_files) \
@@ -116,25 +116,25 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
 ../ppl_interface_generator_common_procedure_generators.m4
 
 ppl_c_domains.h: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
            $(srcdir)/ppl_interface_generator_c_h.m4 > $@
 
 ppl_c_implementation_domains.cc.stamp: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
            $(srcdir)/ppl_interface_generator_c_cc_files.m4 \
                 > ppl_c_cc_blob
-	$(top_srcdir)/utils/cm_cleaner.sh ./ppl_c_cc_blob
-	$(top_srcdir)/utils/cm_splitter.sh ./ppl_c_cc_blob
-	rm -f ppl_c_cc_blob
-	echo timestamp >$@
+	$(AM_V_at)$(top_srcdir)/utils/cm_cleaner.sh ./ppl_c_cc_blob
+	$(AM_V_at)$(top_srcdir)/utils/cm_splitter.sh ./ppl_c_cc_blob
+	$(AM_V_at)rm -f ppl_c_cc_blob
+	$(AM_V_at)echo timestamp >$@
 
 ppl_c_implementation_domains.hh: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
            $(srcdir)/ppl_interface_generator_c_hh_files.m4 \
                 > ppl_c_hh_blob
-	$(top_srcdir)/utils/cm_cleaner.sh ./ppl_c_hh_blob
-	$(top_srcdir)/utils/cm_splitter.sh ./ppl_c_hh_blob
-	rm -f ppl_c_hh_blob
+	$(AM_V_at)$(top_srcdir)/utils/cm_cleaner.sh ./ppl_c_hh_blob
+	$(AM_V_at)$(top_srcdir)/utils/cm_splitter.sh ./ppl_c_hh_blob
+	$(AM_V_at)rm -f ppl_c_hh_blob
 
 AM_CPPFLAGS = \
 -I$(top_srcdir)/interfaces \
@@ -263,10 +263,10 @@ DISTCLEANFILES = \
 ppl_c_version.h
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 $(top_builddir)/utils/build_header:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils build_header
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils build_header
 
 # A selection of these files, which depends on the configure options,
 # is built by the `ppl_c_implementation_domains.cc.stamp' target.

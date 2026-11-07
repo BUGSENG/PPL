@@ -179,9 +179,13 @@ exported_constraints_are_independently_mutable() {
 bool constraint_accepts(const Constraint& c,
                         const std::vector<mpq_class>& coordinates) {
   if (c.space_dimension() != coordinates.size()) return false;
-  mpq_class value(c.inhomogeneous_term());
-  for (dimension_type i = 0; i != c.space_dimension(); ++i)
-    value += mpq_class(c.coefficient(Variable(i))) * coordinates[i];
+  mpq_class value;
+  assign_r(value, c.inhomogeneous_term(), ROUND_NOT_NEEDED);
+  for (dimension_type i = 0; i != c.space_dimension(); ++i) {
+    mpq_class coefficient;
+    assign_r(coefficient, c.coefficient(Variable(i)), ROUND_NOT_NEEDED);
+    value += coefficient * coordinates[i];
+  }
   return c.is_equality() ? value == 0
     : c.is_strict_inequality() ? value > 0 : value >= 0;
 }

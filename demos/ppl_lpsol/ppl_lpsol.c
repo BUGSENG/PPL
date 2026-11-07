@@ -1542,10 +1542,8 @@ prepare_args(const char* file_name) {
   free(rational_coefficient);
   free(coefficient_index);
 
-  /*
-    FIXME: here we could build the polyhedron and minimize it before
-    adding the variable bounds.
-  */
+  /* Apply variable bounds before solving so they can simplify the complete
+     problem without a separate polyhedral minimization of the rows. */
 
   /* Set up the columns constraints, i.e., variable bounds. */
   for (column = 1; column <= dimension; ++column) {

@@ -6,9 +6,25 @@ See below for the copying conditions.
 
 # Coding Standards for the Parma Polyhedra Library
 
-Please read the first chapters of "Ada 95 Quality and Style:
-Guidelines for Professional Programmers" (you will find a link to it
-in the "Links" section of the PPL web site).
+## Implementation and Verification Baselines
+
+Use C++20 for the C++ implementation and C18 for maintained production C code.
+Apply MISRA C++:2023 incorporating Technical Corrigendum 1 and MISRA C:2025
+within their documented project scopes, assessments and deviations. The C++20
+language baseline has an explicit deviation. The local conventions below
+supplement these requirements; apply them together with the relevant
+requirements and software specifications in [doc/requirements](doc/requirements/README.md).
+Assess generated code, tests, language bindings and independently licensed
+third-party material according to their respective scopes.
+
+Keep implementation changes, contracts and tests consistent. Specify
+preconditions, postconditions, ownership and lifetime rules, exceptional
+behavior and numerical precision conditions where applicable. Link the
+implementation and tests to the requirements and specifications they satisfy.
+
+The first chapters of "Ada 95 Quality and Style: Guidelines for Professional
+Programmers", linked from the PPL website, provide useful background reading
+on naming, structure and clarity.
 
 ### Names
 
@@ -33,11 +49,12 @@ Mixed_Case for class names and template parameter names.
 All other things being equal, always prefer preincrement and
 predecrement to postincrement and postdecrement.
 
-### Swap specialization
+### Swap support
 
-All library types should provide a publicly available swap method.
-Whenever appropriate for ensuring efficiency, the generic std::swap
-algorithm should be specialized to use the swap method.
+Provide a public member `swap` where appropriate, together with a non-member
+`swap` in the type's own namespace that delegates to it. Generic C++ code can
+write `using std::swap; swap(a, b);` so argument-dependent lookup selects the
+appropriate overload. Match the operation's documented exception guarantee.
 
 ### Limiting the visibility of variables, functions, macros and so forth
 
@@ -632,135 +649,106 @@ mostlyclean-local, clean-local and distclean-local.
   directive for the Parma\_Polyhedra\_Library::IO\_Operators namespace
   should be added to the test file.
 
-- Refer to the existing tests for examples. Many tests are written along
-  the following schema:
-  - create a PPL object and perform some computations with it;
-  - create a second object in a different (maybe simpler) way, having
-       as value the expected result of the computations done in point a);
-  - check for equivalence of the two objects.
+- Use independently established expected results: exact rational calculations,
+  explicit points and generators, residue classes or an independent
+  implementation can provide suitable oracles. Check the mathematical result,
+  rather than only whether an operation completes. Retain regression inputs
+  and explain the origin of repaired problems. See
+  [tests/README.md](tests/README.md) for test construction and execution.
 
-- Ideally the tests should exercise every line of code in the library.
-  To help ensure that, the test-coverage facilities provided by GCC
-  are very useful.  They are described in Chapter 9 of the GCC manual
-  ("`gcov`---a Test Coverage Program").  For a simpler user interaction
-  with gcov, also including the generation of nicer HTML output, the
-  adoption of `lcov` is recommended (LCOV, the Linux Test Project GCOV
-  extension, http://ltp.sourceforge.net/coverage/lcov.php).
-  Here we summarize the steps needed to produce coverage information
-  using `lcov` (see below for a few hints on the direct use of `gcov`).
-  The build tree under test must be configured with the
-  `--enable-coverage` and `--disable-optimization` options (and possibly
-  also with --enable-profiling). Furthermore, according to this thread
-      http://gcc.gnu.org/bugzilla/show_bug.cgi?id=12076
-  GCC performs NRV (Named Return Value) transformations even when
-  optimizations are turned off; hence, to avoid spurious zero counts
-  in return statements, the compilation flag `-fno-elide-constructors`
-  is recommended. For example:
+- Exercise boundary values, ownership and lifetime contracts, failure paths,
+  interruption and recovery as well as ordinary numerical cases. Check the
+  missing branches and MC/DC independence pairs before adding examples that
+  repeat already-covered behavior.
 
-  ```
-  $ configure --enable-coverage --enable-profiling \
-      --disable-optimization --with-cxxflags='-fno-elide-constructors' \
-      --enable-assertions --enable-more-assertions
-  ```
+### LLVM Statement, Branch and MC/DC Coverage
 
-  Running the tests (with `make check`) produces many .gcno and .gcda
-  files in src/.libs and in the test directories.  These are data
-  files for the `gcov` program. All the coverage data produced can be
-  automatically collected by `lcov` using the following command:
+Use the source-based coverage workflow in
+[README.configure.md, Measuring MC/DC and Branch Coverage](README.configure.md#11-measuring-mcdc-and-branch-coverage).
+It selects compatible compilers and reporting tools, runs the configured
+suite and produces annotated and machine-readable reports. Keep the source
+revision, build configuration and aggregation scope with every result.
+Coverage of executed tests complements independent result checks and review
+of the operation's contracts.
 
-  ```
-  $ lcov --directory . --capture --output-file ppl-lcov.info
-  ```
+### GCC Coverage
 
-  To generate HTML pages with the graphical view of the captured data,
-  use the `genhtml` command:
+GCC's `gcov` instrumentation and `lcov` provide an alternative workflow.
+Use a separate build directory, select GCC C and C++ compilers, and configure,
+for example, with:
 
-  ```
-  $ genhtml ppl-lcov.info --output-directory ppl-lcov-html
-  ```
+```sh
+CC=/path/to/gcc CXX=/path/to/g++ \
+  /path/to/ppl/configure --enable-coverage --disable-optimization \
+    --enable-check=thorough --enable-assertions --enable-more-assertions
+```
 
-  Coverage info can now be seen by pointing your favorite browser to
-  file ppl-lcov-html/index.html. The annotated sources will look like
-  the following (plus color information), where the value on the left
-  hand side of the colon is the number of executions of the corresponding
-  line of code (see also below on the use of coverage counters):
+Add the usual dependency and interface options for the configuration being
+assessed. This is a different configuration from LLVM MC/DC coverage; the two
+instrumentation options cannot be combined. Use a `gcov` version matching the
+selected GCC, and select it with `lcov`'s `--gcov-tool` option when needed.
 
-   1636 :   PPL\_DIRTY\_TEMP(N, sum);
-   9828 :   for (dimension\_type k = num\_dimensions + 1; k-- \> 0; ) {
-   6556 :     const DB\_Row\<N\>& x\_dbm\_k = x.dbm[k];
-  39648 :     for (dimension\_type i = num\_dimensions + 1; i-- \> 0; ) {
-  26536 :       DB\_Row\<N\>& x\_dbm\_i = x.dbm[i];
-  26536 :       const N& x\_dbm\_i\_k = x\_dbm\_i[k];
-  26536 :       if (!is\_plus\_infinity(x\_dbm\_i\_k))
-  55128 :         for (dimension\_type j = num\_dimensions + 1; j-- \> 0; ) {
-  36904 :           const N& x\_dbm\_k\_j = x\_dbm\_k[j];
-  36904 :           if (!is\_plus\_infinity(x\_dbm\_k\_j)) {
-        :             // Rounding upward for correctness.
-  12136 :             add\_assign\_r(sum, x\_dbm\_i\_k, x\_dbm\_k\_j, ROUND\_UP);
-  12136 :             min\_assign(x\_dbm\_i[j], sum);
-        :           }
-        :         }
-        :     }
-        :   }
+Build and run the configured test suite with `make` and `make check`. From the
+top-level build directory, collect the generated `.gcno` and `.gcda` data and
+produce HTML reports:
 
-  Note that the collection of coverage information is incremental:
-  running again any tests will add to coverage counters (in order
-  to see the changes, coverage data has to be re-captured using the
-  `lcov` command and HTML pages re-generated using the `genhtml` command).
-  Coverage counters can be reset to zero by issuing the command:
+```sh
+lcov --directory . --capture --output-file ppl-lcov.info
+genhtml ppl-lcov.info --output-directory ppl-lcov-html
+```
 
-  ```
-  $ lcov --directory . --zerocounters
-  ```
+Open `ppl-lcov-html/index.html` to inspect the annotated sources. Retain the
+source revision, compiler and reporting-tool versions, build configuration,
+selected test suite and raw coverage data with the report. Repeated test runs
+add to the counters; capture the data and regenerate the report after running
+more tests. For a fresh measurement in the same instrumented build, reset the
+counters before running the tests:
 
-  As said above, `lcov` is just a wrapper on top of `gcov`. The direct
-  use of `gcov` produces plain-text based coverage information.
-  For example:
+```sh
+lcov --directory . --zerocounters
+```
 
-  ```
-  $ cd src
-  $ gcov -o .libs Grid_public.cc
-  ```
+The matching `gcov` can also read the coverage-note files directly to produce
+plain-text `.gcov` reports. Their paths and names depend on the compiler and
+build layout. Include branch probabilities with:
 
-  will produce a file called Grid\_public.cc.gcov containing the
-  coverage information for Grid\_public.cc.  In a similar way
+```sh
+gcov --branch-probabilities /path/to/object.gcno
+```
 
-  ```
-  $ cd tests/Grid
-  $ gcov *.cc
-  ```
+The first fields in each annotated source line are its execution count and
+source line number. `#####` marks an executable line that was not
+executed; `-` marks a line without an execution count.
 
-  will produce a file call tests/Grid/ppl.hh.gcov containing coverage
-  information for the header files.
+For illustration, calling `is_nonnegative(0)` and `is_nonnegative(1)` gives this
+excerpt from a report produced with GCC 16, without optimization:
 
-  Below is a section from a .gcov file.  The first column is the
-  number of times the line was run, the second is the line number of the
-  line in the source file.  Line 1006 has been run 48245 times.  Lines
-  1007, 1002 and 1013 have yet to be run.  It would be very difficult
-  to run line 1007, since this requires a Linear\_System that does not
-  satisfy the invariants for its class and the PPL does everything it
-  can to make that impossible without fiddling with memory using raw
-  memory pointers.  Similarly for line 1013.  However, the fact that
-  line 1012 has never been run is suspicious and may indicate an area
-  that needs testing.
+```text
+        2:    1:bool is_nonnegative(int value) {
+        2:    2:  if (value < 0)
+branch  0 taken 0% (fallthrough)
+branch  1 taken 100%
+    #####:    3:    return false;
+        2:    4:  return true;
+        -:    5:}
+```
 
-       -: 1001:bool
-   48245: 1002:PPL::Generator\_System::OK() const {
-       -: 1003:  // A Generator\_System must be a valid Linear\_System; do not check for
-       -: 1004:  // strong normalization, since this will be done when
-       -: 1005:  // checking each individual generator.
-   48245: 1006:  if (!Linear\_System::OK(false))
-   #####: 1007:    return false;
-       -: 1008:
-       -: 1009:  // Checking each generator in the system.
-   48245: 1010:  const Generator\_System& x = \*this;
-   96490: 1011:  for (dimension\_type i = num\_rows(); i-- \> 0; )
-   #####: 1012:    if (!x[i].OK())
-   #####: 1013:      return false;
-       -: 1014:
-       -: 1015:  // All checks passed.
-   48245: 1016:  return true;
-       -: 1017:}
+Line 2 was executed twice, but its negative-input branch was never taken and
+line 3 was not executed. A negative argument and a check of the returned result
+would exercise that behavior. Inspect branch outcomes and MC/DC independence
+pairs as well as line counts when reviewing the corresponding reports; line
+execution alone does not establish those forms of coverage.
+
+For the PPL, investigate each cold counter against the measured configuration,
+callers, entry invariants and documented contract. Distinguish missing tests of
+reachable supported behavior from disabled configurations, helpers without
+callers and consistency-rejection diagnostics. A documented consistency checker
+can have direct unit tests of rejection while its components remain valid;
+this does not establish that ordinary domain operations can produce the
+rejected state. Keep these categories and their explanations alongside the raw
+counters. Do not manufacture invalid domains to execute numerical operations.
+See [tests/README.md](tests/README.md) and the coverage guidance in
+[README.configure.md](README.configure.md#11-measuring-mcdc-and-branch-coverage).
 
 ---
 
@@ -793,4 +781,4 @@ licenses along with the PPL, write to the Free Software Foundation,
 Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ .
+site: <https://support.bugseng.com/ppl/>.

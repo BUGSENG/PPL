@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-000991
 TITLE: Target-adapted floating expression evaluation
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: EXPRESSION_ANALYSIS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -91,7 +91,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000992
 TITLE: Floating constant linearization
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: EXPRESSION_ANALYSIS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -159,7 +159,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000993
 TITLE: Unary and unsupported operator dispatch
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: EXPRESSION_ANALYSIS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -231,7 +231,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000994
 TITLE: Rounding-aware addition linearization
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: EXPRESSION_ANALYSIS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -311,7 +311,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000995
 TITLE: Rounding-aware subtraction linearization
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: EXPRESSION_ANALYSIS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -389,7 +389,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000996
 TITLE: Interval-scalar multiplication linearization
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: EXPRESSION_ANALYSIS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -477,7 +477,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000997
 TITLE: Nonzero interval-divisor linearization
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: EXPRESSION_ANALYSIS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -561,7 +561,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000998
 TITLE: Floating and integer cast linearization
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: EXPRESSION_ANALYSIS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -667,7 +667,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000999
 TITLE: Reference association and symbolic-store lookup
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: EXPRESSION_ANALYSIS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -742,7 +742,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001658
 TITLE: Native value membership in modeled floating formats
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: EXPRESSION_ANALYSIS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -774,7 +774,8 @@ Header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library::Implementation``.
 RATIONALE: >>>
 Exact destination-value membership permits an enclosure endpoint to be a
 fixed point of rounding. Classification through exact native scaling avoids
-rounding through the very destination format being examined.
+rounding through the very destination format being examined. Equality with
+an integer-rounded value tests integrality in any rounding direction.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare classifications with independent integer/rational lattice tests
@@ -782,7 +783,10 @@ for every format. Include signed zero, both signs, subnormal and normal
 boundaries, exponent boundaries, exact and inexact significands, finite
 extremes, infinities and NaN. Exercise native precision both below and above
 the destination precision, including cases requiring no significand scaling.
-Check preservation of the active rounding direction.
+Check classification and direction preservation in all four IEEE rounding
+directions, including exact values and halfway/inexact significands. Exercise
+actual native significand precisions both up to 64 bits and above 64 bits;
+inspect the compiled precision selection and the retained wide-format path.
 <<<
 SOURCE: >>>
 ``src/linearize.hh``; ``tests/Concrete_Expression/castcontracts1.cc``.
@@ -804,7 +808,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001659
 TITLE: Constant affine enclosures closed under destination rounding
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: EXPRESSION_ANALYSIS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -843,6 +847,8 @@ one or both abstract bounds are infinite. A nonzero homogeneous coefficient
 prevents treating an affine form as a constant enclosure.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check exact and halfway singleton neighbors at each smaller destination
+precision, including x87 precision when the native boundary is binary128.
 Check scalar and zero-padded forms, nonzero homogeneous coefficients at
 several coordinates, empty intervals, finite open endpoints, closed bounded
 intervals, both half-lines and universe. Distinguish inexact lower and upper

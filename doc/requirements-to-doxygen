@@ -19,21 +19,22 @@ use strict;
 use warnings;
 use open ':std', ':encoding(UTF-8)';
 
-# Index specification identities and titles from the authoritative StrictDoc
-# sources. Full statements remain in the requirements documentation.
+# Index requirement and specification identities and titles from the
+# authoritative StrictDoc sources. Full statements remain in that documentation.
 my %titles;
 for my $path (@ARGV) {
     open my $file, '<', $path or die "$path: $!\n";
     local $/;
     my $text = <$file>;
     $text =~ s/\r\n/\n/g;
-    while ($text =~ /^\[SW_SPEC\]\s*\n(.*?)(?=^\[SW_SPEC\]|\z)/msg) {
-        my $record = $1;
-        my ($uid) = $record =~ /^UID:[ \t]*(PPL-SPEC-\d+)[ \t]*$/m;
+    while ($text =~ /^\[(HLR|LLR|SW_SPEC)\]\s*\n(.*?)(?=^\[(?:HLR|LLR|SW_SPEC)\]|\z)/msg) {
+        my ($kind, $record) = ($1, $2);
+        my $prefix = $kind eq 'SW_SPEC' ? 'SPEC' : $kind;
+        my ($uid) = $record =~ /^UID:[ \t]*(PPL-\Q$prefix\E-\d+)[ \t]*$/m;
         my ($title) = $record =~ /^TITLE:[ \t]*(\S[^\n]*)$/m;
         defined($uid) && defined($title)
-            or die "$path: specification requires a UID and title\n";
-        !exists($titles{$uid}) or die "$path: duplicate specification $uid\n";
+            or die "$path: requirement requires a matching UID and title\n";
+        !exists($titles{$uid}) or die "$path: duplicate requirement $uid\n";
         $title =~ s/\s+$//;
         $title =~ s/&/&amp;/g;
         $title =~ s/</&lt;/g;
@@ -44,8 +45,8 @@ for my $path (@ARGV) {
         $titles{$uid} = $title;
     }
 }
-keys(%titles) or die "no specifications found\n";
-print "// Generated from StrictDoc specification identities and titles.\n";
+keys(%titles) or die "no requirements or specifications found\n";
+print "// Generated from StrictDoc requirement and specification identities and titles.\n";
 for my $uid (sort keys %titles) {
     print "/*! \\requirement $uid $titles{$uid}\n*/\n";
 }

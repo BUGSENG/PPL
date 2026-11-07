@@ -1,0 +1,39 @@
+#!/bin/sh
+# Preserve explicit capability gaps without changing test assertions.
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# Distributed under the GNU Affero General Public License, version 3 only.
+if test "$#" -lt 4 || test "$3" != --; then
+  echo "ppl_test_capabilities: expected unwind allocation -- program [args]" >&2
+  exit 99
+fi
+unwind=$1
+allocation=$2
+shift 3
+program=$1
+shift
+case $unwind in
+  yes|not-needed) ;;
+  no|unknown)
+    case ${program##*/} in
+      bdshapeaffineallocationsspec1|bdshapeevolutionfailure1|\
+      octagonalshapeevolutionfailure1|polyhedronconstraintconversionfailure1|\
+      affinecontractmatrix1|checkedscalarsspec1|checkedarithmeticoperatorsspec1|\
+      saturationgroupsfailure1)
+        echo "SKIP: C++ exception vector-register check: $unwind (see README.configure.md)"
+        exit 77 ;;
+    esac ;;
+  *) echo "Invalid C++ unwind capability: $unwind" >&2; exit 99 ;;
+esac
+case $allocation in
+  yes|not-needed) ;;
+  no|unknown)
+    case ${program##*/} in
+      variablesset1|boxqueriesspec1|boxrefinementspec1|bdshapetextspec1|\
+      gridpersistencespec1|cotreespec1|cotreemutationspec1|\
+      integralstrict1|bulkconstraints1|compatibilityworkspace1|ownedconstraints1|cerrorsspec1|check_output_cache)
+        echo "SKIP: shared C++ allocation-interception check: $allocation (see README.configure.md)"
+        exit 77 ;;
+    esac ;;
+  *) echo "Invalid shared-allocation capability: $allocation" >&2; exit 99 ;;
+esac
+exec "$program" "$@"

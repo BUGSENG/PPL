@@ -81,9 +81,15 @@ closed_context_search_has_no_false_nonempty_complement() {
       !enlarged_empty.get_interval(C).is_universe()) {
     return false;
   }
-  NNC_Polyhedron meet(enlarged_empty);
-  meet.intersection_assign(NNC_Polyhedron(later_separator));
-  return meet.is_empty();
+  // Only B can separate these boxes: A and C are unrestricted in the
+  // result, and every context interval is nonempty. Check strict separation
+  // from the literal closed interval [0,1]. Converting native extrema or
+  // subnormal cutoffs to bounded polyhedral coefficients can overflow.
+  const Closed_Interval& separator = enlarged_empty.get_interval(B);
+  return (!separator.upper_is_boundary_infinity() &&
+          separator.upper() < Native(0)) ||
+         (!separator.lower_is_boundary_infinity() &&
+          separator.lower() > Native(1));
 }
 
 #endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE

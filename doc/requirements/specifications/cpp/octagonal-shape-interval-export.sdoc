@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001240
 TITLE: Export of octagonal unary constraints through a destination protocol
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

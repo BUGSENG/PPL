@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 using namespace Parma_Polyhedra_Library;
 #include "gridrelationoracle.hh"
 #include <cstdio>
+#include <exception>
 #include <iostream>
 #include <vector>
 
@@ -37,6 +38,11 @@ namespace R = Grid_Relation_Oracle;
 bool
 alternating_cache_strategies_converge() {
   const Variable x(0), y(1);
+  // Scale every iterate by diag(1/8, 1/3) in checked-int8. The seven
+  // horizontal periods are then 8, 4, 2, 1, 1/2, 1/4, 1/8: all six
+  // strict ascents remain, with room for pivot comparison products.
+  const int horizontal_divisor = R::small_coefficients ? 8 : 1;
+  const int vertical_period = R::small_coefficients ? 1 : 3;
   for (unsigned history = 0; history < 3; ++history) {
     for (unsigned delay : {0, 1}) {
       Grid state(2, EMPTY);
@@ -44,8 +50,9 @@ alternating_cache_strategies_converge() {
       for (unsigned step = 0; step < 10; ++step) {
         Grid_Generator_System rows;
         rows.insert(grid_point(0 * x + 0 * y));
-        rows.insert(parameter((1U << (step < 6 ? 6 - step : 0)) * x));
-        rows.insert(parameter(3 * y));
+        rows.insert(parameter((1U << (step < 6 ? 6 - step : 0)) * x,
+                              horizontal_divisor));
+        rows.insert(parameter(vertical_period * y));
         Grid current(state);
         current.upper_bound_assign(Grid(rows));
         Grid previous(state);
@@ -80,7 +87,7 @@ alternating_cache_strategies_converge() {
  * @verifies PPL-SPEC-001311
  */
 int
-main() {
+main() try {
   if (!alternating_cache_strategies_converge()) {
     return 4;
   }
@@ -93,8 +100,12 @@ main() {
   unsigned checks = 0, mismatches = 0, certificate_checks = 0;
   const Variable x(0), y(1);
   std::vector<Grid_Generator_System> systems;
-  for (int a : {1, 2, 3, 4}) {
-    for (int c : {1, 2, 3, 4}) {
+  // This matrix also exercises the widening's coefficient/modulus
+  // cross-products. Keep them representable in the checked-int8 profile;
+  // half-integer phases and nonzero shears remain in both profiles.
+  const int max_period = R::small_coefficients ? 2 : 4;
+  for (int a = 1; a <= max_period; ++a) {
+    for (int c = 1; c <= max_period; ++c) {
       for (int b = 0; b < a; ++b) {
         for (int phase : {0, 1}) {
           Grid_Generator_System rows;
@@ -162,4 +173,8 @@ main() {
   std::printf("empty_limit_checks %u mismatches %u certificate_checks %u\n",
               checks, mismatches, certificate_checks);
   return mismatches ? 1 : 0;
+}
+catch (const std::exception& e) {
+  std::fprintf(stderr, "EXCEPTION %s\n", e.what());
+  return 5;
 }

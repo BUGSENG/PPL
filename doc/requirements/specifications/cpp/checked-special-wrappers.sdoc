@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-000848
 TITLE: Checked special-marker construction and policy assignment
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

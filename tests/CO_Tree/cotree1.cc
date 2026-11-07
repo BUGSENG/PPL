@@ -2995,7 +2995,7 @@ dictionary_external_coefficient_lifetimes() {
           expected[2*i + 1] = value;
         }
         const dimension_type key = 0;
-        const Coefficient value = Coefficient(count) + 101;
+        const Coefficient value = Coefficient(count) + 61;
         auto insert_and_replace = [&](Coefficient& donor) {
           donor = value;
           for (unsigned replacement = 0; replacement != 2; ++replacement) {

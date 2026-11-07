@@ -1,0 +1,88 @@
+[DOCUMENT]
+TITLE: C++ HH95 closed-polyhedron edge extrapolation
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001667
+TITLE: HH95 closed-polyhedron edge extrapolation
+STATUS: APPROVED
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For nonempty entry operands :math:`P,Q\subseteq\mathbb R^n`, let
+:math:`H=\operatorname{clconv}(P\cup Q)` and let :math:`L` be its lineality
+space. In the pointed quotient :math:`H/L`, classify a vertex as old exactly
+when it belongs to :math:`(P+L)/L`; classify the remaining vertices as new.
+``HH95_extrapolation_assign(y)`` shall produce
+:math:`H+\operatorname{cone}\{v-u\mid u\text{ old},v\text{ new},
+[u,v]\text{ an edge of }H/L\}`, using any lifted representatives. It shall
+preserve ambient dimension and closed topology and contain both operands.
+
+Empty in either operand shall be neutral. Self-aliasing shall preserve the
+entry set. A distinct operand shall preserve its represented value.
+Incompatible dimensions shall throw ``std::invalid_argument`` before receiver
+value updates, including for empty operands. The set shall be independent of
+redundant input descriptors and initially materialized representations.
+No stabilization or universal precision ordering relative to HPW01 shall be
+required.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions of [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Logically const queries may normalize caches while preserving
+the represented set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+No general rollback after an arithmetic or resource exception is required
+beyond that common contract.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``; member of ``C_Polyhedron``.
+
+.. code-block:: cpp
+
+   void HH95_extrapolation_assign(const C_Polyhedron& y);
+<<<
+RATIONALE: >>>
+For minimized quotient generators, two finite vertices form an edge exactly
+when their common saturated facets contain no third nonline generator.
+This minimal-face test handles nonsimple vertices; simply counting incident
+facets would not suffice. Ignoring hull lines in the test implements the
+pointed quotient. Adding those same lines to the old operand establishes its
+quotient membership test. Changing representatives alters a difference only
+by an element of :math:`L`, already present in the result. For rational points,
+GCD-scaled numerator differences give the same ray without multiplying
+inhomogeneous divisors. The construction contains :math:`H` by adding rays.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare saturation adjacency with public-API minimal-face intersection and affine-dimension tests. Include nonsimple square pyramids, edges and diagonals, unbounded minimal faces, multiple lineality directions, rational vertex pairs, literal lower-dimensional lifts, pending/cache/reload histories, redundant descriptions, self/empty/zero-dimensional values and dimension rejection. Check H79 precision gains and explicit ascending nonstabilizing sequences without asserting a universal HPW01 ordering.
+<<<
+BIBLIOGRAPHY: >>>
+HenzingerH95 | Extrapolation construction (extreme points, rays and adjacent old/new vertices).
+<<<
+SOURCE: >>>
+``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron.cc``;
+``tests/Polyhedron/hh95extrapolation1.cc``; ``doc/definitions.dox``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000450
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

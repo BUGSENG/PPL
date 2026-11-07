@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001483
 TITLE: Parametric integer problem meaning
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: PIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -63,7 +63,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001484
 TITLE: Parametric integer construction and dimensions
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: PIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -98,9 +98,14 @@ Parameter selection and implicit nonnegativity must be fixed before interpreting
 <<<
 VERIFICATION_CRITERIA: >>>
 Check empty/no-parameter/all-parameter problems, source independence, strict constraints, incompatible inputs, extent limits and construction failures.
+Exercise true single-pass ranges without preliminary traversal, sized ranges
+whose declared count exceeds pending-vector capacity, and invalid rows after
+a valid prefix. Verify one row evaluation per copy and prompt failure without
+accessing the remainder of an invalid range.
 <<<
 SOURCE: >>>
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/exceptions1.cc``; ``tests/PIP_Problem/pipproblem1.cc``.
+``tests/PIP_Problem/bulkconstraints1.cc``; ``tests/PIP_Problem/bulkparser1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -119,7 +124,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001485
 TITLE: Parametric integer copying, exchange and reset
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: PIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

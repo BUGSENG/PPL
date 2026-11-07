@@ -177,28 +177,28 @@ $(ciao_generated_module_files)
 # Preserve their build order so importing the installed module does not
 # attempt to regenerate files in a possibly read-only installation.
 install-data-hook:
-	@for file in $(nodist_ciaodata_DATA); do \
+	$(AM_V_at)for file in $(nodist_ciaodata_DATA); do \
 	  touch -r "$$file" "$(DESTDIR)$(ciaodatadir)/$$file" || exit 1; \
 	done
 
 $(ciao_generated_module_files): ppl_ciao.po
-	test -f $@
+	$(AM_V_at)test -f $@
 
 ppl_ciao.pl: $(interface_generator_dependencies) Makefile
-	$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
            -Dm4_ciao_library_dir='$(pkglibdir)' \
            -Dm4_ciao_needs_rpath='@CIAO_NEEDS_RPATH@' \
            $(srcdir)/ppl_interface_generator_ciao_pl.m4 > $@
 
 ciao_prolog_generated_test.pl: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
            $(srcdir)/ppl_interface_generator_ciao_prolog_generated_test_pl.m4 > $@
 
 ppl_ciao.po: libppl_ciao.la ppl_ciao.pl Makefile
-	rm -f ppl_ciao.po ppl_ciao.itf ppl_ciao_$(CIAO_PLATFORM)$(CIAO_SO_EXT)
-	"$(CIAOC)" -c ppl_ciao.pl
-	test -f ppl_ciao.po
-	test -f ppl_ciao_$(CIAO_PLATFORM)$(CIAO_SO_EXT)
+	$(AM_V_GEN)rm -f ppl_ciao.po ppl_ciao.itf ppl_ciao_$(CIAO_PLATFORM)$(CIAO_SO_EXT)
+	$(AM_V_at)"$(CIAOC)" -c ppl_ciao.pl
+	$(AM_V_at)test -f ppl_ciao.po
+	$(AM_V_at)test -f ppl_ciao_$(CIAO_PLATFORM)$(CIAO_SO_EXT)
 
 # Build native test executables (-S) so that their startup does not invoke
 # /bin/sh, which removes DYLD_LIBRARY_PATH on macOS.
@@ -215,47 +215,47 @@ include $(top_srcdir)/interfaces/Prolog/tests/legacy_test_driver.am
 include $(top_srcdir)/interfaces/Prolog/tests/generated_test_driver.am
 
 ciao_pl_check: libppl_ciao.la ppl_ciao.po $(LEGACY_TEST_DRIVER) ../tests/pl_check_selected.pl
-	cp -f ../tests/pl_check_selected.pl pl_check.pl
-	rm -f $@
-	"$(CIAOC)" -S -o $@ $(LEGACY_TEST_DRIVER)
-	test -f $@
-	rm -f pl_check.pl
+	$(AM_V_at)cp -f ../tests/pl_check_selected.pl pl_check.pl
+	$(AM_V_at)rm -f $@
+	$(AM_V_at)"$(CIAOC)" -S -o $@ $(LEGACY_TEST_DRIVER)
+	$(AM_V_at)test -f $@
+	$(AM_V_at)rm -f pl_check.pl
 
 ciao_clpq: libppl_ciao.la ppl_ciao.po ciao_clpq.pl ../tests/clpq.pl | ciao_pl_check
-	if [ $(abs_srcdir) != `pwd` ]; then \
+	$(AM_V_GEN)if [ $(abs_srcdir) != `pwd` ]; then \
 	  cp -f $(srcdir)/ciao_clpq.pl .; \
 	fi
-	cp -f $(srcdir)/../tests/clpq.pl .
-	rm -f $@
-	"$(CIAOC)" -S -o $@ ciao_clpq.pl
-	test -f $@
-	if [ $(abs_srcdir) != `pwd` ]; then \
+	$(AM_V_at)cp -f $(srcdir)/../tests/clpq.pl .
+	$(AM_V_at)rm -f $@
+	$(AM_V_at)"$(CIAOC)" -S -o $@ ciao_clpq.pl
+	$(AM_V_at)test -f $@
+	$(AM_V_at)if [ $(abs_srcdir) != `pwd` ]; then \
 	  rm -f ciao_clpq.pl; \
 	fi
-	rm -f clpq.pl
+	$(AM_V_at)rm -f clpq.pl
 
 ciao_clpq2: libppl_ciao.la ppl_ciao.po ciao_clpq2.pl ../tests/clpq2.pl | ciao_pl_check
-	if [ $(abs_srcdir) != `pwd` ]; then \
+	$(AM_V_GEN)if [ $(abs_srcdir) != `pwd` ]; then \
 	  cp -f $(srcdir)/ciao_clpq2.pl .; \
 	fi
-	cp -f $(srcdir)/../tests/clpq2.pl .
-	rm -f $@
-	"$(CIAOC)" -S -o $@ ciao_clpq2.pl
-	test -f $@
-	if [ $(abs_srcdir) != `pwd` ]; then \
+	$(AM_V_at)cp -f $(srcdir)/../tests/clpq2.pl .
+	$(AM_V_at)rm -f $@
+	$(AM_V_at)"$(CIAOC)" -S -o $@ ciao_clpq2.pl
+	$(AM_V_at)test -f $@
+	$(AM_V_at)if [ $(abs_srcdir) != `pwd` ]; then \
 	  rm -f ciao_clpq2.pl; \
 	fi
-	rm -f clpq2.pl
+	$(AM_V_at)rm -f clpq2.pl
 
 
 ciao_prolog_generated_test: libppl_ciao.la ppl_ciao.po ciao_prolog_generated_test.pl ../tests/ppl_prolog_generated_test_main.pl | ciao_pl_check
-	cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
-	cp -f ../tests/ppl_prolog_generated_test_main.pl .
-	rm -f $@
-	"$(CIAOC)" -S -o $@ ciao_prolog_generated_test.pl
-	test -f $@
-	rm -f ppl_prolog_generated_test_common.pl
-	rm -f ppl_prolog_generated_test_main.pl
+	$(AM_V_GEN)cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
+	$(AM_V_at)cp -f ../tests/ppl_prolog_generated_test_main.pl .
+	$(AM_V_at)rm -f $@
+	$(AM_V_at)"$(CIAOC)" -S -o $@ ciao_prolog_generated_test.pl
+	$(AM_V_at)test -f $@
+	$(AM_V_at)rm -f ppl_prolog_generated_test_common.pl
+	$(AM_V_at)rm -f ppl_prolog_generated_test_main.pl
 
 CLPQ_TESTS_NONSTRICT = \
 ack.clpq \
@@ -290,41 +290,41 @@ endif !ASSERTIONS_ENABLED
 check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test
 
 pl_check_test: ciao_pl_check$(EXEEXT) libppl_ciao.la $(LEGACY_EXPECTED_PCHK)
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_ciao.la \
 		./ciao_pl_check \
 			 >obtained_pchk
-	diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
+	$(AM_V_at)diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
 
 $(CLPQ_TESTS):
-	cp -f $(srcdir)/../tests/$@ .
+	$(AM_V_GEN)cp -f $(srcdir)/../tests/$@ .
 
 clpq_test: ciao_clpq$(EXEEXT) libppl_ciao.la ../tests/script_clpq $(EXPECTED_CLPQ) $(CLPQ_TESTS)
-	GLOBALSTKSIZE=1000000 \
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)GLOBALSTKSIZE=1000000 \
+	$(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_ciao.la \
 		./ciao_clpq \
 			<$(srcdir)/../tests/script_clpq >obtained_clpq
-	diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
+	$(AM_V_at)diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
 
 clpq2_test: ciao_clpq2$(EXEEXT) libppl_ciao.la ../tests/script_clpq2 $(EXPECTED_CLPQ2) $(CLPQ_TESTS)
-	GLOBALSTKSIZE=100000 \
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)GLOBALSTKSIZE=100000 \
+	$(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_ciao.la \
 		./ciao_clpq2 \
 			<$(srcdir)/../tests/script_clpq2 >obtained_clpq2
-	diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
+	$(AM_V_at)diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
 
 ppl_prolog_generated_test: ciao_prolog_generated_test$(EXEEXT) libppl_ciao.la ../tests/expected_pgt
-	$(LIBTOOL) --mode=execute \
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_ciao.la \
 		./ciao_prolog_generated_test \
 			 >obtained_pgt
-	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
+	$(AM_V_at)diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
 
 endif ENABLE_SHARED
 
@@ -340,7 +340,7 @@ obtained_clpq obtained_clpq2 obtained_pchk obtained_pgt \
 $(CLPQ_TESTS)
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 # A selection of these files, which depends on the configure options,
 # is built by the `ppl_prolog_domains.cc.stamp' in parent's directory

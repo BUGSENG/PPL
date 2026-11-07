@@ -24,10 +24,12 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "Bit_Matrix_defs.hh"
 #include "Polyhedron_defs.hh"
+#include <algorithm>
 #include <cstddef>
 #include <limits>
 #include <optional>
 #include <type_traits>
+#include <vector>
 
 namespace Parma_Polyhedra_Library {
 
@@ -157,6 +159,16 @@ Polyhedron::simplify(Linear_System1& sys, Bit_Matrix& sat) {
     simplify_num_saturators_size = new_size;
   }
   dimension_type* const num_saturators = simplify_num_saturators_p;
+
+  // Secure every new workspace allocation before equality discovery or
+  // row removal. With at most one entry inequality no independence relation
+  // can be tested, and promotions/pruning can only decrease that number.
+  std::vector<dimension_type> independence_order;
+  std::vector<unsigned char> independence_redundant;
+  if (num_rows - num_lines_or_equalities >= 2) {
+    independence_order.resize(num_rows);
+    independence_redundant.resize(num_rows, 0);
+  }
 
   bool sys_sorted = sys.is_sorted();
 
@@ -306,71 +318,90 @@ Polyhedron::simplify(Linear_System1& sys, Bit_Matrix& sat) {
     }
   }
 
-  // Now we check the independence rule.
-  for (dimension_type i = num_lines_or_equalities; i < num_rows; ) {
-    bool redundant = false;
-    // NOTE: in the inner loop, index `j' runs through _all_ the
-    // inequalities and we do not test if `sat[i]' is strictly
-    // contained into `sat[j]'.  Experimentation has shown that this
-    // is faster than having `j' only run through the indexes greater
-    // than `i' and also doing the test `strict_subset(sat[i],
-    // sat[k])'.
-    for (dimension_type j = num_lines_or_equalities; j < num_rows; ) {
-      if (i == j) {
-        // We want to compare different rows of `sys'.
-        ++j;
+  // Non-saturation bits encode the independence relation.  If B_j is a
+  // proper subset of B_i, then j has strictly more saturators than i.
+  // Equal-cardinality rows can only cover one another when they are equal.
+  // Plan on immutable owner indices, deduplicating each cardinality group
+  // once and looking for strict witnesses only in earlier retained groups.
+  if (num_rows - num_lines_or_equalities >= 2) {
+    const dimension_type planning_num_rows = num_rows;
+    const dimension_type num_inequalities
+      = planning_num_rows - num_lines_or_equalities;
+    for (dimension_type k = 0; k != num_inequalities; ++k) {
+      independence_order[k] = num_lines_or_equalities + k;
+    }
+
+    constexpr unsigned int comparisons_per_abandon_check = 1024;
+    unsigned int comparisons_until_check = comparisons_per_abandon_check;
+    const auto check_abandon = [&comparisons_until_check]() {
+      if (--comparisons_until_check == 0) {
+        comparisons_until_check = comparisons_per_abandon_check;
+        maybe_abandon();
       }
-      else {
-        // Let us recall that each generator lies on a facet of the
-        // polyhedron (see the Introduction).
-        // Given two constraints `c_1' and `c_2', if there are `m'
-        // generators lying on the hyper-plane corresponding to `c_1',
-        // the same `m' generators lie on the hyper-plane
-        // corresponding to `c_2', too, and there is another one lying
-        // on the latter but not on the former, then `c_2' is more
-        // restrictive than `c_1', i.e., `c_1' is redundant.
-        bool strict_subset{};
-        if (subset_or_equal(sat[j], sat[i], strict_subset)) {
-          if (strict_subset) {
-            // All the saturators of the inequality `sys[i]' are
-            // saturators of the inequality `sys[j]' too,
-            // and there exists at least one saturator of `sys[j]'
-            // which is not a saturator of `sys[i]'.
-            // It follows that inequality `sys[i]' is redundant.
+    };
+    maybe_abandon();
+    std::sort(independence_order.begin(),
+              independence_order.begin() + num_inequalities,
+              [&sat, num_saturators, &check_abandon]
+              (dimension_type i, dimension_type j) {
+                check_abandon();
+                if (num_saturators[i] != num_saturators[j]) {
+                  return num_saturators[i] > num_saturators[j];
+                }
+                const int relation = compare(sat[i], sat[j]);
+                return relation < 0 || (relation == 0 && i < j);
+              });
+
+    // Compact retained representatives into the already consumed prefix of
+    // the same index vector: writes never reach an unread sorted index.
+    dimension_type retained_end = 0;
+    dimension_type next = 0;
+    while (next != num_inequalities) {
+      const dimension_type group_count
+        = num_saturators[independence_order[next]];
+      const dimension_type higher_end = retained_end;
+      dimension_type previous = planning_num_rows;
+      do {
+        const dimension_type i = independence_order[next++];
+        check_abandon();
+        if (previous != planning_num_rows && sat[previous] == sat[i]) {
+          independence_redundant[i] = 1;
+          continue;
+        }
+        previous = i;
+        bool redundant = false;
+        for (dimension_type k = 0; k != higher_end; ++k) {
+          check_abandon();
+          if (subset_or_equal(sat[independence_order[k]], sat[i])) {
             redundant = true;
             break;
           }
-          else {
-            // We have `sat[j] == sat[i]'.  Hence inequalities
-            // `sys[i]' and `sys[j]' are saturated by the same set of
-            // generators. Then we can remove either one of the two
-            // inequalities: we remove `sys[j]'.
-            --num_rows;
-            sys.remove_row(j);
-            PPL_ASSERT(sys.num_rows() == num_rows);
-            swap(sat[j], sat[num_rows]);
-            swap(num_saturators[j], num_saturators[num_rows]);
-          }
+        }
+        if (redundant) {
+          independence_redundant[i] = 1;
         }
         else {
-          // If we reach this point then we know that `sat[i]' does
-          // not contain (and is different from) `sat[j]', so that
-          // `sys[i]' is not made redundant by inequality `sys[j]'.
-          ++j;
+          independence_order[retained_end++] = i;
         }
+      } while (next != num_inequalities
+               && num_saturators[independence_order[next]] == group_count);
+    }
+
+    // No indexed key is consulted after this final cancellation point.
+    // Delete original positions from high to low: swap-last removal cannot
+    // move a row into a smaller position whose mark is still to be visited.
+    // Each source removal, saturation swap and count swap stays coupled;
+    // there is no allocation or cancellation point between these operations.
+    maybe_abandon();
+    for (dimension_type i = planning_num_rows;
+         i > num_lines_or_equalities; ) {
+      --i;
+      if (independence_redundant[i] != 0) {
+        --num_rows;
+        sys.remove_row(i);
+        swap(sat[i], sat[num_rows]);
+        swap(num_saturators[i], num_saturators[num_rows]);
       }
-    }
-    if (redundant) {
-      // The inequality `sys[i]' is redundant.
-      --num_rows;
-      sys.remove_row(i);
-      PPL_ASSERT(sys.num_rows() == num_rows);
-      swap(sat[i], sat[num_rows]);
-      swap(num_saturators[i], num_saturators[num_rows]);
-    }
-    else {
-      // The inequality `sys[i]' is not redundant.
-      ++i;
     }
   }
 

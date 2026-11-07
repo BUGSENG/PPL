@@ -687,6 +687,21 @@ public:
   */
   bool contains_integer_point() const;
 
+  /*! Tests existence of a point integral on exactly the selected coordinates.
+      Other coordinates remain real; excluded NNC boundaries are respected.
+      An empty selection asks for nonemptiness; selecting every coordinate
+      has the existing all-coordinate integer-point meaning. Constraint
+      extraction may normalize the receiver's caches.
+
+      \exception std::invalid_argument
+      A selected coordinate is outside the ambient dimension.
+      \exception std::length_error
+      A required mixed-feasibility slack coordinate exceeds its MIP limit.
+      @satisfies PPL-SPEC-001670
+  */
+  bool contains_integer_point(const Variables_Set& integer_dimensions) const;
+
+
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p var is constrained in
     \p *this.
@@ -1267,6 +1282,33 @@ public:
   //! @satisfies PPL-SPEC-001342
   void upper_bound_assign(const Polyhedron& y);
 
+  /*! \brief Retains the entry inequalities satisfied by both operands.
+
+    Candidate rows come from the entry constraint descriptions, without
+    forced minimization; equalities contribute both inequalities. Precision
+    may depend on redundant rows and the materialized descriptions. Empty is
+    neutral. A distinct source preserves its represented value.
+
+    \exception std::invalid_argument
+    The operands are dimension-incompatible or topology-incompatible.
+    @satisfies PPL-SPEC-001672
+  */
+  void envelope_assign(const Polyhedron& y);
+
+  /*! \brief Computes tight enclosing bounds in the entry constraint directions.
+
+    Equalities contribute both directions. Unbounded directions are omitted;
+    NNC bounds are strict exactly when the union infimum is unattained.
+    Candidate descriptions are not forcibly minimized. Empty is neutral.
+
+    \exception std::invalid_argument
+    The operands are dimension-incompatible or topology-incompatible.
+    @satisfies PPL-SPEC-001677
+  */
+  void weak_join_assign(const Polyhedron& y);
+
+
+
   /*! \brief
     Assigns to \p *this
     the \ref Convex_Polyhedral_Difference "poly-difference"
@@ -1729,6 +1771,39 @@ public:
     @satisfies PPL-SPEC-001360
   */
   void time_elapse_assign(const Polyhedron& y);
+
+  /*! \brief
+    Computes ordinary time elapse using the rate polyhedron denoted by
+    \p rates, without constructing that polyhedron.
+
+    The system must have the receiver's dimension. A nonempty system must
+    contain an included point. Empty rates give the empty result; a singleton
+    zero rate leaves the represented set unchanged. A closed receiver rejects
+    user-visible closure points. An independent input system is preserved.
+    A borrowed generator view of the receiver is also permitted: its entry
+    generators are read before receiver updates, after which the ordinary
+    validity rules for borrowed views apply.
+    \exception std::invalid_argument
+    Thrown for incompatible dimension or topology, or missing supporting point.
+    @satisfies PPL-SPEC-001360
+  */
+  void time_elapse_assign(const Generator_System& rates);
+
+  /*! \brief
+    Assigns to \p *this the exact Minkowski sum
+    \f$\{p+q \mid p\in P, q\in Q\}\f$ of the entry operands.
+
+    Dimensions and topologies must agree. Empty is absorbing; dimension and
+    topology are preserved. Excluded NNC boundaries retain their meaning.
+    Self-aliasing is permitted. A distinct operand retains its represented set.
+    Intermediate arithmetic must meet the configured coefficient conditions.
+
+    \exception std::invalid_argument
+    Thrown for incompatible dimension or topology.
+
+    @satisfies PPL-SPEC-001664
+  */
+  void minkowski_sum_assign(const Polyhedron& y);
 
   /*! \brief
     Assigns to \p *this (the best approximation of) the result of
@@ -2351,6 +2426,42 @@ private:
     either pending constraints or pending generators.
   */
   bool has_something_pending() const;
+
+  //! Selects the support backend for the captured candidate count.
+  //! @satisfies PPL-SPEC-001675
+  bool use_generator_support_for_join(size_t candidates) const;
+
+  /*! Attempts a bounded exact projection from current constraints.
+
+    Requires a valid nonempty selection, current constraints, no pending
+    generators and an unmarked receiver. A false result preserves all state.
+    A true result replaces the receiver with its exact coordinate projection.
+    @satisfies PPL-SPEC-001679
+  */
+  bool try_constraint_projection(const Variables_Set& vars);
+
+  /*! Attempts an exact coupled equality projection with at most four selected
+      coordinates. Require the same valid H-only state and row ceiling as the
+      ordinary constraint projection. False preserves every receiver field.
+      @satisfies PPL-SPEC-001684
+  */
+  bool try_coupled_equality_projection(const Variables_Set& vars);
+
+  /*! Attempts bounded exact pair elimination of two inequality coordinates.
+      @satisfies PPL-SPEC-001686
+  */
+  bool try_binary_pair_projection(const Variables_Set& vars);
+
+  /*! Attempts exact one-dimensional projection by continuous linear optimization.
+      @satisfies PPL-SPEC-001687
+  */
+  bool try_interval_projection(const Variables_Set& vars);
+
+  /*! Attempts exact elimination of two coordinates with a full-rank equality pair.
+      @satisfies PPL-SPEC-001685
+  */
+  bool try_binary_equality_projection(const Variables_Set& vars);
+
 
   //! Returns <CODE>true</CODE> if the polyhedron can have something pending.
   bool can_have_something_pending() const;

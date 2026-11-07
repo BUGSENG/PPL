@@ -220,7 +220,15 @@ specifications/cpp/floating-dyadics.sdoc \
 specifications/cpp/polyhedron-affine.sdoc \
 specifications/cpp/polyhedron-convergence.sdoc \
 specifications/cpp/polyhedron-coordinates.sdoc \
+specifications/cpp/polyhedron-constraint-projection.sdoc \
+specifications/cpp/polyhedron-coupled-projection.sdoc \
+specifications/cpp/polyhedron-advanced-projection.sdoc \
 specifications/cpp/polyhedron-evolution.sdoc \
+specifications/cpp/polyhedron-minkowski-sum.sdoc \
+specifications/cpp/polyhedron-joins.sdoc \
+specifications/cpp/polyhedron-hh95.sdoc \
+specifications/cpp/polyhedron-chvatal.sdoc \
+specifications/cpp/polyhedron-hpw01.sdoc \
 specifications/cpp/polyhedron-floating-forms.sdoc \
 specifications/cpp/polyhedron-operations.sdoc \
 specifications/cpp/polyhedron-persistence.sdoc \
@@ -249,6 +257,12 @@ specifications/cpp/mip-incremental.sdoc \
 specifications/cpp/mip-persistence.sdoc \
 specifications/cpp/mip-solving.sdoc \
 specifications/cpp/mip-values.sdoc \
+specifications/cpp/polyhedron-selected-integer.sdoc \
+specifications/cpp/mip-strict-feasibility.sdoc \
+specifications/cpp/mip-feasibility-witness.sdoc \
+specifications/cpp/mip-strict-optimization.sdoc \
+specifications/cpp/mip-strict-kernels.sdoc \
+specifications/cpp/mip-strict-admission.sdoc \
 specifications/cpp/pip-incremental.sdoc \
 specifications/cpp/pip-persistence.sdoc \
 specifications/cpp/pip-solving.sdoc \
@@ -271,9 +285,9 @@ test_requirement_links.py test_doxygen_test_filter.py test_doxygen_requirements.
 
 if HAVE_PYTHON3
 check-local:
-	PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_requirement_links.py"
-	PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_doxygen_test_filter.py"
-	PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_doxygen_requirements.py" "$(PERL)"
+	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_requirement_links.py"
+	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_doxygen_test_filter.py"
+	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_doxygen_requirements.py" "$(PERL)"
 endif HAVE_PYTHON3
 
 if HAVE_STRICTDOC
@@ -286,12 +300,12 @@ endif BUILD_DOCUMENTATION
 html-local: $(requirements_html_index)
 
 $(requirements_html_index): $(requirements_sources) Makefile
-	rm -rf export
-	PYTHONDONTWRITEBYTECODE=1 "$(STRICTDOC)" export "$(abs_srcdir)" \
+	$(AM_V_GEN)rm -rf export
+	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(STRICTDOC)" export "$(abs_srcdir)" \
 	  --output-dir "$(abs_builddir)/export" --formats html --no-parallelization \
 	  && test -f "$@" && touch "$@" \
 	  || { rm -rf export; exit 1; }
 endif HAVE_STRICTDOC
 
 clean-local:
-	rm -rf export
+	$(AM_V_at)rm -rf export

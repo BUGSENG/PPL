@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 
 namespace {
 
@@ -55,7 +56,7 @@ reflection(dimension_type target, bool close_first) {
     return false;
   }
   const FP_Octagonal_Shape untouched_copy(result);
-  const C_Polyhedron before(untouched_copy);
+  const Rational_Reference::Polyhedron before(untouched_copy);
 
   FP_Interval offset(-2);
   offset.join_assign(3);
@@ -65,7 +66,7 @@ reflection(dimension_type target, bool close_first) {
 
   // Substituting old = offset - changed reverses the old unary bounds.
   // The four signed pair bounds use the appropriate endpoint of [-2,3].
-  C_Polyhedron literal(4);
+  Rational_Reference::Polyhedron literal(4);
   literal.add_constraint(changed >= -8);
   literal.add_constraint(changed <= 7);
   for (dimension_type i = 0; i != 4; ++i) {
@@ -85,18 +86,18 @@ reflection(dimension_type target, bool close_first) {
   // An independent relational projection keeps the old target as coordinate
   // E. All remaining coordinates retain their original meaning.
   const Variable old(4);
-  C_Polyhedron relation(5);
+  Rational_Reference::Polyhedron relation(5);
   add_reflection_input(relation, target, 4);
   relation.add_constraint(changed + old >= -2);
   relation.add_constraint(changed + old <= 3);
   relation.remove_higher_space_dimensions(4);
 
-  C_Polyhedron original(4);
+  Rational_Reference::Polyhedron original(4);
   add_reflection_input(original, target, target);
   print_constraints(result, "*** reflected interval affine image ***");
   return result.OK() && offset.lower() == -2 && offset.upper() == 3 &&
          before == original && relation == literal &&
-         C_Polyhedron(result) == literal;
+         Rational_Reference::Polyhedron(result) == literal;
 }
 
 bool

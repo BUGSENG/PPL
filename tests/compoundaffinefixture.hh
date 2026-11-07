@@ -40,7 +40,7 @@ component(unsigned index) {
 // control must be constructed independently: a powerset copy shares its
 // disjuncts and could keep an otherwise invalidated reference alive.
 template <typename Poly>
-const Coefficient&
+Coefficient_traits::const_reference
 scalar(const Poly& p, unsigned origin) {
   if (origin >= 2) {
     const Generator_System& gs = p.generators();

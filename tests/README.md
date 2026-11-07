@@ -15,11 +15,32 @@ the Parma Polyhedra Library (PPL).  They have various origins:
    library's code exercised by test suite.
 
 The tests provide permanent checks of the library's documented behavior.
+Output-preservation checks must use distinct sentinel values representable by
+all configured coefficient types, so that setup can reach the operation whose
+outputs are being checked.
 When adding numerical examples, derive the expected result independently
 of the implementation being tested.  Literal points, bounds, residue
 classes and exact rational calculations can provide useful oracles.
 Tests reproducing a repaired problem should explain its origin and retain
 the input that exposed it.
+
+The shared `rationalreference.hh` oracle evaluates halfspace projections,
+relations and extrema with unbounded GMP rational arithmetic. Reference
+calculations must not overflow merely because the library's configured
+coefficient type is small. It observes native shapes through public interval
+values or persistent records; it does not export their bounds through the
+configured integer type. Native boundary fixtures use literal persistent
+records so that the operation under test still performs closure or emptiness
+checking. Generator references preserve points, closure points, rays and lines.
+
+Some public inputs and outputs necessarily use the configured coefficient
+width. Checked-int8 fixtures retain their fractional, oblique or strict
+geometry with smaller representable parameters; wider profiles retain the
+original inputs. When an operation itself requires an unrepresentable machine
+modulus or constraint bound, use a valid input and check that specific range
+outcome on a disposable copy. Keep successful shortcut checks and mathematical
+assertions for representable cases. An overflow inside the SUT's arithmetic
+must remain visible rather than being accepted by a general test suppression.
 
 ## Running the tests and reading their output
 
@@ -38,6 +59,12 @@ After a failure, save the suite's `test-suite.log` and the individual
 `.log` files before rerunning: `make check` replaces them.  For example,
 failures in the Powerset suite are collected in
 `tests/Powerset/test-suite.log` relative to the top-level build directory.
+
+The OCaml Zarith tests receive the coefficient policy from the configured
+Makefiles in compiled, toplevel and native-plugin runs. For direct execution,
+set `PPL_TEST_CHECKED_COEFFICIENTS=true` for a `checked-intN` build, or `false`
+for `native-intN` and GMP builds. Checked profiles require out-of-range
+conversion to throw; native profiles exercise conversions only within range.
 
 ## Adding tests for core coverage
 
@@ -93,6 +120,35 @@ processing the configured library headers.  Such predicate tests do not
 demonstrate that ordinary domain operations can produce the rejected state.
 [README.configure.md](../README.configure.md) explains how to measure coverage and distinguish these
 cases from missing tests of supported behavior.
+
+The Grid relation, insertion, operation and convergence controls select
+smaller rational fixtures for checked-int8. Deferred conversions, assertion
+dot products and widening pivot cross-products all use the configured
+coefficient type. A unimodular coordinate shear retains oblique lines and
+parameters while leaving room for these intermediates. Fractional phases,
+distinct cosets, coprime periods and all six construction histories remain
+in the Cartesian product controls. The insertion controls retain their
+original scalar inputs and a fractional supporting hyperplane; membership
+probes include points on that hyperplane in each profile.
+
+The convergence test scales its complete ascending sequence to horizontal
+periods from 8 down to 1/8 and vertical period 1 in checked-int8. This keeps
+all six strict ascents, cache strategies and token delays. Its lattice
+matrix uses periods through 2, including half-integer phases and nonzero
+shears, to keep widening cross-products representable. Wider profiles use
+the original sequence and lattice periods through 4. The independent
+certificate-rank matrix runs in both profiles.
+
+Since 8-bit wrapping requires the coefficient 256, checked-int8 operation
+controls check the expected overflow on nonempty selected grids and the
+empty/unselected shortcuts. Wider profiles retain the residue and
+range-intersection oracles and the original determinant-7 fixtures.
+Grid powerset wrapping tests likewise check the range exception using
+representable inputs, together with empty and unselected shortcuts. The Grid
+allocation controls retain all operation families and sweep allocation failures
+up to the wrapping range error; an exceptional receiver is subsequently
+destroyed without queries. Smaller fractional lattice periods keep their
+widening fixtures within checked-int8 range.
 
 ## Using a test as an example
 
@@ -196,6 +252,73 @@ count/minimum/maximum diagnostics; neither a positive nor a negative delta by
 itself establishes a leak or its absence. These diagnostics do not substitute
 for independent heap checking, and GMP's malloc-managed storage is outside this
 C++ replacement counter's scope.
+
+## Affine contracts and numerical aliasing
+
+The affine audit covers image and preimage in all four public forms:
+single-coordinate assignment, single-coordinate generalized relation,
+expression-left generalized relation, and bounded assignment. The two
+generalized forms are distinct overloads. Use the domain specifications
+under `doc/requirements/specifications/cpp/` for their full contracts.
+
+| Domain | Admitted generalized relations | Precision |
+|---|---|---|
+| Box | Equality and all four ordered comparisons | Outward interval enclosure; exact or least results only for the cases and endpoint arithmetic specified by `box-affine-transfers.sdoc`. |
+| BD_Shape | Equality and non-strict ordered comparisons | Bounded-difference enclosure, with the exact special cases specified by `bd-shape-affine-transforms.sdoc`. |
+| Octagonal_Shape | Equality and non-strict ordered comparisons | Octagonal enclosure, with the exact special cases specified by `octagonal-shape-affine-transforms.sdoc`. |
+| C_Polyhedron | Equality and non-strict ordered comparisons | Exact affine relational transfer over the represented rational polyhedron. |
+| NNC_Polyhedron | Equality and all four ordered comparisons | Exact affine relational transfer, including strict boundaries. |
+| Grid | Equality, or ordered comparisons with zero modulus | Equality uses exact affine/modular transfer. Ordered relations conservatively forget the assigned directions. Bounded transfers conservatively forget the target coordinate. |
+| Pointset_Powerset | Those admitted by its base | Per-disjunct lifting inherits base precision and distributes over union. Empty collections still validate arguments. |
+| Partially_Reduced_Product | Those admitted by both components | Componentwise transfer soundly encloses the image/preimage of their intersection; independent component witnesses can lose correlation. |
+
+Disequality is unsupported by these affine interfaces. A Grid equality with
+nonzero modulus denotes an integer period; either modulus sign denotes the
+same period. Grid rejects an ordered relation paired with nonzero modulus,
+including for a marked-empty receiver. The other domains have no modulus
+argument. The individual specifications describe argument rejection and
+arithmetic/resource conditions; component delegation does not imply a
+transactional update if a later component rejects an operation.
+
+The common relation uses old values on the right and new values on the
+left. Coordinates absent from the homogeneous support of an expression
+left-hand side retain their values; a constant left-hand side is a guard.
+Preimage denotes predecessors with a permitted successor in the entry set,
+including when the relation is not invertible. Bounded assignment uses both
+entry expressions simultaneously. A negative denominator retains the roles
+`lb_expr/denominator` and `ub_expr/denominator`; exchanging the arguments
+would change the relation. Equal or shared lower/upper expression objects
+are admitted.
+
+These checks distinguish mathematical transfer, admitted approximation,
+argument validation and input lifetime:
+
+| Checklist | Regression sources |
+|---|---|
+| Relation admission and dimension/zero-denominator rejection on empty and nonempty receivers; base, powerset, product and representative nested compositions | `affinecontractmatrix1.cc`; `Powerset/argumentadmission1.cc`; `Grid/affineadmission1.cc` |
+| DENSE/SPARSE external descriptors retain their values; a denominator may come from a still-live source expression; generalized left/right and bounded lower/upper arguments may be the same expression object | `affinecontractmatrix1.cc`; `generalizedaffineboundsspec1.cc` |
+| Receiver-owned denominator entry values survive normalization, representation replacement and successive component/disjunct updates | `polyhedralaffineborrow1.cc`; `gridaffineborrow1.cc`; `Powerset/affineborrow1.cc`; `Partially_Reduced_Product/affineborrow1.cc` |
+| Grid denominator/modulus borrowing, shared scalar origins, signs and periodic inverse substitution | `gridaffineborrow1.cc`; `gridoperationsspec1.cc`; `Grid/affineadmission1.cc` |
+| Constant, self-dependent, singular, simultaneous and signed transfers; unchanged-coordinate frames; exactness clauses and outward/native arithmetic | `boxaffinetransfersspec1.cc`; `bdshapeaffinespec1.cc`; `octagonalshapeaffinespec1.cc`; `polyhedronaffinespec1.cc`; `gridoperationsspec1.cc`; `shapeunsignedaffinespec1.cc`; `generalizedaffineguardsspec1.cc` |
+| Scalar arithmetic preserves admitted destination/source aliases, including quotient/remainder ordering; multiple outputs and source overlap obey each operation's distinctness preconditions | `rationalnumerics1.cc`; `numericprotocols1.cc`; `intervalboundaryarithmeticsspec1.cc` |
+| Whole-interval operands may alias the receiver; scalar references must not borrow overwritten endpoint storage unless the particular refinement operation captures them | `intervalboundaryarithmeticsspec1.cc`; `intervalrefinementspec1.cc` |
+| Expression addition/subtraction admits self operands; explicit scaled accumulation/combination requires distinct sources and multipliers outside target storage, checked by assertions | `linearexpressionalias1.cc`; `linearexpressionspec1.cc` |
+| Linear-form scalar operations and descriptor coefficient/modulus/divisor updates preserve the entry values admitted by their individual contracts | `linearformscalar1.cc`; `constraintspec1.cc`; `congruencespec1.cc`; `generatorspec1.cc`; `gridgeneratorspec1.cc` |
+
+A borrowed scalar remains usable only within its owner's lifetime and the
+documented invalidation rules. It may reflect later receiver mutation; an
+operation's entry-value guarantee does not extend a view's lifetime.
+`Coefficient_traits::const_reference` may be a value type. A fixture that
+forwards an accessor result must preserve that trait instead of returning
+a reference to a temporary. For a value-returning profile the test holds
+the returned value; for a reference-returning profile the receiver-owned
+borrowing cases remain actual aliases.
+
+This checklist records the supported aliases and existing no-alias
+preconditions for these numerical families. Numerical-backend and interface
+configuration coverage remains a separate activity; one configuration's
+successful tests do not establish every native format or arithmetic policy.
+
 
 ---
 

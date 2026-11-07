@@ -36,6 +36,7 @@ endif !VALGRIND_TESTS_ENABLED
 TESTS_ENVIRONMENT = $(CHECKER)
 
 include $(top_srcdir)/tests/test_driver.am
+include $(top_srcdir)/tests/test_capabilities.am
 
 AM_CPPFLAGS = \
 -I$(top_srcdir)/src \
@@ -94,13 +95,13 @@ MOSTLYCLEANFILES = \
 ascii_dump_load1.dat
 
 $(top_builddir)/utils/libppl_utils.a:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a
 
 $(top_builddir)/tests/libppl_tests.a:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
 
 $(top_builddir)/src/libppl.la:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
 
 TESTS += pipmalformedvalues1
 pipmalformedvalues1_SOURCES = pipmalformedvalues1.cc
@@ -121,3 +122,28 @@ pipdivisibility1_SOURCES = pipdivisibility1.cc
 TESTS += compatibilityzero1
 compatibilityzero1_SOURCES = compatibilityzero1.cc
 EXTRA_DIST = pip_test_oracle.hh
+
+TESTS += compatibilityworkspace1
+compatibilityworkspace1_SOURCES = compatibilityworkspace1.cc
+
+# Bulk pending-input reservation and single-pass ownership regressions.
+TESTS += bulkconstraints1
+bulkconstraints1_SOURCES = bulkconstraints1.cc
+TESTS += bulkparser1
+bulkparser1_SOURCES = bulkparser1.cc
+
+# FIRST pivot sign-query scheduling and deferred-sign regressions.
+TESTS += firstnegative1
+firstnegative1_SOURCES = firstnegative1.cc
+
+# Actual owned sparse values and conservative iterator fallback coverage.
+TESTS += ownedconstraints1
+ownedconstraints1_SOURCES = ownedconstraints1.cc
+
+# A real integer PIP problem with an independently proved optimum.
+TESTS += brisebarre1
+brisebarre1_SOURCES = brisebarre1.cc
+
+# Exact original integer-row rounding and fallback answers.
+TESTS += integerrows1
+integerrows1_SOURCES = integerrows1.cc

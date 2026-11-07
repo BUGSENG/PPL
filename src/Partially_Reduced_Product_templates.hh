@@ -26,10 +26,77 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Grid_Generator_defs.hh"
 #include "Grid_Generator_System_defs.hh"
 #include "Grid_Generator_System_inlines.hh"
+#include "Integer_Overflow.hh"
 #include <algorithm>
 #include <deque>
+#include <cstdint>
+#include <limits>
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
+
+namespace Implementation {
+namespace Partially_Reduced_Products {
+
+//! Compares finite integer fractions with positive denominators exactly.
+/*! @satisfies PPL-SPEC-001446
+  Component bounds must fit their coefficient type; comparison products
+  need not. Small native integers use an exact wider carrier. Full-width
+  native integers try nonthrowing products before an unbounded fallback.
+  Unbounded coefficients retain their ordinary cross-product comparison.
+*/
+template <typename Integer>
+inline int
+compare_bounds(const Integer& numerator1, const Integer& denominator1,
+               const Integer& numerator2, const Integer& denominator2) {
+  PPL_ASSERT(denominator1 > 0 && denominator2 > 0);
+  using Wrapper = Native_Checked_From_Wrapper<Integer>;
+  using Raw = std::remove_cvref_t<decltype(Wrapper::raw_value(numerator1))>;
+  if constexpr (std::is_integral_v<Raw>) {
+    if constexpr (2 * std::numeric_limits<Raw>::digits
+                  <= std::numeric_limits<std::int64_t>::digits) {
+      using Carrier = std::conditional_t<
+        (2 * std::numeric_limits<Raw>::digits
+          <= std::numeric_limits<std::int32_t>::digits),
+        std::int32_t, std::int64_t>;
+      const Carrier left = Carrier(Wrapper::raw_value(numerator1))
+        * Carrier(Wrapper::raw_value(denominator2));
+      const Carrier right = Carrier(Wrapper::raw_value(numerator2))
+        * Carrier(Wrapper::raw_value(denominator1));
+      return (left > right) - (left < right);
+    }
+    else {
+      Raw left, right;
+      if (!Checked::Integer_Overflow::mul(Wrapper::raw_value(numerator1),
+                                         Wrapper::raw_value(denominator2),
+                                         left)
+          && !Checked::Integer_Overflow::mul(Wrapper::raw_value(numerator2),
+                                            Wrapper::raw_value(denominator1),
+                                            right)) {
+        return (left > right) - (left < right);
+      }
+      // Convert the original operands, never an overflowed product.
+      PPL_DIRTY_TEMP(mpz_class, left_exact);
+      PPL_DIRTY_TEMP(mpz_class, right_exact);
+      PPL_DIRTY_TEMP(mpz_class, factor);
+      assign_r(left_exact, numerator1, ROUND_NOT_NEEDED);
+      assign_r(factor, denominator2, ROUND_NOT_NEEDED);
+      left_exact *= factor;
+      assign_r(right_exact, numerator2, ROUND_NOT_NEEDED);
+      assign_r(factor, denominator1, ROUND_NOT_NEEDED);
+      right_exact *= factor;
+      return cmp(left_exact, right_exact);
+    }
+  }
+  else {
+    const Integer left = numerator1 * denominator2;
+    const Integer right = numerator2 * denominator1;
+    return cmp(left, right);
+  }
+}
+
+} // namespace Partially_Reduced_Products
+} // namespace Implementation
 
 template <typename D1, typename D2, typename R>
 void
@@ -302,8 +369,10 @@ Partially_Reduced_Product<D1, D2, R>
   }
   // If both d1 and d2 are bounded from above, then use the minimum values.
   // For equal bounds, prefer a component where the bound is not attained.
-  if (maximum2 ? (sup2_d * sup1_n <= sup1_d * sup2_n)
-               : (sup2_d * sup1_n < sup1_d * sup2_n)) {
+  const int comparison
+    = Implementation::Partially_Reduced_Products::compare_bounds(
+        sup1_n, sup1_d, sup2_n, sup2_d);
+  if (comparison < 0 || (comparison == 0 && maximum2)) {
     sup_n = sup1_n;
     sup_d = sup1_d;
     maximum = maximum1;
@@ -358,8 +427,10 @@ Partially_Reduced_Product<D1, D2, R>
   }
   // If both d1 and d2 are bounded from below, then use the maximum values.
   // For equal bounds, prefer a component where the bound is not attained.
-  if (minimum2 ? (inf2_d * inf1_n >= inf1_d * inf2_n)
-               : (inf2_d * inf1_n > inf1_d * inf2_n)) {
+  const int comparison
+    = Implementation::Partially_Reduced_Products::compare_bounds(
+        inf1_n, inf1_d, inf2_n, inf2_d);
+  if (comparison > 0 || (comparison == 0 && minimum2)) {
     inf_n = inf1_n;
     inf_d = inf1_d;
     minimum = minimum1;
@@ -419,8 +490,10 @@ Partially_Reduced_Product<D1, D2, R>
   }
   // If both d1 and d2 are bounded from above, then use the minimum values.
   // For equal bounds, prefer a component where the bound is not attained.
-  if (maximum2 ? (sup2_d * sup1_n <= sup1_d * sup2_n)
-               : (sup2_d * sup1_n < sup1_d * sup2_n)) {
+  const int comparison
+    = Implementation::Partially_Reduced_Products::compare_bounds(
+        sup1_n, sup1_d, sup2_n, sup2_d);
+  if (comparison < 0 || (comparison == 0 && maximum2)) {
     sup_n = sup1_n;
     sup_d = sup1_d;
     maximum = maximum1;
@@ -482,8 +555,10 @@ Partially_Reduced_Product<D1, D2, R>
   }
   // If both d1 and d2 are bounded from below, then use the maximum values.
   // For equal bounds, prefer a component where the bound is not attained.
-  if (minimum2 ? (inf2_d * inf1_n >= inf1_d * inf2_n)
-               : (inf2_d * inf1_n > inf1_d * inf2_n)) {
+  const int comparison
+    = Implementation::Partially_Reduced_Products::compare_bounds(
+        inf1_n, inf1_d, inf2_n, inf2_d);
+  if (comparison > 0 || (comparison == 0 && minimum2)) {
     inf_n = inf1_n;
     inf_d = inf1_d;
     minimum = minimum1;

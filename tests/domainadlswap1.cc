@@ -166,13 +166,25 @@ swap_and_restore_dimensions(Domain& first, Domain& second) {
 bool
 large_rational_swaps_preserve_values_and_self_swap_histories() {
   const Variable A(0), B(1), C(2);
-  const mpz_class magnitude = (mpz_class(1) << 257) + 19;
+#ifdef PPL_GMP_INTEGERS
+  const Coefficient magnitude = (mpz_class(1) << 257) + 19;
+#else
+  // Keep the rational coordinates and swap histories within bounded storage.
+  const Coefficient magnitude = 1;
+#endif
+  const Coefficient negative_magnitude = -magnitude;
   Constraint_System point_constraints;
   point_constraints.insert(3 * A == magnitude);
-  point_constraints.insert(5 * B == -magnitude);
+  #ifdef PPL_GMP_INTEGERS
+  point_constraints.insert(5 * B == negative_magnitude);
   point_constraints.insert(7 * C == magnitude);
+#else
+  // Coprime denominators 3,5,7 also overflow the polyhedral oracle.
+  point_constraints.insert(2 * B == negative_magnitude);
+  point_constraints.insert(2 * C == magnitude);
+#endif
   Constraint_System interval_constraints;
-  interval_constraints.insert(A >= -magnitude);
+  interval_constraints.insert(A >= negative_magnitude);
   interval_constraints.insert(2 * A <= magnitude);
   const C_Polyhedron point_literal(point_constraints);
   const C_Polyhedron interval_literal(interval_constraints);

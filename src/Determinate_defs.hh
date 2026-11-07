@@ -357,17 +357,17 @@ private:
     mutable unsigned long references;
 
     /*! \brief
-      Private and unimplemented: assignment not allowed.
+      Assignment is not allowed.
 
       @satisfies PPL-SPEC-001388
     */
-    Rep& operator=(const Rep& y);
+    Rep& operator=(const Rep& y) = delete;
 
-    //! Private and unimplemented: copies not allowed.
-    Rep(const Rep& y);
+    //! Copies are not allowed.
+    Rep(const Rep& y) = delete;
 
-    //! Private and unimplemented: default construction not allowed.
-    Rep();
+    //! Default construction is not allowed.
+    Rep() = delete;
 
   public:
     //! The possibly shared, embedded pointset.

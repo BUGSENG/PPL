@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <initializer_list>
+#include <type_traits>
 
 namespace {
 
@@ -515,9 +516,78 @@ bool latent_empty_and_signed_affine_expansion_histories_keep_literal_dimensions(
   }
   return true;
 }
+
+template <typename PH>
+bool
+literal_replication_cases() {
+  for (Representation repr : {DENSE, SPARSE}) {
+    for (dimension_type axis : {0U, 1U, 2U}) {
+      const Variable source(axis), parameter((axis + 1) % 3), fixed((axis + 2) % 3);
+      for (bool equality : {false, true}) {
+        for (dimension_type copies : {1U, 2U, 4U}) {
+          for (unsigned history : {0U, 1U, 2U}) {
+            Constraint_System rows(repr);
+            rows.set_space_dimension(3);
+            rows.insert(parameter >= 0); rows.insert(parameter <= 1);
+            rows.insert(fixed == 1);
+            if (equality) {
+              rows.insert((axis == 2 ? -1 : 1)
+                            * (source - 2*parameter - 1) == 0);
+            }
+            else {
+              rows.insert(source >= parameter);
+              if constexpr (std::is_same_v<PH, NNC_Polyhedron>) {
+                rows.insert(source < parameter + 1);
+              }
+              else { rows.insert(source <= parameter + 1); }
+            }
+            PH actual(rows), expected(3 + copies);
+            if (history != 0) {
+              actual.minimized_generators();
+              if (history == 1) { actual.add_constraint(parameter <= 1); }
+              else {
+                actual.add_generator(point(fixed + (equality
+                                        ? Linear_Expression(source)
+                                        : Linear_Expression(0))));
+              }
+            }
+            expected.add_constraint(parameter >= 0);
+            expected.add_constraint(parameter <= 1);
+            expected.add_constraint(fixed == 1);
+            for (dimension_type id = 0; id <= copies; ++id) {
+              const Variable image(id == 0 ? axis : 2 + id);
+              if (equality) {
+                expected.add_constraint(image == 2*parameter + 1);
+              }
+              else {
+                expected.add_constraint(image >= parameter);
+                if constexpr (std::is_same_v<PH, NNC_Polyhedron>) {
+                  expected.add_constraint(image < parameter + 1);
+                }
+                else { expected.add_constraint(image <= parameter + 1); }
+              }
+            }
+            actual.expand_space_dimension(source, copies);
+            if (actual != expected || !actual.OK()) { return false; }
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001358 */
+bool
+replicated_coefficients_keep_literal_fibers_across_storage_and_histories() {
+  return literal_replication_cases<C_Polyhedron>()
+      && literal_replication_cases<NNC_Polyhedron>();
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(replicated_coefficients_keep_literal_fibers_across_storage_and_histories);
   DO_TEST(expand_universe_adds_free_coordinate);
   DO_TEST(expand_empty_preserves_emptiness);
   DO_TEST(zero_expansion_preserves_constraints);

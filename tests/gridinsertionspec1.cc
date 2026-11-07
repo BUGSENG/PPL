@@ -43,7 +43,7 @@ literal_cosets_control_bulk_generator_insertion() {
         for (unsigned history = 0; history < 6; ++history) {
           for (auto storage : {DENSE, SPARSE}) {
             for (bool recycled : {false, true}) {
-              Grid value = R::value({base, {'P', V::fraction(2, 3), 0}},
+              Grid value = R::value({base, {'P', O::fixed_ordinate(), 0}},
                                     coupled, history);
               auto gs = O::generators(input, coupled, storage);
               const auto saved = V::record(gs);

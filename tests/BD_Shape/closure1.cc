@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include "bdshapedistanceoracle.hh"
 #include <array>
 #include <type_traits>
@@ -663,7 +664,7 @@ check_rounded_closure_state(const std::array<int, 3>& order,
   original.insert(sign*C <= c_bound);
   original.insert(sign*(B-A) <= difference);
   original.insert(sign*B >= k);
-  const C_Polyhedron reference(original);
+  const Rational_Reference::Polyhedron reference(original);
   const Linear_Expression objective = sign*(C-A);
   const Coefficient exact = c_bound-k+difference;
 
@@ -671,8 +672,7 @@ check_rounded_closure_state(const std::array<int, 3>& order,
   // sign*C <= c_bound, with both endpoints simultaneously attainable.
   Coefficient rn, rd;
   bool attained = false;
-  Generator rg = point();
-  if (!reference.maximize(objective, rn, rd, attained, rg)
+  if (!reference.maximize(objective, rn, rd, attained)
       || !attained || rn != exact*rd)
     return false;
 
@@ -681,7 +681,7 @@ check_rounded_closure_state(const std::array<int, 3>& order,
     return false;
   const bool state_ok = actual.OK();
   const Constraint_System full = actual.constraints();
-  const bool exact_set = C_Polyhedron(full) == reference;
+  const bool exact_set = Rational_Reference::Polyhedron(full) == reference;
 
   // Rounded closure may give conservative bounds for these unit-coefficient
   // objectives. The overload returning a witness solves the exact problem.
@@ -707,7 +707,7 @@ check_rounded_closure_state(const std::array<int, 3>& order,
   // the mathematical set here, and its status must remain legal.
   TBD_Shape rebuilt(full);
   const bool rebuilt_ok = !rebuilt.is_empty() && rebuilt.OK()
-    && C_Polyhedron(rebuilt.constraints()) == reference;
+    && Rational_Reference::Polyhedron(rebuilt.constraints()) == reference;
   nout << "order=" << order[0] << order[1] << order[2]
        << ", sign=" << sign << ", k=" << k
        << ", state_ok=" << state_ok << ", exact_set=" << exact_set
@@ -725,7 +725,12 @@ rounded_closure_is_sound_across_variable_orders() {
   const bool bounded_integer = std::numeric_limits<Coeff>::is_integer
     && std::numeric_limits<Coeff>::is_bounded;
   Coefficient k = 4;
-  if (bounded_integer) {
+  if (std::numeric_limits<Coefficient>::is_bounded) {
+    // Exact witnesses and public input constraints share this coefficient
+    // range. Wider profiles retain native overflow and binade magnitudes.
+    k = 4;
+  }
+  else if (bounded_integer) {
     k = 1;
     mul_2exp_assign(k, k, std::numeric_limits<Coeff>::digits - 1);
   }

@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001660
 TITLE: Extended greatest common divisor and least common multiple
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -93,7 +93,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001661
 TITLE: Floating storage for exact integral Bezout computation
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -164,7 +164,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001662
 TITLE: Finite Bezout domain and nonfinite operand rejection
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

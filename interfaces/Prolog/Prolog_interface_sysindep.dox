@@ -124,6 +124,16 @@ on the use of the interface.
   Once a handle has been used as an argument in
   <CODE>ppl_delete_Polyhedron/1</CODE>,
   it becomes invalid.
+- Numerical-domain and MIP problem handles are checked for their native type
+  and live owner.
+  A deleted handle, a stale borrowed view or a handle of an incompatible type
+  raises an invalid-argument exception. Powerset disjunct handles are read-only:
+  copy a disjunct into an owned domain before modifying it. Deleting a borrowed
+  disjunct through a domain deletion predicate is an error. Powerset iterator
+  objects are owned separately and must be explicitly deleted, even after their
+  owner has changed or has been deleted. Finalization releases all remaining
+  numerical domains, MIP problems and iterator objects. Reinitialization never
+  revives old handles.
 - For a PPL object with space dimension \p k,
   the identifiers used for the PPL variables
   must lie between 0 and \f$k-1\f$ and correspond to the indices of the
@@ -292,16 +302,16 @@ The specification uses the following grammar rules:
             | optimized
 
  Control_Parameter_Name --> pricing            for MIP problems
-                        | control_strategy     for PIP problems
+                        | cutting_strategy     for PIP problems
                         | pivot_row_strategy   for PIP problems
 
  Control_Parameter_Value
              --> pricing_steepest_edge_float
             | pricing_steepest_edge_exact
             | pricing_textbook
-            | control_strategy_first
-            | control_strategy_deepest
-            | control_strategy_all
+            | cutting_strategy_first
+            | cutting_strategy_deepest
+            | cutting_strategy_all
             | pivot_row_strategy_first
             | pivot_row_strategy_max_column
 
@@ -390,7 +400,10 @@ that are included with all instantiations of the Prolog interfaces.
   <EM>Finalizes the PPL interface.
   Once this is executed, the next call to an interface predicate must
   either be to <CODE>ppl_initialize</CODE> or to <CODE>ppl_finalize</CODE>.
-  Multiple calls to <CODE>ppl_finalize</CODE> does no harm.</EM>
+  Multiple calls to <CODE>ppl_finalize</CODE> do no harm.
+  Finalization also releases all remaining numerical domains, MIP problems, powerset
+  iterator objects and PIP problems and invalidates their handles and borrowed views;
+  subsequent initialization does not revive them.</EM>
 
 <P><CODE> ppl_set_timeout_exception_atom(+Atom) </CODE><BR>
 
@@ -481,8 +494,51 @@ that are included with all instantiations of the Prolog interfaces.
 
 \anchor mip_predicates
 <H3> Predicates for MIP_Problem </H3>
+
+MIP problem handles identify independently owned objects. Copying produces a
+separate mutable problem. A handle remains valid through changes to that
+problem, including clear and swap, until explicit deletion or finalization.
+Malformed, unknown, deleted or wrong-type handles raise an invalid-argument
+exception before native access. Explicit deletion a second time is an error.
+Finalization releases MIP problems left allocated and permanently invalidates
+their handles; reinitialization does not revive them. Handle identities are
+independent of coefficient width. Constructors discard a new object if output
+unification fails or raises an exception.
+
+
+\anchor ppl_prolog_strict_mixed_feasibility
+<P><CODE>
+  ppl_is_mixed_integer_satisfiable(+Dimension, +Constraints, +Integers)
+</CODE><BR>
+  <EM>Succeeds exactly when the constraint list has a point in the explicit
+  ambient space with the listed variable coordinates integral. Other coordinates
+  remain real. Strict inequalities retain their membership meaning and all
+  inputs are preserved. An empty constraint list denotes the universe in
+  <CODE>Dimension</CODE> coordinates. Out-of-space constraint variables and
+  integer indices are errors. This standalone predicate is available
+  independently of selected domain types.</EM>
 Here we describe the predicates available for PPL objects
 defining mixed integer (linear) programming problems.
+
+\anchor Prolog_MIP_Strict_Constraints
+A strict inequality is admitted exactly when every coordinate with a
+nonzero coefficient has already been declared integer. Unused continuous
+coordinates do not prevent admission. Admitted strict rows are stored in
+integer-equivalent closed form: for example, \f$3x-128>0\f$ becomes
+\f$x\ge43\f$ when \f$x\f$ is integer. Constraint queries expose these
+stored closed rows. A strict row depending on a continuous coordinate is
+rejected through the interface's invalid-argument exception mechanism.
+
+The constructors taking a dimension and optionally constraints, objective
+and mode initially leave every coordinate real. To use nonconstant strict
+constraints, first create a problem with
+<CODE>ppl_new_MIP_Problem_from_space_dimension/2</CODE>, declare the required
+integer coordinates with <CODE>ppl_MIP_Problem_add_to_integer_space_dimensions/2</CODE>,
+then insert the constraints with <CODE>ppl_MIP_Problem_add_constraint/2</CODE> or
+<CODE>ppl_MIP_Problem_add_constraints/2</CODE>. The input constraint terms are
+preserved. See
+\extref{Integer_Supported_Strict_Constraints, Strict Constraints over Integer Coordinates}
+for the native admission and normalization rules.
 
 <P><CODE>
   ppl_new_MIP_Problem_from_space_dimension(+Dimension_Type, -Handle)
@@ -504,6 +560,11 @@ defining mixed integer (linear) programming problems.
    objective function <CODE>Lin_Expr</CODE> and optimization mode
    <CODE>Optimization_Mode</CODE>.
    <CODE>Handle</CODE> is unified with the handle for \f$\mathrm{MIP}\f$.</EM>
+
+   No coordinates are declared integer by this constructor, so any strict
+   rows in <CODE>Constraint_System</CODE> must be constant. For nonconstant
+   strict constraints, use the construction and declaration order in
+   \ref Prolog_MIP_Strict_Constraints.
 
 <P><CODE>
   ppl_new_MIP_Problem_from_MIP_Problem(+Handle_1, -Handle_2)
@@ -553,6 +614,9 @@ defining mixed integer (linear) programming problems.
    representing the feasible region for the MIP Problem
    referenced by <CODE>Handle</CODE>.</EM>
 
+   Admitted strict inequalities appear in their stored integer-equivalent
+   closed form.
+
 <P><CODE>
   ppl_MIP_Problem_objective_function(+Handle, ?Lin_Expr)
 </CODE><BR>
@@ -591,6 +655,9 @@ defining mixed integer (linear) programming problems.
    so that the variables in <CODE>Vars_List</CODE> are added to
    the set of integer space dimensions.</EM>
 
+   Declare these dimensions before inserting strict inequalities that depend
+   on them; see \ref Prolog_MIP_Strict_Constraints.
+
 <P><CODE>
   ppl_MIP_Problem_add_constraint(+Handle, +Constraint)
 </CODE><BR>
@@ -598,6 +665,12 @@ defining mixed integer (linear) programming problems.
    <EM>Updates the MIP Problem referenced by <CODE>Handle</CODE>
    so that the feasible region is represented by the original constraint
    system together with the constraint <CODE>Constraint</CODE>.</EM>
+
+   A strict inequality must satisfy the integer-support condition in
+   \ref Prolog_MIP_Strict_Constraints and is stored in equivalent closed form.
+   A strict row depending on a continuous coordinate is rejected through the
+   interface's invalid-argument exception mechanism. The input constraint
+   term is preserved.
 
 <P><CODE>
   ppl_MIP_Problem_add_constraints(+Handle, +Constraint_System)
@@ -607,6 +680,12 @@ defining mixed integer (linear) programming problems.
    so that the feasible region is represented by the original constraint
    system together with all the constraints in
    <CODE>Constraint_System</CODE>.</EM>
+
+   Every strict inequality must satisfy the integer-support condition in
+   \ref Prolog_MIP_Strict_Constraints and is stored in equivalent closed form.
+   A strict row depending on a continuous coordinate is rejected through the
+   interface's invalid-argument exception mechanism. The input constraint
+   terms are preserved.
 
 <P><CODE>
   ppl_MIP_Problem_set_objective_function(+Handle, +Lin_Expr)
@@ -714,13 +793,21 @@ defining mixed integer (linear) programming problems.
 Here we describe some functions available for PPL objects
 defining parametric integer programming problems.
 
+All problem variables and parameters range over nonnegative integers.
+Constraints involving only parameters define the initial context. For each
+parameter assignment in that context, the solver computes the lexicographic
+minimum of the feasible variable vectors, when one exists. The solution
+tree describes these parameter-dependent minima and the parameter regions
+with no feasible solution.
+
 <P><CODE>
   ppl_new_PIP_Problem_from_space_dimension(+Dimension_Type, -Handle)
 </CODE><BR>
 
-   <EM>Creates a PIP Problem \f$\mathrm{PIP}\f$ with the
-   feasible region the vector space of dimension <CODE>dimension</CODE>,
-   empty constraint_system and empty set of parametric variables.
+   <EM>Creates a PIP Problem \f$\mathrm{PIP}\f$ of dimension
+   <CODE>Dimension_Type</CODE>, with no explicit constraints and no parameters.
+   Every coordinate is a nonnegative integer, and the lexicographic minimum
+   is the origin.
    <CODE>Handle</CODE> is unified with the handle for \f$\mathrm{PIP}\f$.</EM>
 
 <P><CODE>
@@ -736,9 +823,10 @@ defining parametric integer programming problems.
 </CODE><BR>
 
    <EM>Creates a PIP Problem \f$\mathrm{PIP}\f$ having space
-   dimension <CODE>dimension</CODE>, a feasible region represented by
-   <CODE>constraint_system</CODE> and parametric variables represented
-   by <CODE>Vars_List</CODE>.
+   dimension <CODE>Dimension_Type</CODE>, with constraints
+   <CODE>Constraint_System</CODE> and parameter dimensions selected by
+   <CODE>Vars_List</CODE>. All coordinates, including parameters, are
+   implicitly restricted to nonnegative integers.
    <CODE>Handle</CODE> is unified with the handle for \f$\mathrm{PIP}\f$.</EM>
 
 <P><CODE>
@@ -828,6 +916,16 @@ defining parametric integer programming problems.
    so that the value for the relevant control parameter name is
    changed to <CODE>Control_Parameter_Value</CODE>.</EM>
 
+   With the interface initialized, the following query selects the
+   <CODE>cutting_strategy_all</CODE> value, reads it back into
+   <CODE>Strategy</CODE>, and deletes the problem:
+\code
+?- ppl_new_PIP_Problem_from_space_dimension(0, PIP),
+   ppl_PIP_Problem_set_control_parameter(PIP, cutting_strategy_all),
+   ppl_PIP_Problem_get_control_parameter(PIP, cutting_strategy, Strategy),
+   ppl_delete_PIP_Problem(PIP).
+\endcode
+
 <P><CODE>
   ppl_PIP_Problem_is_satisfiable(+Handle)
 </CODE><BR>
@@ -843,28 +941,66 @@ defining parametric integer programming problems.
   <CODE>unfeasible</CODE>, if the PIP problem is not satisfiable;
   <CODE>optimized</CODE>, if the PIP problem admits an optimal solution.</EM>
 
+<P>PIP problem and tree handles are opaque typed terms checked by an
+owner/generation registry. Their predicate names, arities and modes are
+unchanged. The former raw-address representation is no longer accepted;
+applications must pass handles back to interface predicates without inspecting
+or constructing their representation. Handle identities do not depend on the
+configured coefficient width and are never reused within a loaded foreign
+module. Exhausting the identity or engine-integer range raises a length error.
+Handles cannot be saved for use in another process or after unloading and
+reloading the foreign module.
+
+<P>A tree handle borrows storage from its problem; it does not own a copy of
+the tree. Clearing a problem, adding constraints or dimensions, changing its
+parameter dimensions, big parameter or solver controls, and swapping it
+invalidate all its existing root, descendant and bottom handles. Swap
+invalidates both problem identities, including a self-swap. Invalidation occurs
+after input term conversion and before native mutation; it remains effective
+if that mutation does nothing or throws. A rejected input term before native
+mutation preserves existing handles. Obtain a fresh root and traverse it after
+an invalidating call.
+
+<P>Queries preserve handles, including repeated solution, optimizing-solution,
+solve and satisfiability queries on an unchanged solved problem. Repeated
+queries for the same root or child produce the same handle within its current
+generation. Constraints, affine expressions and artificial-parameter lists
+returned as Prolog values are independent copies.
+
+<P>Deleting a problem releases its native storage and invalidates its problem
+and tree handles. Finalizing the interface releases all remaining PIP problems
+and invalidates their handles; reinitialization never makes old handles valid
+again. Backtracking or Prolog term collection alone does not delete a problem.
+Stale, malformed, unknown or wrong-type PIP handles raise
+<CODE>ppl_invalid_argument</CODE> before native storage is accessed, including
+on repeated deletion. Bottom is a valid handle for the three node-kind
+predicates: <CODE>is_bottom</CODE> succeeds and <CODE>is_solution</CODE> and
+<CODE>is_decision</CODE> fail. Dereferencing bottom or requesting a child or
+parametric value from a node of the wrong kind raises
+<CODE>ppl_invalid_argument</CODE>.
+
 <P><CODE>
-  ppl_PIP_Problem_solution(+Handle1, ?Handle2)
+  ppl_PIP_Problem_solution(+Handle, ?PIP_Tree_Node)
 </CODE><BR>
-  <EM>Solves the PIP problem referenced by <CODE>Handle1</CODE> and
-  creates a PIP tree node \f$\mathrm{Node}\f$ representing this a solution
-  if it exists and bottom otherwise
-  \c Handle_2 is unified with the handle for \f$\mathrm{Sol}\f$.</EM>
+  <EM>Solves the PIP problem referenced by <CODE>Handle</CODE> and
+  unifies <CODE>PIP_Tree_Node</CODE> with a handle to its solution tree,
+  or a handle representing bottom if no solution exists.</EM>
 
 <P><CODE>
   ppl_PIP_Problem_optimizing_solution(+Handle, ?PIP_Tree_Node)
 </CODE><BR>
-  <EM>Solves the PIP problem referenced by <CODE>Handle1</CODE> and
-  creates a PIP tree node \f$\mathrm{Node}\f$ representing this an optimizing
-  solution if a solution exists and bottom otherwise
-  \c Handle_2 is unified with the handle for \f$\mathrm{Sol}\f$.</EM>
+  <EM>Solves the PIP problem referenced by <CODE>Handle</CODE> and
+  unifies <CODE>PIP_Tree_Node</CODE> with a handle to its optimizing solution
+  tree, or a handle representing bottom if no solution exists.</EM>
 
 <P><CODE>
-  ppl_PIP_Problem_has_big_parameter_dimension(+Handle, +Dimension_Type)
+  ppl_PIP_Problem_has_big_parameter_dimension(+Handle, ?Dimension_Type)
 </CODE><BR>
    <EM>Succeeds if and only if the PIP Problem referenced by
-       <CODE>Handle</CODE> has a dimension \p dim for the big parameter
-       and \p Dimension_Type unifies with \p dim.</EM>
+       <CODE>Handle</CODE> has a designated big parameter and
+       <CODE>Dimension_Type</CODE> unifies with its coordinate index.
+       Fails if no big parameter is set or the supplied dimension does
+       not unify with that index.</EM>
 
 <P><CODE>
   ppl_PIP_Problem_set_big_parameter_dimension(+Handle, +Dimension_Type)
@@ -913,8 +1049,10 @@ defining parametric integer programming problems.
   ppl_PIP_Tree_Node_artificials(+Handle, ?Artificial_Parameter_List)
 </CODE><BR>
    <EM>Unifies <CODE>Artificial_Parameter_List</CODE> with a list of
-   the artificial parameters in the PIP tree node
-   referenced by <CODE>Handle</CODE>.</EM>
+   the artificial parameters in the PIP tree node referenced by
+   <CODE>Handle</CODE>, in native introduction order. Their coordinate
+   indices follow the original coordinates and the artificial parameters
+   inherited from ancestor nodes.</EM>
 
 <P><CODE>
   ppl_PIP_Tree_Node_OK(+Handle)

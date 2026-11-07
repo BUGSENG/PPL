@@ -35,7 +35,10 @@ dnl
 
 m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  Returns a positive value when the @TERMINATION_ID@ method establishes
+  termination of the transition relation in \p pset; returns zero otherwise.
+
   @satisfies PPL-SPEC-001563
 */
 int
@@ -46,7 +49,11 @@ PPL_PROTO((ppl_const_@CLASS@_t pset));
 
 m4_define(`ppl_termination_test_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  Applies the @TERMINATION_ID@ termination test to the before/after
+  representations. Returns a positive value when the test establishes
+  termination and zero otherwise.
+
   @satisfies PPL-SPEC-001563
 */
 int
@@ -57,7 +64,11 @@ PPL_PROTO((ppl_const_@CLASS@_t pset_before, ppl_const_@CLASS@_t pset_after));
 
 m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  Searches for an affine ranking function with the @TERMINATION_ID@ method. On
+  a positive result writes its coefficients to the existing generator \p
+  point. Zero means no witness was obtained.
+
   @satisfies PPL-SPEC-001563
 */
 int
@@ -69,7 +80,11 @@ PPL_PROTO((ppl_const_@CLASS@_t pset,
 
 m4_define(`ppl_one_affine_ranking_function_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  Searches the before/after representations for an affine ranking function
+  using @TERMINATION_ID@. On a positive result writes the witness to the
+  existing generator \p point; zero means no witness was obtained.
+
   @satisfies PPL-SPEC-001563
 */
 int
@@ -82,7 +97,11 @@ PPL_PROTO((ppl_const_@CLASS@_t pset_before,
 
 m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  Writes the polyhedron of affine ranking-function coefficients obtained by
+  @TERMINATION_ID@ into the existing output polyhedron. Returns zero on
+  success.
+
   @satisfies PPL-SPEC-001563
 */
 int
@@ -94,7 +113,11 @@ PPL_PROTO((ppl_const_@CLASS@_t pset,
 
 m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  Writes the @TERMINATION_ID@ affine ranking-function coefficient set for the
+  before/after representations into the existing output polyhedron. Returns
+  zero on success.
+
   @satisfies PPL-SPEC-001563
 */
 int
@@ -107,7 +130,10 @@ PPL_PROTO((ppl_const_@CLASS@_t pset_before,
 
 m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  Writes the MS decreasing and bounded coefficient sets into the two existing
+  output polyhedra. Returns zero on success.
+
   @satisfies PPL-SPEC-001563
 */
 int
@@ -120,7 +146,11 @@ PPL_PROTO((ppl_const_@CLASS@_t pset,
 
 m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  Computes the MS decreasing and bounded coefficient sets from the
+  before/after representations and assigns the existing output polyhedra.
+  Returns zero on success.
+
   @satisfies PPL-SPEC-001563
 */
 int
@@ -190,7 +220,11 @@ PPL_PROTO((ppl_const_@CLASS@_t x,
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  Creates an owned @TOPOLOGY@@CLASS@ of dimension \p d and writes its handle
+  at \p pph. A nonzero \p empty selects the empty set; zero selects the
+  universe. Returns zero on success.
+
   @satisfies PPL-SPEC-001554
 */
 int
@@ -201,7 +235,11 @@ PPL_PROTO((ppl_@CLASS@_t* pph, ppl_dimension_type d, int empty));
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  Creates an owned @TOPOLOGY@@CLASS@ from the source value. Conversion follows
+  the native domain approximation and topology rules. The source is preserved;
+  the output handle is unchanged on failure.
+
   @satisfies PPL-SPEC-001554
 */
 int
@@ -212,7 +250,11 @@ PPL_PROTO((ppl_@CLASS@_t* pph, ppl_const_@A_FRIEND@_t ph));
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  Creates an owned @TOPOLOGY@@CLASS@ from the source with the selected
+  complexity policy. See \ref C_Domain_Complexity. The source is preserved and
+  the output handle is unchanged on failure.
+
   @satisfies PPL-SPEC-001554
 */
 int
@@ -222,7 +264,12 @@ PPL_PROTO((ppl_@CLASS@_t* pph, ppl_const_@A_FRIEND@_t ph, int complexity));
 ')
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Creates an owned @TOPOLOGY@@CLASS@ from the supplied @BUILD_REPRESENT@
+  system. The native domain determines admitted representations and
+  approximation. Returns zero on success; the output handle is unchanged on
+  failure.
+
   @satisfies PPL-SPEC-001554
 */
 int
@@ -233,7 +280,11 @@ PPL_PROTO((ppl_@CLASS@_t* pph, ppl_const_@!BUILD_REPRESENT@_System_t cs));
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_recycle_@BUILD_REPRESENT@s_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  Creates an owned @TOPOLOGY@@CLASS@ while permitting reuse of storage from
+  the @BUILD_REPRESENT@ system. The source system remains caller-owned and
+  must still be released normally. Returns zero on success.
+
   @satisfies PPL-SPEC-001554
 */
 int
@@ -243,7 +294,10 @@ PPL_PROTO((ppl_@CLASS@_t* pph, ppl_@!BUILD_REPRESENT@_System_t cs));
 ')
 
 m4_define(`ppl_delete_@CLASS@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Destroys the caller-owned object and invalidates its handles and borrowed
+  views. Never pass a borrowed object. Returns zero on success.
+
   @satisfies PPL-SPEC-001554
 */
 int
@@ -253,7 +307,11 @@ PPL_PROTO((ppl_const_@CLASS@_t ph));
 ')
 
 m4_define(`ppl_assign_@TOPOLOGY@@CLASS@_from_@TOPOLOGY@@CLASS@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Assigns the source value to the existing destination. Both objects must have
+  the stated topology. The destination keeps its ownership; returns zero on
+  success.
+
   @satisfies PPL-SPEC-001554
 */
 int
@@ -263,7 +321,10 @@ PPL_PROTO((ppl_@CLASS@_t dst, ppl_const_@CLASS@_t src));
 ')
 
 m4_define(`ppl_@CLASS@_@DIMENSION@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Writes the @DIMENSION@ of the represented set to the supplied dimension
+  output. Returns zero on success.
+
   @satisfies PPL-SPEC-001555
 */
 int
@@ -362,7 +423,11 @@ PPL_PROTO((ppl_@!OWNED_REPRESENT@_System_t* pcs,
 ')
 
 m4_define(`ppl_@CLASS@_relation_with_@RELATION_REPRESENT@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Returns the bitwise combination of PPL relation flags describing the
+  relation to the supplied @RELATION_REPRESENT@. A negative result is an error
+  rather than a relation flag.
+
   @satisfies PPL-SPEC-001555
 */
 int
@@ -373,7 +438,10 @@ PPL_PROTO((ppl_const_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@HAS_PROPERTY@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Returns a positive value if the represented set satisfies @HAS_PROPERTY@ and
+  zero otherwise. A negative result reports an error.
+
   @satisfies PPL-SPEC-001555
 */
 int
@@ -383,7 +451,11 @@ PPL_PROTO((ppl_const_@CLASS@_t ph));
 ')
 
 m4_define(`ppl_@CLASS@_bounds_from_@ABOVEBELOW@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Tests whether the expression is bounded from @ABOVEBELOW@ under the native
+  domain boundedness rules. Returns a positive value for true and zero for
+  false.
+
   @satisfies PPL-SPEC-001555
 */
 int
@@ -394,7 +466,12 @@ PPL_PROTO((ppl_const_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@MAXMIN@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Attempts @MAXMIN@. A positive result writes the rational result into the
+  existing coefficient objects and reports attainment of the actual extremum.
+  The native domain approximation guarantees apply. On zero ignore outputs;
+  see \ref C_Domain_Results.
+
   @satisfies PPL-SPEC-001555
 */
 int
@@ -408,7 +485,12 @@ PPL_PROTO((ppl_const_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@MAXMIN@_with_point_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Attempts @MAXMIN@ with a witness. A positive result writes the native
+  extremum value and assigns the existing output generator to a point when
+  attained or a closure point otherwise. On zero ignore outputs; see \ref
+  C_Domain_Results.
+
   @satisfies PPL-SPEC-001555
 */
 int
@@ -423,7 +505,12 @@ PPL_PROTO((ppl_const_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_has_@UPPERLOWER@_bound_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Tests for a finite @UPPERLOWER@ bound on the selected variable. On a
+  positive result writes its rational value into the existing coefficient
+  outputs and reports whether the bound is closed. Zero means no bound result;
+  ignore outputs then.
+
   @satisfies PPL-SPEC-001555
 */
 int
@@ -437,7 +524,11 @@ PPL_PROTO((ppl_@CLASS@_t ps,
 ')
 
 m4_define(`ppl_@CLASS@_frequency_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  On a positive result writes the frequency and value as numerator/denominator
+  pairs into the existing coefficient outputs. Returns zero if the native
+  domain cannot provide such a result; ignore outputs then.
+
   @satisfies PPL-SPEC-001555
 */
 int
@@ -452,7 +543,11 @@ PPL_PROTO((ppl_const_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@COMPARISON@_@CLASS@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Returns a positive value exactly when the @COMPARISON@ relation holds from
+  \p x to \p y. Returns zero when it does not hold and a negative value on
+  error.
+
   @satisfies PPL-SPEC-001555
 */
 int
@@ -463,7 +558,10 @@ PPL_PROTO((ppl_const_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_equals_@CLASS@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Returns a positive value if the two objects represent the same set and zero
+  otherwise. A negative value reports an error.
+
   @satisfies PPL-SPEC-001555
 */
 int
@@ -474,7 +572,11 @@ PPL_PROTO((ppl_const_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_OK_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Returns a positive value if the object satisfies its representation
+  invariants and zero otherwise. This is a diagnostic check; it does not
+  validate arbitrary handles.
+
   @satisfies PPL-SPEC-001555
 */
 int
@@ -484,7 +586,9 @@ PPL_PROTO((ppl_const_@CLASS@_t ph));
 ')
 
 m4_define(`ppl_@CLASS@_@SIMPLIFY@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies @SIMPLIFY@ to the existing object. Returns zero on success.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -494,7 +598,10 @@ PPL_PROTO((ppl_@CLASS@_t ph));
 ')
 
 m4_define(`ppl_@CLASS@_constrains_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Returns a positive value if the set constrains the selected coordinate and
+  zero otherwise. The coordinate must be in the ambient space.
+
   @satisfies PPL-SPEC-001555
 */
 int
@@ -505,7 +612,10 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_unconstrain_space_dimension_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Cylindrifies the set along the selected coordinate while preserving the
+  ambient dimension. Returns zero on success.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -516,7 +626,10 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_unconstrain_space_dimensions_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Cylindrifies the set along the coordinates in the array while preserving the
+  ambient dimension. Array indices must be in space; duplicates are harmless.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -528,7 +641,11 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@BINOP@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Updates \p x by applying @BINOP@ with \p y. Operands must satisfy the
+  dimension and topology requirements of that native operation. Returns zero
+  on success.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -539,7 +656,10 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_positive_time_elapse_assign_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Assigns positive-time elapse to the receiver using the rate set. Dimensions
+  and topologies must be compatible. Returns zero on success.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -550,7 +670,11 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@UB_EXACT@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Attempts @UB_EXACT@ with the second operand. A positive result means an
+  exact upper bound was obtained; zero means exactness was not established. A
+  negative result reports an error.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -561,7 +685,11 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_simplify_using_context_assign_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies meet-preserving simplification to the receiver using the context. A
+  zero result certifies an empty intersection; a positive result follows the
+  native domain contract.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -572,7 +700,11 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Adds the supplied @CLASS_REPRESENT@ to the object. Its form must be admitted
+  by the native domain; unsupported input is an error. Returns zero on
+  success.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -583,7 +715,11 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Refines the object with the supplied @REFINE_REPRESENT@ using the native
+  domain approximation. Unrepresentable information may be ignored. Returns
+  zero on success.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -594,7 +730,10 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@s_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Adds the supplied @CLASS_REPRESENT@ system. Its elements must be admitted by
+  the native domain. Returns zero on success.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -605,7 +744,11 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_refine_with_@REFINE_REPRESENT@s_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Refines the object with the supplied @REFINE_REPRESENT@ system using the
+  native domain approximation. Unrepresentable information may be ignored.
+  Returns zero on success.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -616,7 +759,11 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_add_recycled_@CLASS_REPRESENT@s_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Adds the @CLASS_REPRESENT@ system while permitting reuse of its storage. The
+  system handle remains caller-owned and must still be released normally.
+  Returns zero on success.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -627,7 +774,10 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@AFFIMAGE@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies @AFFIMAGE@ to the selected coordinate with the affine expression
+  divided by the supplied nonzero denominator. Returns zero on success.
+
   @satisfies PPL-SPEC-001558
 */
 int
@@ -640,7 +790,10 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_bounded_@AFFIMAGE@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies bounded @AFFIMAGE@ using the lower and upper affine expressions and
+  their common nonzero denominator. Returns zero on success.
+
   @satisfies PPL-SPEC-001558
 */
 int
@@ -654,7 +807,10 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies generalized @AFFIMAGE@ to the selected coordinate using the relation
+  symbol and rational affine expression. The denominator must be nonzero.
+
   @satisfies PPL-SPEC-001558
 */
 int
@@ -668,7 +824,10 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies generalized @AFFIMAGE@ using the left and right expressions and
+  relation symbol. Returns zero on success.
+
   @satisfies PPL-SPEC-001558
 */
 int
@@ -681,7 +840,11 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_with_congruence_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies generalized @AFFIMAGE@ using the relation symbol|COMMA| affine
+  denominator and congruence modulus. Input admissibility follows the native
+  Grid operation.
+
   @satisfies PPL-SPEC-001558
 */
 int
@@ -696,7 +859,11 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_generalized_@AFFIMAGE@_lhs_rhs_with_congruence_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies generalized @AFFIMAGE@ to the two expressions using the relation
+  symbol and congruence modulus. Input admissibility follows the native Grid
+  operation.
+
   @satisfies PPL-SPEC-001558
 */
 int
@@ -710,7 +877,11 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_with_tokens_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies @WIDEN@ widening to the receiver with the second operand and an
+  optional delayed-widening token counter. The native widening preconditions
+  must hold. Returns zero on success.
+
   @satisfies PPL-SPEC-001560
 */
 int
@@ -722,7 +893,10 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@WIDEN@_widening_assign_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies @WIDEN@ widening to the receiver with the second operand. The native
+  widening preconditions must hold. Returns zero on success.
+
   @satisfies PPL-SPEC-001560
 */
 int
@@ -733,7 +907,11 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_widening_assign_with_tokens_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies the default domain widening with an optional delayed-widening token
+  counter. The native widening preconditions must hold. Returns zero on
+  success.
+
   @satisfies PPL-SPEC-001560
 */
 int
@@ -745,7 +923,10 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_widening_assign_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies the default domain widening to the receiver with the second operand.
+  The native widening preconditions must hold. Returns zero on success.
+
   @satisfies PPL-SPEC-001560
 */
 int
@@ -756,7 +937,11 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_with_tokens_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies @LIMITEDBOUNDED@ @WIDENEXPN@ extrapolation using the constraint
+  system and an optional delayed-extrapolation token counter. The native
+  extrapolation preconditions must hold.
+
   @satisfies PPL-SPEC-001560
 */
 int
@@ -769,7 +954,11 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies @LIMITEDBOUNDED@ @WIDENEXPN@ extrapolation using the constraint
+  system. The native extrapolation preconditions must hold. Returns zero on
+  success.
+
   @satisfies PPL-SPEC-001560
 */
 int
@@ -781,7 +970,11 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_with_tokens_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies @EXTRAPOLATION@ extrapolation with an optional delayed-extrapolation
+  token counter. The native extrapolation preconditions must hold. Returns
+  zero on success.
+
   @satisfies PPL-SPEC-001560
 */
 int
@@ -793,7 +986,11 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies @EXTRAPOLATION@ extrapolation to the receiver with the second
+  operand. The native extrapolation preconditions must hold. Returns zero on
+  success.
+
   @satisfies PPL-SPEC-001560
 */
 int
@@ -804,7 +1001,10 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies BHZ03 powerset widening using the selected disjunct widening. The
+  native powerset widening preconditions must hold. Returns zero on success.
+
   Uses the @A_DISJUNCT_WIDEN@ certificate with @DISJUNCT_WIDEN@ widening.
   For Rational_Box CC76 uses the integer stopping points from -2 to 2
   without delay tokens. The source is preserved and dimensions must agree.
@@ -819,7 +1019,10 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies BGP99 powerset extrapolation using the selected disjunct widening.
+  Returns zero on success.
+
   @satisfies PPL-SPEC-001560
 */
 int
@@ -831,7 +1034,10 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_narrowing_assign_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Applies @EXTRAPOLATION@ narrowing to the receiver with the second operand.
+  The native narrowing preconditions must hold. Returns zero on success.
+
   @satisfies PPL-SPEC-001560
 */
 int
@@ -842,7 +1048,10 @@ PPL_PROTO((ppl_@CLASS@_t x,
 ')
 
 m4_define(`ppl_@CLASS@_add_space_dimensions_@EMBEDPROJECT@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Adds the requested dimensions using @EMBEDPROJECT@ semantics. Returns zero
+  on success.
+
   @satisfies PPL-SPEC-001559
 */
 int
@@ -853,7 +1062,10 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_remove_space_dimensions_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Projects away the coordinates listed in the array and renumbers the
+  survivors consecutively. Returns zero on success.
+
   @satisfies PPL-SPEC-001559
 */
 int
@@ -865,7 +1077,10 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_remove_higher_space_dimensions_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Projects the object onto the first requested number of dimensions. Returns
+  zero on success.
+
   @satisfies PPL-SPEC-001559
 */
 int
@@ -876,7 +1091,10 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_map_space_dimensions_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Maps space dimensions with the supplied partial coordinate map. The map must
+  satisfy the native mapping preconditions. Returns zero on success.
+
   @satisfies PPL-SPEC-001559
 */
 int
@@ -888,7 +1106,10 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_expand_space_dimension_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Adds copies of the selected coordinate according to the native expansion
+  operation. Returns zero on success.
+
   @satisfies PPL-SPEC-001559
 */
 int
@@ -900,7 +1121,11 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_fold_space_dimensions_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Folds the listed coordinates into the target coordinate and removes the
+  listed dimensions. The target must not occur in the fold set. Returns zero
+  on success.
+
   @satisfies PPL-SPEC-001559
 */
 int
@@ -914,7 +1139,12 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 
 m4_define(`ppl_@CLASS@_drop_some_non_integer_points_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  May refine the receiver by discarding non-integer points according to the
+  selected complexity policy. Preserves every integer point. An unknown
+  selector reports PPL_ERROR_INVALID_ARGUMENT and leaves the receiver
+  unchanged. See \ref C_Domain_Complexity.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -926,7 +1156,12 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 
 m4_define(`ppl_@CLASS@_drop_some_non_integer_points_2_code',
 `dnl
-/*! \relates ppl_@CLASS@_tag
+/*! \relates ppl_@CLASS@_tag \brief
+  Refines with respect to integrality of the listed coordinates only.
+  Preserves every point integral in those coordinates. An unknown complexity
+  selector reports PPL_ERROR_INVALID_ARGUMENT and leaves the receiver
+  unchanged. See \ref C_Domain_Complexity.
+
   @satisfies PPL-SPEC-001557
 */
 int
@@ -939,7 +1174,11 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_wrap_assign_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Wraps the selected integer coordinates using the supplied width|COMMA|
+  representation|COMMA| overflow policy and optional guards. Precision
+  controls follow the native wrapping operation.
+
   The address \p pcs must be non-null. A null handle stored at that address
   denotes absent guards.
   @satisfies PPL-SPEC-001564
@@ -958,7 +1197,10 @@ PPL_PROTO((ppl_@CLASS@_t ph,
 ')
 
 m4_define(`ppl_@CLASS@_@MEMBYTES@_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Writes the @MEMBYTES@ measurement to the supplied size output. Returns zero
+  on success.
+
   @satisfies PPL-SPEC-001555
 */
 int
@@ -982,7 +1224,10 @@ m4_define(`ppl_new_@CLASS@_iterator_code',
 PPL_TYPE_DECLARATION(@CLASS@_iterator)
 PPL_TYPE_DECLARATION(@CLASS@_const_iterator)
 
-/*! \relates ppl_@CLASS@_iterator_tag
+/*! \relates ppl_@CLASS@_iterator_tag \brief
+  Creates a new caller-owned iterator object. Initialize its position with a
+  begin or end operation before using it.
+
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
   @satisfies PPL-SPEC-001561
 */
@@ -990,7 +1235,10 @@ int
 ppl_new_@CLASS@_iterator
 PPL_PROTO((ppl_@CLASS@_iterator_t* pit));
 
-/*! \relates ppl_@CLASS@_const_iterator_tag
+/*! \relates ppl_@CLASS@_const_iterator_tag \brief
+  Creates a new caller-owned iterator object. Initialize its position with a
+  begin or end operation before using it.
+
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
   @satisfies PPL-SPEC-001561
 */
@@ -1001,7 +1249,10 @@ PPL_PROTO((ppl_@CLASS@_const_iterator_t* pit));
 ')
 
 m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code',
-`/*! \relates ppl_@CLASS@_iterator_tag
+`/*! \relates ppl_@CLASS@_iterator_tag \brief
+  Creates a caller-owned iterator copying the supplied position. The iterator
+  continues to borrow from the same powerset.
+
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
   @satisfies PPL-SPEC-001561
 */
@@ -1010,7 +1261,10 @@ ppl_new_@CLASS@_iterator_from_iterator
 PPL_PROTO((ppl_@CLASS@_iterator_t* px,
            ppl_const_@CLASS@_iterator_t y));
 
-/*! \relates ppl_@CLASS@_const_iterator_tag
+/*! \relates ppl_@CLASS@_const_iterator_tag \brief
+  Creates a caller-owned iterator copying the supplied position. The iterator
+  continues to borrow from the same powerset.
+
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
   @satisfies PPL-SPEC-001561
 */
@@ -1022,7 +1276,10 @@ PPL_PROTO((ppl_@CLASS@_const_iterator_t* px,
 ')
 
 m4_define(`ppl_@CLASS@_iterator_equals_iterator_code',
-`/*! \relates ppl_@CLASS@_iterator_tag
+`/*! \relates ppl_@CLASS@_iterator_tag \brief
+  Returns a positive value for equal iterator positions and zero otherwise.
+  Both positions must refer to the same live powerset.
+
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
   @satisfies PPL-SPEC-001561
 */
@@ -1031,7 +1288,10 @@ ppl_@CLASS@_iterator_equal_test
 PPL_PROTO((ppl_const_@CLASS@_iterator_t x,
            ppl_const_@CLASS@_iterator_t y));
 
-/*! \relates ppl_@CLASS@_const_iterator_tag
+/*! \relates ppl_@CLASS@_const_iterator_tag \brief
+  Returns a positive value for equal iterator positions and zero otherwise.
+  Both positions must refer to the same live powerset.
+
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
   @satisfies PPL-SPEC-001561
 */
@@ -1043,7 +1303,10 @@ PPL_PROTO((ppl_const_@CLASS@_const_iterator_t x,
 ')
 
 m4_define(`ppl_@CLASS@_@BEGINEND@_iterator_code',
-`/*! \relates ppl_@CLASS@_iterator_tag
+`/*! \relates ppl_@CLASS@_iterator_tag \brief
+  Initializes the existing iterator to the @BEGINEND@ position of the
+  powerset. Returns zero on success.
+
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
   @satisfies PPL-SPEC-001561
 */
@@ -1052,7 +1315,10 @@ ppl_@CLASS@_iterator_@BEGINEND@
 PPL_PROTO((ppl_@CLASS@_t ps,
            ppl_@CLASS@_iterator_t psit));
 
-/*! \relates ppl_@CLASS@_const_iterator_tag
+/*! \relates ppl_@CLASS@_const_iterator_tag \brief
+  Initializes the existing iterator to the @BEGINEND@ position of the
+  powerset. Returns zero on success.
+
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
   @satisfies PPL-SPEC-001561
 */
@@ -1064,7 +1330,10 @@ PPL_PROTO((ppl_const_@CLASS@_t ps,
 ')
 
 m4_define(`ppl_delete_@CLASS@_iterator_code',
-`/*! \relates ppl_@CLASS@_iterator_tag
+`/*! \relates ppl_@CLASS@_iterator_tag \brief
+  Destroys the caller-owned iterator object. This does not delete the powerset
+  or its disjuncts. Returns zero on success.
+
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
   @satisfies PPL-SPEC-001561
 */
@@ -1072,7 +1341,10 @@ int
 ppl_delete_@CLASS@_iterator
 PPL_PROTO((ppl_const_@CLASS@_iterator_t psit));
 
-/*! \relates ppl_@CLASS@_const_iterator_tag
+/*! \relates ppl_@CLASS@_const_iterator_tag \brief
+  Destroys the caller-owned iterator object. This does not delete the powerset
+  or its disjuncts. Returns zero on success.
+
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
   @satisfies PPL-SPEC-001561
 */
@@ -1083,7 +1355,10 @@ PPL_PROTO((ppl_const_@CLASS@_const_iterator_t psit));
 ')
 
 m4_define(`ppl_@CLASS@_@INCDEC@_iterator_code',
-`/*! \relates ppl_@CLASS@_iterator_tag
+`/*! \relates ppl_@CLASS@_iterator_tag \brief
+  Applies @INCDEC@ to a valid iterator position. Movement must remain within
+  the boundaries of the live powerset. Returns zero on success.
+
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
   @satisfies PPL-SPEC-001561
 */
@@ -1091,7 +1366,10 @@ int
 ppl_@CLASS@_iterator_@INCDEC@
 PPL_PROTO((ppl_@CLASS@_iterator_t psit));
 
-/*! \relates ppl_@CLASS@_const_iterator_tag
+/*! \relates ppl_@CLASS@_const_iterator_tag \brief
+  Applies @INCDEC@ to a valid iterator position. Movement must remain within
+  the boundaries of the live powerset. Returns zero on success.
+
   See \ref C_Powerset_Iterators for ownership and valid iterator operations.
   @satisfies PPL-SPEC-001561
 */
@@ -1102,7 +1380,11 @@ PPL_PROTO((ppl_@CLASS@_const_iterator_t psit));
 ')
 
 m4_define(`ppl_@CLASS@_drop_disjunct_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Removes one disjunct at the supplied iterator and assigns the successor
+  position to the existing output iterator. The input position must belong to
+  the receiver. See \ref C_Powerset_Iterators.
+
   @satisfies PPL-SPEC-001561
 */
 int
@@ -1114,7 +1396,11 @@ PPL_PROTO((ppl_@CLASS@_t ps,
 ')
 
 m4_define(`ppl_@CLASS@_drop_disjuncts_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Removes the half-open disjunct range specified by the two iterators. Both
+  positions must belong to the receiver. See \ref C_Powerset_Iterators for
+  invalidation rules.
+
   @satisfies PPL-SPEC-001561
 */
 int
@@ -1126,7 +1412,10 @@ PPL_PROTO((ppl_@CLASS@_t ps,
 ')
 
 m4_define(`ppl_@CLASS@_add_disjunct_code',
-`/*! \relates ppl_@CLASS@_tag
+`/*! \relates ppl_@CLASS@_tag \brief
+  Adds a copy of the supplied base-domain value as a disjunct. The input
+  retains its ownership. See \ref C_Powerset_Iterators for invalidation rules.
+
   @satisfies PPL-SPEC-001561
 */
 int
@@ -1162,5 +1451,74 @@ int
 ppl_@CLASS@_const_iterator_dereference
 PPL_PROTO((ppl_const_@CLASS@_const_iterator_t ps,
            ppl_const_@DISJUNCT@_t* d));
+
+')
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  Adds the HH95 old-to-new hull-edge directions to the closed hull.
+  Empty is neutral and self-extrapolation preserves the set. No convergence
+  guarantee is made. Operands must be closed and dimension-compatible.
+*/
+int
+ppl_C_@CLASS@_HH95_extrapolation_assign
+PPL_PROTO((ppl_@CLASS@_t lhs, ppl_const_@CLASS@_t rhs));
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  Retains the affine equalities of the closed hull and the hull facets
+  whose boundary meets the entry receiver. Empty is neutral and
+  self-extrapolation preserves the set. No convergence guarantee is made.
+  Operands must be closed and dimension-compatible.
+*/
+int
+ppl_C_@CLASS@_HPW01_extrapolation_assign
+PPL_PROTO((ppl_@CLASS@_t lhs, ppl_const_@CLASS@_t rhs));
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  First tightens individual constraints for integer points and then
+  examines at most the given number of minimized inequality pairs for
+  Chvatal half-pair cuts. Preserves every integer point and introduces no
+  point outside the entry set. Zero budget still performs the initial
+  tightening. The budget bounds pair examination rather than normalization
+  time. Requires a closed operand.
+*/
+int
+ppl_C_@CLASS@_refine_with_chvatal_cuts
+PPL_PROTO((ppl_@CLASS@_t lhs, ppl_dimension_type budget));
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  Computes ordinary time elapse using generator rates in the same ambient
+  dimension. Empty rates give the empty result. A nonempty system must
+  contain an included supporting point. Borrowed receiver generators are
+  accepted and read before mutation.
+*/
+int
+ppl_@CLASS@_time_elapse_assign_with_generators
+PPL_PROTO((ppl_@CLASS@_t ph, ppl_const_Generator_System_t rates));
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`/*! \relates ppl_@CLASS@_tag \brief
+  Tests existence of a point integral in exactly the listed coordinates.
+  Other coordinates remain real. An empty list tests ordinary feasibility.
+  Out-of-space indices are errors. Inputs are preserved.
+*/
+int
+ppl_@CLASS@_contains_integer_point_in_dimensions
+PPL_PROTO((ppl_const_@CLASS@_t ph, const ppl_dimension_type ds[], size_t n));
 
 ')

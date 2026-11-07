@@ -3010,3 +3010,18 @@ try {
   return 0;
 }
 CATCH_ALL
+
+/*! @satisfies PPL-SPEC-001669 */
+int
+ppl_is_mixed_integer_satisfiable(ppl_dimension_type dimension,
+                                ppl_const_Constraint_System_t cs,
+                                const ppl_dimension_type integers[],
+                                size_t n) try {
+  Variables_Set indices;
+  for (size_t i = 0; i < n; ++i) {
+    indices.insert(integers[i]);
+  }
+  return Interfaces::mixed_integer_satisfiable_for_interfaces(
+    dimension, *to_const(cs), indices) ? 1 : 0;
+}
+CATCH_ALL

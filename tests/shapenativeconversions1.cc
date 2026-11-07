@@ -57,6 +57,20 @@ Shape<mpq_class>
 dyadic_source(bool octagonal) {
   const Variable A(0), B(1);
   Shape<mpq_class> source(3);
+#if PPL_COEFFICIENT_BITS == 8
+  // Keep the independent polyhedral oracle's DD intermediates representable.
+  if (octagonal) {
+    source.add_constraint(2 * (A + B) >= -1);
+    source.add_constraint(2 * (A + B) <= 1);
+    source.add_constraint(2 * (A - B) >= -1);
+    source.add_constraint(2 * (A - B) <= 1);
+  } else {
+    source.add_constraint(2 * A >= -1);
+    source.add_constraint(2 * A <= 1);
+    source.add_constraint(B - A >= 0);
+    source.add_constraint(2 * (B - A) <= 1);
+  }
+#else
   if (octagonal) {
     // S=A+B is [-3/2,5/2], D=A-B is [-5/4,7/4].
     source.add_constraint(2 * (A + B) >= -3);
@@ -70,6 +84,7 @@ dyadic_source(bool octagonal) {
     source.add_constraint(2 * (B - A) >= 1);
     source.add_constraint(2 * (B - A) <= 5);
   }
+#endif
   return source;
 }
 
@@ -82,14 +97,33 @@ dyadic_conversion(bool octagonal) {
   const Shape<mpq_class> saved(source);
   const Shape<Native> converted(source);
   const C_Polyhedron expected =
+#if PPL_COEFFICIENT_BITS == 8
+    octagonal ? quadrilateral(-1, 0, 0, -1, 0, 1, 1, 0, 2, true)
+              : quadrilateral(-1, -1, -1, 0, 1, 1, 1, 2, 2, true);
+#else
     octagonal ? quadrilateral(-11, -1, 1, -13, 5, 15, 17, 3, 8, true)
               : quadrilateral(-6, -4, -6, 4, 5, 7, 5, 15, 4, true);
+#endif
   const C_Polyhedron actual(converted);
   const Shape<mpq_class> reconstructed(converted);
-  return source.OK() && saved.OK() && converted.OK() && reconstructed.OK() &&
-         source == saved && actual == expected &&
-         C_Polyhedron(source) == expected &&
-         C_Polyhedron(reconstructed) == expected;
+  if (!source.OK() || !saved.OK() || !converted.OK() || !reconstructed.OK() ||
+      source != saved || actual != expected ||
+      C_Polyhedron(source) != expected ||
+      C_Polyhedron(reconstructed) != expected) {
+    return false;
+  }
+  // Query every literal point and the free-coordinate line through the
+  // native generator-relation path. These dyadic bounds have small exact
+  // numerators and denominators even with wider native floating types.
+  const Generator_System& witnesses = expected.generators();
+  for (Generator_System::const_iterator i = witnesses.begin(),
+                                        end = witnesses.end();
+       i != end; ++i) {
+    if (!converted.relation_with(*i).implies(Poly_Gen_Relation::subsumes())) {
+      return false;
+    }
+  }
+  return true;
 }
 
 template <template <typename> class Shape, typename Native>
@@ -97,6 +131,19 @@ bool
 nonbinary_conversion(bool octagonal) {
   const Variable A(0), B(1);
   Shape<mpq_class> source(2);
+#if PPL_COEFFICIENT_BITS == 8
+  if (octagonal) {
+    source.add_constraint(A + B >= 0);
+    source.add_constraint(3 * (A + B) <= 1);
+    source.add_constraint(A - B >= 0);
+    source.add_constraint(3 * (A - B) <= 1);
+  } else {
+    source.add_constraint(A >= 0);
+    source.add_constraint(3 * A <= 1);
+    source.add_constraint(B - A >= 0);
+    source.add_constraint(3 * (B - A) <= 1);
+  }
+#else
   if (octagonal) {
     // S=A+B is [-2/3,1/3], D=A-B is [-1/5,2/5].
     source.add_constraint(3 * (A + B) >= -2);
@@ -110,33 +157,33 @@ nonbinary_conversion(bool octagonal) {
     source.add_constraint(5 * (B - A) >= -1);
     source.add_constraint(5 * (B - A) <= 2);
   }
+#endif
   const Shape<mpq_class> saved(source);
   const Shape<Native> converted(source);
-  const C_Polyhedron actual(converted);
+  // Observe native bounds exactly without exporting their dyadic numerators
+  // to the configured (possibly bounded) polyhedral coefficient type.
+  const Shape<mpq_class> actual(converted);
   const C_Polyhedron expected =
+#if PPL_COEFFICIENT_BITS == 8
+    octagonal ? quadrilateral(0, 0, 1, -1, 1, 1, 2, 0, 6)
+              : quadrilateral(0, 0, 0, 1, 1, 1, 1, 2, 3);
+#else
     octagonal ? quadrilateral(-13, -7, -4, -16, 2, 8, 11, -1, 30)
               : quadrilateral(-10, -13, -10, -4, 5, 2, 5, 11, 15);
+#endif
   // The exact source must be contained, while a deliberately coarse dyadic
   // outer shape rules out a vacuous answer such as the universe.
   const C_Polyhedron coarse_outer =
     octagonal ? quadrilateral(-1, 0, 0, -1, 0, 1, 1, 0)
               : quadrilateral(-1, -2, -1, 0, 1, 0, 1, 2);
-  if (!source.OK() || !saved.OK() || !converted.OK() || !(source == saved) ||
-      C_Polyhedron(source) != expected || !actual.contains(expected) ||
-      !coarse_outer.contains(actual)) {
-    return false;
-  }
-  // Also query each exact rational vertex as a membership witness. This
-  // exercises the native domain's generator-relation conversion path.
-  const Generator_System& vertices = expected.generators();
-  for (Generator_System::const_iterator i = vertices.begin(),
-                                        end = vertices.end();
-       i != end; ++i) {
-    if (!converted.relation_with(*i).implies(Poly_Gen_Relation::subsumes())) {
-      return false;
-    }
-  }
-  return true;
+  const Shape<mpq_class> exact_expected(expected);
+  const Shape<mpq_class> exact_outer(coarse_outer);
+  // Exact containment includes every literal rational vertex. Native
+  // generator-relation checks belong to the dyadic fixture above: rounded
+  // nonbinary bounds may need more integer bits than Coefficient provides.
+  return source.OK() && saved.OK() && converted.OK() && actual.OK() &&
+         source == saved && C_Polyhedron(source) == expected &&
+         actual.contains(exact_expected) && exact_outer.contains(actual);
 }
 
 template <template <typename> class Shape, typename Native>

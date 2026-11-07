@@ -752,7 +752,7 @@ BEGIN_MAIN
   DO_TEST(roundtrip_rational_anchor_and_parameter_grid);
   DO_TEST(roundtrip_integral_anchor_with_rational_parameter);
   DO_TEST(roundtrip_integral_anchor_and_parameter_grid);
-  DO_TEST_F8(insert_larger_dimensional_generator_system);
+  DO_TEST(insert_larger_dimensional_generator_system);
   DO_TEST(clear_nonempty_generator_system_yields_zero_dimensional_empty_grid);
   DO_TEST(clear_empty_generator_system_yields_zero_dimensional_empty_grid);
   DO_TEST(generator_system_reports_ambient_dimension);

@@ -106,6 +106,7 @@ public class Variable_Output_test1 {
                     return false;
 
             long id = 0x100000001L;
+            // The Java dimension limit is nonnegative and representable.
             if (pip.max_space_dimension() > id) {
                 // Exercise the upper half of the Java long on 64-bit hosts.
                 if (!new Variable(id).toString().equals("wide_" + id))

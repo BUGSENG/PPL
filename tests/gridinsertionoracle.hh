@@ -83,6 +83,12 @@ inserted(Factor base, const std::vector<Input>& input) {
                        : Factor{'Z', origin, period};
 }
 
+inline Q
+fixed_ordinate() {
+  // Both profiles retain a fractional supporting hyperplane.
+  return R::small_coefficients ? V::fraction(1, 2) : V::fraction(2, 3);
+}
+
 inline Grid_Generator_System
 generators(const std::vector<Input>& input, bool coupled,
            Representation storage) {
@@ -90,7 +96,7 @@ generators(const std::vector<Input>& input, bool coupled,
   mpz_class denominator;
   for (const auto& g : input) {
     const auto coordinates =
-      R::inverse(g.value, g.kind == 'P' ? V::fraction(2, 3) : Q(0), coupled);
+      R::inverse(g.value, g.kind == 'P' ? fixed_ordinate() : Q(0), coupled);
     const auto e = R::numerators(coordinates, denominator);
     if (g.kind == 'P') {
       gs.insert(grid_point(e, R::coefficient(denominator)));
@@ -118,12 +124,14 @@ inputs() {
 
 inline bool
 observes(const Grid& value, const Factor& expected, bool coupled) {
-  const R::Product product{expected, {'P', V::fraction(2, 3), 0}};
+  const R::Product product{expected, {'P', fixed_ordinate(), 0}};
   const auto observed = value.congruences();
   for (int u = -5; u <= 5; ++u) {
     for (int d : {2, 3, 4}) {
-      for (int v : {-1, 0, 2, 3}) {
-        const Q first = V::fraction(u, d), second = V::fraction(v, 3);
+      // Include a witness on the supporting hyperplane in each profile.
+      for (const Q& second :
+           {V::fraction(-1, 3), Q(0), fixed_ordinate(), Q(1)}) {
+        const Q first = V::fraction(u, d);
         const auto coordinates = R::inverse(first, second, coupled);
         if (V::satisfies(observed,
                          V::Vector{coordinates[0], coordinates[1]}) !=

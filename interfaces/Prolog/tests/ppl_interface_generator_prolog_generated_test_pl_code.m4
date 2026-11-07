@@ -227,36 +227,45 @@ m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_code',
 `
 ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_2_test :-
   (
-   clean_ppl_new_@FRIEND@_from_space_dimension(0, universe, PS),
+   ppl_constructor_description(ppl_@FRIEND@, Description),
+  (
+   ppl_@FRIEND@_build_literal(Description, PS),
    clean_ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@(PS, PS1),
-   ppl_@FRIEND@_OK(`(PS)'),
+   ppl_@A_FRIEND@_OK(PS),
    ppl_@CLASS@_OK(PS1),
-   ppl_delete_@FRIEND@(`(PS)'),
+   ppl_@TOPOLOGY@@CLASS@_has_literal(PS1, Description),
+   ppl_@CLASS@_refine_with_constraint(PS1, 0 = 1),
+   ppl_@CLASS@_is_empty(PS1),
+   ppl_@FRIEND@_has_literal(PS, Description),
+   ppl_delete_@A_FRIEND@(PS),
    ppl_delete_@CLASS@(PS1)
   ->
-   fail ; true).
+   fail ; true)
+  ).
 
 ')
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_code',
 `
 ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_3_test :-
-  (member(Complexity, [polynomial, simplex, any]),
-   member(Dim, [0, 1]),
-   member(Kind, [empty, universe]),
   (
-   clean_ppl_new_@FRIEND@_from_space_dimension(Dim, Kind, PS),
+   member(Complexity, [polynomial, simplex, any]),
+   ppl_constructor_description(ppl_@FRIEND@, Description),
+  (
+   ppl_@FRIEND@_build_literal(Description, PS),
    clean_ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity(PS, PS1,
                                                           Complexity),
-   ppl_@FRIEND@_OK(`(PS)'),
+   ppl_@A_FRIEND@_OK(PS),
    ppl_@CLASS@_OK(PS1),
-   ppl_@CLASS@_space_dimension(PS1, Dim),
-   (Kind == empty -> ppl_@CLASS@_is_empty(PS1)
-   ; ppl_@CLASS@_is_universe(PS1)),
-   ppl_delete_@FRIEND@(`(PS)'),
+   ppl_@TOPOLOGY@@CLASS@_has_literal(PS1, Description),
+   ppl_@CLASS@_refine_with_constraint(PS1, 0 = 1),
+   ppl_@CLASS@_is_empty(PS1),
+   ppl_@FRIEND@_has_literal(PS, Description),
+   ppl_delete_@A_FRIEND@(PS),
    ppl_delete_@CLASS@(PS1)
   ->
-   fail ; true)).
+   fail ; true)
+  ).
 
 ')
 
@@ -2116,4 +2125,107 @@ ppl_@CLASS@_drop_some_non_integer_points_2_3_test :-
    ; true
    )
   ).
+')
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`
+ppl_C_@CLASS@_HH95_extrapolation_assign_2_test :-
+  (
+   make_vars(1, [A]),
+   (ppl_new_C_@CLASS@_from_constraints([A >= 0, A =< 1], Left),
+    ppl_new_C_@CLASS@_from_constraints([A = 2], Right)
+   ->
+    (ppl_C_@CLASS@_HH95_extrapolation_assign(Left, Right),
+     ppl_C_@CLASS@_has_literal(Left, constraints(1, [A >= 0])),
+     ppl_C_@CLASS@_has_literal(Right, singleton(2))
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Right), ppl_delete_@CLASS@(Left),
+    Status == failed
+   ; true
+   )
+  ).
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`
+ppl_C_@CLASS@_HPW01_extrapolation_assign_2_test :-
+  (
+   make_vars(1, [A]),
+   (ppl_new_C_@CLASS@_from_constraints([A >= 0, A =< 1], Left),
+    ppl_new_C_@CLASS@_from_constraints([A = 2], Right)
+   ->
+    (ppl_C_@CLASS@_HPW01_extrapolation_assign(Left, Right),
+     ppl_C_@CLASS@_has_literal(Left, constraints(1, [A >= 0])),
+     ppl_C_@CLASS@_has_literal(Right, singleton(2))
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(Right), ppl_delete_@CLASS@(Left),
+    Status == failed
+   ; true
+   )
+  ).
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`
+ppl_C_@CLASS@_refine_with_chvatal_cuts_2_test :-
+  (
+   make_vars(2, [A,B]),
+   (ppl_new_C_@CLASS@_from_constraints([A+B >= 0, A-B >= 1], P)
+   ->
+    (ppl_C_@CLASS@_refine_with_chvatal_cuts(P, 0),
+     ppl_C_@CLASS@_has_literal(P, constraints(2, [A+B >= 0, A-B >= 1])),
+     ppl_C_@CLASS@_refine_with_chvatal_cuts(P, 1),
+     ppl_C_@CLASS@_has_literal(P, constraints(2, [A+B >= 0, A-B >= 1, A >= 1]))
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(P),
+    Status == failed
+   ; true
+   )
+  ).
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`
+ppl_@CLASS@_time_elapse_assign_with_generators_2_test :-
+  (
+   make_vars(2, [A,B]),
+   (ppl_@TOPOLOGY@@CLASS@_build_literal(tuple([2,4]), P)
+   ->
+    (ppl_@CLASS@_time_elapse_assign_with_generators(P, [point(A)]),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(P, constraints(2, [A >= 2, B = 4])),
+     ppl_@CLASS@_time_elapse_assign_with_generators(P, []), ppl_@CLASS@_is_empty(P)
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(P),
+    Status == failed
+   ; true
+   )
+  ).
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`
+ppl_@CLASS@_contains_integer_point_in_dimensions_2_test :-
+  (
+   make_vars(2, [A,B]),
+   (ppl_new_@TOPOLOGY@@CLASS@_from_constraints([2*A = 1, B = 1], P)
+   ->
+    (ppl_@CLASS@_contains_integer_point_in_dimensions(P, [B]),
+     \+ ppl_@CLASS@_contains_integer_point_in_dimensions(P, [A,B]),
+     ppl_@CLASS@_contains_integer_point_in_dimensions(P, []),
+     ppl_@TOPOLOGY@@CLASS@_has_literal(P, constraints(2, [2*A = 1, B = 1]))
+    -> Status = passed ; Status = failed),
+    ppl_delete_@CLASS@(P),
+    Status == failed
+   ; true
+   )
+  ).
+
 ')

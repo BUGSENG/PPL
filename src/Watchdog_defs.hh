@@ -233,10 +233,10 @@ private:
   const WD_Handler& handler;
   WD_Pending_List::iterator pending_position;
 
-  // Private and not implemented: copy construction is not allowed.
-  Watchdog(const Watchdog&);
-  // Private and not implemented: copy assignment is not allowed.
-  Watchdog& operator=(const Watchdog&);
+  // Copy construction is not allowed.
+  Watchdog(const Watchdog&) = delete;
+  // Copy assignment is not allowed.
+  Watchdog& operator=(const Watchdog&) = delete;
 
   // Pass this to getitimer().
   static itimerval current_timer_status;

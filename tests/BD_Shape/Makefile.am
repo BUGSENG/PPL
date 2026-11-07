@@ -127,9 +127,9 @@ TESTS = run_tests.stamp
 
 .PHONY: run_tests.stamp
 run_tests.stamp: run_tests
-	+MAKE="$(MAKE)" $(srcdir)/run_tests
-	echo "true" >run_tests.stamp
-	chmod +x run_tests.stamp
+	+$(AM_V_at)MAKE="$(MAKE)" PPL_BD_COMPILE_EVIDENCE="@PPL_BD_COMPILE_EVIDENCE@" $(srcdir)/run_tests
+	$(AM_V_at)echo "true" >run_tests.stamp
+	$(AM_V_at)chmod +x run_tests.stamp
 
 XFAIL_TESTS =
 
@@ -155,14 +155,15 @@ int16_t \
 int32_t \
 int64_t
 
+# These lists are read by run_tests; stdout must contain only their values.
 print_check_PROGRAMS:
-	echo $(check_PROGRAMS)
+	$(AM_V_at)echo $(check_PROGRAMS)
 
 print_INSTANCES:
 if THOROUGH_MAKE_CHECK
-	echo $(INSTANCES)
+	$(AM_V_at)echo $(INSTANCES)
 else
-	@set -- $(INSTANCES); echo "$$1"
+	$(AM_V_at)set -- $(INSTANCES); echo "$$1"
 endif
 
 #
@@ -314,13 +315,13 @@ DISTCLEANFILES = \
 dirty_marker
 
 $(top_builddir)/utils/libppl_utils.a:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a
 
 $(top_builddir)/tests/libppl_tests.a:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
 
 $(top_builddir)/src/libppl.la:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
 
 
 check_PROGRAMS += systemdimension1
@@ -336,3 +337,9 @@ EXTRA_DIST = dimensionlimits1.cc
 
 check_PROGRAMS += closedhistorycontexts1
 closedhistorycontexts1_SOURCES = closedhistorycontexts1.cc
+
+# Disabled by default. Keep only this translation unit's compiler artifacts.
+if BD_COMPILE_EVIDENCE
+frequency1_CXXFLAGS = $(AM_CXXFLAGS) -save-temps=obj
+CLEANFILES += frequency1.ii frequency1.s frequency1-frequency1.ii frequency1-frequency1.s
+endif

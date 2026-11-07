@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <array>
+#include <iterator>
 #include <vector>
 
 namespace {
@@ -680,9 +681,121 @@ batched_remerges_preserve_literal_optima() {
   return true;
 }
 
+/*! \brief Checks bulk additions after cached infeasibility.
+
+  Adding constraints intersects an empty feasible set with another set,
+  so it cannot restore feasibility. Both empty and nonempty additions must
+  preserve that result and retain the supplied constraint descriptors.
+
+  @verifies PPL-SPEC-001472
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
+bool
+infeasibility_survives_bulk_additions() {
+  const Variable x(0);
+  for (const auto pricing : pricings) {
+    MIP_Problem problem(1);
+    problem.set_control_parameter(pricing);
+    problem.add_constraint(x >= 1);
+    problem.add_constraint(x <= 0);
+    if (problem.solve() != UNFEASIBLE_MIP_PROBLEM) {
+      return false;
+    }
+    const Constraint_System empty;
+    problem.add_constraints(empty);
+    if (problem.solve() != UNFEASIBLE_MIP_PROBLEM || problem.is_satisfiable()
+        || !problem.OK()
+        || std::distance(problem.constraints_begin(), problem.constraints_end())
+             != 2) {
+      return false;
+    }
+    Constraint_System more;
+    more.insert(x >= 2);
+    problem.add_constraints(more);
+    if (problem.solve() != UNFEASIBLE_MIP_PROBLEM || problem.is_satisfiable()
+        || !problem.OK()
+        || std::distance(problem.constraints_begin(), problem.constraints_end())
+             != 3) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*! \brief Checks direction changes from a cached unbounded state.
+
+  On x >= 0, maximizing x is unbounded, whereas minimizing x gives zero,
+  attained at x = 0. Changing direction back restores unboundedness.
+
+  @verifies PPL-SPEC-001474
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+*/
+bool
+unbounded_cache_is_invalidated_by_mode_changes() {
+  const Variable x(0);
+  for (const auto pricing : pricings) {
+    MIP_Problem problem(1);
+    problem.set_control_parameter(pricing);
+    problem.add_constraint(x >= 0);
+    problem.set_objective_function(x);
+    if (problem.solve() != UNBOUNDED_MIP_PROBLEM) {
+      return false;
+    }
+    problem.set_optimization_mode(MINIMIZATION);
+    if (!literal_optimum(problem, 0)
+        || problem.optimizing_point().coefficient(x) != 0) {
+      return false;
+    }
+    problem.set_optimization_mode(MAXIMIZATION);
+    if (problem.solve() != UNBOUNDED_MIP_PROBLEM || !problem.OK()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*! \brief Checks objective changes after cached unboundedness.
+
+  On x >= 0, maximizing x is unbounded. The constant objective 7 has optimum
+  7, while maximizing -x gives zero, attained at x = 0. The feasible set stays
+  unchanged, but its cached objective-unboundedness conclusion becomes invalid.
+
+  @verifies PPL-SPEC-001474
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+*/
+bool
+unbounded_cache_is_invalidated_by_objective_changes() {
+  const Variable x(0);
+  for (const auto pricing : pricings) {
+    MIP_Problem problem(1);
+    problem.set_control_parameter(pricing);
+    problem.add_constraint(x >= 0);
+    problem.set_objective_function(x);
+    if (problem.solve() != UNBOUNDED_MIP_PROBLEM) {
+      return false;
+    }
+    problem.set_objective_function(Linear_Expression(7));
+    if (!literal_optimum(problem, 7) || !problem.is_satisfiable()) {
+      return false;
+    }
+    problem.set_objective_function(-x);
+    if (!literal_optimum(problem, 0)
+        || problem.optimizing_point().coefficient(x) != 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(infeasibility_survives_bulk_additions);
+DO_TEST(unbounded_cache_is_invalidated_by_mode_changes);
+DO_TEST(unbounded_cache_is_invalidated_by_objective_changes);
 DO_TEST(batched_remerges_preserve_literal_optima);
 DO_TEST(first_integer_feasibility_has_literal_positive_witness);
 DO_TEST(first_integer_feasibility_has_literal_negative_witness);

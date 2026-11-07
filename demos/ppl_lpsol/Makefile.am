@@ -26,11 +26,13 @@ ppl_lpsol.c \
 check_output \
 lpsol_test_functions \
 run_lpsol \
+skip_legacy_mps \
 check_output_test \
 check_options_test \
 check_incremental_test \
 check_quiet_test \
 check_objective_test \
+check_bounds_test \
 check_worker_output_test \
 expected_mpz \
 expected_mpz_a \
@@ -76,7 +78,7 @@ $(top_builddir)/src/libppl.la \
 
 check_PROGRAMS = timings1 timings1_noassert memory1 outputname1 outputname1_windows exactlp1
 TESTS = $(check_PROGRAMS) check_output_test check_options_test \
-check_incremental_test check_quiet_test check_objective_test
+check_incremental_test check_quiet_test check_objective_test check_bounds_test
 if THREAD_SAFE
 TESTS += check_worker_output_test
 endif THREAD_SAFE
@@ -216,13 +218,17 @@ ECHO_SIMPLEX_NOCHECK = echo "***" ./ppl_lpsol$(EXEEXT) -s -p1 -oobtained
 # Save the status even for an expected bounded-coefficient overflow.
 RECORD_STATUS = status=$$?; echo $$status >>obtained_status || exit 1
 
+if USE_NATIVE_INTEGERS
+TESTS += skip_legacy_mps
+else !USE_NATIVE_INTEGERS
+
 check-local: ppl_lpsol$(EXEEXT)
-	: >obtained
-	: >obtained_status
-	echo $(LP_PROBLEMS) >lp_problems
-	echo $(INDIVIDUALLY_CHECKED_PROBLEMS) >individually_checked_problems
-	echo $(TOUGH_EXAMPLES_FOR_BB_SATISFIABILITY) >tough_examples
-	export LC_ALL=C; \
+	$(AM_V_at): >obtained
+	$(AM_V_at): >obtained_status
+	$(AM_V_at)echo $(LP_PROBLEMS) >lp_problems
+	$(AM_V_at)echo $(INDIVIDUALLY_CHECKED_PROBLEMS) >individually_checked_problems
+	$(AM_V_at)echo $(TOUGH_EXAMPLES_FOR_BB_SATISFIABILITY) >tough_examples
+	$(AM_V_at)export LC_ALL=C; \
 	for path in $(srcdir)/examples/*.mps; \
 	do \
 	  file=`basename $$path`; \
@@ -232,8 +238,8 @@ check-local: ppl_lpsol$(EXEEXT)
 	  $(ECHO_SIMPLEX) "-n $$m $$file" >>obtained; \
 	  $(SIMPLEX) -n $$path >/dev/null; $(RECORD_STATUS); \
 	done
-	echo $(TOUGH_EXAMPLES_FOR_BB_OPTIMALITY) >tough_examples
-	export LC_ALL=C; \
+	$(AM_V_at)echo $(TOUGH_EXAMPLES_FOR_BB_OPTIMALITY) >tough_examples
+	$(AM_V_at)export LC_ALL=C; \
 	for path in $(srcdir)/examples/*.mps; \
 	do \
 	  file=`basename $$path`; \
@@ -246,9 +252,9 @@ check-local: ppl_lpsol$(EXEEXT)
 	    $(SIMPLEX) $$m $$path >/dev/null; $(RECORD_STATUS); \
 	  done \
 	done
-	echo $(TOUGH_EXAMPLES_FOR_SIMPLEX) >tough_examples
-	echo $(DO_NOT_OUTPUT_OPTIMUM_LOCATION_PROBLEMS) >do_not_output_location
-	export LC_ALL=C; \
+	$(AM_V_at)echo $(TOUGH_EXAMPLES_FOR_SIMPLEX) >tough_examples
+	$(AM_V_at)echo $(DO_NOT_OUTPUT_OPTIMUM_LOCATION_PROBLEMS) >do_not_output_location
+	$(AM_V_at)export LC_ALL=C; \
 	for path in $(srcdir)/examples/*.mps; \
 	do \
 	 file=`basename $$path`; \
@@ -262,8 +268,8 @@ check-local: ppl_lpsol$(EXEEXT)
 	    $(SIMPLEX) -r $$verbosity $$m $$path >/dev/null; $(RECORD_STATUS); \
 	  done \
 	done
-	echo $(TOUGH_EXAMPLES_FOR_ENUM) >tough_examples
-	export LC_ALL=C; \
+	$(AM_V_at)echo $(TOUGH_EXAMPLES_FOR_ENUM) >tough_examples
+	$(AM_V_at)export LC_ALL=C; \
 	for path in $(srcdir)/examples/*.mps; \
 	do \
 	  file=`basename $$path`; \
@@ -272,33 +278,35 @@ check-local: ppl_lpsol$(EXEEXT)
 	  echo "*** ppl_lpsol -e -r $$m -oobtained $$file" >>obtained; \
 	  $(SHELL) $(srcdir)/run_lpsol ./ppl_lpsol$(EXEEXT) obtained -e -r $(CHECK_OPTION) $$m $$path >/dev/null; $(RECORD_STATUS); \
 	done
-	$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.00000000518 boeing1.mps" >>obtained
-	LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.00000000518 $(srcdir)/examples/boeing1.mps >/dev/null; $(RECORD_STATUS)
-	$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.0000000105 boeing1.mps" >>obtained
-	LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.0000000105 $(srcdir)/examples/boeing1.mps $$m >/dev/null; $(RECORD_STATUS)
-	$(ECHO_SIMPLEX) "-n boeing1.mps" >>obtained
-	LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/boeing1.mps >/dev/null; $(RECORD_STATUS)
-	$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.00000000863 boeing2.mps" >>obtained
-	LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.00000000863 $(srcdir)/examples/boeing2.mps >/dev/null; $(RECORD_STATUS)
-	$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.00000000213 boeing2.mps" >>obtained
-	LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.00000000213 $(srcdir)/examples/boeing2.mps $$m >/dev/null; $(RECORD_STATUS)
-	$(ECHO_SIMPLEX) "-n boeing2.mps" >>obtained
-	LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/boeing2.mps >/dev/null; $(RECORD_STATUS)
+	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.00000000518 boeing1.mps" >>obtained
+	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.00000000518 $(srcdir)/examples/boeing1.mps >/dev/null; $(RECORD_STATUS)
+	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.0000000105 boeing1.mps" >>obtained
+	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.0000000105 $(srcdir)/examples/boeing1.mps $$m >/dev/null; $(RECORD_STATUS)
+	$(AM_V_at)$(ECHO_SIMPLEX) "-n boeing1.mps" >>obtained
+	$(AM_V_at)LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/boeing1.mps >/dev/null; $(RECORD_STATUS)
+	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.00000000863 boeing2.mps" >>obtained
+	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.00000000863 $(srcdir)/examples/boeing2.mps >/dev/null; $(RECORD_STATUS)
+	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.00000000213 boeing2.mps" >>obtained
+	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.00000000213 $(srcdir)/examples/boeing2.mps $$m >/dev/null; $(RECORD_STATUS)
+	$(AM_V_at)$(ECHO_SIMPLEX) "-n boeing2.mps" >>obtained
+	$(AM_V_at)LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/boeing2.mps >/dev/null; $(RECORD_STATUS)
 
-	$(ECHO_SIMPLEX) "-r -m mas74.mps" >>obtained
-	LC_ALL=C $(SIMPLEX) -r -m $(srcdir)/examples/mas74.mps >/dev/null; $(RECORD_STATUS)
-	$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.000123 mas74.mps" >>obtained
-	LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.000123 $(srcdir)/examples/mas74.mps $$m >/dev/null; $(RECORD_STATUS)
-	$(ECHO_SIMPLEX) "-n mas74.mps" >>obtained
-	LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/mas74.mps >/dev/null; $(RECORD_STATUS)
-	$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.0000273 modglob.mps" >>obtained
-	LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.0000273 $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
-	$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.0290 modglob.mps" >>obtained
-	LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.0290 $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
-	$(ECHO_SIMPLEX) "-n modglob.mps" >>obtained
-	LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
-	AWK="$(AWK)" SED="$(SED)" $(SHELL) $(srcdir)/check_output \
+	$(AM_V_at)$(ECHO_SIMPLEX) "-r -m mas74.mps" >>obtained
+	$(AM_V_at)LC_ALL=C $(SIMPLEX) -r -m $(srcdir)/examples/mas74.mps >/dev/null; $(RECORD_STATUS)
+	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.000123 mas74.mps" >>obtained
+	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.000123 $(srcdir)/examples/mas74.mps $$m >/dev/null; $(RECORD_STATUS)
+	$(AM_V_at)$(ECHO_SIMPLEX) "-n mas74.mps" >>obtained
+	$(AM_V_at)LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/mas74.mps >/dev/null; $(RECORD_STATUS)
+	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.0000273 modglob.mps" >>obtained
+	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.0000273 $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
+	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.0290 modglob.mps" >>obtained
+	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.0290 $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
+	$(AM_V_at)$(ECHO_SIMPLEX) "-n modglob.mps" >>obtained
+	$(AM_V_at)LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
+	$(AM_V_at)AWK="$(AWK)" SED="$(SED)" $(SHELL) $(srcdir)/check_output \
 	  $(srcdir)/$(EXPECTED) obtained obtained_status "$(host_os)"
+
+endif !USE_NATIVE_INTEGERS
 
 endif HAVE_GLPK
 endif BUILD_C_INTERFACE
@@ -315,4 +323,4 @@ obtained.expected-normalized \
 tough_examples
 
 $(top_builddir)/interfaces/C/libppl_c.la:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/C libppl_c.la
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/C libppl_c.la

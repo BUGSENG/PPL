@@ -608,3 +608,37 @@ m4_define(`ppl_@CLASS@_frequency_code',
 		       Prolog_term_ref t_valn,  Prolog_term_ref t_vald);
 
 ')
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`extern "C" Prolog_foreign_return_type
+ppl_C_@CLASS@_HH95_extrapolation_assign(Prolog_term_ref lhs, Prolog_term_ref rhs);
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`extern "C" Prolog_foreign_return_type
+ppl_C_@CLASS@_HPW01_extrapolation_assign(Prolog_term_ref lhs, Prolog_term_ref rhs);
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`extern "C" Prolog_foreign_return_type
+ppl_C_@CLASS@_refine_with_chvatal_cuts(Prolog_term_ref lhs, Prolog_term_ref rhs);
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`extern "C" Prolog_foreign_return_type
+ppl_@CLASS@_time_elapse_assign_with_generators(Prolog_term_ref ph, Prolog_term_ref rates);
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`extern "C" Prolog_foreign_return_type
+ppl_@CLASS@_contains_integer_point_in_dimensions(Prolog_term_ref ph, Prolog_term_ref integers);
+
+')

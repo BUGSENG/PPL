@@ -23,16 +23,13 @@ site: http://bugseng.com/products/ppl/ . */
 #include "PIP_Tree_defs.hh"
 #include "PIP_Problem_defs.hh"
 #include "PIP_Divisibility.hh"
+#include "PIP_Compatibility.hh"
 #include <algorithm>
 #include <climits>
 #include <memory>
+#include <optional>
 #include <map>
-
-#if 0
-#define NOISY_PIP_TREE_STRUCTURE 1
-#define NOISY_PIP 1
-#define VERY_NOISY_PIP 1
-#endif
+#include <stdexcept>
 
 namespace Parma_Polyhedra_Library {
 
@@ -80,8 +77,8 @@ struct Safe_Ptr {
   ~Safe_Ptr() { delete raw; }
 private:
   T* raw;
-  Safe_Ptr(const Safe_Ptr&); // Disabled.
-  Safe_Ptr& operator=(const Safe_Ptr&); // Disabled.
+  Safe_Ptr(const Safe_Ptr&) = delete;
+  Safe_Ptr& operator=(const Safe_Ptr&) = delete;
 };
 
 typedef Safe_Ptr<PIP_Tree_Node> Safe_Node;
@@ -2473,32 +2470,126 @@ PIP_Solution_Node::row_sign(const Row& x,
   return computed_sign;
 }
 
+namespace {
+
+// Do not use Sparse_Row's ordinary assignment here: CO_Tree assignment
+// destroys and reallocates all coefficient storage. Retaining stored zeroes
+// is harmless to the simplex predicates, which inspect coefficient values.
+// This also preserves admitted bounded-coefficient assignment semantics.
+void
+copy_compatibility_row(PIP_Tree_Node::Row& target,
+                       const PIP_Tree_Node::Row& source) {
+  PPL_ASSERT(&target != &source);
+  PPL_ASSERT(target.size() == source.size());
+  for (auto i = target.begin(), end = target.end(); i != end; ++i) {
+    *i = 0;
+  }
+  for (auto i = source.begin(), end = source.end(); i != end; ++i) {
+    target[i.index()] = *i;
+  }
+}
+
+void
+zero_compatibility_row(PIP_Tree_Node::Row& row, dimension_type columns) {
+  row.resize(columns);
+  for (auto i = row.begin(), end = row.end(); i != end; ++i) {
+    *i = 0;
+  }
+}
+
+} // namespace
+
+void
+PIP_Implementation::Compatibility_Workspace
+::add_zero_row(Matrix<Row>& target) {
+  if (recycled_rows.empty()) {
+    target.add_zero_rows(1);
+    return;
+  }
+  Row& row = recycled_rows.back();
+  zero_compatibility_row(row, target.num_columns());
+  target.add_recycled_row(row);
+  recycled_rows.pop_back();
+}
+
+void
+PIP_Implementation::Compatibility_Workspace
+::load_context(const Matrix<Row>& context, const Row* extra) {
+  PPL_ASSERT(&context != &tableau);
+  const dimension_type source_rows = context.num_rows();
+  if (extra != nullptr && source_rows == Matrix<Row>::max_num_rows()) {
+    throw std::length_error("PIP compatibility context has too many rows");
+  }
+  const dimension_type requested_rows = source_rows + (extra != nullptr);
+  // A failed Dense_Row growth may leave individually valid rows with
+  // differing widths. Repair each before Matrix::resize checks its invariant.
+  for (dimension_type i = 0; i != tableau.num_rows(); ++i) {
+    tableau[i].resize(context.num_columns());
+  }
+  tableau.resize(tableau.num_rows(), context.num_columns());
+  while (tableau.num_rows() > requested_rows) {
+    if (recycled_rows.size() == Matrix<Row>::max_num_rows()) {
+      throw std::length_error("PIP compatibility row pool is too large");
+    }
+    recycled_rows.resize(recycled_rows.size() + 1);
+    swap(recycled_rows.back(), tableau[tableau.num_rows() - 1]);
+    tableau.remove_trailing_rows(1);
+  }
+  while (tableau.num_rows() < requested_rows) {
+    add_zero_row(tableau);
+  }
+  for (dimension_type i = 0; i != source_rows; ++i) {
+    copy_compatibility_row(tableau[i], context[i]);
+  }
+  if (extra != nullptr) {
+    copy_compatibility_row(tableau[source_rows], *extra);
+  }
+  PPL_ASSERT(tableau.OK());
+}
+
+bool
+PIP_Implementation::compatibility_check(const Matrix<PIP_Tree_Node::Row>& context,
+                                        const PIP_Tree_Node::Row& row,
+                                        Compatibility_Workspace& workspace) {
+  workspace.load_context(context, &row);
+  return compatibility_check(workspace.tableau, workspace);
+}
+
 bool
 PIP_Tree_Node::compatibility_check(const Matrix<Row>& context, const Row& row) {
-  // Callers provide the same logical parameter columns as context.
-  // Matrix<Row> stores each row's capacity independently; add_row()
-  // copies row before growing the matrix, so capacities need not match.
-  Matrix<Row> s(context);
-  s.add_row(row);
-  return compatibility_check(s);
+  PIP_Implementation::Compatibility_Workspace workspace;
+  return PIP_Implementation::compatibility_check(context, row, workspace);
 }
 
 bool
 PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
+  PIP_Implementation::Compatibility_Workspace workspace;
+  return PIP_Implementation::compatibility_check(s, workspace);
+}
+
+bool
+PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
+                                        Compatibility_Workspace& workspace) {
+  typedef PIP_Tree_Node::Row Row;
   PPL_ASSERT(s.OK());
   // Note: num_rows may increase.
   dimension_type num_rows = s.num_rows();
   const dimension_type num_columns = s.num_columns();
   const dimension_type num_vars = num_columns - 1;
 
-  std::vector<Coefficient> scaling(num_rows, 1);
-  std::vector<bool> basis;
+  auto& scaling = workspace.scaling;
+  scaling.assign(num_rows, Coefficient(1));
+  auto& basis = workspace.basis;
+  basis.clear();
   basis.reserve(num_vars + num_rows);
-  std::vector<dimension_type> mapping;
+  auto& mapping = workspace.mapping;
+  mapping.clear();
   mapping.reserve(num_vars + num_rows);
-  std::vector<dimension_type> var_row;
+  auto& var_row = workspace.var_row;
+  var_row.clear();
   var_row.reserve(num_rows);
-  std::vector<dimension_type> var_column;
+  auto& var_column = workspace.var_column;
+  var_column.clear();
   var_column.reserve(num_columns);
 
   // Column 0 is the constant term, not a variable
@@ -2567,11 +2658,11 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
         var_row.push_back(mapping.size());
         basis.push_back(false);
         mapping.push_back(num_rows);
-        s.add_zero_rows(1);
+        workspace.add_zero_row(s);
         Row& cut = s[num_rows];
         ++num_rows;
         const Row& s_mi = s[mi];
-        cut = s_mi;
+        copy_compatibility_row(cut, s_mi);
         {
           Row::iterator j = cut.begin();
           for (Row::iterator j_end = cut.end(); j != j_end; ++j) {
@@ -2610,9 +2701,10 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
       mapping[var_pj] = pi;
     }
 
-    // Create an identity row corresponding to basic variable pj.
-    s.add_zero_rows(1);
-    Row& pivot = s[num_rows];
+    // Reuse an owned identity-row slot instead of appending and destroying
+    // a matrix row on every pivot. Its previous entries become stored zeroes.
+    Row& pivot = workspace.pivot;
+    zero_compatibility_row(pivot, num_columns);
     pivot[pj] = 1;
 
     // Swap identity row with the pivot row previously found.
@@ -2699,8 +2791,8 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
         WEIGHT_ADD(97);
       }
     }
-    // Drop pivot to restore proper matrix size.
-    s.remove_trailing_rows(1);
+    // The old pivot row remains owned by workspace until the next pivot.
+    // The working matrix has retained its logical size throughout.
   }
 
   // This point should be unreachable.
@@ -2715,13 +2807,11 @@ PIP_Solution_Node
                  const Constraint_Sequence& input_cs,
                  const Variables_Set& parameters) {
 
-  // An ordinary problem with a pristine tableau has no substitutions yet:
-  // the original variables will form the identity basis and denom is one.
-  // Keep all existing-tableau, parameter and big-parameter updates on the
-  // general path below, where contributions may have to be accumulated.
-  const bool initial_ordinary_tableau
-    = parameters.empty()
-      && pip.big_parameter_dimension == not_a_dimension()
+  // With a pristine tableau the original variables form the identity
+  // basis and denom is one, including when ordinary parameters are present.
+  // Transformed, incremental and big-parameter rows keep their existing path.
+  const bool initial_identity_tableau
+    = pip.big_parameter_dimension == not_a_dimension()
       && pip.internal_space_dim == 0 && first_pending_constraint == 0
       && tableau.s.num_rows() == 0 && tableau.t.num_rows() == 0
       && tableau.s.num_columns() == 0 && tableau.t.num_columns() <= 1
@@ -2730,6 +2820,19 @@ PIP_Solution_Node
       && big_dimension == not_a_dimension()
       && special_equality_row == 0 && artificial_parameters.empty()
       && tableau.denominator() == 1;
+  const bool initial_ordinary_tableau
+    = initial_identity_tableau && parameters.empty();
+
+#ifdef PPL_GMP_INTEGERS
+  // Borrow once, and only on the admitted fresh path. In particular, a new
+  // cache allocation can fail before any tableau or mapping is changed here.
+  std::optional<Dirty_Temp<Coefficient>> integer_row_temp;
+  if (initial_identity_tableau) {
+    integer_row_temp.emplace();
+  }
+  Coefficient* const integer_row_gcd
+    = integer_row_temp ? &integer_row_temp->item() : nullptr;
+#endif
 
   // Make sure a parameter column exists, for the inhomogeneous term.
   if (tableau.t.num_columns() == 0) {
@@ -2809,6 +2912,11 @@ PIP_Solution_Node
     for (Constraint_Sequence::const_iterator c_end = input_cs.end();
          c_iter != c_end; ++c_iter) {
       const Constraint& constraint = *c_iter;
+#ifdef PPL_GMP_INTEGERS
+      if (integer_row_gcd != nullptr) {
+        *integer_row_gcd = 0;
+      }
+#endif
       // (Tentatively) Add new rows to s and t matrices.
       // These will be removed at the end if they turn out to be useless.
       const dimension_type row_id = tableau.s.num_rows();
@@ -2847,6 +2955,12 @@ PIP_Solution_Node
             // fresh row assignment equals adding its coefficient times one.
             WEIGHT_ADD(140);
             hint = v_row.insert(hint, i.variable().id(), *i);
+#ifdef PPL_GMP_INTEGERS
+            if ((integer_row_gcd != nullptr) && (*integer_row_gcd != 1)) {
+              gcd_assign(*integer_row_gcd, *integer_row_gcd, *i);
+              WEIGHT_ADD(24);
+            }
+#endif
           }
         }
         else {
@@ -2868,6 +2982,14 @@ PIP_Solution_Node
             PPL_ASSERT(p_index + v_index == i.variable().id() + 1);
             const bool is_parameter = (1 == parameters.count(dim - 1));
             Coefficient_traits::const_reference coeff_i = *i;
+#ifdef PPL_GMP_INTEGERS
+            // All original unknown AND ordinary parameter coefficients are
+            // integral. The constant is deliberately excluded from this gcd.
+            if ((integer_row_gcd != nullptr) && (*integer_row_gcd != 1)) {
+              gcd_assign(*integer_row_gcd, *integer_row_gcd, coeff_i);
+              WEIGHT_ADD(24);
+            }
+#endif
 
             WEIGHT_ADD(140);
             if (is_parameter) {
@@ -2900,6 +3022,37 @@ PIP_Solution_Node
         tableau.t.remove_trailing_rows(1);
       }
       else {
+#ifdef PPL_GMP_INTEGERS
+        if ((integer_row_gcd != nullptr) && (*integer_row_gcd > 1)
+            && (!constraint.is_equality()
+                || coefficient_is_divisible(p_row.get(dimension_type{0}),
+                                            *integer_row_gcd))) {
+          // For original integer coordinates, a*z+b >= 0 is equivalent to
+          // (a/g)*z+floor(b/g) >= 0. Strict rows already have b replaced by
+          // b-1 above. These are private copied rows, not real Constraints.
+          // An equality reaches this block only when its constant is
+          // divisible by g; otherwise it keeps the original solver path.
+          WEIGHT_BEGIN();
+          for (Row::iterator i = v_row.begin(), end = v_row.end();
+               i != end; ++i) {
+            exact_div_assign(*i, *i, *integer_row_gcd);
+            WEIGHT_ADD(22);
+          }
+          for (Row::iterator i = p_row.begin(), end = p_row.end();
+               i != end; ++i) {
+            if (i.index() == 0) {
+              // GMP floor division handles negative constants correctly.
+              Coefficient& constant = *i;
+              mpz_fdiv_q(constant.get_mpz_t(), constant.get_mpz_t(),
+                         integer_row_gcd->get_mpz_t());
+            }
+            else {
+              exact_div_assign(*i, *i, *integer_row_gcd);
+            }
+            WEIGHT_ADD(22);
+          }
+        }
+#endif
         const dimension_type var_id = mapping.size();
         sign.push_back(row_sign(p_row, big_dimension));
         basis.push_back(false);
@@ -2956,6 +3109,9 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
   // Reset current solution as invalid.
   solution_valid = false;
 
+  // Each recursive solve owns a distinct frame-local workspace. Repeated
+  // compatibility queries here can reuse it without aliasing the live context.
+  PIP_Implementation::Compatibility_Workspace compatibility_workspace;
   Matrix<Row> ctx(context);
   Variables_Set all_params(params);
   const dimension_type num_art_params = artificial_parameters.size();
@@ -3027,14 +3183,16 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         const Row& t_i = tableau.t[i];
         Row_Sign new_sign = ZERO;
         // Check compatibility for constraint t_i(z) >= 0.
-        if (compatibility_check(ctx, t_i)) {
+        if (PIP_Implementation::compatibility_check(ctx, t_i,
+                                               compatibility_workspace)) {
           new_sign = POSITIVE;
         }
         // Check compatibility for constraint t_i(z) < 0,
         // i.e., -t_i(z) - 1 >= 0.
         Row t_i_complement(num_params);
         complement_assign(t_i_complement, t_i, tableau_denom);
-        if (compatibility_check(ctx, t_i_complement)) {
+        if (PIP_Implementation::compatibility_check(ctx, t_i_complement,
+                                               compatibility_workspace)) {
           new_sign = (new_sign == POSITIVE) ? MIXED : NEGATIVE;
         }
         // Update sign for parameter row i.
@@ -3044,6 +3202,12 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           first_negative = i;
           if (i == first_mixed) {
             first_mixed = not_a_dim;
+          }
+          if (pip.control_parameters[PIP_Problem::PIVOT_ROW_STRATEGY]
+              == PIP_Problem::PIVOT_ROW_STRATEGY_FIRST) {
+            // Later rows cannot change the first eligible pivot row.
+            // Leave their signs conservative until the next iteration.
+            break;
           }
         }
         else if (new_sign == MIXED) {
@@ -3096,7 +3260,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         pos_rem_assign(mod, row0, tableau_denom);
         row0 -= (mod == 0) ? tableau_denom : mod;
         WEIGHT_ADD(210);
-        const bool compatible = compatibility_check(ctx, row);
+        const bool compatible = PIP_Implementation::compatibility_check(ctx, row,
+                                               compatibility_workspace);
         // Maybe update sign (and first_* indices).
         if (compatible) {
           // Sign is still mixed.
@@ -3112,6 +3277,12 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           }
           if (first_mixed == i) {
             first_mixed = not_a_dim;
+          }
+          if (pip.control_parameters[PIP_Problem::PIVOT_ROW_STRATEGY]
+              == PIP_Problem::PIVOT_ROW_STRATEGY_FIRST) {
+            // The nonpositive row has a positive pivot coefficient.
+            // Its zero face is handled by the existing pivot path.
+            break;
           }
         }
       }
@@ -3142,7 +3313,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           // Preserve that face unless a big parameter fixes a strict sign.
           const Row& t_i = tableau.t[i];
           if (((big_dimension == not_a_dim) || (t_i.get(big_dimension) == 0))
-              && compatibility_check(ctx, t_i)) {
+              && PIP_Implementation::compatibility_check(ctx, t_i,
+                                               compatibility_workspace)) {
             ctx.add_row(t_i);
             add_constraint(t_i, all_params);
             sign[i] = POSITIVE;
@@ -4418,7 +4590,16 @@ PIP_Solution_Node
   Coefficient_traits::const_reference denom = tableau.denominator();
   for (dimension_type i = num_pip_vars; i-- > 0; ) {
     Linear_Expression& sol_i = solution[i];
-    sol_i = Linear_Expression(0);
+    // Reuse the expression implementation instead of constructing and
+    // copying a temporary zero for every decision variable. A stale cache
+    // loaded with another representation still gets the historical default.
+    if (sol_i.representation() == Linear_Expression::default_representation) {
+      sol_i.set_space_dimension(0);
+      sol_i.set_inhomogeneous_term(Coefficient_zero());
+    }
+    else {
+      sol_i = Linear_Expression(0);
+    }
     if (basis[i]) {
       continue;
     }

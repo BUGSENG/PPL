@@ -608,6 +608,161 @@ PPL::Polyhedron::is_topologically_closed() const {
   return marked_empty() || !con_sys.has_strict_inequalities();
 }
 
+namespace {
+
+enum class Generator_Integer_Test { inconclusive, absent, present };
+
+// Decide the lattice intersection of a rational anchor plus one integer
+// direction. If sum(s_i*r_i)=gcd(r), let A=sum(s_i*a_i), p=a/d and v=r/gcd(r).
+// The primitive direction v has an integral Bezout combination equal to one,
+// so an integral point exists exactly when every a_i-v_i*A is divisible by d.
+// Adding an integral multiple of v can make the ray parameter nonnegative.
+Generator_Integer_Test
+single_direction_integer_test(const PPL::Generator& anchor,
+                              const PPL::Generator& direction,
+                              PPL::dimension_type dimension) {
+  using namespace Parma_Polyhedra_Library;
+  // Exact scratch arithmetic also covers bounded coefficient builds.
+  PPL_DIRTY_TEMP(mpz_class, divisor);
+  PPL_DIRTY_TEMP(mpz_class, gcd);
+  PPL_DIRTY_TEMP(mpz_class, value);
+  PPL_DIRTY_TEMP(mpz_class, next_gcd);
+  PPL_DIRTY_TEMP(mpz_class, next_value);
+  PPL_DIRTY_TEMP(mpz_class, s);
+  PPL_DIRTY_TEMP(mpz_class, t);
+  PPL_DIRTY_TEMP(mpz_class, direction_value);
+  PPL_DIRTY_TEMP(mpz_class, anchor_value);
+  gcd = 0;
+  value = 0;
+  for (dimension_type j = 0; j < dimension; ++j) {
+    assign_r(direction_value, direction.coefficient(Variable(j)),
+             ROUND_NOT_NEEDED);
+    if (direction_value == 0) {
+      continue;
+    }
+    assign_r(anchor_value, anchor.coefficient(Variable(j)), ROUND_NOT_NEEDED);
+    mpz_gcdext(next_gcd.get_mpz_t(), s.get_mpz_t(), t.get_mpz_t(),
+               gcd.get_mpz_t(), direction_value.get_mpz_t());
+    mpz_mul(next_value.get_mpz_t(), s.get_mpz_t(), value.get_mpz_t());
+    mpz_addmul(next_value.get_mpz_t(), t.get_mpz_t(), anchor_value.get_mpz_t());
+    mpz_swap(gcd.get_mpz_t(), next_gcd.get_mpz_t());
+    mpz_swap(value.get_mpz_t(), next_value.get_mpz_t());
+    if (gcd == 1) {
+      break;
+    }
+  }
+  if (gcd == 0) {
+    return Generator_Integer_Test::inconclusive;
+  }
+  assign_r(divisor, anchor.divisor(), ROUND_NOT_NEEDED);
+  for (dimension_type j = 0; j < dimension; ++j) {
+    assign_r(direction_value, direction.coefficient(Variable(j)),
+             ROUND_NOT_NEEDED);
+    mpz_divexact(direction_value.get_mpz_t(), direction_value.get_mpz_t(),
+                 gcd.get_mpz_t());
+    assign_r(anchor_value, anchor.coefficient(Variable(j)), ROUND_NOT_NEEDED);
+    mpz_submul(anchor_value.get_mpz_t(), direction_value.get_mpz_t(),
+               value.get_mpz_t());
+    if (!mpz_divisible_p(anchor_value.get_mpz_t(), divisor.get_mpz_t())) {
+      return Generator_Integer_Test::absent;
+    }
+  }
+  return Generator_Integer_Test::present;
+}
+
+// The complete raw range includes unmatched closure points. Restrict this
+// certificate to one rational anchor location, so closure faces and convex
+// combinations of different anchors retain the complete MIP fallback.
+// Keep certificate scratch state out of the immediate point query.
+template <typename Iterator>
+#if defined(__GNUC__)
+__attribute__((noinline))
+#endif
+Generator_Integer_Test
+cached_generator_integer_test(Iterator begin, Iterator end,
+                              PPL::dimension_type dimension) {
+  using namespace Parma_Polyhedra_Library;
+  const Generator* anchor = nullptr;
+  const Generator* direction = nullptr;
+  dimension_type directions = 0;
+  for (Iterator i = begin; i != end; ++i) {
+    const Generator& g = *i;
+    if (g.is_line_or_ray()) {
+      direction = &g;
+      ++directions;
+    }
+    else if (anchor == nullptr && g.is_point()) {
+      anchor = &g;
+    }
+  }
+  if (anchor == nullptr || directions == 0) {
+    return Generator_Integer_Test::inconclusive;
+  }
+  for (Iterator i = begin; i != end; ++i) {
+    const Generator& g = *i;
+    if (g.is_line_or_ray()) {
+      continue;
+    }
+    if (g.divisor() != anchor->divisor()) {
+      return Generator_Integer_Test::inconclusive;
+    }
+    for (dimension_type j = 0; j < dimension; ++j) {
+      if (g.coefficient(Variable(j)) != anchor->coefficient(Variable(j))) {
+        return Generator_Integer_Test::inconclusive;
+      }
+    }
+  }
+  std::vector<bool> flexible;
+  bool only_axis_directions = true;
+  for (Iterator i = begin; i != end; ++i) {
+    const Generator& g = *i;
+    if (!g.is_line_or_ray()) {
+      continue;
+    }
+    dimension_type axis = not_a_dimension();
+    bool multiple = false;
+    for (dimension_type j = 0; j < dimension; ++j) {
+      if (g.coefficient(Variable(j)) != 0) {
+        if (axis != not_a_dimension()) {
+          multiple = true;
+          break;
+        }
+        axis = j;
+      }
+    }
+    if (!multiple && axis != not_a_dimension()) {
+      if (flexible.empty()) {
+        flexible.assign(dimension, false);
+      }
+      flexible[axis] = true;
+    }
+    else {
+      only_axis_directions = false;
+    }
+  }
+  // Signed axis rays round their coordinates independently; lines
+  // permit either sign. All coordinates without a direction are fixed.
+  if (only_axis_directions) {
+    PPL_DIRTY_TEMP_COEFFICIENT(remainder);
+    for (dimension_type j = 0; j < dimension; ++j) {
+      if (!flexible[j]) {
+        rem_assign_r(remainder, anchor->coefficient(Variable(j)),
+                     anchor->divisor(), ROUND_NOT_NEEDED);
+        if (remainder != 0) {
+          return Generator_Integer_Test::absent;
+        }
+      }
+    }
+    return Generator_Integer_Test::present;
+  }
+  if (directions == 1) {
+    return single_direction_integer_test(*anchor, *direction, dimension);
+  }
+  return Generator_Integer_Test::inconclusive;
+}
+
+} // namespace
+
 bool
 PPL::Polyhedron::contains_integer_point() const {
   // Any empty polyhedron does not contain integer points.
@@ -629,14 +784,23 @@ PPL::Polyhedron::contains_integer_point() const {
 
   // An integral point generator is an immediate witness.  A ray or line
   // alone is insufficient: its rational affine offset can miss the integer
-  // lattice.  The remaining cases are decided by the MIP fallback below.
-  // FIXME: use rays and lines to construct further integer witnesses without
-  // invoking MIP, where their affine offsets permit it.
+  // lattice. Cached single-anchor axis cones and one-direction affine
+  // sets admit exact certificates; other cases use the MIP fallback.
   PPL_ASSERT(!has_pending_constraints());
   if (generators_are_up_to_date()) {
     for (dimension_type i = gen_sys.num_rows(); i-- > 0; ) {
       if (gen_sys[i].is_point() && (gen_sys[i].divisor() == 1)) {
         return true;
+      }
+    }
+    // Avoid conversion to constraints when the cached generating family
+    // already gives an exact lattice certificate. A current constraint
+    // description retains its existing inexpensive MIP setup path.
+    if (!constraints_are_up_to_date() || has_pending_generators()) {
+      const Generator_Integer_Test result = cached_generator_integer_test(
+        gen_sys.sys.begin(), gen_sys.sys.end(), space_dim);
+      if (result != Generator_Integer_Test::inconclusive) {
+        return result == Generator_Integer_Test::present;
       }
     }
   }
@@ -4058,6 +4222,20 @@ PPL::Polyhedron::contains(const Polyhedron& y) const {
 
 bool
 PPL::Polyhedron::is_disjoint_from(const Polyhedron& y) const {
+  // A set intersects itself exactly when it is nonempty.
+  if (this == &y) {
+    return is_empty();
+  }
+  // Validate compatibility before returning a trivial set relation.
+  if (marked_empty() || y.marked_empty() || space_dim == 0) {
+    if (topology() != y.topology()) {
+      throw_topology_incompatible("intersection_assign(y)", "y", y);
+    }
+    if (space_dim != y.space_dim) {
+      throw_dimension_incompatible("intersection_assign(y)", "y", y);
+    }
+    return marked_empty() || y.marked_empty();
+  }
   Polyhedron z = *this;
   z.intersection_assign(y);
   return z.is_empty();
@@ -4224,4 +4402,172 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Polyhedron& ph) {
     s << ph.minimized_constraints();
   }
   return s;
+}
+
+/*! @satisfies PPL-SPEC-001360 */
+void
+PPL::Polyhedron::time_elapse_assign(const Generator_System& rates) {
+  if (rates.space_dimension() != space_dim) {
+    throw_dimension_incompatible("time_elapse_assign(rates)", "rates", rates);
+  }
+  if (is_necessarily_closed() && rates.has_closure_points()) {
+    throw_topology_incompatible("time_elapse_assign(rates)", "rates", rates);
+  }
+  if (!rates.empty() && !rates.has_points()) {
+    throw_invalid_generators("time_elapse_assign(rates)", "rates");
+  }
+  if (marked_empty() || rates.empty()) {
+    set_empty();
+    return;
+  }
+  if (space_dim == 0) {
+    return;
+  }
+
+  // Finish reading rates before normalizing or modifying the receiver:
+  // rates may be its borrowed generator system.
+  Generator_System directions;
+  directions.set_space_dimension(space_dim);
+  directions.sys.rows.reserve(rates.num_rows());
+  for (const Generator& rate : rates) {
+    Generator direction = rate;
+    if (!rate.is_line_or_ray()) {
+      direction.expr.set_inhomogeneous_term(Coefficient_zero());
+      if (direction.is_not_necessarily_closed()) {
+        direction.set_epsilon_coefficient(Coefficient_zero());
+      }
+      if (direction.expr.all_homogeneous_terms_are_zero()) {
+        continue;
+      }
+      direction.expr.normalize();
+    }
+    directions.insert(direction, Recycle_Input());
+  }
+  if ((has_pending_constraints() && !process_pending_constraints())
+      || (!generators_are_up_to_date() && !update_generators())) {
+    set_empty();
+    return;
+  }
+  if (directions.empty()) {
+    return;
+  }
+  (void) directions.adjust_topology_and_space_dimension(topology(), space_dim);
+  if (can_have_something_pending()) {
+    gen_sys.sys.insert_pending(directions.sys, Recycle_Input());
+    set_generators_pending();
+  }
+  else {
+    gen_sys.sys.insert(directions.sys, Recycle_Input());
+    clear_constraints_up_to_date();
+    clear_generators_minimized();
+  }
+  PPL_ASSERT_HEAVY(OK(true));
+}
+
+/*! @satisfies PPL-SPEC-001664 */
+void
+PPL::Polyhedron::minkowski_sum_assign(const Polyhedron& y) {
+  if (topology() != y.topology()) {
+    throw_topology_incompatible("minkowski_sum_assign(y)", "y", y);
+  }
+  if (space_dim != y.space_dim) {
+    throw_dimension_incompatible("minkowski_sum_assign(y)", "y", y);
+  }
+  if (is_empty() || y.is_empty()) {
+    set_empty();
+    return;
+  }
+  if (space_dim == 0) {
+    return;
+  }
+  if (this == &y) {
+    // Convexity gives P+P = 2P; avoid the quadratic pair construction.
+    Polyhedron result(*this);
+    for (dimension_type i = 0; i < space_dim; ++i) {
+      const Variable v(i);
+      result.affine_image(v, 2*v);
+    }
+    m_swap(result);
+    return;
+  }
+  const Generator_System* x_generators = &generators();
+  const Generator_System* y_generators = &y.generators();
+  Generator_System sorted_x;
+  Generator_System sorted_y;
+  // Sorting pairs closure companions with their included points so the
+  // public iterator suppresses redundant finite generators without DD.
+  if (!is_necessarily_closed() && !x_generators->is_sorted()) {
+    sorted_x.assign_with_pending(*x_generators);
+    sorted_x.unset_pending_rows();
+    sorted_x.sort_rows();
+    x_generators = &sorted_x;
+  }
+  if (!is_necessarily_closed() && !y_generators->is_sorted()) {
+    sorted_y.assign_with_pending(*y_generators);
+    sorted_y.unset_pending_rows();
+    sorted_y.sort_rows();
+    y_generators = &sorted_y;
+  }
+  const Generator_System& xs = *x_generators;
+  const Generator_System& ys = *y_generators;
+  Generator_System sums;
+  sums.set_space_dimension(space_dim);
+  PPL_DIRTY_TEMP_COEFFICIENT(common);
+  PPL_DIRTY_TEMP_COEFFICIENT(x_scale);
+  PPL_DIRTY_TEMP_COEFFICIENT(y_scale);
+  PPL_DIRTY_TEMP_COEFFICIENT(sum_divisor);
+  for (const Generator& xg : xs) {
+    if (xg.is_line_or_ray()) {
+      sums.insert(xg);
+      continue;
+    }
+    for (const Generator& yg : ys) {
+      if (yg.is_line_or_ray()) {
+        continue;
+      }
+      Generator sum = xg;
+      if (xg.divisor() == yg.divisor()) {
+        sum.expr.linear_combine(yg.expr, Coefficient_one(), Coefficient_one(),
+                                1, space_dim + 1);
+      }
+      else {
+        gcd_assign(common, xg.divisor(), yg.divisor());
+        exact_div_assign(x_scale, yg.divisor(), common);
+        exact_div_assign(y_scale, xg.divisor(), common);
+        sum_divisor = xg.divisor() * x_scale;
+        sum.expr.linear_combine(yg.expr, x_scale, y_scale, 1, space_dim + 1);
+        sum.expr.set_inhomogeneous_term(sum_divisor);
+      }
+      if (sum.is_not_necessarily_closed()) {
+        sum.set_epsilon_coefficient((xg.is_point() && yg.is_point())
+                                    ? sum.expr.inhomogeneous_term()
+                                    : Coefficient_zero());
+      }
+      sum.expr.normalize();
+      PPL_ASSERT_HEAVY(sum.OK());
+      sums.insert(sum, Recycle_Input());
+    }
+  }
+  for (const Generator& yg : ys) {
+    if (yg.is_line_or_ray()) {
+      sums.insert(yg);
+    }
+  }
+  Polyhedron result(topology(), sums, Recycle_Input());
+  m_swap(result);
+  PPL_ASSERT_HEAVY(OK());
+}
+
+/*! @satisfies PPL-SPEC-001670 */
+bool
+PPL::Polyhedron::contains_integer_point(
+    const Variables_Set& integer_dimensions) const {
+  if (integer_dimensions.space_dimension() > space_dim) {
+    throw_dimension_incompatible("contains_integer_point(integer_dimensions)",
+                                 integer_dimensions.space_dimension());
+  }
+  if (integer_dimensions.size() == space_dim) {
+    return contains_integer_point();
+  }
+  return is_mixed_integer_satisfiable(constraints(), integer_dimensions);
 }

@@ -70,8 +70,9 @@ make-loader \
 check-loader \
 loader.am \
 $(interface_generator_files) \
+ppl_prolog_domain_handles.hh \
+ppl_prolog_pip_handles.hh \
 ppl_prolog_common_defs.hh \
-ppl_prolog_common_inlines.hh \
 ppl_prolog_common.cc \
 Prolog_configured_interface.dox \
 $(interface_generator_dox_files) \
@@ -93,7 +94,7 @@ ppl_interface_generator_prolog_dox_code.m4
 
 Prolog_configured_domains.dox: \
 $(interface_generator_dox_dependencies) Makefile
-	$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
            $(srcdir)/ppl_interface_generator_prolog_dox.m4 \
                 > Prolog_configured_domains.dox
 
@@ -113,21 +114,21 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
 
 
 ppl_prolog_domains.hh: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
            $(srcdir)/ppl_interface_generator_prolog_hh_files.m4 \
                 > ppl_prolog_hh_blob
-	$(top_srcdir)/utils/cm_cleaner.sh ./ppl_prolog_hh_blob
-	$(top_srcdir)/utils/cm_splitter.sh ./ppl_prolog_hh_blob
-	rm -f ppl_prolog_hh_blob
+	$(AM_V_at)$(top_srcdir)/utils/cm_cleaner.sh ./ppl_prolog_hh_blob
+	$(AM_V_at)$(top_srcdir)/utils/cm_splitter.sh ./ppl_prolog_hh_blob
+	$(AM_V_at)rm -f ppl_prolog_hh_blob
 
 ppl_prolog_domains.cc.stamp: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
            $(srcdir)/ppl_interface_generator_prolog_cc_files.m4 \
                 > ppl_prolog_cc_blob
-	$(top_srcdir)/utils/cm_cleaner.sh ./ppl_prolog_cc_blob
-	$(top_srcdir)/utils/cm_splitter.sh ./ppl_prolog_cc_blob
-	rm -f ppl_prolog_cc_blob
-	echo timestamp >$@
+	$(AM_V_at)$(top_srcdir)/utils/cm_cleaner.sh ./ppl_prolog_cc_blob
+	$(AM_V_at)$(top_srcdir)/utils/cm_splitter.sh ./ppl_prolog_cc_blob
+	$(AM_V_at)rm -f ppl_prolog_cc_blob
+	$(AM_V_at)echo timestamp >$@
 
 CLEANFILES = \
 @required_instantiations_prolog_cxx_headers@ \
@@ -137,7 +138,7 @@ ppl_prolog_domains.hh \
 Prolog_configured_domains.dox
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 TESTS = check-loader
 LOG_COMPILER = $(SHELL)

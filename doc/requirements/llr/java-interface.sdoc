@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [LLR]
 UID: PPL-LLR-000204
 TITLE: Java coefficient value preservation
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: JAVA_INTERFACE
 APPLICABILITY: IF_JAVA
 VERIFICATION_METHODS: Test, Review
@@ -28,7 +28,7 @@ RELATIONS:
 [LLR]
 UID: PPL-LLR-000205
 TITLE: Java library lifecycle
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: JAVA_INTERFACE
 APPLICABILITY: IF_JAVA
 VERIFICATION_METHODS: Test, Review
@@ -49,7 +49,7 @@ RELATIONS:
 [LLR]
 UID: PPL-LLR-000206
 TITLE: Java boundary exception translation
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: JAVA_INTERFACE
 APPLICABILITY: IF_JAVA
 VERIFICATION_METHODS: Test, Review
@@ -58,9 +58,9 @@ The Java interface shall report every native failure designated by its supported
 <<<
 RATIONALE: Java clients need failures expressed through their language's exception mechanism.
 VERIFICATION_CRITERIA: >>>
-Exercise supported failure categories and confirm that Java callers observe the declared category and diagnostic, including invalid arguments, checked-coefficient overflow, resource exhaustion and supported interruptions. Inspect native exception containment, failed host-object creation, and preservation of an already pending Java exception.
+Exercise supported failure categories and confirm that Java callers observe the declared category and diagnostic, including invalid arguments, checked-coefficient overflow, resource exhaustion and supported interruptions. Inspect native exception containment, failed host-object creation, and preservation of an already pending Java exception. Exercise MIP copy construction and Partial_Function index admission through their native exception boundaries, and receiver release or Java exceptions during argument-conversion callbacks.
 <<<
-SOURCE: interfaces/Java/jni/ppl_java_common_defs.hh, native exception boundary; interfaces/Java/jni/ppl_java_common.cc, exception translation helpers.
+SOURCE: interfaces/Java/jni/ppl_java_common_defs.hh, native exception boundary; interfaces/Java/jni/ppl_java_common.cc, exception translation helpers; interfaces/Java/jni/ppl_java_globals.cc and interfaces/Java/tests/Native_Handle_test1.java, MIP and partial-function boundary and callback regressions.
 COMMENT: >>>
 Verification covers the Java failure model, host exception translation, pending-exception preservation and native exception containment. Failure injection and boundary-path inspection verify those contracts. Arithmetic-overflow cases require checked bounded coefficients, and resource-exhaustion checks may use controlled fault injection. A dedicated Java allocation-error class is not required; the current translation uses an exception with an out-of-memory description. No recovery from process termination or undefined behavior is implied.
 <<<
@@ -72,7 +72,7 @@ RELATIONS:
 [LLR]
 UID: PPL-LLR-000436
 TITLE: Java native object ownership
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: JAVA_INTERFACE
 APPLICABILITY: IF_JAVA
 VERIFICATION_METHODS: Test, Analysis, Review
@@ -83,10 +83,10 @@ RATIONALE: >>>
 Library-level finalization and Java wrapper lifetime are separate concerns; clients must know which wrapper owns an allocation and which operations can invalidate a view.
 <<<
 VERIFICATION_CRITERIA: >>>
-Inspect native ownership marking and explicit-release and managed-cleanup paths. Exercise owned copies, explicit release followed by managed cleanup, and collection of unreachable owned wrappers. Verify that borrowed-view cleanup does not delete its owner's native object, and review owner-lifetime and mutation-invalidation contracts for domain and solver views.
+Inspect native ownership marking and explicit-release and managed-cleanup paths. For MIP_Problem and Partial_Function, exercise explicit release, repeated finalization, both release/finalization orders and rejection of subsequent native access. Check receiver release during Java argument conversion before native use. Exercise owned copies, explicit release followed by managed cleanup, and collection of unreachable owned wrappers. Verify that borrowed-view cleanup does not delete its owner's native object, and review owner-lifetime and mutation-invalidation contracts for domain and solver views.
 <<<
 SOURCE: >>>
-interfaces/Java/parma_polyhedra_library/PPL_Object.java: native wrapper storage; interfaces/Java/parma_polyhedra_library/ppl_interface_generator_java_classes_java_code.m4: generated release and finalization entry points; interfaces/Java/jni/ppl_interface_generator_java_classes_cc_code.m4: marked borrowing and owned-object cleanup; interfaces/Java/parma_polyhedra_library/PIP_Tree_Node.java: native solution-tree views.
+interfaces/Java/parma_polyhedra_library/PPL_Object.java: native wrapper storage; interfaces/Java/parma_polyhedra_library/ppl_interface_generator_java_classes_java_code.m4: generated release and finalization entry points; interfaces/Java/jni/ppl_interface_generator_java_classes_cc_code.m4: marked borrowing and owned-object cleanup; interfaces/Java/parma_polyhedra_library/PIP_Tree_Node.java: native solution-tree views; interfaces/Java/jni/ppl_java_globals.cc and interfaces/Java/tests/Native_Handle_test1.java: MIP and partial-function release and finalization.
 <<<
 COMMENT: >>>
 Verification covers owned-wrapper release and cleanup, borrowed views and their invalidation contracts. Lifecycle checks and JNI ownership analysis verify these behaviors. Managed cleanup timing remains a host-runtime concern; prompt garbage collection is not required. A wrapper may retain its owner where appropriate, but borrowing does not acquire ownership of the native allocation. No automatic invalid-view detection is required. Library lifecycle remains governed by [LINK: PPL-LLR-000205] and failure cleanup by [LINK: PPL-LLR-000133].

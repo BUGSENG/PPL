@@ -3,10 +3,12 @@
 .SH NAME
 libppl_c \- the C interface of the Parma Polyhedra Library
 .SH SYNOPSIS
+.nf
 .B #include <ppl_c.h>
 .sp
-cc file.c
-.B -lppl
+cc \-std=c18 $(pkg-config \-\-cflags ppl_c) \-c file.c \-o file.o
+cc file.o $(pkg-config \-\-libs ppl_c) \-o myprogram
+.fi
 
 .SH DESCRIPTION
 This is a short overview on how to use the Parma Polyhedra Library (PPL)
@@ -15,10 +17,18 @@ Note that the PPL has interfaces also for C++, Java, OCaml and a number
 of Prolog systems: look elsewhere for documentation on those.
 Note also that the present document does not describe the library
 functionality, its classes or its methods and functions: see
-.IR "The Parma Polyhedra Library User's Manual (version 1.2)"
+.IR "The Parma Polyhedra Library User's Manual"
 and
-.IR "The Parma Polyhedra Library C Language Interface User's Manual (version 1.2)"
+.IR "The Parma Polyhedra Library C Language Interface User's Manual"
 for this kind of information.
+
+Use manuals matching the version reported by
+.B ppl-config \-\-version.
+
+Building the PPL requires C++20 and C18 compilers. C18 is also called C17
+by compiler toolchains. The public C header retains compatibility
+provisions for older C clients; legacy client-header checks are separate
+from the C18 project build. The examples here use C18.
 
 .SH "INCLUDING THE HEADER FILE"
 The C interface of the PPL has only one header file, named
@@ -26,31 +36,49 @@ The C interface of the PPL has only one header file, named
 .sp
 .B #include <ppl_c.h>
 .sp
-Of course, you must make sure you installed the PPL in a place where
-the compiler can find it, either by itself or with the help of a suitable
-.B -Idir
-command line option (see the file \fIINSTALL\fP for information
-on how to configure the library so that it is installed in the
-place of your choice).
+Use the installed compiler flags described under LINKING WITH THE LIBRARY
+so that the compiler finds the matching installed header. Installation and
+prefix selection are described in the source distribution's
+.I INSTALL
+and
+.I README.configure.md
+files.
 
 .SH "INITIALIZING AND FINALIZING THE LIBRARY"
-In order to initialize the Parma Polyhedra Library you must
-call the function
-.sp
-.B int ppl_initialize(void)
-.sp
-before using any of its functionalities.
-It is also a good norm to call the function
-.sp
-.B int ppl_finalize(void)
-.sp
-when you are done with the library.
+Call
+.B ppl_initialize()
+before using the C interface, and check its return value. After a successful
+initialization, release every independently owned client object and finish
+all PPL use before calling
+.B ppl_finalize().
+Borrowed handles and views must cease to be used before their owners are
+released or the library is finalized. Follow the handle-specific lifetime
+rules in the C interface manual.
+.PP
+Concurrent computations require a library configured with
+.B \-\-enable-thread-safe.
+Each additional participating worker must call
+.B ppl_thread_initialize()
+before its PPL work, release its owned objects and finish all PPL use,
+then call
+.B ppl_thread_finalize()
+before exiting. Check the return values of these lifecycle functions.
+The thread that initializes the library already has its thread state and
+must not perform this additional worker entry or exit.
+.PP
+Serialize whole-library initialization and finalization on the same thread.
+Join all workers after they have completed PPL use and thread cleanup,
+before finalizing the library. Use independently owned objects in different
+workers, or synchronize every access to shared objects, including queries
+that can update internal caches. See
+.I README.thread\-safe.md
+and the matching C interface manual for the full protocol.
 
 .SH "USING THE LIBRARY"
 Keeping in mind that there is no substitute for a careful reading of
-.IR "The Parma Polyhedra Library User's Manual (version 1.2)"
+.IR "The Parma Polyhedra Library User's Manual"
 and
-.IR "The Parma Polyhedra Library C Language Interface User's Manual (version 1.2)"
+.IR "The Parma Polyhedra Library C Language Interface User's Manual"
 you can find examples of use in the directories
 .B interfaces/C/tests
 and
@@ -58,46 +86,71 @@ and
 of the source distribution.
 
 .SH "LINKING WITH THE LIBRARY"
-Linking with the C interface of the Parma Polyhedra Library is best done
-using the C compiler itself: usually, specifying the
-.B -lppl_c
-command line option is enough.  In fact, if you use a shared version
-of the library, this automatically records the dependency from the
-PPL core and the GMP libraries, something that the linker ought to deal
-with gracefully.
-Otherwise you will have to add
-.B -lppl -lgmpxx -lgmp
-to the command line.
-Things are more complex if you installed the PPL into some nonstandard
-place.  In this case you will have to use the
-.B -Ldir
-option and, if you use a shared version of the library,
-possible take further steps: see the documentation of your system
-for more information on this subject
-(the
-.IR "Program Library HOWTO"
-is especially valuable for GNU/Linux users).
+Use the installed
+.B pkg-config
+module
+.B ppl_c
+to obtain the configured include paths, library paths and dependencies,
+as in the synopsis. The metadata includes the required GMP dependencies
+and platform flags.
+.PP
+When linking against static PPL libraries, request their private dependencies:
+.sp
+.nf
+cc file.o $(pkg-config \-\-static \-\-libs ppl_c) \-o myprogram
+.fi
+.sp
+The
+.B pkg-config \-\-static
+option supplies dependency flags; selecting static libraries remains the
+linker's responsibility.
+.PP
+The installed
+.B ppl-config
+program is an alternative source of configuration information:
+.sp
+.nf
+ppl-config \-\-interface=C \-\-application \-\-cppflags \-\-cflags \-\-ldflags
+.fi
+.sp
+See
+.B ppl-config \-\-help
+and
+.I README.packaging.md
+in the source distribution for output formats and usage.
+.PP
+For a nonstandard installation prefix, make the installed
+.B .pc
+files discoverable through
+.B PKG_CONFIG_PATH.
+Shared-library loading may also require platform-specific runtime search
+paths; consult your compiler and operating-system documentation.
 
 .SH "RETURN VALUES"
-All the PPL C interface functions return an int: a negative value means
-that an error occurred.  See
-.IR "The Parma Polyhedra Library C Language Interface User's Manual (version 1.2)"
-for the error codes.
+Functions returning an
+.B int
+report errors with a negative value. Nonnegative results have the
+function-specific meanings given in the C interface manual.
+The pointer-returning
+.B ppl_io_wrap_string()
+helper returns a null pointer on failure and notifies the installed error
+handler. Check each function's failure indicator before using its outputs.
+See the matching
+.I "Parma Polyhedra Library C Language Interface User's Manual"
+for error codes, output ownership and failure guarantees.
 
-.SH "IMPLEMENTING MEMORY-GUARDED COMPUTATIONS"
-One of the interesting features of the Parma Polyhedra Library is the
-possibility to implement memory-guarded computations.  The idea is that
-you can limit the amount of virtual memory available to the process,
-launch a PPL computation, and be ready to be returned a
-.B PPL_ERROR_OUT_OF_MEMORY
-error code.  You can then take the
-appropriate corrective measures (e.g., simplify the polyhedra and/or select
-less precise though less complex algorithms), and restart the computation.
-In order to do that, you should define alternative memory allocation functions
-for GMP that throw
+.SH "ALLOCATION FAILURES AND ERROR RECOVERY"
+A recoverable native
 .B std::bad_alloc
-upon memory exhaustion.
-See \fB\f(BIlibppl\fB\|(3)\fR for instructions on how to do that.
+caught at the C interface boundary is reported as
+.B PPL_ERROR_OUT_OF_MEMORY.
+This does not turn fatal GMP allocation failure or process termination
+into an error return. PPL initialization leaves the current GMP
+memory-allocation functions unchanged.
+.PP
+Failure guarantees are defined per operation. Consult the operation's
+contract before inspecting, modifying or retrying a surviving object;
+unchanged-value rollback is guaranteed only where explicitly specified.
 
 .SH "USING NATIVE FLOATING POINT NUMBERS"
 At initialization time, the Parma Polyhedra Library sets the FPU rounding
@@ -127,12 +180,12 @@ before invoking any PPL interface related to such abstractions.
 .BR libppl(3)
 .sp
 Roberto Bagnara, Patricia M. Hill, and Enea Zaffanella.
-.IR "The Parma Polyhedra Library User's Manual (version 1.2)",
+.IR "The Parma Polyhedra Library User's Manual",
 available (in several formats) at
 \fBhttp://bugseng.com/products/ppl/\fR .
 .sp
 Roberto Bagnara, Patricia M. Hill, and Enea Zaffanella.
-.IR "The Parma Polyhedra Library C Language Interface User's Manual (version 1.2)",
+.IR "The Parma Polyhedra Library C Language Interface User's Manual",
 available (in several formats) at
 \fBhttp://bugseng.com/products/ppl/\fR .
 .sp
@@ -146,7 +199,7 @@ The latest version of the Parma Polyhedra Library and all the documentation
 is available at \fBhttp://bugseng.com/products/ppl/\fR .
 
 .SH AUTHOR
-See the file \fBCREDITS\fR in the source distribution or use the command
+See the file \fBCREDITS.md\fR in the source distribution or use the command
 \fBppl\-config \-\-credits\fR for a list of contributors.
 
 .SH "REPORTING BUGS"

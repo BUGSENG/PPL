@@ -40,6 +40,8 @@ AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 
 include $(top_srcdir)/tests/test_driver.am
 
+include $(top_srcdir)/tests/test_capabilities.am
+
 TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   cstreambuf1 longdouble1 \
   initialization1 initialization2 expressiontype1 version1 pendinglist1 \
@@ -411,7 +413,7 @@ Random_Number_Generator_defs.hh \
 Random_Number_Generator_inlines.hh \
 Random_Number_Generator_types.hh
 
-EXTRA_DIST = generatorconstructionfixture.hh coordinatemappingfixture.hh valgrind_suppressions check_noisy_driver ppl_test_driver git2cl1.pl \
+EXTRA_DIST = rationalreference.hh generatorconstructionfixture.hh coordinatemappingfixture.hh valgrind_suppressions check_noisy_driver ppl_test_driver git2cl1.pl \
   $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
   linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc \
   generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc watchdogpublic1.cc \
@@ -427,13 +429,19 @@ EXTRA_DIST = generatorconstructionfixture.hh coordinatemappingfixture.hh valgrin
 
 if BUILD_CXX_INTERFACE
 
+if THREAD_SAFE
+thread_safe_installed_clients = threadsafe
+else
+thread_safe_installed_clients =
+endif
+
 installcheck-local:
-	test -f "$(DESTDIR)$(includedir)/ppl.hh"
-	@ppl_found=no; for ppl_suffix in a so dylib sl dll.a lib; do \
+	$(AM_V_at)test -f "$(DESTDIR)$(includedir)/ppl.hh"
+	$(AM_V_at)ppl_found=no; for ppl_suffix in a so dylib sl dll.a lib; do \
 	  test ! -f "$(DESTDIR)$(libdir)/libppl.$$ppl_suffix" || ppl_found=yes; \
 	done; test "$$ppl_found" = yes || { \
 	  echo "Missing installed libppl in $(DESTDIR)$(libdir)" >&2; exit 1; }
-	@for ppl_client in partialfunction coordinates coordinates-manual coefficient \
+	$(AM_V_at)for ppl_client in partialfunction coordinates coordinates-manual coefficient \
 	    linearexpression linearexpression-manual constraint constraint-manual \
 	    congruence congruence-manual generator generator-manual \
 	    gridgenerator gridgenerator-manual numeric numeric-manual \
@@ -443,6 +451,7 @@ installcheck-local:
 	    boxaffine boxaffine-manual boxqueries boxqueries-manual \
 	    boxconvergence boxconvergence-manual \
 	    boxnormalization boxnormalization-manual \
+	    boxstate \
 	    wrapping wrapping-manual boxconversions boxconversions-manual \
 	    boxdistances boxdistances-manual \
 	    bdshapevalues bdshapevalues-manual \
@@ -452,6 +461,9 @@ installcheck-local:
 	    bdshapeaffine bdshapeaffine-manual \
 	    bdshapeconvergence bdshapeconvergence-manual \
 	    bdshapeevolution bdshapeevolution-manual \
+	    octagonalshapecoordinates octagonalshapecoordinates-manual \
+	    octagonalshapeaffine octagonalshapeaffine-manual \
+	    octagonalshapeconvergence octagonalshapeconvergence-manual \
 	    octagonalshapeevolution octagonalshapeevolution-manual \
 	    octagonalshapedistance octagonalshapedistance-manual \
 	    octagonalshapetextmemory octagonalshapetextmemory-manual \
@@ -461,9 +473,11 @@ installcheck-local:
 	    bdshapedistance bdshapedistance-manual \
 	    octagonalshapevalues octagonalshapevalues-manual \
 	    octagonalshapeconversions octagonalshapeconversions-manual \
-	    octagonalshapeoperations octagonalshapeoperations-manual; do \
+	    octagonalshapeoperations octagonalshapeoperations-manual \
+	    $(thread_safe_installed_clients); do \
 	  ppl_client_cppflags=; \
 	  case $$ppl_client in \
+	    threadsafe) ppl_client_source=threadsafepublic1.cc ;; \
 	    partialfunction) ppl_client_source=partialfunction3.cc ;; \
 	    coefficient) ppl_client_source=coefficient3.cc ;; \
 	    linearexpression) ppl_client_source=linearexpressionpublic1.cc ;; \
@@ -514,6 +528,7 @@ installcheck-local:
 	    boxnormalization) ppl_client_source=boxnormalizationpublic1.cc ;; \
 	    boxnormalization-manual) ppl_client_source=boxnormalizationpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    boxstate) ppl_client_source=boxstatepublic1.cc ;; \
 	    wrapping) ppl_client_source=wrappingpublic1.cc ;; \
 	    wrapping-manual) ppl_client_source=wrappingpublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
@@ -543,6 +558,15 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    bdshapeevolution) ppl_client_source=bdshapeevolutionpublic1.cc ;; \
 	    bdshapeevolution-manual) ppl_client_source=bdshapeevolutionpublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapecoordinates) ppl_client_source=octagonalshapecoordinatespublic1.cc ;; \
+	    octagonalshapecoordinates-manual) ppl_client_source=octagonalshapecoordinatespublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapeaffine) ppl_client_source=octagonalshapeaffinepublic1.cc ;; \
+	    octagonalshapeaffine-manual) ppl_client_source=octagonalshapeaffinepublic1.cc; \
+	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
+	    octagonalshapeconvergence) ppl_client_source=octagonalshapeconvergencepublic1.cc ;; \
+	    octagonalshapeconvergence-manual) ppl_client_source=octagonalshapeconvergencepublic1.cc; \
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	    octagonalshapeevolution) ppl_client_source=octagonalshapeevolutionpublic1.cc ;; \
 	    octagonalshapeevolution-manual) ppl_client_source=octagonalshapeevolutionpublic1.cc; \
@@ -598,7 +622,7 @@ endif BUILD_CXX_INTERFACE
 .PHONY: check-ocaml-unsigned-types
 check-local: check-ocaml-unsigned-types
 check-ocaml-unsigned-types: ocaml_integer_conversion1
-	@for mode in SIGNED FLOAT; do \
+	$(AM_V_at)for mode in SIGNED FLOAT; do \
 	  if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) \
 	      $(AM_CXXFLAGS) $(CXXFLAGS) -DNDEBUG \
 	      -DPPL_OCAML_TEST_INVALID_$$mode \
@@ -629,13 +653,20 @@ CLEANFILES = ocaml-invalid-SIGNED.o ocaml-invalid-FLOAT.o \
   watchdog-installed$(EXEEXT) watchdog-manual-installed$(EXEEXT) \
   linearform-installed$(EXEEXT) linearform-manual-installed$(EXEEXT) \
   box-installed$(EXEEXT) box-manual-installed$(EXEEXT) \
-  expression-installed$(EXEEXT) expression-manual-installed$(EXEEXT)
+  expression-installed$(EXEEXT) expression-manual-installed$(EXEEXT) \
+  boxstate-installed$(EXEEXT) \
+  octagonalshapecoordinates-installed$(EXEEXT) \
+  octagonalshapecoordinates-manual-installed$(EXEEXT) \
+  octagonalshapeaffine-installed$(EXEEXT) \
+  octagonalshapeaffine-manual-installed$(EXEEXT) \
+  octagonalshapeconvergence-installed$(EXEEXT) \
+  octagonalshapeconvergence-manual-installed$(EXEEXT)
 
 MOSTLYCLEANFILES = variable2.dat densematrix1.dat linearsystem1.dat
 
 clean-local:
-	rm -f *-installed$(EXEEXT)
-	rm -rf *-installed$(EXEEXT).dSYM
+	$(AM_V_at)rm -f *-installed$(EXEEXT)
+	$(AM_V_at)rm -rf *-installed$(EXEEXT).dSYM
 
 TESTS += constraintcrop1
 check_PROGRAMS += constraintcrop1
@@ -1655,12 +1686,17 @@ endif ENABLE_STATIC
 
 CLEANFILES += gridvalues-installed$(EXEEXT) gridvalues-manual-installed$(EXEEXT)
 
-TESTS += gridrelationsspec1 gridrelationspublic1
-check_PROGRAMS += gridrelationsspec1 gridrelationspublic1
+TESTS += gridrelationsspec1 gridrelationspublic1 gridrelationsportable1
+check_PROGRAMS += gridrelationsspec1 gridrelationspublic1 gridrelationsportable1
 gridrelationsspec1_SOURCES = gridrelationsspec1.cc gridrelationoracle.hh gridvalueoracle.hh
 gridrelationsspec1_LDADD = $(float1_LDADD)
 gridrelationspublic1_SOURCES = gridrelationspublic1.cc
 gridrelationspublic1_LDADD = $(fpu1_LDADD)
+# Compile the self-contained public header with overflow built-ins disabled.
+gridrelationsportable1_SOURCES = gridrelationspublic1.cc
+gridrelationsportable1_CPPFLAGS = $(AM_CPPFLAGS) \
+  -DPPL_DISABLE_INTEGER_OVERFLOW_BUILTINS
+gridrelationsportable1_LDADD = $(fpu1_LDADD)
 if ENABLE_STATIC
 TESTS += gridrelationsfailure1
 check_PROGRAMS += gridrelationsfailure1
@@ -1952,3 +1988,41 @@ TESTS += extendeddivisorcontract1
 check_PROGRAMS += extendeddivisorcontract1
 extendeddivisorcontract1_SOURCES = extendeddivisorcontract1.cc
 extendeddivisorcontract1_LDADD = $(float1_LDADD)
+
+TESTS += smallconstantassign1
+check_PROGRAMS += smallconstantassign1
+smallconstantassign1_SOURCES = smallconstantassign1.cc
+smallconstantassign1_LDADD = $(float1_LDADD)
+
+TESTS += affinecontractmatrix1
+check_PROGRAMS += affinecontractmatrix1
+affinecontractmatrix1_SOURCES = affinecontractmatrix1.cc
+affinecontractmatrix1_LDADD = $(float1_LDADD)
+
+# Public-header worker example; ordinary builds report an explicit skip.
+TESTS += threadsafepublic1
+check_PROGRAMS += threadsafepublic1
+threadsafepublic1_SOURCES = threadsafepublic1.cc
+threadsafepublic1_LDADD = $(fpu1_LDADD)
+
+TESTS += interfacedboxpolicies1
+check_PROGRAMS += interfacedboxpolicies1
+interfacedboxpolicies1_SOURCES = interfacedboxpolicies1.cc
+interfacedboxpolicies1_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/interfaces
+interfacedboxpolicies1_LDADD = $(float1_LDADD)
+
+# Exercise the raw primitive contract independently of checked policy dispatch.
+TESTS += integeroverflowspec1 integeroverflowportable1
+check_PROGRAMS += integeroverflowspec1 integeroverflowportable1
+integeroverflowspec1_SOURCES = integeroverflowspec1.cc
+integeroverflowspec1_LDADD = @extra_libraries@
+integeroverflowportable1_SOURCES = integeroverflowspec1.cc
+integeroverflowportable1_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_DISABLE_INTEGER_OVERFLOW_BUILTINS
+integeroverflowportable1_LDADD = @extra_libraries@
+
+EXTRA_DIST += ppl_test_capabilities test_capabilities.am
+
+TESTS += rationalreference1
+check_PROGRAMS += rationalreference1
+rationalreference1_SOURCES = rationalreference1.cc rationalreference.hh
+rationalreference1_LDADD = $(float1_LDADD)

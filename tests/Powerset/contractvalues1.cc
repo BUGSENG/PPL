@@ -110,6 +110,21 @@ cylindrification() {
  */
 bool
 integer_restriction_and_wrapping() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  {
+    Set s(interval(0, 2));
+    bool overflow = false;
+    try {
+      s.wrap_assign(Variables_Set(x), BITS_8, UNSIGNED, OVERFLOW_WRAPS);
+    } catch (const std::overflow_error&) {
+      overflow = true;
+    }
+    if (!overflow) return false;
+  }
+  Set empty(1, EMPTY);
+  empty.wrap_assign(Variables_Set(x), BITS_8, UNSIGNED, OVERFLOW_WRAPS);
+  if (!empty.is_empty() || !empty.OK()) return false;
+#else
   Set s(interval(255, 257));
   s.wrap_assign(Variables_Set(x), BITS_8, UNSIGNED, OVERFLOW_WRAPS);
   NNC_Polyhedron expected(1);
@@ -119,6 +134,7 @@ integer_restriction_and_wrapping() {
   if (!s.geometrically_equals(Set(expected))) {
     return false;
   }
+#endif
   NNC_Polyhedron fractional(2);
   fractional.add_constraint(2 * x >= 1);
   fractional.add_constraint(2 * x <= 5);

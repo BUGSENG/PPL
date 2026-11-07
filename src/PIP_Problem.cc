@@ -766,11 +766,37 @@ PPL::PIP_Problem::add_constraint(const Constraint& c) {
 }
 
 void
+PPL::PIP_Problem::reserve_additional_constraints(
+    const Constraint_Sequence::size_type count) {
+  const auto maximum = input_cs.max_size();
+  const auto size = input_cs.size();
+  if (count > maximum - size) {
+    throw std::length_error("PPL::PIP_Problem: too many constraints.");
+  }
+  if (count <= input_cs.capacity() - size) {
+    return;
+  }
+  auto capacity = size + count;
+  const auto old_capacity = input_cs.capacity();
+  const auto grown_capacity = old_capacity > maximum - old_capacity
+    ? maximum : old_capacity + old_capacity;
+  if (capacity < grown_capacity) {
+    capacity = grown_capacity;
+  }
+  input_cs.reserve(capacity);
+}
+
+void
 PPL::PIP_Problem::add_constraints(const Constraint_System& cs) {
   if (cs.space_dimension() > external_space_dim) {
     throw std::invalid_argument("PPL::PIP_Problem::add_constraints(cs): "
                                 "incompatible dimensions.");
   }
+  // Constraint_System iterators are multipass and hide internal rows.
+  // Count the public constraints rather than reserving for physical rows.
+  const auto count = std::distance(cs.begin(), cs.end());
+  reserve_additional_constraints(
+    static_cast<Constraint_Sequence::size_type>(count));
   for (const Constraint& current_constraint : std::as_const(cs)) {
     add_constraint(current_constraint);
   }

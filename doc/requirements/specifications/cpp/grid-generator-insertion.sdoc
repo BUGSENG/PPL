@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001271
 TITLE: Copying bulk insertion of rational-grid generators
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -96,7 +96,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001272
 TITLE: Recycling bulk insertion of rational-grid generators
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -179,7 +179,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001273
 TITLE: Copying insertion of a single rational-grid generator
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

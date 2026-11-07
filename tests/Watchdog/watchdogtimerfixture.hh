@@ -302,7 +302,7 @@ namespace Watchdog_Test_Library {
 
 // Handler.cc uses the shared hook, but this isolated fixture does not link
 // globals.cc or the main library's separately named global objects.
-constinit Implementation::Watchdog::Checkpoint_Hook
+PPL_TLS constinit Implementation::Watchdog::Checkpoint_Hook
   Weightwatch_Traits::check_function;
 } // namespace Watchdog_Test_Library
 #endif // defined(PPL_THREAD_SAFE)

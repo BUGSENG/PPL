@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-000973
 TITLE: Box relations with linear constraints
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -84,7 +84,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000974
 TITLE: Box relations with linear congruences
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -161,7 +161,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000975
 TITLE: Box subsumption of geometric generators
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -240,7 +240,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000976
 TITLE: Cartesian box intersection
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -278,6 +278,7 @@ Exact coordinate intersections implement the meet of Cartesian boxes without int
 <<<
 VERIFICATION_CRITERIA: >>>
 Derive coordinate intersections independently for all supported endpoint combinations. Include touching open/closed bounds, unbounded factors, empty coordinates in different positions, lazy/marked states, zero dimensions, self-aliasing, donor preservation and mismatched dimensions.
+Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 SOURCE: >>>
 ``src/Box_defs.hh``;
@@ -287,6 +288,7 @@ SOURCE: >>>
 ``tests/boxsetoracle.hh``;
 ``tests/boxpublic1.cc``;
 ``tests/Box/intersection1.cc``.
+``tests/interfacedboxpolicies1.cc``: Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -311,7 +313,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000977
 TITLE: Least same-profile box upper bound
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -350,6 +352,7 @@ The least enclosing Cartesian product may fill gaps or introduce combinations ab
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare independent coordinate hulls and openness with both input sets, including crossing coordinate choices, contained operands, separated intervals, equal extrema, empty/universe, zero dimensions, lazy state, self-aliasing, preserved donors and mismatches.
+Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 SOURCE: >>>
 ``src/Box_defs.hh``;
@@ -359,6 +362,7 @@ SOURCE: >>>
 ``tests/boxsetoracle.hh``;
 ``tests/boxpublic1.cc``;
 ``tests/Box/upperbound1.cc``.
+``tests/interfacedboxpolicies1.cc``: Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -383,7 +387,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000978
 TITLE: Conditional exact union of boxes
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -460,7 +464,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000979
 TITLE: Same-profile abstract box difference
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -534,7 +538,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000980
 TITLE: Context-preserving box simplification
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

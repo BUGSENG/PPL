@@ -153,19 +153,6 @@ Prolog_put_nil(Prolog_term_ref t) {
 }
 
 /*!
-  Assign to \p t a term representing the address contained in \p p.
-*/
-inline int
-Prolog_put_address(Prolog_term_ref t, void* p) {
-#if PLVERSION >= 50800
-  return PL_put_pointer(t, p);
-#else
-  PL_put_pointer(t, p);
-  return 1;
-#endif
-}
-
-/*!
   Return an atom whose name is given by the null-terminated string \p s.
 */
 inline Prolog_atom
@@ -282,14 +269,6 @@ Prolog_is_integer(Prolog_term_ref t) {
 }
 
 /*!
-  Return true if \p t is the representation of an address, false otherwise.
-*/
-inline int
-Prolog_is_address(Prolog_term_ref t) {
-  return PL_is_integer(t);
-}
-
-/*!
   Return true if \p t is a Prolog compound term, false otherwise.
 */
 inline int
@@ -315,17 +294,6 @@ inline int
 Prolog_get_long(Prolog_term_ref t, long* lp) {
   assert(Prolog_is_integer(t));
   return PL_get_long(t, lp);
-}
-
-/*!
-  If \p t is the Prolog representation for a memory address, return
-  true and store that address into to \p v; return false otherwise.
-  The behavior is undefined if \p t is not an address.
-*/
-inline int
-Prolog_get_address(Prolog_term_ref t, void** vpp) {
-  assert(Prolog_is_address(t));
-  return PL_get_pointer(t, vpp);
 }
 
 /*!

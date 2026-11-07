@@ -91,6 +91,19 @@ package parma_polyhedra_library;
 */
 public class PIP_Problem extends PPL_Object {
 
+    // Identity tokens cannot wrap around while an older view retains one.
+    private Object tree_token = new Object();
+
+    private void invalidate_tree_views() {
+        tree_token = new Object();
+    }
+
+    private static native void initIDs();
+    static {
+        initIDs();
+    }
+
+
   //! Builds a trivial PIP problem.
   /*!
     A trivial PIP problem requires to compute the lexicographic minimum
@@ -126,7 +139,8 @@ public class PIP_Problem extends PPL_Object {
 
     /*! \brief
       Releases all resources managed by \p this,
-      also resetting it to a null reference.
+      also resetting it to a null reference. Existing tree handles become
+      invalid immediately. Repeated calls are harmless.
     */
     public native void free();
 
@@ -138,7 +152,11 @@ public class PIP_Problem extends PPL_Object {
     //! \name Functions that Do Not Modify the PIP_Problem
     /*@{*/
 
-    //! Returns the maximum space dimension an PIP_Problem can handle.
+    /*! Returns the maximum space dimension admitted by this Java interface.
+        The result is the smaller of the native PIP_Problem limit and
+        <CODE>Long.MAX_VALUE</CODE>, and is always nonnegative. Availability
+        of memory and other resources still limits actual constructions.
+    */
     public native long max_space_dimension();
 
     //! Returns the space dimension of the PIP problem.
@@ -198,7 +216,11 @@ public class PIP_Problem extends PPL_Object {
     /*@}*/ /* Functions that Do Not Modify the MIP_Problem */
 
 
-    //! \name Functions that May Modify the PIP_Problem
+    /*! \name Functions that May Modify the PIP_Problem
+        Once argument conversion and admission checks succeed, entering a
+        native update invalidates all existing tree handles. This includes
+        no-op updates and native updates that subsequently throw.
+    */
     /*@{*/
 
     //! Resets \p this to be equal to the trivial PIP problem.
@@ -224,6 +246,10 @@ public class PIP_Problem extends PPL_Object {
 
       The new space dimensions will be those having the highest indexes
       in the new PIP problem; they are initially unconstrained.
+
+      \exception Length_Error_Exception
+      Thrown if the total would exceed <CODE>max_space_dimension()</CODE>.
+      This check precedes changes to the problem.
     */
     public native void add_space_dimensions_and_embed(long pip_vars,
                                                       long pip_params);
@@ -282,10 +308,19 @@ public class PIP_Problem extends PPL_Object {
     */
     public native PIP_Problem_Status solve();
 
-    //! Returns a solution for the PIP problem, if it exists.
+    /*! Returns a borrowed solution-tree handle for the PIP problem.
+        The handle retains this problem. Problem updates and explicit release
+        invalidate existing handles, including child and typed views;
+        subsequent operations throw <CODE>Invalid_Argument_Exception</CODE>.
+        Cached solution queries preserve existing handles. For an infeasible
+        problem, both <CODE>as_solution()</CODE> and <CODE>as_decision()</CODE>
+        on the returned handle yield <CODE>null</CODE>.
+    */
     public native PIP_Tree_Node solution();
 
-    //! Returns an optimizing solution for the PIP problem, if it exists.
+    /*! Returns an optimizing solution-tree handle, with the ownership and
+        validity contract of <CODE>solution()</CODE>.
+    */
     public native PIP_Tree_Node optimizing_solution();
 
     /*@}*/ /* Computing the Solution of the PIP_Problem */

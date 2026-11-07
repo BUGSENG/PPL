@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001481
 TITLE: Reloadable mixed integer solver representations
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -49,7 +49,7 @@ ambient dimensions, empty/unsorted/duplicate valid sets, trailing input and
 complete valid replacement after false.
 <<<
 SOURCE: >>>
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/ascii_dump_load1.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``.
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/ascii_dump_load1.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``; ``tests/MIP_Problem/mipproblem4.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -77,7 +77,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001482
 TITLE: Mixed integer diagnostics, display and storage
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

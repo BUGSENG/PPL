@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-000261
 TITLE: Exact native integral and unbounded integer assignment to mpz storage
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, SCALAR_MPZ
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -68,7 +68,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000262
 TITLE: Directed canonical rational conversion to an unbounded integer
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, SCALAR_MPZ
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -135,7 +135,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000263
 TITLE: Delegated and exactness rational conversion to an unbounded integer
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, SCALAR_MPZ
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -198,7 +198,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000264
 TITLE: Directed finite native floating-point conversion to mpz storage
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, SCALAR_MPZ, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -272,7 +272,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000265
 TITLE: Delegated finite floating-point conversion and exactness into mpz storage
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, SCALAR_MPZ, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -336,7 +336,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001196
 TITLE: Finite native floating-point placement construction of an unbounded integer
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, SCALAR_MPZ, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection

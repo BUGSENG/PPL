@@ -44,6 +44,124 @@ improvements.
   The C and Java interfaces support independent deterministic computation
   budgets for initialized threads.
 
+### New polyhedral operations
+
+- The C++ operation `Polyhedron::envelope_assign(const Polyhedron&)`
+  computes an enclosing approximation from the operands' entry constraint
+  descriptions. It retains exactly the candidate inequalities satisfied
+  by both operands, splitting each equality into its two inequalities.
+  It applies to dimension- and topology-compatible closed or NNC
+  polyhedra. Precision can depend on redundant rows and the descriptions
+  materialized at entry; candidate descriptions are not forcibly minimized.
+
+- The C++ operation `Polyhedron::weak_join_assign(const Polyhedron&)`
+  computes tight enclosing bounds along the nonzero directions of the
+  operands' entry constraint descriptions, with equalities contributing
+  both directions. It omits directions unbounded below on either operand.
+  For NNC polyhedra, a finite limiting bound is strict exactly when neither
+  operand attains the infimum over their union. For the same entry
+  descriptions, the result contains the polyhedral hull and is contained
+  in the envelope. Precision can depend on redundant directions and the
+  descriptions materialized at entry.
+
+  Both operations preserve ambient dimension and topology. Empty operands
+  are neutral, self-application preserves the represented value, and a
+  distinct source retains its represented value. Incompatible operands raise
+  `std::invalid_argument`. These operations are enclosing approximations;
+  they do not guarantee an exact polyhedral hull or convergence of an
+  iteration. See the user manual for their coefficient, resource and
+  exception contracts.
+
+- The C++ operation `Polyhedron::minkowski_sum_assign(const Polyhedron&)`
+  computes the exact Minkowski sum of dimension- and topology-compatible
+  operands. It preserves excluded NNC boundaries, permits self-aliasing and
+  treats the empty set as absorbing. Intermediate arithmetic must meet the
+  configured coefficient conditions.
+
+- The C++ overload `Polyhedron::time_elapse_assign(const Generator_System&)`
+  uses the rate polyhedron described by the supplied generators without
+  constructing that polyhedron. Nonempty rates require an included point;
+  closed receivers reject user-visible closure points. Empty rates give an
+  empty result, while a singleton zero rate leaves the represented set
+  unchanged. Independent input systems are preserved. A borrowed generator
+  view of the receiver is read before receiver updates and is then subject
+  to the usual invalidation rules.
+
+- The C++ operation
+  `C_Polyhedron::HPW01_extrapolation_assign(const C_Polyhedron&)`
+  retains the affine equalities of the operands' closed hull and exactly
+  those facet inequalities whose boundaries meet the entry receiver.
+  The result contains both operands. Empty operands are neutral and
+  self-extrapolation preserves the represented set. The operation does
+  not guarantee convergence of an iteration.
+
+- The C++ operation
+  `C_Polyhedron::HH95_extrapolation_assign(const C_Polyhedron&)`
+  extends the operands' closed hull along directions from old hull
+  vertices to adjacent new hull vertices, with vertices classified
+  modulo the hull's lineality. Empty operands are neutral and
+  self-extrapolation preserves the represented set. The operation does
+  not guarantee convergence; neither HH95 nor HPW01 universally
+  dominates the other in precision. Both operations require compatible
+  ambient dimensions.
+
+- The C++ operation
+  `C_Polyhedron::refine_with_chvatal_cuts(dimension_type max_pair_tests)`
+  tightens the integer-point approximation and then examines at most the
+  requested number of distinct inequality pairs for additional half-pair
+  cuts. It preserves all entry points integral in every coordinate and
+  introduces no point outside the entry polyhedron. The pair budget
+  bounds pair examination rather than normalization time; a zero budget
+  performs only the initial tightening. Cuts are applied in one pass,
+  and the budgeted result can depend on minimized-constraint order.
+  The operation does not promise an exact integer hull.
+
+- The C++ overload
+  `Polyhedron::contains_integer_point(const Variables_Set&) const`
+  tests whether a polyhedron contains a point integral on the selected
+  coordinates, leaving other coordinates real. It respects excluded NNC
+  boundaries. An empty selection tests nonemptiness; selecting every
+  coordinate gives the existing all-coordinate integer-point query.
+
+### Mixed-integer constraints, exact feasibility and optimization
+
+- `MIP_Problem` accepts strict inequalities in construction and insertion
+  when every coordinate with a nonzero coefficient is declared integer.
+  Unused continuous coordinates do not prevent admission. Admitted strict
+  rows are stored in equivalent closed form and can be used for ordinary
+  exact feasibility checking and optimization. Strict rows involving
+  continuous coordinates remain invalid for this class.
+
+- The C++ free function
+  `is_mixed_integer_satisfiable(const Constraint_System&, const Variables_Set&)`
+  tests exact feasibility with selected integer coordinates, including
+  strict inequalities involving continuous coordinates. It preserves the
+  input system and selection, and retains the meaning of excluded
+  boundaries. Integer-supported strict rows are closed exactly; other
+  strict rows share one additional continuous slack coordinate whose
+  positive exact optimum decides feasibility, without a floating-point
+  epsilon. Invalid selected indexes raise `std::invalid_argument`;
+  exceeding MIP dimension capacity, including a needed slack coordinate,
+  raises `std::length_error`.
+
+- The overload
+  `is_mixed_integer_satisfiable(const Constraint_System&, const Variables_Set&, Generator&)`
+  also returns a feasible `POINT` satisfying the original strict boundaries
+  and designated integrality restrictions. A false result preserves the
+  supplied witness, and both input descriptors are preserved.
+
+- The C++ free function `optimize_mixed_integer()` optimizes an affine
+  objective over systems with strict inequalities and selected integer
+  coordinates, including strict rows involving continuous coordinates.
+  `Mixed_Integer_Optimization_Status` distinguishes `INFEASIBLE`, `UNBOUNDED`,
+  `ATTAINED` and `UNATTAINED`. A finite result supplies the exact rational
+  bound and either an optimizing `POINT` or a limiting `CLOSURE_POINT` in
+  the closure of a nonempty feasible fiber at its returned integer
+  coordinates. Infeasible and unbounded results preserve all output
+  arguments. The operation uses exact arithmetic without a floating-point
+  epsilon. See the user manual for auxiliary-dimension capacity,
+  coefficient-range and exceptional-completion conditions.
+
 ### Compatibility and migration from PPL 1.2
 
 #### Toolchains and dependencies
@@ -139,6 +257,23 @@ systems. Partition functions likewise return independently owned results;
 successful calls transfer both results to the caller, and failed calls
 leave output parameters unchanged.
 
+#### Borrowed powerset views
+
+In Java, OCaml and Prolog, a disjunct obtained from a powerset is a read-only
+borrowed view. Construct an independently owned copy before modifying the
+disjunct, then update the powerset through its own operations.
+
+Operations that change or may normalize a powerset invalidate existing
+iterators and disjunct views, subject to their documented preservation and
+refresh guarantees. This can include queries, comparisons,
+conversions and string output, even when the represented set is unchanged
+or the operation fails. Obtain fresh views after an invalidating operation;
+access through an invalidated view raises the binding's invalid-argument
+exception. Single-disjunct removal refreshes its supplied iterator; other
+iterators and all old disjunct views remain invalid. Aliasing a handle or
+copying an iterator retains the same owner association and does not create
+an independent disjunct.
+
 #### OCaml interface
 
 - Coefficients now have Zarith's `Z.t` type instead of `Gmp.Z.t`.
@@ -156,6 +291,15 @@ leave output parameters unchanged.
   plugins where supported. Static/custom-runtime linking remains
   available.
 
+- PIP root and child handles retain their owning problem through garbage
+  collection. Problem updates invalidate existing tree handles, including
+  descendants; swap invalidates handles for both problems. A no-op or failed
+  update may invalidate them. Subsequent tree operations raise
+  `Invalid_argument`; obtain a fresh solution handle after an update.
+
+- Powerset iterators and disjunct views also retain their owner through
+  garbage collection, with the read-only and invalidation rules above.
+
 See `interfaces/OCaml/README.ocaml.md` for migration, linking and loading
 instructions.
 
@@ -170,7 +314,51 @@ instructions.
   throw `Logic_Error_Exception`. Use deterministic timeouts for supported
   computation interruption.
 
+- PIP solution-tree handles, including child and typed views, retain their
+  owning problem. Problem updates and explicit `PIP_Problem.free()` invalidate
+  existing handles; subsequent tree operations raise
+  `Invalid_Argument_Exception`. Reacquire the root and traverse it again
+  after an invalidating operation.
+
+- Explicit release and object finalization are idempotent for `PIP_Problem`,
+  `MIP_Problem` and `Partial_Function`. Operations requiring a released native
+  object reject its handle. Library initialization and finalization retain
+  their separate lifecycle requirements.
+
+See `interfaces/Java/README.java.md` for ownership and release guidance.
+
+#### Prolog interface
+
+- Numerical-domain, MIP problem, powerset-iterator and PIP handles are checked
+  for their type, owner and validity. Powerset disjuncts are read-only borrowed views.
+  Iterator objects are owned separately and must be explicitly deleted,
+  including after their powerset has changed or been deleted.
+
+- MIP problem handles remain valid through clear, swap and ordinary updates
+  until explicit deletion or interface finalization. Copies are independently
+  owned, and malformed, unknown, deleted or wrong-type handles raise
+  `ppl_invalid_argument` before native access.
+
+- PIP problem mutations invalidate existing root, descendant and bottom
+  tree handles; swap invalidates both problems. A no-op or failed native
+  update may invalidate them. Obtain a fresh solution root after an update.
+  Repeated queries on an unchanged solved problem preserve existing handles.
+
+- Backtracking and Prolog term collection do not release owned native
+  objects. Delete numerical domains, MIP problems, iterator objects and PIP
+  problems when finished, or release them through interface finalization.
+  Reinitialization does not revive their old handles. Repeated deletion of a numerical-domain,
+  MIP problem, iterator or PIP problem handle raises `ppl_invalid_argument`;
+  repeated `ppl_finalize/0` calls remain harmless.
+
+The Prolog interface manual describes the complete handle and solution-tree
+invalidation contracts.
+
 #### Selective language interfaces
+
+The available box aliases and their endpoint policies are documented in
+`README.interfaced-boxes.md`. Integer endpoint storage does not give these
+real-valued interval domains machine-integer wrapping semantics.
 
 Generated bindings now handle restricted domain selections consistently.
 Operations requiring additional domain interfaces are provided only when
@@ -248,10 +436,16 @@ available without that interface where supported.
   applicable, and avoided unnecessary reconstruction of completed
   results.
 
+- Avoided copied intersections for trivial polyhedron disjointness
+  queries, reduced coefficient reconstruction during dimension expansion,
+  and grouped equal saturation sets before independence checks.
+
 ### Runtime and language bindings
 
 - Strengthened thread initialization and finalization, timeout cleanup
-  and interruption-state handling.
+  and interruption-state handling. `README.thread-safe.md` documents
+  worker lifetimes, shared-object synchronization and binding restrictions,
+  with a public-header example also checked as an installed client.
 
 - Deterministic timeout budgets in thread-safe C and Java builds belong
   to the calling initialized thread. Resetting one budget preserves
@@ -298,6 +492,16 @@ available without that interface where supported.
   answers and PPL results against the full integer lexicographic minimum,
   including feasibility domains. Enable it with `--with-isl`.
 
+- An explicitly built native PIP comparison adapter compares ordinary
+  nonnegative integer lexicographic PIP problems using PPL and optional
+  PipLib and ISL backends. It records construction, solving, first complete
+  result serialization and destruction separately. Its phase measurements
+  have different boundaries from the website's existing whole-process
+  comparison tables. It adds no ordinary build dependency and installs or
+  downloads nothing. See
+  [devtools/pip-benchmarks/README.md](devtools/pip-benchmarks/README.md)
+  for build, input, validation and timing details.
+
 - Optional GMP PolyLib and standalone Polka comparison programs are
   available for development and conversion comparisons. They are
   disabled by default and add no dependency to the PPL library or its
@@ -314,6 +518,8 @@ available without that interface where supported.
 - Expanded installed-client checks exercise selected bindings and staged
   installations. Cross-compilation, nonstandard prefixes and platform
   compiler/linker handling have been improved.
+
+- Custom build rules respect Automake's silent-mode selection.
 
 - Manual generation and automatic installation are controlled separately.
   `--disable-documentation` suppresses regeneration;
@@ -367,6 +573,15 @@ available without that interface where supported.
   native floating-point formats, dense and sparse representations,
   assertions-enabled and assertions-disabled builds, and thread-safe
   configurations.
+
+- Added independent rational-oracle checks across the admitted box aliases
+  and explicit checks of their endpoint-policy selection.
+
+- Added a separate maintainer driver for reproducible restricted numerical
+  profiles. It checks unavailable inexact-status observation and disabled
+  floating-point support in coherent builds, requiring every selected test
+  to run and pass. These checks complement ordinary `make check`; see
+  `README.configure.md`.
 
 ### Optional GMP relocation extension
 

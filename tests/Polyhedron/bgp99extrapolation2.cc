@@ -256,5 +256,5 @@ bgp_nnc_disjunct_extrapolation_preserves_expected_strips() {
 
 BEGIN_MAIN
   DO_TEST_F8(bgp_closed_disjunct_extrapolation_preserves_expected_strips);
-  DO_TEST_F8A(bgp_nnc_disjunct_extrapolation_preserves_expected_strips);
+  DO_TEST(bgp_nnc_disjunct_extrapolation_preserves_expected_strips);
 END_MAIN

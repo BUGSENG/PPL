@@ -1,0 +1,1325 @@
+{
+  "piplib_commit": "97ff3ef0bcfa7aeaf933fef254e3186ec8b36083",
+  "summary": {
+    "upstream_registered_test_inputs": 33,
+    "upstream_test_directory_inputs": 36,
+    "upstream_registered_example_inputs": 15,
+    "upstream_example_companion_dat_inputs": 11,
+    "challenge_inputs": 4,
+    "audited_input_files": 66,
+    "new_fixture_inputs": 16,
+    "new_ordinary_models": 15,
+    "alternate_encoding_regressions": 1,
+    "normalization": "Expand equality rows into both inequality signs, divide each row by positive gcd, sort/deduplicate rows, remove constant nonnegative tautologies. This detects identical normalized systems, not arbitrary polyhedral equivalence."
+  },
+  "entries": [
+    {
+      "upstream": "example/big.dat",
+      "sha256": "62e6679b14d19ff9d1f7e958fb2c7803277e54b77513229a7eca37481fa08ff0",
+      "size": 95,
+      "exact_matches": [],
+      "structural_matches": [
+        "examples/big.pip",
+        "examples/maxb.dat"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 1,
+        "big": 3,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/big.pip",
+      "sha256": "7019af7020a5116ba80931392559ebe75412421f833ed5b176ffa936f64854e8",
+      "size": 68,
+      "exact_matches": [
+        "examples/big.pip"
+      ],
+      "structural_matches": [
+        "examples/big.pip",
+        "examples/maxb.dat"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 1,
+        "big": 3,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/boulet.pip",
+      "sha256": "e903e3b9571f4d78417dfc92a6f3d0eee8fd1aec063e74d82302a166994666ce",
+      "size": 110,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 3,
+        "params": 1,
+        "big": -1,
+        "integer": 1,
+        "suffix": "Urs_parms\nUrs_unknowns",
+        "constraints": 5,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "unrestricted variable/parameter options unsupported by PPL demo"
+    },
+    {
+      "upstream": "example/brisebarre.pip",
+      "sha256": "2d902bd402610030e9c4f5bf1bbf66d75efed18453317d541cdd4b76894ebfa6",
+      "size": 1025,
+      "exact_matches": [],
+      "structural_matches": [
+        "examples/brisebarre.pip"
+      ],
+      "model": {
+        "vars": 4,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 26,
+        "context_rows": 1
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/cg1.dat",
+      "sha256": "f4632bffe5c37a3c5ffbfbc41d696443e10ef4f1e0c96bd8c9de99fb46a456da",
+      "size": 255,
+      "exact_matches": [],
+      "structural_matches": [
+        "examples/cg1.pip"
+      ],
+      "model": {
+        "vars": 3,
+        "params": 2,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 8,
+        "context_rows": 2
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/cg1.pip",
+      "sha256": "79be0b3083d8a0d4cfc221d0e85e2466abcc8f621509df02d81ebe1391232a65",
+      "size": 215,
+      "exact_matches": [
+        "examples/cg1.pip"
+      ],
+      "structural_matches": [
+        "examples/cg1.pip"
+      ],
+      "model": {
+        "vars": 3,
+        "params": 2,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 8,
+        "context_rows": 2
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/esced.dat",
+      "sha256": "07b2c84b367cc931bfd0f079d5d92cea1fa0416671e5bd894c98c3c97d3a8464",
+      "size": 1953,
+      "exact_matches": [],
+      "structural_matches": [
+        "examples/esced.pip"
+      ],
+      "model": {
+        "vars": 16,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 24,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "alternate inequality/PipLib-format encoding of existing esced.pip; not a new mathematical model"
+    },
+    {
+      "upstream": "example/esced.pip",
+      "sha256": "079812dd2621999646c7ede34cc4f0f03e45a77c31c493e94c94e3cdd11fadc5",
+      "size": 616,
+      "exact_matches": [],
+      "structural_matches": [
+        "examples/esced.pip"
+      ],
+      "model": {
+        "vars": 16,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 16,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/ex.dat",
+      "sha256": "4eaeae75eb0e957e28bb51996904aabccb0fa58ed49e457762ad81e79a74ac23",
+      "size": 116,
+      "exact_matches": [],
+      "structural_matches": [
+        "examples/ex2.pip",
+        "examples/invert.dat"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 3,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 3,
+        "context_rows": 1
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/ex.pip",
+      "sha256": "beaca5510021870b3ddc57f4441a54e8c703fc13aaa87faed79fbb0dd8005fea",
+      "size": 91,
+      "exact_matches": [],
+      "structural_matches": [
+        "examples/ex2.pip",
+        "examples/invert.dat"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 3,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 3,
+        "context_rows": 1
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/ex2.dat",
+      "sha256": "9446fd66529003d039db0b9ea2b75217003860b7fb38bd77c1f5241b731b5048",
+      "size": 100,
+      "exact_matches": [],
+      "structural_matches": [
+        "examples/ex2.pip",
+        "examples/invert.dat"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 3,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 3,
+        "context_rows": 1
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/ex2.pip",
+      "sha256": "4548bdaefae9294b33cdf7f7cda9b118bf3728dce3e0e7ade249a4a6722beeba",
+      "size": 69,
+      "exact_matches": [
+        "examples/ex2.pip"
+      ],
+      "structural_matches": [
+        "examples/ex2.pip",
+        "examples/invert.dat"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 3,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 3,
+        "context_rows": 1
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/expansion.pip",
+      "sha256": "77fdc2c771945693fb03e443893a6fab8ca5e33348d8a4f8a13f8519880ad560",
+      "size": 1982,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 18,
+        "params": 3,
+        "big": 21,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 39,
+        "context_rows": 4
+      },
+      "registered_by_upstream": true,
+      "disposition": "designated Big-M outside ordinary-integer exact checker"
+    },
+    {
+      "upstream": "example/fimmel.dat",
+      "sha256": "a0d4b3421ac8511a2b9025a989ace0bf77006f5746599d2bc63ab4351b693e6a",
+      "size": 154,
+      "exact_matches": [],
+      "structural_matches": [
+        "examples/fimmel.pip"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 2,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 7,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/fimmel.pip",
+      "sha256": "5f97ded6db8cd5d7b05804e6defb334b6e593ce4e47082af272c536bdda6b176",
+      "size": 110,
+      "exact_matches": [
+        "examples/fimmel.pip"
+      ],
+      "structural_matches": [
+        "examples/fimmel.pip"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 2,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 7,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/max.dat",
+      "sha256": "53abcbb9b111c783780a50bc51451d5ef02bf70ac4879f94a324662ca4b5591e",
+      "size": 108,
+      "exact_matches": [
+        "examples/max.dat"
+      ],
+      "structural_matches": [
+        "examples/max.dat",
+        "examples/max.pip"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 1,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/max.pip",
+      "sha256": "cb5484328625a99a1695f602e1a5ab518a605dc4d9d5112bcf8ea29bf76e8dff",
+      "size": 69,
+      "exact_matches": [
+        "examples/max.pip"
+      ],
+      "structural_matches": [
+        "examples/max.dat",
+        "examples/max.pip"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 1,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/negative.pip",
+      "sha256": "c6df813e89059250f9f7a62694a4227fb3826922c7b03b80b6073624cca1109e",
+      "size": 89,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 1,
+        "params": 1,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 2,
+        "context_rows": 1
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "example/small.dat",
+      "sha256": "5f824fffc2422f7ae6cfd49a95c297ed0b60acf912b1997158365f32404f5ce7",
+      "size": 75,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 2,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "alternate encoding of newly imported example model"
+    },
+    {
+      "upstream": "example/small.pip",
+      "sha256": "b489a6d1a657de1264ee5db3d598756f017a14fc6e720248dcdb52437316da9e",
+      "size": 57,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 2,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "example/sor1d.pip",
+      "sha256": "4e226e350c3791aa9f8ee0dc3759b10efdf0c90fbf805b323adaa4b58b0e9082",
+      "size": 398,
+      "exact_matches": [],
+      "structural_matches": [
+        "examples/sor1d.pip"
+      ],
+      "model": {
+        "vars": 4,
+        "params": 2,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 20,
+        "context_rows": 2
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/square.dat",
+      "sha256": "5a345f9132a31ae839e079b1418394416b97dc3b843f674be72259f27310a684",
+      "size": 92,
+      "exact_matches": [],
+      "structural_matches": [
+        "examples/square.pip"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 1,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/square.pip",
+      "sha256": "5620603fe3b2a964261ea4b6bdd863e79079f866feb99eb6898cbed530deb1f6",
+      "size": 69,
+      "exact_matches": [
+        "examples/square.pip"
+      ],
+      "structural_matches": [
+        "examples/square.pip"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 1,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "example/square_max.dat",
+      "sha256": "ae80289fabe0c6f4c840bb250f4ea77ffe8588f7505b7c98f6647dd8aac690e7",
+      "size": 103,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 2,
+        "params": 2,
+        "big": 4,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": false,
+      "disposition": "designated Big-M outside ordinary-integer exact checker"
+    },
+    {
+      "upstream": "example/sven.dat",
+      "sha256": "a30a8d152164bdca1036502608bb0e69c1a3a742fa3d34a77763d5109f6bbc34",
+      "size": 48,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 0,
+        "params": 1,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 2,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "alternate encoding of newly imported example model"
+    },
+    {
+      "upstream": "example/sven.pip",
+      "sha256": "fb4ae793165e09bee748d90c59fdf595c5f6fe4982a84c072efab14fe173e01d",
+      "size": 29,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 0,
+        "params": 1,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 2,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "test/boulet.dat",
+      "sha256": "d5ef44fbf42b64664161fef8468eff5e2b0eef1be314b84f86b3043f5fa5f7d9",
+      "size": 1582,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 9,
+        "params": 6,
+        "big": 10,
+        "integer": 0,
+        "suffix": "",
+        "constraints": 24,
+        "context_rows": 1
+      },
+      "registered_by_upstream": false,
+      "disposition": "rational solving unsupported by PPL integer solver"
+    },
+    {
+      "upstream": "test/bouleti.dat",
+      "sha256": "e0a0dcefef4f94da42586d4cc4653ce2d9d88e54861a6a3768f49c72be21b07a",
+      "size": 1582,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 9,
+        "params": 6,
+        "big": 10,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 24,
+        "context_rows": 1
+      },
+      "registered_by_upstream": false,
+      "disposition": "designated Big-M outside ordinary-integer exact checker"
+    },
+    {
+      "upstream": "test/challenges/pipFile_0",
+      "sha256": "33a848a820005d1fe5f5caae2a9ea4ad075ef0b092c51226c5f15b5170eb2cda",
+      "size": 1116,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 10,
+        "params": 3,
+        "big": 13,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 24,
+        "context_rows": 4
+      },
+      "registered_by_upstream": false,
+      "disposition": "challenge excluded from bounded ordinary/reference-backed import"
+    },
+    {
+      "upstream": "test/challenges/pipFile_1",
+      "sha256": "78dd05e31b0aa1a688949c6ea298f321a6d82e271c94dfd98f23cc4be4b21aab",
+      "size": 858,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 9,
+        "params": 2,
+        "big": 12,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 20,
+        "context_rows": 2
+      },
+      "registered_by_upstream": false,
+      "disposition": "challenge excluded from bounded ordinary/reference-backed import"
+    },
+    {
+      "upstream": "test/challenges/system_sysmo_for_pipMP",
+      "sha256": "ed8ffce049d5a4a6193612070e125ca516bd7176ccb76c4be56ac8b14043a493",
+      "size": 3904,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 33,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 33,
+        "context_rows": 0
+      },
+      "registered_by_upstream": false,
+      "disposition": "challenge excluded from bounded ordinary/reference-backed import"
+    },
+    {
+      "upstream": "test/challenges/vivien32.dat",
+      "sha256": "30e0704c52a9d4ab3f893f1c648a6b88c23bf72b6a211b704aaadfd1e6f85185",
+      "size": 1463,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 21,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 22,
+        "context_rows": 0
+      },
+      "registered_by_upstream": false,
+      "disposition": "challenge excluded from bounded ordinary/reference-backed import"
+    },
+    {
+      "upstream": "test/crescat.dat",
+      "sha256": "a4d05ab3dd8d0a7d1b06de465efd743439133374c8bf1d4e2634633e2bbf3694",
+      "size": 648,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 26,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 9,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "test/dirk.dat",
+      "sha256": "acc2001e85d360b08d5677438a08fecf4ccbd922106243101c366ec0427febd3",
+      "size": 156,
+      "exact_matches": [],
+      "structural_matches": [
+        "examples/fimmel.pip"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 2,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 7,
+        "context_rows": 0
+      },
+      "registered_by_upstream": false,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "test/discr.dat",
+      "sha256": "2b633e7d809ef34ae45bce817de2fa105ea932c5097b7218f324b4266abd8fa4",
+      "size": 500,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 8,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 18,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "test/equus.dat",
+      "sha256": "d8e3af9c35a2bd115a92e6f159aa477fc25df4a8b877e541040347cb323e0e2d",
+      "size": 71,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 1,
+        "params": 1,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 2,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "test/invert.dat",
+      "sha256": "42aadc791f773f683c4b00a72524fbd8285f8d4fd537b0e281a9db6c965c9b35",
+      "size": 186,
+      "exact_matches": [
+        "examples/invert.dat"
+      ],
+      "structural_matches": [
+        "examples/ex2.pip",
+        "examples/invert.dat"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 3,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 3,
+        "context_rows": 1
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "test/linear.dat",
+      "sha256": "558e311d64372389fec467f489ab75687ffaf079bc1a71cc3edbfe39923a066e",
+      "size": 136,
+      "exact_matches": [
+        "examples/linear.dat"
+      ],
+      "structural_matches": [
+        "examples/linear.dat"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 1,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 1
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "test/lineri.dat",
+      "sha256": "1586ddb28ea217363093c1cc3b031fb4c7fac6aba11e8e7d98ebb1212065367c",
+      "size": 115,
+      "exact_matches": [
+        "examples/lineri.dat"
+      ],
+      "structural_matches": [
+        "examples/lineri.dat"
+      ],
+      "model": {
+        "vars": 1,
+        "params": 1,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 3,
+        "context_rows": 1
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "test/loz.dat",
+      "sha256": "3d7b054836e121a9756fa0dd33716a370f091c2e09df13be28d9013eeaa824f4",
+      "size": 275,
+      "exact_matches": [
+        "examples/loz.dat"
+      ],
+      "structural_matches": [
+        "examples/loz.dat"
+      ],
+      "model": {
+        "vars": 3,
+        "params": 3,
+        "big": 4,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 5,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "test/max.dat",
+      "sha256": "53abcbb9b111c783780a50bc51451d5ef02bf70ac4879f94a324662ca4b5591e",
+      "size": 108,
+      "exact_matches": [
+        "examples/max.dat"
+      ],
+      "structural_matches": [
+        "examples/max.dat",
+        "examples/max.pip"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 1,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "test/maxb.dat",
+      "sha256": "3a2709c20605cb581511cf49d8f783d8ec8f64867ac71de6415160bded57fe2f",
+      "size": 107,
+      "exact_matches": [
+        "examples/maxb.dat"
+      ],
+      "structural_matches": [
+        "examples/big.pip",
+        "examples/maxb.dat"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 1,
+        "big": 3,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "test/pairi.dat",
+      "sha256": "0b6b4af4b67e2253a72b6616d7a3f38a31ab87f751f2ab835d3ef939892fc8c4",
+      "size": 68,
+      "exact_matches": [
+        "examples/pairi.dat"
+      ],
+      "structural_matches": [
+        "examples/pairi.dat"
+      ],
+      "model": {
+        "vars": 1,
+        "params": 1,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 2,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "test/petit.dat",
+      "sha256": "2bbc846d094a5381f43d876fdfaea8b9e482b218b88f8def9887aaffa6aac240",
+      "size": 131,
+      "exact_matches": [
+        "examples/petit.dat"
+      ],
+      "structural_matches": [
+        "examples/petit.dat"
+      ],
+      "model": {
+        "vars": 3,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 3,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "test/rairo.dat",
+      "sha256": "216a80eba0f8cd385e9c63802f5b639b764e678b6fb4982b530c3d93fa9ebe89",
+      "size": 122,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 2,
+        "params": 3,
+        "big": -1,
+        "integer": 0,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "rational solving unsupported by PPL integer solver"
+    },
+    {
+      "upstream": "test/rairoi.dat",
+      "sha256": "85f5339feb956f18f734af73be0a68db4be529572935c8c49d7ccfb297654113",
+      "size": 122,
+      "exact_matches": [
+        "examples/rairoi.dat"
+      ],
+      "structural_matches": [
+        "examples/rairoi.dat"
+      ],
+      "model": {
+        "vars": 2,
+        "params": 3,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "test/test.dat",
+      "sha256": "ff00ee36e076922a2496da886cdcbd08811c5877d8c4e1d46d5e17a6bf29b67b",
+      "size": 163,
+      "exact_matches": [],
+      "parse_error": "",
+      "raw_header": [
+        "5",
+        "0",
+        "3",
+        "0",
+        "-1",
+        "0"
+      ],
+      "registered_by_upstream": true,
+      "disposition": "rational header with inconsistent row count; not an admitted integer model"
+    },
+    {
+      "upstream": "test/test10i.dat",
+      "sha256": "29af6a54eda2ca6121328b093b45f769dca5a05d1966b7314d170e87368b1b57",
+      "size": 376,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 10,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 10,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "test/test11.dat",
+      "sha256": "8d3d0f03115f3fc573b8c53d657084b00ceb345f2f480bd51b911dd6c1bc6fd0",
+      "size": 435,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 11,
+        "params": 0,
+        "big": -1,
+        "integer": 0,
+        "suffix": "",
+        "constraints": 11,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "rational solving unsupported by PPL integer solver"
+    },
+    {
+      "upstream": "test/test11i.dat",
+      "sha256": "fa556169c1bf0b00d94da9b9d8b44bde3ea153a97808febd454768526650bd14",
+      "size": 435,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 11,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 11,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "test/test12.dat",
+      "sha256": "84995438f4edacc7315463ce1ebbf67141e4ace8ca093ed9227d3b66cbf6752c",
+      "size": 500,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 12,
+        "params": 0,
+        "big": -1,
+        "integer": 0,
+        "suffix": "",
+        "constraints": 12,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "rational solving unsupported by PPL integer solver"
+    },
+    {
+      "upstream": "test/test12i.dat",
+      "sha256": "dd98ccca7c1d3713eb1b9465fc4c5c0a2ff08b6c780cfc06f0ea68c18b8e7e60",
+      "size": 500,
+      "exact_matches": [
+        "examples/test12i.dat"
+      ],
+      "structural_matches": [
+        "examples/test12i.dat"
+      ],
+      "model": {
+        "vars": 12,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 12,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "test/test2.dat",
+      "sha256": "5a871c5390f8f2fb4317ed36108ceedc0caf77a6d13a834386b7da97302649c2",
+      "size": 94,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 2,
+        "params": 0,
+        "big": -1,
+        "integer": 0,
+        "suffix": "",
+        "constraints": 2,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "rational solving unsupported by PPL integer solver"
+    },
+    {
+      "upstream": "test/test2i.dat",
+      "sha256": "99052d7bd6777d77cebf9da758ae9a59f1efe5ca88199dc9c82468431f181a63",
+      "size": 94,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 2,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 2,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "test/test3.dat",
+      "sha256": "c8aadd2d6d0242ea774c535e321a7d433d6288a4e0b1797ee04bcca17712da3a",
+      "size": 112,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 3,
+        "params": 0,
+        "big": -1,
+        "integer": 0,
+        "suffix": "",
+        "constraints": 3,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "rational solving unsupported by PPL integer solver"
+    },
+    {
+      "upstream": "test/test3i.dat",
+      "sha256": "5533df0a35d44874adfc73ef077f90b3c27a6b5c569aab14d41d751afbf57516",
+      "size": 112,
+      "exact_matches": [],
+      "structural_matches": [
+        "examples/petit.dat"
+      ],
+      "model": {
+        "vars": 3,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 3,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "existing PPL normalized constraint system"
+    },
+    {
+      "upstream": "test/test4.dat",
+      "sha256": "80f59761ab083ad972c87423657680369adcb59173b270614c4afdb00de44fe5",
+      "size": 135,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 4,
+        "params": 0,
+        "big": -1,
+        "integer": 0,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "rational solving unsupported by PPL integer solver"
+    },
+    {
+      "upstream": "test/test4i.dat",
+      "sha256": "8421526ca893fbf8b40bbb3736e89b6cf62c26d8623a0107170a0f3a61a7203f",
+      "size": 135,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 4,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 4,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "test/test5.dat",
+      "sha256": "52816221efd30ac4a1b2e25c3b5f85ee44924c992a2f71307fcb079597690200",
+      "size": 163,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 5,
+        "params": 0,
+        "big": -1,
+        "integer": 0,
+        "suffix": "",
+        "constraints": 5,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "rational solving unsupported by PPL integer solver"
+    },
+    {
+      "upstream": "test/test5i.dat",
+      "sha256": "2e8187b7aa270781f5e6c9d1f66554ddb705aea934357934ad5f074332214172",
+      "size": 163,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 5,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 5,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "test/test6.dat",
+      "sha256": "2667516cfecea53ff37e1bbb453b1c0fbcab5ebae14490494a1b48f5cc108d37",
+      "size": 195,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 6,
+        "params": 0,
+        "big": -1,
+        "integer": 0,
+        "suffix": "",
+        "constraints": 6,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "rational solving unsupported by PPL integer solver"
+    },
+    {
+      "upstream": "test/test6i.dat",
+      "sha256": "b071d50ec588405f265516add5e1cc82e4b58a7cc5d60087544aeeb612b4ee07",
+      "size": 195,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 6,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 6,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "test/test7.dat",
+      "sha256": "2552d5adb168fc8dfc4e20d9dcf97ebd80c40124e776f253ada784b4a450d055",
+      "size": 232,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 7,
+        "params": 0,
+        "big": -1,
+        "integer": 0,
+        "suffix": "",
+        "constraints": 7,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "rational solving unsupported by PPL integer solver"
+    },
+    {
+      "upstream": "test/test7i.dat",
+      "sha256": "e46f33a49758623333e54c6e8a6b2ae4eaef602fab0b40e826697ac1214c7e58",
+      "size": 232,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 7,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 7,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "test/test8i.dat",
+      "sha256": "c2c788361ce21e23fe9826c3c6bb3e011a97b34d93ce11eaf64a7b6a027740dc",
+      "size": 274,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 8,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 8,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    },
+    {
+      "upstream": "test/test9i.dat",
+      "sha256": "f9f0dcd4f914efd75d50ff7b3feda1f6966d00744ea01a4b4c81733f0cae5451",
+      "size": 321,
+      "exact_matches": [],
+      "structural_matches": [],
+      "model": {
+        "vars": 9,
+        "params": 0,
+        "big": -1,
+        "integer": 1,
+        "suffix": "",
+        "constraints": 9,
+        "context_rows": 0
+      },
+      "registered_by_upstream": true,
+      "disposition": "imported",
+      "coverage": "new ordinary integer PIP model relative to existing PPL example/regression inputs"
+    }
+  ]
+}

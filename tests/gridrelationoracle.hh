@@ -30,6 +30,24 @@ using namespace Parma_Polyhedra_Library;
 using Q = mpq_class;
 using Grid_Value_Oracle::fraction;
 
+// Identical public generator records prove equal mathematical grids without
+// converting either description. If the records differ, retain the native
+// full equality check, allowing equivalent cache/normalization changes.
+inline bool
+same_value(const Grid& left, const Grid& right) {
+  std::ostringstream x, y;
+  left.grid_generators().ascii_dump(x);
+  right.grid_generators().ascii_dump(y);
+  return x.str() == y.str() || left == right;
+}
+
+
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+inline constexpr bool small_coefficients = true;
+#else
+inline constexpr bool small_coefficients = false;
+#endif
+
 // The Cartesian factors are empty, R, {p}, or p + h Z, with h positive.
 struct Factor {
   char kind;
@@ -45,9 +63,26 @@ struct Product {
   }
 };
 
+// Checked-int8 fixtures use smaller coefficients and a unimodular basis.
+// Wider profiles retain the original products and determinant-7 basis.
 inline std::vector<Product>
 products() {
   const Factor e{'E', 0, 0}, r{'R', 0, 0}, z{'Z', 0, 1};
+  if constexpr (small_coefficients) {
+    // Keep fractional phases, distinct cosets and coprime integer periods.
+    return {{r, r},
+            {e, r},
+            {{'P', fraction(1, 2), 0}, r},
+            {{'Z', 0, 3}, r},
+            {{'Z', 1, 2}, r},
+            {{'Z', fraction(1, 2), 1}, {'P', 0, 0}},
+            {{'Z', fraction(-1, 2), fraction(1, 2)}, {'Z', 0, 1}},
+            {{'P', fraction(1, 2), 0}, {'P', 0, 0}},
+            {r, {'Z', fraction(1, 2), 2}},
+            {{'Z', 0, fraction(1, 2)}, {'Z', -1, 1}},
+            {{'Z', fraction(1, 2), 1}, z},
+            {{'P', 0, 0}, {'Z', 0, 2}}};
+  }
   return {{r, r},
           {e, r},
           {{'P', fraction(1, 2), 0}, r},
@@ -155,6 +190,10 @@ inverse(const Q& u, const Q& v, bool coupled) {
   if (!coupled) {
     return {u, v};
   }
+  if constexpr (small_coefficients) {
+    // Invert u = x, v = x + y; the u-direction remains oblique.
+    return {u, v - u};
+  }
   return {(u + 2 * v) / 7, (3 * u - v) / 7};
 }
 
@@ -168,9 +207,11 @@ congruences(const Product& a, bool coupled) {
   }
   const Variable x(0), y(1);
   const std::array<Linear_Expression, 2> forms =
-    coupled ? std::array<Linear_Expression, 2>{x + 2 * y, 3 * x - y}
-            : std::array<Linear_Expression, 2>{Linear_Expression(x),
-                                               Linear_Expression(y)};
+    !coupled ? std::array<Linear_Expression, 2>{Linear_Expression(x),
+                                              Linear_Expression(y)}
+    : small_coefficients
+      ? std::array<Linear_Expression, 2>{Linear_Expression(x), x + y}
+      : std::array<Linear_Expression, 2>{x + 2 * y, 3 * x - y};
   for (unsigned i = 0; i < 2; ++i) {
     const auto& f = a[i];
     if (f.kind == 'R') {
@@ -226,7 +267,7 @@ generators(const Product& a, bool coupled, bool redundant = false) {
 inline Grid
 value(const Product& a, bool coupled, unsigned history) {
   Grid result = history < 2 ? Grid(congruences(a, coupled))
-                            : Grid(generators(a, coupled, history == 4));
+                           : Grid(generators(a, coupled, history == 4));
   if (history == 1) {
     result.minimized_congruences();
   }

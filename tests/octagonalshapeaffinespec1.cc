@@ -1290,7 +1290,7 @@ coefficient_image_group(unsigned group) {
             Octagonal_Shape<T> value(3);
             value.add_constraint(a == donor);
             value.add_constraint(b == donor);
-            C_Polyhedron frame(3);
+            Octagonal_Shape<mpq_class> frame(3);
             frame.add_constraint(b == donor);
             if (history != 2) {
               value.add_constraint(c == 1);
@@ -1303,7 +1303,7 @@ coefficient_image_group(unsigned group) {
               expression += denominator * c;
               numerator += denominator * c;
             }
-            C_Polyhedron expected(frame);
+            Octagonal_Shape<mpq_class> expected(frame);
             if (operation < 2) {
               expected.add_constraint(denominator * a == numerator);
             } else if ((operation == 2) == (denominator_sign > 0)) {
@@ -1313,8 +1313,13 @@ coefficient_image_group(unsigned group) {
             }
             const auto saved = expression;
             bound_image(value, operation, expression, denominator);
-            if (!bounded_transfer_result(value, expected, frame,
-                                         group == 2) ||
+            // Every literal relation here is octagonal. Exact rational
+            // containment preserves the polyhedral assertions without DD
+            // intermediates overflowing the configured coefficient type.
+            const Octagonal_Shape<mpq_class> actual(value);
+            if (!value.OK() || !actual.OK() || !actual.contains(expected) ||
+                !frame.contains(actual) ||
+                (group == 2 && actual != expected) ||
                 !expression.is_equal_to(saved)) {
               return false;
             }
@@ -1341,26 +1346,43 @@ coefficient_cache_profile() {
                  : Coefficient(coefficient_power(precision + 1) + 1);
     Octagonal_Shape<T> seed(2);
     seed.add_constraint(a == 0);
-    C_Polyhedron expected(2);
+    Octagonal_Shape<mpq_class> expected(2);
+    // For a = coefficient*b (coefficient >= 2), all four octagonal
+    // directions b, a, a+b and a-b increase with b. Their endpoint bounds
+    // give the exact octagonal hull of that literal segment, ray or point.
+    // Containing this hull is equivalent to containing the original line
+    // portion, since the result itself is an octagon.
+    const auto lower_bound = [&](int endpoint) {
+      expected.add_constraint(b >= endpoint);
+      expected.add_constraint(a >= coefficient * endpoint);
+      expected.add_constraint(a + b >= (coefficient + 1) * endpoint);
+      expected.add_constraint(a - b >= (coefficient - 1) * endpoint);
+    };
+    const auto upper_bound = [&](int endpoint) {
+      expected.add_constraint(b <= endpoint);
+      expected.add_constraint(a <= coefficient * endpoint);
+      expected.add_constraint(a + b <= (coefficient + 1) * endpoint);
+      expected.add_constraint(a - b <= (coefficient - 1) * endpoint);
+    };
     if (which == 0 || which == 2) {
       seed.add_constraint(b >= -1);
-      expected.add_constraint(b >= -1);
+      lower_bound(-1);
       seed.add_constraint(b <= int(which == 0));
-      expected.add_constraint(b <= int(which == 0));
+      upper_bound(int(which == 0));
     } else if (which == 1) {
       seed.add_constraint(b >= 1);
-      expected.add_constraint(b >= 1);
+      lower_bound(1);
     } else {
       const int point = which == 5 ? -1 : 1;
       seed.add_constraint(b == point);
-      expected.add_constraint(b == point);
+      lower_bound(point);
+      upper_bound(point);
     }
-    expected.add_constraint(a == coefficient * b);
     for (unsigned operation : {0U, 1U}) {
       auto value = seed;
       bound_image(value, operation, coefficient * b, Coefficient(1));
       if (!value.OK() ||
-          !C_Polyhedron(value.constraints()).contains(expected)) {
+          !Octagonal_Shape<mpq_class>(value).contains(expected)) {
         return false;
       }
     }
@@ -1387,7 +1409,7 @@ coefficient_preimage_profile(unsigned precision) {
           value.add_constraint(scale * a == post);
           value.add_constraint(b == donor);
           value.add_constraint(c == 1);
-          C_Polyhedron expected(3);
+          Octagonal_Shape<mpq_class> expected(3);
           expected.add_constraint(b == donor);
           expected.add_constraint(c == 1);
           const Linear_Expression expression =
@@ -1395,7 +1417,7 @@ coefficient_preimage_profile(unsigned precision) {
           value.generalized_affine_preimage(a, relation, expression,
                                             denominator_sign * scale);
           if (!value.OK() ||
-              !C_Polyhedron(value.constraints()).contains(expected)) {
+              !Octagonal_Shape<mpq_class>(value).contains(expected)) {
             return false;
           }
         }
@@ -1410,14 +1432,14 @@ coefficient_preimage_profile(unsigned precision) {
       Octagonal_Shape<T> value(2);
       value.add_constraint(scale * a == side * (scale / 2 - 1));
       value.add_constraint(b == 0);
-      C_Polyhedron expected(2);
+      Octagonal_Shape<mpq_class> expected(2);
       expected.add_constraint(b == 0);
       const Linear_Expression expression =
         denominator_sign * (side * (scale / 2) + 2 * b);
       value.generalized_affine_preimage(a, relation, expression,
                                         denominator_sign * (scale + 3));
       if (!value.OK() ||
-          !C_Polyhedron(value.constraints()).contains(expected)) {
+          !Octagonal_Shape<mpq_class>(value).contains(expected)) {
         return false;
       }
     }
@@ -1430,10 +1452,10 @@ coefficient_preimage_profile(unsigned precision) {
     upper.bounded_affine_preimage(
       a, Linear_Expression(-denominator_sign * scale),
       denominator_sign * (-magnitude * b + scale), denominator);
-    C_Polyhedron expected(2);
+    Octagonal_Shape<mpq_class> expected(2);
     expected.add_constraint(b == 1);
     if (!upper.OK() ||
-        !C_Polyhedron(upper.constraints()).contains(expected)) {
+        !Octagonal_Shape<mpq_class>(upper).contains(expected)) {
       return false;
     }
     Octagonal_Shape<T> lower(2);
@@ -1444,7 +1466,7 @@ coefficient_preimage_profile(unsigned precision) {
                                   denominator * a, denominator);
     expected.add_constraint(scale * a >= 2);
     if (!lower.OK() ||
-        !C_Polyhedron(lower.constraints()).contains(expected)) {
+        !Octagonal_Shape<mpq_class>(lower).contains(expected)) {
       return false;
     }
   }

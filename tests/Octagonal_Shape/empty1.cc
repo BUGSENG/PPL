@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 
 namespace {
 
@@ -131,37 +132,37 @@ negative_difference_cycle_distinguishes_inconsistent_and_feasible_systems() {
 
 // Every direct bound in these systems is representable.  Their four bounds
 // add up to last+1, even when rounded intermediate paths lose the unit.
-Coefficient
+mpz_class
 cycle_scale() {
   using Coeff = TOctagonal_Shape::coefficient_type;
-  Coefficient k = 1;
+  mpz_class k = 1;
   const int exponent
     = !std::numeric_limits<Coeff>::is_exact
       ? std::numeric_limits<Coeff>::digits+1
       : (std::numeric_limits<Coeff>::is_bounded ? 2 : 25);
-  mul_2exp_assign(k, k, exponent);
+  k <<= exponent;
   return k;
 }
 
-Constraint_System
+Rational_Reference::Polyhedron
 cycle_constraints(int last) {
   const Variable A(0), B(1), C(2), D(3);
-  const Coefficient k = cycle_scale();
-  Constraint_System cs;
-  cs.insert(A-D <= k);
-  cs.insert(B-A <= 1);
-  cs.insert(C-B <= -k);
-  cs.insert(D-C <= last);
+  const mpz_class k = cycle_scale();
+  Rational_Reference::Polyhedron cs(4);
+  cs.add_bound(A-D, LESS_OR_EQUAL, k);
+  cs.add_constraint(B-A <= 1);
+  cs.add_bound(C-B, LESS_OR_EQUAL, -k);
+  cs.add_constraint(D-C <= last);
   return cs;
 }
 
 bool
 check_empty_set(TOctagonal_Shape& oct,
-                const C_Polyhedron& expected,
+                const Rational_Reference::Polyhedron& expected,
                 const char* label) {
   const bool empty = oct.is_empty();
   const bool expected_empty = expected.is_empty();
-  const bool same_set = C_Polyhedron(oct.constraints()) == expected;
+  const bool same_set = Rational_Reference::Polyhedron(oct) == expected;
   const bool repeated = oct.is_empty() == expected_empty;
   nout << label << ": empty=" << empty
        << ", expected=" << expected_empty
@@ -176,9 +177,9 @@ bool
 scaled_four_edge_cycles_match_exact_polyhedral_feasibility() {
   bool ok = true;
   for (int last = -2; last <= 0; ++last) {
-    const Constraint_System cs = cycle_constraints(last);
-    const C_Polyhedron expected(cs);
-    TOctagonal_Shape oct(cs);
+    const auto cs = cycle_constraints(last);
+    const Rational_Reference::Polyhedron expected(cs);
+    auto oct = cs.octagonal_shape<TOctagonal_Shape::coefficient_type_base>(false);
     // last=-2 is inconsistent; -1 is its feasible boundary and 0 has slack.
     ok &= expected.is_empty() == (last == -2);
     ok &= check_empty_set(oct, expected, "four-edge cycle");
@@ -194,13 +195,13 @@ scaled_four_edge_cycles_match_exact_polyhedral_feasibility() {
 bool
 refining_a_cached_feasible_cycle_detects_inconsistency() {
   const Variable C(2), D(3);
-  const Constraint_System feasible = cycle_constraints(-1);
-  const C_Polyhedron feasible_exact(feasible);
-  TOctagonal_Shape oct(feasible);
+  const auto feasible = cycle_constraints(-1);
+  const Rational_Reference::Polyhedron feasible_exact(feasible);
+  auto oct = feasible.octagonal_shape<TOctagonal_Shape::coefficient_type_base>(false);
   bool ok = check_empty_set(oct, feasible_exact, "cached feasible cycle");
 
   oct.add_constraint(D-C <= -2);
-  const C_Polyhedron empty_exact(cycle_constraints(-2));
+  const Rational_Reference::Polyhedron empty_exact(cycle_constraints(-2));
   ok &= check_empty_set(oct, empty_exact, "refined cached cycle");
   return ok;
 }
@@ -211,30 +212,30 @@ refining_a_cached_feasible_cycle_detects_inconsistency() {
 bool
 transforming_an_inconsistent_cycle_preserves_emptiness() {
   const Variable A(0);
-  const Constraint_System cs = cycle_constraints(-2);
+  const auto cs = cycle_constraints(-2);
   bool ok = true;
   {
-    TOctagonal_Shape oct(cs);
+    auto oct = cs.octagonal_shape<TOctagonal_Shape::coefficient_type_base>(false);
     oct.unconstrain(A);
-    const C_Polyhedron expected(4, EMPTY);
+    const Rational_Reference::Polyhedron expected(4, EMPTY);
     ok &= check_empty_set(oct, expected, "unconstrained empty cycle");
   }
   {
-    TOctagonal_Shape oct(cs);
+    auto oct = cs.octagonal_shape<TOctagonal_Shape::coefficient_type_base>(false);
     oct.remove_higher_space_dimensions(2);
-    const C_Polyhedron expected(2, EMPTY);
+    const Rational_Reference::Polyhedron expected(2, EMPTY);
     ok &= check_empty_set(oct, expected, "projected empty cycle");
   }
   {
-    TOctagonal_Shape oct(cs);
+    auto oct = cs.octagonal_shape<TOctagonal_Shape::coefficient_type_base>(false);
     oct.add_space_dimensions_and_embed(2);
-    const C_Polyhedron expected(6, EMPTY);
+    const Rational_Reference::Polyhedron expected(6, EMPTY);
     ok &= check_empty_set(oct, expected, "embedded empty cycle");
   }
   {
-    TOctagonal_Shape oct(cs);
+    auto oct = cs.octagonal_shape<TOctagonal_Shape::coefficient_type_base>(false);
     oct.affine_image(A, A+1);
-    const C_Polyhedron expected(4, EMPTY);
+    const Rational_Reference::Polyhedron expected(4, EMPTY);
     ok &= check_empty_set(oct, expected, "translated empty cycle");
   }
   return ok;
@@ -248,10 +249,11 @@ incremental_affine_closure_preserves_exact_cycle_feasibility() {
   const Variable C(2), D(3), E(4);
   bool ok = true;
   for (int last = -2; last <= -1; ++last) {
-    Constraint_System cs = cycle_constraints(last);
-    cs.insert(E == 0);
-    TOctagonal_Shape oct(cs);
-    C_Polyhedron expected(cs);
+    auto cs = cycle_constraints(last);
+    cs.add_space_dimensions_and_embed(1);
+    cs.add_constraint(E == 0);
+    auto oct = cs.octagonal_shape<TOctagonal_Shape::coefficient_type_base>(false);
+    Rational_Reference::Polyhedron expected(cs);
     // Relations to a different coordinate force incremental closure after
     // both affine transformers without altering the cycle constraints.
     oct.affine_image(E, D+1);
@@ -274,20 +276,19 @@ bounded_integer_overflow_does_not_hide_an_inconsistent_cycle() {
         && std::numeric_limits<Coeff>::is_bounded))
     return true;
 
-  Coefficient q = 1;
-  mul_2exp_assign(q, q, std::numeric_limits<Coeff>::digits-1);
+  const mpz_class q = mpz_class(1) << (std::numeric_limits<Coeff>::digits-1);
   bool ok = true;
   for (int slack = -1; slack <= 1; ++slack) {
-    Constraint_System cs;
+    Rational_Reference::Polyhedron cs(12);
     // The twelve direct bounds are all finite in the selected type.
     // Positive and negative intermediate sums overflow, hiding sum=-1.
     for (dimension_type i = 0; i < 6; ++i)
-      cs.insert(Variable(i)-Variable(i+1) <= q);
+      cs.add_bound(Variable(i)-Variable(i+1), LESS_OR_EQUAL, q);
     for (dimension_type i = 6; i < 11; ++i)
-      cs.insert(Variable(i)-Variable(i+1) <= -q);
-    cs.insert(Variable(11)-Variable(0) <= -q+slack);
-    const C_Polyhedron expected(cs);
-    TOctagonal_Shape oct(cs);
+      cs.add_bound(Variable(i)-Variable(i+1), LESS_OR_EQUAL, -q);
+    cs.add_bound(Variable(11)-Variable(0), LESS_OR_EQUAL, -q+slack);
+    const Rational_Reference::Polyhedron expected(cs);
+    auto oct = cs.octagonal_shape<TOctagonal_Shape::coefficient_type_base>(false);
     ok &= expected.is_empty() == (slack == -1);
     ok &= check_empty_set(oct, expected, "bounded overflow cycle");
   }
@@ -303,7 +304,7 @@ serialized_cached_float_cycles_preserve_exact_feasibility() {
   if (std::numeric_limits<Coeff>::is_exact)
     return true;
 
-  const Coefficient k = cycle_scale();
+  const mpz_class k = cycle_scale();
   // This is the coherent matrix emitted by the old floating closure for
   // the inconsistent four-edge cycle, including its cached +SC flag.
   // Construct it directly so that the test survives repairing that closure.
@@ -320,13 +321,13 @@ serialized_cached_float_cycles_preserve_exact_feasibility() {
   TOctagonal_Shape loaded;
   if (!loaded.ascii_load(legacy))
     return false;
-  const C_Polyhedron empty_exact(cycle_constraints(-2));
+  const Rational_Reference::Polyhedron empty_exact(cycle_constraints(-2));
   bool ok = check_empty_set(loaded, empty_exact, "legacy cached empty cycle");
 
   for (int last = -1; last <= 0; ++last) {
-    const Constraint_System cs = cycle_constraints(last);
-    TOctagonal_Shape oct(cs);
-    const C_Polyhedron expected(cs);
+    const auto cs = cycle_constraints(last);
+    auto oct = cs.octagonal_shape<TOctagonal_Shape::coefficient_type_base>(false);
+    const Rational_Reference::Polyhedron expected(cs);
     ok &= check_empty_set(oct, expected, "serialized feasible cycle");
     std::stringstream data;
     oct.ascii_dump(data);

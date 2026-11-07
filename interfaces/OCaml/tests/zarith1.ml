@@ -6,6 +6,22 @@ open Ppl_ocaml
 
 let check message condition = if not condition then failwith message
 
+(* Bounded native coefficients have no checked-overflow contract. The configured
+   test driver supplies the policy to compiled and dynamically loaded tests. *)
+let checked_coefficients =
+  let policy =
+    try Some (Sys.getenv "PPL_TEST_CHECKED_COEFFICIENTS")
+    with Not_found -> None
+  in
+  match policy with
+  | Some "true" ->
+      check "checked coefficient profile must be bounded"
+        (ppl_Coefficient_is_bounded ());
+      true
+  | Some "false" -> false
+  | _ -> failwith
+      "set PPL_TEST_CHECKED_COEFFICIENTS to true or false, or use make check"
+
 let rec evaluate x = function
   | Variable 0 -> x
   | Variable _ -> assert false
@@ -47,6 +63,17 @@ let test n =
     (Z.equal (Z.mul value denominator) (Z.mul numerator divisor));
   check "Zarith conversion damaged a native object" (ppl_MIP_Problem_OK problem)
 
+(* Endpoint conversion stays within range even in an unchecked native build.
+   A constant objective avoids arithmetic involving these extreme values. *)
+let test_constant n =
+  let problem = ppl_new_MIP_Problem 0 [] (Coefficient n) Maximization in
+  Gc.compact ();
+  let returned = ppl_MIP_Problem_objective_function problem in
+  check "Zarith coefficient endpoint changed"
+    (Z.equal (evaluate Z.zero returned) n);
+  check "Zarith endpoint conversion damaged a native object"
+    (ppl_MIP_Problem_OK problem)
+
 let () =
   (try
      ignore (ppl_new_MIP_Problem_from_space_dimension (-1));
@@ -59,6 +86,8 @@ let () =
   in
   List.iter test (small @ large);
   if ppl_Coefficient_is_bounded () then
+    List.iter test_constant [ppl_Coefficient_min (); ppl_Coefficient_max ()];
+  if checked_coefficients then
     List.iter (fun n ->
       try
         ignore (ppl_new_MIP_Problem 0 [] (Coefficient n) Maximization);

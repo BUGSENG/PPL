@@ -1,4 +1,4 @@
-/* SICStus Prolog Common Foreign Language Interface: implementation.
+/* Test constraint-description polyhedral approximations.
    Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -19,8 +19,16 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#include "sicstus_cfli.h"
-
-#ifndef PCFLI_EXTERN_INLINE
-#include "sicstus_cfli.ic"
-#endif
+#include "ppl_test.hh"
+bool join_candidates_preserve_rows();
+bool join_support_matches_literal_bounds();
+bool join_backend_thresholds();
+bool join_directions_are_distinct();
+bool join_bound_comparisons_match_rationals();
+BEGIN_MAIN
+DO_TEST(join_candidates_preserve_rows);
+DO_TEST(join_support_matches_literal_bounds);
+DO_TEST(join_backend_thresholds);
+DO_TEST(join_directions_are_distinct);
+DO_TEST(join_bound_comparisons_match_rationals);
+END_MAIN

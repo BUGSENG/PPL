@@ -664,3 +664,42 @@ external ppl_@CLASS@_wrap_assign: @!CLASS@
                           "ppl_@CLASS@_wrap_assign_native"
 
 ')
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`dnl
+external ppl_C_@CLASS@_HH95_extrapolation_assign: @!CLASS@ -> @!CLASS@ -> unit
+  = "ppl_C_@CLASS@_HH95_extrapolation_assign"
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`dnl
+external ppl_C_@CLASS@_HPW01_extrapolation_assign: @!CLASS@ -> @!CLASS@ -> unit
+  = "ppl_C_@CLASS@_HPW01_extrapolation_assign"
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`dnl
+external ppl_C_@CLASS@_refine_with_chvatal_cuts: @!CLASS@ -> int -> unit
+  = "ppl_C_@CLASS@_refine_with_chvatal_cuts"
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`dnl
+external ppl_@CLASS@_time_elapse_assign_with_generators: @!CLASS@ -> generator_system -> unit
+  = "ppl_@CLASS@_time_elapse_assign_with_generators"
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`dnl
+external ppl_@CLASS@_contains_integer_point_in_dimensions: @!CLASS@ -> int list -> bool
+  = "ppl_@CLASS@_contains_integer_point_in_dimensions"
+
+')

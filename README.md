@@ -35,6 +35,17 @@ The PPL supports:
   of linear equalities and strict or non-strict inequalities with rational
   coefficients.
 
+- Polyhedral Minkowski addition and time elapse.
+
+- Polyhedral envelopes and weak joins computed from constraint descriptions,
+  for closed and not necessarily closed polyhedra.
+
+- Polyhedral H79 and BHRZ03 widenings, with HPW01 and HH95
+  extrapolations for closed polyhedra.
+
+- Bounded Chvátal half-pair cuts for refining integer-point
+  approximations of closed polyhedra.
+
 - Boxes, bounded-difference shapes and octagonal shapes, offering
   different complexity and precision tradeoffs, with a choice of integer,
   rational and floating-point coefficient types.
@@ -44,7 +55,16 @@ The PPL supports:
 
 - Finite powersets and products of numerical abstractions.
 
-- Linear and mixed-integer linear optimization using exact arithmetic.
+- Linear and mixed-integer linear optimization using exact arithmetic,
+  including strict inequalities involving continuous variables and exact
+  attained or unattained finite bounds.
+
+- Exact feasibility checking for systems with strict inequalities and a
+  selected subset of integer variables, with optional feasible-point
+  witnesses; the remaining variables range over the reals.
+
+- Polyhedral integer-point queries on selected coordinates, respecting
+  excluded boundaries of NNC polyhedra.
 
 - Parametric integer programming.
 
@@ -82,6 +102,8 @@ extensive statement, branch and modified condition/decision coverage
 exercise boundary cases, ownership and lifetime contracts, exceptional
 conditions, interruption and recovery. Failure-injection tests check
 behavior when resources cannot be obtained or operations cannot complete.
+Tests also exercise coefficient and interval policies, thread-safe worker
+lifetimes and restricted numerical configurations.
 
 Coverage results identify the source version and build configuration
 assessed. See `tests/README.md` in the source distribution for testing
@@ -103,6 +125,21 @@ Interfaces are available for several Prolog systems.
 The interface-specific READMEs under `interfaces/` describe dependencies,
 configuration, installation and use. See
 [README.configure.md](README.configure.md) for interface selection.
+[README.interfaced-boxes.md](README.interfaced-boxes.md) describes the box
+aliases available to the bindings and their endpoint policies. These
+intervals describe sets of real numbers; integer endpoint storage does
+not imply machine-integer wrapping semantics.
+
+## Thread-safe builds
+
+Optional thread-safe builds support concurrent computations using
+independently owned PPL objects. Each worker thread must initialize its
+PPL state and destroy its dependent objects before finalizing that state.
+Access to shared objects requires synchronization, including apparently
+read-only queries that update internal caches.
+
+See [README.thread-safe.md](README.thread-safe.md) for initialization and
+lifetime rules, binding restrictions and a complete public-header example.
 
 ## Building and testing
 
@@ -134,7 +171,9 @@ them. All requirements and specification sources are included in source
 distributions, independently of whether StrictDoc is available locally.
 
 Run `make check` in the build directory to execute the configured test
-suite. The installed `ppl-config` program and `pkg-config` metadata provide
+suite. The separate maintainer checks for restricted numerical backends
+are described in [README.configure.md](README.configure.md).
+The installed `ppl-config` program and `pkg-config` metadata provide
 configuration and linking information for applications using the library.
 
 See [NEWS.md](NEWS.md) for release information, compatibility changes and

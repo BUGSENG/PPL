@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001598
 TITLE: Optional profiler selection and instrumentation protocol
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: RUNTIME
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -84,7 +84,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001599
 TITLE: Profiler clock boundaries and zero-iteration weight accounting
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: RUNTIME
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -149,7 +149,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001600
 TITLE: Profiler sample classification and weighted statistics
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: RUNTIME
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -220,7 +220,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001601
 TITLE: Profiler reports, lifetime output and startup calibration
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: RUNTIME
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

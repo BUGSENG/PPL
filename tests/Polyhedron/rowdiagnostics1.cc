@@ -75,11 +75,12 @@ dense_values(const Dense_Row& row, dimension_type capacity,
 }
 
 bool
-dense_query(const Dense_Row& row, dimension_type capacity,
+dense_query(Dense_Row& row, dimension_type capacity,
             const std::vector<int>& literal, dimension_type claimed) {
   if (!dense_values(row, capacity, literal)) {
     return false;
   }
+  // Mutable subscript exposes storage; the const accessor may return a value.
   const Coefficient* const first = literal.empty() ? nullptr : &row[0];
   const memory_size_type bytes = row.external_memory_in_bytes();
   std::ostringstream diagnostic;
@@ -98,7 +99,7 @@ dense_query(const Dense_Row& row, dimension_type capacity,
 }
 
 bool
-dense_queries(const Dense_Row& row, dimension_type capacity,
+dense_queries(Dense_Row& row, dimension_type capacity,
               const std::vector<int>& literal) {
   return dense_query(row, capacity, literal, literal.size()) &&
          dense_query(row, capacity, literal, literal.size() + 1) &&

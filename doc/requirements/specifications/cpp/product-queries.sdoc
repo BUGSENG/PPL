@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001443
 TITLE: Product constraint and congruence exports
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: DOMAIN_COMBINATIONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -70,7 +70,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001444
 TITLE: Component-based product property tests
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: DOMAIN_COMBINATIONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -143,7 +143,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001445
 TITLE: Component-based product descriptor relations
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: DOMAIN_COMBINATIONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -208,7 +208,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001446
 TITLE: Component-selected product bounds and witnesses
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: DOMAIN_COMBINATIONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -224,8 +224,9 @@ bound with positive denominator, attainment flag and, for witness overloads,
 its corresponding point or closure point. Neither success, attainment nor the
 witness shall establish nonemptiness or optimum attainment in the product
 intersection; the selected witness need not satisfy the other component.
-Expression dimensions and independently writable outputs shall satisfy both
-component contracts.
+Comparison of representable component bounds shall be exact even when their
+cross-products exceed the configured coefficient range. Expression dimensions
+and independently writable outputs shall satisfy both component contracts.
 
 The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
 Unless dimension-changing behavior is specified, ambient dimension shall be
@@ -247,7 +248,7 @@ RATIONALE: >>>
 Intersecting components may improve their bounds jointly, so choosing the best individual bound need not solve optimization over the intersection.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check both donor directions, sole-bound donors, equal open/closed ties, rational comparison, failure sentinels and witnesses outside the other component.
+Check both donor directions, sole-bound donors, equal open/closed ties, rational comparison with cross-products exceeding the coefficient range, failure sentinels and witnesses outside the other component.
 <<<
 SOURCE: >>>
 ``src/Partially_Reduced_Product_defs.hh``; ``src/Partially_Reduced_Product_inlines.hh``; ``src/Partially_Reduced_Product_templates.hh``; ``src/Partially_Reduced_Product_types.hh``; ``tests/Partially_Reduced_Product/maxmin1.cc``.
@@ -281,7 +282,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001447
 TITLE: Product component order and equality
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: DOMAIN_COMBINATIONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

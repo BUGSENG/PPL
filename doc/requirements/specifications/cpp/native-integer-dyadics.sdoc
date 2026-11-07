@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-000837
 TITLE: Native integer arithmetic with exact powers of two
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -91,7 +91,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000838
 TITLE: Directed native integer division by powers of two
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -169,7 +169,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000839
 TITLE: Centered and nonnegative native integer dyadic residues
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

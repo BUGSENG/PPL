@@ -22,6 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl_test.hh"
 #include <cstdlib>
 #include <initializer_list>
+#include <limits>
+#include <utility>
 
 namespace {
 
@@ -453,6 +455,25 @@ bool
 check_rational_lattice_image(int a, int b, int c, int e, int d,
                              bool free_b = false) {
   const Variable A(0), B(1), C(2);
+  // Nine pairs exercise both parameter signs while keeping every homogeneous
+  // image coordinate within int8 for the transformations below. In particular,
+  // d=5 gives the C numerator 120; larger samples can exceed the input range
+  // before the membership query is reached.
+  constexpr std::pair<int, int> small_samples[] = {
+    {-1, -1}, {-1, 0}, {-1, 1},
+    {0, -1}, {0, 0}, {0, 1},
+    {1, 0}, {1, 1}, {2, 1}
+  };
+  constexpr std::pair<int, int> original_samples[] = {
+    {-2, -1}, {-2, 0}, {-2, 2},
+    {0, -1}, {0, 0}, {0, 2},
+    {3, -1}, {3, 0}, {3, 2}
+  };
+  constexpr bool small_coefficients
+    = std::numeric_limits<Coefficient>::is_bounded
+      && std::numeric_limits<Coefficient>::digits == 7;
+  const auto& parameter_samples
+    = small_coefficients ? small_samples : original_samples;
   for (unsigned history = 0; history != 4; ++history) {
     for (Representation representation : {DENSE, SPARSE}) {
       Grid input(rational_affine_source(free_b));
@@ -480,22 +501,20 @@ check_rational_lattice_image(int a, int b, int c, int e, int d,
 
       // Every original integer parameter pair supplies a literal image point.
       // This supplements, rather than replaces, the full congruence proof.
-      for (int m : {-2, 0, 3}) {
-        for (int n : {-1, 0, 2}) {
-          const int old_a = 3 + 12 * m;
-          const int old_b = -2 + 18 * n;
-          int divisor = 6 * d;
-          Linear_Expression point_expression(
-            (a * old_a + b * old_b + 24 * c + 6 * e) * A + d * old_b * B +
-            24 * d * C);
-          if (divisor < 0) {
-            divisor = -divisor;
-            point_expression *= -1;
-          }
-          if (!input.relation_with(grid_point(point_expression, divisor))
-                 .implies(Poly_Gen_Relation::subsumes())) {
-            return false;
-          }
+      for (const auto& [m, n] : parameter_samples) {
+        const int old_a = 3 + 12 * m;
+        const int old_b = -2 + 18 * n;
+        int divisor = 6 * d;
+        Linear_Expression point_expression(
+          (a * old_a + b * old_b + 24 * c + 6 * e) * A + d * old_b * B +
+          24 * d * C);
+        if (divisor < 0) {
+          divisor = -divisor;
+          point_expression *= -1;
+        }
+        if (!input.relation_with(grid_point(point_expression, divisor))
+               .implies(Poly_Gen_Relation::subsumes())) {
+          return false;
         }
       }
     }
@@ -526,8 +545,18 @@ nonunit_self_coefficients_change_lattice_periods() {
  */
 bool
 fractional_images_preserve_exact_mixed_congruences() {
-  return check_rational_lattice_image(3, -2, 1, 5, 2) &&
-         check_rational_lattice_image(2, 3, -1, -4, 5);
+  return check_rational_lattice_image(3, -2, 1, 5, 2);
+}
+
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
+bool
+fractional_fifth_images_require_wider_normal_form_coefficients() {
+  // The primitive common-modulus normal form contains 180*A=0 mod 36.
+  // This homogeneous coefficient cannot be reduced modulo 36 over real
+  // coordinates. The full oracle is valid for wider coefficient profiles.
+  return check_rational_lattice_image(2, 3, -1, -4, 5);
 }
 
 /*! affineimage1 behavior checks.
@@ -603,6 +632,7 @@ BEGIN_MAIN
   DO_TEST(unit_shears_preserve_coupled_rational_cosets);
   DO_TEST(nonunit_self_coefficients_change_lattice_periods);
   DO_TEST(fractional_images_preserve_exact_mixed_congruences);
+  DO_TEST_F8(fractional_fifth_images_require_wider_normal_form_coefficients);
   DO_TEST(negative_denominators_reverse_all_affine_numerators);
   DO_TEST(fixed_coordinate_offsets_survive_large_signed_translations);
   DO_TEST(singular_donor_images_drop_only_the_old_target_lattice);

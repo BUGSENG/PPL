@@ -34,14 +34,13 @@ OCaml language.
 The main features of the library are described in
 Section \ref OCaml_Features "OCaml Interface Features".
 Section \ref OCamldoc_Documentation "OCamldoc Documentation"
-lists all the functions available to the default generated domains
-in the OCaml interface.
+explains the type and function references supplied with the
+configuration-independent and configuration-dependent manuals.
 Section \ref OI_Compilation "Compilation and Installation"
 explains how the OCaml interface is compiled and installed.
 
-In the sequel, <CODE>prefix</CODE> is the prefix under which
-you have installed the library (typically <CODE>/usr</CODE>
-or <CODE>/usr/local</CODE>).
+The configured <code>libdir</code> and the selected OCaml package root
+determine the installation paths; see \ref OI_Compilation.
 
 
 \anchor OCaml_Features
@@ -58,6 +57,23 @@ Here we just describe those aspects that are specific to the OCaml interface.
 \anchor OCaml_Interface_Overview
 <H2>Overview</H2>
 
+Powerset iterators and disjunct views retain their owning powerset. A view
+is valid only while its owner has not been released or used by an operation
+that can change or normalize its disjunct sequence. Such operations may invalidate
+existing views even when they make no mathematical change or fail. Comparisons, property queries, conversions and string output can
+normalize the sequence. Space dimension, size, invariant checks, memory-size
+queries and ASCII dumps preserve views, as do iterator creation, copying,
+comparison and movement. Iterators from different owners cannot be compared
+or used as one range; movement past either boundary and dereferencing the end
+iterator raise an invalid-argument exception.
+
+Disjunct views are read-only. Construct an owned copy to modify a disjunct.
+The copy has an independent lifetime. Dropping a single disjunct advances and
+refreshes the supplied iterator itself; other existing views are invalidated.
+Dropping a range invalidates all existing views, including its boundary
+iterators. Invalidated views raise an invalid-argument exception before native
+storage is accessed.
+
 First, here is a list of notes with general information and advice
 on the use of the OCaml interface.
 
@@ -70,8 +86,11 @@ on the use of the OCaml interface.
      - weakly relational, which consist of BD_Shape_N and
        Octagonal_Shape_N
        where N is one of the numeric types
-       short, signed_char, int, long, long_long,
-       mpz_class, mpq_class;<BR>
+       <code>int8_t</code>, <code>int16_t</code>, <code>int32_t</code>,
+       <code>int64_t</code>, <code>mpz_class</code>, <code>mpq_class</code>,
+       <code>float</code>, <code>double</code> or <code>long_double</code>.
+       The last name is the interface spelling of C++ <code>long double</code>;
+       floating-point instances require support for the corresponding format.<BR>
      - boxes which consist of
        Int8_Box, Int16_Box,
        Int32_Box, Int64_Box,
@@ -84,16 +103,22 @@ on the use of the OCaml interface.
     a simple domain.
   - The product domains consist of
     Direct_Product_S_T,
-    Smash_Product_S_T and
-    Constraints_Product_S_T where S
-    and T are simple domains.
+    Smash_Product_S_T,
+    Constraints_Product_S_T and
+    Shape_Preserving_Product_S_T, for compatible component domains S and T.
+  These are families supported by the interface generator. The installed
+  <code>Ppl_ocaml</code> module contains only the valid instances selected
+  with <code>\--enable-instantiations</code> when PPL was configured.
+  Consult its configuration-dependent OCamldoc reference for the available
+  types and functions; see \ref OCamldoc_Documentation.
 - In the following, any of the above numerical
   abstract domains  is called a PPL <EM>domain</EM>
   and any element of a PPL domain is called a <EM>PPL object</EM>.
 - Coefficients use Zarith's <CODE>Z.t</CODE> type.
-- The OCaml package is installed under <CODE>libdir/ocaml/ppl</CODE>,
-  with shared stubs under <CODE>libdir/ocaml/stublibs</CODE>.
-  <CODE>--with-ocaml-libdir</CODE> selects another package root.
+- The OCaml package and shared stubs are installed under the selected
+  package root, which defaults to <code>${libdir}/ocaml</code>.
+  <code>\--with-ocaml-libdir=DIR</code> overrides that root. See
+  \ref OI_Compilation for discovery and linking examples.
   Findlib metadata supports ordinary bytecode, native clients and dynamic
   loading. The platform loader must be able to find the PPL and GMP libraries.
 - A PPL object such as a polyhedron can only be accessed
@@ -140,6 +165,59 @@ on the use of the OCaml interface.
   ppl_banner.
 \endcode
   allow run-time checking of information about the version being used.
+
+\anchor OCaml_Domain_Contracts
+<H2>Shared Domain Operation Contracts</H2>
+
+The configured OCamldoc reference describes every selected domain operation
+beside its OCaml signature. The native domain defines its mathematical,
+topological and approximation preconditions. Coefficients use Zarith
+<code>Z.t</code>; coordinate indices are zero-based and must fit the relevant
+ambient space. Constraint and generator lists have no separate ambient dimension
+field, so the dimensions carried by their expressions matter when
+constructing a value from a representation system.
+
+Constructors return independently owned, garbage-collected native values.
+Copying an OCaml handle alone shares the same native object; use a copying
+constructor for an independent value. Representation getters return OCaml
+copies. Mutators update their indicated handle in place, commonly returning
+<code>unit</code>. Partitions return new owned result handles. There are no
+public domain-deletion functions: keep owners and thread/library state valid
+according to the <A HREF="#OCaml_Interface_Overview">overview lifetime rules</A>.
+Borrowed PIP and powerset views retain their owners, but retention does not
+prevent mutation invalidation. A copied OCaml expression or list is distinct
+from a borrowed native view.
+
+Boolean results must be interpreted by operation. A predicate tests a
+property; an exactness query reports whether exactness was established;
+an optimization or frequency query reports whether a result is available.
+Optimization returns <code>(bounded, numerator, denominator, attained)</code>,
+with a fifth witness component in the witness overload. Read components after
+<code>bounded</code> only on true. False can indicate emptiness, an unbounded
+objective, or a native failure to obtain a bound under its approximation or
+overflow rules. A true result retains the precision guarantees of the native
+overload: bounded-difference and octagonal optimization without a witness
+can return outward approximations when arithmetic rounds or overflows.
+Integral octagonal closure can also round. The attainment flag concerns the
+actual extremum, not necessarily its approximate bound.
+
+A widening or extrapolation function ending in <code>_with_tokens</code>
+takes a nonnegative delay counter and returns the remaining counter; the
+handle is still updated in place. Observe native widening and extrapolation
+preconditions. A complexity policy does not make an approximate operation
+exact.
+
+Termination and ranking functions use the MS or PR methods. A single
+transition description has dimension 2n: after-state coordinates occupy
+0 through n-1 and before-state coordinates n through 2n-1. The <code>_2</code>
+forms take an n-dimensional before description and a 2n-dimensional after
+relation with the same after-first ordering. True certifies termination;
+false is inconclusive. One-witness functions return a boolean and a coefficient
+point, meaningful only on true. All-ranking functions return owned coefficient-space
+polyhedra: closed for MS and NNC for PR. MS quasi-ranking functions
+return the decreasing and bounded closed coefficient spaces. Functions
+returning these polyhedra require the Polyhedron instantiation; tests and
+one-witness functions remain available for the selected simple domains.
 
 \anchor OCaml_function_descriptions
 <H2> Function Descriptions </H2>
@@ -264,6 +342,26 @@ included with all instantiations of the OCaml interfaces.
 Here we describe some functions available for PPL objects
 defining mixed integer (linear) programming problems.
 
+\anchor OCaml_MIP_Strict_Constraints
+A strict inequality is admitted exactly when every coordinate with a
+nonzero coefficient has already been declared integer. Unused continuous
+coordinates do not prevent admission. Admitted strict rows are stored in
+integer-equivalent closed form: for example, \f$3x-128>0\f$ becomes
+\f$x\ge43\f$ when \f$x\f$ is integer. Constraint queries expose these
+stored closed rows. A strict row depending on a continuous coordinate
+raises <CODE>Invalid_argument</CODE>.
+
+The constructors taking a dimension and optionally constraints, objective
+and mode initially leave every coordinate real. To use nonconstant strict
+constraints, first create a problem with
+<CODE>ppl_new_MIP_Problem_from_space_dimension</CODE>, declare the required
+integer coordinates with <CODE>ppl_MIP_Problem_add_to_integer_space_dimensions</CODE>,
+then insert the constraints with <CODE>ppl_MIP_Problem_add_constraint</CODE> or
+<CODE>ppl_MIP_Problem_add_constraints</CODE>. The input constraint values are
+preserved. See
+\extref{Integer_Supported_Strict_Constraints, Strict Constraints over Integer Coordinates}
+for the native admission and normalization rules.
+
 <H2><CODE>
   ppl_new_MIP_Problem_from_space_dimension dimension
 </CODE></H2>
@@ -278,6 +376,10 @@ defining mixed integer (linear) programming problems.
    dimension <CODE>dimension</CODE>, a feasible region represented by
    <CODE>constraint_system</CODE>, objective function <CODE>lin_expr</CODE>
    and optimization mode <CODE>optimization_mode</CODE>.
+   No coordinates are declared integer by this constructor, so any strict
+   rows in <CODE>constraint_system</CODE> must be constant. For nonconstant
+   strict constraints, use the construction and declaration order in
+   \ref OCaml_MIP_Strict_Constraints.
 
 <H2><CODE>
   ppl_MIP_Problem_get_control_parameter handle param_name
@@ -314,6 +416,8 @@ defining mixed integer (linear) programming problems.
    Returns a list of the constraints in the constraints system
    representing the feasible region for the MIP Problem
    referenced by <CODE>handle</CODE>.
+   Admitted strict inequalities appear in their stored integer-equivalent
+   closed form.
 
 <H2><CODE>
   ppl_MIP_Problem_objective_function handle
@@ -347,6 +451,8 @@ defining mixed integer (linear) programming problems.
    Updates the MIP Problem referenced by <CODE>handle</CODE>
    so that the variables in <CODE>vars_list</CODE> are added to
    the set of integer space dimensions.
+   Declare these dimensions before inserting strict inequalities that depend
+   on them; see \ref OCaml_MIP_Strict_Constraints.
 
 <H2><CODE>
   ppl_MIP_Problem_add_constraint handle constraint
@@ -354,6 +460,10 @@ defining mixed integer (linear) programming problems.
    Updates the MIP Problem referenced by <CODE>handle</CODE>
    so that the feasible region is represented by the original constraint
    system together with the constraint <CODE>constraint</CODE>.
+   A strict inequality must satisfy the integer-support condition in
+   \ref OCaml_MIP_Strict_Constraints and is stored in equivalent closed form.
+   A strict row depending on a continuous coordinate raises
+   <CODE>Invalid_argument</CODE>. The input constraint value is preserved.
 
 <H2><CODE>
   ppl_MIP_Problem_add_constraints handle constraint_system
@@ -361,6 +471,10 @@ defining mixed integer (linear) programming problems.
    Updates the MIP Problem referenced by <CODE>handle</CODE>
    so that the feasible region is represented by the original constraint
    system together with all the constraints in <CODE>constraint_system</CODE>.
+   Every strict inequality must satisfy the integer-support condition in
+   \ref OCaml_MIP_Strict_Constraints and is stored in equivalent closed form.
+   A strict row depending on a continuous coordinate raises
+   <CODE>Invalid_argument</CODE>. The input constraint values are preserved.
 
 <H2><CODE>
   ppl_MIP_Problem_set_objective_function handle lin_expr
@@ -383,11 +497,12 @@ defining mixed integer (linear) programming problems.
 <H2><CODE>
   ppl_MIP_Problem_solve handle
 </CODE></H2>
-  Solves the MIP problem  referenced by
-  <CODE>handle</CODE> and returns 0, if the MIP problem is not satisfiable;
-  1, if the MIP problem is satisfiable but
-  there is no finite bound to the value of the objective function;
-  2, if the MIP problem admits an optimal solution.
+  Solves the MIP problem referenced by <code>handle</code> and returns
+  a value of type <code>mip_problem_status</code>:
+  <code>Unfeasible_Mip_Problem</code> if the problem is not satisfiable;
+  <code>Unbounded_Mip_Problem</code> if it is satisfiable but its objective
+  has no finite optimum; or <code>Optimized_Mip_Problem</code> if it admits
+  an optimal solution.
 
 <H2><CODE>
   ppl_MIP_Problem_feasible_point handle
@@ -439,20 +554,39 @@ defining mixed integer (linear) programming problems.
 Here we describe some functions available for PPL objects
 defining parametric integer programming problems.
 
+All problem variables and parameters range over nonnegative integers.
+Constraints involving only parameters define the initial context. For each
+parameter assignment in that context, the solver computes the lexicographic
+minimum of the feasible variable vectors, when one exists. The solution
+tree describes these parameter-dependent minima and the parameter regions
+with no feasible solution.
+
+Tree handles retain their owning problem: a root or child handle remains
+usable after the problem's OCaml handle or its parent-node handle is garbage
+collected. Calls to problem mutators invalidate existing tree handles before
+the native update is attempted, including both sets of handles in a swap.
+Even a no-op or failed update may invalidate handles. Every tree operation,
+including predicates and operations on bottom handles, raises
+<CODE>Invalid_argument</CODE> for an invalidated handle. Obtain a new solution
+handle after an update. Repeated solving queries without updates preserve
+existing handles.
+
 <H2><CODE>
   ppl_new_PIP_Problem_from_space_dimension dimension
 </CODE></H2>
-   Return a handle to a PIP Problem \f$\mathrm{PIP}\f$ with the
-   feasible region the vector space of dimension <CODE>dimension</CODE>,
-   empty constraint_system and empty set of parametric variables.
+   Return a handle to a PIP Problem \f$\mathrm{PIP}\f$ of dimension
+   <CODE>dimension</CODE>, with no explicit constraints and no parameters.
+   Every coordinate is a nonnegative integer, and the lexicographic minimum
+   is the origin.
 
 <H2><CODE>
   ppl_new_PIP_Problem dimension constraint_system vars_list
 </CODE></H2>
    Return a handle to a PIP Problem \f$\mathrm{PIP}\f$ having space
-   dimension <CODE>dimension</CODE>, a feasible region represented by
-   <CODE>constraint_system</CODE> and parametric variables represented
-   by <CODE>vars_list</CODE>.
+   dimension <CODE>dimension</CODE>, with constraints
+   <CODE>constraint_system</CODE> and parameter dimensions selected by
+   <CODE>vars_list</CODE>. All coordinates, including parameters, are
+   implicitly restricted to nonnegative integers.
 
 <H2><CODE>
   ppl_PIP_Problem_get_control_parameter handle param_name
@@ -584,12 +718,6 @@ defining parametric integer programming problems.
    debugging purposes.
 
 <H2><CODE>
-  ppl_PIP_Tree_Node_swap handle_1 handle_2
-</CODE></H2>
-   Swaps the PIP tree node referenced by <CODE>handle_1</CODE>
-   with the one referenced by <CODE>handle_2</CODE>.
-
-<H2><CODE>
   ppl_PIP_Tree_Node_OK handle
 </CODE></H2>
    Returns true if the PIP tree node referenced by
@@ -614,7 +742,9 @@ defining parametric integer programming problems.
   ppl_PIP_Tree_Node_artificials handle
 </CODE></H2>
    Returns a list of the artificial parameters in the PIP
-   tree node referenced by <CODE>handle</CODE>.
+   tree node referenced by <CODE>handle</CODE>, in introduction order.
+   Their coordinate indices follow the original coordinates and the
+   artificial parameters inherited from ancestor nodes.
 
 <H2><CODE>
   ppl_PIP_Tree_Node_is_bottom handle
@@ -640,16 +770,21 @@ defining parametric integer programming problems.
    as well as artificial parameters.
 
 <H2><CODE>
-  ppl_PIP_Tree_Node_true_child handle var
+  ppl_PIP_Tree_Node_true_child handle
 </CODE></H2>
    Returns a handle to the child on the true branch of the
-   PIP tree node represented by <CODE>handle</CODE>.
+   PIP decision node represented by <CODE>handle</CODE>.
+   Raises <CODE>Invalid_argument</CODE> if <CODE>handle</CODE> represents
+   bottom or a solution node.
 
 <H2><CODE>
-  ppl_PIP_Tree_Node_false_child handle var
+  ppl_PIP_Tree_Node_false_child handle
 </CODE></H2>
    Returns a handle to the child on the false branch of the
-   PIP tree node represented by <CODE>handle</CODE>.
+   PIP decision node represented by <CODE>handle</CODE>. If the false branch
+   is absent, the returned handle represents bottom.
+   Raises <CODE>Invalid_argument</CODE> if <CODE>handle</CODE> represents
+   bottom or a solution node.
 
 <BR>
 
@@ -776,66 +911,48 @@ ppl_new_C_Polyhedron_from_NNC_Polyhedron handle
    and false, otherwise.
 
 <H2><CODE> ppl_Polyhedron_maximize handle lin_expr </CODE></H2>
-  Returns a record
-  <CODE>bool_1 * coefficient_1 * coefficient_2 * bool_2</CODE> where:
-  <CODE>bool_1</CODE> is true if the polyhedron \f$P\f$ referenced by
-  <CODE>handle</CODE> is not empty
-  and <CODE>lin_expr</CODE> is bounded from above in \f$P\f$ and
-  false, otherwise.
-  <CODE>coefficient_1</CODE> is the numerator of
-  the supremum value and <CODE>coefficient_2</CODE> the denominator
-  of the supremum value.
-  If the supremum is also the maximum, <CODE>bool_2</CODE> is true
-  and false, otherwise.
+  Returns a tuple of type <code>bool * Z.t * Z.t * bool</code>, written
+  <code>(bounded, numerator, denominator, attained)</code>.
+  <code>bounded</code> is true exactly when the polyhedron referenced by
+  <code>handle</code> is nonempty and <code>lin_expr</code> is bounded above
+  on it. In that case, <code>numerator/denominator</code> is its supremum,
+  and <code>attained</code> is true exactly when that value is attained.
+  If <code>bounded</code> is false, do not interpret the other components.
 
 <H2><CODE>
   ppl_Polyhedron_maximize_with_point handle lin_expr
- </CODE></H2>
-  Returns a record
-  <CODE>bool_1 * coefficient_1 * coefficient_2 * bool_2 * Point</CODE>
-  <CODE>bool_1</CODE> is true if the polyhedron \f$P\f$ referenced by
-  <CODE>handle</CODE> is not empty
-  and <CODE>lin_expr</CODE> is bounded from above in \f$P\f$ and
-  false, otherwise.
-  <CODE>coefficient_1</CODE> is the numerator of
-  the supremum value and <CODE>coefficient_2</CODE> the denominator
-  of the supremum value.
-  If the supremum is also the maximum, <CODE>bool_2</CODE> is true
-  and false, otherwise.
-  <CODE>Point</CODE> is the point or closure point where
-  <CODE>lin_expr</CODE> reaches the supremum.
+</CODE></H2>
+  Returns a five-element tuple of type
+  <code>bool * Z.t * Z.t * bool * linear_generator</code>.
+  The first four components have the same meaning as for
+  <code>ppl_Polyhedron_maximize</code>. When <code>bounded</code> is true,
+  the fifth component, <code>witness</code>, is a <code>Point</code> if the supremum is attained
+  or a <code>Closure_Point</code> if it is not. The objective has the
+  supremum value at that generator. If <code>bounded</code> is false,
+  do not interpret the other components, including the generator.
 
 <H2><CODE>
   ppl_Polyhedron_minimize handle lin_expr
 </CODE></H2>
-  Returns a record
-  <CODE>bool_1 * coefficient_1 * coefficient_2 * bool_2</CODE>
-  <CODE>bool_1</CODE> is true if the polyhedron \f$P\f$ referenced by
-  <CODE>handle</CODE> is not empty
-  and <CODE>lin_expr</CODE> is bounded from below in \f$P\f$ and
-  false, otherwise.
-  <CODE>coefficient_1</CODE> is the numerator of
-  the infinum value and <CODE>coefficient_2</CODE> the denominator
-  of the infinum value.
-  If the infinum is also the minimum, <CODE>bool_2</CODE> is true
-  and false, otherwise.
+  Returns a tuple of type <code>bool * Z.t * Z.t * bool</code>, written
+  <code>(bounded, numerator, denominator, attained)</code>.
+  <code>bounded</code> is true exactly when the polyhedron referenced by
+  <code>handle</code> is nonempty and <code>lin_expr</code> is bounded below
+  on it. In that case, <code>numerator/denominator</code> is its infimum,
+  and <code>attained</code> is true exactly when that value is attained.
+  If <code>bounded</code> is false, do not interpret the other components.
 
 <H2><CODE>
   ppl_Polyhedron_minimize_with_point handle lin_expr
 </CODE></H2>
-  Returns a record
-  <CODE>bool_1 * coefficient_1 * coefficient_2 * bool_2</CODE>
-  <CODE>bool_1</CODE> is true if the polyhedron \f$P\f$ referenced by
-  <CODE>handle</CODE> is not empty
-  and <CODE>lin_expr</CODE> is bounded from below in \f$P\f$ and
-  false, otherwise.
-  <CODE>coefficient_1</CODE> is the numerator of
-  the infinum value and <CODE>coefficient_2</CODE> the denominator
-  of the infinum value.
-  If the infinum is also the minimum, <CODE>bool_2</CODE> is true
-  and false, otherwise.
-  <CODE>Point</CODE> is the point or closure point where
-  <CODE>lin_expr</CODE> reaches the infinum.
+  Returns a five-element tuple of type
+  <code>bool * Z.t * Z.t * bool * linear_generator</code>.
+  The first four components have the same meaning as for
+  <code>ppl_Polyhedron_minimize</code>. When <code>bounded</code> is true,
+  the fifth component, <code>witness</code>, is a <code>Point</code> if the infimum is attained
+  or a <code>Closure_Point</code> if it is not. The objective has the
+  infimum value at that generator. If <code>bounded</code> is false,
+  do not interpret the other components, including the generator.
 
 <H2><CODE> ppl_Polyhedron_is_topologically_closed handle </CODE></H2>
    Returns true if the polyhedron referenced by
@@ -1236,22 +1353,17 @@ This is the inverse transformation to that for <CODE>ppl_affine_image</CODE>.
 <H1>OCamldoc Documentation</H1>
 
 \htmlonly
-For a list of the PPL functions available to the generated domains
-for the OCaml interface, see the
-<A HREF="ocamldoc/index.html">OCamldoc-generated documentation</a>.
+Open the <A HREF="ocamldoc/index.html">OCamldoc reference shipped with this manual</A>.
 <P>
 \endhtmlonly
 
-<strong>NOTE:</strong>
-the complete documentation for module <code>Ppl_ocaml</code>, including
-all the types and functions that were enabled at configuration time, is
-only available in the <em>configuration dependent</em> OCamldoc
-documentation.
-The configuration independent OCamldoc documentation only contains
-those types and functions that are always enabled, which are grouped
-into module <code>Ppl_ocaml_globals</code>.
-Also note that module <code>Ppl_ocaml</code> automatically includes
-module <code>Ppl_ocaml_globals</code>.
+The OCamldoc reference in a configuration-independent manual documents
+<code>Ppl_ocaml_globals</code>: the domain-independent types and functions that are
+always enabled. The configuration-dependent reference documents the installed
+<code>Ppl_ocaml</code> module, including the numerical-domain instances selected during
+configuration. <code>Ppl_ocaml</code> includes <code>Ppl_ocaml_globals</code> automatically.
+Consult the reference matching your installed configuration for available
+domain operations and their signatures.
 
 \latexonly
 \input ocamldoc.tex
@@ -1260,11 +1372,133 @@ module <code>Ppl_ocaml_globals</code>.
 \anchor OI_Compilation
 <H1>Compilation and Installation</H1>
 
-Configuration checks the OCaml compiler, ocamlmklib and a compatible Zarith
-installation. <CODE>--with-zarith=DIR</CODE> selects Zarith explicitly.
-Shared builds provide loadable stubs and native plugins where supported;
-static builds retain custom-runtime linking. See
-<CODE>interfaces/OCaml/README.ocaml.md</CODE> for package discovery, linking,
-loading and migration from the former MLGMP coefficient types.
+<H2>Build requirements</H2>
+
+The PPL OCaml interface provides the <code>Ppl_ocaml</code> module and uses Zarith for
+arbitrary-precision integers. Use Zarith built for the selected OCaml compiler.
+Configure verifies the numerical module and public C conversion API, and
+requires a matching <code>ocamlmklib</code>.
+
+Configure discovers Zarith with <code>ocamlfind</code> when available, then checks the
+compiler's standard <code>zarith</code> directory. Use <code>\--with-zarith=DIR</code> to select a
+package directory containing <code>zarith.cma</code>, <code>z.cmi</code> and <code>zarith.h</code>. Native-code
+support also requires <code>zarith.cmxa</code> for the same toolchain. MLGMP and MPFR
+are no longer required by this interface.
+
+<H2>Package directories and discovery</H2>
+
+The selected OCaml package root defaults to <code>${libdir}/ocaml</code>, where <code>libdir</code>
+is the configured PPL library directory. <code>\--with-ocaml-libdir=DIR</code> selects
+another root, such as an OCaml installation's site-library directory.
+The PPL package is installed under <code>&lt;root&gt;/ppl</code> and shared stubs under
+<code>&lt;root&gt;/stublibs</code>, including when the root is overridden.
+
+The package contains <code>META</code>, <code>.cmi</code>/<code>.mli</code> files, bytecode archives and,
+when the native compiler is available, native archives. Shared builds provide
+the C stub library and, where native Dynlink is supported, <code>ppl_ocaml.cmxs</code>.
+
+Set <code>PPL_LIBDIR</code> to the configured PPL library directory and <code>PPL_OCAML_ROOT</code>
+to the selected OCaml package root. The following POSIX-shell example uses
+the defaults for an installation under <code>/usr/local</code>. Replace the root
+assignment with the directory supplied to <code>\--with-ocaml-libdir</code> when that
+option was used:
+
+\code{.sh}
+PPL_LIBDIR="/usr/local/lib"
+PPL_OCAML_ROOT="$PPL_LIBDIR/ocaml"
+export OCAMLPATH="$PPL_OCAML_ROOT${OCAMLPATH:+:$OCAMLPATH}"
+export CAML_LD_LIBRARY_PATH="$PPL_OCAML_ROOT/stublibs${CAML_LD_LIBRARY_PATH:+:$CAML_LD_LIBRARY_PATH}"
+\endcode
+
+Zarith must also be discoverable by Findlib and the OCaml runtime. If Zarith
+is installed separately, add its package parent to <code>OCAMLPATH</code> and the
+directory containing its shared stubs to <code>CAML_LD_LIBRARY_PATH</code>. The platform
+loader must find <code>libppl</code> and GMP. Native or custom-runtime linking from a
+nonstandard or relocated prefix may need the flags reported by
+<code>ppl-config \--interface=C++ \--application \--ldflags</code>.
+
+\anchor OCaml_Complete_Example
+<H2>Complete example</H2>
+
+Save the following program as <code>my_program.ml</code>. It uses Zarith's <code>Z.t</code>
+coefficients to construct a MIP problem with a constant objective, solves it,
+and formats the resulting rational value with <code>Q.make</code> and <code>Q.to_string</code>.
+It prints the native PPL version and the optimal value <code>7</code>. Check the version
+against those supported by your application. These domain-independent MIP
+functions are available regardless of the selected numerical-domain instances.
+
+\verbatim
+open Ppl_ocaml
+
+let () =
+  let objective = Coefficient (Z.of_int 7) in
+  let problem = ppl_new_MIP_Problem 1 [] objective Maximization in
+  match ppl_MIP_Problem_solve problem with
+  | Optimized_Mip_Problem ->
+      let numerator, denominator = ppl_MIP_Problem_optimal_value problem in
+      Printf.printf "PPL %s\nOptimal value: %s\n"
+        (ppl_version ()) (Q.to_string (Q.make numerator denominator))
+  | _ -> failwith "Expected an optimized MIP problem"
+\endverbatim
+
+With Findlib and the package on its search path, build and run a bytecode client:
+
+\code{.sh}
+ocamlfind ocamlc -package ppl -linkpkg -cc c++ \
+  -I "$PPL_LIBDIR" my_program.ml -o my_program
+./my_program
+\endcode
+
+For a native client:
+
+\code{.sh}
+ocamlfind ocamlopt -package ppl -linkpkg -cc c++ \
+  -I "$PPL_LIBDIR" my_program.ml -o my_program.opt
+./my_program.opt
+\endcode
+
+Use the C++ compiler configured for PPL as the <code>-cc</code> driver for native or
+custom-runtime linking; <code>c++</code> in these examples denotes that driver. The
+<code>-I "$PPL_LIBDIR"</code> option makes the installed core library available during
+linking. The package metadata loads Zarith before PPL and records the C
+library dependencies. This driver selection also preserves C++ exception
+handling with older OCaml toolchains on macOS whose default linker commands
+disable compact unwind information.
+
+<H2>Using the toplevel</H2>
+
+Make Findlib's support files visible:
+
+\code{.sh}
+OCAML_FINDLIB_DIR="$(ocamlfind query findlib)"
+ocaml -noinit -I "$OCAML_FINDLIB_DIR/.." -I "$OCAML_FINDLIB_DIR"
+\endcode
+
+Then enter:
+
+\verbatim
+#use "topfind";;
+#require "ppl";;
+#use "my_program.ml";;
+\endverbatim
+
+Without Findlib, set <code>ZARITH_DIR</code> to the matching installed Zarith
+package directory, ensure its shared stubs are discoverable, and supply the
+archives explicitly:
+
+\code{.sh}
+PPL_OCAML_DIR="$PPL_OCAML_ROOT/ppl"
+ocamlc -cc c++ -I "$ZARITH_DIR" -I "$PPL_OCAML_DIR" \
+  -I "$PPL_LIBDIR" zarith.cma ppl_ocaml.cma my_program.ml -o my_program
+./my_program
+\endcode
+
+Shared builds use an ordinary OCaml runtime. Builds configured with
+<code>\--disable-shared</code> retain the custom-runtime/static-stub path. Use
+<code>ocamlc -custom -cc c++</code> for an explicitly custom-runtime client. Native
+archives are available when <code>ocamlopt</code> and native Zarith are present.
+
+See <code>interfaces/OCaml/README.ocaml.md</code> for migration from MLGMP,
+borrowed-view lifetime rules and installed-client checks.
 
 */ /* \mainpage */

@@ -26,6 +26,40 @@ site: http://bugseng.com/products/ppl/ . */
 #include <climits>
 #include <cassert>
 
+// Select each operation independently in the consuming compiler. Defining
+// PPL_DISABLE_INTEGER_OVERFLOW_BUILTINS exercises the original arithmetic.
+#if !defined(PPL_DISABLE_INTEGER_OVERFLOW_BUILTINS)
+# if defined(__has_builtin)
+#  if __has_builtin(__builtin_add_overflow)
+#   define PPL_HAVE_BUILTIN_ADD_OVERFLOW 1
+#  endif
+#  if __has_builtin(__builtin_sub_overflow)
+#   define PPL_HAVE_BUILTIN_SUB_OVERFLOW 1
+#  endif
+#  if __has_builtin(__builtin_mul_overflow)
+#   define PPL_HAVE_BUILTIN_MUL_OVERFLOW 1
+#  endif
+# endif
+#endif
+#ifndef PPL_HAVE_BUILTIN_ADD_OVERFLOW
+# define PPL_HAVE_BUILTIN_ADD_OVERFLOW 0
+#endif
+#ifndef PPL_HAVE_BUILTIN_SUB_OVERFLOW
+# define PPL_HAVE_BUILTIN_SUB_OVERFLOW 0
+#endif
+#ifndef PPL_HAVE_BUILTIN_MUL_OVERFLOW
+# define PPL_HAVE_BUILTIN_MUL_OVERFLOW 0
+#endif
+
+// Keep compiler availability separate from checked-arithmetic selection.
+// On i386, changed kernel placement regressed unchanged PIE operations.
+// Preserve its established checked code; raw overflow primitives remain usable.
+#if defined(__i386__)
+# define PPL_USE_CHECKED_INTEGER_OVERFLOW_BUILTINS 0
+#else
+# define PPL_USE_CHECKED_INTEGER_OVERFLOW_BUILTINS 1
+#endif
+
 namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -261,14 +295,6 @@ ctz(unsigned long long ull) {
 
 } // namespace Parma_Polyhedra_Library
 
-#if __has_cpp_attribute(fallthrough)
-#if __cplusplus > 201402L
 #define FALLTHROUGH [[fallthrough]]
-#else // __cplusplus <= 201402L
-#define FALLTHROUGH __attribute__((fallthrough))
-#endif
-#else // !__has_cpp_attribute(fallthrough)
-#define FALLTHROUGH
-#endif // !__has_cpp_attribute(fallthrough)
 
 #endif // !defined(PPL_COMPILER_HH)

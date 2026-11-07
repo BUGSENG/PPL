@@ -1,7 +1,7 @@
 /*!
 \if PPL_HTML_Tag_Documentation_of_Interfaces
 \page GFDL_different_HTML_tag GNU Free Documentation License
-\anchor GFDL
+\anchor PPL_Interface_GFDL
 \else
 \page GFDL GNU Free Documentation License
 \endif

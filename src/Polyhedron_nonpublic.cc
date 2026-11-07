@@ -2291,9 +2291,9 @@ PPL::Polyhedron::BFT00_poly_hull_assign_if_exact(const Polyhedron& y) {
   }
 
   // Here we know that the union of x and y is convex.
-  // TODO: exploit knowledge on the cardinality of non-redundant
-  // constraints/generators to improve the convex-hull computation.
-  // Using generators allows for exploiting incrementality.
+  // The generator counts already drive the inclusion shortcuts above.
+  // Reuse the current minimized pair and append only missing generators;
+  // row storage retains amortized spare capacity.
   for (dimension_type j = 0; j < y_gs_num_rows; ++j) {
     if (!y_gs_red_in_x[j]) {
       add_generator(y_gs[j]);

@@ -2595,7 +2595,7 @@ complete-tree cursor in PPL-SPEC-001629.
 
 | Document | Identifiers |
 | --- | --- |
-| [Numerical helpers](cpp/numerical-helpers.sdoc) | PPL-SPEC-001630 through PPL-SPEC-001638; PPL-SPEC-001650 |
+| [Numerical helpers](cpp/numerical-helpers.sdoc) | PPL-SPEC-001630 through PPL-SPEC-001638; PPL-SPEC-001650; PPL-SPEC-001663 |
 
 ## C++ checked divisor special values
 
@@ -2606,3 +2606,47 @@ complete-tree cursor in PPL-SPEC-001629.
 | PPL-SPEC-001660 | Extended greatest common divisor and least common multiple |
 | PPL-SPEC-001661 | Floating storage for exact integral Bezout computation |
 | PPL-SPEC-001662 | Finite Bezout domain and nonfinite operand rejection |
+
+## C++ geometric evolution and extrapolation
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001664](cpp/polyhedron-minkowski-sum.sdoc) | Exact polyhedral Minkowski addition |
+| [PPL-SPEC-001665](cpp/polyhedron-hpw01.sdoc) | HPW01 closed-polyhedron extrapolation |
+| [PPL-SPEC-001666](cpp/polyhedron-chvatal.sdoc) | Bounded Chvatal half-pair refinement |
+| [PPL-SPEC-001667](cpp/polyhedron-hh95.sdoc) | HH95 closed-polyhedron edge extrapolation |
+
+| [PPL-SPEC-001668](cpp/mip-strict-admission.sdoc) | Integer-supported strict MIP admission |
+| [PPL-SPEC-001671](cpp/mip-strict-kernels.sdoc) | Strict-row support and admission kernels |
+
+| [PPL-SPEC-001669](cpp/mip-strict-feasibility.sdoc) | Exact strict mixed-integer feasibility |
+| [PPL-SPEC-001680](cpp/mip-feasibility-witness.sdoc) | Exact strict mixed-integer feasibility witnesses |
+| [PPL-SPEC-001681](cpp/mip-strict-optimization.sdoc) | Uniform strict-margin denominator |
+| [PPL-SPEC-001682](cpp/mip-strict-optimization.sdoc) | Exact general strict mixed-integer optimization |
+
+| [PPL-SPEC-001670](cpp/polyhedron-selected-integer.sdoc) | Selected-coordinate integer-point existence |
+
+## C++ polyhedral enclosing approximations
+
+[Polyhedral envelope and weak join](cpp/polyhedron-joins.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001672](cpp/polyhedron-joins.sdoc) | Envelope from entry constraint descriptions |
+| [PPL-SPEC-001673](cpp/polyhedron-joins.sdoc) | Captured inequality candidates |
+| [PPL-SPEC-001674](cpp/polyhedron-joins.sdoc) | Exact support queries and boundary attainment |
+| [PPL-SPEC-001675](cpp/polyhedron-joins.sdoc) | Support backend selection |
+| [PPL-SPEC-001676](cpp/polyhedron-joins.sdoc) | Homogeneous candidate directions |
+| [PPL-SPEC-001677](cpp/polyhedron-joins.sdoc) | Tight directional weak join and NNC attainment |
+| [PPL-SPEC-001678](cpp/polyhedron-joins.sdoc) | Rational support-bound comparison |
+
+## C++ constraint-based projection
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001679](cpp/polyhedron-constraint-projection.sdoc) | Bounded exact projection from current constraints |
+| [PPL-SPEC-001683](cpp/polyhedron-coupled-projection.sdoc) | Exact equality-pivot elimination |
+| [PPL-SPEC-001684](cpp/polyhedron-coupled-projection.sdoc) | Bounded exact coupled constraint projection |
+| [PPL-SPEC-001685](cpp/polyhedron-advanced-projection.sdoc) | Two-coordinate full-rank equality projection |
+| [PPL-SPEC-001686](cpp/polyhedron-advanced-projection.sdoc) | Bounded coupled two-coordinate pair projection |
+| [PPL-SPEC-001687](cpp/polyhedron-advanced-projection.sdoc) | Exact one-dimensional continuous LP projection |

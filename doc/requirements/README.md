@@ -60,7 +60,17 @@ and editorial checks.
 
 ## References
 
-The authoritative bibliography is [`ppl.bib`](../ppl.bib).
-Use the exact entries and passage locators under the
+The authoritative bibliography for PPL foundations and algorithms is
+[doc/ppl.bib](../ppl.bib), maintained in this source tree. Website bibliography
+downloads and rendered entries are generated from that file; make corrections
+in the source bibliography. The separate
+[doc/ppl_citations.bib](../ppl_citations.bib) records known publications citing
+the PPL and the research underpinning it.
+
+Consult papers linked from the
+[published bibliography](https://support.bugseng.com/ppl/documentation/bibliography/).
+Local copies may also be available in the companion `w3ppl` repository under
+`public/documentation/`, relative to its root. Use the exact entries and passage
+locators under the
 [bibliography conventions](model/authoring.sdoc); prefer the relevant journal
 publication and include applicable errata.

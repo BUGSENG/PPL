@@ -65,8 +65,8 @@ private:
     ~Free_List();
     Temp_Item* head_ptr;
   private:
-    Free_List(const Free_List&); // Not implemented.
-    Free_List& operator=(const Free_List&); // Not implemented.
+    Free_List(const Free_List&) = delete;
+    Free_List& operator=(const Free_List&) = delete;
   }; // class Free_List
 
   friend class Free_List;
@@ -79,11 +79,11 @@ private:
     @satisfies PPL-SPEC-000901 Value-initializes a newly allocated element. */
   Temp_Item();
 
-  //! Copy constructor: private and intentionally not implemented.
-  Temp_Item(const Temp_Item&);
+  //! Copy construction is not allowed.
+  Temp_Item(const Temp_Item&) = delete;
 
-  //! Assignment operator: private and intentionally not implemented.
-  Temp_Item& operator=(const Temp_Item&);
+  //! Copy assignment is not allowed.
+  Temp_Item& operator=(const Temp_Item&) = delete;
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -108,11 +108,11 @@ public:
   T& item();
 
 private:
-  //! Copy constructor: private and intentionally not implemented.
-  Temp_Reference_Holder(const Temp_Reference_Holder&);
+  //! Copy construction is not allowed.
+  Temp_Reference_Holder(const Temp_Reference_Holder&) = delete;
 
-  //! Assignment operator: private and intentionally not implemented.
-  Temp_Reference_Holder& operator=(const Temp_Reference_Holder&);
+  //! Copy assignment is not allowed.
+  Temp_Reference_Holder& operator=(const Temp_Reference_Holder&) = delete;
 
   //! The held item, encapsulated.
   Temp_Item<T>& held;
@@ -135,11 +135,11 @@ public:
   T& item() &;
 
 private:
-  //! Copy constructor: private and intentionally not implemented.
-  Temp_Value_Holder(const Temp_Value_Holder&);
+  //! Copy construction is not allowed.
+  Temp_Value_Holder(const Temp_Value_Holder&) = delete;
 
-  //! Assignment operator: private and intentionally not implemented.
-  Temp_Value_Holder& operator=(const Temp_Value_Holder&);
+  //! Copy assignment is not allowed.
+  Temp_Value_Holder& operator=(const Temp_Value_Holder&) = delete;
 
   //! The held item.
   T item_;

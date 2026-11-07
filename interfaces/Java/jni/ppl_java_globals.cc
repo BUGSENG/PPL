@@ -591,6 +591,22 @@ Java_parma_1polyhedra_1library_PPL_1Object_initIDs
   jfieldID fID = env->GetFieldID(j_ppl_object_class, "ptr", "J");
   CHECK_RESULT_ASSERT(env, fID);
   cached_FMIDs.PPL_Object_ptr_ID = fID;
+  cached_FMIDs.PPL_Object_view_owner_ID = env->GetFieldID(
+    j_ppl_object_class, "view_owner", "Lparma_polyhedra_library/PPL_Object;");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PPL_Object_view_owner_ID);
+  cached_FMIDs.PPL_Object_view_generation_ID = env->GetFieldID(
+    j_ppl_object_class, "view_generation", "Ljava/lang/Object;");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PPL_Object_view_generation_ID);
+  cached_FMIDs.PPL_Object_generation_ID = env->GetFieldID(
+    j_ppl_object_class, "generation", "Ljava/lang/Object;");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PPL_Object_generation_ID);
+  cached_FMIDs.PPL_Object_view_container_ID = env->GetFieldID(
+    j_ppl_object_class, "view_container", "Z");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PPL_Object_view_container_ID);
+  cached_FMIDs.PPL_Object_renew_generation_ID = env->GetMethodID(
+    j_ppl_object_class, "renew_generation", "()V");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PPL_Object_renew_generation_ID);
+
 }
 
 JNIEXPORT void JNICALL
@@ -851,13 +867,15 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_reset_1deterministic_1t
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-LLR-000206
+    @satisfies PPL-LLR-000436 */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_max_1space_1dimension
 (JNIEnv* env , jobject j_this_mip_problem) {
   try {
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
-    return mip->max_space_dimension();
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
+    return java_dimension_limit(mip->max_space_dimension());
   }
   CATCH_ALL;
   return 0;
@@ -868,8 +886,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_space_1dimension
 (JNIEnv* env , jobject j_this_mip_problem) {
   try {
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
-    return mip->space_dimension();
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
+    return java_unsigned_value(mip->space_dimension());
   }
   CATCH_ALL;
   return 0;
@@ -880,7 +898,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_integer_1space_1dimensions
 (JNIEnv* env , jobject j_this_mip_problem) {
   try {
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     return build_java_variables_set(env, mip->integer_space_dimensions());
   }
   CATCH_ALL;
@@ -893,7 +911,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_objective_1function
 (JNIEnv* env , jobject j_this_mip_problem) {
   try {
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     PPL_DIRTY_TEMP_COEFFICIENT(inhomogeneous_term);
     inhomogeneous_term = mip->objective_function().inhomogeneous_term();
     jobject j_coeff_inhomogeneous_term
@@ -919,7 +937,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_optimization_1mode
 (JNIEnv* env , jobject j_this_mip_problem) {
   try {
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     return build_java_optimization_mode(env, mip->optimization_mode());
   }
   CATCH_ALL;
@@ -932,10 +950,10 @@ Java_parma_1polyhedra_1library_MIP_1Problem_get_1control_1parameter
 (JNIEnv* env , jobject j_this_mip_problem,
  jobject j_cpn) {
   try {
-    MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
     MIP_Problem::Control_Parameter_Name cpn
       = build_cxx_control_parameter_name(env, j_cpn);
+    MIP_Problem* mip
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     return
       build_java_control_parameter_value(env,
                                          mip->get_control_parameter(cpn));
@@ -950,10 +968,10 @@ Java_parma_1polyhedra_1library_MIP_1Problem_set_1control_1parameter
 (JNIEnv* env , jobject j_this_mip_problem,
  jobject j_cpv) {
   try {
-    MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
     MIP_Problem::Control_Parameter_Value cpv
       = build_cxx_control_parameter_value(env, j_cpv);
+    MIP_Problem* mip
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     mip->set_control_parameter(cpv);
   }
   CATCH_ALL;
@@ -968,7 +986,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_constraints
     CHECK_RESULT_RETURN(env, j_cs, 0);
 
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     for (MIP_Problem::const_iterator cs_it = mip->constraints_begin(),
            cs_end = mip->constraints_end(); cs_it != cs_end; ++cs_it) {
       jobject j_constraint = build_java_constraint(env, *cs_it);
@@ -989,7 +1007,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_clear
 (JNIEnv* env , jobject j_this_mip_problem) {
   try {
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     mip->clear();
   }
   CATCH_ALL;
@@ -1000,8 +1018,10 @@ Java_parma_1polyhedra_1library_MIP_1Problem_add_1space_1dimensions_1and_1embed
 (JNIEnv* env , jobject j_this_mip_problem, jlong j_dim) {
   try {
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     dimension_type ppl_dim = jtype_to_unsigned<dimension_type>(j_dim);
+    check_java_dimension_growth(mip->space_dimension(), ppl_dim,
+                                dimension_type{0}, mip->max_space_dimension());
     mip->add_space_dimensions_and_embed(ppl_dim);
   }
   CATCH_ALL;
@@ -1011,9 +1031,9 @@ JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_add_1to_1integer_1space_1dimensions
 (JNIEnv* env , jobject j_this_mip_problem, jobject j_vset) {
   try {
-    MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
     Variables_Set v_set = build_cxx_variables_set(env, j_vset);
+    MIP_Problem* mip
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     mip->add_to_integer_space_dimensions(v_set);
   }
   CATCH_ALL;
@@ -1023,9 +1043,9 @@ JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_add_1constraint
 (JNIEnv* env , jobject j_this_mip_problem, jobject j_c) {
   try {
-    MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
     Constraint c = build_cxx_constraint(env, j_c);
+    MIP_Problem* mip
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     mip->add_constraint(c);
   }
   CATCH_ALL;
@@ -1035,9 +1055,9 @@ JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_add_1constraints
 (JNIEnv* env , jobject j_this_mip_problem, jobject j_cs) {
   try {
-    MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
     Constraint_System cs = build_cxx_constraint_system(env, j_cs);
+    MIP_Problem* mip
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     mip->add_constraints(cs);
   }
   CATCH_ALL;
@@ -1047,9 +1067,9 @@ JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_set_1objective_1function
 (JNIEnv* env , jobject j_this_mip_problem, jobject j_le) {
   try {
-    MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
     Linear_Expression le = build_cxx_linear_expression(env, j_le);
+    MIP_Problem* mip
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     mip->set_objective_function(le);
   }
   CATCH_ALL;
@@ -1059,9 +1079,9 @@ JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_set_1optimization_1mode
 (JNIEnv* env , jobject j_this_mip_problem, jobject j_opt_mode) {
   try {
-    MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
     Optimization_Mode opt_mode = build_cxx_optimization_mode(env, j_opt_mode);
+    MIP_Problem* mip
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     mip->set_optimization_mode(opt_mode);
   }
   CATCH_ALL;
@@ -1072,7 +1092,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_is_1satisfiable
 (JNIEnv* env , jobject j_this_mip_problem) {
   try {
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     return mip->is_satisfiable();
   }
   CATCH_ALL;
@@ -1083,7 +1103,7 @@ JNIEXPORT jobject JNICALL Java_parma_1polyhedra_1library_MIP_1Problem_solve
 (JNIEnv* env , jobject j_this_mip_problem) {
   try {
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     return build_java_mip_status(env, mip->solve());
   }
   CATCH_ALL;
@@ -1096,9 +1116,9 @@ Java_parma_1polyhedra_1library_MIP_1Problem_evaluate_1objective_1function
 (JNIEnv* env, jobject j_this_mip_problem, jobject j_gen,
  jobject j_coeff_num, jobject j_coeff_den) {
   try {
-    MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
     Generator g = build_cxx_generator(env, j_gen);
+    MIP_Problem* mip
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     PPL_DIRTY_TEMP_COEFFICIENT(num);
     PPL_DIRTY_TEMP_COEFFICIENT(den);
     mip->evaluate_objective_function(g, num, den);
@@ -1113,7 +1133,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_feasible_1point
 (JNIEnv* env , jobject j_this_mip_problem) {
   try {
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     Generator g = mip->feasible_point();
     return build_java_generator(env, g);
   }
@@ -1127,7 +1147,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_optimizing_1point
 (JNIEnv* env , jobject j_this_mip_problem) {
   try {
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     Generator g = mip->optimizing_point();
     return build_java_generator(env, g);
   }
@@ -1144,7 +1164,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_optimal_1value
     PPL_DIRTY_TEMP_COEFFICIENT(coeff_num);
     PPL_DIRTY_TEMP_COEFFICIENT(coeff_den);
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     mip->optimal_value(coeff_num, coeff_den);
     set_coefficient(env, j_coeff_num, build_java_coeff(env, coeff_num));
     set_coefficient(env, j_coeff_den, build_java_coeff(env, coeff_den));
@@ -1157,7 +1177,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_OK
 (JNIEnv* env , jobject j_this_mip_problem) {
   try {
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
     return mip->OK();
   }
   CATCH_ALL;
@@ -1194,28 +1214,31 @@ JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_build_1cpp_1object__Lparma_1polyhedra_1library_MIP_1Problem_2
 (JNIEnv* env, jobject  j_this, jobject j_y)
 {
-  MIP_Problem* y_ptr = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_y));
-  MIP_Problem* this_ptr = new MIP_Problem(*y_ptr);
-  set_ptr(env, j_this, this_ptr);
+  try {
+    MIP_Problem* y_ptr
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_y));
+    MIP_Problem* this_ptr = new MIP_Problem(*y_ptr);
+    set_ptr(env, j_this, this_ptr);
+  }
+  CATCH_ALL;
 }
 
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_free
 (JNIEnv* env, jobject j_this) {
-  MIP_Problem* mip  = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this));
-  if (!is_java_marked(env, j_this)) {
-    delete mip;
-    void* null_ptr = 0;
-    set_ptr(env, j_this, null_ptr);
+  try {
+    release_java_domain<MIP_Problem>(env, j_this);
   }
+  CATCH_ALL;
 }
 
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_finalize
 (JNIEnv* env, jobject j_this) {
-  MIP_Problem* mip = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this));
-  if (!is_java_marked(env, j_this))
-    delete mip;
+  try {
+    release_java_domain<MIP_Problem>(env, j_this);
+  }
+  CATCH_ALL;
 }
 
 JNIEXPORT jlong JNICALL
@@ -1223,8 +1246,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_total_1memory_1in_1bytes
 (JNIEnv* env , jobject j_this_mip_problem) {
   try {
     MIP_Problem* mip
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this_mip_problem));
-    return mip->total_memory_in_bytes();
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
+    return java_unsigned_value(mip->total_memory_in_bytes());
   }
   CATCH_ALL;
   return 0;
@@ -1233,12 +1256,16 @@ Java_parma_1polyhedra_1library_MIP_1Problem_total_1memory_1in_1bytes
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_toString
 (JNIEnv* env, jobject j_this) {
-  MIP_Problem* this_ptr
-    = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this));
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  std::ostringstream s;
-  s << *this_ptr;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    MIP_Problem* this_ptr
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this));
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    std::ostringstream s;
+    s << *this_ptr;
+    return env->NewStringUTF(s.str().c_str());
+  }
+  CATCH_ALL;
+  return nullptr;
 }
 
 JNIEXPORT jstring JNICALL
@@ -1246,7 +1273,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_ascii_1dump
 (JNIEnv* env, jobject j_this) {
   try {
     MIP_Problem* this_ptr
-      = reinterpret_cast<MIP_Problem*>(get_ptr(env, j_this));
+      = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this));
     std::ostringstream s;
     this_ptr->ascii_dump(s);
     return env->NewStringUTF(s.str().c_str());
@@ -1551,6 +1578,112 @@ Java_parma_1polyhedra_1library_IO_wrap_1string
 }
 
 JNIEXPORT void JNICALL
+Java_parma_1polyhedra_1library_PIP_1Problem_initIDs
+(JNIEnv* env, jclass problem_class) {
+  cached_FMIDs.PIP_Problem_tree_token_ID
+    = env->GetFieldID(problem_class, "tree_token", "Ljava/lang/Object;");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PIP_Problem_tree_token_ID);
+  cached_FMIDs.PIP_Problem_invalidate_tree_views_ID
+    = env->GetMethodID(problem_class, "invalidate_tree_views", "()V");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PIP_Problem_invalidate_tree_views_ID);
+}
+
+JNIEXPORT void JNICALL
+Java_parma_1polyhedra_1library_PIP_1Tree_1Node_initIDs
+(JNIEnv* env, jclass node_class) {
+  cached_FMIDs.PIP_Tree_Node_owner_ID
+    = env->GetFieldID(node_class, "owner",
+                      "Lparma_polyhedra_library/PIP_Problem;");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PIP_Tree_Node_owner_ID);
+  cached_FMIDs.PIP_Tree_Node_owner_token_ID
+    = env->GetFieldID(node_class, "owner_token", "Ljava/lang/Object;");
+  CHECK_RESULT_ASSERT(env, cached_FMIDs.PIP_Tree_Node_owner_token_ID);
+}
+
+namespace {
+
+PIP_Problem*
+get_java_pip_problem(JNIEnv* env, jobject problem) {
+  if (problem == nullptr) {
+    throw std::invalid_argument("PPL Java PIP problem is null.");
+  }
+  PIP_Problem* pointer = static_cast<PIP_Problem*>(get_ptr(env, problem));
+  if (pointer == nullptr) {
+    throw std::invalid_argument("PPL Java PIP problem has been released.");
+  }
+  return pointer;
+}
+
+void
+invalidate_java_pip_views(JNIEnv* env, jobject problem) {
+  // Allocate the new token before entering native code. Failure preserves
+  // the old token and problem; tokens cannot wrap while old views exist.
+  env->CallVoidMethod(problem,
+                      cached_FMIDs.PIP_Problem_invalidate_tree_views_ID);
+  CHECK_EXCEPTION_THROW(env);
+}
+
+void
+release_java_pip_problem(JNIEnv* env, jobject problem) {
+  PIP_Problem* pointer = static_cast<PIP_Problem*>(get_ptr(env, problem));
+  if (!is_java_marked(env, problem)) {
+    env->SetObjectField(problem, cached_FMIDs.PIP_Problem_tree_token_ID, 0);
+    set_ptr(env, problem, static_cast<PIP_Problem*>(nullptr));
+    delete pointer;
+  }
+}
+
+const PIP_Tree_Node*
+get_java_pip_tree_node(JNIEnv* env, jobject view, bool allow_bottom = false) {
+  jobject owner = env->GetObjectField(view, cached_FMIDs.PIP_Tree_Node_owner_ID);
+  if (owner == nullptr) {
+    throw std::invalid_argument("PPL Java PIP tree handle has no owning problem.");
+  }
+  jobject captured = env->GetObjectField(view,
+                         cached_FMIDs.PIP_Tree_Node_owner_token_ID);
+  jobject current = env->GetObjectField(owner,
+                         cached_FMIDs.PIP_Problem_tree_token_ID);
+  if (get_ptr(env, owner) == nullptr || captured == nullptr
+      || !env->IsSameObject(captured, current)) {
+    throw std::invalid_argument("PPL Java PIP tree handle is no longer valid: "
+                                "the owning problem was modified or released.");
+  }
+  const auto* node = static_cast<const PIP_Tree_Node*>(get_ptr(env, view));
+  if (node == nullptr && !allow_bottom) {
+    throw std::invalid_argument("PPL Java PIP tree handle is bottom.");
+  }
+  return node;
+}
+
+jobject
+build_java_pip_tree_view(JNIEnv* env, const PIP_Tree_Node* node,
+                         jobject owner, jobject token, const char* class_name) {
+  jclass node_class = env->FindClass(class_name);
+  CHECK_RESULT_THROW(env, node_class);
+  jmethodID constructor = env->GetMethodID(node_class, "<init>", "()V");
+  CHECK_RESULT_THROW(env, constructor);
+  jobject view = env->NewObject(node_class, constructor);
+  CHECK_RESULT_THROW(env, view);
+  set_ptr(env, view, node, true);
+  env->SetObjectField(view, cached_FMIDs.PIP_Tree_Node_owner_ID, owner);
+  env->SetObjectField(view, cached_FMIDs.PIP_Tree_Node_owner_token_ID, token);
+  CHECK_EXCEPTION_THROW(env);
+  return view;
+}
+
+jobject
+build_java_pip_child_view(JNIEnv* env, const PIP_Tree_Node* node,
+                          jobject parent, const char* kind) {
+  jobject owner = env->GetObjectField(parent,
+                                     cached_FMIDs.PIP_Tree_Node_owner_ID);
+  jobject token = env->GetObjectField(parent,
+                                     cached_FMIDs.PIP_Tree_Node_owner_token_ID);
+  return build_java_pip_tree_view(env, node, owner, token, kind);
+}
+
+} // namespace
+
+JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_build_1cpp_1object__J
 (JNIEnv* env, jobject j_this_pip_problem, jlong j_dim) {
   try {
@@ -1578,11 +1711,13 @@ Java_parma_1polyhedra_1library_PIP_1Problem_build_1cpp_1object__JLparma_1polyhed
 
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_build_1cpp_1object__Lparma_1polyhedra_1library_PIP_1Problem_2
-(JNIEnv* env, jobject  j_this, jobject j_y)
-{
-  PIP_Problem* y_ptr = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_y));
-  PIP_Problem* this_ptr = new PIP_Problem(*y_ptr);
-  set_ptr(env, j_this, this_ptr);
+(JNIEnv* env, jobject j_this, jobject j_y) {
+  try {
+    PIP_Problem* source = get_java_pip_problem(env, j_y);
+    PIP_Problem* copy = new PIP_Problem(*source);
+    set_ptr(env, j_this, copy);
+  }
+  CATCH_ALL;
 }
 
 JNIEXPORT jboolean JNICALL
@@ -1590,7 +1725,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_OK
 (JNIEnv* env , jobject j_this_pip_problem) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
+      = get_java_pip_problem(env, j_this_pip_problem);
     return pip->OK();
   }
   CATCH_ALL;
@@ -1602,8 +1737,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_total_1memory_1in_1bytes
 (JNIEnv* env , jobject j_this_pip_problem) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
-    return pip->total_memory_in_bytes();
+      = get_java_pip_problem(env, j_this_pip_problem);
+    return java_unsigned_value(pip->total_memory_in_bytes());
   }
   CATCH_ALL;
   return 0;
@@ -1614,8 +1749,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_external_1memory_1in_1bytes
 (JNIEnv* env , jobject j_this_pip_problem) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
-    return pip->external_memory_in_bytes();
+      = get_java_pip_problem(env, j_this_pip_problem);
+    return java_unsigned_value(pip->external_memory_in_bytes());
   }
   CATCH_ALL;
   return 0;
@@ -1624,12 +1759,15 @@ Java_parma_1polyhedra_1library_PIP_1Problem_external_1memory_1in_1bytes
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_toString
 (JNIEnv* env, jobject j_this) {
-  PIP_Problem* this_ptr
-    = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this));
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  std::ostringstream s;
-  s << *this_ptr;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    PIP_Problem* pip = get_java_pip_problem(env, j_this);
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    std::ostringstream stream;
+    stream << *pip;
+    return env->NewStringUTF(stream.str().c_str());
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 JNIEXPORT jstring JNICALL
@@ -1637,7 +1775,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_ascii_1dump
 (JNIEnv* env, jobject j_this) {
   try {
     PIP_Problem* this_ptr
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this));
+      = get_java_pip_problem(env, j_this);
     std::ostringstream s;
     this_ptr->ascii_dump(s);
     return env->NewStringUTF(s.str().c_str());
@@ -1649,20 +1787,13 @@ Java_parma_1polyhedra_1library_PIP_1Problem_ascii_1dump
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_free
 (JNIEnv* env, jobject j_this) {
-  PIP_Problem* pip  = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this));
-  if (!is_java_marked(env, j_this)) {
-    delete pip;
-    void* null_ptr = 0;
-    set_ptr(env, j_this, null_ptr);
-  }
+  release_java_pip_problem(env, j_this);
 }
 
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_finalize
 (JNIEnv* env, jobject j_this) {
-  PIP_Problem* pip = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this));
-  if (!is_java_marked(env, j_this))
-    delete pip;
+  release_java_pip_problem(env, j_this);
 }
 
 JNIEXPORT jlong JNICALL
@@ -1670,8 +1801,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_max_1space_1dimension
 (JNIEnv* env , jobject j_this_pip_problem) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
-    return pip->max_space_dimension();
+      = get_java_pip_problem(env, j_this_pip_problem);
+    return java_dimension_limit(pip->max_space_dimension());
   }
   CATCH_ALL;
   return 0;
@@ -1682,8 +1813,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_space_1dimension
 (JNIEnv* env , jobject j_this_pip_problem) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
-    return pip->space_dimension();
+      = get_java_pip_problem(env, j_this_pip_problem);
+    return java_unsigned_value(pip->space_dimension());
   }
   CATCH_ALL;
   return 0;
@@ -1694,7 +1825,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_get_1big_1parameter_1dimension
 (JNIEnv* env , jobject j_this_pip_problem) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
+      = get_java_pip_problem(env, j_this_pip_problem);
     return pip->get_big_parameter_dimension();
   }
   CATCH_ALL;
@@ -1706,7 +1837,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_parameter_1space_1dimensions
 (JNIEnv* env , jobject j_this_pip_problem) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
+      = get_java_pip_problem(env, j_this_pip_problem);
     return build_java_variables_set(env, pip->parameter_space_dimensions());
   }
   CATCH_ALL;
@@ -1719,8 +1850,9 @@ Java_parma_1polyhedra_1library_PIP_1Problem_set_1big_1parameter_1dimension
 (JNIEnv* env , jobject j_this_pip_problem, jlong j_dim) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
+      = get_java_pip_problem(env, j_this_pip_problem);
     dimension_type ppl_dim = jtype_to_unsigned<dimension_type>(j_dim);
+    invalidate_java_pip_views(env, j_this_pip_problem);
     pip->set_big_parameter_dimension(ppl_dim);
   }
   CATCH_ALL;
@@ -1731,11 +1863,23 @@ Java_parma_1polyhedra_1library_PIP_1Problem_number_1of_1parameter_1space_1dimens
 (JNIEnv* env , jobject j_this_pip_problem) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
-    return pip->parameter_space_dimensions().size();
+      = get_java_pip_problem(env, j_this_pip_problem);
+    return java_unsigned_value(pip->parameter_space_dimensions().size());
   }
   CATCH_ALL;
   return 0;
+}
+
+JNIEXPORT void JNICALL
+Java_parma_1polyhedra_1library_PIP_1Problem_clear
+(JNIEnv* env, jobject j_this_pip_problem) {
+  try {
+    PIP_Problem* pip
+      = get_java_pip_problem(env, j_this_pip_problem);
+    invalidate_java_pip_views(env, j_this_pip_problem);
+    pip->clear();
+  }
+  CATCH_ALL;
 }
 
 JNIEXPORT void JNICALL
@@ -1743,9 +1887,12 @@ Java_parma_1polyhedra_1library_PIP_1Problem_add_1space_1dimensions_1and_1embed
 (JNIEnv* env , jobject j_this_pip_problem, jlong j_dim_vars, jlong j_dim_pars) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
+      = get_java_pip_problem(env, j_this_pip_problem);
     dimension_type ppl_dim_vars = jtype_to_unsigned<dimension_type>(j_dim_vars);
     dimension_type ppl_dim_pars = jtype_to_unsigned<dimension_type>(j_dim_pars);
+    check_java_dimension_growth(pip->space_dimension(), ppl_dim_vars,
+                                ppl_dim_pars, pip->max_space_dimension());
+    invalidate_java_pip_views(env, j_this_pip_problem);
     pip->add_space_dimensions_and_embed(ppl_dim_vars, ppl_dim_pars);
   }
   CATCH_ALL;
@@ -1755,9 +1902,9 @@ JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_add_1to_1parameter_1space_1dimensions
 (JNIEnv* env , jobject j_this_pip_problem, jobject j_vars) {
   try {
-    PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
     Variables_Set ppl_vars = build_cxx_variables_set(env, j_vars);
+    PIP_Problem* pip = get_java_pip_problem(env, j_this_pip_problem);
+    invalidate_java_pip_views(env, j_this_pip_problem);
     pip->add_to_parameter_space_dimensions(ppl_vars);
   }
   CATCH_ALL;
@@ -1768,7 +1915,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_number_1of_1constraints
 (JNIEnv* env , jobject j_this_pip_problem) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
+      = get_java_pip_problem(env, j_this_pip_problem);
     return pip->constraints_end() - pip->constraints_begin();
   }
   CATCH_ALL;
@@ -1779,9 +1926,9 @@ JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_add_1constraint
 (JNIEnv* env , jobject j_this_pip_problem, jobject j_c) {
   try {
-    PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
     Constraint c = build_cxx_constraint(env, j_c);
+    PIP_Problem* pip = get_java_pip_problem(env, j_this_pip_problem);
+    invalidate_java_pip_views(env, j_this_pip_problem);
     pip->add_constraint(c);
   }
   CATCH_ALL;
@@ -1791,9 +1938,9 @@ JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_add_1constraints
 (JNIEnv* env , jobject j_this_pip_problem, jobject j_cs) {
   try {
-    PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
     Constraint_System cs = build_cxx_constraint_system(env, j_cs);
+    PIP_Problem* pip = get_java_pip_problem(env, j_this_pip_problem);
+    invalidate_java_pip_views(env, j_this_pip_problem);
     pip->add_constraints(cs);
   }
   CATCH_ALL;
@@ -1804,7 +1951,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_is_1satisfiable
 (JNIEnv* env , jobject j_this_pip_problem) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
+      = get_java_pip_problem(env, j_this_pip_problem);
     return pip->is_satisfiable();
   }
   CATCH_ALL;
@@ -1815,7 +1962,7 @@ JNIEXPORT jobject JNICALL Java_parma_1polyhedra_1library_PIP_1Problem_solve
 (JNIEnv* env , jobject j_this_pip_problem) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
+      = get_java_pip_problem(env, j_this_pip_problem);
     return build_java_pip_status(env, pip->solve());
   }
   CATCH_ALL;
@@ -1824,46 +1971,32 @@ JNIEXPORT jobject JNICALL Java_parma_1polyhedra_1library_PIP_1Problem_solve
 }
 
 JNIEXPORT jobject JNICALL Java_parma_1polyhedra_1library_PIP_1Problem_solution
-(JNIEnv* env , jobject j_this_pip_problem) {
+(JNIEnv* env, jobject j_this_pip_problem) {
   try {
-    PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
-    const PIP_Tree_Node* solution = pip->solution();
-
-    jclass j_class_s = env->FindClass("parma_polyhedra_library/PIP_Tree_Node");
-    CHECK_RESULT_ASSERT(env, j_class_s);
-    jmethodID j_ctr_id_s = env->GetMethodID(j_class_s, "<init>", "()V");
-    CHECK_RESULT_ASSERT(env, j_ctr_id_s);
-    jobject j_obj_s = env->NewObject(j_class_s, j_ctr_id_s);
-    CHECK_RESULT_RETURN(env, j_obj_s, 0);
-    set_ptr(env, j_obj_s, solution);
-    return j_obj_s;
+    PIP_Problem* pip = get_java_pip_problem(env, j_this_pip_problem);
+    const PIP_Tree_Node* node = pip->solution();
+    jobject token = env->GetObjectField(j_this_pip_problem,
+                                        cached_FMIDs.PIP_Problem_tree_token_ID);
+    return build_java_pip_tree_view(env, node, j_this_pip_problem, token,
+                                    "parma_polyhedra_library/PIP_Tree_Node");
   }
   CATCH_ALL;
-  jobject null = 0;
-  return null;
+  return 0;
 }
 
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_optimizing_1solution
-(JNIEnv* env , jobject j_this_pip_problem) {
+(JNIEnv* env, jobject j_this_pip_problem) {
   try {
-    PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
-    const PIP_Tree_Node* solution = pip->optimizing_solution();
-
-    jclass j_class_s = env->FindClass("parma_polyhedra_library/PIP_Tree_Node");
-    CHECK_RESULT_ASSERT(env, j_class_s);
-    jmethodID j_ctr_id_s = env->GetMethodID(j_class_s, "<init>", "()V");
-    CHECK_RESULT_ASSERT(env, j_ctr_id_s);
-    jobject j_obj_s = env->NewObject(j_class_s, j_ctr_id_s);
-    CHECK_RESULT_RETURN(env, j_obj_s, 0);
-    set_ptr(env, j_obj_s, solution);
-    return j_obj_s;
+    PIP_Problem* pip = get_java_pip_problem(env, j_this_pip_problem);
+    const PIP_Tree_Node* node = pip->optimizing_solution();
+    jobject token = env->GetObjectField(j_this_pip_problem,
+                                        cached_FMIDs.PIP_Problem_tree_token_ID);
+    return build_java_pip_tree_view(env, node, j_this_pip_problem, token,
+                                    "parma_polyhedra_library/PIP_Tree_Node");
   }
   CATCH_ALL;
-  jobject null = 0;
-  return null;
+  return 0;
 }
 
 JNIEXPORT jobject JNICALL
@@ -1872,7 +2005,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_get_1pip_1problem_1control_1paramete
  jobject j_cpn) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
+      = get_java_pip_problem(env, j_this_pip_problem);
     PIP_Problem::Control_Parameter_Name ppl_cpn
       = build_cxx_pip_problem_control_parameter_name(env, j_cpn);
     return
@@ -1889,7 +2022,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_constraint_1at_1index
 (JNIEnv* env, jobject j_this_pip_problem, jlong j_index) {
   try {
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
+      = get_java_pip_problem(env, j_this_pip_problem);
     dimension_type p_index = jtype_to_unsigned<dimension_type>(j_index);
     return build_java_constraint(env, *(pip->constraints_begin() + p_index));
   }
@@ -1907,7 +2040,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_constraints
     CHECK_RESULT_RETURN(env, j_cs, 0);
 
     PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
+      = get_java_pip_problem(env, j_this_pip_problem);
     for (PIP_Problem::const_iterator cs_it = pip->constraints_begin(),
            cs_end = pip->constraints_end(); cs_it != cs_end; ++cs_it) {
       jobject j_constraint = build_java_constraint(env, *cs_it);
@@ -1927,10 +2060,10 @@ JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_set_1pip_1problem_1control_1parameter
 (JNIEnv* env, jobject j_this_pip_problem, jobject j_cpv) {
   try {
-    PIP_Problem* pip
-      = reinterpret_cast<PIP_Problem*>(get_ptr(env, j_this_pip_problem));
     PIP_Problem::Control_Parameter_Value ppl_cpv
       = build_cxx_pip_problem_control_parameter_value(env, j_cpv);
+    PIP_Problem* pip = get_java_pip_problem(env, j_this_pip_problem);
+    invalidate_java_pip_views(env, j_this_pip_problem);
     pip->set_control_parameter(ppl_cpv);
   }
   CATCH_ALL;
@@ -1938,110 +2071,63 @@ Java_parma_1polyhedra_1library_PIP_1Problem_set_1pip_1problem_1control_1paramete
 
 JNIEXPORT jboolean JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_OK
-(JNIEnv* env, jobject j_this_pip_tree) {
+(JNIEnv* env, jobject j_this) {
   try {
-    PIP_Tree_Node* pip
-      = reinterpret_cast<PIP_Tree_Node*>(get_ptr(env, j_this_pip_tree));
-    return pip->OK();
+    return get_java_pip_tree_node(env, j_this)->OK();
   }
   CATCH_ALL;
   return false;
 }
 
-JNIEXPORT void JNICALL
-Java_parma_1polyhedra_1library_PIP_1Tree_1Node_free
-(JNIEnv* env, jobject j_this) {
-  PIP_Tree_Node* pip  = reinterpret_cast<PIP_Tree_Node*>(get_ptr(env, j_this));
-  if (!is_java_marked(env, j_this)) {
-    delete pip;
-    void* null_ptr = 0;
-    set_ptr(env, j_this, null_ptr);
-  }
-}
-
-JNIEXPORT void JNICALL
-Java_parma_1polyhedra_1library_PIP_1Tree_1Node_finalize
-(JNIEnv* env, jobject j_this) {
-  PIP_Tree_Node* pip = reinterpret_cast<PIP_Tree_Node*>(get_ptr(env, j_this));
-  if (!is_java_marked(env, j_this))
-    delete pip;
-}
-
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_constraints
-(JNIEnv* env, jobject j_this_pip_node) {
+(JNIEnv* env, jobject j_this) {
   try {
-    jobject j_cs = env->NewObject(cached_classes.Constraint_System,
-                                  cached_FMIDs.Constraint_System_init_ID);
-    CHECK_RESULT_RETURN(env, j_cs, 0);
-
-    PIP_Tree_Node* pip
-      = reinterpret_cast<PIP_Tree_Node*>(get_ptr(env, j_this_pip_node));
-    return build_java_constraint_system(env, pip->constraints());
+    return build_java_constraint_system(env,
+             get_java_pip_tree_node(env, j_this)->constraints());
   }
   CATCH_ALL;
-  jobject null = 0;
-  return null;
+  return 0;
 }
 
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_as_1solution
 (JNIEnv* env, jobject j_this) {
   try {
-    PIP_Tree_Node* pip = reinterpret_cast<PIP_Tree_Node*>(get_ptr(env, j_this));
-    const PIP_Solution_Node* solution = pip->as_solution();
-    if (solution == 0) {
-      jobject null = 0;
-      return null;
+    const PIP_Tree_Node* node = get_java_pip_tree_node(env, j_this, true);
+    const PIP_Solution_Node* solution = node == nullptr
+      ? nullptr : node->as_solution();
+    if (solution == nullptr) {
+      return 0;
     }
-    // Here we have a solution node.
-    jclass j_class_s
-      = env->FindClass("parma_polyhedra_library/PIP_Solution_Node");
-    CHECK_RESULT_ASSERT(env, j_class_s);
-    jmethodID j_ctr_id_s = env->GetMethodID(j_class_s, "<init>", "()V");
-    CHECK_RESULT_ASSERT(env, j_ctr_id_s);
-    jobject j_obj_s = env->NewObject(j_class_s, j_ctr_id_s);
-    CHECK_RESULT_RETURN(env, j_obj_s, 0);
-    set_ptr(env, j_obj_s, solution);
-    return j_obj_s;
+    return build_java_pip_child_view(env, solution, j_this, "parma_polyhedra_library/PIP_Solution_Node");
   }
   CATCH_ALL;
-  jobject null = 0;
-  return null;
+  return 0;
 }
 
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_as_1decision
 (JNIEnv* env, jobject j_this) {
   try {
-    PIP_Tree_Node* pip = reinterpret_cast<PIP_Tree_Node*>(get_ptr(env, j_this));
-    const PIP_Decision_Node* decision = pip->as_decision();
-    if (decision == 0) {
-      jobject null = 0;
-      return null;
+    const PIP_Tree_Node* node = get_java_pip_tree_node(env, j_this, true);
+    const PIP_Decision_Node* decision = node == nullptr
+      ? nullptr : node->as_decision();
+    if (decision == nullptr) {
+      return 0;
     }
-    // Here we have a decision node.
-    jclass j_class_d
-      = env->FindClass("parma_polyhedra_library/PIP_Decision_Node");
-    CHECK_RESULT_ASSERT(env, j_class_d);
-    jmethodID j_ctr_id_d = env->GetMethodID(j_class_d, "<init>", "()V");
-    CHECK_RESULT_ASSERT(env, j_ctr_id_d);
-    jobject j_obj_d = env->NewObject(j_class_d, j_ctr_id_d);
-    CHECK_RESULT_RETURN(env, j_obj_d, 0);
-    set_ptr(env, j_obj_d, decision);
-    return j_obj_d;
+    return build_java_pip_child_view(env, decision, j_this, "parma_polyhedra_library/PIP_Decision_Node");
   }
   CATCH_ALL;
-  jobject null = 0;
-  return null;
+  return 0;
 }
 
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_number_1of_1artificials
-(JNIEnv* env , jobject j_this) {
+(JNIEnv* env, jobject j_this) {
   try {
-    PIP_Tree_Node* pip = reinterpret_cast<PIP_Tree_Node*>(get_ptr(env, j_this));
-    return pip->art_parameter_count();
+    return java_unsigned_value(
+             get_java_pip_tree_node(env, j_this)->art_parameter_count());
   }
   CATCH_ALL;
   return 0;
@@ -2049,75 +2135,71 @@ Java_parma_1polyhedra_1library_PIP_1Tree_1Node_number_1of_1artificials
 
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_artificials
-(JNIEnv* env, jobject j_this_pip_node) {
+(JNIEnv* env, jobject j_this) {
   try {
-    jobject j_arts
-      = env->NewObject(cached_classes.Artificial_Parameter_Sequence,
-                       cached_FMIDs.Artificial_Parameter_Sequence_init_ID);
-    CHECK_RESULT_RETURN(env, j_arts, 0);
-
-    const PIP_Tree_Node* pip_node
-      = reinterpret_cast<const PIP_Tree_Node*>(get_ptr(env, j_this_pip_node));
-    for (PIP_Tree_Node::Artificial_Parameter_Sequence::const_iterator
-           i = pip_node->art_parameter_begin(),
-           i_end = pip_node->art_parameter_end(); i != i_end; ++i) {
-      jobject j_art = build_java_artificial_parameter(env, *i);
-      env->CallBooleanMethod(j_arts,
+    const PIP_Tree_Node* node = get_java_pip_tree_node(env, j_this);
+    jobject result = env->NewObject(cached_classes.Artificial_Parameter_Sequence,
+                        cached_FMIDs.Artificial_Parameter_Sequence_init_ID);
+    CHECK_RESULT_THROW(env, result);
+    for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
+         i != end; ++i) {
+      jobject parameter = build_java_artificial_parameter(env, *i);
+      env->CallBooleanMethod(result,
                              cached_FMIDs.Artificial_Parameter_Sequence_add_ID,
-                             j_art);
-      CHECK_EXCEPTION_RETURN(env, 0);
+                             parameter);
+      CHECK_EXCEPTION_THROW(env);
     }
-    return j_arts;
+    return result;
   }
   CATCH_ALL;
-  jobject null = 0;
-  return null;
+  return 0;
 }
 
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_toString
 (JNIEnv* env, jobject j_this) {
-  PIP_Tree_Node* this_ptr
-    = reinterpret_cast<PIP_Tree_Node*>(get_ptr(env, j_this));
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-  std::ostringstream s;
-  s << *this_ptr;
-  return env->NewStringUTF(s.str().c_str());
+  try {
+    const PIP_Tree_Node* node = get_java_pip_tree_node(env, j_this);
+    using namespace Parma_Polyhedra_Library::IO_Operators;
+    std::ostringstream stream;
+    stream << *node;
+    return env->NewStringUTF(stream.str().c_str());
+  }
+  CATCH_ALL;
+  return 0;
 }
 
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Decision_1Node_child_1node
 (JNIEnv* env, jobject j_this, jboolean j_branch) {
   try {
-    PIP_Decision_Node* dec_node
-      = reinterpret_cast<PIP_Decision_Node*>(get_ptr(env, j_this));
-    const PIP_Tree_Node* child = dec_node->child_node(j_branch);
-    if (child == nullptr) {
-      jobject null = 0;
-      return null;
+    const PIP_Decision_Node* node
+      = get_java_pip_tree_node(env, j_this)->as_decision();
+    if (node == nullptr) {
+      throw std::invalid_argument("PIP tree node is not a decision node.");
     }
-    jclass j_class_s = env->FindClass("parma_polyhedra_library/PIP_Tree_Node");
-    CHECK_RESULT_ASSERT(env, j_class_s);
-    jmethodID j_ctr_id_s = env->GetMethodID(j_class_s, "<init>", "()V");
-    CHECK_RESULT_ASSERT(env, j_ctr_id_s);
-    jobject j_obj_s = env->NewObject(j_class_s, j_ctr_id_s);
-    CHECK_RESULT_RETURN(env, j_obj_s, 0);
-    set_ptr(env, j_obj_s, child);
-    return j_obj_s;
+    const PIP_Tree_Node* child = node->child_node(j_branch);
+    if (child == nullptr) {
+      return 0;
+    }
+    return build_java_pip_child_view(env, child, j_this, "parma_polyhedra_library/PIP_Tree_Node");
   }
   CATCH_ALL;
-  jobject null = 0;
-  return null;
+  return 0;
 }
 
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Solution_1Node_parametric_1values
 (JNIEnv* env, jobject j_this, jobject j_var) {
   try {
-    PIP_Solution_Node* pip
-      = reinterpret_cast<PIP_Solution_Node*>(get_ptr(env, j_this));
-    Variable v = build_cxx_variable(env, j_var);
-    return build_linear_expression(env, pip->parametric_values(v));
+    // Validate the variable before borrowing the native pointer.
+    Variable variable = build_cxx_variable(env, j_var);
+    const PIP_Solution_Node* node
+      = get_java_pip_tree_node(env, j_this)->as_solution();
+    if (node == nullptr) {
+      throw std::invalid_argument("PIP tree node is not a solution node.");
+    }
+    return build_affine_expression(env, node->parametric_values(variable));
   }
   CATCH_ALL;
   return 0;
@@ -2185,6 +2267,8 @@ Java_parma_1polyhedra_1library_Artificial_1Parameter_1Sequence_initIDs
 }
 
 
+/*! @satisfies PPL-LLR-000206
+    @satisfies PPL-LLR-000436 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Partial_1Function_build_1cpp_1object
 (JNIEnv* env, jobject j_this_pfunc) {
@@ -2200,7 +2284,7 @@ Java_parma_1polyhedra_1library_Partial_1Function_has_1empty_1codomain
 (JNIEnv* env , jobject j_this_pfunc) {
   try {
     Partial_Function* pfunc
-      = reinterpret_cast<Partial_Function*>(get_ptr(env, j_this_pfunc));
+      = reinterpret_cast<Partial_Function*>(get_domain_ptr(env, j_this_pfunc));
     return pfunc->has_empty_codomain();
   }
   CATCH_ALL;
@@ -2212,8 +2296,8 @@ Java_parma_1polyhedra_1library_Partial_1Function_max_1in_1codomain
 (JNIEnv* env , jobject j_this_pfunc) {
   try {
     Partial_Function* pfunc
-      = reinterpret_cast<Partial_Function*>(get_ptr(env, j_this_pfunc));
-    return pfunc->max_in_codomain();
+      = reinterpret_cast<Partial_Function*>(get_domain_ptr(env, j_this_pfunc));
+    return java_unsigned_value(pfunc->max_in_codomain());
   }
   CATCH_ALL;
   return 0;
@@ -2222,14 +2306,15 @@ Java_parma_1polyhedra_1library_Partial_1Function_max_1in_1codomain
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_Partial_1Function_maps
 (JNIEnv* env, jobject j_this_pfunc, jlong j_i) {
-  Partial_Function* pfunc
-    = reinterpret_cast<Partial_Function*>(get_ptr(env, j_this_pfunc));
-  dimension_type i = jtype_to_unsigned<dimension_type>(j_i);
-  dimension_type j;
-  if (pfunc->maps(i, j))
-    return j;
-  else
-    return -1;
+  try {
+    Partial_Function* pfunc
+      = reinterpret_cast<Partial_Function*>(get_domain_ptr(env, j_this_pfunc));
+    dimension_type i = jtype_to_unsigned<dimension_type>(j_i);
+    dimension_type j;
+    return pfunc->maps(i, j) ? java_unsigned_value(j) : -1;
+  }
+  CATCH_ALL;
+  return -1;
 }
 
 JNIEXPORT void JNICALL
@@ -2237,8 +2322,10 @@ Java_parma_1polyhedra_1library_Partial_1Function_insert
 (JNIEnv* env , jobject j_this_pfunc, jlong i, jlong j) {
   try {
     Partial_Function* pfunc
-      = reinterpret_cast<Partial_Function*>(get_ptr(env, j_this_pfunc));
-    pfunc->insert(i, j);
+      = reinterpret_cast<Partial_Function*>(get_domain_ptr(env, j_this_pfunc));
+    const dimension_type source = jtype_to_unsigned<dimension_type>(i);
+    const dimension_type target = jtype_to_unsigned<dimension_type>(j);
+    pfunc->insert(source, target);
   }
   CATCH_ALL;
 }
@@ -2246,20 +2333,31 @@ Java_parma_1polyhedra_1library_Partial_1Function_insert
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Partial_1Function_free
 (JNIEnv* env, jobject j_this) {
-  Partial_Function* pfunc
-    = reinterpret_cast<Partial_Function*>(get_ptr(env, j_this));
-  if (!is_java_marked(env, j_this)) {
-    delete pfunc;
-    void* null_ptr = 0;
-    set_ptr(env, j_this, null_ptr);
+  try {
+    release_java_domain<Partial_Function>(env, j_this);
   }
+  CATCH_ALL;
 }
 
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Partial_1Function_finalize
 (JNIEnv* env, jobject j_this) {
-  Partial_Function* pfunc
-    = reinterpret_cast<Partial_Function*>(get_ptr(env, j_this));
-  if (!is_java_marked(env, j_this))
-    delete pfunc;
+  try {
+    release_java_domain<Partial_Function>(env, j_this);
+  }
+  CATCH_ALL;
+}
+
+/*! @satisfies PPL-SPEC-001669 */
+JNIEXPORT jboolean JNICALL
+Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_is_1mixed_1integer_1satisfiable
+(JNIEnv* env, jclass, jlong dimension, jobject constraints, jobject integers) {
+  try {
+    const dimension_type dim = jtype_to_unsigned<dimension_type>(dimension);
+    return Interfaces::mixed_integer_satisfiable_for_interfaces(
+      dim, build_cxx_constraint_system(env, constraints),
+      build_cxx_variables_set(env, integers));
+  }
+  CATCH_ALL;
+  return false;
 }

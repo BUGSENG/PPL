@@ -69,6 +69,8 @@ typedef PPL::C_Polyhedron POLYHEDRON_TYPE;
 #include <stdexcept>
 #include <memory>
 #include <utility>
+#include <iterator>
+#include <limits>
 
 #ifdef PPL_HAVE_GETOPT_H
 #include <getopt.h>
@@ -123,67 +125,6 @@ PPL::PIP_Problem::Control_Parameter_Value pivot_row_strategy
 
 long loop_iterations = 1;
 
-void
-pip_display_sol(std::ostream& out,
-                const Parma_Polyhedra_Library::PIP_Tree pip,
-                const Parma_Polyhedra_Library::Variables_Set& parameters,
-                const Parma_Polyhedra_Library::Variables_Set& vars,
-                Parma_Polyhedra_Library::dimension_type space_dimension,
-                const int indent = 0) {
-  using namespace Parma_Polyhedra_Library::IO_Operators;
-
-  if (!pip) {
-    out << std::setw(indent*2) << "" << "_|_" << std::endl;
-  }
-  else {
-    for (PPL::PIP_Tree_Node::Artificial_Parameter_Sequence::const_iterator
-           i = pip->art_parameter_begin(),
-           i_end = pip->art_parameter_end();
-         i != i_end;
-         ++i) {
-      out << std::setw(indent*2) << "" << "Parameter "
-          << PPL::Linear_Expression(PPL::Variable(space_dimension++))
-          << " = " << *i << std::endl;
-    }
-    const PPL::Constraint_System& constraints = pip->constraints();
-    const bool constraints_empty = constraints.empty();
-    if (!constraints_empty) {
-      out << std::setw(indent*2) << "" << "if ";
-      for (PPL::Constraint_System::const_iterator
-             cs_begin = constraints.begin(),
-             cs_end = constraints.end(),
-             i = cs_begin; i != cs_end; ++i) {
-        out << ((i == cs_begin) ? "" : " and ") << *i;
-      }
-      out << " then" << std::endl;
-    }
-    const PPL::PIP_Decision_Node* const decision_node_p = pip->as_decision();
-    if (decision_node_p) {
-      pip_display_sol(out, decision_node_p->child_node(true),
-                      parameters, vars, space_dimension, indent+1);
-      out << std::setw(indent*2) << "" << "else" << std::endl;
-      pip_display_sol(out, decision_node_p->child_node(false),
-                      parameters, vars, space_dimension, indent+1);
-    }
-    else {
-      const PPL::PIP_Solution_Node* const solution_node_p = pip->as_solution();
-      out << std::setw(indent*2 + (constraints_empty ? 0 : 2)) << "" << "{";
-      for (PPL::Variables_Set::const_iterator
-             v_begin = vars.begin(),
-             v_end = vars.end(),
-             i = v_begin; i != v_end; ++i) {
-        out << ((i == v_begin) ? "" : " ; ")
-            << solution_node_p->parametric_values(PPL::Variable(*i));
-      }
-      out << "}" << std::endl;
-      if (!constraints_empty) {
-        out << std::setw(indent*2) << "" << "else" << std::endl;
-        out << std::setw(indent*2 + 2) << "" << "_|_" << std::endl;
-      }
-    }
-  }
-}
-
 class PIP_Parser {
 public:
   PIP_Parser() : pip() {
@@ -208,15 +149,18 @@ public:
 
   //! Output the solution in "if-then-else" format.
   void output_solution_tree(std::ostream& out) {
-    const PPL::Variables_Set& params = pip.parameter_space_dimensions();
-    PPL::Variables_Set vars;
-    for (PPL::dimension_type i = 0; i < pip.space_dimension(); ++i) {
-      if (params.count(i) == 0) {
-        vars.insert(i);
-      }
-    }
     const PPL::PIP_Tree solution = pip.solution();
-    pip_display_sol(out, solution, params, vars, pip.space_dimension());
+    if (solution) {
+      // The shared printer builds parameter coordinates once per traversal
+      // and reads each leaf's materialized expressions directly.
+      solution->print(out);
+    }
+    else {
+      out << "_|_\n";
+    }
+    // Make completed output and stream failures observable without flushing
+    // every line while the tree is still being formatted.
+    out.flush();
   }
 
   typedef std::vector<PPL::Coefficient> Coeff_Vector;
@@ -259,6 +203,46 @@ public:
       }
     }
 #endif
+    // A newly read problem has a known row count. Generate those rows
+    // lazily so the range constructor reserves its final storage once,
+    // without first building another container of owning constraints.
+    if (pip.space_dimension() == 0
+        && pip.constraints_begin() == pip.constraints_end()) {
+      const auto maximum = PPL::PIP_Problem::max_space_dimension();
+      if (num_params > maximum || num_vars > maximum - num_params) {
+        throw std::length_error("PIP input dimensions exceed the maximum.");
+      }
+      const auto max_rows = static_cast<std::size_t>(
+        std::numeric_limits<std::ptrdiff_t>::max());
+      if (num_constraints > max_rows
+          || num_ctx_rows > max_rows - num_constraints) {
+        throw std::length_error("PIP input has too many constraints.");
+      }
+      const Constraint_Rows rows{num_vars, num_params, num_constraints,
+                                 constraints, context,
+                                 constraint_type, ctx_type};
+      const auto count = static_cast<std::ptrdiff_t>(num_constraints)
+        + static_cast<std::ptrdiff_t>(num_ctx_rows);
+      PPL::Variables_Set params;
+      for (PPL::dimension_type i = 0; i < num_params; ++i) {
+        params.insert(num_vars + i);
+      }
+      PPL::PIP_Problem next(num_vars + num_params,
+                           Constraint_Row_Iterator(&rows, 0),
+                           Constraint_Row_Iterator(&rows, count), params);
+      next.set_control_parameter(
+        pip.get_control_parameter(PPL::PIP_Problem::CUTTING_STRATEGY));
+      next.set_control_parameter(
+        pip.get_control_parameter(PPL::PIP_Problem::PIVOT_ROW_STRATEGY));
+      if (bignum_column != PPL::not_a_dimension()) {
+        next.set_big_parameter_dimension(bignum_column);
+      }
+      pip.m_swap(next);
+      return true;
+    }
+
+    // Retain the existing incremental append behavior when a parser object
+    // is reused for a problem that already owns dimensions or constraints.
     pip.add_space_dimensions_and_embed(num_vars, num_params);
     for (PPL::dimension_type k = 0, i = 0; i < num_constraints; ++i) {
       PPL::Linear_Expression expr;
@@ -293,6 +277,79 @@ public:
   }
 
 protected:
+  struct Constraint_Rows {
+    PPL::dimension_type num_vars;
+    PPL::dimension_type num_params;
+    PPL::dimension_type num_constraints;
+    const Coeff_Vector& constraints;
+    const Coeff_Vector& context;
+    const Int_Vector& constraint_type;
+    const Int_Vector& ctx_type;
+
+    PPL::Constraint at(const std::size_t index) const {
+      const bool is_constraint = index < num_constraints;
+      const auto row = is_constraint ? index : index - num_constraints;
+      const auto width = is_constraint ? num_vars + num_params : num_params;
+      const auto offset = is_constraint ? 0 : num_vars;
+      const auto& values = is_constraint ? constraints : context;
+      const auto& types = is_constraint ? constraint_type : ctx_type;
+      const auto start = row * (width + 1);
+      PPL::Linear_Expression expression;
+      for (PPL::dimension_type j = 0; j < width; ++j) {
+        add_mul_assign(expression, values[start + j], PPL::Variable(offset + j));
+      }
+      expression += values[start + width];
+      return types[row] ? expression >= 0 : expression == 0;
+    }
+  };
+
+  // Input-category, value-yielding iterator: its exact distance is known
+  // without evaluating or copying a row, but no multipass reference promise
+  // is made. The range constructor recognizes its sized sentinel relation.
+  class Constraint_Row_Iterator {
+  public:
+    using value_type = PPL::Constraint;
+    using reference = PPL::Constraint;
+    using pointer = void;
+    using difference_type = std::ptrdiff_t;
+    using iterator_category = std::input_iterator_tag;
+    using iterator_concept = std::input_iterator_tag;
+
+    [[maybe_unused]] Constraint_Row_Iterator() noexcept
+      : rows_(nullptr), index_(0) {
+    }
+    Constraint_Row_Iterator(const Constraint_Rows* rows,
+                             const difference_type index)
+      : rows_(rows), index_(index) {
+    }
+    value_type operator*() const {
+      return rows_->at(static_cast<std::size_t>(index_));
+    }
+    Constraint_Row_Iterator& operator++() {
+      ++index_;
+      return *this;
+    }
+    [[maybe_unused]] Constraint_Row_Iterator operator++(int) {
+      const auto old = *this;
+      ++*this;
+      return old;
+    }
+    friend bool operator==(const Constraint_Row_Iterator& x,
+                            const Constraint_Row_Iterator& y) {
+      return x.rows_ == y.rows_ && x.index_ == y.index_;
+    }
+    friend difference_type operator-(const Constraint_Row_Iterator& x,
+                                      const Constraint_Row_Iterator& y) {
+      assert(x.rows_ == y.rows_);
+      return x.index_ - y.index_;
+    }
+  private:
+    const Constraint_Rows* rows_;
+    difference_type index_;
+  };
+  static_assert(std::sized_sentinel_for<Constraint_Row_Iterator,
+                                        Constraint_Row_Iterator>);
+
 #ifdef PPL_PIPS_HAVE_ISL
   static mpz_class check_coefficient(const PPL::Coefficient& coefficient) {
     // This also supports PPL builds with bounded coefficient types.

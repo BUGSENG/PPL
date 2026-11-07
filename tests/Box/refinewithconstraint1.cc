@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 
 #include <array>
 
@@ -165,7 +166,7 @@ rational_equality_boundaries() {
   // A = (1 + 2*B - C)/3 has infimum -2/9, excluded by the open
   // contributor endpoints, and maximum 11/9 at B=3/2, C=1/3.
   // Every B,C in the input has an A witness, so neither interval changes.
-  NNC_Polyhedron positive_relation(3);
+  Rational_Reference::Polyhedron positive_relation(3);
   positive_relation.add_constraints(bounded.constraints());
   positive_relation.add_constraint(positive_equality);
   Coefficient num;
@@ -188,7 +189,7 @@ rational_equality_boundaries() {
 
   // A = (2*B - C - 1)/3 has excluded infimum -8/9; its upper
   // bound is infinite because B has no upper bound. B and C are unchanged.
-  NNC_Polyhedron negative_relation(3);
+  Rational_Reference::Polyhedron negative_relation(3);
   negative_relation.add_constraints(seed.constraints());
   negative_relation.add_constraint(negative_equality);
   if (!negative.OK() || negative.space_dimension() != 3
@@ -239,7 +240,7 @@ rational_strict_mixed_sign_propagation() {
     actual.refine_with_constraint(refinements[case_id]);
     Rational_Box expected(input);
     expected.add_constraint(endpoints[case_id]);
-    NNC_Polyhedron relation(3);
+    Rational_Reference::Polyhedron relation(3);
     relation.add_constraint(B > -1);
     relation.add_constraint(B <= 2);
     relation.add_constraint(C >= 0);
@@ -270,7 +271,7 @@ rational_strict_mixed_sign_propagation() {
   unbounded.add_constraint(C < 3);
   const Rational_Box unbounded_expected(unbounded);
   unbounded.refine_with_constraint(refinements[0]);
-  NNC_Polyhedron unbounded_relation(3);
+  Rational_Reference::Polyhedron unbounded_relation(3);
   unbounded_relation.add_constraint(B > -1);
   unbounded_relation.add_constraint(C >= 0);
   unbounded_relation.add_constraint(C < 3);
@@ -300,7 +301,7 @@ negative_equality_coefficient_with_zero_upper_endpoint(bool open_upper) {
   input.add_constraint(open_upper ? C < 0 : C <= 0);
   const Rational_Box saved(input);
   const Constraint equality(A - B - C == 3);
-  NNC_Polyhedron relation(input);
+  Rational_Reference::Polyhedron relation(input);
   relation.add_constraint(equality);
 
   // B=A-C-3 ranges from -3 to 1. Its lower endpoint is attained exactly

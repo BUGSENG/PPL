@@ -988,7 +988,7 @@ if test x"$have_gmp" = xno
 then
   AC_MSG_ERROR([Cannot find GMP version 6.3.0 or higher.
 GMP is the GNU Multi-Precision library:
-see http://www.swox.com/gmp/ for more information.
+see https://gmplib.org/ for more information.
 When compiling the GMP library, do not forget to enable the C++ interface:
 add --enable-cxx to the configuration options.])
 fi
@@ -2061,6 +2061,13 @@ AC_SUBST(SHREXT, [$shrext_cmds])
 AC_SUBST(extra_includes)
 # Discovery metadata needs private link dependencies without build flags.
 PPL_CHECK_CXX_RUNTIME_LIBS
+
+# Detect exception-runtime defects before selecting allocation-failure tests.
+PPL_CHECK_CXX_VECTOR_UNWIND
+
+# Verify shared-library replacement allocation before selecting its fixtures.
+PPL_CHECK_CXX_NEW_INTERPOSITION
+PPL_CHECK_BD_COMPILE_EVIDENCE
 
 # ocamlmklib accepts ordinary library flags, not Libtool's .la inputs.
 OCAML_STUB_LIBS=

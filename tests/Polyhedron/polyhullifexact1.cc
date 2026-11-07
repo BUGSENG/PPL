@@ -1292,17 +1292,19 @@ bhz09_generic_closed_zero_and_empty_pairs_follow_union_laws() {
 }
 
 
-// Construct the rectangle [low_a/3,high_a/3] x [-2/5,upper_b/10]
+// Construct the rectangle [low_a/2,high_a/2] x [-1/2,upper_b/4]
 // from its four vertices, leaving conversion to constraints to the query.
+// Small common denominators keep conversion and invariant checks representable
+// with checked-int8 while retaining a fractional seam and midpoint gap.
 C_Polyhedron
 bhz09_rational_generator_rectangle(int low_a, int high_a, int upper_b,
                                     Representation representation) {
   const Variable A(0), B(1);
   Generator_System gs(representation);
-  gs.insert(point(10*low_a*A - 12*B, 30));
-  gs.insert(point(10*high_a*A - 12*B, 30));
-  gs.insert(point(10*low_a*A + 3*upper_b*B, 30));
-  gs.insert(point(10*high_a*A + 3*upper_b*B, 30));
+  gs.insert(point(2*low_a*A - 2*B, 4));
+  gs.insert(point(2*high_a*A - 2*B, 4));
+  gs.insert(point(2*low_a*A + upper_b*B, 4));
+  gs.insert(point(2*high_a*A + upper_b*B, 4));
   return C_Polyhedron(gs);
 }
 
@@ -1310,18 +1312,18 @@ bool
 bhz09_generator_built_rectangles_have_an_exact_rational_union() {
   const Variable A(0), B(1);
   C_Polyhedron literal(2);
-  literal.add_constraint(3*A >= 1);
-  literal.add_constraint(3*A <= 7);
-  literal.add_constraint(5*B >= -2);
-  literal.add_constraint(5*B <= 3);
-  // The vertical seam A=4/3 partitions this literal rectangle.
+  literal.add_constraint(2*A >= -1);
+  literal.add_constraint(2*A <= 3);
+  literal.add_constraint(2*B >= -1);
+  literal.add_constraint(2*B <= 1);
+  // The vertical seam A=1/2 partitions this literal rectangle.
   // Generator-first inputs initially obtain their dual description by
   // update_constraints(), unlike the existing constraint-first examples.
   for (Representation representation : {DENSE, SPARSE}) {
     const C_Polyhedron left
-      = bhz09_rational_generator_rectangle(1, 4, 6, representation);
+      = bhz09_rational_generator_rectangle(-1, 1, 2, representation);
     const C_Polyhedron right
-      = bhz09_rational_generator_rectangle(4, 7, 6, representation);
+      = bhz09_rational_generator_rectangle(1, 3, 2, representation);
     if (!bhz09_exact_union(left, right, literal))
       return false;
   }
@@ -1335,24 +1337,24 @@ bool
 bhz09_generator_built_rectangles_reject_a_partial_rational_seam() {
   const Variable A(0), B(1);
   C_Polyhedron literal_hull(2);
-  literal_hull.add_constraint(3*A >= 1);
-  literal_hull.add_constraint(3*A <= 7);
-  literal_hull.add_constraint(5*B >= -2);
-  literal_hull.add_constraint(5*B <= 3);
-  literal_hull.add_constraint(15*A + 30*B <= 38);
+  literal_hull.add_constraint(2*A >= -1);
+  literal_hull.add_constraint(2*A <= 3);
+  literal_hull.add_constraint(2*B >= -1);
+  literal_hull.add_constraint(2*B <= 1);
+  literal_hull.add_constraint(2*A + 4*B <= 3);
   C_Polyhedron first(2, EMPTY), second(2, EMPTY), gap(2, EMPTY);
-  first.add_generator(point(40*A + 18*B, 30));
-  second.add_generator(point(70*A + 3*B, 30));
-  gap.add_generator(point(110*A + 21*B, 60));
-  // (11/6,7/20) is the midpoint of (4/3,3/5) and (7/3,1/10).
-  // It has A>4/3 and B>1/10, so belongs to neither rectangle.
+  first.add_generator(point(A + B, 2));
+  second.add_generator(point(3*A, 2));
+  gap.add_generator(point(4*A + B, 4));
+  // (1,1/4) is the midpoint of (1/2,1/2) and (3/2,0).
+  // It has A>1/2 and B>0, so belongs to neither rectangle.
   // The literal hull has the two bottom endpoints, the two upper left
   // endpoints, and the upper right endpoint as its five vertices.
   for (Representation representation : {DENSE, SPARSE}) {
     const C_Polyhedron left
-      = bhz09_rational_generator_rectangle(1, 4, 6, representation);
+      = bhz09_rational_generator_rectangle(-1, 1, 2, representation);
     const C_Polyhedron right
-      = bhz09_rational_generator_rectangle(4, 7, 1, representation);
+      = bhz09_rational_generator_rectangle(1, 3, 0, representation);
     if (!bhz09_nonconvex_union(left, right, first, second, gap))
       return false;
     C_Polyhedron ordinary(left);

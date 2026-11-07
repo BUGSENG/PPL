@@ -24,8 +24,10 @@ site: http://bugseng.com/products/ppl/ . */
 
 #define PPL_NO_AUTOMATIC_INITIALIZATION
 #include "ppl.hh"
+#include "interfaced_polyhedra.hh"
 
 #include <jni.h>
+#include "ppl_java_limits.hh"
 #include "interfaced_boxes.hh"
 #include "marked_pointers.hh"
 
@@ -245,10 +247,10 @@ private:
   //! Resets \p field to \c nullptr, deleting the global reference (if any).
   void clear_cache(JNIEnv* env, jclass& field);
 
-  // Private and not implemented: copy construction not allowed.
-  Java_Class_Cache(const Java_Class_Cache&);
-  // Private and not implemented: copy assignment not allowed.
-  Java_Class_Cache& operator=(const Java_Class_Cache&);
+  // Copy construction is not allowed.
+  Java_Class_Cache(const Java_Class_Cache&) = delete;
+  // Copy assignment is not allowed.
+  Java_Class_Cache& operator=(const Java_Class_Cache&) = delete;
 };
 
 //! A cache for field and method IDs of Java classes.
@@ -378,6 +380,11 @@ struct Java_FMID_Cache {
   jfieldID PIP_Problem_Control_Parameter_Value_PIVOT_ROW_STRATEGY_FIRST_ID;
   jfieldID PIP_Problem_Control_Parameter_Value_PIVOT_ROW_STRATEGY_MAX_COLUMN_ID;
   jmethodID PIP_Problem_Control_Parameter_Value_ordinal_ID;
+  // PIP problem ownership and borrowed tree views.
+  jfieldID PIP_Problem_tree_token_ID;
+  jmethodID PIP_Problem_invalidate_tree_views_ID;
+  jfieldID PIP_Tree_Node_owner_ID;
+  jfieldID PIP_Tree_Node_owner_token_ID;
   // PIP_Problem_Status.
   jfieldID PIP_Problem_Status_UNFEASIBLE_PIP_PROBLEM_ID;
   jfieldID PIP_Problem_Status_OPTIMIZED_PIP_PROBLEM_ID;
@@ -390,6 +397,12 @@ struct Java_FMID_Cache {
   jmethodID Poly_Gen_Relation_init_ID;
   // PPL_Object.
   jfieldID PPL_Object_ptr_ID;
+  jfieldID PPL_Object_view_owner_ID;
+  jfieldID PPL_Object_view_generation_ID;
+  jfieldID PPL_Object_generation_ID;
+  jfieldID PPL_Object_view_container_ID;
+  jmethodID PPL_Object_renew_generation_ID;
+
   // Relation_Symbol.
   jfieldID Relation_Symbol_EQUAL_ID;
   jfieldID Relation_Symbol_GREATER_OR_EQUAL_ID;
@@ -423,10 +436,10 @@ struct Java_TLS_Cache {
   void set_Variable_Stringifier_data(JNIEnv* env, jobject j_stringifier);
 
 private:
-  // Private and not implemented: copy construction not allowed.
-  Java_TLS_Cache(const Java_TLS_Cache&);
-  // Private and not implemented: copy assignment not allowed.
-  Java_TLS_Cache& operator=(const Java_TLS_Cache&);
+  // Copy construction is not allowed.
+  Java_TLS_Cache(const Java_TLS_Cache&) = delete;
+  // Copy assignment is not allowed.
+  Java_TLS_Cache& operator=(const Java_TLS_Cache&) = delete;
 };
 
 //! The cached class references.
@@ -906,12 +919,17 @@ set_ptr(JNIEnv* env, jobject ppl_object,
         const T* address, bool to_be_marked = false);
 
 /*! \brief
-  Builds a Java parma_polyhedra_library::Linear_Expression
-  from the C++ constraint/congruence \p r.
+  Builds a Java parma_polyhedra_library::Linear_Expression from the
+  homogeneous part of the C++ constraint/congruence/generator \p r.
 */
 template <typename R>
 jobject
 build_linear_expression(JNIEnv* env, const R& r);
+
+//! Builds the complete affine expression, including the constant term.
+template <typename R>
+jobject
+build_affine_expression(JNIEnv* env, const R& r);
 
 } // namespace Java
 

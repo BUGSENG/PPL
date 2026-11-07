@@ -758,49 +758,109 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 #undef PPL_DEFINE_BINARY_OP
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator+(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
-    @satisfies PPL-SPEC-000904 Returns a same-policy checked arithmetic value. */
+    @brief Checked arithmetic operator.
+
+    Returns a same-policy checked arithmetic value.
+    @satisfies PPL-SPEC-000904
+*/
 
 /*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator+(const Type& x, const Checked_Number<T, Policy>& y)
-    @satisfies PPL-SPEC-000905 Converts the native left operand before checked arithmetic. */
+    @brief Checked arithmetic operator.
+
+    Converts the native left operand before checked arithmetic.
+    @satisfies PPL-SPEC-000905
+*/
 
 /*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator+(const Checked_Number<T, Policy>& x, const Type& y)
-    @satisfies PPL-SPEC-000905 Converts the native right operand before checked arithmetic. */
+    @brief Checked arithmetic operator.
+
+    Converts the native right operand before checked arithmetic.
+    @satisfies PPL-SPEC-000905
+*/
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator-(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
-    @satisfies PPL-SPEC-000904 Returns a same-policy checked arithmetic value. */
+    @brief Checked arithmetic operator.
+
+    Returns a same-policy checked arithmetic value.
+    @satisfies PPL-SPEC-000904
+*/
 
 /*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator-(const Type& x, const Checked_Number<T, Policy>& y)
-    @satisfies PPL-SPEC-000905 Converts the native left operand before checked arithmetic. */
+    @brief Checked arithmetic operator.
+
+    Converts the native left operand before checked arithmetic.
+    @satisfies PPL-SPEC-000905
+*/
 
 /*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator-(const Checked_Number<T, Policy>& x, const Type& y)
-    @satisfies PPL-SPEC-000905 Converts the native right operand before checked arithmetic. */
+    @brief Checked arithmetic operator.
+
+    Converts the native right operand before checked arithmetic.
+    @satisfies PPL-SPEC-000905
+*/
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator*(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
-    @satisfies PPL-SPEC-000904 Returns a same-policy checked arithmetic value. */
+    @brief Checked arithmetic operator.
+
+    Returns a same-policy checked arithmetic value.
+    @satisfies PPL-SPEC-000904
+*/
 
 /*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator*(const Type& x, const Checked_Number<T, Policy>& y)
-    @satisfies PPL-SPEC-000905 Converts the native left operand before checked arithmetic. */
+    @brief Checked arithmetic operator.
+
+    Converts the native left operand before checked arithmetic.
+    @satisfies PPL-SPEC-000905
+*/
 
 /*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator*(const Checked_Number<T, Policy>& x, const Type& y)
-    @satisfies PPL-SPEC-000905 Converts the native right operand before checked arithmetic. */
+    @brief Checked arithmetic operator.
+
+    Converts the native right operand before checked arithmetic.
+    @satisfies PPL-SPEC-000905
+*/
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator/(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
-    @satisfies PPL-SPEC-000904 Returns a same-policy checked arithmetic value. */
+    @brief Checked arithmetic operator.
+
+    Returns a same-policy checked arithmetic value.
+    @satisfies PPL-SPEC-000904
+*/
 
 /*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator/(const Type& x, const Checked_Number<T, Policy>& y)
-    @satisfies PPL-SPEC-000905 Converts the native left operand before checked arithmetic. */
+    @brief Checked arithmetic operator.
+
+    Converts the native left operand before checked arithmetic.
+    @satisfies PPL-SPEC-000905
+*/
 
 /*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator/(const Checked_Number<T, Policy>& x, const Type& y)
-    @satisfies PPL-SPEC-000905 Converts the native right operand before checked arithmetic. */
+    @brief Checked arithmetic operator.
+
+    Converts the native right operand before checked arithmetic.
+    @satisfies PPL-SPEC-000905
+*/
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator%(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
-    @satisfies PPL-SPEC-000904 Returns a same-policy checked arithmetic value. */
+    @brief Checked arithmetic operator.
+
+    Returns a same-policy checked arithmetic value.
+    @satisfies PPL-SPEC-000904
+*/
 
 /*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator%(const Type& x, const Checked_Number<T, Policy>& y)
-    @satisfies PPL-SPEC-000905 Converts the native left operand before checked arithmetic. */
+    @brief Checked arithmetic operator.
+
+    Converts the native left operand before checked arithmetic.
+    @satisfies PPL-SPEC-000905
+*/
 
 /*! @fn std::enable_if_t<Is_Native<Type>::value, Checked_Number<T, Policy> > Parma_Polyhedra_Library::operator%(const Checked_Number<T, Policy>& x, const Type& y)
-    @satisfies PPL-SPEC-000905 Converts the native right operand before checked arithmetic. */
+    @brief Checked arithmetic operator.
+
+    Converts the native right operand before checked arithmetic.
+    @satisfies PPL-SPEC-000905
+*/
 
 #define PPL_DEFINE_COMPARE_OP(f, fun)                                   \
 template <typename T1, typename T2>                                     \

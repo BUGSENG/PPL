@@ -40,6 +40,15 @@ m4_include(`ppl_interface_generator_copyright')`'dnl
 */
 
 package parma_polyhedra_library;
+
+/*! \brief Termination tests and affine ranking-function synthesis.
+
+  \ingroup PPL_Java_interface
+  Methods are generated for the selected numerical domains. Methods returning
+  polyhedra require the Polyhedron instantiation. With no domain instantiations
+  this class has no analysis methods. See \ref Java_Termination_Contracts for
+  transition representations, results and output objects.
+*/
 public class Termination {`'dnl
 
 m4_divert(-1)
@@ -61,7 +70,9 @@ package parma_polyhedra_library;
 
 /*! \brief
   Java class interfacing C++ m4_this_cplusplus_class
-  \ingroup PPL_java_interface
+  \ingroup PPL_Java_interface
+  See \ref Java_Generated_Domain_Operations for common argument and result
+  conventions and ownership contracts.
 */
 public class m4_this_class extends PPL_Object {`'dnl
 m4_ifelse(m4_this_class, Polyhedron,
@@ -76,7 +87,9 @@ package parma_polyhedra_library;
 
 /*! \brief
   Java class interfacing C++ Parma_Polyhedra_Library::C_Polyhedron
-  \ingroup PPL_java_interface
+  \ingroup PPL_Java_interface
+  See \ref Java_Generated_Domain_Operations for common argument and result
+  conventions and ownership contracts.
 */
 public class C_Polyhedron extends Polyhedron {
 ___END_OF_FILE___
@@ -89,12 +102,15 @@ package parma_polyhedra_library;
 
 /*! \brief
   Java class interfacing C++ Parma_Polyhedra_Library::NNC_Polyhedron
-  \ingroup PPL_java_interface
+  \ingroup PPL_Java_interface
+  See \ref Java_Generated_Domain_Operations for common argument and result
+  conventions and ownership contracts.
 */
 public class NNC_Polyhedron extends Polyhedron {
 ',
 m4_this_class_kind, Pointset_Powerset,
 `
+  { enable_view_container(); }
 ___END_OF_FILE___
 ___BEGIN_OF_FILE___ m4_this_class`'_Iterator.java << ___END_OF_FILE___
 /* PPL Java interface: m4_this_class`'_Iterator definition.
@@ -105,13 +121,14 @@ package parma_polyhedra_library;
 
 /*! \brief
   Java class interfacing C++ m4_this_cplusplus_class`':: iterator
-  \ingroup PPL_java_interface
+  \ingroup PPL_Java_interface
+  See \ref Java_Generated_Domain_Operations for common argument and result
+  conventions and ownership contracts.
 */
 public class m4_this_class`'_Iterator extends PPL_Object {
 
   private m4_this_class`'_Iterator() {};
 
-  private native void build_ppl_object(m4_this_class obj);
 ')`'dnl
 m4_undefine(`m4_this_class')`'dnl
 m4_undefine(`m4_this_cplusplus_class')`'dnl

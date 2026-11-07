@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-000701
 TITLE: Interval types, initial storage and independent value copies
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -71,11 +71,13 @@ Explicit ownership and initial-state rules permit temporary storage without maki
 <<<
 VERIFICATION_CRITERIA: >>>
 Check preset type/policy traits, initialization before native reads, independent copies and assignments, self-assignment, source destruction, open endpoints, empty/universe values and large GMP endpoint allocation.
+Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
 ``src/Rational_Interval.hh``; ``src/Integer_Interval.hh``;
 ``tests/intervalvaluesspec1.cc``.
+``tests/interfacedboxpolicies1.cc``: Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -94,7 +96,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000702
 TITLE: Interval endpoint and metadata references
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -163,7 +165,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000703
 TITLE: Interval shape and endpoint classification
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -248,7 +250,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000704
 TITLE: Exact interval set comparisons
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -320,7 +322,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000705
 TITLE: Interval closure and endpoint exclusion
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -393,7 +395,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000706
 TITLE: Interval swap and owned boundary memory
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -467,7 +469,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000707
 TITLE: Interval endpoint constraint views
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -534,7 +536,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000708
 TITLE: Interpreting logical interval emptiness flags
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

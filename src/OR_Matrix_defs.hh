@@ -586,8 +586,8 @@ private:
   //! Contains the capacity of \p vec.
   dimension_type vec_capacity;
 
-  //! Private and not implemented: default construction is not allowed.
-  OR_Matrix();
+  //! Default construction is not allowed.
+  OR_Matrix() = delete;
 
   /*! \brief
     Returns the index into <CODE>vec</CODE> of the first element

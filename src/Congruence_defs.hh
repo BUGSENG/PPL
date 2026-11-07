@@ -641,7 +641,8 @@ private:
   /*! \brief
     Compares cross-products of one coefficient and the opposite modulus.
 
-    Require v in both dimensions and representable products. The predicate
+    Require v in both dimensions; compare the products exactly without
+    requiring them to fit Coefficient. The predicate
     alone is not complete congruence equivalence; in particular both zero
     moduli make the cross-products zero independently of the coefficients.
   */

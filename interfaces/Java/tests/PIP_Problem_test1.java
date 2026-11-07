@@ -305,176 +305,110 @@ public class PIP_Problem_test1 {
         return true;
    }
 
-   // This code is based on solution_tree_matches_piecewise_lexicographic_oracle in pipproblem1.cc.
+    private static Linear_Expression constant(int value) {
+        return new Linear_Expression_Coefficient(new Coefficient(value));
+    }
+
+    private static boolean same_expression(Linear_Expression actual,
+                                            Linear_Expression expected) {
+        return actual.subtract(expected).is_zero();
+    }
+
+    private static boolean single_lower_bound(Constraint_System constraints,
+                                               Linear_Expression lhs,
+                                               Linear_Expression rhs) {
+        if (constraints.size() != 1) return false;
+        Constraint actual = constraints.get(0);
+        return actual.kind() == Relation_Symbol.GREATER_OR_EQUAL
+            && same_expression(actual.left_hand_side().subtract(
+                                   actual.right_hand_side()),
+                               lhs.subtract(rhs));
+    }
+
+    // The narrow fixture preserves the two decisions and floor parameter of
+    // solution_tree_matches_piecewise_lexicographic_oracle, with representable
+    // intermediates for both checked and unchecked 8-bit coefficients.
     public static boolean test_piecewise_solution_tree_exposes_decisions_and_artificial_parameters() {
+        boolean narrow = Coefficient.bits() == 8;
         Variable I = new Variable(0);
         Variable J = new Variable(1);
         Variable N = new Variable(2);
         Variable M = new Variable(3);
+        Linear_Expression i = new Linear_Expression_Variable(I);
+        Linear_Expression j = new Linear_Expression_Variable(J);
+        Linear_Expression n = new Linear_Expression_Variable(N);
+        Linear_Expression m = new Linear_Expression_Variable(M);
+        Linear_Expression artificial =
+            new Linear_Expression_Variable(new Variable(4));
+        int bound = narrow ? 6 : 8;
+        int j_coefficient = narrow ? 1 : 3;
         Variables_Set params = new Variables_Set();
         params.add(N);
         params.add(M);
-        Linear_Expression_Variable le_i = new Linear_Expression_Variable(I);
-        Linear_Expression_Variable le_j = new Linear_Expression_Variable(J);
-        Linear_Expression_Variable le_n = new Linear_Expression_Variable(N);
-        Linear_Expression_Variable le_m = new Linear_Expression_Variable(M);
-        Coefficient coeff_0 = new Coefficient(0);
-        Coefficient coeff_1 = new Coefficient(1);
-        Coefficient coeff_2 = new Coefficient(2);
-        Coefficient coeff_3 = new Coefficient(3);
-        Coefficient coeff_4 = new Coefficient(4);
-        Coefficient coeff_7 = new Coefficient(7);
-        Coefficient coeff_8 = new Coefficient(8);
-        Coefficient coeff_10 = new Coefficient(10);
-        Linear_Expression le_0 = new Linear_Expression_Coefficient(coeff_0);
-        Linear_Expression le_1 = new Linear_Expression_Coefficient(coeff_1);
-        Linear_Expression le_2 = new Linear_Expression_Coefficient(coeff_2);
-        Linear_Expression le_3 = new Linear_Expression_Coefficient(coeff_3);
-        Linear_Expression le_4 = new Linear_Expression_Coefficient(coeff_4);
-        Linear_Expression le_7 = new Linear_Expression_Coefficient(coeff_7);
-        Linear_Expression le_8 = new Linear_Expression_Coefficient(coeff_8);
-        Linear_Expression le_10 = new Linear_Expression_Coefficient(coeff_10);
-        Linear_Expression le_2i = le_i.times(coeff_2);
-        Linear_Expression le_3j = le_j.times(coeff_3);
-        Linear_Expression le_2i_plus_3j = le_2i.sum(le_3j);
-        Linear_Expression le_4i = le_i.times(coeff_4);
-        Linear_Expression le_4i_diff_j = le_4i.subtract(le_j);
-        Linear_Expression le_m_diff_j = le_m.subtract(le_j);
-        Linear_Expression le_n_diff_i = le_n.subtract(le_i);
-
-        // Constraint declarations.
-        Constraint c_1
-          = new Constraint(le_2i_plus_3j, Relation_Symbol.GREATER_OR_EQUAL,
-                           le_8);
-        Constraint c_2
-          = new Constraint(le_4i_diff_j, Relation_Symbol.GREATER_OR_EQUAL,
-                           le_4);
-        Constraint c_3
-          = new Constraint(le_m_diff_j, Relation_Symbol.GREATER_OR_EQUAL,
-                           le_0);
-        Constraint c_4
-          = new Constraint(le_n_diff_i, Relation_Symbol.GREATER_OR_EQUAL,
-                           le_0);
-        Constraint_System cs = new Constraint_System();
-        cs.add(c_1);
-        cs.add(c_2);
-        cs.add(c_3);
-        cs.add(c_4);
-
-        PIP_Problem pip = new PIP_Problem(4, cs, params);
-
-        // Known to overflow if PPL uses 8-bits checked integers.
+        Constraint_System constraints = new Constraint_System();
+        constraints.add(new Constraint(
+            i.times(new Coefficient(2)).sum(j.times(new Coefficient(j_coefficient))),
+            Relation_Symbol.GREATER_OR_EQUAL, constant(bound)));
+        constraints.add(new Constraint(
+            i.times(new Coefficient(narrow ? 1 : 4)).subtract(j),
+            Relation_Symbol.GREATER_OR_EQUAL, constant(narrow ? 0 : 4)));
+        constraints.add(new Constraint(n, Relation_Symbol.GREATER_OR_EQUAL, i));
+        constraints.add(new Constraint(m, Relation_Symbol.GREATER_OR_EQUAL, j));
+        PIP_Problem pip = new PIP_Problem(4, constraints, params);
         try {
-            pip.solve();
+            if (pip.solve() != PIP_Problem_Status.OPTIMIZED_PIP_PROBLEM)
+                return false;
+            PIP_Tree_Node solution = pip.solution();
+            if (solution == null || !solution.OK()) return false;
+            PIP_Decision_Node root = solution.as_decision();
+            if (root == null || !root.OK()
+                || root.number_of_artificials() != 0
+                || !root.artificials().isEmpty()
+                || !single_lower_bound(root.constraints(), n, constant(2))
+                || root.child_node(false) != null)
+                return false;
+            PIP_Tree_Node true_branch = root.child_node(true);
+            if (true_branch == null) return false;
+            PIP_Decision_Node child = true_branch.as_decision();
+            if (child == null || !child.OK()
+                || child.number_of_artificials() != 0
+                || !child.artificials().isEmpty()
+                || !single_lower_bound(child.constraints(), m, constant(2))
+                || child.child_node(true) == null
+                || child.child_node(false) == null)
+                return false;
+            PIP_Solution_Node upper = child.child_node(true).as_solution();
+            if (upper == null || !upper.OK()
+                || upper.number_of_artificials() != 0
+                || !upper.artificials().isEmpty()
+                || !upper.constraints().isEmpty()
+                || !same_expression(upper.parametric_values(I), constant(2))
+                || !same_expression(upper.parametric_values(J), constant(2)))
+                return false;
+            PIP_Solution_Node lower = child.child_node(false).as_solution();
+            if (lower == null || !lower.OK()
+                || lower.number_of_artificials() != 1
+                || lower.artificials().size() != 1)
+                return false;
+            Artificial_Parameter parameter = lower.artificials().get(0);
+            if (!same_expression(parameter.linear_expression(), m)
+                || !parameter.denominator().getBigInteger().equals(
+                    java.math.BigInteger.valueOf(2))
+                || !single_lower_bound(lower.constraints(),
+                    n.times(new Coefficient(2)).sum(
+                        m.times(new Coefficient(j_coefficient))), constant(bound)))
+                return false;
+            Linear_Expression expected_i = narrow
+                ? constant(3).subtract(artificial)
+                : constant(4).subtract(m).subtract(artificial);
+            Linear_Expression expected_j = narrow
+                ? artificial.times(new Coefficient(2)) : m;
+            return same_expression(lower.parametric_values(I), expected_i)
+                && same_expression(lower.parametric_values(J), expected_j)
+                && pip.OK();
+        } finally {
+            pip.free();
         }
-        catch (Overflow_Error_Exception ex) {
-            if (Coefficient.bits() != 8)
-                throw ex;
-            PPL_Test.println_if_noisy("Expected overflow exception caught:");
-            PPL_Test.println_if_noisy(ex.getMessage());
-            return true;
-        }
-
-        PIP_Problem_Status pip_status = pip.solve();
-        boolean ok = (pip_status == PIP_Problem_Status.OPTIMIZED_PIP_PROBLEM);
-        if (!ok)
-          return false;
-        PIP_Tree_Node solution = pip.solution();
-        ok = solution.OK();
-        if (!ok)
-          return false;
-
-        PPL_Test.println_if_noisy();
-        PPL_Test.println_if_noisy("Testing toString():");
-        PPL_Test.println_if_noisy(solution.toString());
-        PPL_Test.println_if_noisy();
-
-        PIP_Decision_Node root = solution.as_decision();
-        if (root == null || !root.OK())
-          return false;
-        if (root.number_of_artificials() != 0)
-          return false;
-        Constraint_System cs1 = root.constraints();
-        if (cs1.size() != 1)
-          return false;
-        Constraint c = cs.get(0);
-        Linear_Expression le_left = c.left_hand_side();
-        Linear_Expression le_right = c.right_hand_side();
-        Relation_Symbol relsym = c.kind();
-        if (relsym != Relation_Symbol.GREATER_OR_EQUAL
-            || (le_left.is_zero()) || (le_right.is_zero()))
-          return false;
-        PIP_Tree_Node root_true_branch = root.child_node(true);
-        if (root_true_branch == null)
-          return false;
-
-        PPL_Test.println_if_noisy("PIP Tree root node Constraint: ");
-        PPL_Test.println_if_noisy(IO.wrap_string(c.toString(), 4, 64, 60));
-        PPL_Test.println_if_noisy();
-
-        PIP_Decision_Node t_child = root_true_branch.as_decision();
-        if (t_child == null || !t_child.OK())
-          return false;
-
-        // Check t_child node context.
-        if (t_child.number_of_artificials() != 0)
-          return false;
-        Constraint_System cs2 = t_child.constraints();
-        if (cs2.size() != 1)
-          return false;
-        Constraint c2 = cs2.get(0);
-        Linear_Expression le_left2 = c2.left_hand_side();
-        Linear_Expression le_right2 = c2.right_hand_side();
-        Relation_Symbol relsym2 = c2.kind();
-        if (relsym2 != Relation_Symbol.GREATER_OR_EQUAL
-          || (le_left2.is_zero()) || (le_right2.is_zero()))
-          return false;
-
-        if (t_child.child_node(true) == null)
-          return false;
-        PIP_Solution_Node t_t_child = t_child.child_node(true).as_solution();
-        if (t_t_child == null || !t_t_child.OK())
-          return false;
-
-        // Check t_t_child node.
-        if (t_t_child.number_of_artificials() != 0)
-          return false;
-        Constraint_System cs3 = t_t_child.constraints();
-        if (cs3.size() != 0)
-          return false;
-        Linear_Expression v_i = t_t_child.parametric_values(I);
-        Linear_Expression v_j = t_t_child.parametric_values(J);
-
-        PIP_Solution_Node t_f_child = t_child.child_node(false).as_solution();
-        if (t_f_child == null || !t_f_child.OK())
-          return false;
-
-        // Check t_f_child node.
-        // Check artificial parameter.
-        if (t_f_child.number_of_artificials() != 1)
-          return false;
-        Artificial_Parameter ap = t_f_child.artificials().get(0);
-        Linear_Expression ap_le = ap.linear_expression();
-        Coefficient ap_den = ap.denominator();
-
-        PPL_Test.println_if_noisy("Artificial_Parameter linear_expression: ");
-        PPL_Test.println_if_noisy(IO.wrap_string(ap_le.toString(), 4, 64, 60));
-        PPL_Test.println_if_noisy();
-        PPL_Test.println_if_noisy("Artificial_Parameter denominator: ");
-        PPL_Test.println_if_noisy(IO.wrap_string(ap_den.toString(), 4, 64, 60));
-        PPL_Test.println_if_noisy();
-         // Check context.
-        Constraint_System cs4 = t_f_child.constraints();
-        if (cs4.size() != 1)
-          return false;
-        Constraint c4 = cs4.get(0);
-        if (c4.kind() != Relation_Symbol.GREATER_OR_EQUAL)
-          return false;
-        // Check parametric values.
-        Linear_Expression v_i4 = t_f_child.parametric_values(I);
-        Linear_Expression v_j4 = t_f_child.parametric_values(J);
-
-      return true;
     }
 
     public static boolean test_large_parametric_value_identifier_is_rejected_without_truncation() {

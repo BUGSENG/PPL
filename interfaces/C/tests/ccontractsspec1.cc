@@ -691,6 +691,12 @@ check_complexity_conversion(Target expected, Source source, Create create,
     CHECK(equal(result, expected) > 0);
     OK(destroy(result));
   }
+  for (int complexity : {-1, 3, 99}) {
+    Target result = expected;
+    CHECK(create(&result, source, complexity) == PPL_ERROR_INVALID_ARGUMENT);
+    CHECK(result == expected);
+    CHECK(equal(result, expected) > 0);
+  }
 }
 
 #define CONVERT(T, target, source, create)                                   \
@@ -1890,6 +1896,52 @@ constrain(ppl_Polyhedron_t ph, const Linear_Expression& e,
   OK(ppl_Polyhedron_add_constraint(ph, c.value));
 }
 
+/*! @verifies PPL-SPEC-001557 */
+void
+complexity_refinements() {
+  const Variable A(0);
+  HANDLE(Polyhedron, input);
+  HANDLE(Polyhedron, result);
+  OK(ppl_new_C_Polyhedron_from_space_dimension(&input.value, 1, 0));
+  constrain(input.value, 2*A - 1, PPL_CONSTRAINT_TYPE_GREATER_OR_EQUAL);
+  constrain(input.value, 3 - 2*A, PPL_CONSTRAINT_TYPE_GREATER_OR_EQUAL);
+  OK(ppl_new_C_Polyhedron_from_C_Polyhedron(&result.value, input.value));
+  C_Polyhedron before(1);
+  before.add_constraint(2*A >= 1);
+  before.add_constraint(2*A <= 3);
+  ppl_dimension_type coordinate = 0;
+  for (int complexity : {-1, 3, 99}) {
+    CHECK(ppl_Polyhedron_drop_some_non_integer_points(result.value, complexity)
+          == PPL_ERROR_INVALID_ARGUMENT);
+    CHECK(*to_const(result.value) == before);
+    CHECK(ppl_Polyhedron_drop_some_non_integer_points_2(
+              result.value, &coordinate, 1, complexity)
+          == PPL_ERROR_INVALID_ARGUMENT);
+    CHECK(*to_const(result.value) == before);
+  }
+  const unsigned codes[] = {PPL_COMPLEXITY_CLASS_POLYNOMIAL,
+                            PPL_COMPLEXITY_CLASS_SIMPLEX,
+                            PPL_COMPLEXITY_CLASS_ANY};
+  const Complexity_Class policies[] = {POLYNOMIAL_COMPLEXITY,
+                                      SIMPLEX_COMPLEXITY, ANY_COMPLEXITY};
+  Variables_Set selected;
+  selected.insert(A);
+  for (unsigned i = 0; i != 3; ++i) {
+    C_Polyhedron expected(before);
+    expected.drop_some_non_integer_points(policies[i]);
+    OK(ppl_assign_C_Polyhedron_from_C_Polyhedron(result.value, input.value));
+    OK(ppl_Polyhedron_drop_some_non_integer_points(
+         result.value, static_cast<int>(codes[i])));
+    CHECK(*to_const(result.value) == expected);
+    expected = before;
+    expected.drop_some_non_integer_points(selected, policies[i]);
+    OK(ppl_assign_C_Polyhedron_from_C_Polyhedron(result.value, input.value));
+    OK(ppl_Polyhedron_drop_some_non_integer_points_2(
+         result.value, &coordinate, 1, static_cast<int>(codes[i])));
+    CHECK(*to_const(result.value) == expected);
+  }
+}
+
 /*! @verifies PPL-SPEC-001557
     @verifies PPL-SPEC-001560
     @verifies PPL-SPEC-001563
@@ -1949,6 +2001,25 @@ generated_operations() {
 #endif
 
 /*! @verifies PPL-SPEC-001515 */
+
+/*! @verifies PPL-SPEC-001541
+    @verifies PPL-SPEC-001540 */
+void mip_integral_strict_admission() {
+  const Variable x(0);
+  HANDLE(MIP_Problem, problem);
+  OK(ppl_new_MIP_Problem_from_space_dimension(&problem.value, 1));
+  ppl_dimension_type selected[] = {0};
+  OK(ppl_MIP_Problem_add_to_integer_space_dimensions(problem.value, selected, 1));
+  auto e = expression(3*x-2);
+  HANDLE(Constraint, row);
+  OK(ppl_new_Constraint(&row.value, e.value, PPL_CONSTRAINT_TYPE_GREATER_THAN));
+  OK(ppl_MIP_Problem_add_constraint(problem.value, row.value));
+  CHECK(ppl_MIP_Problem_is_satisfiable(problem.value) == 1);
+  ppl_const_Constraint_t stored;
+  OK(ppl_MIP_Problem_constraint_at_index(problem.value, 0, &stored));
+  CHECK(ppl_Constraint_type(stored) == PPL_CONSTRAINT_TYPE_GREATER_OR_EQUAL);
+}
+
 void
 library_sessions() {
   // Keep a native client alive while the C interface owns its own session.
@@ -1978,10 +2049,12 @@ library_sessions() {
   descriptors();
   systems();
   mixed_integer();
+  mip_integral_strict_admission();
   parametric_integer();
   selected_domains();
   conversion_matrix();
 #ifdef PPL_TEST_Polyhedron
+  complexity_refinements();
   generated_operations();
 #endif
   OK(ppl_finalize());

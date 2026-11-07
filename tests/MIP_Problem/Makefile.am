@@ -36,6 +36,7 @@ endif !VALGRIND_TESTS_ENABLED
 TESTS_ENVIRONMENT = $(CHECKER)
 
 include $(top_srcdir)/tests/test_driver.am
+include $(top_srcdir)/tests/test_capabilities.am
 
 AM_CPPFLAGS = \
 -I$(top_srcdir)/src \
@@ -97,13 +98,13 @@ MOSTLYCLEANFILES = \
 ascii_dump_load1.dat
 
 $(top_builddir)/utils/libppl_utils.a:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a
 
 $(top_builddir)/tests/libppl_tests.a:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
 
 $(top_builddir)/src/libppl.la:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
 
 TESTS += persistenceadmission1
 persistenceadmission1_SOURCES = persistenceadmission1.cc
@@ -120,3 +121,55 @@ EXTRA_DIST = branching_test.hh
 
 TESTS += pricing1
 pricing1_SOURCES = pricing1.cc pricing1_impl.cc
+
+TESTS += iteratoradmission1
+iteratoradmission1_SOURCES = iteratoradmission1.cc
+
+EXTRA_DIST += coefficient_test.hh
+
+TESTS += coveragegaps1
+coveragegaps1_SOURCES = coveragegaps1.cc
+
+TESTS += integralstrict1
+integralstrict1_SOURCES = integralstrict1.cc
+
+TESTS += strictfeasibility1
+strictfeasibility1_SOURCES = strictfeasibility1.cc
+
+TESTS += constraintrecovery1
+constraintrecovery1_SOURCES = constraintrecovery1.cc recovery_impl.cc
+EXTRA_DIST += recovery_test.hh
+
+TESTS += integerrecovery1
+integerrecovery1_SOURCES = integerrecovery1.cc recovery_impl.cc
+
+TESTS += borrowediterator1
+borrowediterator1_SOURCES = borrowediterator1.cc
+
+TESTS += exactpricingkeys1
+exactpricingkeys1_SOURCES = exactpricingkeys1.cc
+
+TESTS += pricingoverflow1
+pricingoverflow1_SOURCES = pricingoverflow1.cc pricingoverflow1_impl.cc
+
+TESTS += pricingoverflowpublic1 pricingoverflowfallback1
+pricingoverflowpublic1_SOURCES = pricingoverflowpublic1.cc
+pricingoverflowfallback1_SOURCES = pricingoverflowpublic1.cc pricingoverflow1_impl.cc
+
+EXTRA_DIST += strict_mip_test.hh
+TESTS += strictwitness1
+strictwitness1_SOURCES = strictwitness1.cc
+if ENABLE_STATIC
+TESTS += strictwitnessfailure1
+strictwitnessfailure1_SOURCES = strictwitnessfailure1.cc
+strictwitnessfailure1_LDFLAGS = -static
+endif
+
+TESTS += strictoptimization1 strictoptimizationpolicy1
+strictoptimization1_SOURCES = strictoptimization1.cc
+strictoptimizationpolicy1_SOURCES = strictoptimizationpolicy1.cc
+if ENABLE_STATIC
+TESTS += strictoptimizationfailure1
+strictoptimizationfailure1_SOURCES = strictoptimizationfailure1.cc
+strictoptimizationfailure1_LDFLAGS = -static
+endif

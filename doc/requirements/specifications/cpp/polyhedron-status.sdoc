@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001602
 TITLE: Polyhedron internal status value ownership and prerequisites
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: POLYHEDRA
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -79,7 +79,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001603
 TITLE: Polyhedron internal status flag queries and transitions
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: POLYHEDRA
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -180,7 +180,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001604
 TITLE: Polyhedron internal status consistency predicate
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: POLYHEDRA
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -251,7 +251,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001605
 TITLE: Polyhedron internal status signed-keyword export
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: POLYHEDRA
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -324,7 +324,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001606
 TITLE: Polyhedron internal status signed-keyword loading and rejection
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: POLYHEDRA
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

@@ -304,13 +304,13 @@ ascii_dump_load5.dat \
 ascii_dump_load6.dat
 
 $(top_builddir)/utils/libppl_utils.a:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a
 
 $(top_builddir)/tests/libppl_tests.a:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
 
 $(top_builddir)/src/libppl.la:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
 
 TESTS += loadstatus1
 loadstatus1_SOURCES = loadstatus1.cc
@@ -333,3 +333,6 @@ generatoridentitycodec1_SOURCES = generatoridentitycodec1.cc
 # Grids constructed from consumed external generator systems.
 TESTS += gridrecycledgenerators1
 gridrecycledgenerators1_SOURCES = gridrecycledgenerators1.cc
+
+TESTS += affineadmission1
+affineadmission1_SOURCES = affineadmission1.cc

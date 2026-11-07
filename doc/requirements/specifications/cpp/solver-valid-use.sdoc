@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001466
 TITLE: Optimization and ranking valid use
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: LIBRARY_WIDE
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -49,7 +49,7 @@ VERIFICATION_CRITERIA: >>>
 Check independently interpreted models, all result classes, unavailable results, ownership during failures and state invalidation after changes.
 <<<
 SOURCE: >>>
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/Polyhedron/termination1.cc``.
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``src/PIP_Tree.cc``; ``src/PIP_Tree_defs.hh``; ``src/PIP_Tree_inlines.hh``; ``src/PIP_Tree_types.hh``; ``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/contextrefinement1.cc``; ``tests/Polyhedron/termination1.cc``; ``tests/MIP_Problem/mipproblem2.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

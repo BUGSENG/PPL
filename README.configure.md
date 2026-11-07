@@ -43,6 +43,10 @@ $ make install
 After successful completion of these steps the PPL is completely
 installed on the system and can be used as expected.
 
+Use `make V=0` for concise build output and `make V=1` for full command
+lines. Configure with `--enable-silent-rules` to make concise output the
+default. Diagnostics and test results remain visible in both modes.
+
 On the other hand, the PPL `configure` shell script provides many
 options to customize the build and installation process.  The
 `INSTALL` file gives a detailed description of the non PPL-specific
@@ -217,44 +221,121 @@ GMP with it, select that toolchain and GMP installation together:
   --with-gmp=/path/to/gmp
 ```
 
-PowerPC64 ELFv2 Exception Runtime
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+### Opt-in Portability Compiler Evidence
+
+`--enable-portability-compile-evidence` adds `-save-temps=obj` only to the
+BD_Shape `frequency1` test translation unit, after configure verifies that
+the selected C++ compiler actually emits a nonempty preprocessed file.
+The option is disabled by default and does not change library compilation.
+
+When a BD_Shape profile fails, its driver retains any such preprocessed
+input and assembly under a unique `compile-evidence-PROFILE-PID` directory.
+The files use `.log` suffixes for ordinary evidence harvesting. Successful
+profiles clean their temporary intermediates. Failed profiles still return
+failure; no retry, SKIP or private success substitutes for the original result.
+
+These artifacts describe an instrumented compilation. They can help
+localize compiler/header/preprocessor faults but do not establish that a
+previous failure was a compiler bug. Enabling diagnostics requires a new,
+separately approved run; it never changes an already-running campaign.
+
+### Deterministic Timeout Queue Ownership
+
+The built-in `Threshold_Watcher<Weightwatch_Traits>` queue is owned by one
+out-of-line core-library function. Client and binding modules use the same
+queue; thread-safe builds keep a separate owner in each thread. This avoids
+depending on dynamic-loader coalescing of function-local template statics,
+which is not guaranteed across AIX XCOFF modules. Custom traits retain their
+existing storage policy. Rebuild clients and bindings against matching
+headers: binaries compiled with the earlier inline owner do not acquire this
+guarantee merely by replacing the shared library.
+
+### Shared C++ Allocation Interception
+
+Some test fixtures replace executable `operator new` and `operator delete`
+to induce allocation failure or observe owned storage. A shared library can
+bind those functions to its C++ runtime instead of the executable. AIX XCOFF
+loader tables exposed this mismatch in an otherwise valid shared PPL build.
+
+Configure builds a small shared library and executable with the selected
+C++ compiler, flags and Libtool mode. It verifies the executable positive
+control, both shared allocation/deallocation interception, and consumption
+of a real induced `std::bad_alloc`. No PPL or external library is changed.
+Static-only builds report `not-needed`; cross compilation reports `unknown`.
+Build/loader failures remain `unknown`, with their diagnostics in config.log.
+The cache variable is `ppl_cv_cxx_new_interposition` (`yes`, `no`, `unknown`,
+`not-needed`); discard a stale cache after changing compiler/link settings.
+
+When shared interception is unavailable, the following complete programs
+remain selected and built but report explicit SKIP (exit 77):
+
+* variablesset1, boxqueriesspec1, boxrefinementspec1
+* bdshapetextspec1, gridpersistencespec1
+* CO_Tree/cotreespec1, CO_Tree/cotreemutationspec1
+* MIP_Problem/integralstrict1
+* PIP_Problem/bulkconstraints1, PIP_Problem/compatibilityworkspace1
+* PIP_Problem/ownedconstraints1
+* interfaces/C/tests/cerrorsspec1
+* demos/ppl_pips/check_output_cache
+
+These are coverage gaps, including nonallocation subcases in those programs.
+No failed injection is accepted as PASS, and the original recovery, retry,
+accounting and cleanup assertions are unchanged on supported configurations.
+The guard does not prove PPL rollback correctness or rule out an independent
+library defect. Other fixtures keep their original execution and results.
+
+### PowerPC64 ELFv2 Exception Runtime
 
 Some LLVM libunwind implementations fail to restore nonvolatile vector
-registers when resuming after a C++ exception.  This can corrupt live C++
-values, including during recovery from an allocation failure.  The compiler
-version and library filename alone do not identify an affected runtime.
-See LLVM issue 231806:
+registers after a C++ exception. This can corrupt live C++ values during
+allocation-failure recovery. It was observed on FreeBSD 16.0-CURRENT,
+powerpc64le ELFv2, with base Clang 21.1.8 and /lib/libgcc_s.so.1. See:
 
 <https://github.com/llvm/llvm-project/issues/231806>
 
-Use a corrected exception runtime or a compatible GNU unwinder.  On the
-affected FreeBSD configuration, selecting the GNU unwinder installed by
-the GCC 15 port allowed the failing PPL tests to pass without changing
-their executables or the base libc++ and libcxxrt libraries.  For example,
-for an uninstalled shared build with GMP in /usr/local:
+Configure checks the selected compiler and runtime instead of identifying
+this defect from the platform name or compiler version. On PowerPC64
+ELFv2, it checks ordinary-return and throw/catch preservation of every
+nonvolatile vector register v20 through v31, using the configured flags.
+Other targets report `not-needed` for this architecture-specific check.
+The existing memory-limiting and runtime-linkage checks remain separate.
 
-```
-ppl_build=/absolute/path/to/ppl-build
-ppl_run_libs="/usr/local/lib/gcc15:$ppl_build/src/.libs:/usr/local/lib"
-env LD_LIBRARY_PATH="$ppl_run_libs" gmake -C "$ppl_build" check
-```
+If the probe fails, `make check` reports SKIP, with a reason in each log,
+for these eight affected tests without executing their programs:
 
-Verify the selected libraries using the same environment:
+* bdshapeaffineallocationsspec1
+* bdshapeevolutionfailure1
+* octagonalshapeevolutionfailure1
+* polyhedronconstraintconversionfailure1
+* affinecontractmatrix1
+* checkedscalarsspec1
+* checkedarithmeticoperatorsspec1
+* Polyhedron/saturationgroupsfailure1
 
-```
-env LD_LIBRARY_PATH="$ppl_run_libs" \
-  ldd "$ppl_build/tests/.libs/bdshapeaffineallocationsspec1"
-```
+Their build and existing static-library selection rules remain intact.
+The affine admission and checked-scalar/operator fixtures also exercise
+throw/catch and handler exceptions. Their complete programs are skipped only
+when the independent ABI witness is unavailable. The original scalar logs
+do not identify the first failing value/status assertion; this guard does
+not establish that every observed failure has the same cause.
+The saturation-groups fixture injects allocation and checkpoint exceptions.
+Its original SIGSEGV occurred while destroying constraints, but the exact
+corrupting write and phase were not recorded. Its guard is conservative;
+it does not prove the runtime caused that crash. Phase diagnostics remain
+enabled when the independent capability permits execution.
+Other tests retain their ordinary results. These SKIPs are explicit coverage gaps;
+they do not establish that exception recovery works on the platform.
+PPL does not patch, replace, or select another runtime as part of this check.
 
-The output should select libppl from the matching build and libgcc\_s.so.1
-from /usr/local/lib/gcc15.  Adjust the paths for the installed compiler,
-PPL build and GMP libraries.  This selection applies only to the command
-and its children; affected client applications also need a working
-exception runtime.  Keep the exception and allocation-failure tests enabled.
+Cross-compilation and selected compiler flags without a usable AltiVec
+witness report `unknown` and skip the same tests. An unavailable witness
+is distinct from a native register-restoration failure. The guard can skip tests when the witness is unavailable. After verifying the target's runtime separately,
+the result may be supplied as `ppl_cv_cxx_vector_unwind=yes` to configure.
+The cached results are `yes`, `no`, `unknown`, and `not-needed`; discard a
+stale configure cache when changing the compiler, flags, or runtime.
+Probe diagnostics are retained in config.log.
 
-Intel LLVM C/C++ Compilers
-~~~~~~~~~~~~~~~~~~~~~~~~~
+### Intel LLVM C/C++ Compilers
 
 Use `icx` for C and `icpx` for C++ on Linux.  Current Intel LLVM compilers
 use Clang's language and diagnostic interface; the obsolete Intel Classic
@@ -411,17 +492,15 @@ another OCaml library root. Shared builds support an ordinary OCaml runtime
 and native plugins where available. See interfaces/OCaml/README.ocaml.md for
 linking, loading and the migration from MLGMP coefficient types.
 
-The C++ interface provides access to all the numerical abstractions
-provided by the PPL.  The majority of these (we are talking about
-hundreds of different numerical abstractions) are provided by means
-of C++ templates.  The other languages interfaced to the PPL, except
-Java, do not have this facility.  Moreover, at the time of writing
-we do not know if and to which extent C++ templates can be mapped
-onto Java generics.  As a result, for all the language interfaces
-but the C++ one, the instantiation of the template-based numerical
-abstractions must be done at library-compile-time (instead of
-application-compile-time).  A small set of instantiations is enabled
-by default.  Currently this set is given by
+The C++ interface exposes the library's numerical abstractions, including
+template-based domains that C++ applications can instantiate for supported
+coefficient types and policies. The C, Java, OCaml and Prolog bindings
+export concrete domain instantiations selected when the library is built.
+Java generics do not change that selection: adding a C++ template
+instantiation to a binding requires the corresponding generated interface
+and native implementation.
+
+A small set of instantiations is enabled by default. This set is given by
 
 ```
 Polyhedron (which stands for both C_Polyhedron and NNC_Polyhedron),
@@ -445,13 +524,13 @@ BD_Shape<double>,
 Octagonal_Shape<double>.
 ```
 
-To enable a different set of instantiations, the configure option
+To enable a different set of instantiations, use the configure option
 
 ```
 --enable-instantiations=INSTANTIATIONS
 ```
 
-The list of of possibilities for the `INSTANTIATIONS` argument can be
+The list of possibilities for the `INSTANTIATIONS` argument can be
 obtained by omitting the argument, i.e., with the configure option
 
 ```
@@ -475,6 +554,74 @@ operations for Grid powersets.  For C or NNC polyhedron disjuncts, select
 `Polyhedron`.  Powerset copy constructors and operations using only the
 powerset remain available without that standalone interface.  Prolog's
 handle-based disjunct operations also remain available.
+
+Composite constructors follow the selected C++ conversion capabilities.
+A selected product interface can be constructed from another selected product.
+A selected powerset interface can be constructed from another selected powerset
+or product. The plain and complexity-qualified constructors are exported in C,
+Java, OCaml and Prolog. A product cannot be constructed directly from a powerset;
+there is no corresponding C++ constructor. Constructor availability does not
+require the simple component domains to have their own selected interfaces.
+Conversions retain the C++ constructor's approximation semantics; converting
+a powerset disjunct to a weaker domain can lose precision.
+
+These conversions do not nest a composite domain inside another domain.
+The supported binding instantiations use simple disjunct/component domains.
+Configure rejects recursive powerset/product arguments. Individual C++ members
+can work for additional combinations, but that does not establish support for
+the complete composite interface. The audit below exercised compositions built
+from `C_Polyhedron` and `Grid`:
+
+| Recursive C++ composition | Confirmed operations | Missing capability |
+| --- | --- | --- |
+| Product with a product component | Value/copy, refinement, affine image, generator relation, constraint extraction | Recursive binding selection remains unsupported. |
+| Constraints product with a powerset component | — | Powerset constraint extraction required by reduction. |
+| Powerset with a product disjunct | Value/copy, refinement, affine image, generator relation | Product integer-point query and geometric-coverage conversion. |
+| Powerset with a powerset disjunct | Value/copy, refinement, affine image, generator relation, integer-point query | Geometric-coverage conversion. |
+
+This table records exercised operations, not an exhaustive list of all working
+members. Recursive support requires the missing mathematical contracts and
+operations, matching binding capability selection and dedicated tests.
+
+The selected `Polyhedron` interface also exports Minkowski addition,
+generator-based time elapse, selected-coordinate integer-point queries,
+HH95/HPW01 extrapolation and bounded Chvatal cuts. HH95, HPW01 and Chvatal
+cut refinement require closed operands: Java declares them on `C_Polyhedron`;
+C, OCaml and Prolog use the `ppl_C_Polyhedron_` prefix and reject NNC handles before casting.
+Minkowski operands must have matching topology and ambient dimension.
+
+Generator-rate entry points use the suffix `time_elapse_assign_with_generators`.
+The C entry point preserves the dimension of its opaque generator system and
+requires a match with the receiver. Java, OCaml and Prolog generator lists
+have no separate ambient-dimension field: omitted coordinates are zero-extended
+to the receiver dimension; higher coordinates are rejected. Empty rate systems
+give the empty result, zero rates preserve the set, and a nonempty system needs
+an included supporting point. C accepts a borrowed receiver generator system.
+
+`contains_integer_point_in_dimensions` tests exactly the listed integer
+coordinates, leaving the other coordinates real. An empty selection therefore
+tests ordinary feasibility. Coordinate indices outside the ambient space are
+errors. Inputs and coordinate lists are preserved.
+
+The standalone `is_mixed_integer_satisfiable` query remains available without
+any selected domain interface. Its arguments are the ambient dimension,
+constraint system/list and integer-coordinate list/set. C, OCaml and Prolog
+prefix the name with `ppl_`; Java declares the static method on
+`Parma_Polyhedra_Library`. An explicit dimension preserves the meaning of empty
+lists and unused coordinates. Rows or integer indices outside that dimension
+are rejected. The query preserves strict boundaries and inputs and returns
+feasibility, rather than optimizing a user objective. Native arithmetic,
+resource and timeout errors follow each language interface's usual conventions.
+
+In Java, `MIP_Problem.max_space_dimension()` and
+`PIP_Problem.max_space_dimension()` return the smaller of the native limit
+and `Long.MAX_VALUE`. These are nonnegative bounds in the Java dimension
+range; they do not promise that resources permit allocating that many
+coordinates. Dimension growth for these problems rejects totals beyond that
+bound before changing the problem, including the combined PIP variable and
+parameter increments. Negative dimension arguments remain invalid.
+Dimension-count and memory-size getters return exact nonnegative Java `long`
+values; a native result outside that range raises `Overflow_Error_Exception`.
 
 In the C, Prolog and OCaml interfaces, functions that compute all affine ranking
 functions require the `Polyhedron` instantiation for their output objects.
@@ -703,6 +850,20 @@ checked against stored answers in every build; ISL-enabled builds also
 verify the stored native PipLib references with `--check`. Running these
 tests requires neither PIPS nor PipLib. The fixture provenance records the
 original signed constraints and their conversion to nonnegative unknowns.
+
+For native PIP comparisons, a separate optional development tool is supplied
+under `devtools/pip-benchmarks/`. Build it explicitly using its `build` script
+and existing compatible PPL and GMP builds; optional `--piplib-prefix` and
+`--isl-prefix` arguments enable the corresponding backends. It downloads or
+installs nothing and adds no dependency to the ordinary PPL build. This tool
+is separate from the `ppl_pips --check` verifier enabled by `--with-isl`.
+
+The adapter compares ordinary nonnegative integer lexicographic PIP problems,
+with separate construction, solving, first complete result serialization and
+destruction phases. These timing boundaries differ from the website's
+existing whole-process comparison tables. See
+[devtools/pip-benchmarks/README.md](devtools/pip-benchmarks/README.md) for the
+build command, supported inputs, control checks and measurement protocol.
 
 An optional developer comparison program, `polylib_lcdd`, uses GMP
 PolyLib for the same closed rational polyhedron conversions.  It is
@@ -1548,4 +1709,52 @@ licenses along with the PPL, write to the Free Software Foundation,
 Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ .
+site: <https://support.bugseng.com/ppl/>.
+
+See [README.thread-safe.md](README.thread-safe.md) for worker lifetimes,
+shared-object synchronization, binding restrictions and the tested example.
+
+### Restricted numerical-backend verification
+
+The optional Python 3 driver `devtools/check-numerical-profiles` makes fresh,
+coherent library, helper and test builds. It is a maintainer command, outside
+ordinary `make check`. Use a new build directory outside the source tree:
+
+```sh
+CXXFLAGS='-O2 -std=c++20' devtools/check-numerical-profiles \
+  --build-root=/path/to/new-numerical-profiles --jobs=2
+```
+
+Set `CC`, `CXX`, `CPPFLAGS`, `CFLAGS`, `CXXFLAGS`, `LDFLAGS` and `MAKE` as needed
+for the toolchain. Pass extra configure options using repeated
+`--configure-arg=--option=value` arguments, for example a nonstandard GMP
+installation or a selected coefficient type. `--profile=no-inexact` and
+`--profile=no-fpu` select one profile. The driver retains logs, configured
+capabilities and explicit test results in each build directory and requires
+PASS from every selected test; a SKIP cannot validate the profile.
+
+| Profile | FPU control | Native floating formats | Inexact observation |
+| --- | --- | --- | --- |
+| Ordinary configured build | As detected | As admitted by configure | As detected |
+| `no-inexact` | Required | At least one retained | Disabled in the private generated capability header before compiling any library or client |
+| `no-fpu` | Disabled by `--disable-fpmath` | Disabled | Backend unavailable |
+
+The `no-inexact` override models the C99 backend's unavailable status path. It
+is not an installed configuration, a product configure option, or evidence
+that the host physically lacks IEEE flags. Native x87 and SPARC status access
+is outside that simulation. The profile must execute
+`numericexactnessnostatus1`, rather than skip it. It also runs conversion,
+inexact-selection, result-protocol, small-constant and interfaced-box tests.
+
+Unavailable inexact observation can weaken a reported comparison relation
+without weakening the outward numerical bound. A relation containing equality
+does not prove that rounding occurred or that the bound is inexact. Exact
+construction and assignment prerequisites remain in force. Assertion-enabled
+wrappers can select a different status path from release wrappers; repeat with
+`--configure-arg=--disable-assertions` when checking those paths.
+
+Unavailable FPU control is a different configuration: rounded native floating
+instantiations are not admitted, and unsupported backend control/status calls
+report `std::logic_error`. The `no-fpu` profile runs the unavailable-backend,
+inexact-selection, result-protocol, small-constant and remaining ten box-alias
+tests. It must not be used to claim coverage of admitted floating arithmetic.

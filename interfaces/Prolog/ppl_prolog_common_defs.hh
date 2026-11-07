@@ -24,108 +24,26 @@ site: http://bugseng.com/products/ppl/ . */
 
 #define PPL_NO_AUTOMATIC_INITIALIZATION
 #include "ppl.hh"
+#include "interfaced_polyhedra.hh"
 #include "ppl_prolog_sysdep.hh"
 #include "interfaced_boxes.hh"
-#include <set>
+#include "ppl_prolog_domain_handles.hh"
+#include <initializer_list>
+#include <cstring>
+#include <type_traits>
+#if defined(PPL_THREAD_SAFE) && PPL_THREAD_SAFE
+#include <mutex>
+#endif
 #include <vector>
 #include <exception>
 #include <stdexcept>
 #include <iostream>
-
-#ifndef PROLOG_TRACK_ALLOCATION
-#define PROLOG_TRACK_ALLOCATION 0
-#endif
-#ifndef NOISY_PROLOG_TRACK_ALLOCATION
-#define NOISY_PROLOG_TRACK_ALLOCATION 0
-#endif
 
 namespace Parma_Polyhedra_Library {
 
 namespace Interfaces {
 
 namespace Prolog {
-
-#if PROLOG_TRACK_ALLOCATION || NOISY_PROLOG_TRACK_ALLOCATION
-
-class Allocation_Tracker {
-public:
-  //! Construct an allocation tracker with no registered objects.
-  Allocation_Tracker();
-
-  /*! \brief
-    Register an object whose deletion is under the Prolog programmer
-    responsibility.
-  */
-  template <typename T>
-  void insert(const T* p);
-
-  /*! \brief
-    Register an object whose deletion is under the PPL library
-    responsibility.
-  */
-  template <typename T>
-  void weak_insert(const T* p);
-
-  //! Check whether the object was correctly registered.
-  template <typename T>
-  void check(const T* p) const;
-
-  /*! \brief
-    Unregister an object whose deletion is under the Prolog programmer
-    responsibility.
-  */
-  template <typename T>
-  void remove(const T* p);
-
-  /*! \brief
-    Destroy the allocation tracker: an error message will be output
-    if there still are registered objects whose deletion was under
-    the Prolog programmer responsibility.
-  */
-  ~Allocation_Tracker();
-
-private:
-  //! The type for recording a set of pointers to PPL library objects.
-  typedef std::set<const void*, std::less<const void*> > Set;
-
-  /*! \brief
-    A set of pointers to objects whose deallocation is under the
-    rensponsibility of the Prolog programmer: they should be deallocated
-    before the termination of the program.
-  */
-  Set s;
-
-  /*! \brief
-    A set of pointers to objects whose deallocation is under the
-    rensponsibility of the PPL library: they should not be deallocated
-    by the Prolog programmer.
-  */
-  Set weak_s;
-};
-
-extern Allocation_Tracker allocation_tracker;
-
-#define PPL_REGISTER(x)                       \
-  Parma_Polyhedra_Library::Interfaces::Prolog \
-  ::allocation_tracker.insert(x)
-#define PPL_WEAK_REGISTER(x)                    \
-  Parma_Polyhedra_Library::Interfaces::Prolog   \
-  ::allocation_tracker.weak_insert(x)
-#define PPL_UNREGISTER(x)                       \
-  Parma_Polyhedra_Library::Interfaces::Prolog   \
-  ::allocation_tracker.remove(x)
-#define PPL_CHECK(x)                            \
-  Parma_Polyhedra_Library::Interfaces::Prolog   \
-  ::allocation_tracker.check(x)
-
-#else // !PROLOG_TRACK_ALLOCATION && !NOISY_PROLOG_TRACK_ALLOCATION
-
-#define PPL_REGISTER(x)
-#define PPL_WEAK_REGISTER(x)
-#define PPL_UNREGISTER(x)
-#define PPL_CHECK(x)
-
-#endif // !PROLOG_TRACK_ALLOCATION && !NOISY_PROLOG_TRACK_ALLOCATION
 
 class internal_exception {
 private:
@@ -681,15 +599,119 @@ term_to_bounded_integer_type_representation(Prolog_term_ref t,
 Prolog_atom
 term_to_bounded_integer_type_overflow(Prolog_term_ref t, const char* where);
 
+// The interface lock protects decoding through native use, including release.
+class Prolog_Interface_Lock {
+public:
+  explicit Prolog_Interface_Lock(bool require_initialized = true);
+private:
+#if defined(PPL_THREAD_SAFE) && PPL_THREAD_SAFE
+  std::unique_lock<std::mutex> lock_;
+#endif
+};
+extern Domain_Handle_Registry domain_registry;
+using Domain_Reference = Domain_Handle_Registry::Reference;
+Domain_Reference prolog_domain_reference(Prolog_term_ref, const char*);
+Domain_Handle_Registry::Id prolog_iterator_id(Prolog_term_ref, const char*);
+Prolog_term_ref prolog_domain_term(Domain_Reference);
+Prolog_term_ref prolog_iterator_term(Domain_Handle_Registry::Id);
+void prepare_prolog_domains(unsigned writable, bool stable,
+                            std::initializer_list<Prolog_term_ref>, const char*);
+void erase_prolog_domain(Prolog_term_ref, const char*);
+void require_prolog_iterator_owner(Prolog_term_ref, Prolog_term_ref, const char*);
+
 template <typename T>
-T*
-term_to_handle(Prolog_term_ref t, const char* where) {
-  if (Prolog_is_address(t)) {
-    void* p;
-    if (Prolog_get_address(t, &p))
-      return static_cast<T*>(p);
+using Prolog_Domain_Type = std::conditional_t<
+  std::is_base_of_v<Polyhedron, std::remove_const_t<T>>, Polyhedron,
+  std::remove_const_t<T>>;
+template <typename T> inline constexpr bool prolog_is_powerset = false;
+template <typename T>
+inline constexpr bool prolog_is_powerset<Pointset_Powerset<T>> = true;
+
+template <typename T> T* term_to_domain(Prolog_term_ref term, const char* where) {
+  using D = Prolog_Domain_Type<T>;
+  D* p = domain_registry.get<D>(prolog_domain_reference(term, where));
+  if constexpr (std::is_same_v<std::remove_const_t<T>, C_Polyhedron>) {
+    if (!Interfaces::is_necessarily_closed_for_interfaces(*p))
+      throw std::invalid_argument("Expected a closed polyhedron handle.");
   }
-  throw ppl_handle_mismatch(t, where);
+  else if constexpr (std::is_same_v<std::remove_const_t<T>, NNC_Polyhedron>) {
+    if (Interfaces::is_necessarily_closed_for_interfaces(*p))
+      throw std::invalid_argument("Expected an NNC polyhedron handle.");
+  }
+  return static_cast<T*>(p);
+}
+
+// Roll back new objects if any output unification fails or raises.
+template <typename T> class Prolog_Domain_Result {
+  static_assert(!std::is_same_v<T, Polyhedron>,
+                "Retain the concrete polyhedron ownership type.");
+  using D = Prolog_Domain_Type<T>;
+  Domain_Handle_Registry::Id id_;
+  bool keep_ = false;
+public:
+  explicit Prolog_Domain_Result(std::unique_ptr<T> pointer)
+    : id_(domain_registry.insert_as<D>(std::move(pointer),
+                                        prolog_is_powerset<D>)) { }
+  Prolog_Domain_Result(const Prolog_Domain_Result&) = delete;
+  Prolog_Domain_Result& operator=(const Prolog_Domain_Result&) = delete;
+  ~Prolog_Domain_Result() { if (!keep_) domain_registry.discard(id_); }
+  Prolog_term_ref term() const { return prolog_domain_term({id_}); }
+  void commit() { keep_ = true; }
+};
+template <typename T>
+bool unify_new_prolog_domain(Prolog_term_ref term, std::unique_ptr<T> pointer) {
+  Prolog_Domain_Result<T> result(std::move(pointer));
+  if (!Prolog_unify(term, result.term())) return false;
+  result.commit();
+  return true;
+}
+template <typename T> bool unify_new_prolog_domain(Prolog_term_ref term, T* p) {
+  return unify_new_prolog_domain(term, std::unique_ptr<T>(p));
+}
+// Keep concrete output types through allocation, registration and rollback.
+template <typename First, typename Second>
+bool unify_new_prolog_domain_pair(Prolog_term_ref out_first,
+                                  Prolog_term_ref out_second,
+                                  std::pair<First, Second>& values) {
+  auto x = std::make_unique<First>(0, EMPTY);
+  auto y = std::make_unique<Second>(0, EMPTY);
+  // Use the native swaps also for C/NNC derived polyhedra.
+  Parma_Polyhedra_Library::swap(*x, values.first);
+  Parma_Polyhedra_Library::swap(*y, values.second);
+  Prolog_Domain_Result<First> first(std::move(x));
+  Prolog_Domain_Result<Second> second(std::move(y));
+  if (!Prolog_unify(out_first, first.term())
+      || !Prolog_unify(out_second, second.term())) return false;
+  first.commit(); second.commit();
+  return true;
+}
+template <typename T> T* term_to_iterator(Prolog_term_ref term, const char* where) {
+  return domain_registry.get_iterator<T>(prolog_iterator_id(term, where));
+}
+template <typename Set>
+Set* prolog_iterator_owner(Prolog_term_ref term, const char* where) {
+  using It = typename Set::iterator;
+  auto& it = domain_registry.iterator(prolog_iterator_id(term, where),
+                                      Domain_Handle_Registry::type<It>());
+  return domain_registry.get<Set>({it.owner});
+}
+template <typename It>
+bool unify_new_prolog_iterator(Prolog_term_ref out, Domain_Handle_Registry::Id owner,
+                               std::unique_ptr<It> pointer) {
+  auto id = domain_registry.insert_iterator(owner, std::move(pointer));
+  try {
+    if (Prolog_unify(out, prolog_iterator_term(id))) return true;
+  }
+  catch (...) { domain_registry.discard_iterator(id); throw; }
+  domain_registry.discard_iterator(id);
+  return false;
+}
+template <typename T>
+bool unify_prolog_disjunct(Prolog_term_ref out, Domain_Handle_Registry::Id owner,
+                           const T* pointer) {
+  using D = Prolog_Domain_Type<T>;
+  D* native = const_cast<D*>(static_cast<const D*>(pointer));
+  return Prolog_unify(out, prolog_domain_term(domain_registry.publish(owner, native)));
 }
 
 enum Boundary_Kind {
@@ -1077,6 +1099,10 @@ ppl_PIP_Tree_Node_false_child(Prolog_term_ref t_pip_dec,
 using namespace Parma_Polyhedra_Library;
 using namespace Parma_Polyhedra_Library::Interfaces::Prolog;
 
-#include "ppl_prolog_common_inlines.hh"
+
+extern "C" Prolog_foreign_return_type
+ppl_is_mixed_integer_satisfiable(Prolog_term_ref dimension,
+                                Prolog_term_ref constraints,
+                                Prolog_term_ref integers);
 
 #endif // !defined(PPL_ppl_prolog_common_defs_hh)

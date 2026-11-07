@@ -1410,6 +1410,9 @@ public:
     Thrown if \p denominator is zero or if \p expr and \p *this are
     dimension-incompatible or if \p var is not a space dimension of \p
     *this.
+    Also thrown if the relation is NOT_EQUAL, or if an ordered relation
+    is paired with a nonzero modulus. These admission checks apply to
+    empty grids as well.
     @satisfies PPL-SPEC-001289
   */
   void
@@ -1450,6 +1453,9 @@ public:
     Thrown if \p denominator is zero or if \p expr and \p *this are
     dimension-incompatible or if \p var is not a space dimension of \p
     *this.
+    Also thrown if the relation is NOT_EQUAL, or if an ordered relation
+    is paired with a nonzero modulus. These admission checks apply to
+    empty grids as well.
     @satisfies PPL-SPEC-001290
   */
   void
@@ -1484,6 +1490,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with \p lhs or \p
     rhs.
+    Also thrown if the relation is NOT_EQUAL, or if an ordered relation
+    is paired with a nonzero modulus. These admission checks apply to
+    empty grids as well.
     @satisfies PPL-SPEC-001291
   */
   void
@@ -1516,6 +1525,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this is dimension-incompatible with \p lhs or \p
     rhs.
+    Also thrown if the relation is NOT_EQUAL, or if an ordered relation
+    is paired with a nonzero modulus. These admission checks apply to
+    empty grids as well.
     @satisfies PPL-SPEC-001292
   */
   void
@@ -2534,7 +2546,11 @@ private:
 
   /*! \brief
     Converts generator system \p dest to be equivalent to congruence
-    system \p source.
+    system \p source. The source is regular lower triangular and agrees
+    with \p dimension_kinds. Diagonal LCM working values need not fit
+    Coefficient, but every stored quotient must fit. Before risky scaling,
+    a source copy may have a common proper-row factor cancelled; equality
+    rows are preserved.
   */
   static void conversion(Congruence_System& source,
                          Grid_Generator_System& dest,
@@ -2542,7 +2558,9 @@ private:
 
   /*! \brief
     Converts congruence system \p dest to be equivalent to generator
-    system \p source.
+    system \p source. The source is regular upper triangular and agrees
+    with \p dimension_kinds. Diagonal LCM working values need not fit
+    Coefficient, but every stored quotient must fit.
   */
   static void conversion(Grid_Generator_System& source,
                          Congruence_System& dest,
@@ -2591,7 +2609,17 @@ private:
     congruence at \p row so that the element at index \p column of \p row
     is zero.  Only elements from index \p start to index \p end are
     modified (i.e. it is assumed that all other elements are zero).
-    This means that \p col must be in [start,end).
+    This means that \p column must be in [start,end).
+    The eliminated column is stored as zero and the pivot column as their
+    positive GCD without requiring their cancelling products to fit a
+    bounded Coefficient. The Bezout assertion has the same exactness rule.
+    Other coefficients are admitted after evaluating each complete two-product
+    combination exactly. An unrepresentable proper-congruence constant may
+    use its exact residue modulo the positive common modulus. Homogeneous
+    coefficients and generator coordinates must still fit their storage.
+    The distinct source rows share a representation. Scalar operands are
+    read before coefficient assignment; sparse updates preserve implicit
+    zero entries and never retain iterators across structural invalidation.
 
     NOTE: This may invalidate the rows, since it messes with the divisors.
     Client code has to fix that (if needed) and assert OK().
@@ -2624,7 +2652,11 @@ private:
   /*!
     Use the equality \p pivot to change the representation of the
     congruence \p row such that element at index \p column of \p row
-    is zero.
+    is zero. Both rows are distinct entries of \p sys and share its
+    representation. For bounded coefficients, retain an admissible constant
+    difference or store its exact residue modulo the positive row modulus.
+    Modulus scaling and homogeneous coefficients retain their configured
+    arithmetic range requirements.
   */
   // A member of Grid for access to Matrix<Dense_Row>::rows.
   // This takes a parameter with type Swapping_Vector<Congruence> (instead of

@@ -35,6 +35,7 @@ endif !VALGRIND_TESTS_ENABLED
 TESTS_ENVIRONMENT = $(CHECKER)
 
 include $(top_srcdir)/tests/test_driver.am
+include $(top_srcdir)/tests/test_capabilities.am
 
 AM_CPPFLAGS = \
 -I$(top_builddir)/interfaces/C \
@@ -198,16 +199,23 @@ EXTRA_DIST = check_domain_dependencies
 # compilation, so the script also works with compiler wrappers.
 # Each case supplies its own PPL headers instead of the configured domains.
 check-local:
-	$(SHELL) "$(srcdir)/check_domain_dependencies" \
+	$(AM_V_at)$(SHELL) "$(srcdir)/check_domain_dependencies" \
 	  "$(top_srcdir)" "$(top_builddir)" "$(M4)" \
 	  $(CC) $(DEFS) $(DEFAULT_INCLUDES) @extra_includes@ $(CPPFLAGS) \
 	  $(AM_CFLAGS) $(CFLAGS)
 if GCC
-	$(SHELL) "$(srcdir)/check_domain_dependencies" \
+	$(AM_V_at)$(SHELL) "$(srcdir)/check_domain_dependencies" \
 	  "$(top_srcdir)" "$(top_builddir)" "$(M4)" \
 	  $(CC) $(DEFS) $(DEFAULT_INCLUDES) @extra_includes@ $(CPPFLAGS) \
 	  $(AM_CFLAGS) $(CFLAGS) $(legacy_c_client_flags)
 endif GCC
 
 $(top_builddir)/interfaces/C/libppl_c.la:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/C libppl_c.la
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/C libppl_c.la
+
+TESTS += compositeconversions
+compositeconversions_SOURCES = compositeconversions.c
+
+TESTS += newoperations
+newoperations_SOURCES = newoperations.c
+nodist_EXTRA_newoperations_SOURCES = dummy.cc

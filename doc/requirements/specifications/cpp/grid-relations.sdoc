@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001251
 TITLE: Exact grid equality and inequality
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -87,7 +87,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001252
 TITLE: Equality-compatible grid hashing
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -152,7 +152,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001253
 TITLE: Exact grid containment
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -228,7 +228,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001254
 TITLE: Exact strict grid containment
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -301,7 +301,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001255
 TITLE: Exact grid disjointness
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -377,7 +377,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001256
 TITLE: Exact grid relation with a congruence
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -408,9 +408,13 @@ A congruence dimension greater than the grid dimension shall throw
 ``std::invalid_argument`` before distinguished-value shortcuts. Smaller
 descriptors shall have zero coefficients in the remaining coordinates.
 
-The valid-use, initialization, arithmetic-profile and synchronization
-conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
-calculations. Logically const queries may normalize cached descriptions;
+Scalar products, rational point differences and modulus/divisor products
+used solely for relation classification shall be exact even when their
+intermediates exceed the configured coefficient range. The valid-use,
+initialization, arithmetic-profile and synchronization conditions in
+[LINK: PPL-SPEC-001241] shall apply; cached descriptor conversion and
+normalization remain subject to the configured arithmetic profile.
+Logically const queries may normalize cached descriptions;
 success shall preserve all operands' mathematical values and ambient dimensions.
 Borrowed views shall follow [LINK: PPL-SPEC-001250]. Supported failures may
 propagate; surviving ownership shall permit destruction without a general
@@ -471,7 +475,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001257
 TITLE: Exact grid relation with a linear constraint
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -499,9 +503,16 @@ A constraint dimension greater than the grid dimension shall throw
 Strict boundary behavior shall apply also to constant constraints and zero
 dimensions.
 
-The valid-use, initialization, arithmetic-profile and synchronization
-conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
-calculations. Logically const queries may normalize cached descriptions;
+Strict constraints extracted from NNC polyhedra shall retain their mathematical
+relation when queried against a larger-dimensional grid.
+
+Scalar products, rational point differences and modulus/divisor products
+used solely for relation classification shall be exact even when their
+intermediates exceed the configured coefficient range. The valid-use,
+initialization, arithmetic-profile and synchronization conditions in
+[LINK: PPL-SPEC-001241] shall apply; cached descriptor conversion and
+normalization remain subject to the configured arithmetic profile.
+Logically const queries may normalize cached descriptions;
 success shall preserve all operands' mathematical values and ambient dimensions.
 Borrowed views shall follow [LINK: PPL-SPEC-001250]. Supported failures may
 propagate; surviving ownership shall permit destruction without a general
@@ -561,7 +572,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001258
 TITLE: Exact grid subsumption of grid generators
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -588,9 +599,12 @@ A descriptor dimension greater than the grid dimension shall throw
 ``std::invalid_argument`` before empty/universe shortcuts; omitted
 coordinates shall be zero.
 
-The valid-use, initialization, arithmetic-profile and synchronization
-conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
-calculations. Logically const queries may normalize cached descriptions;
+The scalar-product and modulus-times-divisor calculations used solely for
+satisfaction tests shall be exact without a configured-coefficient range
+prerequisite. The valid-use, initialization, arithmetic-profile and
+synchronization conditions in [LINK: PPL-SPEC-001241] shall apply; cached
+conversion and normalization intermediates remain subject to the configured
+arithmetic profile. Logically const queries may normalize cached descriptions;
 success shall preserve all operands' mathematical values and ambient dimensions.
 Borrowed views shall follow [LINK: PPL-SPEC-001250]. Supported failures may
 propagate; surviving ownership shall permit destruction without a general
@@ -619,7 +633,7 @@ BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid, generator and double-description definitions (PDF page indices 6–8, zero-based).
 <<<
 SOURCE: >>>
-``src/Grid_public.cc``; ``src/Congruence_System.cc``; ``tests/Grid/relations1.cc``; ``tests/gridrelationsspec1.cc``; ``tests/gridrelationspublic1.cc``; ``tests/gridrelationsfailure1.cc``.
+``src/Grid_public.cc``; ``src/Congruence_System.cc``; ``tests/Grid/congruences2.cc``; ``tests/Grid/relations1.cc``; ``tests/gridrelationsspec1.cc``; ``tests/gridrelationspublic1.cc``; ``tests/gridrelationsfailure1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -650,7 +664,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001259
 TITLE: Exact grid subsumption of polyhedral generators
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -672,9 +686,12 @@ universe shall subsume every admitted zero-dimensional polyhedral generator.
 Descriptors of greater dimension than the grid shall throw
 ``std::invalid_argument`` before shortcuts; omitted coordinates shall be zero.
 
-The valid-use, initialization, arithmetic-profile and synchronization
-conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
-calculations. Logically const queries may normalize cached descriptions;
+The scalar-product and modulus-times-divisor calculations used solely for
+satisfaction tests shall be exact without a configured-coefficient range
+prerequisite. The valid-use, initialization, arithmetic-profile and
+synchronization conditions in [LINK: PPL-SPEC-001241] shall apply; cached
+conversion and normalization intermediates remain subject to the configured
+arithmetic profile. Logically const queries may normalize cached descriptions;
 success shall preserve all operands' mathematical values and ambient dimensions.
 Borrowed views shall follow [LINK: PPL-SPEC-001250]. Supported failures may
 propagate; surviving ownership shall permit destruction without a general
@@ -704,7 +721,7 @@ BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid, generator and double-description definitions (PDF page indices 6–8, zero-based).
 <<<
 SOURCE: >>>
-``src/Grid_public.cc``; ``src/Congruence_System.cc``; ``tests/Grid/relations1.cc``; ``tests/gridrelationsspec1.cc``; ``tests/gridrelationspublic1.cc``; ``tests/gridrelationsfailure1.cc``.
+``src/Grid_public.cc``; ``src/Congruence_System.cc``; ``tests/Grid/congruences2.cc``; ``tests/Grid/relations1.cc``; ``tests/gridrelationsspec1.cc``; ``tests/gridrelationspublic1.cc``; ``tests/gridrelationsfailure1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

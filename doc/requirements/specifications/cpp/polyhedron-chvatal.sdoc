@@ -1,0 +1,96 @@
+[DOCUMENT]
+TITLE: C++ Bounded Chvatal half-pair refinement
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001666
+TITLE: Bounded Chvatal half-pair refinement
+STATUS: APPROVED
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+``refine_with_chvatal_cuts(max_pair_tests)`` shall first perform the existing
+all-coordinate ``drop_some_non_integer_points()`` with its default complexity.
+For a nonempty result and positive budget, it shall inspect at most
+``max_pair_tests`` distinct unordered pairs of nonstrict inequalities from that
+result's minimized constraint description, in nested iterator order. Equalities
+shall not consume the pair budget. All pairs shall refer to that entry
+description; cuts shall be applied together after pair examination, without
+iterating the cutting pass.
+
+For a pair :math:`ax+b\ge0`, :math:`cx+d\ge0`, it shall add
+:math:`((a+c)/2)x+\lfloor(b+d)/2\rfloor\ge0` when the summed normal is
+componentwise even and the summed constant is odd. Pairs with an even constant
+or any odd summed normal coordinate shall add no cut. Ambient dimension and
+closed topology shall be preserved. The result shall be a subset of the entry
+set and contain every entry point in :math:`\mathbb Z^n`.
+
+Zero budget shall perform only the existing tightening. Empty shall remain
+empty. The budget shall bound pair examination, not minimization or conversion
+work. A finite budget may produce different refinements for different
+minimized-row orders; no exact integer hull or representation-independent
+budgeted result shall be promised.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions of [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Logically const queries may normalize caches while preserving
+the represented set; borrowed views shall follow [LINK: PPL-SPEC-001327].
+No general rollback after an arithmetic or resource exception is required
+beyond that common contract.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``; member of ``C_Polyhedron``.
+
+.. code-block:: cpp
+
+   void refine_with_chvatal_cuts(dimension_type max_pair_tests);
+<<<
+RATIONALE: >>>
+Adding two valid inequalities and dividing by two gives
+:math:`((a+c)/2)x+(b+d)/2\ge0`. If the normal is integral, its value at
+:math:`x\in\mathbb Z^n` is an integer, so flooring the constant retains every
+integer solution. An even constant gives an already implied real inequality;
+an odd normal does not justify this rounding. The triangle
+:math:`x\ge0,y\ge0,x+y\le1,-x+y\le0` yields :math:`y\le0` from the last
+two inequalities, excluding :math:`(1/2,1/2)` retained by separate-row
+tightening. New cuts need not describe the complete integer hull.
+<<<
+VERIFICATION_CRITERIA: >>>
+Derive literal cuts and independently enumerate integer witnesses in translated/reflected triangles. Compare the examined prefix with a public-API pair oracle, including negative-odd floor, odd-normal/even-constant rejection, equality rows, exact budget exhaustion, zero budget, empty, zero-dimensional, affine and unbounded cases. Check no enlargement, reload and repeated refinement.
+<<<
+BIBLIOGRAPHY: >>>
+Chvatal73DM | Whole work (Chvatal cutting-plane background).
+NemhauserW88 | Whole work (integer-programming background).
+<<<
+SOURCE: >>>
+``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron.cc``;
+``tests/Polyhedron/chvatalcuts1.cc``; ``doc/definitions.dox``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000449
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000427
+  ROLE: Specifies

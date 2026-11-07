@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_ocaml_common_defs.hh"
+#include <algorithm>
 
 namespace Parma_Polyhedra_Library {
 
@@ -65,6 +66,98 @@ mpz_class_val(value val) {
 }
 
 } // anonymous namespace
+
+// Owned powersets: (native custom block, current token).
+// Iterators: (native custom block, owner, captured token).
+// Read-only disjuncts: the same triple plus a fourth tag field.
+// Every OCaml reference is in a scanned tuple, never in native custom data.
+value
+ocaml_domain_native_block(value domain) {
+  return Tag_val(domain) == Custom_tag ? domain : Field(domain, 0);
+}
+
+void
+check_ocaml_domain_view(value domain) {
+  if (Tag_val(domain) == Custom_tag || Wosize_val(domain) == 2) return;
+  value owner = Field(domain, 1);
+  if (Field(domain, 2) == Val_unit
+      || Field(domain, 2) != Field(owner, 1)) {
+    throw std::invalid_argument("PPL OCaml powerset view is no longer valid.");
+  }
+}
+
+value
+ocaml_powerset_token(value owner) {
+  CAMLparam1(owner);
+  CAMLlocal1(token);
+  token = Field(owner, 1);
+  if (token == Val_unit) {
+    token = caml_alloc_tuple(1);
+    Store_field(token, 0, Val_unit);
+    Store_field(owner, 1, token);
+  }
+  CAMLreturn(token);
+}
+
+value
+wrap_ocaml_domain_view(value native, value owner, value token, bool read_only) {
+  CAMLparam3(native, owner, token);
+  CAMLlocal1(view);
+  view = caml_alloc_tuple(read_only ? 4 : 3);
+  Store_field(view, 0, native);
+  Store_field(view, 1, owner);
+  Store_field(view, 2, token);
+  if (read_only) Store_field(view, 3, Val_unit);
+  CAMLreturn(view);
+}
+
+void
+require_ocaml_iterator_owner(value iterator, value owner) {
+  check_ocaml_domain_view(iterator);
+  if (Field(iterator, 1) != owner) {
+    throw std::invalid_argument("PPL OCaml iterator belongs to another powerset.");
+  }
+}
+
+void
+prepare_ocaml_domain_call(unsigned writable, bool stable,
+                          std::initializer_list<value> domains) {
+  // A fixed root array avoids native resources across an OCaml exception.
+  value roots[8];
+  const auto count = domains.size();
+  if (count > 8) throw std::logic_error("Too many domain arguments.");
+  std::copy(domains.begin(), domains.end(), roots);
+  CAMLparamN(roots, count);
+  CAMLlocal1(token);
+  try {
+    unsigned bit = 1;
+    for (size_t i = 0; i < count; ++i, bit <<= 1) {
+      check_ocaml_domain_view(roots[i]);
+      if ((writable & bit) != 0 && Tag_val(roots[i]) != Custom_tag
+          && Wosize_val(roots[i]) == 4) {
+        throw std::invalid_argument("Borrowed powerset disjuncts are read-only; "
+                                    "make an owned copy to modify one.");
+      }
+    }
+    if (!stable) {
+      for (size_t i = 0; i < count; ++i) {
+        bool repeated = false;
+        for (size_t j = 0; j < i; ++j) repeated = repeated || roots[i] == roots[j];
+        if (!repeated && Tag_val(roots[i]) != Custom_tag
+            && Wosize_val(roots[i]) == 2 && Field(roots[i], 1) != Val_unit) {
+          token = caml_alloc_tuple(1);
+          Store_field(token, 0, Val_unit);
+          Store_field(roots[i], 1, token);
+        }
+      }
+    }
+  }
+  catch (...) {
+    CAMLdrop;
+    throw;
+  }
+  CAMLreturn0;
+}
 
 value
 build_ocaml_coefficient(const Coefficient& ppl_coeff) {
@@ -383,6 +476,24 @@ get_linear_expression(const R& r) {
       }
     }
   }
+}
+
+// PIP solution values and artificial-parameter numerators are affine.
+// Keep get_linear_expression() homogeneous for constraints and generators.
+value
+build_ocaml_affine_expression(const Linear_Expression& expression) {
+  CAMLparam0();
+  CAMLlocal4(homogeneous, coefficient, constant, sum);
+  homogeneous = get_linear_expression(expression);
+  if (expression.inhomogeneous_term() == 0)
+    CAMLreturn(homogeneous);
+  coefficient = build_ocaml_coefficient(expression.inhomogeneous_term());
+  constant = caml_alloc(1, 1);
+  Store_field(constant, 0, coefficient);
+  sum = caml_alloc(2, 4);
+  Store_field(sum, 0, homogeneous);
+  Store_field(sum, 1, constant);
+  CAMLreturn(sum);
 }
 
 value
@@ -739,15 +850,22 @@ unregistered_value_p_MIP_Problem(const MIP_Problem& ph) {
   return v;
 }
 
-//! Give access to the embedded PIP_Problem* in \p v.
+// A problem is a GC-scanned pair (native owner, validity token). A tree
+// handle is a GC-scanned triple (native pointer, problem, captured token).
+// The custom blocks contain only native pointers, never OCaml values.
+inline PIP_Problem*&
+raw_p_PIP_Problem_val(value v) {
+  return *reinterpret_cast<PIP_Problem**>(Data_custom_val(v));
+}
+
 inline PIP_Problem*&
 p_PIP_Problem_val(value v) {
-  return *reinterpret_cast<PIP_Problem**>(Data_custom_val(v));
+  return raw_p_PIP_Problem_val(Field(v, 0));
 }
 
 void
 custom_PIP_Problem_finalize(value v) {
-  delete p_PIP_Problem_val(v);
+  delete raw_p_PIP_Problem_val(v);
 }
 
 static struct custom_operations PIP_Problem_custom_operations = {
@@ -760,19 +878,45 @@ static struct custom_operations PIP_Problem_custom_operations = {
   custom_compare_ext_default
 };
 
+// A fresh heap object is a token with no wraparound or reuse while a
+// handle still refers to it. A unit/immediate value would not be unique.
 inline value
-unregistered_value_p_PIP_Problem(const PIP_Problem& ph) {
-  value v = caml_alloc_custom(&PIP_Problem_custom_operations,
-                              sizeof(PIP_Problem*), 0, 1);
-  p_PIP_Problem_val(v) = const_cast<PIP_Problem*>(&ph);
-  return v;
+new_PIP_Problem_view_token() {
+  CAMLparam0();
+  CAMLlocal1(token);
+  token = caml_alloc_tuple(1);
+  Store_field(token, 0, Val_unit);
+  CAMLreturn(token);
 }
 
-// NOTE: the finalization of each PIP_Tree_Node object is delegated
-// to the owning PIP_Problem object, hence we should not provide a custom
-// finalization function (the default one is fine).
-// In principle, we could directly store a PIP_Tree_Node* in a Caml 'value':
-// the use of a Custom_tag block is anyway recommended by Caml manual.
+inline value
+unregistered_value_p_PIP_Problem(const PIP_Problem& ph) {
+  CAMLparam0();
+  CAMLlocal3(native_owner, token, problem);
+  native_owner = caml_alloc_custom(&PIP_Problem_custom_operations,
+                                    sizeof(PIP_Problem*), 0, 1);
+  raw_p_PIP_Problem_val(native_owner) = const_cast<PIP_Problem*>(&ph);
+  token = new_PIP_Problem_view_token();
+  problem = caml_alloc_tuple(2);
+  Store_field(problem, 0, native_owner);
+  Store_field(problem, 1, token);
+  CAMLreturn(problem);
+}
+
+// Invalidate before entering a native mutator, including clear and both
+// sides of swap. This also protects against partially completed updates.
+// Allocate first: if allocation fails, no native update has occurred.
+inline void
+invalidate_PIP_Problem_views(value problem) {
+  CAMLparam1(problem);
+  CAMLlocal1(token);
+  token = new_PIP_Problem_view_token();
+  Store_field(problem, 1, token);
+  CAMLreturn0;
+}
+
+// Nodes remain owned by PIP_Problem. The scanned wrapper, rather than the
+// custom pointer block, keeps that owner and its validity token alive.
 static struct custom_operations PIP_Tree_Node_custom_operations = {
   "com.bugseng.ppl" "." PPL_VERSION "." "PIP_Tree_Node",
   custom_finalize_default,
@@ -783,18 +927,28 @@ static struct custom_operations PIP_Tree_Node_custom_operations = {
   custom_compare_ext_default
 };
 
-//! Give access to the embedded const PIP_Tree_Node* in \p v.
-inline const PIP_Tree_Node*&
+inline const PIP_Tree_Node*
 p_PIP_Tree_Node_val(value v) {
-  return *reinterpret_cast<const PIP_Tree_Node**>(Data_custom_val(v));
+  const value problem = Field(v, 1);
+  if (Field(v, 2) != Field(problem, 1))
+    throw std::invalid_argument("PPL OCaml PIP tree handle is no longer valid:\n"
+                                "the owning problem has been modified.");
+  return *reinterpret_cast<const PIP_Tree_Node**>(Data_custom_val(Field(v, 0)));
 }
 
 inline value
-unregistered_value_p_PIP_Tree_Node(const PIP_Tree_Node* pip_tree) {
-  value v = caml_alloc_custom(&PIP_Tree_Node_custom_operations,
-                              sizeof(PIP_Tree_Node*), 0, 1);
-  p_PIP_Tree_Node_val(v) = pip_tree;
-  return v;
+unregistered_value_p_PIP_Tree_Node(const PIP_Tree_Node* pip_tree,
+                                  value problem, value token) {
+  CAMLparam2(problem, token);
+  CAMLlocal2(pointer, node);
+  pointer = caml_alloc_custom(&PIP_Tree_Node_custom_operations,
+                               sizeof(PIP_Tree_Node*), 0, 1);
+  *reinterpret_cast<const PIP_Tree_Node**>(Data_custom_val(pointer)) = pip_tree;
+  node = caml_alloc_tuple(3);
+  Store_field(node, 0, pointer);
+  Store_field(node, 1, problem);
+  Store_field(node, 2, token);
+  CAMLreturn(node);
 }
 
 inline const PIP_Tree_Node*
@@ -1217,6 +1371,7 @@ ppl_PIP_Problem_add_space_dimensions_and_embed(value caml_pip,
   dimension_type ppl_vdim = value_to_ppl_dimension(vdim);
   dimension_type ppl_pdim = value_to_ppl_dimension(pdim);
   PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+  invalidate_PIP_Problem_views(caml_pip);
   ppl_pip.add_space_dimensions_and_embed(ppl_vdim, ppl_pdim);
   CAMLreturn(Val_unit);
 }
@@ -1228,6 +1383,7 @@ ppl_PIP_Problem_add_to_parameter_space_dimensions(value caml_pip,
                                                   value caml_ivars) try {
   CAMLparam2(caml_pip, caml_ivars);
   PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+  invalidate_PIP_Problem_views(caml_pip);
   ppl_pip.add_to_parameter_space_dimensions
     (build_ppl_Variables_Set(caml_ivars));
   CAMLreturn(Val_unit);
@@ -1240,6 +1396,7 @@ ppl_PIP_Problem_add_constraint(value caml_pip,
                                value caml_constraint) try {
   CAMLparam2(caml_pip, caml_constraint);
   PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+  invalidate_PIP_Problem_views(caml_pip);
   ppl_pip.add_constraint(build_ppl_Constraint(caml_constraint));
   CAMLreturn(Val_unit);
 }
@@ -1251,6 +1408,7 @@ ppl_PIP_Problem_add_constraints(value caml_pip,
                                 value caml_constraints) try {
   CAMLparam2(caml_pip, caml_constraints);
   PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+  invalidate_PIP_Problem_views(caml_pip);
   ppl_pip.add_constraints(build_ppl_Constraint_System(caml_constraints));
   CAMLreturn(Val_unit);
 }
@@ -1263,6 +1421,7 @@ ppl_PIP_Problem_set_big_parameter_dimension(value caml_pip,
   CAMLparam2(caml_pip, caml_dim);
   const dimension_type ppl_dim = value_to_ppl_dimension(caml_dim);
   PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+  invalidate_PIP_Problem_views(caml_pip);
   ppl_pip.set_big_parameter_dimension(ppl_dim);
   CAMLreturn(Val_unit);
 }
@@ -1325,6 +1484,7 @@ ppl_PIP_Problem_set_control_parameter(value caml_pip,
   PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
   PIP_Problem::Control_Parameter_Value ppl_cp_value
     = build_ppl_pip_problem_control_parameter_value(caml_cp_value);
+  invalidate_PIP_Problem_views(caml_pip);
   ppl_pip.set_control_parameter(ppl_cp_value);
   CAMLreturn(Val_unit);
  }
@@ -1362,9 +1522,11 @@ extern "C"
 CAMLprim value
 ppl_PIP_Problem_solution(value caml_pip) try {
   CAMLparam1(caml_pip);
+  CAMLlocal1(token);
   PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+  token = Field(caml_pip, 1);
   const PIP_Tree_Node* ppl_node = ppl_pip.solution();
-  CAMLreturn(unregistered_value_p_PIP_Tree_Node(ppl_node));
+  CAMLreturn(unregistered_value_p_PIP_Tree_Node(ppl_node, caml_pip, token));
 }
 CATCH_ALL
 
@@ -1372,9 +1534,11 @@ extern "C"
 CAMLprim value
 ppl_PIP_Problem_optimizing_solution(value caml_pip) try {
   CAMLparam1(caml_pip);
+  CAMLlocal1(token);
   PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+  token = Field(caml_pip, 1);
   const PIP_Tree_Node* ppl_node = ppl_pip.optimizing_solution();
-  CAMLreturn(unregistered_value_p_PIP_Tree_Node(ppl_node));
+  CAMLreturn(unregistered_value_p_PIP_Tree_Node(ppl_node, caml_pip, token));
 }
 CATCH_ALL
 
@@ -1392,6 +1556,7 @@ CAMLprim value
 ppl_PIP_Problem_clear(value caml_pip) try {
   CAMLparam1(caml_pip);
   PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+  invalidate_PIP_Problem_views(caml_pip);
   ppl_pip.clear();
   CAMLreturn(Val_unit);
 }
@@ -1403,6 +1568,8 @@ ppl_PIP_Problem_swap(value caml_pip1, value caml_pip2) try{
   CAMLparam2(caml_pip1, caml_pip2);
   PIP_Problem& ppl_pip1 = *p_PIP_Problem_val(caml_pip1);
   PIP_Problem& ppl_pip2 = *p_PIP_Problem_val(caml_pip2);
+  invalidate_PIP_Problem_views(caml_pip1);
+  invalidate_PIP_Problem_views(caml_pip2);
   swap(ppl_pip1, ppl_pip2);
   CAMLreturn(Val_unit);
 }
@@ -1426,7 +1593,7 @@ build_ocaml_artificial_parameter(const PIP_Tree_Node::Artificial_Parameter&
   CAMLlocal1(caml_artificial_parameter);
   caml_artificial_parameter = caml_alloc(2,0);
   Store_field(caml_artificial_parameter, 0,
-              get_linear_expression(ppl_artificial_parameter));
+              build_ocaml_affine_expression(ppl_artificial_parameter));
   const Coefficient& denominator = ppl_artificial_parameter.denominator();
   Store_field(caml_artificial_parameter, 1,
               build_ocaml_coefficient(denominator));
@@ -1484,11 +1651,14 @@ ppl_PIP_Tree_Node_artificials(value caml_node) try {
   if (ppl_node == 0)
     throw std::invalid_argument("ppl_PIP_Tree_Node_artificials(node):\n"
                                 "node is bottom.");
-  for (PIP_Tree_Node::Artificial_Parameter_Sequence::const_iterator
-         v_begin = ppl_node->art_parameter_begin(),
-         v_end = ppl_node->art_parameter_end(); v_begin != v_end; ++v_begin) {
+  result = Val_emptylist;
+  // Prepending reverses traversal order: visit the stored sequence backwards.
+  auto first = ppl_node->art_parameter_begin();
+  auto current = ppl_node->art_parameter_end();
+  while (current != first) {
+    --current;
     new_tail = caml_alloc_tuple(2);
-    Store_field(new_tail, 0, build_ocaml_artificial_parameter(*v_begin));
+    Store_field(new_tail, 0, build_ocaml_artificial_parameter(*current));
     Store_field(new_tail, 1, result);
     result = new_tail;
   }
@@ -1539,7 +1709,7 @@ ppl_PIP_Tree_Node_parametric_values(value caml_node,
                                 "node is not a solution node (decision).");
   Variable var(Int_val(caml_dim));
   const Linear_Expression& ppl_le = ppl_sol->parametric_values(var);
-  CAMLreturn(get_linear_expression(ppl_le));
+  CAMLreturn(build_ocaml_affine_expression(ppl_le));
 }
 CATCH_ALL
 
@@ -1549,7 +1719,8 @@ ppl_PIP_Tree_Node_true_child(value caml_node) try {
   CAMLparam1(caml_node);
   const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
   const PIP_Tree_Node* child = ppl_PIP_Tree_Node_get_child(ppl_node, true);
-  CAMLreturn(unregistered_value_p_PIP_Tree_Node(child));
+  CAMLreturn(unregistered_value_p_PIP_Tree_Node(child, Field(caml_node, 1),
+                                              Field(caml_node, 2)));
 }
 CATCH_ALL
 
@@ -1559,7 +1730,8 @@ ppl_PIP_Tree_Node_false_child(value caml_node) try {
   CAMLparam1(caml_node);
   const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
   const PIP_Tree_Node* child = ppl_PIP_Tree_Node_get_child(ppl_node, false);
-  CAMLreturn(unregistered_value_p_PIP_Tree_Node(child));
+  CAMLreturn(unregistered_value_p_PIP_Tree_Node(child, Field(caml_node, 1),
+                                              Field(caml_node, 2)));
 }
 CATCH_ALL
 
@@ -1788,5 +1960,17 @@ ppl_reset_deterministic_timeout(value unit) try {
   CAMLparam1(unit);
   reset_deterministic_timeout();
   CAMLreturn(Val_unit);
+}
+CATCH_ALL
+
+/*! @satisfies PPL-SPEC-001669 */
+extern "C" CAMLprim value
+ppl_is_mixed_integer_satisfiable(value dimension, value constraints,
+                                value integers) try {
+  CAMLparam3(dimension, constraints, integers);
+  const dimension_type dim = value_to_ppl_dimension(dimension);
+  const bool result = Interfaces::mixed_integer_satisfiable_for_interfaces(
+    dim, build_ppl_Constraint_System(constraints), build_ppl_Variables_Set(integers));
+  CAMLreturn(Val_bool(result));
 }
 CATCH_ALL

@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001475
 TITLE: Mixed integer satisfiability
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -67,7 +67,7 @@ BIBLIOGRAPHY: >>>
 Schrijver99 | Whole work; background on linear and integer optimization.
 <<<
 SOURCE: >>>
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/pricing1.cc``.
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/pricing1.cc``; ``tests/MIP_Problem/mipproblem4.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -89,7 +89,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001476
 TITLE: Mixed integer optimization outcomes
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -124,8 +124,9 @@ BIBLIOGRAPHY: >>>
 Schrijver99 | Whole work; background on linear and integer optimization.
 <<<
 SOURCE: >>>
+``tests/MIP_Problem/pricingoverflowpublic1.cc``;
 ``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem2.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``;
-``tests/MIP_Problem/mipfeasibilityhistories1.cc``.
+``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/mipproblem3.cc``; ``tests/MIP_Problem/mipproblem4.cc``; ``tests/MIP_Problem/exceptions1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -144,7 +145,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001477
 TITLE: Mixed integer objective evaluation
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -196,7 +197,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001478
 TITLE: Mixed integer feasible witness access
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -246,7 +247,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001479
 TITLE: Mixed integer optimal witnesses and values
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -278,7 +279,7 @@ VERIFICATION_CRITERIA: >>>
 Independently check feasibility, integrality and objective equality, tied optima, both directions, incremental invalidation and unavailable cases.
 <<<
 SOURCE: >>>
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/exceptions1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``.
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/exceptions1.cc``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``; ``tests/MIP_Problem/mipproblem3.cc``; ``tests/MIP_Problem/mipproblem4.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -297,7 +298,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001480
 TITLE: Mixed integer pricing controls
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -345,6 +346,16 @@ RATIONALE: >>>
 Pivot selection can alter effort and resource use without changing the mathematical optimization task.
 <<<
 VERIFICATION_CRITERIA: >>>
+Compare independent public optimization results before and after objective
+replacement under both ordinary and reduced-limit exact pricing.
+Exercise both reduced-limit overflow guards, the exact accumulation boundary
+and preservation of the complete candidate sequence on fallback. Retain the
+full-width helper boundary tests.
+Compare public exact-pricing optimization with independent polygon-vertex
+optima before and after adding a tighter bound. Include zero, positive and
+negative objective coefficients, both directions, unused ambient coordinates
+and valid optimal witnesses; retain the existing large-coefficient pruning
+and tie oracles.
 Check defaults, round trips of each control value and independently justified statuses/witnesses under all three choices.
 
 Compare exact entering-column choices with independent rational score oracles,
@@ -362,7 +373,11 @@ Check zero and sole eligible columns with consecutive basis coefficients near
 the coefficient limit, whose LCM would overflow, in sparse and dense layouts.
 <<<
 SOURCE: >>>
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem3.cc``; ``tests/MIP_Problem/pricing1.cc``; ``tests/MIP_Problem/pricing1_impl.cc``.
+``tests/MIP_Problem/pricingoverflowpublic1.cc``;
+``tests/MIP_Problem/pricingoverflow1.cc``;
+``tests/MIP_Problem/pricingoverflow1_impl.cc``;
+``tests/MIP_Problem/exactpricingkeys1.cc``;
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem3.cc``; ``tests/MIP_Problem/pricing1.cc``; ``tests/MIP_Problem/pricing1_impl.cc``; ``tests/MIP_Problem/mipproblem4.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -381,7 +396,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001651
 TITLE: Point-coordinate integrality predicate
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -466,7 +481,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001652
 TITLE: Fractional branching-variable selection
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

@@ -36,41 +36,105 @@ site: http://bugseng.com/products/ppl/ . */
   their representation in the PPL and the operations provided
   by the PPL is given in the main \extref{preamble, PPL user manual}.
   Here we just describe those aspects that are specific to the Java interface.
-  In the sequel, <CODE>prefix</CODE> is the path prefix under which
-  the library has been installed (typically <CODE>/usr</CODE> or
-  <CODE>/usr/local</CODE>).
 
-  <H2>Overview</H2>
+  \anchor Java_Build_Requirements
+  <H2>Build requirements</H2>
 
-  Here is a list of notes with general information and advice
-  on the use of the Java interface.
+The Java interface requires a JDK with <code>javac -h</code> support (JDK 8 or later)
+and its JNI development headers. Java classes and native headers are
+generated together by <code>javac</code>; the obsolete <code>javah</code> tool is not needed.
+Select a JDK with configure's <code>\--with-java=DIR</code> option or <code>JAVA_HOME</code>.
+The <code>\--enable-interfaces</code> option selects the interfaces to build.
 
-  - When the Parma Polyhedra Library is configured, it will automatically
-    test for the existence of the Java system (unless configuration options
-    are passed to disable the build of the Java interface;
-    see configuration option <CODE>--enable-interfaces</CODE>).
-    If Java is correctly installed in a standard location, things will be
-    arranged so that the Java interface is built and installed
-    (see configuration option <CODE>--with-java</CODE> if you need to
-    specify a non-standard location for the Java system).
+  \anchor Java_Installation_And_Example
+  <H2>Installation and example</H2>
 
-  - The Java interface files are all installed in the directory
-    <CODE>prefix/lib/ppl</CODE>.  Since this includes shared and
-    dynamically loaded libraries, you must make your dynamic
-    linker/loader aware of this fact.  If you use a GNU/Linux system,
-    try the commands <CODE>man ld.so</CODE> and <CODE>man ldconfig</CODE>
-    for more information.
+The Java interface provides the <code>parma_polyhedra_library</code> package.
+The JAR <code>ppl_java.jar</code> and the JNI shared library are installed in the
+configured <code>pkglibdir</code>, normally <code>${libdir}/ppl</code>. Here <code>libdir</code> is the
+configured library directory, which already includes the installation
+prefix; for example, <code>libdir=/usr/local/lib</code> gives <code>/usr/local/lib/ppl</code>.
+A nonstandard <code>libdir</code> changes both Java installation paths accordingly.
 
-  - Any application using the PPL should:
-      - Load the PPL interface library by calling <CODE>System.load</CODE>
-        and passing the full path of the dynamic shared object;
-      - Make sure that only the intended version(s) of the library has
-        been loaded, e.g., by calling static method <CODE>version()</CODE>
-        in class <CODE>parma_polyhedra_library.Parma_Polyhedra_Library</CODE>;
-      - Starting from version 0.11, initialize the interface by calling
-        static method <CODE>initialize_library()</CODE>;
-        when all library work is done, finalize the interface by calling
-        <CODE>finalize_library()</CODE>.
+Save the following program as <code>My_Test.java</code>. It loads the JNI library,
+initializes the interface, uses an owned native object, releases that object
+and finalizes the interface. It prints the native PPL version and the
+problem's space dimension. Check the reported version against the versions
+your application supports.
+
+\verbatim
+import parma_polyhedra_library.MIP_Problem;
+import parma_polyhedra_library.Parma_Polyhedra_Library;
+
+public final class My_Test {
+    public static void main(String[] args) {
+        System.loadLibrary("ppl_java");
+        Parma_Polyhedra_Library.initialize_library();
+        try {
+            System.out.println("PPL " + Parma_Polyhedra_Library.version());
+            MIP_Problem problem = new MIP_Problem(1);
+            try {
+                System.out.println("Space dimension: "
+                                   + problem.space_dimension());
+            } finally {
+                problem.free();
+            }
+        } finally {
+            Parma_Polyhedra_Library.finalize_library();
+        }
+    }
+}
+\endverbatim
+
+Set <code>PPL_JAVA_DIR</code> to the actual configured <code>pkglibdir</code> before compiling
+and running. The following POSIX-shell example uses the default directory
+for an installation under <code>/usr/local</code>:
+
+\code{.sh}
+PPL_JAVA_DIR="/usr/local/lib/ppl"
+javac -classpath "$PPL_JAVA_DIR/ppl_java.jar" My_Test.java
+java -Djava.library.path="$PPL_JAVA_DIR" \
+     -classpath ".:$PPL_JAVA_DIR/ppl_java.jar" My_Test
+\endcode
+
+The classpath locates the JAR, while <code>-Djava.library.path</code> lets
+<code>System.loadLibrary("ppl_java")</code> locate the JNI library without embedding a
+platform-specific shared-library filename in the Java source. The platform
+loader must also find the PPL and GMP shared libraries; a nonstandard
+installation may require its runtime search paths to be configured.
+These commands use <code>:</code> as the classpath separator on Unix-like systems;
+Windows uses <code>;</code>.
+
+<code>System.load</code> with the full absolute path of the JNI shared library is
+another supported loading method; its filename depends on the platform.
+
+  \anchor Java_Library_And_Worker_Lifetimes
+  <H2>Library and worker lifetimes</H2>
+
+Call <code>initialize_library()</code> after loading the JNI library and before
+constructing or using objects from other PPL package classes. Release owned
+native objects using their class-specific cleanup methods while the library
+and their thread state are still initialized. Stop using borrowed views
+before their owners are released or invalidated. Garbage collection is not
+a substitute for arranging this cleanup before <code>finalize_library()</code>.
+
+Concurrent native computations require a PPL build configured with
+<code>\--enable-thread-safe</code> and compliance with the binding's synchronization
+rules. Each additional participating worker calls <code>initialize_thread()</code>
+before its PPL work, cleans up its native objects, and calls
+<code>finalize_thread()</code> before exiting. The thread that calls
+<code>initialize_library()</code> already has its thread state and uses the library
+lifecycle for its own entry and exit.
+
+Serialize library initialization and finalization on the same thread. Join
+all workers after their PPL work and thread cleanup before calling
+<code>finalize_library()</code>. Use independently owned objects in different workers,
+or synchronize every access to shared objects, including queries that can
+update internal caches. See <code>README.thread-safe.md</code> for the native lifetime
+and synchronization rules. Reinitialization starts a fresh lifetime; it
+does not revive objects or views from a completed lifetime.
+
+  <H2>Numerical domains and representations</H2>
 
   - The numerical abstract domains available to the Java user as
     Java classes consist of the <EM>simple</EM> domains,
@@ -78,13 +142,13 @@ site: http://bugseng.com/products/ppl/ . */
     of simple domains. Note that the default configuration will
     only enable a subset of these domains (if you need a different
     set of domains, see configuration option
-    <CODE>--enable-instantiations</CODE>).
+    <CODE>\--enable-instantiations</CODE>).
     The <CODE>Termination</CODE> methods for computing all affine ranking
     functions or quasi-ranking functions require the <CODE>Polyhedron</CODE>
     instantiation, since their results are polyhedra. When it is not selected,
     those methods are omitted; termination tests and methods computing one
     ranking function remain available for the selected simple domains.
-    With <CODE>--enable-instantiations=none</CODE>, the domain-independent
+    With <CODE>\--enable-instantiations=none</CODE>, the domain-independent
     classes remain available and <CODE>Termination</CODE> has no methods.
     - The simple domains are:
       - convex polyhedra, which consist of C_Polyhedron and
@@ -92,8 +156,8 @@ site: http://bugseng.com/products/ppl/ . */
       - weakly relational, which consist of BD_Shape_N and
         Octagonal_Shape_N
         where N is one of the numeric types
-        signed_char, short, int, long, long_long,
-        mpz_class, mpq_class;<BR>
+        int8_t, int16_t, int32_t, int64_t,
+        float, double, long_double, mpz_class, mpq_class;<BR>
       - boxes which consist of
         Int8_Box, Int16_Box, Int32_Box, Int64_Box,
         Uint8_Box, Uint16_Box, Uint32_Box, Uint64_Box,
@@ -150,7 +214,138 @@ site: http://bugseng.com/products/ppl/ . */
     The same observations apply to systems of congruences and
     systems of (grid) generators.
 
+
+  \anchor Java_Native_Objects_And_Views
+  <H2>Native objects and borrowed views</H2>
+
+For PIP ownership and traversal operations, see \ref parma_polyhedra_library::PIP_Problem "PIP_Problem"
+and \ref parma_polyhedra_library::PIP_Tree_Node "PIP_Tree_Node".
+
+\anchor Java_PIP_Tree_Handles
+<H3>PIP solution-tree handles</H3>
+
+<code>PIP_Problem.solution()</code> and <code>optimizing_solution()</code> return borrowed tree
+handles that retain the owning problem. Child handles and the typed views
+returned by <code>as_solution()</code> and <code>as_decision()</code> independently retain that
+same owner, so a child remains usable after its parent wrapper is collected.
+
+Updating the problem or calling its <code>free()</code> invalidates all existing tree
+handles, including descendants and typed views. Once argument conversion
+and admission checks succeed, entering a native update invalidates handles
+even if the update does nothing or subsequently throws. Later tree operations
+raise <code>Invalid_Argument_Exception</code>. Obtain a fresh root and traverse it again
+after an update. Cached solution queries preserve existing handles.
+
+\anchor Java_Powerset_Views
+<H3>Powerset iterators and disjunct views</H3>
+
+Powerset iterators and disjunct views retain their owning powerset. A view
+is valid only while its owner has not been released or used by an operation
+that can change or normalize its disjunct sequence. Such operations may
+invalidate existing views even when they make no mathematical change or
+fail. Comparisons, property queries, conversions and string output can
+normalize the sequence. Space dimension, size, invariant checks, memory-size
+queries and ASCII dumps preserve views, as do iterator creation, copying,
+comparison and movement. Iterators from different owners cannot be compared
+or used as one range; movement past either boundary and dereferencing the
+end iterator raise an invalid-argument exception.
+
+Disjunct views are read-only. Construct an owned copy to modify a disjunct.
+The copy has an independent lifetime. Dropping a single disjunct advances
+and refreshes the supplied iterator itself; other existing views are
+invalidated. Dropping a range invalidates all existing views, including its
+boundary iterators. Invalidated views raise an invalid-argument exception
+before native storage is accessed. Java explicit release remains safe for
+invalidated views.
+
+
+  <H3>Explicit release</H3>
+
+<code>PIP_Problem.free()</code>, <code>MIP_Problem.free()</code> and <code>Partial_Function.free()</code>
+clear their native handles; repeated calls are harmless. Their object
+finalizers use the same cleanup behavior. Operations requiring a released
+native object raise <code>Invalid_Argument_Exception</code>.
+
+Use explicit release when prompt native-resource cleanup is needed. Continue
+to observe the separate <code>initialize_library()</code> and <code>finalize_library()</code>
+lifecycle described above; per-object cleanup does not replace it.
+
 */ /* \mainpage */
+
+/*! \page Java_Generated_Domain_Operations Generated Domain Operations
+
+The concrete domain classes and methods are selected when PPL is configured.
+Use the configuration-dependent reference matching the installed JAR and JNI
+library. The \extref{preamble, core C++ manual} supplies the mathematical
+operations and native domain preconditions. Dimensions, topology, inclusion
+and approximation requirements still apply through the Java interface.
+Native admission failures are reported as Java exceptions; they are distinct
+from an ordinary false result.
+
+\section Java_Domain_Ownership Construction, ownership and release
+
+A successful domain constructor creates an independently owned native value.
+Conversion can approximate its source; it does not necessarily preserve the
+represented set exactly. Copy construction also creates an independent value
+when the input is a borrowed disjunct view. Representation-system getters
+return Java copies, so editing a returned system does not modify the source.
+Value preservation does not promise preservation of a powerset view: queries
+and conversions can normalize a sequence, as described in
+\ref Java_Powerset_Views "powerset iterators and disjunct views".
+
+Call free() on each owned domain object and iterator while the library and
+its thread state remain initialized. Repeated release is harmless. Releasing
+a borrowed disjunct wrapper releases that view without deleting the disjunct
+or its owner. Operations needing released native storage are rejected.
+Finalizers provide cleanup but do not replace arranging release before library
+finalization. See \ref Java_Library_And_Worker_Lifetimes "library and worker lifetimes" and
+\ref Java_Native_Objects_And_Views "native objects and borrowed views" for the full lifetime rules.
+
+\section Java_Domain_Results Results and output arguments
+
+A boolean result follows its operation: predicates test a property, exactness
+queries report whether exactness was established, and optimization queries
+report whether a result was obtained. Methods taking Coefficient, Generator,
+By_Reference or domain output arguments update the supplied objects; allocate
+appropriate live output objects before calling. Inputs and output wrappers
+must be non-null unless a method explicitly permits null. Partition methods
+instead return a Pair holding two newly owned native results; release each
+result separately using free().
+
+Read optimization values, attainment flags and witnesses only after a true
+result. On false, the Java output objects are unchanged. Empty sets and
+unbounded objectives give false; native approximation or overflow handling
+can also prevent a bound from being obtained. Bounded-difference and
+octagonal optimization without a witness can return outward approximations
+when coefficient arithmetic rounds or overflows; integral octagonal closure
+can also round. The attainment flag concerns the actual extremum, not
+necessarily its approximate bound. The corresponding native overload defines
+precision and witness guarantees.
+
+\section Java_Termination_Contracts Termination and ranking functions
+
+The generated Termination methods use the MS (Mesnard and Serebrenik) or
+PR (Podelski and Rybalchenko) analysis. A single transition description has
+2n dimensions: after-state coordinates occupy 0 through n-1, and before-state
+coordinates occupy n through 2n-1. In methods ending in _2, the before
+argument has n dimensions and the after argument has 2n dimensions with the
+same after-first/before-last ordering. The native method defines admitted
+approximations of these descriptions.
+
+A true termination test certifies termination of the approximated loop;
+false is inconclusive. The one-ranking-function methods write a coefficient
+point to the supplied Generator only on true. Failure to find an affine
+ranking function does not establish nontermination.
+
+Methods computing all ranking functions write a coefficient-space polyhedron
+to a supplied live output wrapper: use C_Polyhedron for MS and NNC_Polyhedron
+for PR. MS quasi-ranking methods write the decreasing and bounded spaces to
+two distinct live C_Polyhedron wrappers. These output methods require the
+Polyhedron instantiation; tests and one-witness methods remain available for
+other selected simple domains. With no selected domain, Termination has no
+analysis methods.
+
+*/
 
 /*! \brief The PPL Java interface package.
 
@@ -163,6 +358,14 @@ package parma_polyhedra_library;
 //! A class collecting library-level functions.
 /*! \ingroup PPL_Java_interface */
 public class Parma_Polyhedra_Library {
+
+    /*! Tests exact strict mixed-integer feasibility in the given dimension.
+        Inputs are preserved; indices/constraints outside that space are errors.
+        @satisfies PPL-SPEC-001669
+    */
+    public static native boolean is_mixed_integer_satisfiable
+        (long dimension, Constraint_System constraints, Variables_Set integers);
+
 
     //! \name Library initialization and finalization
     //@{
@@ -178,7 +381,9 @@ public class Parma_Polyhedra_Library {
     /*! \brief
       Finalizes the Parma Polyhedra Library.
 
-      This method must be called when work with the library is done.
+      Call this method on the initializing thread after all workers have
+      completed PPL work and thread cleanup, and after releasing owned native
+      objects and ceasing use of borrowed views.
       After finalization, no other library method can be called
       (except those in class Parma_Polyhedra_Library), unless the library
       is re-initialized by calling <CODE>initialize_library()</CODE>.
@@ -197,22 +402,22 @@ public class Parma_Polyhedra_Library {
       and before calling any other method from any other PPL package class.
 
       \note
-      The thread calling <CODE>initialize_library()</CODE> need not
-      call this method.
+      The thread calling <CODE>initialize_library()</CODE> already has its
+      thread state and uses the library lifecycle instead of this worker entry.
     */
     public static native void initialize_thread();
 
     /*! \brief
       Thread-specific finalization for the Parma Polyhedra Library.
 
-      This method must be called when a thread is done working with
-      the library. After thread finalization, no other library method
+      Call this method after releasing the worker's owned native objects
+      and completing its PPL work. After thread finalization, no other library method
       can be called, unless the thread is re-initialized by calling
       <CODE>initialize_thread()</CODE>.
 
       \note
-      A thread calling <CODE>finalize_library()</CODE> need not
-      call this method.
+      The library-initializing thread uses <CODE>finalize_library()</CODE>
+      instead of this worker exit.
     */
     public static native void finalize_thread();
 

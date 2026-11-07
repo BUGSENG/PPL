@@ -22,6 +22,73 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "Grid_defs.hh"
 #include <cstddef>
+#include "Integer_Overflow.hh"
+#include "Linear_Expression_Impl_defs.hh"
+#include <numeric>
+#include <optional>
+#include <type_traits>
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+namespace {
+using namespace Parma_Polyhedra_Library;
+
+// Diagonal LCMs are working values. Only their exact quotients have to fit
+// the configured coefficient storage used by the destination rows.
+class Conversion_Diagonal_LCM {
+public:
+  using Native = std::remove_cvref_t<decltype(Coefficient().raw_value())>;
+
+  // Every diagonal supplied by a regular triangular source is positive.
+  void extend(Coefficient_traits::const_reference diagonal) {
+    const Native b = diagonal.raw_value();
+    if (!unbounded_) {
+      Native product;
+      if (!Checked::Integer_Overflow::mul(
+            Native(native_ / std::gcd(native_, b)), b, product)) {
+        native_ = product;
+        return;
+      }
+      unbounded_.emplace();
+      assign_r(*unbounded_, diagonal, ROUND_NOT_NEEDED);
+      PPL_DIRTY_TEMP(mpz_class, previous);
+      assign_r(previous, native_, ROUND_NOT_NEEDED);
+      mpz_lcm(unbounded_->get_mpz_t(), unbounded_->get_mpz_t(),
+              previous.get_mpz_t());
+      return;
+    }
+    PPL_DIRTY_TEMP(mpz_class, value);
+    assign_r(value, diagonal, ROUND_NOT_NEEDED);
+    mpz_lcm(unbounded_->get_mpz_t(), unbounded_->get_mpz_t(),
+            value.get_mpz_t());
+  }
+
+  void quotient(Coefficient& result,
+                 Coefficient_traits::const_reference divisor) const {
+    if (!unbounded_) {
+      result.raw_value() = Native(native_ / divisor.raw_value());
+      return;
+    }
+    PPL_DIRTY_TEMP(mpz_class, value);
+    PPL_DIRTY_TEMP(mpz_class, quotient);
+    assign_r(value, divisor, ROUND_NOT_NEEDED);
+    mpz_divexact(quotient.get_mpz_t(), unbounded_->get_mpz_t(),
+                 value.get_mpz_t());
+    // This also checks the destination range for native profiles.
+    const Checked_Number<Native, Bounded_Integer_Coefficient_Policy>
+      checked(quotient);
+    result.raw_value() = checked.raw_value();
+  }
+
+  bool is_positive() const {
+    return unbounded_ ? *unbounded_ > 0 : native_ > 0;
+  }
+
+private:
+  Native native_ = 1;
+  std::optional<mpz_class> unbounded_;
+};
+} // namespace
+#endif
 
 namespace Parma_Polyhedra_Library {
 
@@ -169,8 +236,12 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
   // the left-right order of the dimensions, while the congruence
   // system rows have a bottom-up ordering.
   dimension_type dest_num_rows = 0;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  Conversion_Diagonal_LCM diagonal_lcm;
+#else
   PPL_DIRTY_TEMP_COEFFICIENT(diagonal_lcm);
   diagonal_lcm = 1;
+#endif
   const dimension_type dims = source.space_dimension() + 1;
   dimension_type source_index = source.num_rows();
   for (dimension_type dim = dims; dim-- > 0; ) {
@@ -184,7 +255,11 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
         // Dimension `dim' has a parameter row at `source_index' in
         // `source', so include in `diagonal_lcm' the `dim'th element
         // of that row.
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+        diagonal_lcm.extend(source[source_index].expr.get(dim));
+#else
         lcm_assign(diagonal_lcm, diagonal_lcm, source[source_index].expr.get(dim));
+#endif
         // Parameters map to proper congruences.
         ++dest_num_rows;
       }
@@ -194,7 +269,11 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
   PPL_ASSERT(source_index == 0);
 
   // `source' must be regular.
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  PPL_ASSERT(diagonal_lcm.is_positive());
+#else
   PPL_ASSERT(diagonal_lcm != 0);
+#endif
 
   dest.clear();
   dest.set_space_dimension(dims - 1);
@@ -220,8 +299,12 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
         PPL_ASSERT(dimension_kinds[dim] == PARAMETER);
         --source_index;
         PPL_DIRTY_TEMP_COEFFICIENT(tmp);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+        diagonal_lcm.quotient(tmp, source[source_index].expr.get(dim));
+#else
         exact_div_assign(tmp, diagonal_lcm,
                          source[source_index].expr.get(dim));
+#endif
         le.set(dim, tmp);
         Congruence cg(le, Coefficient_one(), Recycle_Input());
         dest.insert_verbatim(cg, Recycle_Input());
@@ -346,12 +429,69 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
 
   PPL_ASSERT(lower_triangular(source, dimension_kinds));
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  using Native = Conversion_Diagonal_LCM::Native;
+  const auto cancel_source_factor = [&]() {
+    using Unsigned = std::make_unsigned_t<Native>;
+    Unsigned common = 0;
+    const auto combine_row = [&]<typename Row>(const Row& coefficients) {
+      for (const auto& coefficient : coefficients) {
+        const Native value = coefficient.raw_value();
+        const Unsigned magnitude = value < 0
+          ? Unsigned(Unsigned(0) - Unsigned(value)) : Unsigned(value);
+        common = std::gcd(common, magnitude);
+        if (common == 1) {
+          break;
+        }
+      }
+    };
+    // Include the stored integrality row, which public iterators hide.
+    for (const Congruence& cg : source.rows) {
+      if (cg.is_equality()) {
+        continue;
+      }
+      common = std::gcd(common, Unsigned(cg.modulus().raw_value()));
+      if (cg.representation() == DENSE) {
+        combine_row(static_cast<const Linear_Expression_Impl<Dense_Row>&>
+                      (*cg.expr.impl).row_data());
+      }
+      else {
+        combine_row(static_cast<const Linear_Expression_Impl<Sparse_Row>&>
+                      (*cg.expr.impl).row_data());
+      }
+      if (common == 1) {
+        return false;
+      }
+    }
+    if (common <= 1) {
+      return false;
+    }
+    Coefficient factor;
+    factor.raw_value() = static_cast<Native>(common);
+    Congruence_System reduced(source);
+    for (Congruence& cg : reduced.rows) {
+      if (cg.is_proper_congruence()) {
+        cg.expr.exact_div_assign(factor, 0, cg.space_dimension() + 1);
+        exact_div_assign(cg.modulus_, cg.modulus_, factor);
+      }
+    }
+    // The risky multiplication has not occurred. Rebuild from a reduced
+    // source copy, preserving its triangular pattern and dimension kinds.
+    conversion(reduced, dest, dimension_kinds);
+    return true;
+  };
+#endif
+
   // Initialize matrix row number counters and compute the LCM of the
   // diagonal entries of the proper congruences in `source'.
   dimension_type source_num_rows = 0;
   dimension_type dest_num_rows = 0;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  Conversion_Diagonal_LCM diagonal_lcm;
+#else
   PPL_DIRTY_TEMP_COEFFICIENT(diagonal_lcm);
   diagonal_lcm = 1;
+#endif
   const dimension_type dims = source.space_dimension() + 1;
   for (dimension_type dim = dims; dim-- > 0; ) {
     if (dimension_kinds[dim] == CON_VIRTUAL) {
@@ -363,7 +503,11 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
         // Dimension `dim' has a proper congruence row at
         // `source_num_rows' in `source', so include in `diagonal_lcm'
         // the `dim'th element of that row.
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+        diagonal_lcm.extend(source[source_num_rows].expr.get(dim));
+#else
         lcm_assign(diagonal_lcm, diagonal_lcm, source[source_num_rows].expr.get(dim));
+#endif
         // Proper congruences map to parameters.
         ++dest_num_rows;
       }
@@ -373,7 +517,11 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
 
   }
   // `source' must be regular.
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  PPL_ASSERT(diagonal_lcm.is_positive());
+#else
   PPL_ASSERT(diagonal_lcm != 0);
+#endif
 
   dest.clear();
   PPL_ASSERT(dims > 0);
@@ -406,8 +554,12 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
         g.set_is_parameter_or_point();
         --source_index;
         PPL_DIRTY_TEMP_COEFFICIENT(tmp);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+        diagonal_lcm.quotient(tmp, source[source_index].expr.get(dim));
+#else
         exact_div_assign(tmp, diagonal_lcm,
                          source[source_index].expr.get(dim));
+#endif
         g.expr.set(dimension_type{0}, Coefficient_zero());
         g.expr.set(dim, tmp);
       }
@@ -449,6 +601,17 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
         // the result of the division that follows is a whole number.
         gcd_assign(reduced_source_dim, g.expr.get(dim), source_dim);
         exact_div_assign(reduced_source_dim, source_dim, reduced_source_dim);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+        if (reduced_source_dim != 1) {
+          Native product;
+          if (Checked::Integer_Overflow::mul(g.expr.get(dim).raw_value(),
+                                              reduced_source_dim.raw_value(),
+                                              product)
+              && cancel_source_factor()) {
+            return;
+          }
+        }
+#endif
         multiply_grid(reduced_source_dim, g, dest.sys.rows, dest_num_rows);
 
         g.expr.exact_div_assign(source_dim, dim, dim + 1);

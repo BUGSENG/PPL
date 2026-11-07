@@ -1233,7 +1233,7 @@ build_java_congruence_system(JNIEnv* env, const Congruence_System& cgs) {
 jobject
 build_java_artificial_parameter
 (JNIEnv* env, const PIP_Tree_Node::Artificial_Parameter& art) {
-  jobject j_le = build_linear_expression(env, art);
+  jobject j_le = build_affine_expression(env, art);
   jobject j_den = build_java_coeff(env, art.denominator());
   jobject ret = env->NewObject(cached_classes.Artificial_Parameter,
                                cached_FMIDs.Artificial_Parameter_init_ID,

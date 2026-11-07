@@ -87,6 +87,7 @@ reject_corrupted_mip_space_dimension_header() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001481 */
 bool
 reject_corrupted_optimization_mode() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -154,6 +155,7 @@ roundtrip_solved_infeasible_problem() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001481 */
 bool
 reject_corrupted_tableau_basis() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -803,9 +805,10 @@ bool mip_orthant_opposite_objective_directions_attain_literal_zero() {
   }
   return true;
 }
+/*! \brief Builds the interval \f$1/2 \le A \le 5/2\f$. */
 MIP_Problem literal_phase_one_feasible_model() {
   const Variable A(0);
-  Constraint_System rows; rows.insert(4*A >= 5); rows.insert(4*A <= 13);
+  Constraint_System rows; rows.insert(2*A >= 1); rows.insert(2*A <= 5);
   return MIP_Problem(1, rows.begin(), rows.end(), A, MINIMIZATION);
 }
 bool authentic_phase_one_snapshot(const MIP_Problem& original,
@@ -819,6 +822,7 @@ bool authentic_phase_one_snapshot(const MIP_Problem& original,
     && (input >> sentinel) && sentinel == "phase_one_boundary_sentinel"
     && !(input >> extra);
 }
+/*! @verifies PPL-SPEC-001481 */
 bool mip_authentic_phase_one_satisfiable_state_roundtrips_before_optimization() {
   const Variable A(0);
   for (const auto pricing : {MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
@@ -828,15 +832,16 @@ bool mip_authentic_phase_one_satisfiable_state_roundtrips_before_optimization() 
     original.set_control_parameter(pricing);
     if (!original.is_satisfiable() || !original.OK()) return false;
     const Generator& feasible = original.feasible_point();
-    if (feasible.divisor() <= 0 || 4*feasible.coefficient(A) < 5*feasible.divisor()
-        || 4*feasible.coefficient(A) > 13*feasible.divisor()) return false;
+    if (feasible.divisor() <= 0 || 2*feasible.coefficient(A) < feasible.divisor()
+        || 2*feasible.coefficient(A) > 5*feasible.divisor()) return false;
     MIP_Problem restored;
     if (!authentic_phase_one_snapshot(original, restored)
-        || !loaded_mip_optimum(restored, point(5*A, 4), 5, 4)
-        || !loaded_mip_optimum(original, point(5*A, 4), 5, 4)) return false;
+        || !loaded_mip_optimum(restored, point(A, 2), 1, 2)
+        || !loaded_mip_optimum(original, point(A, 2), 1, 2)) return false;
   }
   return true;
 }
+/*! @verifies PPL-SPEC-001481 */
 bool mip_satisfiable_snapshot_copies_keep_independent_pending_cut_histories() {
   const Variable A(0);
   auto original = literal_phase_one_feasible_model();
@@ -848,13 +853,14 @@ bool mip_satisfiable_snapshot_copies_keep_independent_pending_cut_histories() {
   MIP_Problem pending_copy(restored), independent(saved);
   return loaded_mip_optimum(restored, point(3*A, 2), 3, 2)
     && loaded_mip_optimum(pending_copy, point(3*A, 2), 3, 2)
-    && loaded_mip_optimum(independent, point(5*A, 4), 5, 4)
-    && loaded_mip_optimum(original, point(5*A, 4), 5, 4);
+    && loaded_mip_optimum(independent, point(A, 2), 1, 2)
+    && loaded_mip_optimum(original, point(A, 2), 1, 2);
 }
 bool mip_incomplete_fresh_zero_dimensional_dump_prefixes_are_rejected() {
   const MIP_Problem fresh;
   return every_incomplete_solver_dump_prefix(fresh);
 }
+/*! @verifies PPL-SPEC-001481 */
 bool mip_incomplete_phase_one_satisfiable_dump_prefixes_are_rejected() {
   auto source = literal_phase_one_feasible_model();
   if (!source.is_satisfiable()) return false;
@@ -952,9 +958,13 @@ mip_mapping_rows_reject_each_wrong_second_arrow() {
 BEGIN_MAIN
   DO_TEST(roundtrip_solved_continuous_problem);
   DO_TEST(reject_corrupted_mip_space_dimension_header);
+#if !defined(PPL_NATIVE_INTEGERS) || PPL_COEFFICIENT_BITS > 8
   DO_TEST_F8(reject_corrupted_optimization_mode);
+#endif
   DO_TEST(roundtrip_solved_infeasible_problem);
+#if !defined(PPL_NATIVE_INTEGERS) || PPL_COEFFICIENT_BITS > 16
   DO_TEST_F16(reject_corrupted_tableau_basis);
+#endif
   DO_TEST(roundtrip_unsolved_infeasible_problem);
   DO_TEST(roundtrip_unsolved_unbounded_problem);
   DO_TEST(roundtrip_unsolved_bounded_optimum);

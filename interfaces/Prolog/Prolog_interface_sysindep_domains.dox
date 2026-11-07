@@ -306,11 +306,11 @@ unifying some of their arguments with the results.
   atom \c false.</EM>
 
 <P><CODE>ppl_Polyhedron_external_memory_in_bytes(+Handle, ?Number)</CODE><BR>
-<EM>Unifies \c Number with the size of the total memory in
+<EM>Unifies \c Number with the size of the external memory in
 bytes occupied by the polyhedron referenced by \c Handle.</EM>
 
 <P><CODE>ppl_Polyhedron_total_memory_in_bytes(+Handle, ?Number)</CODE><BR>
-<EM>Unifies \c Number with the size of the external memory in
+<EM>Unifies \c Number with the size of the total memory in
 bytes occupied by the polyhedron referenced by \c Handle.</EM>
 
 
@@ -887,13 +887,38 @@ using \c ppl_delete_Polyhedron/1.  This predicate requires \c Polyhedron.
   will follow similar patterns.
 
   <H3>Predicates for pointset powerset iterators and disjuncts.</H3>
-Iterators allow the user to examine and change individual elements
+Iterators allow the user to examine and remove individual elements
 (called here disjuncts) of a pointset powerset.
 Detailed descriptions for adding and removing disjuncts can be found in the
 main \extref{preamble, PPL User Manual} in Section
 \extref{Adding_a_Disjunct, Adding a Disjunct}.
 The following predicates support useful operations
 on these iterators and disjuncts via the usual handles.
+
+A disjunct handle borrows a read-only element from its powerset. It cannot be
+modified or deleted as an owned domain. Use a domain copy constructor to obtain
+an independently owned, mutable copy. Iterators and disjunct views carry their
+owner identity and generation; stale or foreign-owner arguments raise an
+invalid-argument exception before native access.
+
+Operations on a powerset conservatively invalidate its existing iterators and
+borrowed disjuncts, including queries, conversions and copies that may normalize
+its representation. The operations <CODE>space_dimension</CODE>,
+<CODE>size</CODE>, <CODE>OK</CODE>, memory-size queries and
+<CODE>ascii_dump</CODE> preserve them. Iterator creation, copying, comparison,
+movement and disjunct retrieval also preserve them. Invalidating calls may
+invalidate handles even when they fail, throw or leave the mathematical value
+unchanged. Swap invalidates handles for both operands. The single-disjunct
+removal predicate refreshes its supplied iterator to the next element; other
+iterators and all old disjunct views remain invalid. Range removal invalidates
+all old iterators, including the supplied endpoints of an empty range.
+
+Iterator comparison and removal require the same owner. Dereferencing or
+incrementing an end iterator, decrementing a begin iterator, and removing a
+reversed range raise an invalid-argument exception. Explicit iterator deletion
+is permitted after invalidation or owner deletion, without accessing a disjunct.
+A second deletion is an error. Finalization releases any remaining iterator
+objects.
 
 <P><CODE>ppl_new_Pointset_Powerset_C_Polyhedron_iterator_from_iterator(+Iterator_1, -Iterator_2)</CODE><BR>
   <EM>Builds a new iterator \p it from the iterator referenced by
@@ -925,12 +950,11 @@ on these iterators and disjuncts via the usual handles.
 
 <P><CODE>ppl_Pointset_Powerset_C_Polyhedron_get_disjunct(+Iterator, -Handle)</CODE><BR>
   <EM>Unifies with \c Handle a reference to the disjunct referred
-  to by \c Iterator_1.</EM>
+  to by \c Iterator.</EM>
 
 <P><CODE>ppl_delete_Pointset_Powerset_C_Polyhedron_iterator(+Iterator)</CODE><BR>
-  <EM>Invalidates the handle referenced by <CODE>Iterator</CODE>:
-  this makes sure the corresponding resources
-  will eventually be released.</EM>
+  <EM>Deletes the iterator object and invalidates its handle.
+  The iterator may already be stale or its owner may have been deleted.</EM>
 
 <P><CODE>ppl_Pointset_Powerset_C_Polyhedron_add_disjunct(+Handle_1, +Handle_2)</CODE><BR>
   <EM>Adds to the pointset powerset referenced by \c Handle_1 a disjunct

@@ -274,6 +274,7 @@ run(() -> {
         left.@BINOP@(right);
         switch(operation) {
         case "intersection_assign": expected=f.element(1,Degenerate_Element.EMPTY); break;
+        case "minkowski_sum_assign": expected=f.point(6); break;
         case "upper_bound_assign": case "poly_hull_assign": expected=f.make(1); break;
         case "difference_assign": case "poly_difference_assign": expected=f.point(2); break;
         case "concatenate_assign": expected=f.make(2,eq(x(0),n(2)),eq(x(1),n(4))); break;
@@ -953,7 +954,9 @@ run(() -> {
                     check(name + ": successor",cursor.equals(begin));
                 } finally { begin.free(); }
             }
-            check(name + ": empty endpoint",cursor.equals(end) && domain.is_empty());
+            @CLASS@_Iterator freshEnd=domain.end_iterator();
+            try { check(name + ": empty endpoint",cursor.equals(freshEnd) && domain.is_empty()); }
+            finally { freshEnd.free(); }
         } finally { release(cursor,end); }
     }
 });
@@ -1440,10 +1443,38 @@ run(() -> {
             Bounded_Integer_Type_Overflow.OVERFLOW_WRAPS,new Constraint_System(),16,true);
         f.same(name + ": empty selection",before,domain);
         dimensions.add(new Variable(0));
-        domain.wrap_assign(dimensions,Bounded_Integer_Type_Width.BITS_8,Bounded_Integer_Type_Representation.UNSIGNED,
+        @TOPOLOGY@@CLASS@ empty=f.element(2,Degenerate_Element.EMPTY);
+        empty.wrap_assign(dimensions,Bounded_Integer_Type_Width.BITS_8,Bounded_Integer_Type_Representation.UNSIGNED,
             Bounded_Integer_Type_Overflow.OVERFLOW_WRAPS,new Constraint_System(),16,true);
-        f.same(name + ": representable",before,domain);
-        if(exact_halves("@CLASS@")) {
+        f.same(name + ": empty domain",f.element(2,Degenerate_Element.EMPTY),empty);
+        Variables_Set outside=new Variables_Set(); outside.add(new Variable(2));
+        boolean invalid=false;
+        try {
+            domain.wrap_assign(outside,Bounded_Integer_Type_Width.BITS_8,Bounded_Integer_Type_Representation.UNSIGNED,
+                Bounded_Integer_Type_Overflow.OVERFLOW_WRAPS,new Constraint_System(),16,true);
+        }
+        catch (Invalid_Argument_Exception e) { invalid=true; }
+        check(name + ": invalid dimension rejected",invalid);
+        f.same(name + ": rejected dimension preserves input",before,domain);
+
+        // Generic wrapping constructs 256 in Coefficient before value updates.
+        // Boxes use unbounded limits. Native arithmetic must stay within range.
+        int bits=Coefficient.bits();
+        boolean narrow=bits>0 && bits<10;
+        boolean box="@CLASS@".endsWith("_Box");
+        boolean checked=m4_ifdef(`m4_test_checked_coefficients', `m4_test_checked_coefficients', `false');
+        if (!narrow || box || checked) {
+            boolean overflow=false;
+            try {
+                domain.wrap_assign(dimensions,Bounded_Integer_Type_Width.BITS_8,Bounded_Integer_Type_Representation.UNSIGNED,
+                    Bounded_Integer_Type_Overflow.OVERFLOW_WRAPS,new Constraint_System(),16,true);
+            }
+            catch (Overflow_Error_Exception e) { overflow=true; }
+            check(name + ": exact arithmetic outcome",overflow==(narrow && !box));
+            f.same(name + ": representable value or early overflow",before,domain);
+        }
+        // Both the literal input 258 and the generic limit 256 must fit.
+        if (!narrow && exact_halves("@CLASS@")) {
             @TOPOLOGY@@CLASS@ wrapped=f.make(2,eq(x(0),n(258)),eq(x(1),n(4)));
             wrapped.wrap_assign(dimensions,Bounded_Integer_Type_Width.BITS_8,Bounded_Integer_Type_Representation.UNSIGNED,
                 Bounded_Integer_Type_Overflow.OVERFLOW_WRAPS,new Constraint_System(),16,true);
@@ -1504,6 +1535,8 @@ run(() -> {
         try {
             domain.drop_disjuncts(first,first);
             check(name + ": empty range",domain.geometrically_equals(f.set(0,2,4)) && domain.size()==3);
+            release(first,last);
+            first=domain.begin_iterator(); last=domain.end_iterator();
             domain.drop_disjuncts(first,last);
             check(name + ": full range",domain.is_empty() && domain.size()==0);
         } finally { release(first,last); }
@@ -1532,4 +1565,85 @@ run(() -> {
         }
     }
 });
+')
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_code',
+`run(() -> {
+    String name = "ppl_C_@CLASS@_HH95_extrapolation_assign";
+    try (Fixture<C_@CLASS@> f = new Fixture<C_@CLASS@>(C_@CLASS@.class)) {
+        C_@CLASS@ left=f.make(1,ge(x(0),n(0)),le(x(0),n(1))), right=f.point(2);
+        left.HH95_extrapolation_assign(right);
+        f.same(name,f.make(1,ge(x(0),n(0))),left);
+        f.same(name + ": source",f.point(2),right);
+        C_@CLASS@ same=f.point(1); same.HH95_extrapolation_assign(same);
+        f.same(name + ": self",f.point(1),same);
+    }
+});
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_code',
+`run(() -> {
+    String name = "ppl_C_@CLASS@_HPW01_extrapolation_assign";
+    try (Fixture<C_@CLASS@> f = new Fixture<C_@CLASS@>(C_@CLASS@.class)) {
+        C_@CLASS@ left=f.make(1,ge(x(0),n(0)),le(x(0),n(1))), right=f.point(2);
+        left.HPW01_extrapolation_assign(right);
+        f.same(name,f.make(1,ge(x(0),n(0))),left);
+        f.same(name + ": source",f.point(2),right);
+        C_@CLASS@ same=f.point(1); same.HPW01_extrapolation_assign(same);
+        f.same(name + ": self",f.point(1),same);
+    }
+});
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_code',
+`run(() -> {
+    String name = "ppl_C_@CLASS@_refine_with_chvatal_cuts";
+    try (Fixture<C_@CLASS@> f = new Fixture<C_@CLASS@>(C_@CLASS@.class)) {
+        C_@CLASS@ ph=f.make(2,ge(x(0).sum(x(1)),n(0)),ge(x(0).subtract(x(1)),n(1)));
+        C_@CLASS@ before=f.copy(ph);
+        ph.refine_with_chvatal_cuts(0); f.same(name + ": zero budget",before,ph);
+        ph.refine_with_chvatal_cuts(1);
+        f.same(name,f.make(2,ge(x(0).sum(x(1)),n(0)),ge(x(0).subtract(x(1)),n(1)),ge(x(0),n(1))),ph);
+    }
+});
+
+')
+
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_code',
+`run(() -> {
+    String name = "ppl_@CLASS@_time_elapse_assign_with_generators";
+    try (Fixture<@TOPOLOGY@@CLASS@> f = new Fixture<@TOPOLOGY@@CLASS@>(@TOPOLOGY@@CLASS@.class)) {
+        @TOPOLOGY@@CLASS@ ph=f.make(2,eq(x(0),n(2)),eq(x(1),n(4)));
+        Generator_System rates=new Generator_System();
+        rates.add(Generator.point(x(0),new Coefficient(1)));
+        ph.time_elapse_assign_with_generators(rates);
+        f.same(name,f.make(2,ge(x(0),n(2)),eq(x(1),n(4))),ph);
+        check(name + ": rates preserved",rates.size()==1);
+        ph.time_elapse_assign_with_generators(new Generator_System());
+        check(name + ": empty rates",ph.is_empty());
+    }
+});
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
+`run(() -> {
+    String name = "ppl_@CLASS@_contains_integer_point_in_dimensions";
+    try (Fixture<@TOPOLOGY@@CLASS@> f = new Fixture<@TOPOLOGY@@CLASS@>(@TOPOLOGY@@CLASS@.class)) {
+        @TOPOLOGY@@CLASS@ ph=f.make(2,eq(times(2,x(0)),n(1)),eq(x(1),n(1)));
+        Variables_Set indices=new Variables_Set(); indices.add(new Variable(1));
+        check(name + ": selected",ph.contains_integer_point_in_dimensions(indices));
+        indices.add(new Variable(0));
+        check(name + ": all",!ph.contains_integer_point_in_dimensions(indices));
+        check(name + ": real",ph.contains_integer_point_in_dimensions(new Variables_Set()));
+        f.same(name + ": source",f.make(2,eq(times(2,x(0)),n(1)),eq(x(1),n(1))),ph);
+    }
+});
+
 ')

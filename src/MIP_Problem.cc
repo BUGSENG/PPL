@@ -31,6 +31,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Scalar_Products_defs.hh"
 #include "Scalar_Products_inlines.hh"
 #include "math_utilities_defs.hh"
+#include <vector>
 
 #ifndef PPL_NOISY_SIMPLEX
 #define PPL_NOISY_SIMPLEX 0
@@ -214,6 +215,112 @@ unsigned mip_recursion_level = 0;
 } // namespace
 #endif // PPL_NOISY_SIMPLEX
 
+
+namespace {
+
+/*! Tests the nonzero variable support, ignoring trailing zero coordinates.
+    Require a live constraint and a valid integer-index set.
+    @satisfies PPL-SPEC-001671
+*/
+bool
+mip_strict_support_is_integral(const PPL::Constraint& c,
+                               const PPL::Variables_Set& integers) {
+  const auto expression = c.expression();
+  const PPL::dimension_type end = c.space_dimension() + 1;
+  PPL::dimension_type position = expression.first_nonzero(1, end);
+  while (position != end) {
+    if (integers.find(position - 1) == integers.end()) {
+      return false;
+    }
+    position = expression.first_nonzero(position + 1, end);
+  }
+  return true;
+}
+
+/*! Converts a strict row whose variable support is integral to a closed row.
+    For homogeneous GCD g, a*x+b>0 is equivalent to
+    (a/g)*x >= floor(-b/g)+1. Divide before adjusting the constant to avoid
+    unnecessary coefficient growth. Require the admitted exact arithmetic
+    profile, including intermediate GCD and quotient values.
+    @satisfies PPL-SPEC-001671
+*/
+PPL::Constraint
+mip_closed_integral_strict(const PPL::Constraint& c) {
+  const PPL::Coefficient g
+    = c.expression().gcd(1, c.space_dimension() + 1);
+  if (g == 0) {
+    return c.is_tautological() ? PPL::Constraint::zero_dim_positivity()
+                              : PPL::Constraint::zero_dim_false();
+  }
+  PPL::Linear_Expression expression(c.expression());
+  if (g != 1) {
+    expression /= g;
+  }
+  if (c.inhomogeneous_term() < 0
+      || coordinate_is_integral(c.inhomogeneous_term(), g)) {
+    expression -= 1;
+  }
+  return expression >= 0;
+}
+
+} // namespace
+
+/*! Validates, canonicalizes and appends one strict row with integral support.
+    Caller has checked dimensions. Validation/conversion failure preserves the
+    model; completed append invalidates any cached non-infeasibility result.
+    @satisfies PPL-SPEC-001671
+*/
+#if defined(__GNUC__)
+__attribute__((noinline))
+#endif
+void
+PPL::MIP_Problem::add_integral_strict_constraint(const Constraint& c) {
+  if (!mip_strict_support_is_integral(c, i_variables)) {
+    throw std::invalid_argument("MIP_Problem: a strict inequality constraint "
+                                "depends on a continuous coordinate.");
+  }
+  const Constraint closed = mip_closed_integral_strict(c);
+  add_constraint_helper(closed);
+  if (status != UNSATISFIABLE) {
+    status = PARTIALLY_SATISFIABLE;
+  }
+}
+
+/*! Preconverts strict rows before appending any part of the supplied system.
+    Caller has checked dimensions and the presence of strict rows. Invalid
+    support or conversion failure preserves the model. A later allocation
+    failure can leave an appended prefix with provisional solution state.
+    @satisfies PPL-SPEC-001671
+*/
+#if defined(__GNUC__)
+__attribute__((noinline))
+#endif
+void
+PPL::MIP_Problem::add_integral_strict_constraints(const Constraint_System& cs) {
+  std::vector<Constraint> closed;
+  for (const Constraint& c : cs) {
+    if (c.is_strict_inequality()) {
+      if (!mip_strict_support_is_integral(c, i_variables)) {
+        throw std::invalid_argument("MIP_Problem: a strict inequality constraint "
+                                    "depends on a continuous coordinate.");
+      }
+      closed.push_back(mip_closed_integral_strict(c));
+    }
+  }
+  if (status != UNSATISFIABLE) {
+    status = PARTIALLY_SATISFIABLE;
+  }
+  std::size_t next = 0;
+  for (const Constraint& c : cs) {
+    if (c.is_strict_inequality()) {
+      add_constraint_helper(closed[next++]);
+    }
+    else {
+      add_constraint_helper(c);
+    }
+  }
+}
+
 PPL::MIP_Problem::MIP_Problem(const dimension_type dim)
   : external_space_dim(dim),
     internal_space_dim(0),
@@ -288,15 +395,15 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
       << " exceeds dim == " << dim << ".";
     throw std::invalid_argument(s.str());
   }
-  if (cs.has_strict_inequalities()) {
-    throw std::invalid_argument("PPL::MIP_Problem::"
-                                "MIP_Problem(d, cs, obj, m):\n"
-                                "cs contains strict inequalities.");
-  }
-  // Actually copy the constraints.
+  // Actually copy the admitted canonical constraints.
   try {
-    for (const Constraint& current_constraint : std::as_const(cs)) {
-      add_constraint_helper(current_constraint);
+    if (cs.has_strict_inequalities()) {
+      add_constraints(cs);
+    }
+    else {
+      for (const Constraint& current_constraint : std::as_const(cs)) {
+        add_constraint_helper(current_constraint);
+      }
     }
     PPL_ASSERT(OK());
   } catch (...) {
@@ -311,6 +418,7 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
   }
 }
 
+/*! @satisfies PPL-SPEC-001668 */
 void
 PPL::MIP_Problem::add_constraint(const Constraint& c) {
   // Append validated nonstrict constraints while preserving any known
@@ -324,8 +432,9 @@ PPL::MIP_Problem::add_constraint(const Constraint& c) {
     throw std::invalid_argument(s.str());
   }
   if (c.is_strict_inequality()) {
-    throw std::invalid_argument("PPL::MIP_Problem::add_constraint(c):\n"
-                                "c is a strict inequality.");
+    add_integral_strict_constraint(c);
+    PPL_ASSERT(OK());
+    return;
   }
   add_constraint_helper(c);
   if (status != UNSATISFIABLE) {
@@ -334,6 +443,11 @@ PPL::MIP_Problem::add_constraint(const Constraint& c) {
   PPL_ASSERT(OK());
 }
 
+/*! Conjoins admitted rows, preserving a queryable model after allocation failure.
+    A retained prefix invalidates cached non-infeasibility conclusions.
+    @satisfies PPL-SPEC-001472
+    @satisfies PPL-SPEC-001668
+*/
 void
 PPL::MIP_Problem::add_constraints(const Constraint_System& cs) {
   // Append validated nonstrict constraints while preserving any known
@@ -348,14 +462,15 @@ PPL::MIP_Problem::add_constraints(const Constraint_System& cs) {
     throw std::invalid_argument(s.str());
   }
   if (cs.has_strict_inequalities()) {
-    throw std::invalid_argument("PPL::MIP_Problem::add_constraints(cs):\n"
-                                "cs contains strict inequalities.");
-  }
-  for (const Constraint& current_constraint : std::as_const(cs)) {
-    add_constraint_helper(current_constraint);
+    add_integral_strict_constraints(cs);
+    PPL_ASSERT(OK());
+    return;
   }
   if (status != UNSATISFIABLE) {
     status = PARTIALLY_SATISFIABLE;
+  }
+  for (const Constraint& current_constraint : std::as_const(cs)) {
+    add_constraint_helper(current_constraint);
   }
   PPL_ASSERT(OK());
 }
@@ -540,6 +655,11 @@ PPL::MIP_Problem::add_space_dimensions_and_embed(const dimension_type m) {
   PPL_ASSERT(OK());
 }
 
+/*! Preserves query consistency when integer-set allocation retains a prefix.
+    Unchanged restrictions retain their cached state; new restrictions invalidate
+    non-infeasibility conclusions, including when insertion throws.
+    @satisfies PPL-SPEC-001473
+*/
 void
 PPL::MIP_Problem
 ::add_to_integer_space_dimensions(const Variables_Set& i_vars) {
@@ -550,7 +670,14 @@ PPL::MIP_Problem
                                 "incompatible.");
   }
   const dimension_type original_size = i_variables.size();
-  i_variables.insert(i_vars.begin(), i_vars.end());
+  try {
+    i_variables.insert(i_vars.begin(), i_vars.end());
+  } catch (...) {
+    if ((i_variables.size() != original_size) && (status != UNSATISFIABLE)) {
+      status = PARTIALLY_SATISFIABLE;
+    }
+    throw;
+  }
   // If a new integral variable was inserted, set the internal status to
   // PARTIALLY_SATISFIABLE.
   if ((i_variables.size() != original_size) && (status != UNSATISFIABLE)) {
@@ -1263,8 +1390,10 @@ pricing_leading(const mpz_class& value, mpz_class& scratch) {
   return r;
 }
 
-// Outward rounding encloses a squared product divided by 2^scale.  On
-// overflow, leave the sum unchanged and retain exact evaluation instead.
+/*! Adds an outward enclosure of a squared product divided by 2^scale.
+    On overflow, leave the sum unchanged and retain exact evaluation.
+    @satisfies PPL-SPEC-001480
+*/
 bool
 pricing_add_square(Pricing_Bounds& result, const Pricing_Leading& a,
                    const Pricing_Leading& b, mp_bitcnt_t scale) {
@@ -1295,7 +1424,12 @@ pricing_add_square(Pricing_Bounds& result, const Pricing_Leading& a,
       hi = (hi >> n) + ((hi & ((std::uint64_t{1} << n) - 1)) != 0);
     }
   }
+#if defined(PPL_TEST_PRICING_ACCUMULATOR_LIMIT)
+  constexpr std::uint64_t limit = PPL_TEST_PRICING_ACCUMULATOR_LIMIT;
+  if (hi > limit || result.upper > limit - hi) {
+#else
   if (result.upper > std::numeric_limits<std::uint64_t>::max() - hi) {
+#endif
     return false;
   }
   result.lower += lo;
@@ -1650,6 +1784,11 @@ PPL::MIP_Problem::steepest_edge_float_entering_index() const {
   return entering_index;
 }
 
+/*! Selects the exact squared-cost/edge maximum, retaining highest-index ties.
+    Sparse candidate keys belong to the unchanged cost row; pruning removes
+    candidate entries without changing those keys.
+    @satisfies PPL-SPEC-001480
+*/
 PPL::dimension_type
 PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
   using std::swap;
@@ -1783,41 +1922,26 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
     for (std::vector<std::pair<dimension_type, Coefficient> >::reverse_iterator k_end = columns.rend();
          k != k_end; ++k) {
       itr = working_cost.lower_bound(itr, k->first);
-      if ((itr != working_cost.end()) && (itr.index() == k->first)) {
-        // We cannot compute the (exact) square root of abs(\Delta x_j).
-        // The workaround is to compute the square of `cost[j]'.
-        challenger_numer = (*itr) * (*itr);
-        // Initialization during the first loop.
-        if (entering_index == 0) {
-          swap(current_numer, challenger_numer);
-          swap(current_denom, k->second);
-          entering_index = k->first;
-          continue;
-        }
-        challenger_value = challenger_numer * current_denom;
-        current_value = current_numer * k->second;
-        // Update the values, if the challenger wins.
-        if (challenger_value > current_value) {
-          swap(current_numer, challenger_numer);
-          swap(current_denom, k->second);
-          entering_index = k->first;
-        }
+      // Candidate keys come from this unchanged cost row; pruning only
+      // removes entries from the candidate vector.
+      PPL_ASSERT(itr != working_cost.end() && itr.index() == k->first);
+      // We cannot compute the (exact) square root of abs(\Delta x_j).
+      // The workaround is to compute the square of `cost[j]'.
+      challenger_numer = (*itr) * (*itr);
+      // Initialization during the first loop.
+      if (entering_index == 0) {
+        swap(current_numer, challenger_numer);
+        swap(current_denom, k->second);
+        entering_index = k->first;
+        continue;
       }
-      else {
-        PPL_ASSERT(working_cost.get(k->first) == 0);
-        // Initialization during the first loop.
-        if (entering_index == 0) {
-          current_numer = 0;
-          swap(current_denom, k->second);
-          entering_index = k->first;
-          continue;
-        }
-        // Update the values, if the challenger wins.
-        if (0 > (sgn(current_numer) * sgn(k->second))) {
-          current_numer = 0;
-          swap(current_denom, k->second);
-          entering_index = k->first;
-        }
+      challenger_value = challenger_numer * current_denom;
+      current_value = current_numer * k->second;
+      // Update the values, if the challenger wins.
+      if (challenger_value > current_value) {
+        swap(current_numer, challenger_numer);
+        swap(current_denom, k->second);
+        entering_index = k->first;
       }
     }
   }
@@ -3419,7 +3543,8 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
 
   for (dimension_type i = 0; i != base_size; ++i) {
     dimension_type base_value{};
-    if (!(s >> base_value) || (base_value >= tableau.num_columns())) {
+    if (!(s >> base_value) || (base_value == 0)
+        || (base_value >= tableau.num_columns())) {
       return false;
     }
     base.push_back(base_value);
@@ -3528,4 +3653,302 @@ PPL::IO_Operators::operator<<(std::ostream& s, const MIP_Problem& mip) {
         : "MINIMIZATION");
   s << "\nInteger variables: " << mip.integer_space_dimensions();
   return s;
+}
+
+/*! @satisfies PPL-SPEC-001669 */
+bool
+PPL::is_mixed_integer_satisfiable(const Constraint_System& cs,
+                                 const Variables_Set& integer_dimensions) {
+  const dimension_type n = cs.space_dimension();
+  if (integer_dimensions.space_dimension() > n) {
+    throw std::invalid_argument("is_mixed_integer_satisfiable: "
+                                "integer coordinate exceeds the ambient dimension.");
+  }
+  MIP_Problem model(n);
+  model.add_to_integer_space_dimensions(integer_dimensions);
+  if (!cs.has_strict_inequalities()) {
+    model.add_constraints(cs);
+    return model.is_satisfiable();
+  }
+  bool uses_slack = false;
+  for (const Constraint& c : cs) {
+    if (!c.is_strict_inequality()) {
+      model.add_constraint(c);
+    }
+    else if (mip_strict_support_is_integral(c, integer_dimensions)) {
+      model.add_constraint(mip_closed_integral_strict(c));
+    }
+    else {
+      if (!uses_slack) {
+        // Dimension growth performs the capacity check before changing state.
+        model.add_space_dimensions_and_embed(1);
+        uses_slack = true;
+      }
+      Linear_Expression row(c.expression());
+      row.set_space_dimension(n + 1);
+      row.set_coefficient(Variable(n), -1);
+      model.add_constraint(row >= 0);
+    }
+  }
+  if (!uses_slack) {
+    return model.is_satisfiable();
+  }
+  const Variable slack(n);
+  model.add_constraint(slack >= 0);
+  model.add_constraint(slack <= 1);
+  model.set_objective_function(slack);
+  model.set_optimization_mode(MAXIMIZATION);
+  if (model.solve() == UNFEASIBLE_MIP_PROBLEM) {
+    return false;
+  }
+  PPL_DIRTY_TEMP_COEFFICIENT(numerator);
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  model.optimal_value(numerator, denominator);
+  return numerator > 0;
+}
+
+/*! Tests exact mixed-integer feasibility and returns a feasible point.
+    True assigns a POINT in the original ambient space; false preserves witness.
+    The integer-supported normalization and positive shared-slack criterion
+    are the same as for the Boolean overload. Resource and configured
+    arithmetic failures are exceptions, not false mathematical results.
+    @satisfies PPL-SPEC-001680
+*/
+bool
+PPL::is_mixed_integer_satisfiable(const Constraint_System& cs,
+                                 const Variables_Set& integer_dimensions,
+                                Generator& witness) {
+  const dimension_type n = cs.space_dimension();
+  if (integer_dimensions.space_dimension() > n) {
+    throw std::invalid_argument("is_mixed_integer_satisfiable: "
+                                "integer coordinate exceeds the ambient dimension.");
+  }
+  MIP_Problem model(n);
+  model.add_to_integer_space_dimensions(integer_dimensions);
+  if (!cs.has_strict_inequalities()) {
+    model.add_constraints(cs);
+    if (!model.is_satisfiable()) {
+      return false;
+    }
+    witness = model.feasible_point();
+    return true;
+  }
+  bool uses_slack = false;
+  for (const Constraint& c : cs) {
+    if (!c.is_strict_inequality()) {
+      model.add_constraint(c);
+    }
+    else if (mip_strict_support_is_integral(c, integer_dimensions)) {
+      model.add_constraint(mip_closed_integral_strict(c));
+    }
+    else {
+      if (!uses_slack) {
+        // Dimension growth performs the capacity check before changing state.
+        model.add_space_dimensions_and_embed(1);
+        uses_slack = true;
+      }
+      Linear_Expression row(c.expression());
+      row.set_space_dimension(n + 1);
+      row.set_coefficient(Variable(n), -1);
+      model.add_constraint(row >= 0);
+    }
+  }
+  if (!uses_slack) {
+    if (!model.is_satisfiable()) {
+      return false;
+    }
+    witness = model.feasible_point();
+    return true;
+  }
+  const Variable slack(n);
+  model.add_constraint(slack >= 0);
+  model.add_constraint(slack <= 1);
+  model.set_objective_function(slack);
+  model.set_optimization_mode(MAXIMIZATION);
+  if (model.solve() == UNFEASIBLE_MIP_PROBLEM) {
+    return false;
+  }
+  PPL_DIRTY_TEMP_COEFFICIENT(numerator);
+  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
+  model.optimal_value(numerator, denominator);
+  if (numerator <= 0) {
+    return false;
+  }
+  Generator result(model.optimizing_point());
+  result.remove_space_dimensions(Variables_Set(slack));
+  witness = result;
+  return true;
+}
+
+namespace {
+/*! Bounds denominators of positive strict-slack optima uniformly over
+    fixed integer fibers. Require valid rows and a sorted complete list of
+    continuous coordinates, with at least one continuously supported strict row.
+    Hadamard bounds minors of the continuous columns and the shared slack
+    column; fixed integer coordinates affect only the integral right-hand side.
+    Norm sums, products and the ceiling square root use exact GMP integers.
+    Throw overflow_error before converting an unrepresentable bounded result.
+    @satisfies PPL-SPEC-001681
+*/
+PPL::Coefficient
+strict_margin_denominator(const PPL::Constraint_System& cs,
+                          const PPL::Variables_Set& integers,
+                          const std::vector<PPL::dimension_type>& continuous) {
+  using namespace PPL;
+  std::vector<mpz_class> norms(continuous.size());
+  mpz_class strict = 2;
+  mpz_class coefficient;
+  for (const Constraint& c : cs) {
+    strict += c.is_strict_inequality()
+              && !mip_strict_support_is_integral(c, integers);
+    for (size_t j = 0; j != continuous.size()
+                       && continuous[j] < c.space_dimension(); ++j) {
+      (void) assign_r(coefficient, c.coefficient(Variable(continuous[j])),
+                      ROUND_NOT_NEEDED);
+      mpz_addmul(norms[j].get_mpz_t(), coefficient.get_mpz_t(),
+                 coefficient.get_mpz_t());
+    }
+  }
+  mpz_class product = strict;
+  for (const mpz_class& norm : norms) {
+    if (norm > 1) {
+      product *= norm;
+    }
+  }
+  mpz_class denominator;
+  mpz_sqrt(denominator.get_mpz_t(), product.get_mpz_t());
+  if (denominator * denominator < product) {
+    ++denominator;
+  }
+#if PPL_COEFFICIENT_BITS == 0
+  return denominator;
+#else
+  if (mpz_sizeinbase(denominator.get_mpz_t(), 2) >= PPL_COEFFICIENT_BITS) {
+    throw std::overflow_error("optimize_mixed_integer: "
+                              "strict-margin denominator exceeds coefficient range.");
+  }
+  Coefficient result;
+  (void) assign_r(result, denominator, ROUND_NOT_NEEDED);
+  return result;
+#endif
+}
+} // namespace
+
+/*! Computes exact bounds with a strictly feasible witness in the same
+    integer fiber as the modeled limit point. Finite-face feasibility decides
+    whether to return a point or a closure point.
+    @satisfies PPL-SPEC-001682
+*/
+PPL::Mixed_Integer_Optimization_Status
+PPL::optimize_mixed_integer(const Constraint_System& cs,
+                            const Variables_Set& integers,
+                            const Linear_Expression& objective,
+                            Optimization_Mode mode,
+                            Coefficient& numerator,
+                            Coefficient& denominator,
+                            Generator& extremum) {
+  using Status = Mixed_Integer_Optimization_Status;
+  const dimension_type n = cs.space_dimension();
+  if (integers.space_dimension() > n || objective.space_dimension() > n) {
+    throw std::invalid_argument("optimize_mixed_integer: incompatible dimension.");
+  }
+  if (objective.all_homogeneous_terms_are_zero()) {
+    if (!is_mixed_integer_satisfiable(cs, integers, extremum)) {
+      return Status::INFEASIBLE;
+    }
+    numerator = objective.inhomogeneous_term();
+    denominator = 1;
+    return Status::ATTAINED;
+  }
+  bool uses_continuous_strict = false;
+  for (const Constraint& c : cs) {
+    if (c.is_strict_inequality()
+        && !mip_strict_support_is_integral(c, integers)) {
+      uses_continuous_strict = true;
+      break;
+    }
+  }
+  if (!uses_continuous_strict) {
+    MIP_Problem model(n, cs.begin(), cs.end(), integers, objective, mode);
+    const auto status = model.solve();
+    if (status == UNFEASIBLE_MIP_PROBLEM) {
+      return Status::INFEASIBLE;
+    }
+    if (status == UNBOUNDED_MIP_PROBLEM) {
+      return Status::UNBOUNDED;
+    }
+    model.optimal_value(numerator, denominator);
+    extremum = model.optimizing_point();
+    return Status::ATTAINED;
+  }
+  const dimension_type extra = n - integers.size();
+  if (n > MIP_Problem::max_space_dimension()
+      || extra > MIP_Problem::max_space_dimension() - n) {
+    throw std::length_error("optimize_mixed_integer: strict witness dimension exceeds capacity.");
+  }
+  std::vector<dimension_type> continuous;
+  continuous.reserve(extra);
+  for (dimension_type j = 0; j != n; ++j) {
+    if (integers.find(j) == integers.end()) {
+      continuous.push_back(j);
+    }
+  }
+  const Coefficient margin
+    = strict_margin_denominator(cs, integers, continuous);
+  MIP_Problem model(n + extra);
+  model.add_to_integer_space_dimensions(integers);
+  for (const Constraint& c : cs) {
+    if (mip_strict_support_is_integral(c, integers)) {
+      model.add_constraint(c.is_strict_inequality()
+                           ? mip_closed_integral_strict(c) : c);
+      continue;
+    }
+    const Constraint& row = c;
+    Linear_Expression limit(row.expression());
+    limit.set_space_dimension(n);
+    Linear_Expression witness(limit);
+    witness.set_space_dimension(n + extra);
+    for (size_t j = 0; j != continuous.size(); ++j) {
+      const Variable source(continuous[j]);
+      witness.set_coefficient(Variable(n + j), limit.coefficient(source));
+      witness.set_coefficient(source, 0);
+    }
+    if (row.is_equality()) {
+      model.add_constraint(limit == 0);
+      model.add_constraint(witness == 0);
+    }
+    else {
+      model.add_constraint(limit >= 0);
+      model.add_constraint(row.is_strict_inequality()
+                           ? Constraint(margin * witness >= 1)
+                           : Constraint(witness >= 0));
+    }
+  }
+  model.set_objective_function(objective);
+  model.set_optimization_mode(mode);
+  const auto status = model.solve();
+  if (status == UNFEASIBLE_MIP_PROBLEM) {
+    return Status::INFEASIBLE;
+  }
+  if (status == UNBOUNDED_MIP_PROBLEM) {
+    return Status::UNBOUNDED;
+  }
+  Coefficient value, divisor;
+  model.optimal_value(value, divisor);
+  Constraint_System face(cs);
+  face.insert(divisor * objective == value);
+  Generator result(Generator::zero_dim_point());
+  if (is_mixed_integer_satisfiable(face, integers, result)) {
+    numerator = value;
+    denominator = divisor;
+    extremum = result;
+    return Status::ATTAINED;
+  }
+  result = model.optimizing_point();
+  result.remove_space_dimensions(
+    Variables_Set(Variable(n), Variable(n + extra - 1)));
+  extremum = closure_point(Linear_Expression(result.expression()), result.divisor());
+  numerator = value;
+  denominator = divisor;
+  return Status::UNATTAINED;
 }

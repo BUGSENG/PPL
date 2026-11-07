@@ -52,14 +52,19 @@ dnl m4_pre_all_classes_code
 m4_define(`m4_pre_extra_class_code', `
 /*! \interface ppl_`'m4_interface_class$1`'_tag
   \brief Types and functions for ppl_`'m4_interface_class$1`'_tag
+
+  See \ref C_Generated_Domain_Operations for shared result and argument contracts.
 */
+/*! \name Domain Operations */
+/*@{*/
 
 ')
 
 dnl m4_post_extra_class_code(Class, CPP_Class, Class_Kind)
 dnl Postfix extra code for each class.
 m4_define(`m4_post_extra_class_code', `dnl
-PPL_DECLARE_IO_FUNCTIONS(m4_interface_class$1)
+/*@}*/ /* Domain Operations */
+PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(m4_interface_class$1)
 
 /* End of Functions Related to ppl_`'m4_interface_class$1`'_tag */
 ')

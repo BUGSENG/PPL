@@ -20,7 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 :- module(_, [main/0], []).
-:- use_package(dynamic).
+:- use_package([dynamic, hiord]).
 :- use_module(library(lists)).
 :- use_module(engine(runtime_control)).
 :- use_module(library(streams)).

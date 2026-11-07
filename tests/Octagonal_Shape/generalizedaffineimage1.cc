@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include <initializer_list>
 #include <limits>
 
@@ -591,7 +592,7 @@ check_donor_image(const Constraint_System& input,
   TOctagonal_Shape actual(input);
   const TOctagonal_Shape original(actual);
   const TOctagonal_Shape expected(literal);
-  C_Polyhedron concrete(input);
+  Rational_Reference::Polyhedron concrete(input);
   concrete.unconstrain(target);
   const Linear_Expression left = denominator*target;
   if (relation == EQUAL) {
@@ -615,7 +616,7 @@ check_donor_image(const Constraint_System& input,
   }
   const bool shape_ok = precision_ok && actual.OK();
   const bool original_ok = original == TOctagonal_Shape(input) && original.OK();
-  const C_Polyhedron represented(actual.constraints());
+  const Rational_Reference::Polyhedron represented(actual.constraints());
   const bool sound = represented.contains(concrete);
   nout << "donor image: relation=" << relation
        << ", denominator=" << denominator
@@ -871,12 +872,12 @@ fractional_donor_history() {
 
 // Give pre-state coordinates separate names. This reference never invokes
 // either tested abstract-domain transfer or a Polyhedron affine transfer.
-C_Polyhedron
+Rational_Reference::Polyhedron
 self_donor_exact_image(const Constraint_System& input, const Variable target,
                        const Relation_Symbol relation,
                        const Linear_Expression& expression, int denominator) {
   const dimension_type dim = 6;
-  C_Polyhedron reference(2*dim);
+  Rational_Reference::Polyhedron reference(2*dim);
   for (Constraint_System::const_iterator i = input.begin(),
        end = input.end(); i != end; ++i) {
     Linear_Expression lifted(i->inhomogeneous_term());
@@ -916,12 +917,12 @@ check_self_donor_image(const Constraint_System& input, const Variable target,
   const Shape saved_source(source);
   const Linear_Expression saved_expression(expression);
   Shape actual(source);
-  const C_Polyhedron exact = self_donor_exact_image(input, target, relation,
+  const Rational_Reference::Polyhedron exact = self_donor_exact_image(input, target, relation,
                                                    expression, denominator);
-  const C_Polyhedron expected(literal), unchanged(frame);
+  const Rational_Reference::Polyhedron expected(literal), unchanged(frame);
   const bool literal_ok = exact == expected && !exact.is_empty();
   actual.generalized_affine_image(target, relation, expression, denominator);
-  const C_Polyhedron represented(actual.constraints());
+  const Rational_Reference::Polyhedron represented(actual.constraints());
   // For escaping/free self donors, exact == frame, so these two independent
   // containments force equality. For correlated/history cases only soundness
   // and the unchanged donor frame are mandatory; precision is diagnostic.
@@ -1131,8 +1132,8 @@ bounded_donor_support_matrix(unsigned kind, Relation_Symbol relation) {
               // Every corner coordinate is integral because donor endpoints
               // and the affine constant are even. All literal supports are
               // therefore exactly representable even in integer storage.
-              const C_Polyhedron represented(actual.constraints());
-              const C_Polyhedron literal(expected);
+              const Rational_Reference::Polyhedron represented(actual.constraints());
+              const Rational_Reference::Polyhedron literal(expected);
               if (represented != literal || !actual.OK() || actual.is_empty()
                   || saved != Octagonal_Shape<Raw>(input)
                   || !expression.is_equal_to(saved_expression)
@@ -1429,16 +1430,16 @@ check_denominator_image(const char* type_name, dimension_type target_id,
     neg_assign(divisor);
     neg_assign(normalized_coefficient);
   }
-  C_Polyhedron frame(2);
+  Rational_Reference::Polyhedron frame(2);
   frame.add_constraint(B >= lower);
   frame.add_constraint(B <= upper);
-  C_Polyhedron exact(frame);
+  Rational_Reference::Polyhedron exact(frame);
   exact.add_constraint(relation == LESS_OR_EQUAL
                        ? divisor*A <= normalized_coefficient*B
                        : divisor*A >= normalized_coefficient*B);
   const bool upper_endpoint = (relation == LESS_OR_EQUAL)
     == (normalized_coefficient > 0);
-  C_Polyhedron endpoint(exact);
+  Rational_Reference::Polyhedron endpoint(exact);
   endpoint.add_constraint(B == (upper_endpoint ? upper : lower));
   endpoint.add_constraint(divisor*A == normalized_coefficient*B);
 
@@ -1447,7 +1448,7 @@ check_denominator_image(const char* type_name, dimension_type target_id,
   actual.generalized_affine_image(A, relation, expression, denominator);
   const bool bounded = relation == LESS_OR_EQUAL
     ? actual.bounds_from_above(A) : actual.bounds_from_below(A);
-  const C_Polyhedron represented(actual.constraints());
+  const Rational_Reference::Polyhedron represented(actual.constraints());
   const bool sound = represented.contains(exact);
   const bool retains_endpoint = represented.contains(endpoint);
   const bool preserves_frame = frame.contains(represented);
@@ -1613,13 +1614,13 @@ unbounded_donor_denominator_matrix(const char* type_name, unsigned precision) {
               Constraint_System input;
               input.insert(A == 7);
               input.insert(C == value);
-              C_Polyhedron frame(3);
+              Rational_Reference::Polyhedron frame(3);
               frame.add_constraint(C == value);
-              C_Polyhedron exact(frame);
+              Rational_Reference::Polyhedron exact(frame);
               exact.add_constraint(relation == LESS_OR_EQUAL
                 ? divisor*(A-unit_sign*B) <= rest
                 : divisor*(A-unit_sign*B) >= rest);
-              C_Polyhedron endpoint(exact);
+              Rational_Reference::Polyhedron endpoint(exact);
               endpoint.add_constraint(B == 0);
               endpoint.add_constraint(divisor*(A-unit_sign*B) == rest);
               Octagonal_Shape<Raw> actual(3);
@@ -1629,7 +1630,7 @@ unbounded_donor_denominator_matrix(const char* type_name, unsigned precision) {
               const bool bounded = relation == LESS_OR_EQUAL
                 ? actual.bounds_from_above(A-unit_sign*B)
                 : actual.bounds_from_below(A-unit_sign*B);
-              const C_Polyhedron represented(actual.constraints());
+              const Rational_Reference::Polyhedron represented(actual.constraints());
               ++cases;
               if (!actual.OK() || endpoint.is_empty() || !bounded
                   || !represented.contains(exact)

@@ -22,6 +22,8 @@ site: http://bugseng.com/products/ppl/ . */
 #ifndef PPL_ppl_c_implementation_common_inlines_hh
 #define PPL_ppl_c_implementation_common_inlines_hh 1
 
+#include "ppl_c_implementation_common_defs.hh"
+
 namespace Parma_Polyhedra_Library {
 
 namespace Interfaces {

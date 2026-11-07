@@ -1,0 +1,99 @@
+[DOCUMENT]
+TITLE: C++ convex-polyhedron Minkowski addition
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001664
+TITLE: Exact Minkowski sum of polyhedra
+STATUS: APPROVED
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For entry operands :math:`P,Q\subseteq\mathbb R^n`,
+``minkowski_sum_assign(y)`` shall replace the receiver by exactly
+:math:`P+Q=\{p+q\mid p\in P, q\in Q\}`. Ambient dimension and the
+receiver's closed or NNC topology shall be preserved. Empty in either operand
+shall yield empty; two nonempty zero-dimensional operands shall yield the
+zero-dimensional universe. Dimensions and topologies shall agree, otherwise
+``std::invalid_argument`` shall be thrown before changing the represented
+value of the receiver. Self-aliasing shall use the entry operand twice. A
+distinct operand shall preserve its represented value.
+
+Excluded NNC boundaries shall retain their membership meaning. The represented
+result shall be independent of whether constraints or generators were initially
+materialized. No particular redundant or minimized description is required.
+
+The initialization, lifetime, synchronization, coefficient-profile and failure
+conditions of [LINK: PPL-SPEC-001316] shall apply, including intermediate
+calculations. Logical cache normalization may preserve the mathematical value
+while changing its materialized representations. No general rollback after an
+arithmetic or resource exception is required beyond that common contract.
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; namespace
+``Parma_Polyhedra_Library``. This public ``Polyhedron`` member is inherited
+by ``C_Polyhedron`` and ``NNC_Polyhedron``.
+
+.. code-block:: cpp
+
+   void minkowski_sum_assign(const Polyhedron& y);
+<<<
+RATIONALE: >>>
+Taking the Cartesian product and mapping :math:`(p,q)\mapsto p+q` establishes
+exactness independently of the storage route. In generator form, a finite pair is an included point exactly when both
+contributing generators are included points, and is a closure point otherwise.
+Products of
+the operands' convex weights construct the finite pair sums. Positive total
+weight on included points in each input gives positive total weight on
+included point–point pairs. Conversely, the marginal weights of a valid output
+combination are valid input combinations. Ray cones and line spans add by
+retaining their generating directions. This proves the NNC construction as
+well as the closed case. Convexity gives :math:`P+P=2P` for self-addition.
+Using the least common denominator and combining only coordinate slots avoids
+unnecessary denominator products and temporary inhomogeneous sums.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check literal endpoint sums and endpoint inclusion for closed, open and
+half-open scalar sets. Cover rational points with equal and unequal divisors,
+including a checked-int8 case whose least common denominator fits while the
+unreduced product does not. Compare boxes, triangles, deterministic point
+clouds, lower-dimensional and unbounded sets with the public Cartesian-product
+reference where admitted. Check both operand orders, self-addition, pending
+constraints and generators, sorted and unsorted NNC systems, borrowed source
+views after completion, invalid dimensions and topologies, reload, empty and
+zero-dimensional inputs. Validate checked-overflow reporting and temporary
+ownership under the common failure contract.
+<<<
+BIBLIOGRAPHY: >>>
+Fukuda04JSC | Whole work (background on Minkowski addition and vertex representations).
+BagnaraHZ10CGTA | Sections 2.1–2.3, Definition 2.2 (closed and NNC generator semantics).
+<<<
+SOURCE: >>>
+``doc/definitions.dox``: Minkowski Addition;
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_public.cc``;
+``tests/Polyhedron/minkowskisum1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000447
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

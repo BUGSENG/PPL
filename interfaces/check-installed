@@ -176,7 +176,8 @@ EOF
     grep 'ppl-installed-ok' prolog.out >/dev/null
     ;;
   sicstus_prolog)
-    "$PPL_INSTALLED_BINDIR/ppl_sicstus" --goal \
+    "$PPL_INSTALLED_BINDIR/ppl_sicstus" \
+      -l "$PPL_INSTALLED_PKGLIBDIR/ppl_sicstus.pl" --goal \
       "(($goal) -> true; halt(1))." </dev/null >prolog.out 2>&1
     grep 'ppl-installed-ok' prolog.out >/dev/null
     ;;

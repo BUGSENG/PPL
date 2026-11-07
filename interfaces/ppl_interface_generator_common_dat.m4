@@ -618,24 +618,36 @@ m4_define(`m4_b_friend_replacements',`m4_all_friends(cplusplus)')
 
 m4_define(`m4_all_friends', `dnl
 dnl The first selected class may be skipped because it is a powerset or product.
-m4_patsubst(m4_patsubst(m4_all_friends_aux($1, $2),
-                       `^|COMMA|', `'), `|COMMA|', `, ')`'dnl
+m4_patsubst(m4_patsubst(m4_all_friends_aux($1, $2, $3),
+                       `^|FRIEND_SEPARATOR|', `'), `|FRIEND_SEPARATOR|', `, ')`'dnl
 ')
 m4_define(`m4_all_friends_aux', `dnl
 m4_forloop(m4_ind, 1, m4_num_classes, `dnl
-m4_ifelse(m4_echo_unquoted(m4_class_kind`'m4_ind), Pointset_Powerset, ,
-m4_echo_unquoted(m4_class_group`'m4_ind), product, , `dnl
+m4_ifelse(m4_echo_unquoted(m4_class_kind`'m4_ind), Pointset_Powerset,
+  `m4_ifelse($3, powersets, `m4_one_composite_friend($1)')',
+m4_echo_unquoted(m4_class_group`'m4_ind), product,
+  `m4_ifelse($3, `', `', `m4_one_composite_friend($1)')',
+`m4_ifelse($3, powersets, `', `dnl
 m4_define(`m4_friend_class', m4_`'$1`'_class`'m4_ind)`'dnl
 m4_ifelse(m4_friend_class, Polyhedron,
           `m4_ifelse($2, `',
-          `m4_one_friend(C_`'m4_friend_class|COMMA|NNC_`'m4_friend_class)',
-          `m4_one_friend(m4_friend_class|COMMA|m4_friend_class)')',
+          `m4_one_friend(C_`'m4_friend_class|FRIEND_SEPARATOR|NNC_`'m4_friend_class)',
+          `m4_one_friend(m4_friend_class|FRIEND_SEPARATOR|m4_friend_class)')',
           `m4_one_friend(m4_friend_class)')`'dnl
-m4_undefine(`m4_friend_class')')')`'dnl
+m4_undefine(`m4_friend_class')')')')`'dnl
+')
+
+dnl Optional third argument: products includes simple and product sources;
+dnl powersets includes powerset and product sources. The default retains
+dnl the ordinary simple-domain list.
+m4_define(`m4_one_composite_friend', `dnl
+m4_one_friend(m4_ifelse($1, cplusplus,
+  `m4_class_pattern_replacements(m4_ind, cpp_class, `')',
+  `m4_interface_class`'m4_ind'))`'dnl
 ')
 
 m4_define(`m4_one_friend', `dnl
-m4_ifelse(m4_ind, 1, `$1', |COMMA|`'$1)`'dnl
+m4_ifelse(m4_ind, 1, `$1', |FRIEND_SEPARATOR|`'$1)`'dnl
 ')
 
 dnl A Pointset_Powerset can always be copied. Its underlying domain is
@@ -643,7 +655,7 @@ dnl also a constructor source only when that domain's interface is selected.
 dnl
 m4_define(`m4_Pointset_Powerset_friend_replacements', `dnl
 dnl
-m4_interface_class$1`'dnl
+m4_all_friends(interface, `', powersets)`'dnl
 m4_ifelse(m4_class_body_counter$1, `', `', `,
 m4_get_class_topology(m4_cplusplus_class_body$1)`'dnl
 m4_interface_class_body$1')`'dnl
@@ -651,13 +663,13 @@ m4_interface_class_body$1')`'dnl
 
 m4_define(`m4_Pointset_Powerset_a_friend_replacements', `dnl
 dnl
-m4_interface_class$1`'dnl
+m4_all_friends(interface, no_topology, powersets)`'dnl
 m4_ifelse(m4_class_body_counter$1, `', `', `, m4_interface_class_body$1')`'dnl
 ')
 
 m4_define(`m4_Pointset_Powerset_b_friend_replacements', `dnl
 dnl
-m4_cplusplus_class$1`'dnl
+m4_all_friends(cplusplus, `', powersets)`'dnl
 m4_ifelse(m4_class_body_counter$1, `', `', `, m4_cplusplus_class_body$1')`'dnl
 ')
 
@@ -665,17 +677,13 @@ dnl For product class kinds, C_Polyhedron, NNC_Polyhedron, BD_Shape,
 dnl Octagonal_Shape and other products are all friends.
 dnl
 m4_define(`m4_product_friend_replacements',
-  `m4_all_friends(interface), m4_interface_class$1`'dnl
-')
+  `m4_all_friends(interface, `', products)')
 
 m4_define(`m4_product_a_friend_replacements',
-  `m4_all_friends(interface, no_topology), m4_interface_class$1`'dnl
-')
+  `m4_all_friends(interface, no_topology, products)')
 
 m4_define(`m4_product_b_friend_replacements',
-  `m4_all_friends(cplusplus),
-     Domain_Product<`'m4_cplusplus_class_body_1st$1`'|COMMA|`'m4_cplusplus_class_body_2nd$1`' >::`'m4_class_kind$1')
-)
+  `m4_all_friends(cplusplus, `', products)')
 
 dnl ---------------------------------------------------------------------
 dnl pattern == topology or intopology
@@ -973,7 +981,7 @@ m4_define(`m4_binop_replacements',
          `intersection_assign, upper_bound_assign, difference_assign,
           concatenate_assign, time_elapse_assign')
 m4_define(`m4_Polyhedron_binop_replacements',
-         `m4_binop_replacements, poly_hull_assign, poly_difference_assign')
+         `m4_binop_replacements, poly_hull_assign, poly_difference_assign, minkowski_sum_assign')
 
 dnl  The different kinds of "upper_bound_if_exact" binary operators.
 m4_define(`m4_ub_exact_replacements', `upper_bound_assign_if_exact')

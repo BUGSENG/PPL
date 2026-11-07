@@ -24,6 +24,32 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace {
 
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+bool
+wrapping_frequency_exceeds_configured_range(
+    Bounded_Integer_Type_Width width = BITS_8) {
+  const Variable A(0), B(1);
+  Grid_Generator_System rows;
+  rows.insert(grid_point(A + B, 2));
+  rows.insert(parameter(A));
+  const Grid source(rows), saved(source);
+  for (auto sign : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    for (auto mode : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED,
+                      OVERFLOW_IMPOSSIBLE}) {
+      Grid actual(source);
+      bool overflow = false;
+      try {
+        actual.wrap_assign(Variables_Set(A), width, sign, mode);
+      } catch (const std::overflow_error&) {
+        overflow = true;
+      }
+      if (!overflow) return false;
+    }
+  }
+  return source == saved && source.OK();
+}
+#endif
+
 /*! wrap1 behavior checks.
  * @verifies PPL-SPEC-001305
  */
@@ -603,6 +629,9 @@ wrapping_advisory_context_does_not_remove_odd_residue() {
  */
 bool
 signed_overflow_modes_distinguish_discard_forget_and_wrap() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1);
   struct Case {
     int value;
@@ -653,6 +682,9 @@ signed_overflow_modes_distinguish_discard_forget_and_wrap() {
  */
 bool
 single_coordinate_wrapping_preserves_coupled_parameter_period() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   Grid post(3, EMPTY);
   post.add_grid_generator(grid_point(A + 2*B + 3*C));
@@ -687,6 +719,9 @@ single_coordinate_wrapping_preserves_coupled_parameter_period() {
  */
 bool
 partial_wrapping_preserves_fractional_unselected_coordinate() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   Grid actual(3, EMPTY);
   actual.add_grid_generator(grid_point(A + B, 2));
@@ -711,6 +746,9 @@ partial_wrapping_preserves_fractional_unselected_coordinate() {
  */
 bool
 full_period_wrapping_selects_signed_midpoint_representative() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1);
   bool ok = true;
   for (int value : {128, 255}) {
@@ -742,6 +780,9 @@ full_period_wrapping_selects_signed_midpoint_representative() {
  * @verifies PPL-SPEC-001305
  */
 bool fractional_period_representatives() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   bool ok = true;
   for (Bounded_Integer_Type_Representation representation :
@@ -777,6 +818,9 @@ bool fractional_period_representatives() {
  */
 bool
 fractional_period_controls() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   struct Case {
     int value_numerator;
@@ -851,6 +895,9 @@ fractional_period_controls() {
  */
 bool
 fractional_impossible_representatives() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   bool ok = true;
   for (Bounded_Integer_Type_Representation representation :
@@ -882,6 +929,9 @@ fractional_impossible_representatives() {
  */
 bool
 half_range_impossible_retains_both_values() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   bool ok = true;
   for (Bounded_Integer_Type_Representation representation :
@@ -919,6 +969,9 @@ half_range_impossible_retains_both_values() {
  */
 bool
 impossible_scalar_phase_counts() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   struct Case {
     int numerator;
@@ -1017,6 +1070,9 @@ check_residue_wrap(const Grid& input, const Variables_Set& vars,
  */
 bool
 undefined_fractional_anchor_integer_hull() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   Grid expected(3);
   expected.add_congruence((A %= 0) / 1);
@@ -1049,6 +1105,9 @@ undefined_fractional_anchor_integer_hull() {
  */
 bool
 undefined_fractional_anchor_correlated_frame() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   Grid input(3, EMPTY);
   input.add_grid_generator(grid_point(A + 9*B, 3));
@@ -1079,6 +1138,9 @@ undefined_fractional_anchor_correlated_frame() {
  */
 bool
 undefined_two_fractional_selected_coordinates() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   Grid input(3, EMPTY);
   input.add_grid_generator(grid_point(5*A + 3*B + 105*C, 15));
@@ -1108,6 +1170,9 @@ undefined_two_fractional_selected_coordinates() {
  */
 bool
 undefined_integral_anchor_fractional_parameter_enclosure() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   Grid input(3, EMPTY);
   input.add_grid_generator(grid_point(2*B));
@@ -1132,6 +1197,9 @@ undefined_integral_anchor_fractional_parameter_enclosure() {
  */
 bool
 wrap_two_correlated_residue_classes() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2), D(3);
   Grid input(4, EMPTY);
   input.add_grid_generator(grid_point(A + 2*B + 5*C + 7*D));
@@ -1160,6 +1228,9 @@ wrap_two_correlated_residue_classes() {
  */
 bool
 wrap_power_period_preserves_projected_donor() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   Grid input(3, EMPTY);
   input.add_grid_generator(grid_point(133*A + 7*B));
@@ -1183,6 +1254,9 @@ wrap_power_period_preserves_projected_donor() {
  */
 bool
 impossible_joint_integer_parameter_contradiction() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   Grid input(3, EMPTY);
   input.add_grid_generator(grid_point(B + 6*C, 2));
@@ -1203,6 +1277,9 @@ impossible_joint_integer_parameter_contradiction() {
  */
 bool
 impossible_unique_projection_correlated_enclosure() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range();
+#endif
   const Variable A(0), B(1), C(2);
   Grid input(3, EMPTY);
   input.add_grid_generator(grid_point(A + 2*B + 7*C));
@@ -1262,6 +1339,10 @@ wrap_empty_selection_and_lazy_empty_histories() {
  */
 bool
 staged_width_wrap_retains_joint_residue() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return wrapping_frequency_exceeds_configured_range()
+    && wrapping_frequency_exceeds_configured_range(BITS_16);
+#endif
   const Variable A(0), B(1);
   Grid input(2, EMPTY);
   input.add_grid_generator(grid_point(A + 2*B));

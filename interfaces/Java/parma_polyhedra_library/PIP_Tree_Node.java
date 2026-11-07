@@ -28,18 +28,37 @@ package parma_polyhedra_library;
   the solutions of PIP problems. From this one, two classes are derived:
     - PIP_Decision_Node, for the internal nodes of the tree;
     - PIP_Solution_Node, for the leaves of the tree.
+
+  Each returned handle retains its owning PIP_Problem. Child handles and the
+  additional wrappers returned by as_solution() and as_decision() independently
+  retain the same owner and validity token; they do not retain parent wrappers.
+  They never delete native tree nodes. Updating or explicitly freeing the
+  problem invalidates every existing handle, and all subsequent tree operations
+  throw Invalid_Argument_Exception before accessing native storage.
+  An unbound, explicitly constructed wrapper is not a usable tree handle.
+  On an infeasible solution handle, as_solution() and as_decision() return null;
+  other operations throw Invalid_Argument_Exception.
 */
 public class PIP_Tree_Node extends PPL_Object {
 
+    private PIP_Problem owner;
+    private Object owner_token;
+
+    private static native void initIDs();
+    static {
+        initIDs();
+    }
+
+
     /*! \brief
       Returns the solution node if \p this is a solution node,
-      and 0 otherwise.
+      and null otherwise.
     */
     public native PIP_Solution_Node as_solution();
 
     /*! \brief
       Returns the decision node if \p this is a decision node,
-      and 0 otherwise.
+      and null otherwise.
     */
     public native PIP_Decision_Node as_decision();
 

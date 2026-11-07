@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "coefficient_test.hh"
 #include <memory>
 #include <climits>
 #include <sstream>
@@ -725,13 +726,14 @@ bool dependent_check(const MIP_Problem& mip, const Dependent_MIP_Model& m,
   if (!point.OK() || !point.is_point()
       || point.space_dimension() != m.dimension || point.divisor() <= 0)
     return false;
-  const Coefficient& divisor = point.divisor();
+  const auto& divisor = MIP_Coefficient_Test::integer(point.divisor());
   for (auto i = mip.constraints_begin(); i != mip.constraints_end(); ++i) {
     const Constraint& c = *i;
-    Coefficient value = c.inhomogeneous_term()*divisor;
+    mpz_class value
+      = MIP_Coefficient_Test::integer(c.inhomogeneous_term())*divisor;
     for (dimension_type j = 0; j != c.space_dimension(); ++j)
-      add_mul_assign(value, c.coefficient(Variable(j)),
-                     point.coefficient(Variable(j)));
+      value += MIP_Coefficient_Test::integer(c.coefficient(Variable(j)))
+        *MIP_Coefficient_Test::integer(point.coefficient(Variable(j)));
     if (c.is_equality() ? value != 0 : value < 0) return false;
   }
   Variables_Set expected_integer_dimensions;
@@ -742,19 +744,23 @@ bool dependent_check(const MIP_Problem& mip, const Dependent_MIP_Model& m,
   const auto& integer_dimensions = mip.integer_space_dimensions();
   if (integer_dimensions != expected_integer_dimensions) return false;
   for (const auto dimension : integer_dimensions) {
-    if (point.coefficient(Variable(dimension)) % divisor != 0) return false;
+    if (MIP_Coefficient_Test::integer(point.coefficient(Variable(dimension)))
+          % divisor != 0) return false;
   }
   const int expected = dependent_expected_twice(m, o, mode);
-  Coefficient literal = 0;
+  mpz_class literal = 0;
   const int coefficients[] = {o.x, o.y, o.z, o.w};
   for (unsigned i = 0; i != 4; ++i) {
-    const Coefficient coordinate = m.sign[i]
-      *(point.coefficient(Variable(m.index[i]))-m.shift[i]*divisor);
-    add_mul_assign(literal, Coefficient(coefficients[i]), coordinate);
+    const mpz_class coordinate = m.sign[i]
+      *(MIP_Coefficient_Test::integer(point.coefficient(Variable(m.index[i])))
+        -m.shift[i]*divisor);
+    literal += coefficients[i]*coordinate;
   }
-  add_mul_assign(literal, Coefficient(o.constant), divisor);
-  const bool ok = denominator > 0 && 2*numerator == expected*denominator
-    && literal*denominator == numerator*divisor;
+  literal += o.constant*divisor;
+  const auto& exact_n = MIP_Coefficient_Test::integer(numerator);
+  const auto& exact_d = MIP_Coefficient_Test::integer(denominator);
+  const bool ok = exact_d > 0 && 2*exact_n == expected*exact_d
+    && literal*exact_d == exact_n*divisor;
   if (!ok) {
     using namespace Parma_Polyhedra_Library::IO_Operators;
     nout << "Dependent equalities: objective=" << mip.objective_function()
@@ -796,6 +802,9 @@ bool dependent_equalities_vertex_extrema() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool dependent_equalities_signed_coordinates() {
   for (unsigned mask = 0; mask != 16; ++mask) {
     Dependent_MIP_Model model;
@@ -808,6 +817,9 @@ bool dependent_equalities_signed_coordinates() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool dependent_equalities_translated_coordinates() {
   const int translations[][4] = {{-3,2,-1,4}, {2,-2,5,-3}, {0,1,-2,0}};
   for (const auto& translation : translations) {
@@ -1117,7 +1129,9 @@ frontier_value(const MIP_Problem& problem, Coefficient_traits::const_reference n
                Coefficient_traits::const_reference d) {
   Coefficient actual_n, actual_d;
   problem.optimal_value(actual_n, actual_d);
-  return actual_d > 0 && d*actual_n == n*actual_d;
+  return actual_d > 0
+    && MIP_Coefficient_Test::integer(d)*MIP_Coefficient_Test::integer(actual_n)
+       == MIP_Coefficient_Test::integer(n)*MIP_Coefficient_Test::integer(actual_d);
 }
 
 bool
@@ -1737,18 +1751,263 @@ affine_simplex_pricing_matrix(unsigned scenario) {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool affine_tetrahedron_pricing_matches_four_literal_vertices() { return affine_simplex_pricing_matrix(0); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool sparse_affine_tetrahedron_retains_its_literal_vertex_extrema() { return affine_simplex_pricing_matrix(1); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool rational_tetrahedron_pricing_matches_exact_vertex_extrema() { return affine_simplex_pricing_matrix(2); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool sparse_rational_tetrahedron_keeps_dependent_equalities_consistent() { return affine_simplex_pricing_matrix(3); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool reflected_tetrahedron_pricing_preserves_negative_coordinates() { return affine_simplex_pricing_matrix(4); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool sparse_reflected_tetrahedron_preserves_cached_objective_changes() { return affine_simplex_pricing_matrix(5); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool rational_reflections_keep_auxiliary_equalities_and_extrema() { return affine_simplex_pricing_matrix(6); }
+/*! @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
 bool sparse_rational_reflections_keep_all_pricing_extrema() { return affine_simplex_pricing_matrix(7); }
+
+#ifdef PPL_GMP_INTEGERS
+bool
+large_basis_value(const MIP_Problem& problem, const mpq_class& expected) {
+  if (problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()) {
+    return false;
+  }
+  Coefficient numerator, denominator;
+  problem.optimal_value(numerator, denominator);
+  mpq_class actual(numerator, denominator);
+  actual.canonicalize();
+  if (actual != expected) {
+    nout << "expected " << expected << ", obtained " << actual << '\n';
+    return false;
+  }
+  return true;
+}
+
+#endif
+
+/*! \brief Checks pricing with multiprecision rational vertices.
+
+    For \f$a,b,c > 1\f$, the box has coordinate maxima
+    \f$1/a,1/b,1/c\f$. An integral coordinate must be zero; imposing
+    \f$ax=1\f$ after requiring
+    integral x therefore makes the region empty.
+
+    @verifies PPL-SPEC-001475
+    @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480
+    @verifies PPL-SPEC-001481 */
+bool
+large_basis_pricing_preserves_public_queries() {
+#ifdef PPL_GMP_INTEGERS
+  const Variable x(0), y(1), z(2);
+  for (unsigned bits : {1024U, 1100U, 4096U}) {
+    const mpz_class a = (mpz_class(1) << bits) + 1;
+    const mpz_class b = a + 2;
+    const mpz_class c = a + 4;
+    mpq_class upper = mpq_class(1, a) + mpq_class(1, b) + mpq_class(1, c);
+    upper.canonicalize();
+    for (const auto pricing : {MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+                              MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
+                              MIP_Problem::PRICING_TEXTBOOK}) {
+      MIP_Problem problem(3);
+      problem.set_control_parameter(pricing);
+      problem.add_constraint(x >= 0);
+      problem.add_constraint(y >= 0);
+      problem.add_constraint(z >= 0);
+      problem.add_constraint(a * x <= 1);
+      problem.add_constraint(b * y <= 1);
+      problem.add_constraint(c * z <= 1);
+      problem.set_objective_function(x + y + z);
+      if (!large_basis_value(problem, upper)) {
+        return false;
+      }
+      const Generator& vertex = problem.optimizing_point();
+      if (a * vertex.coefficient(x) != vertex.divisor()
+          || b * vertex.coefficient(y) != vertex.divisor()
+          || c * vertex.coefficient(z) != vertex.divisor()) {
+        return false;
+      }
+      std::ostringstream output;
+      problem.ascii_dump(output);
+      MIP_Problem reloaded;
+      std::istringstream input(output.str());
+      if (!reloaded.ascii_load(input) || !large_basis_value(reloaded, upper)) {
+        return false;
+      }
+      problem.set_optimization_mode(MINIMIZATION);
+      if (!large_basis_value(problem, mpq_class(0))) {
+        return false;
+      }
+      problem.set_optimization_mode(MAXIMIZATION);
+      problem.add_to_integer_space_dimensions(Variables_Set(x));
+      mpq_class mixed_upper = mpq_class(1, b) + mpq_class(1, c);
+      mixed_upper.canonicalize();
+      if (!large_basis_value(problem, mixed_upper)
+          || problem.optimizing_point().coefficient(x) != 0) {
+        return false;
+      }
+      problem.add_to_integer_space_dimensions(Variables_Set(y, z));
+      if (!large_basis_value(problem, mpq_class(0))) {
+        return false;
+      }
+      problem.add_constraint(a * x == 1);
+      if (problem.is_satisfiable()
+          || problem.solve() != UNFEASIBLE_MIP_PROBLEM || !problem.OK()) {
+        return false;
+      }
+    }
+  }
+#endif
+  return true;
+}
+
+/*! \brief Checks reference products beyond a bounded coefficient range.
+
+    The constant optimum is \f$16\f$. Comparing it with \f$0/16\f$
+    requires the exact product \f$16 \cdot 16 = 256\f$ in the oracle.
+    @verifies PPL-SPEC-001479 */
+bool
+exact_reference_products_keep_large_cross_products() {
+  const Coefficient sixteen(16);
+  const mpz_class square = MIP_Coefficient_Test::integer(sixteen)
+                          *MIP_Coefficient_Test::integer(sixteen);
+  if (square != 256 || square == 0) {
+    return false;
+  }
+  MIP_Problem problem;
+  problem.set_objective_function(Linear_Expression(16));
+  if (problem.solve() != OPTIMIZED_MIP_PROBLEM
+      || !frontier_value(problem, sixteen, Coefficient(1))
+      || frontier_value(problem, Coefficient(0), sixteen)) {
+    return false;
+  }
+  problem.set_objective_function(Linear_Expression(-16));
+  return problem.solve() == OPTIMIZED_MIP_PROBLEM
+    && frontier_value(problem, Coefficient(-16), Coefficient(1))
+    && !frontier_value(problem, Coefficient(0), sixteen);
+}
+
+/*! \brief Checks the affine image of a literal three-vertex triangle.
+
+    The region \f$x,y \ge 0,\ x+y \le 1,\ a=x-y\f$ has vertices
+    \f$(0,0,0), (1,0,1), (0,1,-1)\f$. Linear extrema occur there.
+    Integral \f$x,y\f$ preserve these extrema; \f$2x=1\f$ is then infeasible.
+    @verifies PPL-SPEC-001475
+    @verifies PPL-SPEC-001476
+    @verifies PPL-SPEC-001479
+    @verifies PPL-SPEC-001480 */
+bool
+small_affine_simplex_has_literal_vertex_optima() {
+  const Variable x(0), y(1), a(2);
+  const std::array<Variable, 3> axes{{x,y,a}};
+  const std::array<std::array<int, 3>, 3> vertices{{
+    {{0,0,0}}, {{1,0,1}}, {{0,1,-1}}
+  }};
+  const std::array<std::array<int, 3>, 3> costs{{
+    {{1,1,0}}, {{0,0,1}}, {{-1,1,0}}
+  }};
+  for (const auto pricing : {MIP_Problem::PRICING_TEXTBOOK,
+                             MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+                             MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT}) {
+    for (const bool pending : {false, true}) {
+      MIP_Problem problem(3);
+      problem.set_control_parameter(pricing);
+      problem.add_constraint(x >= 0);
+      problem.add_constraint(y >= 0);
+      problem.add_constraint(x+y <= 1);
+      if (pending) {
+        problem.set_objective_function(x+y);
+        if (problem.solve() != OPTIMIZED_MIP_PROBLEM
+            || !frontier_value(problem, Coefficient(1), Coefficient(1))) {
+          return false;
+        }
+        problem.add_constraint(a+y == x);
+        problem.add_constraint(a == x-y);
+      }
+      else {
+        problem.add_constraint(a == x-y);
+        problem.add_constraint(a+y == x);
+      }
+      for (const auto& cost : costs) {
+        Linear_Expression objective;
+        for (unsigned i = 0; i != 3; ++i) {
+          objective += cost[i]*axes[i];
+        }
+        problem.set_objective_function(objective);
+        for (const auto mode : {MINIMIZATION, MAXIMIZATION}) {
+          int expected = 0;
+          bool first = true;
+          for (const auto& vertex : vertices) {
+            int value = 0;
+            for (unsigned i = 0; i != 3; ++i) {
+              value += cost[i]*vertex[i];
+            }
+            if (first || (mode == MINIMIZATION ? value < expected
+                                               : value > expected)) {
+              expected = value;
+            }
+            first = false;
+          }
+          problem.set_optimization_mode(mode);
+          if (problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()
+              || !frontier_value(problem, Coefficient(expected), Coefficient(1))) {
+            return false;
+          }
+          const auto& point = problem.optimizing_point();
+          const auto& d = MIP_Coefficient_Test::integer(point.divisor());
+          const auto& px = MIP_Coefficient_Test::integer(point.coefficient(x));
+          const auto& py = MIP_Coefficient_Test::integer(point.coefficient(y));
+          if (!point.is_point() || d <= 0 || px < 0 || py < 0 || px+py > d
+              || MIP_Coefficient_Test::integer(point.coefficient(a)) != px-py) {
+            return false;
+          }
+        }
+      }
+      problem.add_to_integer_space_dimensions(Variables_Set(x,y));
+      problem.set_objective_function(a);
+      for (const auto mode : {MINIMIZATION, MAXIMIZATION}) {
+        problem.set_optimization_mode(mode);
+        const int expected = mode == MINIMIZATION ? -1 : 1;
+        if (problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()
+            || !frontier_value(problem, Coefficient(expected), Coefficient(1))) {
+          return false;
+        }
+      }
+      problem.add_constraint(2*x == 1);
+      if (problem.is_satisfiable() || problem.solve() != UNFEASIBLE_MIP_PROBLEM
+          || !problem.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
 
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(exact_reference_products_keep_large_cross_products);
+  DO_TEST(small_affine_simplex_has_literal_vertex_optima);
+  DO_TEST(large_basis_pricing_preserves_public_queries);
   DO_TEST(zero_dimensional_satisfiability_then_mode_change);
   DO_TEST(embedded_free_dimension_extends_cached_optimizing_point);
   DO_TEST(copy_pending_continuous);
@@ -1771,8 +2030,8 @@ BEGIN_MAIN
   DO_TEST(mixed_dimension_extension);
   DO_TEST(pending_existing_integer_objective);
   DO_TEST(dependent_equalities_vertex_extrema);
-  DO_TEST(dependent_equalities_signed_coordinates);
-  DO_TEST(dependent_equalities_translated_coordinates);
+  DO_TEST_COEFFICIENT_PROFILE(dependent_equalities_signed_coordinates, 16);
+  DO_TEST_COEFFICIENT_PROFILE(dependent_equalities_translated_coordinates, 16);
   DO_TEST(dependent_equalities_scaled_rows);
   DO_TEST(dependent_equalities_row_order);
   DO_TEST(dependent_equalities_redundant_affine_rows);
@@ -1802,12 +2061,12 @@ BEGIN_MAIN
   DO_TEST(memory_loaded_solved_multiprecision_history);
   DO_TEST(integer_index_payload_is_counted);
   DO_TEST(integer_index_memory_copy_clear_and_swap_history);
-  DO_TEST(affine_tetrahedron_pricing_matches_four_literal_vertices);
-  DO_TEST(sparse_affine_tetrahedron_retains_its_literal_vertex_extrema);
-  DO_TEST(rational_tetrahedron_pricing_matches_exact_vertex_extrema);
-  DO_TEST(sparse_rational_tetrahedron_keeps_dependent_equalities_consistent);
-  DO_TEST(reflected_tetrahedron_pricing_preserves_negative_coordinates);
-  DO_TEST(sparse_reflected_tetrahedron_preserves_cached_objective_changes);
-  DO_TEST(rational_reflections_keep_auxiliary_equalities_and_extrema);
-  DO_TEST(sparse_rational_reflections_keep_all_pricing_extrema);
+  DO_TEST_COEFFICIENT_PROFILE(affine_tetrahedron_pricing_matches_four_literal_vertices, 32);
+  DO_TEST_COEFFICIENT_PROFILE(sparse_affine_tetrahedron_retains_its_literal_vertex_extrema, 32);
+  DO_TEST_COEFFICIENT_PROFILE(rational_tetrahedron_pricing_matches_exact_vertex_extrema, 64);
+  DO_TEST_COEFFICIENT_PROFILE(sparse_rational_tetrahedron_keeps_dependent_equalities_consistent, 64);
+  DO_TEST_COEFFICIENT_PROFILE(reflected_tetrahedron_pricing_preserves_negative_coordinates, 32);
+  DO_TEST_COEFFICIENT_PROFILE(sparse_reflected_tetrahedron_preserves_cached_objective_changes, 32);
+  DO_TEST_COEFFICIENT_PROFILE(rational_reflections_keep_auxiliary_equalities_and_extrema, 64);
+  DO_TEST_COEFFICIENT_PROFILE(sparse_rational_reflections_keep_all_pricing_extrema, 64);
 END_MAIN

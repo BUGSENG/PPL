@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-000341
 TITLE: Directed native integral conversion to native floating-point storage
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -76,6 +76,7 @@ every hardware mode for uniform exact embeddings.
 SOURCE: >>>
 ``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
 ``src/Checked_Number_inlines.hh``; ``tests/nativefloatingconversionspec1.cc``.
+``tests/smallconstantassign1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -97,7 +98,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000342
 TITLE: Delegated and exactness native integral conversion to native floating point
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -155,6 +156,7 @@ inexact-information fallbacks, source preservation and hardware direction.
 SOURCE: >>>
 ``src/checked_float_inlines.hh``; ``src/Checked_Number_defs.hh`` and
 ``src/Checked_Number_inlines.hh``; ``tests/nativefloatingconversionspec1.cc``.
+``tests/smallconstantassign1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -173,7 +175,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000343
 TITLE: Exact native floating-point assignment to the same or a wider native format
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -242,7 +244,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000344
 TITLE: Directed narrowing between finite native floating-point formats
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -317,7 +319,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000345
 TITLE: Delegated and exactness native floating-point narrowing
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -389,7 +391,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000346
 TITLE: Range limits in conversion of finite native scalars to floating point
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection

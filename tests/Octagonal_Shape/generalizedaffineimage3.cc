@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include <array>
 
 namespace {
@@ -572,12 +573,11 @@ positive_other_axis_lower_update_creates_difference() {
 bool
 check_reflected_image(const TOctagonal_Shape& input, const Variable var,
                       const Relation_Symbol rel, const int numerator,
-                      const int denominator, const C_Polyhedron& expected,
-                      const C_Polyhedron* envelope = nullptr) {
+                      const int denominator, const Rational_Reference::Polyhedron& expected,
+                      const Rational_Reference::Polyhedron* envelope = nullptr) {
   TOctagonal_Shape result(input);
   const dimension_type dim = input.space_dimension();
-  C_Polyhedron reference(dim);
-  reference.add_constraints(input.constraints());
+  Rational_Reference::Polyhedron reference(input);
   reference.add_space_dimensions_and_embed(1);
   const Variable fresh(dim);
   const Linear_Expression rhs = -denominator*var + numerator;
@@ -596,8 +596,7 @@ check_reflected_image(const TOctagonal_Shape& input, const Variable var,
   reference.remove_higher_space_dimensions(dim);
 
   result.generalized_affine_image(var, rel, rhs, denominator);
-  C_Polyhedron actual(dim);
-  actual.add_constraints(result.constraints());
+  const Rational_Reference::Polyhedron actual(result);
   const bool reference_ok = reference == expected;
   const bool sound = actual.contains(reference);
   const bool precise = envelope != nullptr
@@ -640,7 +639,7 @@ self_reflection_preserves_unbounded_equality_chain() {
       }
       // Eliminating old v = w + 1 leaves one sum bound and w = z + 2.
       // None of these three coordinates has a unary bound.
-      C_Polyhedron expected(3);
+      Rational_Reference::Polyhedron expected(3);
       expected.add_constraint(w - z == 2);
       if (rel == LESS_OR_EQUAL) {
         expected.add_constraint(v + w <= offset - 1);
@@ -680,7 +679,7 @@ reflected_update_requires_opposite_one_sided_source_bound() {
     else {
       input.add_constraint(v + c.other_sign*w <= 1);
     }
-    C_Polyhedron expected(2);
+    Rational_Reference::Polyhedron expected(2);
     expected.add_constraint(w >= 0);
     // Only the source bound in the opposite direction survives reflection.
     // Otherwise the unbounded old target permits every new target value.
@@ -706,7 +705,7 @@ bounded_self_reflection_reverses_update_direction() {
   const std::array<Relation_Symbol, 2> relations
     = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
   for (const Relation_Symbol rel : relations) {
-    C_Polyhedron expected(1);
+    Rational_Reference::Polyhedron expected(1);
     if (rel == LESS_OR_EQUAL) {
       expected.add_constraint(v <= 5);
     }
@@ -717,7 +716,7 @@ bounded_self_reflection_reverses_update_direction() {
       return false;
     }
     const TOctagonal_Shape empty(3, EMPTY);
-    const C_Polyhedron expected_empty(3, EMPTY);
+    const Rational_Reference::Polyhedron expected_empty(3, EMPTY);
     if (!check_reflected_image(empty, Variable(1), rel, -3, -1,
                                expected_empty)) {
       return false;
@@ -741,8 +740,8 @@ fractional_self_reflection_rounds_sum_bound_outward() {
     const int positive_d = d > 0 ? d : -d;
     const int bound = d > 0 ? 1 - d : d - 1;
     for (const Relation_Symbol rel : relations) {
-      C_Polyhedron expected(2);
-      C_Polyhedron envelope(2);
+      Rational_Reference::Polyhedron expected(2);
+      Rational_Reference::Polyhedron envelope(2);
       if (rel == LESS_OR_EQUAL) {
         expected.add_constraint(positive_d*(v + w) <= bound);
       }
@@ -762,12 +761,12 @@ fractional_self_reflection_rounds_sum_bound_outward() {
         // For these small thirds, 1/1024 is a conservative error ceiling
         // even for float.  Sound containment also checks rounding direction.
         if (rel == LESS_OR_EQUAL) {
-          envelope.add_constraint(1024*positive_d*(v + w)
-                                  <= 1024*bound + positive_d);
+          envelope.add_bound(positive_d*(v + w), LESS_OR_EQUAL,
+                             mpq_class(bound) + mpq_class(positive_d, 1024));
         }
         else {
-          envelope.add_constraint(1024*positive_d*(v + w)
-                                  >= 1024*bound - positive_d);
+          envelope.add_bound(positive_d*(v + w), GREATER_OR_EQUAL,
+                             mpq_class(bound) - mpq_class(positive_d, 1024));
         }
       }
       else {
@@ -795,7 +794,7 @@ large_reflection_offset_keeps_representable_sum_bound() {
   const std::array<Relation_Symbol, 2> relations
     = {{LESS_OR_EQUAL, GREATER_OR_EQUAL}};
   for (const Relation_Symbol rel : relations) {
-    C_Polyhedron expected(2);
+    Rational_Reference::Polyhedron expected(2);
     expected.add_constraint(w >= -1);
     expected.add_constraint(w <= 1);
     if (rel == LESS_OR_EQUAL) {

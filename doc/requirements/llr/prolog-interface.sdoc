@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [LLR]
 UID: PPL-LLR-000210
 TITLE: Prolog mathematical term interpretation
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: PROLOG_INTERFACE
 APPLICABILITY: IF_PROLOG_CIAO, IF_PROLOG_GNU, IF_PROLOG_SICSTUS, IF_PROLOG_SWI, IF_PROLOG_XSB, IF_PROLOG_YAP
 VERIFICATION_METHODS: Test, Review
@@ -16,7 +16,7 @@ For each enabled supported Prolog system, the Prolog interface shall interpret i
 <<<
 RATIONALE: Differences between Prolog foreign-language interfaces must not change the mathematics of the common binding.
 VERIFICATION_CRITERIA: The common conversion cases produce equivalent mathematical objects on each tested enabled engine; cases cover signed coefficients, variable positions, relation kinds and generator kinds within that engine's documented numeric limits.
-SOURCE: interfaces/Prolog/Prolog_interface_sysindep.dox, mathematical term representations; interfaces/Prolog/ppl_prolog_common_defs.hh; interfaces/Prolog/ppl_prolog_common_inlines.hh; interfaces/Prolog/ppl_prolog_common.cc.
+SOURCE: interfaces/Prolog/Prolog_interface_sysindep.dox, mathematical term representations; interfaces/Prolog/ppl_prolog_common_defs.hh; interfaces/Prolog/ppl_prolog_common.cc.
 COMMENT: >>>
 Verification covers each supported engine's mathematical term conversion contracts. Common conversion cases and engine-specific inspection verify equal mathematical meaning within supported numeric limits. Availability of an engine adapter does not imply arbitrary-size integer support or every loading mode.
 <<<
@@ -28,7 +28,7 @@ RELATIONS:
 [LLR]
 UID: PPL-LLR-000211
 TITLE: Prolog predicate outcomes
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: PROLOG_INTERFACE
 APPLICABILITY: IF_PROLOG_CIAO, IF_PROLOG_GNU, IF_PROLOG_SICSTUS, IF_PROLOG_SWI, IF_PROLOG_XSB, IF_PROLOG_YAP
 VERIFICATION_METHODS: Test, Review
@@ -51,22 +51,22 @@ RELATIONS:
 [LLR]
 UID: PPL-LLR-000212
 TITLE: Prolog object lifetime operations
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: PROLOG_INTERFACE
 APPLICABILITY: IF_PROLOG_CIAO, IF_PROLOG_GNU, IF_PROLOG_SICSTUS, IF_PROLOG_SWI, IF_PROLOG_XSB, IF_PROLOG_YAP
 VERIFICATION_METHODS: Test, Review
 STATEMENT: >>>
-The Prolog interface shall provide construction, copying and deletion of owned native numerical objects exposed through handles, including supported domain, MIP problem and PIP problem objects. Copy construction shall create an independent object, and deletion shall release the owned object and invalidate access through its handles and dependent views.
+The Prolog interface shall provide construction, copying and deletion of owned native numerical objects exposed through handles, including supported domain, MIP problem and PIP problem objects. Copy construction shall create an independent object, and deletion shall release the owned object and invalidate access through its handles and dependent views. Numerical-domain and MIP problem handles shall be checked for native type and live owner identity before native access. Powerset iterator and disjunct handles shall also be checked against the current owner generation. Borrowed powerset disjuncts shall be read-only. Iterator traversal shall reject boundary violations and operations combining different owners. Stale iterator objects shall remain explicitly releasable until finalization. PIP problem and tree handles shall be checked against a live owner identity and current generation before native access. PIP mutations shall invalidate previous tree views, and malformed, stale, unknown or wrong-type domain, MIP, powerset iterator/view and PIP handles shall raise a Prolog invalid-argument exception rather than dereferencing native storage.
 <<<
 RATIONALE: Prolog term lifetime alone does not determine the lifetime of foreign numerical objects.
 VERIFICATION_CRITERIA: >>>
-For supported domain, MIP problem and PIP problem objects, create an owned object and copy, modify one without changing the other, and delete each through its valid owned handle. Check normal-lifetime release of the corresponding native allocations. Review deletion invalidation and borrowed domain and solver views, including PIP solution-tree nodes, for their owner-lifetime and mutation-validity restrictions. Coordinate these cases with the permitted library lifecycle transitions in [LINK: PPL-LLR-000131].
+For supported domain, MIP problem and PIP problem objects, create an owned object and copy, modify one without changing the other, and delete each through its valid owned handle. Check normal-lifetime release of the corresponding native allocations. Review deletion invalidation and borrowed domain and solver views for their owner-lifetime and mutation-validity restrictions. For powersets, check borrowed-view mutation and deletion rejection, independent writable copies, aliasing inputs, both sides of swap, normalizing queries, stale views and iterators, iterator boundaries, foreign owners, reversed ranges, cursor refresh on single removal, range removal, release after owner deletion and failed output unification. Exercise registry address reuse, counter exhaustion and finalization/reinitialization. For MIP problems, exercise every predicate with deleted, malformed, unknown and wrong-type handles, both swap arguments, independent copies, failed constructor/copy output unification, finalization/reinitialization and identities beyond checked coefficient width. Confirm that clear, swap and ordinary updates preserve live problem handles. For PIP problems, exercise every mutation, both sides of swap, deletion, repeated deletion, finalization/reinitialization, and root, descendant and bottom views. Check stable repeated queries, wrong node kinds, failed output unification, native-address reuse, bounded registry storage and counter exhaustion. Coordinate these cases with the permitted library lifecycle transitions in [LINK: PPL-LLR-000131].
 <<<
 SOURCE: >>>
-interfaces/Prolog/Prolog_interface_sysindep.dox, object handles, ownership and MIP and PIP problem construction, copying and deletion; interfaces/Prolog/Prolog_interface_sysindep_domains.dox, domain constructors, copies, deletion and iterators; interfaces/Prolog/ppl_prolog_common_defs.hh and interfaces/Prolog/ppl_prolog_common.cc, allocation ownership tracking and problem lifetime operations.
+interfaces/Prolog/Prolog_interface_sysindep.dox, object handles, ownership and MIP and PIP problem construction, copying and deletion; interfaces/Prolog/Prolog_interface_sysindep_domains.dox, domain constructors, copies, deletion and iterators; interfaces/Prolog/ppl_prolog_common_defs.hh and interfaces/Prolog/ppl_prolog_common.cc, typed object ownership and problem lifetime operations; interfaces/Prolog/ppl_prolog_domain_handles.hh and interfaces/Prolog/tests/domain_handles1.cc, typed numerical-domain ownership and powerset iterator/view registry and regressions; interfaces/Prolog/ppl_prolog_pip_handles.hh, typed PIP owner and generation registry; interfaces/Prolog/tests/pip_handles1.cc and interfaces/Prolog/tests/pl_check.pl, PIP lifetime regressions.
 <<<
 COMMENT: >>>
-Verification covers Prolog owned domain and solver object creation, copying, deletion and dependent-view invalidation. Normal-lifetime release checks, independent-copy tests and ownership inspection verify those contracts. Stale-handle use is outside documented preconditions; automatic stale-handle detection is not required. Prolog term collection or backtracking alone does not release an owned foreign numerical object. Library lifecycle is governed separately by [LINK: PPL-LLR-000437].
+Verification covers Prolog owned domain and solver object creation, copying, deletion and dependent-view invalidation. Normal-lifetime release checks, independent-copy tests and ownership inspection verify those contracts. Numerical-domain, MIP, powerset iterator/view and PIP handles require automatic rejection of stale, malformed, unknown and wrong-type inputs. Their opaque identities are independent of coefficient width and never wrap or revive after finalization/reinitialization. Calls that may normalize a powerset conservatively invalidate its views and iterators; documented stable queries preserve them. MIP problems use the shared owned-object registry and are released at finalization; mutations preserve their problem handles. Constructor and copy outputs are discarded when unification fails or raises. The former optional allocation-tracking mechanism is retired. Prolog term collection or backtracking alone does not release an owned foreign numerical object. Library lifecycle is governed separately by [LINK: PPL-LLR-000437].
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -76,7 +76,7 @@ RELATIONS:
 [LLR]
 UID: PPL-LLR-000437
 TITLE: Prolog library lifecycle
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: PROLOG_INTERFACE
 APPLICABILITY: IF_PROLOG_CIAO, IF_PROLOG_GNU, IF_PROLOG_SICSTUS, IF_PROLOG_SWI, IF_PROLOG_XSB, IF_PROLOG_YAP
 VERIFICATION_METHODS: Test, Analysis, Review

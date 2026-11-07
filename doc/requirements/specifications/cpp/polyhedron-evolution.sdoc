@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001360
 TITLE: Nonnegative polyhedral time elapse
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: POLYHEDRA
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -21,6 +21,18 @@ give empty. Dimension and topology shall agree, otherwise
 ``std::invalid_argument`` shall be thrown. A distinct operand shall retain its
 represented value. The progression scalar shall be real, not integral, and
 zero time shall be admitted for nonempty operands.
+
+The generator-system overload shall interpret its input as the rate
+polyhedron described by that system, using the receiver's topology. The rate
+system shall have the same ambient dimension as the receiver. An empty rate
+system shall give the empty result. A nonempty system without an included
+point, or a closed receiver with a user-visible closure point in the system,
+shall raise ``std::invalid_argument``. These argument checks shall precede
+updates of the receiver. An independent input generator system shall retain
+its value and representation. If the input is a borrowed generator view of the
+receiver, the operation shall read its entry generators before any receiver
+update; the view shall then follow [LINK: PPL-SPEC-001327]. A singleton zero
+rate shall preserve the receiver's represented set.
 
 The initialization, lifetime, synchronization, coefficient-profile and failure
 conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
@@ -37,15 +49,16 @@ by both concrete classes unless a concrete class or free function is shown.
 .. code-block:: cpp
 
    void time_elapse_assign(const Polyhedron&);
+   void time_elapse_assign(const Generator_System& rates);
 <<<
 RATIONALE: >>>
-The cone of an NNC rate polyhedron may require a polyhedral enclosure, and closing the result is required by a closed target.
+The cone of an NNC rate polyhedron may require a polyhedral enclosure, and closing the result is required by a closed target. Generator input permits a caller that already has a rate description to avoid constructing a rate polyhedron. For nonempty operands, the least polyhedral result is the sum of the initial set and the closed rate cone: every valid strict or nonstrict halfspace must admit nonnegative progression along each rate, and hence along that closed cone.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check literal rate cones, zero rates, open rate boundaries, original states at zero time, empty operands, self aliasing and compatibility rejection.
+Check literal rate cones, zero rates, open rate boundaries, original states at zero time, empty operands, self aliasing and compatibility rejection. Compare generator-input results with independently known cones and with the polyhedron-input overload. Cover unpaired NNC points and closure points, rays, lines, latent empty and pending receivers, both cache states, borrowed receiver generators, zero dimensions and validation before receiver updates. Exercise the powerset time-elapse callback with closed, NNC and recursive powerset operands.
 <<<
 SOURCE: >>>
-``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/timeelapse1.cc``; ``tests/Polyhedron/timeelapse2.cc``.
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/timeelapse1.cc``; ``tests/Polyhedron/timeelapse2.cc``; ``tests/Polyhedron/timeelapsegenerators1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -70,7 +83,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001361
 TITLE: Positive polyhedral time elapse
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: POLYHEDRA
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -134,7 +147,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001362
 TITLE: Integer-point-preserving polyhedral restriction
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: POLYHEDRA
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -199,7 +212,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001363
 TITLE: Sound bounded-integer wrapping in polyhedra
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: POLYHEDRA
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -270,7 +283,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001364
 TITLE: Exact polyhedral topological closure
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: POLYHEDRA
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

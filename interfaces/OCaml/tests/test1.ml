@@ -83,6 +83,56 @@ with Invalid_argument what ->
   print_string_if_noisy what;
   print_string_if_noisy "\n";;
 
+(* Native domain and dimension errors must be catchable OCaml exceptions.
+   These calls used to dereference unregistered exception names and crash. *)
+let expect_domain_error name compute =
+  try compute (); failwith (name ^ ": domain error was not raised")
+  with PPL_domain_error message -> check name (String.length message > 0)
+;;
+
+let infeasible_mip =
+  ppl_new_MIP_Problem 1
+    [Greater_Or_Equal (Coefficient Z.zero, Coefficient Z.one)]
+    (Coefficient Z.zero) Maximization
+;;
+check "infeasible MIP fixture" (not (ppl_MIP_Problem_is_satisfiable infeasible_mip));;
+expect_domain_error "infeasible MIP feasible point"
+  (fun () -> ignore (ppl_MIP_Problem_feasible_point infeasible_mip));;
+expect_domain_error "infeasible MIP optimizing point"
+  (fun () -> ignore (ppl_MIP_Problem_optimizing_point infeasible_mip));;
+expect_domain_error "infeasible MIP optimal value"
+  (fun () -> ignore (ppl_MIP_Problem_optimal_value infeasible_mip));;
+
+let unbounded_mip = ppl_new_MIP_Problem 1 [] (Variable 0) Maximization;;
+check "unbounded MIP fixture"
+  (ppl_MIP_Problem_solve unbounded_mip = Unbounded_Mip_Problem);;
+expect_domain_error "unbounded MIP optimizing point"
+  (fun () -> ignore (ppl_MIP_Problem_optimizing_point unbounded_mip));;
+expect_domain_error "unbounded MIP optimal value"
+  (fun () -> ignore (ppl_MIP_Problem_optimal_value unbounded_mip));;
+ignore (ppl_MIP_Problem_feasible_point unbounded_mip);;
+
+(* The common dimension limit is conservative and can be below the MIP
+   limit. Unused MIP dimensions are implicit, so growing them reaches the
+   MIP limit without allocating a huge constraint or coefficient array. *)
+let dimension_limit_mip = ppl_new_MIP_Problem_from_space_dimension 0;;
+let rec reach_dimension_limit attempts =
+  if attempts = 0 then failwith "MIP dimension limit was not reached";
+  try
+    ppl_MIP_Problem_add_space_dimensions_and_embed dimension_limit_mip max_int;
+    reach_dimension_limit (attempts - 1)
+  with PPL_length_error message ->
+    check "MIP dimension-limit diagnostic" (String.length message > 0)
+;;
+reach_dimension_limit 8;;
+ppl_MIP_Problem_clear dimension_limit_mip;;
+
+Gc.full_major ();;
+Gc.compact ();;
+ppl_MIP_Problem_clear infeasible_mip;;
+check "MIP remains usable after caught errors"
+  (ppl_MIP_Problem_is_satisfiable infeasible_mip);;
+
 (* Testing timeouts.  Record the outcome before cleanup so a cleanup
    exception cannot be mistaken for the expected computation timeout. *)
 let check_timeout name setup reset expect_timeout compute =
@@ -145,40 +195,40 @@ check_timeout "ppl_set_deterministic_timeout"
 
 print_string_if_noisy "\nStarting PIP_Problem \n";;
 
+(* Select representable fixtures, rather than accepting overflow as success.
+   The larger historical examples remain exercised by wider coefficients. *)
+let narrow_coefficients = ppl_Coefficient_bits () = 8;;
+
 print_string_if_noisy "PIP_Problem 1 \n";;
 print_string_if_noisy "testing PIP_Problem_solution, ";;
 print_string_if_noisy "PIP_Problem_OK ";;
 print_string_if_noisy "and PIP_Tree_Node_is_bottom \n";;
-let pip = ppl_new_PIP_Problem 3
-             [e1 >=/ e2; e1 <=/ e2 -/ (linear_expression_of_int 7)] [2];;
-
-begin
-try
-  let ptree = ppl_PIP_Problem_solution pip
-  in check "contradictory PIP invariants" (ppl_PIP_Problem_OK pip);
-     check "contradictory PIP satisfiability"
-       (not (ppl_PIP_Problem_is_satisfiable pip));
-     check "contradictory PIP solution" (ppl_PIP_Tree_Node_is_bottom ptree)
-with PPL_arithmetic_overflow what ->
-  let unexpected = (ppl_Coefficient_bits() != 8)
-  in if (unexpected)
-       then raise (PPL_arithmetic_overflow(what));
-  print_string_if_noisy "Expected overflow exception caught: ";
-  print_string_if_noisy what;
-  print_string_if_noisy "\n"
-end;;
+let first_conflict =
+  if narrow_coefficients then
+    [a >=/ c; a <=/ c -/ linear_expression_of_int 1]
+  else [e1 >=/ e2; e1 <=/ e2 -/ linear_expression_of_int 7];;
+let pip = ppl_new_PIP_Problem 3 first_conflict [2];;
+let ptree = ppl_PIP_Problem_solution pip;;
+check "contradictory PIP invariants" (ppl_PIP_Problem_OK pip);;
+check "contradictory PIP satisfiability"
+  (not (ppl_PIP_Problem_is_satisfiable pip));;
+check "contradictory PIP solution" (ppl_PIP_Tree_Node_is_bottom ptree);;
 print_string_if_noisy "\n";;
 
 print_string_if_noisy "PIP_Problem 2 \n";;
 let params = [7];;
-let pip2 = ppl_new_PIP_Problem 10 constraints1 params;;
+let second_conflict =
+  if narrow_coefficients then
+    [a >=/ Variable 7; a <=/ Variable 7 -/ linear_expression_of_int 1]
+  else constraints1;;
+let pip2 = ppl_new_PIP_Problem 10 second_conflict params;;
 let i = ppl_PIP_Problem_space_dimension pip2;;
 let i = ppl_PIP_Problem_constraints pip2;;
 print_string_if_noisy "PIP_Problem constraints are \n";;
 List.iter print_constraint i;;
 print_string_if_noisy "\n";;
 ppl_PIP_Problem_add_constraint pip2 constraint1;;
-ppl_PIP_Problem_add_constraints pip2 constraints1;;
+ppl_PIP_Problem_add_constraints pip2 second_conflict;;
 let i = ppl_PIP_Problem_parameter_space_dimensions pip2;;
 let i = ppl_PIP_Problem_get_control_parameter pip2 Cutting_Strategy;;
 ppl_PIP_Problem_set_control_parameter pip2 Cutting_Strategy_First;;
@@ -194,94 +244,107 @@ let b1 = ppl_PIP_Problem_has_big_parameter_dimension pip2;;
 check "PIP big parameter dimension" (not b0 && b1 && big_par = 7);;
 print_string_if_noisy "\n";;
 
-begin
-try
-  (* constraints1 requires both e1 >= e2 and e1 <= e2 - 3. *)
-  check "PIP contradictory constraints"
-    (not (ppl_PIP_Problem_is_satisfiable pip2));
-  print_string_if_noisy "\n";
-  print_string_if_noisy "testing ppl_PIP_Problem_ascii_dump: ";
-  print_string_if_noisy (ppl_PIP_Problem_ascii_dump pip2);
-  print_string_if_noisy "\n";
-  let ptree2 = ppl_PIP_Problem_solution pip2
-  in check "PIP bottom solution" (ppl_PIP_Tree_Node_is_bottom ptree2);
-  print_string_if_noisy "\n"
-with PPL_arithmetic_overflow what ->
-  let unexpected = (ppl_Coefficient_bits() != 8)
-  in if (unexpected)
-       then raise (PPL_arithmetic_overflow(what));
-  print_string_if_noisy "Expected overflow exception caught: ";
-  print_string_if_noisy what;
-  print_string_if_noisy "\n"
-end;;
+check "PIP contradictory constraints"
+  (not (ppl_PIP_Problem_is_satisfiable pip2));;
+print_string_if_noisy "\n";;
+print_string_if_noisy "testing ppl_PIP_Problem_ascii_dump: ";;
+print_string_if_noisy (ppl_PIP_Problem_ascii_dump pip2);;
+print_string_if_noisy "\n";;
+let ptree2 = ppl_PIP_Problem_solution pip2;;
+check "PIP bottom solution" (ppl_PIP_Tree_Node_is_bottom ptree2);;
+check "PIP contradictory invariants after additions" (ppl_PIP_Problem_OK pip2);;
+print_string_if_noisy "\n";;
 
 print_string_if_noisy "\nPIP_Problem 3 \n";;
 let i = Variable 0
 and j = Variable 1
 and n = Variable 2
 and m = Variable 3
-and v2 = Z.of_int 2
-and v3 = Z.of_int 3
-and v4 = Z.of_int 4
-and v8 = Z.of_int 8
-and inhomogeneous n = linear_expression_of_int n
-;;
+and artificial = Variable 4
+and inhomogeneous n = linear_expression_of_int n;;
+let j_coefficient = if narrow_coefficients then 1 else 3;;
+let bound = if narrow_coefficients then 6 else 8;;
+let pip_cs =
+  [(Z.of_int 2) */ i +/ (Z.of_int j_coefficient) */ j >=/ inhomogeneous bound;
+   (Z.of_int (if narrow_coefficients then 1 else 4)) */ i -/ j
+     >=/ inhomogeneous (if narrow_coefficients then 0 else 4);
+   m >=/ j; n >=/ i];;
+let pip3 = ppl_new_PIP_Problem 4 pip_cs [2; 3];;
 
-let pip_c1 = v3 */ j +/ v2 */ i >=/ (inhomogeneous 8);;
-print_constraint pip_c1; print_string_if_noisy "\n" ;;
-let pip_c2 = v4 */ i -/ j >=/ (inhomogeneous 4);;
-print_constraint pip_c2; print_string_if_noisy "\n" ;;
-let pip_c3 = m >=/ j;;
-print_constraint pip_c3; print_string_if_noisy "\n" ;;
-let pip_c4 = n >=/ i;;
-print_constraint pip_c4; print_string_if_noisy "\n" ;;
-let pip_cs = [pip_c1; pip_c2; pip_c3; pip_c4] ;;
+(* Compare every coefficient and constant of these affine results. Evaluating
+   at zero and the five basis vectors is exact for linear expressions. *)
+let rec evaluate variables = function
+  | Variable index -> variables.(index)
+  | Coefficient value -> value
+  | Unary_Plus e -> evaluate variables e
+  | Unary_Minus e -> Z.neg (evaluate variables e)
+  | Plus (e, f) -> Z.add (evaluate variables e) (evaluate variables f)
+  | Minus (e, f) -> Z.sub (evaluate variables e) (evaluate variables f)
+  | Times (value, e) -> Z.mul value (evaluate variables e);;
+let same_expression actual expected =
+  let variables = Array.make 5 Z.zero in
+  let same () = Z.equal (evaluate variables actual) (evaluate variables expected) in
+  let result = ref (same ()) in
+  for index = 0 to 4 do
+    variables.(index) <- Z.one;
+    result := same () && !result;
+    variables.(index) <- Z.zero
+  done;
+  !result;;
+let single_lower_bound constraints lhs rhs =
+  match constraints with
+  | [Greater_Or_Equal (actual_lhs, actual_rhs)] ->
+      same_expression (actual_lhs -/ actual_rhs) (lhs -/ rhs)
+  | _ -> false;;
 
-let ps = [2; 3];;
-let pip3 = ppl_new_PIP_Problem 4 pip_cs ps;;
-
-begin
-try
-  let result = ppl_PIP_Problem_solve pip3 in
-  check "PIP Problem_solve pip3 test" (result == Optimized_Pip_Problem);
-  print_string_if_noisy "\n";
-  let node = ppl_PIP_Problem_solution pip3 in
-  begin
-  check "ppl_PIP_Tree_Node_OK node test" (ppl_PIP_Tree_Node_OK node);
-  print_string_if_noisy "\n";
-  check "ppl_PIP_Tree_Node_is_decision node test" (ppl_PIP_Tree_Node_is_decision node);
-  print_string_if_noisy "\n";
-  check "ppl_PIP_Tree_Node_artificials node test" (ppl_PIP_Tree_Node_artificials node = []);
-  print_string_if_noisy "\n";
-  let _node_cs = ppl_PIP_Tree_Node_constraints node in ();
-  let
-    _fchild = ppl_PIP_Tree_Node_false_child node
-  and
-    tchild = (ppl_PIP_Tree_Node_true_child node)
-  in (
-    check "ppl_PIP_Tree_Node_is_decision tchild test" (ppl_PIP_Tree_Node_is_decision tchild);
-    print_string_if_noisy "\n";
-    let
-      ttchild = (ppl_PIP_Tree_Node_true_child tchild)
-    and
-      ftchild = (ppl_PIP_Tree_Node_false_child tchild)
-    in (
-      check "ppl_PIP_Tree_Node_is_solution ttchild test" (ppl_PIP_Tree_Node_is_solution ttchild);
-      print_string_if_noisy "\n";
-      let _par_vals = ppl_PIP_Tree_Node_parametric_values ttchild 0 in ();
-      let _ftchild_arts = ppl_PIP_Tree_Node_artificials ftchild in ()
-    )
-  );
-  print_string_if_noisy "\n"
-  end
-with PPL_arithmetic_overflow what ->
-  let unexpected = (ppl_Coefficient_bits() != 8)
-  in if (unexpected)
-       then raise (PPL_arithmetic_overflow(what));
-  print_string_if_noisy "Expected overflow exception caught: ";
-  print_string_if_noisy what;
-  print_string_if_noisy "\n"
+check "PIP piecewise solve"
+  (ppl_PIP_Problem_solve pip3 = Optimized_Pip_Problem);;
+let node = ppl_PIP_Problem_solution pip3;;
+check "PIP root invariants" (ppl_PIP_Tree_Node_OK node);;
+check "PIP root decision" (ppl_PIP_Tree_Node_is_decision node);;
+check "PIP root artificials" (ppl_PIP_Tree_Node_artificials node = []);;
+check "PIP root context"
+  (single_lower_bound (ppl_PIP_Tree_Node_constraints node) n (inhomogeneous 2));;
+check "PIP root false branch"
+  (ppl_PIP_Tree_Node_is_bottom (ppl_PIP_Tree_Node_false_child node));;
+let child = ppl_PIP_Tree_Node_true_child node;;
+check "PIP child invariants" (ppl_PIP_Tree_Node_OK child);;
+check "PIP child decision" (ppl_PIP_Tree_Node_is_decision child);;
+check "PIP child artificials" (ppl_PIP_Tree_Node_artificials child = []);;
+check "PIP child context"
+  (single_lower_bound (ppl_PIP_Tree_Node_constraints child) m (inhomogeneous 2));;
+let upper = ppl_PIP_Tree_Node_true_child child;;
+check "PIP upper solution" (ppl_PIP_Tree_Node_is_solution upper);;
+check "PIP upper invariants" (ppl_PIP_Tree_Node_OK upper);;
+check "PIP upper artificials" (ppl_PIP_Tree_Node_artificials upper = []);;
+check "PIP upper context" (ppl_PIP_Tree_Node_constraints upper = []);;
+List.iter (fun index ->
+  check "PIP upper parametric value"
+    (same_expression (ppl_PIP_Tree_Node_parametric_values upper index)
+       (inhomogeneous 2))) [0; 1];;
+let lower = ppl_PIP_Tree_Node_false_child child;;
+check "PIP lower solution" (ppl_PIP_Tree_Node_is_solution lower);;
+check "PIP lower invariants" (ppl_PIP_Tree_Node_OK lower);;
+begin match ppl_PIP_Tree_Node_artificials lower with
+| [(numerator, denominator)] ->
+    check "PIP floor numerator" (same_expression numerator m);
+    check "PIP floor denominator" (Z.equal denominator (Z.of_int 2))
+| _ -> failwith "PIP lower artificial parameter"
 end;;
+check "PIP lower context"
+  (single_lower_bound (ppl_PIP_Tree_Node_constraints lower)
+     ((Z.of_int 2) */ n +/ (Z.of_int j_coefficient) */ m)
+     (inhomogeneous bound));;
+let expected_i, expected_j =
+  if narrow_coefficients then
+    inhomogeneous 3 -/ artificial, (Z.of_int 2) */ artificial
+  else inhomogeneous 4 -/ m -/ artificial, m;;
+check "PIP lower value for i"
+  (same_expression (ppl_PIP_Tree_Node_parametric_values lower 0) expected_i);;
+check "PIP lower value for j"
+  (same_expression (ppl_PIP_Tree_Node_parametric_values lower 1) expected_j);;
+(* Retain the owner until all tree queries have completed. *)
+check "PIP piecewise owner invariants" (ppl_PIP_Problem_OK pip3);;
 
 at_exit Gc.full_major;;
 print_string_if_noisy "\nBye!\n"

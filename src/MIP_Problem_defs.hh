@@ -75,7 +75,8 @@ void swap(MIP_Problem& x, MIP_Problem& y) noexcept;
   The MIP problem is specified by providing:
    - the dimension of the vector space;
    - the feasible region, by means of a finite set of linear equality
-     and non-strict inequality constraints;
+     and non-strict inequality constraints; admitted strict rows over declared
+     integer support are stored in equivalent closed form;
    - the subset of the unknown variables that range over the integers
      (the other variables implicitly ranging over the reals);
    - the objective function, described by a Linear_Expression;
@@ -152,7 +153,7 @@ public:
     Thrown if \p dim exceeds <CODE>max_space_dimension()</CODE>.
 
     \exception std::invalid_argument
-    Thrown if a constraint in the sequence is a strict inequality,
+    Thrown if a constraint in the sequence is a strict inequality depending on a continuous coordinate,
     if the space dimension of a constraint (resp., of the
     objective function or of the integer variables) or the space dimension
     of the integer variable set is strictly greater than \p dim.
@@ -193,7 +194,7 @@ public:
     Thrown if \p dim exceeds <CODE>max_space_dimension()</CODE>.
 
     \exception std::invalid_argument
-    Thrown if a constraint in the sequence is a strict inequality
+    Thrown if a constraint in the sequence is a strict inequality depending on a continuous coordinate
     or if the space dimension of a constraint (resp., of the
     objective function or of the integer variables) is strictly
     greater than \p dim.
@@ -228,7 +229,7 @@ public:
     Thrown if \p dim exceeds <CODE>max_space_dimension()</CODE>.
 
     \exception std::invalid_argument
-    Thrown if the constraint system contains any strict inequality
+    Thrown if the constraint system contains a strict inequality depending on continuous coordinates
     or if the space dimension of the constraint system (resp., the
     objective function) is strictly greater than \p dim.
   */
@@ -499,7 +500,7 @@ class const_iterator {
     Adds a copy of constraint \p c to the MIP problem.
 
     \exception std::invalid_argument
-    Thrown if the constraint \p c is a strict inequality or if its space
+    Thrown if the constraint \p c is a strict inequality depending on a continuous coordinate or if its space
     dimension is strictly greater than the space dimension of \p *this.
   */
   /*!
@@ -511,7 +512,7 @@ class const_iterator {
     Adds a copy of the constraints in \p cs to the MIP problem.
 
     \exception std::invalid_argument
-    Thrown if the constraint system \p cs contains any strict inequality
+    Thrown if the constraint system \p cs contains a strict inequality depending on continuous coordinates
     or if its space dimension is strictly greater than the space dimension
     of \p *this.
   */
@@ -879,6 +880,16 @@ private:
   */
   MIP_Problem(const MIP_Problem& y, Inherit_Constraints);
 
+  /*! Validates, closes and appends one strict row over integral support.
+      @satisfies PPL-SPEC-001671
+  */
+  void add_integral_strict_constraint(const Constraint& c);
+
+  /*! Preconverts strict rows before appending a dimension-compatible system.
+      @satisfies PPL-SPEC-001671
+  */
+  void add_integral_strict_constraints(const Constraint_System& cs);
+
   //! Helper method: implements exception safe addition.
   void add_constraint_helper(const Constraint& c);
 
@@ -1236,6 +1247,62 @@ private:
                                         const Variables_Set& i_vars,
                                         dimension_type& branching_index);
 };
+
+
+namespace Parma_Polyhedra_Library {
+
+/*! Tests exact feasibility with selected integer coordinates and strict rows.
+    Strict rows over integral support are closed exactly. Other strict rows
+    share a continuous slack variable whose positive optimum decides feasibility.
+    The input system and integer-index set are preserved.
+
+    \exception std::invalid_argument
+    An integer index is outside the constraint system's ambient dimension.
+    \exception std::length_error
+    The MIP dimension limit is exceeded, including a needed slack coordinate.
+    @satisfies PPL-SPEC-001669
+*/
+bool is_mixed_integer_satisfiable(const Constraint_System& cs,
+                                 const Variables_Set& integer_dimensions);
+
+/*! Tests exact feasibility, assigning a feasible POINT on true.
+    False preserves witness. Inputs and arithmetic preconditions are those of
+    the Boolean overload, including capacity for a needed slack coordinate.
+    @satisfies PPL-SPEC-001680
+*/
+bool is_mixed_integer_satisfiable(const Constraint_System& cs,
+                                 const Variables_Set& integer_dimensions,
+                                Generator& witness);
+
+/*! Classifies infeasibility, unboundedness and attained/unattained finite bounds.
+    @satisfies PPL-SPEC-001682
+*/
+enum class Mixed_Integer_Optimization_Status {
+  INFEASIBLE, UNBOUNDED, ATTAINED, UNATTAINED
+};
+
+/*! Optimizes the original strict mixed-integer feasible set.
+    Require valid mode and distinct scalar output objects. A finite bound
+    assigns its exact numerator and positive denominator, plus a POINT when
+    attained or a CLOSURE_POINT when unattained. The limit belongs to the
+    closure of a nonempty original fiber at its returned integer coordinates.
+    Infeasible and unbounded results preserve all output arguments.
+    Invalid dimensions throw invalid_argument. Insufficient capacity for
+    any required auxiliary coordinates throws length_error.
+    A margin denominator beyond the configured signed coefficient range
+    throws overflow_error. Solving and output construction retain the
+    library's configured-arithmetic and resource preconditions.
+    @satisfies PPL-SPEC-001682
+*/
+Mixed_Integer_Optimization_Status
+optimize_mixed_integer(const Constraint_System& cs,
+                       const Variables_Set& integer_dimensions,
+                       const Linear_Expression& objective,
+                       Optimization_Mode mode,
+                       Coefficient& numerator, Coefficient& denominator,
+                       Generator& extremum);
+
+} // namespace Parma_Polyhedra_Library
 
 #include "MIP_Problem_inlines.hh"
 #include "MIP_Problem_templates.hh"

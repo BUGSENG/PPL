@@ -74,7 +74,7 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4 \
 ppl_interface_generator_swiprolog_cc.m4
 
 ppl_swiprolog.cc: $(interface_generator_dependencies)
-	$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
+	$(AM_V_GEN)$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
            $(srcdir)/ppl_interface_generator_swiprolog_cc.m4 > $@
 
 pkglib_LTLIBRARIES = libppl_swiprolog.la
@@ -261,14 +261,14 @@ ppl_pl_SOURCES = ppl_pl.cc
 
 # Use spaces as swipl-ld option separators, preserving slashes in paths.
 ppl_pl$(EXEEXT): $(LIBPPL_SWIPROLOG_LINK_LIBRARY) ppl_pl.o
-	$(SWI_PROLOG_LD) -pl $(SWI_PROLOG) -cc "$(CC)" -c++ "$(CXX)" -ld "$(CXX)" \
+	$(AM_V_GEN)$(SWI_PROLOG_LD) -pl $(SWI_PROLOG) -cc "$(CC)" -c++ "$(CXX)" -ld "$(CXX)" \
 		"-ld-options $(AM_CXXFLAGS) $(CXXFLAGS)" \
 		-o $@ $(LIBPPL_SWIPROLOG_LINK_OPTIONS) ppl_pl.o \
 		-L$(top_builddir)/src/.libs \
 		-lppl @extra_libraries@ $(EXTRA_LINK_OPTIONS)
 
 pl_clpq$(EXEEXT): $(LIBPPL_SWIPROLOG_LINK_LIBRARY) pl_clpq.o pl_clpq.pl ../tests/clpq.pl
-	$(SWI_PROLOG_LD) -pl $(SWI_PROLOG) -cc "$(CC)" -c++ "$(CXX)" -ld "$(CXX)" \
+	$(AM_V_GEN)$(SWI_PROLOG_LD) -pl $(SWI_PROLOG) -cc "$(CC)" -c++ "$(CXX)" -ld "$(CXX)" \
 		"-ld-options $(AM_CXXFLAGS) $(CXXFLAGS)" \
 		-o $@ $(LIBPPL_SWIPROLOG_LINK_OPTIONS) pl_clpq.o \
                 $(srcdir)/pl_clpq.pl $(srcdir)/../tests/clpq.pl \
@@ -277,7 +277,7 @@ pl_clpq$(EXEEXT): $(LIBPPL_SWIPROLOG_LINK_LIBRARY) pl_clpq.o pl_clpq.pl ../tests
 
 
 pl_clpq2$(EXEEXT): $(LIBPPL_SWIPROLOG_LINK_LIBRARY) pl_clpq.o pl_clpq.pl ../tests/clpq2.pl
-	$(SWI_PROLOG_LD) -pl $(SWI_PROLOG) -cc "$(CC)" -c++ "$(CXX)" -ld "$(CXX)" \
+	$(AM_V_GEN)$(SWI_PROLOG_LD) -pl $(SWI_PROLOG) -cc "$(CC)" -c++ "$(CXX)" -ld "$(CXX)" \
 		"-ld-options $(AM_CXXFLAGS) $(CXXFLAGS)" \
 		-o $@ $(LIBPPL_SWIPROLOG_LINK_OPTIONS) pl_clpq.o \
                 $(srcdir)/pl_clpq.pl $(srcdir)/../tests/clpq2.pl \
@@ -310,53 +310,53 @@ check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test 
 .PHONY: swi_unit_tests
 
 swi_unit_tests: swi_test_driver.pl $(SWI_UNIT_TESTS) ppl_pl$(EXEEXT)
-	set --; for test in $(SWI_UNIT_TESTS); do \
+	$(AM_V_at)set --; for test in $(SWI_UNIT_TESTS); do \
 	  set -- "$$@" "$(srcdir)/$$test"; \
 	done; \
-	$(CHECKER) $(LIBTOOL) --mode=execute \
+	$(CHECKER) $(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_swiprolog.la \
 		./ppl_pl -q -f none -s "$(srcdir)/swi_test_driver.pl" \
 		-t '(swi_run_tests -> halt(0); halt(1))' -- "$$@"
 
 pl_check_test: $(LEGACY_TEST_DRIVER) ../tests/pl_check_selected.pl $(LEGACY_EXPECTED_PCHK)
-	cp -f ../tests/pl_check_selected.pl pl_check.pl
-	echo "ensure_loaded('$(LEGACY_TEST_DRIVER)'). main." > script_pchk
-	$(CHECKER) $(LIBTOOL) --mode=execute \
+	$(AM_V_at)cp -f ../tests/pl_check_selected.pl pl_check.pl
+	$(AM_V_at)echo "ensure_loaded('$(LEGACY_TEST_DRIVER)'). main." > script_pchk
+	$(AM_V_at)$(CHECKER) $(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_swiprolog.la \
                 ./ppl_pl < script_pchk
-	rm -f pl_check.pl
-	diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
+	$(AM_V_at)rm -f pl_check.pl
+	$(AM_V_at)diff -u --ignore-all-space $(LEGACY_EXPECTED_PCHK) obtained_pchk
 
 $(CLPQ_TESTS):
-	cp -f $(srcdir)/../tests/$@ .
+	$(AM_V_GEN)cp -f $(srcdir)/../tests/$@ .
 
 clpq_test: pl_clpq ../tests/script_clpq $(EXPECTED_CLPQ) $(CLPQ_TESTS)
-	$(CHECKER) $(LIBTOOL) --mode=execute \
+	$(AM_V_at)$(CHECKER) $(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_swiprolog.la \
 		./pl_clpq <$(srcdir)/../tests/script_clpq >obtained_clpq
-	diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
+	$(AM_V_at)diff -u --ignore-all-space $(EXPECTED_CLPQ) obtained_clpq
 
 clpq2_test: pl_clpq2 ../tests/script_clpq2 $(EXPECTED_CLPQ2) $(CLPQ_TESTS)
-	$(CHECKER) $(LIBTOOL) --mode=execute \
+	$(AM_V_at)$(CHECKER) $(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_swiprolog.la \
 		./pl_clpq2 <$(srcdir)/../tests/script_clpq2 >obtained_clpq2
-	diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
+	$(AM_V_at)diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
 
 ppl_prolog_generated_test: swi_prolog_generated_test.pl ../tests/ppl_prolog_generated_test_main.pl ../tests/ppl_prolog_generated_test_common.pl ../tests/expected_pgt
-	cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
-	cp -f ../tests/ppl_prolog_generated_test_main.pl .
-	echo "ensure_loaded('$(srcdir)/swi_prolog_generated_test'). main." > script_pgt
-	$(CHECKER) $(LIBTOOL) --mode=execute \
+	$(AM_V_at)cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
+	$(AM_V_at)cp -f ../tests/ppl_prolog_generated_test_main.pl .
+	$(AM_V_at)echo "ensure_loaded('$(srcdir)/swi_prolog_generated_test'). main." > script_pgt
+	$(AM_V_at)$(CHECKER) $(LIBTOOL) $(AM_V_lt) --mode=execute \
 		-dlopen ../../../src/libppl.la \
 		-dlopen libppl_swiprolog.la \
                 ./ppl_pl <script_pgt
-	rm -f ppl_prolog_generated_test_common.pl
-	rm -f ppl_prolog_generated_test_main.pl
-	diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
+	$(AM_V_at)rm -f ppl_prolog_generated_test_common.pl
+	$(AM_V_at)rm -f ppl_prolog_generated_test_main.pl
+	$(AM_V_at)diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
 
 CLEANFILES = \
 ppl_swiprolog.pl ppl_swiprolog.pl.tmp ppl_swiprolog.pl.install-tmp \
@@ -371,7 +371,7 @@ $(CLPQ_TESTS) \
 script_pchk script_pgt
 
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 # A selection of these files, which depends on the configure options,
 # is built by the `ppl_prolog_domains.cc.stamp' in parent's directory

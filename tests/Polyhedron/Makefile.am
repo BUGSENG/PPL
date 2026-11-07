@@ -36,6 +36,7 @@ endif !VALGRIND_TESTS_ENABLED
 TESTS_ENVIRONMENT = $(CHECKER)
 
 include $(top_srcdir)/tests/test_driver.am
+include $(top_srcdir)/tests/test_capabilities.am
 
 AM_CPPFLAGS = \
 -I$(top_srcdir)/src \
@@ -704,13 +705,13 @@ writepolyhedron1.dat \
 writepolyhedron2.dat
 
 $(top_builddir)/utils/libppl_utils.a:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a
 
 $(top_builddir)/tests/libppl_tests.a:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/tests libppl_tests.a
 
 $(top_builddir)/src/libppl.la:
-	$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/src libppl.la
 
 ORIGINAL_TESTS += extrapolationdimension1
 extrapolationdimension1_SOURCES = extrapolationdimension1.cc
@@ -766,3 +767,70 @@ rankingpairs1_SOURCES = rankingpairs1.cc
 
 ORIGINAL_TESTS += saturationreuse1
 saturationreuse1_SOURCES = saturationreuse1.cc
+
+ORIGINAL_TESTS += saturationgroups1
+saturationgroups1_SOURCES = saturationgroups1.cc
+
+if ENABLE_STATIC
+ORIGINAL_TESTS += saturationgroupsfailure1
+saturationgroupsfailure1_SOURCES = saturationgroupsfailure1.cc ../throw_on_allocation.hh
+saturationgroupsfailure1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+ORIGINAL_TESTS += timeelapsegenerators1
+timeelapsegenerators1_SOURCES = timeelapsegenerators1.cc
+
+ORIGINAL_TESTS += minkowskisum1
+minkowskisum1_SOURCES = minkowskisum1.cc
+
+ORIGINAL_TESTS += hpw01extrapolation1
+hpw01extrapolation1_SOURCES = hpw01extrapolation1.cc
+
+ORIGINAL_TESTS += chvatalcuts1
+chvatalcuts1_SOURCES = chvatalcuts1.cc
+
+ORIGINAL_TESTS += hh95extrapolation1
+hh95extrapolation1_SOURCES = hh95extrapolation1.cc
+
+ORIGINAL_TESTS += selectedinteger1
+selectedinteger1_SOURCES = selectedinteger1.cc
+
+TESTS += polyhedralenvelope1 joinsupport1
+polyhedralenvelope1_SOURCES = polyhedralenvelope1.cc joins_test.hh
+joinsupport1_SOURCES = joinsupport1.cc joinsupport1_impl.cc
+
+TESTS += polyhedralweakjoin1
+polyhedralweakjoin1_SOURCES = polyhedralweakjoin1.cc joins_test.hh
+
+if ENABLE_STATIC
+TESTS += joinfailure1
+joinfailure1_SOURCES = joinfailure1.cc joins_test.hh ../throw_on_allocation.hh
+joinfailure1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+TESTS += constraintprojection1 constraintprojectionpolicy1
+constraintprojection1_SOURCES = constraintprojection1.cc projection_test.hh
+constraintprojectionpolicy1_SOURCES = constraintprojectionpolicy1.cc projection_test.hh
+if ENABLE_STATIC
+TESTS += constraintprojectionfailure1
+constraintprojectionfailure1_SOURCES = constraintprojectionfailure1.cc projection_test.hh ../throw_on_allocation.hh
+constraintprojectionfailure1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+TESTS += coupledprojection1 coupledprojectionpolicy1
+coupledprojection1_SOURCES = coupledprojection1.cc coupledprojection_test.hh projection_test.hh
+coupledprojectionpolicy1_SOURCES = coupledprojectionpolicy1.cc coupledprojection_test.hh projection_test.hh
+if ENABLE_STATIC
+TESTS += coupledprojectionfailure1
+coupledprojectionfailure1_SOURCES = coupledprojectionfailure1.cc coupledprojection_test.hh projection_test.hh ../throw_on_allocation.hh
+coupledprojectionfailure1_LDFLAGS = -static
+endif ENABLE_STATIC
+
+TESTS += advancedprojection1 advancedprojectionpolicy1
+advancedprojection1_SOURCES = advancedprojection1.cc advancedprojection_test.hh projection_test.hh
+advancedprojectionpolicy1_SOURCES = advancedprojectionpolicy1.cc advancedprojection_test.hh projection_test.hh
+if ENABLE_STATIC
+TESTS += advancedprojectionfailure1
+advancedprojectionfailure1_SOURCES = advancedprojectionfailure1.cc advancedprojection_test.hh projection_test.hh ../throw_on_allocation.hh
+advancedprojectionfailure1_LDFLAGS = -static
+endif ENABLE_STATIC

@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-000844
 TITLE: Typed special-marker assignment to native integer storage
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -99,7 +99,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000845
 TITLE: Typed special-marker assignment to GMP integer and rational storage
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, SCALAR_MPZ, SCALAR_MPQ
 VERIFICATION_METHODS: Test, Analysis, Inspection

@@ -36,9 +36,9 @@ jardir = $(pkglibdir)
 jar_DATA = ppl_java.jar
 
 ppl_java.jar: parma_polyhedra_library/java_classes.stamp
-	$(JAR) cf ppl_java.jar parma_polyhedra_library/*.class
+	$(AM_V_GEN)$(JAR) cf ppl_java.jar parma_polyhedra_library/*.class
 
 CLEANFILES = ppl_java.jar
 
 parma_polyhedra_library/java_classes.stamp:
-	$(MAKE) $(AM_MAKEFLAGS) -C parma_polyhedra_library java_classes.stamp
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C parma_polyhedra_library java_classes.stamp

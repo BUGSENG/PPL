@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001467
 TITLE: Mixed integer problem values
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -64,7 +64,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001468
 TITLE: Trivial mixed integer construction and dimensions
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -115,21 +115,22 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001469
 TITLE: Mixed integer construction from constraints
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-System construction shall copy its constraints, objective and mode.
+System construction shall copy its canonical admitted constraints, objective and mode.
 Range construction shall copy the constraints in the valid half-open input
 range; the overload with ``int_vars`` shall additionally select those integer
 coordinates. Omitted objectives and modes shall mean zero and maximization.
 
 An excessive ambient dimension shall raise ``std::length_error``. Strict
-inequalities or constraint, objective or integer-coordinate dimensions greater
-than ``dim`` shall raise ``std::invalid_argument``. Failed construction shall
+rows shall follow [LINK: PPL-SPEC-001668]. Unsupported strict support or
+constraint, objective or integer-coordinate dimensions greater than ``dim``
+shall raise ``std::invalid_argument``. Failed construction shall
 release every constraint copy already acquired.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
@@ -157,10 +158,15 @@ RATIONALE: >>>
 Admission must precede mathematical solving, and partial acquisition must not leak owned constraints.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check all constructor forms, single-pass ranges, rejected strict/dimensioned inputs, source independence and allocation failure after each acquired constraint.
+Exercise metadata and row-dimension rejection using live borrowed MIP constraint
+iterators, including rejection before any copy and after an acquired prefix.
+Check that the owner retains its value and the failed construction releases
+its copies.
+Check all constructor forms, single-pass ranges, integer-supported strict rows, rejected continuous-support strict/dimensioned inputs, source independence and allocation failure after each acquired constraint.
 <<<
 SOURCE: >>>
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/constructorownership1.cc``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/exceptions1.cc``.
+``tests/MIP_Problem/borrowediterator1.cc``;
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/constructorownership1.cc``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/exceptions1.cc``; ``tests/MIP_Problem/iteratoradmission1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -179,7 +185,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001470
 TITLE: Mixed integer copying, exchange and reset
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -238,7 +244,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001471
 TITLE: Mixed integer descriptor views and iterators
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -247,7 +253,8 @@ VISIBILITY: Public
 STATEMENT: >>>
 Descriptor accessors shall expose the stored objective, optimization
 mode and integer-coordinate subset. Constraint iterators shall expose const
-constraints in insertion order and support random-access movement, difference,
+canonical admitted constraints in insertion order, as defined by
+[LINK: PPL-SPEC-001668], and support random-access movement, difference,
 dereference and comparison within the same live sequence. The end position
 shall not be dereferenced. Iterator arithmetic shall stay within that sequence
 and its end. Mutations that reallocate, clear, exchange or replace storage may

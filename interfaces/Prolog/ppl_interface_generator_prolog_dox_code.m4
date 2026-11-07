@@ -276,11 +276,11 @@ m4_pushdef(`m4_binop_replacements', `dnl
   intersection_assign, upper_bound_assign, difference_assign,
   time_elapse_assign')`'dnl
 m4_pushdef(`m4_Polyhedron_binop_replacements', `dnl
-  m4_binop_replacements, poly_hull, poly_difference')`'dnl
+  m4_binop_replacements, poly_hull, poly_difference, minkowski_sum_assign')`'dnl
 m4_pushdef(`m4_a_binop_replacements', `dnl
   intersection, upper bound, difference, time elapse')`'dnl
 m4_pushdef(`m4_Polyhedron_a_binop_replacements', `dnl
-  m4_a_binop_replacements, poly-hull, poly-difference')`'dnl
+  m4_a_binop_replacements, poly-hull, poly-difference, Minkowski sum')`'dnl
 m4_pushdef(`m4_a_simplify_replacements', `topological closure')`'dnl
 m4_pushdef(`m4_Pointset_Powerset_a_simplify_replacements', `dnl
   topological closure, pairwise reduction, omega reduction')`'dnl
@@ -701,7 +701,7 @@ m4_pushdef(`m4_Polyhedron_b_class_represent_replacements',
 
 m4_define(`ppl_@CLASS@_@MEMBYTES@_constpoly_doc',
  `dnl
-m4_pushdef(`m4_a_membytes_replacements', `total, external')
+m4_pushdef(`m4_a_membytes_replacements', `external, total')
 <P><CODE>ppl_@CLASS@_@MEMBYTES@(+Handle, ?Number)</CODE><BR>
 <EM>Unifies \c Number with the size of the @A_MEMBYTES@ memory in
 bytes occupied by the m4_this_ppl_one_object referenced by \c Handle.</EM>
@@ -1312,5 +1312,44 @@ m4_pushdef(`m4_Pointset_Powerset_a_comparison_replacements',
    the pointset powerset referenced by \c Handle_1;
    see Section \extref{Geometric_Comparisons|COMMA| Geometric Comparisons}
   in the main \extref{preamble|COMMA| PPL User Manual}.</EM>
+
+')
+
+m4_define(`ppl_@CLASS@_time_elapse_assign_with_generators_binop_doc',
+`dnl
+<P><CODE>ppl_@CLASS@_time_elapse_assign_with_generators(+Handle, +Rates)</CODE><BR>
+Computes ordinary time elapse from a generator list. Omitted coordinates are zero; higher coordinates|COMMA| unsupported topology and missing supporting points are errors.
+
+')
+
+
+m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_testpoly_doc',
+`dnl
+<P><CODE>ppl_@CLASS@_contains_integer_point_in_dimensions(+Handle, +Integers)</CODE><BR>
+Succeeds exactly when the domain has a point integral in the listed coordinates. Other coordinates remain real. Inputs are preserved; out-of-space indices are errors.
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HH95_extrapolation_assign_binop_doc',
+`dnl
+<P><CODE>ppl_C_@CLASS@_HH95_extrapolation_assign(+Handle, +Other)</CODE><BR>
+Applies HH95 edge extrapolation to closed operands. Empty is neutral; convergence is not guaranteed.
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_HPW01_extrapolation_assign_binop_doc',
+`dnl
+<P><CODE>ppl_C_@CLASS@_HPW01_extrapolation_assign(+Handle, +Other)</CODE><BR>
+Applies HPW01 extrapolation to closed operands. Empty is neutral; convergence is not guaranteed.
+
+')
+
+
+m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_binop_doc',
+`dnl
+<P><CODE>ppl_C_@CLASS@_refine_with_chvatal_cuts(+Handle, +Budget)</CODE><BR>
+Applies the native bounded Chvatal half-pair-cut pass to a closed operand. Zero budget still performs individual constraint tightening. The nonnegative budget bounds pair examination|COMMA| not normalization time. Integer points are preserved and no point outside the entry set is introduced.
 
 ')

@@ -46,7 +46,36 @@ do
   eval xfail_tests='"$'$instance'_XFAIL_TESTS"'
   [ -f dirty_marker ] && $MAKE clean
   touch dirty_marker
-  $MAKE check TESTS="$check_PROGRAMS" TESTS_ENVIRONMENT="$CHECKER" TEST_CPPFLAGS="-DBD_SHAPE_INSTANCE=$instance" XFAIL_TESTS=$xfail_tests || exit 1
+  if test "${PPL_BD_COMPILE_EVIDENCE-no}" = yes; then
+    # Remove only this selected diagnostic target's stale intermediates.
+    rm -f frequency1.ii frequency1.s frequency1-frequency1.ii frequency1-frequency1.s
+  fi
+  if ! $MAKE check TESTS="$check_PROGRAMS" TESTS_ENVIRONMENT="$CHECKER" TEST_CPPFLAGS="-DBD_SHAPE_INSTANCE=$instance" XFAIL_TESTS=$xfail_tests; then
+    echo "BD_Shape profile failed: $instance"
+    evidence_dir=
+    if test "${PPL_BD_COMPILE_EVIDENCE-no}" = yes; then
+    for evidence in frequency1.ii frequency1.s frequency1-frequency1.ii frequency1-frequency1.s; do
+      if test -f "$evidence"; then
+        if test -z "$evidence_dir"; then
+          evidence_dir=compile-evidence-$instance-$$
+          if ! mkdir "$evidence_dir"; then
+            echo "Cannot create compiler-evidence directory: $evidence_dir" >&2
+            break
+          fi
+          printf '%s\n' "BD_SHAPE_INSTANCE=$instance" >"$evidence_dir/profile.log"
+        fi
+        # A .log suffix keeps the diagnostic in ordinary evidence harvesting.
+        if cp "$evidence" "$evidence_dir/$evidence.log"; then
+          echo "Compiler evidence: $evidence_dir/$evidence.log"
+        else
+          echo "Cannot retain compiler evidence: $evidence" >&2
+        fi
+      fi
+    done
+    fi
+    # Preserve the driver's original failure result even if evidence is absent.
+    exit 1
+  fi
   $MAKE clean && rm dirty_marker
 done
 exit 0

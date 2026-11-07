@@ -589,9 +589,161 @@ mip_reload_rejects_initialized_zero_column_tableaux() {
   return value.ascii_load(replacement) && value.OK();
 }
 
+/*! \brief Rejects solved status labels while dimensions are pending.
+  @verifies PPL-SPEC-001481 Checks pending-dimension status consistency,
+  valid reload controls and preservation of bounded and empty results.
+*/
+bool
+pending_dimensions_require_an_admissible_status() {
+  const Variable x(0);
+  MIP_Problem solved(1);
+  solved.add_constraint(x >= 0);
+  solved.add_constraint(x <= 2);
+  solved.set_objective_function(x);
+  if (solved.solve() != OPTIMIZED_MIP_PROBLEM) {
+    return false;
+  }
+  solved.add_space_dimensions_and_embed(1);
+  const std::string valid = dump(solved);
+  const std::string marker = "status: PARTIALLY_SATISFIABLE";
+  const auto position = valid.find(marker);
+  if (position == std::string::npos ||
+      valid.find(marker, position + 1) != std::string::npos) {
+    return false;
+  }
+  MIP_Problem loaded;
+  std::istringstream good(valid);
+  if (!loaded.ascii_load(good) || !loaded.OK() ||
+      loaded.space_dimension() != 2 ||
+      loaded.solve() != OPTIMIZED_MIP_PROBLEM) {
+    return false;
+  }
+  Coefficient n, d;
+  loaded.optimal_value(n, d);
+  if (n != 2 || d != 1) {
+    return false;
+  }
+  for (const char* status : {"SATISFIABLE", "OPTIMIZED", "UNBOUNDED"}) {
+    auto invalid = valid;
+    invalid.replace(position, marker.size(),
+                    std::string("status: ") + status);
+    MIP_Problem rejected;
+    std::istringstream input(invalid);
+    if (rejected.ascii_load(input)) {
+      return false;
+    }
+  }
+  MIP_Problem empty(1);
+  empty.add_constraint(x >= 1);
+  empty.add_constraint(x <= 0);
+  if (empty.solve() != UNFEASIBLE_MIP_PROBLEM) {
+    return false;
+  }
+  empty.add_space_dimensions_and_embed(1);
+  MIP_Problem reloaded;
+  std::istringstream impossible(dump(empty));
+  return reloaded.ascii_load(impossible) && reloaded.OK() &&
+         reloaded.space_dimension() == 2 &&
+         reloaded.solve() == UNFEASIBLE_MIP_PROBLEM;
+}
+
+/*! \brief Checks queries after loading uninitialized generator caches.
+
+  Before the tableau is initialized, the cached generator is not meaningful.
+  Locally valid rows in that slot must preserve the represented problem's
+  feasibility, witness validity and exact optimum.
+
+  @verifies PPL-SPEC-001481 Checks inactive caches through fresh queries.
+*/
+bool
+unused_cache_forms_do_not_change_fresh_queries() {
+  const Variable x(0);
+  std::vector<Generator> caches = {
+    point(), point(7 * x), ray(x), line(x), closure_point()
+  };
+  NNC_Polyhedron nnc(1);
+  bool found_point = false;
+  for (const auto& generator : nnc.generators()) {
+    if (generator.is_point()) {
+      Generator origin(generator);
+      origin.set_space_dimension(0);
+      caches.push_back(origin);
+      found_point = true;
+      break;
+    }
+  }
+  if (!found_point) {
+    return false;
+  }
+  for (const auto& cache : caches) {
+    Generator parsed;
+    std::istringstream component(dump(cache));
+    if (!parsed.ascii_load(component) || parsed != cache) {
+      return false;
+    }
+    for (const auto pricing : {MIP_Problem::PRICING_TEXTBOOK,
+                              MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
+                              MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT}) {
+      for (const auto mode : {MINIMIZATION, MAXIMIZATION}) {
+        for (unsigned model = 0; model != 3; ++model) {
+          MIP_Problem original(1);
+          original.add_constraint(x >= 0);
+          original.add_constraint(x <= 2);
+          if (model == 1) {
+            original.add_to_integer_space_dimensions(Variables_Set(x));
+          }
+          if (model == 2) {
+            original.add_constraint(x >= 3);
+          }
+          original.set_objective_function(x);
+          original.set_optimization_mode(mode);
+          original.set_control_parameter(pricing);
+          const std::string fresh = dump(original);
+          if (fresh.find("initialized: NO") == std::string::npos) {
+            return false;
+          }
+          MIP_Problem loaded;
+          std::istringstream input(replace_section(
+            fresh, "last_generator\n", "mapping(", dump(cache)));
+          if (!loaded.ascii_load(input) || !loaded.OK()) {
+            return false;
+          }
+          if (loaded.is_satisfiable() != (model != 2)) {
+            return false;
+          }
+          if (model == 2) {
+            if (loaded.solve() != UNFEASIBLE_MIP_PROBLEM) {
+              return false;
+            }
+            continue;
+          }
+          const auto& feasible = loaded.feasible_point();
+          if (!feasible.is_point() || feasible.space_dimension() != 1
+              || feasible.coefficient(x) < 0
+              || feasible.coefficient(x) > 2 * feasible.divisor()) {
+            return false;
+          }
+          if (loaded.solve() != OPTIMIZED_MIP_PROBLEM) {
+            return false;
+          }
+          Coefficient numerator, denominator;
+          loaded.optimal_value(numerator, denominator);
+          const int expected = mode == MAXIMIZATION ? 2 : 0;
+          if (denominator <= 0 || numerator != expected * denominator) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(unused_cache_forms_do_not_change_fresh_queries);
+DO_TEST(pending_dimensions_require_an_admissible_status);
 DO_TEST(populated_destinations_replace_all_solver_states);
 DO_TEST(malformed_counts_dimensions_and_cached_states_are_rejected);
 DO_TEST(solved_copies_keep_processed_and_pending_constraint_histories);

@@ -23,3 +23,18 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "Threshold_Watcher_defs.hh"
 
+
+namespace Parma_Polyhedra_Library {
+
+template <>
+Threshold_Watcher<Weightwatch_Traits>::Initialize&
+Threshold_Watcher<Weightwatch_Traits>::state() {
+#ifdef PPL_THREAD_SAFE
+  static thread_local Initialize owner;
+#else // !defined(PPL_THREAD_SAFE)
+  static Initialize owner;
+#endif // !defined(PPL_THREAD_SAFE)
+  return owner;
+}
+
+} // namespace Parma_Polyhedra_Library

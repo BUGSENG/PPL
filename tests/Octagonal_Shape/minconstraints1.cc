@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include <cstdint>
 #include <initializer_list>
 #include <limits>
@@ -149,14 +150,21 @@ zero_dimensional_universe_has_no_minimized_constraints() {
 }
 
 
+#ifdef PPL_GMP_INTEGERS
+using Export_Reference = C_Polyhedron;
+#else
+using Export_Reference = Rational_Reference::Polyhedron;
+#endif
+
 // An exact polyhedron reconstructed from the raw matrix export is an
 // independent oracle for the represented set, including rounded insertion.
 template <typename T>
 bool
-check_equalities(Octagonal_Shape<T>& actual, const C_Polyhedron& expected) {
+check_equalities(Octagonal_Shape<T>& actual, const C_Polyhedron& expected_native) {
+  const Export_Reference expected(expected_native);
   const dimension_type dim = actual.space_dimension();
   const Congruence_System cgs = actual.minimized_congruences();
-  C_Polyhedron hull(dim);
+  Export_Reference hull(dim);
   dimension_type count = 0;
   bool equalities = true;
   for (auto i = cgs.begin(); i != cgs.end(); ++i) {
@@ -180,14 +188,15 @@ check_equalities(Octagonal_Shape<T>& actual, const C_Polyhedron& expected) {
 
 template <typename T>
 bool
-check_reduction(Octagonal_Shape<T>& actual, const C_Polyhedron& expected) {
+check_reduction(Octagonal_Shape<T>& actual, const C_Polyhedron& expected_native) {
+  const Export_Reference expected(expected_native);
   const dimension_type dim = actual.space_dimension();
   const Constraint_System minimized = actual.minimized_constraints();
-  C_Polyhedron result(dim);
+  Export_Reference result(dim);
   result.add_constraints(minimized);
   bool irredundant = true;
   for (auto omitted = minimized.begin(); omitted != minimized.end(); ++omitted) {
-    C_Polyhedron without(dim);
+    Export_Reference without(dim);
     for (auto i = minimized.begin(); i != minimized.end(); ++i) {
       if (i != omitted) {
         without.add_constraint(*i);
@@ -196,7 +205,7 @@ check_reduction(Octagonal_Shape<T>& actual, const C_Polyhedron& expected) {
     irredundant = (without != result) && irredundant;
   }
   const bool ok = result == expected && irredundant
-    && C_Polyhedron(actual.constraints()) == expected;
+    && Export_Reference(actual.constraints()) == expected;
   if (!ok) {
     print_constraints(minimized, "*** Inexact or redundant minimized export ***");
     print_constraints(expected, "*** Expected represented set ***");
@@ -206,20 +215,21 @@ check_reduction(Octagonal_Shape<T>& actual, const C_Polyhedron& expected) {
 
 template <typename T>
 bool
-check_exports(Octagonal_Shape<T>& original, const C_Polyhedron& expected) {
+check_exports(Octagonal_Shape<T>& original, const C_Polyhedron& expected_native) {
+  const Export_Reference expected(expected_native);
   Octagonal_Shape<T> congruences_first(original), reduction_first(original);
-  bool ok = C_Polyhedron(original.constraints()) == expected;
-  ok = check_equalities(congruences_first, expected) && ok;
-  ok = C_Polyhedron(congruences_first.constraints()) == expected && ok;
-  ok = check_reduction(congruences_first, expected) && ok;
-  ok = check_equalities(congruences_first, expected) && ok;
-  ok = check_reduction(congruences_first, expected) && ok;
-  ok = check_reduction(reduction_first, expected) && ok;
-  ok = check_equalities(reduction_first, expected) && ok;
-  ok = check_reduction(reduction_first, expected) && ok;
+  bool ok = Export_Reference(original.constraints()) == expected;
+  ok = check_equalities(congruences_first, expected_native) && ok;
+  ok = Export_Reference(congruences_first.constraints()) == expected && ok;
+  ok = check_reduction(congruences_first, expected_native) && ok;
+  ok = check_equalities(congruences_first, expected_native) && ok;
+  ok = check_reduction(congruences_first, expected_native) && ok;
+  ok = check_reduction(reduction_first, expected_native) && ok;
+  ok = check_equalities(reduction_first, expected_native) && ok;
+  ok = check_reduction(reduction_first, expected_native) && ok;
   ok = congruences_first.OK() && reduction_first.OK() && ok;
-  return C_Polyhedron(congruences_first.constraints()) == expected
-    && C_Polyhedron(reduction_first.constraints()) == expected && ok;
+  return Export_Reference(congruences_first.constraints()) == expected
+    && Export_Reference(reduction_first.constraints()) == expected && ok;
 }
 
 template <typename T>

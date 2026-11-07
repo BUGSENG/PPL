@@ -57,6 +57,22 @@ namespace IO_Operators {
 } // namespace IO_Operators
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \weakgroup PPL_defines Implementation Macros
+*/
+/*!
+  \weakgroup PPL_C_interface C Language Interface
+*/
+/*!
+  \weakgroup PPL_Java_interface Java Language Interface
+*/
+/*!
+  \weakgroup PPL_OCaml_interface OCaml Language Interface
+*/
+/*!
+  \weakgroup PPL_Prolog_interface Prolog Language Interface
+*/
+
 //! Types and functions implementing checked numbers.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)

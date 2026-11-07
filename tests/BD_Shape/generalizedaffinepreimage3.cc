@@ -30,7 +30,14 @@ multivariate_equality_preimage_preserves_only_untouched_axes() {
   Variable B(1);
   Variable C(2);
   Variable D(3);
-  Linear_Expression e1(3*B + C);
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  // A binary pivot keeps the native floating tableau's exported rows in
+  // range; wider profiles retain the original ternary pivot.
+  const int pivot = 2;
+#else
+  const int pivot = 3;
+#endif
+  Linear_Expression e1(pivot*B + C);
   Linear_Expression e2(2*A);
 
   TBD_Shape bds(4);
@@ -45,7 +52,7 @@ multivariate_equality_preimage_preserves_only_untouched_axes() {
 
   print_constraints(bds, "*** bds ***");
 
-  // Every A in [0, 1] admits post-state B = 2*A/3 and C = 0.
+  // Every A in [0, 1] admits post-state B = 2*A/pivot and C = 0.
   bds.generalized_affine_preimage(e1, EQUAL, e2);
 
   BD_Shape<mpq_class> known_result(4);

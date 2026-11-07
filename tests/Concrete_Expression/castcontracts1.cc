@@ -8,6 +8,7 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 #include "C_Expr_defs.hh"
 #include <array>
 #include <cmath>
+#include <cfenv>
 #include <limits>
 #include <sstream>
 #include <utility>
@@ -661,9 +662,105 @@ unsupported_floating_binary_operators_refuse_without_queries() {
   return true;
 }
 
+
+/*! @verifies PPL-SPEC-001658 */
+bool
+native_cast_membership_is_independent_of_rounding_direction() {
+  std::vector<Boundary> values = {0, Boundary(-0.0), 1, -1, Boundary(0.5),
+    Boundary(-0.5), 42, -42, std::numeric_limits<Boundary>::min(),
+    -std::numeric_limits<Boundary>::min(),
+    std::numeric_limits<Boundary>::denorm_min(),
+    -std::numeric_limits<Boundary>::denorm_min(),
+    std::numeric_limits<Boundary>::max(),
+    -std::numeric_limits<Boundary>::max()};
+  const Boundary infinity = std::numeric_limits<Boundary>::infinity();
+  for (const int precision : {11, 24, 53, 64, 112}) {
+    if (precision < std::numeric_limits<Boundary>::digits) {
+      const Boundary midpoint = Boundary(1) + std::ldexp(Boundary(1), -precision);
+      values.push_back(midpoint);
+      values.push_back(-midpoint);
+      values.push_back(std::nextafter(midpoint, infinity));
+      values.push_back(std::nextafter(midpoint, Boundary(0)));
+    }
+  }
+  struct Sample {
+    Boundary value;
+    Floating_Point_Format format;
+    bool member;
+  };
+  std::vector<Sample> samples;
+  // Compute every expected answer before changing the PPL arithmetic mode.
+  // The oracle uses exact rationals, not either integer-rounding primitive.
+  for (const auto format : formats) {
+    for (const auto value : values) {
+      const mpq_class rational = exact(value);
+      const auto endpoints = neighbors(rational, format);
+      samples.push_back({value, format,
+        within_finite_range(rational, format)
+          && endpoints.first == rational && endpoints.second == rational});
+    }
+    for (const auto value : {infinity, -infinity,
+                             std::numeric_limits<Boundary>::quiet_NaN()}) {
+      samples.push_back({value, format, false});
+    }
+  }
+  std::fenv_t entry;
+  if (std::fegetenv(&entry) != 0) return false;
+  const int entry_direction = std::fegetround();
+  bool restored = false;
+  const bool passed = [&]() {
+    struct Restore_Environment {
+      const std::fenv_t& saved;
+      bool& restored;
+      ~Restore_Environment() { restored = std::fesetenv(&saved) == 0; }
+    } restore{entry, restored};
+    for (const int direction :
+         {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {
+      if (std::fesetround(direction) != 0) return false;
+      for (const auto& sample : samples) {
+        if (Implementation::cast_value_is_exact(sample.value, sample.format)
+              != sample.member
+            || std::fegetround() != direction) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }();
+  return passed && restored && std::fegetround() == entry_direction;
+}
+
+/*! @verifies PPL-SPEC-001658
+    @verifies PPL-SPEC-001659 */
+bool
+cast_certificates_distinguish_native_precision_boundary_neighbors() {
+  const std::array<Floating_Point_Format, 4> binary_formats = {{
+    IEEE754_HALF, IEEE754_SINGLE, IEEE754_DOUBLE, INTEL_DOUBLE_EXTENDED
+  }};
+  const std::array<int, 4> precisions = {{11, 24, 53, 64}};
+  for (unsigned i = 0; i != precisions.size(); ++i) {
+    const int precision = precisions[i];
+    if (precision >= std::numeric_limits<Boundary>::digits) continue;
+    const Boundary midpoint = Boundary(1) + std::ldexp(Boundary(1), -precision);
+    const Boundary neighbor = Boundary(1) + std::ldexp(Boundary(1), 1 - precision);
+    for (const int sign : {-1, 1}) {
+      const Form inexact(FP_Interval(sign * midpoint));
+      const Form exact_neighbor(FP_Interval(sign * neighbor));
+      if (Implementation::cast_interval_is_rounding_closed(inexact, binary_formats[i])
+          || !Implementation::cast_interval_is_rounding_closed(
+               exact_neighbor, binary_formats[i])) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(native_cast_membership_is_independent_of_rounding_direction);
+  DO_TEST(cast_certificates_distinguish_native_precision_boundary_neighbors);
   DO_TEST(integer_operator_trees_are_delegated_as_whole_cast_operands);
   DO_TEST(unsupported_floating_binary_operators_refuse_without_queries);
   DO_TEST(native_cast_membership_matches_rational_lattices);

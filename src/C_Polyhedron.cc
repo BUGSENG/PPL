@@ -24,6 +24,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include "NNC_Polyhedron_defs.hh"
 #include "Grid_defs.hh"
 #include "algorithms.hh"
+#include <optional>
+#include <utility>
+#include <vector>
+#include "Scalar_Products_inlines.hh"
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -105,3 +109,218 @@ PPL::C_Polyhedron::positive_time_elapse_assign(const Polyhedron& y) {
   *this = nnc_this;
 }
 
+
+/*! @satisfies PPL-SPEC-001665 */
+void
+PPL::C_Polyhedron::HPW01_extrapolation_assign(const C_Polyhedron& y) {
+  if (space_dimension() != y.space_dimension()) {
+    throw_dimension_incompatible("HPW01_extrapolation_assign(y)", "y", y);
+  }
+  if (this == &y) {
+    return;
+  }
+  if (is_empty()) {
+    *this = y;
+    return;
+  }
+  if (y.is_empty() || space_dimension() == 0) {
+    return;
+  }
+  C_Polyhedron hull(*this);
+  hull.upper_bound_assign(y);
+  const Constraint_System& facets = hull.minimized_constraints();
+  const Generator_System& points = generators();
+  Constraint_System kept;
+  kept.set_space_dimension(space_dimension());
+  for (const Constraint& c : facets) {
+    bool touches = c.is_equality();
+    if (!touches) {
+      for (const Generator& g : points) {
+        if (g.is_point() && Scalar_Products::sign(c, g) == 0) {
+          touches = true;
+          break;
+        }
+      }
+    }
+    if (touches) {
+      kept.insert(c);
+    }
+  }
+  C_Polyhedron result(kept, Recycle_Input());
+  m_swap(result);
+  PPL_ASSERT_HEAVY(OK());
+}
+
+/*! @satisfies PPL-SPEC-001666 */
+void
+PPL::C_Polyhedron::refine_with_chvatal_cuts(dimension_type max_pair_tests) {
+  drop_some_non_integer_points();
+  if (max_pair_tests == 0 || is_empty()) {
+    return;
+  }
+  const Constraint_System& entry = minimized_constraints();
+  Constraint_System cuts;
+  dimension_type remaining = max_pair_tests;
+  // Minimized closed systems store their equalities before inequalities.
+  auto first = entry.begin();
+  while (first != entry.end() && first->is_equality()) {
+    ++first;
+  }
+  for (auto i = first; i != entry.end() && remaining != 0; ++i) {
+    auto j = i;
+    for (++j; j != entry.end() && remaining != 0; ++j) {
+      --remaining;
+      const Coefficient constant
+        = i->inhomogeneous_term() + j->inhomogeneous_term();
+      if (constant % 2 == 0) {
+        continue;
+      }
+      Linear_Expression expression;
+      expression.set_space_dimension(space_dimension());
+      bool even = true;
+      for (dimension_type k = 0; k < space_dimension(); ++k) {
+        const Variable v(k);
+        const Coefficient sum = i->coefficient(v) + j->coefficient(v);
+        if (sum % 2 != 0) {
+          even = false;
+          break;
+        }
+        expression.set_coefficient(v, sum / 2);
+      }
+      if (even) {
+        // Floor, including a negative odd constant, preserves integer points.
+        PPL_DIRTY_TEMP_COEFFICIENT(rounded);
+        div_2exp_assign_r(rounded, constant, 1, ROUND_DOWN);
+        expression.set_inhomogeneous_term(rounded);
+        cuts.insert(expression >= 0);
+      }
+    }
+  }
+  if (!cuts.empty()) {
+    add_recycled_constraints(cuts);
+  }
+  PPL_ASSERT_HEAVY(OK());
+}
+
+/*! @satisfies PPL-SPEC-001667 */
+void
+PPL::C_Polyhedron::HH95_extrapolation_assign(const C_Polyhedron& y) {
+  if (space_dimension() != y.space_dimension()) {
+    throw_dimension_incompatible("HH95_extrapolation_assign(y)", "y", y);
+  }
+  if (this == &y) {
+    return;
+  }
+  if (is_empty()) {
+    *this = y;
+    return;
+  }
+  if (y.is_empty() || space_dimension() == 0) {
+    return;
+  }
+  C_Polyhedron hull(*this);
+  hull.upper_bound_assign(y);
+  const Generator_System& generators = hull.minimized_generators();
+  const Constraint_System& constraints = hull.minimized_constraints();
+  std::vector<const Generator*> nonlines;
+  std::vector<std::size_t> vertices;
+  std::optional<C_Polyhedron> projected_old;
+  for (const Generator& g : generators) {
+    if (g.is_line()) {
+      if (!projected_old) {
+        projected_old.emplace(*this);
+      }
+      projected_old->add_generator(g);
+    }
+    else {
+      if (g.is_point()) {
+        vertices.push_back(nonlines.size());
+      }
+      nonlines.push_back(&g);
+    }
+  }
+  const C_Polyhedron& old = projected_old ? *projected_old : *this;
+  std::vector<const Constraint*> facets;
+  for (const Constraint& c : constraints) {
+    facets.push_back(&c);
+  }
+  std::vector<bool> is_old;
+  is_old.reserve(vertices.size());
+  for (std::size_t k : vertices) {
+    is_old.push_back(old.relation_with(*nonlines[k])
+                    .implies(Poly_Gen_Relation::subsumes()));
+  }
+  // A pair's minimal face is determined by its common saturated facets.
+  // Minimal generators avoid assuming simplicity or counting incident facets.
+  std::vector<std::vector<bool>> saturates;
+  saturates.reserve(nonlines.size());
+  for (const Generator* g : nonlines) {
+    std::vector<bool> row;
+    row.reserve(facets.size());
+    for (const Constraint* c : facets) {
+      row.push_back(Scalar_Products::sign(*c, *g) == 0);
+    }
+    saturates.push_back(std::move(row));
+  }
+  Generator_System rays;
+  rays.set_space_dimension(space_dimension());
+  std::vector<std::size_t> common;
+  common.reserve(facets.size());
+  for (std::size_t i = 0; i < vertices.size(); ++i) {
+    if (!is_old[i]) {
+      continue;
+    }
+    for (std::size_t j = 0; j < vertices.size(); ++j) {
+      if (is_old[j]) {
+        continue;
+      }
+      const std::size_t a = vertices[i];
+      const std::size_t b = vertices[j];
+      common.clear();
+      for (std::size_t f = 0; f < facets.size(); ++f) {
+        if (saturates[a][f] && saturates[b][f]) {
+          common.push_back(f);
+        }
+      }
+      bool adjacent = true;
+      for (std::size_t k = 0; k < nonlines.size(); ++k) {
+        if (k == a || k == b) {
+          continue;
+        }
+        bool in_face = true;
+        for (std::size_t f : common) {
+          if (!saturates[k][f]) {
+            in_face = false;
+            break;
+          }
+        }
+        if (in_face) {
+          adjacent = false;
+          break;
+        }
+      }
+      if (adjacent) {
+        const Generator& origin = *nonlines[a];
+        const Generator& target = *nonlines[b];
+        PPL_DIRTY_TEMP_COEFFICIENT(common_divisor);
+        PPL_DIRTY_TEMP_COEFFICIENT(target_scale);
+        PPL_DIRTY_TEMP_COEFFICIENT(origin_scale);
+        gcd_assign(common_divisor, origin.divisor(), target.divisor());
+        exact_div_assign(target_scale, origin.divisor(), common_divisor);
+        exact_div_assign(origin_scale, target.divisor(), common_divisor);
+        Linear_Expression direction(target.expression());
+        Linear_Expression base(origin.expression());
+        // Divisors scale coordinates; they are not displacement coordinates.
+        direction.set_inhomogeneous_term(Coefficient_zero());
+        base.set_inhomogeneous_term(Coefficient_zero());
+        direction.linear_combine(base, target_scale, -origin_scale);
+        rays.insert(ray(direction));
+      }
+    }
+  }
+  if (!rays.empty()) {
+    hull.add_recycled_generators(rays);
+  }
+  m_swap(hull);
+  PPL_ASSERT_HEAVY(OK());
+}

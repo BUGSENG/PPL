@@ -52,12 +52,12 @@ do_subst = $(SED) -e 's,[@]PERL[@],$(PERL),g' \
 	-e 's,[@]generated_automatically[@],$(generated_automatically),g'
 
 build_header: build_header.in
-	$(do_subst) < $(srcdir)/build_header.in > build_header
-	chmod +x build_header
+	$(AM_V_GEN)$(do_subst) < $(srcdir)/build_header.in > build_header
+	$(AM_V_at)chmod +x build_header
 
 text2cxxarray: text2cxxarray.in
-	$(do_subst) < $(srcdir)/text2cxxarray.in > text2cxxarray
-	chmod +x text2cxxarray
+	$(AM_V_GEN)$(do_subst) < $(srcdir)/text2cxxarray.in > text2cxxarray
+	$(AM_V_at)chmod +x text2cxxarray
 
 CLEANFILES = $(noinst_SCRIPTS)
 

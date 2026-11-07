@@ -38,18 +38,21 @@ site: http://bugseng.com/products/ppl/ . */
 All the declarations needed for using the PPL's C interface
 (preprocessor symbols, data types, variables and
 functions) are collected in the header file <CODE>ppl_c.h</CODE>.
-This file, which is designed to work with pre-ANSI and ANSI C compilers
-as well as C99 and C++ compilers, should be included, either directly
-or via some other header file, with the directive
+Include this header, either directly or via another header, with the directive
 \code
 #include <ppl_c.h>
 \endcode
+Building the PPL requires C++20 and C18 compilers. C18 is also called C17
+by compiler toolchains. The public C header retains compatibility provisions
+for older C clients and can also be included from C++. Legacy C client-header
+checks are separate from the C18 project build.
+
 If this directive does not work, then your compiler is unable to find
 the file <CODE>ppl_c.h</CODE>. So check that the library is installed
 (if it is not installed, you may want to <CODE>make install</CODE>,
 perhaps with root privileges) in the right place
 (if not you may want to reconfigure the library using the appropriate
-pathname for the <CODE>--prefix</CODE> option); and that your compiler
+pathname for the \c \--prefix option); and that your compiler
 knows where it is installed (if not you should add the path to the
 directory where <CODE>ppl_c.h</CODE> is located to the compiler's
 include file search path; this is usually done with the
@@ -91,10 +94,11 @@ intended version(s) of the library are ever used.  The version used can be
 checked at compile-time thanks to the macros PPL_VERSION_MAJOR,
 PPL_VERSION_MINOR, PPL_VERSION_REVISION and PPL_VERSION_BETA, which
 give, respectively major, minor, revision and beta numbers of the PPL
-version.  This is an example of their use:
+version. For example, an application requiring major version 2 or later
+can use:
 \code
-#if PPL_VERSION_MAJOR == 0 && PPL_VERSION_MINOR < 6
-# error "PPL version 0.6 or following is required"
+#if PPL_VERSION_MAJOR < 2
+# error "PPL major version 2 or later is required"
 #endif
 \endcode
 Compile-time checking, however, is not normally enough, particularly in
@@ -105,33 +109,37 @@ be performed by means of the functions <CODE>ppl_version_major</CODE>,
 functions <CODE>ppl_version</CODE>, returning character string
 containing the full version number, and <CODE>ppl_banner</CODE>,
 returning a string that, in addition, provides (pointers to) other
-useful information for the library user.
+useful information for the library user. Version checks complement the
+requirement to use ABI-compatible headers and libraries. A minimum-version
+check does not establish compatibility with a later major release.
 
-All programs using the PPL's C interface must link with the
-following libraries: <CODE>libppl_c</CODE> (PPL's C interface),
-<CODE>libppl</CODE> (PPL's core), <CODE>libgmpxx</CODE> (GMP's C++
-interface), and <CODE>libgmp</CODE> (GMP's library core).  On most
-Unix-like systems, this is done by adding <CODE>-lppl_c</CODE>,
-<CODE>-lppl</CODE>, <CODE>-lgmpxx</CODE>, and <CODE>-lgmp</CODE> to
-the compiler's or linker's command line.  For example:
-\verbatim
-gcc myprogram.o -lppl_c -lppl -lgmpxx -lgmp
-\endverbatim
-If this does not work, it means that your compiler/linker is not
-finding the libraries where it expects.  Again, this could be because you
-forgot to install the library or you installed it in a non-standard
-location.  In the latter case you will need to use the appropriate
-options (usually <CODE>-L</CODE>) and, if you use shared libraries,
-some sort of run-time path selection mechanisms.  Consult your
-compiler's documentation for details.  Notice that the PPL is built
-using <A HREF="http://www.gnu.org/software/libtool/">Libtool</A> and
-an application can exploit this fact to significantly simplify the
-linking phase.  See Libtool's documentation for details.  Those
-working under Linux can find a lot of useful information on how to use
-program libraries (including static, shared, and dynamically loaded
-libraries) in the
-<A HREF="http://www.dwheeler.com/program-library/">Program Library
-HOWTO</A>.
+Use the installed <code>pkg-config</code> module <code>ppl_c</code> to
+obtain the compiler and linker flags for a C application. For example:
+\code{.sh}
+cc -std=c18 $(pkg-config --cflags ppl_c) -c myprogram.c -o myprogram.o
+cc myprogram.o $(pkg-config --libs ppl_c) -o myprogram
+\endcode
+When linking against static PPL libraries, request their private dependencies:
+\code{.sh}
+cc myprogram.o $(pkg-config --static --libs ppl_c) -o myprogram
+\endcode
+The \c \--static option supplies dependency flags; selecting static libraries
+remains the linker's responsibility. The metadata records the configured
+PPL, GMP and C++ runtime dependencies, including their library order.
+
+The installed <code>ppl-config</code> program is an alternative source of
+configuration information:
+\code{.sh}
+ppl-config --interface=C --application --cppflags --cflags --ldflags
+\endcode
+See the \c \--help output of <code>ppl-config</code> and
+<code>README.packaging.md</code> in the source distribution for its output
+formats and usage.
+
+For a nonstandard installation prefix, make the installed <code>.pc</code>
+files discoverable through <code>PKG_CONFIG_PATH</code>. Shared-library
+loading may also require platform-specific runtime search paths; consult
+your compiler and operating-system documentation.
 
 For examples on how to use the functions provided by the C interface,
 you are referred to the directory <CODE>demos/ppl_lpsol/</CODE> in
@@ -141,6 +149,63 @@ you will need to install
 <A HREF="http://www.gnu.org/software/glpk/">GLPK</A> (the GNU Linear
 Programming Kit): this is used to read linear programs in MPS format.
 */ /* \mainpage */
+
+
+/*! \page C_Generated_Domain_Operations Generated Domain Operations
+
+The concrete domain types and functions in <code>ppl_c.h</code> are selected
+when PPL is configured. Use the configuration-dependent reference matching
+that installation. A conversion may approximate its source; ownership and
+successful execution alone do not imply an exact representation.
+
+The \extref{preamble, core C++ manual} supplies the mathematical definitions
+and domain-specific operation preconditions. When Polyhedron is selected,
+C and NNC polyhedra share the same opaque handle types. Their constructors
+and assignments select the topology; operations still require compatible
+topologies. A selected powerset domain represents a disjunctive collection
+of base-domain objects in one ambient space.
+
+\section C_Domain_Results Results and output objects
+
+All negative results report errors. A status-returning operation returns zero
+on success. Predicates return a positive value for true and zero for false.
+Relation queries return a combination of relation flags. Check these categories
+before interpreting outputs; zero is not always an error or always success.
+
+Unless a function creates a new object through a pointer-to-handle output,
+coefficient, generator and domain output handles refer to existing mutable
+objects allocated by the caller. Read optimization coefficients, attainment
+flags and optional witnesses only on a positive result. An empty set or an
+unbounded objective produces zero; native approximation or overflow handling
+can also prevent a bound from being obtained. Do not interpret outputs on
+zero or a negative result.
+
+Optimization retains the native domain guarantees. In particular,
+bounded-difference and octagonal optimization without a witness can return an outward
+approximation with coefficient arithmetic that rounds or overflows. Integral
+octagonal closure can also round. The attainment flag concerns the actual
+extremum, not necessarily its approximate bound. Consult the corresponding
+native overload for precision and witness guarantees.
+
+The selected native domain determines representation admissibility and
+approximation. In particular, adding a non-equality constraint to a Grid is
+an error; refinement can ignore inequalities the Grid cannot represent.
+Operations may reorganize representations and invalidate borrowed views even
+when their mathematical value is unchanged; see \ref C_Handle_Ownership.
+
+\section C_Domain_Complexity Complexity selectors
+
+Pass <code>PPL_COMPLEXITY_CLASS_POLYNOMIAL</code>,
+<code>PPL_COMPLEXITY_CLASS_SIMPLEX</code> or
+<code>PPL_COMPLEXITY_CLASS_ANY</code> to complexity-taking operations.
+A conversion constructor given another value reports
+<code>PPL_ERROR_INVALID_ARGUMENT</code> and leaves its output handle unchanged.
+Both forms of <code>drop_some_non_integer_points</code> reject another value
+before changing the receiver. Valid selectors retain the corresponding
+native operation policies; they do not turn an approximate operation into
+an exact one.
+
+*/
 
 
 /*! \page C_Handle_Ownership Handle Ownership and Lifetimes
@@ -638,7 +703,7 @@ ppl_set_error_handler PPL_PROTO((void (*h)(enum ppl_enum_error_code code,
 
   \return
   <code>PPL_ERROR_LOGIC_ERROR</code> if the library was configured with
-  <code>--enable-thread-safe</code> or watchdog timers are not supported;
+  \c \--enable-thread-safe or watchdog timers are not supported;
   otherwise, <code>PPL_ERROR_INVALID_ARGUMENT</code> if \p csecs is zero
   or exceeds <code>LONG_MAX</code>.
 
@@ -990,6 +1055,26 @@ PPL_TYPE_DECLARATION(Grid_Generator_System_const_iterator)
 
   The types and functions for MIP problems provide an interface
   towards \extref{Parma_Polyhedra_Library::MIP_Problem, MIP_Problem}.
+
+  \anchor C_MIP_Strict_Constraints
+  A strict inequality is admitted exactly when every coordinate with a
+  nonzero coefficient has already been declared integer. Unused continuous
+  coordinates do not prevent admission. Admitted strict rows are stored in
+  integer-equivalent closed form: for example, \f$3x-128>0\f$ becomes
+  \f$x\ge43\f$ when \f$x\f$ is integer. Constraint queries expose these
+  stored closed rows. A strict row depending on a continuous coordinate is
+  rejected as an invalid argument.
+
+  The constructors taking a dimension and optionally constraints, objective
+  and mode initially leave every coordinate real. To use nonconstant strict
+  constraints, first create a problem with
+  \c ppl_new_MIP_Problem_from_space_dimension, declare the required integer
+  coordinates with \c ppl_MIP_Problem_add_to_integer_space_dimensions, then
+  insert the constraints with \c ppl_MIP_Problem_add_constraint or
+  \c ppl_MIP_Problem_add_constraints. The copied input constraints are
+  preserved. See
+  \extref{Integer_Supported_Strict_Constraints, Strict Constraints over Integer Coordinates}
+  for the native admission and normalization rules.
 */
 PPL_TYPE_DECLARATION(MIP_Problem)
 
@@ -3018,6 +3103,10 @@ ppl_new_MIP_Problem_from_space_dimension PPL_PROTO((ppl_MIP_Problem_t* pmip,
   Builds a MIP problem of space dimension \p d having feasible region \p cs,
   objective function \p le and optimization mode \p m; writes a handle to
   it at address \p pmip.
+
+  No coordinates are declared integer by this constructor, so any strict
+  rows in \p cs must be constant. For nonconstant strict constraints, use
+  the construction and declaration order in \ref C_MIP_Strict_Constraints.
   @satisfies PPL-SPEC-001539
 */
 int
@@ -3096,6 +3185,9 @@ ppl_MIP_Problem_number_of_constraints PPL_PROTO((ppl_const_MIP_Problem_t mip,
   Writes at address \p pc a const handle to the \p i-th constraint
   defining the feasible region of the MIP problem \p mip.
 
+  For an admitted strict inequality, this is the stored integer-equivalent
+  closed row.
+
   The index must be smaller than the number of constraints in \p mip.
   The non-null result is borrowed from \p mip and must not be modified
   or deleted; see \ref C_MIP_Borrowed_Handles for invalidation rules.
@@ -3161,6 +3253,8 @@ PPL_PROTO((ppl_MIP_Problem_t mip, ppl_dimension_type d));
   Sets the space dimensions that are specified in first \p n positions
   of the array \p ds to be integer dimensions of problem \p mip.
   The presence of duplicates in \p ds is a waste but an innocuous one.
+  Declare these dimensions before inserting strict inequalities that depend
+  on them; see \ref C_MIP_Strict_Constraints.
   @satisfies PPL-SPEC-001541
 */
 int
@@ -3170,6 +3264,10 @@ PPL_PROTO((ppl_MIP_Problem_t mip, ppl_dimension_type ds[], size_t n));
 /*! \relates ppl_MIP_Problem_tag \brief
   Modifies the feasible region of the MIP problem \p mip by adding a copy
   of the constraint \p c.
+  A strict inequality must satisfy the integer-support condition in
+  \ref C_MIP_Strict_Constraints and is stored in equivalent closed form.
+  A strict row depending on a continuous coordinate is rejected as an
+  invalid argument. The input constraint is preserved.
   @satisfies PPL-SPEC-001541
 */
 int
@@ -3179,6 +3277,10 @@ ppl_MIP_Problem_add_constraint PPL_PROTO((ppl_MIP_Problem_t mip,
 /*! \relates ppl_MIP_Problem_tag \brief
   Modifies the feasible region of the MIP problem \p mip by adding a copy
   of the constraints in \p cs.
+  Every strict inequality must satisfy the integer-support condition in
+  \ref C_MIP_Strict_Constraints and is stored in equivalent closed form.
+  A strict row depending on a continuous coordinate is rejected as an
+  invalid argument. The input constraint system is preserved.
   @satisfies PPL-SPEC-001541
 */
 int
@@ -3212,6 +3314,16 @@ ppl_MIP_Problem_set_optimization_mode PPL_PROTO((ppl_MIP_Problem_t mip,
 */
 int
 ppl_MIP_Problem_is_satisfiable PPL_PROTO((ppl_const_MIP_Problem_t mip));
+
+/*! Tests exact strict mixed-integer feasibility in an explicit ambient space.
+  Inputs are preserved. Returns 1/0 for feasible/infeasible and a negative
+  error code for invalid dimensions or native exceptions.
+  @satisfies PPL-SPEC-001669
+*/
+int
+ppl_is_mixed_integer_satisfiable
+PPL_PROTO((ppl_dimension_type dimension, ppl_const_Constraint_System_t cs,
+           const ppl_dimension_type integers[], size_t n));
 
 /*! \relates ppl_MIP_Problem_tag \brief
   Solves the MIP problem \p mip, returning an exit status.

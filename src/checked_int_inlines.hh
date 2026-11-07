@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_CHECKED_INT_INLINES_HH 1
 
 #include "C_Integer.hh"
+#include "Integer_Overflow.hh"
 #include <cerrno>
 #include <cstdlib>
 #include <climits>
@@ -1378,13 +1379,56 @@ neg_unsigned_int(Type& to, const Type from, Rounding_Dir dir) {
   return V_EQ;
 }
 
+#if PPL_USE_CHECKED_INTEGER_OVERFLOW_BUILTINS \
+    && (PPL_HAVE_BUILTIN_ADD_OVERFLOW || PPL_HAVE_BUILTIN_SUB_OVERFLOW \
+        || PPL_HAVE_BUILTIN_MUL_OVERFLOW)
+enum class Integer_Operation { Add, Subtract, Multiply };
+
+// The caller selects a signed checked type without reserved values or a wider carrier.
+// Reserved-value policies retain their existing arithmetic kernels below.
+template <Integer_Operation Operation, typename Policy, typename Type>
+inline Result
+builtin_signed_arithmetic(Type& to, Type x, Type y, Rounding_Dir dir) {
+  static_assert(Policy::check_overflow && !Policy::has_infinity
+                && !Policy::has_nan && C_Integer<Type>::is_signed);
+  Type result;
+  bool overflow;
+  if constexpr (Operation == Integer_Operation::Add) {
+    overflow = Integer_Overflow::add(x, y, result);
+  }
+  else if constexpr (Operation == Integer_Operation::Subtract) {
+    overflow = Integer_Overflow::sub(x, y, result);
+  }
+  else {
+    overflow = Integer_Overflow::mul(x, y, result);
+  }
+  if (overflow) {
+    bool negative;
+    if constexpr (Operation == Integer_Operation::Add) {
+      negative = y < 0;
+    }
+    else if constexpr (Operation == Integer_Operation::Subtract) {
+      negative = y >= 0;
+    }
+    else {
+      negative = (x < 0) != (y < 0);
+    }
+    return negative ? set_neg_overflow_int<Policy>(to, dir)
+                    : set_pos_overflow_int<Policy>(to, dir);
+  }
+  to = result;
+  return V_EQ;
+}
+#endif
+
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
   Adds finite signed integers with policy-selected range checking.
 
-  Use a wider carrier when configured; otherwise compare against safe
-  endpoint differences before forming the sum. Disabled checking requires a
-  finite representable result.
+  Use a wider carrier when configured. For a checked policy with the full
+  native finite range, use the overflow primitive on selected targets. Otherwise
+  retain endpoint-difference guards, including policies with reserved values.
+  Disabled checking requires a finite representable result.
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
@@ -1394,6 +1438,15 @@ template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
 add_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
+#if PPL_USE_CHECKED_INTEGER_OVERFLOW_BUILTINS \
+    && PPL_HAVE_BUILTIN_ADD_OVERFLOW
+  if constexpr (To_Policy::check_overflow && !To_Policy::has_infinity
+                && !To_Policy::has_nan && !Larger<Type>::use_for_add) {
+    return builtin_signed_arithmetic<Integer_Operation::Add, To_Policy>
+      (to, x, y, dir);
+  }
+  else {
+#endif
   if (To_Policy::check_overflow && Larger<Type>::use_for_add) {
     return add_int_larger<To_Policy, From1_Policy, From2_Policy>(to, x, y, dir);
   }
@@ -1412,6 +1465,10 @@ add_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
   to = x + y;
   return V_EQ;
+#if PPL_USE_CHECKED_INTEGER_OVERFLOW_BUILTINS \
+    && PPL_HAVE_BUILTIN_ADD_OVERFLOW
+  }
+#endif
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -1445,9 +1502,10 @@ add_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 /*! \brief
   Subtracts finite signed integers with policy-selected range checking.
 
-  Use a wider carrier when configured; otherwise compare against safe
-  endpoint sums before forming the difference. Disabled checking requires a
-  finite representable result.
+  Use a wider carrier when configured. For a checked policy with the full
+  native finite range, use the overflow primitive on selected targets. Otherwise
+  retain endpoint-sum guards, including policies with reserved values.
+  Disabled checking requires a finite representable result.
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
@@ -1457,6 +1515,15 @@ template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
 sub_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
+#if PPL_USE_CHECKED_INTEGER_OVERFLOW_BUILTINS \
+    && PPL_HAVE_BUILTIN_SUB_OVERFLOW
+  if constexpr (To_Policy::check_overflow && !To_Policy::has_infinity
+                && !To_Policy::has_nan && !Larger<Type>::use_for_sub) {
+    return builtin_signed_arithmetic<Integer_Operation::Subtract, To_Policy>
+      (to, x, y, dir);
+  }
+  else {
+#endif
   if (To_Policy::check_overflow && Larger<Type>::use_for_sub) {
     return sub_int_larger<To_Policy, From1_Policy, From2_Policy>(to, x, y, dir);
   }
@@ -1475,6 +1542,10 @@ sub_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
   to = x - y;
   return V_EQ;
+#if PPL_USE_CHECKED_INTEGER_OVERFLOW_BUILTINS \
+    && PPL_HAVE_BUILTIN_SUB_OVERFLOW
+  }
+#endif
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -1508,10 +1579,10 @@ sub_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 /*! \brief
   Multiplies finite signed integers with policy-selected range checking.
 
-  Use a wider carrier when configured. Otherwise handle zero and minus one
-  separately, then use sign-dependent quotient bounds before multiplication.
-  This avoids forming an overflowing product merely to test it. Disabled
-  checking requires a finite representable result.
+  Use a wider carrier when configured. For a checked policy with the full
+  native finite range, use the overflow primitive on selected targets. Otherwise
+  handle zero and minus one separately and use quotient bounds, including
+  policies with reserved values. Disabled checking requires a finite result.
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
@@ -1521,6 +1592,15 @@ template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
 mul_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
+#if PPL_USE_CHECKED_INTEGER_OVERFLOW_BUILTINS \
+    && PPL_HAVE_BUILTIN_MUL_OVERFLOW
+  if constexpr (To_Policy::check_overflow && !To_Policy::has_infinity
+                && !To_Policy::has_nan && !Larger<Type>::use_for_mul) {
+    return builtin_signed_arithmetic<Integer_Operation::Multiply, To_Policy>
+      (to, x, y, dir);
+  }
+  else {
+#endif
   if (To_Policy::check_overflow && Larger<Type>::use_for_mul) {
     return mul_int_larger<To_Policy, From1_Policy, From2_Policy>(to, x, y, dir);
   }
@@ -1561,6 +1641,10 @@ mul_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
   to = x * y;
   return V_EQ;
+#if PPL_USE_CHECKED_INTEGER_OVERFLOW_BUILTINS \
+    && PPL_HAVE_BUILTIN_MUL_OVERFLOW
+  }
+#endif
 }
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS

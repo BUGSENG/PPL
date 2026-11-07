@@ -29,6 +29,11 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Scalar_Products_defs.hh"
 #include "Scalar_Products_inlines.hh"
 #include "assertions.hh"
+#include "Integer_Overflow.hh"
+#include "Linear_Expression_Impl_defs.hh"
+#include <utility>
+#include <cstdint>
+#include <limits>
 #include <gmpxx.h>
 #include <type_traits>
 #include <string>
@@ -37,6 +42,149 @@ site: http://bugseng.com/products/ppl/ . */
 #include <stdexcept>
 
 namespace PPL = Parma_Polyhedra_Library;
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+namespace {
+
+using namespace Parma_Polyhedra_Library;
+using Native_Coefficient = std::remove_cvref_t<decltype(
+  std::declval<Coefficient>().raw_value())>;
+using Satisfaction_Integer = std::conditional_t<
+  (std::numeric_limits<Native_Coefficient>::digits <= 7),
+  std::int32_t, std::int64_t>;
+
+// Inputs are finite configured coefficients. Never handle a policy result
+// or use a truncated product when a satisfaction intermediate is too wide.
+bool
+satisfaction_product(Satisfaction_Integer& product,
+                     Coefficient_traits::const_reference x,
+                     Coefficient_traits::const_reference y) {
+  const Satisfaction_Integer a = x.raw_value();
+  const Satisfaction_Integer b = y.raw_value();
+  if constexpr (2 * std::numeric_limits<Native_Coefficient>::digits
+                 <= std::numeric_limits<Satisfaction_Integer>::digits) {
+    product = a * b;
+    return true;
+  }
+  else {
+    return !Checked::Integer_Overflow::mul(a, b, product);
+  }
+}
+
+// Only a range failure in the fast accumulator reaches this path. Recompute
+// from the original immutable descriptors using unbounded integers.
+bool
+unbounded_satisfaction(const Congruence& cg, const Grid_Generator& g) {
+  PPL_DIRTY_TEMP(mpz_class, sum);
+  PPL_DIRTY_TEMP(mpz_class, term);
+  PPL_DIRTY_TEMP(mpz_class, coordinate);
+  sum = 0;
+  if (g.is_point()) {
+    assign_r(sum, cg.inhomogeneous_term(), ROUND_NOT_NEEDED);
+    assign_r(term, g.divisor(), ROUND_NOT_NEEDED);
+    sum *= term;
+  }
+  const auto& expression = cg.expression();
+  for (auto i = expression.begin(), end = expression.end(); i != end; ++i) {
+    if (i.variable().space_dimension() > g.space_dimension()) {
+      break;
+    }
+    assign_r(term, *i, ROUND_NOT_NEEDED);
+    assign_r(coordinate, g.coefficient(i.variable()), ROUND_NOT_NEEDED);
+    mpz_addmul(sum.get_mpz_t(), term.get_mpz_t(), coordinate.get_mpz_t());
+  }
+  if (sum == 0) {
+    return true;
+  }
+  if (g.is_line() || cg.is_equality()) {
+    return false;
+  }
+  assign_r(term, cg.modulus(), ROUND_NOT_NEEDED);
+  assign_r(coordinate, g.divisor(), ROUND_NOT_NEEDED);
+  term *= coordinate;
+  return mpz_divisible_p(sum.get_mpz_t(), term.get_mpz_t()) != 0;
+}
+
+/*! @satisfies PPL-SPEC-001258
+    @satisfies PPL-SPEC-001259 */
+template <typename Left_Row, typename Right_Row>
+bool
+bounded_satisfaction_rows(const Left_Row& left, const Right_Row& right,
+                          const Congruence& cg, const Grid_Generator& g,
+                          dimension_type end, bool line,
+                          Coefficient_traits::const_reference divisor) {
+  Satisfaction_Integer sum = 0, product;
+  const auto accumulate = [&](Coefficient_traits::const_reference x,
+                               Coefficient_traits::const_reference y) {
+    return satisfaction_product(product, x, y)
+      && !Checked::Integer_Overflow::add(sum, product, sum);
+  };
+  // A dense row supports direct indexing. Mixed representations traverse
+  // only the sparse side; two sparse rows merge their ordered coordinates.
+  if constexpr (std::is_same_v<Left_Row, Dense_Row>
+                && std::is_same_v<Right_Row, Dense_Row>) {
+    for (dimension_type k = 0; k < end; ++k) {
+      if (!accumulate(left[k], right[k])) {
+        return unbounded_satisfaction(cg, g);
+      }
+    }
+  }
+  else if constexpr (std::is_same_v<Left_Row, Dense_Row>) {
+    const auto last = right.lower_bound(end);
+    for (auto j = right.lower_bound(0); j != last; ++j) {
+      if (!accumulate(left[j.index()], *j)) {
+        return unbounded_satisfaction(cg, g);
+      }
+    }
+  }
+  else if constexpr (std::is_same_v<Right_Row, Dense_Row>) {
+    const auto last = left.lower_bound(end);
+    for (auto i = left.lower_bound(0); i != last; ++i) {
+      if (!accumulate(*i, right[i.index()])) {
+        return unbounded_satisfaction(cg, g);
+      }
+    }
+  }
+  else {
+    auto i = left.lower_bound(0);
+    auto j = right.lower_bound(0);
+    const auto i_end = left.lower_bound(end);
+    const auto j_end = right.lower_bound(end);
+    while (i != i_end && j != j_end) {
+      if (i.index() < j.index()) {
+        ++i;
+      }
+      else if (j.index() < i.index()) {
+        ++j;
+      }
+      else {
+        if (!accumulate(*i, *j)) {
+          return unbounded_satisfaction(cg, g);
+        }
+        ++i;
+        ++j;
+      }
+    }
+  }
+  if (sum == 0) {
+    return true;
+  }
+  if (line) {
+    return false;
+  }
+  const Coefficient& modulus = cg.modulus();
+  if (modulus == 0) {
+    return false;
+  }
+  if (!satisfaction_product(product, modulus, divisor)) {
+    return unbounded_satisfaction(cg, g);
+  }
+  return sum % product == 0;
+}
+
+
+} // namespace
+#endif // defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
 
 PPL::Congruence_System::Congruence_System(const Constraint_System& cs,
                                           const Representation r)
@@ -303,6 +451,38 @@ satisfies_all_congruences(const Grid_Generator& g) const {
   PPL_ASSERT(g.space_dimension() <= space_dimension());
 
   const Congruence_System& cgs = *this;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  const dimension_type end = g.space_dimension() + 1;
+  const bool line = g.is_line();
+  const Coefficient divisor = line ? Coefficient_one() : g.divisor();
+  const auto check_rows = [&](auto row_type, const auto& generator_row) {
+    using Row = typename decltype(row_type)::type;
+    for (dimension_type i = cgs.num_rows(); i-- > 0; ) {
+      const auto& expression = cgs[i].expression().inner();
+      const auto& row = static_cast<const Linear_Expression_Impl<Row>&>
+        (*expression.impl).row_data();
+      if (!bounded_satisfaction_rows(row, generator_row, cgs[i], g,
+                                      end, line, divisor)) {
+        return false;
+      }
+    }
+    return true;
+  };
+  // Select each storage type once per system, not once per congruence.
+  const auto& generator_expression = g.expression().inner().inner();
+  if (g.representation() == DENSE) {
+    const auto& row = static_cast<const Linear_Expression_Impl<Dense_Row>&>
+      (*generator_expression.impl).row_data();
+    return representation() == DENSE
+      ? check_rows(std::type_identity<Dense_Row>{}, row)
+      : check_rows(std::type_identity<Sparse_Row>{}, row);
+  }
+  const auto& row = static_cast<const Linear_Expression_Impl<Sparse_Row>&>
+    (*generator_expression.impl).row_data();
+  return representation() == DENSE
+    ? check_rows(std::type_identity<Dense_Row>{}, row)
+    : check_rows(std::type_identity<Sparse_Row>{}, row);
+#else
   PPL_DIRTY_TEMP_COEFFICIENT(sp);
   if (g.is_line()) {
     for (dimension_type i = cgs.num_rows(); i-- > 0; ) {
@@ -332,6 +512,7 @@ satisfies_all_congruences(const Grid_Generator& g) const {
     }
   }
   return true;
+#endif
 }
 
 void
