@@ -1,30 +1,33 @@
 [SEE ALSO]
+Consult the manuals matching the version reported by
+\fBppl\-config \-\-version\fR.
+.sp
 .BR libppl(3)
 .sp
 .BR libppl_c(3)
 .sp
 Roberto Bagnara, Patricia M. Hill, and Enea Zaffanella.
-.IR "The Parma Polyhedra Library User's Manual (version 1.2)",
+.IR "The Parma Polyhedra Library User's Manual",
 available (in several formats) at
 \fBhttp://bugseng.com/products/ppl/\fR .
 .sp
 Roberto Bagnara, Patricia M. Hill, and Enea Zaffanella.
-.IR "The Parma Polyhedra Library C Language Interface User's Manual (version 1.2)",
+.IR "The Parma Polyhedra Library C Language Interface User's Manual",
 available (in several formats) at
 \fBhttp://bugseng.com/products/ppl/\fR .
 .sp
 Roberto Bagnara, Patricia M. Hill, and Enea Zaffanella.
-.IR "The Parma Polyhedra Library Java Language Interface User's Manual (version 1.2)",
+.IR "The Parma Polyhedra Library Java Language Interface User's Manual",
 available (in several formats) at
 \fBhttp://bugseng.com/products/ppl/\fR .
 .sp
 Roberto Bagnara, Patricia M. Hill, and Enea Zaffanella.
-.IR "The Parma Polyhedra Library OCaml Language Interface User's Manual (version 1.2)",
+.IR "The Parma Polyhedra Library OCaml Language Interface User's Manual",
 available (in several formats) at
 \fBhttp://bugseng.com/products/ppl/\fR .
 .sp
 Roberto Bagnara, Patricia M. Hill, and Enea Zaffanella.
-.IR "The Parma Polyhedra Library Prolog Language Interface User's Manual (version 1.2)",
+.IR "The Parma Polyhedra Library Prolog Language Interface User's Manual",
 available (in several formats) at
 \fBhttp://bugseng.com/products/ppl/\fR .
 
@@ -33,11 +36,8 @@ The latest version of the Parma Polyhedra Library and all the documentation
 is available at \fBhttp://bugseng.com/products/ppl/\fR.
 
 .SH AUTHOR
-See the file \fBCREDITS\fR in the source distribution or use the command
+See the file \fBCREDITS.md\fR in the source distribution or use the command
 \fBppl\-config \-\-credits\fR for a list of contributors.
-
-.SH "REPORTING BUGS"
-Report bugs at <https://github.com/BUGSENG/PPL/issues>.
 
 [COPYRIGHT AND NO WARRANTY]
 Copyright (C) 2001\-2010 Roberto Bagnara <bagnara@cs.unipr.it>
