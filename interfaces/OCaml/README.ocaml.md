@@ -11,73 +11,140 @@ WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE.
 
-The PPL OCaml interface provides the Ppl\_ocaml module and uses Zarith for
+# Using the OCaml interface
+
+## Build requirements
+
+The PPL OCaml interface provides the `Ppl_ocaml` module and uses Zarith for
 arbitrary-precision integers. Use Zarith built for the selected OCaml compiler.
 Configure verifies the numerical module and public C conversion API, and
-requires a matching ocamlmklib.
+requires a matching `ocamlmklib`.
 
-# Configuration and installation
+Configure discovers Zarith with `ocamlfind` when available, then checks the
+compiler's standard `zarith` directory. Use `--with-zarith=DIR` to select a
+package directory containing `zarith.cma`, `z.cmi` and `zarith.h`. Native-code
+support also requires `zarith.cmxa` for the same toolchain. MLGMP and MPFR
+are no longer required by this interface.
 
-Configure discovers Zarith with ocamlfind when available, then checks the
-compiler's standard zarith directory. Use --with-zarith=DIR to select a package
-directory containing zarith.cma, z.cmi and zarith.h. Native-code support also
-requires zarith.cmxa for the same toolchain. MLGMP and MPFR are no longer
-required by this interface.
+## Configuration and installation
 
-The OCaml package is installed in \<libdir\>/ocaml/ppl and shared stubs in
-\<libdir\>/ocaml/stublibs. --with-ocaml-libdir=DIR selects a different parent
-for both directories, for example an OCaml installation's site-library root.
-The package contains META, .cmi/.mli files, bytecode archives and, when the
-native compiler is available, native archives. Shared builds provide the C
-stub library and, where native Dynlink is supported, ppl\_ocaml.cmxs.
+The selected OCaml package root defaults to `${libdir}/ocaml`, where `libdir`
+is the configured PPL library directory. `--with-ocaml-libdir=DIR` selects
+another root, such as an OCaml installation's site-library directory.
+The PPL package is installed under `<root>/ppl` and shared stubs under
+`<root>/stublibs`, including when the root is overridden.
+
+The package contains `META`, `.cmi`/`.mli` files, bytecode archives and,
+when the native compiler is available, native archives. Shared builds provide
+the C stub library and, where native Dynlink is supported, `ppl_ocaml.cmxs`.
+
+Set `PPL_LIBDIR` to the configured PPL library directory and `PPL_OCAML_ROOT`
+to the selected OCaml package root. The following POSIX-shell example uses
+the defaults for an installation under `/usr/local`. Replace the root
+assignment with the directory supplied to `--with-ocaml-libdir` when that
+option was used:
+
+```sh
+PPL_LIBDIR="/usr/local/lib"
+PPL_OCAML_ROOT="$PPL_LIBDIR/ocaml"
+export OCAMLPATH="$PPL_OCAML_ROOT${OCAMLPATH:+:$OCAMLPATH}"
+export CAML_LD_LIBRARY_PATH="$PPL_OCAML_ROOT/stublibs${CAML_LD_LIBRARY_PATH:+:$CAML_LD_LIBRARY_PATH}"
+```
+
+Zarith must also be discoverable by Findlib and the OCaml runtime. If Zarith
+is installed separately, add its package parent to `OCAMLPATH` and the
+directory containing its shared stubs to `CAML_LD_LIBRARY_PATH`. The platform
+loader must find `libppl` and GMP. Native or custom-runtime linking from a
+nonstandard or relocated prefix may need the flags reported by
+`ppl-config --interface=C++ --application --ldflags`.
 
 ## Using the installed package
 
-With Findlib and the package on its search path, build a bytecode client with:
+Save the following program as `my_program.ml`. It uses Zarith's `Z.t`
+coefficients to construct a MIP problem with a constant objective, solves it,
+and formats the resulting rational value with `Q.make` and `Q.to_string`.
+It prints the native PPL version and the optimal value `7`. Check the version
+against those supported by your application. These domain-independent MIP
+functions are available regardless of the selected numerical-domain instances.
 
+```ocaml
+open Ppl_ocaml
+
+let () =
+  let objective = Coefficient (Z.of_int 7) in
+  let problem = ppl_new_MIP_Problem 1 [] objective Maximization in
+  match ppl_MIP_Problem_solve problem with
+  | Optimized_Mip_Problem ->
+      let numerator, denominator = ppl_MIP_Problem_optimal_value problem in
+      Printf.printf "PPL %s\nOptimal value: %s\n"
+        (ppl_version ()) (Q.to_string (Q.make numerator denominator))
+  | _ -> failwith "Expected an optimized MIP problem"
 ```
-ocamlfind ocamlc -package ppl -linkpkg my_program.ml -o my_program
+
+With Findlib and the package on its search path, build and run a bytecode client:
+
+```sh
+ocamlfind ocamlc -package ppl -linkpkg -cc c++ \
+  -I "$PPL_LIBDIR" my_program.ml -o my_program
+./my_program
 ```
 
 For a native client:
 
-```
-ocamlfind ocamlopt -package ppl -linkpkg -cc c++ my_program.ml -o my_program.opt
+```sh
+ocamlfind ocamlopt -package ppl -linkpkg -cc c++ \
+  -I "$PPL_LIBDIR" my_program.ml -o my_program.opt
+./my_program.opt
 ```
 
-The package metadata loads Zarith before PPL. In an ordinary OCaml toplevel:
+Use the C++ compiler configured for PPL as the `-cc` driver for native or
+custom-runtime linking; `c++` in these examples denotes that driver. The
+`-I "$PPL_LIBDIR"` option makes the installed core library available during
+linking. The package metadata loads Zarith before PPL and records the C
+library dependencies. This driver selection also preserves C++ exception
+handling with older OCaml toolchains on macOS whose default linker commands
+disable compact unwind information.
 
+To use the ordinary OCaml toplevel, make Findlib's support files visible:
+
+```sh
+OCAML_FINDLIB_DIR="$(ocamlfind query findlib)"
+ocaml -noinit -I "$OCAML_FINDLIB_DIR/.." -I "$OCAML_FINDLIB_DIR"
 ```
+
+Then enter:
+
+```ocaml
 #use "topfind";;
 #require "ppl";;
-open Ppl_ocaml;;
+#use "my_program.ml";;
 ```
 
-For a nonstandard prefix, add \<libdir\>/ocaml to OCAMLPATH and
-\<libdir\>/ocaml/stublibs to CAML\_LD\_LIBRARY\_PATH. The platform loader must also
-find libppl and GMP. Native or custom-runtime linking from a nonstandard or
-relocated prefix may need the flags returned by:
+Without Findlib, set `ZARITH_DIR` to the matching installed Zarith package
+directory, ensure its shared stubs are discoverable, and supply the archives
+explicitly:
 
-```
-ppl-config --interface=C++ --application --ldflags
-```
-
-Without Findlib, supply the package directories and archives explicitly:
-
-```
-ocamlc -I "$ZARITH_DIR" -I "$PPL_OCAML_DIR" \
-  zarith.cma ppl_ocaml.cma my_program.ml -o my_program
+```sh
+PPL_OCAML_DIR="$PPL_OCAML_ROOT/ppl"
+ocamlc -cc c++ -I "$ZARITH_DIR" -I "$PPL_OCAML_DIR" \
+  -I "$PPL_LIBDIR" zarith.cma ppl_ocaml.cma my_program.ml -o my_program
+./my_program
 ```
 
-Use the C++ compiler configured for PPL as the -cc driver when linking native
-or custom-runtime clients (c++ above is an example). This also preserves C++
-exception handling with older OCaml toolchains on macOS that disable compact
-unwind information in their default linker commands.
+Shared builds use an ordinary OCaml runtime. Builds configured with
+`--disable-shared` retain the custom-runtime/static-stub path. Use
+`ocamlc -custom -cc c++` for an explicitly custom-runtime client. Native
+archives are available when `ocamlopt` and native Zarith are present.
 
-Shared builds use an ordinary OCaml runtime. --disable-shared builds keep
-the custom-runtime/static-stub path; use ocamlc -custom -cc c++ for an explicitly
-custom-runtime client. Native archives remain available when ocamlopt and
-native Zarith are present.
+## API documentation
+
+The OCamldoc reference in a configuration-independent manual documents
+`Ppl_ocaml_globals`: the domain-independent types and functions that are
+always enabled. The configuration-dependent reference documents the installed
+`Ppl_ocaml` module, including the numerical-domain instances selected during
+configuration. `Ppl_ocaml` includes `Ppl_ocaml_globals` automatically.
+Consult the reference matching your installed configuration for available
+domain operations and their signatures.
 
 ## Migrating clients from MLGMP
 
