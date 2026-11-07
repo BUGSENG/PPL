@@ -32,25 +32,39 @@ namespace Parma_Polyhedra_Library {
 
 inline int
 Scalar_Products::sign(const Linear_Expression& x, const Linear_Expression& y) {
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  return x.impl->scalar_product_sign(*y.impl, 0, x.space_dimension() + 1);
+#else
   PPL_DIRTY_TEMP_COEFFICIENT(z);
   assign(z, x, y);
   return sgn(z);
+#endif
 }
 
 inline int
 Scalar_Products::reduced_sign(const Linear_Expression& x,
                               const Linear_Expression& y) {
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  PPL_ASSERT(x.space_dimension() - 1 <= y.space_dimension());
+  return x.impl->scalar_product_sign(*y.impl, 0, x.space_dimension());
+#else
   PPL_DIRTY_TEMP_COEFFICIENT(z);
   reduced_assign(z, x, y);
   return sgn(z);
+#endif
 }
 
 inline int
 Scalar_Products::homogeneous_sign(const Linear_Expression& x,
                                   const Linear_Expression& y) {
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  PPL_ASSERT(x.space_dimension() <= y.space_dimension());
+  return x.impl->scalar_product_sign(*y.impl, 1, x.space_dimension() + 1);
+#else
   PPL_DIRTY_TEMP_COEFFICIENT(z);
   homogeneous_assign(z, x, y);
   return sgn(z);
+#endif
 }
 
 inline int
@@ -65,9 +79,13 @@ Scalar_Products::sign(const Generator& g, const Constraint& c) {
 
 inline int
 Scalar_Products::sign(const Constraint& c, const Grid_Generator& g) {
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  return sign(c.expr, g.expr);
+#else
   PPL_DIRTY_TEMP_COEFFICIENT(z);
   assign(z, c, g);
   return sgn(z);
+#endif
 }
 
 inline int
@@ -115,9 +133,15 @@ Scalar_Products::homogeneous_sign(const Linear_Expression& e,
 inline int
 Scalar_Products::homogeneous_sign(const Grid_Generator& g,
                                   const Constraint& c) {
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  PPL_ASSERT(g.space_dimension() <= c.space_dimension());
+  return g.expr.impl->scalar_product_sign(*c.expr.impl,
+                                         1, g.space_dimension() + 1);
+#else
   PPL_DIRTY_TEMP_COEFFICIENT(z);
   homogeneous_assign(z, g, c);
   return sgn(z);
+#endif
 }
 
 inline

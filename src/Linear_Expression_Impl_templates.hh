@@ -23,6 +23,8 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_LINEAR_EXPRESSION_IMPL_TEMPLATES_HH 1
 
 #include "Dense_Row_defs.hh"
+#include "Exact_Arithmetic.hh"
+#include "Coefficient_Row_Products.hh"
 #include "Sparse_Row_defs.hh"
 
 #include "Constraint_defs.hh"
@@ -959,6 +961,16 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(start <= end);
   PPL_ASSERT(end <= x.row.size());
   PPL_ASSERT(end <= y.row.size());
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  Implementation::Exact_Arithmetic sum;
+  Implementation::visit_coefficient_products(x.row, y.row, start, end,
+    [&](Coefficient_traits::const_reference a,
+        Coefficient_traits::const_reference b) {
+      sum.add_product(a, b);
+      return true;
+    });
+  sum.assign_to(result);
+#else
   result = 0;
   typename Row ::const_iterator x_i = x.row.lower_bound(start);
   typename Row ::const_iterator x_end = x.row.lower_bound(end);
@@ -985,6 +997,7 @@ Linear_Expression_Impl<Row>
   }
   // In the remaining positions (if any) at most one row is nonzero, so
   // there's nothing left to do.
+#endif
 }
 
 template <typename Row>
@@ -995,9 +1008,21 @@ Linear_Expression_Impl<Row>
                       dimension_type start, dimension_type end) const {
   // Accumulate the scalar product exactly before taking its sign, so
   // individual term signs cannot incorrectly decide the sum's sign.
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  PPL_ASSERT(start <= end && end <= row.size() && end <= y.row.size());
+  Implementation::Exact_Arithmetic sum;
+  Implementation::visit_coefficient_products(row, y.row, start, end,
+    [&](Coefficient_traits::const_reference a,
+        Coefficient_traits::const_reference b) {
+      sum.add_product(a, b);
+      return true;
+    });
+  return sum.sign();
+#else
   PPL_DIRTY_TEMP_COEFFICIENT(result);
   scalar_product_assign(result, y, start, end);
   return sgn(result);
+#endif
 }
 
 /*!

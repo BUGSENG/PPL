@@ -22,6 +22,15 @@ existence property. An infeasible subregion of a partly feasible context shall
 not imply global infeasibility. Repeated queries may reuse current state
 without changing the mathematical result.
 
+Bounded-coefficient compatibility pivots shall evaluate complete rational rows
+exactly and cancel the common positive factor of their numerators and
+denominator before an otherwise unrepresentable update is admitted. Proven
+representable pivots and integer rows with an integral pivot ratio may be
+updated directly. Unrepresentable reduced numerators or
+denominators may raise the profile's arithmetic exception. Pivot selection
+shall compare complete products exactly without admitting comparison-only
+products as stored coefficients.
+
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
 <<<
@@ -47,8 +56,12 @@ row capacities. Exercise owned compatibility scratch across feasible and
 infeasible queries, changing row/column counts, nested active calls and retries
 after cancellation, allocation failure and checked-coefficient overflow. Confirm
 that original contexts and candidate rows retain their complete stored form.
+Check a pivot whose unreduced products exceed the stored range while its whole
+primitive row fits, using a literal feasible witness and an independently
+contradictory context. Check exact ordering and ties against literal optima.
 <<<
 SOURCE: >>>
+``src/Exact_Arithmetic.hh``;
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/zerofaces1.cc``;
 ``src/PIP_Tree.cc``;
 ``tests/pipcolumnsspec1.cc``;
@@ -159,7 +172,9 @@ valid control name. Defaults shall be ``CUTTING_STRATEGY_FIRST`` and
 ``std::invalid_argument``. Heuristic changes may change tree shape and work,
 while completed solutions shall retain the same context-relative meaning.
 The maximum-column heuristic shall compare candidate pivot updates by stored
-row order, then constant/original/artificial parameter column order.
+row order, then constant/original/artificial parameter column order. These
+comparisons shall retain exact ordering and ties when intermediate two- or
+three-factor products exceed the bounded coefficient range.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.

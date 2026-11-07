@@ -188,8 +188,8 @@ bool nested_compatibility_calls_do_not_borrow_an_active_workspace() {
 
 /*! @verifies PPL-SPEC-001489 */
 bool allocation_failures_preserve_sources_and_allow_reuse() {
-  const Matrix<Row> ctx = context(3, 1);
-  const Row extra = row(3, 3, 1, -2, 13);
+  const Matrix<Row> ctx = context(12, 1);
+  const Row extra = row(12, 3, 1, -2, 13);
   const std::string source = dump(ctx), candidate = dump(extra);
   long allocations = 0;
   {
@@ -240,9 +240,45 @@ bool checked_overflow_does_not_poison_subsequent_small_context() {
     && workspace.tableau.OK();
 }
 #endif
+
+/*! @verifies PPL-SPEC-001489 Checks complete primitive pivot rows before
+    admission, exact rational feasibility and retry across changing layouts. */
+bool normalized_pivot_rows_admit_only_their_final_coefficients() {
+  unsigned bits = 64;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  bits = PPL_COEFFICIENT_BITS;
+#endif
+  Coefficient a(1);
+  for (unsigned i = 0; i < bits - 2; ++i) a *= 2;
+  Compatibility_Workspace workspace;
+  for (bool stored_zeroes : {false, true}) {
+    for (dimension_type columns : {3, 12, 7, 17, 3}) {
+      Matrix<Row> ctx(2, columns);
+      if (stored_zeroes)
+        for (dimension_type i = 0; i < 2; ++i)
+          for (dimension_type j = 0; j < columns; ++j) ctx[i][j] = 0;
+      // 2*x+y >= 1, x+a*y >= a. The integral witness (x,y)=(a,0)
+      // is feasible; the first pivot needs no stored coefficient 2*a.
+      ctx[0][0] = -1; ctx[0][1] = 2; ctx[0][2] = 1;
+      ctx[1][0] = -a; ctx[1][1] = 1; ctx[1][2] = a;
+      Row feasible(columns); feasible[0] = 1;
+      const std::string saved = dump(ctx), saved_row = dump(feasible);
+      if (!compatibility_check(ctx, feasible, workspace)
+          || dump(ctx) != saved || dump(feasible) != saved_row
+          || !workspace.tableau.OK()) return false;
+      // Nonnegativity and x+y<=0 force (0,0), contradicting 2*x+y>=1.
+      Row impossible(columns); impossible[1] = -1; impossible[2] = -1;
+      if (compatibility_check(ctx, impossible, workspace)
+          || dump(ctx) != saved || !workspace.tableau.OK()) return false;
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(normalized_pivot_rows_admit_only_their_final_coefficients);
 DO_TEST(alternating_integer_answers_preserve_sources_and_dimensions);
 DO_TEST(restore_reuses_live_coefficient_objects_instead_of_copy_assignment);
 DO_TEST(cancellation_at_each_simplex_checkpoint_allows_same_workspace_retry);

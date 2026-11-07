@@ -28,6 +28,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Scalar_Products_defs.hh"
 #include "Scalar_Products_inlines.hh"
 #include "Temp_defs.hh"
+#include "Exact_Arithmetic.hh"
+#include "Linear_Expression_Impl_defs.hh"
+#include "Coefficient_Row_Products.hh"
 #include "math_utilities_defs.hh"
 
 #include <cstddef>
@@ -397,8 +400,10 @@ Polyhedron::conversion(Source_Linear_System& source,
   // If `start > 0', then we are converting the pending constraints.
   PPL_ASSERT(start == 0 || start == source.first_pending_row());
 
+#if !defined(PPL_CHECKED_INTEGERS) && !defined(PPL_NATIVE_INTEGERS)
   PPL_DIRTY_TEMP_COEFFICIENT(normalized_sp_i);
   PPL_DIRTY_TEMP_COEFFICIENT(normalized_sp_o);
+#endif
 
   bool dest_sorted = dest.is_sorted();
   const dimension_type dest_first_pending_row = dest.first_pending_row();
@@ -432,7 +437,42 @@ Polyhedron::conversion(Source_Linear_System& source,
     // constraint `source_k' and the generator `dest_rows[i]'.  This
     // product is 0 if and only if the generator saturates the
     // constraint.
-    PPL_DIRTY_TEMP(std::vector<Coefficient>, scalar_prod);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+    using Scalar_Product_Value = Implementation::Exact_Arithmetic;
+    const auto product = [](Scalar_Product_Value& result,
+                            const Linear_Expression& left,
+                            const Linear_Expression& right) {
+      result.reset();
+      const auto collect = [&]<typename Left, typename Right>
+        (const Linear_Expression_Impl<Left>& x,
+         const Linear_Expression_Impl<Right>& y) {
+        Implementation::visit_coefficient_products(x.row_data(), y.row_data(),
+          0, left.space_dimension() + 1,
+          [&](Coefficient_traits::const_reference a,
+              Coefficient_traits::const_reference b) {
+            result.add_product(a, b);
+            return true;
+          });
+      };
+      if (left.representation() == DENSE) {
+        const auto& x = static_cast<const Linear_Expression_Impl<Dense_Row>&>(*left.impl);
+        if (right.representation() == DENSE)
+          collect(x, static_cast<const Linear_Expression_Impl<Dense_Row>&>(*right.impl));
+        else
+          collect(x, static_cast<const Linear_Expression_Impl<Sparse_Row>&>(*right.impl));
+      }
+      else {
+        const auto& x = static_cast<const Linear_Expression_Impl<Sparse_Row>&>(*left.impl);
+        if (right.representation() == DENSE)
+          collect(x, static_cast<const Linear_Expression_Impl<Dense_Row>&>(*right.impl));
+        else
+          collect(x, static_cast<const Linear_Expression_Impl<Sparse_Row>&>(*right.impl));
+      }
+    };
+#else
+    using Scalar_Product_Value = Coefficient;
+#endif
+    PPL_DIRTY_TEMP(std::vector<Scalar_Product_Value>, scalar_prod);
     if (dest_num_rows > scalar_prod.size()) {
       (void) scalar_prod.insert(scalar_prod.end(),
                                 dest_num_rows - scalar_prod.size(),
@@ -443,9 +483,14 @@ Polyhedron::conversion(Source_Linear_System& source,
     dimension_type index_non_zero = 0;
     for ( ; index_non_zero < dest_num_rows; ++index_non_zero) {
       WEIGHT_BEGIN();
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+      product(scalar_prod[index_non_zero], source_k.expr,
+               dest.sys.rows[index_non_zero].expr);
+#else
       Scalar_Products::assign(scalar_prod[index_non_zero],
                               source_k,
                               dest.sys.rows[index_non_zero]);
+#endif
       WEIGHT_ADD_MUL(17, source_space_dim);
       if (scalar_prod[index_non_zero] != 0) {
         // The generator does not saturate the constraint.
@@ -458,7 +503,11 @@ Polyhedron::conversion(Source_Linear_System& source,
     }
     for (dimension_type i = index_non_zero + 1; i < dest_num_rows; ++i) {
       WEIGHT_BEGIN();
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+      product(scalar_prod[i], source_k.expr, dest.sys.rows[i].expr);
+#else
       Scalar_Products::assign(scalar_prod[i], source_k, dest.sys.rows[i]);
+#endif
       WEIGHT_ADD_MUL(25, source_space_dim);
       // Check if the client has requested abandoning all expensive
       // computations.  If so, the exception specified by the client
@@ -518,7 +567,7 @@ Polyhedron::conversion(Source_Linear_System& source,
       // will still saturate all the constraints that were saturated by
       // the old line.
 
-      Coefficient& scalar_prod_nle = scalar_prod[num_lines_or_equalities];
+      Scalar_Product_Value& scalar_prod_nle = scalar_prod[num_lines_or_equalities];
       PPL_ASSERT(scalar_prod_nle != 0);
       for (dimension_type
              i = index_non_zero; i < num_lines_or_equalities; ++i) {
@@ -535,14 +584,21 @@ Polyhedron::conversion(Source_Linear_System& source,
           //     dest[i][c] -= normalized_sp_i * dest_nle[c];
           //   }
           // </CODE>
+          dest_row_type& dest_i = dest.sys.rows[i];
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+          Scalar_Product_Value right(scalar_prod[i]);
+          right.negate();
+          dest_i.expr.linear_combine_geometric(dest_nle.expr,
+                                                 scalar_prod_nle, right);
+#else
           normalize2(scalar_prod[i],
                      scalar_prod_nle,
                      normalized_sp_i,
                      normalized_sp_o);
-          dest_row_type& dest_i = dest.sys.rows[i];
           neg_assign(normalized_sp_i);
           dest_i.expr.linear_combine(dest_nle.expr,
                                      normalized_sp_o, normalized_sp_i);
+#endif
           dest_i.strong_normalize();
           // The modified row may still not be OK(), so don't assert OK here.
           // They are all checked at the end of this function.
@@ -573,15 +629,22 @@ Polyhedron::conversion(Source_Linear_System& source,
           //     dest[i][c] -= normalized_sp_i * dest_nle[c];
           //   }
           // </CODE>
+          dest_row_type& dest_i = dest.sys.rows[i];
+          WEIGHT_BEGIN();
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+          Scalar_Product_Value right(scalar_prod[i]);
+          right.negate();
+          dest_i.expr.linear_combine_geometric(dest_nle.expr,
+                                                 scalar_prod_nle, right);
+#else
           normalize2(scalar_prod[i],
                      scalar_prod_nle,
                      normalized_sp_i,
                      normalized_sp_o);
-          dest_row_type& dest_i = dest.sys.rows[i];
-          WEIGHT_BEGIN();
           neg_assign(normalized_sp_i);
           dest_i.expr.linear_combine(dest_nle.expr,
                                      normalized_sp_o, normalized_sp_i);
+#endif
           dest_i.strong_normalize();
           // The modified row may still not be OK(), so don't assert OK here.
           // They are all checked at the end of this function.
@@ -870,20 +933,27 @@ Polyhedron::conversion(Source_Linear_System& source,
         //     new_row[c] -= normalized_sp_j * dest[i][c];
         //   }
         // </CODE>
+        WEIGHT_BEGIN();
+        new_row = dest.sys.rows[j];
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+        Scalar_Product_Value right(scalar_prod[j]);
+        right.negate();
+        new_row.expr.linear_combine_geometric(dest.sys.rows[i].expr,
+                                               scalar_prod[i], right);
+#else
         normalize2(scalar_prod[i],
                    scalar_prod[j],
                    normalized_sp_i,
                    normalized_sp_o);
-        WEIGHT_BEGIN();
 
         neg_assign(normalized_sp_o);
-        new_row = dest.sys.rows[j];
         // The opposite-sign scalar products are nonzero; dividing by
         // their gcd and negating preserves nonzeroness.
         PPL_ASSERT(normalized_sp_i != 0);
         PPL_ASSERT(normalized_sp_o != 0);
         new_row.expr.linear_combine(dest.sys.rows[i].expr,
                                     normalized_sp_i, normalized_sp_o);
+#endif
 
         WEIGHT_ADD_MUL(86, source_space_dim);
         new_row.strong_normalize();
