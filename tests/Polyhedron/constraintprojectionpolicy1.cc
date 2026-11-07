@@ -111,7 +111,11 @@ bool pair_policy_limits_and_predicted_rows() {
 #endif
   at_limit.insert(Variable(3)>=-47);rejected_unchanged(C_Polyhedron(at_limit),Variables_Set(x));
   Constraint_System coupled;coupled.set_space_dimension(5);coupled.insert(x-y>=0);coupled.insert(-x+y>=-1);
+#if PPL_COEFFICIENT_BITS == 0
+  accepted_exact(C_Polyhedron(coupled),Variables_Set(x,y));
+#else
   rejected_unchanged(C_Polyhedron(coupled),Variables_Set(x,y));
+#endif
   Constraint_System independent;independent.set_space_dimension(5);
   independent.insert(x-z>=0);independent.insert(-x+z>=-1);independent.insert(y>=0);independent.insert(y<=2);
 #if PPL_COEFFICIENT_BITS == 0

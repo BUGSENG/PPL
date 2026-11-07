@@ -69,6 +69,14 @@ template struct Access<rank_attempt_Tag,&Polyhedron::try_binary_equality_project
 inline bool rank_attempt(Polyhedron& p,const Variables_Set& vars) {
   return (p.*advanced_member(rank_attempt_Tag{}))(vars);
 }
+struct pair_attempt_Tag {
+  using type=bool(Polyhedron::*)(const Variables_Set&);
+  friend type advanced_member(pair_attempt_Tag);
+};
+template struct Access<pair_attempt_Tag,&Polyhedron::try_binary_pair_projection>;
+inline bool pair_attempt(Polyhedron& p,const Variables_Set& vars) {
+  return (p.*advanced_member(pair_attempt_Tag{}))(vars);
+}
 
 }
 #endif

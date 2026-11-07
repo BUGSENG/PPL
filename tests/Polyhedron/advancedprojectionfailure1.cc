@@ -69,7 +69,17 @@ bool rank_allocation_failures_and_rejection() {
   no_allocation(NNC_Polyhedron(cs),selected(),rank_attempt);
   return true;
 }
+/*! @verifies PPL-SPEC-001686
+    @verifies PPL-SPEC-001356
+*/
+bool pair_allocation_failures_and_rejection() {
+  failures(NNC_Polyhedron(pair_rows(5)),selected());
+  Constraint_System cs; cs.set_space_dimension(6); cs.insert(Variable(2)==0);
+  no_allocation(NNC_Polyhedron(cs),selected(),pair_attempt);
+  return true;
+}
 }
 BEGIN_MAIN
 DO_TEST(rank_allocation_failures_and_rejection);
+DO_TEST(pair_allocation_failures_and_rejection);
 END_MAIN

@@ -95,3 +95,101 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001686
+TITLE: Bounded coupled two-coordinate pair projection
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``try_binary_pair_projection(vars)`` shall require a valid unmarked receiver
+with current constraints, no pending generators, at least five ambient
+dimensions, at most 64 stored rows and a nonempty in-range selection.
+It shall reject bounded coefficient profiles, selections other than two,
+and any logical equality row. Let :math:`x,y` be selected in ascending order.
+
+Preflight shall count positive, negative and zero :math:`x` coefficients.
+Reject more than 16 positive/negative pairs or more than 64 predicted owned
+rows. Predict the signs in the next :math:`y` column: unchanged zero-:math:`x`
+rows retain their signs, and a pair :math:`a_x>0,b_x<0` has the sign of
+:math:`-b_xa_y+a_xb_y`. These calculations shall use exact GMP arithmetic.
+Tautological combinations may be counted conservatively. Reject more than
+16 predicted second-column pairs or 64 predicted owned rows. Both checks
+shall precede scratch-row copying. False shall preserve every receiver field
+and allocate no C++ storage; GMP preflight temporaries are permitted.
+
+For each selected coordinate, retain its zero-coefficient rows. For every
+pair :math:`ax+r\triangleright 0` and :math:`-bx+s\triangleright 0`, with
+:math:`a,b>0` and :math:`g=\gcd(a,b)`, emit the positive combination
+:math:`(b/g)r+(a/g)s`. It shall be strict exactly when either input row is
+strict. Omit tautologies. The conservative preflight shall bound the actual
+pair and row counts in both passes. At most 32 pairs shall be generated;
+each scratch vector shall contain at most 64 logical rows.
+
+Compact the selected coordinates only after their coefficients are zero.
+True shall replace the receiver with the exact projection
+[LINK: PPL-SPEC-001356], preserving topology and surviving-coordinate order.
+Only a completed temporary polyhedron shall be swapped in. Common lifetime,
+arithmetic and exceptional-completion conditions [LINK: PPL-SPEC-001316]
+shall apply without strengthening them to the false-result guarantee.
+<<<
+INTERFACE: >>>
+Private member of ``Parma_Polyhedra_Library::Polyhedron``.
+
+.. code-block:: cpp
+
+   bool try_binary_pair_projection(const Variables_Set& vars);
+<<<
+RATIONALE: >>>
+Pairwise lower/upper compatibility is necessary and sufficient for a real
+coordinate to exist. A strict bound requires strict compatibility in its
+pair. Positive gcd-reduced combinations preserve these conditions exactly.
+Their remaining-column signs equal the preflight signs, since division by
+a positive gcd does not change a sign. Removing tautologies only decreases
+the predicted counts, proving the second pass's work bounds.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare all open/closed input-pair combinations with literal projections and
+an independent generator route. Cover both signs, zero columns, gcd reduction,
+tautologies, constant false rows, coupled and noncontiguous coordinates,
+one-sided passes, exact pair/row limits and conservative rejection. Check
+unchanged rejection state, zero C++ allocation on rejected preflight and
+allocation failures after acceptance. Include both matrix layouts and every
+admitted coefficient profile, preserving the generator fallback elsewhere.
+<<<
+BIBLIOGRAPHY: >>>
+Williams86 | Sections on elimination and Fourier's method (exact real projection).
+BagnaraHZ10CGTA | Sections 2.1–2.3 (NNC membership and strict boundaries).
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_chdims.cc``;
+``tests/Polyhedron/advancedprojection1.cc``;
+``tests/Polyhedron/advancedprojectionpolicy1.cc``;
+``tests/Polyhedron/advancedprojectionfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000034
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

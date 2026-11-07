@@ -2648,3 +2648,4 @@ complete-tree cursor in PPL-SPEC-001629.
 | [PPL-SPEC-001683](cpp/polyhedron-coupled-projection.sdoc) | Exact equality-pivot elimination |
 | [PPL-SPEC-001684](cpp/polyhedron-coupled-projection.sdoc) | Bounded exact coupled constraint projection |
 | [PPL-SPEC-001685](cpp/polyhedron-advanced-projection.sdoc) | Two-coordinate full-rank equality projection |
+| [PPL-SPEC-001686](cpp/polyhedron-advanced-projection.sdoc) | Bounded coupled two-coordinate pair projection |

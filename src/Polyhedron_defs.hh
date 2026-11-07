@@ -2447,6 +2447,11 @@ private:
   */
   bool try_coupled_equality_projection(const Variables_Set& vars);
 
+  /*! Attempts bounded exact pair elimination of two inequality coordinates.
+      @satisfies PPL-SPEC-001686
+  */
+  bool try_binary_pair_projection(const Variables_Set& vars);
+
   /*! Attempts exact elimination of two coordinates with a full-rank equality pair.
       @satisfies PPL-SPEC-001685
   */

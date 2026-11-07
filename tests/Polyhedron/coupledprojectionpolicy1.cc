@@ -115,8 +115,14 @@ bool residual_plans_and_rejections() {
   none.insert(-Variable(0) >= 0);
   NNC_Polyhedron opposite(none);
   const auto before = dump(opposite);
+#if PPL_COEFFICIENT_BITS == 0
+  require(coupled_attempt(opposite, first_coordinates(2)) && opposite.is_universe(),
+          "coupled pair projection");
+#else
   require(!coupled_attempt(opposite, first_coordinates(2)) && dump(opposite) == before,
           "opposite-sign residual rejects unchanged");
+#endif
+  (void)before;
   return true;
 }
 }

@@ -74,8 +74,43 @@ bool rank_pivot_scan_preserves_extra_equalities() {
 #endif
   return true;
 }
+/*! @verifies PPL-SPEC-001686 */
+bool pair_preflight_limits_and_signs() {
+  for(unsigned kind=0;kind<4;++kind) {
+    Constraint_System cs; cs.set_space_dimension(6);
+    if(kind==0) {
+      for(int i=0;i<5;++i) { cs.insert(Variable(0)+i*Variable(1)>=-i); cs.insert(-Variable(0)+i*Variable(1)>=-i); }
+    } else {
+      for(int i=0;i<4;++i) {
+        const int a=kind==2?(i<2?-4+i:1+i):(i<2?-1:1);
+        const int b=kind==2?(i<2?-2+i:i-1):(i<2?-1:1);
+        cs.insert(Variable(0)+a*Variable(1)>=-10);
+        cs.insert(-Variable(0)+b*Variable(1)>=-10);
+      }
+      for(int i=0;i<(kind==1?49:kind==3?48:0);++i) cs.insert(Variable(2)>=-i);
+    }
+    NNC_Polyhedron p(cs); const auto before=dump(p);
+    require(!pair_attempt(p,selected())&&dump(p)==before,"pair/row budget rejection");
+  }
+  for(int sign:{-1,0,1}) {
+    Constraint_System cs; cs.set_space_dimension(6);
+    if(sign) cs.insert(sign*(Variable(0)+Variable(1))>=0);
+    NNC_Polyhedron p(cs),ref(4);
+#if PPL_COEFFICIENT_BITS == 0
+    require(pair_attempt(p,selected())&&p==ref,"one-sided or absent pair pass");
+#else
+    const auto before=dump(p); require(!pair_attempt(p,selected())&&dump(p)==before,"bounded pair rejection");
+#endif
+  }
+  Constraint_System cs; cs.set_space_dimension(6); cs.insert(Variable(2)==0);
+  NNC_Polyhedron p(cs); const auto before=dump(p);
+  require(!pair_attempt(p,selected())&&dump(p)==before,"equality rejection");
+  require(!pair_attempt(p,Variables_Set(Variable(0))),"selection size rejection");
+  return true;
+}
 }
 BEGIN_MAIN
 DO_TEST(rank_policy_and_profile_selection);
 DO_TEST(rank_pivot_scan_preserves_extra_equalities);
+DO_TEST(pair_preflight_limits_and_signs);
 END_MAIN

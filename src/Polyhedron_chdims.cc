@@ -606,7 +606,7 @@ PPL::Polyhedron::try_coupled_equality_projection(const Variables_Set& vars) {
           negative |= sign < 0;
         }
         if (positive && negative) {
-          return false;
+          return try_binary_pair_projection(vars);
         }
       }
       break;
@@ -717,6 +717,104 @@ PPL::Polyhedron::try_binary_equality_projection(const Variables_Set& vars) {
   }
   PPL_ASSERT(pivot != rows.size());
   project_constraint_equality(rows, y, pivot);
+  Constraint_System projected;
+  projected.set_space_dimension(space_dim - 2);
+  for (Constraint& c : rows) {
+    c.remove_space_dimensions(vars);
+    projected.insert(c, Recycle_Input());
+  }
+  Polyhedron result(topology(), projected, Recycle_Input());
+  m_swap(result);
+  PPL_ASSERT_HEAVY(OK());
+  return true;
+#else
+  return false;
+#endif
+}
+
+
+/*! Projects two coupled inequality coordinates with bounded pair generation.
+    Reject excessive pair counts before copying rows; temporary GMP
+    coefficients compute only the next-column signs.
+    @satisfies PPL-SPEC-001686
+*/
+bool
+PPL::Polyhedron::try_binary_pair_projection(const Variables_Set& vars) {
+#if PPL_COEFFICIENT_BITS == 0
+  if (vars.size() != 2) { return false; }
+  auto it = vars.begin();
+  const Variable x(*it++), y(*it);
+  size_t positive = 0, negative = 0, zero = 0;
+  size_t next_positive = 0, next_negative = 0, next_zero = 0;
+  const auto count_next = [&](int sign) {
+    next_positive += sign > 0;
+    next_negative += sign < 0;
+    next_zero += sign == 0;
+  };
+  for (const Constraint& c : con_sys) {
+    if (c.is_equality()) { return false; }
+    const int sign = sgn(c.coefficient(x));
+    positive += sign > 0; negative += sign < 0; zero += sign == 0;
+    if (sign == 0) { count_next(sgn(c.coefficient(y))); }
+  }
+  if (positive*negative > 16 || zero + positive*negative > 64) {
+    return false;
+  }
+  if (positive != 0 && negative != 0) {
+    const Constraint* above[16];
+    const Constraint* below[16];
+    size_t p = 0, q = 0;
+    for (const Constraint& c : con_sys) {
+      const int sign = sgn(c.coefficient(x));
+      if (sign > 0) { above[p++] = &c; }
+      else if (sign < 0) { below[q++] = &c; }
+    }
+    for (size_t i = 0; i != p; ++i) {
+      for (size_t j = 0; j != q; ++j) {
+        const Coefficient projected_y = -below[j]->coefficient(x)*above[i]->coefficient(y)
+                                     + above[i]->coefficient(x)*below[j]->coefficient(y);
+        count_next(sgn(projected_y));
+      }
+    }
+  }
+  // Tautological pair rows may disappear, so these are conservative counts.
+  if (next_positive*next_negative > 16
+      || next_zero + next_positive*next_negative > 64) {
+    return false;
+  }
+  std::vector<Constraint> rows;
+  rows.reserve(con_sys.num_rows());
+  for (const Constraint& c : con_sys) { rows.push_back(c); }
+  for (dimension_type index : vars) {
+    const Variable v(index);
+    std::vector<size_t> positive, negative, zero;
+    for (size_t i = 0; i != rows.size(); ++i) {
+      const int sign = sgn(rows[i].coefficient(v));
+      (sign > 0 ? positive : sign < 0 ? negative : zero).push_back(i);
+    }
+    const size_t pairs = positive.size()*negative.size();
+    PPL_ASSERT(pairs <= 16 && zero.size() + pairs <= 64);
+    std::vector<Constraint> next;
+    next.reserve(zero.size() + pairs);
+    for (size_t i : zero) { next.emplace_back(); next.back().m_swap(rows[i]); }
+    for (size_t i : positive) {
+      for (size_t j : negative) {
+        Coefficient first, second;
+        const Coefficient minus = -rows[j].coefficient(v);
+        normalize2(minus, rows[i].coefficient(v), first, second);
+        Linear_Expression e(rows[i].expression());
+        const Linear_Expression other(rows[j].expression());
+        e.linear_combine(other, first, second);
+        const bool strict = rows[i].is_strict_inequality()
+                         || rows[j].is_strict_inequality();
+        Constraint reduced = strict ? Constraint(e > 0) : Constraint(e >= 0);
+        if (!reduced.is_tautological()) {
+          next.emplace_back(); next.back().m_swap(reduced);
+        }
+      }
+    }
+    rows.swap(next);
+  }
   Constraint_System projected;
   projected.set_space_dimension(space_dim - 2);
   for (Constraint& c : rows) {

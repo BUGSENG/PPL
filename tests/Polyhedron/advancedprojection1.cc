@@ -63,8 +63,25 @@ bool rank_projection_noncontiguous_and_cache_histories() {
   p.add_generator(point()); check_seed(p,selected());
   return true;
 }
+/*! @verifies PPL-SPEC-001686
+    @verifies PPL-SPEC-001356
+*/
+bool pair_projection_preserves_open_boundaries() {
+  for(unsigned mask=0;mask<16;++mask) {
+    auto cs=pair_rows(mask); NNC_Polyhedron expected(4);
+    expected.add_constraint(mask&3?Constraint(Variable(0)+Variable(1)<0):Constraint(Variable(0)+Variable(1)<=0));
+    expected.add_constraint(mask&12?Constraint(Variable(2)+Variable(3)<0):Constraint(Variable(2)+Variable(3)<=0));
+    public_case<NNC_Polyhedron>(cs,selected(),&expected);
+    if(!mask) public_case<C_Polyhedron>(cs,selected());
+  }
+#if PPL_COEFFICIENT_BITS == 0 || PPL_COEFFICIENT_BITS >= 64
+  random_cases<NNC_Polyhedron>(400,false);
+#endif
+  return true;
+}
 }
 BEGIN_MAIN
 DO_TEST(rank_projection_preserves_exact_relations);
 DO_TEST(rank_projection_noncontiguous_and_cache_histories);
+DO_TEST(pair_projection_preserves_open_boundaries);
 END_MAIN

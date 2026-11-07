@@ -113,8 +113,9 @@ selected coordinates is exactly one coordinate, record that coordinate,
 and remove it from the remaining set. When peeling stops, inspect remaining
 selected coordinates in ascending order. If an equality has nonzero support
 on the coordinate being inspected, delegate to
-[LINK: PPL-SPEC-001685] and return its result. Otherwise opposite signs
-shall reject before scratch-row copying or coefficient algebra.
+[LINK: PPL-SPEC-001685] and return its result. Otherwise opposite signs shall delegate to [LINK: PPL-SPEC-001686] and
+return its result. The structural planner itself uses only support/sign
+queries; the delegated preflights may use exact coefficient algebra.
 Absent selected columns shall impose no restriction.
 
 After an admissible plan is found, copy the owned rows. For each planned
@@ -127,7 +128,7 @@ only by swapping in a completed same-topology polyhedron. On this structural
 equality/one-sided path, at most four substitution passes shall occur and
 row count shall not exceed its input bound. Delegated paths shall obey
 their respective contracts and work bounds. A false result shall preserve every receiver field and shall allocate
-no C++ storage. The delegated rank preflight may perform GMP coefficient
+no C++ storage. The delegated rank and sign preflights may perform GMP coefficient
 algebra before returning false. Exceptions shall obey [LINK: PPL-SPEC-001316], without
 strengthening its guarantees to the false-result preservation guarantee.
 <<<
