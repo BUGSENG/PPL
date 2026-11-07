@@ -147,6 +147,27 @@ public:
     mpz_mul(large_->get_mpz_t(), large_->get_mpz_t(), value.get_mpz_t());
   }
 
+  //! Multiply two owned working values without admitting a coefficient.
+  void multiply(const Exact_Arithmetic& factor) {
+    if (!large_ && !factor.large_) {
+      int64_t product;
+      if (!Checked::Integer_Overflow::mul(small_, factor.small_, product)) {
+        small_ = product;
+        return;
+      }
+    }
+    if (!large_) promote();
+    if (factor.large_) {
+      mpz_mul(large_->get_mpz_t(), large_->get_mpz_t(),
+               factor.large_->get_mpz_t());
+    }
+    else {
+      PPL_DIRTY_TEMP(mpz_class, value);
+      assign_r(value, factor.small_, ROUND_NOT_NEEDED);
+      mpz_mul(large_->get_mpz_t(), large_->get_mpz_t(), value.get_mpz_t());
+    }
+  }
+
   // Replace the working value by factor*value minus its previous value.
   void subtract_from(Coefficient_traits::const_reference value,
                        Coefficient_traits::const_reference factor) {

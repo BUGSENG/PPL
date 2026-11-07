@@ -267,6 +267,13 @@ shall be preserved. Resource and numerical exceptions may propagate; surviving
 ownership shall permit destruction, without an assumed rollback or guarantee
 that further queries are valid. Receiver-owned views may be invalidated as in
 [LINK: PPL-SPEC-001250].
+
+For a bounded coefficient profile, directions joining rational points shall
+be computed from complete cross-products of their numerators and divisors,
+then reduced by a common positive factor before their coefficients are
+admitted. Constants and NNC epsilon coordinates shall not contribute to these
+line directions. This projective normalization shall not rescale a lattice
+parameter.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``.

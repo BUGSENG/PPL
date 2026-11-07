@@ -23,14 +23,43 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Grid_defs.hh"
 #include <cstddef>
 #include "Integer_Overflow.hh"
+#include "Exact_Arithmetic.hh"
 #include "Linear_Expression_Impl_defs.hh"
+#include <limits>
 #include <numeric>
 #include <optional>
 #include <type_traits>
+#include <vector>
 
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
 namespace {
 using namespace Parma_Polyhedra_Library;
+
+//! Request an owned unbounded replay of a transient conversion overflow.
+struct Conversion_Needs_Exact {};
+
+//! Check an inverse-column value without exposing a temporary range failure.
+void
+assign_conversion_value(Coefficient& result,
+                        const Implementation::Exact_Arithmetic& value) {
+  using Native = std::remove_cvref_t<decltype(Coefficient().raw_value())>;
+  if (value.is_small()) {
+    const int64_t n = value.small_value();
+    if (n < std::numeric_limits<Native>::min()
+        || n > std::numeric_limits<Native>::max()) {
+      throw Conversion_Needs_Exact{};
+    }
+    result.raw_value() = static_cast<Native>(n);
+    return;
+  }
+  const Implementation::Exact_Arithmetic low{
+    Coefficient(std::numeric_limits<Native>::min())};
+  const Implementation::Exact_Arithmetic high{
+    Coefficient(std::numeric_limits<Native>::max())};
+  if (value.compare(low) < 0 || value.compare(high) > 0)
+    throw Conversion_Needs_Exact{};
+  value.assign_to(result);
+}
 
 // Diagonal LCMs are working values. Only their exact quotients have to fit
 // the configured coefficient storage used by the destination rows.
@@ -168,6 +197,195 @@ Grid::upper_triangular(const Grid_Generator_System& sys,
   return num_columns == row;
 }
 
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+template <typename Descriptor>
+void
+Grid::divide_conversion_column(const Coefficient& multiplier, Descriptor& target,
+                           Swapping_Vector<Descriptor>& rows,
+                           dimension_type count,
+                           Coefficient_traits::const_reference divisor,
+                           dimension_type column) {
+  PPL_ASSERT(multiplier > 0 && divisor > 0);
+  if (multiplier == 1) {
+    target.expr.exact_div_assign(divisor, column, column + 1);
+    return;
+  }
+  using Native = std::remove_cvref_t<decltype(Coefficient().raw_value())>;
+  const Native factor = divisor.raw_value() / multiplier.raw_value();
+  Coefficient quotient;
+  quotient.raw_value() = target.expr.get(column).raw_value() / factor;
+  const auto coupled = [](const Descriptor& row) {
+    if constexpr (std::is_same_v<Descriptor, Congruence>)
+      return row.is_proper_congruence();
+    else
+      return row.is_parameter_or_point();
+  };
+  const bool group = coupled(target);
+  const auto rescale = [&](Descriptor& item) {
+    const auto coefficients = [&](auto& row) {
+      for (auto i = row.begin(), end = row.end(); i != end; ++i) {
+        if (&item == &target && i.index() == column) {
+          (*i).raw_value() = quotient.raw_value();
+        }
+        else {
+          Native product;
+          if (Checked::Integer_Overflow::mul((*i).raw_value(),
+                                              multiplier.raw_value(), product)) {
+            throw Conversion_Needs_Exact{};
+          }
+          (*i).raw_value() = product;
+        }
+      }
+    };
+    if (item.representation() == DENSE)
+      coefficients(static_cast<Linear_Expression_Impl<Dense_Row>&>
+                     (*item.expr.impl).row);
+    else
+      coefficients(static_cast<Linear_Expression_Impl<Sparse_Row>&>
+                     (*item.expr.impl).row);
+  };
+  // LCM quotients initialize a primitive coupled group; unimodular column
+  // updates preserve that gcd. Minimal scaling F followed by this entry's
+  // exact division preserves it too: gcd(old_value/g, F) is one. There is
+  // consequently no additional common factor to cancel after this step.
+  // Fuse the selected product/division. Any other oversized working entry
+  // requests replay of the complete inverse before final admission.
+  // No iterator escapes or is invalidated.
+  if (group) {
+    for (dimension_type i = 0; i < count; ++i)
+      if (coupled(rows[i])) rescale(rows[i]);
+  }
+  else rescale(target);
+}
+#endif
+
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+/*! \brief Replay inverse-column arithmetic in independently owned integers.
+
+  Require the same triangular source and initialized diagonal destination as
+  conversion. Own all working coefficients; preserve source rows and kinds.
+  Convert before stored coefficient admission so future divisions can cancel
+  oversized inverse-column temporaries. A final unrepresentable entry raises
+  the configured range exception. No working row borrows descriptor storage.
+
+  @satisfies PPL-SPEC-001241
+  @satisfies PPL-SPEC-001250
+*/
+template <typename Source, typename Destination>
+void
+Grid::invert_conversion_rows(const Swapping_Vector<Source>& source,
+                              Swapping_Vector<Destination>& destination,
+                              const Dimension_Kinds& kinds) {
+  const dimension_type dims = kinds.size();
+  PPL_DIRTY_TEMP(std::vector<std::vector<mpz_class>>, input);
+  PPL_DIRTY_TEMP(std::vector<std::vector<mpz_class>>, output);
+  input.resize(source.size());
+  output.resize(destination.size());
+  for (dimension_type i = 0; i < source.size(); ++i) {
+    input[i].resize(dims);
+    for (dimension_type j = 0; j < dims; ++j)
+      assign_r(input[i][j], source[i].expr.get(j), ROUND_NOT_NEEDED);
+  }
+  for (dimension_type i = 0; i < destination.size(); ++i) {
+    const dimension_type width = destination[i].expr.space_dimension() + 1;
+    output[i].resize(width);
+    for (dimension_type j = 0; j < width; ++j)
+      assign_r(output[i][j], destination[i].expr.get(j), ROUND_NOT_NEEDED);
+  }
+  const auto coupled = [&](dimension_type i) {
+    if constexpr (std::is_same_v<Destination, Congruence>)
+      return destination[i].is_proper_congruence();
+    else return destination[i].is_parameter_or_point();
+  };
+  PPL_DIRTY_TEMP(mpz_class, factor);
+  PPL_DIRTY_TEMP(mpz_class, common);
+  const auto divide_column = [&](dimension_type row, dimension_type column,
+                                 const mpz_class& diagonal) {
+    mpz_gcd(common.get_mpz_t(), output[row][column].get_mpz_t(),
+              diagonal.get_mpz_t());
+    mpz_divexact(factor.get_mpz_t(), diagonal.get_mpz_t(), common.get_mpz_t());
+    if (factor != 1) {
+      for (dimension_type i = 0; i < output.size(); ++i) {
+        if (coupled(row) ? coupled(i) : i == row)
+          for (auto& coefficient : output[i]) coefficient *= factor;
+      }
+    }
+    PPL_ASSERT(mpz_divisible_p(output[row][column].get_mpz_t(),
+                                diagonal.get_mpz_t()));
+    mpz_divexact(output[row][column].get_mpz_t(), output[row][column].get_mpz_t(),
+                   diagonal.get_mpz_t());
+  };
+  dimension_type source_index = source.size(), destination_index = 0;
+  if constexpr (std::is_same_v<Destination, Grid_Generator>) {
+    for (dimension_type dim = 0; dim < dims; ++dim) {
+      if (kinds[dim] != CON_VIRTUAL) {
+        --source_index;
+        for (dimension_type i = destination_index; i-- > 0; )
+          divide_column(i, dim, input[source_index][dim]);
+      }
+      dimension_type next_source = source_index;
+      if (kinds[dim] != EQUALITY) ++destination_index;
+      for (dimension_type following = dim + 1; following < dims; ++following) {
+        if (kinds[following] == CON_VIRTUAL) continue;
+        --next_source;
+        for (dimension_type i = 0; i < destination_index; ++i)
+          mpz_submul(output[i][following].get_mpz_t(),
+                       input[next_source][dim].get_mpz_t(),
+                       output[i][dim].get_mpz_t());
+      }
+    }
+  }
+  else {
+    for (dimension_type dim = dims; dim-- > 0; ) {
+      if (kinds[dim] != GEN_VIRTUAL) {
+        --source_index;
+        for (dimension_type i = destination_index; i-- > 0; )
+          divide_column(i, dim, input[source_index][dim]);
+      }
+      dimension_type next_source = source_index;
+      if (kinds[dim] != LINE) ++destination_index;
+      for (dimension_type preceding = dim; preceding-- > 0; ) {
+        if (kinds[preceding] == GEN_VIRTUAL) continue;
+        --next_source;
+        for (dimension_type i = 0; i < destination_index; ++i)
+          mpz_submul(output[i][preceding].get_mpz_t(),
+                       input[next_source][dim].get_mpz_t(),
+                       output[i][dim].get_mpz_t());
+      }
+    }
+  }
+  if constexpr (std::is_same_v<Destination, Congruence>) {
+    // The last constant row carries the common modulus and must remain
+    // nonzero. Only the other proper-congruence constants admit residues.
+    const mpz_class& modulus = output.back()[0];
+    PPL_ASSERT(modulus > 0);
+    for (dimension_type i = 0; i + 1 < output.size(); ++i)
+      if (coupled(i))
+        mpz_mod(output[i][0].get_mpz_t(), output[i][0].get_mpz_t(),
+                  modulus.get_mpz_t());
+  }
+  using Native = std::remove_cvref_t<decltype(Coefficient().raw_value())>;
+  for (dimension_type i = 0; i < output.size(); ++i) {
+    Linear_Expression result(destination[i].representation());
+    result.set_space_dimension(destination[i].expr.space_dimension());
+    for (dimension_type j = 0; j < output[i].size(); ++j) {
+      if (output[i][j] != 0) {
+        const Checked_Number<Native, Bounded_Integer_Coefficient_Policy>
+          admitted(output[i][j]);
+        Coefficient value;
+        value.raw_value() = admitted.raw_value();
+        result.set(j, value);
+      }
+    }
+    using std::swap;
+    swap(destination[i].expr, result);
+  }
+}
+#endif
+
+#if !defined(PPL_CHECKED_INTEGERS) && !defined(PPL_NATIVE_INTEGERS)
 void
 Grid::multiply_grid(const Coefficient& multiplier, Grid_Generator& gen,
                     Swapping_Vector<Grid_Generator>& dest,
@@ -216,6 +434,8 @@ Grid::multiply_grid(const Coefficient& multiplier, Congruence& cg,
     cg.scale(multiplier);
   }
 }
+
+#endif
 
 /*! Converts equivalent grid descriptions.
  * @satisfies PPL-SPEC-001241
@@ -275,45 +495,53 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
   PPL_ASSERT(diagonal_lcm != 0);
 #endif
 
-  dest.clear();
-  dest.set_space_dimension(dims - 1);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  const auto initialize_destination = [&]() {
+#endif
+    dest.clear();
+    dest.set_space_dimension(dims - 1);
 
-  // In `dest' initialize row types and elements, including setting
-  // the diagonal elements to the inverse ratio of the `source'
-  // diagonal elements.
-  source_index = source.num_rows();
-  for (dimension_type dim = dims; dim-- > 0; ) {
-    if (dimension_kinds[dim] == LINE) {
-      --source_index;
-    }
-    else {
-      Linear_Expression le;
-      le.set_space_dimension(dest.space_dimension());
-
-      if (dimension_kinds[dim] == GEN_VIRTUAL) {
-        le.set(dim, Coefficient_one());
-        Congruence cg(le, Coefficient_zero(), Recycle_Input());
-        dest.insert_verbatim(cg, Recycle_Input());
+    // In `dest' initialize row types and elements, including setting
+    // the diagonal elements to the inverse ratio of the `source'
+    // diagonal elements.
+    source_index = source.num_rows();
+    for (dimension_type dim = dims; dim-- > 0; ) {
+      if (dimension_kinds[dim] == LINE) {
+        --source_index;
       }
       else {
-        PPL_ASSERT(dimension_kinds[dim] == PARAMETER);
-        --source_index;
-        PPL_DIRTY_TEMP_COEFFICIENT(tmp);
+        Linear_Expression le;
+        le.set_space_dimension(dest.space_dimension());
+
+        if (dimension_kinds[dim] == GEN_VIRTUAL) {
+          le.set(dim, Coefficient_one());
+          Congruence cg(le, Coefficient_zero(), Recycle_Input());
+          dest.insert_verbatim(cg, Recycle_Input());
+        }
+        else {
+          PPL_ASSERT(dimension_kinds[dim] == PARAMETER);
+          --source_index;
+          PPL_DIRTY_TEMP_COEFFICIENT(tmp);
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
-        diagonal_lcm.quotient(tmp, source[source_index].expr.get(dim));
+          diagonal_lcm.quotient(tmp, source[source_index].expr.get(dim));
 #else
-        exact_div_assign(tmp, diagonal_lcm,
-                         source[source_index].expr.get(dim));
+          exact_div_assign(tmp, diagonal_lcm,
+                           source[source_index].expr.get(dim));
 #endif
-        le.set(dim, tmp);
-        Congruence cg(le, Coefficient_one(), Recycle_Input());
-        dest.insert_verbatim(cg, Recycle_Input());
+          le.set(dim, tmp);
+          Congruence cg(le, Coefficient_one(), Recycle_Input());
+          dest.insert_verbatim(cg, Recycle_Input());
+        }
       }
     }
-  }
 
-  PPL_ASSERT(source_index == 0);
-  PPL_ASSERT(lower_triangular(dest, dimension_kinds));
+    PPL_ASSERT(source_index == 0);
+    PPL_ASSERT(lower_triangular(dest, dimension_kinds));
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  };
+  initialize_destination();
+#endif
 
   // Convert.
   //
@@ -326,6 +554,9 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
   dimension_type dest_index = 0;
   PPL_DIRTY_TEMP_COEFFICIENT(multiplier);
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  try {
+#endif
   for (dimension_type dim = dims; dim-- > 0; ) {
     if (dimension_kinds[dim] != GEN_VIRTUAL) {
       --source_index;
@@ -341,9 +572,13 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
         // the result of the division that follows is a whole number.
         gcd_assign(multiplier, cg.expression().get(dim), source_dim);
         exact_div_assign(multiplier, source_dim, multiplier);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+        divide_conversion_column(multiplier, cg, dest.rows, dest_num_rows,
+                                   source_dim, dim);
+#else
         multiply_grid(multiplier, cg, dest.rows, dest_num_rows);
-
         cg.expr.exact_div_assign(source_dim, dim, dim + 1);
+#endif
       }
     }
 
@@ -375,12 +610,27 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
           PPL_ASSERT(row < dest_num_rows);
           Congruence& cg = dest.rows[row];
           tmp = cg.expr.get(dim_prec);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+          Implementation::Exact_Arithmetic value;
+          value.add_product(source_dim, cg.expression().get(dim));
+          value.subtract_from(tmp, Coefficient_one());
+          assign_conversion_value(tmp, value);
+#else
           sub_mul_assign(tmp, source_dim, cg.expression().get(dim));
+#endif
           cg.expr.set(dim_prec, tmp);
         }
       }
     }
   }
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  }
+  catch (const Conversion_Needs_Exact&) {
+    initialize_destination();
+    invert_conversion_rows(source.sys.rows, dest.rows, dimension_kinds);
+  }
+#endif
+
   // Set the modulus in every congruence.
   Coefficient_traits::const_reference modulus
     = dest.rows[dest_num_rows - 1].inhomogeneous_term();
@@ -523,55 +773,64 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
   PPL_ASSERT(diagonal_lcm != 0);
 #endif
 
-  dest.clear();
-  PPL_ASSERT(dims > 0);
-  dest.set_space_dimension(dims - 1);
+  dimension_type source_index = 0;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  const auto initialize_destination = [&]() {
+#endif
+    dest.clear();
+    PPL_ASSERT(dims > 0);
+    dest.set_space_dimension(dims - 1);
 
-  // In `dest' initialize row types and elements, including setting
-  // the diagonal elements to the inverse ratio of the `source'
-  // diagonal elements.
-  //
-  // The top-down order of the congruence system rows corresponds to
-  // the right-left order of the dimensions.
-  dimension_type source_index = source_num_rows;
-  // The generator system has a bottom-up ordering.
-  for (dimension_type dim = 0; dim < dims; ++dim) {
-    if (dimension_kinds[dim] == EQUALITY) {
-      --source_index;
-    }
-    else {
-      Grid_Generator g(dest.representation());
-      g.set_topology(dest.topology());
-      g.expr.set_space_dimension(dims);
-
-      if (dimension_kinds[dim] == CON_VIRTUAL) {
-        g.set_is_line();
-        g.expr.set(dimension_type{0}, Coefficient_zero());
-        g.expr.set(dim, Coefficient_one());
+    // In `dest' initialize row types and elements, including setting
+    // the diagonal elements to the inverse ratio of the `source'
+    // diagonal elements.
+    //
+    // The top-down order of the congruence system rows corresponds to
+    // the right-left order of the dimensions.
+    source_index = source_num_rows;
+    // The generator system has a bottom-up ordering.
+    for (dimension_type dim = 0; dim < dims; ++dim) {
+      if (dimension_kinds[dim] == EQUALITY) {
+        --source_index;
       }
       else {
-        PPL_ASSERT(dimension_kinds[dim] == PROPER_CONGRUENCE);
-        g.set_is_parameter_or_point();
-        --source_index;
-        PPL_DIRTY_TEMP_COEFFICIENT(tmp);
-#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
-        diagonal_lcm.quotient(tmp, source[source_index].expr.get(dim));
-#else
-        exact_div_assign(tmp, diagonal_lcm,
-                         source[source_index].expr.get(dim));
-#endif
-        g.expr.set(dimension_type{0}, Coefficient_zero());
-        g.expr.set(dim, tmp);
-      }
-      // Don't assert g.OK() here, because it may fail.
-      // All the rows in `dest' are checked at the end of this function.
-      dest.insert_verbatim(g);
-    }
-  }
+        Grid_Generator g(dest.representation());
+        g.set_topology(dest.topology());
+        g.expr.set_space_dimension(dims);
 
-  PPL_ASSERT(dest.num_rows() == dest_num_rows);
-  PPL_ASSERT(dest.first_pending_row() == dest_num_rows);
-  PPL_ASSERT(upper_triangular(dest, dimension_kinds));
+        if (dimension_kinds[dim] == CON_VIRTUAL) {
+          g.set_is_line();
+          g.expr.set(dimension_type{0}, Coefficient_zero());
+          g.expr.set(dim, Coefficient_one());
+        }
+        else {
+          PPL_ASSERT(dimension_kinds[dim] == PROPER_CONGRUENCE);
+          g.set_is_parameter_or_point();
+          --source_index;
+          PPL_DIRTY_TEMP_COEFFICIENT(tmp);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+          diagonal_lcm.quotient(tmp, source[source_index].expr.get(dim));
+#else
+          exact_div_assign(tmp, diagonal_lcm,
+                           source[source_index].expr.get(dim));
+#endif
+          g.expr.set(dimension_type{0}, Coefficient_zero());
+          g.expr.set(dim, tmp);
+        }
+        // Don't assert g.OK() here, because it may fail.
+        // All the rows in `dest' are checked at the end of this function.
+        dest.insert_verbatim(g);
+      }
+    }
+
+    PPL_ASSERT(dest.num_rows() == dest_num_rows);
+    PPL_ASSERT(dest.first_pending_row() == dest_num_rows);
+    PPL_ASSERT(upper_triangular(dest, dimension_kinds));
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  };
+  initialize_destination();
+#endif
 
   // Convert.
   //
@@ -584,6 +843,9 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
   dimension_type dest_index = 0;
   PPL_DIRTY_TEMP_COEFFICIENT(reduced_source_dim);
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  try {
+#endif
   for (dimension_type dim = 0; dim < dims; ++dim) {
     if (dimension_kinds[dim] != CON_VIRTUAL) {
       --source_index;
@@ -602,19 +864,12 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
         gcd_assign(reduced_source_dim, g.expr.get(dim), source_dim);
         exact_div_assign(reduced_source_dim, source_dim, reduced_source_dim);
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
-        if (reduced_source_dim != 1) {
-          Native product;
-          if (Checked::Integer_Overflow::mul(g.expr.get(dim).raw_value(),
-                                              reduced_source_dim.raw_value(),
-                                              product)
-              && cancel_source_factor()) {
-            return;
-          }
-        }
-#endif
+        divide_conversion_column(reduced_source_dim, g, dest.sys.rows,
+                                   dest_num_rows, source_dim, dim);
+#else
         multiply_grid(reduced_source_dim, g, dest.sys.rows, dest_num_rows);
-
         g.expr.exact_div_assign(source_dim, dim, dim + 1);
+#endif
         // Don't assert g.OK() here, because it may fail.
         // All the rows in `dest' are checked at the end of this function.
       }
@@ -649,8 +904,15 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
           PPL_ASSERT(i < dest_num_rows);
           Grid_Generator& row = dest.sys.rows[i];
           tmp = row.expr.get(dim_fol);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+          Implementation::Exact_Arithmetic value;
+          value.add_product(source_dim, row.expr.get(dim));
+          value.subtract_from(tmp, Coefficient_one());
+          assign_conversion_value(tmp, value);
+#else
           sub_mul_assign(tmp, source_dim,
                          row.expr.get(dim));
+#endif
           row.expr.set(dim_fol, tmp);
           // Don't assert row.OK() here, because it may fail.
           // All the rows in `dest' are checked at the end of this function.
@@ -658,6 +920,15 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
       }
     }
   }
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  }
+  catch (const Conversion_Needs_Exact&) {
+    if (cancel_source_factor()) return;
+    initialize_destination();
+    invert_conversion_rows(source.rows, dest.sys.rows, dimension_kinds);
+  }
+#endif
 
   PPL_ASSERT(upper_triangular(dest, dimension_kinds));
 

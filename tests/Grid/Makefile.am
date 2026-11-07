@@ -51,6 +51,7 @@ $(top_builddir)/src/libppl.la \
 @extra_libraries@
 
 TESTS = \
+gridboundedconversion1 \
 addcongruence1 \
 addcongruences1 \
 addconstraint1 \
@@ -292,6 +293,8 @@ widening3_SOURCES = widening3.cc
 writecongruencesystem_SOURCES = writecongruencesystem.cc
 
 wrap1_SOURCES = wrap1.cc
+
+gridboundedconversion1_SOURCES = gridboundedconversion1.cc
 
 check_PROGRAMS = $(TESTS)
 

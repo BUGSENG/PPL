@@ -31,6 +31,16 @@ denominators may raise the profile's arithmetic exception. Pivot selection
 shall compare complete products exactly without admitting comparison-only
 products as stored coefficients.
 
+Ordinary bounded-coefficient simplex pivots shall preserve the shared rational
+tableau across both its variable and parameter numerator matrices. When direct
+arithmetic has not been proved representable, the complete pivot shall be
+evaluated exactly and the common positive factor of both numerator matrices
+and their one denominator shall be cancelled before coefficient admission.
+Rows shall not be scaled independently. Parameter-row and cut-selection
+scores, including products of residue sums, shall be compared as exact working
+integers without requiring those comparison-only values to fit a coefficient.
+Pivot and cut ties shall retain their existing traversal order.
+
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
 <<<
@@ -56,6 +66,15 @@ row capacities. Exercise owned compatibility scratch across feasible and
 infeasible queries, changing row/column counts, nested active calls and retries
 after cancellation, allocation failure and checked-coefficient overflow. Confirm
 that original contexts and candidate rows retain their complete stored form.
+Check determinant-minus-one equality and inequality families with literal
+solutions (1,1) and (0,2), including coefficients whose products exceed a machine
+word, both representations, both input orders and every cutting/pivot mode.
+Exercise consecutive nonunit pivots, common-factor cancellation, intervening
+cuts and subsequent unit pivots. Check independently constrained coordinate
+ceilings for 16 and 32 unknowns, with compatible upper bounds, across both
+representations, input orders and every cut and pivot strategy.
+Check independent GMP arithmetic for working-score multiplication, self aliasing
+and wide values; use a coupled ceiling example to force an oversized score.
 Check a pivot whose unreduced products exceed the stored range while its whole
 primitive row fits, using a literal feasible witness and an independently
 contradictory context. Check exact ordering and ties against literal optima.
@@ -74,6 +93,7 @@ SOURCE: >>>
 ``tests/PIP_Problem/compatibilityzero1.cc``;
 ``src/PIP_Compatibility.hh``;
 ``tests/PIP_Problem/compatibilityworkspace1.cc``.
+``tests/PIP_Problem/pipboundedpivot1.cc``;
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -202,6 +222,7 @@ SOURCE: >>>
 ``tests/PIP_Problem/compatibilityzero1.cc``;
 ``src/PIP_Compatibility.hh``;
 ``tests/PIP_Problem/compatibilityworkspace1.cc``.
+``tests/PIP_Problem/pipboundedpivot1.cc``;
 <<<
 RELATIONS:
 - TYPE: Parent

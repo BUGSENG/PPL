@@ -809,6 +809,26 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dimension_kinds) {
   PPL_ASSERT(cgs.space_dimension() != 0);
   // Changes here may also be required in the generator version above.
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  // Cancel each congruence's own representational factors before aligning
+  // moduli. Retain a nonzero homogeneous-coordinate integrality row.
+  for (Congruence& row : cgs.rows) {
+    if (!row.is_proper_congruence()) continue;
+    const dimension_type end = row.space_dimension() + 1;
+    const dimension_type first = row.expr.first_nonzero(1, end);
+    if (first == end && row.inhomogeneous_term() % row.modulus() == 0) {
+      row.expr.set_inhomogeneous_term(Coefficient_one());
+      row.set_modulus(Coefficient_one());
+    }
+    else if (first == end || row.expr.get(first) != 1
+             || row.inhomogeneous_term() < 0
+             || row.inhomogeneous_term() >= row.modulus()) {
+      row.strong_normalize();
+    }
+    // A positive leading unit and an admitted constant residue already
+    // prove positive sign, primitive scale and canonical residue.
+  }
+#endif
   // Normalize together to avoid rescaling earlier rows after each insertion.
   cgs.normalize_moduli();
 
