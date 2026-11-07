@@ -261,7 +261,14 @@ INCLUDE_FILE_PATTERNS  =
 PREDEFINED             = <PPL_SED_CONFIGURED_MANUAL> \
                          PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS \
                          PPL_PROTO(protos):=protos
-EXPAND_AS_DEFINED      = DECLARE_CONVERSIONS \
+EXPAND_AS_DEFINED      = PPL_TYPE_DECLARATION \
+                         PPL_DECLARE_PRINT_FUNCTIONS \
+                         PPL_DECLARE_ASCII_DUMP_LOAD_FUNCTIONS \
+                         PPL_DECLARE_IO_FUNCTIONS \
+                         PPL_DECLARE_AND_DOCUMENT_PRINT_FUNCTIONS \
+                         PPL_DECLARE_AND_DOCUMENT_ASCII_DUMP_LOAD_FUNCTIONS \
+                         PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS \
+                         DECLARE_CONVERSIONS \
                          CATCH_ALL \
                          CATCH_ALL_NULL \
                          CATCH_ALL_IMPL \

@@ -1393,17 +1393,16 @@ if BUILD_C_INTERFACE
 SED_CONFIGURED_C_OPTION = \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>/PPL_DOXYGEN_CONFIGURED_MANUAL/' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/Configured C/' \
+  -e 's/^EXTRACT_ALL[[:space:]]*=.*/EXTRACT_ALL = YES/' \
   -e 's/<PPL_SED_INTERFACE_NAME>/configured-c-interface/' \
   -e 's/<PPL_SED_USEPACKAGE_OCAMLDOC>//'
 
 SED_CONFIGURED_C_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
-doxygen-build/doc/C_interface.dox.h \
 doxygen-build/interfaces/C/ppl_c.h
 
 SED_CONFIGURED_C_INPUT_DEVREF = \
 $(DOX_LICENSE_INPUT) \
-doxygen-build/doc/C_interface.dox.h \
 doxygen-build/interfaces/C/ppl_c.h \
 doxygen-source/interfaces/C/ppl_c_implementation_common.cc \
 doxygen-source/interfaces/C/ppl_c_implementation_common_defs.hh \
