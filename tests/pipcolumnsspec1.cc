@@ -32,6 +32,12 @@ coherent_columns() {
   using Row = PIP_Tree_Node::Row;
   unsigned state = 918273;
   std::size_t cases = 0;
+  unsigned width = 64;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  width = PPL_COEFFICIENT_BITS;
+#endif
+  Coefficient large(1);
+  for (unsigned i = 0; i < width - 3; ++i) large *= 2;
   for (dimension_type count = 1; count <= 3; ++count) {
     for (unsigned trial = 0; trial < 48; ++trial) {
       Matrix<Row> table(count, 3);
@@ -73,37 +79,43 @@ coherent_columns() {
             }
             for (int ca = -2; ca <= 2; ++ca) {
               for (int cb = -2; cb <= 2; ++cb) {
-                bool expected = false;
-                for (std::size_t i = 0; i < mapping.size(); ++i) {
-                  mpq_class left, right, denom;
-                  assign_r(left, entry(i, 1), ROUND_NOT_NEEDED);
-                  left *= -ca;
-                  assign_r(denom, table[a].get(1), ROUND_NOT_NEEDED);
-                  left /= denom;
-                  assign_r(right, entry(i, 2), ROUND_NOT_NEEDED);
-                  right *= -cb;
-                  assign_r(denom, table[b].get(2), ROUND_NOT_NEEDED);
-                  right /= denom;
-                  if (left != right) {
-                    expected = left < right;
-                    break;
+                for (const Coefficient& scale : {Coefficient(1), large}) {
+                  const Coefficient x(Coefficient(ca)*scale);
+                  const Coefficient y(Coefficient(cb)*scale);
+                  mpq_class cost_x, cost_y;
+                  assign_r(cost_x, x, ROUND_NOT_NEEDED);
+                  assign_r(cost_y, y, ROUND_NOT_NEEDED);
+                  bool expected = false;
+                  for (std::size_t i = 0; i < mapping.size(); ++i) {
+                    mpq_class left, right, denom;
+                    assign_r(left, entry(i, 1), ROUND_NOT_NEEDED);
+                    left *= -cost_x;
+                    assign_r(denom, table[a].get(1), ROUND_NOT_NEEDED);
+                    left /= denom;
+                    assign_r(right, entry(i, 2), ROUND_NOT_NEEDED);
+                    right *= -cost_y;
+                    assign_r(denom, table[b].get(2), ROUND_NOT_NEEDED);
+                    right /= denom;
+                    if (left != right) {
+                      expected = left < right;
+                      break;
+                    }
                   }
+                  if (column_lower(table, mapping, basis, table[a], 1, table[b],
+                                   2, x, y) != expected) {
+                    std::cout << "failed valid comparison trial " << trial
+                              << " rows " << count << " costs " << ca << ' '
+                              << cb << '\n';
+                    return false;
+                  }
+                  // Identical positive columns reduce to the reverse cost
+                  // order.
+                  if (column_lower(table, mapping, basis, table[a], 1, table[a],
+                                   1, x, y) != (ca > cb)) {
+                    return false;
+                  }
+                  ++cases;
                 }
-                Coefficient x(ca), y(cb);
-                if (column_lower(table, mapping, basis, table[a], 1, table[b],
-                                 2, x, y) != expected) {
-                  std::cout << "failed valid comparison trial " << trial
-                            << " rows " << count << " costs " << ca << ' '
-                            << cb << '\n';
-                  return false;
-                }
-                // Identical positive columns reduce to the reverse cost
-                // order.
-                if (column_lower(table, mapping, basis, table[a], 1, table[a],
-                                 1, x, y) != (ca > cb)) {
-                  return false;
-                }
-                ++cases;
               }
             }
           }

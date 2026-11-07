@@ -169,7 +169,7 @@ multilimb_cached_ratios_keep_translated_lower_envelope() {
 
 BEGIN_MAIN
 DO_TEST(bounded_lower_envelope_has_literal_minima);
-DO_TEST_F8(parallel_bounds_and_tied_parameter_faces_keep_literal_choices);
+DO_TEST(parallel_bounds_and_tied_parameter_faces_keep_literal_choices);
 #ifdef PPL_GMP_INTEGERS
 DO_TEST(multilimb_cached_ratios_keep_translated_lower_envelope);
 #endif

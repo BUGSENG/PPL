@@ -24,11 +24,17 @@ site: http://bugseng.com/products/ppl/ . */
 #include "PIP_Problem_defs.hh"
 #include "PIP_Divisibility.hh"
 #include "PIP_Compatibility.hh"
+#include "Exact_Arithmetic.hh"
 #include <algorithm>
 #include <climits>
 #include <memory>
 #include <optional>
 #include <map>
+#include <numeric>
+#include <bit>
+#include <array>
+#include <span>
+#include <cstdint>
 #include <stdexcept>
 
 namespace Parma_Polyhedra_Library {
@@ -36,6 +42,44 @@ namespace Parma_Polyhedra_Library {
 namespace {
 
 using PIP_Implementation::coefficient_is_divisible;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+int
+compare_products(Coefficient_traits::const_reference a,
+                  Coefficient_traits::const_reference b,
+                  Coefficient_traits::const_reference c,
+                  Coefficient_traits::const_reference d) {
+  if constexpr (PPL_COEFFICIENT_BITS <= 32) {
+    const int64_t left = int64_t(a.raw_value()) * b.raw_value();
+    const int64_t right = int64_t(c.raw_value()) * d.raw_value();
+    return (left > right) - (left < right);
+  }
+  Implementation::Exact_Arithmetic left, right;
+  left.add_product(a, b);
+  right.add_product(c, d);
+  return left.compare(right);
+}
+
+int
+compare_products(Coefficient_traits::const_reference a,
+                  Coefficient_traits::const_reference b,
+                  Coefficient_traits::const_reference c,
+                  Coefficient_traits::const_reference d,
+                  Coefficient_traits::const_reference e,
+                  Coefficient_traits::const_reference f) {
+  if constexpr (PPL_COEFFICIENT_BITS <= 16) {
+    const int64_t left = int64_t(a.raw_value()) * b.raw_value() * c.raw_value();
+    const int64_t right = int64_t(d.raw_value()) * e.raw_value() * f.raw_value();
+    return (left > right) - (left < right);
+  }
+  Implementation::Exact_Arithmetic left, right;
+  left.add_product(a, b);
+  left.multiply(c);
+  right.add_product(d, e);
+  right.multiply(f);
+  return left.compare(right);
+}
+#endif
+
 
 /*! \brief Temporarily owns a subtree while solving may consume or transfer it.
 
@@ -367,6 +411,10 @@ column_lower(const Matrix<PIP_Tree_Node::Row>& tableau,
   PPL_ASSERT(sij_a > 0);
   PPL_ASSERT(sij_b > 0);
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  const int lhs_coeff_sign = sgn(cst_a) * sgn(sij_b);
+  const int rhs_coeff_sign = sgn(cst_b) * sgn(sij_a);
+#else
   PPL_DIRTY_TEMP_COEFFICIENT(lhs_coeff);
   PPL_DIRTY_TEMP_COEFFICIENT(rhs_coeff);
   lhs_coeff = cst_a * sij_b;
@@ -374,15 +422,22 @@ column_lower(const Matrix<PIP_Tree_Node::Row>& tableau,
 
   const int lhs_coeff_sign = sgn(lhs_coeff);
   const int rhs_coeff_sign = sgn(rhs_coeff);
+#endif
 
   if (ja == jb) {
     // Same column: just compare the ratios.
     // This works since all columns are lexico-positive.
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+    return compare_products(cst_a, sij_b, cst_b, sij_a) > 0;
+#else
     return lhs_coeff > rhs_coeff;
+#endif
   }
 
+#if !defined(PPL_CHECKED_INTEGERS) && !defined(PPL_NATIVE_INTEGERS)
   PPL_DIRTY_TEMP_COEFFICIENT(lhs);
   PPL_DIRTY_TEMP_COEFFICIENT(rhs);
+#endif
   const dimension_type num_vars = mapping.size();
   dimension_type k = 0;
   // While loop guard is: (k < num_rows && lhs == rhs).
@@ -403,20 +458,20 @@ column_lower(const Matrix<PIP_Tree_Node::Row>& tableau,
       // Reconstitute the identity submatrix part of tableau.
       if (mk == ja) {
         // Optimizing for: lhs == lhs_coeff && rhs == 0;
-        if (lhs_coeff == 0) {
+        if (lhs_coeff_sign == 0) {
           continue;
         }
         else {
-          return lhs_coeff > 0;
+          return lhs_coeff_sign > 0;
         }
       }
       if (mk == jb) {
         // Optimizing for: lhs == 0 && rhs == rhs_coeff;
-        if (rhs_coeff == 0) {
+        if (rhs_coeff_sign == 0) {
           continue;
         }
         else {
-          return 0 > rhs_coeff;
+          return 0 > rhs_coeff_sign;
         }
       }
       // Optimizing for: lhs == 0 && rhs == 0;
@@ -453,6 +508,13 @@ column_lower(const Matrix<PIP_Tree_Node::Row>& tableau,
         }
         else {
           WEIGHT_ADD(2);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+          const int comparison = compare_products(cst_a, sij_b, t_mk_ja,
+                                                   cst_b, sij_a, t_mk_jb);
+          if (comparison != 0) {
+            return comparison > 0;
+          }
+#else
           lhs = lhs_coeff * t_mk_ja;
           rhs = rhs_coeff * t_mk_jb;
           if (lhs == rhs) {
@@ -461,6 +523,7 @@ column_lower(const Matrix<PIP_Tree_Node::Row>& tableau,
           else {
             return lhs > rhs;
           }
+#endif
         }
       }
     }
@@ -559,8 +622,10 @@ find_lexico_minimal_column_in_set(std::vector<dimension_type>& candidates,
         PPL_ASSERT(sij_a > 0);
         PPL_ASSERT(sij_b > 0);
 
+#if !defined(PPL_CHECKED_INTEGERS) && !defined(PPL_NATIVE_INTEGERS)
         PPL_DIRTY_TEMP_COEFFICIENT(lhs);
         PPL_DIRTY_TEMP_COEFFICIENT(rhs);
+#endif
         if ((row_itr != row_end) && (row_itr.index() < *i)) {
           row_itr = row.lower_bound(row_itr, *i);
         }
@@ -576,13 +641,18 @@ find_lexico_minimal_column_in_set(std::vector<dimension_type>& candidates,
 
         // lhs is actually the left-hand side with toggled sign.
         // rhs is actually the right-hand side with toggled sign.
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+        const int comparison = compare_products(sij_b, row_ja, sij_a, row_jb);
+#else
         lhs = sij_b * row_ja;
         rhs = sij_a * row_jb;
-        if (lhs == rhs) {
+        const int comparison = lhs == rhs ? 0 : lhs < rhs ? -1 : 1;
+#endif
+        if (comparison == 0) {
           new_candidates.push_back(*i);
         }
         else {
-          if (lhs < rhs) {
+          if (comparison < 0) {
             new_candidates.clear();
             min_column = *i;
             row_jb = row_ja;
@@ -733,7 +803,7 @@ integral_simplification(PIP_Tree_Node::Row& row) {
 
   @satisfies PPL-SPEC-001489
 */
-void
+[[maybe_unused]] void
 row_normalize(PIP_Tree_Node::Row& x, Coefficient& denom) {
   if (denom == 1) {
     return;
@@ -913,6 +983,11 @@ compatibility_check_find_pivot_in_set(
           // Sign comparison is not enough this time.
           // Do the full computation.
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+          const int comparison
+            = compare_products(cost, challenger_value, row_value,
+                                 challenger_cost, value, row_challenger_value);
+#else
           PPL_DIRTY_TEMP_COEFFICIENT(lhs);
           lhs = cost;
           lhs *= challenger_value;
@@ -923,11 +998,13 @@ compatibility_check_find_pivot_in_set(
           lhs *= row_value;
           rhs *= row_challenger_value;
 
-          if (lhs == rhs) {
+          const int comparison = lhs == rhs ? 0 : lhs < rhs ? -1 : 1;
+#endif
+          if (comparison == 0) {
             new_candidates.push_back(*i);
           }
           else {
-            if (lhs > rhs) {
+            if (comparison > 0) {
 #ifndef NDEBUG
               pj = challenger_j;
 #endif
@@ -1016,6 +1093,10 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
           // Do the full computation.
           PPL_ASSERT(s_ij > 0);
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+          const int comparison = compare_products(current_data.cost, s_ij,
+                                                   s_i0, current_data.value);
+#else
           PPL_DIRTY_TEMP_COEFFICIENT(lhs_coeff);
           lhs_coeff = current_data.cost;
           lhs_coeff *= s_ij;
@@ -1023,11 +1104,14 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
           PPL_DIRTY_TEMP_COEFFICIENT(rhs_coeff);
           rhs_coeff = s_i0;
           rhs_coeff *= current_data.value;
+          const int comparison
+            = lhs_coeff == rhs_coeff ? 0 : lhs_coeff < rhs_coeff ? -1 : 1;
+#endif
 
           // Same column: just compare the ratios.
           // This works since all columns are lexico-positive:
           // return cst_a * sij_b > cst_b * sij_a.
-          if (lhs_coeff > rhs_coeff) {
+          if (comparison > 0) {
             // Found better pivot
             current_data.row_index = i;
             current_data.cost = s_i0;
@@ -1991,8 +2075,10 @@ PIP_Solution_Node::Tableau
   Coefficient_traits::const_reference s_1_1 = s_1.get(col_1);
   const Row& t_0 = t[row_0];
   const Row& t_1 = t[row_1];
+#if !defined(PPL_CHECKED_INTEGERS) && !defined(PPL_NATIVE_INTEGERS)
   PPL_DIRTY_TEMP_COEFFICIENT(product_0);
   PPL_DIRTY_TEMP_COEFFICIENT(product_1);
+#endif
   WEIGHT_BEGIN();
   // On exit from the loop, if j_mismatch == num_params then
   // no column mismatch was found.
@@ -2010,9 +2096,16 @@ PIP_Solution_Node::Tableau
     while ((j0 != j0_end) && (j1 != j1_end)) {
       if (j0.index() == j1.index()) {
         WEIGHT_ADD(1361);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+        const bool different
+          = compare_products(*j0, s_1_1, s_i_col_0,
+                               *j1, s_0_0, s_i_col_1) != 0;
+#else
         product_0 = (*j0) * s_1_1 * s_i_col_0;
         product_1 = (*j1) * s_0_0 * s_i_col_1;
-        if (product_0 != product_1) {
+        const bool different = product_0 != product_1;
+#endif
+        if (different) {
           // Mismatch found: exit from both loops.
           j_mismatch = j0.index();
           goto end_loop;
@@ -2567,6 +2660,259 @@ PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
   return PIP_Implementation::compatibility_check(s, workspace);
 }
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+namespace {
+#if PPL_COEFFICIENT_BITS > 32
+// The direct pivot's cumulative row multiplier divides its positive pivot
+// coefficient P. For original row maximum R, pivot-column magnitude V and
+// pivot-row maximum Q, products are bounded by V*P*Q and differences by
+// R*P+V*Q. Prove these and the denominator bounds before modifying any row.
+bool
+compatibility_small_pivot(const Matrix<PIP_Tree_Node::Row>& rows,
+                           const std::vector<Coefficient>& scaling,
+                           const PIP_Tree_Node::Row& pivot,
+                           Coefficient_traits::const_reference denominator,
+                           dimension_type column) {
+  // An operand of ceil(log2(n)) bits is at most 2^bits. Keep one signed
+  // magnitude bit in reserve so the two-term bound is also representable.
+  constexpr unsigned limit = PPL_COEFFICIENT_BITS - 2;
+  const auto magnitude = [](Coefficient_traits::const_reference c) {
+    const int64_t n = c.raw_value();
+    return n < 0 ? uint64_t(0)-uint64_t(n) : uint64_t(n);
+  };
+  const auto bits = [](uint64_t n) -> unsigned {
+    return n == 0 ? 0 : std::bit_width(n-1);
+  };
+  const unsigned p = bits(magnitude(pivot.get(column)));
+  uint64_t q_value = 0;
+  for (auto j = pivot.begin(), end = pivot.end(); j != end; ++j)
+    q_value = std::max(q_value, magnitude(*j));
+  const unsigned q = bits(q_value), d = bits(magnitude(denominator));
+  for (dimension_type i = rows.num_rows(); i-- > 0; ) {
+    const uint64_t value = magnitude(rows[i].get(column));
+    if (value == 0) continue;
+    const unsigned v = bits(value);
+    if (v+p+q > limit || v+p+d > limit
+        || bits(magnitude(scaling[i]))+p > limit) return false;
+    uint64_t r_value = 0;
+    for (auto j = rows[i].begin(), end = rows[i].end(); j != end; ++j)
+      r_value = std::max(r_value, magnitude(*j));
+    if (std::max(bits(r_value)+p, v+q)+1 > limit) return false;
+  }
+  return true;
+}
+#endif
+
+void
+compatibility_pivot_row(PIP_Tree_Node::Row& row, Coefficient& scaling,
+                        const PIP_Tree_Node::Row& pivot,
+                        Coefficient_traits::const_reference pivot_denom,
+                        dimension_type pj,
+                        Coefficient_traits::const_reference pivot_value,
+                        PIP_Implementation::Compatibility_Workspace& workspace) {
+  const Coefficient row_pivot(row.get(pj));
+  // An integer row and integral pivot ratio have no denominator to cancel.
+  // Preserve an in-place sparse update for this common case.
+  if (scaling == 1 && coefficient_is_divisible(row_pivot, pivot_value)) {
+    PPL_DIRTY_TEMP_COEFFICIENT(ratio);
+    exact_div_assign(ratio, row_pivot, pivot_value);
+    Implementation::Exact_Arithmetic value;
+    for (auto j = pivot.begin(), j_end = pivot.end(); j != j_end; ++j) {
+      if (j.index() == pj || *j == 0) {
+        continue;
+      }
+      Coefficient& target = row[j.index()];
+      if constexpr (PPL_COEFFICIENT_BITS <= 32) {
+        // Two bounded factors and one bounded addend fit an int64_t carrier.
+        const int64_t result = int64_t(target.raw_value())
+          - int64_t(ratio.raw_value()) * (*j).raw_value();
+        using Native = std::remove_cvref_t<decltype(Coefficient().raw_value())>;
+        const Checked_Number<Native, Bounded_Integer_Coefficient_Policy>
+          admitted(result);
+        target.raw_value() = admitted.raw_value();
+      }
+      else {
+        value.reset();
+        value.add_product(ratio, *j);
+        value.subtract_from(target, Coefficient_one());
+        value.assign_to(target);
+      }
+      WEIGHT_ADD(134);
+    }
+    if (pivot_value != pivot_denom) {
+      value.reset();
+      value.add_product(ratio, pivot_denom);
+      value.assign_to(row[pj]);
+      WEIGHT_ADD(97);
+    }
+    return;
+  }
+
+#if PPL_COEFFICIENT_BITS <= 32
+  // A positive at-most-32-bit pivot times a bounded coefficient, minus
+  // a second two-coefficient product, fits an int64_t working value.
+  std::array<int64_t, 8> short_integers;
+  std::array<dimension_type, 8> short_columns;
+  std::span<int64_t> integers(short_integers);
+  std::span<dimension_type> indices(short_columns);
+  if (row.size() > short_integers.size()) {
+    workspace.pivot_integers.resize(row.size());
+    workspace.pivot_columns.resize(row.size());
+    integers = workspace.pivot_integers;
+    indices = workspace.pivot_columns;
+  }
+  dimension_type count = 0;
+  auto left = row.begin(), left_end = row.end();
+  auto right = pivot.begin(), right_end = pivot.end();
+  const int64_t p = pivot_value.raw_value(), v = row_pivot.raw_value();
+  int64_t denominator = int64_t(scaling.raw_value()) * p;
+  uint64_t common = static_cast<uint64_t>(denominator);
+  while (left != left_end || right != right_end) {
+    const dimension_type index = right == right_end ? left.index()
+      : left == left_end ? right.index() : std::min(left.index(), right.index());
+    const int64_t a = left != left_end && left.index() == index
+      ? (*left).raw_value() : 0;
+    const int64_t b = right != right_end && right.index() == index
+      ? (*right).raw_value() : 0;
+    const int64_t value = index == pj ? v * pivot_denom.raw_value() : a*p-v*b;
+    integers[count] = value;
+    indices[count++] = index;
+    if (common != 1) {
+      const uint64_t magnitude = value < 0 ? uint64_t(0)-uint64_t(value)
+                                           : uint64_t(value);
+      common = std::gcd(common, magnitude);
+    }
+    if (left != left_end && left.index() == index) ++left;
+    if (right != right_end && right.index() == index) ++right;
+    WEIGHT_ADD(134);
+  }
+  const int64_t divisor = static_cast<int64_t>(common);
+  if (divisor != 1) {
+    denominator /= divisor;
+    for (dimension_type k = 0; k < count; ++k) integers[k] /= divisor;
+  }
+  using Native = std::remove_cvref_t<decltype(Coefficient().raw_value())>;
+  using Admitted = Checked_Number<Native, Bounded_Integer_Coefficient_Policy>;
+  const Admitted new_scaling(denominator);
+  auto position = row.begin();
+  auto end = row.end();
+  for (dimension_type k = 0; k < count; ++k) {
+    PPL_ASSERT(position == end || position.index() >= indices[k]);
+    if (position != end && position.index() == indices[k]) {
+      const Admitted admitted(integers[k]);
+      (*position).raw_value() = admitted.raw_value();
+      ++position;
+    }
+    else if (integers[k] != 0) {
+      const Admitted admitted(integers[k]);
+      Coefficient value;
+      value.raw_value() = admitted.raw_value();
+      position = row.insert(position, indices[k], value);
+      ++position;
+      // A tree insertion may relocate every iterator, including its end.
+      end = row.end();
+    }
+  }
+  scaling.raw_value() = new_scaling.raw_value();
+#else
+  auto& values = workspace.pivot_values;
+  auto& indices = workspace.pivot_columns;
+  values.clear();
+  indices.clear();
+  auto left = row.begin(), left_end = row.end();
+  auto right = pivot.begin(), right_end = pivot.end();
+  while (left != left_end || right != right_end) {
+    const dimension_type index = right == right_end
+      ? left.index() : left == left_end
+        ? right.index() : std::min(left.index(), right.index());
+    const Coefficient a(left != left_end && left.index() == index
+                          ? *left : Coefficient_zero());
+    const Coefficient b(right != right_end && right.index() == index
+                          ? *right : Coefficient_zero());
+    values.emplace_back();
+    auto& value = values.back();
+    if (index == pj) {
+      value.add_product(row_pivot, pivot_denom);
+    }
+    else {
+      value.add_product(row_pivot, b);
+      value.subtract_from(a, pivot_value);
+    }
+    indices.push_back(index);
+    if (left != left_end && left.index() == index) {
+      ++left;
+    }
+    if (right != right_end && right.index() == index) {
+      ++right;
+    }
+    WEIGHT_ADD(134);
+  }
+  Implementation::Exact_Arithmetic denominator;
+  denominator.add_product(scaling, pivot_value);
+  const bool small = denominator.is_small()
+    && std::all_of(values.begin(), values.end(),
+                    [](const auto& value) { return value.is_small(); });
+  if (small) {
+    uint64_t common = static_cast<uint64_t>(denominator.small_value());
+    for (const auto& value : values) {
+      const int64_t v = value.small_value();
+      const uint64_t magnitude = v < 0 ? uint64_t(0)-uint64_t(v) : uint64_t(v);
+      common = std::gcd(common, magnitude);
+      if (common == 1) {
+        break;
+      }
+    }
+    // common divides the positive, representable int64_t denominator.
+    const int64_t divisor = static_cast<int64_t>(common);
+    if (divisor != 1) {
+      denominator.divide_exact_integer(divisor);
+      for (auto& value : values) {
+        value.divide_exact_integer(divisor);
+      }
+    }
+  }
+  else {
+    PPL_DIRTY_TEMP(mpz_class, common);
+    PPL_DIRTY_TEMP(mpz_class, value);
+    denominator.export_to(common);
+    for (const auto& entry : values) {
+      entry.export_to(value);
+      mpz_gcd(common.get_mpz_t(), common.get_mpz_t(), value.get_mpz_t());
+      if (common == 1) {
+        break;
+      }
+    }
+    if (common != 1) {
+      denominator.divide_exact_unbounded(common);
+      for (auto& entry : values) {
+        entry.divide_exact_unbounded(common);
+      }
+    }
+  }
+  Coefficient new_scaling;
+  denominator.assign_to(new_scaling);
+  auto position = row.begin();
+  auto end = row.end();
+  for (dimension_type k = 0; k < values.size(); ++k) {
+    PPL_ASSERT(position == end || position.index() >= indices[k]);
+    if (position != end && position.index() == indices[k]) {
+      values[k].assign_to(*position);
+      ++position;
+    }
+    else if (values[k].sign() != 0) {
+      Coefficient value;
+      values[k].assign_to(value);
+      position = row.insert(position, indices[k], value);
+      ++position;
+      end = row.end();
+    }
+  }
+  scaling = new_scaling;
+#endif
+}
+} // namespace
+#endif
+
 bool
 PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
                                         Compatibility_Workspace& workspace) {
@@ -2608,9 +2954,11 @@ PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
   // Scaling factor (i.e., denominator) for pivot coefficients.
   PPL_DIRTY_TEMP_COEFFICIENT(pivot_denom);
   // Allocate once and for all: short life temporaries.
+#if (!defined(PPL_CHECKED_INTEGERS) && !defined(PPL_NATIVE_INTEGERS)) || PPL_COEFFICIENT_BITS > 32
   PPL_DIRTY_TEMP_COEFFICIENT(product);
   PPL_DIRTY_TEMP_COEFFICIENT(gcd);
   PPL_DIRTY_TEMP_COEFFICIENT(scale_factor);
+#endif
 
   // Perform simplex pivots on the context
   // until we find an empty solution or an optimum.
@@ -2684,10 +3032,14 @@ PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
 
     // Here we have a positive s[pi][pj] pivot.
 
-    // Normalize the tableau before pivoting.
+    // Narrow working pivots already store primitive rational rows. Initial
+    // denominators are one, and taking cut residues preserves the gcd with
+    // the denominator, so that path needs no second normalization pass.
+#if (!defined(PPL_CHECKED_INTEGERS) && !defined(PPL_NATIVE_INTEGERS)) || PPL_COEFFICIENT_BITS > 32
     for (dimension_type i = num_rows; i-- > 0; ) {
       row_normalize(s[i], scaling[i]);
     }
+#endif
 
     // Update basis.
     {
@@ -2715,82 +3067,108 @@ PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
     pivot_denom = scaling[pi];
     scaling[pi] = 1;
 
-    // Perform a pivot operation on the matrix.
-    Coefficient_traits::const_reference pivot_pj = pivot.get(pj);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+    // Compute an entire rational row before normalization and admission:
+    // N_j = r_j*p_pj-r_pj*p_j, N_pj = r_pj*pivot_denom,
+    // D = old_denom*p_pj. Divide every numerator and D by their common gcd.
+    // The committed row is primitive; no temporary row scale is stored.
+#if PPL_COEFFICIENT_BITS > 32
+    if (!compatibility_small_pivot(s, scaling, pivot, pivot_denom, pj))
+#endif
     {
-      {
-        Row::const_iterator j = pivot.begin();
-        for (Row::const_iterator j_end = pivot.end(); j != j_end; ++j) {
-          if (j.index() == pj) {
-            continue;
-          }
-          Coefficient_traits::const_reference pivot_j = *j;
-          // Do nothing if the j-th pivot element is zero.
-          if (pivot_j == 0) {
-            continue;
-          }
-
-          WEIGHT_BEGIN();
-          for (dimension_type i = num_rows; i-- > 0; ) {
-            Row& s_i = s[i];
-            Coefficient_traits::const_reference s_i_pj = s_i.get(pj);
-            if (s_i_pj == 0) {
-              continue;
-            }
-            product = s_i_pj * pivot_j;
-            if (!coefficient_is_divisible(product, pivot_pj)) {
-              WEIGHT_ADD(103);
-              // Must scale row s_i to stay in integer case.
-              gcd_assign(gcd, product, pivot_pj);
-              exact_div_assign(scale_factor, pivot_pj, gcd);
-              {
-                Row::iterator k = s_i.begin();
-                for (Row::iterator k_end = s_i.end(); k != k_end; ++k) {
-                  WEIGHT_ADD(30);
-                  *k *= scale_factor;
-                }
-              }
-              product *= scale_factor;
-              scaling[i] *= scale_factor;
-            }
-            PPL_ASSERT(product % pivot_pj == 0);
-            exact_div_assign(product, product, pivot_pj);
-            s_i[j.index()] -= product;
-            WEIGHT_ADD(134);
-          }
-        }
-      }
-    }
-    // Update column only if pivot coordinate != 1.
-    if (pivot_pj != pivot_denom) {
-      WEIGHT_BEGIN();
+      Coefficient_traits::const_reference pivot_value = pivot.get(pj);
       for (dimension_type i = num_rows; i-- > 0; ) {
-        Row& s_i = s[i];
-        if (s_i.get(pj) == 0) {
+        if (s[i].get(pj) == 0) {
           continue;
         }
-        Coefficient& s_i_pj = s_i[pj];
-        product = s_i_pj * pivot_denom;
-        if (!coefficient_is_divisible(product, pivot_pj)) {
-          WEIGHT_ADD(98);
-          // As above, perform row scaling.
-          gcd_assign(gcd, product, pivot_pj);
-          exact_div_assign(scale_factor, pivot_pj, gcd);
-          {
-            Row::iterator k = s_i.begin();
-            for (Row::iterator k_end = s_i.end(); k != k_end; ++k) {
-              WEIGHT_ADD(26);
-              *k *= scale_factor;
-            }
-          }
-          product *= scale_factor;
-          scaling[i] *= scale_factor;
-        }
-        PPL_ASSERT(product % pivot_pj == 0);
-        exact_div_assign(s_i_pj, product, pivot_pj);
-        WEIGHT_ADD(97);
+        compatibility_pivot_row(s[i], scaling[i], pivot, pivot_denom,
+                                 pj, pivot_value, workspace);
       }
     }
+#if PPL_COEFFICIENT_BITS > 32
+    else
+#endif
+#endif
+#if (!defined(PPL_CHECKED_INTEGERS) && !defined(PPL_NATIVE_INTEGERS)) || PPL_COEFFICIENT_BITS > 32
+    {
+      // Perform a pivot operation on the matrix.
+      Coefficient_traits::const_reference pivot_pj = pivot.get(pj);
+      {
+        {
+          Row::const_iterator j = pivot.begin();
+          for (Row::const_iterator j_end = pivot.end(); j != j_end; ++j) {
+            if (j.index() == pj) {
+              continue;
+            }
+            Coefficient_traits::const_reference pivot_j = *j;
+            // Do nothing if the j-th pivot element is zero.
+            if (pivot_j == 0) {
+              continue;
+            }
+
+            WEIGHT_BEGIN();
+            for (dimension_type i = num_rows; i-- > 0; ) {
+              Row& s_i = s[i];
+              Coefficient_traits::const_reference s_i_pj = s_i.get(pj);
+              if (s_i_pj == 0) {
+                continue;
+              }
+              product = s_i_pj * pivot_j;
+              if (!coefficient_is_divisible(product, pivot_pj)) {
+                WEIGHT_ADD(103);
+                // Must scale row s_i to stay in integer case.
+                gcd_assign(gcd, product, pivot_pj);
+                exact_div_assign(scale_factor, pivot_pj, gcd);
+                {
+                  Row::iterator k = s_i.begin();
+                  for (Row::iterator k_end = s_i.end(); k != k_end; ++k) {
+                    WEIGHT_ADD(30);
+                    *k *= scale_factor;
+                  }
+                }
+                product *= scale_factor;
+                scaling[i] *= scale_factor;
+              }
+              PPL_ASSERT(product % pivot_pj == 0);
+              exact_div_assign(product, product, pivot_pj);
+              s_i[j.index()] -= product;
+              WEIGHT_ADD(134);
+            }
+          }
+        }
+      }
+      // Update column only if pivot coordinate != 1.
+      if (pivot_pj != pivot_denom) {
+        WEIGHT_BEGIN();
+        for (dimension_type i = num_rows; i-- > 0; ) {
+          Row& s_i = s[i];
+          if (s_i.get(pj) == 0) {
+            continue;
+          }
+          Coefficient& s_i_pj = s_i[pj];
+          product = s_i_pj * pivot_denom;
+          if (!coefficient_is_divisible(product, pivot_pj)) {
+            WEIGHT_ADD(98);
+            // As above, perform row scaling.
+            gcd_assign(gcd, product, pivot_pj);
+            exact_div_assign(scale_factor, pivot_pj, gcd);
+            {
+              Row::iterator k = s_i.begin();
+              for (Row::iterator k_end = s_i.end(); k != k_end; ++k) {
+                WEIGHT_ADD(26);
+                *k *= scale_factor;
+              }
+            }
+            product *= scale_factor;
+            scaling[i] *= scale_factor;
+          }
+          PPL_ASSERT(product % pivot_pj == 0);
+          exact_div_assign(s_i_pj, product, pivot_pj);
+          WEIGHT_ADD(97);
+        }
+      }
+    }
+#endif
     // The old pivot row remains owned by workspace until the next pivot.
     // The working matrix has retained its logical size throughout.
   }

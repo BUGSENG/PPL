@@ -26,6 +26,11 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Linear_Expression_Impl_defs.hh"
 #include "Dense_Row_defs.hh"
 #include "Sparse_Row_defs.hh"
+#include "Exact_Arithmetic.hh"
+#include <algorithm>
+#include <vector>
+#include <numeric>
+#include <limits>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -124,3 +129,137 @@ bool
 PPL::Linear_Expression::OK() const {
   return impl->OK();
 }
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+void
+PPL::Linear_Expression::linear_combine_geometric(
+    const Linear_Expression& other,
+    const Implementation::Exact_Arithmetic& left_factor,
+    const Implementation::Exact_Arithmetic& right_factor) {
+  PPL_ASSERT(space_dimension() == other.space_dimension());
+  // A conservative bound preserves the direct row operation for small data.
+  // Normalize the pair of weights first, then prove that each individual
+  // product and sum fits; no partially updated row is used on fallback.
+  if (left_factor.is_small() && right_factor.is_small()) {
+    const int64_t left = left_factor.small_value();
+    const int64_t right = right_factor.small_value();
+    const auto magnitude = [](int64_t n) {
+      return n < 0 ? uint64_t(0) - uint64_t(n) : uint64_t(n);
+    };
+    const uint64_t common = std::gcd(magnitude(left), magnitude(right));
+    using Native = std::remove_cvref_t<decltype(Coefficient().raw_value())>;
+    const uint64_t maximum = std::numeric_limits<Native>::max();
+    if (common != 0 && common <= uint64_t(std::numeric_limits<int64_t>::max())) {
+      const int64_t a = left / static_cast<int64_t>(common);
+      const int64_t b = right / static_cast<int64_t>(common);
+      const uint64_t a_magnitude = magnitude(a), b_magnitude = magnitude(b);
+      if (a_magnitude <= maximum && b_magnitude <= maximum
+          && a_magnitude + b_magnitude <= maximum) {
+        const uint64_t limit = maximum / (a_magnitude + b_magnitude);
+        const auto bounded = [&](const auto& row) {
+          for (auto i = row.begin(), end = row.end(); i != end; ++i)
+            if (magnitude((*i).raw_value()) > limit) return false;
+          return true;
+        };
+        const auto admitted = [&](const Linear_Expression& e) {
+          if (e.representation() == DENSE)
+            return bounded(static_cast<const Linear_Expression_Impl<Dense_Row>&>
+                             (*e.impl).row_data());
+          return bounded(static_cast<const Linear_Expression_Impl<Sparse_Row>&>
+                           (*e.impl).row_data());
+        };
+        if (admitted(*this) && admitted(other)) {
+          impl->linear_combine(*other.impl, Coefficient(a), Coefficient(b));
+          return;
+        }
+      }
+    }
+  }
+  PPL_DIRTY_TEMP(std::vector<Implementation::Exact_Arithmetic>, values);
+  PPL_DIRTY_TEMP(std::vector<dimension_type>, indices);
+  values.clear();
+  indices.clear();
+  const auto collect = [&]<typename Left, typename Right>
+    (const Linear_Expression_Impl<Left>& x,
+     const Linear_Expression_Impl<Right>& y) {
+    const auto& a = x.row_data();
+    const auto& b = y.row_data();
+    auto i = a.begin(), i_end = a.end();
+    auto j = b.begin(), j_end = b.end();
+    while (i != i_end || j != j_end) {
+      const dimension_type index = j == j_end ? i.index()
+        : i == i_end ? j.index() : std::min(i.index(), j.index());
+      const Coefficient first(i != i_end && i.index() == index
+                                ? *i : Coefficient_zero());
+      const Coefficient second(j != j_end && j.index() == index
+                                 ? *j : Coefficient_zero());
+      values.push_back(left_factor);
+      values.back().multiply(first);
+      Implementation::Exact_Arithmetic value(right_factor);
+      value.multiply(second);
+      value.negate();
+      values.back().subtract(value);
+      indices.push_back(index);
+      if (i != i_end && i.index() == index) ++i;
+      if (j != j_end && j.index() == index) ++j;
+    }
+  };
+  if (representation() == DENSE) {
+    const auto& x = static_cast<const Linear_Expression_Impl<Dense_Row>&>(*impl);
+    if (other.representation() == DENSE)
+      collect(x, static_cast<const Linear_Expression_Impl<Dense_Row>&>(*other.impl));
+    else
+      collect(x, static_cast<const Linear_Expression_Impl<Sparse_Row>&>(*other.impl));
+  }
+  else {
+    const auto& x = static_cast<const Linear_Expression_Impl<Sparse_Row>&>(*impl);
+    if (other.representation() == DENSE)
+      collect(x, static_cast<const Linear_Expression_Impl<Dense_Row>&>(*other.impl));
+    else
+      collect(x, static_cast<const Linear_Expression_Impl<Sparse_Row>&>(*other.impl));
+  }
+  const bool small = std::all_of(values.begin(), values.end(),
+                                  [](const auto& v) { return v.is_small(); });
+  uint64_t common = 0;
+  if (small) {
+    for (const auto& value : values) {
+      const int64_t v = value.small_value();
+      const uint64_t magnitude = v < 0 ? uint64_t(0)-uint64_t(v) : uint64_t(v);
+      common = std::gcd(common, magnitude);
+      if (common == 1) break;
+    }
+  }
+  if (small && common <= uint64_t(std::numeric_limits<int64_t>::max())) {
+    if (common > 1) {
+      for (auto& value : values)
+        value.divide_exact_integer(static_cast<int64_t>(common));
+    }
+  }
+  else {
+    PPL_DIRTY_TEMP(mpz_class, divisor);
+    PPL_DIRTY_TEMP(mpz_class, value);
+    divisor = 0;
+    for (const auto& entry : values) {
+      entry.export_to(value);
+      mpz_gcd(divisor.get_mpz_t(), divisor.get_mpz_t(), value.get_mpz_t());
+      if (divisor == 1) break;
+    }
+    if (divisor > 1) {
+      for (auto& entry : values) entry.divide_exact_unbounded(divisor);
+    }
+  }
+  PPL_DIRTY_TEMP(Linear_Expression, result);
+  result.set_representation(representation());
+  result.set_space_dimension(0);
+  result.set_inhomogeneous_term(Coefficient_zero());
+  result.set_space_dimension(space_dimension());
+  for (dimension_type k = 0; k < values.size(); ++k) {
+    if (values[k].sign() != 0) {
+      Coefficient value;
+      values[k].assign_to(value);
+      result.set(indices[k], value);
+    }
+  }
+  swap(*this, result);
+}
+#endif

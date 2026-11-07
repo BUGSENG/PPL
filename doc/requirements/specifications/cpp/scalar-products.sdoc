@@ -30,9 +30,11 @@ stated dimension/topology conditions. Read-only operands may alias where their
 types permit it. Dense and sparse representations shall give the same result.
 Distinct sources, dimensions, representations and topology shall be preserved.
 
-The configured coefficient arithmetic shall represent every evaluated product
-and accumulated intermediate exactly, as required by
-[LINK: PPL-SPEC-000071]. Callers shall provide sufficient resources and
+Products and accumulated sums shall be evaluated exactly. A bounded coefficient
+profile shall admit the final sum when assigning it to a coefficient; individual
+products and partial sums need not fit that profile. Sign-only operations shall
+not require the exact sum to fit a stored coefficient. Unrepresentable final
+assignments shall follow [LINK: PPL-SPEC-000071]. Callers shall provide sufficient resources and
 initialization for the participating descriptor/constant lifetimes, including
 the initialized-thread rules in [LINK: PPL-SPEC-000033]. Shared
 scratch-coefficient pools in a non-thread-safe configuration shall be
@@ -56,9 +58,10 @@ RATIONALE: >>>
 Augmented rows carry numerical representation columns whose products differ from evaluation at normalized geometric coordinates.
 <<<
 VERIFICATION_CRITERIA: >>>
-Use literal coefficient-vector oracles across dense/sparse combinations, positive/zero/negative sums, hidden columns and supported aliases. Establish representability of every bounded intermediate and check unchanged distinct sources.
+Use literal coefficient-vector oracles across dense/sparse combinations, positive/zero/negative sums, hidden columns and supported aliases. Include cancellation of products beyond the stored range and the working machine-word range, signs of unrepresentable sums, rejected final assignments and unchanged distinct sources.
 <<<
 SOURCE: >>>
+``src/Exact_Arithmetic.hh``;
 ``src/Scalar_Products_defs.hh``; ``src/Scalar_Products_inlines.hh``;
 ``src/Scalar_Products.cc``; ``src/Linear_Expression_inlines.hh``;
 ``src/Linear_Expression_Impl_templates.hh``; ``tests/scalarproductsspec1.cc``.

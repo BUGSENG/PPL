@@ -53,6 +53,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include <type_traits>
 
 namespace Parma_Polyhedra_Library {
+namespace Implementation { class Exact_Arithmetic; }
+
 
 // Put them in the namespace here to declare them friend later.
 
@@ -1088,6 +1090,17 @@ private:
   */
   void scalar_product_assign(Coefficient& result, const Linear_Expression& y,
                              dimension_type start, dimension_type end) const;
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  // Projective geometric rows only. Evaluate a complete exact combination
+  // and cancel its positive common factor when admission requires it.
+  // A proved-safe direct operation may leave normalization to the caller.
+  // This must not rescale a numeric expression or an integer-lattice period.
+  // @satisfies PPL-SPEC-001316
+  void linear_combine_geometric(const Linear_Expression& other,
+                                  const Implementation::Exact_Arithmetic& left,
+                                  const Implementation::Exact_Arithmetic& right);
+#endif
 
   //! Removes from the set x all the indexes of nonzero elements of *this.
   void has_a_free_dimension_helper(std::set<dimension_type>& x) const;

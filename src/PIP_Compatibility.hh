@@ -17,6 +17,7 @@ along with the PPL; see COPYING. If not, see <https://www.gnu.org/licenses/>. */
 #include "PIP_Tree_defs.hh"
 #include "Swapping_Vector_defs.hh"
 #include <vector>
+#include "Exact_Arithmetic.hh"
 
 namespace Parma_Polyhedra_Library {
 namespace PIP_Implementation {
@@ -31,6 +32,11 @@ struct Compatibility_Workspace {
   Matrix<Row> tableau;
   Swapping_Vector<Row> recycled_rows;
   Row pivot;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  std::vector<Implementation::Exact_Arithmetic> pivot_values;
+  std::vector<int64_t> pivot_integers;
+  std::vector<dimension_type> pivot_columns;
+#endif
   std::vector<Coefficient> scaling;
   std::vector<bool> basis;
   std::vector<dimension_type> mapping;

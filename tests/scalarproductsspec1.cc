@@ -878,9 +878,57 @@ typed_full_products_with_unequal_rows() {
   return true;
 }
 
+
+/*! @verifies PPL-SPEC-000561
+    @verifies PPL-SPEC-000562 Checks exact cancellation before coefficient
+    admission, exact signs outside the stored range and unchanged sources. */
+bool
+wide_products_cancel_before_assignment_and_sign() {
+  unsigned bits = 64;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  bits = PPL_COEFFICIENT_BITS;
+#endif
+  Coefficient k(1);
+  for (unsigned i = 0; i < bits - 2; ++i) k *= 2;
+  const Variable x(0), y(3);
+  for (Representation left : {DENSE, SPARSE}) {
+    for (Representation right : {DENSE, SPARSE}) {
+      const Linear_Expression a(k*x + k*y + 1, left);
+      for (int constant : {-1, 0, 1}) {
+        const Linear_Expression b(k*x - k*y + constant, right);
+        const Linear_Expression old_a(a), old_b(b);
+        Coefficient value(17);
+        // The two coordinate products cancel exactly, even when each one
+        // exceeds both the configured coefficient and an int64_t carrier.
+        Scalar_Products::assign(value, a, b);
+        if (value != constant || Scalar_Products::sign(a, b) != constant
+            || !a.is_equal_to(old_a) || !b.is_equal_to(old_b) || !a.OK() || !b.OK()
+            || a.representation() != left || b.representation() != right)
+          return false;
+      }
+      const Linear_Expression positive(k*x + k*y, right);
+      const Linear_Expression negative(-k*x - k*y, right);
+      if (Scalar_Products::sign(a, positive) != 1
+          || Scalar_Products::sign(a, negative) != -1)
+        return false;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+      bool overflow = false;
+      try {
+        Coefficient value;
+        Scalar_Products::assign(value, a, positive);
+      }
+      catch (const std::overflow_error&) { overflow = true; }
+      if (!overflow) return false;
+#endif
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(wide_products_cancel_before_assignment_and_sign);
 DO_TEST(reduced_constraint_generator_assignments);
 DO_TEST(reduced_generator_constraint_signs);
 DO_TEST(grid_reduced_visible_coordinates);

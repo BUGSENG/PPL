@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
+#include "Exact_Arithmetic.hh"
 #include "Generator_defs.hh"
 #include "Variable_defs.hh"
 #include "Variables_Set_defs.hh"
@@ -207,7 +208,13 @@ PPL::Generator
 
 void
 PPL::Generator::linear_combine(const Generator& y, const dimension_type i) {
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  Implementation::Exact_Arithmetic left(y.expr.get(i)), right(expr.get(i));
+  right.negate();
+  expr.linear_combine_geometric(y.expr, left, right);
+#else
   expr.linear_combine(y.expr, i);
+#endif
   strong_normalize();
 }
 

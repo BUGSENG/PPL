@@ -26,6 +26,13 @@ Coordinates shall be real even when all stored coefficients are integral.
 
 ``coefficient_type`` shall be the configured ``Coefficient``. Every intermediate
 coefficient operation shall meet that profile's range and resource conditions.
+In bounded profiles, double-description conversion shall evaluate incidence
+products and complete row combinations exactly, cancel each new geometric row's
+common positive factor, and then admit its stored coefficients. Unreduced
+products need not fit the coefficient profile; a primitive row that does not
+fit may raise the profile's arithmetic exception. This projective normalization
+shall preserve the complete augmented row, including NNC epsilon coordinates,
+and shall not rescale integer-lattice periods.
 Initialization shall follow [LINK: PPL-SPEC-000031] and
 [LINK: PPL-SPEC-000033]; dimensions shall follow [LINK: PPL-SPEC-000011].
 Objects, descriptors and streams shall remain live and valid for their uses.
@@ -61,6 +68,7 @@ BagnaraHZ05FAC | whole work (background)
 BagnaraHZ10CGTA | Sections 2.1–2.3, Theorems 2.1 and 2.3, Definition 2.2 (closed and NNC generator semantics).
 <<<
 SOURCE: >>>
+``src/Exact_Arithmetic.hh``;
 ``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/cnncconversion1.cc``; ``tests/Polyhedron/constraints1.cc``; ``tests/Polyhedron/generators1.cc``; ``tests/Polyhedron/nncminimize1.cc``; ``tests/polyhedronvaluesspec1.cc``; ``tests/descriptorequalityspec1.cc``.
 <<<
 RELATIONS:

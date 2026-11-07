@@ -466,9 +466,48 @@ zero_dimensional_descriptor_construction() {
   return true;
 }
 
+
+/*! @verifies PPL-SPEC-001316 Checks projective row normalization before
+    bounded admission, closed/NNC endpoints and unchanged input descriptors. */
+bool primitive_geometric_rows_cancel_large_products() {
+  unsigned bits = 64;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  bits = PPL_COEFFICIENT_BITS;
+#endif
+  Coefficient k(1);
+  for (unsigned i = 0; i < bits - 2; ++i) k *= 2;
+  const Coefficient successor(k + 1);
+  const Variable x(0), y(1);
+  for (Representation r : {DENSE, SPARSE}) {
+    Constraint_System equations(r);
+    equations.insert(k*x + y == successor);
+    equations.insert(x + k*y == successor);
+    std::ostringstream before;
+    equations.ascii_dump(before);
+    // Subtraction gives (k-1)*(x-y)=0, then x=y=1. The raw
+    // determinant k*k-1 need not fit a stored coefficient.
+    for (bool nnc : {false, true}) {
+      NNC_Polyhedron actual = nnc ? NNC_Polyhedron(equations)
+        : NNC_Polyhedron(C_Polyhedron(equations));
+      const Generator_System& points = actual.minimized_generators();
+      auto i = points.begin();
+      if (i == points.end() || !i->is_point() || i->coefficient(x) != 1
+          || i->coefficient(y) != 1 || i->divisor() != 1) return false;
+      ++i;
+      if (i != points.end() || !actual.OK()) return false;
+    }
+    std::ostringstream after;
+    equations.ascii_dump(after);
+    if (before.str() != after.str()) return false;
+
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(primitive_geometric_rows_cancel_large_products);
 DO_TEST(zero_dimensional_descriptor_construction);
 DO_TEST(included_and_closure_points);
 DO_TEST(dimensions_and_limits);

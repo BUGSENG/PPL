@@ -100,9 +100,10 @@ The result shall be true exactly when
 :math:`-c_a C_{j_a}/p_a <_{lex} -c_b C_{j_b}/p_b`, comparing reconstructed
 components in the stated variable order. The two column indices and pivot
 rows may coincide; zero and either sign of the costs shall be admitted.
-No input shall change. All evaluated integer products shall be representable
-in the configured coefficient profile, and the normal initialized
-coefficient/temporary-resource prerequisites shall apply.
+No input shall change. Comparisons shall evaluate complete two- and
+three-factor products exactly without requiring comparison-only products to fit
+the stored coefficient profile. The normal initialized coefficient/temporary-
+resource prerequisites shall apply.
 
 Omitting the final reconstructed component shall be permitted when the
 admitted tableau invariants prove it cannot be the first unequal component.
@@ -137,6 +138,7 @@ BIBLIOGRAPHY: >>>
 Feautrier88 | Journal background on parametric lexicographic integer programming; the local mapping proof is stated in this contract.
 <<<
 SOURCE: >>>
+``src/Exact_Arithmetic.hh``;
 ``src/PIP_Tree.cc``;
 ``tests/pipcolumnsspec1.cc``.
 <<<
