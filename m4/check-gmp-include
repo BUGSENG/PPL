@@ -131,6 +131,14 @@ EOF_HEADER
   printf '%s\n' '#undef __GNU_MP_VERSION' '#define __GNU_MP_VERSION 5'
 } >"$work/old-version.h"
 
+# Target conftests need the selected GMP runtime path. Compiler helpers can
+# have a different ABI (for example, AIX 32-bit cc1 with a 64-bit target).
+# Preserve the caller's exact unset/empty/set LIBPATH for compiler children.
+PPL_GMP_TEST_RUNTIME_SYSTEM=$(uname -s)
+PPL_GMP_TEST_COMPILER_LIBPATH_SET=${LIBPATH+set}
+PPL_GMP_TEST_COMPILER_LIBPATH=${LIBPATH-}
+export PPL_GMP_TEST_RUNTIME_SYSTEM PPL_GMP_TEST_COMPILER_LIBPATH_SET
+export PPL_GMP_TEST_COMPILER_LIBPATH
 REAL_GMP_TEST_CC=$CC
 REAL_GMP_TEST_CXX=$CXX
 PPL_GMP_TEST_UNSAFE_INCLUDE=$work/unsafe/include
@@ -141,6 +149,15 @@ cat >"$work/compiler" <<'EOF_COMPILER'
 #!/bin/sh
 set -eu
 set -f
+if test "$PPL_GMP_TEST_RUNTIME_SYSTEM" = AIX; then
+  case $PPL_GMP_TEST_COMPILER_LIBPATH_SET in
+    set)
+      LIBPATH=$PPL_GMP_TEST_COMPILER_LIBPATH
+      export LIBPATH ;;
+    '') unset LIBPATH ;;
+    *) echo 'Invalid original compiler LIBPATH state' >&2; exit 1 ;;
+  esac
+fi
 grep_fixed () {
   gmp_grep_status=0
   $GREP -F "$@" || gmp_grep_status=$?
@@ -289,7 +306,7 @@ if test "$gmp_restore_globbing" = yes; then
 fi
 test "$gmp_library_directory_next" = no \
   || fail 'configured GMP library flags end with a bare -L'
-gmp_runtime_system=$(uname -s)
+gmp_runtime_system=$PPL_GMP_TEST_RUNTIME_SYSTEM
 
 base_cppflags="$CPPFLAGS${GMP_TEST_CPPFLAGS:+ $GMP_TEST_CPPFLAGS}"
 base_libs="$LIBS${GMP_TEST_LIBS:+ $GMP_TEST_LIBS}"
