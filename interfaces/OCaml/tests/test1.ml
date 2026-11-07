@@ -83,6 +83,56 @@ with Invalid_argument what ->
   print_string_if_noisy what;
   print_string_if_noisy "\n";;
 
+(* Native domain and dimension errors must be catchable OCaml exceptions.
+   These calls used to dereference unregistered exception names and crash. *)
+let expect_domain_error name compute =
+  try compute (); failwith (name ^ ": domain error was not raised")
+  with PPL_domain_error message -> check name (String.length message > 0)
+;;
+
+let infeasible_mip =
+  ppl_new_MIP_Problem 1
+    [Greater_Or_Equal (Coefficient Z.zero, Coefficient Z.one)]
+    (Coefficient Z.zero) Maximization
+;;
+check "infeasible MIP fixture" (not (ppl_MIP_Problem_is_satisfiable infeasible_mip));;
+expect_domain_error "infeasible MIP feasible point"
+  (fun () -> ignore (ppl_MIP_Problem_feasible_point infeasible_mip));;
+expect_domain_error "infeasible MIP optimizing point"
+  (fun () -> ignore (ppl_MIP_Problem_optimizing_point infeasible_mip));;
+expect_domain_error "infeasible MIP optimal value"
+  (fun () -> ignore (ppl_MIP_Problem_optimal_value infeasible_mip));;
+
+let unbounded_mip = ppl_new_MIP_Problem 1 [] (Variable 0) Maximization;;
+check "unbounded MIP fixture"
+  (ppl_MIP_Problem_solve unbounded_mip = Unbounded_Mip_Problem);;
+expect_domain_error "unbounded MIP optimizing point"
+  (fun () -> ignore (ppl_MIP_Problem_optimizing_point unbounded_mip));;
+expect_domain_error "unbounded MIP optimal value"
+  (fun () -> ignore (ppl_MIP_Problem_optimal_value unbounded_mip));;
+ignore (ppl_MIP_Problem_feasible_point unbounded_mip);;
+
+(* The common dimension limit is conservative and can be below the MIP
+   limit. Unused MIP dimensions are implicit, so growing them reaches the
+   MIP limit without allocating a huge constraint or coefficient array. *)
+let dimension_limit_mip = ppl_new_MIP_Problem_from_space_dimension 0;;
+let rec reach_dimension_limit attempts =
+  if attempts = 0 then failwith "MIP dimension limit was not reached";
+  try
+    ppl_MIP_Problem_add_space_dimensions_and_embed dimension_limit_mip max_int;
+    reach_dimension_limit (attempts - 1)
+  with PPL_length_error message ->
+    check "MIP dimension-limit diagnostic" (String.length message > 0)
+;;
+reach_dimension_limit 8;;
+ppl_MIP_Problem_clear dimension_limit_mip;;
+
+Gc.full_major ();;
+Gc.compact ();;
+ppl_MIP_Problem_clear infeasible_mip;;
+check "MIP remains usable after caught errors"
+  (ppl_MIP_Problem_is_satisfiable infeasible_mip);;
+
 (* Testing timeouts.  Record the outcome before cleanup so a cleanup
    exception cannot be mistaken for the expected computation timeout. *)
 let check_timeout name setup reset expect_timeout compute =

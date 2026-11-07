@@ -24,6 +24,18 @@ exception PPL_arithmetic_overflow of string
 let _ = Callback.register_exception "PPL_arithmetic_overflow"
           (PPL_arithmetic_overflow "any string")
 
+exception PPL_domain_error of string
+let _ = Callback.register_exception "PPL_domain_error"
+          (PPL_domain_error "any string")
+
+exception PPL_length_error of string
+let _ = Callback.register_exception "PPL_length_error"
+          (PPL_length_error "any string")
+
+exception PPL_logic_error of string
+let _ = Callback.register_exception "PPL_logic_error"
+          (PPL_logic_error "any string")
+
 exception PPL_timeout_exception
 let _ = Callback.register_exception "PPL_timeout_exception"
           (PPL_timeout_exception)

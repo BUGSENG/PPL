@@ -35,6 +35,16 @@ site: http://bugseng.com/products/ppl/ . *)
 (** A native arithmetic-overflow report with its diagnostic message. *)
 exception PPL_arithmetic_overflow of string
 
+(** A native mathematical-domain error with its diagnostic message. *)
+exception PPL_domain_error of string
+
+(** A native size or dimension-limit error with its diagnostic message. *)
+exception PPL_length_error of string
+
+(** A native logic error with its diagnostic message. Invalid arguments,
+    domain errors and size errors have their more specific translations. *)
+exception PPL_logic_error of string
+
 (** A native time-based or deterministic work-limit interruption. *)
 exception PPL_timeout_exception
 
@@ -45,7 +55,7 @@ exception PPL_internal_error of string
     translation. *)
 exception PPL_unknown_standard_exception of string
 
-(** An unexpected native exception category. *)
+(** An unexpected non-standard native exception with a diagnostic message. *)
 exception PPL_unexpected_error of string
 
 (** Selects the universe or empty value for a domain constructor. *)
