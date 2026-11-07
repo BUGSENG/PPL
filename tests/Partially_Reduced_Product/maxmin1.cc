@@ -311,16 +311,16 @@ check_extremum(const P& prp, const Linear_Expression& expr, bool maximize,
 
 template <typename P>
 bool
-check_band(const NNC_Polyhedron& band, bool attained) {
+check_band(const NNC_Polyhedron& band, bool attained, int scale = 1) {
   Variable A(0);
   Variable B(1);
   P prp(band);
   // A,B >= 0 and A+B has bounds 1/2 and 4/3, possibly open.
   // The box alone gives bounds 0 and 8/3; the polyhedron is tighter.
-  return check_extremum(prp, A+B, false, 1, 2, attained, band)
-    && check_extremum(prp, A+B, true, 4, 3, attained, band)
-    && check_extremum(prp, -A-B, false, -4, 3, attained, band)
-    && check_extremum(prp, -A-B, true, -1, 2, attained, band);
+  return check_extremum(prp, scale*(A+B), false, scale, 2, attained, band)
+    && check_extremum(prp, scale*(A+B), true, 4*scale, 3, attained, band)
+    && check_extremum(prp, -scale*(A+B), false, -4*scale, 3, attained, band)
+    && check_extremum(prp, -scale*(A+B), true, -scale, 2, attained, band);
 }
 
 bool
@@ -337,12 +337,16 @@ tighter_polyhedron_bounds_override_looser_box_bounds() {
   typedef Domain_Product<NNC_Polyhedron, Rational_Box>
     ::Constraints_Product Poly_Box;
   if (!check_band<Box_Poly>(band, true)
-      || !check_band<Poly_Box>(band, true)) {
+      || !check_band<Poly_Box>(band, true)
+      || !check_band<Box_Poly>(band, true, 13)
+      || !check_band<Poly_Box>(band, true, 13)) {
     return false;
   }
   band.add_constraint(2*A + 2*B > 1);
   band.add_constraint(3*A + 3*B < 4);
-  return check_band<Box_Poly>(band, false) && check_band<Poly_Box>(band, false);
+  return check_band<Box_Poly>(band, false) && check_band<Poly_Box>(band, false)
+    && check_band<Box_Poly>(band, false, 13)
+    && check_band<Poly_Box>(band, false, 13);
 }
 
 template <typename P>
@@ -551,9 +555,142 @@ empty_grid_polyhedron_histories_preserve_all_extremum_outputs() {
     && check_empty_product_extrema_histories<Poly_Grid>();
 }
 
+// The two components return representable equal bounds, but comparing
+// the scaled upper bound 52/3 by cross-products needs 156. Negate the
+// interval and objective independently, vary openness and reverse donors.
+// Witness coordinates are checked as unbounded integer fractions.
+template <typename P>
+bool
+check_large_equal_bounds(const NNC_Polyhedron& interval,
+                         int lower_n, int lower_d, int upper_n, int upper_d,
+                         bool lower_closed, bool upper_closed) {
+  const Variable A(0);
+  const P product(interval);
+  for (int direction : {-1, 1}) {
+    for (bool maximize : {false, true}) {
+      const bool upper_endpoint = maximize == (direction > 0);
+      const int endpoint_n = upper_endpoint ? upper_n : lower_n;
+      const int endpoint_d = upper_endpoint ? upper_d : lower_d;
+      const int expected_n = 13 * direction * endpoint_n;
+      const bool expected_attained
+        = upper_endpoint ? upper_closed : lower_closed;
+      for (bool with_witness : {false, true}) {
+        Coefficient n = 7, d = 9;
+        bool attained = !expected_attained;
+        Generator witness(point());
+        const Linear_Expression objective = 13 * direction * A;
+        const bool success = maximize
+          ? (with_witness ? product.maximize(objective, n, d, attained, witness)
+                          : product.maximize(objective, n, d, attained))
+          : (with_witness ? product.minimize(objective, n, d, attained, witness)
+                          : product.minimize(objective, n, d, attained));
+        if (!success || d <= 0 || attained != expected_attained
+            || endpoint_d * reference_integer(n)
+                 != expected_n * reference_integer(d)) {
+          return false;
+        }
+        if (with_witness) {
+          if (witness.space_dimension() > 1
+              || witness.is_point() != expected_attained
+              || witness.is_closure_point() == expected_attained) return false;
+          const mpz_class coordinate = witness.space_dimension() == 0
+            ? mpz_class(0) : reference_integer(witness.coefficient(A));
+          if (endpoint_d * coordinate
+              != endpoint_n * reference_integer(witness.divisor())) return false;
+        }
+      }
+    }
+  }
+  return product.OK();
+}
+
+/*! @verifies PPL-SPEC-001446 */
+bool
+large_equal_bounds_preserve_attainment_and_witness_selection() {
+  const Variable A(0);
+  using Closed_Open = Domain_Product<C_Polyhedron, NNC_Polyhedron>
+    ::Direct_Product;
+  using Open_Closed = Domain_Product<NNC_Polyhedron, C_Polyhedron>
+    ::Direct_Product;
+  for (int sign : {-1, 1}) {
+    const int lower_n = sign > 0 ? 1 : -4;
+    const int lower_d = sign > 0 ? 2 : 3;
+    const int upper_n = sign > 0 ? 4 : -1;
+    const int upper_d = sign > 0 ? 3 : 2;
+    for (unsigned endpoints = 0; endpoints != 4; ++endpoints) {
+      const bool lower_closed = (endpoints & 1) != 0;
+      const bool upper_closed = (endpoints & 2) != 0;
+      NNC_Polyhedron interval(1);
+      interval.add_constraint(lower_closed ? lower_d*A >= lower_n
+                                           : lower_d*A > lower_n);
+      interval.add_constraint(upper_closed ? upper_d*A <= upper_n
+                                           : upper_d*A < upper_n);
+      if (!check_large_equal_bounds<Closed_Open>(interval,
+             lower_n, lower_d, upper_n, upper_d, lower_closed, upper_closed)
+          || !check_large_equal_bounds<Open_Closed>(interval,
+             lower_n, lower_d, upper_n, upper_d, lower_closed, upper_closed))
+        return false;
+    }
+  }
+  return true;
+}
+
+// Compare the internal fraction ordering against independent unbounded
+// products, including signed minima, full-width products, zero, reducible
+// fractions and close large values. Exercise raw and checked native inputs
+// and GMP under every configured coefficient profile.
+template <typename Native>
+bool
+check_bound_comparison_storage() {
+  using Checked_Integer
+    = Checked_Number<Native, Check_Overflow_Policy<Native>>;
+  const Native minimum = std::numeric_limits<Native>::lowest();
+  const Native maximum = std::numeric_limits<Native>::max();
+  const Native numerators[] = {minimum, Native(minimum + 1), -17, -1,
+                               0, 1, 17, Native(maximum - 1), maximum};
+  const Native denominators[] = {1, 2, 3, 7, 64, maximum};
+  for (Native n1 : numerators) {
+    for (Native d1 : denominators) {
+      for (Native n2 : numerators) {
+        for (Native d2 : denominators) {
+          mpz_class qn1, qd1, qn2, qd2;
+          assign_r(qn1, n1, ROUND_NOT_NEEDED);
+          assign_r(qd1, d1, ROUND_NOT_NEEDED);
+          assign_r(qn2, n2, ROUND_NOT_NEEDED);
+          assign_r(qd2, d2, ROUND_NOT_NEEDED);
+          const mpz_class left = qn1 * qd2;
+          const mpz_class right = qn2 * qd1;
+          const int expected = cmp(left, right);
+          Checked_Integer cn1, cd1, cn2, cd2;
+          assign_r(cn1, n1, ROUND_NOT_NEEDED);
+          assign_r(cd1, d1, ROUND_NOT_NEEDED);
+          assign_r(cn2, n2, ROUND_NOT_NEEDED);
+          assign_r(cd2, d2, ROUND_NOT_NEEDED);
+          using Implementation::Partially_Reduced_Products::compare_bounds;
+          if (compare_bounds(n1, d1, n2, d2) != expected
+              || compare_bounds(cn1, cd1, cn2, cd2) != expected
+              || compare_bounds(qn1, qd1, qn2, qd2) != expected) return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001446 */
+bool
+bound_comparisons_match_unbounded_fraction_ordering() {
+  return check_bound_comparison_storage<int8_t>()
+    && check_bound_comparison_storage<int16_t>()
+    && check_bound_comparison_storage<int32_t>()
+    && check_bound_comparison_storage<int64_t>();
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(bound_comparisons_match_unbounded_fraction_ordering);
+  DO_TEST(large_equal_bounds_preserve_attainment_and_witness_selection);
   DO_TEST(empty_product_has_no_extrema);
   DO_TEST(zero_dimensional_empty_product_has_no_extrema);
   DO_TEST(zero_dimensional_universe_has_constant_extrema);
