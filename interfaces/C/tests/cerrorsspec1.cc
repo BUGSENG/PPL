@@ -247,7 +247,16 @@ allocation_failures() {
   } catch (...) {
     escaped = true;
   }
+  const bool injection_consumed = !fail_new;
   fail_new = false;
+  if (!injection_consumed || escaped || text != nullptr) {
+    std::fprintf(stderr,
+                 "C wrap-string allocation: consumed=%d escaped=%d text=%p "
+                 "notifications=%u notified=%d errno=%d\n",
+                 int(injection_consumed), int(escaped),
+                 static_cast<void*>(text), notifications, notified, errno);
+  }
+  CHECK(injection_consumed);
   CHECK(!escaped && text == nullptr);
   CHECK(notifications == 1 && notified == PPL_ERROR_OUT_OF_MEMORY);
 
