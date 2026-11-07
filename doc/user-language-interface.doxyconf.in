@@ -274,7 +274,7 @@ TAGFILES               = <PPL_SED_TAGFILES>
 GENERATE_TAGFILE       =
 ALLEXTERNALS           = NO
 EXTERNAL_GROUPS        = YES
-EXTERNAL_PAGES         = YES
+EXTERNAL_PAGES         = NO
 #---------------------------------------------------------------------------
 # Configuration options related to the dot tool
 #---------------------------------------------------------------------------

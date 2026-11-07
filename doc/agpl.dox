@@ -1,7 +1,7 @@
 /*!
 \if PPL_HTML_Tag_Documentation_of_Interfaces
 \page AGPL_different_HTML_tag GNU Affero General Public License
-\anchor AGPL
+\anchor PPL_Interface_AGPL
 \else
 \page AGPL GNU Affero General Public License
 \endif

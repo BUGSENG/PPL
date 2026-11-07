@@ -1,7 +1,7 @@
 /*!
 \if PPL_HTML_Tag_Documentation_of_Interfaces
 \page GPL_different_HTML_tag GNU General Public License
-\anchor GPL
+\anchor PPL_Interface_GPL
 \else
 \page GPL GNU General Public License
 \endif

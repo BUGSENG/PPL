@@ -1013,6 +1013,23 @@ $(SED_LATEX_OPTION) \
 
 # C Language Interface Targets
 
+# Doxygen does not emit source listings for .dox inputs.  An exact,
+# build-only header copy preserves real definition links for the generic
+# C declarations without changing the maintained documentation source.
+C_interface.dox.h: $(srcdir)/../interfaces/C/C_interface.dox
+	$(AM_V_GEN)$(INSTALL_DATA) "$<" "$@"
+
+user-c-interface.latex-dir devref-c-interface.latex-dir \
+ppl-user-c-interface-@VERSION@-html \
+ppl-devref-c-interface-@VERSION@-html: C_interface.dox.h
+
+if BUILD_C_INTERFACE
+user-configured-c-interface.latex-dir devref-configured-c-interface.latex-dir \
+$(USER_CONFIGURED_C_INTERFACE_HTML_DIR) \
+$(DEVREF_CONFIGURED_C_INTERFACE_HTML_DIR): C_interface.dox.h
+endif BUILD_C_INTERFACE
+
+
 SED_C_OPTION = \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>//' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/C/' \
@@ -1023,13 +1040,13 @@ SED_C_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
 doxygen-build/interfaces/C/ppl_c_version.h \
 doxygen-source/interfaces/C/ppl_c_header.h \
-doxygen-source/interfaces/C/C_interface.dox
+doxygen-build/doc/C_interface.dox.h
 
 SED_C_INPUT_DEVREF = \
 $(DOX_LICENSE_INPUT) \
 doxygen-build/interfaces/C/ppl_c_version.h \
 doxygen-source/interfaces/C/ppl_c_header.h \
-doxygen-source/interfaces/C/C_interface.dox \
+doxygen-build/doc/C_interface.dox.h \
 doxygen-source/interfaces/C/ppl_c_implementation_common.cc \
 doxygen-source/interfaces/C/ppl_c_implementation_common_defs.hh \
 doxygen-source/interfaces/C/ppl_c_implementation_common_inlines.hh
@@ -1379,12 +1396,12 @@ SED_CONFIGURED_C_OPTION = \
 
 SED_CONFIGURED_C_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
-doxygen-source/interfaces/C/C_interface.dox \
+doxygen-build/doc/C_interface.dox.h \
 doxygen-build/interfaces/C/ppl_c.h
 
 SED_CONFIGURED_C_INPUT_DEVREF = \
 $(DOX_LICENSE_INPUT) \
-doxygen-source/interfaces/C/C_interface.dox \
+doxygen-build/doc/C_interface.dox.h \
 doxygen-build/interfaces/C/ppl_c.h \
 doxygen-source/interfaces/C/ppl_c_implementation_common.cc \
 doxygen-source/interfaces/C/ppl_c_implementation_common_defs.hh \
@@ -1875,6 +1892,7 @@ distclean-local:
 	fi
 
 CLEANFILES = \
+C_interface.dox.h \
 requirements.dox requirements.dox.*.tmp \
 $(USER_CORE_HTML_DIR).tag \
 $(DEVREF_CORE_HTML_DIR).tag
