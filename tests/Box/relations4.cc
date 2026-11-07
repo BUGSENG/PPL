@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 
 namespace {
 
@@ -208,7 +209,7 @@ open_fractional_objective_intersects_interior_lattice_value() {
   Poly_Con_Relation known_result = Poly_Con_Relation::strictly_intersects();
 
   return rel == known_result
-    && rel == NNC_Polyhedron(box).relation_with(2*B - 3*A %= 1);
+    && rel == Rational_Reference::Polyhedron(box).relation_with(2*B - 3*A %= 1);
 }
 
 /*! @verifies PPL-SPEC-000974 */
@@ -501,11 +502,11 @@ literal_residue_meets_interval(int lower, int upper,
 
 bool
 check_literal_box_congruence_relation(const TBox& box,
-                                      const NNC_Polyhedron& literal,
+                                      const Rational_Reference::Polyhedron& literal,
                                       const Congruence& query,
                                       const Poly_Con_Relation& expected) {
   return box.relation_with(query) == expected && box.OK()
-    && NNC_Polyhedron(box) == literal;
+    && Rational_Reference::Polyhedron(box) == literal;
 }
 
 /*! @verifies PPL-SPEC-000974 */
@@ -514,7 +515,7 @@ unbounded_box_affine_images_meet_every_proper_residue() {
   const Variable A(0), B(1);
   for (int sign : {-1, 0, 1}) {
     TBox box(3);
-    NNC_Polyhedron literal(3);
+    Rational_Reference::Polyhedron literal(3);
     if (sign != 0) {
       box.add_constraint(sign*A >= 1);
       literal.add_constraint(sign*A >= 1);
@@ -538,7 +539,7 @@ positive_mixed_box_forms_match_literal_residue_witnesses() {
   TBox box(3);
   box.add_constraint(2*A >= 1); box.add_constraint(A <= 1);
   box.add_constraint(2*B >= -1); box.add_constraint(B <= 0);
-  NNC_Polyhedron literal(3);
+  Rational_Reference::Polyhedron literal(3);
   literal.add_constraint(2*A >= 1); literal.add_constraint(A <= 1);
   literal.add_constraint(2*B >= -1); literal.add_constraint(B <= 0);
   // 6A-4B has exact continuous image [3,8]. The independent oracle
@@ -564,7 +565,7 @@ open_box_affine_endpoints_exclude_only_their_residue_levels() {
     const bool lower_open = (mask & 1) != 0;
     const bool upper_open = (mask & 2) != 0;
     TBox box(3);
-    NNC_Polyhedron literal(3);
+    Rational_Reference::Polyhedron literal(3);
     const Constraint lower = lower_open ? 2*A > 1 : 2*A >= 1;
     const Constraint upper = upper_open ? A < 1 : A <= 1;
     box.add_constraint(lower); box.add_constraint(upper);
@@ -594,7 +595,7 @@ constant_box_residues_have_zero_dimensional_and_singleton_oracles() {
   for (dimension_type dim : {0U, 3U}) {
     for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
       const TBox box(dim, kind);
-      const NNC_Polyhedron literal(dim, kind);
+      const Rational_Reference::Polyhedron literal(dim, kind);
       for (int value : {-3, 0, 3})
         for (int modulus : {1, 3, 5})
           for (int residue : {-4, 0, 4}) {
@@ -614,7 +615,7 @@ constant_box_residues_have_zero_dimensional_and_singleton_oracles() {
   }
   TBox box(3);
   box.add_constraint(A == 2); box.add_constraint(C == 3);
-  NNC_Polyhedron literal(3);
+  Rational_Reference::Polyhedron literal(3);
   literal.add_constraint(A == 2); literal.add_constraint(C == 3);
   for (int residue : {-4, 0, 3, 4}) {
     const bool holds = (3-residue) % 5 == 0;
@@ -634,7 +635,7 @@ box_congruence_dimension_rejections_precede_empty_and_tautology_checks() {
   for (dimension_type dim : {0U, 1U, 3U}) {
     for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
       const TBox box(dim, kind);
-      const NNC_Polyhedron literal(dim, kind);
+      const Rational_Reference::Polyhedron literal(dim, kind);
       Congruence oversized = (Linear_Expression(0) %= 0) / 3;
       oversized.set_space_dimension(dim+1);
       for (const Congruence& query :
@@ -642,7 +643,7 @@ box_congruence_dimension_rejections_precede_empty_and_tautology_checks() {
         bool caught = false;
         try { box.relation_with(query); }
         catch (const std::invalid_argument&) { caught = true; }
-        if (!caught || !box.OK() || NNC_Polyhedron(box) != literal)
+        if (!caught || !box.OK() || Rational_Reference::Polyhedron(box) != literal)
           return false;
       }
       Poly_Con_Relation expected = Poly_Con_Relation::is_included()
@@ -665,7 +666,7 @@ box_residue_queries_follow_release_projection_and_empty_assignment() {
   box.add_constraint(2*A == 1);
   box.add_constraint(B >= 0); box.add_constraint(2*B <= 1);
   box.add_constraint(C == 2);
-  NNC_Polyhedron literal(3);
+  Rational_Reference::Polyhedron literal(3);
   literal.add_constraint(2*A == 1);
   literal.add_constraint(B >= 0); literal.add_constraint(2*B <= 1);
   literal.add_constraint(C == 2);
@@ -679,7 +680,7 @@ box_residue_queries_follow_release_projection_and_empty_assignment() {
   Variables_Set removed;
   removed.insert(A);
   box.remove_space_dimensions(removed);
-  NNC_Polyhedron projected(2);
+  Rational_Reference::Polyhedron projected(2);
   projected.add_constraint(B == 2);
   if (!check_literal_box_congruence_relation(box, projected,
         (2*A-B %= 0) / 2, Poly_Con_Relation::strictly_intersects()))
@@ -690,7 +691,7 @@ box_residue_queries_follow_release_projection_and_empty_assignment() {
         Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates()))
     return false;
   box = TBox(2, EMPTY);
-  return check_literal_box_congruence_relation(box, NNC_Polyhedron(2, EMPTY),
+  return check_literal_box_congruence_relation(box, Rational_Reference::Polyhedron(2, EMPTY),
     (2*A-B %= 0) / 2, Poly_Con_Relation::is_included()
       && Poly_Con_Relation::saturates() && Poly_Con_Relation::is_disjoint());
 }
@@ -721,7 +722,7 @@ negative_mixed_box_forms_match_literal_residue_witnesses() {
   TBox box(3);
   box.add_constraint(2*A >= 1); box.add_constraint(A <= 1);
   box.add_constraint(2*B >= -1); box.add_constraint(B <= 0);
-  NNC_Polyhedron literal(3);
+  Rational_Reference::Polyhedron literal(3);
   literal.add_constraint(2*A >= 1); literal.add_constraint(A <= 1);
   literal.add_constraint(2*B >= -1); literal.add_constraint(B <= 0);
   // -6A+4B has exact image[-8,-3]. In particular(1,-1/2)
@@ -747,7 +748,7 @@ translated_signed_box_forms_have_the_same_residue_oracle() {
   for (int translation : {-7, 0, 9}) {
     for (int sign : {-1, 1}) {
       TBox box(2);
-      NNC_Polyhedron literal(2);
+      Rational_Reference::Polyhedron literal(2);
       for (const Constraint& c : {2*A >= 3, 2*A <= 7, B == translation}) {
         box.add_constraint(c);
         literal.add_constraint(c);
@@ -780,7 +781,7 @@ negative_integral_box_endpoints_keep_the_next_residue_level() {
     const bool lower_open = (mask & 1) != 0;
     const bool upper_open = (mask & 2) != 0;
     TBox box(1);
-    NNC_Polyhedron literal(1);
+    Rational_Reference::Polyhedron literal(1);
     const Constraint lower = lower_open ? A > -8 : A >= -8;
     const Constraint upper = upper_open ? A < -3 : A <= -3;
     box.add_constraint(lower); box.add_constraint(upper);
@@ -810,7 +811,7 @@ negative_fractional_box_endpoints_round_before_residue_selection() {
     const bool lower_open = (mask & 1) != 0;
     const bool upper_open = (mask & 2) != 0;
     TBox box(1);
-    NNC_Polyhedron literal(1);
+    Rational_Reference::Polyhedron literal(1);
     const Constraint lower = lower_open ? 2*A > -7 : 2*A >= -7;
     const Constraint upper = upper_open ? 2*A < -3 : 2*A <= -3;
     box.add_constraint(lower); box.add_constraint(upper);
@@ -839,7 +840,7 @@ singleton_box_residue_levels_keep_inclusion_and_saturation_flags() {
   for (int value : {-9, -1, 0, 1, 9}) {
     TBox box(2);
     box.add_constraint(A == value);
-    NNC_Polyhedron literal(2);
+    Rational_Reference::Polyhedron literal(2);
     literal.add_constraint(A == value);
     for (int modulus : {1, 2, 5}) {
       for (int residue : {-11, -1, 0, 1, 11}) {

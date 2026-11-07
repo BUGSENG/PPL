@@ -24,6 +24,24 @@ classes and exact rational calculations can provide useful oracles.
 Tests reproducing a repaired problem should explain its origin and retain
 the input that exposed it.
 
+The shared `rationalreference.hh` oracle evaluates halfspace projections,
+relations and extrema with unbounded GMP rational arithmetic. Reference
+calculations must not overflow merely because the library's configured
+coefficient type is small. It observes native shapes through public interval
+values or persistent records; it does not export their bounds through the
+configured integer type. Native boundary fixtures use literal persistent
+records so that the operation under test still performs closure or emptiness
+checking. Generator references preserve points, closure points, rays and lines.
+
+Some public inputs and outputs necessarily use the configured coefficient
+width. Checked-int8 fixtures retain their fractional, oblique or strict
+geometry with smaller representable parameters; wider profiles retain the
+original inputs. When an operation itself requires an unrepresentable machine
+modulus or constraint bound, use a valid input and check that specific range
+outcome on a disposable copy. Keep successful shortcut checks and mathematical
+assertions for representable cases. An overflow inside the SUT's arithmetic
+must remain visible rather than being accepted by a general test suppression.
+
 ## Running the tests and reading their output
 
 Run `make check` from the build directory to run all tests, or from a

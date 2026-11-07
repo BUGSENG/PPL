@@ -21,6 +21,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include <initializer_list>
 #include <vector>
 
@@ -465,16 +466,16 @@ check_sparse_interval_refinement(bool interval_coefficient) {
   const Variable A(0);
   const Variable C(2);
   const Variable D(3);
-  C_Polyhedron box(4);
+  Rational_Reference::Polyhedron box(4);
   for (dimension_type i = 0; i != 4; ++i) {
     const Variable coordinate(i);
     box.add_constraint(coordinate >= 0);
     box.add_constraint(coordinate <= 4);
   }
-  const FP_Octagonal_Shape input(box);
-  C_Polyhedron expected(box);
+  const FP_Octagonal_Shape input(box.octagonal_shape<ANALYZER_FP_FORMAT>());
+  Rational_Reference::Polyhedron expected(box);
   expected.add_constraint(A + D <= 3);
-  const FP_Octagonal_Shape fp_expected(expected);
+  const FP_Octagonal_Shape fp_expected(expected.octagonal_shape<ANALYZER_FP_FORMAT>());
 
   FP_Interval left_constant(-1);
   left_constant.join_assign(1);
@@ -503,9 +504,9 @@ check_sparse_interval_refinement(bool interval_coefficient) {
     && result.OK() && result.space_dimension() == 4
     && expected.OK() && expected.space_dimension() == 4
     && fp_expected.OK() && fp_expected.space_dimension() == 4
-    && result == fp_expected && C_Polyhedron(result) == expected
+    && result == fp_expected && Rational_Reference::Polyhedron(result) == expected
     && input.OK() && input.space_dimension() == 4
-    && C_Polyhedron(input) == box
+    && Rational_Reference::Polyhedron(input) == box
     && left.OK() && right.OK()
     && left.space_dimension() == 4 && right.space_dimension() == 0
     && saved_left.space_dimension() == 4 && saved_right.space_dimension() == 0
@@ -526,16 +527,16 @@ right_sparse_interval_refinement() {
   const Variable A(0);
   const Variable C(2);
   const Variable D(3);
-  C_Polyhedron box(4);
+  Rational_Reference::Polyhedron box(4);
   for (dimension_type i = 0; i != 4; ++i) {
     const Variable coordinate(i);
     box.add_constraint(coordinate >= -4);
     box.add_constraint(coordinate <= 0);
   }
-  const FP_Octagonal_Shape input(box);
-  C_Polyhedron expected(box);
+  const FP_Octagonal_Shape input(box.octagonal_shape<ANALYZER_FP_FORMAT>());
+  Rational_Reference::Polyhedron expected(box);
   expected.add_constraint(A + D >= -3);
-  const FP_Octagonal_Shape fp_expected(expected);
+  const FP_Octagonal_Shape fp_expected(expected.octagonal_shape<ANALYZER_FP_FORMAT>());
 
   FP_Interval left_constant(-2);
   left_constant.join_assign(0);
@@ -560,9 +561,9 @@ right_sparse_interval_refinement() {
     && result.OK() && result.space_dimension() == 4
     && expected.OK() && expected.space_dimension() == 4
     && fp_expected.OK() && fp_expected.space_dimension() == 4
-    && result == fp_expected && C_Polyhedron(result) == expected
+    && result == fp_expected && Rational_Reference::Polyhedron(result) == expected
     && input.OK() && input.space_dimension() == 4
-    && C_Polyhedron(input) == box
+    && Rational_Reference::Polyhedron(input) == box
     && left.OK() && right.OK()
     && left.space_dimension() == 0 && right.space_dimension() == 4
     && saved_left.space_dimension() == 0 && saved_right.space_dimension() == 4
@@ -576,16 +577,16 @@ mixed_sparse_interval_refinement() {
   const Variable A(0);
   const Variable C(2);
   const Variable D(3);
-  C_Polyhedron box(4);
+  Rational_Reference::Polyhedron box(4);
   for (dimension_type i = 0; i != 4; ++i) {
     const Variable coordinate(i);
     box.add_constraint(coordinate >= 0);
     box.add_constraint(coordinate <= 4);
   }
-  const FP_Octagonal_Shape input(box);
-  C_Polyhedron expected(box);
+  const FP_Octagonal_Shape input(box.octagonal_shape<ANALYZER_FP_FORMAT>());
+  Rational_Reference::Polyhedron expected(box);
   expected.add_constraint(A - C <= 3);
-  const FP_Octagonal_Shape fp_expected(expected);
+  const FP_Octagonal_Shape fp_expected(expected.octagonal_shape<ANALYZER_FP_FORMAT>());
 
   FP_Interval left_constant(-1);
   left_constant.join_assign(1);
@@ -613,9 +614,9 @@ mixed_sparse_interval_refinement() {
     && result.OK() && result.space_dimension() == 4
     && expected.OK() && expected.space_dimension() == 4
     && fp_expected.OK() && fp_expected.space_dimension() == 4
-    && result == fp_expected && C_Polyhedron(result) == expected
+    && result == fp_expected && Rational_Reference::Polyhedron(result) == expected
     && input.OK() && input.space_dimension() == 4
-    && C_Polyhedron(input) == box
+    && Rational_Reference::Polyhedron(input) == box
     && left.OK() && right.OK()
     && left.space_dimension() == 4 && right.space_dimension() == 3
     && saved_left.space_dimension() == 4 && saved_right.space_dimension() == 3
@@ -624,15 +625,15 @@ mixed_sparse_interval_refinement() {
 
 /*! @verifies PPL-SPEC-001237 */
 bool
-check_sign_dispatch_refinement(const C_Polyhedron& box,
-                              const C_Polyhedron& expected,
+check_sign_dispatch_refinement(const Rational_Reference::Polyhedron& box,
+                              const Rational_Reference::Polyhedron& expected,
                               const FP_Linear_Form& left,
                               const FP_Linear_Form& right,
                               dimension_type left_dimension,
                               dimension_type right_dimension,
                               const char* label) {
-  const FP_Octagonal_Shape input(box);
-  const FP_Octagonal_Shape fp_expected(expected);
+  const FP_Octagonal_Shape input(box.octagonal_shape<ANALYZER_FP_FORMAT>());
+  const FP_Octagonal_Shape fp_expected(expected.octagonal_shape<ANALYZER_FP_FORMAT>());
   const FP_Linear_Form saved_left(left);
   const FP_Linear_Form saved_right(right);
   FP_Octagonal_Shape result(input);
@@ -643,9 +644,9 @@ check_sign_dispatch_refinement(const C_Polyhedron& box,
     && expected.OK() && expected.space_dimension() == 4
     && result.OK() && result.space_dimension() == 4
     && fp_expected.OK() && fp_expected.space_dimension() == 4
-    && result == fp_expected && C_Polyhedron(result) == expected
+    && result == fp_expected && Rational_Reference::Polyhedron(result) == expected
     && input.OK() && input.space_dimension() == 4
-    && C_Polyhedron(input) == box
+    && Rational_Reference::Polyhedron(input) == box
     && left.OK() && right.OK()
     && left.space_dimension() == left_dimension
     && right.space_dimension() == right_dimension
@@ -658,8 +659,8 @@ check_sign_dispatch_refinement(const C_Polyhedron& box,
 bool
 sign_dispatch_refinement() {
   const Variable A(0);
-  C_Polyhedron negative_box(4);
-  C_Polyhedron positive_box(4);
+  Rational_Reference::Polyhedron negative_box(4);
+  Rational_Reference::Polyhedron positive_box(4);
   for (dimension_type i = 0; i != 4; ++i) {
     const Variable coordinate(i);
     negative_box.add_constraint(coordinate >= -4);
@@ -667,11 +668,11 @@ sign_dispatch_refinement() {
     positive_box.add_constraint(coordinate >= 0);
     positive_box.add_constraint(coordinate <= 4);
   }
-  C_Polyhedron doubled(negative_box);
+  Rational_Reference::Polyhedron doubled(negative_box);
   doubled.add_constraint(A >= -1);
-  C_Polyhedron upper_zero(positive_box);
+  Rational_Reference::Polyhedron upper_zero(positive_box);
   upper_zero.add_constraint(A == 0);
-  C_Polyhedron lower_zero(negative_box);
+  Rational_Reference::Polyhedron lower_zero(negative_box);
   lower_zero.add_constraint(A == 0);
 
   const FP_Linear_Form minus_A(-A);
@@ -699,8 +700,8 @@ sign_dispatch_refinement() {
 // Compare all unary and binary octagonal support directions using the exact
 // polyhedral optimizer, independently of interval and octagonal arithmetic.
 bool
-same_octagonal_supports(const C_Polyhedron& exact,
-                       const C_Polyhedron& literal) {
+same_octagonal_supports(const Rational_Reference::Polyhedron& exact,
+                       const Rational_Reference::Polyhedron& literal) {
   const dimension_type dim = exact.space_dimension();
   if (literal.space_dimension() != dim || exact.is_empty()
       || literal.is_empty() || !literal.contains(exact))
@@ -736,15 +737,15 @@ same_octagonal_supports(const C_Polyhedron& exact,
 /*! @verifies PPL-SPEC-001237
     @verifies PPL-SPEC-001238 */
 bool
-check_literal_octagonal_filter(const C_Polyhedron& domain,
-                               const C_Polyhedron& literal,
-                               const C_Polyhedron& exact,
+check_literal_octagonal_filter(const Rational_Reference::Polyhedron& domain,
+                               const Rational_Reference::Polyhedron& literal,
+                               const Rational_Reference::Polyhedron& exact,
                                const FP_Linear_Form& left,
                                const FP_Linear_Form& right,
                                const char* label,
                                bool generalized = false,
                                Relation_Symbol relsym = LESS_OR_EQUAL) {
-  const FP_Octagonal_Shape input(domain);
+  const FP_Octagonal_Shape input(domain.octagonal_shape<ANALYZER_FP_FORMAT>());
   const FP_Linear_Form saved_left(left);
   const FP_Linear_Form saved_right(right);
   FP_Octagonal_Shape result(input);
@@ -754,14 +755,14 @@ check_literal_octagonal_filter(const C_Polyhedron& domain,
     result.refine_with_linear_form_inequality(left, right);
   // Run the filter before result queries or printing close its matrix.
   const bool valid = result.OK() && result.space_dimension() == 4;
-  const C_Polyhedron actual(result);
+  const Rational_Reference::Polyhedron actual(result);
   print_constraints(result, label);
   print_constraints(literal, "*** literal octagonal result ***");
   return valid && actual == literal
     && domain.OK() && literal.OK() && exact.OK()
     && domain.space_dimension() == 4 && literal.space_dimension() == 4
     && exact.space_dimension() == 4 && input.OK()
-    && C_Polyhedron(input) == domain
+    && Rational_Reference::Polyhedron(input) == domain
     && left.OK() && right.OK() && left == saved_left && right == saved_right
     && same_octagonal_supports(exact, literal);
 }
@@ -771,17 +772,17 @@ bool
 cancelled_unary_filters() {
   const Variable A(0);
   const Variable D(3);
-  const C_Polyhedron domain(4);
+  const Rational_Reference::Polyhedron domain(4);
   bool ok = true;
   for (int sign : {-1, 1}) {
     const FP_Linear_Form expression(sign*A + D);
     const FP_Linear_Form translated(D + 2);
-    C_Polyhedron upper(domain);
+    Rational_Reference::Polyhedron upper(domain);
     upper.add_constraint(sign*A <= 2);
     ok &= check_literal_octagonal_filter(domain, upper, upper,
                                         expression, translated,
                                         "*** shared free D: +/-A<=2 ***");
-    C_Polyhedron lower(domain);
+    Rational_Reference::Polyhedron lower(domain);
     lower.add_constraint(sign*A >= 2);
     ok &= check_literal_octagonal_filter(domain, lower, lower,
                                         translated, expression,
@@ -795,13 +796,13 @@ cancelled_binary_filters() {
   const Variable A(0);
   const Variable C(2);
   const Variable D(3);
-  const C_Polyhedron domain(4);
+  const Rational_Reference::Polyhedron domain(4);
   bool ok = true;
   for (int first_sign : {-1, 1}) {
     for (int second_sign : {-1, 1}) {
       const FP_Linear_Form left(first_sign*A + second_sign*D + C);
       const FP_Linear_Form right(C + 2);
-      C_Polyhedron literal(domain);
+      Rational_Reference::Polyhedron literal(domain);
       literal.add_constraint(first_sign*A + second_sign*D <= 2);
       ok &= check_literal_octagonal_filter(domain, literal, literal,
                                           left, right,
@@ -819,7 +820,7 @@ coefficient_endpoint_unary_filters() {
   bool ok = true;
   for (int sign : {-1, 1}) {
     for (bool zero_endpoint : {false, true}) {
-      C_Polyhedron domain(4);
+      Rational_Reference::Polyhedron domain(4);
       domain.add_constraint(sign*A >= 0);
       domain.add_constraint(sign*A <= 4);
       FP_Interval coefficient(-sign);
@@ -828,7 +829,7 @@ coefficient_endpoint_unary_filters() {
       FP_Linear_Form left(A);
       left *= coefficient;
       const FP_Linear_Form right(FP_Interval(-1));
-      C_Polyhedron literal(domain);
+      Rational_Reference::Polyhedron literal(domain);
       literal.add_constraint(sign*A >= 1);
       ok &= check_literal_octagonal_filter(domain, literal, literal,
                                           left, right,
@@ -844,7 +845,7 @@ right_endpoint_unary_filters() {
   bool ok = true;
   for (int sign : {-1, 1}) {
     for (bool zero_endpoint : {false, true}) {
-      C_Polyhedron domain(4);
+      Rational_Reference::Polyhedron domain(4);
       domain.add_constraint(sign*A >= 0);
       domain.add_constraint(sign*A <= 4);
       FP_Interval coefficient(sign);
@@ -853,7 +854,7 @@ right_endpoint_unary_filters() {
       const FP_Linear_Form left(FP_Interval(1));
       FP_Linear_Form right(A);
       right *= coefficient;
-      C_Polyhedron literal(domain);
+      Rational_Reference::Polyhedron literal(domain);
       literal.add_constraint(sign*A >= 1);
       ok &= check_literal_octagonal_filter(domain, literal, literal,
                                           left, right,
@@ -868,7 +869,7 @@ negative_left_sparse_filter() {
   const Variable A(0);
   const Variable C(2);
   const Variable D(3);
-  C_Polyhedron domain(4);
+  Rational_Reference::Polyhedron domain(4);
   domain.add_constraint(A >= 0);
   domain.add_constraint(A <= 4);
   domain.add_constraint(D >= 0);
@@ -887,7 +888,7 @@ negative_left_sparse_filter() {
   const FP_Linear_Form right(right_constant);
   // [-1,0]*C is nonnegative. Its zero endpoint and the extremal constants
   // admit exactly the halfspace A+D<=3 within the input box.
-  C_Polyhedron literal(domain);
+  Rational_Reference::Polyhedron literal(domain);
   literal.add_constraint(A + D <= 3);
   return check_literal_octagonal_filter(domain, literal, literal, left, right,
                                        "*** negative left coefficient on C<=0 ***");
@@ -898,7 +899,7 @@ negative_right_sparse_filter() {
   const Variable A(0);
   const Variable C(2);
   const Variable D(3);
-  C_Polyhedron domain(4);
+  Rational_Reference::Polyhedron domain(4);
   domain.add_constraint(A >= -4);
   domain.add_constraint(A <= 0);
   domain.add_constraint(D >= -4);
@@ -917,7 +918,7 @@ negative_right_sparse_filter() {
   right += right_constant;
   // [-1,0]*C is nonpositive. Selecting zero, -2 and 1 respectively admits
   // exactly A+D>=-3; no other selection admits additional states.
-  C_Polyhedron literal(domain);
+  Rational_Reference::Polyhedron literal(domain);
   literal.add_constraint(A + D >= -3);
   return check_literal_octagonal_filter(domain, literal, literal, left, right,
                                        "*** negative right coefficient on C>=0 ***");
@@ -928,7 +929,7 @@ crossing_zero_left_hull() {
   const Variable A(0);
   const Variable C(2);
   const Variable D(3);
-  C_Polyhedron domain(4);
+  Rational_Reference::Polyhedron domain(4);
   for (const Variable coordinate : {A, C, D}) {
     domain.add_constraint(coordinate >= 0);
     domain.add_constraint(coordinate <= 4);
@@ -945,9 +946,9 @@ crossing_zero_left_hull() {
   const FP_Linear_Form right(right_constant);
   // C>=0 makes coefficient -1 extremal. The union over all selections is
   // the exact polyhedron A+D-C<=3, whose octagonal hull has these three cuts.
-  C_Polyhedron exact(domain);
+  Rational_Reference::Polyhedron exact(domain);
   exact.add_constraint(A + D - C <= 3);
-  C_Polyhedron literal(domain);
+  Rational_Reference::Polyhedron literal(domain);
   literal.add_constraint(A + D <= 7);
   literal.add_constraint(A - C <= 3);
   literal.add_constraint(D - C <= 3);
@@ -960,7 +961,7 @@ crossing_zero_right_hull() {
   const Variable A(0);
   const Variable C(2);
   const Variable D(3);
-  C_Polyhedron domain(4);
+  Rational_Reference::Polyhedron domain(4);
   for (const Variable coordinate : {A, D}) {
     domain.add_constraint(coordinate >= 0);
     domain.add_constraint(coordinate <= 4);
@@ -979,9 +980,9 @@ crossing_zero_right_hull() {
   right += right_constant;
   // C<=0 makes coefficient -1 the maximal right contribution. The union
   // is A+D+C<=3; its exact octagonal hull is stated independently below.
-  C_Polyhedron exact(domain);
+  Rational_Reference::Polyhedron exact(domain);
   exact.add_constraint(A + D + C <= 3);
-  C_Polyhedron literal(domain);
+  Rational_Reference::Polyhedron literal(domain);
   literal.add_constraint(A + D <= 7);
   literal.add_constraint(A + C <= 3);
   literal.add_constraint(D + C <= 3);
@@ -996,7 +997,7 @@ quadrant_general_filters() {
   bool ok = true;
   for (int first_sign : {-1, 1}) {
     for (int second_sign : {-1, 1}) {
-      C_Polyhedron domain(4);
+      Rational_Reference::Polyhedron domain(4);
       domain.add_constraint(first_sign*A >= 0);
       domain.add_constraint(first_sign*A <= 4);
       domain.add_constraint(second_sign*D >= 0);
@@ -1005,9 +1006,9 @@ quadrant_general_filters() {
       const FP_Linear_Form right;
       // Both summands are nonnegative; their weighted sum can be <=0
       // only at A=D=0. B and C remain free in every quadrant.
-      C_Polyhedron exact(domain);
+      Rational_Reference::Polyhedron exact(domain);
       exact.add_constraint(2*first_sign*A + second_sign*D <= 0);
-      C_Polyhedron literal(4);
+      Rational_Reference::Polyhedron literal(4);
       literal.add_constraint(A == 0);
       literal.add_constraint(D == 0);
       ok &= check_literal_octagonal_filter(domain, literal, exact, left, right,
@@ -1024,12 +1025,12 @@ staged_sparse_refinements() {
   const Variable B(1);
   const Variable C(2);
   const Variable D(3);
-  C_Polyhedron domain(4);
+  Rational_Reference::Polyhedron domain(4);
   for (const Variable coordinate : {A, B, C, D}) {
     domain.add_constraint(coordinate >= 0);
     domain.add_constraint(coordinate <= 4);
   }
-  const FP_Octagonal_Shape input(domain);
+  const FP_Octagonal_Shape input(domain.octagonal_shape<ANALYZER_FP_FORMAT>());
   FP_Octagonal_Shape result(input);
   const FP_Linear_Form first_left(A + B + C);
   const FP_Linear_Form first_right(B + 3);
@@ -1038,12 +1039,12 @@ staged_sparse_refinements() {
   result.refine_with_linear_form_inequality(first_left, first_right);
   // Do not query or normalize the first result before the second update.
   result.refine_with_linear_form_inequality(second_left, second_right);
-  C_Polyhedron literal(domain);
+  Rational_Reference::Polyhedron literal(domain);
   literal.add_constraint(A + C <= 3);
   literal.add_constraint(A + D <= 1);
   print_constraints(result, "*** staged sparse filters without intervening closure ***");
   return result.OK() && result.space_dimension() == 4
-    && C_Polyhedron(result) == literal && C_Polyhedron(input) == domain
+    && Rational_Reference::Polyhedron(result) == literal && Rational_Reference::Polyhedron(input) == domain
     && first_left.OK() && first_right.OK()
     && second_left.OK() && second_right.OK();
 }
@@ -1053,15 +1054,15 @@ generalized_cancelled_equality() {
   const Variable A(0);
   const Variable C(2);
   const Variable D(3);
-  const C_Polyhedron domain(4);
-  C_Polyhedron unary(domain);
+  const Rational_Reference::Polyhedron domain(4);
+  Rational_Reference::Polyhedron unary(domain);
   unary.add_constraint(A == 2);
   bool ok = check_literal_octagonal_filter(domain, unary, unary,
                                           FP_Linear_Form(A + C + D),
                                           FP_Linear_Form(C + D + 2),
                                           "*** shared exact terms: A=2 ***",
                                           true, EQUAL);
-  C_Polyhedron binary(domain);
+  Rational_Reference::Polyhedron binary(domain);
   binary.add_constraint(A + D == 2);
   ok &= check_literal_octagonal_filter(domain, binary, binary,
                                       FP_Linear_Form(A + C + D),
@@ -1077,29 +1078,29 @@ generalized_strict_filters() {
   const Variable B(1);
   const Variable C(2);
   const Variable D(3);
-  C_Polyhedron domain(4);
+  Rational_Reference::Polyhedron domain(4);
   for (const Variable coordinate : {A, B, C, D}) {
     domain.add_constraint(coordinate >= 0);
     domain.add_constraint(coordinate <= 4);
   }
   const FP_Linear_Form left(A + C + D);
   const FP_Linear_Form right(C + 2);
-  C_Polyhedron less(domain);
+  Rational_Reference::Polyhedron less(domain);
   less.add_constraint(A + D <= 2);
-  C_Polyhedron greater(domain);
+  Rational_Reference::Polyhedron greater(domain);
   greater.add_constraint(A + D >= 2);
-  NNC_Polyhedron exact_less(domain);
+  Rational_Reference::Polyhedron exact_less(domain);
   exact_less.add_constraint(A + D < 2);
-  NNC_Polyhedron exact_greater(domain);
+  Rational_Reference::Polyhedron exact_greater(domain);
   exact_greater.add_constraint(A + D > 2);
-  NNC_Polyhedron boundary(4, EMPTY);
+  Rational_Reference::Polyhedron boundary(4, EMPTY);
   boundary.add_generator(point(2*A));
   // Strict comparisons deliberately use closed inequalities in octagons.
   // The shared boundary is absent from both exact strict filters but present
   // in both literal closed hulls; these are topology-compatible queries.
   bool ok = !exact_less.contains(boundary) && !exact_greater.contains(boundary)
-    && C_Polyhedron(exact_less) == less
-    && C_Polyhedron(exact_greater) == greater;
+    && exact_less.closure() == less
+    && exact_greater.closure() == greater;
   ok &= check_literal_octagonal_filter(domain, less, less, left, right,
                                       "*** generalized strict less closes its boundary ***",
                                       true, LESS_THAN);
@@ -1117,19 +1118,19 @@ struct Unit_Filter_Point {
   int denominator;
 };
 
-C_Polyhedron
+Rational_Reference::Polyhedron
 unit_filter_frame() {
   const Variable B(1), E(4);
-  C_Polyhedron result(5);
+  Rational_Reference::Polyhedron result(5);
   result.add_constraint(2*B == 1);
   result.add_constraint(2*E == -1);
   return result;
 }
 
-C_Polyhedron
+Rational_Reference::Polyhedron
 unit_filter_rectangle(int a_lower, int a_upper, int d_lower, int d_upper) {
   const Variable A(0), D(3);
-  C_Polyhedron result = unit_filter_frame();
+  Rational_Reference::Polyhedron result = unit_filter_frame();
   result.add_constraint(A >= a_lower);
   result.add_constraint(A <= a_upper);
   result.add_constraint(D >= d_lower);
@@ -1137,11 +1138,11 @@ unit_filter_rectangle(int a_lower, int a_upper, int d_lower, int d_upper) {
   return result;
 }
 
-C_Polyhedron
+Rational_Reference::Polyhedron
 unit_filter_literal(std::initializer_list<Unit_Filter_Point> vertices,
                      std::initializer_list<Unit_Filter_Point> rays = {}) {
   const Variable A(0), B(1), C(2), D(3), E(4);
-  C_Polyhedron result(5, EMPTY);
+  Rational_Reference::Polyhedron result(5, EMPTY);
   for (const Unit_Filter_Point& p : vertices)
     result.add_generator(point(2*p.a*A + p.denominator*B + 2*p.d*D
                                  - p.denominator*E, 2*p.denominator));
@@ -1173,19 +1174,19 @@ unit_filter_form(Variable axis, int sign, int offset_twice) {
 
 /*! @verifies PPL-SPEC-001237 */
 bool
-check_signed_unit_filter(const C_Polyhedron& domain,
+check_signed_unit_filter(const Rational_Reference::Polyhedron& domain,
                            const FP_Linear_Form& left,
                            const FP_Linear_Form& right,
-                           const C_Polyhedron& exact) {
-  const FP_Octagonal_Shape input(domain);
+                           const Rational_Reference::Polyhedron& exact) {
+  const FP_Octagonal_Shape input(domain.octagonal_shape<ANALYZER_FP_FORMAT>());
   const FP_Octagonal_Shape saved(input);
   const FP_Linear_Form saved_left(left), saved_right(right);
   FP_Octagonal_Shape result(input);
   result.refine_with_linear_form_inequality(left, right);
-  const C_Polyhedron actual(result);
+  const Rational_Reference::Polyhedron actual(result);
   const bool ok = input.OK() && result.OK() && exact.OK()
     && result.space_dimension() == 5 && exact.space_dimension() == 5
-    && C_Polyhedron(input) == domain && input == saved
+    && Rational_Reference::Polyhedron(input) == domain && input == saved
     && actual.contains(exact) && domain.contains(actual)
     && left.OK() && right.OK() && left == saved_left && right == saved_right;
   nout << "signed unit filter: sound=" << actual.contains(exact)
@@ -1201,9 +1202,9 @@ check_signed_unit_filter(const C_Polyhedron& domain,
 bool
 same_coordinate_opposite_unit_cutoffs() {
   const Variable D(3);
-  const C_Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
-  const C_Polyhedron upper = unit_filter_literal({{-2, -1, 1}, {-8, 3, 4}, {12, 3, 4}, {3, -1, 1}});
-  const C_Polyhedron lower = unit_filter_literal({{-8, -3, 4}, {-2, 2, 1}, {3, 2, 1}, {12, -3, 4}});
+  const Rational_Reference::Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
+  const Rational_Reference::Polyhedron upper = unit_filter_literal({{-2, -1, 1}, {-8, 3, 4}, {12, 3, 4}, {3, -1, 1}});
+  const Rational_Reference::Polyhedron lower = unit_filter_literal({{-8, -3, 4}, {-2, 2, 1}, {3, 2, 1}, {12, -3, 4}});
   bool ok = check_signed_unit_filter(domain, unit_filter_form(D, 1, 1),
                                      unit_filter_form(D, -1, 4), upper);
   ok &= check_signed_unit_filter(domain, unit_filter_form(D, -1, 1),
@@ -1214,8 +1215,8 @@ same_coordinate_opposite_unit_cutoffs() {
 bool
 distinct_positive_negative_unit_filter() {
   const Variable A(0), D(3);
-  const C_Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
-  const C_Polyhedron exact = unit_filter_literal({{-2, -1, 1}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}});
+  const Rational_Reference::Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
+  const Rational_Reference::Polyhedron exact = unit_filter_literal({{-2, -1, 1}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}});
   return check_signed_unit_filter(domain, unit_filter_form(A, 1, 1),
                                   unit_filter_form(D, -1, 2), exact);
 }
@@ -1223,8 +1224,8 @@ distinct_positive_negative_unit_filter() {
 bool
 distinct_negative_positive_unit_filter() {
   const Variable A(0), D(3);
-  const C_Polyhedron domain = unit_filter_rectangle(-3, 1, -2, 4);
-  const C_Polyhedron exact = unit_filter_literal({{-6, 5, 2}, {-3, 4, 1}, {1, 4, 1}, {2, -3, 2}});
+  const Rational_Reference::Polyhedron domain = unit_filter_rectangle(-3, 1, -2, 4);
+  const Rational_Reference::Polyhedron exact = unit_filter_literal({{-6, 5, 2}, {-3, 4, 1}, {1, 4, 1}, {2, -3, 2}});
   return check_signed_unit_filter(domain, unit_filter_form(D, -1, 1),
                                   unit_filter_form(A, 1, 2), exact);
 }
@@ -1232,10 +1233,10 @@ distinct_negative_positive_unit_filter() {
 bool
 same_sign_sparse_one_sided_filter() {
   const Variable A(0), D(3);
-  C_Polyhedron domain = unit_filter_frame();
+  Rational_Reference::Polyhedron domain = unit_filter_frame();
   domain.add_constraint(A <= 3);
   domain.add_constraint(D >= -2);
-  const C_Polyhedron exact = unit_filter_literal({{-5, -4, 2}, {3, -2, 1}, {6, 7, 2}});
+  const Rational_Reference::Polyhedron exact = unit_filter_literal({{-5, -4, 2}, {3, -2, 1}, {6, 7, 2}});
   bool ok = check_signed_unit_filter(domain, unit_filter_form(A, -1, 1),
                                      unit_filter_form(D, -1, 2), exact);
   ok &= check_signed_unit_filter(domain, unit_filter_form(D, 1, 1),
@@ -1246,15 +1247,15 @@ same_sign_sparse_one_sided_filter() {
 bool
 unit_sum_with_one_unbounded_donor() {
   const Variable A(0), D(3);
-  C_Polyhedron lower_domain = unit_filter_frame();
+  Rational_Reference::Polyhedron lower_domain = unit_filter_frame();
   lower_domain.add_constraint(A >= -2);
-  const C_Polyhedron upper_reference
+  const Rational_Reference::Polyhedron upper_reference
     = unit_filter_literal({{-4, 5, 2}}, {{1, -1, 1}, {0, -1, 1}});
   bool ok = check_signed_unit_filter(lower_domain, unit_filter_form(A, 1, 1),
                                      unit_filter_form(D, -1, 2), upper_reference);
-  C_Polyhedron upper_domain = unit_filter_frame();
+  Rational_Reference::Polyhedron upper_domain = unit_filter_frame();
   upper_domain.add_constraint(A <= 3);
-  const C_Polyhedron lower_reference
+  const Rational_Reference::Polyhedron lower_reference
     = unit_filter_literal({{6, -7, 2}}, {{-1, 1, 1}, {0, 1, 1}});
   ok &= check_signed_unit_filter(upper_domain, unit_filter_form(D, -1, 1),
                                  unit_filter_form(A, 1, 2), lower_reference);
@@ -1268,11 +1269,11 @@ negative_interval_coefficient_coordinate_quadrants() {
   left *= unit_filter_dyadic_interval(-2, -1);
   left += unit_filter_dyadic_interval(1, 1);
   const FP_Linear_Form right = unit_filter_form(D, 1, 2);
-  const C_Polyhedron positive = unit_filter_rectangle(0, 4, -2, 3);
-  const C_Polyhedron positive_reference = unit_filter_literal({{0, -1, 2}, {0, 3, 1}, {4, 3, 1}, {4, -2, 1}, {3, -4, 2}});
+  const Rational_Reference::Polyhedron positive = unit_filter_rectangle(0, 4, -2, 3);
+  const Rational_Reference::Polyhedron positive_reference = unit_filter_literal({{0, -1, 2}, {0, 3, 1}, {4, 3, 1}, {4, -2, 1}, {3, -4, 2}});
   bool ok = check_signed_unit_filter(positive, left, right, positive_reference);
-  const C_Polyhedron negative = unit_filter_rectangle(-4, 0, -2, 3);
-  const C_Polyhedron negative_reference = unit_filter_literal({{-8, 3, 2}, {-4, 3, 1}, {0, 3, 1}, {0, -1, 2}});
+  const Rational_Reference::Polyhedron negative = unit_filter_rectangle(-4, 0, -2, 3);
+  const Rational_Reference::Polyhedron negative_reference = unit_filter_literal({{-8, 3, 2}, {-4, 3, 1}, {0, 3, 1}, {0, -1, 2}});
   ok &= check_signed_unit_filter(negative, left, right, negative_reference);
   return ok;
 }
@@ -1281,27 +1282,27 @@ negative_interval_coefficient_coordinate_quadrants() {
 bool
 alternating_unit_filter_strip_history() {
   const Variable A(0), D(3);
-  const C_Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
+  const Rational_Reference::Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
   const FP_Linear_Form first_left = unit_filter_form(A, 1, 1);
   const FP_Linear_Form first_right = unit_filter_form(D, -1, 2);
   const FP_Linear_Form second_left = unit_filter_form(D, -1, 1);
   const FP_Linear_Form second_right = unit_filter_form(A, 1, 2);
   const FP_Linear_Form saved_first_left(first_left), saved_first_right(first_right);
   const FP_Linear_Form saved_second_left(second_left), saved_second_right(second_right);
-  const FP_Octagonal_Shape input(domain);
+  const FP_Octagonal_Shape input(domain.octagonal_shape<ANALYZER_FP_FORMAT>());
   FP_Octagonal_Shape result(input);
   result.refine_with_linear_form_inequality(first_left, first_right);
-  const C_Polyhedron after_first(result);
-  const C_Polyhedron first_reference = unit_filter_literal({{-2, -1, 1}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}});
+  const Rational_Reference::Polyhedron after_first(result);
+  const Rational_Reference::Polyhedron first_reference = unit_filter_literal({{-2, -1, 1}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}});
   bool ok = result.OK() && after_first.contains(first_reference)
     && domain.contains(after_first);
   const FP_Octagonal_Shape saved_first(result);
   result.refine_with_linear_form_inequality(second_left, second_right);
-  const C_Polyhedron actual(result);
-  const C_Polyhedron exact = unit_filter_literal({{-4, 3, 2}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}, {1, -2, 2}});
+  const Rational_Reference::Polyhedron actual(result);
+  const Rational_Reference::Polyhedron exact = unit_filter_literal({{-4, 3, 2}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}, {1, -2, 2}});
   ok &= result.OK() && actual.contains(exact) && after_first.contains(actual)
-    && C_Polyhedron(saved_first) == after_first
-    && C_Polyhedron(input) == domain
+    && Rational_Reference::Polyhedron(saved_first) == after_first
+    && Rational_Reference::Polyhedron(input) == domain
     && first_left == saved_first_left && first_right == saved_first_right
     && second_left == saved_second_left && second_right == saved_second_right;
   nout << "alternating unit strip: sound=" << actual.contains(exact)
@@ -1332,10 +1333,10 @@ generalized_disequality_has_the_literal_closed_segment_hull() {
   Generator_System endpoints;
   endpoints.insert(point(-A));
   endpoints.insert(point(A));
-  const C_Polyhedron literal_segment(endpoints);
+  const Rational_Reference::Polyhedron literal_segment(endpoints);
   return result.OK() && result.space_dimension() == 1
-    && C_Polyhedron(result) == literal_segment
-    && C_Polyhedron(saved) == literal_segment
+    && Rational_Reference::Polyhedron(result) == literal_segment
+    && Rational_Reference::Polyhedron(saved) == literal_segment
     && left.OK() && right.OK() && left == saved_left && right == saved_right;
 }
 
@@ -1438,7 +1439,7 @@ dispatch_image(const Dispatch_Pieces& input, unsigned target,
   return {result};
 }
 
-C_Polyhedron
+Rational_Reference::Polyhedron
 dispatch_polyhedron(const Dispatch_Pieces& pieces,
                     const Dispatch_Polygon& rays = Dispatch_Polygon()) {
   const Variable A(0), B(1), C(2);
@@ -1466,7 +1467,7 @@ dispatch_polyhedron(const Dispatch_Pieces& pieces,
     if (x_numerator != 0 || y_numerator != 0)
       generators.insert(ray(x_numerator*A + y_numerator*B));
   }
-  return C_Polyhedron(generators);
+  return Rational_Reference::Polyhedron(generators);
 }
 
 FP_Interval
@@ -1498,12 +1499,12 @@ dispatch_fraction(const Coefficient& numerator, const Coefficient& denominator) 
 bool
 dispatch_queries_match_literal_supports(const FP_Octagonal_Shape& shape,
                                        const Dispatch_Pieces& pieces) {
-  const C_Polyhedron actual(shape);
+  const Rational_Reference::Polyhedron actual(shape);
   const FP_Octagonal_Shape saved(shape);
   FP_Interval_Abstract_Store intervals(3);
   shape.refine_fp_interval_abstract_store(intervals);
-  if (!C_Polyhedron(intervals).contains(actual)
-      || C_Polyhedron(shape) != C_Polyhedron(saved))
+  if (!Rational_Reference::Polyhedron(intervals).contains(actual)
+      || Rational_Reference::Polyhedron(shape) != Rational_Reference::Polyhedron(saved))
     return false;
   for (unsigned variable : {0U, 1U}) {
     bool first = true;
@@ -1555,9 +1556,9 @@ dispatch_check_filter(Dispatch_Interval left_coefficient,
     ++excluded_empty;
     return true;
   }
-  const C_Polyhedron input = dispatch_polyhedron(rectangle);
-  const C_Polyhedron literal = dispatch_polyhedron(pieces);
-  const FP_Octagonal_Shape original(input);
+  const Rational_Reference::Polyhedron input = dispatch_polyhedron(rectangle);
+  const Rational_Reference::Polyhedron literal = dispatch_polyhedron(pieces);
+  const FP_Octagonal_Shape original(input.octagonal_shape<ANALYZER_FP_FORMAT>());
   FP_Octagonal_Shape result(original);
   const FP_Linear_Form left
     = dispatch_form(left_coefficient, left_variable, {0, 0});
@@ -1565,10 +1566,10 @@ dispatch_check_filter(Dispatch_Interval left_coefficient,
     = dispatch_form(right_coefficient, right_variable, {bound, bound});
   const FP_Linear_Form saved_left(left), saved_right(right);
   result.refine_with_linear_form_inequality(left, right);
-  const C_Polyhedron actual(result);
+  const Rational_Reference::Polyhedron actual(result);
   const bool ok = result.OK() && actual.contains(literal)
     && input.contains(actual) && (!require_exact || actual == literal)
-    && C_Polyhedron(original) == input
+    && Rational_Reference::Polyhedron(original) == input
     && left == saved_left && right == saved_right;
   ++checked;
   if (!ok) {
@@ -1641,7 +1642,7 @@ affine_form_assignment_dispatch_matrix() {
   const Dispatch_Interval constants[]
     = {{-1, -1}, {0, 0}, {-1, 0}, {0, 1}};
   const Dispatch_Pieces rectangle = dispatch_rectangle();
-  const C_Polyhedron input = dispatch_polyhedron(rectangle);
+  const Rational_Reference::Polyhedron input = dispatch_polyhedron(rectangle);
   unsigned checked = 0;
   for (Dispatch_Interval x : coefficients) {
     for (Dispatch_Interval y : coefficients) {
@@ -1653,19 +1654,19 @@ affine_form_assignment_dispatch_matrix() {
         for (unsigned target : {0U, 1U}) {
           const Dispatch_Pieces pieces
             = dispatch_image(rectangle, target, x, y, constant);
-          const C_Polyhedron literal = dispatch_polyhedron(pieces);
-          const FP_Octagonal_Shape original(input);
+          const Rational_Reference::Polyhedron literal = dispatch_polyhedron(pieces);
+          const FP_Octagonal_Shape original(input.octagonal_shape<ANALYZER_FP_FORMAT>());
           FP_Octagonal_Shape result(original);
           result.affine_form_image(Variable(target), form);
-          C_Polyhedron unchanged_coordinate(3);
+          Rational_Reference::Polyhedron unchanged_coordinate(3);
           const Variable other(1 - target), C(2);
           unchanged_coordinate.add_constraint(other >= (target == 0 ? -2 : -3));
           unchanged_coordinate.add_constraint(other <= (target == 0 ? 3 : 2));
           unchanged_coordinate.add_constraint(C == 5);
-          const C_Polyhedron actual(result);
+          const Rational_Reference::Polyhedron actual(result);
           if (!result.OK() || !actual.contains(literal)
               || !unchanged_coordinate.contains(actual)
-              || C_Polyhedron(original) != input || form != saved_form
+              || Rational_Reference::Polyhedron(original) != input || form != saved_form
               || !dispatch_queries_match_literal_supports(result, pieces)) {
             nout << "assignment coefficients=[" << x.lower << ',' << x.upper
                  << "],[" << y.lower << ',' << y.upper << "], constant=["
@@ -1690,7 +1691,7 @@ bool
 sequential_linear_filters_assignments_and_store_queries() {
   const Dispatch_Interval intervals[] = {{-1, 0}, {0, 1}, {-1, 1}};
   const Dispatch_Pieces rectangle = dispatch_rectangle();
-  const C_Polyhedron input = dispatch_polyhedron(rectangle);
+  const Rational_Reference::Polyhedron input = dispatch_polyhedron(rectangle);
   unsigned checked = 0;
   for (int coefficient : {-1, 1, 2}) {
     for (Dispatch_Interval interval : intervals) {
@@ -1703,7 +1704,7 @@ sequential_linear_filters_assignments_and_store_queries() {
             second_variable, first_variable, 2);
           if (pieces.empty())
             return false;
-          const FP_Octagonal_Shape original(input);
+          const FP_Octagonal_Shape original(input.octagonal_shape<ANALYZER_FP_FORMAT>());
           FP_Octagonal_Shape result(original);
           const FP_Linear_Form first_left
             = dispatch_form(scalar, first_variable, {0, 0});
@@ -1714,9 +1715,9 @@ sequential_linear_filters_assignments_and_store_queries() {
           const FP_Linear_Form second_right
             = dispatch_form({-1, -1}, first_variable, {2, 2});
           result.refine_with_linear_form_inequality(first_left, first_right);
-          const C_Polyhedron after_first(result);
+          const Rational_Reference::Polyhedron after_first(result);
           result.refine_with_linear_form_inequality(second_left, second_right);
-          const C_Polyhedron after_second(result);
+          const Rational_Reference::Polyhedron after_second(result);
           if (!after_first.contains(after_second)
               || !after_second.contains(dispatch_polyhedron(pieces)))
             return false;
@@ -1727,9 +1728,9 @@ sequential_linear_filters_assignments_and_store_queries() {
           const Dispatch_Pieces image
             = dispatch_image(pieces, first_variable, interval, scalar, constant);
           result.affine_form_image(Variable(first_variable), assignment);
-          if (!result.OK() || !C_Polyhedron(result).contains(dispatch_polyhedron(image))
+          if (!result.OK() || !Rational_Reference::Polyhedron(result).contains(dispatch_polyhedron(image))
               || !dispatch_queries_match_literal_supports(result, image)
-              || C_Polyhedron(original) != input || assignment != saved_assignment)
+              || Rational_Reference::Polyhedron(original) != input || assignment != saved_assignment)
             return false;
           ++checked;
         }
@@ -1768,7 +1769,7 @@ unbounded_unit_assignments_preserve_literal_recession_geometry() {
       vertices = {{{-3, 3}}};
       rays = {{1, 0}, {0, -1}};
     }
-    const C_Polyhedron input = dispatch_polyhedron(vertices, rays);
+    const Rational_Reference::Polyhedron input = dispatch_polyhedron(vertices, rays);
     for (int sign : {-1, 1}) {
       for (unsigned source : {0U, 1U}) {
         for (unsigned target : {0U, 1U}) {
@@ -1790,19 +1791,19 @@ unbounded_unit_assignments_preserve_literal_recession_geometry() {
               if (image_ray.x != 0 || image_ray.y != 0)
                 image_rays.push_back(image_ray);
             }
-            const C_Polyhedron literal = dispatch_polyhedron(image, image_rays);
-            const FP_Octagonal_Shape original(input);
+            const Rational_Reference::Polyhedron literal = dispatch_polyhedron(image, image_rays);
+            const FP_Octagonal_Shape original(input.octagonal_shape<ANALYZER_FP_FORMAT>());
             FP_Octagonal_Shape result(original);
             const FP_Linear_Form form
               = dispatch_form({sign, sign}, source, constant);
             const FP_Linear_Form saved_form(form);
             result.affine_form_image(Variable(target), form);
-            const C_Polyhedron actual(result);
+            const Rational_Reference::Polyhedron actual(result);
             const bool representable
               = true || source == target || sign == 1;
             if (!result.OK() || !actual.contains(literal)
                 || (representable && actual != literal)
-                || C_Polyhedron(original) != input || form != saved_form) {
+                || Rational_Reference::Polyhedron(original) != input || form != saved_form) {
               nout << "unbounded unit image: geometry=" << geometry
                    << ", sign=" << sign << ", source=" << source
                    << ", target=" << target << ", constant=["

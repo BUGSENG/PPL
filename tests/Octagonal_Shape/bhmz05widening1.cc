@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 
 namespace {
 
@@ -748,9 +749,9 @@ delayed_widening_history(Delayed_Widening_Model model) {
               previous.minimized_constraints();
               actual.minimized_constraints();
             }
-            const C_Polyhedron old(previous_rows);
-            const C_Polyhedron current(current_rows);
-            const C_Polyhedron widened(widened_rows);
+            const Rational_Reference::Polyhedron old(previous_rows);
+            const Rational_Reference::Polyhedron current(current_rows);
+            const Rational_Reference::Polyhedron widened(widened_rows);
             if (!current.contains(old)) {
               return false;
             }
@@ -760,10 +761,10 @@ delayed_widening_history(Delayed_Widening_Model model) {
               const bool delayed = !unchanged && step < initial_tokens;
               const unsigned expected_tokens = unchanged ? initial_tokens
                 : delayed ? initial_tokens - step - 1 : 0;
-              const C_Polyhedron& expected = delayed ? current : widened;
+              const Rational_Reference::Polyhedron& expected = delayed ? current : widened;
               if (tokens != expected_tokens || !actual.OK()
-                  || C_Polyhedron(actual.constraints()) != expected
-                  || C_Polyhedron(previous.constraints()) != old) {
+                  || Rational_Reference::Polyhedron(actual.constraints()) != expected
+                  || Rational_Reference::Polyhedron(previous.constraints()) != old) {
                 nout << "delayed widening: model=" << model << " axis=" << axis
                      << " d=" << denominator << " offset=" << offset
                      << " warm=" << warm << " initial=" << initial_tokens

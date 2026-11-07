@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include <array>
 
 namespace {
@@ -591,7 +592,7 @@ check_expression_image(const TBox& initial,
                        const Rational_Box& expected,
                        TBox* tested_image = nullptr) {
   const dimension_type dim = initial.space_dimension();
-  NNC_Polyhedron exact(initial);
+  Rational_Reference::Polyhedron exact(initial);
   exact.add_space_dimensions_and_embed(dim);
   Linear_Expression post_lhs(lhs.inhomogeneous_term());
   for (dimension_type i = 0; i < lhs.space_dimension(); ++i) {
@@ -630,8 +631,8 @@ check_expression_image(const TBox& initial,
   TBox actual(initial);
   actual.generalized_affine_image(lhs, relation, rhs);
   const Rational_Box actual_box(actual);
-  const Rational_Box projected_box(exact);
-  const NNC_Polyhedron represented(actual);
+  const Rational_Box projected_box = exact.box();
+  const Rational_Reference::Polyhedron represented(actual);
   const bool sound = represented.contains(exact);
   const bool literal = projected_box == expected;
   const bool characterized = actual_box == expected;
@@ -1131,14 +1132,14 @@ variable_relational_image_history(Variable_Image_Model model) {
               insert_image_rational_bound(expected_rows, target, upper, false,
                                            upper_open || relation == LESS_THAN);
             }
-            const NNC_Polyhedron expected = model == IMAGE_LATE_EMPTY_FRAME
-              ? NNC_Polyhedron(3, EMPTY) : NNC_Polyhedron(expected_rows);
-            const NNC_Polyhedron original = model == IMAGE_LATE_EMPTY_FRAME
-              ? NNC_Polyhedron(3, EMPTY) : NNC_Polyhedron(input_rows);
+            const Rational_Reference::Polyhedron expected = model == IMAGE_LATE_EMPTY_FRAME
+              ? Rational_Reference::Polyhedron(3, EMPTY) : Rational_Reference::Polyhedron(expected_rows);
+            const Rational_Reference::Polyhedron original = model == IMAGE_LATE_EMPTY_FRAME
+              ? Rational_Reference::Polyhedron(3, EMPTY) : Rational_Reference::Polyhedron(input_rows);
             if (!actual.OK() || !input.OK()
-                || NNC_Polyhedron(actual.constraints()) != expected
-                || NNC_Polyhedron(saved.constraints()) != original
-                || NNC_Polyhedron(input.constraints()) != original) {
+                || Rational_Reference::Polyhedron(actual.constraints()) != expected
+                || Rational_Reference::Polyhedron(saved.constraints()) != original
+                || Rational_Reference::Polyhedron(input.constraints()) != original) {
               nout << "variable relational image: model=" << model
                    << " target=" << target_id << " d=" << denominator
                    << " offset=" << offset << " relation=" << relation

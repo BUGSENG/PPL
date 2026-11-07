@@ -20,18 +20,19 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 
 namespace {
 
 // Rename only the post target and eliminate it after adding the relation.
 // This oracle uses rational constraint intersection/projection, independently
 // of every BD affine transformer.
-C_Polyhedron
+Rational_Reference::Polyhedron
 project_transition(const Constraint_System& post, Variable target,
                    const Linear_Expression& lower,
                    const Linear_Expression& upper, int denominator) {
   const Variable after(4);
-  C_Polyhedron relation(5);
+  Rational_Reference::Polyhedron relation(5);
   for (const Constraint& c : post) {
     Linear_Expression e(c.expression());
     const Coefficient a = c.coefficient(target);
@@ -79,20 +80,20 @@ negative_self_preimage(dimension_type target_id, int post_lower,
   // With donor=1, there exists p in [post_lower,post_upper] satisfying
   // -2*x <= p <= -x+5 iff -post_upper/2 <= x <= 5-post_lower.
   // The remaining lower<=upper condition x>=-5 is redundant here.
-  C_Polyhedron literal(4);
+  Rational_Reference::Polyhedron literal(4);
   literal.add_constraints(frame);
   literal.add_constraint(2 * target >= -post_upper);
   literal.add_constraint(target <= 5 - post_lower);
-  const C_Polyhedron projected =
+  const Rational_Reference::Polyhedron projected =
     project_transition(post, target, lower, upper, denominator);
-  C_Polyhedron envelope(4);
+  Rational_Reference::Polyhedron envelope(4);
   envelope.add_constraints(frame);
   // Integer-bound incarnations must round a negative half downwards.
   envelope.add_constraint(target >= -(post_upper + 1) / 2);
   envelope.add_constraint(target <= 5 - post_lower);
 
   actual.bounded_affine_preimage(target, lower, upper, divisor);
-  const C_Polyhedron result(actual);
+  const Rational_Reference::Polyhedron result(actual);
   const bool oracle = projected == literal;
   const bool sound = result.contains(literal);
   const bool retained = envelope.contains(result);

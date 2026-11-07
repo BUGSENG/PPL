@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include <algorithm>
 #include <array>
 #include <sstream>
@@ -568,7 +569,7 @@ check_congruence_interval(int lower, int upper, unsigned denominator,
   Constraint_System cs;
   cs.insert(denominator*term >= lower);
   cs.insert(denominator*term <= upper);
-  const C_Polyhedron reference(cs);
+  const Rational_Reference::Polyhedron reference(cs);
   TOctagonal_Shape actual(cs);
   const Congruence cg = (scale*term %= residue) / modulus;
   const Poly_Con_Relation result = actual.relation_with(cg);
@@ -577,7 +578,7 @@ check_congruence_interval(int lower, int upper, unsigned denominator,
   const bool reference_ok = reference.minimize(term, ln, ld, minimum)
     && reference.maximize(term, un, ud, maximum) && minimum && maximum
     && ln*denominator == lower*ld && un*denominator == upper*ud
-    && C_Polyhedron(actual.constraints()) == reference;
+    && Rational_Reference::Polyhedron(actual.constraints()) == reference;
   using namespace IO_Operators;
   nout << "interval=[" << lower << ',' << upper << "]/" << denominator
        << ", scale=" << scale << ", residue=" << residue
@@ -687,7 +688,7 @@ check_cached_congruence(const Constraint_System& cs,
                         const Coefficient& lower, const Coefficient& upper,
                         unsigned denominator, const Congruence& cg,
                         const Poly_Con_Relation& expected) {
-  const C_Polyhedron reference(cs);
+  const Rational_Reference::Polyhedron reference(cs);
   TOctagonal_Shape actual(cs);
   const Poly_Con_Relation result = actual.relation_with(cg);
   Coefficient ln, ld, un, ud;
@@ -698,7 +699,7 @@ check_cached_congruence(const Constraint_System& cs,
       && minimum && maximum
       && ln*denominator == lower*ld && un*denominator == upper*ud;
   // Querying the relation must preserve the entire represented set.
-  const bool geometry_ok = C_Polyhedron(actual.constraints()) == reference;
+  const bool geometry_ok = Rational_Reference::Polyhedron(actual.constraints()) == reference;
   using namespace IO_Operators;
   nout << "exact range=[" << lower << ',' << upper << "]/" << denominator
        << ", congruence=" << cg << ", relation=" << result
@@ -810,7 +811,7 @@ rounded_negative_cycle_has_empty_congruence_relations() {
   cs.insert(D-C <= -2);
   // Adding the four inequalities gives 0 <= -1. Floating closure can
   // nevertheless miss this contradiction through cancellation around k.
-  if (!C_Polyhedron(cs).is_empty())
+  if (!Rational_Reference::Polyhedron(cs).is_empty())
     return false;
   const Poly_Con_Relation expected = Poly_Con_Relation::is_disjoint()
     && Poly_Con_Relation::is_included() && Poly_Con_Relation::saturates();
@@ -819,14 +820,14 @@ rounded_negative_cycle_has_empty_congruence_relations() {
     // constraints() exports the raw bounds without closing this octagon.
     // Each query receives a fresh shape, independent of previous results.
     TOctagonal_Shape actual(cs);
-    const bool represented_empty = C_Polyhedron(actual.constraints()).is_empty();
+    const bool represented_empty = Rational_Reference::Polyhedron(actual.constraints()).is_empty();
     Congruence cg = (D %= 0) / 3;
     if (kind == 0)
       cg = (Linear_Expression(0) %= 0) / 3;
     else if (kind == 1)
       cg = (Linear_Expression(0) %= 1) / 3;
     const Poly_Con_Relation result = actual.relation_with(cg);
-    const bool still_empty = C_Polyhedron(actual.constraints()).is_empty();
+    const bool still_empty = Rational_Reference::Polyhedron(actual.constraints()).is_empty();
     using namespace IO_Operators;
     nout << "empty cycle, kind=" << kind << ", relation=" << result
          << ", represented_empty=" << represented_empty
@@ -843,13 +844,13 @@ rounded_negative_cycle_has_empty_congruence_relations() {
 bool
 check_congruence_projection(const char* label, const Constraint_System& cs,
                             const Linear_Expression& expression,
-                            const C_Polyhedron& expected_image,
+                            const Rational_Reference::Polyhedron& expected_image,
                             const Congruence& cg,
                             const Poly_Con_Relation& expected) {
   TOctagonal_Shape actual(cs);
-  const C_Polyhedron reference(actual.constraints());
-  const bool represented_ok = reference == C_Polyhedron(cs);
-  C_Polyhedron image(1, reference.is_empty() ? EMPTY : UNIVERSE);
+  const Rational_Reference::Polyhedron reference(actual.constraints());
+  const bool represented_ok = reference == Rational_Reference::Polyhedron(cs);
+  Rational_Reference::Polyhedron image(1, reference.is_empty() ? EMPTY : UNIVERSE);
   bool extrema_ok = true;
   if (!reference.is_empty()) {
     Coefficient n, d;
@@ -866,7 +867,7 @@ check_congruence_projection(const char* label, const Constraint_System& cs,
   }
   const bool image_ok = image == expected_image;
   const Poly_Con_Relation result = actual.relation_with(cg);
-  const bool geometry_ok = C_Polyhedron(actual.constraints()) == reference;
+  const bool geometry_ok = Rational_Reference::Polyhedron(actual.constraints()) == reference;
   using namespace IO_Operators;
   nout << label << ": relation=" << result << ", expected=" << expected
        << ", represented_ok=" << represented_ok << ", image_ok=" << image_ok
@@ -890,7 +891,7 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
   for (int sign = -1; sign <= 1; sign += 2) {
     Constraint_System cs;
     cs.insert(sign*A >= 0);
-    C_Polyhedron image(1);
+    Rational_Reference::Polyhedron image(1);
     image.add_constraint(sign*A >= 0);
     // Exactly one axis direction from the origin stays in this half-line.
     ok = check_congruence_projection("one axis direction", cs, A, image,
@@ -899,7 +900,7 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
   Constraint_System fixed;
   fixed.set_space_dimension(2);
   fixed.insert(A == 0);
-  C_Polyhedron point_image(1);
+  Rational_Reference::Polyhedron point_image(1);
   point_image.add_constraint(A == 0);
   ok = check_congruence_projection("both axis directions blocked", fixed, A,
                                    point_image, cg, included) && ok;
@@ -908,7 +909,7 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
   // coordinate still has a strictly positive lower bound.
   ok = check_congruence_projection("blocked axis, translated set", fixed, A,
                                    point_image, cg, included) && ok;
-  C_Polyhedron ray_image(1);
+  Rational_Reference::Polyhedron ray_image(1);
   ray_image.add_constraint(A >= 2);
   const Linear_Expression non_native = A+2*B;
   ok = check_congruence_projection("non-native unbounded image", fixed,
@@ -916,7 +917,7 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
                                    (non_native %= 0) / 3, intersects) && ok;
   Constraint_System free_axis;
   free_axis.insert(B >= 1);
-  const C_Polyhedron line_image(1);
+  const Rational_Reference::Polyhedron line_image(1);
   ok = check_congruence_projection("unbounded native image", free_axis, A,
                                    line_image, cg, intersects) && ok;
   Constraint_System translated;
@@ -924,14 +925,14 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
   translated.insert(A <= 2);
   translated.insert(B >= 3);
   translated.insert(B <= 4);
-  C_Polyhedron unary_image(1);
+  Rational_Reference::Polyhedron unary_image(1);
   unary_image.add_constraint(A >= 1);
   unary_image.add_constraint(A <= 2);
   // The origin is infeasible; a congruent endpoint witnesses intersection.
   ok = check_congruence_projection("translated unary endpoint", translated,
                                    A, unary_image, (A %= 2) / 3,
                                    intersects) && ok;
-  C_Polyhedron binary_image(1);
+  Rational_Reference::Polyhedron binary_image(1);
   binary_image.add_constraint(A >= 4);
   binary_image.add_constraint(A <= 6);
   // Neither the center of this box nor its origin lies on this layer.
@@ -940,7 +941,7 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
                                    (A+B %= 6) / 7,
                                    intersects) && ok;
   translated.insert(A == 1);
-  C_Polyhedron fixed_image(1);
+  Rational_Reference::Polyhedron fixed_image(1);
   fixed_image.add_constraint(A == 1);
   ok = check_congruence_projection("translated endpoint inclusion", translated,
                                    A, fixed_image, (A %= 1) / 3,
@@ -950,7 +951,7 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
     Constraint_System strip;
     strip.insert(sum >= 1);
     strip.insert(sum <= 2);
-    C_Polyhedron image(1);
+    Rational_Reference::Polyhedron image(1);
     image.add_constraint(A >= 1);
     image.add_constraint(A <= 2);
     // Neither individual variable is bounded, but their signed sum is.
@@ -972,7 +973,7 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
     box.insert(B >= 0);
     box.insert(2*A <= k);
     box.insert(2*B <= k);
-    C_Polyhedron image(1);
+    Rational_Reference::Polyhedron image(1);
     image.add_constraint(A >= 0);
     image.add_constraint(A <= k);
     // The exact sum bound is k. Adding its two doubled unary bounds can
@@ -983,7 +984,7 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
     Constraint_System upper_only;
     upper_only.insert(2*A <= k);
     upper_only.insert(2*B <= k);
-    C_Polyhedron upper_image(1);
+    Rational_Reference::Polyhedron upper_image(1);
     upper_image.add_constraint(A <= k);
     // The finite upper bound still comes from the half-sum; the opposite
     // direction is now unbounded and reaches congruent layers below zero.
@@ -1004,7 +1005,7 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
     Constraint_System half_point;
     half_point.insert(2*A == k);
     half_point.insert(2*B == 1);
-    C_Polyhedron image(1);
+    Rational_Reference::Polyhedron image(1);
     image.add_constraint(2*A == k+1);
     // The exact image is a half-integer. At this significand boundary a
     // finite binary bound can round to an integer, while the doubled unary
@@ -1028,7 +1029,7 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
     cycle.insert(B-A <= 1);
     cycle.insert(C-B <= -k);
     cycle.insert(D-C <= -2);
-    const C_Polyhedron empty_image(1, EMPTY);
+    const Rational_Reference::Polyhedron empty_image(1, EMPTY);
     const Poly_Con_Relation empty_relation
       = included && Poly_Con_Relation::is_disjoint();
     // The objective's free coordinate is disconnected from this negative
@@ -1075,7 +1076,7 @@ check_integer_cached_congruence(const char* label,
                                 Octagonal_Shape<mpz_class>& actual,
                                 const Congruence& cg,
                                 const Poly_Con_Relation& expected) {
-  const C_Polyhedron reference(actual.constraints());
+  const Rational_Reference::Polyhedron reference(actual.constraints());
   const Linear_Expression expression(cg.expression());
   Coefficient ln, ld, un, ud;
   bool minimum = false, maximum = false;
@@ -1104,7 +1105,7 @@ check_integer_cached_congruence(const char* label,
       && Poly_Con_Relation::saturates();
   const Poly_Con_Relation result = actual.relation_with(cg);
   const bool stable = actual.relation_with(cg) == result;
-  const bool geometry_ok = C_Polyhedron(actual.constraints()) == reference;
+  const bool geometry_ok = Rational_Reference::Polyhedron(actual.constraints()) == reference;
   using namespace IO_Operators;
   nout << label << ": relation=" << result << ", oracle=" << oracle
        << ", expected=" << expected << ", stable=" << stable
@@ -1174,7 +1175,7 @@ integer_storage_congruence_relations_survive_public_mutations() {
   Integer_Octagon generated(gs);
   ok = check_integer_cached_congruence("generator support bounds", generated,
                                        (A+B %= 7) / 9, intersects) && ok;
-  Integer_Octagon optimized(C_Polyhedron(odd), SIMPLEX_COMPLEXITY);
+  Integer_Octagon optimized(Parma_Polyhedra_Library::C_Polyhedron(odd), SIMPLEX_COMPLEXITY);
   ok = check_integer_cached_congruence("polyhedron support bounds", optimized,
                                        (A+B %= 7) / 9, intersects) && ok;
 
@@ -1246,7 +1247,7 @@ negative_high_index_coefficient_normalizes_half_integral_difference() {
   Constraint_System half_point;
   half_point.insert(2*A == k);
   half_point.insert(2*B == 1);
-  C_Polyhedron image(1);
+  Rational_Reference::Polyhedron image(1);
   image.add_constraint(2*A == k-1);
   // The negative higher-index coefficient needs magnitude normalization.
   // Rounded binary bounds can contain integers, but the exact difference
@@ -1255,7 +1256,7 @@ negative_high_index_coefficient_normalizes_half_integral_difference() {
                                         half_point, difference, image,
                                         (difference %= 0) / 1,
                                         Poly_Con_Relation::is_disjoint());
-  C_Polyhedron doubled_image(1);
+  Rational_Reference::Polyhedron doubled_image(1);
   doubled_image.add_constraint(A == k-1);
   const Poly_Con_Relation included = Poly_Con_Relation::is_included()
     && Poly_Con_Relation::saturates();
@@ -1338,11 +1339,11 @@ native_strip_query_history(Native_Strip_Query kind) {
             return false;
           }
           if (kind == NATIVE_STRIP_LATE_EMPTY) {
-            if (!C_Polyhedron(actual.constraints()).is_empty()) {
+            if (!Rational_Reference::Polyhedron(actual.constraints()).is_empty()) {
               return false;
             }
           }
-          else if (C_Polyhedron(actual.constraints()) != C_Polyhedron(rows)) {
+          else if (Rational_Reference::Polyhedron(actual.constraints()) != Rational_Reference::Polyhedron(rows)) {
             return false;
           }
           if (kind == NATIVE_STRIP_SINGLE_LAYER) {
@@ -1371,9 +1372,9 @@ native_strip_query_history(Native_Strip_Query kind) {
                 || loaded.relation_with((query_sign*permuted_q %= 0) / k)
                      != expected
                 || !loaded.OK()
-                || C_Polyhedron(loaded.constraints())
-                     != C_Polyhedron(permuted_rows)
-                || C_Polyhedron(saved.constraints()) != C_Polyhedron(rows)) {
+                || Rational_Reference::Polyhedron(loaded.constraints())
+                     != Rational_Reference::Polyhedron(permuted_rows)
+                || Rational_Reference::Polyhedron(saved.constraints()) != Rational_Reference::Polyhedron(rows)) {
               return false;
             }
           }
@@ -1515,7 +1516,7 @@ check_literal_congruence_interval(Octagonal_Shape<Raw>& actual,
   }
   // Exact rational optimization verifies the complete projection separately;
   // no other proper-congruence classifier supplies an expected relation.
-  const C_Polyhedron reference(actual.constraints());
+  const Rational_Reference::Polyhedron reference(actual.constraints());
   Coefficient numerator, denominator;
   bool attained = false;
   return reference.minimize(expression, numerator, denominator, attained)
@@ -1540,7 +1541,7 @@ unary_free_coordinate_matrix(unsigned kind) {
           rows.insert(interval.denominator*expression <= interval.upper);
           Octagonal_Shape<Raw> actual(rows);
           if (!check_literal_congruence_interval(actual, expression, interval)
-              || C_Polyhedron(actual.constraints()) != C_Polyhedron(rows))
+              || Rational_Reference::Polyhedron(actual.constraints()) != Rational_Reference::Polyhedron(rows))
             return false;
         }
       }
@@ -1566,7 +1567,7 @@ binary_one_sided_strip_matrix(unsigned kind) {
             rows.insert(expression <= interval.upper);
             Octagonal_Shape<Raw> actual(rows);
             if (!check_literal_congruence_interval(actual, expression, interval)
-                || C_Polyhedron(actual.constraints()) != C_Polyhedron(rows))
+                || Rational_Reference::Polyhedron(actual.constraints()) != Rational_Reference::Polyhedron(rows))
               return false;
           }
         }
@@ -1619,8 +1620,8 @@ congruence_projection_cache_and_coordinate_history() {
       Octagonal_Shape<Raw> restored;
       if (!restored.ascii_load(stream)
           || !check_literal_congruence_interval(restored, expression, interval)
-          || C_Polyhedron(restored.constraints())
-               != C_Polyhedron(actual.constraints()))
+          || Rational_Reference::Polyhedron(restored.constraints())
+               != Rational_Reference::Polyhedron(actual.constraints()))
         return false;
       restored.unconstrain(B);
       // B occurs with nonzero coefficient and is now independent of every

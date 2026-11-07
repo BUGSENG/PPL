@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include <initializer_list>
 
 namespace {
@@ -378,12 +379,12 @@ integer_coefficients_preserve_valid_fractional_copy_preimage() {
 // Keep the post target distinct from the old target.  Project only the
 // post target after adding both transition inequalities; no affine
 // transformer participates in the exact oracle.
-C_Polyhedron
+Rational_Reference::Polyhedron
 project_bounded_window(const Constraint_System& post, Variable target,
                        const Linear_Expression& lb,
                        const Linear_Expression& ub, int denominator) {
   const Variable after(4);
-  C_Polyhedron exact(5);
+  Rational_Reference::Polyhedron exact(5);
   for (const Constraint& c : post) {
     Linear_Expression renamed(c.expression());
     const Coefficient coefficient = c.coefficient(target);
@@ -407,7 +408,7 @@ bool
 check_bounded_window(const Constraint_System& post, Variable target,
                      const Linear_Expression& lb,
                      const Linear_Expression& ub, int denominator,
-                     const C_Polyhedron& literal,
+                     const Rational_Reference::Polyhedron& literal,
                      const Constraint_System& envelope,
                      bool require_empty = false) {
   TBD_Shape input(4);
@@ -416,12 +417,12 @@ check_bounded_window(const Constraint_System& post, Variable target,
   TBD_Shape actual(input);
   const Linear_Expression saved_lb(lb), saved_ub(ub);
   const Coefficient divisor(denominator), saved_divisor(divisor);
-  const C_Polyhedron exact
+  const Rational_Reference::Polyhedron exact
     = project_bounded_window(post, target, lb, ub, denominator);
-  C_Polyhedron outer(4);
+  Rational_Reference::Polyhedron outer(4);
   outer.add_constraints(envelope);
   actual.bounded_affine_preimage(target, lb, ub, divisor);
-  const C_Polyhedron geometry(actual);
+  const Rational_Reference::Polyhedron geometry(actual);
   const bool oracle = exact == literal;
   const bool sound = geometry.contains(exact);
   const bool retained = outer.contains(geometry)
@@ -568,7 +569,7 @@ bounded_window_case(Bounded_Window_Case kind) {
       post.insert(A == 3);
     for (const Constraint& c : envelope_conditions)
       envelope.insert(c);
-    C_Polyhedron literal(4, empty ? EMPTY : UNIVERSE);
+    Rational_Reference::Polyhedron literal(4, empty ? EMPTY : UNIVERSE);
     if (!empty) {
       literal.add_constraints(frame);
       literal.add_constraints(exact_conditions);
@@ -637,7 +638,7 @@ preimage_contract_rejection_preserves_receiver(Operation operation,
         continue;
       const Degenerate_Element kind = state == 0 ? EMPTY : UNIVERSE;
       TBD_Shape receiver(dim, kind);
-      C_Polyhedron literal(dim, kind);
+      Rational_Reference::Polyhedron literal(dim, kind);
       Constraint_System cs;
       if (state == 2) {
         const Variable A(0);
@@ -673,7 +674,7 @@ preimage_contract_rejection_preserves_receiver(Operation operation,
         caught = true;
       }
       if (!caught || receiver.space_dimension() != dim || !receiver.OK()
-          || C_Polyhedron(receiver) != literal)
+          || Rational_Reference::Polyhedron(receiver) != literal)
         return false;
       if (dim != 0) {
         // A'=A has the identity preimage: a valid operation after rejection
@@ -684,7 +685,7 @@ preimage_contract_rejection_preserves_receiver(Operation operation,
         receiver.intersection_assign(TBD_Shape(0, UNIVERSE));
       }
       if (receiver.space_dimension() != dim || !receiver.OK()
-          || C_Polyhedron(receiver) != literal)
+          || Rational_Reference::Polyhedron(receiver) != literal)
         return false;
     }
   }

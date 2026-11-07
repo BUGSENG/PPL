@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include <array>
 #include <initializer_list>
 #include <vector>
@@ -420,25 +421,23 @@ bool
 loaded_large_equality_chain_recomputes_reduction_cache() {
   typedef TBD_Shape::coefficient_type N;
   const Variable A(0), B(1), C(2);
-  Coefficient large = 4, small = 1;
+  mpz_class large = 4, small = 1;
   if (!std::numeric_limits<N>::is_exact) {
     large = 1;
-    mul_2exp_assign(large, large, std::numeric_limits<N>::digits);
+    large <<= std::numeric_limits<N>::digits;
   }
   else if (std::numeric_limits<N>::is_bounded) {
     large = 1;
-    mul_2exp_assign(large, large, std::numeric_limits<N>::digits - 1);
+    large <<= std::numeric_limits<N>::digits - 1;
     small = large;
   }
   for (int sign : {-1, 1}) {
-    Constraint_System input;
-    input.insert(A-C == sign*large);
-    input.insert(C-B == sign*small);
-    TBD_Shape original(3);
-    original.add_constraints(input);
-    C_Polyhedron expected(3);
-    expected.add_constraints(input);
-    (void)original.minimized_constraints();
+    Rational_Reference::Polyhedron expected(3);
+    expected.add_bound(A-C, EQUAL, sign*large);
+    expected.add_bound(C-B, EQUAL, sign*small);
+    auto original = expected.bd_shape<TBD_Shape::coefficient_type_base>();
+    if (!Rational_Reference::constraint_export_matches(
+          original, expected, true, true)) return false;
     std::stringstream stream;
     original.ascii_dump(stream);
     TBD_Shape loaded;
@@ -446,11 +445,10 @@ loaded_large_equality_chain_recomputes_reduction_cache() {
       return false;
     // A serialized reduction mask is only a cache. Loading must preserve
     // the native shape, and subsequent exports must recompute it safely.
-    const C_Polyhedron raw(loaded);
-    const C_Polyhedron minimized(loaded.minimized_constraints());
-    const C_Polyhedron repeated(loaded.minimized_constraints());
-    if (raw != expected || minimized != expected || repeated != expected
-        || C_Polyhedron(loaded) != expected || !loaded.OK())
+    if (!Rational_Reference::constraint_export_matches(loaded, expected, false)
+        || !Rational_Reference::constraint_export_matches(loaded, expected, true)
+        || !Rational_Reference::constraint_export_matches(loaded, expected, true)
+        || Rational_Reference::Polyhedron(loaded) != expected || !loaded.OK())
       return false;
   }
   return true;
@@ -482,14 +480,13 @@ legacy_float_reduction_mask_preserves_essential_equality() {
   if (!loaded.ascii_load(stream) || !loaded.OK())
     return false;
   const Variable A(0), B(1), C(2);
-  C_Polyhedron expected(3);
-  expected.add_constraint(A-C == -16777216);
+  Rational_Reference::Polyhedron expected(3);
+  expected.add_bound(A-C, EQUAL, mpq_class(-16777216));
   expected.add_constraint(C-B == -1);
-  const C_Polyhedron original(loaded);
-  const C_Polyhedron minimized(loaded.minimized_constraints());
-  const C_Polyhedron repeated(loaded.minimized_constraints());
-  return original == expected && minimized == expected && repeated == expected
-    && C_Polyhedron(loaded) == expected && loaded.OK();
+  return Rational_Reference::constraint_export_matches(loaded, expected, false)
+    && Rational_Reference::constraint_export_matches(loaded, expected, true)
+    && Rational_Reference::constraint_export_matches(loaded, expected, true)
+    && Rational_Reference::Polyhedron(loaded) == expected && loaded.OK();
 #else
   return true;
 #endif // PPL_SUPPORTED_FLOAT
@@ -498,7 +495,7 @@ legacy_float_reduction_mask_preserves_essential_equality() {
 
 template <typename T>
 bool
-check_legacy_empty_cache(const char* dump, const Constraint_System& input) {
+check_legacy_empty_cache(const char* dump, const Rational_Reference::Polyhedron& input) {
   std::istringstream stream(dump);
   BD_Shape<T> loaded;
   if (!loaded.ascii_load(stream))
@@ -508,7 +505,7 @@ check_legacy_empty_cache(const char* dump, const Constraint_System& input) {
   BD_Shape<T> projected(loaded);
   const bool empty = loaded.is_empty();
   const bool repeated = loaded.is_empty();
-  const bool oracle_empty = C_Polyhedron(input).is_empty();
+  const bool oracle_empty = input.is_empty();
   projected.remove_space_dimensions(Variables_Set(Variable(0)));
   nout << "legacy empty=" << empty << ", repeated=" << repeated
        << ", projected=" << projected.is_empty() << '\n';
@@ -526,13 +523,12 @@ legacy_feasibility_cache_rechecks_negative_cycles() {
   const Variable A(0), B(1), C(2), D(3);
   bool floating_ok = true;
 #if PPL_SUPPORTED_FLOAT
-  Coefficient k = 1;
-  mul_2exp_assign(k, k, 24);
-  Constraint_System floating_input;
-  floating_input.insert(C-A <= k);
-  floating_input.insert(B-C <= 1);
-  floating_input.insert(D-B <= -k);
-  floating_input.insert(A-D <= -2);
+  const mpz_class k = mpz_class(1) << 24;
+  Rational_Reference::Polyhedron floating_input(4);
+  floating_input.add_bound(C-A, LESS_OR_EQUAL, k);
+  floating_input.add_constraint(B-C <= 1);
+  floating_input.add_bound(D-B, LESS_OR_EQUAL, -k);
+  floating_input.add_constraint(A-D <= -2);
   floating_ok = check_legacy_empty_cache<float>(
     "-ZE -EM  +SPC -SPR \n"
     "5 \n"
@@ -559,7 +555,7 @@ legacy_feasibility_cache_rechecks_negative_cycles() {
     "+inf 64 -62 +inf -1 \n"
     "+inf +inf -64 0 +inf \n"
     "\n"
-    "0 x 0\n", bounded_input);
+    "0 x 0\n", Rational_Reference::Polyhedron(bounded_input));
   return floating_ok && bounded_ok;
 }
 
@@ -582,21 +578,24 @@ roundtrip_signed_fractional_singletons() {
     // Integral coefficient types cannot represent the fractional fixtures.
     if (std::numeric_limits<N>::is_integer && example.denominator != 1)
       continue;
-    const Coefficient numerator(example.numerator);
-    const Coefficient denominator(example.denominator);
-    Constraint_System input;
-    input.insert(denominator*A == numerator);
-    input.insert(B == 0);
-    const C_Polyhedron expected(input);
-    TBD_Shape original(input);
-    if (original.is_empty() || C_Polyhedron(original.constraints()) != expected)
+    const mpz_class numerator(example.numerator);
+    const mpz_class denominator(example.denominator);
+    mpq_class coordinate(numerator, denominator);
+    coordinate.canonicalize();
+    Rational_Reference::Polyhedron expected(2);
+    expected.add_bound(A, EQUAL, coordinate);
+    expected.add_constraint(B == 0);
+    auto original = expected.bd_shape<TBD_Shape::coefficient_type_base>();
+    if (original.is_empty() || !Rational_Reference::constraint_export_matches(
+          original, expected, false))
       return false;
     std::stringstream stream;
     original.ascii_dump(stream);
     TBD_Shape loaded;
     const bool parsed = loaded.ascii_load(stream);
     const bool exact = parsed && !loaded.is_empty()
-      && C_Polyhedron(loaded.constraints()) == expected && loaded.OK();
+      && Rational_Reference::constraint_export_matches(loaded, expected, false)
+      && loaded.OK();
     nout << "point coordinate=" << numerator << '/' << denominator
          << ", parsed=" << parsed << ", exact=" << exact << '\n';
     ok = exact && ok;

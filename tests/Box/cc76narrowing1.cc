@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include <array>
 
 namespace {
@@ -288,9 +289,9 @@ stable_narrowing_history(Stable_Narrowing_Model model) {
           insert_narrowing_range(previous_rows, v, previous.at(i), offset);
           insert_narrowing_range(expected_rows, v, expected.at(i), offset);
         }
-        const NNC_Polyhedron current_set(current_rows);
-        const NNC_Polyhedron previous_set(previous_rows);
-        const NNC_Polyhedron expected_set(expected_rows);
+        const Rational_Reference::Polyhedron current_set(current_rows);
+        const Rational_Reference::Polyhedron previous_set(previous_rows);
+        const Rational_Reference::Polyhedron expected_set(expected_rows);
         if (!previous_set.contains(current_set)
             || !previous_set.contains(expected_set)
             || !expected_set.contains(current_set)) {
@@ -309,8 +310,8 @@ stable_narrowing_history(Stable_Narrowing_Model model) {
             actual.CC76_narrowing_assign(old);
           }
           if (!actual.OK() || !old.OK()
-              || NNC_Polyhedron(actual.constraints()) != expected_set
-              || NNC_Polyhedron(old.constraints()) != previous_set) {
+              || Rational_Reference::Polyhedron(actual.constraints()) != expected_set
+              || Rational_Reference::Polyhedron(old.constraints()) != previous_set) {
             nout << "stable narrowing: model=" << model << " axis=" << axis
                  << " offset=" << offset << " warm=" << warm
                  << " repetition=" << repetition << '\n';
@@ -454,9 +455,9 @@ complete_narrowing_history(Complete_Narrowing_Model model) {
             insert_complete_narrowing_range(expected_rows, v, expected.at(i),
                                              denominator, offset);
           }
-          const NNC_Polyhedron current_set(current_rows);
-          const NNC_Polyhedron previous_set(previous_rows);
-          const NNC_Polyhedron expected_set(expected_rows);
+          const Rational_Reference::Polyhedron current_set(current_rows);
+          const Rational_Reference::Polyhedron previous_set(previous_rows);
+          const Rational_Reference::Polyhedron expected_set(expected_rows);
           if (!previous_set.contains(current_set)
               || !previous_set.contains(expected_set)
               || !expected_set.contains(current_set)) {
@@ -475,11 +476,11 @@ complete_narrowing_history(Complete_Narrowing_Model model) {
             else {
               actual.CC76_narrowing_assign(old);
             }
-            const NNC_Polyhedron result(actual.constraints());
+            const Rational_Reference::Polyhedron result(actual.constraints());
             if (!actual.OK() || result != expected_set
                 || !result.contains(current_set)
                 || !previous_set.contains(result)
-                || NNC_Polyhedron(old.constraints()) != previous_set) {
+                || Rational_Reference::Polyhedron(old.constraints()) != previous_set) {
               nout << "complete boundary narrowing: model=" << model
                    << " axis=" << axis << " d=" << denominator
                    << " offset=" << offset << " warm=" << warm
@@ -570,7 +571,7 @@ complete_boundary_selection_stabilizes_a_monotone_decreasing_iteration() {
     previous.add_constraint(initially_open ? A > 0 : A >= 0);
     previous.add_constraint(initially_open ? A < 10 : A <= 10);
     for (unsigned step = 0; step != 4; ++step) {
-      const NNC_Polyhedron old(previous.constraints());
+      const Rational_Reference::Polyhedron old(previous.constraints());
       const bool endpoints_present = old.relation_with(point())
         .implies(Poly_Gen_Relation::subsumes())
         && old.relation_with(point(10*A))
@@ -578,10 +579,10 @@ complete_boundary_selection_stabilizes_a_monotone_decreasing_iteration() {
       Complete_Boundary_Box current(1);
       current.add_constraint(endpoints_present ? A > 0 : A >= 1);
       current.add_constraint(endpoints_present ? A < 10 : A <= 9);
-      const NNC_Polyhedron before(current.constraints());
+      const Rational_Reference::Polyhedron before(current.constraints());
       const bool valid_precondition = old.contains(before);
       current.CC76_narrowing_assign(previous);
-      const NNC_Polyhedron result(current.constraints());
+      const Rational_Reference::Polyhedron result(current.constraints());
       const bool includes_current = result.contains(before);
       const bool inside_previous = old.contains(result);
       const bool restored_previous = result == old;

@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include <array>
 #include <limits>
 
@@ -476,9 +477,9 @@ relation(const Linear_Expression& lhs, Relation_Symbol rel,
 bool
 check_preimage(const TBox& input, Variable var, Relation_Symbol rel,
                const Linear_Expression& expr, int denominator,
-               const NNC_Polyhedron& expected) {
+               const Rational_Reference::Polyhedron& expected) {
   const dimension_type dim = input.space_dimension();
-  NNC_Polyhedron exact(input);
+  Rational_Reference::Polyhedron exact(input);
   exact.add_space_dimensions_and_embed(1);
   if (denominator > 0) {
     exact.add_constraint(relation(denominator*var, rel, expr));
@@ -495,7 +496,7 @@ check_preimage(const TBox& input, Variable var, Relation_Symbol rel,
 
   TBox actual(input);
   actual.generalized_affine_preimage(var, rel, expr, denominator);
-  const NNC_Polyhedron result(actual);
+  const Rational_Reference::Polyhedron result(actual);
   nout << "noninvertible preimage: relation=" << rel
        << ", denominator=" << denominator << '\n';
   print_constraints(result, "*** result ***");
@@ -540,7 +541,7 @@ strictness_and_denominator_signs_select_correct_preimage_endpoint() {
     input.add_constraint(c.open ? 2*A > 1 : 2*A >= 1);
     input.add_constraint(c.open ? 2*A < 3 : 2*A <= 3);
     input.add_constraint(C == 2);
-    NNC_Polyhedron expected(3);
+    Rational_Reference::Polyhedron expected(3);
     expected.add_constraint(C == 2);
     expected.add_constraint(relation(2*B, c.expected_rel,
                                      Linear_Expression(c.expected_numerator)));
@@ -567,7 +568,7 @@ unbounded_relevant_post_endpoint_leaves_source_unrestricted() {
       input.add_constraint(C == 2);
       // The relevant endpoint of A' is unbounded: every allowed B has
       // a suitable post-state A', regardless of the denominator sign.
-      NNC_Polyhedron expected(3);
+      Rational_Reference::Polyhedron expected(3);
       expected.add_constraint(B >= -1);
       expected.add_constraint(B <= 1);
       expected.add_constraint(C == 2);
@@ -576,7 +577,7 @@ unbounded_relevant_post_endpoint_leaves_source_unrestricted() {
     }
   }
   const TBox empty(3, EMPTY);
-  const NNC_Polyhedron expected(3, EMPTY);
+  const Rational_Reference::Polyhedron expected(3, EMPTY);
   return check_preimage(empty, A, LESS_OR_EQUAL, B + 3, 1, expected)
     && check_preimage(empty, A, GREATER_OR_EQUAL, B - 3, -1, expected);
 }
@@ -593,7 +594,7 @@ constant_rhs_preimage_distinguishes_strict_and_nonstrict_relations() {
     // The only post-state value is the constant RHS itself: strict
     // relations have empty preimages, and nonstrict relations forget B.
     const bool strict = rel == LESS_THAN || rel == GREATER_THAN;
-    const NNC_Polyhedron expected(2, strict ? EMPTY : UNIVERSE);
+    const Rational_Reference::Polyhedron expected(2, strict ? EMPTY : UNIVERSE);
     if (!check_preimage(input, B, rel, Linear_Expression(1), 1, expected))
       return false;
   }
@@ -610,7 +611,7 @@ check_expression_preimage(const TBox& input, const Linear_Expression& lhs,
                           const Rational_Box& expected) {
   TBox actual(input);
   const dimension_type dim = input.space_dimension();
-  NNC_Polyhedron exact(input);
+  Rational_Reference::Polyhedron exact(input);
   exact.add_space_dimensions_and_embed(dim);
   Linear_Expression old_rhs(rhs.inhomogeneous_term());
   Variables_Set post_variables;
@@ -630,8 +631,8 @@ check_expression_preimage(const TBox& input, const Linear_Expression& lhs,
        << ", dimension=" << dim << '\n';
   print_constraints(actual, "*** actual preimage ***");
   print_constraints(expected, "*** expected interval hull ***");
-  return Rational_Box(exact) == expected
-    && NNC_Polyhedron(actual) == NNC_Polyhedron(expected);
+  return exact.box() == expected
+    && Rational_Reference::Polyhedron(actual) == Rational_Reference::Polyhedron(expected);
 }
 
 bool

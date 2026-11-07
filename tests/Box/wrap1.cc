@@ -469,7 +469,7 @@ bool wrapping_rejects_dimensions_outside_the_box() {
   for (bool empty : {false, true}) {
     for (unsigned bad_case = 0; bad_case < 2; ++bad_case) {
       TBox actual(2, empty ? EMPTY : UNIVERSE);
-      actual.add_constraint(x == 255);
+      actual.add_constraint(x == 1);
       actual.add_constraint(y == 7);
       const TBox before(actual);
       Constraint_System guard;

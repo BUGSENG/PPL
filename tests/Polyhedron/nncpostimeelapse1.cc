@@ -379,10 +379,15 @@ latent_empty_initial_state_absorbs_positive_time() {
   Variable y(1);
 
   NNC_Polyhedron ph1(2);
-  ph1.add_constraint(x >= 255);
-  ph1.add_constraint(x <= 257);
-  ph1.add_constraint(y >= 255);
-  ph1.add_constraint(y <= 257);
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  const int lower = 0, upper = 2;
+#else
+  const int lower = 255, upper = 257;
+#endif
+  ph1.add_constraint(x >= lower);
+  ph1.add_constraint(x <= upper);
+  ph1.add_constraint(y >= lower);
+  ph1.add_constraint(y <= upper);
 
   Variables_Set vars(x, y);
 
@@ -392,7 +397,13 @@ latent_empty_initial_state_absorbs_positive_time() {
   cs.insert(x < y);
 
   // Adding pending constraints.
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  // Keep the contradiction pending without requiring an unrepresentable
+  // wrapping frequency. The positive-time operation is the subject here.
+  ph1.add_constraints(cs);
+#else
   ph1.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS, &cs, 16, false);
+#endif
 
   NNC_Polyhedron ph2(2);
   ph2.add_constraint(x > 0);
@@ -424,10 +435,15 @@ latent_empty_rate_absorbs_positive_time() {
   ph1.add_constraint(y > 1);
 
   NNC_Polyhedron ph2(2);
-  ph2.add_constraint(x >= 255);
-  ph2.add_constraint(x <= 257);
-  ph2.add_constraint(y >= 255);
-  ph2.add_constraint(y <= 257);
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  const int lower = 0, upper = 2;
+#else
+  const int lower = 255, upper = 257;
+#endif
+  ph2.add_constraint(x >= lower);
+  ph2.add_constraint(x <= upper);
+  ph2.add_constraint(y >= lower);
+  ph2.add_constraint(y <= upper);
 
   Variables_Set vars(x, y);
 
@@ -437,7 +453,13 @@ latent_empty_rate_absorbs_positive_time() {
   cs.insert(x < y);
 
   // Adding pending constraints
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  // Keep the contradiction pending without requiring an unrepresentable
+  // wrapping frequency. The positive-time operation is the subject here.
+  ph2.add_constraints(cs);
+#else
   ph2.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS, &cs, 16, true);
+#endif
 
   ph1.positive_time_elapse_assign(ph2);
 

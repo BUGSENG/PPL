@@ -282,7 +282,11 @@ rational_generator_cylinder() {
   C_Polyhedron expected(3);
   expected.add_constraint(3*B == 1);
   C_Polyhedron witness(3, EMPTY);
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  witness.add_generator(point(6*A + B - 9*C, 3));
+#else
   witness.add_generator(point(300*A + B - 600*C, 3));
+#endif
   return ph == expected && ph.contains(witness) && ph.OK();
 }
 
@@ -295,22 +299,44 @@ bool
 coupled_segment_projection_histories() {
   const Variable A(0), B(1), C(2), D(3);
   Generator_System gs;
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  // Two dyadic offsets keep the same correlated segment and nonzero
+  // retained affine offset, with room for double-description products.
+  gs.insert(point(2*A + B + 4*D, 2));
+  gs.insert(point(4*A + 3*B + 2*C + 10*D, 2));
+#else
   gs.insert(point(5*A + 2*B + 7*D, 6));
   gs.insert(point(17*A + 14*B + 12*C + 43*D, 6));
+#endif
   C_Polyhedron from_generators(gs);
   C_Polyhedron from_constraints(4);
   from_constraints.add_constraint(2*A - 2*B == 1);
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  from_constraints.add_constraint(2*B - 2*C == 1);
+  from_constraints.add_constraint(2*D == 2*A + 2*B + 2*C + 1);
+#else
   from_constraints.add_constraint(3*B - 3*C == 1);
   from_constraints.add_constraint(D == A + B + C);
+#endif
   from_constraints.add_constraint(C >= 0);
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  from_constraints.add_constraint(C <= 1);
+#else
   from_constraints.add_constraint(C <= 2);
+#endif
   Variables_Set free;
   free.insert(A);
   free.insert(C);
   C_Polyhedron expected(4);
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  expected.add_constraint(2*B >= 1);
+  expected.add_constraint(2*B <= 3);
+  expected.add_constraint(2*D - 6*B == 1);
+#else
   expected.add_constraint(3*B >= 1);
   expected.add_constraint(3*B <= 7);
   expected.add_constraint(6*D - 18*B == 1);
+#endif
   from_generators.unconstrain(free);
   from_constraints.unconstrain(free);
   return from_generators == expected && from_constraints == expected
@@ -326,22 +352,42 @@ bool
 open_segment_projection() {
   const Variable A(0), B(1), C(2), D(3);
   Generator_System gs;
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  gs.insert(closure_point(2*A + B + 4*D, 2));
+  gs.insert(closure_point(4*A + 3*B + 2*C + 10*D, 2));
+  gs.insert(point(3*A + 2*B + C + 7*D, 2));
+#else
   gs.insert(closure_point(5*A + 2*B + 7*D, 6));
   gs.insert(closure_point(17*A + 14*B + 12*C + 43*D, 6));
   gs.insert(point(11*A + 8*B + 6*C + 25*D, 6));
+#endif
   NNC_Polyhedron ph(gs);
   Variables_Set free;
   free.insert(A);
   free.insert(C);
   ph.unconstrain(free);
   NNC_Polyhedron expected(4);
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  expected.add_constraint(2*B > 1);
+  expected.add_constraint(2*B < 3);
+  expected.add_constraint(2*D - 6*B == 1);
+#else
   expected.add_constraint(3*B > 1);
   expected.add_constraint(3*B < 7);
   expected.add_constraint(6*D - 18*B == 1);
+#endif
   NNC_Polyhedron endpoint(4, EMPTY);
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  endpoint.add_generator(point(B + 4*D, 2));
+#else
   endpoint.add_generator(point(2*B + 7*D, 6));
+#endif
   NNC_Polyhedron interior(4, EMPTY);
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  interior.add_generator(point(4*A + 2*B - 6*C + 7*D, 2));
+#else
   interior.add_generator(point(60*A + 8*B - 120*C + 25*D, 6));
+#endif
   const bool ok = ph == expected && !ph.contains(endpoint)
     && ph.contains(interior) && ph.OK();
   ph.unconstrain(free);

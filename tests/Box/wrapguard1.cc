@@ -31,7 +31,7 @@ bool
 wrap_guard_can_mention_an_unwrapped_coordinate() {
   const Variable A(0), B(1);
   TBox value(2);
-  value.add_constraint(A == 255);
+  value.add_constraint(A == 1);
   value.add_constraint(B == 7);
   const TBox expected(value);
   Constraint_System guard;

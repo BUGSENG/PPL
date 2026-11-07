@@ -266,14 +266,26 @@ nonrecycling_congruence_components_receive_a_rational_point() {
   }
   {
     Congruence_System donor;
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+    donor.insert(2 * A == 1);
+    donor.insert(3 * B == -1);
+#else
     donor.insert(5 * A == 2);
     donor.insert(7 * B == -3);
+#endif
     product.add_recycled_congruences(donor);
   }
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  const C_Polyhedron expected = literal_point(3, -2, 6);
+  return both_components_match(product, expected) &&
+         contains_literal_point(product, 3, -2, 6) &&
+         !contains_literal_point(product, 3, -1, 6);
+#else
   const C_Polyhedron expected = literal_point(14, -15, 35);
   return both_components_match(product, expected) &&
          contains_literal_point(product, 14, -15, 35) &&
          !contains_literal_point(product, 14, -14, 35);
+#endif
 }
 
 bool

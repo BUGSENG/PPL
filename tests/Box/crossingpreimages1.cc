@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 
 namespace {
 
@@ -36,7 +37,7 @@ check_preimage(bool last, const Linear_Expression& lower,
   actual.add_constraints(post_bounds);
   actual.add_constraint(B >= 0);
   actual.add_constraint(B <= 1);
-  NNC_Polyhedron relation(3);
+  Rational_Reference::Polyhedron relation(3);
   relation.add_constraints(post_bounds);
   // The postcondition names the old slot A. Move that slot to C before
   // adding the relation, leaving A free for the pre-state coordinate.
@@ -56,7 +57,7 @@ check_preimage(bool last, const Linear_Expression& lower,
   literal.add_constraints(literal_bounds);
   literal.add_constraint(B >= 0);
   literal.add_constraint(B <= 1);
-  if (Rational_Box(relation) != literal) {
+  if (relation.box() != literal) {
     nout << "independent relation disagrees with literal hull\n";
     return false;
   }
@@ -144,7 +145,7 @@ finite_lower_endpoint_certifies_disjoint_upper_halfspaces() {
   actual.add_constraint(A <= 3);
   actual.add_constraint(B >= -1);
   actual.add_constraint(B <= 1);
-  NNC_Polyhedron literal(2);
+  Rational_Reference::Polyhedron literal(2);
   literal.add_constraint(A >= 2);
   literal.add_constraint(A <= 3);
   literal.add_constraint(B >= -1);

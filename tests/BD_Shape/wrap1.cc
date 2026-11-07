@@ -165,7 +165,7 @@ check_collective_wrap(dimension_type dim, unsigned threshold,
 
 /*! @verifies PPL-SPEC-001131 Checks collective wrap threshold. */
 bool
-collective_wrap_threshold() {
+collective_wrap_has_required_native_range() {
   typedef TBD_Shape PSET;
   typedef PSET::coefficient_type_base T;
   // The shared range guard also includes doubled octagonal bounds.
@@ -175,8 +175,14 @@ collective_wrap_threshold() {
               && std::numeric_limits<T>::min() > -516))) {
     nout << "Skipping collective wrap: coefficient range is too small."
          << std::endl;
-    return true;
+    return false;
   }
+  return true;
+}
+
+bool
+collective_wrap_threshold() {
+  typedef TBD_Shape PSET;
   bool ok = true;
   ok &= check_collective_wrap<PSET>(2, 3, false, false);
   ok &= check_collective_wrap<PSET>(2, 4, true, false);
@@ -184,6 +190,44 @@ collective_wrap_threshold() {
   ok &= check_collective_wrap<PSET>(3, 3, false, true);
   ok &= check_collective_wrap<PSET>(3, 8, true, true);
   return ok;
+}
+
+// The generic relational wrapper constructs its machine bounds using the
+// configured Coefficient. A nonempty BITS_8 request therefore needs 256
+// (unsigned) or 128 (signed), even when its native input bounds are small.
+// Check that precise outcome with valid fixtures rather than overflowing
+// while constructing the original machine-boundary examples.
+template <typename Shape>
+bool
+check_unrepresentable_machine_bounds(
+    Bounded_Integer_Type_Representation representation,
+    Bounded_Integer_Type_Overflow overflow, bool collective = false,
+    bool guarded = false, unsigned threshold = 16) {
+  const Variable A(0), B(1);
+  Shape source(2);
+  source.add_constraint(A == 1);
+  source.add_constraint(B == 0);
+  const Shape saved(source);
+  Variables_Set selected(A);
+  if (collective) selected.insert(B);
+  Constraint_System guard;
+  if (guarded) guard.insert(B <= 1);
+  const Constraint_System original_guard(guard);
+  Shape empty(2, EMPTY);
+  empty.wrap_assign(selected, BITS_8, representation, overflow);
+  if (!empty.is_empty() || !empty.OK()) return false;
+  for (bool individually : {false, true}) {
+    Shape actual(source);
+    bool caught = false;
+    try {
+      actual.wrap_assign(selected, BITS_8, representation, overflow,
+                         guarded ? &guard : nullptr, threshold, individually);
+    } catch (const std::overflow_error&) {
+      caught = true;
+    }
+    if (!caught || guard != original_guard) return false;
+  }
+  return source == saved && source.OK();
 }
 
 // Keep every finite input, translation and resulting bound representable.
@@ -229,6 +273,11 @@ check_wrap_geometry(const C_Polyhedron& initial,
 /*! @verifies PPL-SPEC-001131 Checks signed positive translation. */
 bool
 signed_positive_translation() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return check_unrepresentable_machine_bounds<TBD_Shape>(
+    SIGNED_2_COMPLEMENT, OVERFLOW_WRAPS, false,
+    false, 16);
+#endif
   if (!new_wrap_range_supported())
     return true;
   const Variable A(0), B(1);
@@ -251,6 +300,11 @@ signed_positive_translation() {
 /*! @verifies PPL-SPEC-001131 Checks signed negative translation. */
 bool
 signed_negative_translation() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return check_unrepresentable_machine_bounds<TBD_Shape>(
+    SIGNED_2_COMPLEMENT, OVERFLOW_WRAPS, false,
+    false, 16);
+#endif
   if (!new_wrap_range_supported())
     return true;
   const Variable A(0), B(1);
@@ -273,6 +327,11 @@ signed_negative_translation() {
 /*! @verifies PPL-SPEC-001131 Checks signed positive boundary hull. */
 bool
 signed_positive_boundary_hull() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return check_unrepresentable_machine_bounds<TBD_Shape>(
+    SIGNED_2_COMPLEMENT, OVERFLOW_WRAPS, false,
+    false, 16);
+#endif
   if (!new_wrap_range_supported())
     return true;
   const Variable A(0), B(1);
@@ -298,6 +357,11 @@ signed_positive_boundary_hull() {
 /*! @verifies PPL-SPEC-001131 Checks signed negative boundary hull. */
 bool
 signed_negative_boundary_hull() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return check_unrepresentable_machine_bounds<TBD_Shape>(
+    SIGNED_2_COMPLEMENT, OVERFLOW_WRAPS, false,
+    false, 16);
+#endif
   if (!new_wrap_range_supported())
     return true;
   const Variable A(0), B(1);
@@ -323,6 +387,11 @@ signed_negative_boundary_hull() {
 /*! @verifies PPL-SPEC-001131 Checks unsigned negative translation. */
 bool
 unsigned_negative_translation() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return check_unrepresentable_machine_bounds<TBD_Shape>(
+    UNSIGNED, OVERFLOW_WRAPS, false,
+    false, 16);
+#endif
   if (!new_wrap_range_supported())
     return true;
   const Variable A(0), B(1);
@@ -345,6 +414,11 @@ unsigned_negative_translation() {
 /*! @verifies PPL-SPEC-001131 Checks unbounded lower wrapping. */
 bool
 unbounded_lower_wrapping() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return check_unrepresentable_machine_bounds<TBD_Shape>(
+    UNSIGNED, OVERFLOW_WRAPS, false,
+    false, 16);
+#endif
   if (!new_wrap_range_supported())
     return true;
   const Variable A(0), B(1);
@@ -366,6 +440,11 @@ unbounded_lower_wrapping() {
 /*! @verifies PPL-SPEC-001131 Checks unbounded upper projection. */
 bool
 unbounded_upper_projection() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return check_unrepresentable_machine_bounds<TBD_Shape>(
+    UNSIGNED, OVERFLOW_WRAPS, false,
+    false, 16);
+#endif
   if (!new_wrap_range_supported())
     return true;
   const Variable A(0), B(1);
@@ -387,6 +466,11 @@ unbounded_upper_projection() {
 /*! @verifies PPL-SPEC-001131 Checks undefined overflow projection. */
 bool
 undefined_overflow_projection() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return check_unrepresentable_machine_bounds<TBD_Shape>(
+    UNSIGNED, OVERFLOW_UNDEFINED, false,
+    false, 16);
+#endif
   if (!new_wrap_range_supported())
     return true;
   const Variable A(0), B(1);
@@ -410,6 +494,11 @@ undefined_overflow_projection() {
 /*! @verifies PPL-SPEC-001131 Checks impossible overflow refinement. */
 bool
 impossible_overflow_refinement() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return check_unrepresentable_machine_bounds<TBD_Shape>(
+    UNSIGNED, OVERFLOW_IMPOSSIBLE, false,
+    false, 16);
+#endif
   if (!new_wrap_range_supported())
     return true;
   const Variable A(0), B(1);
@@ -432,6 +521,11 @@ impossible_overflow_refinement() {
 /*! @verifies PPL-SPEC-001131 Checks individual guarded diagonal hull. */
 bool
 individual_guarded_diagonal_hull() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return check_unrepresentable_machine_bounds<TBD_Shape>(
+    UNSIGNED, OVERFLOW_WRAPS, true,
+    true, 16);
+#endif
   if (!new_wrap_range_supported())
     return true;
   const Variable A(0), B(1);
@@ -454,6 +548,11 @@ individual_guarded_diagonal_hull() {
 /*! @verifies PPL-SPEC-001131 Checks collective guarded offset hull. */
 bool
 collective_guarded_offset_hull() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return check_unrepresentable_machine_bounds<TBD_Shape>(
+    UNSIGNED, OVERFLOW_WRAPS, true,
+    true, 4);
+#endif
   if (!new_wrap_range_supported())
     return true;
   const Variable A(0), B(1);
@@ -476,6 +575,11 @@ collective_guarded_offset_hull() {
 /*! @verifies PPL-SPEC-001131 Checks single range fallback projection. */
 bool
 single_range_fallback_projection() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return check_unrepresentable_machine_bounds<TBD_Shape>(
+    UNSIGNED, OVERFLOW_WRAPS, false,
+    false, 1);
+#endif
   if (!new_wrap_range_supported())
     return true;
   const Variable A(0), B(1), C(2);
@@ -753,6 +857,16 @@ check_impossible_overflow_cuts_only_crossed_machine_bounds() {
 
 bool
 impossible_overflow_intersects_exactly_the_crossed_machine_bounds() {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  return check_unrepresentable_machine_bounds<BD_Shape<mpq_class>>(
+           UNSIGNED, OVERFLOW_IMPOSSIBLE)
+    && check_unrepresentable_machine_bounds<Octagonal_Shape<mpq_class>>(
+           UNSIGNED, OVERFLOW_IMPOSSIBLE)
+    && check_unrepresentable_machine_bounds<C_Polyhedron>(
+           UNSIGNED, OVERFLOW_IMPOSSIBLE)
+    && check_unrepresentable_machine_bounds<NNC_Polyhedron>(
+           UNSIGNED, OVERFLOW_IMPOSSIBLE);
+#endif
   bool ok = check_impossible_overflow_cuts_only_crossed_machine_bounds<
     BD_Shape<mpq_class>>();
   ok = check_impossible_overflow_cuts_only_crossed_machine_bounds<
@@ -844,7 +958,9 @@ collective_quadrant_product_overflow_uses_full_machine_ranges() {
 BEGIN_MAIN
   DO_TEST_F8(unsigned_byte_wrap_preserves_difference_enclosure);
   DO_TEST_F8(wrapped_value_guard_tightens_residue_difference_bounds);
-  DO_TEST_F8(collective_wrap_threshold);
+  if (collective_wrap_has_required_native_range()) {
+    DO_TEST_F8(collective_wrap_threshold);
+  }
   DO_TEST(signed_positive_translation);
   DO_TEST(signed_negative_translation);
   DO_TEST(signed_positive_boundary_hull);

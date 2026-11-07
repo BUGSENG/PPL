@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 
 namespace {
 
@@ -292,21 +293,21 @@ positive_free_contributor_lower_preimage_contains_literal_valid_witness() {
 
   // Eliminating the post-state A gives -2 <= B <= 14, B + 2*C <= 15.
   // The old A is free; A_post = 10 witnesses every point of this preimage.
-  C_Polyhedron exact_preimage(3);
+  Rational_Reference::Polyhedron exact_preimage(3);
   exact_preimage.add_constraint(B >= -2);
   exact_preimage.add_constraint(B <= 14);
   exact_preimage.add_constraint(B + 2*C <= 15);
-  C_Polyhedron pre_witness(3);
+  Rational_Reference::Polyhedron pre_witness(3);
   pre_witness.add_constraint(B == -2);
   pre_witness.add_constraint(C == 8);
-  C_Polyhedron post_witness(pre_witness);
+  Rational_Reference::Polyhedron post_witness(pre_witness);
   post_witness.add_constraint(A == 10);
-  const C_Polyhedron postcondition(oct);
-  C_Polyhedron transfer(3);
+  const Rational_Reference::Polyhedron postcondition(oct);
+  Rational_Reference::Polyhedron transfer(3);
   transfer.add_constraint(2*A >= B + 2*C + 5);
 
   oct.generalized_affine_preimage(A, GREATER_OR_EQUAL, B + 2*C + 5, 2);
-  const C_Polyhedron actual_preimage(oct);
+  const Rational_Reference::Polyhedron actual_preimage(oct);
   const bool includes_exact = actual_preimage.contains(exact_preimage);
   const bool witness_ok = !pre_witness.is_empty()
     && !post_witness.is_empty()

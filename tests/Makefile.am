@@ -413,7 +413,7 @@ Random_Number_Generator_defs.hh \
 Random_Number_Generator_inlines.hh \
 Random_Number_Generator_types.hh
 
-EXTRA_DIST = generatorconstructionfixture.hh coordinatemappingfixture.hh valgrind_suppressions check_noisy_driver ppl_test_driver git2cl1.pl \
+EXTRA_DIST = rationalreference.hh generatorconstructionfixture.hh coordinatemappingfixture.hh valgrind_suppressions check_noisy_driver ppl_test_driver git2cl1.pl \
   $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
   linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc \
   generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc watchdogpublic1.cc \
@@ -2016,3 +2016,8 @@ integeroverflowportable1_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_DISABLE_INTEGER_OVERFLO
 integeroverflowportable1_LDADD = @extra_libraries@
 
 EXTRA_DIST += ppl_test_capabilities test_capabilities.am
+
+TESTS += rationalreference1
+check_PROGRAMS += rationalreference1
+rationalreference1_SOURCES = rationalreference1.cc rationalreference.hh
+rationalreference1_LDADD = $(float1_LDADD)

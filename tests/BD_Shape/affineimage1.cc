@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include <algorithm>
 
 namespace {
@@ -455,14 +456,14 @@ bool
 check_translation(const TBD_Shape& input, Variable var,
                   Coefficient_traits::const_reference numerator,
                   Coefficient_traits::const_reference denominator,
-                  const C_Polyhedron& expected,
-                  const C_Polyhedron& envelope,
+                  const Rational_Reference::Polyhedron& expected,
+                  const Rational_Reference::Polyhedron& envelope,
                   bool preimage = false) {
   using namespace Parma_Polyhedra_Library::IO_Operators;
   TBD_Shape actual(input);
   const TBD_Shape oracle_input(input);
   const dimension_type dim = input.space_dimension();
-  C_Polyhedron reference(oracle_input);
+  Rational_Reference::Polyhedron reference(oracle_input);
   reference.add_space_dimensions_and_embed(dim);
   Variables_Set old_variables;
   for (dimension_type i = 0; i < dim; ++i) {
@@ -487,8 +488,8 @@ check_translation(const TBD_Shape& input, Variable var,
     actual.affine_image(var, denominator*var + numerator, denominator);
   }
   const bool state_ok = actual.space_dimension() == dim && actual.OK();
-  const C_Polyhedron result(actual);
-  const C_Polyhedron reduced(actual.minimized_constraints());
+  const Rational_Reference::Polyhedron result(actual);
+  const Rational_Reference::Polyhedron reduced(actual.minimized_constraints());
   const bool reference_ok = reference == expected;
   const bool sound = result.contains(reference);
   const bool precise = envelope.contains(result);
@@ -542,7 +543,7 @@ translation_recomputes_rounded_difference_closure() {
       else {
         input.minimized_constraints();
       }
-      C_Polyhedron expected(2);
+      Rational_Reference::Polyhedron expected(2);
       expected.add_constraint(sign*C <= k);
       expected.add_constraint(sign*(A - C) <= 1 - k);
       // For float k=2^24, for double k=2^53.  Initial closure rounds
@@ -572,10 +573,10 @@ translation_preserves_finite_bounds_across_integer_overflow() {
     input.add_constraint(sign*C <= -k);
     input.add_constraint(sign*(A - C) <= k);
     input.minimized_constraints();
-    C_Polyhedron expected(2);
+    Rational_Reference::Polyhedron expected(2);
     expected.add_constraint(sign*C <= -k);
     expected.add_constraint(sign*(A - C) <= 2*k);
-    C_Polyhedron envelope(2);
+    Rational_Reference::Polyhedron envelope(2);
     envelope.add_constraint(sign*C <= -k);
     envelope.add_constraint(sign*A <= k);
     // The translated difference bound 2*k overflows.  The finite unary
@@ -591,7 +592,7 @@ translation_preserves_finite_bounds_across_integer_overflow() {
     if (initially_overflowed.is_empty()) {
       return false;
     }
-    expected = C_Polyhedron(2);
+    expected = Rational_Reference::Polyhedron(2);
     expected.add_constraint(sign*C <= k);
     expected.add_constraint(sign*(A - C) <= 0);
     // Initial closure loses sign*A <= 2*k to overflow.  Translation
@@ -612,12 +613,12 @@ fractional_translation_invalidates_old_reduction_safely() {
     input.add_constraint(A == 0);
     input.add_constraint(C == 1);
     input.minimized_constraints();
-    C_Polyhedron expected(2);
+    Rational_Reference::Polyhedron expected(2);
     expected.add_constraint(denominator*A == 1);
     expected.add_constraint(C == 1);
-    C_Polyhedron envelope(expected);
+    Rational_Reference::Polyhedron envelope(expected);
     if (std::numeric_limits<TBD_Shape::coefficient_type>::is_integer) {
-      envelope = C_Polyhedron(2);
+      envelope = Rational_Reference::Polyhedron(2);
       envelope.add_constraint(C == 1);
       envelope.add_constraint(A >= (denominator > 0 ? 0 : -1));
       envelope.add_constraint(A <= (denominator > 0 ? 1 : 0));
@@ -638,7 +639,7 @@ translation_handles_degenerate_identity_and_preimage_paths() {
   const Variable A(0), C(1);
   for (const Degenerate_Element kind : {EMPTY, UNIVERSE}) {
     const TBD_Shape input(2, kind);
-    const C_Polyhedron expected(2, kind);
+    const Rational_Reference::Polyhedron expected(2, kind);
     if (!check_translation(input, A, 1, -1, expected, expected)) {
       return false;
     }
@@ -648,7 +649,7 @@ translation_handles_degenerate_identity_and_preimage_paths() {
   input.add_constraint(C >= 0);
   input.add_constraint(C <= 2);
   input.minimized_constraints();
-  C_Polyhedron unchanged(2);
+  Rational_Reference::Polyhedron unchanged(2);
   unchanged.add_constraint(A - C == 1);
   unchanged.add_constraint(C >= 0);
   unchanged.add_constraint(C <= 2);
@@ -657,7 +658,7 @@ translation_handles_degenerate_identity_and_preimage_paths() {
     return false;
   }
   for (const bool preimage : {false, true}) {
-    C_Polyhedron expected(2);
+    Rational_Reference::Polyhedron expected(2);
     expected.add_constraint(A - C == (preimage ? -1 : 3));
     expected.add_constraint(C >= 0);
     expected.add_constraint(C <= 2);
@@ -686,7 +687,7 @@ translation_handles_degenerate_identity_and_preimage_paths() {
   if (rounded.is_empty()) {
     return false;
   }
-  C_Polyhedron expected(2);
+  Rational_Reference::Polyhedron expected(2);
   expected.add_constraint(C <= k);
   expected.add_constraint(A - C <= 1 - k);
   return check_translation(rounded, A, -2*k, -2, expected, expected, true);
@@ -698,7 +699,7 @@ translation_handles_degenerate_identity_and_preimage_paths() {
 bool
 test_unit_free_contributor() {
   const Variable A(0), B(1), C(2);
-  C_Polyhedron expected(3);
+  Rational_Reference::Polyhedron expected(3);
   expected.add_constraint(C >= -2);
   expected.add_constraint(C <= 3);
   expected.add_constraint(A - B >= -3);
@@ -713,12 +714,12 @@ test_unit_free_contributor() {
       if (reduced) {
         input.minimized_constraints();
       }
-      C_Polyhedron reference(input.constraints());
+      Rational_Reference::Polyhedron reference(input.constraints());
       const Linear_Expression expr = denominator*(B + 2*C + 1);
       reference.affine_image(A, expr, denominator);
       TBD_Shape result(input);
       result.affine_image(A, expr, denominator);
-      const C_Polyhedron after(result.constraints());
+      const Rational_Reference::Polyhedron after(result.constraints());
       print_constraints(result, "*** unit free-contributor image ***");
       // A' - B = 2*C + 1 ranges exactly from -3 to 7.
       if (!input.OK() || !result.OK() || !reference.OK() || !after.OK()
@@ -741,7 +742,7 @@ test_unit_free_contributor() {
 bool
 test_multiple_free_contributors() {
   const Variable A(0), B(1), C(2), D(3), E(4);
-  C_Polyhedron expected(5);
+  Rational_Reference::Polyhedron expected(5);
   expected.add_constraint(E == 3);
 
   for (const int denominator : {1, -2}) {
@@ -752,12 +753,12 @@ test_multiple_free_contributors() {
       if (reduced) {
         input.minimized_constraints();
       }
-      C_Polyhedron reference(input.constraints());
+      Rational_Reference::Polyhedron reference(input.constraints());
       const Linear_Expression expr = denominator*(B + 2*C - D + E);
       reference.affine_image(A, expr, denominator);
       TBD_Shape result(input);
       result.affine_image(A, expr, denominator);
-      const C_Polyhedron after(result.constraints());
+      const Rational_Reference::Polyhedron after(result.constraints());
       print_constraints(result, "*** several free-contributor image ***");
       // A' = B + 2*C - D + 3 has no finite unary or difference bound.
       if (!input.OK() || !result.OK() || !reference.OK() || !after.OK()
@@ -834,7 +835,7 @@ reflected_axis_history(Reflected_Axis_Model model) {
           if (warm) {
             actual.minimized_constraints();
           }
-          const C_Polyhedron saved(actual.constraints());
+          const Rational_Reference::Polyhedron saved(actual.constraints());
           const Variable source = self ? target : donor;
           actual.affine_image(target,
                               -denominator*source + offset,
@@ -869,8 +870,8 @@ reflected_axis_history(Reflected_Axis_Model model) {
             insert_reflected_endpoint(expected_rows, target,
                                        twice ? mpq_class(3) : c + 2, false);
           }
-          const C_Polyhedron expected(expected_rows);
-          C_Polyhedron exact(saved);
+          const Rational_Reference::Polyhedron expected(expected_rows);
+          Rational_Reference::Polyhedron exact(saved);
           exact.affine_image(target,
                              -denominator*source + offset,
                              denominator);
@@ -879,7 +880,7 @@ reflected_axis_history(Reflected_Axis_Model model) {
                                -denominator*target + offset,
                                denominator);
           }
-          const C_Polyhedron result(actual.constraints());
+          const Rational_Reference::Polyhedron result(actual.constraints());
           if (!actual.OK() || result != expected || !result.contains(exact)) {
             nout << "reflected axis: model=" << model << " axis=" << axis
                  << " denominator=" << denominator << " offset=" << offset

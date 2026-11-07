@@ -259,6 +259,13 @@ strict_component_endpoints_are_not_attained() {
   return ok;
 }
 
+mpz_class
+reference_integer(Coefficient_traits::const_reference value) {
+  mpz_class result;
+  assign_r(result, value, ROUND_NOT_NEEDED);
+  return result;
+}
+
 // Check both overloads against a hand-derived bound.  The witness need not
 // have a particular representation, but must attain the objective in the
 // supplied exact polyhedron (or its closure for an unattained bound).
@@ -274,27 +281,32 @@ check_extremum(const P& prp, const Linear_Expression& expr, bool maximize,
   Generator g(point());
   bool ok = maximize ? prp.maximize(expr, n, d, attained)
                      : prp.minimize(expr, n, d, attained);
-  if (!ok || d <= 0 || n*expected_d != expected_n*d
+  if (!ok || d <= 0 || reference_integer(n)*reference_integer(expected_d)
+        != reference_integer(expected_n)*reference_integer(d)
       || attained != expected_attained) {
     return false;
   }
   ok = maximize ? prp.maximize(expr, n, d, attained, g)
                 : prp.minimize(expr, n, d, attained, g);
-  if (!ok || d <= 0 || n*expected_d != expected_n*d
+  if (!ok || d <= 0 || reference_integer(n)*reference_integer(expected_d)
+        != reference_integer(expected_n)*reference_integer(d)
       || attained != expected_attained
       || g.is_point() != expected_attained
       || !exact.relation_with(g).implies(Poly_Gen_Relation::subsumes())) {
     return false;
   }
-  Coefficient value = expr.inhomogeneous_term()*g.divisor();
+  mpz_class value = reference_integer(expr.inhomogeneous_term())
+    * reference_integer(g.divisor());
   // A lower-dimensional point has implicit zero trailing coordinates.
   const dimension_type common_dimension
     = std::min(expr.space_dimension(), g.space_dimension());
   for (dimension_type i = 0; i < common_dimension; ++i) {
-    value += expr.coefficient(Variable(i))*g.coefficient(Variable(i));
+    value += reference_integer(expr.coefficient(Variable(i)))
+      * reference_integer(g.coefficient(Variable(i)));
   }
   print_generator(g, "*** extremum witness ***");
-  return value*expected_d == expected_n*g.divisor();
+  return value*reference_integer(expected_d)
+    == reference_integer(expected_n)*reference_integer(g.divisor());
 }
 
 template <typename P>

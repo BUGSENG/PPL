@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "rationalreference.hh"
 #include <initializer_list>
 #include <vector>
 
@@ -571,7 +572,7 @@ bd_refine_coordinate_against_negated_self() {
 bool
 check_general_unary_refinement(const Variable v, bool lower) {
   FP_BD_Shape input(4);
-  C_Polyhedron expected(4);
+  Rational_Reference::Polyhedron expected(4);
   for (dimension_type i = 0; i != 4; ++i) {
     const Variable coordinate(i);
     input.add_constraint(coordinate >= 0);
@@ -596,7 +597,7 @@ check_general_unary_refinement(const Variable v, bool lower) {
   print_constraints(result, "*** general unary refinement ***");
   print_constraints(expected, "*** exact cancellation oracle ***");
   return result.OK() && result.space_dimension() == 4
-    && C_Polyhedron(result) == expected
+    && Rational_Reference::Polyhedron(result) == expected
     && input.OK() && input == saved_input
     && left.OK() && right.OK()
     && left == saved_left && right == saved_right;
@@ -622,7 +623,7 @@ check_multi_right_refinement(bool constant_left, bool reflected) {
   const Variable C(2);
   const dimension_type dim = constant_left ? 2 : 3;
   FP_BD_Shape input(dim);
-  C_Polyhedron expected(dim);
+  Rational_Reference::Polyhedron expected(dim);
   for (dimension_type i = 0; i != dim; ++i) {
     const Variable coordinate(i);
     const int bound = constant_left ? 2 : (i == 0 ? 4 : 1);
@@ -665,7 +666,7 @@ check_multi_right_refinement(bool constant_left, bool reflected) {
   print_constraints(expected, "*** exact support-bound oracle ***");
   return result.OK() && result.space_dimension() == dim
     && expected.OK() && expected.space_dimension() == dim
-    && C_Polyhedron(result) == expected
+    && Rational_Reference::Polyhedron(result) == expected
     && input.OK() && input.space_dimension() == dim && input == saved_input
     && left.OK() && right.OK()
     && left.space_dimension() == saved_left.space_dimension()
@@ -696,7 +697,7 @@ constant_left_nonunit_refinement() {
   const FP_Linear_Form right(2*A);
   const FP_Linear_Form saved_left(left);
   const FP_Linear_Form saved_right(right);
-  C_Polyhedron expected(1);
+  Rational_Reference::Polyhedron expected(1);
   expected.add_constraint(A == 2);
 
   FP_BD_Shape result(input);
@@ -705,7 +706,7 @@ constant_left_nonunit_refinement() {
   print_constraints(expected, "*** exact singleton oracle ***");
   return result.OK() && result.space_dimension() == 1
     && expected.OK() && expected.space_dimension() == 1
-    && C_Polyhedron(result) == expected
+    && Rational_Reference::Polyhedron(result) == expected
     && input.OK() && input.space_dimension() == 1 && input == saved_input
     && left.OK() && right.OK()
     && left.space_dimension() == 0 && right.space_dimension() == 1
@@ -722,11 +723,11 @@ bounded_coefficient(int lower, int upper) {
 }
 
 bool
-check_sparse_interval_filter(const C_Polyhedron& initial,
+check_sparse_interval_filter(const Rational_Reference::Polyhedron& initial,
                              const FP_Linear_Form& left,
                              const FP_Linear_Form& right,
-                             const C_Polyhedron& expected) {
-  const FP_BD_Shape input(initial);
+                             const Rational_Reference::Polyhedron& expected) {
+  const FP_BD_Shape input(initial.bd_shape<ANALYZER_FP_FORMAT>());
   const FP_BD_Shape saved_input(input);
   const FP_Linear_Form saved_left(left);
   const FP_Linear_Form saved_right(right);
@@ -735,9 +736,9 @@ check_sparse_interval_filter(const C_Polyhedron& initial,
   print_constraints(result, "*** sparse interval filter ***");
   print_constraints(expected, "*** independent geometric oracle ***");
   return result.OK() && result.space_dimension() == initial.space_dimension()
-    && C_Polyhedron(result) == expected
+    && Rational_Reference::Polyhedron(result) == expected
     && input.OK() && input == saved_input
-    && C_Polyhedron(input) == initial
+    && Rational_Reference::Polyhedron(input) == initial
     && left.OK() && right.OK()
     && left == saved_left && right == saved_right;
 }
@@ -746,7 +747,7 @@ check_sparse_interval_filter(const C_Polyhedron& initial,
 bool
 upper_only_left_coefficient() {
   const Variable A(0), D(3);
-  C_Polyhedron input(4);
+  Rational_Reference::Polyhedron input(4);
   input.add_constraint(A >= 0);
   input.add_constraint(A <= 2);
   input.add_constraint(D >= 1);
@@ -755,7 +756,7 @@ upper_only_left_coefficient() {
   left *= bounded_coefficient(0, 1);
   left += FP_Interval(1);
   const FP_Linear_Form right(A);
-  C_Polyhedron expected(input);
+  Rational_Reference::Polyhedron expected(input);
   // For D>0, some c in [0,1] satisfies c*D+1<=A exactly when A>=1.
   expected.add_constraint(A >= 1);
   return check_sparse_interval_filter(input, left, right, expected);
@@ -765,7 +766,7 @@ upper_only_left_coefficient() {
 bool
 upper_only_right_coefficient() {
   const Variable A(0), D(3);
-  C_Polyhedron input(4);
+  Rational_Reference::Polyhedron input(4);
   input.add_constraint(A >= 0);
   input.add_constraint(A <= 2);
   input.add_constraint(D >= 1);
@@ -773,7 +774,7 @@ upper_only_right_coefficient() {
   const FP_Linear_Form left(A + 1);
   FP_Linear_Form right(D);
   right *= bounded_coefficient(0, 1);
-  C_Polyhedron expected(input);
+  Rational_Reference::Polyhedron expected(input);
   // The largest c*D is D, so the exact feasible set is A-D<=-1.
   expected.add_constraint(A - D <= -1);
   return check_sparse_interval_filter(input, left, right, expected);
@@ -787,7 +788,7 @@ upper_only_right_coefficient() {
 bool
 sparse_left_pair_filter() {
   const Variable A(0), B(1), C(2), D(3);
-  C_Polyhedron input(4);
+  Rational_Reference::Polyhedron input(4);
   input.add_constraint(A >= 0);
   input.add_constraint(A <= 3);
   input.add_constraint(B >= 0);
@@ -799,7 +800,7 @@ sparse_left_pair_filter() {
   left *= bounded_coefficient(0, 1);
   left += A;
   const FP_Linear_Form right(B + 1);
-  C_Polyhedron expected(input);
+  Rational_Reference::Polyhedron expected(input);
   // c=0 is the least left-hand value; D stays independent and C is
   // absent from both forms. The exact relation is A-B<=1.
   expected.add_constraint(A - B <= 1);
@@ -810,7 +811,7 @@ sparse_left_pair_filter() {
 bool
 sparse_right_pair_filter() {
   const Variable A(0), B(1), C(2), D(3);
-  C_Polyhedron input(4);
+  Rational_Reference::Polyhedron input(4);
   input.add_constraint(A >= -1);
   input.add_constraint(A <= 0);
   input.add_constraint(B >= 0);
@@ -823,7 +824,7 @@ sparse_right_pair_filter() {
   right *= bounded_coefficient(0, 1);
   right += D;
   right += FP_Interval(1);
-  C_Polyhedron expected(input);
+  Rational_Reference::Polyhedron expected(input);
   // For A<=0 the largest right-hand value uses c=0; hence B-D<=1.
   expected.add_constraint(B - D <= 1);
   return check_sparse_interval_filter(input, left, right, expected);
@@ -833,7 +834,7 @@ sparse_right_pair_filter() {
 bool
 independent_interval_cancellation() {
   const Variable A(0), B(1), C(2), D(3);
-  C_Polyhedron input(4);
+  Rational_Reference::Polyhedron input(4);
   input.add_constraint(A == 0);
   input.add_constraint(B >= 0);
   input.add_constraint(B <= 3);
@@ -846,7 +847,7 @@ independent_interval_cancellation() {
   FP_Linear_Form right(A);
   right *= bounded_coefficient(0, 1);
   right += B;
-  C_Polyhedron expected(input);
+  Rational_Reference::Polyhedron expected(input);
   // Independent interval choices on both sides still multiply zero.
   // The exact filter is D<=B; the unrelated C coordinate stays fixed.
   expected.add_constraint(D <= B);
@@ -857,7 +858,7 @@ independent_interval_cancellation() {
 bool
 sequential_sparse_interval_filters() {
   const Variable A(0), B(1), C(2), D(3);
-  C_Polyhedron initial(4);
+  Rational_Reference::Polyhedron initial(4);
   initial.add_constraint(A >= 0);
   initial.add_constraint(A <= 1);
   initial.add_constraint(B >= 0);
@@ -865,7 +866,7 @@ sequential_sparse_interval_filters() {
   initial.add_constraint(C == 7);
   initial.add_constraint(D >= 0);
   initial.add_constraint(D <= 3);
-  FP_BD_Shape result(initial);
+  FP_BD_Shape result(initial.bd_shape<ANALYZER_FP_FORMAT>());
   const FP_BD_Shape saved(result);
   FP_Linear_Form left(A);
   left *= bounded_coefficient(0, 1);
@@ -877,14 +878,14 @@ sequential_sparse_interval_filters() {
   const FP_Linear_Form second_left(B);
   const FP_Linear_Form second_right(D - 1);
   result.refine_with_linear_form_inequality(second_left, second_right);
-  C_Polyhedron expected(initial);
+  Rational_Reference::Polyhedron expected(initial);
   // D-B<=1 followed by B-D<=-1 forces D=B+1, with B in [0,2].
   expected.add_constraint(D - B == 1);
   print_constraints(result, "*** sequential sparse filters ***");
   print_constraints(expected, "*** exact equality oracle ***");
   return result.OK() && result.space_dimension() == 4
-    && C_Polyhedron(result) == expected
-    && saved.OK() && C_Polyhedron(saved) == initial
+    && Rational_Reference::Polyhedron(result) == expected
+    && saved.OK() && Rational_Reference::Polyhedron(saved) == initial
     && left == saved_left && right == saved_right
     && left.OK() && right.OK() && second_left.OK() && second_right.OK();
 }
@@ -893,7 +894,7 @@ sequential_sparse_interval_filters() {
 bool
 upper_only_right_pair_coefficient() {
   const Variable A(0), B(1), C(2), D(3);
-  C_Polyhedron input(4);
+  Rational_Reference::Polyhedron input(4);
   input.add_constraint(A >= 0);
   input.add_constraint(A <= 3);
   input.add_constraint(B >= 0);
@@ -904,7 +905,7 @@ upper_only_right_pair_coefficient() {
   const FP_Linear_Form left(A + D);
   FP_Linear_Form right(B);
   right *= bounded_coefficient(0, 1);
-  C_Polyhedron expected(input);
+  Rational_Reference::Polyhedron expected(input);
   // Since B>=0, the union over c in [0,1] is A+D<=B. Its unary
   // and difference supports are exactly A<=B and D<=B in this box.
   expected.add_constraint(A <= B);
@@ -916,7 +917,7 @@ upper_only_right_pair_coefficient() {
 bool
 upper_only_two_right_variables() {
   const Variable A(0), B(1), C(2), D(3);
-  C_Polyhedron input(4);
+  Rational_Reference::Polyhedron input(4);
   input.add_constraint(A >= 0);
   input.add_constraint(A <= 1);
   input.add_constraint(B >= 0);
@@ -928,7 +929,7 @@ upper_only_two_right_variables() {
   FP_Linear_Form right(B);
   right *= bounded_coefficient(0, 1);
   right += A;
-  C_Polyhedron expected(input);
+  Rational_Reference::Polyhedron expected(input);
   // max(A+c*B)=A+B. The exact triangle has D<=2, D-A<=1,
   // D-B<=1; every other unary/difference support comes from the box.
   expected.add_constraint(D <= 2);
@@ -945,19 +946,19 @@ struct Unit_Filter_Point {
   int denominator;
 };
 
-C_Polyhedron
+Rational_Reference::Polyhedron
 unit_filter_frame() {
   const Variable B(1), E(4);
-  C_Polyhedron result(5);
+  Rational_Reference::Polyhedron result(5);
   result.add_constraint(2*B == 1);
   result.add_constraint(2*E == -1);
   return result;
 }
 
-C_Polyhedron
+Rational_Reference::Polyhedron
 unit_filter_rectangle(int a_lower, int a_upper, int d_lower, int d_upper) {
   const Variable A(0), D(3);
-  C_Polyhedron result = unit_filter_frame();
+  Rational_Reference::Polyhedron result = unit_filter_frame();
   result.add_constraint(A >= a_lower);
   result.add_constraint(A <= a_upper);
   result.add_constraint(D >= d_lower);
@@ -965,11 +966,11 @@ unit_filter_rectangle(int a_lower, int a_upper, int d_lower, int d_upper) {
   return result;
 }
 
-C_Polyhedron
+Rational_Reference::Polyhedron
 unit_filter_literal(std::initializer_list<Unit_Filter_Point> vertices,
                      std::initializer_list<Unit_Filter_Point> rays = {}) {
   const Variable A(0), B(1), C(2), D(3), E(4);
-  C_Polyhedron result(5, EMPTY);
+  Rational_Reference::Polyhedron result(5, EMPTY);
   for (const Unit_Filter_Point& p : vertices)
     result.add_generator(point(2*p.a*A + p.denominator*B + 2*p.d*D
                                  - p.denominator*E, 2*p.denominator));
@@ -1000,19 +1001,19 @@ unit_filter_form(Variable axis, int sign, int offset_twice) {
 }
 
 bool
-check_signed_unit_filter(const C_Polyhedron& domain,
+check_signed_unit_filter(const Rational_Reference::Polyhedron& domain,
                            const FP_Linear_Form& left,
                            const FP_Linear_Form& right,
-                           const C_Polyhedron& exact) {
-  const FP_BD_Shape input(domain);
+                           const Rational_Reference::Polyhedron& exact) {
+  const FP_BD_Shape input(domain.bd_shape<ANALYZER_FP_FORMAT>());
   const FP_BD_Shape saved(input);
   const FP_Linear_Form saved_left(left), saved_right(right);
   FP_BD_Shape result(input);
   result.refine_with_linear_form_inequality(left, right);
-  const C_Polyhedron actual(result);
+  const Rational_Reference::Polyhedron actual(result);
   const bool ok = input.OK() && result.OK() && exact.OK()
     && result.space_dimension() == 5 && exact.space_dimension() == 5
-    && C_Polyhedron(input) == domain && input == saved
+    && Rational_Reference::Polyhedron(input) == domain && input == saved
     && actual.contains(exact) && domain.contains(actual)
     && left.OK() && right.OK() && left == saved_left && right == saved_right;
   nout << "signed unit filter: sound=" << actual.contains(exact)
@@ -1029,9 +1030,9 @@ check_signed_unit_filter(const C_Polyhedron& domain,
 bool
 same_coordinate_opposite_unit_cutoffs() {
   const Variable D(3);
-  const C_Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
-  const C_Polyhedron upper = unit_filter_literal({{-2, -1, 1}, {-8, 3, 4}, {12, 3, 4}, {3, -1, 1}});
-  const C_Polyhedron lower = unit_filter_literal({{-8, -3, 4}, {-2, 2, 1}, {3, 2, 1}, {12, -3, 4}});
+  const Rational_Reference::Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
+  const Rational_Reference::Polyhedron upper = unit_filter_literal({{-2, -1, 1}, {-8, 3, 4}, {12, 3, 4}, {3, -1, 1}});
+  const Rational_Reference::Polyhedron lower = unit_filter_literal({{-8, -3, 4}, {-2, 2, 1}, {3, 2, 1}, {12, -3, 4}});
   bool ok = check_signed_unit_filter(domain, unit_filter_form(D, 1, 1),
                                      unit_filter_form(D, -1, 4), upper);
   ok &= check_signed_unit_filter(domain, unit_filter_form(D, -1, 1),
@@ -1043,8 +1044,8 @@ same_coordinate_opposite_unit_cutoffs() {
 bool
 distinct_positive_negative_unit_filter() {
   const Variable A(0), D(3);
-  const C_Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
-  const C_Polyhedron exact = unit_filter_literal({{-2, -1, 1}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}});
+  const Rational_Reference::Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
+  const Rational_Reference::Polyhedron exact = unit_filter_literal({{-2, -1, 1}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}});
   return check_signed_unit_filter(domain, unit_filter_form(A, 1, 1),
                                   unit_filter_form(D, -1, 2), exact);
 }
@@ -1053,8 +1054,8 @@ distinct_positive_negative_unit_filter() {
 bool
 distinct_negative_positive_unit_filter() {
   const Variable A(0), D(3);
-  const C_Polyhedron domain = unit_filter_rectangle(-3, 1, -2, 4);
-  const C_Polyhedron exact = unit_filter_literal({{-6, 5, 2}, {-3, 4, 1}, {1, 4, 1}, {2, -3, 2}});
+  const Rational_Reference::Polyhedron domain = unit_filter_rectangle(-3, 1, -2, 4);
+  const Rational_Reference::Polyhedron exact = unit_filter_literal({{-6, 5, 2}, {-3, 4, 1}, {1, 4, 1}, {2, -3, 2}});
   return check_signed_unit_filter(domain, unit_filter_form(D, -1, 1),
                                   unit_filter_form(A, 1, 2), exact);
 }
@@ -1063,10 +1064,10 @@ distinct_negative_positive_unit_filter() {
 bool
 same_sign_sparse_one_sided_filter() {
   const Variable A(0), D(3);
-  C_Polyhedron domain = unit_filter_frame();
+  Rational_Reference::Polyhedron domain = unit_filter_frame();
   domain.add_constraint(A <= 3);
   domain.add_constraint(D >= -2);
-  const C_Polyhedron exact = unit_filter_literal({{-5, -4, 2}, {3, -2, 1}, {6, 7, 2}});
+  const Rational_Reference::Polyhedron exact = unit_filter_literal({{-5, -4, 2}, {3, -2, 1}, {6, 7, 2}});
   bool ok = check_signed_unit_filter(domain, unit_filter_form(A, -1, 1),
                                      unit_filter_form(D, -1, 2), exact);
   ok &= check_signed_unit_filter(domain, unit_filter_form(D, 1, 1),
@@ -1078,15 +1079,15 @@ same_sign_sparse_one_sided_filter() {
 bool
 unit_sum_with_one_unbounded_donor() {
   const Variable A(0), D(3);
-  C_Polyhedron lower_domain = unit_filter_frame();
+  Rational_Reference::Polyhedron lower_domain = unit_filter_frame();
   lower_domain.add_constraint(A >= -2);
-  const C_Polyhedron upper_reference
+  const Rational_Reference::Polyhedron upper_reference
     = unit_filter_literal({{-4, 5, 2}}, {{1, -1, 1}, {0, -1, 1}});
   bool ok = check_signed_unit_filter(lower_domain, unit_filter_form(A, 1, 1),
                                      unit_filter_form(D, -1, 2), upper_reference);
-  C_Polyhedron upper_domain = unit_filter_frame();
+  Rational_Reference::Polyhedron upper_domain = unit_filter_frame();
   upper_domain.add_constraint(A <= 3);
-  const C_Polyhedron lower_reference
+  const Rational_Reference::Polyhedron lower_reference
     = unit_filter_literal({{6, -7, 2}}, {{-1, 1, 1}, {0, 1, 1}});
   ok &= check_signed_unit_filter(upper_domain, unit_filter_form(D, -1, 1),
                                  unit_filter_form(A, 1, 2), lower_reference);
@@ -1101,11 +1102,11 @@ negative_interval_coefficient_coordinate_quadrants() {
   left *= unit_filter_dyadic_interval(-2, -1);
   left += unit_filter_dyadic_interval(1, 1);
   const FP_Linear_Form right = unit_filter_form(D, 1, 2);
-  const C_Polyhedron positive = unit_filter_rectangle(0, 4, -2, 3);
-  const C_Polyhedron positive_reference = unit_filter_literal({{0, -1, 2}, {0, 3, 1}, {4, 3, 1}, {4, -2, 1}, {3, -4, 2}});
+  const Rational_Reference::Polyhedron positive = unit_filter_rectangle(0, 4, -2, 3);
+  const Rational_Reference::Polyhedron positive_reference = unit_filter_literal({{0, -1, 2}, {0, 3, 1}, {4, 3, 1}, {4, -2, 1}, {3, -4, 2}});
   bool ok = check_signed_unit_filter(positive, left, right, positive_reference);
-  const C_Polyhedron negative = unit_filter_rectangle(-4, 0, -2, 3);
-  const C_Polyhedron negative_reference = unit_filter_literal({{-8, 3, 2}, {-4, 3, 1}, {0, 3, 1}, {0, -1, 2}});
+  const Rational_Reference::Polyhedron negative = unit_filter_rectangle(-4, 0, -2, 3);
+  const Rational_Reference::Polyhedron negative_reference = unit_filter_literal({{-8, 3, 2}, {-4, 3, 1}, {0, 3, 1}, {0, -1, 2}});
   ok &= check_signed_unit_filter(negative, left, right, negative_reference);
   return ok;
 }
@@ -1114,27 +1115,27 @@ negative_interval_coefficient_coordinate_quadrants() {
 bool
 alternating_unit_filter_strip_history() {
   const Variable A(0), D(3);
-  const C_Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
+  const Rational_Reference::Polyhedron domain = unit_filter_rectangle(-2, 3, -1, 2);
   const FP_Linear_Form first_left = unit_filter_form(A, 1, 1);
   const FP_Linear_Form first_right = unit_filter_form(D, -1, 2);
   const FP_Linear_Form second_left = unit_filter_form(D, -1, 1);
   const FP_Linear_Form second_right = unit_filter_form(A, 1, 2);
   const FP_Linear_Form saved_first_left(first_left), saved_first_right(first_right);
   const FP_Linear_Form saved_second_left(second_left), saved_second_right(second_right);
-  const FP_BD_Shape input(domain);
+  const FP_BD_Shape input(domain.bd_shape<ANALYZER_FP_FORMAT>());
   FP_BD_Shape result(input);
   result.refine_with_linear_form_inequality(first_left, first_right);
-  const C_Polyhedron after_first(result);
-  const C_Polyhedron first_reference = unit_filter_literal({{-2, -1, 1}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}});
+  const Rational_Reference::Polyhedron after_first(result);
+  const Rational_Reference::Polyhedron first_reference = unit_filter_literal({{-2, -1, 1}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}});
   bool ok = result.OK() && after_first.contains(first_reference)
     && domain.contains(after_first);
   const FP_BD_Shape saved_first(result);
   result.refine_with_linear_form_inequality(second_left, second_right);
-  const C_Polyhedron actual(result);
-  const C_Polyhedron exact = unit_filter_literal({{-4, 3, 2}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}, {1, -2, 2}});
+  const Rational_Reference::Polyhedron actual(result);
+  const Rational_Reference::Polyhedron exact = unit_filter_literal({{-4, 3, 2}, {-2, 2, 1}, {-3, 4, 2}, {3, -2, 2}, {1, -2, 2}});
   ok &= result.OK() && actual.contains(exact) && after_first.contains(actual)
-    && C_Polyhedron(saved_first) == after_first
-    && C_Polyhedron(input) == domain
+    && Rational_Reference::Polyhedron(saved_first) == after_first
+    && Rational_Reference::Polyhedron(input) == domain
     && first_left == saved_first_left && first_right == saved_first_right
     && second_left == saved_second_left && second_right == saved_second_right;
   nout << "alternating unit strip: sound=" << actual.contains(exact)
@@ -1246,7 +1247,7 @@ dispatch_image(const Dispatch_Pieces& input, unsigned target,
   return {result};
 }
 
-C_Polyhedron
+Rational_Reference::Polyhedron
 dispatch_polyhedron(const Dispatch_Pieces& pieces,
                     const Dispatch_Polygon& rays = Dispatch_Polygon()) {
   const Variable A(0), B(1), C(2);
@@ -1274,7 +1275,7 @@ dispatch_polyhedron(const Dispatch_Pieces& pieces,
     if (x_numerator != 0 || y_numerator != 0)
       generators.insert(ray(x_numerator*A + y_numerator*B));
   }
-  return C_Polyhedron(generators);
+  return Rational_Reference::Polyhedron(generators);
 }
 
 FP_Interval
@@ -1305,12 +1306,12 @@ dispatch_fraction(const Coefficient& numerator, const Coefficient& denominator) 
 bool
 dispatch_queries_match_literal_supports(const FP_BD_Shape& shape,
                                        const Dispatch_Pieces& pieces) {
-  const C_Polyhedron actual(shape);
+  const Rational_Reference::Polyhedron actual(shape);
   const FP_BD_Shape saved(shape);
   FP_Interval_Abstract_Store intervals(3);
   shape.refine_fp_interval_abstract_store(intervals);
-  if (!C_Polyhedron(intervals).contains(actual)
-      || C_Polyhedron(shape) != C_Polyhedron(saved))
+  if (!Rational_Reference::Polyhedron(intervals).contains(actual)
+      || Rational_Reference::Polyhedron(shape) != Rational_Reference::Polyhedron(saved))
     return false;
   for (unsigned variable : {0U, 1U}) {
     bool first = true;
@@ -1361,9 +1362,9 @@ dispatch_check_filter(Dispatch_Interval left_coefficient,
     ++excluded_empty;
     return true;
   }
-  const C_Polyhedron input = dispatch_polyhedron(rectangle);
-  const C_Polyhedron literal = dispatch_polyhedron(pieces);
-  const FP_BD_Shape original(input);
+  const Rational_Reference::Polyhedron input = dispatch_polyhedron(rectangle);
+  const Rational_Reference::Polyhedron literal = dispatch_polyhedron(pieces);
+  const FP_BD_Shape original(input.bd_shape<ANALYZER_FP_FORMAT>());
   FP_BD_Shape result(original);
   const FP_Linear_Form left
     = dispatch_form(left_coefficient, left_variable, {0, 0});
@@ -1371,10 +1372,10 @@ dispatch_check_filter(Dispatch_Interval left_coefficient,
     = dispatch_form(right_coefficient, right_variable, {bound, bound});
   const FP_Linear_Form saved_left(left), saved_right(right);
   result.refine_with_linear_form_inequality(left, right);
-  const C_Polyhedron actual(result);
+  const Rational_Reference::Polyhedron actual(result);
   const bool ok = result.OK() && actual.contains(literal)
     && input.contains(actual) && (!require_exact || actual == literal)
-    && C_Polyhedron(original) == input
+    && Rational_Reference::Polyhedron(original) == input
     && left == saved_left && right == saved_right;
   ++checked;
   if (!ok) {
@@ -1449,7 +1450,7 @@ affine_form_assignment_dispatch_matrix() {
   const Dispatch_Interval constants[]
     = {{-1, -1}, {0, 0}, {-1, 0}, {0, 1}};
   const Dispatch_Pieces rectangle = dispatch_rectangle();
-  const C_Polyhedron input = dispatch_polyhedron(rectangle);
+  const Rational_Reference::Polyhedron input = dispatch_polyhedron(rectangle);
   unsigned checked = 0;
   for (Dispatch_Interval x : coefficients) {
     for (Dispatch_Interval y : coefficients) {
@@ -1461,19 +1462,19 @@ affine_form_assignment_dispatch_matrix() {
         for (unsigned target : {0U, 1U}) {
           const Dispatch_Pieces pieces
             = dispatch_image(rectangle, target, x, y, constant);
-          const C_Polyhedron literal = dispatch_polyhedron(pieces);
-          const FP_BD_Shape original(input);
+          const Rational_Reference::Polyhedron literal = dispatch_polyhedron(pieces);
+          const FP_BD_Shape original(input.bd_shape<ANALYZER_FP_FORMAT>());
           FP_BD_Shape result(original);
           result.affine_form_image(Variable(target), form);
-          C_Polyhedron unchanged_coordinate(3);
+          Rational_Reference::Polyhedron unchanged_coordinate(3);
           const Variable other(1 - target), C(2);
           unchanged_coordinate.add_constraint(other >= (target == 0 ? -2 : -3));
           unchanged_coordinate.add_constraint(other <= (target == 0 ? 3 : 2));
           unchanged_coordinate.add_constraint(C == 5);
-          const C_Polyhedron actual(result);
+          const Rational_Reference::Polyhedron actual(result);
           if (!result.OK() || !actual.contains(literal)
               || !unchanged_coordinate.contains(actual)
-              || C_Polyhedron(original) != input || form != saved_form
+              || Rational_Reference::Polyhedron(original) != input || form != saved_form
               || !dispatch_queries_match_literal_supports(result, pieces)) {
             nout << "assignment coefficients=[" << x.lower << ',' << x.upper
                  << "],[" << y.lower << ',' << y.upper << "], constant=["
@@ -1497,7 +1498,7 @@ bool
 sequential_linear_filters_assignments_and_store_queries() {
   const Dispatch_Interval intervals[] = {{-1, 0}, {0, 1}, {-1, 1}};
   const Dispatch_Pieces rectangle = dispatch_rectangle();
-  const C_Polyhedron input = dispatch_polyhedron(rectangle);
+  const Rational_Reference::Polyhedron input = dispatch_polyhedron(rectangle);
   unsigned checked = 0;
   for (int coefficient : {-1, 1, 2}) {
     for (Dispatch_Interval interval : intervals) {
@@ -1510,7 +1511,7 @@ sequential_linear_filters_assignments_and_store_queries() {
             second_variable, first_variable, 2);
           if (pieces.empty())
             return false;
-          const FP_BD_Shape original(input);
+          const FP_BD_Shape original(input.bd_shape<ANALYZER_FP_FORMAT>());
           FP_BD_Shape result(original);
           const FP_Linear_Form first_left
             = dispatch_form(scalar, first_variable, {0, 0});
@@ -1521,9 +1522,9 @@ sequential_linear_filters_assignments_and_store_queries() {
           const FP_Linear_Form second_right
             = dispatch_form({-1, -1}, first_variable, {2, 2});
           result.refine_with_linear_form_inequality(first_left, first_right);
-          const C_Polyhedron after_first(result);
+          const Rational_Reference::Polyhedron after_first(result);
           result.refine_with_linear_form_inequality(second_left, second_right);
-          const C_Polyhedron after_second(result);
+          const Rational_Reference::Polyhedron after_second(result);
           if (!after_first.contains(after_second)
               || !after_second.contains(dispatch_polyhedron(pieces)))
             return false;
@@ -1534,9 +1535,9 @@ sequential_linear_filters_assignments_and_store_queries() {
           const Dispatch_Pieces image
             = dispatch_image(pieces, first_variable, interval, scalar, constant);
           result.affine_form_image(Variable(first_variable), assignment);
-          if (!result.OK() || !C_Polyhedron(result).contains(dispatch_polyhedron(image))
+          if (!result.OK() || !Rational_Reference::Polyhedron(result).contains(dispatch_polyhedron(image))
               || !dispatch_queries_match_literal_supports(result, image)
-              || C_Polyhedron(original) != input || assignment != saved_assignment)
+              || Rational_Reference::Polyhedron(original) != input || assignment != saved_assignment)
             return false;
           ++checked;
         }
@@ -1575,7 +1576,7 @@ unbounded_unit_assignments_preserve_literal_recession_geometry() {
       vertices = {{{-3, 3}}};
       rays = {{1, 0}, {0, -1}};
     }
-    const C_Polyhedron input = dispatch_polyhedron(vertices, rays);
+    const Rational_Reference::Polyhedron input = dispatch_polyhedron(vertices, rays);
     for (int sign : {-1, 1}) {
       for (unsigned source : {0U, 1U}) {
         for (unsigned target : {0U, 1U}) {
@@ -1597,19 +1598,19 @@ unbounded_unit_assignments_preserve_literal_recession_geometry() {
               if (image_ray.x != 0 || image_ray.y != 0)
                 image_rays.push_back(image_ray);
             }
-            const C_Polyhedron literal = dispatch_polyhedron(image, image_rays);
-            const FP_BD_Shape original(input);
+            const Rational_Reference::Polyhedron literal = dispatch_polyhedron(image, image_rays);
+            const FP_BD_Shape original(input.bd_shape<ANALYZER_FP_FORMAT>());
             FP_BD_Shape result(original);
             const FP_Linear_Form form
               = dispatch_form({sign, sign}, source, constant);
             const FP_Linear_Form saved_form(form);
             result.affine_form_image(Variable(target), form);
-            const C_Polyhedron actual(result);
+            const Rational_Reference::Polyhedron actual(result);
             const bool representable
               = false || source == target || sign == 1;
             if (!result.OK() || !actual.contains(literal)
                 || (representable && actual != literal)
-                || C_Polyhedron(original) != input || form != saved_form) {
+                || Rational_Reference::Polyhedron(original) != input || form != saved_form) {
               nout << "unbounded unit image: geometry=" << geometry
                    << ", sign=" << sign << ", source=" << source
                    << ", target=" << target << ", constant=["
