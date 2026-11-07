@@ -626,7 +626,7 @@ BEGIN_MAIN
   DO_TEST(trivial_zero_dimensional_congruence_constructs_universe);
   DO_TEST(empty_recycled_congruences_preserve_zero_dimensional_universe);
   DO_TEST(false_recycled_congruence_empties_zero_dimensional_universe);
-  DO_TEST_F8(fractional_anchor_with_mixed_modulus_three_rows);
+  DO_TEST(fractional_anchor_with_mixed_modulus_three_rows);
   DO_TEST(grid_invariant_checker_supports_both_verbosity_modes);
   DO_TEST(redundant_zero_equalities_preserve_positive_dimensional_universe);
 END_MAIN

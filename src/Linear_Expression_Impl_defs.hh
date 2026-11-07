@@ -1027,6 +1027,10 @@ private:
   void construct(const Linear_Expression_Impl<Row2>& e,
                  dimension_type space_dim);
 
+  // Grid applies exact bounded combinations to its owned rows while
+  // retaining the backend's sparse insertion and erasure invariants.
+  friend class Grid;
+
   Row row;
 
   template <typename Row2>

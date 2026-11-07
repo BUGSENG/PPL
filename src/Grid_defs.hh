@@ -2613,7 +2613,13 @@ private:
     The eliminated column is stored as zero and the pivot column as their
     positive GCD without requiring their cancelling products to fit a
     bounded Coefficient. The Bezout assertion has the same exactness rule.
-    All other stored coefficients retain their selected range prerequisites.
+    Other coefficients are admitted after evaluating each complete two-product
+    combination exactly. An unrepresentable proper-congruence constant may
+    use its exact residue modulo the positive common modulus. Homogeneous
+    coefficients and generator coordinates must still fit their storage.
+    The distinct source rows share a representation. Scalar operands are
+    read before coefficient assignment; sparse updates preserve implicit
+    zero entries and never retain iterators across structural invalidation.
 
     NOTE: This may invalidate the rows, since it messes with the divisors.
     Client code has to fix that (if needed) and assert OK().

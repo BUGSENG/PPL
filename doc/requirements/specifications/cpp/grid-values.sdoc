@@ -57,8 +57,13 @@ Elimination of a nonzero column between two proper congruences, or between
 points and parameters, shall store its known zero and positive GCD without
 requiring cancelling products in that column to fit the coefficient range.
 Assertion checks of the corresponding Bezout identity shall not add a
-bounded intermediate-product prerequisite. Range prerequisites shall still
-apply to the other stored row coefficients.
+bounded intermediate-product prerequisite. Non-pivot two-product linear
+combinations shall be evaluated exactly before applying stored-result range
+requirements, including when native carrier products overflow. An
+unrepresentable proper-congruence constant shall use an exact equivalent
+residue modulo its positive row modulus. Homogeneous coefficients and
+generator coordinates shall still fit their selected storage; homogeneous
+terms shall not be reduced modulo a congruence modulus.
 
 Independent objects shall own independent values. Mutation, destruction and
 operations that may update caches shall be externally synchronized against
@@ -97,14 +102,16 @@ working diagonal LCMs outside the coefficient range, and representable stored
 quotients in both directions. Eliminate coprime columns with products outside
 the coefficient range, and verify Bezout identities with large opposing
 products, in both descriptions and representations. Compare against literal
-rational generators.
+rational generators. Exercise cancellation in non-pivot homogeneous terms,
+wide modular constant combinations and genuinely unrepresentable stored
+results. Include large Bezout products exceeding the native carrier.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, Definition 1 and The Generator Representation (PDF page indices 6–7, zero-based).
 <<<
 SOURCE: >>>
 ``src/Grid_defs.hh``; ``src/Grid_nonpublic.cc``; ``src/Grid_simplify.cc``;
-``src/Grid_conversion.cc``;
+``src/Grid_conversion.cc``; ``src/Linear_Expression_Impl_defs.hh``;
 ``tests/Grid/congruences1.cc``; ``tests/gridvaluesspec1.cc``;
 ``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
 <<<

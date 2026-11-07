@@ -1101,9 +1101,152 @@ bezout_assertions_admit_large_cancelling_products() {
   return check_coprime_pivot_reduction(a, b);
 }
 
+// Coprime multiples of A+sign*B impose the primitive congruence, while
+// coprime parameter multiples generate the primitive discrete diagonal.
+// These independent oracles also distinguish integer parameters from lines.
+bool
+check_coupled_coprime_combinations(const mpz_class& a, const mpz_class& b) {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int sign : {-1, 1}) {
+      for (bool reverse : {false, true}) {
+        const Coefficient first(reverse ? b : a), second(reverse ? a : b);
+        const Linear_Expression direction = A + sign*B;
+        Congruence_System rows(representation);
+        rows.insert((first*direction %= 0) / 1);
+        rows.insert((second*direction %= 0) / 1);
+        Grid from_rows(rows);
+        (void) from_rows.minimized_congruences();
+        Grid expected_rows(2);
+        expected_rows.add_congruence((direction %= 0) / 1);
+        if (from_rows != expected_rows || !from_rows.OK()) {
+          return false;
+        }
+        Grid_Generator_System generators;
+        generators.set_representation(representation);
+        generators.insert(grid_point());
+        generators.insert(parameter(first*direction));
+        generators.insert(parameter(second*direction));
+        Grid from_generators(generators);
+        (void) from_generators.minimized_grid_generators();
+        Grid expected_generators(2);
+        expected_generators.add_constraint(A - sign*B == 0);
+        expected_generators.add_congruence((A %= 0) / 1);
+        if (from_generators != expected_generators || !from_generators.OK()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001241 */
+bool
+nonpivot_homogeneous_combinations_cancel_large_products_exactly() {
+  const mpz_class scale = large_conversion_scale();
+  return check_coupled_coprime_combinations(scale, mpz_class(scale + 1));
+}
+
+/*! @verifies PPL-SPEC-001241 */
+bool
+nonpivot_bezout_combinations_can_exceed_the_native_carrier() {
+  mpz_class maximum;
+  if constexpr (std::numeric_limits<Coefficient>::is_bounded) {
+    assign_r(maximum, std::numeric_limits<Coefficient>::max(), ROUND_NOT_NEEDED);
+  }
+  else {
+    maximum = mpz_class("9223372036854775807");
+  }
+  mpz_class a = 1, b = 1;
+  while (mpz_class(a + b) <= maximum) {
+    const mpz_class next = a + b;
+    a = b;
+    b = next;
+  }
+  return check_coupled_coprime_combinations(a, b);
+}
+
+/*! @verifies PPL-SPEC-001241 */
+bool
+nonpivot_constants_use_exact_residues_after_wide_products() {
+  const Variable A(0);
+  const mpz_class a = large_conversion_scale(), b = a + 1;
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int point : {-3, 3}) {
+      // a and b are coprime. These rows are equivalent to A=point mod 11.
+      // Complete constant combinations have magnitude about 3*a or 8*a:
+      // beyond storage at every checked width, and beyond int64 at 64 bits.
+      const mpz_class a_residue = (a*point) % 11;
+      const mpz_class b_residue = (b*point) % 11;
+      for (bool reverse : {false, true}) {
+        const Coefficient first(reverse ? b : a), second(reverse ? a : b);
+        const Coefficient first_residue(reverse ? b_residue : a_residue);
+        const Coefficient second_residue(reverse ? a_residue : b_residue);
+        Congruence_System rows(representation);
+        rows.insert((first*A %= first_residue) / 11);
+        rows.insert((second*A %= second_residue) / 11);
+        Grid actual(rows);
+        (void) actual.minimized_congruences();
+        Grid expected(1);
+        expected.add_congruence((A %= point) / 11);
+        if (actual != expected || !actual.OK()) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001241 */
+bool
+nonpivot_results_still_require_representable_homogeneous_coefficients() {
+  const Variable A(0), B(1);
+  const mpz_class scale = large_conversion_scale();
+  const Coefficient a(scale), b(mpz_class(scale - 1));
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (bool reverse : {false, true}) {
+      const Congruence first = (a*A + 2*B %= 0) / 1;
+      const Congruence second = (b*A - 3*B %= 0) / 1;
+      Congruence_System rows(representation);
+      rows.insert(reverse ? second : first);
+      rows.insert(reverse ? first : second);
+      bool overflow = false;
+      try {
+        Grid actual(rows);
+        (void) actual.minimized_congruences();
+        if constexpr (!std::numeric_limits<Coefficient>::is_bounded) {
+          // Eliminate B: (5*a-2)*A is integral. The other primitive
+          // restriction is B-(2*a-1)*A integral. Neither is reduced mod 1.
+          const Coefficient determinant(mpz_class(5*scale - 2));
+          const Coefficient transverse(mpz_class(2*scale - 1));
+          Grid expected(2);
+          expected.add_congruence((determinant*A %= 0) / 1);
+          expected.add_congruence((B - transverse*A %= 0) / 1);
+          if (actual != expected || !actual.OK()) {
+            return false;
+          }
+        }
+      }
+      catch (const std::overflow_error&) {
+        overflow = true;
+      }
+      if (overflow != std::numeric_limits<Coefficient>::is_bounded) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(nonpivot_homogeneous_combinations_cancel_large_products_exactly);
+  DO_TEST(nonpivot_bezout_combinations_can_exceed_the_native_carrier);
+  DO_TEST(nonpivot_constants_use_exact_residues_after_wide_products);
+  DO_TEST(nonpivot_results_still_require_representable_homogeneous_coefficients);
   DO_TEST(known_eliminated_columns_do_not_require_large_cancelling_products);
   DO_TEST(bezout_assertions_admit_large_cancelling_products);
   DO_TEST(common_congruence_factors_avoid_generator_scaling_overflow);

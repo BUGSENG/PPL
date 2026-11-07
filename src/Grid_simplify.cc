@@ -83,6 +83,152 @@ subtract_product_modulo(Coefficient& result,
     assign_r(result, residue, ROUND_NOT_NEEDED);
   }
 }
+// Form a complete two-product combination before admitting its result to
+// coefficient storage. Only a proper congruence constant admits a residue.
+using Native_Coefficient
+  = std::remove_cvref_t<decltype(Coefficient().raw_value())>;
+
+template <bool Subtract, bool Modulo = false>
+void
+assign_combination(Coefficient& result,
+                    const Native_Coefficient x, const Native_Coefficient y,
+                    const Native_Coefficient a, const Native_Coefficient b,
+                    const Native_Coefficient modulus = 0) {
+  using Native = Native_Coefficient;
+  const auto store = [&](const int64_t value) {
+    if (value >= std::numeric_limits<Native>::min()
+        && value <= std::numeric_limits<Native>::max()) {
+      result.raw_value() = static_cast<Native>(value);
+    }
+    else if constexpr (Modulo) {
+      PPL_ASSERT(modulus > 0);
+      int64_t residue = value % int64_t(modulus);
+      if (residue < 0) {
+        residue += int64_t(modulus);
+      }
+      result.raw_value() = static_cast<Native>(residue);
+    }
+    else {
+      const Checked_Number<Native, Bounded_Integer_Coefficient_Policy>
+        checked(value);
+      result.raw_value() = checked.raw_value();
+    }
+  };
+  if constexpr (PPL_COEFFICIENT_BITS <= 16) {
+    // Two signed N-bit products and their sum fit int64_t for N<=16.
+    const int64_t left = int64_t(a) * int64_t(x);
+    const int64_t right = int64_t(b) * int64_t(y);
+    store(Subtract ? left - right : left + right);
+    return;
+  }
+  else {
+    int64_t left, right, value;
+    bool products_fit;
+    if constexpr (PPL_COEFFICIENT_BITS <= 32) {
+      left = int64_t(a) * int64_t(x);
+      right = int64_t(b) * int64_t(y);
+      products_fit = true;
+    }
+    else {
+      products_fit
+        = !Checked::Integer_Overflow::mul(int64_t(a), int64_t(x), left)
+          && !Checked::Integer_Overflow::mul(int64_t(b), int64_t(y), right);
+    }
+    if (products_fit
+        && !(Subtract ? Checked::Integer_Overflow::sub(left, right, value)
+                       : Checked::Integer_Overflow::add(left, right, value))) {
+      store(value);
+      return;
+    }
+  }
+  // A native carrier overflow does not establish a stored-result overflow.
+  // Recompute from the original operands, never from truncated products.
+  PPL_DIRTY_TEMP(mpz_class, exact);
+  PPL_DIRTY_TEMP(mpz_class, factor);
+  PPL_DIRTY_TEMP(mpz_class, other);
+  assign_r(exact, x, ROUND_NOT_NEEDED);
+  assign_r(factor, a, ROUND_NOT_NEEDED);
+  mpz_mul(exact.get_mpz_t(), exact.get_mpz_t(), factor.get_mpz_t());
+  assign_r(other, y, ROUND_NOT_NEEDED);
+  assign_r(factor, b, ROUND_NOT_NEEDED);
+  if constexpr (Subtract) {
+    mpz_submul(exact.get_mpz_t(), other.get_mpz_t(), factor.get_mpz_t());
+  }
+  else {
+    mpz_addmul(exact.get_mpz_t(), other.get_mpz_t(), factor.get_mpz_t());
+  }
+  if constexpr (Modulo) {
+    assign_r(factor, std::numeric_limits<Native>::min(), ROUND_NOT_NEEDED);
+    bool fits = exact >= factor;
+    assign_r(factor, std::numeric_limits<Native>::max(), ROUND_NOT_NEEDED);
+    fits = fits && exact <= factor;
+    if (!fits) {
+      PPL_ASSERT(modulus > 0);
+      assign_r(factor, modulus, ROUND_NOT_NEEDED);
+      mpz_mod(exact.get_mpz_t(), exact.get_mpz_t(), factor.get_mpz_t());
+    }
+  }
+  const Checked_Number<Native, Bounded_Integer_Coefficient_Policy>
+    checked(exact);
+  result.raw_value() = checked.raw_value();
+}
+
+template <bool Subtract, typename Row>
+void
+combine_rows(Row& x, const Row& y,
+              const Native_Coefficient a, const Native_Coefficient b,
+              const dimension_type start, const dimension_type end) {
+  PPL_ASSERT(&x != &y);
+  if constexpr (std::is_same_v<Row, Dense_Row>) {
+    for (dimension_type index = start; index < end; ++index) {
+      assign_combination<Subtract>(x[index], x[index].raw_value(),
+                                    y[index].raw_value(), a, b);
+    }
+  }
+  else {
+    auto i = x.lower_bound(start);
+    // insert/reset update this internal end iterator; copied iterators
+    // into the mutable tree would be invalidated by those operations.
+    const auto& i_end = x.end();
+    auto j = y.lower_bound(start);
+    const auto j_end = y.lower_bound(end);
+    Coefficient value;
+    while ((i != i_end && i.index() < end) || j != j_end) {
+      if (i != i_end && i.index() < end
+          && (j == j_end || i.index() < j.index())) {
+        assign_combination<Subtract>(value, (*i).raw_value(), 0, a, b);
+        if (value == 0) {
+          i = x.reset(i);
+        }
+        else {
+          *i = value;
+          ++i;
+        }
+      }
+      else if (j != j_end
+               && (i == i_end || i.index() >= end || j.index() < i.index())) {
+        assign_combination<Subtract>(value, 0, (*j).raw_value(), a, b);
+        if (value != 0) {
+          i = x.insert(i, j.index(), value);
+          ++i;
+        }
+        ++j;
+      }
+      else {
+        assign_combination<Subtract>(value, (*i).raw_value(), (*j).raw_value(), a, b);
+        if (value == 0) {
+          i = x.reset(i);
+        }
+        else {
+          *i = value;
+          ++i;
+        }
+        ++j;
+      }
+    }
+  }
+}
+
 #ifndef NDEBUG
 // A Bezout identity can contain cancelling products outside Coefficient.
 // Check it without imposing a new coefficient-range precondition.
@@ -215,17 +361,84 @@ Grid::reduce_pc_with_pc(R& row, R& pivot,
   // integer.
   const Linear_Expression old_pivot_e = pivot_e;
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
-  // The eliminated column is known exactly. Computing its cancelling
-  // products would impose an unnecessary intermediate range requirement.
-  if (start < column) {
-    pivot_e.linear_combine_lax(row_e, s, t, start, column);
-    row_e.linear_combine(old_pivot_e, reduced_pivot_col, -reduced_row_col,
-                         start, column);
+  const auto apply = [&]<bool Subtract, typename Row>
+    (Linear_Expression_Impl<Row>& x, const Linear_Expression_Impl<Row>& y,
+     Coefficient_traits::const_reference c1,
+     Coefficient_traits::const_reference c2,
+     dimension_type first, const dimension_type last,
+     const Native_Coefficient modulus) {
+    if constexpr (std::is_same_v<R, Congruence>) {
+      if (first == 0 && first < last) {
+        const auto constant = [](const Row& coefficients)
+          -> Coefficient_traits::const_reference {
+          const auto i = coefficients.begin();
+          return i != coefficients.end() && i.index() == 0
+            ? *i : Coefficient_zero();
+        };
+        const auto value = constant(x.row).raw_value();
+        const auto other = constant(y.row).raw_value();
+        if (value != 0 || other != 0) {
+          Coefficient result;
+          assign_combination<Subtract, true>
+            (result, value, other, c1.raw_value(), c2.raw_value(),
+             modulus);
+          x.Linear_Expression_Impl<Row>::set_inhomogeneous_term(result);
+        }
+        ++first;
+      }
+    }
+    if (first == last) {
+      return;
+    }
+    // Retain the backend's direct add/subtract and single-product paths.
+    // These cannot lose a representable result through cancellation.
+    if ((c1 == 1 && (c2 == 1 || c2 == -1))
+        || c1 == 0 || c2 == 0) {
+      if constexpr (!Subtract) {
+        x.linear_combine_lax(y, c1, c2, first, last);
+        return;
+      }
+      else if (c2.raw_value() != std::numeric_limits<Native_Coefficient>::min()) {
+        x.linear_combine_lax(y, c1, -c2, first, last);
+        return;
+      }
+    }
+    combine_rows<Subtract>(x.row, y.row, c1.raw_value(), c2.raw_value(),
+                            first, last);
+    PPL_ASSERT(x.OK());
+  };
+  const auto reduce = [&]<typename Row>() {
+    auto& target = static_cast<Linear_Expression_Impl<Row>&>(*row_e.impl);
+    auto& source = static_cast<Linear_Expression_Impl<Row>&>(*pivot_e.impl);
+    const auto& original
+      = static_cast<const Linear_Expression_Impl<Row>&>(*old_pivot_e.impl);
+    Native_Coefficient row_modulus = 0;
+    Native_Coefficient pivot_modulus = 0;
+    if constexpr (std::is_same_v<R, Congruence>) {
+      row_modulus = row.modulus().raw_value();
+      pivot_modulus = pivot.modulus().raw_value();
+    }
+    if (start < column) {
+      apply.template operator()<false>(source, target, s, t,
+                                        start, column, pivot_modulus);
+      apply.template operator()<true>(target, original,
+                                       reduced_pivot_col, reduced_row_col,
+                                       start, column, row_modulus);
+    }
+    if (column + 1 < end) {
+      apply.template operator()<false>(source, target, s, t,
+                                        column + 1, end, pivot_modulus);
+      apply.template operator()<true>(target, original,
+                                       reduced_pivot_col, reduced_row_col,
+                                       column + 1, end, row_modulus);
+    }
+  };
+  PPL_ASSERT(row.representation() == pivot.representation());
+  if (row.representation() == DENSE) {
+    reduce.template operator()<Dense_Row>();
   }
-  if (column + 1 < end) {
-    pivot_e.linear_combine_lax(row_e, s, t, column + 1, end);
-    row_e.linear_combine(old_pivot_e, reduced_pivot_col, -reduced_row_col,
-                         column + 1, end);
+  else {
+    reduce.template operator()<Sparse_Row>();
   }
   pivot_e.set(column, gcd);
   row_e.set(column, Coefficient_zero());
