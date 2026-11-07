@@ -41,11 +41,13 @@ TESTS =
 if BUILD_DOCUMENTATION
 SUBDIRS += requirements
 TESTS += check-reproducible check-html-navigation check-documentation-source check-doxygen-version check-install-manuals
+TESTS += check-manual-failures
 TESTS += check-reproducible-pdf check-reproducible-html check-parallel-html-archive
 endif BUILD_DOCUMENTATION
 LOG_COMPILER = $(SHELL)
 TESTS_ENVIRONMENT = DOC_TAR="$(DOC_TAR)" SHELL="$(SHELL)" \
-srcdir="$(srcdir)" abs_builddir="$(abs_builddir)" MAKE="$(MAKE)" DOXYGEN="$(DOXYGEN)" PERL="$(PERL)" INSTALL_MANUALS="@install_manuals@"
+srcdir="$(srcdir)" abs_builddir="$(abs_builddir)" MAKE="$(MAKE)" DOXYGEN="$(DOXYGEN)" PERL="$(PERL)" INSTALL_MANUALS="@install_manuals@" \
+PPL_DOC_TEST_VERSION="@VERSION@"
 
 PDF_LICENSES = \
 agpl.pdf \
@@ -975,11 +977,11 @@ $(HTML_DIRS): $(srcdir)/fix-html-navigation
 
 user.latex-dir: user.doxyconf-latex $(USER_CORE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) user.doxyconf-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) user.doxyconf-latex || { rm -rf "$@"; exit 1; }
 
 devref.latex-dir: devref.doxyconf-latex $(DEVREF_CORE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) devref.doxyconf-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) devref.doxyconf-latex || { rm -rf "$@"; exit 1; }
 
 ppl-user-@VERSION@.pdf: user.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user.latex-dir refman.pdf \
@@ -991,12 +993,12 @@ ppl-devref-@VERSION@.pdf: devref.latex-dir
 
 $(USER_CORE_HTML_DIR): user.doxyconf-html $(filter-out $(pdf_manual_headers),$(USER_CORE_STUFF))
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) user.doxyconf-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) user.doxyconf-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 $(DEVREF_CORE_HTML_DIR): devref.doxyconf-html $(filter-out $(pdf_manual_headers),$(DEVREF_CORE_STUFF))
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) devref.doxyconf-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) devref.doxyconf-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ############################################################################
@@ -1071,7 +1073,7 @@ $(USER_C_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_C_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-c-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-c-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-c-interface-latex || { rm -rf "$@"; exit 1; }
 
 devref-c-interface.latex-dir: \
 devref-language-interface.doxyconf \
@@ -1084,7 +1086,7 @@ $(DEVREF_C_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_C_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-c-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-c-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-c-interface-latex || { rm -rf "$@"; exit 1; }
 
 ppl-user-c-interface-@VERSION@.pdf: user-c-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-c-interface.latex-dir refman.pdf \
@@ -1105,7 +1107,7 @@ $(filter-out $(pdf_manual_headers),$(USER_C_INTERFACE_STUFF)) $(USER_CORE_HTML_D
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_C_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-c-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-c-interface-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-c-interface-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-c-interface-@VERSION@-html: \
@@ -1120,7 +1122,7 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_C_INTERFACE_STUFF)) $(DEVREF_CORE_HT
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_C_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-c-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-c-interface-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-c-interface-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(PERL) $(srcdir)/publish-documentation-source \
 	    $(srcdir)/../interfaces/C/C_interface.dox "$@/C__interface_8dox_source.html"
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
@@ -1162,7 +1164,7 @@ $(USER_PROLOG_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_PROLOG_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-prolog-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-prolog-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-prolog-interface-latex || { rm -rf "$@"; exit 1; }
 
 devref-prolog-interface.latex-dir: \
 devref-language-interface.doxyconf \
@@ -1175,7 +1177,7 @@ $(DEVREF_PROLOG_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_PROLOG_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-prolog-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-prolog-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-prolog-interface-latex || { rm -rf "$@"; exit 1; }
 
 ppl-user-prolog-interface-@VERSION@.pdf: user-prolog-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-prolog-interface.latex-dir refman.pdf \
@@ -1196,7 +1198,7 @@ $(filter-out $(pdf_manual_headers),$(USER_PROLOG_INTERFACE_STUFF)) $(USER_CORE_H
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_PROLOG_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-prolog-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-prolog-interface-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-prolog-interface-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-prolog-interface-@VERSION@-html: \
@@ -1210,7 +1212,7 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_PROLOG_INTERFACE_STUFF)) $(DEVREF_CO
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_PROLOG_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf > \
 	    Doxyfile.devref-prolog-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-prolog-interface-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-prolog-interface-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 # OCaml Language Interface Targets
@@ -1250,9 +1252,9 @@ $(USER_OCAML_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_OCAML_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf > \
 	    Doxyfile.user-ocaml-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-ocaml-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-ocaml-interface-latex || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(OCAMLDOC) $(OCAMLDOC_LATEX_OPTIONS) -o $@/ocamldoc.tex \
-		$(srcdir)/../interfaces/OCaml/ppl_ocaml_globals.mli
+		$(srcdir)/../interfaces/OCaml/ppl_ocaml_globals.mli || { rm -rf "$@"; exit 1; }
 
 devref-ocaml-interface.latex-dir: \
 devref-language-interface.doxyconf \
@@ -1265,9 +1267,9 @@ $(DEVREF_OCAML_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_OCAML_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-ocaml-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-ocaml-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-ocaml-interface-latex || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(OCAMLDOC) $(OCAMLDOC_LATEX_OPTIONS) -o $@/ocamldoc.tex \
-		$(srcdir)/../interfaces/OCaml/ppl_ocaml_globals.mli
+		$(srcdir)/../interfaces/OCaml/ppl_ocaml_globals.mli || { rm -rf "$@"; exit 1; }
 
 ppl-user-ocaml-interface-@VERSION@.pdf: user-ocaml-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-ocaml-interface.latex-dir refman.pdf \
@@ -1288,10 +1290,10 @@ $(filter-out $(pdf_manual_headers),$(USER_OCAML_INTERFACE_STUFF)) $(USER_CORE_HT
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_OCAML_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-ocaml-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-ocaml-interface-html
-	$(AM_V_at)mkdir $@/ocamldoc
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-ocaml-interface-html || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)mkdir $@/ocamldoc || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(OCAMLDOC) $(OCAMLDOC_HTML_OPTIONS) -d $@/ocamldoc \
-		$(srcdir)/../interfaces/OCaml/ppl_ocaml_globals.mli
+		$(srcdir)/../interfaces/OCaml/ppl_ocaml_globals.mli || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-ocaml-interface-@VERSION@-html: \
@@ -1305,10 +1307,10 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_OCAML_INTERFACE_STUFF)) $(DEVREF_COR
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_OCAML_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-ocaml-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-ocaml-interface-html
-	$(AM_V_at)mkdir $@/ocamldoc
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-ocaml-interface-html || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)mkdir $@/ocamldoc || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(OCAMLDOC) $(OCAMLDOC_HTML_OPTIONS) -d $@/ocamldoc \
-		$(srcdir)/../interfaces/OCaml/ppl_ocaml_globals.mli
+		$(srcdir)/../interfaces/OCaml/ppl_ocaml_globals.mli || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 # Java Language Interface Targets
@@ -1342,7 +1344,7 @@ $(USER_JAVA_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_JAVA_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-java-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-java-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-java-interface-latex || { rm -rf "$@"; exit 1; }
 
 devref-java-interface.latex-dir: \
 devref-language-interface.doxyconf \
@@ -1355,7 +1357,7 @@ $(DEVREF_JAVA_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_JAVA_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-java-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-java-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-java-interface-latex || { rm -rf "$@"; exit 1; }
 
 ppl-user-java-interface-@VERSION@.pdf: user-java-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-java-interface.latex-dir refman.pdf \
@@ -1376,7 +1378,7 @@ $(filter-out $(pdf_manual_headers),$(USER_JAVA_INTERFACE_STUFF)) $(USER_CORE_HTM
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_JAVA_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-java-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-java-interface-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-java-interface-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-java-interface-@VERSION@-html: \
@@ -1390,7 +1392,7 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_JAVA_INTERFACE_STUFF)) $(DEVREF_CORE
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_JAVA_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-java-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-java-interface-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-java-interface-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ############################################################################
@@ -1430,7 +1432,7 @@ $(USER_CONFIGURED_C_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_C_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-configured-c-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-c-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-c-interface-latex || { rm -rf "$@"; exit 1; }
 
 devref-configured-c-interface.latex-dir: \
 devref-language-interface.doxyconf \
@@ -1443,7 +1445,7 @@ $(DEVREF_CONFIGURED_C_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_C_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-configured-c-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-c-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-c-interface-latex || { rm -rf "$@"; exit 1; }
 
 ppl-user-configured-c-interface-@VERSION@.pdf: \
 user-configured-c-interface.latex-dir
@@ -1466,7 +1468,7 @@ $(filter-out $(pdf_manual_headers),$(USER_CONFIGURED_C_INTERFACE_STUFF)) $(USER_
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_C_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-configured-c-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-c-interface-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-c-interface-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-configured-c-interface-@VERSION@-html: \
@@ -1480,7 +1482,7 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_CONFIGURED_C_INTERFACE_STUFF)) $(DEV
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_C_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-configured-c-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-c-interface-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-c-interface-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 endif BUILD_C_INTERFACE
@@ -1524,7 +1526,7 @@ $(USER_CONFIGURED_PROLOG_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_PROLOG_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-configured-prolog-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-prolog-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-prolog-interface-latex || { rm -rf "$@"; exit 1; }
 
 devref-configured-prolog-interface.latex-dir: \
 devref-language-interface.doxyconf \
@@ -1537,7 +1539,7 @@ $(DEVREF_CONFIGURED_PROLOG_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_PROLOG_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-configured-prolog-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-prolog-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-prolog-interface-latex || { rm -rf "$@"; exit 1; }
 
 ppl-user-configured-prolog-interface-@VERSION@.pdf: \
 user-configured-prolog-interface.latex-dir
@@ -1562,7 +1564,7 @@ $(filter-out $(pdf_manual_headers),$(USER_CONFIGURED_PROLOG_INTERFACE_STUFF)) $(
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_PROLOG_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-configured-prolog-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-prolog-interface-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-prolog-interface-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-configured-prolog-interface-@VERSION@-html: \
@@ -1576,7 +1578,7 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_CONFIGURED_PROLOG_INTERFACE_STUFF)) 
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_PROLOG_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-configured-prolog-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-prolog-interface-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-prolog-interface-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 endif BUILD_SOME_PROLOG_INTERFACES
@@ -1613,9 +1615,9 @@ $(USER_CONFIGURED_OCAML_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_OCAML_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-configured-ocaml-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-ocaml-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-ocaml-interface-latex || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(OCAMLDOC) $(OCAMLDOC_LATEX_OPTIONS) -o $@/ocamldoc.tex \
-		../interfaces/OCaml/ppl_ocaml.mli
+		../interfaces/OCaml/ppl_ocaml.mli || { rm -rf "$@"; exit 1; }
 
 devref-configured-ocaml-interface.latex-dir: \
 devref-language-interface.doxyconf \
@@ -1628,9 +1630,9 @@ $(DEVREF_CONFIGURED_OCAML_INTERFACE_STUFF)
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_OCAML_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-configured-ocaml-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-ocaml-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-ocaml-interface-latex || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(OCAMLDOC) $(OCAMLDOC_LATEX_OPTIONS) -o $@/ocamldoc.tex \
-		../interfaces/OCaml/ppl_ocaml.mli
+		../interfaces/OCaml/ppl_ocaml.mli || { rm -rf "$@"; exit 1; }
 
 ppl-user-configured-ocaml-interface-@VERSION@.pdf: \
 user-configured-ocaml-interface.latex-dir
@@ -1655,10 +1657,10 @@ $(filter-out $(pdf_manual_headers),$(USER_CONFIGURED_OCAML_INTERFACE_STUFF)) $(U
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_OCAML_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-configured-ocaml-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-ocaml-interface-html
-	$(AM_V_at)mkdir $@/ocamldoc
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-ocaml-interface-html || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)mkdir $@/ocamldoc || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(OCAMLDOC) $(OCAMLDOC_HTML_OPTIONS) -d $@/ocamldoc \
-		../interfaces/OCaml/ppl_ocaml.mli
+		../interfaces/OCaml/ppl_ocaml.mli || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-configured-ocaml-interface-@VERSION@-html: \
@@ -1672,10 +1674,10 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_CONFIGURED_OCAML_INTERFACE_STUFF)) $
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_OCAML_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-configured-ocaml-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-ocaml-interface-html
-	$(AM_V_at)mkdir $@/ocamldoc
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-ocaml-interface-html || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)mkdir $@/ocamldoc || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(OCAMLDOC) $(OCAMLDOC_HTML_OPTIONS) -d $@/ocamldoc \
-		../interfaces/OCaml/ppl_ocaml.mli
+		../interfaces/OCaml/ppl_ocaml.mli || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 endif BUILD_OCAML_INTERFACE
@@ -1718,7 +1720,7 @@ $(USER_CONFIGURED_JAVA_INTERFACE_STUFF)
 	    >> Doxyfile.user-configured-java-interface-latex
 	$(AM_V_at)echo "EXCLUDE_PATTERNS = */Fake_Class_for_Doxygen*" \
 	    >> Doxyfile.user-configured-java-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-java-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-java-interface-latex || { rm -rf "$@"; exit 1; }
 
 devref-configured-java-interface.latex-dir: \
 devref-language-interface.doxyconf \
@@ -1733,7 +1735,7 @@ $(DEVREF_CONFIGURED_JAVA_INTERFACE_STUFF)
 	    > Doxyfile.devref-configured-java-interface-latex
 	$(AM_V_at)echo "EXCLUDE_PATTERNS = */Fake_Class_for_Doxygen*" \
 	    >> Doxyfile.devref-configured-java-interface-latex
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-java-interface-latex
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-java-interface-latex || { rm -rf "$@"; exit 1; }
 
 ppl-user-configured-java-interface-@VERSION@.pdf: \
 user-configured-java-interface.latex-dir
@@ -1762,7 +1764,7 @@ $(filter-out $(pdf_manual_headers),$(USER_CONFIGURED_JAVA_INTERFACE_STUFF)) $(US
 	    >> Doxyfile.user-configured-java-interface-html
 	$(AM_V_at)echo "EXCLUDE_PATTERNS = */Fake_Class_for_Doxygen*" \
 	    >> Doxyfile.user-configured-java-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-java-interface-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-java-interface-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-configured-java-interface-@VERSION@-html: \
@@ -1778,7 +1780,7 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_CONFIGURED_JAVA_INTERFACE_STUFF)) $(
 	    > Doxyfile.devref-configured-java-interface-html
 	$(AM_V_at)echo "EXCLUDE_PATTERNS = */Fake_Class_for_Doxygen*" \
 	    >> Doxyfile.devref-configured-java-interface-html
-	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-java-interface-html
+	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-java-interface-html || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 endif BUILD_JAVA_INTERFACE
@@ -1866,6 +1868,7 @@ check-html-navigation \
 check-documentation-source \
 publish-documentation-source \
 check-doxygen-version \
+check-manual-failures \
 check-install-manuals \
 run-doxygen \
 requirements-to-doxygen \
