@@ -105,31 +105,8 @@ INPUT                  = doxygen-source/doc/definitions.dox \
                          doxygen-source/doc/fdl.dox
 INPUT                 += doxygen-build/doc/requirements.dox
 INPUT_ENCODING         = UTF-8
-FILE_PATTERNS          = *_types.hh \
-                         *_idefs.hh \
-                         *_defs.hh \
-                         *_inlines.hh \
-                         *_templates.hh \
-                         *.cc \
-                         C_Integer.hh \
-                         Coefficient_traits_template.hh \
-                         Has_Assign_Or_Swap.hh \
-                         Integer_Interval.hh \
-                         Rational_Box.hh \
-                         Rational_Interval.hh \
-                         Slow_Copy.hh \
-                         algorithms.hh \
-                         assert.hh \
-                         assign_or_swap.hh \
-                         checked_numeric_limits.hh \
-                         compiler.hh \
-                         initializer.hh \
-                         linearize.hh \
-                         max_space_dimension.hh \
-                         meta_programming.hh \
-                         namespaces.hh \
-                         wrap_assign.hh \
-                         wrap_string.hh
+FILE_PATTERNS          = *.hh \
+                         *.cc
 RECURSIVE              = YES
 EXCLUDE                =
 EXCLUDE_SYMLINKS       = NO
@@ -287,6 +264,7 @@ SEARCH_INCLUDES        = YES
 INCLUDE_PATH           =
 INCLUDE_FILE_PATTERNS  =
 PREDEFINED             = PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS \
+                         "PPL_U(x)=x" \
                          "PPL_OUTPUT_DECLARATIONS:=void ascii_dump() const; void ascii_dump(std::ostream& s) const; void print() const;"
 EXPAND_AS_DEFINED      = PPL_OUTPUT_DECLARATIONS \
                          PPL_USE_SPARSE_MATRIX \
@@ -333,7 +311,7 @@ MSCFILE_DIRS           =
 DIAFILE_DIRS           =
 PLANTUML_JAR_PATH      =
 PLANTUML_INCLUDE_PATH  =
-DOT_GRAPH_MAX_NODES    = 50
+DOT_GRAPH_MAX_NODES    = 64
 MAX_DOT_GRAPH_DEPTH    = 0
 GENERATE_LEGEND        = YES
 DOT_CLEANUP            = YES

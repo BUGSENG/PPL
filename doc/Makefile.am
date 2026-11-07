@@ -1796,6 +1796,9 @@ $(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 
 ############################################################################
 
+%.tar.gz: % $(srcdir)/make-archive
+	$(AM_V_GEN)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$<" "$@"
+
 %.tar: % $(srcdir)/make-archive
 	$(AM_V_GEN)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$<" "$@"
 

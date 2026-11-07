@@ -3248,16 +3248,16 @@ of this construction described in Section \ref pointset_powerset).
 \subsection The_Powerset_Domain The Powerset Domain
 
 The domain is built from a pre-existing base-level domain
-\f$D\f$ which must include an entailment relation "\f$\mathord{\entails}\f$",
-meet operation "\f$\mathord{\meet}\f$", a top element "\f$\true\f$" and
-bottom element "\f$\false\f$".
+\f$D\f$ which must include an entailment relation \f$\mathord{\entails}\f$,
+meet operation \f$\mathord{\meet}\f$, a top element \f$\true\f$ and
+bottom element \f$\false\f$.
 
 A set \f$\cS \in \wp(D)\f$ is called <EM>non-redundant</EM>
-with respect to "\f$\mathord{\entails}\f$" if and only if
+with respect to \f$\mathord{\entails}\f$ if and only if
 \f$\false \notin \cS\f$
 and \f$\forall d_1, d_2 \in \cS \itc d_1 \entails d_2 \implies d_1 = d_2\f$.
 The set of finite non-redundant subsets of \f$D\f$
-(with respect to "\f$\mathord{\entails}\f$")
+(with respect to \f$\mathord{\entails}\f$)
 is denoted by \f$\wpfn{D}{\entails}\f$.
 The function
 \f$\fund{\nonredmap}{\wpf(D)}{\wpfn{D}{\entails}}\f$,
@@ -3289,7 +3289,7 @@ set of the maximal elements of \f$\cS\f$.
 The <EM>finite powerset domain</EM> over a domain \f$D\f$ is the set
 of all finite non-redundant sets of \f$D\f$ and denoted by \f$D_{\smallP}\f$.
 The domain includes an approximation ordering
-"\f$\mathord{\entailsP}\f$" defined so that,
+\f$\mathord{\entailsP}\f$ defined so that,
 for any \f$\cS_1\f$ and \f$\cS_2 \in D_{\smallP}\f$,
 \f$\cS_1 \entailsP \cS_2\f$ if and only if
 \f[
