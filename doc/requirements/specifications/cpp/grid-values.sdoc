@@ -41,6 +41,12 @@ range and resource prerequisites. Exact guarantees shall apply when these
 preconditions hold; bounded coefficient storage shall not silently turn the
 grid into an integer-coordinate domain.
 
+When eliminating an equality from a proper congruence, an unrepresentable
+inhomogeneous difference shall be replaced by an equivalent exact residue
+modulo the positive row modulus. Range requirements shall continue to apply
+to modulus scaling and homogeneous coefficients; real coordinates shall not
+permit reducing homogeneous coefficients modulo that modulus.
+
 Independent objects shall own independent values. Mutation, destruction and
 operations that may update caches shall be externally synchronized against
 other uses of the same object. Failed construction shall release the
@@ -70,13 +76,18 @@ Use independent literal congruences and rational point/parameter/line
 models. Include fractional offsets, continuous directions, discrete periodic
 sets, multiple supporting points, redundant generators, order permutations,
 free coordinates and empty/universe in zero dimensions. Inspect configured
-coefficient admission, initialization and failure ownership.
+coefficient admission, initialization and failure ownership. Exercise equality
+elimination with positive and negative constant differences outside the
+coefficient range, equal pivot coefficients, and constant products exceeding
+the native accumulator. Compare against literal rational generators.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, Definition 1 and The Generator Representation (PDF page indices 6–7, zero-based).
 <<<
 SOURCE: >>>
-``src/Grid_defs.hh``; ``src/Grid_nonpublic.cc``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
+``src/Grid_defs.hh``; ``src/Grid_nonpublic.cc``; ``src/Grid_simplify.cc``;
+``tests/Grid/congruences1.cc``; ``tests/gridvaluesspec1.cc``;
+``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

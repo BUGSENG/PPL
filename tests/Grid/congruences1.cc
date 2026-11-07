@@ -21,6 +21,9 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
 #include <vector>
+#include <sstream>
+#include <cstdint>
+#include <limits>
 
 namespace {
 
@@ -797,9 +800,124 @@ minimized_queries_solve_rational_residue_intersections() {
     && saved.OK() && impossible.OK() && actual.OK();
 }
 
+// These valid, non-normalized records also occur during equality elimination.
+// Loading them verbatim keeps the constant arithmetic that exposed the defect.
+/*! @verifies PPL-SPEC-001241
+    @verifies PPL-SPEC-001245 */
+bool
+proper_congruence_equality_reduction_uses_a_representable_residue() {
+  const Variable A(0), B(1), C(2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int sign : {-1, 1}) {
+      std::ostringstream record;
+      record << "2 x 3 DENSE\nsize 4 " << sign*117
+             << " 36 36 -18 m 108\nsize 4 " << sign*4
+             << " 0 0 1 m 0\n";
+      std::istringstream input(record.str());
+      Congruence_System rows;
+      if (!rows.ascii_load(input)) {
+        return false;
+      }
+      rows.set_representation(representation);
+      const Congruence_System saved(rows);
+      Grid actual(rows);
+      (void) actual.minimized_grid_generators();
+      // C=-4*sign and A+B=-9*sign/4+3*k. The raw constant
+      // after eliminating C is 189*sign, outside int8; its residue fits.
+      Grid_Generator_System generators;
+      generators.insert(grid_point(-sign*9*A - sign*16*C, 4));
+      generators.insert(parameter(3*A));
+      generators.insert(grid_line(A - B));
+      const Grid expected(generators);
+      if (actual != expected || rows != saved || !actual.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001241
+    @verifies PPL-SPEC-001245 */
+bool
+equal_pivot_coefficients_reduce_wide_constant_differences() {
+  const Variable A(0), B(1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int sign : {-1, 1}) {
+      std::ostringstream record;
+      record << "2 x 2 DENSE\nsize 3 " << sign*117
+             << " 1 1 m 108\nsize 3 " << -sign*117 << " 0 1 m 0\n";
+      std::istringstream input(record.str());
+      Congruence_System rows;
+      if (!rows.ascii_load(input)) {
+        return false;
+      }
+      rows.set_representation(representation);
+      Grid actual(rows);
+      (void) actual.minimized_grid_generators();
+      // B=117*sign, so A+234*sign is a multiple of 108.
+      Grid_Generator_System generators;
+      generators.insert(grid_point(-sign*18*A + sign*117*B));
+      generators.insert(parameter(108*A));
+      const Grid expected(generators);
+      if (actual != expected || !actual.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001241
+    @verifies PPL-SPEC-001245 */
+bool
+proper_congruence_constant_products_can_exceed_the_coefficient_range() {
+  const Variable A(0), B(1);
+  // These products exceed the selected native width. The 64-bit case also
+  // exceeds the fast carrier and requires the unbounded residue fallback.
+  const int digits = std::numeric_limits<Coefficient>::digits;
+  const int64_t magnitude
+    = !std::numeric_limits<Coefficient>::is_bounded || digits >= 63
+      ? INT64_C(4294967297) : digits >= 31 ? INT64_C(65537)
+                                         : digits >= 15 ? 257 : 127;
+  const mpz_class m(std::to_string(magnitude));
+  const mpz_class remainder = (m*m - m) % 108;
+  Coefficient expected_a, point_magnitude;
+  assign_r(expected_a, remainder, ROUND_NOT_NEEDED);
+  assign_r(point_magnitude, m, ROUND_NOT_NEEDED);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int sign : {-1, 1}) {
+      std::ostringstream record;
+      record << "2 x 2 DENSE\nsize 3 " << sign*magnitude
+             << " 1 " << magnitude << " m 108\nsize 3 " << sign*magnitude << " 0 1 m 0\n";
+      std::istringstream input(record.str());
+      Congruence_System rows;
+      if (!rows.ascii_load(input)) {
+        return false;
+      }
+      rows.set_representation(representation);
+      Grid actual(rows);
+      (void) actual.minimized_grid_generators();
+      // B=-m*sign, so A-(m*m-m)*sign is a multiple of 108.
+      // The exact unbounded oracle supplies the supporting A residue.
+      Grid_Generator_System generators;
+      generators.insert(grid_point(sign*expected_a*A - sign*point_magnitude*B));
+      generators.insert(parameter(108*A));
+      const Grid expected(generators);
+      if (actual != expected || !actual.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(proper_congruence_equality_reduction_uses_a_representable_residue);
+  DO_TEST(equal_pivot_coefficients_reduce_wide_constant_differences);
+  DO_TEST(proper_congruence_constant_products_can_exceed_the_coefficient_range);
   DO_TEST(roundtrip_empty_grid_through_congruences);
   DO_TEST(roundtrip_universe_grid_through_congruences);
   DO_TEST(roundtrip_empty_zero_dimensional_grid_through_congruences);

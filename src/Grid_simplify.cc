@@ -22,6 +22,69 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "assertions.hh"
 #include "Grid_defs.hh"
+#include "Integer_Overflow.hh"
+#include "Linear_Expression_Impl_defs.hh"
+#include <cstdint>
+#include <limits>
+#include <type_traits>
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+namespace {
+using namespace Parma_Polyhedra_Library;
+
+// Keep an admissible exact difference; otherwise its nonnegative residue
+// fits because the positive modulus is a configured coefficient. Read all
+// operands before assigning result, permitting operand aliasing. No row is
+// changed here.
+void
+subtract_product_modulo(Coefficient& result,
+                          Coefficient_traits::const_reference value,
+                          Coefficient_traits::const_reference multiplier,
+                          Coefficient_traits::const_reference factor,
+                          Coefficient_traits::const_reference modulus) {
+  PPL_ASSERT(modulus > 0);
+  using Native = std::remove_cvref_t<decltype(result.raw_value())>;
+  if constexpr (PPL_COEFFICIENT_BITS <= 32) {
+    // One product of two N-bit signed values, followed by subtraction from
+    // one N-bit value, fits this carrier for N<=32.
+    using Wide = std::conditional_t<(PPL_COEFFICIENT_BITS <= 16),
+                                     int32_t, int64_t>;
+    const Wide difference = Wide(value.raw_value())
+      - Wide(multiplier.raw_value()) * Wide(factor.raw_value());
+    if (difference >= std::numeric_limits<Native>::min()
+        && difference <= std::numeric_limits<Native>::max()) {
+      result.raw_value() = static_cast<Native>(difference);
+      return;
+    }
+    Wide residue = difference % Wide(modulus.raw_value());
+    if (residue < 0) {
+      residue += Wide(modulus.raw_value());
+    }
+    result.raw_value() = static_cast<Native>(residue);
+  }
+  else {
+    int64_t product, difference;
+    if (!Checked::Integer_Overflow::mul(int64_t(multiplier.raw_value()),
+                                         int64_t(factor.raw_value()), product)
+        && !Checked::Integer_Overflow::sub(int64_t(value.raw_value()), product,
+                                            difference)) {
+      result.raw_value() = static_cast<Native>(difference);
+      return;
+    }
+    PPL_DIRTY_TEMP(mpz_class, residue);
+    PPL_DIRTY_TEMP(mpz_class, a);
+    PPL_DIRTY_TEMP(mpz_class, b);
+    assign_r(residue, value, ROUND_NOT_NEEDED);
+    assign_r(a, multiplier, ROUND_NOT_NEEDED);
+    assign_r(b, factor, ROUND_NOT_NEEDED);
+    mpz_submul(residue.get_mpz_t(), a.get_mpz_t(), b.get_mpz_t());
+    assign_r(a, modulus, ROUND_NOT_NEEDED);
+    mpz_mod(residue.get_mpz_t(), residue.get_mpz_t(), a.get_mpz_t());
+    assign_r(result, residue, ROUND_NOT_NEEDED);
+  }
+}
+} // namespace
+#endif
 
 namespace Parma_Polyhedra_Library {
 
@@ -193,13 +256,67 @@ Grid::reduce_congruence_with_equality(Congruence& row,
   // here may be needed there too.
   PPL_ASSERT(row.modulus() > 0 && pivot.modulus() == 0);
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  const auto subtract_pivot = [&](Coefficient_traits::const_reference factor) {
+    const auto combine = [&]<typename Row>(Linear_Expression_Impl<Row>& x,
+                                           const Linear_Expression_Impl<Row>& y) {
+      // Read the constant from the borrowed row without another virtual call
+      // or a sparse-tree search. No iterator survives a subsequent mutation.
+      const auto constant = [](const Row& coefficients)
+        -> Coefficient_traits::const_reference {
+        if constexpr (std::is_same_v<Row, Dense_Row>) {
+          return coefficients[0];
+        }
+        else {
+          const auto first = coefficients.begin();
+          return first != coefficients.end() && first.index() == 0
+            ? *first : Coefficient_zero();
+        }
+      };
+      Coefficient_traits::const_reference value = constant(x.row_data());
+      Coefficient_traits::const_reference pivot_value = constant(y.row_data());
+      const dimension_type end = x.row_data().size();
+      // With |operand|<=b, both the product and difference fit the configured
+      // range. Keep the existing whole-row arithmetic for this common case.
+      constexpr int64_t bound
+        = INT64_C(1) << ((PPL_COEFFICIENT_BITS - 2) / 2);
+      const auto small = [](auto v) { return v >= -bound && v <= bound; };
+      if (small(value.raw_value()) && small(factor.raw_value())
+          && small(pivot_value.raw_value())) {
+        x.linear_combine(y, Coefficient_one(), -factor, 0, end);
+        return;
+      }
+      Coefficient residue;
+      subtract_product_modulo(residue, value, factor, pivot_value, row.modulus());
+      // Coordinates are real: only the constant admits modular reduction.
+      x.linear_combine(y, Coefficient_one(), -factor, 1, end);
+      x.Linear_Expression_Impl<Row>::set_inhomogeneous_term(residue);
+    };
+    // All rows of the containing congruence system share a representation.
+    if (row.representation() == DENSE) {
+      combine(static_cast<Linear_Expression_Impl<Dense_Row>&>(*row.expr.impl),
+              static_cast<const Linear_Expression_Impl<Dense_Row>&>
+                (*pivot.expr.impl));
+    }
+    else {
+      combine(static_cast<Linear_Expression_Impl<Sparse_Row>&>(*row.expr.impl),
+              static_cast<const Linear_Expression_Impl<Sparse_Row>&>
+                (*pivot.expr.impl));
+    }
+  };
+#endif
+
   Coefficient_traits::const_reference pivot_column = pivot.expr.get(column);
   Coefficient_traits::const_reference row_column = row.expr.get(column);
 
   // If the elements at `column' in row and pivot are the same, then
   // just subtract `pivot' from `row'.
   if (row_column == pivot_column) {
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+    subtract_pivot(Coefficient_one());
+#else
     row.expr -= pivot.expr;
+#endif
     return;
   }
 
@@ -227,7 +344,11 @@ Grid::reduce_congruence_with_equality(Congruence& row,
   }
   // Subtract from row a multiple of pivot such that the result in
   // row[column] is zero.
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  subtract_pivot(reduced_row_col);
+#else
   sub_mul_assign(row.expr, reduced_row_col, pivot.expr);
+#endif
   PPL_ASSERT(row.expr.get(column) == 0);
 }
 

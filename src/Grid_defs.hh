@@ -2636,7 +2636,11 @@ private:
   /*!
     Use the equality \p pivot to change the representation of the
     congruence \p row such that element at index \p column of \p row
-    is zero.
+    is zero. Both rows are distinct entries of \p sys and share its
+    representation. For bounded coefficients, retain an admissible constant
+    difference or store its exact residue modulo the positive row modulus.
+    Modulus scaling and homogeneous coefficients retain their configured
+    arithmetic range requirements.
   */
   // A member of Grid for access to Matrix<Dense_Row>::rows.
   // This takes a parameter with type Swapping_Vector<Congruence> (instead of
