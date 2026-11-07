@@ -135,9 +135,60 @@ nnc_disjuncts_affine_hull_dimension_changes_after_restriction() {
   return ok && ok1;
 }
 
+// A strongly reduced octagon can encode its affine hull entirely with
+// inequalities. Also check affine offsets introduced by distinct disjuncts.
+template <typename Base>
+bool
+disjunct_affine_hulls() {
+  Variable x(0), y(1), z(2);
+  Base first(3, UNIVERSE);
+  first.add_constraint(x == 2);
+  first.add_constraint(y == 4);
+  first.add_constraint(z == 6);
+  Base second(first);
+  second.affine_image(x, x + 2);
+  Base third(first);
+  third.affine_image(y, y + 2);
+  Pointset_Powerset<Base> empty(3, EMPTY);
+  Pointset_Powerset<Base> universe(3, UNIVERSE);
+  Pointset_Powerset<Base> point(3, EMPTY);
+  point.add_disjunct(first);
+  Pointset_Powerset<Base> line(point);
+  line.add_disjunct(second);
+  Pointset_Powerset<Base> triangle(line);
+  triangle.add_disjunct(third);
+  Base plane(3, UNIVERSE);
+  plane.add_constraint(x == 2);
+  Base parallel(3, UNIVERSE);
+  parallel.add_constraint(x == 4);
+  Pointset_Powerset<Base> planes(3, EMPTY);
+  planes.add_disjunct(plane);
+  planes.add_disjunct(parallel);
+  return empty.affine_dimension() == 0
+    && universe.affine_dimension() == 3
+    && point.affine_dimension() == 0
+    && line.affine_dimension() == 1
+    && triangle.affine_dimension() == 2
+    && planes.affine_dimension() == 3;
+}
+
+/*!
+ * @verifies PPL-SPEC-001400
+ */
+bool
+reduced_disjunct_constraints_preserve_affine_hulls() {
+  return disjunct_affine_hulls<C_Polyhedron>()
+    && disjunct_affine_hulls<Grid>()
+    && disjunct_affine_hulls<Rational_Box>()
+    && disjunct_affine_hulls<BD_Shape<mpq_class> >()
+    && disjunct_affine_hulls<Octagonal_Shape<mpq_class> >()
+    && disjunct_affine_hulls<Octagonal_Shape<double> >();
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(reduced_disjunct_constraints_preserve_affine_hulls);
   DO_TEST(closed_disjuncts_affine_hull_dimension_changes_after_restriction);
   DO_TEST(nnc_disjuncts_affine_hull_dimension_changes_after_restriction);
 END_MAIN
