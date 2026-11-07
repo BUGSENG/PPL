@@ -239,6 +239,17 @@ localize compiler/header/preprocessor faults but do not establish that a
 previous failure was a compiler bug. Enabling diagnostics requires a new,
 separately approved run; it never changes an already-running campaign.
 
+### Deterministic Timeout Queue Ownership
+
+The built-in `Threshold_Watcher<Weightwatch_Traits>` queue is owned by one
+out-of-line core-library function. Client and binding modules use the same
+queue; thread-safe builds keep a separate owner in each thread. This avoids
+depending on dynamic-loader coalescing of function-local template statics,
+which is not guaranteed across AIX XCOFF modules. Custom traits retain their
+existing storage policy. Rebuild clients and bindings against matching
+headers: binaries compiled with the earlier inline owner do not acquire this
+guarantee merely by replacing the shared library.
+
 ### Shared C++ Allocation Interception
 
 Some test fixtures replace executable `operator new` and `operator delete`

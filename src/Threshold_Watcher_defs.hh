@@ -23,6 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_THRESHOLD_WATCHER_DEFS_HH 1
 
 #include "Threshold_Watcher_types.hh"
+#include "globals_defs.hh"
 #include "Handler_types.hh"
 #include "Pending_List_defs.hh"
 #include <cassert>
@@ -165,7 +166,16 @@ private:
 
 }; // class Parma_Polyhedra_Library::Threshold_Watcher
 
+namespace Parma_Polyhedra_Library {
 
+// The built-in weight queue has one core-library owner across client and
+// binding modules. Do not depend on weak inline-static coalescing by the
+// dynamic loader. Other traits retain their existing queue storage policy.
+template <>
+Threshold_Watcher<Weightwatch_Traits>::Initialize&
+Threshold_Watcher<Weightwatch_Traits>::state();
+
+} // namespace Parma_Polyhedra_Library
 
 #include "Threshold_Watcher_inlines.hh"
 #include "Threshold_Watcher_templates.hh"

@@ -31,9 +31,18 @@ using namespace Parma_Polyhedra_Library;
 using namespace Parma_Polyhedra_Library::Interfaces::C;
 namespace {
 using Traits = Weightwatch_Traits;
-void require(bool ok) { if (!ok) throw std::runtime_error("C timeout contract"); }
-int checkpoint() try { maybe_abandon(); return 0; } CATCH_ALL
 static PPL_TLS unsigned local_calls = 0;
+void require_at(bool ok, const char* expression, unsigned line) {
+  if (!ok) {
+    std::fprintf(stderr,
+                 "C timeout contract line %u: %s; weight=%llu calls=%u\n",
+                 line, expression,
+                 static_cast<unsigned long long>(Traits::weight), local_calls);
+    throw std::runtime_error("C timeout contract");
+  }
+}
+#define require(ok) require_at((ok), #ok, __LINE__)
+int checkpoint() try { maybe_abandon(); return 0; } CATCH_ALL
 void local_expiry() { ++local_calls; }
 struct Foreign_Request : Throwable { void throw_me() const override {} };
 
