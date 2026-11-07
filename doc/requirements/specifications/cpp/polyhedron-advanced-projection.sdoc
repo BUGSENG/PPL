@@ -193,3 +193,105 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001687
+TITLE: Exact one-dimensional continuous LP projection
+STATUS: DRAFT
+COMPONENT: POLYHEDRA
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``try_interval_projection(vars)`` shall require a valid unmarked receiver
+with current constraints, no pending generators and a nonempty in-range
+selection. It shall reject bounded coefficient profiles, ambient dimensions
+outside 10 through 16, selections leaving other than one coordinate,
+descriptions with fewer than twice the ambient dimension or more than 64
+stored rows, and descriptions with any logical equality or strict inequality.
+These rejections shall preserve all receiver state and allocate no C++ storage.
+The dispatch in [LINK: PPL-SPEC-001684] shall invoke it only for necessarily
+closed receivers; its weak-row computation shall preserve the supplied
+receiver's topology.
+
+Find the sole surviving original coordinate and construct one continuous
+``MIP_Problem`` from the original constraint system, with that coordinate
+as the minimization objective. Select ``PRICING_TEXTBOOK`` before solving,
+so pricing shall use coefficient arithmetic rather than floating-point
+weights. Do not designate integer coordinates or introduce auxiliary ones.
+
+An infeasible lower solve shall replace the receiver with a same-topology
+empty polyhedron of dimension one. Otherwise retain a finite exact lower
+value :math:`p/q` as :math:`qv\ge p`, and omit an unbounded lower bound.
+Change the same model to maximization, reusing its feasible state and basis.
+Its result shall remain feasible. Retain a finite upper value :math:`r/s`
+as :math:`sv\le r`, and omit an unbounded upper bound. Denominators shall be
+positive. Both finite endpoints shall be included. The completed interval
+shall be the exact real projection [LINK: PPL-SPEC-001356].
+
+Only a completed same-topology result shall be swapped into the receiver.
+The dimension, initialization, synchronization, resource and failure
+conditions of [LINK: PPL-SPEC-001316] and the continuous incremental MIP
+model shall apply. Exceptions shall not strengthen the common guarantees
+to the false-result preservation guarantee.
+<<<
+INTERFACE: >>>
+Private member of ``Parma_Polyhedra_Library::Polyhedron``.
+
+.. code-block:: cpp
+
+   bool try_interval_projection(const Variables_Set& vars);
+<<<
+RATIONALE: >>>
+A linear image of a convex set on the real line is an interval. For a
+nonempty rational polyhedron described by weak inequalities, each finite
+linear-programming extremum is attained. Its exact lower and upper extrema
+therefore determine the entire closed interval, including singletons,
+half-lines and the whole line. Two continuous solves can avoid constructing
+all original generators. Reusing the model avoids rebuilding its constraints
+and feasible basis, and textbook pricing avoids floating-point weight work.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare public projections with literal closed intervals and an independent
+generator route. Cover finite rational endpoints, one/both unbounded sides,
+empty sets, singletons, lower-dimensional descriptions and different surviving
+indices. Check dimension, row-count, selection and relation rejection, closed
+dispatch versus NNC fallback, exact pricing and both storage layouts. Verify
+rejection state, zero C++ allocation on rejection, reload, cache histories
+and allocation failures. Include an interrupted solve, destruction of the failed receiver and a
+successful retry on an independent copy of the original input, under the
+common resource contract.
+<<<
+BIBLIOGRAPHY: >>>
+Meyer74 | Abstract (existence of finite optima with rational constraint coefficients).
+Williams86 | Sections on elimination and Fourier's method (exact real projection).
+<<<
+SOURCE: >>>
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_chdims.cc``;
+``tests/Polyhedron/advancedprojection1.cc``;
+``tests/Polyhedron/advancedprojectionpolicy1.cc``;
+``tests/Polyhedron/advancedprojectionfailure1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000031
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000034
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000422
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

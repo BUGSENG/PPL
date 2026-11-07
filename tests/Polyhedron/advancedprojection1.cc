@@ -79,9 +79,54 @@ bool pair_projection_preserves_open_boundaries() {
 #endif
   return true;
 }
+/*! @verifies PPL-SPEC-001687
+    @verifies PPL-SPEC-001356
+*/
+bool interval_projection_exact_endpoints() {
+#if PPL_COEFFICIENT_BITS == 0
+  for(dimension_type n:{10U,12U,16U}) for(dimension_type keep:{0U,5U}) {
+    auto cs=interval_rows(n,keep); Variables_Set vars;
+    for(dimension_type j=0;j<n;++j) if(j!=keep) vars.insert(j);
+    C_Polyhedron expected(1); expected.add_constraint(Variable(0)>=0);
+    expected.add_constraint(Variable(0)<=2*(n-1));
+    {
+      C_Polyhedron p(cs); p.remove_space_dimensions(vars);
+      require(p==expected&&p.OK(),"higher-dimension literal interval");
+      C_Polyhedron loaded(1,EMPTY); std::istringstream in(dump(p));
+      require(loaded.ascii_load(in)&&loaded==expected,"higher-dimension interval reload");
+    }
+
+  }
+  // Weak opposite bounds fix the inactive coordinates without explicit
+  // equality rows. The independent H/V oracle then has only three free
+  // selected coordinates, avoiding exponential fixture enumeration.
+  auto compact = interval_rows();
+  for (dimension_type j = 3; j < 9; ++j) compact.insert(Variable(j) <= 0);
+  const Variables_Set vars(Variable(0), Variable(8));
+  C_Polyhedron expected(1);
+  expected.add_constraint(Variable(0) >= 0);
+  expected.add_constraint(Variable(0) <= 6);
+  public_case<C_Polyhedron>(compact, vars, &expected);
+  C_Polyhedron cached(compact);
+  (void) cached.minimized_generators();
+  check_seed(cached, vars, &expected);
+  std::mt19937 random(31249);
+  for(unsigned trial=0;trial<40;++trial) {
+    auto cs=compact;
+    for(unsigned row=0;row<3;++row) {
+      Linear_Expression e(int(random()%5)-2);
+      for(dimension_type j=0;j<10;++j) e+=(int(random()%5)-2)*Variable(j);
+      cs.insert(e>=0);
+    }
+    public_case<C_Polyhedron>(cs,Variables_Set(Variable(0),Variable(8)));
+  }
+#endif
+  return true;
+}
 }
 BEGIN_MAIN
 DO_TEST(rank_projection_preserves_exact_relations);
 DO_TEST(rank_projection_noncontiguous_and_cache_histories);
 DO_TEST(pair_projection_preserves_open_boundaries);
+DO_TEST(interval_projection_exact_endpoints);
 END_MAIN

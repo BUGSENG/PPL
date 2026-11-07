@@ -108,9 +108,47 @@ bool pair_preflight_limits_and_signs() {
   require(!pair_attempt(p,Variables_Set(Variable(0))),"selection size rejection");
   return true;
 }
+/*! @verifies PPL-SPEC-001687
+    @verifies PPL-SPEC-001684
+*/
+bool interval_eligibility_and_outcomes() {
+  const Variables_Set vars(Variable(0),Variable(8));
+  for(unsigned kind=0;kind<6;++kind) {
+    Constraint_System cs; cs.set_space_dimension(10); Linear_Expression sum;
+    for(dimension_type j=0;j<9;++j) { cs.insert(Variable(j)>=0); cs.insert(Variable(j)<=(j<3?kind%2:0)); sum+=Variable(j); }
+    if(kind==0) { cs.insert(sum<=Variable(9)); cs.insert(2*sum>=Variable(9)); }
+    if(kind==1) { cs.insert(sum<=Variable(9)); cs.insert(sum<=9); }
+    if(kind==2) { cs.insert(sum>=Variable(9)); cs.insert(sum>=-1); }
+    if(kind==3) { cs.insert(sum>=0); cs.insert(sum<=9); }
+    if(kind==4) { cs.insert(sum>=1); cs.insert(sum<=9); }
+    if(kind==5) { cs.insert(sum<=Variable(9)); cs.insert(2*sum>=Variable(9)); cs.insert(Variable(9)<=0); }
+    C_Polyhedron p(cs),ref(cs); (void)ref.minimized_generators(); ref.remove_space_dimensions(vars);
+#if PPL_COEFFICIENT_BITS == 0
+    require(interval_attempt(p,vars)&&p==ref&&p.OK(),"closed LP outcome");
+#else
+    const auto before=dump(p); require(!interval_attempt(p,vars)&&dump(p)==before,"bounded LP rejection");
+#endif
+  }
+  for(unsigned kind=0;kind<6;++kind) {
+    const dimension_type n=kind==0?9:kind==1?17:10;
+    auto cs=interval_rows(n,n-1);
+    if(kind==2) { cs.clear(); cs.set_space_dimension(n); cs.insert(Variable(0)+Variable(1)>=0); }
+    if(kind==3) for(int i=0;i<64;++i) cs.insert(Variable(0)>=-i);
+    if(kind==4) cs.insert(Variable(0)-Variable(1)==0);
+    if(kind==5) cs.insert(Variable(0)+Variable(1)>0);
+    NNC_Polyhedron p(cs); Variables_Set v(Variable(0),Variable(n-2)); const auto before=dump(p);
+    require(!interval_attempt(p,v)&&dump(p)==before,"LP eligibility rejection");
+  }
+  NNC_Polyhedron p(interval_rows()); const auto before=dump(p);
+  require(!interval_attempt(p,selected())&&dump(p)==before,"more than one retained coordinate");
+  // NNC receivers keep the generator fallback even for weak logical rows.
+  rejected_unchanged(NNC_Polyhedron(interval_rows()),vars);
+  return true;
+}
 }
 BEGIN_MAIN
 DO_TEST(rank_policy_and_profile_selection);
 DO_TEST(rank_pivot_scan_preserves_extra_equalities);
 DO_TEST(pair_preflight_limits_and_signs);
+DO_TEST(interval_eligibility_and_outcomes);
 END_MAIN

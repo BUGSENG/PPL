@@ -78,8 +78,90 @@ bool pair_allocation_failures_and_rejection() {
   no_allocation(NNC_Polyhedron(cs),selected(),pair_attempt);
   return true;
 }
+/*! @verifies PPL-SPEC-001687
+    @verifies PPL-SPEC-001356
+*/
+bool interval_allocation_failures_and_rejection() {
+#if PPL_COEFFICIENT_BITS == 0
+  failures(C_Polyhedron(interval_rows()),Variables_Set(Variable(0),Variable(8)));
+#endif
+  no_allocation(C_Polyhedron(6),Variables_Set(Variable(0),Variable(4)),interval_attempt);
+  return true;
+}
+#if PPL_COEFFICIENT_BITS == 0
+class Projection_Interrupted : public std::exception {
+public:
+  const char* what() const noexcept override {
+    return "projection solve interrupted";
+  }
+};
+long checkpoint_visits = 0;
+long until_interrupt = -1;
+void visit_checkpoint() {
+  ++checkpoint_visits;
+  if (until_interrupt >= 0 && until_interrupt-- == 0)
+    throw Projection_Interrupted();
+}
+struct Checkpoint_Visits {
+  void (*saved)();
+  explicit Checkpoint_Visits(long position)
+    : saved(Weightwatch_Traits::check_function) {
+    checkpoint_visits = 0;
+    until_interrupt = position;
+    Weightwatch_Traits::check_function = visit_checkpoint;
+  }
+  ~Checkpoint_Visits() noexcept {
+    Weightwatch_Traits::check_function = saved;
+    until_interrupt = -1;
+  }
+};
+#endif
+/*! @verifies PPL-SPEC-001687
+    @verifies PPL-SPEC-001356
+    @verifies PPL-SPEC-001316
+*/
+bool interval_interruption_preserves_input_and_allows_retry() {
+#if PPL_COEFFICIENT_BITS == 0
+  const C_Polyhedron seed(interval_rows());
+  const auto original = dump(seed);
+  const Variables_Set vars(Variable(0), Variable(8));
+  C_Polyhedron expected(1);
+  expected.add_constraint(Variable(0) >= 0);
+  expected.add_constraint(Variable(0) <= 18);
+  long checkpoints;
+  {
+    C_Polyhedron p(seed);
+    Checkpoint_Visits hook(-1);
+    p.remove_space_dimensions(vars);
+    checkpoints = checkpoint_visits;
+  }
+  require(checkpoints >= 2, "both continuous solves visit checkpoints");
+  for (long position = 0; position != checkpoints; ++position) {
+    bool interrupted = false;
+    {
+      C_Polyhedron p(seed);
+      try {
+        Checkpoint_Visits hook(position);
+        p.remove_space_dimensions(vars);
+      } catch (const Projection_Interrupted&) {
+        interrupted = true;
+      }
+    }
+    require(interrupted, "every observed solve checkpoint interrupts");
+    C_Polyhedron retry(seed);
+    retry.remove_space_dimensions(vars);
+    require(retry == expected && retry.OK(), "fresh retry computes the exact interval");
+    require(dump(seed) == original, "interruption seed remains H-only");
+  }
+  nout << "Interrupted projection checkpoints: " << checkpoints << '\n';
+#endif
+  return true;
+}
+
 }
 BEGIN_MAIN
 DO_TEST(rank_allocation_failures_and_rejection);
 DO_TEST(pair_allocation_failures_and_rejection);
+DO_TEST(interval_allocation_failures_and_rejection);
+DO_TEST(interval_interruption_preserves_input_and_allows_retry);
 END_MAIN

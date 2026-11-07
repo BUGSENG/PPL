@@ -2452,6 +2452,11 @@ private:
   */
   bool try_binary_pair_projection(const Variables_Set& vars);
 
+  /*! Attempts exact one-dimensional projection by continuous linear optimization.
+      @satisfies PPL-SPEC-001687
+  */
+  bool try_interval_projection(const Variables_Set& vars);
+
   /*! Attempts exact elimination of two coordinates with a full-rank equality pair.
       @satisfies PPL-SPEC-001685
   */

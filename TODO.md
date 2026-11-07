@@ -17,6 +17,6 @@ need an identified benefit and compatible contracts.
 - Allow GMP-coefficient and checked-integer-coefficient PPL variants to coexist
   in the same application.
 - Evaluate constraint-only projection beyond the bounded direct-elimination
-  cases, and upper bounds beyond the implemented envelope and weak join.
+  and exact one-dimensional LP paths, and upper bounds beyond the implemented envelope and weak join.
   Assess MIP or parametric linear-programming methods against generator-based
   methods, with explicit precision and complexity contracts.

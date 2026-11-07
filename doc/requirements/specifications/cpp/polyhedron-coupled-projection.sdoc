@@ -105,7 +105,9 @@ with current constraints, no pending generators, ambient dimension at least
 five, at most 64 stored rows and a nonempty in-range selection. It shall
 attempt the exact projection [LINK: PPL-SPEC-001356], preserving topology
 and relative coordinate order. With bounded coefficients it shall reject.
-With GMP coefficients it shall reject selections above four coordinates.
+With GMP coefficients, selections above four coordinates shall delegate to
+[LINK: PPL-SPEC-001687] only for necessarily closed receivers, returning its
+result; other such selections shall reject.
 
 For each equality record the support on selected coordinates in bounded
 stack metadata. Repeatedly select an equality whose support on remaining

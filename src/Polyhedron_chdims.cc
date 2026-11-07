@@ -23,6 +23,9 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "Polyhedron_defs.hh"
 #include "Variables_Set_defs.hh"
+#if PPL_COEFFICIENT_BITS == 0
+#include "MIP_Problem_defs.hh"
+#endif
 #include "assertions.hh"
 #include <limits>
 #include <utility>
@@ -552,7 +555,8 @@ bool
 PPL::Polyhedron::try_coupled_equality_projection(const Variables_Set& vars) {
 #if PPL_COEFFICIENT_BITS == 0
   if (vars.size() > 4) {
-    return false;
+    return topology() == NECESSARILY_CLOSED
+           && try_interval_projection(vars);
   }
   const size_t count = vars.size();
   dimension_type indices[4], order[4];
@@ -820,6 +824,55 @@ PPL::Polyhedron::try_binary_pair_projection(const Variables_Set& vars) {
   for (Constraint& c : rows) {
     c.remove_space_dimensions(vars);
     projected.insert(c, Recycle_Input());
+  }
+  Polyhedron result(topology(), projected, Recycle_Input());
+  m_swap(result);
+  PPL_ASSERT_HEAVY(OK());
+  return true;
+#else
+  return false;
+#endif
+}
+
+
+/*! Projects a moderately sized coupled weak-inequality GMP description
+    onto one coordinate, reusing one continuous LP model for both bounds.
+    @satisfies PPL-SPEC-001687
+*/
+bool
+PPL::Polyhedron::try_interval_projection(const Variables_Set& vars) {
+#if PPL_COEFFICIENT_BITS == 0
+  if (space_dim < 10 || space_dim > 16 || vars.size() + 1 != space_dim
+      || con_sys.num_rows() < 2*space_dim || con_sys.num_rows() > 64) {
+    return false;
+  }
+  for (const Constraint& c : con_sys) {
+    if (c.is_equality() || c.is_strict_inequality()) { return false; }
+  }
+  dimension_type retained = 0;
+  while (vars.find(retained) != vars.end()) { ++retained; }
+  MIP_Problem problem(space_dim, con_sys, Variable(retained), MINIMIZATION);
+  problem.set_control_parameter(MIP_Problem::PRICING_TEXTBOOK);
+  const MIP_Problem_Status low = problem.solve();
+  if (low == UNFEASIBLE_MIP_PROBLEM) {
+    Polyhedron empty(topology(), 1, EMPTY);
+    m_swap(empty);
+    return true;
+  }
+  Constraint_System projected;
+  projected.set_space_dimension(1);
+  if (low == OPTIMIZED_MIP_PROBLEM) {
+    Coefficient numerator, denominator;
+    problem.optimal_value(numerator, denominator);
+    projected.insert(denominator*Variable(0) >= numerator);
+  }
+  problem.set_optimization_mode(MAXIMIZATION);
+  const MIP_Problem_Status high = problem.solve();
+  PPL_ASSERT(high != UNFEASIBLE_MIP_PROBLEM);
+  if (high == OPTIMIZED_MIP_PROBLEM) {
+    Coefficient numerator, denominator;
+    problem.optimal_value(numerator, denominator);
+    projected.insert(denominator*Variable(0) <= numerator);
   }
   Polyhedron result(topology(), projected, Recycle_Input());
   m_swap(result);

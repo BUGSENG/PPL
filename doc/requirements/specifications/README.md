@@ -2649,3 +2649,4 @@ complete-tree cursor in PPL-SPEC-001629.
 | [PPL-SPEC-001684](cpp/polyhedron-coupled-projection.sdoc) | Bounded exact coupled constraint projection |
 | [PPL-SPEC-001685](cpp/polyhedron-advanced-projection.sdoc) | Two-coordinate full-rank equality projection |
 | [PPL-SPEC-001686](cpp/polyhedron-advanced-projection.sdoc) | Bounded coupled two-coordinate pair projection |
+| [PPL-SPEC-001687](cpp/polyhedron-advanced-projection.sdoc) | Exact one-dimensional continuous LP projection |

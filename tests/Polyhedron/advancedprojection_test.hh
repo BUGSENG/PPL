@@ -61,6 +61,14 @@ template<class P>void random_cases(unsigned count, bool equations) {
     public_case<P>(cs,selected());
   }
 }
+inline Constraint_System interval_rows(dimension_type n=10,dimension_type keep=9) {
+  Constraint_System cs; cs.set_space_dimension(n); Linear_Expression sum;
+  for(dimension_type j=0;j<n;++j) if(j!=keep) {
+    cs.insert(Variable(j)>=0); cs.insert(Variable(j)<=1); sum+=Variable(j);
+  }
+  cs.insert(sum<=Variable(keep)); cs.insert(2*sum>=Variable(keep));
+  return cs;
+}
 struct rank_attempt_Tag {
   using type=bool(Polyhedron::*)(const Variables_Set&);
   friend type advanced_member(rank_attempt_Tag);
@@ -76,6 +84,14 @@ struct pair_attempt_Tag {
 template struct Access<pair_attempt_Tag,&Polyhedron::try_binary_pair_projection>;
 inline bool pair_attempt(Polyhedron& p,const Variables_Set& vars) {
   return (p.*advanced_member(pair_attempt_Tag{}))(vars);
+}
+struct interval_attempt_Tag {
+  using type=bool(Polyhedron::*)(const Variables_Set&);
+  friend type advanced_member(interval_attempt_Tag);
+};
+template struct Access<interval_attempt_Tag,&Polyhedron::try_interval_projection>;
+inline bool interval_attempt(Polyhedron& p,const Variables_Set& vars) {
+  return (p.*advanced_member(interval_attempt_Tag{}))(vars);
 }
 
 }
