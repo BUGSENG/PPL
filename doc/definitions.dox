@@ -88,7 +88,8 @@ software specifications, with traceability to implementation and tests.
 These complement the user manuals and API references by specifying
 preconditions, postconditions, exceptional behavior and other contracts.
 The complete sources are distributed with the library and published as
-browsable documentation.
+<a href="https://support.bugseng.com/ppl/requirements/">browsable requirements
+and specifications</a>.
 
 The maintained production C++ implementation complies with MISRA C++:2023
 incorporating Technical Corrigendum 1. The maintained production C
@@ -125,10 +126,13 @@ parameters, if any. These classes include the <EM>simple classes</EM>:
 
 where:
   - \c T is a numeric type chosen among
-    \c mpz_class, \c mpq_class,
-    <CODE>signed char</CODE>, \c short, \c int, \c long, \c long long
-    (or any of the C99 exact width integer equivalents \c int8_t, int16_t,
-    and so forth); and
+    \c mpz_class, \c mpq_class, supported bounded integer types such as
+    <CODE>signed char</CODE>, \c short, \c int, \c long,
+    <CODE>long long</CODE> and exact-width types such as \c int8_t and
+    \c int16_t, or the floating-point types \c float, \c double and
+    <CODE>long double</CODE> where supported by the configuration.
+    Floating-point instantiations require the formats and directed-rounding
+    capabilities checked during configuration; and
   - \c ITV is an instance of the
     \link Parma_Polyhedra_Library::Interval \c Interval \endlink
     template class.

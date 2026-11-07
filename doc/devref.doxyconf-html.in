@@ -84,7 +84,7 @@ SHOW_FILES             = YES
 SHOW_NAMESPACES        = YES
 FILE_VERSION_FILTER    =
 LAYOUT_FILE            =
-CITE_BIB_FILES         =
+CITE_BIB_FILES         = doxygen-source/doc/ppl.bib
 #---------------------------------------------------------------------------
 # Configuration options related to warning and progress messages
 #---------------------------------------------------------------------------
@@ -291,6 +291,7 @@ PREDEFINED             = PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS \
 EXPAND_AS_DEFINED      = PPL_OUTPUT_DECLARATIONS \
                          PPL_USE_SPARSE_MATRIX \
                          PPL_U \
+                         PPL_DEFINE_BINARY_OP \
                          PPL_DECLARE_FUNC1_A \
                          PPL_DECLARE_FUNC1_B \
                          PPL_DECLARE_FUNC2 \

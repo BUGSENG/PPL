@@ -54,9 +54,11 @@ notes corresponding to the version of the library you use.
 
 ## The Documentation You May Build Yourself
 
-Manual regeneration requires Doxygen 1.18.0 or later. Rebuilding HTML also
-requires Graphviz and Perl; OCaml interface manuals additionally use `ocamldoc`.
-PDF and PostScript generation require the relevant TeX tools and packages.
+Manual regeneration requires Doxygen 1.18.0 or later. HTML generation uses
+Graphviz and Perl. The supplied formula-image configuration also requires
+LaTeX (`latex`), `dvips` and Ghostscript (`gs`); bibliography generation uses
+BibTeX. OCaml interface manuals additionally use `ocamldoc`. PDF and PostScript
+generation require the relevant TeX tools and packages.
 Creating documentation archives requires GNU tar with sorted-member and
 POSIX/PAX support, as described below. Installing prebuilt manuals does not
 require the tools used to regenerate them.
@@ -166,7 +168,7 @@ content reproducible.  See [README.packaging.md](../README.packaging.md) for sta
 
 Manual regeneration is supported with Doxygen 1.18.0 or later. Older
 Doxygen versions are rejected when a manual is regenerated; installing
-prebuilt manuals does not run Doxygen. Rebuilding HTML also requires Perl.
+prebuilt manuals does not run Doxygen.
 After Doxygen (and ocamldoc for OCaml), the build repairs alphabetical-index anchors and source-tooltip
 locations using the generated headings, entries and source definitions.
 It then checks every static local file and HTML fragment link, including

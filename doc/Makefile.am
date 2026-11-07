@@ -106,12 +106,14 @@ definitions.dox
 
 USER_CORE_STUFF = \
 $(DOX_FILES) \
+ppl.bib \
 user.tex \
 ppl.sty \
 ../src/ppl_header.hh ../src/ppl_include_files.hh
 
 DEVREF_CORE_STUFF = \
 $(DOX_FILES) \
+ppl.bib \
 devref.tex \
 ppl.sty \
 $(PPL_SOURCE_FILES)
