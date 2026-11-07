@@ -1686,12 +1686,17 @@ endif ENABLE_STATIC
 
 CLEANFILES += gridvalues-installed$(EXEEXT) gridvalues-manual-installed$(EXEEXT)
 
-TESTS += gridrelationsspec1 gridrelationspublic1
-check_PROGRAMS += gridrelationsspec1 gridrelationspublic1
+TESTS += gridrelationsspec1 gridrelationspublic1 gridrelationsportable1
+check_PROGRAMS += gridrelationsspec1 gridrelationspublic1 gridrelationsportable1
 gridrelationsspec1_SOURCES = gridrelationsspec1.cc gridrelationoracle.hh gridvalueoracle.hh
 gridrelationsspec1_LDADD = $(float1_LDADD)
 gridrelationspublic1_SOURCES = gridrelationspublic1.cc
 gridrelationspublic1_LDADD = $(fpu1_LDADD)
+# Compile the self-contained public header with overflow built-ins disabled.
+gridrelationsportable1_SOURCES = gridrelationspublic1.cc
+gridrelationsportable1_CPPFLAGS = $(AM_CPPFLAGS) \
+  -DPPL_DISABLE_INTEGER_OVERFLOW_BUILTINS
+gridrelationsportable1_LDADD = $(fpu1_LDADD)
 if ENABLE_STATIC
 TESTS += gridrelationsfailure1
 check_PROGRAMS += gridrelationsfailure1

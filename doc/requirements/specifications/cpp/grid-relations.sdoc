@@ -588,9 +588,12 @@ A descriptor dimension greater than the grid dimension shall throw
 ``std::invalid_argument`` before empty/universe shortcuts; omitted
 coordinates shall be zero.
 
-The valid-use, initialization, arithmetic-profile and synchronization
-conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
-calculations. Logically const queries may normalize cached descriptions;
+The scalar-product and modulus-times-divisor calculations used solely for
+satisfaction tests shall be exact without a configured-coefficient range
+prerequisite. The valid-use, initialization, arithmetic-profile and
+synchronization conditions in [LINK: PPL-SPEC-001241] shall apply; cached
+conversion and normalization intermediates remain subject to the configured
+arithmetic profile. Logically const queries may normalize cached descriptions;
 success shall preserve all operands' mathematical values and ambient dimensions.
 Borrowed views shall follow [LINK: PPL-SPEC-001250]. Supported failures may
 propagate; surviving ownership shall permit destruction without a general
@@ -619,7 +622,7 @@ BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid, generator and double-description definitions (PDF page indices 6–8, zero-based).
 <<<
 SOURCE: >>>
-``src/Grid_public.cc``; ``src/Congruence_System.cc``; ``tests/Grid/relations1.cc``; ``tests/gridrelationsspec1.cc``; ``tests/gridrelationspublic1.cc``; ``tests/gridrelationsfailure1.cc``.
+``src/Grid_public.cc``; ``src/Congruence_System.cc``; ``tests/Grid/congruences2.cc``; ``tests/Grid/relations1.cc``; ``tests/gridrelationsspec1.cc``; ``tests/gridrelationspublic1.cc``; ``tests/gridrelationsfailure1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -672,9 +675,12 @@ universe shall subsume every admitted zero-dimensional polyhedral generator.
 Descriptors of greater dimension than the grid shall throw
 ``std::invalid_argument`` before shortcuts; omitted coordinates shall be zero.
 
-The valid-use, initialization, arithmetic-profile and synchronization
-conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
-calculations. Logically const queries may normalize cached descriptions;
+The scalar-product and modulus-times-divisor calculations used solely for
+satisfaction tests shall be exact without a configured-coefficient range
+prerequisite. The valid-use, initialization, arithmetic-profile and
+synchronization conditions in [LINK: PPL-SPEC-001241] shall apply; cached
+conversion and normalization intermediates remain subject to the configured
+arithmetic profile. Logically const queries may normalize cached descriptions;
 success shall preserve all operands' mathematical values and ambient dimensions.
 Borrowed views shall follow [LINK: PPL-SPEC-001250]. Supported failures may
 propagate; surviving ownership shall permit destruction without a general
@@ -704,7 +710,7 @@ BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid, generator and double-description definitions (PDF page indices 6–8, zero-based).
 <<<
 SOURCE: >>>
-``src/Grid_public.cc``; ``src/Congruence_System.cc``; ``tests/Grid/relations1.cc``; ``tests/gridrelationsspec1.cc``; ``tests/gridrelationspublic1.cc``; ``tests/gridrelationsfailure1.cc``.
+``src/Grid_public.cc``; ``src/Congruence_System.cc``; ``tests/Grid/congruences2.cc``; ``tests/Grid/relations1.cc``; ``tests/gridrelationsspec1.cc``; ``tests/gridrelationspublic1.cc``; ``tests/gridrelationsfailure1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

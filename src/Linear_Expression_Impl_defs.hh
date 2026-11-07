@@ -771,6 +771,15 @@ public:
   //! Sets \p r to a copy of the row that implements \p *this.
   void get_row(Dense_Row& r) const override;
 
+  /*! \brief Returns a read-only borrow of the complete coefficient row.
+
+    Includes the inhomogeneous coordinate and any descriptor metadata.
+    The borrow is valid only until this expression is mutated or destroyed;
+    callers must restrict traversal to their admitted coefficient range.
+    This implementation-only accessor preserves the row invariant.
+  */
+  const Row& row_data() const;
+
   // NOTE: This method is public, but it is not exposed in
   // Linear_Expression, so that it can be used internally in the PPL,
   // by friends of Linear_Expression.

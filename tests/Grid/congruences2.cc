@@ -319,9 +319,136 @@ clear_empty_congruence_system_resets_dimension() {
   return ok;
 }
 
+// Evaluate the defining rational equations directly, independently of the
+// configured-integer scalar-product implementation.
+mpz_class
+reference_integer(Coefficient_traits::const_reference value) {
+  mpz_class result;
+  assign_r(result, value, ROUND_NOT_NEEDED);
+  return result;
+}
+
+bool
+reference_satisfaction(const Congruence_System& rows,
+                        const Grid_Generator& generator) {
+  const mpz_class divisor = generator.is_line()
+    ? mpz_class(1) : reference_integer(generator.divisor());
+  for (const auto& cg : rows) {
+    mpq_class value = generator.is_point()
+      ? mpq_class(reference_integer(cg.inhomogeneous_term())) : mpq_class(0);
+    for (dimension_type i = 0; i < generator.space_dimension(); ++i) {
+      value += mpq_class(reference_integer(cg.coefficient(Variable(i))))
+        * reference_integer(generator.coefficient(Variable(i))) / divisor;
+    }
+    if (generator.is_line() || cg.is_equality()) {
+      if (value != 0) return false;
+    }
+    else {
+      value /= reference_integer(cg.modulus());
+      if (value.get_den() != 1) return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001258
+    @verifies PPL-SPEC-001259 */
+bool
+wide_cancelling_products_preserve_affine_membership() {
+  const Variable A(0), B(1);
+  for (Representation rows : {DENSE, SPARSE}) {
+    Congruence_System source(rows);
+    source.insert(11*A - 13*B == 3);
+    const Test_Congruence_System system(source);
+    const std::vector<std::pair<Grid_Generator, bool>> cases = {
+      {grid_point(16*A + 11*B, 11), true},
+      {grid_point(16*A + 10*B, 11), false},
+      {grid_point(-10*A - 11*B, 11), true},
+      {grid_point(-10*A - 10*B, 11), false},
+      {parameter(13*A + 11*B, 7), true},
+      {parameter(13*A + 10*B, 7), false},
+      {grid_line(13*A + 11*B), true},
+      {grid_line(13*A + 10*B), false},
+      {parameter(), true}, {grid_point(), false}
+    };
+    for (Representation descriptors : {DENSE, SPARSE}) {
+      for (const auto& entry : cases) {
+        Grid_Generator generator(entry.first);
+        generator.set_representation(descriptors);
+        if (reference_satisfaction(source, generator) != entry.second
+            || system.satisfies_all_congruences(generator) != entry.second)
+          return false;
+      }
+    }
+    if (system != source || !system.OK()) return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001258
+    @verifies PPL-SPEC-001259 */
+bool
+wide_modulus_divisor_products_preserve_integer_steps() {
+  const Variable A(0), B(1);
+  for (Representation rows : {DENSE, SPARSE}) {
+    Congruence_System source(rows);
+    source.insert((A + B %= 0) / 17);
+    const Test_Congruence_System system(source);
+    const std::vector<std::pair<Grid_Generator, bool>> cases = {
+      {grid_point(93*A + 94*B, 11), true},
+      {grid_point(93*A + 93*B, 11), false},
+      {grid_point(A, 11), false},
+      {parameter(93*A + 94*B, 11), true},
+      {parameter(A, 11), false},
+      {parameter(16*A + B), true},
+      {grid_line(16*A + B), false},
+      {grid_line(A - B), true}, {parameter(A - B, 11), true},
+      {parameter(), true}, {grid_point(), true}
+    };
+    for (Representation descriptors : {DENSE, SPARSE}) {
+      for (const auto& entry : cases) {
+        Grid_Generator generator(entry.first);
+        generator.set_representation(descriptors);
+        if (reference_satisfaction(source, generator) != entry.second
+            || system.satisfies_all_congruences(generator) != entry.second)
+          return false;
+      }
+    }
+    if (system != source || !system.OK()) return false;
+  }
+  return true;
+}
+
+// Every input coefficient fits signed 8 bits. The dot product exceeds even
+// the fast 32-bit accumulator; its exact residue still decides membership.
+/*! @verifies PPL-SPEC-001258 */
+bool
+long_dot_products_preserve_exact_membership() {
+  const dimension_type n
+    = std::numeric_limits<int32_t>::max() / (127 * 127) + 2;
+  Linear_Expression row(DENSE);
+  row.set_space_dimension(n);
+  for (dimension_type i = 0; i < n; ++i)
+    row.set_coefficient(Variable(i), 127);
+  row.set_coefficient(Variable(n - 1), 126);
+  const mpz_class dot = mpz_class(n - 1) * 127 * 127 + 126 * 126;
+  const int residue = static_cast<int>(mpz_class(dot % 125).get_si());
+  Test_Congruence_System system((row - residue %= 0) / 125);
+  Grid_Generator member = grid_point(row);
+  member.set_representation(DENSE);
+  if (!system.satisfies_all_congruences(member)) return false;
+  row.set_coefficient(Variable(0), 126);
+  Grid_Generator nonmember = grid_point(row);
+  nonmember.set_representation(DENSE);
+  return !system.satisfies_all_congruences(nonmember) && system.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(wide_cancelling_products_preserve_affine_membership);
+  DO_TEST(wide_modulus_divisor_products_preserve_integer_steps);
+  DO_TEST(long_dot_products_preserve_exact_membership);
   DO_TEST(construct_and_copy_congruence_system);
   DO_TEST(assign_congruence_system_preserves_rows);
   DO_TEST(congruence_system_reports_ambient_dimension);

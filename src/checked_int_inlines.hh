@@ -23,11 +23,7 @@ site: http://bugseng.com/products/ppl/ . */
 #define PPL_CHECKED_INT_INLINES_HH 1
 
 #include "C_Integer.hh"
-#if PPL_USE_CHECKED_INTEGER_OVERFLOW_BUILTINS \
-    && (PPL_HAVE_BUILTIN_ADD_OVERFLOW || PPL_HAVE_BUILTIN_SUB_OVERFLOW \
-        || PPL_HAVE_BUILTIN_MUL_OVERFLOW)
 #include "Integer_Overflow.hh"
-#endif
 #include <cerrno>
 #include <cstdlib>
 #include <climits>
