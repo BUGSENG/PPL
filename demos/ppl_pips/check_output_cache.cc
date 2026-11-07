@@ -204,6 +204,11 @@ unsigned stale_cache_and_retry() {
         require(out.str()=="{0 ; 0}\n","zero cache output changed");
       }
     }
+    if (fixture_faults < (parametric ? 3U : 1U)) {
+      std::cerr << "cache allocation controls: parametric=" << parametric
+                << " caught=" << fixture_faults
+                << " expected-at-least=" << (parametric ? 3U : 1U) << '\n';
+    }
     require(fixture_faults>=(parametric?3U:1U),
             "cache allocation failure controls were not exercised");
     faults+=fixture_faults;

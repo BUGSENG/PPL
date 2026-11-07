@@ -265,6 +265,7 @@ remain selected and built but report explicit SKIP (exit 77):
 * PIP_Problem/bulkconstraints1, PIP_Problem/compatibilityworkspace1
 * PIP_Problem/ownedconstraints1
 * interfaces/C/tests/cerrorsspec1
+* demos/ppl_pips/check_output_cache
 
 These are coverage gaps, including nonallocation subcases in those programs.
 No failed injection is accepted as PASS, and the original recovery, retry,

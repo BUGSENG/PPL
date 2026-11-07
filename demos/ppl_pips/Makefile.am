@@ -21,6 +21,8 @@
 
 SUBDIRS = examples
 
+include $(top_srcdir)/tests/test_capabilities.am
+
 if VALGRIND_TESTS_ENABLED
 
 CHECKER = \
