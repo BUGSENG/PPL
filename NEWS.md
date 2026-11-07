@@ -257,6 +257,23 @@ systems. Partition functions likewise return independently owned results;
 successful calls transfer both results to the caller, and failed calls
 leave output parameters unchanged.
 
+#### Borrowed powerset views
+
+In Java, OCaml and Prolog, a disjunct obtained from a powerset is a read-only
+borrowed view. Construct an independently owned copy before modifying the
+disjunct, then update the powerset through its own operations.
+
+Operations that change or may normalize a powerset invalidate existing
+iterators and disjunct views, subject to their documented preservation and
+refresh guarantees. This can include queries, comparisons,
+conversions and string output, even when the represented set is unchanged
+or the operation fails. Obtain fresh views after an invalidating operation;
+access through an invalidated view raises the binding's invalid-argument
+exception. Single-disjunct removal refreshes its supplied iterator; other
+iterators and all old disjunct views remain invalid. Aliasing a handle or
+copying an iterator retains the same owner association and does not create
+an independent disjunct.
+
 #### OCaml interface
 
 - Coefficients now have Zarith's `Z.t` type instead of `Gmp.Z.t`.
@@ -274,6 +291,15 @@ leave output parameters unchanged.
   plugins where supported. Static/custom-runtime linking remains
   available.
 
+- PIP root and child handles retain their owning problem through garbage
+  collection. Problem updates invalidate existing tree handles, including
+  descendants; swap invalidates handles for both problems. A no-op or failed
+  update may invalidate them. Subsequent tree operations raise
+  `Invalid_argument`; obtain a fresh solution handle after an update.
+
+- Powerset iterators and disjunct views also retain their owner through
+  garbage collection, with the read-only and invalidation rules above.
+
 See `interfaces/OCaml/README.ocaml.md` for migration, linking and loading
 instructions.
 
@@ -287,6 +313,46 @@ instructions.
 - Signal-based `set_timeout` and `reset_timeout` are unsupported and
   throw `Logic_Error_Exception`. Use deterministic timeouts for supported
   computation interruption.
+
+- PIP solution-tree handles, including child and typed views, retain their
+  owning problem. Problem updates and explicit `PIP_Problem.free()` invalidate
+  existing handles; subsequent tree operations raise
+  `Invalid_Argument_Exception`. Reacquire the root and traverse it again
+  after an invalidating operation.
+
+- Explicit release and object finalization are idempotent for `PIP_Problem`,
+  `MIP_Problem` and `Partial_Function`. Operations requiring a released native
+  object reject its handle. Library initialization and finalization retain
+  their separate lifecycle requirements.
+
+See `interfaces/Java/README.java.md` for ownership and release guidance.
+
+#### Prolog interface
+
+- Numerical-domain, MIP problem, powerset-iterator and PIP handles are checked
+  for their type, owner and validity. Powerset disjuncts are read-only borrowed views.
+  Iterator objects are owned separately and must be explicitly deleted,
+  including after their powerset has changed or been deleted.
+
+- MIP problem handles remain valid through clear, swap and ordinary updates
+  until explicit deletion or interface finalization. Copies are independently
+  owned, and malformed, unknown, deleted or wrong-type handles raise
+  `ppl_invalid_argument` before native access.
+
+- PIP problem mutations invalidate existing root, descendant and bottom
+  tree handles; swap invalidates both problems. A no-op or failed native
+  update may invalidate them. Obtain a fresh solution root after an update.
+  Repeated queries on an unchanged solved problem preserve existing handles.
+
+- Backtracking and Prolog term collection do not release owned native
+  objects. Delete numerical domains, MIP problems, iterator objects and PIP
+  problems when finished, or release them through interface finalization.
+  Reinitialization does not revive their old handles. Repeated deletion of a numerical-domain,
+  MIP problem, iterator or PIP problem handle raises `ppl_invalid_argument`;
+  repeated `ppl_finalize/0` calls remain harmless.
+
+The Prolog interface manual describes the complete handle and solution-tree
+invalidation contracts.
 
 #### Selective language interfaces
 

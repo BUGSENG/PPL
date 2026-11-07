@@ -96,6 +96,45 @@ rational helper code can use Zarith's Q module, including Q.make for a numerator
 and denominator. The old --with-mlgmp and --with-mpfr-lib configure options have
 been replaced by --with-zarith.
 
+## Borrowed views and garbage collection
+
+### PIP solution trees
+
+A `pip_tree_node` is a checked borrowed view of its `pip_problem`. Root and
+child handles keep the owning problem reachable through garbage collection.
+A child remains usable after the program drops its direct references to the
+problem and parent-node handles.
+
+Problem mutators invalidate all existing tree handles, including descendants
+and bottom handles. Swapping problems invalidates handles for both operands.
+Even a no-op or failed update may invalidate them. Every later tree operation,
+including a node-kind predicate, raises `Invalid_argument`. Obtain a new root
+with `ppl_PIP_Problem_solution` or `ppl_PIP_Problem_optimizing_solution` and
+traverse it again after an update. Repeated solving queries without an update
+preserve existing handles.
+
+### Powerset iterators and disjuncts
+
+Powerset iterators and disjunct views retain their owning powerset through
+garbage collection. Disjunct views are read-only: construct an independently
+owned domain copy before modifying a disjunct, then update the powerset
+through its own operations.
+
+Changes and queries that may normalize the powerset invalidate existing
+views, including when the represented set is unchanged or an operation
+fails. Subsequent access raises `Invalid_argument`. Obtain fresh iterators
+and disjunct views after an invalidating operation. Iterator comparison and
+removal require the same owner; iterator movement must stay within its
+boundaries, and the end iterator cannot be dereferenced.
+
+Single-disjunct removal advances and refreshes its supplied iterator; other
+old iterators and all old disjunct views remain invalid. Range removal
+invalidates all existing iterators, including its supplied boundary iterators.
+
+The generated interface documents the operation-specific preservation and
+invalidation rules. See the PPL 2.0 migration notes in `NEWS.md` for the
+corresponding contracts in other language bindings.
+
 ## Checking an installation
 
 make DESTDIR="\<stage\>" installcheck compiles and runs clients using the staged
