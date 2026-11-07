@@ -175,8 +175,14 @@ large_rational_swaps_preserve_values_and_self_swap_histories() {
   const Coefficient negative_magnitude = -magnitude;
   Constraint_System point_constraints;
   point_constraints.insert(3 * A == magnitude);
+  #ifdef PPL_GMP_INTEGERS
   point_constraints.insert(5 * B == negative_magnitude);
   point_constraints.insert(7 * C == magnitude);
+#else
+  // Coprime denominators 3,5,7 also overflow the polyhedral oracle.
+  point_constraints.insert(2 * B == negative_magnitude);
+  point_constraints.insert(2 * C == magnitude);
+#endif
   Constraint_System interval_constraints;
   interval_constraints.insert(A >= negative_magnitude);
   interval_constraints.insert(2 * A <= magnitude);

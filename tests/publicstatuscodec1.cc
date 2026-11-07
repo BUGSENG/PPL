@@ -316,13 +316,16 @@ grid_affine_and_lattice_cache_histories_reject_bad_status_words() {
   {
     Grid source(3);
     source.add_congruence((ambient(2 * A, 3) %= 1) / 4);
-    source.add_congruence((ambient(3 * B, 3) %= -1) / 9);
+    // The two rational cosets remain distinct with a smaller B period when
+    // the coefficient type cannot hold the original conversion products.
+    const int b_period = PPL_COEFFICIENT_BITS == 8 ? 1 : 3;
+    source.add_congruence((ambient(3 * B, 3) %= -1) / (3 * b_period));
     (void) source.minimized_congruences();
     (void) source.minimized_grid_generators();
     Grid_Generator_System generators(dimension_type(3));
     generators.insert(grid_point(ambient(3 * A - 2 * B, 3), 6));
     generators.insert(parameter(ambient(2 * A, 3), 1));
-    generators.insert(parameter(ambient(3 * B, 3), 1));
+    generators.insert(parameter(ambient(b_period * B, 3), 1));
     generators.insert(grid_line(ambient(C, 3)));
     const Grid expected(generators);
     if (!check_record(source, expected, "Grid cached rational cosets")) {

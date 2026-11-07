@@ -119,15 +119,29 @@ bool
 fractional_bounds_retain_exact_numerators_and_denominators() {
   const Variable A(0), B(1);
   Shape source(2);
+#if PPL_COEFFICIENT_BITS == 8
+  // Larger coprime denominators overflow the polyhedral destination's DD
+  // arithmetic before its interval-export result can be observed.
+  source.add_constraint(2 * A >= -1);
+  source.add_constraint(3 * A <= 1);
+  source.add_constraint(2 * B >= -1);
+  source.add_constraint(3 * B <= 2);
+#else
   source.add_constraint(2 * A >= -3);
   source.add_constraint(3 * A <= 5);
   source.add_constraint(4 * B >= -7);
   source.add_constraint(5 * B <= 9);
+#endif
   const Shape saved(source);
   Exact_Destination destination(2);
   source.export_interval_constraints(destination);
+#if PPL_COEFFICIENT_BITS == 8
+  // A is [-1/2,1/3], B is [-1/2,2/3]; common denominator 6.
+  const C_Polyhedron expected = literal_rectangle(-3, 2, -3, 4, 6);
+#else
   // A is [-3/2,5/3], B is [-7/4,9/5]; common denominator 60.
   const C_Polyhedron expected = literal_rectangle(-90, 100, -105, 108, 60);
+#endif
   return same_source(source, saved) && destination.pointset().OK() &&
          destination.pointset() == expected;
 }

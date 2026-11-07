@@ -44,7 +44,9 @@ bound(const BD_Shape<T>& value, const Linear_Expression& expression,
   if (!finite || !attained || denominator <= 0) {
     return false;
   }
-  mpq_class observed(numerator, denominator);
+  mpq_class observed;
+  assign_r(observed.get_num(), numerator, ROUND_NOT_NEEDED);
+  assign_r(observed.get_den(), denominator, ROUND_NOT_NEEDED);
   observed.canonicalize();
   return observed == expected;
 }

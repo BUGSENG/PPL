@@ -456,7 +456,7 @@ projection_compacts_cached_fixed_coordinates() {
 BEGIN_MAIN
   DO_TEST(remove_selected_coordinates_from_singleton);
 #ifdef DERIVED_TEST
-  DO_TEST_F8A(remove_alternating_coordinates_from_high_dimensional_singleton);
+  DO_TEST(remove_alternating_coordinates_from_high_dimensional_singleton);
 #else
   DO_TEST_F8(remove_alternating_coordinates_from_high_dimensional_singleton);
 #endif // !defined(DERIVED_TEST)

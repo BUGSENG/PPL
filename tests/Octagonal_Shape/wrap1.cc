@@ -242,18 +242,19 @@ check_collective_wrap(dimension_type dim, unsigned threshold,
 }
 
 bool
-collective_wrap_threshold() {
+collective_wrap_has_required_native_range() {
   typedef TOctagonal_Shape PSET;
   typedef PSET::coefficient_type_base T;
-  // The shared range guard also includes doubled octagonal bounds.
-  if (std::numeric_limits<T>::is_bounded
-      && (std::numeric_limits<T>::max() < 516
-          || (!std::numeric_limits<T>::is_iec559
-              && std::numeric_limits<T>::min() > -516))) {
-    nout << "Skipping collective wrap: coefficient range is too small."
-         << std::endl;
-    return true;
-  }
+  // The fixture also needs to represent doubled octagonal bounds.
+  return !(std::numeric_limits<T>::is_bounded
+           && (std::numeric_limits<T>::max() < 516
+               || (!std::numeric_limits<T>::is_iec559
+                   && std::numeric_limits<T>::min() > -516)));
+}
+
+bool
+collective_wrap_threshold() {
+  typedef TOctagonal_Shape PSET;
   bool ok = true;
   ok &= check_collective_wrap<PSET>(2, 3, false, false);
   ok &= check_collective_wrap<PSET>(2, 4, true, false);
@@ -268,6 +269,11 @@ collective_wrap_threshold() {
 BEGIN_MAIN
   DO_TEST_F8(unsigned_byte_wrap_preserves_octagonal_sum_and_difference_bounds);
   DO_TEST_F8(wrapped_value_guard_tightens_octagonal_residues);
-  DO_TEST_F8(collective_wrap_threshold);
+  if (collective_wrap_has_required_native_range()) {
+    DO_TEST_F8(collective_wrap_threshold);
+  } else {
+    nout << "Skipping collective wrap: coefficient range is too small."
+         << std::endl;
+  }
   DO_TEST(wrapping_policies_and_guards_on_difference_relation);
 END_MAIN

@@ -40,7 +40,9 @@ bound(const Shape& value, const Linear_Expression& expression, bool upper,
   if (!finite || !attained || d <= 0) {
     return false;
   }
-  mpq_class observed(n, d);
+  mpq_class observed;
+  assign_r(observed.get_num(), n, ROUND_NOT_NEEDED);
+  assign_r(observed.get_den(), d, ROUND_NOT_NEEDED);
   observed.canonicalize();
   return observed == expected;
 }

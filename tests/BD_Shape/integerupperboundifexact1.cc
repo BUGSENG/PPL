@@ -418,7 +418,7 @@ bool check_integer_join_bounds(const char* label, unsigned kind) {
   Coefficient h=1;
   const unsigned exponent=std::numeric_limits<T>::is_bounded
     ?std::numeric_limits<T>::digits-2:1023;
-  mpz_mul_2exp(h.get_mpz_t(),h.get_mpz_t(),exponent);
+  mul_2exp_assign(h, h, exponent);
   const Variable A(0),B(1);
   bool ok=true;
   if (kind == 0) {

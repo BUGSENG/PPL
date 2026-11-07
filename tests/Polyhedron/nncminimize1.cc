@@ -573,7 +573,7 @@ allocation_failures_during_strict_generator_conversion() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8A(vertexless_square_has_four_boundary_and_four_edge_generators);
+  DO_TEST(vertexless_square_has_four_boundary_and_four_edge_generators);
   DO_TEST_F8(scaled_vertexless_square_has_minimal_edge_generators);
   DO_TEST(vertexless_square_redundant_edge_points_are_removed);
   DO_TEST_F8(open_square_needs_one_interior_point);

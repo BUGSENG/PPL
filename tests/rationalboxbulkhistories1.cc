@@ -29,7 +29,9 @@ bool
 same_geometry(const Rational_Box& actual, const NNC_Polyhedron& expected) {
   return actual.OK() &&
          actual.space_dimension() == expected.space_dimension() &&
-         NNC_Polyhedron(actual.constraints()) == expected;
+         // Every oracle here is axis aligned. Compare its literal restrictions
+         // in the exact box domain, avoiding unrelated polyhedral DD products.
+         actual == Rational_Box(expected.constraints());
 }
 
 bool

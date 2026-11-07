@@ -164,7 +164,12 @@ free_coordinate_cylinders_and_hashes_preserve_geometric_queries() {
     return false;
   }
   Rational_Box far_slice(cylinder);
+  // The coordinate is free before refinement; any positive slice witnesses it.
+  #if PPL_COEFFICIENT_BITS == 8
+  far_slice.add_constraint(B == 1);
+#else
   far_slice.add_constraint(B == 1000001);
+#endif
   const Boxes snapshot(partition);
   partition.add_constraint(B <= 0);
   return unchanged_query(far_slice, snapshot, true) &&

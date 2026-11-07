@@ -171,6 +171,11 @@ OCAMLOPT_ENV = $(OCAMLC_ENV)
 OCAMLOPT_COMPILE_FLAGS = $(OCAMLC_COMPILE_FLAGS)
 OCAMLOPT_LINK_FLAGS = $(OCAMLC_LINK_FLAGS)
 
+# ocamlmklib accepts library flags directly; compiler-driver options need
+# its linker-option wrapper. Archive metadata keeps the original C flags.
+OCAMLMKLIB_LINK_FLAGS = $(foreach flag,@OCAML_STUB_LIBS@,\
+$(if $(filter -pthread,$(flag)),-ldopt $(flag),$(flag)))
+
 # Use the C++ compiler's Libtool-discovered PIC policy for shared OCaml stubs.
 AM_CXXFLAGS = @OCAML_PIC_FLAGS@
 
@@ -212,7 +217,7 @@ $(OCAML_STUB_OUTPUTS): ensure-ocaml-stubs
 ppl_ocaml_stubs.stamp: libppl_ocaml_stubs.a $(top_builddir)/src/libppl.la Makefile
 	$(AM_V_GEN)"$(OCAMLMKLIB)" -oc ppl_ocaml $(OCAML_STUB_MODE) \
 	  ppl_ocaml_common.$(OBJEXT) @required_instantiations_ocaml_cxx_objects@ \
-	  -L$(top_builddir)/src/.libs -lppl @OCAML_STUB_LIBS@ -ldopt "$(LDFLAGS)"
+	  -L$(top_builddir)/src/.libs -lppl $(OCAMLMKLIB_LINK_FLAGS) -ldopt "$(LDFLAGS)"
 if OCAML_SHARED
 if OCAML_DARWIN
 	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --tag=CXX --mode=link $(CXX) $(AM_CXXFLAGS) $(CXXFLAGS) \

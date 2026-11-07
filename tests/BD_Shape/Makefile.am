@@ -155,12 +155,13 @@ int16_t \
 int32_t \
 int64_t
 
+# These lists are read by run_tests; stdout must contain only their values.
 print_check_PROGRAMS:
-	$(AM_V_GEN)echo $(check_PROGRAMS)
+	$(AM_V_at)echo $(check_PROGRAMS)
 
 print_INSTANCES:
 if THOROUGH_MAKE_CHECK
-	$(AM_V_GEN)echo $(INSTANCES)
+	$(AM_V_at)echo $(INSTANCES)
 else
 	$(AM_V_at)set -- $(INSTANCES); echo "$$1"
 endif

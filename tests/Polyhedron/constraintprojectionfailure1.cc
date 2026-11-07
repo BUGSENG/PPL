@@ -27,17 +27,50 @@ template<class P>bool allocation_cases(const P& seed,const Variables_Set& vars) 
   const std::string seed_state=dump(seed);
   P expected(seed);expected.remove_space_dimensions(vars);
   unsigned failures=0;bool completed=false;
-  for(long position=0;position<4096;++position) {
-    // Equality may normalize logical caches; compare independent copies.
-    P p(seed),entry(seed);bool failed=false;
-    Test_Allocation::countdown=position;
-    try{p.remove_space_dimensions(vars);}catch(const std::bad_alloc&){failed=true;}
-    catch(...){Test_Allocation::countdown=-1;throw;}
-    Test_Allocation::countdown=-1;
-    require(p.OK(),"valid after allocation failure");
-    require(failed?(p==entry||p==expected):p==expected,"entry or completed projection under allocation failure");
-    require(dump(seed)==seed_state,"injection seed retains the H-only route");
-    if(!failed){completed=true;break;}++failures;
+  Test_Allocation::Balance_Observations balances;
+  for (long position = 0; position != 4096; ++position) {
+    const long outstanding = Test_Allocation::observed_outstanding();
+    bool failed = false;
+    {
+      P p(seed), oracle(expected);
+      Test_Allocation::countdown = position;
+      try {
+        p.remove_space_dimensions(vars);
+      } catch (const std::bad_alloc&) {
+        const long remaining = Test_Allocation::observed_countdown();
+        Test_Allocation::countdown = -1;
+        require(remaining == -1, "one-shot injected allocation failure");
+        failed = true;
+      } catch (...) {
+        Test_Allocation::countdown = -1;
+        throw;
+      }
+      Test_Allocation::countdown = -1;
+      // PPL-SPEC-001316 permits only destruction after a resource exception.
+      // Query the receiver only after normal completion; keep oracle cache
+      // changes inside this scope so they do not affect the resource count.
+      if (!failed) {
+        require(p.OK() && p == oracle, "valid exact completed projection");
+      }
+    }
+    // Retained temporary pools and incomplete new/delete interposition mean
+    // this observer cannot certify a leak or require a zero raw delta.
+    balances.record(outstanding, Test_Allocation::observed_outstanding());
+    {
+      P control(seed), oracle(expected);
+      control.remove_space_dimensions(vars);
+      require(control.OK() && control == oracle,
+              "fresh exact projection after allocation failure");
+    }
+    require(dump(seed) == seed_state, "injection seed retains its H-only state");
+    if (!failed) { completed = true; break; }
+    ++failures;
+  }
+  if (balances.nonzero_count != 0) {
+    nout << "projection replacement observer deltas: nonzero="
+         << balances.nonzero_count << ", min=" << balances.minimum
+         << ", max=" << balances.maximum
+         << "; not complete ownership accounting\n";
   }
   nout << "Allocation failures: " << failures << "; completion: " << completed << '\n';
   require(completed&&failures>5,"injected failures and eventual completion");

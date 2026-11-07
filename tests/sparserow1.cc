@@ -1148,7 +1148,7 @@ sparse_hinted_queries_through_growth_and_compaction() {
   };
   for (dimension_type key = size; key-- > 0; ) {
     if (key % 3 != 0) {
-      values[key] = Coefficient(static_cast<int>(key) - 132);
+      values[key] = Coefficient(-static_cast<int>(key - key / 3));
       row.insert(row.begin(), key, values[key]);
     }
     if ((key % 8 == 0 || key == size - 1) && !check_queries())
@@ -1161,7 +1161,7 @@ sparse_hinted_queries_through_growth_and_compaction() {
       return false;
   }
   for (dimension_type key = 0; key < size; key += 5) {
-    values[key] = static_cast<int>(key) + 1;
+    values[key] = static_cast<int>(key / 5) + 1;
     row.insert(row.end(), key, values[key]);
   }
   return check_queries();

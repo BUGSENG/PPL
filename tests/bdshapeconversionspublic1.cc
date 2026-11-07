@@ -40,8 +40,14 @@ bound(const Shape& shape, const Linear_Expression& expression, bool upper,
   const bool finite =
     upper ? shape.maximize(expression, numerator, denominator, attained)
           : shape.minimize(expression, numerator, denominator, attained);
-  return finite && attained && denominator > 0 &&
-         mpq_class(numerator, denominator) == expected;
+  if (!finite || !attained || denominator <= 0) {
+    return false;
+  }
+  mpq_class observed;
+  assign_r(observed.get_num(), numerator, ROUND_NOT_NEEDED);
+  assign_r(observed.get_den(), denominator, ROUND_NOT_NEEDED);
+  observed.canonicalize();
+  return observed == expected;
 }
 
 /*! @verifies PPL-SPEC-001072 */
