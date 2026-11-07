@@ -262,48 +262,130 @@ unifying some of their arguments with the results.
    satisfied by the polyhedron referenced by \c Handle.</EM>
 
 <P><CODE>ppl_Polyhedron_maximize(+Handle, +Lin_Expr, ?Coeff_1, ?Coeff_2, ?Boolean)</CODE><BR>
-  <EM>Succeeds if and only if polyhedron \p P referenced by \c Handle
-  is not empty and \c Lin_Expr is bounded from above in \p P.
+  <EM>Attempts to compute the supremum of \c Lin_Expr in
+  polyhedron \p P referenced by \c Handle.
+  Succeeds when the native operation obtains a finite bound and all output
+  arguments unify with its results. The predicate fails if the native query
+  reports no result or an output argument does not unify.
 
-  \c Coeff_1 is unified with the numerator of the supremum value
-  and \c Coeff_2 with the denominator of the supremum value.
-  If the supremum is also the maximum, \c Boolean is unified
-  with the atom \c true and, otherwise, unified with
-  the atom \c false.</EM>
+  \c Coeff_1 and \c Coeff_2 are unified with the numerator and denominator
+  of the computed bound. For exact optimization this is the supremum.
+  Subject to the domain-specific qualifications below, \c Boolean
+  is unified with \c true when the actual supremum is attained and with
+  \c false otherwise. This Boolean is an attainment result, not the
+  success or failure of the Prolog predicate.</EM>
+
+  For bounded-difference and octagonal shapes, this form can use a
+  computed closure approximation. Arithmetic that rounds or overflows can
+  produce an upper approximation of a supremum or a lower approximation of
+  an infimum. Integral octagonal strong closure can also round when halving
+  odd bounds. The attainment Boolean concerns the actual extremum,
+  not necessarily the returned approximate bound. Overflow can prevent
+  boundedness from being detected and make the predicate fail even for a
+  bounded expression. See the native domain overload for its precision
+  guarantees. The witness form below uses exact optimization of the
+  represented constraint system for these domains.
+
+  For partially reduced products, the componentwise contract of
+  <CODE>Partially_Reduced_Product::maximize()</CODE> applies instead.
+  The predicate succeeds if neither reduced component is empty and at least
+  one supplies a bound in this direction.  It returns the strongest available
+  component bound, which need not be the optimum of the intersection.
+  \c Boolean describes attainment in the component supplying that bound;
+  for equal bounds it is \c false if either component does not attain it.
+  A \c true value does not establish attainment in the intersection.
 
 <P><CODE>ppl_Polyhedron_minimize(+Handle, +Lin_Expr, ?Coeff_1, ?Coeff_2, ?Boolean)</CODE><BR>
-  <EM>Succeeds if and only if polyhedron \p P referenced by \c Handle
-  is not empty and \c Lin_Expr is bounded from below in \p P.
+  <EM>Attempts to compute the infimum of \c Lin_Expr in
+  polyhedron \p P referenced by \c Handle.
+  Succeeds when the native operation obtains a finite bound and all output
+  arguments unify with its results. The predicate fails if the native query
+  reports no result or an output argument does not unify.
 
-  \c Coeff_1 is unified with the numerator of the infinum value
-  and \c Coeff_2 with the denominator of the infinum value.
-  If the infinum is also the minimum, \c Boolean is unified
-  with the atom \c true and, otherwise, unified with
-  the atom \c false.</EM>
+  \c Coeff_1 and \c Coeff_2 are unified with the numerator and denominator
+  of the computed bound. For exact optimization this is the infimum.
+  Subject to the domain-specific qualifications below, \c Boolean
+  is unified with \c true when the actual infimum is attained and with
+  \c false otherwise. This Boolean is an attainment result, not the
+  success or failure of the Prolog predicate.</EM>
+
+  For bounded-difference and octagonal shapes, this form can use a
+  computed closure approximation. Arithmetic that rounds or overflows can
+  produce an upper approximation of a supremum or a lower approximation of
+  an infimum. Integral octagonal strong closure can also round when halving
+  odd bounds. The attainment Boolean concerns the actual extremum,
+  not necessarily the returned approximate bound. Overflow can prevent
+  boundedness from being detected and make the predicate fail even for a
+  bounded expression. See the native domain overload for its precision
+  guarantees. The witness form below uses exact optimization of the
+  represented constraint system for these domains.
+
+  For partially reduced products, the componentwise contract of
+  <CODE>Partially_Reduced_Product::minimize()</CODE> applies instead.
+  The predicate succeeds if neither reduced component is empty and at least
+  one supplies a bound in this direction.  It returns the strongest available
+  component bound, which need not be the optimum of the intersection.
+  \c Boolean describes attainment in the component supplying that bound;
+  for equal bounds it is \c false if either component does not attain it.
+  A \c true value does not establish attainment in the intersection.
 
 <P><CODE>ppl_Polyhedron_maximize_with_point(+Handle, +Lin_Expr, ?Coeff_1, ?Coeff_2, ?Boolean, ?Point)</CODE><BR>
-  <EM>Succeeds if and only if polyhedron \p P referenced by \c Handle
-  is not empty and \c Lin_Expr is bounded from above in \p P.
+  <EM>Computes the supremum of \c Lin_Expr in
+  polyhedron \p P referenced by \c Handle and a witness.
+  Succeeds when the native operation returns a result and every output
+  argument unifies. For the ordinary domain contract, \p P must be
+  nonempty and \c Lin_Expr bounded from above.
 
-  \c Coeff_1 is unified with the numerator of the supremum value
-  and \c Coeff_2 with the denominator of the supremum value
-  and \c Point with a point or closure point where \c Lin_Expr reaches
-  this value.
-  If the supremum is also the maximum, \c Boolean is unified
-  with the atom \c true and, otherwise, unified with the
-  atom \c false.</EM>
+  \c Coeff_1 and \c Coeff_2 are unified with the numerator and denominator
+  of the supremum. \c Point is unified with a point or closure point
+  witnessing that value. Subject to the product qualifications below,
+  \c Boolean is \c true when the actual supremum is attained and
+  \c false otherwise.</EM>
+
+  For bounded-difference and octagonal shapes, this witness form uses
+  exact optimization of the represented constraint system. Its value and
+  witness can therefore differ from an approximate result of the form
+  without a witness. Exact optimization does not recover information lost
+  when constructing or transforming an approximating domain object.
+
+  For partially reduced products, the componentwise contract of
+  <CODE>Partially_Reduced_Product::maximize()</CODE> applies instead.
+  The predicate succeeds if neither reduced component is empty and at least
+  one supplies a bound in this direction.  It returns the strongest available
+  component bound, which need not be the optimum of the intersection.
+  \c Boolean and \c Point describe attainment in the component supplying
+  that bound or its closure, with a nonattaining component preferred
+  for equal bounds.  The point need not satisfy the other component,
+  and a \c true Boolean does not establish attainment in the intersection.
 
 <P><CODE>ppl_Polyhedron_minimize_with_point(+Handle, +Lin_Expr, ?Coeff_1, ?Coeff_2, ?Boolean, ?Point)</CODE><BR>
-  <EM>Succeeds if and only if polyhedron \p P referenced by \c Handle
-  is not empty and \c Lin_Expr is bounded from below in \p P.
+  <EM>Computes the infimum of \c Lin_Expr in
+  polyhedron \p P referenced by \c Handle and a witness.
+  Succeeds when the native operation returns a result and every output
+  argument unifies. For the ordinary domain contract, \p P must be
+  nonempty and \c Lin_Expr bounded from below.
 
-  \c Coeff_1 is unified with the numerator of the infinum value
-  and \c Coeff_2 with the denominator of the infinum value
-  and \c Point with a point or closure point where \c Lin_Expr reaches
-  this value.
-  If the infinum is also the minimum, \c Boolean is unified
-  with the atom \c true and, otherwise, unified with the
-  atom \c false.</EM>
+  \c Coeff_1 and \c Coeff_2 are unified with the numerator and denominator
+  of the infimum. \c Point is unified with a point or closure point
+  witnessing that value. Subject to the product qualifications below,
+  \c Boolean is \c true when the actual infimum is attained and
+  \c false otherwise.</EM>
+
+  For bounded-difference and octagonal shapes, this witness form uses
+  exact optimization of the represented constraint system. Its value and
+  witness can therefore differ from an approximate result of the form
+  without a witness. Exact optimization does not recover information lost
+  when constructing or transforming an approximating domain object.
+
+  For partially reduced products, the componentwise contract of
+  <CODE>Partially_Reduced_Product::minimize()</CODE> applies instead.
+  The predicate succeeds if neither reduced component is empty and at least
+  one supplies a bound in this direction.  It returns the strongest available
+  component bound, which need not be the optimum of the intersection.
+  \c Boolean and \c Point describe attainment in the component supplying
+  that bound or its closure, with a nonattaining component preferred
+  for equal bounds.  The point need not satisfy the other component,
+  and a \c true Boolean does not establish attainment in the intersection.
 
 <P><CODE>ppl_Polyhedron_external_memory_in_bytes(+Handle, ?Number)</CODE><BR>
 <EM>Unifies \c Number with the size of the external memory in
@@ -550,11 +632,20 @@ and a linear partitioning operator described below.
     fails otherwise.</EM>
 
 <P><CODE>ppl_Polyhedron_simplify_using_context_assign(+Handle_1, +Handle_2, ?Boolean)</CODE><BR>
-    <EM>Succeeds if and only if the intersection of polyhedron \p P_1
-    referenced by \c Handle_1 and the polyhedron \p P_2 referenced by \c Handle_2
-    is non-empty.
-    Assigns to \p P_1 its meet-preserving simplification with
-    respect to \p P_2.</EM>
+    <EM>Assigns to polyhedron \p P_1 referenced by \c Handle_1
+    its meet-preserving simplification with respect to polyhedron
+    \p P_2 referenced by \c Handle_2. The native Boolean result is unified
+    with \c Boolean as the atom \c true or \c false.
+    With a free output argument, the predicate can succeed for either
+    result. It fails if that output does not unify with the returned atom.
+
+    A \c false result certifies that the intersection is empty. A \c true
+    result has the guarantee of the selected native domain; in particular,
+    the Grid contract does not promise that \c true proves nonemptiness.
+    The operands must satisfy the native dimension and topology preconditions.
+
+    Simplification takes place before output unification. A subsequent
+    unification failure does not undo the mutation of \p P_1.</EM>
 
 <P><CODE>ppl_Polyhedron_linear_partition(+Handle_1, +Handle_2, -Handle_3,
                                         -Handle_4)</CODE><BR>
@@ -941,12 +1032,16 @@ objects.
    \c Iterator_2.</EM>
 
 <P><CODE>ppl_Pointset_Powerset_C_Polyhedron_increment_iterator(+Iterator)</CODE><BR>
-  <EM>Increments the iterator referenced by \c Iterator
-  so that it "points" to the next disjunct.</EM>
+  <EM>Increments the live iterator referenced by \c Iterator
+  so that it "points" to the next disjunct.
+  Incrementing an end iterator or decrementing a beginning iterator raises
+  an invalid-argument exception.</EM>
 
 <P><CODE>ppl_Pointset_Powerset_C_Polyhedron_decrement_iterator(+Iterator)</CODE><BR>
-  <EM>Decrements the iterator referenced by \c Iterator
-  so that it "points" to the previous disjunct.</EM>
+  <EM>Decrements the live iterator referenced by \c Iterator
+  so that it "points" to the previous disjunct.
+  Incrementing an end iterator or decrementing a beginning iterator raises
+  an invalid-argument exception.</EM>
 
 <P><CODE>ppl_Pointset_Powerset_C_Polyhedron_get_disjunct(+Iterator, -Handle)</CODE><BR>
   <EM>Unifies with \c Handle a reference to the disjunct referred

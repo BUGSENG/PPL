@@ -213,10 +213,10 @@ m4_pushdef(`m4_Pointset_Powerset_a_comparison_replacements', `dnl
   geometrically covers, geometrically equals')`'dnl
 m4_pushdef(`m4_maxmin_replacements', `max, min')`'dnl
 m4_pushdef(`m4_a_maxmin_replacements', `above, below')`'dnl
-m4_pushdef(`m4_b_maxmin_replacements', `supremum, infinum')`'dnl
+m4_pushdef(`m4_b_maxmin_replacements', `supremum, infimum')`'dnl
 m4_pushdef(`m4_maxmin_replacements', `max, min')`'dnl
 m4_pushdef(`m4_a_maxmin_replacements', `above, below')`'dnl
-m4_pushdef(`m4_b_maxmin_replacements', `supremum, infinum')`'dnl
+m4_pushdef(`m4_b_maxmin_replacements', `supremum, infimum')`'dnl
 m4_pushdef(`m4_a_dimension_replacements', `dnl
   dimension of the vector space enclosing, affine dimension of')`'dnl
 ')
@@ -609,14 +609,29 @@ m4_define(`ppl_@CLASS@_has_@UPPERLOWER@_bound_constpoly_doc',
 m4_define(`ppl_@CLASS@_@MAXMIN@_constpoly_doc',
 `dnl
 <P><CODE>ppl_@CLASS@_@MAXMIN@imize(+Handle, +Lin_Expr, ?Coeff_1, ?Coeff_2, ?Boolean)</CODE><BR>
-  <EM>Succeeds if and only if m4_this_ppl_one_object \p P referenced by \c Handle
-  is not empty and \c Lin_Expr is bounded from @A_MAXMIN@ in \p P.
+  <EM>Attempts to compute the @B_MAXMIN@ of \c Lin_Expr in
+  m4_this_ppl_one_object \p P referenced by \c Handle.
+  Succeeds when the native operation obtains a finite bound and all output
+  arguments unify with its results. The predicate fails if the native query
+  reports no result or an output argument does not unify.
 
-  \c Coeff_1 is unified with the numerator of the @B_MAXMIN@ value
-  and \c Coeff_2 with the denominator of the @B_MAXMIN@ value.
-  If the @B_MAXMIN@ is also the @MAXMIN@imum|COMMA| \c Boolean is unified
-  with the atom \c true and|COMMA| otherwise|COMMA| unified with
-  the atom \c false.</EM>
+  \c Coeff_1 and \c Coeff_2 are unified with the numerator and denominator
+  of the computed bound. For exact optimization this is the @B_MAXMIN@.
+  Subject to the domain-specific qualifications below|COMMA| \c Boolean
+  is unified with \c true when the actual @B_MAXMIN@ is attained and with
+  \c false otherwise. This Boolean is an attainment result|COMMA| not the
+  success or failure of the Prolog predicate.</EM>
+
+  For bounded-difference and octagonal shapes|COMMA| this form can use a
+  computed closure approximation. Arithmetic that rounds or overflows can
+  produce an upper approximation of a supremum or a lower approximation of
+  an infimum. Integral octagonal strong closure can also round when halving
+  odd bounds. The attainment Boolean concerns the actual extremum|COMMA|
+  not necessarily the returned approximate bound. Overflow can prevent
+  boundedness from being detected and make the predicate fail even for a
+  bounded expression. See the native domain overload for its precision
+  guarantees. The witness form below uses exact optimization of the
+  represented constraint system for these domains.
 
   For partially reduced products|COMMA| the componentwise contract of
   <CODE>Partially_Reduced_Product::@MAXMIN@imize()</CODE> applies instead.
@@ -632,16 +647,23 @@ m4_define(`ppl_@CLASS@_@MAXMIN@_constpoly_doc',
 m4_define(`ppl_@CLASS@_@MAXMIN@_with_point_constpoly_doc',
 `dnl
 <P><CODE>ppl_@CLASS@_@MAXMIN@imize_with_point(+Handle, +Lin_Expr, ?Coeff_1, ?Coeff_2, ?Boolean, ?Point)</CODE><BR>
-  <EM>Succeeds if and only if m4_this_ppl_one_object \p P referenced by \c Handle
-  is not empty and \c Lin_Expr is bounded from @A_MAXMIN@ in \p P.
+  <EM>Computes the @B_MAXMIN@ of \c Lin_Expr in
+  m4_this_ppl_one_object \p P referenced by \c Handle and a witness.
+  Succeeds when the native operation returns a result and every output
+  argument unifies. For the ordinary domain contract|COMMA| \p P must be
+  nonempty and \c Lin_Expr bounded from @A_MAXMIN@.
 
-  \c Coeff_1 is unified with the numerator of the @B_MAXMIN@ value
-  and \c Coeff_2 with the denominator of the @B_MAXMIN@ value
-  and \c Point with a point or closure point where \c Lin_Expr reaches
-  this value.
-  If the @B_MAXMIN@ is also the @MAXMIN@imum|COMMA| \c Boolean is unified
-  with the atom \c true and|COMMA| otherwise|COMMA| unified with the
-  atom \c false.</EM>
+  \c Coeff_1 and \c Coeff_2 are unified with the numerator and denominator
+  of the @B_MAXMIN@. \c Point is unified with a point or closure point
+  witnessing that value. Subject to the product qualifications below|COMMA|
+  \c Boolean is \c true when the actual @B_MAXMIN@ is attained and
+  \c false otherwise.</EM>
+
+  For bounded-difference and octagonal shapes|COMMA| this witness form uses
+  exact optimization of the represented constraint system. Its value and
+  witness can therefore differ from an approximate result of the form
+  without a witness. Exact optimization does not recover information lost
+  when constructing or transforming an approximating domain object.
 
   For partially reduced products|COMMA| the componentwise contract of
   <CODE>Partially_Reduced_Product::@MAXMIN@imize()</CODE> applies instead.
@@ -841,11 +863,20 @@ m4_define(`ppl_@CLASS@_approximate_@PARTITION@_binop_doc',
 m4_define(`ppl_@CLASS@_simplify_using_context_assign_binop_doc',
 `dnl
 <P><CODE>ppl_@CLASS@_simplify_using_context_assign(+Handle_1, +Handle_2, ?Boolean)</CODE><BR>
-    <EM>Succeeds if and only if the intersection of m4_this_ppl_one_object \p P_1
-    referenced by \c Handle_1 and the m4_this_ppl_one_object \p P_2 referenced by \c Handle_2
-    is non-empty.
-    Assigns to \p P_1 its meet-preserving simplification with
-    respect to \p P_2.</EM>
+    <EM>Assigns to m4_this_ppl_one_object \p P_1 referenced by \c Handle_1
+    its meet-preserving simplification with respect to m4_this_ppl_one_object
+    \p P_2 referenced by \c Handle_2. The native Boolean result is unified
+    with \c Boolean as the atom \c true or \c false.
+    With a free output argument|COMMA| the predicate can succeed for either
+    result. It fails if that output does not unify with the returned atom.
+
+    A \c false result certifies that the intersection is empty. A \c true
+    result has the guarantee of the selected native domain; in particular|COMMA|
+    the Grid contract does not promise that \c true proves nonemptiness.
+    The operands must satisfy the native dimension and topology preconditions.
+
+    Simplification takes place before output unification. A subsequent
+    unification failure does not undo the mutation of \p P_1.</EM>
 
 ')
 
@@ -1253,9 +1284,11 @@ m4_define(`ppl_@CLASS@_@INCDEC@_iterator_pps_iter_doc',
  `dnl
 m4_pushdef(`m4_Pointset_Powerset_a_incdec_replacements',
   `next, previous')
-<P><CODE>ppl_@CLASS@_iterator_@INCDEC@(+Iterator)</CODE><BR>
-  <EM>@!INCDEC@s the iterator referenced by \c Iterator
-  so that it "points" to the @A_INCDEC@ disjunct.</EM>
+<P><CODE>ppl_@CLASS@_@INCDEC@_iterator(+Iterator)</CODE><BR>
+  <EM>@!INCDEC@s the live iterator referenced by \c Iterator
+  so that it "points" to the @A_INCDEC@ disjunct.
+  Incrementing an end iterator or decrementing a beginning iterator raises
+  an invalid-argument exception.</EM>
 
 ')
 
