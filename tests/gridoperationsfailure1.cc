@@ -36,6 +36,12 @@ namespace {
 
 namespace O = Grid_Value_Oracle;
 
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+constexpr bool small_coefficients = true;
+#else
+constexpr bool small_coefficients = false;
+#endif
+
 struct Record {
   long sites;
   bool completed, valid, injected;
@@ -191,9 +197,18 @@ operation(unsigned form, bool observe, long position) {
   {
     const Variable x(0), y(1);
     Grid_Generator_System generators;
-    generators.insert(grid_point(x + 3 * y, 2));
-    generators.insert(parameter(2 * x, 3));
-    generators.insert(parameter(3 * y, 2));
+    if constexpr (small_coefficients) {
+      // Widening and Grid validity checks form cross-products of periods.
+      // Keep fractional coordinates and independent lattice directions
+      // with enough headroom for those checked-int8 intermediates.
+      generators.insert(grid_point(x + y, 2));
+      generators.insert(parameter(x));
+      generators.insert(parameter(y, 2));
+    } else {
+      generators.insert(grid_point(x + 3 * y, 2));
+      generators.insert(parameter(2 * x, 3));
+      generators.insert(parameter(3 * y, 2));
+    }
     Grid receiver(generators);
     Congruence_System rows(2);
     rows.insert((2 * x %= 1) / 3);
@@ -210,6 +225,7 @@ operation(unsigned form, bool observe, long position) {
     const Constraint equality = x - y == 2;
     const Linear_Expression expression = 3 * x + y + 1;
     const Grid previous(generators);
+    bool wrapping_overflow_observed = false;
     const auto saved_rows = O::record(rows),
                saved_constraints = O::record(constraints);
     const auto saved_cg = O::record(cg), saved_equality = O::record(equality);
@@ -315,8 +331,17 @@ operation(unsigned form, bool observe, long position) {
           receiver.drop_some_non_integer_points();
           break;
         case 29:
-          receiver.wrap_assign(Variables_Set(x), BITS_8, UNSIGNED,
-                               OVERFLOW_WRAPS);
+          // BITS_8 needs the frequency 256 even for small input values.
+          // Keep the allocation sweep up to that exact range failure.
+          try {
+            receiver.wrap_assign(Variables_Set(x), BITS_8, UNSIGNED,
+                                 OVERFLOW_WRAPS);
+          } catch (const std::overflow_error&) {
+            if (!small_coefficients) {
+              throw;
+            }
+            wrapping_overflow_observed = true;
+          }
           break;
         case 30:
           receiver.congruence_widening_assign(previous);
@@ -365,7 +390,11 @@ operation(unsigned form, bool observe, long position) {
       O::record(cg) == saved_cg && O::record(equality) == saved_equality &&
       O::record(expression) == saved_expression;
     if (record.completed) {
-      record.valid = record.valid && receiver.OK();
+      // An arithmetic exception permits destruction only, just as an
+      // allocation exception does. Check the expected outcome separately.
+      record.valid = record.valid &&
+        (form == 29 && small_coefficients
+         ? wrapping_overflow_observed : receiver.OK());
     }
   }
   record.retained = Box_Allocation::live_bytes();

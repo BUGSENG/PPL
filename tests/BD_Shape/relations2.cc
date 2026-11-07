@@ -532,7 +532,8 @@ check_weighted_bounds(const TBD_Shape& shape,
                       const Linear_Expression& expression,
                       bool has_lower, int lower,
                       bool has_upper, int upper) {
-  Coefficient ln = 137, ld = 139, un = 149, ud = 151;
+  // Distinct sentinels must themselves fit every coefficient profile.
+  Coefficient ln = 17, ld = 19, un = 23, ud = 29;
   bool minimum = false, maximum = false;
   const bool bounded_below = shape.minimize(expression, ln, ld, minimum);
   const bool bounded_above = shape.maximize(expression, un, ud, maximum);
@@ -540,10 +541,10 @@ check_weighted_bounds(const TBD_Shape& shape,
   // extrema are attained on these closed, exactly represented sets.
   const bool lower_ok = bounded_below == has_lower
     && (bounded_below ? ld > 0 && ln == lower*ld && minimum
-                      : ln == 137 && ld == 139 && !minimum);
+                      : ln == 17 && ld == 19 && !minimum);
   const bool upper_ok = bounded_above == has_upper
     && (bounded_above ? ud > 0 && un == upper*ud && maximum
-                      : un == 149 && ud == 151 && !maximum);
+                      : un == 23 && ud == 29 && !maximum);
   nout << "weighted bounds: below=" << bounded_below
        << ", above=" << bounded_above << ", lower_ok=" << lower_ok
        << ", upper_ok=" << upper_ok << '\n';

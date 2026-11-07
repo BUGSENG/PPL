@@ -15,6 +15,9 @@ the Parma Polyhedra Library (PPL).  They have various origins:
    library's code exercised by test suite.
 
 The tests provide permanent checks of the library's documented behavior.
+Output-preservation checks must use distinct sentinel values representable by
+all configured coefficient types, so that setup can reach the operation whose
+outputs are being checked.
 When adding numerical examples, derive the expected result independently
 of the implementation being tested.  Literal points, bounds, residue
 classes and exact rational calculations can provide useful oracles.
@@ -122,6 +125,12 @@ Since 8-bit wrapping requires the coefficient 256, checked-int8 operation
 controls check the expected overflow on nonempty selected grids and the
 empty/unselected shortcuts. Wider profiles retain the residue and
 range-intersection oracles and the original determinant-7 fixtures.
+Grid powerset wrapping tests likewise check the range exception using
+representable inputs, together with empty and unselected shortcuts. The Grid
+allocation controls retain all operation families and sweep allocation failures
+up to the wrapping range error; an exceptional receiver is subsequently
+destroyed without queries. Smaller fractional lattice periods keep their
+widening fixtures within checked-int8 range.
 
 ## Using a test as an example
 
