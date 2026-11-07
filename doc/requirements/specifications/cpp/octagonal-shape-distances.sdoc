@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001230
 TITLE: Octagonal distance normalization, boundaries and workspaces
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -182,7 +182,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001231
 TITLE: Rectilinear distance of octagonal closed-bound tables
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -284,7 +284,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001232
 TITLE: Euclidean distance of octagonal closed-bound tables
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -389,7 +389,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001233
 TITLE: Maximum-coordinate distance of octagonal closed-bound tables
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

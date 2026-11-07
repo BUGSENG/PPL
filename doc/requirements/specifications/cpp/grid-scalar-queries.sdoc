@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001265
 TITLE: Exact directional boundedness of affine expressions on grids
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -92,7 +92,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001266
 TITLE: Exact rational-grid supremum and attainment
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -169,7 +169,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001267
 TITLE: Exact rational-grid infimum and attainment
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -246,7 +246,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001268
 TITLE: Point witnesses for rational-grid maximization
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -325,7 +325,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001269
 TITLE: Point witnesses for rational-grid minimization
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -404,7 +404,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001270
 TITLE: Exact affine-image frequency and closest value on rational grids
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: GRIDS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

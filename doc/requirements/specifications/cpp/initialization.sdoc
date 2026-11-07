@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-000031
 TITLE: Initialization owners and automatic C++ initialization
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: RUNTIME
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -109,7 +109,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000032
 TITLE: Explicit whole-library initialization and finalization
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: RUNTIME
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -191,7 +191,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000033
 TITLE: Thread initialization, default state and finalization
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: RUNTIME
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -300,7 +300,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000034
 TITLE: Rounding-state exchange during an initialized thread lifetime
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: RUNTIME
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection

@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001041
 TITLE: Mathematical interpretation of bounded-integer wrapping attributes
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -92,7 +92,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001042
 TITLE: Interval abstraction of wrapped integer images with refinement
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -197,7 +197,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001043
 TITLE: Box bounded-integer wrapping, overflow choices and guard refinement
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

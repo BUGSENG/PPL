@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-000681
 TITLE: Interval result possibilities and status-flag set operations
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -90,7 +90,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000682
 TITLE: Cutoff value storage and explicit borrowing criteria
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -180,7 +180,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000683
 TITLE: Interval-constraint relation adapter preserves supported relation codes
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -242,7 +242,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000684
 TITLE: Interval constraints retain relation and cutoff ownership
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -323,7 +323,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000685
 TITLE: Interval-constraint factories preserve explicit storage selection
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

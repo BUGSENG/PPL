@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001578
 TITLE: Configured version components and borrowed metadata strings
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: LIBRARY_WIDE
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

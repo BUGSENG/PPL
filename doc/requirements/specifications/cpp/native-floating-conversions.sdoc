@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-000341
 TITLE: Directed native integral conversion to native floating-point storage
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -98,7 +98,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000342
 TITLE: Delegated and exactness native integral conversion to native floating point
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -175,7 +175,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000343
 TITLE: Exact native floating-point assignment to the same or a wider native format
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -244,7 +244,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000344
 TITLE: Directed narrowing between finite native floating-point formats
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -319,7 +319,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000345
 TITLE: Delegated and exactness native floating-point narrowing
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -391,7 +391,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000346
 TITLE: Range limits in conversion of finite native scalars to floating point
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection

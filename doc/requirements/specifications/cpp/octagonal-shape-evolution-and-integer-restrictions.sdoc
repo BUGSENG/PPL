@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001222
 TITLE: Octagonal time evolution by nonnegative rates
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -119,7 +119,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001223
 TITLE: Integer-point restriction on every octagonal coordinate
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -226,7 +226,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001224
 TITLE: Selected-coordinate integer restriction of octagonal values
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -336,7 +336,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001225
 TITLE: Bounded-integer wrapping and guarded evolution of octagonal shapes
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -480,7 +480,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001226
 TITLE: Topological closure identity for octagonal values
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001082
 TITLE: Normalization of numerical results into boundary properties
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -86,7 +86,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001083
 TITLE: Same-side outward boundary conversion and retained properties
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -169,7 +169,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001084
 TITLE: Opposite-side complement and additive inversion of boundaries
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -247,7 +247,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001085
 TITLE: Minimum and maximum selection of interval boundary cuts
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: INTERVALS_BOXES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

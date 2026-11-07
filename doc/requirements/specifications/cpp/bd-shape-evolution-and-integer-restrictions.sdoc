@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001128
 TITLE: Bounded-difference time evolution by nonnegative rates
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: BOUNDED_DIFFERENCES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -117,7 +117,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001129
 TITLE: Integer-point restriction on every bounded-difference coordinate
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: BOUNDED_DIFFERENCES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -216,7 +216,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001130
 TITLE: Selected-coordinate integer restriction of bounded-difference values
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: BOUNDED_DIFFERENCES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -320,7 +320,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001131
 TITLE: Bounded-integer wrapping and guarded evolution of difference shapes
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: BOUNDED_DIFFERENCES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -461,7 +461,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001132
 TITLE: Topological closure identity for bounded-difference values
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: BOUNDED_DIFFERENCES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001617
 TITLE: Octagonal_Shape<T> internal status value ownership and prerequisites
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -76,7 +76,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001618
 TITLE: Octagonal_Shape<T> internal status flag queries and transitions
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -153,7 +153,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001619
 TITLE: Octagonal_Shape<T> internal status consistency predicate
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -211,7 +211,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001620
 TITLE: Octagonal_Shape<T> internal status signed-keyword export
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -274,7 +274,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001621
 TITLE: Octagonal_Shape<T> internal status signed-keyword loading and rejection
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: OCTAGONS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

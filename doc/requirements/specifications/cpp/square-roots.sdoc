@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-000501
 TITLE: Directed and delegated square root of a finite native value
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -81,7 +81,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000502
 TITLE: Finite rational square root at the selected irrational precision
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP, SCALAR_MPQ
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -171,7 +171,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-000503
 TITLE: Selection and ownership of irrational rational precision
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: NUMERICS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection

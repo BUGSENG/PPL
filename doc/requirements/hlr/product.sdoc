@@ -12,7 +12,7 @@ Optional facilities are considered in their supported contexts.
 [HLR]
 UID: PPL-HLR-000001
 TITLE: Numerical and geometric foundations
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: LIBRARY_WIDE
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis, Review
@@ -35,7 +35,7 @@ doc/definitions.dox: Basic_Geometric_Descriptors, Syntactic_Geometric_Descriptor
 [HLR]
 UID: PPL-HLR-000002
 TITLE: Primitive numerical abstractions
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: LIBRARY_WIDE
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis, Review
@@ -58,7 +58,7 @@ doc/definitions.dox: Semantic_Geometric_Descriptors, Intervals_and_Boxes, Weakly
 [HLR]
 UID: PPL-HLR-000003
 TITLE: Disjunctions and combinations of numerical abstractions
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: DOMAIN_COMBINATIONS
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis, Review
@@ -81,7 +81,7 @@ doc/definitions.dox: powerset, pointset_powerset; src/Pointset_Powerset_defs.hh;
 [HLR]
 UID: PPL-HLR-000004
 TITLE: Abstract expression evaluation
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: EXPRESSION_ANALYSIS
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis, Review
@@ -104,7 +104,7 @@ src/Floating_Point_Expression_defs.hh; src/Linear_Form_defs.hh; src/Interval_def
 [HLR]
 UID: PPL-HLR-000005
 TITLE: Linear optimization with integrality and parameters
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: LIBRARY_WIDE
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis, Review
@@ -127,7 +127,7 @@ src/MIP_Problem_defs.hh; src/PIP_Problem_defs.hh.
 [HLR]
 UID: PPL-HLR-000006
 TITLE: Termination analysis using linear ranking functions
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: TERMINATION_ANALYSIS
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis, Review
@@ -150,7 +150,7 @@ src/termination_defs.hh; src/termination_templates.hh; src/termination.cc.
 [HLR]
 UID: PPL-HLR-000007
 TITLE: Access through supported language interfaces
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: LIBRARY_WIDE
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis, Review
@@ -173,7 +173,7 @@ doc/definitions.dox: PPL_CXX_interface; interfaces/Makefile.am; interfaces/C/C_i
 [HLR]
 UID: PPL-HLR-000008
 TITLE: Controlled runtime operation and resource use
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: RUNTIME
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis, Review
@@ -196,7 +196,7 @@ doc/definitions.dox: use_of_library; src/Init_defs.hh; src/Init.cc; src/thread_s
 [HLR]
 UID: PPL-HLR-000009
 TITLE: Semantics-preserving support for variable-size problems
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: CORE_DATA_STRUCTURES
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis, Review
@@ -219,7 +219,7 @@ src/Partial_Function_defs.hh; src/Bit_Row_defs.hh; src/Bit_Matrix_defs.hh; src/C
 [HLR]
 UID: PPL-HLR-000010
 TITLE: Configurable distribution and command-line access
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: BUILD_DISTRIBUTION
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis, Review
@@ -242,7 +242,7 @@ configure.ac; README.md; INSTALL; src/ppl-config.cc.in; demos/ppl_lcdd; demos/pp
 [HLR]
 UID: PPL-HLR-000011
 TITLE: Sound and explicit numerical guarantees
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: LIBRARY_WIDE
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis, Review
@@ -265,7 +265,7 @@ doc/definitions.dox: Semantic_Geometric_Descriptors; src/checked_defs.hh; src/Bo
 [HLR]
 UID: PPL-HLR-000012
 TITLE: Safe and secure implementation and development
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: LIBRARY_WIDE
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Analysis, Inspection, Review

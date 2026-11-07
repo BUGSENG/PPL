@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001680
 TITLE: Exact strict mixed-integer feasibility witnesses
-STATUS: DRAFT
+STATUS: APPROVED
 COMPONENT: MIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
