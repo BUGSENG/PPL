@@ -73,7 +73,6 @@ $(interface_generator_files) \
 ppl_prolog_domain_handles.hh \
 ppl_prolog_pip_handles.hh \
 ppl_prolog_common_defs.hh \
-ppl_prolog_common_inlines.hh \
 ppl_prolog_common.cc \
 Prolog_configured_interface.dox \
 $(interface_generator_dox_files) \

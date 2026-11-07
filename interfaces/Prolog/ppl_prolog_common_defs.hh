@@ -34,106 +34,16 @@ site: http://bugseng.com/products/ppl/ . */
 #if defined(PPL_THREAD_SAFE) && PPL_THREAD_SAFE
 #include <mutex>
 #endif
-#include <set>
 #include <vector>
 #include <exception>
 #include <stdexcept>
 #include <iostream>
-
-#ifndef PROLOG_TRACK_ALLOCATION
-#define PROLOG_TRACK_ALLOCATION 0
-#endif
-#ifndef NOISY_PROLOG_TRACK_ALLOCATION
-#define NOISY_PROLOG_TRACK_ALLOCATION 0
-#endif
 
 namespace Parma_Polyhedra_Library {
 
 namespace Interfaces {
 
 namespace Prolog {
-
-#if PROLOG_TRACK_ALLOCATION || NOISY_PROLOG_TRACK_ALLOCATION
-
-class Allocation_Tracker {
-public:
-  //! Construct an allocation tracker with no registered objects.
-  Allocation_Tracker();
-
-  /*! \brief
-    Register an object whose deletion is under the Prolog programmer
-    responsibility.
-  */
-  template <typename T>
-  void insert(const T* p);
-
-  /*! \brief
-    Register an object whose deletion is under the PPL library
-    responsibility.
-  */
-  template <typename T>
-  void weak_insert(const T* p);
-
-  //! Check whether the object was correctly registered.
-  template <typename T>
-  void check(const T* p) const;
-
-  /*! \brief
-    Unregister an object whose deletion is under the Prolog programmer
-    responsibility.
-  */
-  template <typename T>
-  void remove(const T* p);
-
-  /*! \brief
-    Destroy the allocation tracker: an error message will be output
-    if there still are registered objects whose deletion was under
-    the Prolog programmer responsibility.
-  */
-  ~Allocation_Tracker();
-
-private:
-  //! The type for recording a set of pointers to PPL library objects.
-  typedef std::set<const void*, std::less<const void*> > Set;
-
-  /*! \brief
-    A set of pointers to objects whose deallocation is under the
-    rensponsibility of the Prolog programmer: they should be deallocated
-    before the termination of the program.
-  */
-  Set s;
-
-  /*! \brief
-    A set of pointers to objects whose deallocation is under the
-    rensponsibility of the PPL library: they should not be deallocated
-    by the Prolog programmer.
-  */
-  Set weak_s;
-};
-
-extern Allocation_Tracker allocation_tracker;
-
-#define PPL_REGISTER(x)                       \
-  Parma_Polyhedra_Library::Interfaces::Prolog \
-  ::allocation_tracker.insert(x)
-#define PPL_WEAK_REGISTER(x)                    \
-  Parma_Polyhedra_Library::Interfaces::Prolog   \
-  ::allocation_tracker.weak_insert(x)
-#define PPL_UNREGISTER(x)                       \
-  Parma_Polyhedra_Library::Interfaces::Prolog   \
-  ::allocation_tracker.remove(x)
-#define PPL_CHECK(x)                            \
-  Parma_Polyhedra_Library::Interfaces::Prolog   \
-  ::allocation_tracker.check(x)
-
-#else // !PROLOG_TRACK_ALLOCATION && !NOISY_PROLOG_TRACK_ALLOCATION
-
-#define PPL_REGISTER(x)
-#define PPL_WEAK_REGISTER(x)
-#define PPL_UNREGISTER(x)
-#define PPL_CHECK(x)
-
-#endif // !PROLOG_TRACK_ALLOCATION && !NOISY_PROLOG_TRACK_ALLOCATION
 
 class internal_exception {
 private:
@@ -689,17 +599,6 @@ term_to_bounded_integer_type_representation(Prolog_term_ref t,
 Prolog_atom
 term_to_bounded_integer_type_overflow(Prolog_term_ref t, const char* where);
 
-template <typename T>
-T*
-term_to_handle(Prolog_term_ref t, const char* where) {
-  if (Prolog_is_address(t)) {
-    void* p;
-    if (Prolog_get_address(t, &p))
-      return static_cast<T*>(p);
-  }
-  throw ppl_handle_mismatch(t, where);
-}
-
 // The interface lock protects decoding through native use, including release.
 class Prolog_Interface_Lock {
 public:
@@ -1200,7 +1099,6 @@ ppl_PIP_Tree_Node_false_child(Prolog_term_ref t_pip_dec,
 using namespace Parma_Polyhedra_Library;
 using namespace Parma_Polyhedra_Library::Interfaces::Prolog;
 
-#include "ppl_prolog_common_inlines.hh"
 
 extern "C" Prolog_foreign_return_type
 ppl_is_mixed_integer_satisfiable(Prolog_term_ref dimension,

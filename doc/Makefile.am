@@ -250,7 +250,6 @@ ppl.sty \
 ../interfaces/Prolog/Prolog_interface.dox \
 $(PROLOG_INTERFACE_ADDITIONAL_DOX_PAGES) \
 ../interfaces/Prolog/ppl_prolog_common_defs.hh \
-../interfaces/Prolog/ppl_prolog_common_inlines.hh \
 ../interfaces/Prolog/ppl_prolog_common.cc
 
 
@@ -296,7 +295,6 @@ ppl.sty \
 ../interfaces/Prolog/Prolog_configured_interface.dox \
 $(PROLOG_INTERFACE_ADDITIONAL_DOX_PAGES) \
 ../interfaces/Prolog/ppl_prolog_common_defs.hh \
-../interfaces/Prolog/ppl_prolog_common_inlines.hh \
 ../interfaces/Prolog/ppl_prolog_common.cc \
 $(top_builddir)/interfaces/Prolog/ppl_prolog_domains.hh \
 $(top_builddir)/interfaces/Prolog/ppl_prolog_domains.cc.stamp \
@@ -1120,7 +1118,6 @@ doxygen-source/interfaces/Prolog/Prolog_interface_sysindep_domains.dox \
 doxygen-source/interfaces/Prolog/Prolog_interface_compilation.dox \
 doxygen-source/interfaces/Prolog/Prolog_interface_sysdep.dox \
 doxygen-source/interfaces/Prolog/ppl_prolog_common_defs.hh \
-doxygen-source/interfaces/Prolog/ppl_prolog_common_inlines.hh \
 doxygen-source/interfaces/Prolog/ppl_prolog_common.cc
 
 user-prolog-interface.latex-dir: \
@@ -1483,7 +1480,6 @@ doxygen-build/interfaces/Prolog/Prolog_configured_domains.dox \
 doxygen-source/interfaces/Prolog/Prolog_interface_compilation.dox \
 doxygen-source/interfaces/Prolog/Prolog_interface_sysdep.dox \
 doxygen-source/interfaces/Prolog/ppl_prolog_common_defs.hh \
-doxygen-source/interfaces/Prolog/ppl_prolog_common_inlines.hh \
 doxygen-source/interfaces/Prolog/ppl_prolog_common.cc \
 $(patsubst $(top_builddir)/%,doxygen-build/%,$(CONFIGURED_PROLOG_IMPLEMENTATION_FILES))
 

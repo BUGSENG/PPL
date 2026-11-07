@@ -43,16 +43,15 @@ linker/loader aware of this fact.  If you use a GNU/Linux system,
 try the commands <CODE>man ld.so</CODE> and <CODE>man ldconfig</CODE>
 for more information.
 
-As an option, the Prolog interface can track the creation and disposal
-of polyhedra.  In fact, differently from native Prolog data, PPL polyhedra
-must be explicitly disposed and forgetting to do so is a very common mistake.
-To enable this option, configure the library adding
-<CODE>-DPROLOG_TRACK_ALLOCATION</CODE> to the options passed to the
-C++ compiler.
-Your configure command would then look like
-\code
-  path/to/configure --with-cxxflags="-DPROLOG_TRACK_ALLOCATION" ...
-\endcode
+Numerical-domain, MIP problem and PIP problem handles are always checked for
+native type and live ownership. Powerset iterators and borrowed domain and
+solver views are also checked against their owner and current generation.
+These checks are part of every build and require no extra compiler option.
+
+Delete owned objects and iterator objects explicitly when they are no longer
+required. Prolog garbage collection and backtracking do not release them.
+Finalization releases all remaining numerical domains, MIP and PIP problems
+and iterator objects. Subsequent initialization does not revive old handles.
 
 */ /* \page PROLOG_INTERFACE_COMPILATION */
 

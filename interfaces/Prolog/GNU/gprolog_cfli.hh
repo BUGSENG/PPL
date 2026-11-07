@@ -260,30 +260,6 @@ Prolog_put_nil(Prolog_term_ref& t) {
 }
 
 /*!
-  Assign to \p t a term representing the address contained in \p p.
-*/
-inline int
-Prolog_put_address(Prolog_term_ref& t, void* p) {
-  union {
-    void* l;
-    unsigned short s[sizeof(void*)/sizeof(unsigned short)];
-  } u;
-  u.l = reinterpret_cast<void*>(p);
-  if (sizeof(unsigned short)*2 == sizeof(void*))
-    return Prolog_construct_compound(t, a_dollar_address(),
-                                     Mk_Positive(u.s[0]),
-                                     Mk_Positive(u.s[1]));
-  else if (sizeof(unsigned short)*4 == sizeof(void*))
-    return Prolog_construct_compound(t, a_dollar_address(),
-                                     Mk_Positive(u.s[0]),
-                                     Mk_Positive(u.s[1]),
-                                     Mk_Positive(u.s[2]),
-                                     Mk_Positive(u.s[3]));
-  else
-    abort();
-}
-
-/*!
   Raise a Prolog exception with \p t as the exception term.
 */
 inline void
@@ -346,58 +322,6 @@ inline int
 Prolog_get_long(Prolog_term_ref t, long* lp) {
   assert(Prolog_is_integer(t));
   *lp = Rd_Integer_Check(t);
-  return 1;
-}
-
-/*!
-  Return true if \p t is the representation of an address, false otherwise.
-*/
-inline int
-Prolog_is_address(Prolog_term_ref t) {
-  if (!Prolog_is_compound(t))
-    return 0;
-  Prolog_atom name;
-  int arity;
-  Prolog_term_ref* a = Rd_Compound_Check(t, &name, &arity);
-  if (name != a_dollar_address()
-      || sizeof(unsigned short)*arity != sizeof(void*))
-    return 0;
-  for (unsigned i = 0; i < sizeof(void*)/sizeof(unsigned short); ++i) {
-    if (!Prolog_is_integer(a[i]))
-      return 0;
-    long l;
-    if (!Prolog_get_long(a[i], &l))
-      return 0;
-    if (l < 0 || l > USHRT_MAX)
-      return 0;
-  }
-  return 1;
-}
-
-/*!
-  If \p t is the Prolog representation for a memory address, return
-  true and store that address into \p v; return false otherwise.
-  The behavior is undefined if \p t is not an address.
-*/
-inline int
-Prolog_get_address(Prolog_term_ref t, void** vpp) {
-  assert(Prolog_is_address(t));
-  static Prolog_atom dummy_name;
-  static int dummy_arity;
-  Prolog_term_ref* a = Rd_Compound_Check(t, &dummy_name, &dummy_arity);
-  union {
-    void* l;
-    unsigned short s[sizeof(void*)/sizeof(unsigned short)];
-  } u;
-  assert(dummy_arity >= 2);
-  u.s[0] = Rd_Integer_Check(a[0]);
-  u.s[1] = Rd_Integer_Check(a[1]);
-  if (sizeof(unsigned short)*4 == sizeof(void*)) {
-    assert(dummy_arity == 4);
-    u.s[2] = Rd_Integer_Check(a[2]);
-    u.s[3] = Rd_Integer_Check(a[3]);
-  }
-  *vpp = reinterpret_cast<void*>(u.l);
   return 1;
 }
 

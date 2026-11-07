@@ -2091,6 +2091,7 @@ time_out(T) :-
 %%%%%%%%%%%%%%%%% MIP_Problem tests %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 mip_problem :-
+  mip_handle_lifetimes,
   mip_from_cons,
   mip_from_mip,
   mip_swap,
@@ -2102,6 +2103,135 @@ mip_problem :-
   mip_set,
   mip_solve,
   mip_eval.
+
+% PPL-LLR-000212: MIP ownership uses the checked numerical-object registry.
+mip_handle_lifetimes :-
+  catch(mip_handle_cases, E, throw(error(mip_handle_lifetime_failed,E))).
+
+mip_handle_cases :-
+  ppl_new_MIP_Problem_from_space_dimension(1,Good),
+  mip_reject_handles([_,0,-1,invalid,[],[invalid],ppl_domain(0),
+    ppl_domain(-1),ppl_domain(invalid),ppl_domain(2147483646),
+    ppl_domain(1,2),ppl_domain_view(1,1,1),ppl_domain_iterator(1)],Good),
+  ppl_new_PIP_Problem_from_space_dimension(1,PIP),
+  mip_foreign_rejects(PIP,Good),
+  pip_expect_invalid(ppl_PIP_Problem_space_dimension(Good,_)),
+  pip_expect_invalid(ppl_delete_PIP_Problem(Good)),
+  ppl_PIP_Problem_space_dimension(PIP,1),ppl_delete_PIP_Problem(PIP),
+  mip_wrong_domain_if_selected('Grid','Grid',Good),
+  mip_wrong_domain_if_selected('C_Polyhedron','Polyhedron',Good),
+  mip_wrong_domain_if_selected('NNC_Polyhedron','Polyhedron',Good),
+  mip_wrong_powerset_if_selected('Pointset_Powerset_Grid',Good),
+  mip_wrong_powerset_if_selected('Pointset_Powerset_C_Polyhedron',Good),
+  mip_wrong_powerset_if_selected('Pointset_Powerset_NNC_Polyhedron',Good),
+  ppl_new_MIP_Problem_from_MIP_Problem(Good,Old),ppl_delete_MIP_Problem(Old),
+  ppl_new_MIP_Problem_from_MIP_Problem(Good,Fresh),Old\==Fresh,
+  mip_foreign_rejects(Old,Good),ppl_MIP_Problem_space_dimension(Fresh,1),
+  ppl_delete_MIP_Problem(Fresh),ppl_delete_MIP_Problem(Good),
+  mip_owned_copy_and_updates,
+  mip_failed_outputs(300),
+  ppl_new_MIP_Problem_from_space_dimension(1,High),
+  High=..[_,Id],integer(Id),Id>127,ppl_delete_MIP_Problem(High),
+  mip_handle_reinitialization.
+
+mip_reject_handles([],_).
+mip_reject_handles([Bad|Rest],Good) :-
+  mip_foreign_rejects(Bad,Good),mip_reject_handles(Rest,Good).
+
+% Every handle-taking entry, including both swap operands and copy/delete.
+mip_foreign_rejects(Bad,Good) :-
+  make_vars(1,[X]),
+  pip_expect_invalid(ppl_new_MIP_Problem_from_MIP_Problem(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_swap(Bad,Good)),
+  pip_expect_invalid(ppl_MIP_Problem_swap(Good,Bad)),
+  pip_expect_invalid(ppl_delete_MIP_Problem(Bad)),
+  pip_expect_invalid(ppl_MIP_Problem_space_dimension(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_integer_space_dimensions(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_constraints(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_objective_function(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_optimization_mode(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_clear(Bad)),
+  pip_expect_invalid(ppl_MIP_Problem_add_space_dimensions_and_embed(Bad,1)),
+  pip_expect_invalid(ppl_MIP_Problem_add_to_integer_space_dimensions(Bad,[X])),
+  pip_expect_invalid(ppl_MIP_Problem_add_constraint(Bad,X>=0)),
+  pip_expect_invalid(ppl_MIP_Problem_add_constraints(Bad,[X>=0])),
+  pip_expect_invalid(ppl_MIP_Problem_set_objective_function(Bad,X)),
+  pip_expect_invalid(ppl_MIP_Problem_set_optimization_mode(Bad,min)),
+  pip_expect_invalid(ppl_MIP_Problem_set_control_parameter(Bad,pricing_textbook)),
+  pip_expect_invalid(ppl_MIP_Problem_get_control_parameter(Bad,pricing,_)),
+  pip_expect_invalid(ppl_MIP_Problem_is_satisfiable(Bad)),
+  pip_expect_invalid(ppl_MIP_Problem_solve(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_feasible_point(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_optimizing_point(Bad,_)),
+  pip_expect_invalid(ppl_MIP_Problem_optimal_value(Bad,_,_)),
+  pip_expect_invalid(ppl_MIP_Problem_evaluate_objective_function(Bad,point(X),_,_)),
+  pip_expect_invalid(ppl_MIP_Problem_OK(Bad)),
+  pip_expect_invalid(ppl_MIP_Problem_ascii_dump(Bad)),
+  ppl_MIP_Problem_space_dimension(Good,1),ppl_MIP_Problem_OK(Good).
+
+mip_wrong_domain_if_selected(Topology,Class,Good) :-
+  domain_constructor(Topology,Name),
+  (domain_predicate_available(Name,3) ->
+    domain_make(Topology,universe,Domain),mip_foreign_rejects(Domain,Good),
+    pip_expect_invalid(domain_call(Class,'_space_dimension',[Good,_])),
+    pip_expect_invalid(domain_delete(Class,Good)),
+    domain_call(Class,'_space_dimension',[Domain,1]),domain_delete(Class,Domain)
+  ; true).
+mip_wrong_powerset_if_selected(Class,Good) :-
+  domain_constructor(Class,Name),
+  (domain_predicate_available(Name,3) ->
+    domain_make(Class,universe,Set),domain_call(Class,'_begin_iterator',[Set,I]),
+    domain_call(Class,'_get_disjunct',[I,View]),
+    mip_foreign_rejects(Set,Good),mip_foreign_rejects(I,Good),
+    mip_foreign_rejects(View,Good),
+    domain_call(Class,'_get_disjunct',[I,View]),
+    domain_call(Class,'_size',[Set,1]),domain_call(Class,'_OK',[Set]),
+    domain_delete_iterator(Class,I),domain_delete(Class,Set)
+  ; true).
+
+mip_owned_copy_and_updates :-
+  make_vars(1,[X]),ppl_new_MIP_Problem(1,[X>=0,X=<3],X,max,P),
+  ppl_MIP_Problem_add_to_integer_space_dimensions(P,[X]),
+  ppl_MIP_Problem_set_control_parameter(P,pricing_textbook),
+  ppl_new_MIP_Problem_from_MIP_Problem(P,Q),
+  ppl_MIP_Problem_clear(P),ppl_MIP_Problem_space_dimension(P,0),
+  ppl_MIP_Problem_space_dimension(Q,1),ppl_MIP_Problem_solve(Q,optimized),
+  ppl_MIP_Problem_optimal_value(Q,3,1),
+  ppl_MIP_Problem_evaluate_objective_function(Q,point(2*X),2,1),
+  ppl_MIP_Problem_integer_space_dimensions(Q,[X]),
+  ppl_MIP_Problem_optimization_mode(Q,max),
+  ppl_MIP_Problem_get_control_parameter(Q,pricing,pricing_textbook),
+  ppl_MIP_Problem_swap(P,Q),ppl_MIP_Problem_swap(P,P),
+  ppl_MIP_Problem_space_dimension(P,1),ppl_MIP_Problem_space_dimension(Q,0),
+  ppl_MIP_Problem_set_optimization_mode(P,min),
+  ppl_MIP_Problem_set_objective_function(P,X),
+  ppl_MIP_Problem_add_constraint(P,X>=1),
+  ppl_MIP_Problem_add_constraints(P,[X=<2]),
+  ppl_MIP_Problem_add_space_dimensions_and_embed(P,0),
+  ppl_MIP_Problem_solve(P,optimized),ppl_MIP_Problem_optimal_value(P,1,1),
+  ppl_MIP_Problem_OK(P),ppl_MIP_Problem_OK(Q),
+  ppl_delete_MIP_Problem(P),ppl_delete_MIP_Problem(Q).
+
+mip_failed_outputs(0) :- !.
+mip_failed_outputs(N) :-
+  ppl_new_MIP_Problem_from_space_dimension(1,P),
+  \+ppl_new_MIP_Problem_from_space_dimension(1,not_a_handle),
+  \+ppl_new_MIP_Problem_from_space_dimension(1,P),
+  \+ppl_new_MIP_Problem(1,[],0,max,not_a_handle),
+  \+ppl_new_MIP_Problem(1,[],0,max,P),
+  \+ppl_new_MIP_Problem_from_MIP_Problem(P,not_a_handle),
+  \+ppl_new_MIP_Problem_from_MIP_Problem(P,P),
+  ppl_MIP_Problem_space_dimension(P,1),ppl_delete_MIP_Problem(P),
+  Next is N-1,mip_failed_outputs(Next).
+
+mip_handle_reinitialization :-
+  ppl_new_MIP_Problem_from_space_dimension(1,Old),
+  ppl_new_MIP_Problem_from_MIP_Problem(Old,Copy),
+  ppl_finalize,ppl_initialize,
+  ppl_new_MIP_Problem_from_space_dimension(1,Fresh),
+  Old\==Fresh,Copy\==Fresh,
+  mip_foreign_rejects(Old,Fresh),mip_foreign_rejects(Copy,Fresh),
+  ppl_delete_MIP_Problem(Fresh).
 
 mip_from_cons :-
   make_vars(3, [A, B, C]),
@@ -2492,6 +2622,10 @@ domain_view_classes :-
 domain_call(Class, Suffix, Args) :-
   atom_concat(ppl_,Class,Prefix), atom_concat(Prefix,Suffix,Name),
   Goal=..[Name|Args], call(Goal).
+% Ciao keeps imported foreign predicates in their defining module.
+domain_predicate_available(Name, Arity) :-
+  (prolog_system('Ciao') -> current_predicate(Name/Arity,ppl_ciao)
+  ; current_predicate(Name/Arity)).
 domain_constructor(Class, Name) :-
   atom_concat(ppl_new_,Class,Prefix),
   atom_concat(Prefix,'_from_space_dimension',Name).
@@ -2499,7 +2633,7 @@ domain_make(Class, Kind, Owner) :-
   domain_constructor(Class,Name), Goal=..[Name,1,Kind,Owner], call(Goal).
 domain_view_if_selected(Class, Simple, Topology) :-
   domain_constructor(Class,Name),
-  (current_predicate(Name/3) -> domain_view_cases(Class,Simple,Topology) ; true).
+  (domain_predicate_available(Name,3) -> domain_view_cases(Class,Simple,Topology) ; true).
 domain_bad_iterator(Class, I) :-
   pip_expect_invalid(domain_call(Class,'_increment_iterator',[I])),
   pip_expect_invalid(domain_call(Class,'_iterator_equals_iterator',[I,I])),
@@ -2582,7 +2716,7 @@ domain_view_cases(C, Simple, Topology) :-
 
 domain_readonly_if_selected(C,Simple,Topology,P,V) :-
   domain_constructor(Topology,Name),
-  (current_predicate(Name/3) ->
+  (domain_predicate_available(Name,3) ->
     pip_expect_invalid(domain_call(Simple,'_add_space_dimensions_and_embed',[V,1])),
     pip_expect_invalid(domain_delete(Simple,V)),
     atom_concat(ppl_new_,Topology,Prefix),
@@ -2615,7 +2749,7 @@ domain_partition_outputs :-
     'Grid','Grid','Pointset_Powerset_Grid').
 domain_partition_if_selected(Class, Suffix, Arity, Topology, Simple, Powerset) :-
   atom_concat(ppl_,Class,Prefix),atom_concat(Prefix,Suffix,Name),
-  (current_predicate(Name/Arity) ->
+  (domain_predicate_available(Name,Arity) ->
     domain_make(Topology,universe,P),domain_make(Topology,universe,Q),
     domain_partition_call(Name,Arity,P,Q,R,S),
     domain_call(Simple,'_space_dimension',[R,1]),

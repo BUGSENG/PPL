@@ -124,15 +124,16 @@ on the use of the interface.
   Once a handle has been used as an argument in
   <CODE>ppl_delete_Polyhedron/1</CODE>,
   it becomes invalid.
-- Numerical-domain handles are checked for their native type and live owner.
+- Numerical-domain and MIP problem handles are checked for their native type
+  and live owner.
   A deleted handle, a stale borrowed view or a handle of an incompatible type
   raises an invalid-argument exception. Powerset disjunct handles are read-only:
   copy a disjunct into an owned domain before modifying it. Deleting a borrowed
   disjunct through a domain deletion predicate is an error. Powerset iterator
   objects are owned separately and must be explicitly deleted, even after their
   owner has changed or has been deleted. Finalization releases all remaining
-  numerical domains and iterator objects. Reinitialization never revives old
-  handles. MIP problem handles retain their documented lifetime preconditions.
+  numerical domains, MIP problems and iterator objects. Reinitialization never
+  revives old handles.
 - For a PPL object with space dimension \p k,
   the identifiers used for the PPL variables
   must lie between 0 and \f$k-1\f$ and correspond to the indices of the
@@ -400,8 +401,8 @@ that are included with all instantiations of the Prolog interfaces.
   Once this is executed, the next call to an interface predicate must
   either be to <CODE>ppl_initialize</CODE> or to <CODE>ppl_finalize</CODE>.
   Multiple calls to <CODE>ppl_finalize</CODE> do no harm.
-  Finalization also releases all remaining numerical domains, powerset iterator
-  objects and PIP problems and invalidates their handles and borrowed views;
+  Finalization also releases all remaining numerical domains, MIP problems, powerset
+  iterator objects and PIP problems and invalidates their handles and borrowed views;
   subsequent initialization does not revive them.</EM>
 
 <P><CODE> ppl_set_timeout_exception_atom(+Atom) </CODE><BR>
@@ -493,6 +494,17 @@ that are included with all instantiations of the Prolog interfaces.
 
 \anchor mip_predicates
 <H3> Predicates for MIP_Problem </H3>
+
+MIP problem handles identify independently owned objects. Copying produces a
+separate mutable problem. A handle remains valid through changes to that
+problem, including clear and swap, until explicit deletion or finalization.
+Malformed, unknown, deleted or wrong-type handles raise an invalid-argument
+exception before native access. Explicit deletion a second time is an error.
+Finalization releases MIP problems left allocated and permanently invalidates
+their handles; reinitialization does not revive them. Handle identities are
+independent of coefficient width. Constructors discard a new object if output
+unification fails or raises an exception.
+
 
 \anchor ppl_prolog_strict_mixed_feasibility
 <P><CODE>

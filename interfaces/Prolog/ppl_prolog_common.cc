@@ -28,7 +28,6 @@ site: http://bugseng.com/products/ppl/ . */
 #include <stdexcept>
 #include <sstream>
 #include <climits>
-#include <typeinfo>
 
 namespace Parma_Polyhedra_Library {
 
@@ -36,23 +35,7 @@ namespace Interfaces {
 
 namespace Prolog {
 
-#if PROLOG_TRACK_ALLOCATION || NOISY_PROLOG_TRACK_ALLOCATION
 
-Allocation_Tracker::Allocation_Tracker() {
-}
-
-Allocation_Tracker::~Allocation_Tracker() {
-  Set::size_type n = s.size();
-  if (n > 0)
-    std::cerr
-      << "Interfaces::Prolog::Allocation_Tracker: "
-      << n << " object(s) leaked!"
-      << std::endl;
-}
-
-Allocation_Tracker allocation_tracker;
-
-#endif // PROLOG_TRACK_ALLOCATION || NOISY_PROLOG_TRACK_ALLOCATION
 
 
 
@@ -1831,7 +1814,7 @@ ppl_finalize() {
     if (!Prolog_interface_initialized)
       return PROLOG_SUCCESS;
 
-    // PIP terms survive Prolog GC/backtracking; withdraw all identities before
+    // Opaque terms survive Prolog GC/backtracking; withdraw identities before
     // releasing native storage and preserve the monotonic identity sequence.
     domain_registry.clear_all();
     pip_registry.clear_all();
@@ -2034,21 +2017,17 @@ ppl_Coefficient_max(Prolog_term_ref t_max) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-LLR-000212
+    MIP objects share the typed owned-object registry and interface lock. */
 extern "C" Prolog_foreign_return_type
 ppl_new_MIP_Problem_from_space_dimension
 (Prolog_term_ref t_nd, Prolog_term_ref t_mip) {
-  static const char* where = "ppl_MIP_Problem_from_space_dimension/2";
+  static const char* where = "ppl_new_MIP_Problem_from_space_dimension/2";
   try {
+    Prolog_Interface_Lock interface_lock;
     dimension_type d = term_to_unsigned<dimension_type>(t_nd, where);
-    MIP_Problem* mip = new MIP_Problem(d);
-    Prolog_term_ref tmp = Prolog_new_term_ref();
-    Prolog_put_address(tmp, mip);
-    if (Prolog_unify(t_mip, tmp)) {
-      PPL_REGISTER(mip);
+    if (unify_new_prolog_domain(t_mip, std::make_unique<MIP_Problem>(d)))
       return PROLOG_SUCCESS;
-    }
-    else
-      delete mip;
   }
   CATCH_ALL;
 }
@@ -2061,6 +2040,7 @@ ppl_new_MIP_Problem(Prolog_term_ref t_nd,
                     Prolog_term_ref t_mip) {
   static const char* where = "ppl_new_MIP_Problem/5";
   try {
+    Prolog_Interface_Lock interface_lock;
     Constraint_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
     Prolog_term_ref t_clist_tail = Prolog_new_term_ref();
@@ -2076,17 +2056,9 @@ ppl_new_MIP_Problem(Prolog_term_ref t_nd,
     Prolog_atom opt = term_to_optimization_mode(t_opt, where);
     Optimization_Mode mode = (opt == a_max) ? MAXIMIZATION : MINIMIZATION;
 
-    MIP_Problem* mip
-      = new MIP_Problem(term_to_unsigned<dimension_type>(t_nd, where),
-                        cs, le, mode);
-    Prolog_term_ref tmp = Prolog_new_term_ref();
-    Prolog_put_address(tmp, mip);
-    if (Prolog_unify(t_mip, tmp)) {
-      PPL_REGISTER(mip);
+    if (unify_new_prolog_domain(t_mip, std::make_unique<MIP_Problem>(
+          term_to_unsigned<dimension_type>(t_nd, where), cs, le, mode)))
       return PROLOG_SUCCESS;
-    }
-    else
-      delete mip;
   }
   CATCH_ALL;
 }
@@ -2096,19 +2068,13 @@ ppl_new_MIP_Problem_from_MIP_Problem(Prolog_term_ref t_mip_source,
                                      Prolog_term_ref t_mip) {
   static const char* where = "ppl_new_MIP_Problem_from_MIP_Problem/2";
   try {
+    Prolog_Interface_Lock interface_lock;
     const MIP_Problem* mip_source
       = static_cast<const MIP_Problem*>
-      (term_to_handle<MIP_Problem>(t_mip_source, where));
-    PPL_CHECK(mip_source);
-    MIP_Problem* mip = new MIP_Problem(*mip_source);
-    Prolog_term_ref tmp = Prolog_new_term_ref();
-    Prolog_put_address(tmp, mip);
-    if (Prolog_unify(t_mip, tmp)) {
-      PPL_REGISTER(mip);
+      (term_to_domain<MIP_Problem>(t_mip_source, where));
+    if (unify_new_prolog_domain(t_mip,
+          std::make_unique<MIP_Problem>(*mip_source)))
       return PROLOG_SUCCESS;
-    }
-    else
-      delete mip;
   }
   CATCH_ALL;
 }
@@ -2117,10 +2083,10 @@ extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_swap(Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_MIP_Problem_swap/2";
   try {
-    MIP_Problem* lhs = term_to_handle<MIP_Problem>(t_lhs, where);
-    MIP_Problem* rhs = term_to_handle<MIP_Problem>(t_rhs, where);
-    PPL_CHECK(lhs);
-    PPL_CHECK(rhs);
+    Prolog_Interface_Lock interface_lock;
+    MIP_Problem* lhs = term_to_domain<MIP_Problem>(t_lhs, where);
+    MIP_Problem* rhs = term_to_domain<MIP_Problem>(t_rhs, where);
+    prepare_prolog_domains(3, false, {t_lhs, t_rhs}, where);
     swap(*lhs, *rhs);
     return PROLOG_SUCCESS;
   }
@@ -2131,9 +2097,9 @@ extern "C" Prolog_foreign_return_type
 ppl_delete_MIP_Problem(Prolog_term_ref t_mip) {
   static const char* where = "ppl_delete_MIP_Problem/1";
   try {
-    const MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_UNREGISTER(mip);
-    delete mip;
+    Prolog_Interface_Lock interface_lock;
+    (void) term_to_domain<MIP_Problem>(t_mip, where);
+    erase_prolog_domain(t_mip, where);
     return PROLOG_SUCCESS;
   }
   CATCH_ALL;
@@ -2143,8 +2109,8 @@ extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_space_dimension(Prolog_term_ref t_mip, Prolog_term_ref t_sd) {
   static const char* where = "ppl_MIP_Problem_space_dimension/2";
   try {
-    const MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    const MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
     if (unify_ulong(t_sd, mip->space_dimension()))
       return PROLOG_SUCCESS;
   }
@@ -2156,8 +2122,8 @@ ppl_MIP_Problem_integer_space_dimensions(Prolog_term_ref t_mip,
                                          Prolog_term_ref t_vlist) {
   static const char* where = "ppl_MIP_Problem_integer_space_dimensions/2";
   try {
-    const MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    const MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
 
     Prolog_term_ref tail = Prolog_new_term_ref();
     Prolog_put_nil(tail);
@@ -2178,8 +2144,8 @@ ppl_MIP_Problem_constraints(Prolog_term_ref t_mip,
                             Prolog_term_ref t_clist) {
   static const char* where = "ppl_MIP_Problem_constraints/2";
   try {
-    const MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    const MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
 
     Prolog_term_ref tail = Prolog_new_term_ref();
     Prolog_put_nil(tail);
@@ -2198,8 +2164,8 @@ ppl_MIP_Problem_objective_function(Prolog_term_ref t_mip,
                                    Prolog_term_ref t_le_expr) {
   static const char* where = "ppl_MIP_Problem_objective_function/2";
   try {
-    const MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    const MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
 
     const Linear_Expression& le = mip->objective_function();
     Prolog_term_ref t = get_linear_expression(le);
@@ -2215,8 +2181,8 @@ ppl_MIP_Problem_optimization_mode(Prolog_term_ref t_mip,
                                   Prolog_term_ref t_opt) {
   static const char* where = "ppl_MIP_Problem_optimization_mode/2";
   try {
-    MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
 
     Optimization_Mode mode = mip->optimization_mode();
     Prolog_term_ref t = Prolog_new_term_ref();
@@ -2232,8 +2198,9 @@ extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_clear(Prolog_term_ref t_mip) {
   static const char* where = "ppl_MIP_Problem_clear/1";
   try {
-    MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
+    prepare_prolog_domains(1, false, {t_mip}, where);
     mip->clear();
     return PROLOG_SUCCESS;
   }
@@ -2246,9 +2213,10 @@ ppl_MIP_Problem_add_space_dimensions_and_embed
   static const char* where
     = "ppl_MIP_Problem_add_space_dimensions_and_embed/2";
   try {
-    MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
     dimension_type d = term_to_unsigned<dimension_type>(t_nnd, where);
+    prepare_prolog_domains(1, false, {t_mip}, where);
     mip->add_space_dimensions_and_embed(d);
     return PROLOG_SUCCESS;
   }
@@ -2261,8 +2229,8 @@ ppl_MIP_Problem_add_to_integer_space_dimensions(Prolog_term_ref t_mip,
   static const char* where
     = "ppl_MIP_Problem_add_to_integer_space_dimensions/2";
   try {
-    MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
     Variables_Set i_vars;
     Prolog_term_ref v = Prolog_new_term_ref();
 
@@ -2276,6 +2244,7 @@ ppl_MIP_Problem_add_to_integer_space_dimensions(Prolog_term_ref t_mip,
     // Check the list is properly terminated.
     check_nil_terminating(t_vlist_tail, where);
 
+    prepare_prolog_domains(1, false, {t_mip}, where);
     mip->add_to_integer_space_dimensions(i_vars);
     return PROLOG_SUCCESS;
   }
@@ -2286,8 +2255,9 @@ extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_add_constraint(Prolog_term_ref t_mip, Prolog_term_ref t_c) {
   static const char* where = "ppl_MIP_Problem_add_constraint/2";
   try {
-    MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
+    prepare_prolog_domains(1, false, {t_mip}, where);
     mip->add_constraint(build_constraint(t_c, where));
     return PROLOG_SUCCESS;
   }
@@ -2299,8 +2269,8 @@ ppl_MIP_Problem_add_constraints(Prolog_term_ref t_mip,
                                 Prolog_term_ref t_clist) {
   static const char* where = "ppl_MIP_Problem_add_constraints/2";
   try {
-    MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
     Constraint_System cs;
     Prolog_term_ref c = Prolog_new_term_ref();
 
@@ -2314,6 +2284,7 @@ ppl_MIP_Problem_add_constraints(Prolog_term_ref t_mip,
     // Check the list is properly terminated.
     check_nil_terminating(t_clist_tail, where);
 
+    prepare_prolog_domains(1, false, {t_mip}, where);
     mip->add_constraints(cs);
     return PROLOG_SUCCESS;
   }
@@ -2325,8 +2296,9 @@ ppl_MIP_Problem_set_objective_function(Prolog_term_ref t_mip,
                                        Prolog_term_ref t_le_expr) {
   static const char* where = "ppl_MIP_Problem_set_objective_function/2";
   try {
-    MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
+    prepare_prolog_domains(1, false, {t_mip}, where);
     mip->set_objective_function(build_linear_expression(t_le_expr, where));
     return PROLOG_SUCCESS;
   }
@@ -2338,11 +2310,12 @@ ppl_MIP_Problem_set_optimization_mode(Prolog_term_ref t_mip,
                                       Prolog_term_ref t_opt) {
   static const char* where = "ppl_MIP_Problem_set_optimization_mode/2";
   try {
-    MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
 
     Prolog_atom opt = term_to_optimization_mode(t_opt, where);
     Optimization_Mode mode = (opt == a_max) ? MAXIMIZATION : MINIMIZATION;
+    prepare_prolog_domains(1, false, {t_mip}, where);
     mip->set_optimization_mode(mode);
     return PROLOG_SUCCESS;
   }
@@ -2354,10 +2327,11 @@ ppl_MIP_Problem_set_control_parameter(Prolog_term_ref t_mip,
                                       Prolog_term_ref t_cp_value) {
   static const char* where = "ppl_MIP_Problem_set_control_parameter/2";
   try {
-    MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
 
     Prolog_atom cp_value = term_to_control_parameter_value(t_cp_value, where);
+    prepare_prolog_domains(1, false, {t_mip}, where);
     if (cp_value == a_pricing_steepest_edge_float)
       mip->set_control_parameter(MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT);
     else if (cp_value == a_pricing_steepest_edge_exact)
@@ -2377,8 +2351,8 @@ ppl_MIP_Problem_get_control_parameter(Prolog_term_ref t_mip,
                                       Prolog_term_ref t_cp_value) {
   static const char* where = "ppl_MIP_Problem_get_control_parameter/3";
   try {
-    MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
     Prolog_atom cp_name = term_to_control_parameter_name(t_cp_name, where);
     MIP_Problem::Control_Parameter_Value ppl_cp_value;
     if (cp_name == a_pricing)
@@ -2412,8 +2386,8 @@ extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_is_satisfiable(Prolog_term_ref t_mip) {
   static const char* where = "ppl_MIP_Problem_is_satisfiable/1";
   try {
-    const MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    const MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
     if (mip->is_satisfiable())
       return PROLOG_SUCCESS;
   }
@@ -2424,8 +2398,8 @@ extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_solve(Prolog_term_ref t_mip, Prolog_term_ref t_status) {
   static const char* where = "ppl_MIP_Problem_solve/2";
   try {
-    const MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    const MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
 
     Prolog_atom a;
     switch (mip->solve()) {
@@ -2454,8 +2428,8 @@ ppl_MIP_Problem_feasible_point(Prolog_term_ref t_mip,
                                Prolog_term_ref t_g) {
   static const char* where = "ppl_MIP_Problem_feasible_point/2";
   try {
-    const MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    const MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
     const Generator& g = mip->feasible_point();
     if (Prolog_unify(t_g, generator_term(g)))
       return PROLOG_SUCCESS;
@@ -2468,8 +2442,8 @@ ppl_MIP_Problem_optimizing_point(Prolog_term_ref t_mip,
                                  Prolog_term_ref t_g) {
   static const char* where = "ppl_MIP_Problem_optimizing_point/2";
   try {
-    const MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    const MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
     const Generator& g = mip->optimizing_point();
     if (Prolog_unify(t_g, generator_term(g)))
       return PROLOG_SUCCESS;
@@ -2483,8 +2457,8 @@ ppl_MIP_Problem_optimal_value(Prolog_term_ref t_mip,
                               Prolog_term_ref t_d) {
   static const char* where = "ppl_MIP_Problem_optimal_value/3";
   try {
-    const MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    const MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
     PPL_DIRTY_TEMP_COEFFICIENT(n);
     PPL_DIRTY_TEMP_COEFFICIENT(d);
     mip->optimal_value(n, d);
@@ -2502,8 +2476,8 @@ ppl_MIP_Problem_evaluate_objective_function(Prolog_term_ref t_mip,
                                             Prolog_term_ref t_d) {
   static const char* where = "ppl_MIP_Problem_evaluate_objective_function/4";
   try {
-    const MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    const MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
     PPL_DIRTY_TEMP_COEFFICIENT(n);
     PPL_DIRTY_TEMP_COEFFICIENT(d);
     mip->evaluate_objective_function(build_generator(t_g, where), n, d);
@@ -2518,8 +2492,8 @@ extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_OK(Prolog_term_ref t_mip) {
   static const char* where = "ppl_MIP_Problem_OK/1";
   try {
-    const MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    const MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
     if (mip->OK())
       return PROLOG_SUCCESS;
   }
@@ -2530,8 +2504,8 @@ extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_ascii_dump(Prolog_term_ref t_mip) {
   static const char* where = "ppl_MIP_Problem_ascii_dump/1";
   try {
-    const MIP_Problem* mip = term_to_handle<MIP_Problem>(t_mip, where);
-    PPL_CHECK(mip);
+    Prolog_Interface_Lock interface_lock;
+    const MIP_Problem* mip = term_to_domain<MIP_Problem>(t_mip, where);
     mip->ascii_dump(std::cout);
     return PROLOG_SUCCESS;
   }

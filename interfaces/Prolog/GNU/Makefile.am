@@ -251,6 +251,12 @@ include $(top_srcdir)/interfaces/Prolog/tests/generated_test_driver.am
 
 check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test
 
+# Concurrent runtime consultations can interfere with GNU Prolog compiler
+# intermediates. Keep library compilation parallel and order these suites.
+clpq_test: | pl_check_test
+clpq2_test: | clpq_test
+ppl_prolog_generated_test: | pl_check_test $(LEGACY_POLYHEDRON_TESTS)
+
 pl_check_test: $(LEGACY_TEST_DRIVER) ../tests/pl_check_selected.pl $(LEGACY_EXPECTED_PCHK)
 	$(AM_V_at)echo "['../tests/pl_check_selected.pl', '$(LEGACY_TEST_DRIVER)']." \
 		>script_pchk
