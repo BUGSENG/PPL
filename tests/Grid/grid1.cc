@@ -853,8 +853,8 @@ BEGIN_MAIN
   DO_TEST_F64(large_rational_point_coordinates_generate_exact_congruences);
 #endif
   DO_TEST_F32(large_line_coefficients_generate_exact_affine_constraints);
-  DO_TEST_F8(rational_parameter_lattice_matches_redundant_periods);
-  DO_TEST_F8(rational_parameter_lattice_matches_simplified_periods);
+  DO_TEST(rational_parameter_lattice_matches_redundant_periods);
+  DO_TEST(rational_parameter_lattice_matches_simplified_periods);
   DO_TEST_F8(generator_system_with_more_rows_than_columns);
   DO_TEST_F8(documented_procedure_point_lattice_matches_congruences);
   DO_TEST(generator_system_without_point_is_rejected);

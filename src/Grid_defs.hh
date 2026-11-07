@@ -2546,7 +2546,11 @@ private:
 
   /*! \brief
     Converts generator system \p dest to be equivalent to congruence
-    system \p source.
+    system \p source. The source is regular lower triangular and agrees
+    with \p dimension_kinds. Diagonal LCM working values need not fit
+    Coefficient, but every stored quotient must fit. Before risky scaling,
+    a source copy may have a common proper-row factor cancelled; equality
+    rows are preserved.
   */
   static void conversion(Congruence_System& source,
                          Grid_Generator_System& dest,
@@ -2554,7 +2558,9 @@ private:
 
   /*! \brief
     Converts congruence system \p dest to be equivalent to generator
-    system \p source.
+    system \p source. The source is regular upper triangular and agrees
+    with \p dimension_kinds. Diagonal LCM working values need not fit
+    Coefficient, but every stored quotient must fit.
   */
   static void conversion(Grid_Generator_System& source,
                          Congruence_System& dest,
@@ -2603,7 +2609,11 @@ private:
     congruence at \p row so that the element at index \p column of \p row
     is zero.  Only elements from index \p start to index \p end are
     modified (i.e. it is assumed that all other elements are zero).
-    This means that \p col must be in [start,end).
+    This means that \p column must be in [start,end).
+    The eliminated column is stored as zero and the pivot column as their
+    positive GCD without requiring their cancelling products to fit a
+    bounded Coefficient. The Bezout assertion has the same exactness rule.
+    All other stored coefficients retain their selected range prerequisites.
 
     NOTE: This may invalidate the rows, since it messes with the divisors.
     Client code has to fix that (if needed) and assert OK().

@@ -47,6 +47,19 @@ modulo the positive row modulus. Range requirements shall continue to apply
 to modulus scaling and homogeneous coefficients; real coordinates shall not
 permit reducing homogeneous coefficients modulo that modulus.
 
+Diagonal LCMs used in either description-conversion direction shall be exact
+even when the working value exceeds the configured coefficient range. Each
+quotient stored in a destination row shall still fit that range. Cancelling
+a positive factor shared by proper congruence rows shall include their
+moduli and stored integrality row, while preserving zero-modulus equalities.
+
+Elimination of a nonzero column between two proper congruences, or between
+points and parameters, shall store its known zero and positive GCD without
+requiring cancelling products in that column to fit the coefficient range.
+Assertion checks of the corresponding Bezout identity shall not add a
+bounded intermediate-product prerequisite. Range prerequisites shall still
+apply to the other stored row coefficients.
+
 Independent objects shall own independent values. Mutation, destruction and
 operations that may update caches shall be externally synchronized against
 other uses of the same object. Failed construction shall release the
@@ -79,13 +92,19 @@ free coordinates and empty/universe in zero dimensions. Inspect configured
 coefficient admission, initialization and failure ownership. Exercise equality
 elimination with positive and negative constant differences outside the
 coefficient range, equal pivot coefficients, and constant products exceeding
-the native accumulator. Compare against literal rational generators.
+the native accumulator. Exercise conversion with nonprimitive proper rows,
+working diagonal LCMs outside the coefficient range, and representable stored
+quotients in both directions. Eliminate coprime columns with products outside
+the coefficient range, and verify Bezout identities with large opposing
+products, in both descriptions and representations. Compare against literal
+rational generators.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, Definition 1 and The Generator Representation (PDF page indices 6–7, zero-based).
 <<<
 SOURCE: >>>
 ``src/Grid_defs.hh``; ``src/Grid_nonpublic.cc``; ``src/Grid_simplify.cc``;
+``src/Grid_conversion.cc``;
 ``tests/Grid/congruences1.cc``; ``tests/gridvaluesspec1.cc``;
 ``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
 <<<

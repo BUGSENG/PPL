@@ -545,8 +545,18 @@ nonunit_self_coefficients_change_lattice_periods() {
  */
 bool
 fractional_images_preserve_exact_mixed_congruences() {
-  return check_rational_lattice_image(3, -2, 1, 5, 2) &&
-         check_rational_lattice_image(2, 3, -1, -4, 5);
+  return check_rational_lattice_image(3, -2, 1, 5, 2);
+}
+
+/*! affineimage1 behavior checks.
+ * @verifies PPL-SPEC-001287
+ */
+bool
+fractional_fifth_images_require_wider_normal_form_coefficients() {
+  // The primitive common-modulus normal form contains 180*A=0 mod 36.
+  // This homogeneous coefficient cannot be reduced modulo 36 over real
+  // coordinates. The full oracle is valid for wider coefficient profiles.
+  return check_rational_lattice_image(2, 3, -1, -4, 5);
 }
 
 /*! affineimage1 behavior checks.
@@ -622,6 +632,7 @@ BEGIN_MAIN
   DO_TEST(unit_shears_preserve_coupled_rational_cosets);
   DO_TEST(nonunit_self_coefficients_change_lattice_periods);
   DO_TEST(fractional_images_preserve_exact_mixed_congruences);
+  DO_TEST_F8(fractional_fifth_images_require_wider_normal_form_coefficients);
   DO_TEST(negative_denominators_reverse_all_affine_numerators);
   DO_TEST(fixed_coordinate_offsets_survive_large_signed_translations);
   DO_TEST(singular_donor_images_drop_only_the_old_target_lattice);

@@ -912,9 +912,203 @@ proper_congruence_constant_products_can_exceed_the_coefficient_range() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001241
+    @verifies PPL-SPEC-001245 */
+bool
+common_congruence_factors_avoid_generator_scaling_overflow() {
+  const Variable A(0), B(1), C(2);
+  mpz_class maximum;
+  if constexpr (std::numeric_limits<Coefficient>::is_bounded) {
+    assign_r(maximum, std::numeric_limits<Coefficient>::max(), ROUND_NOT_NEEDED);
+  }
+  else {
+    maximum = mpz_class("9223372036854775807");
+  }
+  const mpz_class factor = maximum/36;
+  const mpz_class modulus = 36*factor;
+  const mpz_class diagonal = 12*factor;
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (int sign : {-1, 1}) {
+      std::ostringstream record;
+      record << "4 x 3 DENSE\nsize 4 " << -sign*4
+             << " 0 0 1 m 0\nsize 4 " << sign*4*factor
+             << " 0 " << diagonal << " 0 m " << modulus
+             << "\nsize 4 " << sign*5*factor << ' ' << diagonal
+             << " 0 0 m " << modulus << "\nsize 4 " << modulus
+             << " 0 0 0 m " << modulus << '\n';
+      std::istringstream input(record.str());
+      Congruence_System rows;
+      if (!rows.ascii_load(input)) {
+        return false;
+      }
+      rows.set_representation(representation);
+      const Congruence_System saved(rows);
+      Grid actual(rows);
+      (void) actual.minimized_grid_generators();
+      // A=-5*sign/12+3*k, B=-sign/3+3*l, C=4*sign.
+      // At int8 the old conversion forms 15*12 and 12*12 before division.
+      // At wider widths the same products exceed their native ranges.
+      // Cancel factor from the proper rows; retain the equality C=4*sign.
+      Grid_Generator_System generators;
+      generators.insert(grid_point(-sign*5*A - sign*4*B + sign*48*C, 12));
+      generators.insert(parameter(3*A));
+      generators.insert(parameter(3*B));
+      const Grid expected(generators);
+      if (actual != expected || rows != saved || !actual.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+mpz_class
+large_conversion_scale() {
+  constexpr unsigned bits = std::numeric_limits<Coefficient>::is_bounded
+    ? std::numeric_limits<Coefficient>::digits + 1 : 64;
+  mpz_class scale = 1;
+  scale <<= bits - 2;
+  return scale;
+}
+
+/*! @verifies PPL-SPEC-001241
+    @verifies PPL-SPEC-001245 */
+bool
+large_diagonal_lcms_store_representable_generator_quotients() {
+  const Variable A(0);
+  const mpz_class scale = large_conversion_scale();
+  const mpz_class diagonal = 3*(scale/2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    std::ostringstream record;
+    record << "2 x 1 DENSE\nsize 2 0 " << diagonal << " m " << scale
+           << "\nsize 2 " << scale << " 0 m " << scale << '\n';
+    std::istringstream input(record.str());
+    Congruence_System rows;
+    if (!rows.ascii_load(input)) {
+      return false;
+    }
+    rows.set_representation(representation);
+    Grid actual(rows);
+    (void) actual.minimized_grid_generators();
+    // (3*scale/2)*A is a multiple of scale: A=2*k/3.
+    // The LCM is 3*scale, beyond native storage; its quotients are 3 and 2.
+    Grid_Generator_System generators;
+    generators.insert(grid_point());
+    generators.insert(parameter(2*A, 3));
+    const Grid expected(generators);
+    if (actual != expected || !actual.OK()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001241
+    @verifies PPL-SPEC-001246 */
+bool
+large_diagonal_lcms_store_representable_congruence_quotients() {
+  const Variable A(0);
+  const mpz_class scale = large_conversion_scale();
+  const mpz_class divisor = 3*(scale/2);
+  for (Representation representation : {DENSE, SPARSE}) {
+    std::ostringstream record;
+    record << "topology NECESSARILY_CLOSED\n2 x 1 DENSE (not_sorted)\n"
+           << "index_first_pending 2\nsize 3 " << divisor
+           << " 0 0 P\nsize 3 0 " << scale << ' ' << divisor << " Q\n";
+    std::istringstream input(record.str());
+    Grid_Generator_System generators;
+    if (!generators.ascii_load(input)) {
+      return false;
+    }
+    generators.set_representation(representation);
+    std::ostringstream saved;
+    generators.ascii_dump(saved);
+    Grid actual(generators);
+    (void) actual.minimized_congruences();
+    // The stored parameter is scale/(3*scale/2)=2/3.
+    // Again the LCM is 3*scale, but only 3 and 2 are stored in the result.
+    Grid expected(1);
+    expected.add_congruence((3*A %= 0) / 2);
+    std::ostringstream after;
+    generators.ascii_dump(after);
+    if (actual != expected || after.str() != saved.str() || !actual.OK()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Both descriptions denote Z because gcd(a,b)=1. The oracle uses only
+// the primitive congruence A=0 mod 1, independently of row elimination.
+bool
+check_coprime_pivot_reduction(const mpz_class& a, const mpz_class& b) {
+  const Variable A(0);
+  Grid expected(1);
+  expected.add_congruence((A %= 0) / 1);
+  for (Representation representation : {DENSE, SPARSE}) {
+    for (bool reverse : {false, true}) {
+      const Coefficient first(reverse ? b : a), second(reverse ? a : b);
+      Congruence_System rows(representation);
+      rows.insert((first*A %= 0) / 1);
+      rows.insert((second*A %= 0) / 1);
+      Grid from_rows(rows);
+      (void) from_rows.minimized_congruences();
+      if (from_rows != expected || !from_rows.OK()) {
+        return false;
+      }
+      Grid_Generator_System generators;
+      generators.set_representation(representation);
+      generators.insert(grid_point());
+      generators.insert(parameter(first*A));
+      generators.insert(parameter(second*A));
+      Grid from_generators(generators);
+      (void) from_generators.minimized_grid_generators();
+      if (from_generators != expected || !from_generators.OK()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001241 */
+bool
+known_eliminated_columns_do_not_require_large_cancelling_products() {
+  const mpz_class scale = large_conversion_scale();
+  // Consecutive integers are coprime. Their product exceeds every bounded
+  // coefficient width exercised here, but no such product need be stored.
+  return check_coprime_pivot_reduction(scale, mpz_class(scale + 1));
+}
+
+/*! @verifies PPL-SPEC-001241 */
+bool
+bezout_assertions_admit_large_cancelling_products() {
+  mpz_class maximum;
+  if constexpr (std::numeric_limits<Coefficient>::is_bounded) {
+    assign_r(maximum, std::numeric_limits<Coefficient>::max(), ROUND_NOT_NEEDED);
+  }
+  else {
+    maximum = mpz_class("9223372036854775807");
+  }
+  // Consecutive Fibonacci numbers are coprime. The extended-GCD identity
+  // has large opposing products even though their sum is exactly one.
+  mpz_class a = 1, b = 1;
+  while (mpz_class(a + b) <= maximum) {
+    const mpz_class next = a + b;
+    a = b;
+    b = next;
+  }
+  return check_coprime_pivot_reduction(a, b);
+}
+
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(known_eliminated_columns_do_not_require_large_cancelling_products);
+  DO_TEST(bezout_assertions_admit_large_cancelling_products);
+  DO_TEST(common_congruence_factors_avoid_generator_scaling_overflow);
+  DO_TEST(large_diagonal_lcms_store_representable_generator_quotients);
+  DO_TEST(large_diagonal_lcms_store_representable_congruence_quotients);
   DO_TEST(proper_congruence_equality_reduction_uses_a_representable_residue);
   DO_TEST(equal_pivot_coefficients_reduce_wide_constant_differences);
   DO_TEST(proper_congruence_constant_products_can_exceed_the_coefficient_range);

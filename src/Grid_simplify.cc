@@ -83,6 +83,36 @@ subtract_product_modulo(Coefficient& result,
     assign_r(result, residue, ROUND_NOT_NEEDED);
   }
 }
+#ifndef NDEBUG
+// A Bezout identity can contain cancelling products outside Coefficient.
+// Check it without imposing a new coefficient-range precondition.
+bool
+bezout_identity(Coefficient_traits::const_reference gcd,
+                Coefficient_traits::const_reference s,
+                Coefficient_traits::const_reference a,
+                Coefficient_traits::const_reference t,
+                Coefficient_traits::const_reference b) {
+  int64_t left, right, sum;
+  if (!Checked::Integer_Overflow::mul(int64_t(s.raw_value()),
+                                       int64_t(a.raw_value()), left)
+      && !Checked::Integer_Overflow::mul(int64_t(t.raw_value()),
+                                           int64_t(b.raw_value()), right)
+      && !Checked::Integer_Overflow::add(left, right, sum)) {
+    return sum == int64_t(gcd.raw_value());
+  }
+  PPL_DIRTY_TEMP(mpz_class, exact);
+  PPL_DIRTY_TEMP(mpz_class, x);
+  PPL_DIRTY_TEMP(mpz_class, y);
+  assign_r(exact, s, ROUND_NOT_NEEDED);
+  assign_r(x, a, ROUND_NOT_NEEDED);
+  mpz_mul(exact.get_mpz_t(), exact.get_mpz_t(), x.get_mpz_t());
+  assign_r(x, t, ROUND_NOT_NEEDED);
+  assign_r(y, b, ROUND_NOT_NEEDED);
+  mpz_addmul(exact.get_mpz_t(), x.get_mpz_t(), y.get_mpz_t());
+  assign_r(x, gcd, ROUND_NOT_NEEDED);
+  return exact == x;
+}
+#endif
 } // namespace
 #endif
 
@@ -167,7 +197,11 @@ Grid::reduce_pc_with_pc(R& row, R& pivot,
   PPL_DIRTY_TEMP_COEFFICIENT(reduced_row_col);
   PPL_DIRTY_TEMP_COEFFICIENT(gcd);
   gcdext_assign(gcd, s, t, pivot_column, row_column);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  PPL_ASSERT(bezout_identity(gcd, s, pivot_column, t, row_column));
+#else
   PPL_ASSERT(pivot_e.get(column) * s + row_e.get(column) * t == gcd);
+#endif
 
   // Store the reduced ratio between pivot[column] and row[column].
   PPL_DIRTY_TEMP_COEFFICIENT(reduced_pivot_col);
@@ -180,9 +214,26 @@ Grid::reduce_pc_with_pc(R& row, R& pivot,
   // the result in pivot[column] is the smallest possible positive
   // integer.
   const Linear_Expression old_pivot_e = pivot_e;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  // The eliminated column is known exactly. Computing its cancelling
+  // products would impose an unnecessary intermediate range requirement.
+  if (start < column) {
+    pivot_e.linear_combine_lax(row_e, s, t, start, column);
+    row_e.linear_combine(old_pivot_e, reduced_pivot_col, -reduced_row_col,
+                         start, column);
+  }
+  if (column + 1 < end) {
+    pivot_e.linear_combine_lax(row_e, s, t, column + 1, end);
+    row_e.linear_combine(old_pivot_e, reduced_pivot_col, -reduced_row_col,
+                         column + 1, end);
+  }
+  pivot_e.set(column, gcd);
+  row_e.set(column, Coefficient_zero());
+#else
   pivot_e.linear_combine_lax(row_e, s, t, start, end);
-  PPL_ASSERT(pivot_e.get(column) == gcd);
   row_e.linear_combine(old_pivot_e, reduced_pivot_col, -reduced_row_col, start, end);
+#endif
+  PPL_ASSERT(pivot_e.get(column) == gcd);
   PPL_ASSERT(row_e.get(column) == 0);
 }
 
