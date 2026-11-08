@@ -11,6 +11,8 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
 
+# References contain an output digest or the explicit result "overflow".
+# Overflow requires exit 1 and the single checked-arithmetic diagnostic.
 set -eu
 LC_ALL=C
 export LC_ALL
@@ -57,6 +59,7 @@ if ! cmp "$workdir/reference names" "$workdir/selected names" \
   exit 1
 fi
 while IFS= read -r file; do
+  IFS= read -r reference <&3
   path="$examples/$file"
   case_dir="$workdir/case"
   mkdir "$case_dir"
@@ -68,6 +71,22 @@ while IFS= read -r file; do
     status=$?
   fi
   cat "$case_dir/stderr" >&2
+  if test "$reference" = "$file  overflow  -"; then
+    tr -d '\015' <"$case_dir/stderr" >"$case_dir/diagnostic"
+    if test "$status" -ne 1 \
+        || ! awk '
+          /^.+: arithmetic overflow \((Positive|Negative) overflow\.\)$/ {
+            valid = 1
+          }
+          END { exit !(NR == 1 && valid) }
+        ' "$case_dir/diagnostic"; then
+      echo "Expected checked-arithmetic overflow for $file (exit $status)." >&2
+      exit 1
+    fi
+    printf '%s  overflow  -\n' "$file" >>"$obtained"
+    rm -rf "$case_dir"
+    continue
+  fi
   if test "$status" -ne 0; then
     echo "ppl_lcdd failed for $file (exit $status)." >&2
     exit "$status"
@@ -91,5 +110,5 @@ while IFS= read -r file; do
   printf '%s  ' "$file" >>"$obtained"
   cat "$case_dir/digest" >>"$obtained"
   rm -rf "$case_dir"
-done <"$workdir/selected names"
+done <"$workdir/selected names" 3<"$expected"
 cmp "$obtained" "$expected"

@@ -11,6 +11,8 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
 
+# References contain an output digest or the explicit result "overflow".
+# Overflow requires exit 1 and the single checked-arithmetic diagnostic.
 set -eu
 LC_ALL=C
 export LC_ALL
@@ -62,6 +64,7 @@ run_producer () {
   "$@" "$producer" "$format" "$input"
 }
 while IFS= read -r file; do
+  IFS= read -r reference <&3
   case $file in *.dat) format=-p ;; *.pip) format=-P ;; esac
   echo "ppl_pips $format $examples/$file"
   if run_producer "$examples/$file" "$format" \
@@ -71,6 +74,21 @@ while IFS= read -r file; do
     status=$?
   fi
   cat "$workdir/stderr" >&2
+  if test "$reference" = "$file  overflow  -"; then
+    tr -d '\015' <"$workdir/stderr" >"$workdir/diagnostic"
+    if test "$status" -ne 1 \
+        || ! awk '
+          /^.+: arithmetic overflow \((Positive|Negative) overflow\.\)$/ {
+            valid = 1
+          }
+          END { exit !(NR == 1 && valid) }
+        ' "$workdir/diagnostic"; then
+      echo "Expected checked-arithmetic overflow for $file (exit $status)." >&2
+      exit 1
+    fi
+    printf '%s  overflow  -\n' "$file" >>"$obtained"
+    continue
+  fi
   if test "$status" -ne 0; then
     echo "ppl_pips failed for $file (exit $status)." >&2
     exit "$status"
@@ -84,5 +102,5 @@ while IFS= read -r file; do
   "$@" <"$workdir/normalized" >"$workdir/digest"
   printf '%s  ' "$file" >>"$obtained"
   cat "$workdir/digest" >>"$obtained"
-done <"$workdir/selected names"
+done <"$workdir/selected names" 3<"$expected"
 cmp "$obtained" "$expected"

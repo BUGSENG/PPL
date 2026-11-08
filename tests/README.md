@@ -78,6 +78,24 @@ The configured checker records the coefficient policy. Unchecked native
 profiles exercise representable values; deliberate coefficient range errors
 are tested only when the arithmetic policy checks them.
 
+## Demo example references
+
+The `ppl_pips` and `ppl_lcdd` example harnesses run every selected example.
+Their coefficient-specific reference tables contain either the digest of a
+successful, nonempty result or `overflow` in place of the digest. An explicit
+overflow reference requires exit status 1 and exactly the positive- or
+negative-overflow diagnostic from the demo's checked-arithmetic handler.
+Unexpected success, other errors, crash statuses and extra diagnostics fail.
+Normal references continue to require successful conversion and the matching
+output digest; an empty-output digest does not specify an expected failure.
+
+The checked-int8 tables preserve the original demo inputs, including those
+with coefficients outside the admitted range, as explicit overflow checks.
+Successful checked-int8 results use the GMP reference digests. Each assertion
+configuration retains its existing example selection. The harness tests
+exercise both result kinds and rejection paths, including both `ppl_lcdd`
+output modes and CRLF normalization.
+
 ## Adding tests for core coverage
 
 Use valid public operations and documented preconditions to reach an
