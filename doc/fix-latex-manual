@@ -31,6 +31,61 @@ sub visit {
 }
 visit("$root/refman.tex");
 
+# Ocamldoc uses verbatim index labels, which cannot wrap or be used as
+# arguments to the manual's index formatter. Preserve the sorting key and
+# printed identifier, expressing only the display in ordinary TeX instead.
+sub wrap_ocaml_code {
+    my ($code) = @_;
+    $code =~ s/_(?!\\allowbreak\{\})/_\\allowbreak{}/g;
+    $code =~ s/->(?!\\allowbreak\{\})/->\\allowbreak{}/g;
+    return $code;
+}
+if (exists $text{"$root/ocamldoc.tex"}) {
+    # Ocamldoc's code environment preserves spaces, so its prewrapped
+    # signatures can still exceed this manual's column width. Add invisible
+    # break opportunities without changing any identifier or type token.
+    $text{"$root/ocamldoc.tex"} =~ s{
+        (\\begin\{ocamldoccode\})(.*?)(\\end\{ocamldoccode\})
+    }{$1 . wrap_ocaml_code($2) . $3}gsex;
+    $text{"$root/ocamldoc.tex"} =~ s{
+        \\index\{([^{}\@\n]+)\@\\verb`([A-Za-z_0-9.']+)`\}
+    }{
+        my ($key, $name) = ($1, $2);
+        $name =~ s/_/\\_/g;
+        '\\index{' . $key . '@{\\texttt{' . $name . '}}}';
+    }gex;
+
+    # These two links refer to sections of this same interface guide.
+    # Retain the HTML URLs in the source, replacing only their generated
+    # LaTeX representation with internal links and the original prose.
+    for my $link (
+        ['OCaml_Interface_Overview', 'interface overview'],
+        ['OCaml_Domain_Contracts', 'domain operation contracts']) {
+        my ($id, $label) = @$link;
+        my $old = $label . '[\\url{../index.html#' . $id . '}]';
+        my $new = '\\hyperlink{index_' . $id . '}{' . $label . '}';
+        $text{"$root/ocamldoc.tex"} =~ s/\Q$old\E/$new/g;
+    }
+
+    # A destination before clearemptydoublepage can end up on the inserted
+    # blank page. Register the index after its own heading has opened the
+    # two-column page, keeping the hook local to this generated manual.
+    my $index = <<'TEX';
+% PPL OCaml index navigation
+  \clearemptydoublepage
+  \begingroup
+  \let\pploriginalindex\theindex
+  \renewcommand{\theindex}{\pploriginalindex\phantomsection
+    \addcontentsline{toc}{section}{\indexname}}
+  \printindex
+  \endgroup
+TEX
+    $text{"$root/refman.tex"} =~ s{
+        [ \t]*\\newpage\s*\\phantomsection\s*\\clearemptydoublepage\s*
+        \\addcontentsline\{toc\}\{section\}\{\\indexname\}\s*\\printindex\s*
+    }{$index}gx;
+}
+
 # A symbol can occur in a summary, a detailed description, an enclosing
 # namespace, and inline source excerpts. Keep its target at the detailed
 # entry in its own file; source-line targets belong in the full source file.

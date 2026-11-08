@@ -343,7 +343,7 @@ ppl.sty \
 ../interfaces/OCaml/ppl_ocaml_globals.mli
 
 DEVREF_OCAML_INTERFACE_STUFF = \
-../src/namespaces.hh \
+ocaml-interface-namespaces.dox \
 $(DOX_LICENSE_FILES) \
 devref-language-interface.tex \
 ppl.sty \
@@ -1266,7 +1266,14 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_PROLOG_INTERFACE_STUFF)) $(DEVREF_CO
 
 # OCaml Language Interface Targets
 
-SED_OCAML_OPTION = \
+SED_OCAML_NAMESPACE_OPTION = \
+  -e 's|doxygen-source/src/namespaces.hh|doxygen-source/doc/ocaml-interface-namespaces.dox|'
+
+SED_OCAML_PDF_HEADER_OPTION = \
+  -e 's|\\usepackage{ppl}|\\usepackage{ppl}\\usepackage{ppl-manual}|' \
+  -e 's|\\setcounter{tocdepth}{2}|\\setcounter{tocdepth}{3}|'
+
+SED_OCAML_OPTION = $(SED_OCAML_NAMESPACE_OPTION) \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>//' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/OCaml/' \
   -e 's/<PPL_SED_INTERFACE_NAME>/ocaml-interface/' \
@@ -1288,37 +1295,48 @@ OCAMLDOC_HTML_OPTIONS = \
 
 OCAMLDOC_LATEX_OPTIONS = \
 -I "@zarith_dir@" -I $(top_builddir)/interfaces/OCaml \
--latex -noheader -notrailer -notoc
+-latex -noheader -notrailer -notoc -latextitle 0,subsubsection
+
+user-ocaml-interface.latex-dir devref-ocaml-interface.latex-dir: \
+$(srcdir)/fix-latex-manual $(srcdir)/ppl-manual.sty
 
 user-ocaml-interface.latex-dir: \
 user-language-interface.doxyconf \
 $(USER_OCAML_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_OCAML_OPTION) \
+	$(AM_V_at)$(SED) $(SED_OCAML_OPTION) $(SED_OCAML_PDF_HEADER_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
 	    > user-ocaml-interface.tex
 	$(AM_V_at)$(SED) $(SED_OCAML_OPTION) $(SED_USER_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_OCAML_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf > \
 	    Doxyfile.user-ocaml-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' \
+	    >> Doxyfile.user-ocaml-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-ocaml-interface-latex || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(OCAMLDOC) $(OCAMLDOC_LATEX_OPTIONS) -o $@/ocamldoc.tex \
 		$(srcdir)/../interfaces/OCaml/ppl_ocaml_globals.mli || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 devref-ocaml-interface.latex-dir: \
 devref-language-interface.doxyconf \
 $(DEVREF_OCAML_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_OCAML_OPTION) \
+	$(AM_V_at)$(SED) $(SED_OCAML_OPTION) $(SED_OCAML_PDF_HEADER_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
 	    > devref-ocaml-interface.tex
 	$(AM_V_at)$(SED) $(SED_OCAML_OPTION) $(SED_DEVREF_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_OCAML_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-ocaml-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' \
+	    >> Doxyfile.devref-ocaml-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-ocaml-interface-latex || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(OCAMLDOC) $(OCAMLDOC_LATEX_OPTIONS) -o $@/ocamldoc.tex \
 		$(srcdir)/../interfaces/OCaml/ppl_ocaml_globals.mli || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-user-ocaml-interface-@VERSION@.pdf: user-ocaml-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-ocaml-interface.latex-dir refman.pdf \
@@ -1655,7 +1673,7 @@ endif BUILD_SOME_PROLOG_INTERFACES
 # Configuration-Dependent OCaml Language Interface Targets
 if BUILD_OCAML_INTERFACE
 
-SED_CONFIGURED_OCAML_OPTION = \
+SED_CONFIGURED_OCAML_OPTION = $(SED_OCAML_NAMESPACE_OPTION) \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>/PPL_DOXYGEN_CONFIGURED_MANUAL/' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/Configured OCaml/' \
   -e 's/<PPL_SED_INTERFACE_NAME>/configured-ocaml-interface/' \
@@ -1955,6 +1973,7 @@ interfaces-html.sed \
 interfaces-latex.sed \
 c-interface-namespaces.dox \
 java-interface-namespaces.dox \
+ocaml-interface-namespaces.dox \
 ppl.sty \
 ppl-manual.sty \
 ppl_logo.pdf \

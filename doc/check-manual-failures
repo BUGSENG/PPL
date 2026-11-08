@@ -20,7 +20,7 @@ if test "$1" = --version; then
 fi
 printf 'doxygen\n' >>"$PPL_DOC_TEST_CALLS"
 case "$1" in
-  Doxyfile.*-c-interface-latex|Doxyfile.*-java-interface-latex)
+  Doxyfile.*-c-interface-latex|Doxyfile.*-java-interface-latex|Doxyfile.*-ocaml-interface-latex)
     for setting in GENERATE_REQUIREMENTS ALWAYS_DETAILED_SEC MARKDOWN_SUPPORT; do
       awk -v setting="$setting" '$1 == setting { value = $3 } END { exit(value != "YES") }' "$1" || exit 1
     done
@@ -78,7 +78,7 @@ for family in user devref; do
         if test "$stage" = ocamldoc && test "$interface" != ocaml; then
           continue
         fi
-        if test "$stage" = latex && { test "$format" != latex || { test "$interface" != core && test "$interface" != c && test "$interface" != java; }; }; then
+        if test "$stage" = latex && { test "$format" != latex || { test "$interface" != core && test "$interface" != c && test "$interface" != java && test "$interface" != ocaml; }; }; then
           continue
         fi
         cases=`expr "$cases" + 1`
