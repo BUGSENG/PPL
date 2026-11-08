@@ -1,0 +1,58 @@
+%% Core PDF manual layout support for Doxygen-generated LaTeX.
+%% Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+%% This file is part of the Parma Polyhedra Library (PPL).
+%% Distributed under the GNU Affero General Public License, version 3 only.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ppl-manual}
+
+%% Doxygen's width-measuring box makes otherwise breakable links indivisible.
+%% Preserve the hyperlink and its contents, letting TeX use ordinary spaces
+%% and the identifier break points inserted by Doxygen and fix-latex-manual.
+\renewcommand{\doxymbox}[1]{#1}
+\hypersetup{breaklinks=true}
+\RequirePackage{xurl}
+
+%% A penalty break also works in typewriter identifiers, where TeX disables
+%% ordinary hyphenation. No visible character is inserted into a C++ name.
+\renewcommand{\+}{\allowbreak}
+
+%% Give paragraphs a modest stretch allowance before accepting an overfull
+%% line. This does not change the type size or hide overflow diagnostics.
+\setlength{\emergencystretch}{2em}
+
+%% Technical names often have few stretchable spaces. Permit a loose line
+%% instead of choosing an overfull one when a legal break is available.
+\tolerance=9999
+
+%% Keep an oversized unnumbered display within the current text column.
+%% Ordinary displays retain their original size; only wide ones are reduced.
+\newcommand{\ppldisplaymath}[1]{%
+  \[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]%
+}
+
+%% Format index labels when they are read, rather than adding commands to
+%% the .idx sorting/display data. Makeindex uses that data for grouping too.
+\RequirePackage{etoolbox}
+\ExplSyntaxOn
+\NewDocumentCommand \pplindexterm { m }
+  {
+    \group_begin:
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \regex_replace_all:nnN { \c{_} } { \c{_} \c{allowbreak} } \l_tmpa_tl
+    \regex_replace_all:nnN { :: } { :: \c{allowbreak} } \l_tmpa_tl
+    \tl_use:N \l_tmpa_tl
+    \group_end:
+  }
+\ExplSyntaxOff
+\newcommand{\pplsetupindex}{%
+  \let\pplindexitem\item
+  \let\pplindexsubitem\subitem
+  \let\pplindexsubsubitem\subsubitem
+  \renewcommand{\item}[1]{\pplindexitem{\pplindexterm{##1}}}%
+  \renewcommand{\subitem}[1]{\pplindexsubitem{\pplindexterm{##1}}}%
+  \renewcommand{\subsubitem}[1]{\pplindexsubsubitem{\pplindexterm{##1}}}%
+}
+\apptocmd{\theindex}{\pplsetupindex}{}{%
+  \PackageError{ppl-manual}{Cannot install index formatting}{Check the Doxygen index environment.}%
+}
