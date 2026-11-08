@@ -99,17 +99,27 @@ my $links = 0;
 sub links {
     my ($s) = @_;
     my ($out, $cursor) = ('', 0);
-    while ($s =~ /\\(?:hyperlink|doxylink|doxysectlink)\{/g) {
-        my ($start, $open) = ($-[0], $+[0] - 1);
+    while ($s =~ /\\(hyperlink|doxylink|doxysectlink|texorpdfstring)\{/g) {
+        my ($command, $start, $open) = ($1, $-[0], $+[0] - 1);
         next if $start < $cursor;
-        my (undef, $end) = argument($s, $open);
+        my ($first, $end) = argument($s, $open);
         substr($s, $end, 1) eq '{' or die "Missing TeX link label\n";
-        my ($label, $last) = argument($s, $end);
+        my ($second, $last) = argument($s, $end);
+        # texorpdfstring's first argument is the printed heading; its
+        # second is the PDF bookmark. Hyperlinks use the opposite order:
+        # destination first, printed label second. Format only visible text.
+        my $label = $command eq 'texorpdfstring' ? $first : $second;
         my $rewritten = links($label);
         $rewritten =~ s/\\_(?!\\allowbreak\{\})/\\_\\allowbreak{}/g;
         $rewritten =~ s/::(?!\\allowbreak\{\})/::\\allowbreak{}/g;
         ++$links if $rewritten ne $label;
-        $out .= substr($s, $cursor, $end + 1 - $cursor) . $rewritten . '}';
+        if ($command eq 'texorpdfstring') {
+            $out .= substr($s, $cursor, $open + 1 - $cursor)
+                . $rewritten . '}' . substr($s, $end, $last - $end);
+        }
+        else {
+            $out .= substr($s, $cursor, $end + 1 - $cursor) . $rewritten . '}';
+        }
         $cursor = $last;
         pos($s) = $last;
     }
@@ -122,17 +132,65 @@ sub wrap_latex_line {
     return $line;
 }
 
+# A long list of satisfying symbols can make a single table row taller
+# than a page. Split only at top-level commas, preserving the complete
+# relation text and link arguments. Continuations repeat the plain ID,
+# never its label or destination.
+sub split_requirement_row {
+    my ($row) = @_;
+    my ($id) = $row =~ /\\label\{requirements_([^{}]+)\}/;
+    return ($row) unless defined $id;
+    my ($prefix, $list, $suffix) = $row =~
+        /\A(.*?~\\newline\s*~\\newline\s*Satisfied by )(.*)(~\\newline\s*\\\\\s*)\z/s;
+    return ($row) unless defined $list;
+    my @terms;
+    my ($depth, $from) = (0, 0);
+    for (my $i = 0; $i < length($list); ++$i) {
+        my $c = substr($list, $i, 1);
+        if ($c eq '\\') { ++$i; next; }
+        ++$depth if $c eq '{';
+        --$depth if $c eq '}';
+        if ($c eq ',' && $depth == 0) {
+            my $last = $i + 1;
+            ++$last while $last < length($list)
+                && substr($list, $last, 1) =~ /\s/;
+            push @terms, substr($list, $from, $last - $from);
+            $from = $last;
+        }
+    }
+    my $tail = substr($list, $from);
+    push @terms, $tail if $tail =~ /\S/;
+    my @chunks;
+    while (@terms) {
+        my $chunk = shift @terms;
+        my $count = 1;
+        while (@terms && $count < 6 && length($chunk) + length($terms[0]) <= 4096) {
+            $chunk .= shift @terms;
+            ++$count;
+        }
+        push @chunks, $chunk;
+    }
+    return ($row) if @chunks <= 1;
+    my @rows = ($prefix . shift(@chunks) . $suffix);
+    my $continued = '\SetCell{h}% PPL requirement relation continuation' . "\n"
+        . $id . '~\\newline\textit{(continued)} &'
+        . '\textit{Satisfied by (continued)}~\\newline' . "\n";
+    push @rows, $continued . $_ . $suffix for @chunks;
+    return @rows;
+}
+
 sub split_requirement_table {
     my ($begin, $body, $end) = @_;
-    my @parts = split /(?=\\SetCell\{h\}\\label\{requirements_)/, $body;
+    my @parts = split /(?=\\SetCell\{h\}(?:\\label\{requirements_|% PPL requirement relation continuation))/, $body;
     my $header = shift @parts;
     my $empty_heading = '\SetCell{bg=\tableheadbgcolor,font=\bfseries}';
     $header =~ s/\Q$empty_heading\E(?=\\\\)/${empty_heading}Title/;
     @parts or die "Unrecognized requirement table\n";
+    my @rows = map { split_requirement_row($_) } @parts;
     my @tables;
-    while (@parts) {
-        my @rows = splice @parts, 0, 64;
-        push @tables, $begin . $header . join('', @rows) . $end;
+    while (@rows) {
+        my @chunk = splice @rows, 0, 64;
+        push @tables, $begin . $header . join('', @chunk) . $end;
     }
     return join("\n\n", @tables);
 }
@@ -228,5 +286,5 @@ for my $file (@files) {
     close $out or die "$tmp: $!\n";
     rename $tmp, $file or die "$file: $!\n";
 }
-printf "Prepared %d LaTeX files; removed %d duplicate targets and %d duplicate labels; added breaks in %d links; repaired %d definition links.\n",
+printf "Prepared %d LaTeX files; removed %d duplicate targets and %d duplicate labels; added breaks in %d visible labels; repaired %d definition links.\n",
     scalar(@files), $target_count, $label_count, $links, $definition_count;
