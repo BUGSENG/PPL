@@ -1046,6 +1046,20 @@ private:
 
     \param exiting_base_index
     The index of the row exiting the base.
+
+    \param magnitudes
+    Optional cache of conservative coefficient-magnitude bounds for bounded
+    coefficient profiles. A null pointer disables cache reuse. An empty
+    vector is initialized with <CODE>tableau.num_rows() + 1</CODE> zero
+    entries; a nonempty vector must already have that size. Entry i bounds
+    the magnitudes of all coefficients in tableau row i, and the last entry
+    bounds the working cost row. Zero denotes an unknown bound.
+
+    Successful pivots update the bounds of modified rows. Reuse the cache
+    only while its bounds remain valid for the current tableau and working
+    cost row; clear it after other row changes. A failed pivot does not
+    guarantee an unchanged cache. The GMP coefficient profile ignores this
+    parameter.
   */
   void pivot(dimension_type entering_var_index,
              dimension_type exiting_base_index,
