@@ -270,8 +270,6 @@ discard_occurrences(std::map<dimension_type,
   Self-join preserves every binding. Equality ignores trailing zero
   coefficients according to Linear_Form's contract. Comparisons can throw
   after earlier erasures; no whole-store rollback is promised.
-
-  @satisfies PPL-SPEC-000990
 */
 template <typename FP_Interval_Type>
 void upper_bound_assign(std::map<dimension_type,

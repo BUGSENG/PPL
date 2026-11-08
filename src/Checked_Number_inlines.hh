@@ -448,9 +448,7 @@ Checked_Number<T, Policy>::classify(bool nan, bool inf, bool sign) const {
 }
 
 /*! @satisfies PPL-SPEC-000846 Queries the checked native integer source policy.
-    @satisfies PPL-SPEC-000847 Queries the checked GMP source policy. */
-/*! @satisfies PPL-SPEC-000846
-    @satisfies PPL-SPEC-000847
+    @satisfies PPL-SPEC-000847 Queries the checked GMP source policy.
     @satisfies PPL-SPEC-000321 */
 template <typename T, typename Policy>
 inline bool
@@ -459,9 +457,7 @@ is_not_a_number(const Checked_Number<T, Policy>& x) {
 }
 
 /*! @satisfies PPL-SPEC-000846 Queries the checked native integer source policy.
-    @satisfies PPL-SPEC-000847 Queries the checked GMP source policy. */
-/*! @satisfies PPL-SPEC-000846
-    @satisfies PPL-SPEC-000847
+    @satisfies PPL-SPEC-000847 Queries the checked GMP source policy.
     @satisfies PPL-SPEC-000321 */
 template <typename T, typename Policy>
 inline bool
@@ -470,9 +466,7 @@ is_minus_infinity(const Checked_Number<T, Policy>& x) {
 }
 
 /*! @satisfies PPL-SPEC-000846 Queries the checked native integer source policy.
-    @satisfies PPL-SPEC-000847 Queries the checked GMP source policy. */
-/*! @satisfies PPL-SPEC-000846
-    @satisfies PPL-SPEC-000847
+    @satisfies PPL-SPEC-000847 Queries the checked GMP source policy.
     @satisfies PPL-SPEC-000321 */
 template <typename T, typename Policy>
 inline bool
