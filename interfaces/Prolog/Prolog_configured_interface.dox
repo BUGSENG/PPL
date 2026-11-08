@@ -35,7 +35,7 @@ extent this is possible, provides a uniform view of the library from
 each such system.
 
 The structure of the Prolog interface manual is as follows:
-- System-Independent Features
+- \ref PI_SI_Features "System-Independent Features"
     - \ref prolog_interface_overview "Overview"
     - \ref predicate_specifications "Predicate Specifications"
     - \ref di_predicates "Domain Independent Predicates"

@@ -67,11 +67,14 @@ if (exists $text{"$root/ocamldoc.tex"}) {
         $text{"$root/ocamldoc.tex"} =~ s/\Q$old\E/$new/g;
     }
 
+}
+
+{
     # A destination before clearemptydoublepage can end up on the inserted
     # blank page. Register the index after its own heading has opened the
     # two-column page, keeping the hook local to this generated manual.
     my $index = <<'TEX';
-% PPL OCaml index navigation
+% PPL index navigation
   \clearemptydoublepage
   \begingroup
   \let\pploriginalindex\theindex
