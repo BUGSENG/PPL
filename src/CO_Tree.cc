@@ -354,9 +354,9 @@ PPL::CO_Tree::bisect_near(dimension_type hint, const dimension_type key) const {
           // The searched element is now in (hint,new_hint).
           break;
         }
-      else {
-        // The key is below indexes[new_hint]; continue extending the search to the left.
-      }
+        else {
+          // The key is below indexes[new_hint]; continue extending the search to the left.
+        }
 
       hint = new_hint;
       offset *= 2;

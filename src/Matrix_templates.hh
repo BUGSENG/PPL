@@ -67,9 +67,9 @@ Matrix<Row>::resize(dimension_type num_rows, dimension_type num_columns) {
         rows[i].resize(num_columns);
       }
     }
-  else {
-    // The column count is unchanged, and rows.resize already set the requested row count.
-  }
+    else {
+      // The column count is unchanged, and rows.resize already set the requested row count.
+    }
   PPL_ASSERT(OK());
 }
 

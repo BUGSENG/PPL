@@ -500,7 +500,7 @@ struct Constant_<
     (prefer_signed ||
      !Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value))>>
   : public Constant_<typename C_Integer<T>::smaller_signed_type, v,
-                     prefer_signed> {};
+                      prefer_signed> {};
 
 template <typename T, long long v, bool prefer_signed>
 struct Constant_<
@@ -510,7 +510,7 @@ struct Constant_<
     (!prefer_signed ||
      !Fit<typename C_Integer<T>::smaller_signed_type, v>::value))>>
   : public Constant_<typename C_Integer<T>::smaller_unsigned_type, v,
-                     prefer_signed> {};
+                      prefer_signed> {};
 
 //! \endcond
 

@@ -3964,9 +3964,9 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
           if (product > 0) {
             return Poly_Gen_Relation::nothing();
           }
-        else {
-          // This generator satisfies the bound; continue checking the remaining constraints.
-        }
+          else {
+            // This generator satisfies the bound; continue checking the remaining constraints.
+          }
       }
       if (!is_plus_infinity(m_ii_i)) {
         // The constraint has form ax <= b.
@@ -9759,9 +9759,9 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
           }
         }
       }
-    else {
-      // The sole unbounded contribution is the target variable, so no binary bound is obtained.
-    }
+      else {
+        // The sole unbounded contribution is the target variable, so no binary bound is obtained.
+      }
   }
 
   PPL_ASSERT(OK());

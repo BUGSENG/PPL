@@ -441,9 +441,9 @@ PPL::Generator_System::relation_with(const Constraint& c) const {
               if (sp_sign != first_point_or_nonsaturating_ray_sign) {
                 return Poly_Con_Relation::strictly_intersects();
               }
-            else {
-              // This ray has the same scalar-product sign as the earlier point or ray.
-            }
+              else {
+                // This ray has the same scalar-product sign as the earlier point or ray.
+              }
             break;
 
           case Generator::POINT:
@@ -461,9 +461,9 @@ PPL::Generator_System::relation_with(const Constraint& c) const {
               if (sp_sign != first_point_or_nonsaturating_ray_sign) {
                 return Poly_Con_Relation::strictly_intersects();
               }
-            else {
-              // This point has the same scalar-product sign as the earlier point or ray.
-            }
+              else {
+                // This point has the same scalar-product sign as the earlier point or ray.
+              }
             break;
           }
         }
@@ -750,9 +750,9 @@ PPL::Generator_System::satisfied_by_all_generators(const Constraint& c) const {
         if (sp_sign < 0) {
           return false;
         }
-      else {
-        // This non-line generator satisfies the inequality; continue with the next generator.
-      }
+        else {
+          // This non-line generator satisfies the inequality; continue with the next generator.
+        }
     }
     break;
   case Constraint::STRICT_INEQUALITY:
