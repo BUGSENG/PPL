@@ -208,7 +208,7 @@ public class PIP_Problem extends PPL_Object {
 
     /*! \brief
       Returns true if the pip problem is well formed, i.e., if it
-      satisfies all its implementation invariants; returns 0 and perhaps
+      satisfies all its implementation invariants; returns false and perhaps
       makes some noise if broken.  Useful for debugging purposes.
     */
     public native boolean OK();
