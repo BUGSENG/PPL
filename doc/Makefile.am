@@ -160,7 +160,7 @@ $(COMMON_C_INTERFACE_STUFF) \
 user-language-interface.tex
 
 DEVREF_C_INTERFACE_STUFF = \
-../src/namespaces.hh \
+c-interface-namespaces.dox \
 $(COMMON_C_INTERFACE_STUFF) \
 devref-language-interface.tex \
 ../interfaces/C/ppl_c_implementation_common_defs.hh \
@@ -201,6 +201,7 @@ $(addprefix $(top_builddir)/interfaces/C/, \
 
 DEVREF_CONFIGURED_C_INTERFACE_STUFF = \
 $(COMMON_C_INTERFACE_STUFF) \
+c-interface-namespaces.dox \
 $(top_builddir)/interfaces/C/ppl_c.h \
 ../interfaces/C/ppl_c_implementation_common_defs.hh \
 ../interfaces/C/ppl_c_implementation_common_inlines.hh \
@@ -1053,11 +1054,23 @@ $(DEVREF_CONFIGURED_C_INTERFACE_HTML_DIR): C_interface.dox.h
 endif BUILD_C_INTERFACE
 
 
-SED_C_OPTION = \
+SED_C_NAMESPACE_OPTION = \
+  -e 's|doxygen-source/src/namespaces.hh|doxygen-source/doc/c-interface-namespaces.dox|'
+
+# C PDF headers load the shared layout support used by the core manuals.
+# Complete brief-member detail and Markdown parsing retain requirement
+# associations in brief-only entries and expanded macro comments.
+SED_C_PDF_HEADER_OPTION = \
+  -e 's|\\usepackage{ppl}|\\usepackage{ppl}\\usepackage{ppl-manual}|'
+
+SED_C_OPTION = $(SED_C_NAMESPACE_OPTION) \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>//' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/C/' \
   -e 's/<PPL_SED_INTERFACE_NAME>/c-interface/' \
   -e 's/<PPL_SED_USEPACKAGE_OCAMLDOC>//'
+
+user-c-interface.latex-dir devref-c-interface.latex-dir: \
+$(srcdir)/fix-latex-manual $(srcdir)/ppl-manual.sty
 
 SED_C_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
@@ -1078,27 +1091,35 @@ user-c-interface.latex-dir: \
 user-language-interface.doxyconf \
 $(USER_C_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_C_OPTION) \
+	$(AM_V_at)$(SED) $(SED_C_OPTION) $(SED_C_PDF_HEADER_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
 	    > user-c-interface.tex
 	$(AM_V_at)$(SED) $(SED_C_OPTION) $(SED_USER_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_C_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-c-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' \
+	    >> Doxyfile.user-c-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-c-interface-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 devref-c-interface.latex-dir: \
 devref-language-interface.doxyconf \
 $(DEVREF_C_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_C_OPTION) \
+	$(AM_V_at)$(SED) $(SED_C_OPTION) $(SED_C_PDF_HEADER_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
 	    > devref-c-interface.tex
 	$(AM_V_at)$(SED) $(SED_C_OPTION) $(SED_DEVREF_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_C_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-c-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' \
+	    >> Doxyfile.devref-c-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-c-interface-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-user-c-interface-@VERSION@.pdf: user-c-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-c-interface.latex-dir refman.pdf \
@@ -1414,7 +1435,7 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_JAVA_INTERFACE_STUFF)) $(DEVREF_CORE
 # Configuration-Dependent C Language Interface Targets
 if BUILD_C_INTERFACE
 
-SED_CONFIGURED_C_OPTION = \
+SED_CONFIGURED_C_OPTION = $(SED_C_NAMESPACE_OPTION) \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>/PPL_DOXYGEN_CONFIGURED_MANUAL/' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/Configured C/' \
   -e 's/^EXTRACT_ALL[[:space:]]*=.*/EXTRACT_ALL = YES/' \
@@ -1896,6 +1917,7 @@ agpl.tex \
 gpl.tex \
 interfaces-html.sed \
 interfaces-latex.sed \
+c-interface-namespaces.dox \
 ppl.sty \
 ppl-manual.sty \
 ppl_logo.pdf \
