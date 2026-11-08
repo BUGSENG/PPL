@@ -40,7 +40,8 @@ visit_coefficient_products(const Left_Row& left, const Right_Row& right,
                            Accumulate&& accumulate) {
   // A dense row supports direct indexing. Mixed representations traverse
   // only the sparse side; two sparse rows merge their ordered coordinates.
-  // A range beginning at zero starts at begin(), without a tree search.
+  // Full-range endpoints use begin()/end(), without tree searches.
+  if (start == end) return true;
   if constexpr (std::is_same_v<Left_Row, Dense_Row>
                 && std::is_same_v<Right_Row, Dense_Row>) {
     for (dimension_type k = start; k < end; ++k) {
@@ -50,7 +51,7 @@ visit_coefficient_products(const Left_Row& left, const Right_Row& right,
     }
   }
   else if constexpr (std::is_same_v<Left_Row, Dense_Row>) {
-    const auto last = right.lower_bound(end);
+    const auto last = end == right.size() ? right.end() : right.lower_bound(end);
     for (auto j = (start == 0 ? right.begin() : right.lower_bound(start)); j != last; ++j) {
       if (!accumulate(left[j.index()], *j)) {
         return false;
@@ -58,7 +59,7 @@ visit_coefficient_products(const Left_Row& left, const Right_Row& right,
     }
   }
   else if constexpr (std::is_same_v<Right_Row, Dense_Row>) {
-    const auto last = left.lower_bound(end);
+    const auto last = end == left.size() ? left.end() : left.lower_bound(end);
     for (auto i = (start == 0 ? left.begin() : left.lower_bound(start)); i != last; ++i) {
       if (!accumulate(*i, right[i.index()])) {
         return false;
@@ -68,8 +69,8 @@ visit_coefficient_products(const Left_Row& left, const Right_Row& right,
   else {
     auto i = (start == 0 ? left.begin() : left.lower_bound(start));
     auto j = (start == 0 ? right.begin() : right.lower_bound(start));
-    const auto i_end = left.lower_bound(end);
-    const auto j_end = right.lower_bound(end);
+    const auto i_end = end == left.size() ? left.end() : left.lower_bound(end);
+    const auto j_end = end == right.size() ? right.end() : right.lower_bound(end);
     while (i != i_end && j != j_end) {
       if (i.index() == j.index()) {
         if (!accumulate(*i, *j)) {

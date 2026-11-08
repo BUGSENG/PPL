@@ -2215,9 +2215,11 @@ PPL::MIP_Problem::linear_combine(Row& x, const Row& y,
   x.linear_combine(y, normalized_y_k, normalized_x_k);
   x.normalize();
 #endif
-  PPL_ASSERT(x.get(k) == 0);
 #if PPL_USE_SPARSE_MATRIX
+  // Physical absence also proves the eliminated coefficient is zero.
   PPL_ASSERT(x.find(k) == x.end());
+#else
+  PPL_ASSERT(x.get(k) == 0);
 #endif
 
   WEIGHT_ADD_MUL(31, x_size);
@@ -2270,12 +2272,22 @@ PPL::MIP_Problem::pivot(const dimension_type entering_var_index,
   // cost row, then replace the exiting basis entry with that variable.
   const Row& tableau_out = tableau[exiting_base_index];
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
-  const uint64_t donor_bound = row_magnitude_bound(tableau_out);
+  uint64_t donor_bound = 0;
   if (magnitudes != nullptr) {
     if (magnitudes->empty()) magnitudes->resize(tableau.num_rows() + 1, 0);
     PPL_ASSERT(magnitudes->size() == tableau.num_rows() + 1);
-    (*magnitudes)[exiting_base_index] = donor_bound;
+#if PPL_COEFFICIENT_BITS >= 32
+    // A row's conservative bound survives its selection as the donor.
+    // Refresh wide estimates before using them for many target rows.
+    constexpr uint64_t refresh_limit
+      = uint64_t(1) << ((PPL_COEFFICIENT_BITS - 2) / 2);
+    donor_bound = (*magnitudes)[exiting_base_index];
+    if (donor_bound > refresh_limit) donor_bound = 0;
+#endif
   }
+  if (donor_bound == 0) donor_bound = row_magnitude_bound(tableau_out);
+  if (magnitudes != nullptr)
+    (*magnitudes)[exiting_base_index] = donor_bound;
 #else
   const uint64_t donor_bound = 0;
   (void) magnitudes;
