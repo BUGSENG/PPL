@@ -61,7 +61,10 @@ int
 Prolog_put_Coefficient(Prolog_term_ref& t, const Coefficient& n) {
   long l = 0;
   Result r = assign_r(l, n, ROUND_IGNORE);
-  if (result_overflow(r))
+  // XSB can exclude a value that still fits long (notably LONG_MIN in
+  // builds with a symmetric integer range). Report every range rejection
+  // through the coefficient conversion exception protocol.
+  if (result_overflow(r) || l < XSB_min_integer || l > XSB_max_integer)
     throw PPL_integer_out_of_range(n);
   return Prolog_put_long(t, l);
 }
