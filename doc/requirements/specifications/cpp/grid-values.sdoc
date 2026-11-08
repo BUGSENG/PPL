@@ -795,6 +795,17 @@ shall remove each row's redundant sign, constant-residue and common-factor
 scaling. A tautological constant row shall retain a nonzero integrality
 representative. Alignment shall preserve the same rational satisfying set.
 
+For a bounded discrete generator system, elimination may temporarily cancel
+the common positive factor of every coupled point/parameter coordinate and
+divisor, restoring that physical scale after reduction. The resulting strong
+form shall retain its previous storage scale. Lines shall not be rescaled by
+this operation, and integer-parameter periods shall not change. Centered
+coordinate reduction shall also accept a positive pivot at the profile's
+largest admissible coefficient without overflowing the half-pivot calculation.
+For a least signed pivot input, Bezout computation shall own its working
+magnitudes and admit only the completed positive gcd and signed coefficients;
+an unrepresentable input magnitude alone shall not cause arithmetic failure.
+
 During triangular conversion, the selected coordinate's scaling and exact
 division shall be fused; an unrepresentable product immediately cancelled by
 that division shall not be stored. Other coupled point/parameter or proper-
@@ -841,7 +852,8 @@ BagnaraDHMZ07 | Section 3, Definitions 2–3, Propositions 1–3 and Double Desc
 <<<
 SOURCE: >>>
 ``src/Grid_public.cc``; ``src/Grid_conversion.cc``;
-``src/Grid_simplify.cc``; ``tests/Grid/gridboundedconversion1.cc``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
+``src/Grid_simplify.cc``; ``tests/Grid/gridboundedconversion1.cc``;
+``tests/exactboundedworking1.cc``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

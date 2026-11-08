@@ -395,7 +395,7 @@ contracts_boundedbhrz03extrapolation1_bounded_dyadic_growth_obeys_independent_st
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8A(bounded_bhrz_loop_preserves_relational_invariant);
+  DO_TEST(bounded_bhrz_loop_preserves_relational_invariant);
   DO_TEST(bounded_bhrz_interval_growth_keeps_lower_bound);
   DO_TEST(contracts_boundedbhrz03extrapolation1_empty_limits_use_the_literal_interval_widening_and_token_history);
   DO_TEST(contracts_boundedbhrz03extrapolation1_topology_and_strict_limit_contracts_preserve_rejected_inputs);

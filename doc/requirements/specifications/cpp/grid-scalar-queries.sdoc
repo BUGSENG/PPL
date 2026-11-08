@@ -428,6 +428,13 @@ period shall mean the objective is constant. The objective's constant term
 shall translate the coset without changing its period. Zero-dimensional
 universe shall report zero frequency and the constant expression value.
 
+For a bounded coefficient profile, generator scalar products, translated
+point values, parameter gcds and closest-residue selection shall use exact
+working integers until both output fractions are reduced. Only the final
+reduced numerators and denominators shall require coefficient admission.
+A machine-carrier overflow shall promote the working arithmetic without
+truncation. Stored grid descriptions remain subject to their profile limits.
+
 An expression with declared ambient dimension greater than the grid shall
 throw ``std::invalid_argument`` before output replacement, including empty,
 zero-dimensional and syntactically constant cases. The source grid's set and
@@ -460,7 +467,8 @@ BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid and generator definitions (PDF page indices 6–8, zero-based).
 <<<
 SOURCE: >>>
-``src/Grid_inlines.hh``; ``src/Grid_public.cc``; ``src/Grid_nonpublic.cc``; ``tests/gridscalarqueryspec1.cc``; ``tests/gridscalarquerypublic1.cc``; ``tests/gridscalarqueryfailure1.cc``; ``tests/Grid/bounds1.cc``; ``tests/Grid/maxmin1.cc``; ``tests/Grid/frequency1.cc``.
+``src/Grid_inlines.hh``; ``src/Grid_public.cc``; ``src/Grid_nonpublic.cc``; ``tests/gridscalarqueryspec1.cc``; ``tests/gridscalarquerypublic1.cc``; ``tests/gridscalarqueryfailure1.cc``; ``tests/Grid/bounds1.cc``; ``tests/Grid/maxmin1.cc``; ``tests/Grid/frequency1.cc``; ``tests/exactboundedworking1.cc``;
+``src/Linear_Expression.cc``; ``src/Linear_Expression_defs.hh``.
 <<<
 RELATIONS:
 - TYPE: Parent

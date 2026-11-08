@@ -69,11 +69,11 @@ self_referential_bounded_preimage_matches_projection() {
 
   C_Polyhedron ph(2);
   ph.add_constraint(A >= 0);
-  ph.add_constraint(A <= 4);
+  ph.add_constraint(A <= 3);
   ph.add_constraint(B >= 0);
-  ph.add_constraint(B <= 4);
-  ph.add_constraint(A - B <= 2);
-  ph.add_constraint(A - B >= -2);
+  ph.add_constraint(B <= 3);
+  ph.add_constraint(A - B <= 1);
+  ph.add_constraint(A - B >= -1);
 
   print_constraints(ph, "*** ph ***");
 
@@ -369,7 +369,7 @@ bounded_preimage_handles_impossible_and_constant_update_intervals() {
 
 BEGIN_MAIN
   DO_TEST(bounded_preimage_matches_explicit_existential_projection);
-  DO_TEST_F8(self_referential_bounded_preimage_matches_projection);
+  DO_TEST(self_referential_bounded_preimage_matches_projection);
   DO_TEST(reversed_preimage_interval_is_empty);
   DO_TEST(rational_preimage_bounds_preserve_exact_strip);
   DO_TEST(independent_preimage_bounds_free_or_empty_overwritten_coordinate);

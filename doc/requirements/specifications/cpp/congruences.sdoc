@@ -57,7 +57,8 @@ Evaluate exact rational affine results and test equality or integral quotient in
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -115,7 +116,8 @@ Check zero expression/modulus, requested storage, shared classifications and dim
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -180,7 +182,8 @@ Compare all create/operator forms with independent rational operand differences,
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -240,7 +243,8 @@ Convert equalities in both representations, compare rational truth, resize durin
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -311,7 +315,8 @@ Check owned copies, return identity, self/rvalue assignment, destruction indepen
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -385,7 +390,8 @@ Transform independent coefficient vectors and compare rational divisibility, inc
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -444,7 +450,8 @@ Check every exposed term, first/later rejected coordinates including dimension z
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -504,7 +511,8 @@ Check zero/positive modulus replacement, positive/negative/zero factors, chained
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -558,7 +566,8 @@ Compare all coefficient and modulus products independently for zero, one and lar
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -621,7 +630,8 @@ Check first-nonzero signs, constant-only inputs, negative constants, zero modulu
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -677,7 +687,8 @@ Check positive/common and negative expression scales, added modulus multiples in
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -713,7 +724,11 @@ condition obtained by substituting :math:`x_v=e(x)/q` into its entry relation.
 The result shall retain the original public dimension and representation.
 If the entry coefficient of ``v`` is zero the congruence shall be unchanged.
 Otherwise its new modulus shall be :math:`qm`; the new affine expression shall
-be :math:`q(E(x)-a_vx_v)+a_ve(x)`. The source expression shall be preserved.
+be :math:`q(E(x)-a_vx_v)+a_ve(x)`. A bounded profile shall retain this
+storage formula whenever its completed values fit. If they do not fit, it
+may store an equivalent primitive row using a proper constant residue and
+positive common-factor cancellation, admitting only completed reduced values.
+The source expression shall be preserved.
 The denominator shall not borrow from the target's affine expression; borrowing
 its modulus shall be admitted using entry values. Arithmetic prerequisites in
 [LINK: PPL-SPEC-000141] shall apply.
@@ -729,11 +744,15 @@ Multiplying both substituted expression and modulus by the positive denominator 
 <<<
 VERIFICATION_CRITERIA: >>>
 Evaluate the original congruence at independently substituted rational points and compare the result. Include zero/nonzero selected coefficients, source dimensions below/equal to target, constant/noninvertible substitutions, negative coefficients, equality/proper moduli and borrowed modulus denominator.
+Check the literal stored scale and signed constant for an admitted result
+with a nontrivial common factor, in both representations.
+
 <<<
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -797,7 +816,8 @@ retaining modulus-zero equality and trailing input.
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -865,7 +885,8 @@ Check literal equality/proper displays, unit/nonunit signs, constants, custom va
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -915,7 +936,8 @@ Check valid constants, all modulus forms, copies/conversions and empty/mixed sys
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -975,7 +997,8 @@ Check empty/singleton/shared inconsistent systems, positive-dimensional empty co
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1054,7 +1077,8 @@ Check copy/self/rvalue operations, swaps, storage conversion and independence. C
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1136,7 +1160,8 @@ Check mixed dimensions, duplicates, borrowed-row and self-system ordinary insert
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1217,7 +1242,8 @@ Check empty, tautology-only, mixed and inconsistent systems; verify retained cou
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -1280,7 +1306,8 @@ after rejection.
 SOURCE: >>>
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
-``src/Congruence_System.cc``; ``tests/congruencespec1.cc``.
+``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;
+``tests/exactboundedworking1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

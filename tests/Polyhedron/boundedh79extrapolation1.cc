@@ -315,13 +315,7 @@ contracts_boundedh79extrapolation1_bounded_dyadic_growth_obeys_independent_stop_
 } // namespace
 
 BEGIN_MAIN
-// Note: bounded_h79_extrapolation_retains_selected_bounds() only overflows on NNC polyhedra
-// (with 8-bit coefficients and assertions turned on).
-#ifdef DERIVED_TEST
-  DO_TEST_F8A(bounded_h79_extrapolation_retains_selected_bounds);
-#else
   DO_TEST(bounded_h79_extrapolation_retains_selected_bounds);
-#endif
   DO_TEST(contracts_boundedh79extrapolation1_empty_limits_use_the_literal_interval_widening_and_token_history);
   DO_TEST(contracts_boundedh79extrapolation1_topology_and_strict_limit_contracts_preserve_rejected_inputs);
   DO_TEST(contracts_boundedh79extrapolation1_dimension_contracts_precede_empty_shortcuts_and_allow_recovery);

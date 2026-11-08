@@ -323,6 +323,9 @@ public:
     \f$a_v\f$ of \p v, the result has affine expression
     \f$q(E(x)-a_v x_v)+a_v\,\mathrm{replacement\_expr}(x)\f$ and modulus \f$q m\f$,
     where \f$q=\mathrm{denominator}>0\f$. If \f$a_v=0\f$, it is unchanged.
+    A bounded profile retains this storage formula when its completed values
+    fit. Otherwise it may admit an equivalent primitive row, reducing a
+    proper constant modulo its modulus, if the reduced values fit.
     The public dimension and representation are preserved.
 
     The variable shall be in dimension and the independent source expression

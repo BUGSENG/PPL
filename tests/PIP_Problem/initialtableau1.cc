@@ -252,7 +252,7 @@ empty_and_constant_histories_remain_reoptimizable() {
 } // namespace
 
 BEGIN_MAIN
-DO_TEST_F8(initial_sparse_gaps_match_bounded_integer_oracle);
+DO_TEST(initial_sparse_gaps_match_bounded_integer_oracle);
 DO_TEST(initial_multilimb_equality_has_literal_optimum);
 DO_TEST(post_pivot_rows_and_new_dimensions_keep_literal_optima);
 DO_TEST(empty_and_constant_histories_remain_reoptimizable);

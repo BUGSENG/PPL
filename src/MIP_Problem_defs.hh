@@ -33,6 +33,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Dense_Row_defs.hh"
 #include "Sparse_Row_defs.hh"
 #include <vector>
+#include <cstdint>
 #include <deque>
 #include <iterator>
 #include <iosfwd>
@@ -1009,10 +1010,18 @@ private:
     Require equal row sizes, an in-range k and nonzero pivot coefficients in
     both rows. For their positive gcd g form (-y[k]/g)*x + (x[k]/g)*y. This
     is a simplex equation-row operation; its sign need not preserve an
-    independently interpreted inequality. Every evaluated coefficient
-    operation must be representable.
+    independently interpreted inequality. Reduced pivot weights must be
+    representable. In a bounded profile, complete row combinations and their
+    positive common-factor cancellation precede coefficient admission when
+    direct arithmetic has not been proved representable.
   */
-  static void linear_combine(Row& x, const Row& y, const dimension_type k);
+  // donor_bound is zero or a conservative magnitude bound for all y entries.
+  // One pivot can reuse this bound while its donor row remains unchanged.
+  // target_bound is null, or holds zero/an upper bound for x; on success
+  // it receives a conservative bound for the normalized result.
+  static void linear_combine(Row& x, const Row& y, dimension_type k,
+                              uint64_t donor_bound = 0,
+                              uint64_t* target_bound = nullptr);
 
   /*! \brief
     Tests objective unboundedness when only variable nonnegativity
@@ -1039,7 +1048,8 @@ private:
     The index of the row exiting the base.
   */
   void pivot(dimension_type entering_var_index,
-             dimension_type exiting_base_index);
+             dimension_type exiting_base_index,
+             std::vector<uint64_t>* magnitudes = nullptr);
 
   /*! \brief
     Computes the column index of the variable entering the base,

@@ -834,12 +834,20 @@ Shape_Preserving_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
       continue;
     }
     if (val_n == 0) {
-      // Nothing to do.
-      continue;
+      if (!c.is_strict_inequality()) continue;
+      if (freq_n == 0) {
+        // The strict facet excludes the whole constant image.
+        refining_cs.insert(Linear_Expression(-1) >= 0);
+        continue;
+      }
+      // A strict cut through a discrete level must advance one full
+      // period. Keeping a zero residue would retain the excluded level.
+      val_n = freq_n;
+      val_d = freq_d;
     }
     // Adjust the value of the inhomogeneous term to satisfy
     // the implied congruence.
-    if (val_n < 0) {
+    else if (val_n < 0) {
       val_n = val_n*freq_d + val_d*freq_n;
       val_d *= freq_d;
     }
@@ -865,12 +873,20 @@ Shape_Preserving_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
       continue;
     }
     if (val_n == 0) {
-      // Nothing to do.
-      continue;
+      if (!c.is_strict_inequality()) continue;
+      if (freq_n == 0) {
+        // The strict facet excludes the whole constant image.
+        refining_cs.insert(Linear_Expression(-1) >= 0);
+        continue;
+      }
+      // A strict cut through a discrete level must advance one full
+      // period. Keeping a zero residue would retain the excluded level.
+      val_n = freq_n;
+      val_d = freq_d;
     }
     // Adjust the value of the inhomogeneous term to satisfy
     // the implied congruence.
-    if (val_n < 0) {
+    else if (val_n < 0) {
       val_n = val_n*freq_d + val_d*freq_n;
       val_d *= freq_d;
     }

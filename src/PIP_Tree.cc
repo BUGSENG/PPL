@@ -82,6 +82,48 @@ compare_products(Coefficient_traits::const_reference a,
 }
 
 
+// Only private working-range exhaustion requests replay. In particular,
+// a client may abandon with std::overflow_error, which must not be caught.
+struct Compatibility_Needs_Exact : std::overflow_error {
+  Compatibility_Needs_Exact()
+    : std::overflow_error("PIP context needs unbounded working coefficients") {}
+};
+
+[[noreturn]] void
+compatibility_requires_exact() {
+  throw Compatibility_Needs_Exact();
+}
+
+inline void
+assign_compatibility_value(Coefficient& result, int64_t value) {
+  using Native = std::remove_cvref_t<decltype(result.raw_value())>;
+  if constexpr (PPL_COEFFICIENT_BITS < 64) {
+    if (value < std::numeric_limits<Native>::min()
+        || value > std::numeric_limits<Native>::max())
+      compatibility_requires_exact();
+  }
+  result.raw_value() = static_cast<Native>(value);
+}
+
+void
+assign_compatibility_value(Coefficient& result,
+                            const Implementation::Exact_Arithmetic& value) {
+  if (value.is_small()) {
+    assign_compatibility_value(result, value.small_value());
+    return;
+  }
+  PPL_DIRTY_TEMP(mpz_class, integer);
+  value.export_to(integer);
+  const auto bits = mpz_sizeinbase(integer.get_mpz_t(), 2);
+  bool fits = bits < PPL_COEFFICIENT_BITS;
+  if (!fits && bits == PPL_COEFFICIENT_BITS && integer < 0) {
+    mpz_abs(integer.get_mpz_t(), integer.get_mpz_t());
+    fits = mpz_popcount(integer.get_mpz_t()) == 1;
+  }
+  if (!fits) compatibility_requires_exact();
+  value.assign_to(result);
+}
+
 //! Take an admitted coefficient's magnitude without negating its minimum.
 inline uint64_t
 pivot_coefficient_magnitude(Coefficient_traits::const_reference value) {
@@ -2917,7 +2959,16 @@ PIP_Implementation::compatibility_check(const Matrix<PIP_Tree_Node::Row>& contex
                                         const PIP_Tree_Node::Row& row,
                                         Compatibility_Workspace& workspace) {
   workspace.load_context(context, &row);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  try {
+    return compatibility_check(workspace.tableau, workspace);
+  }
+  catch (const Compatibility_Needs_Exact&) {
+    return exact_compatibility_check(context, &row);
+  }
+#else
   return compatibility_check(workspace.tableau, workspace);
+#endif
 }
 
 bool
@@ -2929,7 +2980,18 @@ PIP_Tree_Node::compatibility_check(const Matrix<Row>& context, const Row& row) {
 bool
 PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
   PIP_Implementation::Compatibility_Workspace workspace;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  // Preserve the admitted system for replay after a partial native pivot.
+  Matrix<Row> working(s);
+  try {
+    return PIP_Implementation::compatibility_check(working, workspace);
+  }
+  catch (const Compatibility_Needs_Exact&) {
+    return PIP_Implementation::exact_compatibility_check(s);
+  }
+#else
   return PIP_Implementation::compatibility_check(s, workspace);
+#endif
 }
 
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
@@ -2998,23 +3060,20 @@ compatibility_pivot_row(PIP_Tree_Node::Row& row, Coefficient& scaling,
         // Two bounded factors and one bounded addend fit an int64_t carrier.
         const int64_t result = int64_t(target.raw_value())
           - int64_t(ratio.raw_value()) * (*j).raw_value();
-        using Native = std::remove_cvref_t<decltype(Coefficient().raw_value())>;
-        const Checked_Number<Native, Bounded_Integer_Coefficient_Policy>
-          admitted(result);
-        target.raw_value() = admitted.raw_value();
+        assign_compatibility_value(target, result);
       }
       else {
         value.reset();
         value.add_product(ratio, *j);
         value.subtract_from(target, Coefficient_one());
-        value.assign_to(target);
+        assign_compatibility_value(target, value);
       }
       WEIGHT_ADD(134);
     }
     if (pivot_value != pivot_denom) {
       value.reset();
       value.add_product(ratio, pivot_denom);
-      value.assign_to(row[pj]);
+      assign_compatibility_value(row[pj], value);
       WEIGHT_ADD(97);
     }
     return;
@@ -3063,22 +3122,19 @@ compatibility_pivot_row(PIP_Tree_Node::Row& row, Coefficient& scaling,
     denominator /= divisor;
     for (dimension_type k = 0; k < count; ++k) integers[k] /= divisor;
   }
-  using Native = std::remove_cvref_t<decltype(Coefficient().raw_value())>;
-  using Admitted = Checked_Number<Native, Bounded_Integer_Coefficient_Policy>;
-  const Admitted new_scaling(denominator);
+  Coefficient new_scaling;
+  assign_compatibility_value(new_scaling, denominator);
   auto position = row.begin();
   auto end = row.end();
   for (dimension_type k = 0; k < count; ++k) {
     PPL_ASSERT(position == end || position.index() >= indices[k]);
     if (position != end && position.index() == indices[k]) {
-      const Admitted admitted(integers[k]);
-      (*position).raw_value() = admitted.raw_value();
+      assign_compatibility_value(*position, integers[k]);
       ++position;
     }
     else if (integers[k] != 0) {
-      const Admitted admitted(integers[k]);
       Coefficient value;
-      value.raw_value() = admitted.raw_value();
+      assign_compatibility_value(value, integers[k]);
       position = row.insert(position, indices[k], value);
       ++position;
       // A tree insertion may relocate every iterator, including its end.
@@ -3162,18 +3218,18 @@ compatibility_pivot_row(PIP_Tree_Node::Row& row, Coefficient& scaling,
     }
   }
   Coefficient new_scaling;
-  denominator.assign_to(new_scaling);
+  assign_compatibility_value(new_scaling, denominator);
   auto position = row.begin();
   auto end = row.end();
   for (dimension_type k = 0; k < values.size(); ++k) {
     PPL_ASSERT(position == end || position.index() >= indices[k]);
     if (position != end && position.index() == indices[k]) {
-      values[k].assign_to(*position);
+      assign_compatibility_value(*position, values[k]);
       ++position;
     }
     else if (values[k].sign() != 0) {
       Coefficient value;
-      values[k].assign_to(value);
+      assign_compatibility_value(value, values[k]);
       position = row.insert(position, indices[k], value);
       ++position;
       end = row.end();

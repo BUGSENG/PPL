@@ -291,6 +291,6 @@ bool report_domain_and_powerset_memory_ownership() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(report_expression_and_polyhedron_memory_during_mutation);
-  DO_TEST_F8A(report_domain_and_powerset_memory_ownership);
+  DO_TEST(report_expression_and_polyhedron_memory_during_mutation);
+  DO_TEST(report_domain_and_powerset_memory_ownership);
 END_MAIN

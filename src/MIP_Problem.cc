@@ -31,6 +31,8 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Scalar_Products_defs.hh"
 #include "Scalar_Products_inlines.hh"
 #include "math_utilities_defs.hh"
+#include "Exact_Arithmetic.hh"
+#include <numeric>
 #include <vector>
 
 #ifndef PPL_NOISY_SIMPLEX
@@ -57,6 +59,104 @@ site: http://bugseng.com/products/ppl/ . */
 namespace PPL = Parma_Polyhedra_Library;
 
 namespace {
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+template <typename Row>
+uint64_t
+row_magnitude_bound(const Row& row) {
+  uint64_t maximum = 0;
+  for (auto i = row.begin(), end = row.end(); i != end; ++i) {
+    const int64_t value = (*i).raw_value();
+    const uint64_t magnitude
+      = value < 0 ? uint64_t(0) - uint64_t(value) : uint64_t(value);
+    maximum = std::max(maximum, magnitude);
+  }
+  return maximum;
+}
+
+template <typename Row>
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((noinline))
+#endif
+void
+combine_primitive_row_exact(Row& x, const Row& y,
+                             PPL::Coefficient_traits::const_reference x_k,
+                             PPL::Coefficient_traits::const_reference y_k) {
+  using namespace Parma_Polyhedra_Library;
+  using Implementation::Exact_Arithmetic;
+  const dimension_type x_size = x.size();
+  const auto magnitude = [](int64_t value) -> uint64_t {
+    return value < 0 ? uint64_t(0) - uint64_t(value) : uint64_t(value);
+  };
+  // Simplex rows are projective: finish the entire cancellation and
+  // divide its positive common factor before admitting any coefficient.
+  // Neither source row is changed until every normalized entry fits.
+  PPL_DIRTY_TEMP(std::vector<Exact_Arithmetic>, values);
+  PPL_DIRTY_TEMP(std::vector<dimension_type>, indices);
+  values.clear();
+  indices.clear();
+  auto i = x.begin(), i_end = x.end();
+  auto j = y.begin(), j_end = y.end();
+  while (i != i_end || j != j_end) {
+    const dimension_type index = j == j_end ? i.index()
+      : i == i_end ? j.index() : std::min(i.index(), j.index());
+    Exact_Arithmetic value;
+    if (j != j_end && j.index() == index) {
+      value.add_product(*j, x_k);
+      ++j;
+    }
+    Exact_Arithmetic subtrahend;
+    if (i != i_end && i.index() == index) {
+      subtrahend.add_product(*i, y_k);
+      ++i;
+    }
+    value.subtract(subtrahend);
+    values.push_back(std::move(value));
+    indices.push_back(index);
+  }
+  const bool small = std::all_of(values.begin(), values.end(),
+                                  [](const auto& v) { return v.is_small(); });
+  uint64_t common = 0;
+  if (small) {
+    for (const auto& value : values) {
+      common = std::gcd(common, magnitude(value.small_value()));
+      if (common == 1) break;
+    }
+  }
+  if (small && common <= uint64_t(std::numeric_limits<int64_t>::max())) {
+    if (common > 1) {
+      for (auto& value : values)
+        value.divide_exact_integer(static_cast<int64_t>(common));
+    }
+  }
+  else {
+    PPL_DIRTY_TEMP(mpz_class, divisor);
+    PPL_DIRTY_TEMP(mpz_class, value);
+    divisor = 0;
+    for (const auto& entry : values) {
+      entry.export_to(value);
+      mpz_gcd(divisor.get_mpz_t(), divisor.get_mpz_t(), value.get_mpz_t());
+      if (divisor == 1) break;
+    }
+    if (divisor > 1) {
+      for (auto& entry : values) entry.divide_exact_unbounded(divisor);
+    }
+  }
+  PPL_DIRTY_TEMP(Row, result);
+  result.clear();
+  result.resize(x_size);
+  for (dimension_type position = 0; position != values.size(); ++position) {
+    if (values[position] != 0) {
+      Coefficient value;
+      values[position].assign_to(value);
+      result[indices[position]] = value;
+    }
+  }
+  swap(x, result);
+}
+
+#endif
+
 
 /*! Tests whether a finite point coordinate is integral.
     The divisor is positive. Native remainder cannot encounter its only
@@ -2022,9 +2122,17 @@ PPL::MIP_Problem::textbook_entering_index() const {
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001476 */
+#if (defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)) \
+  && (defined(__GNUC__) || defined(__clang__))
+__attribute__((always_inline))
+inline
+#endif
 void
 PPL::MIP_Problem::linear_combine(Row& x, const Row& y,
-                                 const dimension_type k) {
+                                 const dimension_type k,
+                                 uint64_t donor_bound,
+                                 uint64_t* target_bound) {
   PPL_ASSERT(x.size() == y.size());
   WEIGHT_BEGIN();
   const dimension_type x_size = x.size();
@@ -2036,18 +2144,82 @@ PPL::MIP_Problem::linear_combine(Row& x, const Row& y,
   //   x[i] = -x[i]*y[k]/g + y[i]*x[k]/g.
   PPL_DIRTY_TEMP_COEFFICIENT(normalized_x_k);
   PPL_DIRTY_TEMP_COEFFICIENT(normalized_y_k);
-  normalize2(x_k, y_k, normalized_x_k, normalized_y_k);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  // A unit pivot already makes this pair primitive. Preserve its signs
+  // without a gcd or exact division through the coefficient policy.
+  if (x_k.raw_value() == 1 || x_k.raw_value() == -1
+      || y_k.raw_value() == 1 || y_k.raw_value() == -1) {
+    normalized_x_k.raw_value() = x_k.raw_value();
+    normalized_y_k.raw_value() = y_k.raw_value();
+  }
+  else
+#endif
+    normalize2(x_k, y_k, normalized_x_k, normalized_y_k);
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  const auto magnitude = [](int64_t value) -> uint64_t {
+    return value < 0 ? uint64_t(0) - uint64_t(value) : uint64_t(value);
+  };
+  using Native = std::remove_cvref_t<decltype(Coefficient().raw_value())>;
+  const uint64_t left = magnitude(normalized_y_k.raw_value());
+  const uint64_t right = magnitude(normalized_x_k.raw_value());
+  const uint64_t maximum = std::numeric_limits<Native>::max();
+  if (donor_bound == 0) donor_bound = row_magnitude_bound(y);
+  // Bound the donor contribution once, then reserve the remaining range
+  // for the target. Unlike a common entry bound, this retains direct
+  // arithmetic for differently scaled source rows.
+  bool direct;
+  uint64_t limit = 0;
+  if (left == 1 && right == 1) {
+    // Unit pivot weights dominate the small-row path. Avoid two runtime
+    // divisions when reserving the donor's part of the admitted range.
+    direct = donor_bound <= maximum;
+    if (direct) limit = maximum - donor_bound;
+  }
+  else {
+    direct = left <= maximum && right <= maximum
+      && donor_bound <= maximum / right;
+    if (direct) limit = (maximum - right*donor_bound) / left;
+  }
+  uint64_t target_magnitude = target_bound != nullptr ? *target_bound : 0;
+  if (direct) {
+    // Bounds belong to this simplex invocation, never to a problem cache.
+    // Refresh an unknown or overly conservative target only when needed.
+    if (target_magnitude == 0 || target_magnitude > limit)
+      target_magnitude = row_magnitude_bound(x);
+    direct = target_magnitude <= limit;
+  }
+  if (direct) {
+    neg_assign(normalized_y_k);
+#if PPL_USE_SPARSE_MATRIX
+    x.linear_combine_representable(y, normalized_y_k, normalized_x_k);
+#else
+    for (dimension_type index = 0; index != x_size; ++index) {
+      x[index].raw_value() = static_cast<Native>(
+        normalized_y_k.raw_value() * x.get(index).raw_value()
+          + normalized_x_k.raw_value() * y.get(index).raw_value());
+    }
+#endif
+    x.normalize();
+    if (target_bound != nullptr)
+      *target_bound = left*target_magnitude + right*donor_bound;
+  }
+  else {
+    combine_primitive_row_exact(x, y, normalized_x_k, normalized_y_k);
+    if (target_bound != nullptr) *target_bound = row_magnitude_bound(x);
+  }
+#else
+  (void) donor_bound;
+  (void) target_bound;
   neg_assign(normalized_y_k);
   x.linear_combine(y, normalized_y_k, normalized_x_k);
-
+  x.normalize();
+#endif
   PPL_ASSERT(x.get(k) == 0);
-
 #if PPL_USE_SPARSE_MATRIX
   PPL_ASSERT(x.find(k) == x.end());
 #endif
 
-  x.normalize();
   WEIGHT_ADD_MUL(31, x_size);
 }
 
@@ -2085,22 +2257,50 @@ PPL::MIP_Problem::is_unbounded_obj_function(
 }
 
 // See pages 42-43 of [PapadimitriouS98].
+#if (defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)) \
+  && (defined(__GNUC__) || defined(__clang__))
+__attribute__((always_inline))
+inline
+#endif
 void
 PPL::MIP_Problem::pivot(const dimension_type entering_var_index,
-                        const dimension_type exiting_base_index) {
+                        const dimension_type exiting_base_index,
+                          std::vector<uint64_t>* magnitudes) {
   // Eliminate the entering column from every other constraint and the
   // cost row, then replace the exiting basis entry with that variable.
   const Row& tableau_out = tableau[exiting_base_index];
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  const uint64_t donor_bound = row_magnitude_bound(tableau_out);
+  if (magnitudes != nullptr) {
+    if (magnitudes->empty()) magnitudes->resize(tableau.num_rows() + 1, 0);
+    PPL_ASSERT(magnitudes->size() == tableau.num_rows() + 1);
+    (*magnitudes)[exiting_base_index] = donor_bound;
+  }
+#else
+  const uint64_t donor_bound = 0;
+  (void) magnitudes;
+#endif
+
   // Linearly combine the constraints.
   for (dimension_type i = tableau.num_rows(); i-- > 0; ) {
     Row& tableau_i = tableau[i];
     if ((i != exiting_base_index) && (tableau_i.get(entering_var_index) != 0)) {
-      linear_combine(tableau_i, tableau_out, entering_var_index);
+      uint64_t* target_bound = nullptr;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+      if (magnitudes != nullptr) target_bound = &(*magnitudes)[i];
+#endif
+      linear_combine(tableau_i, tableau_out, entering_var_index, donor_bound,
+                       target_bound);
     }
   }
   // Linearly combine the cost function.
   if (working_cost.get(entering_var_index) != 0) {
-    linear_combine(working_cost, tableau_out, entering_var_index);
+    uint64_t* target_bound = nullptr;
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+    if (magnitudes != nullptr) target_bound = &magnitudes->back();
+#endif
+    linear_combine(working_cost, tableau_out, entering_var_index, donor_bound,
+                     target_bound);
   }
   // Adjust the base.
   base[exiting_base_index] = entering_var_index;
@@ -2189,6 +2389,12 @@ PPL::MIP_Problem::compute_simplex_using_steepest_edge_float() {
   PPL_ASSERT(tableau.num_columns() == working_cost.size());
   const dimension_type tableau_num_rows = tableau.num_rows();
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  // No row can change outside pivot() while this invocation is active.
+  // Lazy bounds avoid allocations when the initial basis is already optimal.
+  std::vector<uint64_t> magnitudes;
+#endif
+
   while (true) {
     // Choose the index of the variable entering the base, if any.
     const dimension_type entering_var_index
@@ -2217,7 +2423,11 @@ PPL::MIP_Problem::compute_simplex_using_steepest_edge_float() {
     // We have not reached the optimality or unbounded condition:
     // compute the new base and the corresponding vertex of the
     // feasible region.
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+    pivot(entering_var_index, exiting_base_index, &magnitudes);
+#else
     pivot(entering_var_index, exiting_base_index);
+#endif
 
     WEIGHT_BEGIN();
     // Now begins the objective function's value check to choose between
@@ -2275,6 +2485,12 @@ PPL::MIP_Problem::compute_simplex_using_exact_pricing() {
   const bool textbook_pricing
     = (PRICING_TEXTBOOK == get_control_parameter(PRICING));
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  // No row can change outside pivot() while this invocation is active.
+  // Lazy bounds avoid allocations when the initial basis is already optimal.
+  std::vector<uint64_t> magnitudes;
+#endif
+
   while (true) {
     // Choose the index of the variable entering the base, if any.
     const dimension_type entering_var_index
@@ -2302,7 +2518,11 @@ PPL::MIP_Problem::compute_simplex_using_exact_pricing() {
     // We have not reached the optimality or unbounded condition:
     // compute the new base and the corresponding vertex of the
     // feasible region.
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+    pivot(entering_var_index, exiting_base_index, &magnitudes);
+#else
     pivot(entering_var_index, exiting_base_index);
+#endif
 #if PPL_NOISY_SIMPLEX
     ++num_iterations;
     if (num_iterations % 200 == 0) {

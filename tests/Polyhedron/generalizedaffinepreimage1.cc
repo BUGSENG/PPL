@@ -96,7 +96,7 @@ self_referential_negative_denominator_preimage_matches_projection() {
 
   C_Polyhedron ph(2);
   ph.add_constraint(2*A <= 3);
-  ph.add_constraint(7*A >= 2);
+  ph.add_constraint(3*A >= 1);
   ph.add_constraint(3*B >= 1);
   ph.add_constraint(2*A >= B);
 
@@ -426,7 +426,7 @@ generalized_preimage_of_a_coupled_lhs_uses_the_post_sum() {
 BEGIN_MAIN
   DO_TEST(lower_preimage_uses_postcondition_upper_endpoint);
   DO_TEST(negative_denominator_lower_preimage_frees_old_coordinate);
-  DO_TEST_F8(self_referential_negative_denominator_preimage_matches_projection);
+  DO_TEST(self_referential_negative_denominator_preimage_matches_projection);
   DO_TEST(strict_preimage_relations_select_exact_post_endpoints);
   DO_TEST(independent_preimage_relations_leave_old_coordinate_free);
   DO_TEST(affine_post_equality_cancels_preserved_coordinate);

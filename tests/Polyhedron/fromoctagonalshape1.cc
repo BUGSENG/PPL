@@ -29,18 +29,24 @@ convert_octagonal_constraints_to_polyhedron() {
   Variable B(1);
 
   Constraint_System cs;
-  cs.insert(A + B <= 5);
-  cs.insert(A + B >= -8);
+  cs.insert(A + B <= 3);
+  cs.insert(A + B >= -4);
   cs.insert(A >= 0);
-  cs.insert(B <= 7);
-  cs.insert(A - B <= 10);
+  cs.insert(B <= 4);
+  cs.insert(A - B <= 5);
   TOctagonal_Shape os(cs);
 
   C_Polyhedron ph(os);
 
   C_Polyhedron known_result(cs);
 
-  bool ok = (ph == known_result);
+  Generator_System vertices;
+  vertices.insert(point(-4*B));
+  vertices.insert(point(A - 9*B, 2));
+  vertices.insert(point(4*A - B));
+  vertices.insert(point(3*B));
+  const C_Polyhedron literal(vertices);
+  bool ok = ph == known_result && ph == literal && ph.OK();
 
   print_constraints(ph, "*** ph ***");
 
@@ -50,5 +56,5 @@ convert_octagonal_constraints_to_polyhedron() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(convert_octagonal_constraints_to_polyhedron);
+  DO_TEST(convert_octagonal_constraints_to_polyhedron);
 END_MAIN

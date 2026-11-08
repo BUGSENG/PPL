@@ -20,6 +20,11 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
+#include "Exact_Arithmetic.hh"
+#include <vector>
+#include <algorithm>
+#include <numeric>
+#include <limits>
 #include "Congruence_defs.hh"
 #include "Variable_defs.hh"
 #include "Constraint_defs.hh"
@@ -128,6 +133,102 @@ PPL::Congruence
     return;
   }
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  // Clear the denominator, substitute and normalize as one exact operation.
+  // In particular, the old target coefficient is replaced, never briefly
+  // added to its replacement, and a proper constant admits a residue.
+  using Implementation::Exact_Arithmetic;
+  const dimension_type columns = space_dimension() + 1;
+  std::vector<Exact_Arithmetic> values(columns);
+  Exact_Arithmetic modulus(modulus_);
+  modulus.multiply(denominator);
+  bool small = modulus.is_small();
+  for (dimension_type index = 0; index != columns; ++index) {
+    Exact_Arithmetic value;
+    if (index != v.space_dimension()) {
+      value.add_product(expr.get(index), denominator);
+    }
+    if (index <= replacement_expr.space_dimension()) {
+      value.add_product(replacement_expr.get(index), c);
+    }
+    small = small && value.is_small();
+    values[index] = std::move(value);
+  }
+  Linear_Expression result(representation());
+  result.set_space_dimension(space_dimension());
+  Coefficient result_modulus;
+  using Native = std::remove_cvref_t<decltype(Coefficient().raw_value())>;
+  // Preserve the documented unreduced affine expression and modulus when
+  // they are admitted. Primitive/residue normalization extends only cases
+  // whose complete unreduced representation would exceed the profile.
+  if (small && modulus.small_value() >= 0
+      && modulus.small_value() <= std::numeric_limits<Native>::max()
+      && std::all_of(values.begin(), values.end(), [](const auto& value) {
+           return value.small_value() >= std::numeric_limits<Native>::min()
+             && value.small_value() <= std::numeric_limits<Native>::max();
+         })) {
+    for (dimension_type index = 0; index != columns; ++index) {
+      Coefficient value;
+      values[index].assign_to(value);
+      result.set(index, value);
+    }
+    modulus.assign_to(result_modulus);
+    swap(expr, result);
+    swap(modulus_, result_modulus);
+    return;
+  }
+  if (small && modulus.small_value() >= 0) {
+    int64_t constant = values[0].small_value();
+    const int64_t period = modulus.small_value();
+    if (period != 0) {
+      constant %= period;
+      if (constant < 0) constant += period;
+    }
+    const auto magnitude = [](int64_t value) -> uint64_t {
+      return value < 0 ? uint64_t(0) - uint64_t(value) : uint64_t(value);
+    };
+    uint64_t common = std::gcd(uint64_t(period), magnitude(constant));
+    for (dimension_type index = 1; index != columns; ++index) {
+      common = std::gcd(common, magnitude(values[index].small_value()));
+    }
+    if (common <= uint64_t(std::numeric_limits<int64_t>::max())) {
+      const int64_t divisor = common > 1 ? static_cast<int64_t>(common) : 1;
+      for (dimension_type index = 0; index != columns; ++index) {
+        Coefficient value;
+        assign_r(value, (index == 0 ? constant : values[index].small_value())
+                          / divisor, ROUND_NOT_NEEDED);
+        result.set(index, value);
+      }
+      assign_r(result_modulus, period / divisor, ROUND_NOT_NEEDED);
+      swap(expr, result);
+      swap(modulus_, result_modulus);
+      return;
+    }
+  }
+  mpz_class period, constant, common, value;
+  modulus.export_to(period);
+  values[0].export_to(constant);
+  if (period != 0) {
+    mpz_mod(constant.get_mpz_t(), constant.get_mpz_t(), period.get_mpz_t());
+  }
+  mpz_gcd(common.get_mpz_t(), constant.get_mpz_t(), period.get_mpz_t());
+  for (dimension_type index = 1; index != columns; ++index) {
+    values[index].export_to(value);
+    mpz_gcd(common.get_mpz_t(), common.get_mpz_t(), value.get_mpz_t());
+  }
+  if (common == 0) common = 1;
+  for (dimension_type index = 0; index != columns; ++index) {
+    if (index == 0) value = constant;
+    else values[index].export_to(value);
+    mpz_divexact(value.get_mpz_t(), value.get_mpz_t(), common.get_mpz_t());
+    Coefficient admitted;
+    assign_r(admitted, value, ROUND_NOT_NEEDED);
+    result.set(index, admitted);
+  }
+  assign_r(result_modulus, mpz_class(period / common), ROUND_NOT_NEEDED);
+  swap(expr, result);
+  swap(modulus_, result_modulus);
+#else
   scale(denominator);
 
   expr.linear_combine(replacement_expr, Coefficient_one(), c, 0, replacement_expr.space_dimension() + 1);
@@ -140,6 +241,7 @@ PPL::Congruence
     c *= replacement_expr.get(v);
     expr.set(v, c);
   }
+#endif
 }
 
 PPL::Congruence

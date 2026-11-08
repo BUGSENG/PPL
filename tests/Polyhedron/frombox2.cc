@@ -105,6 +105,6 @@ convert_empty_box_to_nnc() {
 
 BEGIN_MAIN
   DO_TEST(convert_partly_bounded_box_preserves_strict_endpoints);
-  DO_TEST_F8A(convert_bounded_box_preserves_open_endpoints);
+  DO_TEST(convert_bounded_box_preserves_open_endpoints);
   DO_TEST(convert_empty_box_to_nnc);
 END_MAIN

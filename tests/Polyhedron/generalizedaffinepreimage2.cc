@@ -137,14 +137,14 @@ multi_variable_preimages(bool nnc) {
   const Variable A(0), B(1), C(2), D(3);
   PH post(4);
   post.add_constraint(A >= 0);
-  post.add_constraint(A <= 3);
+  post.add_constraint(A <= 2);
   post.add_constraint(C >= 0);
-  post.add_constraint(C <= 2);
+  post.add_constraint(C <= 1);
   post.add_constraint(B >= 1);
   post.add_constraint(B <= 4);
   post.add_constraint(D == A + C);
   if (nnc)
-    post.add_constraint(A + C < 4);
+    post.add_constraint(A + C < 2);
   // The missing B coefficient and unused final coordinate are deliberate.
   Linear_Expression lhs(2*A - 3*C + 1);
   lhs.set_space_dimension(4);
@@ -155,8 +155,36 @@ multi_variable_preimages(bool nnc) {
     for (bool overlap : {false, true}) {
       const Linear_Expression rhs
         = overlap ? -A + 2*B + 3*C - 2 : -2*B + 3;
-      if (!check_expression_preimage(post, lhs, symbol, rhs))
+      // For fixed D=A'+C', A' ranges from max(0,D-1) to min(2,D).
+      // Thus 2A'-3C'+1 ranges from max(1-3D,2D-4) to
+      // min(1+2D,11-3D), with both endpoints attained.
+      NNC_Polyhedron expected(4);
+      expected.add_constraint(B >= 1);
+      expected.add_constraint(B <= 4);
+      expected.add_constraint(D >= 0);
+      expected.add_constraint(D <= 3);
+      if (nnc) expected.add_constraint(D < 2);
+      if (symbol == EQUAL || symbol == LESS_THAN || symbol == LESS_OR_EQUAL) {
+        const Relation_Symbol lower
+          = symbol == LESS_THAN ? GREATER_THAN : GREATER_OR_EQUAL;
+        add_relation(expected, rhs, lower, 1 - 3*D);
+        add_relation(expected, rhs, lower, 2*D - 4);
+      }
+      if (symbol == EQUAL || symbol == GREATER_THAN
+          || symbol == GREATER_OR_EQUAL) {
+        const Relation_Symbol upper
+          = symbol == GREATER_THAN ? LESS_THAN : LESS_OR_EQUAL;
+        add_relation(expected, rhs, upper, 1 + 2*D);
+        add_relation(expected, rhs, upper, 11 - 3*D);
+      }
+      PH actual(post);
+      actual.generalized_affine_preimage(lhs, symbol, rhs);
+      if (!actual.OK() || actual.space_dimension() != 4
+          || NNC_Polyhedron(actual) != expected) {
+        print_constraints(actual, "*** multi-variable preimage ***");
+        print_constraints(expected, "*** literal endpoint oracle ***");
         return false;
+      }
     }
   }
   return true;

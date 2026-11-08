@@ -870,7 +870,7 @@ BEGIN_MAIN
   DO_TEST(decision_node_downcasts_distinguish_solution_nodes);
   DO_TEST(artificial_parameter_equality_swap_and_memory_queries);
   DO_TEST(zero_dimension_embedding_keeps_cached_solution);
-  DO_TEST_F8(unusual_dimension_order_preserves_parametric_values);
+  DO_TEST(unusual_dimension_order_preserves_parametric_values);
 
 #if PPL_GMP_INTEGERS
   DO_TEST(big_parameter_signed_box_lexical_minimum);
