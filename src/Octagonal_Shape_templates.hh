@@ -296,7 +296,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
 
   PPL_DIRTY_TEMP(N, tmp);
   // Amortize the sparse coefficient cache only for sufficiently large spaces.
-  //! First dimension using the sparse coefficient-pointer cache.
+  // First dimension using the sparse coefficient-pointer cache.
   constexpr dimension_type minimum_coefficient_cache_dimension = 64;
   const bool cache_coefficients
     = std::is_lvalue_reference_v<Coefficient_traits::const_reference>
@@ -721,7 +721,7 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
   // Count at most two nonzero terms, retaining the highest variable index.
   // Even after finding two terms, policies that admit empty factors require
   // checking every remaining coefficient before taking the general path.
-  /*! \brief
+  /*
     Classifies a form's support while rejecting empty coefficient intervals.
 
     Counts at most two nonzero terms, retaining the highest variable index.
@@ -1180,44 +1180,44 @@ Octagonal_Shape<T>::native_quarter_grid_certificate(
       const dimension_type size = matrix.num_rows();
       std::vector<double> approximate(size);
       // Fourfold coordinates are bounded by 2^52; differences fit 53 bits.
-      //! Maximum coordinate magnitude before quarter-grid scaling.
+      // Maximum coordinate magnitude before quarter-grid scaling.
       constexpr double maximum_quarter_grid_coordinate = 0x1p50;
-      //! Multiplier mapping quarter-grid coordinates to integers.
+      // Multiplier mapping quarter-grid coordinates to integers.
       constexpr int quarter_grid_scale = 4;
-      //! Reciprocal of the quarter-grid multiplier.
+      // Reciprocal of the quarter-grid multiplier.
       constexpr double inverse_quarter_grid_scale = 1.0 / quarter_grid_scale;
-      //! Value bits in one source binary64 storage word.
+      // Value bits in one source binary64 storage word.
       constexpr unsigned int single_word_bits
         = std::numeric_limits<std::uint32_t>::digits;
-      //! Value bits in one target binary128 storage word.
+      // Value bits in one target binary128 storage word.
       constexpr unsigned int double_word_bits
         = std::numeric_limits<std::uint64_t>::digits;
-      //! Stored fraction bits in the source high word.
+      // Stored fraction bits in the source high word.
       constexpr unsigned int source_high_fraction_bits
         = float_ieee754_double::MANTISSA_BITS - single_word_bits;
-      //! Stored fraction bits in the target high word.
+      // Stored fraction bits in the target high word.
       constexpr unsigned int target_high_fraction_bits
         = float_ieee754_quad::MANTISSA_BITS - double_word_bits;
-      //! Zero fraction bits added when widening binary64 to binary128.
+      // Zero fraction bits added when widening binary64 to binary128.
       constexpr unsigned int fraction_padding_bits
         = float_ieee754_quad::MANTISSA_BITS
           - float_ieee754_double::MANTISSA_BITS;
-      //! Left shift aligning the two high-word fraction fields.
+      // Left shift aligning the two high-word fraction fields.
       constexpr unsigned int high_fraction_shift
         = target_high_fraction_bits - source_high_fraction_bits;
-      //! Source low-word bits carried into the target low word.
+      // Source low-word bits carried into the target low word.
       constexpr unsigned int low_fraction_carry_bits
         = single_word_bits - high_fraction_shift;
-      //! Mask selecting every stored binary64 exponent bit.
+      // Mask selecting every stored binary64 exponent bit.
       constexpr std::uint32_t source_exponent_mask
         = (std::uint32_t{1} << float_ieee754_double::EXPONENT_BITS) - 1U;
-      //! Mask selecting the source high-word fraction bits.
+      // Mask selecting the source high-word fraction bits.
       constexpr std::uint32_t source_high_fraction_mask
         = (std::uint32_t{1} << source_high_fraction_bits) - 1U;
-      //! Mask selecting the fraction bits carried to the low word.
+      // Mask selecting the fraction bits carried to the low word.
       constexpr std::uint32_t low_fraction_carry_mask
         = (std::uint32_t{1} << low_fraction_carry_bits) - 1U;
-      //! Difference between the binary128 and binary64 exponent biases.
+      // Difference between the binary128 and binary64 exponent biases.
       constexpr int exponent_bias_adjustment
         = float_ieee754_quad::EXPONENT_BIAS
           - float_ieee754_double::EXPONENT_BIAS;
@@ -1337,7 +1337,7 @@ Octagonal_Shape<T>::native_interior_certificate() const {
     }
   }
   // Fourfold bounds and their differences must fit the signed 64-bit path.
-  //! Value-bit bound preserving signed 64-bit quarter-grid differences.
+  // Value-bit bound preserving signed 64-bit quarter-grid differences.
   constexpr int maximum_quarter_grid_integer_digits = 60;
   if constexpr (std::numeric_limits<coefficient_type_base>::is_integer
                 && std::numeric_limits<coefficient_type_base>::is_bounded
@@ -1992,7 +1992,7 @@ Octagonal_Shape<T>::rounded_entry_implied(
   std::vector<bool> finite(size);
   std::vector<bool> settled(size);
   PPL_DIRTY_TEMP(mpq_class, candidate);
-  /*! \brief
+  /*
     Computes exact paths over the retained graph using a feasible potential.
 
     Orders vertices by distance minus potential so reduced edge costs are
@@ -4392,7 +4392,7 @@ Octagonal_Shape<T>::time_elapse_assign(const Octagonal_Shape& y) {
     // Exact signed support is min(d(i,j), (d(i,ci)+d(cj,j))/2).
     // Coordinates remain real even with integer stored bounds; halve the
     // sum exactly before comparing its sign or rounding a state support.
-    /*! \brief
+    /*
       Collects exact distances to opposite signed nodes.
 
       Reads shortest-path rows one at a time and retains only unary
@@ -4416,7 +4416,7 @@ Octagonal_Shape<T>::time_elapse_assign(const Octagonal_Shape& y) {
     };
     const auto x_unary = unary_distances(x_bound, x_feasible.potential);
     const auto y_unary = unary_distances(y_bound, y_feasible.potential);
-    /*! \brief
+    /*
       Computes an exact signed support from path and unary distances.
 
       Takes the minimum of the ordinary path bound and the coherent two-
@@ -5002,7 +5002,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
          > (static_cast<int>(float_ieee754_double::MANTISSA_BITS) + 1)
                     && std::numeric_limits<coefficient_type_base>::digits <= 64) { // -E> L:NATIVE_BOUND_WIDTH
         // Native floating scalar conversion.
-        /*! \brief
+        /*
           Converts a finite binary floating bound to a signed dyadic
           numerator.
 
@@ -5031,7 +5031,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
           const F significand =
             std::ldexp(mantissa, std::numeric_limits<F>::digits);
           // Both operations are exact. Check the unsigned cast's open bound.
-          //! Exclusive upper bound for a nonnegative 64-bit significand.
+          // Exclusive upper bound for a nonnegative 64-bit significand.
           constexpr long double uint64_exclusive_limit = 0x1p64L;
           if (!(significand > 0
                 && significand < static_cast<F>(uint64_exclusive_limit))) {
@@ -5140,7 +5140,7 @@ Octagonal_Shape<T>::native_strict_reduction_certificate(
     }
     return physical_bounds[physical_offsets[j ^ 1] + (i ^ 1)];
   };
-  /*! \brief
+  /*
     Adds finite scaled words only when overflow and sentinel collision are
     absent.
 

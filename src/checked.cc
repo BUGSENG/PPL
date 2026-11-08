@@ -600,7 +600,7 @@ std::string float_mpq_to_string(mpq_class& q) {
     mpz_ui_pow_ui(d, decimal_radix / 2UL, decimals);
     mpz_mul(n, n, d);
   }
-  //! Decimal radix passed to GMP's text conversion functions.
+  // Decimal radix passed to GMP's text conversion functions.
   constexpr int output_radix = 10;
   size_t bufsize = mpz_sizeinbase(n, output_radix);
   if (bufsize <= decimals) {

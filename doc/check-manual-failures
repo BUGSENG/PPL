@@ -20,11 +20,19 @@ if test "$1" = --version; then
 fi
 printf 'doxygen\n' >>"$PPL_DOC_TEST_CALLS"
 case "$1" in
-  Doxyfile.*-c-interface-latex)
+  Doxyfile.*-c-interface-latex|Doxyfile.*-java-interface-latex|Doxyfile.*-ocaml-interface-latex)
     for setting in GENERATE_REQUIREMENTS ALWAYS_DETAILED_SEC MARKDOWN_SUPPORT; do
       awk -v setting="$setting" '$1 == setting { value = $3 } END { exit(value != "YES") }' "$1" || exit 1
     done
     awk '$1 == "REQ_TRACEABILITY_INFO" { value = $3 } END { exit(value != "NO") }' "$1" || exit 1
+    ;;
+esac
+case "$1" in
+  Doxyfile.*-java-interface-latex)
+    awk '$1 == "CASE_SENSE_NAMES" { value = $3 } END { exit(value != "NO") }' "$1" || exit 1
+    header=`awk '$1 == "LATEX_HEADER" { print $3 }' "$1"`
+    grep -F '\hyperlink{_g_f_d_l}' "$header" >/dev/null || exit 1
+    grep -F '\hyperlink{_a_g_p_l}' "$header" >/dev/null || exit 1
     ;;
 esac
 mkdir -p "$PPL_DOC_TEST_TARGET"
@@ -55,6 +63,7 @@ run_make() {
     top_builddir="$abs_builddir/.." abs_top_builddir="$abs_builddir/.." \
     USER_CORE_STUFF= DEVREF_CORE_STUFF= \
     USER_C_INTERFACE_STUFF= DEVREF_C_INTERFACE_STUFF= \
+    USER_JAVA_INTERFACE_STUFF= DEVREF_JAVA_INTERFACE_STUFF= \
     USER_PROLOG_INTERFACE_STUFF= DEVREF_PROLOG_INTERFACE_STUFF= \
     USER_OCAML_INTERFACE_STUFF= DEVREF_OCAML_INTERFACE_STUFF= \
     DOXYGEN="$work/fake-doxygen" OCAMLDOC="$work/fake-ocamldoc" \
@@ -64,12 +73,12 @@ run_make() {
 cases=0
 for family in user devref; do
   for format in html latex; do
-    for interface in core c prolog ocaml; do
+    for interface in core c java prolog ocaml; do
       for stage in doxygen ocamldoc latex; do
         if test "$stage" = ocamldoc && test "$interface" != ocaml; then
           continue
         fi
-        if test "$stage" = latex && { test "$format" != latex || { test "$interface" != core && test "$interface" != c; }; }; then
+        if test "$stage" = latex && { test "$format" != latex || { test "$interface" != core && test "$interface" != c && test "$interface" != java && test "$interface" != ocaml; }; }; then
           continue
         fi
         cases=`expr "$cases" + 1`

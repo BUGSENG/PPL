@@ -507,9 +507,9 @@ PPL::Sparse_Row::linear_combine_impl(const Sparse_Row& y,
   // This condition is arbitrary. Changing it affects performance but not
   // correctness. The values have been tuned using some ppl_lpsol benchmarks
   // on 2 October 2010.
-  //! Numerator of the benchmark-derived direct-insertion threshold.
+  // Numerator of the benchmark-derived direct-insertion threshold.
   constexpr dimension_type direct_insertion_ratio_numerator = 7;
-  //! Denominator of the direct-insertion threshold.
+  // Denominator of the direct-insertion threshold.
   constexpr dimension_type direct_insertion_ratio_denominator = 64;
   if ((counter == 0)
       || (counter < ((direct_insertion_ratio_numerator * size())

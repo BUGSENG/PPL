@@ -1,0 +1,14 @@
+/* OCaml-interface namespace context for generated documentation.
+   Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+   This file is part of the Parma Polyhedra Library (PPL).
+   Distributed under the GNU Affero General Public License, version 3 only.
+*/
+
+/*! \namespace Parma_Polyhedra_Library::Interfaces
+    \brief Data and functions related to language interfaces.
+*/
+
+/*! \namespace Parma_Polyhedra_Library::Interfaces::OCaml
+    \brief Data and functions implementing the OCaml language interface.
+    \ingroup PPL_OCaml_interface
+*/
