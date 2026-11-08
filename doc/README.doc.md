@@ -59,7 +59,7 @@ Graphviz and Perl. The supplied formula-image configuration also requires
 LaTeX (`latex`), `dvips` and Ghostscript (`gs`); bibliography generation uses
 BibTeX. OCaml interface manuals additionally use `ocamldoc`. PDF and PostScript
 generation require the relevant TeX tools and packages. The core and
-configuration-independent C- and Java-interface PDFs also use the `xurl`
+configuration-independent C-, Java- and OCaml-interface PDFs also use the `xurl`
 package to break long URLs.
 The make targets set process-local pdfTeX string limits suitable for the full
 developer reference. They do not require changes to the TeX installation.
@@ -116,8 +116,8 @@ All requirement and specification sources are included in source distributions,
 independently of tool availability. See [requirements/README.md](requirements/README.md)
 for standalone export, grammar and validation guidance. The API manuals' native
 requirement references complement this full documentation; they do not replace
-its complete statements. The core and configuration-independent C- and
-Java-interface PDFs include an index of requirement and specification
+its complete statements. The core and configuration-independent C-, Java- and
+OCaml-interface PDFs include an index of requirement and specification
 identities and titles, with links from the relevant API entries.
 
 ## Automatic manual installation

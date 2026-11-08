@@ -40,11 +40,10 @@ Section \ref OI_Compilation "Compilation and Installation"
 explains how the OCaml interface is compiled and installed.
 
 The configured <code>libdir</code> and the selected OCaml package root
-determine the installation paths; see \ref OI_Compilation.
+determine the installation paths; see \ref OI_Compilation "Compilation and Installation".
 
 
-\anchor OCaml_Features
-<H1>OCaml Interface Features</H1>
+\section OCaml_Features OCaml Interface Features
 
 The OCaml interface provides access to the numerical abstractions
 (convex polyhedra, BD shapes, octagonal shapes, etc.) implemented
@@ -54,8 +53,7 @@ their representation in the PPL and the operations provided
 by the PPL is given in the main \extref{preamble, PPL user manual}.
 Here we just describe those aspects that are specific to the OCaml interface.
 
-\anchor OCaml_Interface_Overview
-<H2>Overview</H2>
+\subsection OCaml_Interface_Overview Overview
 
 Powerset iterators and disjunct views retain their owning powerset. A view
 is valid only while its owner has not been released or used by an operation
@@ -110,7 +108,7 @@ on the use of the OCaml interface.
   <code>Ppl_ocaml</code> module contains only the valid instances selected
   with <code>\--enable-instantiations</code> when PPL was configured.
   Consult its configuration-dependent OCamldoc reference for the available
-  types and functions; see \ref OCamldoc_Documentation.
+  types and functions; see \ref OCamldoc_Documentation "OCamldoc Documentation".
 - In the following, any of the above numerical
   abstract domains  is called a PPL <EM>domain</EM>
   and any element of a PPL domain is called a <EM>PPL object</EM>.
@@ -118,7 +116,7 @@ on the use of the OCaml interface.
 - The OCaml package and shared stubs are installed under the selected
   package root, which defaults to <code>${libdir}/ocaml</code>.
   <code>\--with-ocaml-libdir=DIR</code> overrides that root. See
-  \ref OI_Compilation for discovery and linking examples.
+  \ref OI_Compilation "Compilation and Installation" for discovery and linking examples.
   Findlib metadata supports ordinary bytecode, native clients and dynamic
   loading. The platform loader must be able to find the PPL and GMP libraries.
 - A PPL object such as a polyhedron can only be accessed
@@ -166,8 +164,7 @@ on the use of the OCaml interface.
 \endcode
   allow run-time checking of information about the version being used.
 
-\anchor OCaml_Domain_Contracts
-<H2>Shared Domain Operation Contracts</H2>
+\subsection OCaml_Domain_Contracts Shared Domain Operation Contracts
 
 The configured OCamldoc reference describes every selected domain operation
 beside its OCaml signature. The native domain defines its mathematical,
@@ -219,14 +216,12 @@ return the decreasing and bounded closed coefficient spaces. Functions
 returning these polyhedra require the Polyhedron instantiation; tests and
 one-witness functions remain available for the selected simple domains.
 
-\anchor OCaml_function_descriptions
-<H2> Function Descriptions </H2>
+\subsection OCaml_function_descriptions Function Descriptions
 
 Below is a short description of many of the interface functions.
 For full definitions of terminology used here, see the main PPL user manual.
 
-\anchor di_functions
-<H1> Domain Independent Functions </H1>
+\section di_functions Domain Independent Functions
 
 First we describe some domain independent functions
 included with all instantiations of the OCaml interfaces.
@@ -337,8 +332,7 @@ included with all instantiations of the OCaml interfaces.
 
 <BR>
 
-\anchor OCaml_mip_functions
-<H1> MIP Functions </H1>
+\section OCaml_mip_functions MIP Functions
 Here we describe some functions available for PPL objects
 defining mixed integer (linear) programming problems.
 
@@ -379,7 +373,7 @@ for the native admission and normalization rules.
    No coordinates are declared integer by this constructor, so any strict
    rows in <CODE>constraint_system</CODE> must be constant. For nonconstant
    strict constraints, use the construction and declaration order in
-   \ref OCaml_MIP_Strict_Constraints.
+   \ref OCaml_MIP_Strict_Constraints "Strict Constraints over Integer Coordinates".
 
 <H2><CODE>
   ppl_MIP_Problem_get_control_parameter handle param_name
@@ -452,7 +446,7 @@ for the native admission and normalization rules.
    so that the variables in <CODE>vars_list</CODE> are added to
    the set of integer space dimensions.
    Declare these dimensions before inserting strict inequalities that depend
-   on them; see \ref OCaml_MIP_Strict_Constraints.
+   on them; see \ref OCaml_MIP_Strict_Constraints "Strict Constraints over Integer Coordinates".
 
 <H2><CODE>
   ppl_MIP_Problem_add_constraint handle constraint
@@ -461,7 +455,7 @@ for the native admission and normalization rules.
    so that the feasible region is represented by the original constraint
    system together with the constraint <CODE>constraint</CODE>.
    A strict inequality must satisfy the integer-support condition in
-   \ref OCaml_MIP_Strict_Constraints and is stored in equivalent closed form.
+   \ref OCaml_MIP_Strict_Constraints "Strict Constraints over Integer Coordinates" and is stored in equivalent closed form.
    A strict row depending on a continuous coordinate raises
    <CODE>Invalid_argument</CODE>. The input constraint value is preserved.
 
@@ -472,7 +466,7 @@ for the native admission and normalization rules.
    so that the feasible region is represented by the original constraint
    system together with all the constraints in <CODE>constraint_system</CODE>.
    Every strict inequality must satisfy the integer-support condition in
-   \ref OCaml_MIP_Strict_Constraints and is stored in equivalent closed form.
+   \ref OCaml_MIP_Strict_Constraints "Strict Constraints over Integer Coordinates" and is stored in equivalent closed form.
    A strict row depending on a continuous coordinate raises
    <CODE>Invalid_argument</CODE>. The input constraint values are preserved.
 
@@ -549,8 +543,7 @@ for the native admission and normalization rules.
 
 <BR>
 
-\anchor OCaml_pip_functions
-<H1> PIP Functions </H1>
+\section OCaml_pip_functions PIP Functions
 Here we describe some functions available for PPL objects
 defining parametric integer programming problems.
 
@@ -788,8 +781,7 @@ existing handles.
 
 <BR>
 
-\anchor main_OCaml_C_polyhedron_functions
-<H1> C_Polyhedron Functions </H1>
+\section main_OCaml_C_polyhedron_functions C_Polyhedron Functions
 Here we describe the main functions available for PPL objects
 defining convex and closed polyhedra.
 
@@ -1325,21 +1317,21 @@ This is the inverse transformation to that for <CODE>ppl_affine_image</CODE>.
                                       wrap_indicator
 </CODE></H2>
 
-    Transforms the polyhedron referenced by <CODE>handle</CODE> by
-    wrapping the dimensions given by <CODE>list_of_vars</CODE> while
-    respecting the specified <CODE>width</CODE>,
-    <CODE>representation</CODE> and <CODE>overflow</CODE> behavior of
-    all these variables. The parameter <CODE>constraint_system</CODE>
-    represents the conditional or looping construct guard with respect
-    to which wrapping is performed.  The non-negative integer
-    <CODE>complexity_threshold</CODE> and Boolean
-    <CODE>wrap_indicator</CODE> allow control of the
-    complexity/precision ratio; higher values for
-    <CODE>complexity_threshold</CODE> will lead to possibly greater
-    precision while a true value for <CODE>wrap_indicator</CODE>
-    indicates that the space dimensions should be wrapped
-    individually.  See Section \extref{Wrapping_Operator, Wrapping
-    Operator} for a more detailed description of this operator.
+   Transforms the polyhedron referenced by <CODE>handle</CODE> by
+   wrapping the dimensions given by <CODE>list_of_vars</CODE> while
+   respecting the specified <CODE>width</CODE>,
+   <CODE>representation</CODE> and <CODE>overflow</CODE> behavior of
+   all these variables. The parameter <CODE>constraint_system</CODE>
+   represents the conditional or looping construct guard with respect
+   to which wrapping is performed.  The non-negative integer
+   <CODE>complexity_threshold</CODE> and Boolean
+   <CODE>wrap_indicator</CODE> allow control of the
+   complexity/precision ratio; higher values for
+   <CODE>complexity_threshold</CODE> will lead to possibly greater
+   precision while a true value for <CODE>wrap_indicator</CODE>
+   indicates that the space dimensions should be wrapped
+   individually.  See Section \extref{Wrapping_Operator, Wrapping
+   Operator} for a more detailed description of this operator.
 
 <H2><CODE>
   ppl_Polyhedron_ascii_dump handle
@@ -1349,8 +1341,7 @@ This is the inverse transformation to that for <CODE>ppl_affine_image</CODE>.
    debugging purposes.
 
 
-\anchor OCamldoc_Documentation
-<H1>OCamldoc Documentation</H1>
+\section OCamldoc_Documentation OCamldoc Documentation
 
 \htmlonly
 Open the <A HREF="ocamldoc/index.html">OCamldoc reference shipped with this manual</A>.
@@ -1366,13 +1357,12 @@ Consult the reference matching your installed configuration for available
 domain operations and their signatures.
 
 \latexonly
-\input ocamldoc.tex
+\input{ocamldoc.tex}
 \endlatexonly
 
-\anchor OI_Compilation
-<H1>Compilation and Installation</H1>
+\section OI_Compilation Compilation and Installation
 
-<H2>Build requirements</H2>
+\subsection OI_Build_Requirements Build requirements
 
 The PPL OCaml interface provides the <code>Ppl_ocaml</code> module and uses Zarith for
 arbitrary-precision integers. Use Zarith built for the selected OCaml compiler.
@@ -1385,7 +1375,7 @@ package directory containing <code>zarith.cma</code>, <code>z.cmi</code> and <co
 support also requires <code>zarith.cmxa</code> for the same toolchain. MLGMP and MPFR
 are no longer required by this interface.
 
-<H2>Package directories and discovery</H2>
+\subsection OI_Package_Discovery Package directories and discovery
 
 The selected OCaml package root defaults to <code>${libdir}/ocaml</code>, where <code>libdir</code>
 is the configured PPL library directory. <code>\--with-ocaml-libdir=DIR</code> selects
@@ -1417,8 +1407,7 @@ loader must find <code>libppl</code> and GMP. Native or custom-runtime linking f
 nonstandard or relocated prefix may need the flags reported by
 <code>ppl-config \--interface=C++ \--application \--ldflags</code>.
 
-\anchor OCaml_Complete_Example
-<H2>Complete example</H2>
+\subsection OCaml_Complete_Example Complete example
 
 Save the following program as <code>my_program.ml</code>. It uses Zarith's <code>Z.t</code>
 coefficients to construct a MIP problem with a constant objective, solves it,
@@ -1465,7 +1454,7 @@ library dependencies. This driver selection also preserves C++ exception
 handling with older OCaml toolchains on macOS whose default linker commands
 disable compact unwind information.
 
-<H2>Using the toplevel</H2>
+\subsection OI_Toplevel Using the toplevel
 
 Make Findlib's support files visible:
 

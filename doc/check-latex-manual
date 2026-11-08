@@ -19,6 +19,22 @@ cat >"$work/manual/refman.tex" <<'EOF'
 \input{longline}
 \input{classLimits}
 \input{limits_8hh_source}
+\input{ocamldoc}
+  \newpage
+  \phantomsection
+  \clearemptydoublepage
+  \addcontentsline{toc}{section}{\indexname}
+  \printindex
+EOF
+cat >"$work/manual/ocamldoc.tex" <<'EOF'
+\Hypertarget{index_OCaml_Interface_Overview}Overview.
+\Hypertarget{index_OCaml_Domain_Contracts}Contracts.
+See the interface overview[\url{../index.html#OCaml_Interface_Overview}] and
+domain operation contracts[\url{../index.html#OCaml_Domain_Contracts}].
+\index{unchanged-ocaml-sort-key@\verb`ppl_PIP_Problem_add_to_parameter_space_dimensions`}
+\begin{ocamldoccode}
+val ppl_PIP_Problem_add_constraint : pip_problem -> linear_constraint -> unit
+\end{ocamldoccode}
 EOF
 cat >"$work/manual/summary.tex" <<'EOF'
 \Hypertarget{classExample_member}\label{classExample_member}Summary text.
@@ -106,6 +122,19 @@ $detail !~ /\\Hypertarget\{example_8hh_source_l00042\}/
     or die "Source excerpt retained the full-file target\n";
 read_file('example_8hh_source.tex') =~ /\\Hypertarget\{example_8hh_source_l00042\}/
     or die "Full source line lost its target\n";
+my $ocaml = read_file('ocamldoc.tex');
+index($ocaml, '\index{unchanged-ocaml-sort-key@{\texttt{ppl\_PIP\_Problem\_add\_to\_parameter\_space\_dimensions}}}') >= 0
+    or die "OCaml index identifier or sorting key changed\n";
+index($ocaml, '\hyperlink{index_OCaml_Interface_Overview}{interface overview}') >= 0
+    or die "OCaml overview link is not internal\n";
+index($ocaml, '\hyperlink{index_OCaml_Domain_Contracts}{domain operation contracts}') >= 0
+    or die "OCaml contract link is not internal\n";
+$ocaml !~ /\.\.\/index\.html/ or die "Relative HTML link in OCaml PDF\n";
+index($ocaml, 'ppl_\allowbreak{}PIP_\allowbreak{}Problem_\allowbreak{}add_\allowbreak{}constraint') >= 0
+    or die "OCaml signature cannot wrap at identifier boundaries\n";
+my $refman = read_file('refman.tex');
+index($refman, '\renewcommand{\theindex}{\pploriginalindex\phantomsection') >= 0
+    or die "OCaml index anchor is outside its own page\n";
 PERL
 cp -R "$work/manual" "$work/once"
 "$PERL" "$source_dir/fix-latex-manual" "$work/manual"
@@ -143,6 +172,7 @@ if command -v pdflatex >/dev/null 2>&1 && command -v makeindex >/dev/null 2>&1; 
 \begin{document}
 Index fixture.
 \index{sort-key@{Long\_Namespace::Long\_Container::Really\_Long\_Type}}
+\index{ocaml-sort-key@{\texttt{ppl\_PIP\_Problem\_add\_to\_parameter\_space\_dimensions}}}
 \printindex
 \end{document}
 EOF
@@ -150,6 +180,7 @@ EOF
     cd "$work/index"
     TEXINPUTS=".:$source_dir:" pdflatex -halt-on-error -interaction=nonstopmode manual >first.log
     grep -F 'sort-key@{Long\_Namespace::Long\_Container::Really\_Long\_Type}' manual.idx >/dev/null
+    grep -F 'ocaml-sort-key@{\texttt{ppl\_PIP\_Problem\_add\_to\_parameter\_space\_dimensions}}' manual.idx >/dev/null
     if grep -E 'allowbreak|pplindexterm|penalty' manual.idx >/dev/null; then
       echo 'Formatting changed the index records' >&2
       exit 1
