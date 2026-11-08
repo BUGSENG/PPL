@@ -419,6 +419,11 @@ ppl-devref-java-interface-@VERSION@-html
 
 JAVA_INTERFACE_JAVA_FILES = \
 ../interfaces/Java/parma_polyhedra_library/Fake_Class_for_Doxygen.java \
+../interfaces/Java/parma_polyhedra_library/Artificial_Parameter.java \
+../interfaces/Java/parma_polyhedra_library/Artificial_Parameter_Sequence.java \
+../interfaces/Java/parma_polyhedra_library/Bounded_Integer_Type_Overflow.java \
+../interfaces/Java/parma_polyhedra_library/Bounded_Integer_Type_Representation.java \
+../interfaces/Java/parma_polyhedra_library/Bounded_Integer_Type_Width.java \
 ../interfaces/Java/parma_polyhedra_library/By_Reference.java \
 ../interfaces/Java/parma_polyhedra_library/Coefficient.java \
 ../interfaces/Java/parma_polyhedra_library/Complexity_Class.java \
@@ -436,11 +441,12 @@ JAVA_INTERFACE_JAVA_FILES = \
 ../interfaces/Java/parma_polyhedra_library/Grid_Generator.java \
 ../interfaces/Java/parma_polyhedra_library/Grid_Generator_System.java \
 ../interfaces/Java/parma_polyhedra_library/Grid_Generator_Type.java \
+../interfaces/Java/parma_polyhedra_library/IO.java \
 ../interfaces/Java/parma_polyhedra_library/Invalid_Argument_Exception.java \
 ../interfaces/Java/parma_polyhedra_library/Length_Error_Exception.java \
+../interfaces/Java/parma_polyhedra_library/Linear_Expression.java \
 ../interfaces/Java/parma_polyhedra_library/Linear_Expression_Coefficient.java \
 ../interfaces/Java/parma_polyhedra_library/Linear_Expression_Difference.java \
-../interfaces/Java/parma_polyhedra_library/Linear_Expression.java \
 ../interfaces/Java/parma_polyhedra_library/Linear_Expression_Sum.java \
 ../interfaces/Java/parma_polyhedra_library/Linear_Expression_Times.java \
 ../interfaces/Java/parma_polyhedra_library/Linear_Expression_Unary_Minus.java \
@@ -450,14 +456,23 @@ JAVA_INTERFACE_JAVA_FILES = \
 ../interfaces/Java/parma_polyhedra_library/MIP_Problem_Status.java \
 ../interfaces/Java/parma_polyhedra_library/Optimization_Mode.java \
 ../interfaces/Java/parma_polyhedra_library/Overflow_Error_Exception.java \
+../interfaces/Java/parma_polyhedra_library/PIP_Decision_Node.java \
+../interfaces/Java/parma_polyhedra_library/PIP_Problem.java \
+../interfaces/Java/parma_polyhedra_library/PIP_Problem_Control_Parameter_Name.java \
+../interfaces/Java/parma_polyhedra_library/PIP_Problem_Control_Parameter_Value.java \
+../interfaces/Java/parma_polyhedra_library/PIP_Problem_Status.java \
+../interfaces/Java/parma_polyhedra_library/PIP_Solution_Node.java \
+../interfaces/Java/parma_polyhedra_library/PIP_Tree_Node.java \
+../interfaces/Java/parma_polyhedra_library/PPL_Object.java \
 ../interfaces/Java/parma_polyhedra_library/Pair.java \
 ../interfaces/Java/parma_polyhedra_library/Parma_Polyhedra_Library.java \
 ../interfaces/Java/parma_polyhedra_library/Partial_Function.java \
 ../interfaces/Java/parma_polyhedra_library/Poly_Con_Relation.java \
 ../interfaces/Java/parma_polyhedra_library/Poly_Gen_Relation.java \
-../interfaces/Java/parma_polyhedra_library/PPL_Object.java \
 ../interfaces/Java/parma_polyhedra_library/Relation_Symbol.java \
+../interfaces/Java/parma_polyhedra_library/Timeout_Exception.java \
 ../interfaces/Java/parma_polyhedra_library/Variable.java \
+../interfaces/Java/parma_polyhedra_library/Variable_Stringifier.java \
 ../interfaces/Java/parma_polyhedra_library/Variables_Set.java
 
 USER_JAVA_INTERFACE_STUFF = \
@@ -467,7 +482,7 @@ ppl.sty \
 $(JAVA_INTERFACE_JAVA_FILES)
 
 DEVREF_JAVA_INTERFACE_STUFF = \
-../src/namespaces.hh \
+java-interface-namespaces.dox \
 $(DOX_LICENSE_FILES) \
 devref-language-interface.tex \
 ppl.sty \
@@ -475,6 +490,7 @@ $(JAVA_INTERFACE_JAVA_FILES) \
 ../interfaces/Java/jni/ppl_java_common.cc \
 ../interfaces/Java/jni/ppl_java_common_defs.hh \
 ../interfaces/Java/jni/ppl_java_common_inlines.hh \
+../interfaces/Java/jni/ppl_java_limits.hh \
 ../interfaces/Java/jni/ppl_java_globals.cc
 
 
@@ -1348,11 +1364,22 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_OCAML_INTERFACE_STUFF)) $(DEVREF_COR
 
 # Java Language Interface Targets
 
-SED_JAVA_OPTION = \
+SED_JAVA_NAMESPACE_OPTION = \
+  -e 's|doxygen-source/src/namespaces.hh|doxygen-source/doc/java-interface-namespaces.dox|'
+
+SED_JAVA_PDF_HEADER_OPTION = \
+  -e 's|\\usepackage{ppl}|\\usepackage{ppl}\\usepackage{ppl-manual}|' \
+  -e 's|\\hyperlink{GFDL}|\\hyperlink{_g_f_d_l}|g' \
+  -e 's|\\hyperlink{AGPL}|\\hyperlink{_a_g_p_l}|g'
+
+SED_JAVA_OPTION = $(SED_JAVA_NAMESPACE_OPTION) \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>//' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/Java/' \
   -e 's/<PPL_SED_INTERFACE_NAME>/java-interface/' \
   -e 's/<PPL_SED_USEPACKAGE_OCAMLDOC>//'
+
+user-java-interface.latex-dir devref-java-interface.latex-dir: \
+$(srcdir)/fix-latex-manual $(srcdir)/ppl-manual.sty
 
 SED_JAVA_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
@@ -1364,33 +1391,42 @@ doxygen-source/interfaces/Java/parma_polyhedra_library \
 doxygen-source/interfaces/Java/jni/ppl_java_common.cc \
 doxygen-source/interfaces/Java/jni/ppl_java_common_defs.hh \
 doxygen-source/interfaces/Java/jni/ppl_java_common_inlines.hh \
+doxygen-source/interfaces/Java/jni/ppl_java_limits.hh \
 doxygen-source/interfaces/Java/jni/ppl_java_globals.cc
 
 user-java-interface.latex-dir: \
 user-language-interface.doxyconf \
 $(USER_JAVA_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_JAVA_OPTION) \
+	$(AM_V_at)$(SED) $(SED_JAVA_OPTION) $(SED_JAVA_PDF_HEADER_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
 	    > user-java-interface.tex
 	$(AM_V_at)$(SED) $(SED_JAVA_OPTION) $(SED_USER_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_JAVA_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-java-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' 'CASE_SENSE_NAMES = NO' \
+	    >> Doxyfile.user-java-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-java-interface-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 devref-java-interface.latex-dir: \
 devref-language-interface.doxyconf \
 $(DEVREF_JAVA_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_JAVA_OPTION) \
+	$(AM_V_at)$(SED) $(SED_JAVA_OPTION) $(SED_JAVA_PDF_HEADER_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
 	    > devref-java-interface.tex
 	$(AM_V_at)$(SED) $(SED_JAVA_OPTION) $(SED_DEVREF_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_JAVA_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-java-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' 'CASE_SENSE_NAMES = NO' \
+	    >> Doxyfile.devref-java-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-java-interface-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-user-java-interface-@VERSION@.pdf: user-java-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-java-interface.latex-dir refman.pdf \
@@ -1718,7 +1754,7 @@ endif BUILD_OCAML_INTERFACE
 # Configuration-Dependent Java Language Interface Targets
 if BUILD_JAVA_INTERFACE
 
-SED_CONFIGURED_JAVA_OPTION = \
+SED_CONFIGURED_JAVA_OPTION = $(SED_JAVA_NAMESPACE_OPTION) \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>/PPL_DOXYGEN_CONFIGURED_MANUAL/' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/Configured Java/' \
   -e 's/<PPL_SED_INTERFACE_NAME>/configured-java-interface/' \
@@ -1918,6 +1954,7 @@ gpl.tex \
 interfaces-html.sed \
 interfaces-latex.sed \
 c-interface-namespaces.dox \
+java-interface-namespaces.dox \
 ppl.sty \
 ppl-manual.sty \
 ppl_logo.pdf \

@@ -22,7 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 package parma_polyhedra_library;
 
 //! The relation between a polyhedron and a generator
-/*! \ingroup PPL_CXX_interface
+/*! \ingroup PPL_Java_interface
   This class implements conjunctions of assertions on the relation
   between a polyhedron and a generator.
 */
