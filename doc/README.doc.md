@@ -128,7 +128,7 @@ SOURCE\_DATE\_EPOCH before running the commands above:
 ```
 SOURCE_DATE_EPOCH=1609459200
 export SOURCE_DATE_EPOCH
-make ppl-user-X.Y.Z-html.tar.gz ppl-user-X.Y.Z.pdf
+make -C doc ppl-user-X.Y.Z-html.tar.gz ppl-user-X.Y.Z.pdf
 ```
 
 The epoch is an integer number of seconds since 1970-01-01 00:00:00 UTC.
