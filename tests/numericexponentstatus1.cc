@@ -16,7 +16,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 // Including the implementation gives this regression access to its private
 // parser. Reduced signed/unsigned 8-bit limits reach the native overflow

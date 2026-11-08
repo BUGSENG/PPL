@@ -3,7 +3,7 @@ m4_define(`dnl', `m4_dnl')
 m4_divert(-1)
 This m4 file contains the code for generating ppl_java_<CLASS_NAME>.cc
 
-Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+Copyright (C) 2001-2010 Roberto Bagnara
 Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -21,7 +21,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ .
+site: https://bugseng.com/ppl .
 
 m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code',
 `dnl

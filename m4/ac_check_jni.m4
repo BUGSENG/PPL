@@ -3,7 +3,7 @@
 # COPYLEFT
 #
 #   Copyright (C) 2002      Luc Maisonobe <luc@spaceroots.org>
-#   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+#   Copyright (C) 2001-2010 Roberto Bagnara
 #   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 #
 #   Copying and distribution of this file, with or without

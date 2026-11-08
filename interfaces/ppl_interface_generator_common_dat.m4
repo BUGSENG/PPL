@@ -5,7 +5,7 @@ dnl - processing the class list in ppl_interface_instantiations.m4;
 dnl - the control of the procedures to be generated for each class;
 dnl - the replacements for the patterns in the code files.
 
-dnl Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+dnl Copyright (C) 2001-2010 Roberto Bagnara
 dnl Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 dnl
 dnl This file is part of the Parma Polyhedra Library (PPL).
@@ -23,7 +23,7 @@ dnl You should have received a copy of the GNU Affero General Public License
 dnl along with this program; if not, see <https://www.gnu.org/licenses/>.
 dnl
 dnl For the most up-to-date information see the Parma Polyhedra Library
-dnl site: http://bugseng.com/products/ppl/ .
+dnl site: https://bugseng.com/ppl .
 
 dnl Classes to be implemented and C++ versions of these classes.
 dnl If generating the documentation, the instantiations are fixed and defined locally.

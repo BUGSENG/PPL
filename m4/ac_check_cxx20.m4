@@ -16,7 +16,7 @@ dnl You should have received a copy of the GNU Affero General Public License
 dnl along with this program; if not, see <https://www.gnu.org/licenses/>.
 dnl
 dnl For the most up-to-date information see the Parma Polyhedra Library
-dnl site: http://bugseng.com/products/ppl/ .
+dnl site: https://bugseng.com/ppl .
 
 AC_DEFUN([PPL_REQUIRE_CXX20],
 [

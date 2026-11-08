@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # Erases all files listed in the cutting markers found on stdin.
-# Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+# Copyright (C) 2001-2010 Roberto Bagnara
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 #
 # This file is part of the Parma Polyhedra Library (PPL).
@@ -19,7 +19,7 @@
 # along with this program; if not, see <https://www.gnu.org/licenses/>.
 #
 # For the most up-to-date information see the Parma Polyhedra Library
-# site: http://bugseng.com/products/ppl/ .
+# site: https://bugseng.com/ppl .
 
 ___BEGIN_OF_FILE___() {
   rm -f $1

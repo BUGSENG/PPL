@@ -16,7 +16,7 @@
 # COPYLEFT
 #
 #   Copyright (C) 2000      Stephane Bortzmeyer <bortzmeyer@pasteur.fr>
-#   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+#   Copyright (C) 2001-2010 Roberto Bagnara
 #   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 #
 #   This program is free software; you can redistribute it and/or
@@ -100,7 +100,7 @@ AC_PROVIDE([$0])dnl
 # COPYLEFT
 #
 #   Copyright (c) 2000      Stephane Bortzmeyer <bortzmeyer@pasteur.fr>
-#   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+#   Copyright (C) 2001-2010 Roberto Bagnara
 #
 #   This program is free software; you can redistribute it and/or
 #   modify it under the terms of the GNU General Public License as

@@ -1,4 +1,4 @@
-Copyright (C) 2001-2010 Roberto Bagnara \<bagnara@cs.unipr.it\>
+Copyright (C) 2001-2010 Roberto Bagnara
 
 Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -361,7 +361,7 @@ successful tests do not establish every native format or arithmetic policy.
 
 ---
 
-Copyright (C) 2001-2010 Roberto Bagnara \<bagnara@cs.unipr.it\>
+Copyright (C) 2001-2010 Roberto Bagnara
 
 Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -390,4 +390,4 @@ licenses along with the PPL, write to the Free Software Foundation,
 Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ .
+site: https://bugseng.com/ppl .

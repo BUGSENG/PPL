@@ -7,7 +7,7 @@ includedir=${ppl_includedir}
 
 Name: ppl_c
 Description: Parma Polyhedra Library C interface
-URL: https://bugseng.com/products/ppl/
+URL: https://bugseng.com/ppl
 Version: @VERSION@
 Requires: gmp >= 6.3.0
 Requires.private: gmpxx >= 6.3.0, ppl_private = @VERSION@

@@ -1,5 +1,5 @@
 /* Definition of functions providing version and licensing information.
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -17,7 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 #include "ppl-config.h"
 #include "version.hh"
@@ -30,7 +30,7 @@ const char version_string[] = PPL_PACKAGE_VERSION;
 
 const char banner_string[] =
 "This is " PPL_PACKAGE_NAME " (PPL) version " PPL_PACKAGE_VERSION ".\n"
-"Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>\n"
+"Copyright (C) 2001-2010 Roberto Bagnara\n"
 "Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)\n"
 "\n"
 "The PPL is free software; see the source for copying conditions.\n"
@@ -49,7 +49,7 @@ const char banner_string[] =
 "\n"
 "Report bugs to " PPL_PACKAGE_BUGREPORT "."
 "  For the most up-to-date information\n"
-"see the Parma Polyhedra Library site: http://bugseng.com/products/ppl/ .\n"
+"see the Parma Polyhedra Library site: https://bugseng.com/ppl .\n"
 "\n"
 "Contributors:\n"
 "Roberto Bagnara, Patricia M. Hill, Enea Zaffanella, Abramo Bagnara,\n"

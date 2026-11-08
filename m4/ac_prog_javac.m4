@@ -1,5 +1,5 @@
 dnl A function to check whether the Java compiler supports enums.
-dnl Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+dnl Copyright (C) 2001-2010 Roberto Bagnara
 dnl Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 dnl
 dnl This file is part of the Parma Polyhedra Library (PPL).
@@ -17,7 +17,7 @@ dnl You should have received a copy of the GNU Affero General Public License
 dnl along with this program; if not, see <https://www.gnu.org/licenses/>.
 dnl
 dnl For the most up-to-date information see the Parma Polyhedra Library
-dnl site: http://bugseng.com/products/ppl/ .
+dnl site: https://bugseng.com/ppl .
 
 AC_DEFUN([AC_JAVAC_SUPPORTS_ENUMS],[
 AC_CACHE_CHECK([whether $JAVAC supports enums], ac_cv_javac_supports_enums, [
@@ -72,7 +72,7 @@ AC_PROVIDE([$0])dnl
 # COPYLEFT
 #
 #   Copyright (c) 2000      Stephane Bortzmeyer <bortzmeyer@pasteur.fr>
-#   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+#   Copyright (C) 2001-2010 Roberto Bagnara
 #   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 #
 #   This program is free software; you can redistribute it and/or

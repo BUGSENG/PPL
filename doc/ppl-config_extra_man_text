@@ -9,38 +9,38 @@ Consult the manuals matching the version reported by
 Roberto Bagnara, Patricia M. Hill, and Enea Zaffanella.
 .IR "The Parma Polyhedra Library User's Manual",
 available (in several formats) at
-\fBhttp://bugseng.com/products/ppl/\fR .
+\fBhttps://bugseng.com/ppl\fR .
 .sp
 Roberto Bagnara, Patricia M. Hill, and Enea Zaffanella.
 .IR "The Parma Polyhedra Library C Language Interface User's Manual",
 available (in several formats) at
-\fBhttp://bugseng.com/products/ppl/\fR .
+\fBhttps://bugseng.com/ppl\fR .
 .sp
 Roberto Bagnara, Patricia M. Hill, and Enea Zaffanella.
 .IR "The Parma Polyhedra Library Java Language Interface User's Manual",
 available (in several formats) at
-\fBhttp://bugseng.com/products/ppl/\fR .
+\fBhttps://bugseng.com/ppl\fR .
 .sp
 Roberto Bagnara, Patricia M. Hill, and Enea Zaffanella.
 .IR "The Parma Polyhedra Library OCaml Language Interface User's Manual",
 available (in several formats) at
-\fBhttp://bugseng.com/products/ppl/\fR .
+\fBhttps://bugseng.com/ppl\fR .
 .sp
 Roberto Bagnara, Patricia M. Hill, and Enea Zaffanella.
 .IR "The Parma Polyhedra Library Prolog Language Interface User's Manual",
 available (in several formats) at
-\fBhttp://bugseng.com/products/ppl/\fR .
+\fBhttps://bugseng.com/ppl\fR .
 
 [AVAILABILITY]
 The latest version of the Parma Polyhedra Library and all the documentation
-is available at \fBhttp://bugseng.com/products/ppl/\fR.
+is available at \fBhttps://bugseng.com/ppl\fR.
 
 .SH AUTHOR
 See the file \fBCREDITS.md\fR in the source distribution or use the command
 \fBppl\-config \-\-credits\fR for a list of contributors.
 
 [COPYRIGHT AND NO WARRANTY]
-Copyright (C) 2001\-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+Copyright (C) 2001\-2010 Roberto Bagnara
 Copyright (C) 2010\-2026 BUGSENG srl (http://bugseng.com)
 .br
 This is free software; see the file \fBCOPYING\fR in the source
