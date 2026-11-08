@@ -66,6 +66,18 @@ set `PPL_TEST_CHECKED_COEFFICIENTS=true` for a `checked-intN` build, or `false`
 for `native-intN` and GMP builds. Checked profiles require out-of-range
 conversion to throw; native profiles exercise conversions only within range.
 
+The Prolog predicate checker rejects unexpected exceptions, including arithmetic
+overflow, and its exception assertions require the requested category. Integer
+transfer tests check representable values one by one on every runtime, including
+XSB. With checked coefficients, values outside the configured range require
+an explicit input conversion exception; they do not end the remaining checks. Bounded
+Prolog output checks distinguish input rejection, coefficient storage overflow
+and rejection of a result outside the runtime's integer range. Oversized-variable
+checks use an explicit small ambient dimension to avoid huge allocations.
+The configured checker records the coefficient policy. Unchecked native
+profiles exercise representable values; deliberate coefficient range errors
+are tested only when the arithmetic policy checks them.
+
 ## Adding tests for core coverage
 
 Use valid public operations and documented preconditions to reach an

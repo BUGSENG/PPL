@@ -32,6 +32,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 % The build selector replaces this default for a partial interface selection.
 legacy_polyhedron_interface(yes). % PPL_TEST_CAPABILITIES
+test_coefficient_kind(unbounded). % PPL_TEST_COEFFICIENT_KIND
 
 :- dynamic(noisy/1).
 
@@ -114,8 +115,7 @@ run_exception(Group, Exception) :-
         display_message(['Prolog interface checks failed on', System,
                   'Prolog.']),
         print_exception_term(Exception),
-        % Do fail for all but overflow exceptions.
-        Exception = ppl_overflow_error(_).
+        fail.
 
 % run_one/1
 % Runs the named group of tests.
@@ -273,23 +273,16 @@ run_one(pip_problem) :-
 run_one(termination_test) :-
    termination_test.
 
-% Checks how the PPL Prolog system performs with large integers
-% XSB has problems with large numbers - hence tests for XSB disallowed.
-% We catch the exception if it is caused by integer overflow in C++
-% and suppress output as this is expected when C++ uses checked_integers.
+% Each runtime executes all values it can represent. Coefficient input
+% rejection is checked per value; it must not abort the rest of the group.
 run_one(large_integers) :-
-   prolog_system(Prolog_System),
-   (Prolog_System \== 'XSB' ->
-     catch(large_integers, ppl_overflow_error(Cause),
-        check_exception_term(ppl_overflow_error(Cause)))
-   ;
-     true
-   ).
+   large_integers.
 
 % PPL_END_POLYHEDRON
 
 % Checks the handling of exceptions.
 run_one(handle_exceptions) :-
+   exception_check_controls,
    exceptions.
 
 %%%%%%%%%%%%%%%%% numeric bounds %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -355,6 +348,18 @@ coefficient_min_value(Digits, Bounded, Limit, Value, Min) :-
   Next is 2 * Value,
   Remaining is Digits - 1,
   coefficient_min_value(Remaining, Bounded, Limit, Next, Min).
+
+% Check before doubling, adding or negating: bounded Prologs can wrap rather
+% than throw. A power outside the runtime range does not end the matrix.
+prolog_integer_power(0, 1).
+prolog_integer_power(Exp, Power) :-
+  Exp > 0,
+  Previous is Exp - 1,
+  prolog_integer_power(Previous, Half),
+  (pl_check_prolog_flag(bounded, true) ->
+     pl_check_prolog_flag(max_integer, Max), Half =< Max // 2
+   ; true),
+  Power is 2 * Half.
 
 set_restore_rounding :-
   ppl_set_rounding_for_PPL,
@@ -1183,17 +1188,31 @@ bounded_affine_preimage(T) :-
   !,
   ppl_delete_Polyhedron(P1),
   ppl_delete_Polyhedron(P),
+  % The old NNC fixture generated primitive intermediate conversion rows
+  % outside int8 even though its final facets were small. Preserve the
+  % self-dependent oblique bounds with smaller offsets in that profile.
+  (ppl_Coefficient_bits(8) -> Upper = 2, Band = 1, Lower = 3, Offset = 1
+   ; Upper = 4, Band = 2, Lower = 7, Offset = 3),
   clean_ppl_new_Polyhedron_from_constraints(T,
-            [A >= 0, A =< 4, B >= 0, B =< 4, A - B =< 2, A - B >= -2],
-            Q),
+            [A >= 0,A =< Upper,B >= 0,B =< Upper,
+             A-B =< Band,A-B >= -Band], Q),
   clean_ppl_new_Polyhedron_from_Polyhedron(T, Q, T, Q1),
   ppl_Polyhedron_add_space_dimensions_and_embed(Q1, 1),
-  ppl_Polyhedron_bounded_affine_preimage(Q, B, 7 - 3*A + 2*B, B + 5*A - 3, 1),
-  ppl_Polyhedron_add_constraint(Q1, 7 - 3*A + 2*C =< B),
-  ppl_Polyhedron_add_constraint(Q1, B =< C + 5*A - 3),
+  ppl_Polyhedron_bounded_affine_preimage(Q, B,
+               Lower - 3*A + 2*B, B + 5*A - Offset, 1),
+  ppl_Polyhedron_add_constraint(Q1, Lower - 3*A + 2*C =< B),
+  ppl_Polyhedron_add_constraint(Q1, B =< C + 5*A - Offset),
   ppl_Polyhedron_remove_space_dimensions(Q1, [B]),
   ppl_Polyhedron_equals_Polyhedron(Q, Q1),
+  % Eliminate the old B by comparing every lower bound (0, A-Band,
+  % Lower-3*A+2*B) with every upper bound (Upper, A+Band, B+5*A-Offset).
+  clean_ppl_new_Polyhedron_from_constraints(T,
+       [A >= 0,A =< Upper,3*A-2*B >= Lower-Upper,
+        4*A-2*B >= Lower-Band,8*A-B >= Lower+Offset,
+        5*A+B >= Offset,4*A+B >= Offset-Band], Expected),
+  ppl_Polyhedron_equals_Polyhedron(Q, Expected),
   !,
+  ppl_delete_Polyhedron(Expected),
   ppl_delete_Polyhedron(Q1),
   ppl_delete_Polyhedron(Q).
 
@@ -2968,8 +2987,7 @@ pip_artificial_order_case(Getter, Case) :-
   catch((pip_artificial_order_grid(Getter,Case,Problem,0,0) -> Outcome=ok
          ; Outcome=failed), Error, Outcome=error(Error)),
   ppl_delete_PIP_Problem(Problem),
-  % The legacy group accepts some old arithmetic overflows. This regression
-  % admits none: wrap exceptions so that group-level overflow handling fails.
+  % Preserve the original exception as a diagnostic while deleting the owner.
   (Outcome == ok -> true
   ; Outcome=error(Exception) -> throw(error(pip_artificial_order_failed,Exception))
   ; fail).
@@ -3166,10 +3184,11 @@ point_coordinates(point(LE, Divisor), LE, Divisor).
  P (space dimension = 1) consisting of a single point A = BigNum.
  We also get the constraint defining P and then construct a second
  polyhedron P1 from this constraint; P is then compared with P1.
- To ensure that errors from Prolog to C++ and C++ to Prolog do not cancel
- each other out, we also construct a polyhedron P2 consisting of just
- the point A = 1 and use affine transformations (on polyhedra) to change P2
- to a polyhedron with the point A = BigNum; then P2 is compared with P.
+ To keep transfer errors from cancelling each other out, independently
+ reconstruct BigNum from zero with binary affine steps and check the literal
+ exported point as well. The asymmetric integer minimum uses a generator
+ round trip, since its equality would require an out-of-range positive
+ constant. Inputs outside the coefficient range must be rejected individually.
 
  To see exactly which numbers are tested, first make the test "extra noisy"
  using make_extra_noisy/0; i.e., type:
@@ -3184,99 +3203,98 @@ large_integers :-
   large_integers_exponents(Exps),
   large_integers_additions(Adds),
   out(large_int, init),
-  pl_check_prolog_flag(bounded, Y),
-  (Y == true ->
-     large_integers_prolog_cpp_bounded(Exps, Adds, 0),
+  large_integers_powers(Exps, Adds),
+  (pl_check_prolog_flag(bounded, true) ->
      out(sys_large_int, init),
      large_integers_sys_prolog_cpp(Adds)
-   ;
-     large_integers_prolog_cpp_unbounded(Exps, Adds)
-  ).
+   ; true).
 
-large_integers_prolog_cpp_bounded([], _, _).
-large_integers_prolog_cpp_bounded([Exp|Exps], Adds, Prev_value) :-
-  /* If the test value is too large, it may be wrap.
-     So we compare it with the previous value that was ok
-     as well as checking it against the maximum value. */
-  Test_value is 1 << Exp + 3,
-  ( ( Test_value =< Prev_value ;
-      (pl_check_prolog_flag(max_integer, Max_int),
-         Max_int >> 1 =< Test_value)
-    ) ->
-     true
-   ;
-     large_integers_prolog_cpp1(Adds, Exp),
-     large_integers_prolog_cpp_bounded(Exps, Adds, Test_value)
-  ).
+prolog_integer_sum(A, B, Sum) :-
+  (pl_check_prolog_flag(bounded, true) ->
+     (B >= 0 -> pl_check_prolog_flag(max_integer, Max), A =< Max - B
+      ; pl_check_prolog_flag(min_integer, Min), A >= Min - B)
+   ; true),
+  Sum is A + B.
 
-large_integers_prolog_cpp_unbounded([], _).
-large_integers_prolog_cpp_unbounded([Exp|Exps], Adds) :-
-   large_integers_prolog_cpp1(Adds, Exp),
-   large_integers_prolog_cpp_unbounded(Exps, Adds).
+prolog_integer_negation(N, Negated) :-
+  (pl_check_prolog_flag(bounded, true) ->
+     pl_check_prolog_flag(max_integer, Max), N >= -Max
+   ; true),
+  Negated is -N.
 
-large_integers_prolog_cpp1([], _).
-large_integers_prolog_cpp1([Add|Adds], Exp) :-
-  large_integers_prolog_cpp2(Exp, Add, 1),
-  large_integers_prolog_cpp2(Exp, Add, -1),
-  large_integers_prolog_cpp1(Adds, Exp).
+% A failed endpoint query means that endpoint exceeds the Prolog range.
+% Every integer that this runtime can supply then satisfies that bound.
+coefficient_contains_integer(N) :-
+  (ppl_Coefficient_is_bounded ->
+     (ppl_Coefficient_min(Min) -> N >= Min ; true),
+     (ppl_Coefficient_max(Max) -> N =< Max ; true)
+   ; true).
 
-large_integers_prolog_cpp2(Exp, Add, Sign) :-
-  Inhomo is Sign * ((1 << Exp) + Add),
-  out(large_int, Inhomo, Sign, Add, Exp),
+large_integers_powers([], _).
+large_integers_powers([Exp|Exps], Adds) :-
+  (prolog_integer_power(Exp, Power) ->
+     large_integers_offsets(Adds, Power)
+   ; true),
+  large_integers_powers(Exps, Adds).
+
+large_integers_offsets([], _).
+large_integers_offsets([Add|Adds], Power) :-
+  (prolog_integer_sum(Power, Add, N) ->
+     large_integers_case(N),
+     (prolog_integer_negation(N, Negative) -> large_integers_case(Negative)
+      ; true)
+   ; true),
+  large_integers_offsets(Adds, Power).
+
+large_integers_case(N) :-
+  out(integer, N),
   make_vars(1, [A]),
-  clean_ppl_new_Polyhedron_from_space_dimension(c, 1, universe, P),
-  ppl_Polyhedron_add_constraints(P, [A = Inhomo]),
+  (coefficient_contains_integer(N) ->
+     (prolog_integer_negation(N, Negative),
+      coefficient_contains_integer(Negative) ->
+        large_integers_roundtrip(N, A)
+      ; % The asymmetric minimum has a representable generator, but its
+        % equality needs an unrepresentable positive constant.
+        clean_ppl_new_Polyhedron_from_generators(c, [point(N*A)], P),
+        ppl_Polyhedron_get_generators(P, [Actual]),
+        compare_points(Actual, point(N*A)),
+        !, ppl_delete_Polyhedron(P))
+   ; coefficient_range_rejection(
+       clean_ppl_new_Polyhedron_from_generators(c, [point(N*A)], _))).
+
+large_integers_roundtrip(N, A) :-
+  clean_ppl_new_Polyhedron_from_constraints(c, [A = N], P),
   ppl_Polyhedron_get_constraints(P, CS),
-  clean_ppl_new_Polyhedron_from_space_dimension(c, 1, universe, P1),
-  ppl_Polyhedron_add_constraints(P1, CS),
+  clean_ppl_new_Polyhedron_from_constraints(c, CS, P1),
   ppl_Polyhedron_equals_Polyhedron(P, P1),
-  clean_ppl_new_Polyhedron_from_space_dimension(c, 1, universe, P2),
-  ppl_Polyhedron_add_constraint(P2, A = 1),
-  large_integers_affine_transform_loop(Exp, P2, A),
-  ppl_Polyhedron_affine_image(P2, A, Sign * (A + Add), 1),
+  clean_ppl_new_Polyhedron_from_generators(c, [point(0*A)], P2),
+  large_integers_affine_bits(N, P2, A),
   ppl_Polyhedron_equals_Polyhedron(P, P2),
+  ppl_Polyhedron_get_generators(P, [Actual]),
+  compare_points(Actual, point(N*A)),
   !,
   ppl_delete_Polyhedron(P),
   ppl_delete_Polyhedron(P1),
   ppl_delete_Polyhedron(P2).
+
+% Independent binary reconstruction never leaves the interval between zero
+% and N. In particular, constructing 127 must not first construct 128.
+large_integers_affine_bits(0, _, _) :- !.
+large_integers_affine_bits(N, P, A) :-
+  Half is N // 2,
+  Bit is N - 2 * Half,
+  large_integers_affine_bits(Half, P, A),
+  ppl_Polyhedron_affine_image(P, A, 2*A + Bit, 1).
 
 large_integers_sys_prolog_cpp([]).
 large_integers_sys_prolog_cpp([Add|Adds]) :-
-  pl_check_prolog_flag(max_integer, Max_int),
-  pl_check_prolog_flag(min_integer, Min_int),
-  Max is Max_int-3,
-  Min is Min_int+3,
-  large_integers_sys_prolog_cpp2(Max, Add, 1),
-  large_integers_sys_prolog_cpp2(Min, Add, -1),
+  pl_check_prolog_flag(max_integer, Max),
+  pl_check_prolog_flag(min_integer, Min),
+  Positive is (Max - 3) + Add,
+  Negative is (Min + 3) - Add,
+  large_integers_case(Positive),
+  large_integers_case(Negative),
   large_integers_sys_prolog_cpp(Adds).
-
-large_integers_sys_prolog_cpp2(MaxMin, Add, Sign) :-
-  make_vars(1, [A]),
-  Inhomo is MaxMin + Sign* Add,
-  out(sys_large_int, Inhomo),
-  clean_ppl_new_Polyhedron_from_space_dimension(c, 1, universe, P),
-  ppl_Polyhedron_add_constraints(P, [A = Inhomo]),
-  ppl_Polyhedron_get_constraints(P, CS),
-  clean_ppl_new_Polyhedron_from_space_dimension(c, 1, universe, P1),
-  ppl_Polyhedron_add_constraints(P1, CS),
-  ppl_Polyhedron_equals_Polyhedron(P, P1),
-  clean_ppl_new_Polyhedron_from_space_dimension(c, 1, universe, P2),
-  InhomoDiv2 is Inhomo // 2,
-  InhomoMod2 is Inhomo mod 2,
-  ppl_Polyhedron_add_constraint(P2, A = InhomoDiv2),
-  ppl_Polyhedron_affine_image(P2, A, 2*A + Sign* InhomoMod2, 1),
-  ppl_Polyhedron_equals_Polyhedron(P, P2),
-  !,
-  ppl_delete_Polyhedron(P),
-  ppl_delete_Polyhedron(P1),
-  ppl_delete_Polyhedron(P2).
-
-large_integers_affine_transform_loop(0, _P, _).
-large_integers_affine_transform_loop(Exp, P, A) :-
-  Exp >= 1,
-  ppl_Polyhedron_affine_image(P, A, 2*A, 1),
-  Exp1 is Exp - 1,
-  large_integers_affine_transform_loop(Exp1, P, A).
 
 % PPL_END_POLYHEDRON
 
@@ -3300,31 +3318,44 @@ large_integers_affine_transform_loop(Exp, P, A) :-
 % has a wrong exception message, then exceptions/0 will fail.
 
 exceptions :-
+   dimension_range_boundaries,
 % PPL_BEGIN_POLYHEDRON
    pl_check_prolog_flag(bounded, Y),
    make_vars(3, V),
    exception_prolog(V),
-   ((Y == true,\+prolog_system('XSB'))  -> exception_sys_prolog(V) ; true),
+   (Y == true -> exception_sys_prolog(V) ; true),
    exception_cplusplus(V),
 % PPL_END_POLYHEDRON
 % PPL_NO_POLYHEDRON:   exception_prolog(3, []),
 % PPL_NO_POLYHEDRON:   exception_prolog(13, []),
 % PPL_NO_POLYHEDRON:   exception_prolog(14, []),
    !.
-%% TEST: Prolog_unsigned_out_of_range
+% @verifies PPL-SPEC-001669
+% The feasibility interface validates the ambient dimension before building
+% a model. It exercises the same variable parser without allocating a huge
+% expression. Test both companion indices from the old diagnostic. The
+% large index becomes the valid index 3 if incorrectly narrowed to 32 bits.
+dimension_range_boundaries :-
+  (prolog_integer_power(35, Power) -> Large is Power + 3 ; Large = 4),
+  must_catch(ppl_is_mixed_integer_satisfiable(4, [],
+               ['$VAR'(Large),'$VAR'(3)]), ppl_invalid_argument),
+  must_catch(ppl_is_mixed_integer_satisfiable(4, [],
+               ['$VAR'(Large),'$VAR'(0)]), ppl_invalid_argument),
+  ppl_is_mixed_integer_satisfiable(4, [], ['$VAR'(3),'$VAR'(0)]).
+
 % PPL_BEGIN_POLYHEDRON
-exception_yap :-
-     I = 21474836470, J = 3, K = 0,
-     ppl_new_C_Polyhedron_from_generators(
-        [point('$VAR'(I)),point('$VAR'(J))], P),
-     ppl_Polyhedron_get_generators(P, GS),
-     nl, write(GS), nl,
-     ppl_new_C_Polyhedron_from_generators(
-        [point('$VAR'(I)),point('$VAR'(K))], P1),
-     ppl_Polyhedron_get_generators(P1, GS1),
-     nl, write(GS1), nl,
-     ppl_delete_Polyhedron(P),
-     ppl_delete_Polyhedron(P1).
+% Indices larger than every native unsigned type are rejected before an
+% expression is allocated. Bounded Prologs exercise their own range above.
+oversized_generator_identifiers :-
+  (pl_check_prolog_flag(bounded, false), \+ test_coefficient_kind(native) ->
+     Huge is 1 << 128,
+     (coefficient_contains_integer(Huge) -> Expected = ppl_invalid_argument
+      ; Expected = ppl_overflow_error),
+     must_catch(ppl_new_C_Polyhedron_from_generators(
+                  [point('$VAR'(Huge)),point('$VAR'(3))], _), Expected),
+     must_catch(ppl_new_C_Polyhedron_from_generators(
+                  [point('$VAR'(Huge)),point('$VAR'(0))], _), Expected)
+   ; true).
 
 % PPL_END_POLYHEDRON
 
@@ -3341,25 +3372,8 @@ exception_prolog1(N, V) :-
    N1 is N - 1,
    exception_prolog1(N1, V).
 
-%% TEST: Prolog_unsigned_out_of_range.
-%% This test accepts any one of three exceptions:
-%% ppl_invalid_argument: with a 32 bit system, the number 1 << 59 is expected
-%%                       to throw this Prolog exception;
-%% out_of_memory:        with a 64 bit system, the number 1 << 59 does not
-%%                       throw an exception on the Prolog side, but the
-%%                       large number of dimensions will cause a bad_alloc
-%%                       exception in C++.
-%%
 exception_prolog(1, _) :-
-    pl_check_prolog_flag(bounded, Y),
-   (Y == true ->
-     true
-    ;
-     (I is 1 << 59,
-        must_catch(ppl_new_C_Polyhedron_from_generators([point('$VAR'(I))], _),
-                   prolog_exception_error)
-      )
-   ).
+  oversized_generator_identifiers.
 
 %% TEST: not_unsigned_integer
 exception_prolog(2, _) :-
@@ -3579,63 +3593,58 @@ exception_sys_prolog1(N, V) :-
    N1 is N - 1,
    exception_sys_prolog1(N1, V).
 
+% The doubled coordinate is outside the Prolog range. Distinguish an
+% unrepresentable input, an unrepresentable C++ result, and output conversion.
 exception_sys_prolog(1, [A,B,_]) :-
-  pl_check_prolog_flag(max_integer, Max_Int),
-  catch((
-          clean_ppl_new_Polyhedron_from_constraints(c,
-               [Max_Int * A - B =< 0, 3 >= A], P),
-          must_catch(ppl_Polyhedron_get_generators(P, _GS),
-                ppl_sys_prolog_error),
-          !,
-          ppl_delete_Polyhedron(P)
-        ),
-        ppl_overflow_error(Cause),
-        check_exception_term(ppl_overflow_error(Cause))
-       ).
+  pl_check_prolog_flag(max_integer, Max),
+  doubled_integer_export(Max, A, B).
 
- exception_sys_prolog(2, [A,B,_]) :-
-  pl_check_prolog_flag(min_integer, Min_Int),
-  catch((
-          clean_ppl_new_Polyhedron_from_constraints(c,
-               [Min_Int * A - B =< 0, 2 >= A], P),
-          must_catch(ppl_Polyhedron_get_generators(P, _GS),
-                ppl_sys_prolog_error),
-          !,
-          ppl_delete_Polyhedron(P)
-        ),
-        ppl_overflow_error(Cause),
-        check_exception_term(ppl_overflow_error(Cause))
-       ).
+exception_sys_prolog(2, [A,B,_]) :-
+  pl_check_prolog_flag(min_integer, Min),
+  N is Min + 1,
+  doubled_integer_export(N, A, B).
 
-exception_sys_prolog(3, [A,B,_]) :-
-  pl_check_prolog_flag(max_integer, Max_Int),
-  catch((
-          clean_ppl_new_Polyhedron_from_generators(c,
-               [point(Max_Int * A + B)], P),
-          ppl_Polyhedron_affine_image(P, A, A + 1, 1),
-          must_catch(ppl_Polyhedron_get_generators(P, _GS),
-                ppl_sys_prolog_error),
-          !,
-          ppl_delete_Polyhedron(P)
-        ),
-        ppl_overflow_error(Cause),
-        check_exception_term(ppl_overflow_error(Cause))
-       ).
+exception_sys_prolog(3, [A,_,_]) :-
+  pl_check_prolog_flag(max_integer, Max),
+  shifted_integer_export(Max, 1, A).
 
+% In XSB's symmetric integer range, Min-1 can fit C++ long and still require
+% a representation exception. This must not abort coefficient export.
 exception_sys_prolog(4, [A,_,_]) :-
-   pl_check_prolog_flag(min_integer, Min_Int),
-   catch((
-          clean_ppl_new_Polyhedron_from_generators(c,
-                                                   [point(Min_Int*A)], P),
-          ppl_Polyhedron_affine_image(P, A, A - 1, 1),
-          must_catch(ppl_Polyhedron_get_generators(P, _GS),
-                     ppl_sys_prolog_error),
-          !,
-          ppl_delete_Polyhedron(P)
-         ),
-         ppl_overflow_error(Cause),
-         check_exception_term(ppl_overflow_error(Cause))
-        ).
+  pl_check_prolog_flag(min_integer, Min),
+  shifted_integer_export(Min, -1, A).
+
+doubled_integer_export(N, A, B) :-
+  (coefficient_contains_integer(N),
+   prolog_integer_negation(N, Negative), coefficient_contains_integer(Negative) ->
+     clean_ppl_new_Polyhedron_from_constraints(c, [2*A-B = 0,A = N], P),
+     % The half-range fits even when the full negative endpoint cannot be
+     % exported to a symmetric runtime such as XSB.
+     (ppl_Coefficient_is_bounded, ppl_Coefficient_bits(Bits),
+      Exponent is Bits - 2, prolog_integer_power(Exponent, Half),
+      (N >= Half ; N < -Half) ->
+        Expected = ppl_overflow_error
+      ; Expected = ppl_sys_prolog_error),
+     (Expected == ppl_overflow_error ->
+        coefficient_range_rejection(ppl_Polyhedron_get_generators(P, _))
+      ; must_catch(ppl_Polyhedron_get_generators(P, _), Expected)),
+     !, ppl_delete_Polyhedron(P)
+   ; coefficient_range_rejection(clean_ppl_new_Polyhedron_from_constraints(c,
+                           [2*A-B = 0,A = N], _))).
+
+shifted_integer_export(N, Shift, A) :-
+  (coefficient_contains_integer(N) ->
+     clean_ppl_new_Polyhedron_from_generators(c, [point(N*A)], P),
+     (ppl_Coefficient_is_bounded,
+      ((Shift == 1, ppl_Coefficient_max(Max), N == Max)
+       ; (Shift == -1, ppl_Coefficient_min(Min), N == Min)) ->
+        coefficient_range_rejection(
+          ppl_Polyhedron_affine_image(P, A, A + Shift, 1))
+      ; ppl_Polyhedron_affine_image(P, A, A + Shift, 1),
+        must_catch(ppl_Polyhedron_get_generators(P, _), ppl_sys_prolog_error)),
+     !, ppl_delete_Polyhedron(P)
+   ; coefficient_range_rejection(
+       clean_ppl_new_Polyhedron_from_generators(c, [point(N*A)], _))).
 
 % exception_cplusplus(+N, +V) checks exceptions thrown by the C++
 % interface for the PPL.
@@ -3726,27 +3735,9 @@ exception_cplusplus(10, [A, B, C]) :-
 
 % PPL_END_POLYHEDRON
 
-% must_catch(+Call) calls Call using catch and checks exception.
+% must_catch(+Call, +Expected) checks the precise exception category.
 % If expected exception is caught, it succeeds and fails if not.
 
-must_catch(Call, prolog_exception_error) :-
-    !,
-    catch( Call, Message, format_exception_message( Message ) ),
-    ( \+var(Message) ->
-        ((
-          Message =.. [ppl_invalid_argument|_]
-         ;
-          Message =.. [ppl_length_error|_]
-         ;
-          Message = out_of_memory
-         ) ->
-            true
-        ;
-            check_exception_term(Message)
-        )
-    ;
-        fail
-    ).
 must_catch(Call, cpp_error) :-
     !,
     catch( Call, Message, format_exception_message( cpp_error(Message) ) ),
@@ -3766,16 +3757,35 @@ must_catch(Call, ppl_sys_prolog_error) :-
         fail
     ).
 must_catch(Call, Expected) :-
-    catch(Call, Message, format_exception_message(Message) ),
-    (\+ var(Message), Message = ppl_overflow_error(_) ->
-        true
-    ;
-        ( \+ var(Message), Message =.. [Expected|_] ->
-            true
-        ;
-            fail
-        )
-    ).
+    catch(Call, Message, format_exception_message(Message)),
+    nonvar(Message),
+    functor(Message, Expected, _).
+
+% Unchecked native coefficients require representable inputs and results.
+% Only checked profiles can exercise a deliberate coefficient range error.
+coefficient_range_rejection(Call) :-
+  (test_coefficient_kind(native) -> true
+   ; must_catch(Call, ppl_overflow_error)).
+
+% Exercise the assertion machinery with injected outcomes. An overflow must
+% never satisfy an invalid-argument or representation-error expectation.
+exception_check_controls :-
+  Invalid = ppl_invalid_argument(found(-1), expected(unsigned_integer),
+                                 where(exception_check_controls)),
+  Representation = ppl_representation_error(1, where(exception_check_controls)),
+  Overflow = ppl_overflow_error('Positive overflow.'),
+  must_catch(throw(Invalid), ppl_invalid_argument),
+  must_catch(throw(Invalid), cpp_error),
+  must_catch(throw(ppl_invalid_argument('invalid native argument')),
+             ppl_invalid_argument),
+  must_catch(throw(Representation), ppl_sys_prolog_error),
+  must_catch(throw(Overflow), ppl_overflow_error),
+  \+ must_catch(throw(Overflow), ppl_invalid_argument),
+  \+ must_catch(throw(Overflow), cpp_error),
+  \+ must_catch(throw(Overflow), ppl_sys_prolog_error),
+  \+ must_catch(throw(Invalid), ppl_representation_error),
+  \+ must_catch(true, ppl_invalid_argument),
+  \+ must_catch(fail, ppl_invalid_argument).
 
 %%%%%%%%%%%% predicate for making list of ppl variables %%%%%%
 
@@ -3871,7 +3881,7 @@ out(sys_large_int, init):-
     nl
   ).
 
-out(sys_large_int, Num):-
+out(integer, Num):-
   ((noisy(N), N < 2) -> true ;
       write_all([Num, ',  '])
   ).
@@ -3881,11 +3891,6 @@ out(large_int, init):-
   ((noisy(N), N < 2) -> true ;
     nl, write(' At the Prolog/C++ interface, the numbers tested are: '),
     nl
-  ).
-
-out(large_int, Num, Sign, Add, Exp):-
-  ((noisy(N), N < 2) -> true ;
-    write_all([Num, ' = ', Sign, ' * ', '((1 << ', Exp, ') + ', Add, '),  '])
   ).
 
 %%% predicates for ensuring new polyhedra are always deleted on failure %
@@ -4021,14 +4026,6 @@ format_banner([C,C1|Chars]):-
 
 %%%%%%%%%%%% predicate for handling an unintended exception %%%%
 
-check_exception_term(ppl_overflow_error(Cause)) :-
-  ((Cause == 'Negative overflow.'; Cause == 'Positive overflow.') ->
-    true
-  ;
-    print_exception_term(ppl_overflow_error(Cause))
-  ),
-  !.
-
 print_exception_term(ppl_overflow_error(Cause)) :-
   nl,
   write('Error: an overflow has been detected by the PPL: '),
@@ -4051,6 +4048,10 @@ format_exception_message(
   display_message(['PPL Prolog Interface Exception:', nl, '   ',
                    F, 'is an invalid argument for', W, nl, '   ',
                   F, 'should be', E, '.']).
+
+format_exception_message(ppl_invalid_argument(Error)) :-
+  !,
+  display_message(['PPL C++ Interface Exception:', nl, '   ', Error]).
 
 format_exception_message(ppl_length_error(Error)) :-
   !,

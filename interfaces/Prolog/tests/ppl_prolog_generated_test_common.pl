@@ -1239,8 +1239,17 @@ ppl_check_strict_mixed_integer_feasibility :-
    \+ ppl_is_mixed_integer_satisfiable(2, [A > 0,A < 1], [A,B]),
    ppl_is_mixed_integer_satisfiable(2, [], [A,B]),
    ppl_is_mixed_integer_satisfiable(0, [], []),
-   catch((ppl_is_mixed_integer_satisfiable(1, [], [A,B]), fail), _, true),
-   catch((ppl_is_mixed_integer_satisfiable(-1, [], []), fail), _, true),
-   catch((ppl_is_mixed_integer_satisfiable(2, [A > 0|bad_tail], []), fail), _, true)
+   ppl_expect_invalid_argument(ppl_is_mixed_integer_satisfiable(1, [], [A,B])),
+   ppl_expect_invalid_argument(ppl_is_mixed_integer_satisfiable(-1, [], [])),
+   ppl_expect_invalid_argument(ppl_is_mixed_integer_satisfiable(2, [A > 0|bad_tail], [])),
+   \+ ppl_expect_invalid_argument(throw(ppl_overflow_error('Positive overflow.'))),
+   \+ ppl_expect_invalid_argument(true),
+   \+ ppl_expect_invalid_argument(fail)
   -> write_success(ppl_is_mixed_integer_satisfiable)
   ; write_error(ppl_is_mixed_integer_satisfiable)).
+
+% Wrong exceptions must not turn argument-validation regressions into passes.
+ppl_expect_invalid_argument(Goal) :-
+  catch(Goal, Error, true),
+  nonvar(Error),
+  functor(Error, ppl_invalid_argument, _).
