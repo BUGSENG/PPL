@@ -2117,12 +2117,12 @@ private:
 namespace Parma_Polyhedra_Library {
 
 /*! \brief
-  This class is temporary and will be removed when template typedefs will
-  be supported in C++.
+  Provides named product types for two component domains.
 
-  When template typedefs will be supported in C++, what now is verbosely
-  denoted by <CODE>Domain_Product\<Domain1, Domain2\>::%Direct_Product</CODE>
-  will simply be denoted by <CODE>Direct_Product\<Domain1, Domain2\></CODE>.
+  The nested types select the direct, smash, constraints, congruences and
+  shape-preserving reduction policies. For example,
+  <CODE>Domain_Product\<Domain1, Domain2\>::%Direct_Product</CODE>
+  selects the product with no reduction.
 */
 template <typename D1, typename D2>
 /*!

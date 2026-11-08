@@ -28,10 +28,6 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
-#if PPL_VERSION_MAJOR == 0 && PPL_VERSION_MINOR < 8
-#error "PPL version 0.8 or following is required"
-#endif
-
 #include <cstdarg>
 #include <cstring>
 #include <cctype>

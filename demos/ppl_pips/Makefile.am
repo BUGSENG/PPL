@@ -193,29 +193,37 @@ TESTS += check_examples_harness
 
 COEFFICIENT_MNEMONIC = @coefficient_mnemonic@
 
+if USE_NATIVE_INTEGERS
+
+# Reuse the successful, range-safe checked-int8 examples for every native width.
+EXPECTED = $(abs_builddir)/native_expected
+
+else !USE_NATIVE_INTEGERS
+
 if ASSERTIONS_ENABLED
-
-TOUGH_EXAMPLES_IF_ASSERTIONS_ENABLED =
-
-EXPECTED = expected_$(COEFFICIENT_MNEMONIC)_a
-
+EXPECTED = $(abs_srcdir)/expected_$(COEFFICIENT_MNEMONIC)_a
 else !ASSERTIONS_ENABLED
-
-EXPECTED = expected_$(COEFFICIENT_MNEMONIC)
-
+EXPECTED = $(abs_srcdir)/expected_$(COEFFICIENT_MNEMONIC)
 endif !ASSERTIONS_ENABLED
 
-TOUGH_EXAMPLES = \
-$(TOUGH_EXAMPLES_IF_ASSERTIONS_ENABLED)
+endif !USE_NATIVE_INTEGERS
 
 check-local: ppl_pips$(EXEEXT)
-	printf '%s\n' $(TOUGH_EXAMPLES) >tough_examples
+if USE_NATIVE_INTEGERS
+	$(AM_V_at)$(SED) '/  overflow  -$$/d' \
+	  "$(srcdir)/expected_int8_a" >native_expected
+	$(AM_V_at)$(SED) -n 's/  overflow  -$$//p' \
+	  "$(srcdir)/expected_int8_a" >tough_examples
+else !USE_NATIVE_INTEGERS
+	$(AM_V_at): >tough_examples
+endif !USE_NATIVE_INTEGERS
 	PPL_PIPS_CHECKER="$(CHECKER)" $(SHELL) "$(srcdir)/check_examples" \
 	  "$(abs_builddir)/ppl_pips$(EXEEXT)" "$(abs_srcdir)/examples" \
-	  "$(abs_srcdir)/$(EXPECTED)" "$(abs_builddir)/obtained" \
+	  "$(EXPECTED)" "$(abs_builddir)/obtained" \
 	  "$(abs_builddir)/tough_examples" $(TEXT_MD5SUM)
 
 MOSTLYCLEANFILES = \
+native_expected \
 tough_examples \
 obtained
 

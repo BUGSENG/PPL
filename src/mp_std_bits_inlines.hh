@@ -1,5 +1,4 @@
-/* Definitions of specializations of std:: functions and methods for
-   multi-precision types.
+/* GMP integer and rational swap definitions.
    Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
