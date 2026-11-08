@@ -89,12 +89,21 @@ Unexpected success, other errors, crash statuses and extra diagnostics fail.
 Normal references continue to require successful conversion and the matching
 output digest; an empty-output digest does not specify an expected failure.
 
-The checked-int8 tables preserve the original demo inputs, including those
-with coefficients outside the admitted range, as explicit overflow checks.
-Successful checked-int8 results use the GMP reference digests. Each assertion
+The checked-coefficient tables preserve the original demo inputs, including
+those with coefficients outside the admitted range, as explicit overflow
+checks. Successful results use the GMP reference digests. Each assertion
 configuration retains its existing example selection. The harness tests
 exercise both result kinds and rejection paths, including both `ppl_lcdd`
 output modes and CRLF normalization.
+
+Native-integer builds derive their example references from the successful rows
+of the assertion-enabled checked-int8 tables. This gives every native width
+and assertion mode the same range-safe subset: 15 PIP examples and 66 polyhedral
+conversions. The reference digests come from GMP. Checked-overflow rows and the
+legacy corpus's complexity exclusions determine which examples lie outside
+this subset. Generated native references are build artifacts removed by
+`make mostlyclean`; every selected example still requires a successful,
+nonempty result and its expected digest.
 
 ## Adding tests for core coverage
 

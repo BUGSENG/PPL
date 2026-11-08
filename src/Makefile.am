@@ -548,7 +548,6 @@ set_GMP_memory_alloc_funcs.cc \
 stdiobuf.cc \
 c_streambuf.cc \
 globals.cc \
-mp_std_bits.cc \
 Weight_Profiler.cc \
 version.cc \
 $(INCLUDE_FILES) \
