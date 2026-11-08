@@ -408,19 +408,15 @@ type; child access returns null for an absent branch.  These are successful
 results, not error return codes.  Test the returned handle before using it.
 */
 
-/*
-  For some reason, GMP up to and including version 4.1.3 requires
-  <stdio.h> to be included before <gmp.h>.
-*/
+/* Expose FILE for GMP and the public stream I/O declarations. */
 
 #include <stdio.h>
 #include <gmp.h>
 #include <stddef.h>
 
 /*
-  PPL_PROTO is a macro used to wrap function prototypes, so that
-  compilers that don't understand ANSI C prototypes still work, and
-  ANSI C compilers can issue warnings about type mismatches.
+  Public declarations use full prototypes in standard C and C++ modes.
+  PPL_PROTO retains the legacy C fallback.
 */
 #if defined(__STDC__)                              \
   || defined(__cplusplus)                          \
@@ -434,8 +430,8 @@ results, not error return codes.  Test the returned handle before using it.
 
 #ifdef PPL_THREAD_SAFE
 /*
-  C11 threads (and _Thread_local) are not currently supported
-  by most C compilers and libraries (e.g., gcc 4.8.4 and clang 3.4).
+  Use TLS syntax accepted in the supported legacy C client modes as well
+  as C18 and C++ clients of this header.
 */
 #define PPL_C_TLS __thread
 #else
