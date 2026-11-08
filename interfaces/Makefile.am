@@ -71,6 +71,7 @@ check-local:
 	  GREP="$(GREP)" EGREP="$(EGREP)" \
 	  $(SHELL) "$(srcdir)/check_generator_capabilities" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
+	  GREP="$(GREP)" EGREP="$(EGREP)" \
 	  $(SHELL) "$(srcdir)/check_composite_constructors" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
 	  GREP="$(GREP)" EGREP="$(EGREP)" \
