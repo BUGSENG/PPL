@@ -36,7 +36,7 @@ Prolog runtimes, their foreign-interface development files and the build
 tools needed by each interface. Put the intended runtime and its tools on
 <code>PATH</code> before configuring. The runtime, PPL and GMP must use
 compatible architectures and linking conventions. See the runtime-specific
-sections in \ref PI_SD_Features and the corresponding README files under
+sections in \ref PI_SD_Features "System-Dependent Features" and the corresponding README files under
 <code>interfaces/Prolog/</code>.
 
 Installation uses the directories selected by configure:

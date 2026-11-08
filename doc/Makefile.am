@@ -250,12 +250,14 @@ ppl.sty \
 $(PROLOG_INTERFACE_ADDITIONAL_DOX_PAGES)
 
 DEVREF_PROLOG_INTERFACE_STUFF = \
-../src/namespaces.hh \
+prolog-interface-namespaces.dox \
 $(DOX_LICENSE_FILES) \
 devref-language-interface.tex \
 ppl.sty \
 ../interfaces/Prolog/Prolog_interface.dox \
 $(PROLOG_INTERFACE_ADDITIONAL_DOX_PAGES) \
+../interfaces/Prolog/ppl_prolog_domain_handles.hh \
+../interfaces/Prolog/ppl_prolog_pip_handles.hh \
 ../interfaces/Prolog/ppl_prolog_common_defs.hh \
 ../interfaces/Prolog/ppl_prolog_common.cc
 
@@ -296,11 +298,14 @@ $(addprefix $(top_builddir)/interfaces/Prolog/, \
   @required_instantiations_prolog_cxx_sources@)
 
 DEVREF_CONFIGURED_PROLOG_INTERFACE_STUFF = \
+prolog-interface-namespaces.dox \
 $(DOX_LICENSE_FILES) \
 devref-language-interface.tex \
 ppl.sty \
 ../interfaces/Prolog/Prolog_configured_interface.dox \
 $(PROLOG_INTERFACE_ADDITIONAL_DOX_PAGES) \
+../interfaces/Prolog/ppl_prolog_domain_handles.hh \
+../interfaces/Prolog/ppl_prolog_pip_handles.hh \
 ../interfaces/Prolog/ppl_prolog_common_defs.hh \
 ../interfaces/Prolog/ppl_prolog_common.cc \
 $(top_builddir)/interfaces/Prolog/ppl_prolog_domains.hh \
@@ -1178,7 +1183,14 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_C_INTERFACE_STUFF)) $(DEVREF_CORE_HT
 
 # (System Independent) Prolog Language Interface Targets
 
-SED_PROLOG_OPTION = \
+SED_PROLOG_NAMESPACE_OPTION = \
+  -e 's|doxygen-source/src/namespaces.hh|doxygen-source/doc/prolog-interface-namespaces.dox|'
+
+SED_PROLOG_PDF_HEADER_OPTION = \
+  -e 's|\\usepackage{ppl}|\\usepackage{ppl}\\usepackage{ppl-manual}|' \
+  -e 's|\\setcounter{tocdepth}{2}|\\setcounter{tocdepth}{3}|'
+
+SED_PROLOG_OPTION = $(SED_PROLOG_NAMESPACE_OPTION) \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>//' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/Prolog/' \
   -e 's/<PPL_SED_INTERFACE_NAME>/prolog-interface/' \
@@ -1199,34 +1211,47 @@ doxygen-source/interfaces/Prolog/Prolog_interface_sysindep.dox \
 doxygen-source/interfaces/Prolog/Prolog_interface_sysindep_domains.dox \
 doxygen-source/interfaces/Prolog/Prolog_interface_compilation.dox \
 doxygen-source/interfaces/Prolog/Prolog_interface_sysdep.dox \
+doxygen-source/interfaces/Prolog/ppl_prolog_domain_handles.hh \
+doxygen-source/interfaces/Prolog/ppl_prolog_pip_handles.hh \
 doxygen-source/interfaces/Prolog/ppl_prolog_common_defs.hh \
 doxygen-source/interfaces/Prolog/ppl_prolog_common.cc
+
+user-prolog-interface.latex-dir devref-prolog-interface.latex-dir: \
+$(srcdir)/fix-latex-manual $(srcdir)/ppl-manual.sty
 
 user-prolog-interface.latex-dir: \
 user-language-interface.doxyconf \
 $(USER_PROLOG_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_PROLOG_OPTION) \
+	$(AM_V_at)$(SED) $(SED_PROLOG_OPTION) $(SED_PROLOG_PDF_HEADER_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
 	    > user-prolog-interface.tex
 	$(AM_V_at)$(SED) $(SED_PROLOG_OPTION) $(SED_USER_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_PROLOG_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-prolog-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' \
+	    >> Doxyfile.user-prolog-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-prolog-interface-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 devref-prolog-interface.latex-dir: \
 devref-language-interface.doxyconf \
 $(DEVREF_PROLOG_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_PROLOG_OPTION) \
+	$(AM_V_at)$(SED) $(SED_PROLOG_OPTION) $(SED_PROLOG_PDF_HEADER_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
 	    > devref-prolog-interface.tex
 	$(AM_V_at)$(SED) $(SED_PROLOG_OPTION) $(SED_DEVREF_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_PROLOG_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-prolog-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' \
+	    >> Doxyfile.devref-prolog-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-prolog-interface-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-user-prolog-interface-@VERSION@.pdf: user-prolog-interface.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user-prolog-interface.latex-dir refman.pdf \
@@ -1577,7 +1602,7 @@ endif BUILD_C_INTERFACE
 # Configuration-Dependent Prolog Language Interface Targets
 if BUILD_SOME_PROLOG_INTERFACES
 
-SED_CONFIGURED_PROLOG_OPTION = \
+SED_CONFIGURED_PROLOG_OPTION = $(SED_PROLOG_NAMESPACE_OPTION) \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>/PPL_DOXYGEN_CONFIGURED_MANUAL/' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/Configured Prolog/' \
   -e 's/<PPL_SED_INTERFACE_NAME>/configured-prolog-interface/' \
@@ -1598,6 +1623,8 @@ doxygen-source/interfaces/Prolog/Prolog_interface_sysindep.dox \
 doxygen-build/interfaces/Prolog/Prolog_configured_domains.dox \
 doxygen-source/interfaces/Prolog/Prolog_interface_compilation.dox \
 doxygen-source/interfaces/Prolog/Prolog_interface_sysdep.dox \
+doxygen-source/interfaces/Prolog/ppl_prolog_domain_handles.hh \
+doxygen-source/interfaces/Prolog/ppl_prolog_pip_handles.hh \
 doxygen-source/interfaces/Prolog/ppl_prolog_common_defs.hh \
 doxygen-source/interfaces/Prolog/ppl_prolog_common.cc \
 $(patsubst $(top_builddir)/%,doxygen-build/%,$(CONFIGURED_PROLOG_IMPLEMENTATION_FILES))
@@ -1974,6 +2001,7 @@ interfaces-latex.sed \
 c-interface-namespaces.dox \
 java-interface-namespaces.dox \
 ocaml-interface-namespaces.dox \
+prolog-interface-namespaces.dox \
 ppl.sty \
 ppl-manual.sty \
 ppl_logo.pdf \

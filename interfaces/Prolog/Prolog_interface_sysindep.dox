@@ -22,7 +22,6 @@ site: http://bugseng.com/products/ppl/ . */
 /*! \page PI_SI_Features System-Independent Features
 
 \anchor pi_si_features
-<H1>System-Independent Features</H1>
 
 The Prolog interface provides access to the numerical abstractions
 (convex polyhedra, BD shapes, octagonal shapes, etc.) implemented
@@ -32,8 +31,7 @@ their representation in the PPL and the operations provided
 by the PPL is given in the main \extref{preamble, PPL user manual}.
 Here we just describe those aspects that are specific to the Prolog interface.
 
-\anchor prolog_interface_overview
-<H2>Overview</H2>
+\section prolog_interface_overview Overview
 
 First, here is a list of notes with general information and advice
 on the use of the interface.
@@ -164,8 +162,7 @@ on the use of the interface.
 \endcode
   allow run-time checking of information about the version being used.
 
-\anchor predicate_specifications
-<H2>Predicate Specifications</H2>
+\section predicate_specifications Predicate Specifications
 
 The PPL predicates provided by the Prolog interface are specified below.
 The specification uses the following grammar rules:
@@ -319,15 +316,13 @@ The specification uses the following grammar rules:
             | [PPL_Var | Vars_List].
 \endcode
 
-\anchor predicate_descriptions
-<H2> Predicate Descriptions </H2>
+\section predicate_descriptions Predicate Descriptions
 
 Below is a short description of many of the interface predicates.
 For full definitions of terminology used here,
 see the main \extref{preamble, PPL user manual}.
 
-\anchor di_predicates
-<H3> Domain Independent Predicates </H3>
+\subsection di_predicates Domain Independent Predicates
 
 First we describe the domain independent predicates
 that are included with all instantiations of the Prolog interfaces.
@@ -492,8 +487,7 @@ that are included with all instantiations of the Prolog interfaces.
   <CODE>2**Precision</CODE>.</EM>
 
 
-\anchor mip_predicates
-<H3> Predicates for MIP_Problem </H3>
+\subsection mip_predicates Predicates for MIP_Problem
 
 MIP problem handles identify independently owned objects. Copying produces a
 separate mutable problem. A handle remains valid through changes to that
@@ -564,7 +558,7 @@ for the native admission and normalization rules.
    No coordinates are declared integer by this constructor, so any strict
    rows in <CODE>Constraint_System</CODE> must be constant. For nonconstant
    strict constraints, use the construction and declaration order in
-   \ref Prolog_MIP_Strict_Constraints.
+   \ref Prolog_MIP_Strict_Constraints "Strict Constraints over Integer Coordinates".
 
 <P><CODE>
   ppl_new_MIP_Problem_from_MIP_Problem(+Handle_1, -Handle_2)
@@ -656,7 +650,7 @@ for the native admission and normalization rules.
    the set of integer space dimensions.</EM>
 
    Declare these dimensions before inserting strict inequalities that depend
-   on them; see \ref Prolog_MIP_Strict_Constraints.
+   on them; see \ref Prolog_MIP_Strict_Constraints "Strict Constraints over Integer Coordinates".
 
 <P><CODE>
   ppl_MIP_Problem_add_constraint(+Handle, +Constraint)
@@ -667,7 +661,7 @@ for the native admission and normalization rules.
    system together with the constraint <CODE>Constraint</CODE>.</EM>
 
    A strict inequality must satisfy the integer-support condition in
-   \ref Prolog_MIP_Strict_Constraints and is stored in equivalent closed form.
+   \ref Prolog_MIP_Strict_Constraints "Strict Constraints over Integer Coordinates" and is stored in equivalent closed form.
    A strict row depending on a continuous coordinate is rejected through the
    interface's invalid-argument exception mechanism. The input constraint
    term is preserved.
@@ -682,7 +676,7 @@ for the native admission and normalization rules.
    <CODE>Constraint_System</CODE>.</EM>
 
    Every strict inequality must satisfy the integer-support condition in
-   \ref Prolog_MIP_Strict_Constraints and is stored in equivalent closed form.
+   \ref Prolog_MIP_Strict_Constraints "Strict Constraints over Integer Coordinates" and is stored in equivalent closed form.
    A strict row depending on a continuous coordinate is rejected through the
    interface's invalid-argument exception mechanism. The input constraint
    terms are preserved.
@@ -788,8 +782,7 @@ for the native admission and normalization rules.
 
 <BR>
 
-\anchor pip_predicates
-<H3> Predicates for PIP_Problem </H3>
+\subsection pip_predicates Predicates for PIP_Problem
 Here we describe some functions available for PPL objects
 defining parametric integer programming problems.
 
