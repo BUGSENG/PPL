@@ -49,9 +49,6 @@ void swap(Powerset<D>& x, Powerset<D>& y);
 */
 template <typename D>
 bool
-
-/*!
-  @satisfies PPL-SPEC-001381 */
 operator==(const Powerset<D>& x, const Powerset<D>& y);
 
 /*! \brief
@@ -62,9 +59,6 @@ operator==(const Powerset<D>& x, const Powerset<D>& y);
 */
 template <typename D>
 bool
-
-/*!
-  @satisfies PPL-SPEC-001381 */
 operator!=(const Powerset<D>& x, const Powerset<D>& y);
 
 namespace IO_Operators {
@@ -77,9 +71,6 @@ namespace IO_Operators {
 */
 template <typename D>
 std::ostream&
-
-/*!
-  @satisfies PPL-SPEC-001387 */
 operator<<(std::ostream& s, const Powerset<D>& x);
 
 } // namespace IO_Operators

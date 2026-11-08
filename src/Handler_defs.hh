@@ -71,11 +71,10 @@ public:
   The handler will install its flag onto the holder only if the holder
   is empty, namely, it is the null pointer, or if the holder holds a
   flag of strictly lower priority.
-*/
-template <typename Flag_Base, typename Flag>
-/*!
+
   @satisfies PPL-SPEC-000816 Borrows a volatile holder reference and compatible flag object.
 */
+template <typename Flag_Base, typename Flag>
 class Parma_Polyhedra_Library::Implementation::Watchdog::Handler_Flag
   : public Handler {
 public:

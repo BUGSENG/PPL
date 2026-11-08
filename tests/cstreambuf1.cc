@@ -157,8 +157,8 @@ callback_buffer_numeric_parser_integration() {
          numeric_parser_integration<Literal_Read_Buffer>();
 }
 
-template <typename Buffer>
 /*! @verifies PPL-SPEC-001573 */
+template <typename Buffer>
 bool
 empty_source_unget_does_not_invent_input() {
   Buffer buffer("");
@@ -315,8 +315,8 @@ successful_unget_uses_most_recent_single_read() {
          unget_uses_most_recent_single_read<Literal_Read_Buffer>();
 }
 
-template <typename Buffer>
 /*! @verifies PPL-SPEC-001573 */
+template <typename Buffer>
 bool
 zero_request_preserves_putback_history() {
   Buffer buffer("ab");

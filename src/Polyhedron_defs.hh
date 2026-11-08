@@ -1629,11 +1629,10 @@ public:
     dimension-incompatible or if \p var is not a space dimension of \p *this
     or if \p *this is a C_Polyhedron and \p relsym is a strict
     relation symbol.
-  */
-  void
-  /*!
+
     @satisfies PPL-SPEC-001349
   */
+  void
   generalized_affine_preimage(Variable var,
                               Relation_Symbol relsym,
                               const Linear_Expression& expr,

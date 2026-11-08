@@ -516,9 +516,9 @@ public:
   I_Constraint(I_Constraint_Rel r, const T& v, bool force)
     : rel_(r), value_(v, force) {
   }
-  template <typename U>
   /*!
     @satisfies PPL-SPEC-000684 Preserves the relation/cutoff pair under its selected ownership and exception rules. */
+  template <typename U>
   I_Constraint(I_Constraint_Rel r, const U& v)
     : rel_(r), value_(v) {
   }

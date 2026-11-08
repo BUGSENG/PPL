@@ -728,11 +728,11 @@ class const_iterator {
     PRICING_TEXTBOOK
   };
 
-  //! Returns the value of the control parameter \p name.
-  Control_Parameter_Value
-  /*!
+  /*! \brief Returns the value of the control parameter \p name.
+
     @satisfies PPL-SPEC-001480
   */
+  Control_Parameter_Value
   get_control_parameter(Control_Parameter_Name name) const;
 
   /*! \brief

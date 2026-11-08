@@ -921,11 +921,11 @@ public:
     CONTROL_PARAMETER_VALUE_SIZE
   };
 
-  //! Returns the value of control parameter \p name.
-  Control_Parameter_Value
-  /*!
+  /*! \brief Returns the value of control parameter \p name.
+
     @satisfies PPL-SPEC-001491
   */
+  Control_Parameter_Value
   get_control_parameter(Control_Parameter_Name name) const;
 
   /*! \brief

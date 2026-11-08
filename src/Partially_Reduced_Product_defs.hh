@@ -56,12 +56,11 @@ namespace IO_Operators {
 
   \relates Parma_Polyhedra_Library::Partially_Reduced_Product
   Writes a textual representation of \p dp on \p s.
+
+  @satisfies PPL-SPEC-001465
 */
 template <typename D1, typename D2, typename R>
 std::ostream&
-/*!
-  @satisfies PPL-SPEC-001465
-*/
 operator<<(std::ostream& s, const Partially_Reduced_Product<D1, D2, R>& dp);
 
 } // namespace IO_Operators
@@ -70,11 +69,10 @@ operator<<(std::ostream& s, const Partially_Reduced_Product<D1, D2, R>& dp);
   Swaps \p x with \p y.
 
   \relates Partially_Reduced_Product
-*/
-template <typename D1, typename D2, typename R>
-/*!
+
   @satisfies PPL-SPEC-001435
 */
+template <typename D1, typename D2, typename R>
 void swap(Partially_Reduced_Product<D1, D2, R>& x,
           Partially_Reduced_Product<D1, D2, R>& y);
 
@@ -85,11 +83,10 @@ void swap(Partially_Reduced_Product<D1, D2, R>& x,
   \relates Partially_Reduced_Product
   Note that \p x and \p y may be dimension-incompatible: in
   those cases, the value <CODE>false</CODE> is returned.
-*/
-template <typename D1, typename D2, typename R>
-/*!
+
   @satisfies PPL-SPEC-001447
 */
+template <typename D1, typename D2, typename R>
 bool operator==(const Partially_Reduced_Product<D1, D2, R>& x,
                 const Partially_Reduced_Product<D1, D2, R>& y);
 
@@ -100,11 +97,10 @@ bool operator==(const Partially_Reduced_Product<D1, D2, R>& x,
   \relates Partially_Reduced_Product
   Note that \p x and \p y may be dimension-incompatible: in
   those cases, the value <CODE>true</CODE> is returned.
-*/
-template <typename D1, typename D2, typename R>
-/*!
+
   @satisfies PPL-SPEC-001447
 */
+template <typename D1, typename D2, typename R>
 bool operator!=(const Partially_Reduced_Product<D1, D2, R>& x,
                 const Partially_Reduced_Product<D1, D2, R>& y);
 
@@ -118,11 +114,10 @@ bool operator!=(const Partially_Reduced_Product<D1, D2, R>& x,
   \ingroup PPL_CXX_interface
   The reduction classes are used to instantiate the Partially_Reduced_Product
   domain. This class propagates emptiness between its components.
-*/
-template <typename D1, typename D2>
-/*!
+
   @satisfies PPL-SPEC-001438
 */
+template <typename D1, typename D2>
 class Parma_Polyhedra_Library::Smash_Reduction {
 public:
   /*! \brief
@@ -165,11 +160,10 @@ public:
   The reduction classes are used to instantiate the Partially_Reduced_Product
   domain. This class adds the constraints defining each of the component
   domains to the other component.
-*/
-template <typename D1, typename D2>
-/*!
+
   @satisfies PPL-SPEC-001439
 */
+template <typename D1, typename D2>
 class Parma_Polyhedra_Library::Constraints_Reduction {
 public:
   /*! \brief
@@ -236,11 +230,9 @@ public:
   roles of d1 and d2 are reversed.
   If d1 or d2 is empty, then the emptiness is propagated.
 
-*/
-template <typename D1, typename D2>
-/*!
   @satisfies PPL-SPEC-001440
 */
+template <typename D1, typename D2>
 class Parma_Polyhedra_Library::Congruences_Reduction {
 public:
   /*! \brief
@@ -299,11 +291,9 @@ public:
   Note that, unless the congruences reduction adds equalities, the
   shapes of the domains are unaltered.
 
-*/
-template <typename D1, typename D2>
-/*!
   @satisfies PPL-SPEC-001441
 */
+template <typename D1, typename D2>
 class Parma_Polyhedra_Library::Shape_Preserving_Reduction {
 public:
   /*! \brief
@@ -349,11 +339,10 @@ public:
   \ingroup PPL_CXX_interface
   The reduction classes are used to instantiate the Partially_Reduced_Product
   domain template parameter \p R. This class does no reduction at all.
-*/
-template <typename D1, typename D2>
-/*!
+
   @satisfies PPL-SPEC-001438
 */
+template <typename D1, typename D2>
 class Parma_Polyhedra_Library::No_Reduction {
 public:
   /*! \brief
@@ -492,13 +481,12 @@ public:
   else
     cout << "dp is not empty." << endl;
   \endcode
-*/
 
-template <typename D1, typename D2, typename R>
-/*!
   @satisfies PPL-SPEC-001379
   @satisfies PPL-SPEC-001433
 */
+
+template <typename D1, typename D2, typename R>
 class Parma_Polyhedra_Library::Partially_Reduced_Product {
 public:
   /*! \brief
@@ -679,11 +667,10 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p box exceeds the maximum
     allowed space dimension.
-  */
-  template <typename Interval>
-  /*!
+
     @satisfies PPL-SPEC-001437
   */
+  template <typename Interval>
   Partially_Reduced_Product(const Box<Interval>& box,
                             Complexity_Class complexity = ANY_COMPLEXITY);
 
@@ -702,11 +689,10 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p bd exceeds the maximum
     allowed space dimension.
-  */
-  template <typename U>
-  /*!
+
     @satisfies PPL-SPEC-001437
   */
+  template <typename U>
   Partially_Reduced_Product(const BD_Shape<U>& bd,
                             Complexity_Class complexity = ANY_COMPLEXITY);
 
@@ -725,11 +711,10 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p os exceeds the maximum
     allowed space dimension.
-  */
-  template <typename U>
-  /*!
+
     @satisfies PPL-SPEC-001437
   */
+  template <typename U>
   Partially_Reduced_Product(const Octagonal_Shape<U>& os,
                             Complexity_Class complexity = ANY_COMPLEXITY);
 
@@ -745,11 +730,10 @@ public:
     Builds a conservative, upward approximation of \p y.
 
     The complexity argument is ignored.
-  */
-  template <typename E1, typename E2, typename S>
-  /*!
+
     @satisfies PPL-SPEC-001437
   */
+  template <typename E1, typename E2, typename S>
   explicit
   Partially_Reduced_Product(const Partially_Reduced_Product<E1, E2, S>& y,
                             Complexity_Class complexity = ANY_COMPLEXITY);
@@ -1542,11 +1526,10 @@ public:
     dimension-incompatible or if \p var is not a space dimension of \p *this
     or if \p *this is a C_Polyhedron and \p relsym is a strict
     relation symbol.
-  */
-  void
-  /*!
+
     @satisfies PPL-SPEC-001455
   */
+  void
   generalized_affine_preimage(Variable var,
                               Relation_Symbol relsym,
                               const Linear_Expression& expr,
@@ -1910,11 +1893,10 @@ public:
     function with the properties described in
     \ref Mapping_the_Dimensions_of_the_Vector_Space
     "specification of the mapping operator".
-  */
-  template <typename Partial_Function>
-  /*!
+
     @satisfies PPL-SPEC-001459
   */
+  template <typename Partial_Function>
   void map_space_dimensions(const Partial_Function& pfunc);
 
   /*! \brief
@@ -1982,11 +1964,11 @@ public:
   friend bool operator==<>(const Partially_Reduced_Product<D1, D2, R>& x,
                            const Partially_Reduced_Product<D1, D2, R>& y);
 
-  friend std::ostream&
-  Parma_Polyhedra_Library::IO_Operators::
   /*!
     @satisfies PPL-SPEC-001465
   */
+  friend std::ostream&
+  Parma_Polyhedra_Library::IO_Operators::
   operator<<<>(std::ostream& s, const Partially_Reduced_Product<D1, D2, R>& dp);
 
   //! \name Miscellaneous Member Functions
@@ -2123,11 +2105,10 @@ namespace Parma_Polyhedra_Library {
   When template typedefs will be supported in C++, what now is verbosely
   denoted by <CODE>Domain_Product\<Domain1, Domain2\>::%Direct_Product</CODE>
   will simply be denoted by <CODE>Direct_Product\<Domain1, Domain2\></CODE>.
-*/
-template <typename D1, typename D2>
-/*!
+
   @satisfies PPL-SPEC-001433
 */
+template <typename D1, typename D2>
 class Domain_Product {
 public:
   typedef Partially_Reduced_Product<D1, D2, No_Reduction<D1, D2> >

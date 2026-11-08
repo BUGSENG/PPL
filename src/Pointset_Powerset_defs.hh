@@ -1038,11 +1038,10 @@ public:
     dimension-incompatible or if \p var is not a space dimension of \p *this
     or if \p *this is a C_Polyhedron and \p relsym is a strict
     relation symbol.
-  */
-  void
-  /*!
+
     @satisfies PPL-SPEC-001416
   */
+  void
   generalized_affine_preimage(Variable var,
                               Relation_Symbol relsym,
                               const Linear_Expression& expr,
@@ -1535,7 +1534,6 @@ private:
   */
   bool intersection_preserving_enlarge_element(PSET& dest) const;
 
-  template <typename Widening>
   /*! \brief Widens every covered current/previous disjunct pair.
 
     Require common dimension and y.definitely_entails(*this). For each
@@ -1546,9 +1544,9 @@ private:
 
     @satisfies PPL-SPEC-001427
   */
+  template <typename Widening>
   void BGP99_heuristics_assign(const Pointset_Powerset& y, Widening widen_fun);
 
-  template <typename Cert>
   /*! \brief Counts certificates of the current reduced disjuncts.
 
     Require an omega-reduced collection and an initially empty cert_ms.
@@ -1558,6 +1556,7 @@ private:
 
     @satisfies PPL-SPEC-001428
   */
+  template <typename Cert>
   void collect_certificates(std::map<Cert, size_type,
                                      typename Cert::Compare>& cert_ms) const;
 
@@ -1642,8 +1641,6 @@ linear_partition(const PSET& p, const PSET& q);
   @satisfies PPL-SPEC-001403
 */
 bool
-/*!
-  @satisfies PPL-SPEC-001403 */
 check_containment(const NNC_Polyhedron& ph,
                   const Pointset_Powerset<NNC_Polyhedron>& ps);
 
@@ -1672,8 +1669,6 @@ check_containment(const NNC_Polyhedron& ph,
   @satisfies PPL-SPEC-001430
 */
 std::pair<Grid, Pointset_Powerset<Grid> >
-/*!
-  @satisfies PPL-SPEC-001430 */
 approximate_partition(const Grid& p, const Grid& q, bool& finite_partition);
 
 /*! \brief
@@ -1685,8 +1680,6 @@ approximate_partition(const Grid& p, const Grid& q, bool& finite_partition);
   @satisfies PPL-SPEC-001403
 */
 bool
-/*!
-  @satisfies PPL-SPEC-001403 */
 check_containment(const Grid& ph,
                   const Pointset_Powerset<Grid>& ps);
 
@@ -1704,8 +1697,6 @@ check_containment(const Grid& ph,
 */
 template <typename PSET>
 bool
-/*!
-  @satisfies PPL-SPEC-001403 */
 check_containment(const PSET& ph, const Pointset_Powerset<PSET>& ps);
 
 // Non-inline full specializations should be declared here

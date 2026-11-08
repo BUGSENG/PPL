@@ -58,13 +58,12 @@ public:
     Computes the certificate for an element \p ph of another domain.
     Its constraints must be convertible to a necessarily closed polyhedron:
     they must not contain strict inequalities.
+
+    @satisfies PPL-SPEC-001371
   */
   template <typename PH,
             typename = std::enable_if_t<
               !std::is_convertible_v<const PH&, const Polyhedron&>, void>>
-  /*!
-    @satisfies PPL-SPEC-001371
-  */
   H79_Certificate(const PH& ph);
 
   /*! \brief
@@ -107,12 +106,11 @@ public:
   /*! \brief
     Compares \p *this with the certificate for an element \p ph of another
     domain, whose constraints must not contain strict inequalities.
+
+    @satisfies PPL-SPEC-001371
   */
   template <typename PH>
   std::enable_if_t<!std::is_convertible_v<const PH&, const Polyhedron&>, int>
-  /*!
-    @satisfies PPL-SPEC-001371
-  */
   compare(const PH& ph) const;
 
   /*! \brief

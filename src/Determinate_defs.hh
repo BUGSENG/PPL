@@ -71,12 +71,11 @@ namespace IO_Operators {
   Output operator.
 
   \relates Parma_Polyhedra_Library::Determinate
+
+  @satisfies PPL-SPEC-001391
 */
 template <typename PSET>
 std::ostream&
-/*!
-  @satisfies PPL-SPEC-001391
-*/
 operator<<(std::ostream&, const Determinate<PSET>&);
 
 } // namespace IO_Operators
@@ -330,11 +329,11 @@ public:
     also allowing for the deduction of template arguments.
   */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-  template <typename Binary_Operator_Assign>
-  static Binary_Operator_Assign_Lifter<Binary_Operator_Assign>
   /*!
     @satisfies PPL-SPEC-001390
   */
+  template <typename Binary_Operator_Assign>
+  static Binary_Operator_Assign_Lifter<Binary_Operator_Assign>
   lift_op_assign(Binary_Operator_Assign op_assign);
 
 private:

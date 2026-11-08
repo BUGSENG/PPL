@@ -5708,10 +5708,10 @@ void BD_Shape<T>
   assign_r(dbm[var_id][0], minus_lf_ub, ROUND_NOT_NEEDED);
 }
 
-template <typename T>
 /*! \brief Refines a shape by an interval linear-form inequality.
     @satisfies PPL-SPEC-001133
 */
+template <typename T>
 template <typename Interval_Info>
 void BD_Shape<T>::refine_with_linear_form_inequality(
                    const Linear_Form< Interval<T, Interval_Info> >& left,
@@ -5817,10 +5817,10 @@ void BD_Shape<T>::refine_with_linear_form_inequality(
   PPL_ASSERT(OK());
 } // end of refine_with_linear_form_inequality
 
-template <typename T>
 /*! \brief Restricts a destination through its unary-bound callback protocol.
     @satisfies PPL-SPEC-001136
 */
+template <typename T>
 template <typename U>
 void
 BD_Shape<T>
@@ -5863,10 +5863,10 @@ BD_Shape<T>
   PPL_ASSERT(OK());
 }
 
-template <typename T>
 /*! \brief Refines a constant compared with a unit-coordinate form.
     @satisfies PPL-SPEC-001133
 */
+template <typename T>
 template <typename Interval_Info>
 void
 BD_Shape<T>::left_inhomogeneous_refine(const dimension_type& right_t,
@@ -5904,10 +5904,10 @@ BD_Shape<T>::left_inhomogeneous_refine(const dimension_type& right_t,
 } // end of left_inhomogeneous_refine
 
 
-template <typename T>
 /*! \brief Refines a unit-coordinate comparison with constant or unit forms.
     @satisfies PPL-SPEC-001133
 */
+template <typename T>
 template <typename Interval_Info>
 void
 BD_Shape<T>
@@ -6065,10 +6065,10 @@ BD_Shape<T>
     }
 }
 
-template <typename T>
 /*! \brief Derives unary and difference bounds from general interval forms.
     @satisfies PPL-SPEC-001133
 */
+template <typename T>
 template <typename Interval_Info>
 void
 BD_Shape<T>

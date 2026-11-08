@@ -248,9 +248,10 @@ Checked_Number<T, Policy>::Checked_Number(Construct_Tag, const From& x,
 
   This primary adapter is used for admitted raw destinations. The checked
   specialization below performs complete-wrapper placement construction.
+
+  @satisfies PPL-SPEC-001636
 */
 template <typename To>
-/*! @satisfies PPL-SPEC-001636 */
 struct Checked_Number_Construct {
   /*! \brief Constructs a raw scalar and returns its checked result.
 
