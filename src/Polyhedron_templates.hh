@@ -28,6 +28,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Linear_Form_defs.hh"
 // For static method overflows.
 #include "Floating_Point_Expression_defs.hh"
+#include "math_utilities_defs.hh"
 #include <algorithm>
 #include <deque>
 
