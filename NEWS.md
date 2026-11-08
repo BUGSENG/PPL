@@ -396,6 +396,17 @@ available without that interface where supported.
 - Corrected Grid extraction, affine transformations, wrapping, widening,
   normalization and cached representations. Canonical residues,
   denominators and fractional periods are handled more consistently.
+  Exact working arithmetic avoids unnecessary intermediate-range
+  restrictions in normalization, conversion and elimination, including
+  non-pivot row combinations and modular constants. Stored homogeneous
+  coefficients and generator coordinates must still fit the selected
+  coefficient profile.
+
+- Reduced avoidable intermediate-overflow failures with bounded coefficient
+  profiles. Scalar-product sums and PIP comparison products are evaluated
+  exactly. Polyhedron conversion combinations and rational PIP pivot rows
+  are normalized exactly before their reduced coefficients are stored.
+  Final stored coefficients must still fit the selected profile.
 
 - Corrected MIP and PIP state handling during incremental use and
   serialization. Improved validation of loaded solver representations
