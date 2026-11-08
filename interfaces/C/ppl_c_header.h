@@ -257,7 +257,8 @@ System inspection, creating begin/end iterators, comparing and advancing
 those iterators, and reading the elements do not invalidate the borrow.
 Complete those operations before calling another operation on the domain
 or its enclosing owner.  For example, this fragment requires no system
-copy.  It assumes a valid polyhedron handle <CODE>ph</CODE> and aborts on
+copy.  It requires the Polyhedron instantiation in a configured C
+interface, assumes a valid polyhedron handle <CODE>ph</CODE>, and aborts on
 error; <CODE>abort</CODE> is declared in <CODE>&lt;stdlib.h&gt;</CODE>.
 \code
 #define CHECK(call) do { if ((call) < 0) abort(); } while (0)
@@ -284,6 +285,34 @@ CHECK(ppl_delete_Constraint_System_const_iterator(i));
 #undef CHECK
 \endcode
 
+With the Grid instantiation, the corresponding example reads the borrowed
+congruence system of a valid grid handle <CODE>gr</CODE>.  It does not
+require the Polyhedron instantiation.
+\code
+#define CHECK(call) do { if ((call) < 0) abort(); } while (0)
+ppl_const_Congruence_System_t cs;
+ppl_Congruence_System_const_iterator_t i, end;
+ppl_const_Congruence_t c;
+CHECK(ppl_Grid_get_congruences(gr, &cs));
+CHECK(ppl_new_Congruence_System_const_iterator(&i));
+CHECK(ppl_new_Congruence_System_const_iterator(&end));
+CHECK(ppl_Congruence_System_begin(cs, i));
+CHECK(ppl_Congruence_System_end(cs, end));
+for (;;) {
+  int equal = ppl_Congruence_System_const_iterator_equal_test(i, end);
+  CHECK(equal);
+  if (equal)
+    break;
+  CHECK(ppl_Congruence_System_const_iterator_dereference(i, &c));
+  // Read c here, without operating on gr.
+  CHECK(ppl_Congruence_System_const_iterator_increment(i));
+}
+CHECK(ppl_delete_Congruence_System_const_iterator(end));
+CHECK(ppl_delete_Congruence_System_const_iterator(i));
+// Do not delete cs or c: they are borrowed from gr.
+#undef CHECK
+\endcode
+
 If the system must survive another operation on its owner, make an
 independent copy while the borrow is still valid, for example with
 <CODE>ppl_new_Constraint_System_from_Constraint_System</CODE>.
@@ -291,7 +320,8 @@ The caller then owns that copy.  A copy is optional when the borrowed
 lifetime is sufficient.
 
 Domains that compute a system by value instead provide constructors such
-as <CODE>ppl_new_Constraint_System_from_Rational_Box</CODE>.  Their output
+as <CODE>ppl_new_Constraint_System_from_Rational_Box</CODE> (which requires
+the Rational_Box instantiation in a configured C interface).  Their output
 is caller-owned and independent of the source, including after source
 modification or deletion.  These constructors leave the output handle
 unchanged on failure.  They do not return borrowed handles.

@@ -27,13 +27,12 @@ The structure of this section is as follows:
 
 <BR>
 
-\anchor c_polyhedron_predicates
-<H1>Predicates for the C Polyhedron Domain</H1>
+\section c_polyhedron_predicates Predicates for the C Polyhedron Domain
   Here we provide a short description for each of the predicates
   available for the domain of C polyhedra.
 Note that predicates for other domains will follow a similar pattern.
 
-<H2>Constructor, copy, conversion and destructor predicates</H2>
+\subsection c_polyhedron_creation Constructor, copy, conversion and destructor predicates
 <H3>Constructor predicates for C polyhedra</H3>
 The constructor predicates build a
 C polyhedron from a specification
@@ -129,7 +128,7 @@ Below is the destructor predicate for the Polyhedron domain.
   this makes sure the corresponding resources will eventually be released.</EM>
 
 
-<H2>Predicates that do not change the polyhedron</H2>
+\subsection c_polyhedron_observers Predicates that do not change the polyhedron
 <H3>Test Predicates</H3>
 These predicates test the polyhedron for different properties
 and succeed or fail depending on the outcome.
@@ -404,8 +403,7 @@ This output predicate is useful for debugging.
   the polyhedron referenced by \c Handle on the standard output.</EM>
 
 
-<H2>Space-dimension preserving predicates that may change
-    the polyhedron</H2>
+\subsection c_polyhedron_transformations Space-dimension preserving predicates that may change the polyhedron
 These predicates may modify the polyhedron referred to
 by the handle in first argument;
 the (dimension of the) vector space in which it is embedded is unchanged.
@@ -616,36 +614,36 @@ and a linear partitioning operator described below.
    the poly-difference of \p P and the polyhedron referenced by \c Handle_2.</EM>
 
 <P><CODE>ppl_Polyhedron_upper_bound_assign_if_exact(+Handle_1, +Handle_2)</CODE><BR>
-    <EM>Succeeds if the least upper bound of the
-    polyhedron \p P_1 referenced by \c Handle_1
-    with the polyhedron referenced by \c Handle_2 is exact;
-    in which case the least upper bound is assigned
-    to \p P_1;
-    fails otherwise.</EM>
+   <EM>Succeeds if the least upper bound of the
+   polyhedron \p P_1 referenced by \c Handle_1
+   with the polyhedron referenced by \c Handle_2 is exact;
+   in which case the least upper bound is assigned
+   to \p P_1;
+   fails otherwise.</EM>
 
 <P><CODE>ppl_Polyhedron_poly_hull_assign_if_exact(+Handle_1, +Handle_2)</CODE><BR>
-    <EM>Succeeds if the least upper bound of the
-    polyhedron \p P_1 referenced by \c Handle_1
-    with the polyhedron referenced by \c Handle_2 is exact;
-    in which case the least upper bound is assigned
-    to \p P_1;
-    fails otherwise.</EM>
+   <EM>Succeeds if the least upper bound of the
+   polyhedron \p P_1 referenced by \c Handle_1
+   with the polyhedron referenced by \c Handle_2 is exact;
+   in which case the least upper bound is assigned
+   to \p P_1;
+   fails otherwise.</EM>
 
 <P><CODE>ppl_Polyhedron_simplify_using_context_assign(+Handle_1, +Handle_2, ?Boolean)</CODE><BR>
-    <EM>Assigns to polyhedron \p P_1 referenced by \c Handle_1
-    its meet-preserving simplification with respect to polyhedron
-    \p P_2 referenced by \c Handle_2. The native Boolean result is unified
-    with \c Boolean as the atom \c true or \c false.
-    With a free output argument, the predicate can succeed for either
-    result. It fails if that output does not unify with the returned atom.
+   <EM>Assigns to polyhedron \p P_1 referenced by \c Handle_1
+   its meet-preserving simplification with respect to polyhedron
+   \p P_2 referenced by \c Handle_2. The native Boolean result is unified
+   with \c Boolean as the atom \c true or \c false.
+   With a free output argument, the predicate can succeed for either
+   result. It fails if that output does not unify with the returned atom.
 
-    A \c false result certifies that the intersection is empty. A \c true
-    result has the guarantee of the selected native domain; in particular,
-    the Grid contract does not promise that \c true proves nonemptiness.
-    The operands must satisfy the native dimension and topology preconditions.
+   A \c false result certifies that the intersection is empty. A \c true
+   result has the guarantee of the selected native domain; in particular,
+   the Grid contract does not promise that \c true proves nonemptiness.
+   The operands must satisfy the native dimension and topology preconditions.
 
-    Simplification takes place before output unification. A subsequent
-    unification failure does not undo the mutation of \p P_1.</EM>
+   Simplification takes place before output unification. A subsequent
+   unification failure does not undo the mutation of \p P_1.</EM>
 
 <P><CODE>ppl_Polyhedron_linear_partition(+Handle_1, +Handle_2, -Handle_3,
                                         -Handle_4)</CODE><BR>
@@ -780,7 +778,7 @@ contained in (or equal to) the polyhedron referred to by the first argument.
    satisfied by all the points of \p P_1, further intersected with the smallest box containing \p P_1.</EM>
 
 
-<H2>Predicates that may modify the vector space</H2>
+\subsection c_polyhedron_dimensions Predicates that may modify the vector space
 These predicates enable the modification of the vector space
 of the polyhedron referred to in the first argument.
 <H3>Predicate for concatenation</H3>
@@ -852,7 +850,7 @@ and
   function.</EM>
 
 
-<H2>Termination and affine ranking functions</H2>
+\subsection c_polyhedron_termination Termination and affine ranking functions
 These predicates analyze the rational transition relation described by the
 constraints of the input domain objects.  The suffixes \c MS and \c PR
 select the methods of Mesnard and Serebrenik and of Podelski and Rybalchenko.
@@ -957,9 +955,8 @@ The two-input version of the preceding computation.  Both outputs are
 independently owned C_Polyhedron handles; the caller must delete each
 using \c ppl_delete_Polyhedron/1.  This predicate requires \c Polyhedron.
 
-\anchor other_domains_predicates
-<H1>Ad hoc Predicates for Other Domains</H1>
-<H2>Extra Predicates Specifically for the Pointset Powerset Domains</H2>
+\section other_domains_predicates Ad hoc Predicates for Other Domains
+\subsection powerset_extra_predicates Extra Predicates Specifically for the Pointset Powerset Domains
   The powerset domains can be instantiated by taking as a base domain
   any fixed semantic geometric description
   (C and NNC polyhedra, BD and octagonal shapes, boxes and grids).
@@ -1118,19 +1115,19 @@ main \extref{preamble, PPL User Manual} in Sections
     certified by the convergence certificate for H79.</EM>
 
 <P><CODE>ppl_Pointset_Powerset_C_Polyhedron_BGP99_BHRZ03_extrapolation_assign(+Handle_1, +Handle_2, C_unsigned)</CODE><BR>
-    <EM>Assigns to the pointset powerset \p P_1 referenced by
+   <EM>Assigns to the pointset powerset \p P_1 referenced by
    \c Handle_1 the result of applying the
-    \extref{pps_bgp99_extrapolation, BGP99 extrapolation operator}
-    between \p P_1 and the pointset powerset referenced by
+   \extref{pps_bgp99_extrapolation, BGP99 extrapolation operator}
+   between \p P_1 and the pointset powerset referenced by
    \c Handle_2, using the BHRZ03-widening
-    and the cardinality threshold \c C_unsigned.</EM>
+   and the cardinality threshold \c C_unsigned.</EM>
 
 <P><CODE>ppl_Pointset_Powerset_C_Polyhedron_BGP99_H79_extrapolation_assign(+Handle_1, +Handle_2, C_unsigned)</CODE><BR>
-    <EM>Assigns to the pointset powerset \p P_1 referenced by
+   <EM>Assigns to the pointset powerset \p P_1 referenced by
    \c Handle_1 the result of applying the
-    \extref{pps_bgp99_extrapolation, BGP99 extrapolation operator}
-    between \p P_1 and the pointset powerset referenced by
+   \extref{pps_bgp99_extrapolation, BGP99 extrapolation operator}
+   between \p P_1 and the pointset powerset referenced by
    \c Handle_2, using the H79-widening
-    and the cardinality threshold \c C_unsigned.</EM>
+   and the cardinality threshold \c C_unsigned.</EM>
 
 */ /* \page domains_predicates */

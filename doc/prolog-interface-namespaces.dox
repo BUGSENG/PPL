@@ -1,0 +1,44 @@
+/* Prolog-interface namespace context for generated documentation.
+   Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+   This file is part of the Parma Polyhedra Library (PPL).
+   Distributed under the GNU Affero General Public License, version 3 only.
+*/
+
+/*! \namespace Parma_Polyhedra_Library::Interfaces
+    \brief Data and functions related to language interfaces.
+*/
+
+/*! \namespace Parma_Polyhedra_Library::Interfaces::Prolog
+    \brief Data and functions implementing the Prolog language interfaces.
+    \ingroup PPL_Prolog_interface
+*/
+
+/*! \namespace Parma_Polyhedra_Library::Interfaces::Prolog::Ciao
+    \brief Data and functions implementing the Ciao Prolog language interface.
+    \ingroup PPL_Prolog_interface
+*/
+
+/*! \namespace Parma_Polyhedra_Library::Interfaces::Prolog::GNU
+    \brief Data and functions implementing the GNU Prolog language interface.
+    \ingroup PPL_Prolog_interface
+*/
+
+/*! \namespace Parma_Polyhedra_Library::Interfaces::Prolog::SICStus
+    \brief Data and functions implementing the SICStus Prolog language interface.
+    \ingroup PPL_Prolog_interface
+*/
+
+/*! \namespace Parma_Polyhedra_Library::Interfaces::Prolog::SWI
+    \brief Data and functions implementing the SWI-Prolog language interface.
+    \ingroup PPL_Prolog_interface
+*/
+
+/*! \namespace Parma_Polyhedra_Library::Interfaces::Prolog::XSB
+    \brief Data and functions implementing the XSB language interface.
+    \ingroup PPL_Prolog_interface
+*/
+
+/*! \namespace Parma_Polyhedra_Library::Interfaces::Prolog::YAP
+    \brief Data and functions implementing the YAP language interface.
+    \ingroup PPL_Prolog_interface
+*/

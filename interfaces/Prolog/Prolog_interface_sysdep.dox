@@ -21,8 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 /*! \page PI_SD_Features Prolog Interface System-Dependent Features
 
-\anchor CIAO_Prolog
-<H2>Ciao Prolog</H2>
+\section CIAO_Prolog Ciao Prolog
 
 The Ciao Prolog interface to the PPL is an importable Prolog module
 backed by shared libraries.  Configure with
@@ -41,8 +40,7 @@ Compile your program with <CODE>ciaoc -o myprog myprog.pl</CODE>.
 Call <CODE>ppl_initialize/0</CODE> before other PPL predicates and
 <CODE>ppl_finalize/0</CODE> when finished.
 
-\anchor GNU_Prolog
-<H2>GNU Prolog</H2>
+\section GNU_Prolog GNU Prolog
 
 The GNU Prolog interface to the PPL is available both as a PPL-enhanced
 interpreter and as a library that can be linked to GNU Prolog programs.
@@ -70,7 +68,7 @@ Call <code>ppl_initialize/0</code> before other PPL predicates and
 The foreign declarations <code>ppl_gprolog.pl</code> are installed in
 <code>pkgdatadir</code>. The adapter libraries <code>libppl_gprolog.*</code>
 are in <code>pkglibdir</code>, and the core library is in <code>libdir</code>.
-These directories are defined in \ref PI_Compilation.
+These directories are defined in \ref PI_Compilation "Compilation and Installation".
 
 Save the following domain-independent example as <code>example.pl</code>.
 It solves a MIP problem with a constant objective, checks that the optimal
@@ -121,8 +119,7 @@ larger stacks, set the relevant environment variables when running it;
 for example, <code>GLOBALSZ=32768 ./example</code> increases the global stack.
 Consult the GNU Prolog manual supplied with the runtime for its stack settings.
 
-\anchor SICStus_Prolog
-<H2>SICStus Prolog</H2>
+\section SICStus_Prolog SICStus Prolog
 
 The SICStus Prolog interface to the PPL is available
 both as a statically linked module or as a dynamically linked one.
@@ -147,8 +144,7 @@ Notice that, for dynamic linking to work, you should have configured
 the library with the <CODE>\--enable-shared</CODE> option.
 
 
-\anchor SWI_Prolog
-<H2>SWI-Prolog</H2>
+\section SWI_Prolog SWI-Prolog
 
 The SWI-Prolog interface to the PPL is available as a dynamically loaded
 module or, when shared libraries are disabled, in a prelinked interpreter.
@@ -179,7 +175,7 @@ The native module is in <code>pkglibdir</code>, normally
 filename relative to the script's location, including custom
 <code>\--libdir</code> and <code>\--datadir</code> layouts. It does not rely
 on the application's working directory or on adding <code>pkglibdir</code>
-to SWI-Prolog's foreign-library search path. See \ref PI_Compilation for
+to SWI-Prolog's foreign-library search path. See \ref PI_Compilation "Compilation and Installation" for
 relocation, staging and runtime-library requirements.
 
 Loading the native module invokes <code>ppl_initialize/0</code>
@@ -195,8 +191,7 @@ installed filename, including the platform suffix; for example:
 See <code>interfaces/Prolog/SWI/README.swiprolog.md</code> for build,
 loading and installed-client checks.
 
-\anchor XSB_Prolog
-<H2>XSB</H2>
+\section XSB_Prolog XSB
 
 The XSB Prolog interface to the PPL is available
 as a dynamically linked module.
@@ -210,8 +205,7 @@ the application's working directory is needed.
 See <code>interfaces/Prolog/XSB/README.xsb.md</code> for configuration and
 runtime requirements.
 
-\anchor YAP_Prolog
-<H2>YAP</H2>
+\section YAP_Prolog YAP
 
 The YAP Prolog interface to the PPL is a dynamically loaded module.
 YAP 5.1.1 or later is supported. Configuration needs the <code>yap</code>
