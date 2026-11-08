@@ -527,6 +527,7 @@ ppl-devref-configured-java-interface-@VERSION@-html
 
 USER_CONFIGURED_JAVA_INTERFACE_STUFF = \
 $(USER_JAVA_INTERFACE_STUFF) \
+configured-java-inputs.stamp \
 $(CONFIGURED_JAVA_FILES)
 
 CONFIGURED_JAVA_FILES = \
@@ -543,6 +544,7 @@ $(addprefix $(top_builddir)/interfaces/Java/jni/, \
 
 DEVREF_CONFIGURED_JAVA_INTERFACE_STUFF = \
 $(DEVREF_JAVA_INTERFACE_STUFF) \
+configured-java-inputs.stamp \
 $(CONFIGURED_JAVA_FILES) \
 $(CONFIGURED_JAVA_IMPLEMENTATION_FILES)
 
@@ -1426,7 +1428,8 @@ SED_JAVA_OPTION = $(SED_JAVA_NAMESPACE_OPTION) \
   -e 's/<PPL_SED_INTERFACE_NAME>/java-interface/' \
   -e 's/<PPL_SED_USEPACKAGE_OCAMLDOC>//'
 
-user-java-interface.latex-dir devref-java-interface.latex-dir: \
+user-java-interface.latex-dir devref-java-interface.latex-dir \
+user-configured-java-interface.latex-dir devref-configured-java-interface.latex-dir: \
 $(srcdir)/fix-latex-manual $(srcdir)/ppl-manual.sty
 
 SED_JAVA_INPUT_USER = \
@@ -1516,6 +1519,10 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_JAVA_INTERFACE_STUFF)) $(DEVREF_CORE
 
 ##### Configuration Dependent Language Interface Targets #####
 
+# The configured C and Java manuals share the instantiation registry.
+$(top_builddir)/interfaces/ppl_interface_instantiations.m4: $(top_builddir)/interfaces/Makefile
+	$(AM_V_GEN)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+
 # Configuration-Dependent C Language Interface Targets
 if BUILD_C_INTERFACE
 
@@ -1538,9 +1545,6 @@ $(srcdir)/../utils/build_header.in \
 $(top_builddir)/interfaces/C/Makefile \
 $(top_builddir)/interfaces/C/ppl_c_version.h \
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4
-
-$(top_builddir)/interfaces/ppl_interface_instantiations.m4: $(top_builddir)/interfaces/Makefile
-	$(AM_V_GEN)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 # A missing generated member must invalidate the shared stamp as well.
 configured_c_missing_inputs = $(filter-out $(wildcard $(configured_c_inputs)),$(configured_c_inputs))
@@ -1851,6 +1855,49 @@ endif BUILD_OCAML_INTERFACE
 # Configuration-Dependent Java Language Interface Targets
 if BUILD_JAVA_INTERFACE
 
+# Generate selected Java declarations and JNI sources once per update,
+# without compiling Java classes or the native library. Track the owning
+# generators so explicit documentation builds cannot read stale inputs.
+configured_java_inputs = \
+$(CONFIGURED_JAVA_FILES) \
+$(CONFIGURED_JAVA_IMPLEMENTATION_FILES) \
+$(top_builddir)/interfaces/Java/parma_polyhedra_library/source_generation.stamp \
+$(top_builddir)/interfaces/Java/jni/ppl_java_implementation_domains.cc.stamp
+
+configured_java_generator_inputs = \
+$(wildcard $(srcdir)/../interfaces/Java/parma_polyhedra_library/ppl_interface_generator_java_*.m4) \
+$(wildcard $(srcdir)/../interfaces/Java/jni/ppl_interface_generator_java_*.m4) \
+$(srcdir)/../interfaces/Java/ppl_interface_generator_java_procedure_generators.m4 \
+$(wildcard $(srcdir)/../interfaces/ppl_interface_generator_common*.m4) \
+$(srcdir)/../interfaces/ppl_interface_generator_copyright \
+$(top_builddir)/interfaces/Java/parma_polyhedra_library/Makefile \
+$(top_builddir)/interfaces/Java/jni/Makefile \
+$(top_builddir)/interfaces/ppl_interface_instantiations.m4
+
+# Recover a missing generated member through the shared generation stamp.
+configured_java_missing_inputs = $(filter-out $(wildcard $(configured_java_inputs)),$(configured_java_inputs))
+.PHONY: $(if $(configured_java_missing_inputs),configured-java-inputs.stamp)
+
+configured-java-inputs.stamp: $(configured_java_generator_inputs)
+	$(AM_V_GEN)if test -n "$(configured_java_missing_inputs)"; then \
+	  rm -f $(top_builddir)/interfaces/Java/parma_polyhedra_library/source_generation.stamp \
+	    $(top_builddir)/interfaces/Java/jni/ppl_java_implementation_domains.cc.stamp; \
+	fi
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/Java/parma_polyhedra_library source_generation.stamp
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/Java/jni ppl_java_implementation_domains.cc.stamp
+	$(AM_V_at)touch $@
+
+$(configured_java_inputs): | configured-java-inputs.stamp
+
+# The configured developer reference has large JNI relation lists. Give
+# its TeX subprocess overridable extra memory without changing other PDFs
+# or any machine-wide TeX configuration.
+PPL_JAVA_DEVREF_EXTRA_MEM_TOP ?= 20000000
+PPL_JAVA_DEVREF_EXTRA_MEM_BOT ?= 20000000
+CONFIGURED_JAVA_DEVREF_TEX_ENV = $(TEX_ENV) \
+extra_mem_top=$(PPL_JAVA_DEVREF_EXTRA_MEM_TOP) \
+extra_mem_bot=$(PPL_JAVA_DEVREF_EXTRA_MEM_BOT)
+
 SED_CONFIGURED_JAVA_OPTION = $(SED_JAVA_NAMESPACE_OPTION) \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>/PPL_DOXYGEN_CONFIGURED_MANUAL/' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/Configured Java/' \
@@ -1875,7 +1922,7 @@ user-configured-java-interface.latex-dir: \
 user-language-interface.doxyconf \
 $(USER_CONFIGURED_JAVA_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_CONFIGURED_JAVA_OPTION) \
+	$(AM_V_at)$(SED) $(SED_CONFIGURED_JAVA_OPTION) $(SED_JAVA_PDF_HEADER_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
 	    > user-configured-java-interface.tex
 	$(AM_V_at)$(SED) $(SED_CONFIGURED_JAVA_OPTION) $(SED_USER_LATEX_OPTION) \
@@ -1886,13 +1933,17 @@ $(USER_CONFIGURED_JAVA_INTERFACE_STUFF)
 	    >> Doxyfile.user-configured-java-interface-latex
 	$(AM_V_at)echo "EXCLUDE_PATTERNS = */Fake_Class_for_Doxygen*" \
 	    >> Doxyfile.user-configured-java-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' 'CASE_SENSE_NAMES = NO' \
+	    >> Doxyfile.user-configured-java-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-java-interface-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 devref-configured-java-interface.latex-dir: \
 devref-language-interface.doxyconf \
 $(DEVREF_CONFIGURED_JAVA_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_CONFIGURED_JAVA_OPTION) \
+	$(AM_V_at)$(SED) $(SED_CONFIGURED_JAVA_OPTION) $(SED_JAVA_PDF_HEADER_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
 	    > devref-configured-java-interface.tex
 	$(AM_V_at)$(SED) $(SED_CONFIGURED_JAVA_OPTION) $(SED_DEVREF_LATEX_OPTION) \
@@ -1901,7 +1952,11 @@ $(DEVREF_CONFIGURED_JAVA_INTERFACE_STUFF)
 	    > Doxyfile.devref-configured-java-interface-latex
 	$(AM_V_at)echo "EXCLUDE_PATTERNS = */Fake_Class_for_Doxygen*" \
 	    >> Doxyfile.devref-configured-java-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' 'CASE_SENSE_NAMES = NO' \
+	    >> Doxyfile.devref-configured-java-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-java-interface-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-user-configured-java-interface-@VERSION@.pdf: \
 user-configured-java-interface.latex-dir
@@ -1911,7 +1966,7 @@ user-configured-java-interface.latex-dir
 
 ppl-devref-configured-java-interface-@VERSION@.pdf: \
 devref-configured-java-interface.latex-dir
-	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C devref-configured-java-interface.latex-dir \
+	$(AM_V_GEN)$(CONFIGURED_JAVA_DEVREF_TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C devref-configured-java-interface.latex-dir \
 	    refman.pdf \
 	    && cp -f devref-configured-java-interface.latex-dir/refman.pdf $@
 
@@ -2095,6 +2150,7 @@ distclean-local:
 
 CLEANFILES = \
 configured-c-inputs.stamp \
+configured-java-inputs.stamp \
 C_interface.dox.h \
 requirements.dox requirements.dox.*.tmp \
 $(USER_CORE_HTML_DIR).tag \

@@ -1688,7 +1688,9 @@ Java_parma_1polyhedra_1library_C_1@1CLASS@_HH95_1extrapolation_1assign
   C_Polyhedron& value = Interfaces::closed_polyhedron_for_interfaces(
     *reinterpret_cast<Polyhedron*>(get_domain_ptr(env, self)));
   prepare_java_domain_call(env, 1, false, {self, rhs});
-  value.HH95_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*reinterpret_cast<Polyhedron*>(get_domain_ptr(env, rhs))));
+  value.HH95_extrapolation_assign(
+    Interfaces::closed_polyhedron_for_interfaces(
+      *reinterpret_cast<Polyhedron*>(get_domain_ptr(env, rhs))));
 }
 CATCH_ALL
 
@@ -1703,7 +1705,9 @@ Java_parma_1polyhedra_1library_C_1@1CLASS@_HPW01_1extrapolation_1assign
   C_Polyhedron& value = Interfaces::closed_polyhedron_for_interfaces(
     *reinterpret_cast<Polyhedron*>(get_domain_ptr(env, self)));
   prepare_java_domain_call(env, 1, false, {self, rhs});
-  value.HPW01_extrapolation_assign(Interfaces::closed_polyhedron_for_interfaces(*reinterpret_cast<Polyhedron*>(get_domain_ptr(env, rhs))));
+  value.HPW01_extrapolation_assign(
+    Interfaces::closed_polyhedron_for_interfaces(
+      *reinterpret_cast<Polyhedron*>(get_domain_ptr(env, rhs))));
 }
 CATCH_ALL
 
