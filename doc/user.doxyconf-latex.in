@@ -208,7 +208,8 @@ EXTRA_SEARCH_MAPPINGS  =
 #---------------------------------------------------------------------------
 # Configuration options related to the LaTeX output
 #---------------------------------------------------------------------------
-GENERATE_REQUIREMENTS  = NO
+GENERATE_REQUIREMENTS  = YES
+REQ_TRACEABILITY_INFO = NO
 GENERATE_LATEX         = YES
 LATEX_OUTPUT           = user.latex-dir
 LATEX_CMD_NAME         = latex

@@ -959,31 +959,12 @@ Linear_Expression_Impl<Row>
   sum.assign_to(result);
 #else
   result = 0;
-  typename Row ::const_iterator x_i = x.row.lower_bound(start);
-  typename Row ::const_iterator x_end = x.row.lower_bound(end);
-  typename Row2::const_iterator y_i = y.row.lower_bound(start);
-  typename Row2::const_iterator y_end = y.row.lower_bound(end);
-  while ((x_i != x_end) && (y_i != y_end)) {
-    if (x_i.index() == y_i.index()) {
-      Parma_Polyhedra_Library::add_mul_assign(result, *x_i, *y_i);
-      ++x_i;
-      ++y_i;
-    }
-    else {
-      if (x_i.index() < y_i.index()) {
-        PPL_ASSERT(y.row.get(x_i.index()) == 0);
-        // (*x_i) * 0 == 0, nothing to do.
-        ++x_i;
-      }
-      else {
-        PPL_ASSERT(x.row.get(y_i.index()) == 0);
-        // 0 * (*y_i) == 0, nothing to do.
-        ++y_i;
-      }
-    }
-  }
-  // In the remaining positions (if any) at most one row is nonzero, so
-  // there's nothing left to do.
+  Implementation::visit_coefficient_products(x.row, y.row, start, end,
+    [&](Coefficient_traits::const_reference a,
+        Coefficient_traits::const_reference b) {
+      Parma_Polyhedra_Library::add_mul_assign(result, a, b);
+      return true;
+    });
 #endif
 }
 
@@ -1347,17 +1328,17 @@ Linear_Expression_Impl<Row>
                  Coefficient_traits::const_reference c1,
                  Coefficient_traits::const_reference c2,
                  dimension_type start, dimension_type end) {
-  typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
-  typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y); p != nullptr) {
-    linear_combine(*p, c1, c2, start, end);
-  }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y);
-           sparse_p != nullptr) {
-    linear_combine(*sparse_p, c1, c2, start, end);
-  }
-  else {
-    // Add implementations for new derived classes here.
+  // The backend contract admits exactly these concrete storage types.
+  switch (y.representation()) {
+  case DENSE:
+    linear_combine(static_cast<const Linear_Expression_Impl<Dense_Row>&>(y),
+                   c1, c2, start, end);
+    return;
+  case SPARSE:
+    linear_combine(static_cast<const Linear_Expression_Impl<Sparse_Row>&>(y),
+                   c1, c2, start, end);
+    return;
+  default:
     PPL_UNREACHABLE;
   }
 }
@@ -1414,17 +1395,17 @@ Linear_Expression_Impl<Row>
 ::scalar_product_assign(Coefficient& result,
                         const Linear_Expression_Interface& y,
                         dimension_type start, dimension_type end) const {
-  typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
-  typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y); p != nullptr) {
-    scalar_product_assign(result, *p, start, end);
-  }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y);
-           sparse_p != nullptr) {
-    scalar_product_assign(result, *sparse_p, start, end);
-  }
-  else {
-    // Add implementations for new derived classes here.
+  // The backend contract admits exactly these concrete storage types.
+  switch (y.representation()) {
+  case DENSE:
+    scalar_product_assign(result,
+      static_cast<const Linear_Expression_Impl<Dense_Row>&>(y), start, end);
+    return;
+  case SPARSE:
+    scalar_product_assign(result,
+      static_cast<const Linear_Expression_Impl<Sparse_Row>&>(y), start, end);
+    return;
+  default:
     PPL_UNREACHABLE;
   }
 }
@@ -1434,17 +1415,16 @@ int
 Linear_Expression_Impl<Row>
 ::scalar_product_sign(const Linear_Expression_Interface& y,
                       dimension_type start, dimension_type end) const {
-  typedef const Linear_Expression_Impl<Dense_Row>* Dense_Ptr;
-  typedef const Linear_Expression_Impl<Sparse_Row>* Sparse_Ptr;
-  if (const Dense_Ptr p = dynamic_cast<Dense_Ptr>(&y); p != nullptr) {
-    return scalar_product_sign(*p, start, end);
-  }
-  else if (const Sparse_Ptr sparse_p = dynamic_cast<Sparse_Ptr>(&y);
-           sparse_p != nullptr) {
-    return scalar_product_sign(*sparse_p, start, end);
-  }
-  else {
-    // Add implementations for new derived classes here.
+  // Each supported storage tag identifies its concrete implementation.
+  // Select it once rather than searching the runtime class hierarchy.
+  switch (y.representation()) {
+  case DENSE:
+    return scalar_product_sign(
+      static_cast<const Linear_Expression_Impl<Dense_Row>&>(y), start, end);
+  case SPARSE:
+    return scalar_product_sign(
+      static_cast<const Linear_Expression_Impl<Sparse_Row>&>(y), start, end);
+  default:
     PPL_UNREACHABLE;
   }
 }

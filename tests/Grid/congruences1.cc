@@ -429,7 +429,7 @@ three_cycle_rational_system() {
   Variable D(3);
   Congruence_System cgs;
   cgs.insert((2*A %= 1) / 4);
-  cgs.insert(3*B - 9*A == 1);
+  cgs.insert(3*B - 3*A == 1);
   cgs.insert(5*C == -2);
   cgs.set_space_dimension(D.space_dimension());
   const Congruence_System saved(cgs);
@@ -441,11 +441,11 @@ three_cycle_rational_system() {
 
   Grid expected(4);
   expected.add_congruence((2*B %= 1) / 4);
-  expected.add_congruence((3*C - 9*B %= 1) / 0);
+  expected.add_congruence((3*C - 3*B %= 1) / 0);
   expected.add_congruence((5*A %= -2) / 0);
   Grid original(4);
   original.add_congruence((2*A %= 1) / 4);
-  original.add_congruence((3*B - 9*A %= 1) / 0);
+  original.add_congruence((3*B - 3*A %= 1) / 0);
   original.add_congruence((5*C %= -2) / 0);
   Grid actual(cgs);
   bool ok = actual == expected && actual.OK() && cgs.OK();

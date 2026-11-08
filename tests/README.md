@@ -66,6 +66,45 @@ set `PPL_TEST_CHECKED_COEFFICIENTS=true` for a `checked-intN` build, or `false`
 for `native-intN` and GMP builds. Checked profiles require out-of-range
 conversion to throw; native profiles exercise conversions only within range.
 
+The Prolog predicate checker rejects unexpected exceptions, including arithmetic
+overflow, and its exception assertions require the requested category. Integer
+transfer tests check representable values one by one on every runtime, including
+XSB. With checked coefficients, values outside the configured range require
+an explicit input conversion exception; they do not end the remaining checks. Bounded
+Prolog output checks distinguish input rejection, coefficient storage overflow
+and rejection of a result outside the runtime's integer range. Oversized-variable
+checks use an explicit small ambient dimension to avoid huge allocations.
+The configured checker records the coefficient policy. Unchecked native
+profiles exercise representable values; deliberate coefficient range errors
+are tested only when the arithmetic policy checks them.
+
+## Demo example references
+
+The `ppl_pips` and `ppl_lcdd` example harnesses run every selected example.
+Their coefficient-specific reference tables contain either the digest of a
+successful, nonempty result or `overflow` in place of the digest. An explicit
+overflow reference requires exit status 1 and exactly the positive- or
+negative-overflow diagnostic from the demo's checked-arithmetic handler.
+Unexpected success, other errors, crash statuses and extra diagnostics fail.
+Normal references continue to require successful conversion and the matching
+output digest; an empty-output digest does not specify an expected failure.
+
+The checked-coefficient tables preserve the original demo inputs, including
+those with coefficients outside the admitted range, as explicit overflow
+checks. Successful results use the GMP reference digests. Each assertion
+configuration retains its existing example selection. The harness tests
+exercise both result kinds and rejection paths, including both `ppl_lcdd`
+output modes and CRLF normalization.
+
+Native-integer builds derive their example references from the successful rows
+of the assertion-enabled checked-int8 tables. This gives every native width
+and assertion mode the same range-safe subset: 15 PIP examples and 66 polyhedral
+conversions. The reference digests come from GMP. Checked-overflow rows and the
+legacy corpus's complexity exclusions determine which examples lie outside
+this subset. Generated native references are build artifacts removed by
+`make mostlyclean`; every selected example still requires a successful,
+nonempty result and its expected digest.
+
 ## Adding tests for core coverage
 
 Use valid public operations and documented preconditions to reach an

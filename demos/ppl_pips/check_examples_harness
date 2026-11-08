@@ -46,6 +46,25 @@ case $input in
 esac
 if test -n "${PIPS_MOCK_MARKER-}"; then : >"$PIPS_MOCK_MARKER"; fi
 case $PIPS_MOCK_CASE in
+  overflow-crlf)
+    printf 'mock: arithmetic overflow (Positive overflow.)\r\n' >&2
+    exit 1 ;;
+  overflow|negative-overflow|overflow-status|overflow-signal|\
+  overflow-success|overflow-extra|overflow-extra-unterminated)
+    sign=Positive
+    if test "$PIPS_MOCK_CASE" = negative-overflow; then sign=Negative; fi
+    echo "mock: arithmetic overflow ($sign overflow.)" >&2
+    case $PIPS_MOCK_CASE in
+      overflow-status) exit 23 ;;
+      overflow-signal) exit 139 ;;
+      overflow-success) exit 0 ;;
+      overflow-extra) echo 'mock: unrelated diagnostic' >&2 ;;
+      overflow-extra-unterminated) printf 'mock: unrelated diagnostic' >&2 ;;
+    esac
+    exit 1 ;;
+  unrelated-error) echo 'mock: invalid input' >&2; exit 1 ;;
+esac
+case $PIPS_MOCK_CASE in
   missing) exit 0 ;;
   partial) echo partial; exit 23 ;;
   wrong) echo wrong ;;
@@ -104,6 +123,21 @@ PIPS_MOCK_CASE=after-output; check 23 "$@"
 for PIPS_MOCK_CASE in wrong missing; do
   check fail "$@"
 done
+# A normal output reference must still reject a checked overflow.
+PIPS_MOCK_CASE=overflow; check fail "$@"
+sed 's/  [^ ][^ ]*  -$/  overflow  -/' \
+  "$workdir/original references" >"$workdir/expected digests"
+for PIPS_MOCK_CASE in overflow negative-overflow overflow-crlf; do
+  check pass "$@"
+done
+# Success, a different error, a crash status or extra diagnostics cannot
+# satisfy an explicit overflow reference.
+for PIPS_MOCK_CASE in good missing partial after-output unrelated-error \
+    overflow-status overflow-signal overflow-success overflow-extra \
+    overflow-extra-unterminated; do
+  check fail "$@"
+done
+cp "$workdir/original references" "$workdir/expected digests"
 # The actual digest command's failure must remain visible too.
 cat >"$workdir/failing digest" <<'EOF'
 #!/bin/sh

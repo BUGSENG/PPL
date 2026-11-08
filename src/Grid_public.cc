@@ -21,6 +21,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
 #include "Grid_defs.hh"
+#include "Exact_Arithmetic.hh"
 #include "Topology_types.hh"
 #include "Scalar_Products_defs.hh"
 #include "Scalar_Products_inlines.hh"
@@ -560,10 +561,20 @@ PPL::Grid::Grid(const Polyhedron& ph,
       Linear_Expression e;
       e.set_space_dimension(space_dim);
       if (current_generator.is_point() || current_generator.is_closure_point()) {
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+        e = point_expr;
+        Linear_Expression other(current_generator.expr, space_dim);
+        other.set_inhomogeneous_term(Coefficient_zero());
+        Implementation::Exact_Arithmetic left(current_generator.divisor());
+        Implementation::Exact_Arithmetic right(point_divisor);
+        right.negate();
+        e.linear_combine_geometric(other, left, right);
+#else
         e.linear_combine(point_expr, Coefficient_one(), current_generator.divisor(),
                          1, space_dim + 1);
         e.linear_combine(current_generator.expr, Coefficient_one(), -point_divisor,
                          1, space_dim + 1);
+#endif
         if (e.all_homogeneous_terms_are_zero()) {
           continue;
         }

@@ -238,7 +238,7 @@ signed_multilimb_offsets_keep_fixed_small_periods() {
 
 BEGIN_MAIN
 DO_TEST(stored_and_absent_zero_context_rows_keep_integer_feasibility);
-DO_TEST_F8(orthogonal_parameter_blocks_keep_literal_optima_and_empty_slices);
+DO_TEST(orthogonal_parameter_blocks_keep_literal_optima_and_empty_slices);
 #ifdef PPL_GMP_INTEGERS
 DO_TEST(signed_multilimb_offsets_keep_fixed_small_periods);
 #endif

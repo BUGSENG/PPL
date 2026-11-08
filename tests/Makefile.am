@@ -2026,3 +2026,7 @@ TESTS += rationalreference1
 check_PROGRAMS += rationalreference1
 rationalreference1_SOURCES = rationalreference1.cc rationalreference.hh
 rationalreference1_LDADD = $(float1_LDADD)
+
+TESTS += exactboundedworking1
+check_PROGRAMS += exactboundedworking1
+exactboundedworking1_SOURCES = exactboundedworking1.cc

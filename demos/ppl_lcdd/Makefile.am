@@ -135,9 +135,7 @@ TESTS += check_examples_harness
 
 COEFFICIENT_MNEMONIC = @coefficient_mnemonic@
 
-if ASSERTIONS_ENABLED
-
-TOUGH_EXAMPLES_IF_ASSERTIONS_ENABLED = \
+ASSERTION_TOUGH_EXAMPLES = \
 ccc6.ext \
 ccp6.ext \
 cp6.ext \
@@ -152,13 +150,22 @@ mit31-20.ine \
 sampleh8.ine \
 trunc10.ine
 
-EXPECTED = expected_$(COEFFICIENT_MNEMONIC)_a
+if USE_NATIVE_INTEGERS
 
+# Use the same successful checked-int8 subset in both assertion modes.
+EXPECTED = $(abs_builddir)/native_expected
+TOUGH_EXAMPLES_IF_ASSERTIONS_ENABLED = $(ASSERTION_TOUGH_EXAMPLES)
+
+else !USE_NATIVE_INTEGERS
+
+if ASSERTIONS_ENABLED
+TOUGH_EXAMPLES_IF_ASSERTIONS_ENABLED = $(ASSERTION_TOUGH_EXAMPLES)
+EXPECTED = $(abs_srcdir)/expected_$(COEFFICIENT_MNEMONIC)_a
 else !ASSERTIONS_ENABLED
-
-EXPECTED = expected_$(COEFFICIENT_MNEMONIC)
-
+EXPECTED = $(abs_srcdir)/expected_$(COEFFICIENT_MNEMONIC)
 endif !ASSERTIONS_ENABLED
+
+endif !USE_NATIVE_INTEGERS
 
 TOUGH_EXAMPLES = \
 cp7.ext \
@@ -175,13 +182,20 @@ $(TOUGH_EXAMPLES_IF_ASSERTIONS_ENABLED)
 
 check-local: ppl_lcdd$(EXEEXT)
 	printf '%s\n' $(TOUGH_EXAMPLES) >tough_examples
+if USE_NATIVE_INTEGERS
+	$(AM_V_at)$(SED) '/  overflow  -$$/d' \
+	  "$(srcdir)/expected_int8_a" >native_expected
+	$(AM_V_at)$(SED) -n 's/  overflow  -$$//p' \
+	  "$(srcdir)/expected_int8_a" >>tough_examples
+endif USE_NATIVE_INTEGERS
 	$(SHELL) "$(srcdir)/check_examples" \
 	  "$(abs_builddir)/ppl_lcdd$(EXEEXT)" "$(PPL_LCDD_MODE)" \
-	  "$(abs_srcdir)/examples" "$(abs_srcdir)/$(EXPECTED)" \
+	  "$(abs_srcdir)/examples" "$(EXPECTED)" \
 	  "$(abs_builddir)/obtained" "$(abs_builddir)/tough_examples" \
 	  $(TEXT_MD5SUM)
 
 MOSTLYCLEANFILES = \
+native_expected \
 tough_examples \
 obtained
 

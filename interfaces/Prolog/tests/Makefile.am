@@ -72,8 +72,19 @@ check-generated-test-bodies:
 check-legacy-test-selector:
 	$(AM_V_at)$(SHELL) $(srcdir)/check_test_driver_selector "$(AWK)" $(srcdir)
 
+if USE_NATIVE_INTEGERS
+test_coefficient_kind = native
+else !USE_NATIVE_INTEGERS
+if USE_CHECKED_INTEGERS
+test_coefficient_kind = checked
+else !USE_CHECKED_INTEGERS
+test_coefficient_kind = unbounded
+endif !USE_CHECKED_INTEGERS
+endif !USE_NATIVE_INTEGERS
+
 pl_check_selected.pl: pl_check.pl select_test_driver.awk Makefile
 	$(AM_V_GEN)$(AWK) -v polyhedron=@has_polyhedron_interface@ \
+	  -v coefficient_kind=$(test_coefficient_kind) \
 	  -f $(srcdir)/select_test_driver.awk $(srcdir)/pl_check.pl >$@.tmp
 	$(AM_V_at)mv -f $@.tmp $@
 

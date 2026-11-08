@@ -1173,15 +1173,15 @@ h79_lazy_disjunct_certificates_after_hull_facet_growth() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(bhz_disjunctive_chain_stabilizes);
+  DO_TEST(bhz_disjunctive_chain_stabilizes);
   DO_TEST(bhz_widening_covers_staggered_segments);
   DO_TEST(bhz_widening_adds_expected_residual_disjunct);
-  DO_TEST_F8(bhz_alternate_chain_stabilizes);
+  DO_TEST(bhz_alternate_chain_stabilizes);
   DO_TEST(bhz_alternate_segment_pairing_covers_inputs);
   DO_TEST(bhz_widening_collapses_to_polyhedral_hull);
   DO_TEST(decreasing_hull_certificate_preserves_disjunction);
   DO_TEST(decreasing_multiset_certificate_preserves_disjunction);
-  DO_TEST_F8(element_widening_decreases_multiset_order);
+  DO_TEST(element_widening_decreases_multiset_order);
   DO_TEST(concrete_and_base_certificates_agree);
   DO_TEST(moving_strict_bound_widens_to_stable_universe);
   DO_TEST(nnc_h79_multiset_stabilization);

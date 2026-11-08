@@ -24,7 +24,7 @@ site: http://bugseng.com/products/ppl/ . */
 
 namespace Parma_Polyhedra_Library {
 
-#ifdef PPL_CHECKED_INTEGERS
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
 inline void
 Bounded_Integer_Coefficient_Policy::handle_result(Result r) {
   // Note that the input functions can return VC_NAN.
@@ -32,7 +32,7 @@ Bounded_Integer_Coefficient_Policy::handle_result(Result r) {
     throw_result_exception(r);
   }
 }
-#endif // PPL_CHECKED_INTEGERS
+#endif // defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
 
 
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)

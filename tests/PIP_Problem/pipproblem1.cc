@@ -2167,15 +2167,15 @@ artificial_parameter_padding_is_an_explicit_value_dimension() {
 
 BEGIN_MAIN
   DO_TEST(solve_coupled_parameter_equality_problem);
-  DO_TEST_F8(solution_tree_matches_piecewise_lexicographic_oracle);
+  DO_TEST(solution_tree_matches_piecewise_lexicographic_oracle);
   DO_TEST(solve_parameterized_coupled_equality);
   DO_TEST(copy_solved_tree_owns_independent_nodes);
-  DO_TEST_F8(parameter_context_lower_bound_simplifies_solution);
+  DO_TEST(parameter_context_lower_bound_simplifies_solution);
   DO_TEST(add_odd_equality_with_even_coefficients_is_infeasible);
-  DO_TEST_F8(incremental_constraint_addition_reoptimizes_tree);
-  DO_TEST_F8(max_column_strategy_solves_then_clear_resets_problem);
-  DO_TEST_F8(deepest_cut_strategy_preserves_piecewise_solution);
-  DO_TEST_F8(all_cuts_strategy_preserves_piecewise_solution);
+  DO_TEST(incremental_constraint_addition_reoptimizes_tree);
+  DO_TEST(max_column_strategy_solves_then_clear_resets_problem);
+  DO_TEST(deepest_cut_strategy_preserves_piecewise_solution);
+  DO_TEST(all_cuts_strategy_preserves_piecewise_solution);
   DO_TEST(zero_dimensional_problem_has_trivial_solution);
   DO_TEST(parameter_only_problem_has_trivial_solution);
   DO_TEST(variable_only_problem_has_trivial_solution);
@@ -2184,11 +2184,11 @@ BEGIN_MAIN
   DO_TEST(scalar_contradiction_has_no_solution);
   DO_TEST(inconsistent_parameter_interval_has_no_solution);
   DO_TEST(inconsistent_parameter_equalities_have_no_solution);
-  DO_TEST_F8(incremental_parameter_bound_makes_problem_infeasible);
-  DO_TEST_F8(incremental_lower_parameter_bound_simplifies_tree);
-  DO_TEST_F8(incremental_upper_parameter_bound_simplifies_tree);
-  DO_TEST_F8(incremental_combined_parameter_bounds_make_infeasible);
-  DO_TEST_F8(incremental_parameter_cut_removes_decision_level);
+  DO_TEST(incremental_parameter_bound_makes_problem_infeasible);
+  DO_TEST(incremental_lower_parameter_bound_simplifies_tree);
+  DO_TEST(incremental_upper_parameter_bound_simplifies_tree);
+  DO_TEST(incremental_combined_parameter_bounds_make_infeasible);
+  DO_TEST(incremental_parameter_cut_removes_decision_level);
   DO_TEST(big_parameter_supports_negative_lexicographic_minimum);
   DO_TEST(substituted_variables_support_lexicographic_maximum);
   DO_TEST(solution_node_preserves_two_context_constraints);

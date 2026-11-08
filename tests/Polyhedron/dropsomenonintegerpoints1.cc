@@ -417,10 +417,10 @@ bool
 cached_generators_pending_diagonal_cuts() {
   const Variable A(0), B(1);
   Constraint_System frame;
-  frame.insert(4*A >= -5);
-  frame.insert(4*A <= 11);
-  frame.insert(4*B >= -3);
-  frame.insert(4*B <= 9);
+  frame.insert(A >= -1);
+  frame.insert(2*A <= 5);
+  frame.insert(B >= 0);
+  frame.insert(2*B <= 5);
   Constraint_System cs(frame);
   cs.insert(3*A + 2*B >= 1);
   cs.insert(3*A + 2*B <= 7);

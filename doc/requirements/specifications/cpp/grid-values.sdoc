@@ -789,6 +789,35 @@ cached representations while preserving the represented grid and ambient
 dimension. Supported arithmetic and allocation failures may propagate through
 their declared channels; surviving ownership shall permit safe destruction,
 without a general rollback guarantee.
+
+Before aligning proper-congruence moduli in a bounded profile, simplification
+shall remove each row's redundant sign, constant-residue and common-factor
+scaling. A tautological constant row shall retain a nonzero integrality
+representative. Alignment shall preserve the same rational satisfying set.
+
+For a bounded discrete generator system, elimination may temporarily cancel
+the common positive factor of every coupled point/parameter coordinate and
+divisor, restoring that physical scale after reduction. The resulting strong
+form shall retain its previous storage scale. Lines shall not be rescaled by
+this operation, and integer-parameter periods shall not change. Centered
+coordinate reduction shall also accept a positive pivot at the profile's
+largest admissible coefficient without overflowing the half-pivot calculation.
+For a least signed pivot input, Bezout computation shall own its working
+magnitudes and admit only the completed positive gcd and signed coefficients;
+an unrepresentable input magnitude alone shall not cause arithmetic failure.
+
+During triangular conversion, the selected coordinate's scaling and exact
+division shall be fused; an unrepresentable product immediately cancelled by
+that division shall not be stored. Other coupled point/parameter or proper-
+congruence rows shall receive the required common scale. Independent line or
+equality scales shall remain independent. Complete column differences shall
+be evaluated exactly. If an inverse-column working value exceeds the
+coefficient range, conversion shall replay the complete triangular inverse
+using independently owned unbounded integers. Later exact divisions shall
+precede admission of destination coefficients. Final unrepresentable entries
+shall still raise the configured range exception, including in native
+coefficient profiles. Replay shall preserve the source rows, their dimension
+kinds and the distinct coupled or independent row scales.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; excerpts for ``Grid`` and related free functions
@@ -806,6 +835,12 @@ Clients need exact dual views while ownership and normalization invalidate
 physical observations independently of mathematical value.
 <<<
 VERIFICATION_CRITERIA: >>>
+Exercise both conversion directions with the literal lattice
+:math:`x=1/60+z/3`, :math:`y=1/2+2w/5`, :math:`c=-1/3` for independent
+integers :math:`z,w`. Check its equivalent congruences, positive and negative
+periods, rejected supporting points, both representations and row orders,
+and unchanged independent input systems.
+
 Compare exported congruences with literal rational membership conditions and
 generated points/directions. Alternate the four accessors after each input
 form and verify dimensions, value preservation and admissible minimal forms.
@@ -816,7 +851,9 @@ BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, Definitions 2–3, Propositions 1–3 and Double Description (PDF page indices 7–8, zero-based).
 <<<
 SOURCE: >>>
-``src/Grid_public.cc``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
+``src/Grid_public.cc``; ``src/Grid_conversion.cc``;
+``src/Grid_simplify.cc``; ``tests/Grid/gridboundedconversion1.cc``;
+``tests/exactboundedworking1.cc``; ``tests/gridvaluesspec1.cc``; ``tests/gridvaluespublic1.cc``; ``tests/gridvaluesfailure1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

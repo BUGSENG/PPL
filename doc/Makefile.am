@@ -41,7 +41,7 @@ TESTS =
 if BUILD_DOCUMENTATION
 SUBDIRS += requirements
 TESTS += check-reproducible check-html-navigation check-documentation-source check-doxygen-version check-install-manuals
-TESTS += check-manual-failures
+TESTS += check-manual-failures check-latex-manual
 TESTS += check-reproducible-pdf check-reproducible-html check-parallel-html-archive
 endif BUILD_DOCUMENTATION
 LOG_COMPILER = $(SHELL)
@@ -111,6 +111,7 @@ $(DOX_FILES) \
 ppl.bib \
 user.tex \
 ppl.sty \
+ppl-manual.sty \
 ../src/ppl_header.hh ../src/ppl_include_files.hh
 
 DEVREF_CORE_STUFF = \
@@ -118,6 +119,7 @@ $(DOX_FILES) \
 ppl.bib \
 devref.tex \
 ppl.sty \
+ppl-manual.sty \
 $(PPL_SOURCE_FILES)
 
 
@@ -938,7 +940,12 @@ devref-configured-java-interface.latex-dir
 
 # pdfTeX reads SOURCE_DATE_EPOCH for PDF metadata; FORCE_SOURCE_DATE also
 # applies it to TeX's date registers (and hence the manual title date).
-TEX_ENV = TEXINPUTS=.:$(abs_srcdir):$(TEXINPUTS) texmf_casefold_search=0 \
+# The full developer reference exceeds common pdfTeX string-pool defaults.
+# These per-process limits are overridable and never alter global TeX settings.
+PPL_TEX_POOL_SIZE ?= 40000000
+PPL_TEX_MAX_STRINGS ?= 2000000
+TEX_ENV = pool_size=$(PPL_TEX_POOL_SIZE) max_strings=$(PPL_TEX_MAX_STRINGS) \
+TEXINPUTS=.:$(abs_srcdir):$(TEXINPUTS) texmf_casefold_search=0 \
 TZ=UTC FORCE_SOURCE_DATE=1
 
 # Fixed relative input roots prevent Doxygen's directory-page hashes from
@@ -951,8 +958,8 @@ doxygen-source:
 doxygen-build:
 	$(AM_V_GEN)$(PERL) -e 'symlink($$ARGV[0], $$ARGV[1]) || ((readlink($$ARGV[1]) // "") eq $$ARGV[0]) || die "$$ARGV[1]: $$!\n"' "$(abs_top_builddir)" "$@"
 
-# Full-document PDF headers do not affect generated HTML.
-pdf_manual_headers = user.tex devref.tex user-language-interface.tex devref-language-interface.tex
+# PDF-only headers and layout support do not affect generated HTML.
+pdf_manual_headers = user.tex devref.tex user-language-interface.tex devref-language-interface.tex ppl-manual.sty
 
 doxygen_latex_dirs = $(patsubst ppl-%-@VERSION@-html,%.latex-dir,$(HTML_DIRS))
 requirement_specifications = $(wildcard $(srcdir)/requirements/specifications/*/*.sdoc)
@@ -973,15 +980,20 @@ $(filter-out $(USER_CORE_HTML_DIR) $(DEVREF_CORE_HTML_DIR),$(HTML_DIRS)): $(srcd
 HTML_NAVIGATION = $(PERL) $(srcdir)/fix-html-navigation
 $(HTML_DIRS): $(srcdir)/fix-html-navigation
 
+LATEX_MANUAL = $(PERL) $(srcdir)/fix-latex-manual
+user.latex-dir devref.latex-dir: $(srcdir)/fix-latex-manual
+
 .SECONDARY: $(LATEX_DIRS)
 
 user.latex-dir: user.doxyconf-latex $(USER_CORE_STUFF)
 	$(AM_V_GEN)rm -rf $@
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) user.doxyconf-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 devref.latex-dir: devref.doxyconf-latex $(DEVREF_CORE_STUFF)
 	$(AM_V_GEN)rm -rf $@
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) devref.doxyconf-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-user-@VERSION@.pdf: user.latex-dir
 	$(AM_V_GEN)$(TEX_ENV) $(MAKE) $(ppl_latex_makeflags) -C user.latex-dir refman.pdf \
@@ -1869,6 +1881,8 @@ check-documentation-source \
 publish-documentation-source \
 check-doxygen-version \
 check-manual-failures \
+check-latex-manual \
+fix-latex-manual \
 check-install-manuals \
 run-doxygen \
 requirements-to-doxygen \
@@ -1883,6 +1897,7 @@ gpl.tex \
 interfaces-html.sed \
 interfaces-latex.sed \
 ppl.sty \
+ppl-manual.sty \
 ppl_logo.pdf \
 ppl_logo_no_ppl.pdf \
 user-language-interface.tex \

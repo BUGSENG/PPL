@@ -300,28 +300,29 @@ derived_sum_equality() {
 }
 
 // Independent rational periods occur along the sum and difference.
-// S is bounded by [-1,2], and T=A-B by [-1,5/3].  Neither coordinate
+// S has period 4/3 and bounds [-5/6,1/2]; T=A-B has period 2/3
+// and bounds [-1/3,1/3].  Neither coordinate
 // bound is used as a substitute for these two literal facet directions.
 bool
 two_rational_facet_directions() {
   Variable A(0);
   Variable B(1);
   SHPProduct product(2);
-  product.refine_with_congruence((2*A + 2*B %= 1) / 3);
-  product.refine_with_congruence((3*A - 3*B %= 1) / 4);
-  product.refine_with_constraint(3*A + 3*B > -4);
-  product.refine_with_constraint(3*A + 3*B < 10);
-  product.refine_with_constraint(2*A - 2*B > -3);
-  product.refine_with_constraint(2*A - 2*B < 5);
+  product.refine_with_congruence((6*A + 6*B %= 3) / 8);
+  product.refine_with_congruence((3*A - 3*B %= 1) / 2);
+  product.refine_with_constraint(A + B > -1);
+  product.refine_with_constraint(A + B < 1);
+  product.refine_with_constraint(A - B > -1);
+  product.refine_with_constraint(A - B < 1);
 
   Poly expected_poly(2);
-  expected_poly.add_constraint(A + B >= -1);
-  expected_poly.add_constraint(A + B <= 2);
-  expected_poly.add_constraint(A - B >= -1);
-  expected_poly.add_constraint(3*A - 3*B <= 5);
+  expected_poly.add_constraint(6*A + 6*B >= -5);
+  expected_poly.add_constraint(2*A + 2*B <= 1);
+  expected_poly.add_constraint(3*A - 3*B >= -1);
+  expected_poly.add_constraint(3*A - 3*B <= 1);
   Grid expected_grid(2);
-  expected_grid.add_congruence((2*A + 2*B %= 1) / 3);
-  expected_grid.add_congruence((3*A - 3*B %= 1) / 4);
+  expected_grid.add_congruence((6*A + 6*B %= 3) / 8);
+  expected_grid.add_congruence((3*A - 3*B %= 1) / 2);
   return check_literal_components(product, expected_poly, expected_grid);
 }
 
@@ -395,6 +396,28 @@ affine_update_and_single_level_history() {
   return ok;
 }
 
+// Aligned strict endpoints exclude an admitted lattice level. The width
+// leaves several levels, so congruence reduction cannot isolate one first.
+/*! @verifies PPL-SPEC-001441 */
+bool
+strict_facets_advance_past_the_zero_residue() {
+  const Variable A(0);
+  for (int period : {1, 2}) {
+    SHPProduct product(2);
+    product.refine_with_congruence((A %= 0) / period);
+    product.refine_with_constraint(A > -2*period);
+    product.refine_with_constraint(A < 2*period);
+    Poly expected_poly(2);
+    expected_poly.add_constraint(A >= -period);
+    expected_poly.add_constraint(A <= period);
+    Grid expected_grid(2);
+    expected_grid.add_congruence((A %= 0) / period);
+    if (!check_literal_components(product, expected_poly, expected_grid))
+      return false;
+  }
+  return true;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -409,6 +432,7 @@ BEGIN_MAIN
   DO_TEST(oblique_signed_facets);
   DO_TEST(derived_sum_equality);
   DO_TEST(two_rational_facet_directions);
+  DO_TEST(strict_facets_advance_past_the_zero_residue);
   DO_TEST(one_sided_frequency_with_free_coordinate);
   DO_TEST(affine_update_and_single_level_history);
 END_MAIN

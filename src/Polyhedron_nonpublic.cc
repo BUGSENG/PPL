@@ -21,6 +21,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl-config.h"
+#include "Exact_Arithmetic.hh"
 #include "Polyhedron_defs.hh"
 #include "Scalar_Products_defs.hh"
 #include "Scalar_Products_inlines.hh"
@@ -640,10 +641,17 @@ PPL::Polyhedron::max_min(const Linear_Expression& expr,
   // Whether the current candidate extremum is included or not.
   PPL_UNINITIALIZED(bool, ext_included);
 
+#if !defined(PPL_CHECKED_INTEGERS) && !defined(PPL_NATIVE_INTEGERS)
   PPL_DIRTY_TEMP_COEFFICIENT(sp);
+#endif
   for (dimension_type i = gen_sys.num_rows(); i-- > 0; ) {
     const Generator& gen_sys_i = gen_sys[i];
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+    Implementation::Exact_Arithmetic sp;
+    expr.scalar_product_exact(sp, gen_sys_i.expr, 1, expr_space_dim + 1);
+#else
     Scalar_Products::homogeneous_assign(sp, expr, gen_sys_i);
+#endif
     // Lines and rays in `*this' can cause `expr' to be unbounded.
     if (gen_sys_i.is_line_or_ray()) {
       const int sp_sign = sgn(sp);
@@ -661,7 +669,11 @@ PPL::Polyhedron::max_min(const Linear_Expression& expr,
       // Notice that we are ignoring the constant term in `expr' here.
       // We will add it to the extremum as soon as we find it.
       PPL_DIRTY_TEMP(mpq_class, candidate);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+      sp.export_to(candidate.get_num());
+#else
       (void) assign_r(candidate.get_num(), sp, ROUND_NOT_NEEDED);
+#endif
       (void) assign_r(candidate.get_den(), gen_sys_i.expr.inhomogeneous_term(), ROUND_NOT_NEEDED);
       candidate.canonicalize();
       const bool g_is_point = gen_sys_i.is_point();

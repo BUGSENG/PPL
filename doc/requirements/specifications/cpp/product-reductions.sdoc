@@ -206,7 +206,10 @@ share resulting equalities using constraint reduction. Each tightening shall
 be implied by the other component, preserving the represented intersection.
 Except for equalities introduced by congruence reduction and subsequent
 constraint sharing, tightening shall retain inequality directions and adjust
-bounds. Unsupported frequency queries may leave restrictions unchanged.
+bounds. A strict inequality whose boundary is an admitted discrete level
+shall advance by one full positive period even when its closest residue is
+zero. A strict inequality with a constant zero image shall exclude the whole
+intersection. Unsupported frequency queries may leave restrictions unchanged.
 Common dimension and all intermediate arithmetic preconditions shall hold.
 
 The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.

@@ -58,6 +58,12 @@ struct Compatibility_Workspace {
   void add_zero_row(Matrix<Row>& target);
 };
 
+// Own unbounded rational working rows for an integer feasibility query.
+// Source rows and an optional extra inequality remain unchanged. The
+// predicate includes integrality; allocation and client exceptions propagate.
+bool exact_compatibility_check(const Matrix<PIP_Tree_Node::Row>& context,
+                               const PIP_Tree_Node::Row* extra = nullptr);
+
 bool compatibility_check(Matrix<PIP_Tree_Node::Row>& tableau,
                          Compatibility_Workspace& workspace);
 

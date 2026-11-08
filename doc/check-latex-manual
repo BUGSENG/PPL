@@ -1,0 +1,165 @@
+#!/bin/sh
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# This file is part of the Parma Polyhedra Library (PPL).
+# Distributed under the GNU Affero General Public License, version 3 only.
+
+set -eu
+source_dir=`cd "$srcdir" && pwd`
+work=latex-manual-$$
+mkdir "$work"
+trap 'rm -rf "$work"' 0
+trap 'exit 1' 1 2 3 15
+work=`cd "$work" && pwd`
+mkdir "$work/manual"
+cat >"$work/manual/refman.tex" <<'EOF'
+\input{summary}
+\input{classExample}
+\input{example_8hh_source}
+\input{requirements}
+\input{longline}
+\input{classLimits}
+\input{limits_8hh_source}
+EOF
+cat >"$work/manual/summary.tex" <<'EOF'
+\Hypertarget{classExample_member}\label{classExample_member}Summary text.
+\doxylink{classExample_member}{Example::nested\_type}
+\hyperlink{classExample_member}{\texttt{Example::nested\_type}$<$T$>$}
+EOF
+cat >"$work/manual/classExample.tex" <<'EOF'
+\Hypertarget{classExample_member}\label{classExample_member}Brief entry.
+\Hypertarget{classExample_member}\index{member}
+\doxyparagraph{Member}\label{classExample_member}Detailed contract.
+\index{unchanged-sort-key@{Example::nested\_type}}
+\[x + y\]
+\Hypertarget{example_8hh_source_l00042}Inline source excerpt.
+EOF
+cat >"$work/manual/example_8hh_source.tex" <<'EOF'
+\Hypertarget{example_8hh_source_l00042}Full source line.
+EOF
+cat >"$work/manual/classLimits.tex" <<'EOF'
+Definition at line \doxymbox{\hyperlink{limits_8hh_source_l00042}{42}}.
+EOF
+cat >"$work/manual/limits_8hh_source.tex" <<'EOF'
+\DoxyCodeLine{\Hypertarget{limits_8hh_source_l00043}00043\ \textcolor{keyword}{template} <typename T>}
+\DoxyCodeLine{\Hypertarget{limits_8hh_source_l00044}00044\ \textcolor{keyword}{class}}
+EOF
+"$PERL" - "$work/manual/requirements.tex" <<'PERL'
+use strict; use warnings;
+open my $out, '>', shift or die $!;
+print {$out} "\\begin{DoxyTable}{2}{}{}{1}\nHeader\\\\\n";
+for my $i (1..130) {
+    printf {$out} "\\SetCell{h}\\label{requirements_PPL-SPEC-%06d}\n\\Hypertarget{requirements_PPL-SPEC-%06d}Title %d\\\\\n", $i, $i, $i;
+}
+print {$out} "\\end{DoxyTable}\n";
+PERL
+"$PERL" - "$work/manual/longline.tex" <<'PERL'
+open my $out, '>', shift or die $!;
+print {$out} ('\\doxylink{classExample_member}{Example}' x 1000), "\n";
+PERL
+"$PERL" "$source_dir/fix-latex-manual" "$work/manual"
+"$PERL" - "$work/manual" <<'PERL'
+use strict; use warnings;
+my $dir = shift;
+sub read_file { open my $f, '<', "$dir/$_[0]" or die $!; local $/; return <$f>; }
+my $requirements = read_file('requirements.tex');
+my $tables = () = $requirements =~ /\\begin\{DoxyTable\}/g;
+$tables == 3 or die "Large requirement index not split into bounded tables\n";
+my $ids = () = $requirements =~ /\\Hypertarget\{requirements_PPL-SPEC-/g;
+$ids == 130 or die "Requirement index lost records\n";
+my $long = read_file('longline.tex');
+length($_) <= 32768 or die "Generated input exceeds the line budget\n" for split /\n/, $long;
+$long =~ s/%\n//g;
+$long eq ('\\doxylink{classExample_member}{Example}' x 1000) . "\n"
+    or die "Input-buffer wrapping changed the TeX token stream\n";
+index(read_file('classLimits.tex'), '\hyperlink{limits_8hh_source_l00043}{43}') >= 0
+    or die "Definition link was not repaired from source evidence\n";
+my $summary = read_file('summary.tex');
+$summary !~ /\\(?:Hypertarget|label)\{/ or die "Summary retained duplicate target\n";
+index($summary, '\doxylink{classExample_member}{Example::\allowbreak{}nested\_\allowbreak{}type}') >= 0
+    or die "Link target or C++ label damaged\n";
+my $detail = read_file('classExample.tex');
+index($detail, '\index{unchanged-sort-key@{Example::nested\_type}}') >= 0
+    or die "Index sorting key or display was damaged\n";
+index($detail, '\ppldisplaymath{x + y}') >= 0 or die "Display contents were changed\n";
+$detail =~ /\\Hypertarget\{classExample_member\}\\index\{member\}/
+    or die "Detailed contract lost its canonical target\n";
+my $labels = () = $detail =~ /\\label\{classExample_member\}/g;
+$labels == 1 or die "Detailed contract needs one label\n";
+$detail !~ /\\Hypertarget\{example_8hh_source_l00042\}/
+    or die "Source excerpt retained the full-file target\n";
+read_file('example_8hh_source.tex') =~ /\\Hypertarget\{example_8hh_source_l00042\}/
+    or die "Full source line lost its target\n";
+PERL
+cp -R "$work/manual" "$work/once"
+"$PERL" "$source_dir/fix-latex-manual" "$work/manual"
+diff -r "$work/once" "$work/manual"
+
+# Invalid and escaping inputs must fail before any file is changed.
+for invalid in missing escaping unbalanced unresolved; do
+  mkdir "$work/$invalid"
+  case "$invalid" in
+    missing) printf '\\input{absent}\n' >"$work/$invalid/refman.tex" ;;
+    escaping) printf '\\input{../manual/summary}\n' >"$work/$invalid/refman.tex" ;;
+    unresolved) printf '\\hyperlink{absent}{Unresolved}\n' >"$work/$invalid/refman.tex" ;;
+    unbalanced) printf '\\hyperlink{target}{unclosed\n' >"$work/$invalid/refman.tex" ;;
+  esac
+  cp "$work/$invalid/refman.tex" "$work/original"
+  if "$PERL" "$source_dir/fix-latex-manual" "$work/$invalid" >"$work/error" 2>&1; then
+    echo "Invalid LaTeX input accepted: $invalid" >&2
+    exit 1
+  fi
+  cmp "$work/original" "$work/$invalid/refman.tex"
+done
+
+# Index formatting must not alter the sorting/display records written to
+# .idx. Exercise the style separately from Doxygen's generation machinery.
+if command -v pdflatex >/dev/null 2>&1 && command -v makeindex >/dev/null 2>&1; then
+  mkdir "$work/index"
+  cat >"$work/index/manual.tex" <<'EOF'
+\documentclass{article}
+\usepackage{hyperref}
+\usepackage{makeidx}
+\newcommand{\doxymbox}[1]{#1}
+\providecommand{\+}{}
+\usepackage{ppl-manual}
+\makeindex
+\begin{document}
+Index fixture.
+\index{sort-key@{Long\_Namespace::Long\_Container::Really\_Long\_Type}}
+\printindex
+\end{document}
+EOF
+  (
+    cd "$work/index"
+    TEXINPUTS=".:$source_dir:" pdflatex -halt-on-error -interaction=nonstopmode manual >first.log
+    grep -F 'sort-key@{Long\_Namespace::Long\_Container::Really\_Long\_Type}' manual.idx >/dev/null
+    if grep -E 'allowbreak|pplindexterm|penalty' manual.idx >/dev/null; then
+      echo 'Formatting changed the index records' >&2
+      exit 1
+    fi
+    makeindex manual.idx >makeindex.log 2>&1
+    TEXINPUTS=".:$source_dir:" pdflatex -halt-on-error -interaction=nonstopmode manual >second.log
+    if grep -F 'Overfull \hbox' manual.log >/dev/null; then
+      echo 'Long index label did not wrap' >&2
+      exit 1
+    fi
+  )
+fi
+
+# Exercise the configured PDF recipe: the limits apply only to its process
+# and command-line overrides reach the TeX executable.
+mkdir "$work/bin" "$work/build"
+cat >"$work/bin/pdflatex" <<'EOF'
+#!/bin/sh
+printf '%s %s\n' "$pool_size" "$max_strings" > limits
+touch manual.pdf
+EOF
+chmod +x "$work/bin/pdflatex"
+printf 'PDF recipe fixture\n' >"$work/build/manual.tex"
+(
+  cd "$work/build"
+  PATH="$work/bin:$PATH" "$MAKE" -f "$abs_builddir/Makefile" \
+    PPL_TEX_POOL_SIZE=12345678 PPL_TEX_MAX_STRINGS=123456 manual.pdf
+  test "`cat limits`" = '12345678 123456'
+)
+printf 'LaTeX canonical targets, wrapping, idempotence, invalid inputs and process-local limits passed\n'

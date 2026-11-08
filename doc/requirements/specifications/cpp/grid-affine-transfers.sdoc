@@ -22,6 +22,18 @@ values shall be preserved. Zero denominator, an invalid target index or excess
 expression dimension shall throw ``std::invalid_argument`` before mutation,
 including empty receivers.
 
+Bounded-coefficient congruence substitution shall clear the denominator,
+replace the target coefficient and form complete exact coefficients before
+admission. Proper constants may be reduced modulo the new positive modulus;
+all coefficients and that modulus may be divided by their common positive
+factor. Homogeneous coefficients shall not be reduced modulo a modulus.
+Numeric generator reductions shall complete each subtraction before
+admission and shall preserve every integer-parameter period. In a discrete
+generator system, a common physical factor of every point/parameter coordinate
+and divisor may be cancelled during elimination and restored afterwards. Such
+working-scale cancellation shall preserve the previous strong-form storage
+scale and shall not rescale one lattice direction independently.
+
 The initialization, lifetime, synchronization and computational-arithmetic
 conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
 calculations. Unless dimension-changing behavior is stated, ambient dimension
@@ -56,7 +68,8 @@ BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
 <<<
 SOURCE: >>>
 ``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
-``src/Grid_nonpublic.cc``; ``tests/Grid/affineimage1.cc``;
+``src/Grid_nonpublic.cc``; ``src/Congruence.cc``;
+``src/Grid_templates.hh``; ``tests/Grid/affineimage1.cc``;
 ``tests/Grid/affineimage2.cc``; ``tests/gridoperationsspec1.cc``;
 ``tests/gridaffineborrow1.cc``; ``tests/gridoperationsfailure1.cc``.
 <<<
@@ -101,6 +114,18 @@ descriptions, and preserve external inputs. Zero denominator, invalid target
 index or excess expression dimension shall throw ``std::invalid_argument``
 before mutation, including empty receivers.
 
+Bounded-coefficient congruence substitution shall clear the denominator,
+replace the target coefficient and form complete exact coefficients before
+admission. Proper constants may be reduced modulo the new positive modulus;
+all coefficients and that modulus may be divided by their common positive
+factor. Homogeneous coefficients shall not be reduced modulo a modulus.
+Numeric generator reductions shall complete each subtraction before
+admission and shall preserve every integer-parameter period. In a discrete
+generator system, a common physical factor of every point/parameter coordinate
+and divisor may be cancelled during elimination and restored afterwards. Such
+working-scale cancellation shall preserve the previous strong-form storage
+scale and shall not rescale one lattice direction independently.
+
 The initialization, lifetime, synchronization and computational-arithmetic
 conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
 calculations. Unless dimension-changing behavior is stated, ambient dimension
@@ -134,7 +159,8 @@ BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.
 <<<
 SOURCE: >>>
 ``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
-``src/Grid_nonpublic.cc``; ``tests/Grid/affinepreimage1.cc``;
+``src/Grid_nonpublic.cc``; ``src/Congruence.cc``;
+``src/Grid_templates.hh``; ``tests/Grid/affinepreimage1.cc``;
 ``tests/Grid/affinepreimage2.cc``; ``tests/gridoperationsspec1.cc``;
 ``tests/gridaffineborrow1.cc``; ``tests/gridoperationsfailure1.cc``.
 <<<

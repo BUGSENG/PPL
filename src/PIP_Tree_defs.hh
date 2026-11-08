@@ -376,9 +376,11 @@ protected:
     Column zero is the constant and remaining columns are nonnegative
     integer parameters. Use revised-simplex pivots with row scaling, then
     generate modular cuts for fractional original variables until integer
-    feasibility or incompatibility is established. The working matrix is
-    consumed/extended; failures do not establish a mathematical result or
-    promise rollback.
+    feasibility or incompatibility is established. GMP working matrices may
+    be consumed/extended. Bounded profiles preserve the admitted source for
+    replay in owned unbounded rational working storage when a reduced pivot
+    exceeds coefficient storage. Client exceptions propagate unchanged;
+    failures do not establish a mathematical result or promise rollback.
   */
   static bool compatibility_check(Matrix<Row>& s);
 

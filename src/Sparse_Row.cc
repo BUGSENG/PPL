@@ -22,6 +22,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "ppl-config.h"
 #include "Sparse_Row_defs.hh"
 #include "Dense_Row_defs.hh"
+#include <type_traits>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -268,6 +269,47 @@ PPL::Sparse_Row::normalize() {
 
 namespace {
 
+// The proved specialization is private to simplex row arithmetic. Its
+// caller bounds each individual product and their sum before choosing it.
+// The ordinary specialization retains the configured coefficient policy.
+template <bool Proven>
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((always_inline))
+#endif
+inline void
+multiply_row_entry(PPL::Coefficient& value,
+                     PPL::Coefficient_traits::const_reference factor) {
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  if constexpr (Proven) {
+    using Native = std::remove_cvref_t<decltype(value.raw_value())>;
+    value.raw_value()
+      = static_cast<Native>(value.raw_value() * factor.raw_value());
+  }
+  else
+#endif
+    value *= factor;
+}
+
+template <bool Proven>
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((always_inline))
+#endif
+inline void
+add_row_product(PPL::Coefficient& value,
+                  PPL::Coefficient_traits::const_reference other,
+                  PPL::Coefficient_traits::const_reference factor) {
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  if constexpr (Proven) {
+    using Native = std::remove_cvref_t<decltype(value.raw_value())>;
+    value.raw_value() = static_cast<Native>(value.raw_value()
+                                           + other.raw_value()
+                                               * factor.raw_value());
+  }
+  else
+#endif
+    PPL::add_mul_assign(value, other, factor);
+}
+
 /*! \brief Merges two stored supports into scaled coefficient sums.
 
   Both rows and the independent scalars must remain live and unchanged.
@@ -279,6 +321,7 @@ namespace {
 
   @satisfies PPL-SPEC-000298
 */
+template <bool Proven>
 class sparse_row_linear_combine_helper_iterator {
 public:
   /*!
@@ -335,7 +378,7 @@ private:
         // i == i_end, j != j_end, so use j.
         current_index = j.index();
         current_value = *j;
-        current_value *= coeff2;
+        multiply_row_entry<Proven>(current_value, coeff2);
         from_i = false;
         from_j = true;
       }
@@ -345,7 +388,7 @@ private:
         // i != i_end, j == j_end, so use i.
         current_index = i.index();
         current_value = *i;
-        current_value *= coeff1;
+        multiply_row_entry<Proven>(current_value, coeff1);
         from_i = true;
         from_j = false;
       }
@@ -355,7 +398,7 @@ private:
           // i.index() < j.index(), so use i.
           current_index = i.index();
           current_value = *i;
-          current_value *= coeff1;
+          multiply_row_entry<Proven>(current_value, coeff1);
           from_i = true;
           from_j = false;
         }
@@ -365,7 +408,7 @@ private:
             // i.index() > j.index(), so use j.
             current_index = j.index();
             current_value = *j;
-            current_value *= coeff2;
+            multiply_row_entry<Proven>(current_value, coeff2);
             from_i = false;
             from_j = true;
           }
@@ -373,8 +416,8 @@ private:
             // i.index() == j.index(), so use both i and j.
             current_index = i.index();
             current_value = *i;
-            current_value *= coeff1;
-            PPL::add_mul_assign(current_value, *j, coeff2);
+            multiply_row_entry<Proven>(current_value, coeff1);
+            add_row_product<Proven>(current_value, *j, coeff2);
             from_i = true;
             from_j = true;
           }
@@ -399,8 +442,12 @@ private:
 
 } // namespace
 
-void
-PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
+template <bool Proven>
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((always_inline))
+#endif
+inline void
+PPL::Sparse_Row::linear_combine_impl(const Sparse_Row& y,
                                 Coefficient_traits::const_reference coeff1,
                                 Coefficient_traits::const_reference coeff2) {
   PPL_ASSERT(coeff1 != 0);
@@ -412,7 +459,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     iterator i = end();
     for (const_iterator j = y.begin(), j_end = y.end(); j != j_end; ++j) {
       i = insert(i, j.index());
-      add_mul_assign(*i, *j, coeff2);
+      add_row_product<Proven>(*i, *j, coeff2);
       if (*i == 0) {
         i = reset(i);
       }
@@ -477,8 +524,8 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     const_iterator j_end = y.end();
     while ((i != i_end) && (j != j_end)) {
       if (i.index() == j.index()) {
-        (*i) *= coeff1;
-        add_mul_assign(*i, *j, coeff2);
+        multiply_row_entry<Proven>(*i, coeff1);
+        add_row_product<Proven>(*i, *j, coeff2);
         if (*i == 0) {
           i = reset(i);
         }
@@ -489,13 +536,13 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
       }
       else {
         if (i.index() < j.index()) {
-          (*i) *= coeff1;
+          multiply_row_entry<Proven>(*i, coeff1);
           ++i;
         }
         else {
           PPL_ASSERT(i.index() > j.index());
           i = insert(i, j.index(), *j);
-          (*i) *= coeff2;
+          multiply_row_entry<Proven>(*i, coeff2);
           ++i;
           ++j;
         }
@@ -503,17 +550,17 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     }
     PPL_ASSERT(i == i_end || j == j_end);
     for ( ; i != i_end; ++i) {
-      (*i) *= coeff1;
+      multiply_row_entry<Proven>(*i, coeff1);
     }
     for ( ; j != j_end; ++j) {
       i = insert(i, j.index(), *j);
-      (*i) *= coeff2;
+      multiply_row_entry<Proven>(*i, coeff2);
     }
   }
   else {
     // Too many insertions needed, a full copy is probably faster than
     // inserting all those new elements into *this.
-    CO_Tree new_tree(sparse_row_linear_combine_helper_iterator(*this, y,
+    CO_Tree new_tree(sparse_row_linear_combine_helper_iterator<Proven>(*this, y,
                                                                 coeff1,
                                                                 coeff2),
                      counter + tree.size());
@@ -537,6 +584,22 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     }
   }
 }
+
+void
+PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
+                                Coefficient_traits::const_reference coeff1,
+                                Coefficient_traits::const_reference coeff2) {
+  linear_combine_impl<false>(y, coeff1, coeff2);
+}
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+void
+PPL::Sparse_Row::linear_combine_representable(
+    const Sparse_Row& y, Coefficient_traits::const_reference coeff1,
+    Coefficient_traits::const_reference coeff2) {
+  linear_combine_impl<true>(y, coeff1, coeff2);
+}
+#endif
 
 void
 PPL::Sparse_Row::linear_combine(const Sparse_Row& y,

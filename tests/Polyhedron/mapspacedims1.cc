@@ -532,12 +532,7 @@ BEGIN_MAIN
   DO_TEST(project_and_permute_rays);
   DO_TEST(identity_dimension_map_preserves_square);
   DO_TEST(partial_swap_map_preserves_empty);
-  // rotate_constraint_and_generator_representations_roundtrip() only fails when using C_Polyhedron and 8 bit coefficients.
-#ifdef DERIVED_TEST
   DO_TEST(rotate_constraint_and_generator_representations_roundtrip);
-#else
-  DO_TEST_F8(rotate_constraint_and_generator_representations_roundtrip);
-#endif // !defined(DERIVED_TEST)
   DO_TEST(rotate_independent_lower_bounds);
   DO_TEST(swap_equality_coordinates_normalizes_sign);
   DO_TEST(projection_removes_free_and_nonnegative_directions);

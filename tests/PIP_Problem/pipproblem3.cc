@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
 #include "ppl_test.hh"
+#include "pip_test_oracle.hh"
 #include <algorithm>
 #include <array>
 #include <vector>
@@ -174,65 +175,6 @@ inconsistent_variable_equalities_are_unsatisfiable() {
 }
 
 
-Coefficient
-history_expression_value(const Linear_Expression& expression,
-                         const std::vector<Coefficient>& values) {
-  Coefficient result = expression.inhomogeneous_term();
-  for (auto i = expression.begin(), end = expression.end(); i != end; ++i) {
-    result += *i * values.at(i.variable().id());
-  }
-  return result;
-}
-
-bool
-history_tree_values(const PIP_Tree_Node* node,
-                    std::vector<Coefficient> values,
-                    const std::vector<Variable>& variables,
-                    std::vector<Coefficient>& answer) {
-  if (node == nullptr) {
-    return false;
-  }
-  for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
-       i != end; ++i) {
-    const Coefficient numerator = history_expression_value(*i, values);
-    const Coefficient& denominator = i->denominator();
-    Coefficient quotient = numerator / denominator;
-    if (numerator < 0 && numerator % denominator != 0) {
-      --quotient;
-    }
-    values.push_back(quotient);
-  }
-  bool guard = true;
-  const Constraint_System& constraints = node->constraints();
-  for (auto i = constraints.begin(), end = constraints.end(); i != end; ++i) {
-    const Coefficient value
-      = history_expression_value(Linear_Expression(i->expression()), values);
-    if (i->is_equality() ? value != 0
-                        : (i->is_strict_inequality() ? value <= 0 : value < 0)) {
-      guard = false;
-      break;
-    }
-  }
-  if (const PIP_Decision_Node* decision = node->as_decision()) {
-    return history_tree_values(decision->child_node(guard), values,
-                               variables, answer);
-  }
-  if (!guard) {
-    return false;
-  }
-  const PIP_Solution_Node* solution = node->as_solution();
-  if (solution == nullptr) {
-    throw std::runtime_error("unknown PIP node kind");
-  }
-  auto output = answer.begin();
-  for (const Variable& variable : variables) {
-    *output = history_expression_value(
-      solution->parametric_values(variable), values);
-    ++output;
-  }
-  return true;
-}
-
 bool
 check_history_values(PIP_Problem& problem,
                      std::initializer_list<int> input,
@@ -253,9 +195,10 @@ check_history_values(PIP_Problem& problem,
   for (const int value : input) {
     values.push_back(Coefficient(value));
   }
-  std::vector<Coefficient> answer(variables.size());
-  const bool feasible = history_tree_values(
-    tree, values, std::vector<Variable>(variables), answer);
+  std::vector<mpz_class> answer(variables.size());
+  const bool feasible = PIP_Test_Oracle::evaluate(
+    tree, values, problem.parameter_space_dimensions(),
+    std::vector<Variable>(variables), answer);
   bool ok = feasible == expected_feasible;
   if (feasible) {
     ok &= answer.size() == expected.size();
@@ -276,7 +219,7 @@ check_history_values(PIP_Problem& problem,
     }
     if (feasible) {
       nout << ", actual:";
-      for (const Coefficient& value : answer) {
+      for (const mpz_class& value : answer) {
         nout << ' ' << value;
       }
     }
@@ -952,8 +895,9 @@ check_equality_history_problem(PIP_Problem& problem, Equality_History model,
     if (parameters.count(i) == 0)
       variables.push_back(Variable(i));
   }
-  std::vector<Coefficient> answer(variables.size());
-  const bool feasible = history_tree_values(tree, values, variables, answer);
+  std::vector<mpz_class> answer(variables.size());
+  const bool feasible = PIP_Test_Oracle::evaluate(tree, values,
+    problem.parameter_space_dimensions(), variables, answer);
   bool ok = feasible == expected_feasible;
   if (feasible) {
     for (size_t i = 0; i < variables.size(); ++i) {
@@ -972,7 +916,7 @@ check_equality_history_problem(PIP_Problem& problem, Equality_History model,
          << " expected feasible=" << expected_feasible << " ("
          << expected[0] << ',' << expected[1] << ',' << expected[2]
          << "), got feasible=" << feasible;
-    for (const Coefficient& value : answer)
+    for (const mpz_class& value : answer)
       nout << ' ' << value;
     nout << std::endl;
   }
@@ -1407,8 +1351,8 @@ check_fixed_parity_problem(PIP_Problem& problem, int rhs) {
     for (const auto parameter : parameters) {
       input[parameter] = value;
     }
-    std::vector<Coefficient> answer(variables.size());
-    if (!history_tree_values(tree, input, variables, answer)
+    std::vector<mpz_class> answer(variables.size());
+    if (!PIP_Test_Oracle::evaluate(tree, input, parameters, variables, answer)
         || answer.empty() || answer[0] != rhs / 2) {
       return false;
     }
@@ -1625,9 +1569,9 @@ bool processed_decision_parameter_promotion_is_rejected() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(append_parameters_after_solving_variable_problem);
-  DO_TEST_F8(append_alternating_variable_parameter_pairs);
-  DO_TEST_F8(extend_solved_problem_with_additional_bounded_variable);
+  DO_TEST(append_parameters_after_solving_variable_problem);
+  DO_TEST(append_alternating_variable_parameter_pairs);
+  DO_TEST(extend_solved_problem_with_additional_bounded_variable);
   DO_TEST(inconsistent_variable_equalities_are_unsatisfiable);
   DO_TEST(pending_variable_becomes_parameter);
   DO_TEST(incremental_shared_ceiling_rows);

@@ -3912,8 +3912,8 @@ R.&nbsp;Bagnara, P.&nbsp;M. Hill, E.&nbsp;Mazzi, and E.&nbsp;Zaffanella.
  Report <tt>arXiv:cs.PL/0412043</tt>, 2004.
  Extended abstract. Contribution to the <em>International workshop
   on &ldquo;Numerical &amp; Symbolic Abstract Domains&rdquo;</em> (NSAD'05, Paris, January 21,
-  2005). Available at <a href="http://arxiv.org/">http://arxiv.org/</a> and
-  <a href="http://bugseng.com/products/ppl/">http://bugseng.com/products/ppl/</a>.
+  2005). Available at <a href="https://arxiv.org/abs/cs/0412043">https://arxiv.org/abs/cs/0412043</a> and
+  <a href="https://support.bugseng.com/ppl/documentation/BagnaraHMZ04EA.pdf">https://support.bugseng.com/ppl/documentation/BagnaraHMZ04EA.pdf</a>.
 
 
 </DD>
@@ -3926,7 +3926,7 @@ R.&nbsp;Bagnara, P.&nbsp;M. Hill, E.&nbsp;Mazzi, and E.&nbsp;Zaffanella.
  Widening operators for weakly-relational numeric abstractions.
  Quaderno 399, Dipartimento di Matematica, Universit&agrave; di Parma,
   Italy, 2005.
- Available at <a href="http://www.cs.unipr.it/Publications/">http://www.cs.unipr.it/Publications/</a>.
+ Available at <a href="https://support.bugseng.com/ppl/documentation/BagnaraHMZ05TR.pdf">https://support.bugseng.com/ppl/documentation/BagnaraHMZ05TR.pdf</a>.
 
 
 </DD>
@@ -3966,7 +3966,7 @@ R.&nbsp;Bagnara, P.&nbsp;M. Hill, E.&nbsp;Ricci, and E.&nbsp;Zaffanella.
  Precise widening operators for convex polyhedra.
  Quaderno 312, Dipartimento di Matematica, Universit&agrave; di Parma,
   Italy, 2003.
- Available at <a href="http://www.cs.unipr.it/Publications/">http://www.cs.unipr.it/Publications/</a>.
+ Available at <a href="https://support.bugseng.com/ppl/documentation/BagnaraHRZ03TR.pdf">https://support.bugseng.com/ppl/documentation/BagnaraHRZ03TR.pdf</a>.
 
 </DD>
 
@@ -3990,7 +3990,7 @@ R.&nbsp;Bagnara, P.&nbsp;M. Hill, and E.&nbsp;Zaffanella.
   polyhedra.
  Quaderno 305, Dipartimento di Matematica, Universit&agrave; di Parma,
   Italy, 2002.
- Available at <a href="http://www.cs.unipr.it/Publications/">http://www.cs.unipr.it/Publications/</a>.
+ Available at <a href="https://support.bugseng.com/ppl/documentation/BagnaraHZ02TR.pdf">https://support.bugseng.com/ppl/documentation/BagnaraHZ02TR.pdf</a>.
 
 </DD>
 
@@ -4047,7 +4047,7 @@ R.&nbsp;Bagnara, P.&nbsp;M. Hill, and E.&nbsp;Zaffanella.
  Widening operators for powerset domains.
  Quaderno 349, Dipartimento di Matematica, Universit&agrave; di Parma,
   Italy, 2004.
- Available at <a href="http://www.cs.unipr.it/Publications/">http://www.cs.unipr.it/Publications/</a>.
+ Available at <a href="https://support.bugseng.com/ppl/documentation/BagnaraHZ04TR.pdf">https://support.bugseng.com/ppl/documentation/BagnaraHZ04TR.pdf</a>.
 
 </DD>
 
@@ -4072,9 +4072,9 @@ R.&nbsp;Bagnara, P.&nbsp;M. Hill, and E.&nbsp;Zaffanella.
   systems.
  Quaderno 457, Dipartimento di Matematica, Universit&agrave; di Parma,
   Italy, 2006.
- Available at <a href="http://www.cs.unipr.it/Publications/">http://www.cs.unipr.it/Publications/</a>. Also
+ Available at <a href="https://support.bugseng.com/ppl/documentation/BagnaraHZ06TR.pdf">https://support.bugseng.com/ppl/documentation/BagnaraHZ06TR.pdf</a>. Also
   published as <tt>arXiv:cs.MS/0612085</tt>, available from
-  <a href="http://arxiv.org/">http://arxiv.org/</a>.
+  <a href="https://arxiv.org/abs/cs/0612085">https://arxiv.org/abs/cs/0612085</a>.
 
 
 </DD>
@@ -4102,9 +4102,9 @@ R.&nbsp;Bagnara, P.&nbsp;M. Hill, and E.&nbsp;Zaffanella.
   verification of hardware and software systems.
  Quaderno 458, Dipartimento di Matematica, Universit&agrave; di Parma,
   Italy, 2007.
- Available at <a href="http://www.cs.unipr.it/Publications/">http://www.cs.unipr.it/Publications/</a>. Also
+ Available at <a href="https://support.bugseng.com/ppl/documentation/BagnaraHZ07TRa.pdf">https://support.bugseng.com/ppl/documentation/BagnaraHZ07TRa.pdf</a>. Also
   published as <tt>arXiv:cs.CG/0701122</tt>, available from
-  <a href="http://arxiv.org/">http://arxiv.org/</a>.
+  <a href="https://arxiv.org/abs/cs/0701122v1">https://arxiv.org/abs/cs/0701122v1</a>.
 
 
 </DD>
@@ -4118,9 +4118,9 @@ R.&nbsp;Bagnara, P.&nbsp;M. Hill, and E.&nbsp;Zaffanella.
   constraints.
  Quaderno 467, Dipartimento di Matematica, Universit&agrave; di Parma,
   Italy, 2007.
- Available at <a href="http://www.cs.unipr.it/Publications/">http://www.cs.unipr.it/Publications/</a>. Also
+ Available at <a href="https://support.bugseng.com/ppl/documentation/BagnaraHZ07TRb.pdf">https://support.bugseng.com/ppl/documentation/BagnaraHZ07TRb.pdf</a>. Also
   published as <tt>arXiv:0705.4618v2 [cs.DS]</tt>, available from
-  <a href="http://arxiv.org/">http://arxiv.org/</a>.
+  <a href="https://arxiv.org/abs/0705.4618v2">https://arxiv.org/abs/0705.4618v2</a>.
 
 
 </DD>
@@ -4187,7 +4187,7 @@ R.&nbsp;Bagnara, P.&nbsp;M. Hill, and E.&nbsp;Zaffanella.
   abstractions.
  Quaderno 492, Dipartimento di Matematica, Universit&agrave; di Parma,
   Italy, 2009.
- Available at <a href="http://www.cs.unipr.it/Publications/">http://www.cs.unipr.it/Publications/</a>. A corrected
+ Available at <a href="https://support.bugseng.com/ppl/documentation/BagnaraHZ09TRa.pdf">https://support.bugseng.com/ppl/documentation/BagnaraHZ09TRa.pdf</a>. A corrected
   and improved version (corrected an error in the statement of condition (3) of
   Theorem&nbsp;3.6, typos corrected in statement and proof of Theorem&nbsp;6.8) has been
   published in \ref BHZ09c "[BHZ09c]".
@@ -4203,8 +4203,8 @@ R.&nbsp;Bagnara, P.&nbsp;M. Hill, and E.&nbsp;Zaffanella.
  Exact join detection for convex polyhedra and other numerical
   abstractions.
  Report <tt>arXiv:cs.CG/0904.1783</tt>, 2009.
- Available at <a href="http://arxiv.org/">http://arxiv.org/</a> and
-  <a href="http://bugseng.com/products/ppl/">http://bugseng.com/products/ppl/</a>.
+ Available at <a href="https://arxiv.org/abs/0904.1783">https://arxiv.org/abs/0904.1783</a> and
+  <a href="https://support.bugseng.com/ppl/documentation/BagnaraHZ09TRb.pdf">https://support.bugseng.com/ppl/documentation/BagnaraHZ09TRb.pdf</a>.
 
 
 </DD>
@@ -4282,8 +4282,7 @@ R.&nbsp;Bagnara, F.&nbsp;Mesnard, A.&nbsp;Pescetti, and E.&nbsp;Zaffanella.
  The automatic synthesis of linear ranking functions: The complete
   unabridged version.
  Report <tt>arXiv:cs.PL/1004.0944v2</tt>, 2012.
- Available at <a href="http://arxiv.org/">http://arxiv.org/</a> and
-  <a href="http://bugseng.com/products/ppl/">http://bugseng.com/products/ppl/</a>. Improved version of
+ Available at <a href="https://arxiv.org/abs/1004.0944v2">https://arxiv.org/abs/1004.0944v2</a>. Improved version of
   \ref BMPZ10 "[BMPZ10]".
 
 </DD>
@@ -4323,7 +4322,7 @@ R.&nbsp;Bagnara, E.&nbsp;Ricci, E.&nbsp;Zaffanella, and P.&nbsp;M. Hill.
  Quaderno 286, Dipartimento di Matematica, Universit&agrave; di Parma,
   Italy, 2002.
  See also \ref BRZH02c "[BRZH02c]". Available at
-  <a href="http://www.cs.unipr.it/Publications/">http://www.cs.unipr.it/Publications/</a>.
+  <a href="https://support.bugseng.com/ppl/documentation/BagnaraRZH02TR.pdf">https://support.bugseng.com/ppl/documentation/BagnaraRZH02TR.pdf</a>.
 
 </DD>
 
@@ -4333,7 +4332,7 @@ R.&nbsp;Bagnara, E.&nbsp;Ricci, E.&nbsp;Zaffanella, and P.&nbsp;M. Hill.
 \anchor BRZH02c
 R.&nbsp;Bagnara, E.&nbsp;Ricci, E.&nbsp;Zaffanella, and P.&nbsp;M. Hill.
  Errata for technical report &ldquo;Quaderno 286&rdquo;.
- Available at <a href="http://www.cs.unipr.it/Publications/">http://www.cs.unipr.it/Publications/</a>,
+ Available at <a href="https://support.bugseng.com/ppl/documentation/BagnaraRZH02TRerrata.pdf">https://support.bugseng.com/ppl/documentation/BagnaraRZH02TRerrata.pdf</a>,
   2002.
  See \ref BRZH02b "[BRZH02b]".
 
@@ -4704,12 +4703,13 @@ J.&nbsp;Jaffar, M.&nbsp;J. Maher, P.&nbsp;J. Stuckey, and R.&nbsp;H.&nbsp;C. Yap
 </DD>
 
 
-<DT>[KBB<sup>+</sup>06]</DT>
+<DT>[KBB<sup>+</sup>08]</DT>
 <DD>
 \anchor KBBetal06
 L.&nbsp;Khachiyan, E.&nbsp;Boros, K.&nbsp;Borys, K.&nbsp;Elbassioni, and V.&nbsp;Gurvich.
  Generating all vertices of a polyhedron is hard.
- <em>Discrete and Computational Geometry</em>, 2006.
+ <em>Discrete and Computational Geometry</em>, 39:174-190, 2008.
+ DOI: <a href="https://doi.org/10.1007/s00454-008-9050-5">10.1007/s00454-008-9050-5</a>.
  Invited contribution.
 
 </DD>

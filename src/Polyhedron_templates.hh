@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "MIP_Problem_defs.hh"
 #include "Interval_defs.hh"
 #include "Linear_Form_defs.hh"
+#include "math_utilities_defs.hh"
 // For static method overflows.
 #include "Floating_Point_Expression_defs.hh"
 #include "math_utilities_defs.hh"

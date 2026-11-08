@@ -1,0 +1,232 @@
+#!/usr/bin/env perl
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# This file is part of the Parma Polyhedra Library (PPL).
+# Distributed under the GNU Affero General Public License, version 3 only.
+
+use strict;
+use warnings;
+use File::Basename qw(dirname basename);
+use File::Spec;
+use Cwd qw(abs_path);
+use open ':std', ':encoding(UTF-8)';
+
+@ARGV == 1 or die "Usage: $0 LATEX-DIRECTORY\n";
+my $root = abs_path($ARGV[0]) // die "No directory: $ARGV[0]\n";
+my (@files, %text, %seen);
+sub visit {
+    my ($file) = @_;
+    $file = abs_path($file) // die "Missing LaTeX input: $file\n";
+    index($file, "$root/") == 0 or die "LaTeX input outside manual: $file\n";
+    !$seen{$file}++ or die "Repeated LaTeX input: $file\n";
+    open my $in, '<', $file or die "$file: $!\n";
+    local $/;
+    $text{$file} = <$in>;
+    close $in or die "$file: $!\n";
+    push @files, $file;
+    while ($text{$file} =~ /\\(?:input|include)\{([^{}]+)\}/g) {
+        my $name = $1;
+        $name .= '.tex' unless $name =~ /\.tex\z/;
+        visit(File::Spec->catfile(dirname($file), $name));
+    }
+}
+visit("$root/refman.tex");
+
+# A symbol can occur in a summary, a detailed description, an enclosing
+# namespace, and inline source excerpts. Keep its target at the detailed
+# entry in its own file; source-line targets belong in the full source file.
+my (%targets, %labels);
+for my $file (@files) {
+    while ($text{$file} =~ /\\(Hypertarget|hypertarget|label)\{([^{}]+)\}/g) {
+        my ($command, $id, $start, $end) = ($1, $2, $-[0], $+[0]);
+        my $item = {file => $file, start => $start, end => $end};
+        if ($command eq 'label') {
+            push @{$labels{$id}}, $item;
+        }
+        else {
+            my $stem = basename($file, '.tex');
+            $item->{score} = ($id eq $stem || index($id, "${stem}_") == 0) ? 100 : 0;
+            $item->{score} += 10 if substr($text{$file}, $end, 80) =~ /\A\s*\\index\{/;
+            push @{$targets{$id}}, $item;
+        }
+    }
+}
+my (%remove, %canonical);
+my ($target_count, $label_count) = (0, 0);
+for my $id (sort keys %targets) {
+    my @ordered = sort {$b->{score} <=> $a->{score}} @{$targets{$id}};
+    $canonical{$id} = shift @ordered;
+    for my $item (@ordered) {
+        push @{$remove{$item->{file}}}, [$item->{start}, $item->{end}];
+        ++$target_count;
+    }
+}
+for my $id (sort keys %labels) {
+    my $target = $canonical{$id};
+    my @ordered = sort {
+        my $distance = sub {
+            my ($item) = @_;
+            return 1e12 unless $target && $item->{file} eq $target->{file};
+            my $delta = $item->{start} - $target->{start};
+            return $delta >= 0 ? $delta : 1e11 - $delta;
+        };
+        $distance->($a) <=> $distance->($b);
+    } @{$labels{$id}};
+    shift @ordered;
+    for my $item (@ordered) {
+        push @{$remove{$item->{file}}}, [$item->{start}, $item->{end}];
+        ++$label_count;
+    }
+}
+
+# Consume a balanced TeX argument, respecting escaped literal braces.
+sub argument {
+    my ($s, $position) = @_;
+    substr($s, $position, 1) eq '{' or die "Expected TeX argument\n";
+    my $start = ++$position;
+    my $depth = 1;
+    while ($position < length($s)) {
+        my $c = substr($s, $position, 1);
+        if ($c eq '\\') { $position += 2; next; }
+        ++$depth if $c eq '{';
+        if ($c eq '}' && --$depth == 0) {
+            return (substr($s, $start, $position - $start), $position + 1);
+        }
+        ++$position;
+    }
+    die "Unbalanced TeX link argument\n";
+}
+my $links = 0;
+sub links {
+    my ($s) = @_;
+    my ($out, $cursor) = ('', 0);
+    while ($s =~ /\\(?:hyperlink|doxylink|doxysectlink)\{/g) {
+        my ($start, $open) = ($-[0], $+[0] - 1);
+        next if $start < $cursor;
+        my (undef, $end) = argument($s, $open);
+        substr($s, $end, 1) eq '{' or die "Missing TeX link label\n";
+        my ($label, $last) = argument($s, $end);
+        my $rewritten = links($label);
+        $rewritten =~ s/\\_(?!\\allowbreak\{\})/\\_\\allowbreak{}/g;
+        $rewritten =~ s/::(?!\\allowbreak\{\})/::\\allowbreak{}/g;
+        ++$links if $rewritten ne $label;
+        $out .= substr($s, $cursor, $end + 1 - $cursor) . $rewritten . '}';
+        $cursor = $last;
+        pos($s) = $last;
+    }
+    return $out . substr($s, $cursor);
+}
+
+sub wrap_latex_line {
+    my ($line) = @_;
+    $line =~ s/(?=\\(?:doxymbox|doxylink)\{)/%\n/g;
+    return $line;
+}
+
+sub split_requirement_table {
+    my ($begin, $body, $end) = @_;
+    my @parts = split /(?=\\SetCell\{h\}\\label\{requirements_)/, $body;
+    my $header = shift @parts;
+    my $empty_heading = '\SetCell{bg=\tableheadbgcolor,font=\bfseries}';
+    $header =~ s/\Q$empty_heading\E(?=\\\\)/${empty_heading}Title/;
+    @parts or die "Unrecognized requirement table\n";
+    my @tables;
+    while (@parts) {
+        my @rows = splice @parts, 0, 64;
+        push @tables, $begin . $header . join('', @rows) . $end;
+    }
+    return join("\n\n", @tables);
+}
+
+my $definition_count = 0;
+sub definition_link {
+    my ($file, $prefix, $id, $middle, $number, $suffix) = @_;
+    if (!exists $targets{$id} && basename($file) =~ /\A(?:class|struct)/
+        && $id =~ /\A(.+_source)_l([0-9]+)\z/) {
+        my ($stem, $digits) = ($1, $2);
+        my $source = $text{"$root/$stem.tex"} // '';
+        my $next = sprintf '%s_l%0*d', $stem, length($digits), $number + 1;
+        my $class = sprintf '%s_l%0*d', $stem, length($digits), $number + 2;
+        # Doxygen can report the final documentation-comment line for a
+        # templated class. Comments are omitted from this source view.
+        # Redirect only when the following two visible lines prove the
+        # adjacent template/class declaration; do not guess other locations.
+        if (exists $targets{$next}
+            && $source =~ /\\DoxyCodeLine\{\\Hypertarget\{\Q$next\E\}[^\n]*\\textcolor\{keyword\}\{template\}/
+            && $source =~ /\\DoxyCodeLine\{\\Hypertarget\{\Q$class\E\}[^\n]*\\textcolor\{keyword\}\{(?:class|struct)\}/) {
+            $id = $next;
+            ++$number;
+            ++$definition_count;
+        }
+    }
+    return $prefix . $id . $middle . $number . $suffix;
+}
+
+for my $file (@files) {
+    for my $range (sort {$b->[0] <=> $a->[0]} @{$remove{$file} // []}) {
+        substr($text{$file}, $range->[0], $range->[1] - $range->[0], '');
+    }
+    $text{$file} =~ s{
+        (Definition\ at\ line\ \\doxymbox\{\\hyperlink\{)
+        ([^{}]+)(\}\{)([0-9]+)(\}\})
+    }{definition_link($file, $1, $2, $3, $4, $5)}gex;
+    $text{$file} = links($text{$file});
+    # Doxygen emits unnumbered displays without a width constraint. Keep
+    # their mathematical contents intact and let the manual style fit only
+    # oversized displays. Numbered/tagged equations retain their own layout.
+    $text{$file} =~ s{(?<!\\)\\\[(.*?)\\\]}{
+        my $math = $1;
+        $math =~ /\\(?:tag|label|notag|nonumber)\b/
+            ? "\\[" . $math . "\\]"
+            : "\\ppldisplaymath{" . $math . "}";
+    }gse;
+    if (basename($file) eq 'requirements.tex'
+        && $text{$file} !~ /% PPL requirement index context/) {
+        my $context = <<'TEX';
+% PPL requirement index context
+This index lists requirement and specification identifiers and titles.
+Complete statements and traceability are available in the
+\href{https://support.bugseng.com/ppl/requirements/}{PPL requirements and specifications}.
+\par\medskip
+TEX
+        $text{$file} =~ s/(?=\\begin\{DoxyTable\})/$context/;
+    }
+    if (basename($file) eq 'requirements.tex') {
+        # tabularray measures an entire table in memory. The native index
+        # can contain thousands of requirements; bound each table's size
+        # without changing row order, identities, titles or link targets.
+        $text{$file} =~ s{
+            (\\begin\{DoxyTable\}\{2\}\{\}\{\}\{1\}\n)
+            (.*?)
+            (\\end\{DoxyTable\})
+        }{split_requirement_table($1, $2, $3)}gsex;
+    }
+    # Very large incoming-reference lists can exceed TeX's physical input
+    # line buffer after adding identifier breaks. A comment-newline before
+    # a link preserves the exact TeX token stream while bounding line size.
+    $text{$file} =~ s{^([^\n]{32769,})$}{wrap_latex_line($1)}gme;
+}
+
+# Every generated internal link must reach an actual target. In particular,
+# pdfTeX's automatic dummy destinations must not disguise a broken link.
+my %actual;
+for my $file (@files) {
+    while ($text{$file} =~ /\\(?:Hypertarget|hypertarget)\{([^{}]+)\}/g) {
+        !$actual{$1}++ or die "Duplicate LaTeX target: $1\n";
+    }
+}
+for my $file (@files) {
+    while ($text{$file} =~ /\\(?:hyperlink|doxylink|doxysectlink)\{([^{}]+)\}/g) {
+        exists $actual{$1} or die "$file: missing LaTeX target $1\n";
+    }
+}
+
+# Parse and validate the complete input set before changing generated files.
+for my $file (@files) {
+    my $tmp = "$file.$$.tmp";
+    open my $out, '>', $tmp or die "$tmp: $!\n";
+    print {$out} $text{$file} or die "$tmp: $!\n";
+    close $out or die "$tmp: $!\n";
+    rename $tmp, $file or die "$file: $!\n";
+}
+printf "Prepared %d LaTeX files; removed %d duplicate targets and %d duplicate labels; added breaks in %d links; repaired %d definition links.\n",
+    scalar(@files), $target_count, $label_count, $links, $definition_count;

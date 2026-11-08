@@ -448,7 +448,7 @@ BEGIN_MAIN
   DO_TEST(reject_big_dimension_after_solved_variable_embedding);
   DO_TEST(reject_artificial_parameter_zero_denominator);
   DO_TEST(reject_printing_solution_before_solve);
-  DO_TEST_F8(reject_parametric_value_query_for_parameter);
-  DO_TEST_F8(reject_parametric_value_query_outside_dimension);
+  DO_TEST(reject_parametric_value_query_for_parameter);
+  DO_TEST(reject_parametric_value_query_outside_dimension);
   DO_TEST(reject_variable_only_overflow_preserves_solved_parity_problem);
 END_MAIN

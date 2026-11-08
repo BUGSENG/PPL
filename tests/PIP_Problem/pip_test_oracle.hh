@@ -28,53 +28,50 @@ site: http://bugseng.com/products/ppl/ . */
 namespace PIP_Test_Oracle {
 using namespace Parma_Polyhedra_Library;
 
-inline Coefficient
+// Tree expressions and artificial parameters may have working values beyond
+// the library coefficient range. Keep the independent mathematical evaluator
+// in GMP throughout, including floor division and branch predicates.
+inline mpz_class
 affine_value(const Linear_Expression& expression,
-             const std::vector<Coefficient>& values,
+             const std::vector<mpz_class>& values,
              dimension_type original_dimension,
              const Variables_Set& original_parameters) {
-  Coefficient result = expression.inhomogeneous_term();
+  mpz_class result;
+  assign_r(result, expression.inhomogeneous_term(), ROUND_NOT_NEEDED);
+  mpz_class coefficient;
   for (auto i = expression.begin(), end = expression.end(); i != end; ++i) {
-    if (*i == 0) {
-      continue;
-    }
+    if (*i == 0) continue;
     const dimension_type id = i.variable().id();
-    if (id < original_dimension && !original_parameters.count(id)) {
+    if (id < original_dimension && !original_parameters.count(id))
       throw std::runtime_error("unknown in a parametric solution expression");
-    }
-    result += *i * values.at(id);
+    assign_r(coefficient, *i, ROUND_NOT_NEEDED);
+    result += coefficient * values.at(id);
   }
   return result;
 }
 
-// Evaluate the public mathematical tree, independently of tableau storage,
-// pivot maps, branch shape and artificial-parameter numbering along the path.
 inline bool
-evaluate(const PIP_Tree_Node* node, std::vector<Coefficient> values,
-         const Variables_Set& original_parameters,
-         const std::vector<Variable>& unknowns,
-         std::vector<Coefficient>& answer,
-         dimension_type original_dimension) {
-  if (node == nullptr) {
-    return false;
-  }
+evaluate_exact(const PIP_Tree_Node* node, std::vector<mpz_class> values,
+                const Variables_Set& original_parameters,
+                const std::vector<Variable>& unknowns,
+                std::vector<mpz_class>& answer,
+                dimension_type original_dimension) {
+  if (node == nullptr) return false;
   for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
        i != end; ++i) {
-    const Coefficient numerator
+    const mpz_class numerator
       = affine_value(*i, values, original_dimension, original_parameters);
-    const Coefficient& denominator = i->denominator();
-    if (denominator <= 0) {
+    if (i->denominator() <= 0)
       throw std::runtime_error("nonpositive artificial denominator");
-    }
-    Coefficient quotient = numerator / denominator;
-    if (numerator < 0 && numerator % denominator != 0) {
-      --quotient;
-    }
+    mpz_class denominator, quotient;
+    assign_r(denominator, i->denominator(), ROUND_NOT_NEEDED);
+    mpz_fdiv_q(quotient.get_mpz_t(), numerator.get_mpz_t(),
+                denominator.get_mpz_t());
     values.push_back(quotient);
   }
   bool guard = true;
   for (const Constraint& constraint : node->constraints()) {
-    const Coefficient value
+    const mpz_class value
       = affine_value(Linear_Expression(constraint.expression()), values,
                      original_dimension, original_parameters);
     if (constraint.is_equality() ? value != 0
@@ -83,27 +80,48 @@ evaluate(const PIP_Tree_Node* node, std::vector<Coefficient> values,
       break;
     }
   }
-  if (const auto* decision = node->as_decision()) {
-    return evaluate(decision->child_node(guard), values, original_parameters,
-                    unknowns, answer, original_dimension);
-  }
+  if (const auto* decision = node->as_decision())
+    return evaluate_exact(decision->child_node(guard), values,
+                           original_parameters, unknowns, answer,
+                           original_dimension);
   const auto* solution = node->as_solution();
-  if (!guard || solution == nullptr) {
-    return false;
-  }
+  if (!guard || solution == nullptr) return false;
   answer.clear();
-  for (const Variable variable : unknowns) {
+  for (const Variable variable : unknowns)
     answer.push_back(affine_value(solution->parametric_values(variable), values,
                                   original_dimension, original_parameters));
-  }
   return true;
 }
 
+// Retain the coefficient-answer interface where the requested results fit;
+// callers can also request GMP answers without imposing that extra range.
+template <typename Answer>
 inline bool
 evaluate(const PIP_Tree_Node* node, std::vector<Coefficient> original_values,
          const Variables_Set& original_parameters,
          const std::vector<Variable>& unknowns,
-         std::vector<Coefficient>& answer) {
+         std::vector<Answer>& answer, dimension_type original_dimension) {
+  std::vector<mpz_class> values(original_values.size());
+  for (dimension_type i = 0; i < original_values.size(); ++i)
+    assign_r(values[i], original_values[i], ROUND_NOT_NEEDED);
+  std::vector<mpz_class> exact_answer;
+  if (!evaluate_exact(node, values, original_parameters, unknowns,
+                       exact_answer, original_dimension)) return false;
+  answer.clear();
+  for (const mpz_class& integer : exact_answer) {
+    Answer value;
+    assign_r(value, integer, ROUND_NOT_NEEDED);
+    answer.push_back(value);
+  }
+  return true;
+}
+
+template <typename Answer>
+inline bool
+evaluate(const PIP_Tree_Node* node, std::vector<Coefficient> original_values,
+         const Variables_Set& original_parameters,
+         const std::vector<Variable>& unknowns,
+         std::vector<Answer>& answer) {
   const dimension_type dim = original_values.size();
   return evaluate(node, original_values, original_parameters, unknowns,
                   answer, dim);

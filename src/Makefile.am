@@ -510,6 +510,7 @@ Scalar_Products.cc \
 MIP_Problem.cc \
 PIP_Divisibility.hh \
 PIP_Compatibility.hh \
+PIP_Exact_Compatibility.cc \
 PIP_Tree.cc \
 PIP_Problem.cc \
 Poly_Con_Relation.cc \
@@ -547,7 +548,6 @@ set_GMP_memory_alloc_funcs.cc \
 stdiobuf.cc \
 c_streambuf.cc \
 globals.cc \
-mp_std_bits.cc \
 Weight_Profiler.cc \
 version.cc \
 $(INCLUDE_FILES) \

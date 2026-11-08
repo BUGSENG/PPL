@@ -15,6 +15,11 @@ for selection in yes no; do
   "$awk_program" -v polyhedron=$selection -f "$selector" \
     "$srcdir/pl_check.pl" >"$workdir/$selection"
   grep "^legacy_polyhedron_interface($selection)." "$workdir/$selection" >/dev/null
+  for kind in unbounded checked native; do
+    "$awk_program" -v polyhedron=$selection -v coefficient_kind=$kind \
+      -f "$selector" "$srcdir/pl_check.pl" >"$workdir/$selection.$kind"
+    grep "^test_coefficient_kind($kind)." "$workdir/$selection.$kind" >/dev/null
+  done
   grep "^compare_constraint_systems(" "$workdir/$selection" >/dev/null
   grep "^compare_points(" "$workdir/$selection" >/dev/null
   for group in linear_expressions mip_problem pip_problem handle_exceptions; do
@@ -41,6 +46,11 @@ done
 if "$awk_program" -v polyhedron=invalid -f "$selector" /dev/null \
      >"$workdir/output" 2>"$workdir/error"; then
   echo 'Invalid interface selection accepted' >&2
+  exit 1
+fi
+if "$awk_program" -v polyhedron=yes -v coefficient_kind=invalid \
+     -f "$selector" /dev/null >"$workdir/output" 2>"$workdir/error"; then
+  echo 'Invalid coefficient policy accepted' >&2
   exit 1
 fi
 echo 'Legacy Prolog test-driver selector regressions passed.'

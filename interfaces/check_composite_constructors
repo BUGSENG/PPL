@@ -3,6 +3,8 @@
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # Distributed under the GNU Affero General Public License, version 3 only.
 set -eu
+: "${GREP:=grep}"
+: "${EGREP:=$GREP -E}"
 source_dir=$(cd "$1" && pwd)
 build_dir=$(cd "$2" && pwd)
 m4=$3
@@ -39,7 +41,11 @@ check_name() {
         mode=E ;;
     esac
     status=0
-    grep -"$mode" "$pattern" "$case_dir/output" >/dev/null || status=$?
+    case $mode in
+      E) (set -f; $EGREP "$pattern" "$case_dir/output") >/dev/null || status=$? ;;
+      F) (set -f; $GREP -F "$pattern" "$case_dir/output") >/dev/null || status=$? ;;
+      *) echo "Invalid composite-constructor match mode: $mode" >&2; exit 2 ;;
+    esac
     case $status in 0|1) ;; *) exit "$status" ;; esac
     if { test "$expected" = yes && test "$status" != 0; } ||
        { test "$expected" = no && test "$status" = 0; }; then
