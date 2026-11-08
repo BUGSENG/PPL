@@ -1,11 +1,15 @@
-s|<table\b[^>]*>|<DL>|
-/<tr\b[^>]*>/ {
+# Convert bibtex2html's table markup using portable sed expressions.
+s|<table[^>]*>|<DL>|
+/<tr[^>]*>/ {
 :loop
+	      /<\/tr[^>]*>/! {
 	      N
-	      /<\/tr\b[^>]*>/! b loop
+	      b loop
+	      }
 }
-s|\[&nbsp;<a href[^>]*>[^<]*</a\b[^>]*>&nbsp;]||
-s|<tr\b[^>]*>.*<td\b[^>]*>.*\[<a name="\([^"]*\)">\(.*\)</a[^>]*>].*</td\b[^>]*>.*<td\b[^>]*>\(.*\)</td\b[^>]*>.*</tr\b[^>]*>|<DT>[\2]</DT>\
+s|\[&nbsp;<a href="https://doi.org/\([^"]*\)">DOI</a>&nbsp;]|DOI: <a href="https://doi.org/\1">\1</a>.|g
+s|\[&nbsp;<a href[^>]*>[^<]*</a[^>]*>&nbsp;]||g
+s|<tr[^>]*>.*<td[^>]*>.*\[<a name="\([^"]*\)">\(.*\)</a[^>]*>].*</td[^>]*>.*<td[^>]*>\(.*\)</td[^>]*>.*</tr[^>]*>|<DT>[\2]</DT>\
 <DD>\
 \\anchor \2\3</DD>|
 s|\[<a href="#\([^"]*\)">\([^<]*\)</a>]|\\ref \2 "[\2]"|g
