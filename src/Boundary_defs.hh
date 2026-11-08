@@ -588,8 +588,6 @@ sgn_b(const Boundary_Type type, const T& x, const Info& info) {
     return (type == LOWER) ? -1 : 1;
   }
   else {
-    // The following Parma_Polyhedra_Library:: qualification is to work
-    // around a bug of GCC 4.0.x.
     return Parma_Polyhedra_Library::sgn(x);
   }
 }

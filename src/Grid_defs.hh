@@ -2711,6 +2711,7 @@ private:
                              const Dimension_Kinds& sys_dim_kinds,
                              bool generators = true);
 
+#if !defined(PPL_CHECKED_INTEGERS) && !defined(PPL_NATIVE_INTEGERS)
   /*! \brief
     Rescales the congruence rows needed by an elimination step.
 
@@ -2746,6 +2747,36 @@ private:
                             Grid_Generator& gen,
                             Swapping_Vector<Grid_Generator>& dest,
                             dimension_type num_rows);
+
+#else
+  /*! \brief Rescale coupled conversion rows and divide the selected entry.
+
+    Require an independent positive multiplier equal to divisor divided by
+    the gcd of the selected entry and divisor, and a target among the first
+    count rows. Fuse scaling and exact division of that entry, without
+    storing their transient product. Scale all point/parameter rows or all
+    proper-congruence rows together; a line or equality has its own scale.
+    The group remains primitive. An oversized working product requests a
+    complete unbounded inverse replay. Preserve support and retain no
+    borrowed references. On failure, storage remains owned and destructible.
+
+    @satisfies PPL-SPEC-001241
+    @satisfies PPL-SPEC-001250
+  */
+  template <typename Descriptor>
+  static void divide_conversion_column(const Coefficient& multiplier,
+                                         Descriptor& target,
+                                         Swapping_Vector<Descriptor>& rows,
+                                         dimension_type count,
+                                         Coefficient_traits::const_reference divisor,
+                                         dimension_type column);
+  //! Replay a triangular inverse with owned unbounded working rows.
+  template <typename Source, typename Destination>
+  static void invert_conversion_rows(const Swapping_Vector<Source>& source,
+                                      Swapping_Vector<Destination>& destination,
+                                      const Dimension_Kinds& kinds);
+
+#endif
 
   /*! \brief
     If \p sys is lower triangular return <CODE>true</CODE>, else

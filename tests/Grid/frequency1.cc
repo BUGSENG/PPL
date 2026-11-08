@@ -478,7 +478,7 @@ bool
 frequency_affine_sign_denominator_history() {
   const Variable A(0), B(1);
   Grid input(2);
-  input.add_congruence((A %= 1) / 6);
+  input.add_congruence((A %= 1) / 2);
   input.add_congruence((B %= 2) / 4);
   if (!check_literal_grid_frequency(input, A + 2*B - 5,
                                     mpq_class(2), mpq_class(0))) return false;
@@ -490,7 +490,7 @@ frequency_affine_sign_denominator_history() {
   return check_literal_grid_frequency(input, A,
                                       mpq_class(2, 5), mpq_class(0))
     && check_literal_grid_frequency(snapshot, A - 1,
-                                    mpq_class(6), mpq_class(0));
+                                    mpq_class(2), mpq_class(0));
 }
 
 // Introducing a continuous A direction changes a formerly constant

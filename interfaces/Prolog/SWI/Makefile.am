@@ -37,6 +37,7 @@ endif !VALGRIND_TESTS_ENABLED
 SWI_CFLI_FILES = swi_cfli.hh
 
 SWI_UNIT_TESTS = \
+swi_checker_exception_tests.pl \
 swi_term_tests.pl \
 swi_domain_tests.pl \
 swi_boolean_tests.pl \
@@ -309,7 +310,7 @@ check-local: pl_check_test $(LEGACY_POLYHEDRON_TESTS) ppl_prolog_generated_test 
 
 .PHONY: swi_unit_tests
 
-swi_unit_tests: swi_test_driver.pl $(SWI_UNIT_TESTS) ppl_pl$(EXEEXT)
+swi_unit_tests: swi_test_driver.pl $(SWI_UNIT_TESTS) ppl_pl$(EXEEXT) ../tests/pl_check_selected.pl
 	$(AM_V_at)set --; for test in $(SWI_UNIT_TESTS); do \
 	  set -- "$$@" "$(srcdir)/$$test"; \
 	done; \

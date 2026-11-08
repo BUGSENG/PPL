@@ -775,7 +775,7 @@ BEGIN_MAIN
   DO_TEST(box_minimal_forms_preserve_floating_environment);
   DO_TEST(box_conversion_retains_fixed_coordinate);
   DO_TEST(box_conversion_recognizes_coincident_bounds_as_equality);
-  DO_TEST_F8(rational_singleton_coordinates);
+  DO_TEST(rational_singleton_coordinates);
   DO_TEST(interval_affine_hull);
   DO_TEST(empty_and_zero_dimensional_boxes);
   DO_TEST(universe_box_has_universe_grid_hull);

@@ -10,10 +10,18 @@ function error(message) {
 BEGIN {
   if (polyhedron != "yes" && polyhedron != "no")
     error("polyhedron must be yes or no")
+  if (coefficient_kind == "") coefficient_kind = "unbounded"
+  if (coefficient_kind != "unbounded" && coefficient_kind != "checked" \
+      && coefficient_kind != "native")
+    error("coefficient_kind must be unbounded, checked or native")
   keep = 1
 }
 /^legacy_polyhedron_interface\(yes\)\. % PPL_TEST_CAPABILITIES$/ {
   print "legacy_polyhedron_interface(" polyhedron ")."
+  next
+}
+/^test_coefficient_kind\(unbounded\)\. % PPL_TEST_COEFFICIENT_KIND$/ {
+  print "test_coefficient_kind(" coefficient_kind ")."
   next
 }
 /^% PPL_BEGIN_POLYHEDRON$/ {

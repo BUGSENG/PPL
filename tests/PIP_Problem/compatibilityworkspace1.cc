@@ -222,7 +222,7 @@ bool allocation_failures_preserve_sources_and_allow_reuse() {
 
 #ifdef PPL_CHECKED_INTEGERS
 /*! @verifies PPL-SPEC-001489 */
-bool checked_overflow_does_not_poison_subsequent_small_context() {
+bool unbounded_context_replay_keeps_sources_and_allows_small_retry() {
   using Raw = std::remove_cv_t<std::remove_reference_t<
     decltype(raw_value(std::declval<const Coefficient&>()))>>;
   const Coefficient large(std::numeric_limits<Raw>::max());
@@ -231,12 +231,14 @@ bool checked_overflow_does_not_poison_subsequent_small_context() {
   ctx[1][0] = -large; ctx[1][1] = large; ctx[1][2] = 2;
   Row extra(3); extra[0] = 1;
   Compatibility_Workspace workspace;
-  bool overflow = false;
-  try { (void) compatibility_check(ctx, extra, workspace); }
-  catch (const std::overflow_error&) { overflow = true; }
+  const std::string source = dump(ctx), candidate = dump(extra);
+  // (x,y)=(1,1) satisfies both large inequalities. This Boolean query
+  // does not require its private working coefficients to fit storage.
+  if (!compatibility_check(ctx, extra, workspace)
+      || dump(ctx) != source || dump(extra) != candidate) return false;
   const Matrix<Row> small = context(3, 0);
   Row admitted = row(3, 4, 1, -2, 3);
-  return overflow && compatibility_check(small, admitted, workspace)
+  return compatibility_check(small, admitted, workspace)
     && workspace.tableau.OK();
 }
 #endif
@@ -285,6 +287,6 @@ DO_TEST(cancellation_at_each_simplex_checkpoint_allows_same_workspace_retry);
 DO_TEST(nested_compatibility_calls_do_not_borrow_an_active_workspace);
 DO_TEST(allocation_failures_preserve_sources_and_allow_reuse);
 #ifdef PPL_CHECKED_INTEGERS
-DO_TEST(checked_overflow_does_not_poison_subsequent_small_context);
+DO_TEST(unbounded_context_replay_keeps_sources_and_allows_small_retry);
 #endif
 END_MAIN

@@ -852,8 +852,8 @@ disjunctive_scheduler_reaches_expected_invariants() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(water_monitor_reaches_expected_locations);
-  DO_TEST_F8(fischer_protocol_reaches_expected_locations);
+  DO_TEST(water_monitor_reaches_expected_locations);
+  DO_TEST(fischer_protocol_reaches_expected_locations);
   DO_TEST(polyhedral_scheduler_reaches_expected_invariants);
   DO_TEST(disjunctive_scheduler_reaches_expected_invariants);
 END_MAIN

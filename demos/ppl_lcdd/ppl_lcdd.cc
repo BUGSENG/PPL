@@ -19,13 +19,6 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#if 0
-#define USE_POLKA 1
-#endif
-#if 0
-#define USE_POLYLIB 1
-#endif
-
 #if (!defined(USE_PPL) && !defined(USE_POLKA) && !defined(USE_POLYLIB))
 #define USE_PPL 1
 #elif \
@@ -49,10 +42,6 @@ site: http://bugseng.com/products/ppl/ . */
 #endif // !defined(PPL_THREAD_SAFE)
 
 namespace PPL = Parma_Polyhedra_Library;
-
-#if PPL_VERSION_MAJOR == 0 && PPL_VERSION_MINOR < 6
-#error "PPL version 0.6 or following is required"
-#endif
 
 typedef PPL::C_Polyhedron POLYHEDRON_TYPE;
 

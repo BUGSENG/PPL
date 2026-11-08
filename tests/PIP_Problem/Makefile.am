@@ -58,6 +58,7 @@ boundedcontexts1 \
 contextrefinement1 \
 exceptions1 \
 initialtableau1 \
+pipboundedpivot1 \
 pipproblem1 pipproblem2 pipproblem3 \
 weightwatch1
 
@@ -78,6 +79,8 @@ contextrefinement1_SOURCES = contextrefinement1.cc
 exceptions1_SOURCES = exceptions1.cc
 
 initialtableau1_SOURCES = initialtableau1.cc
+
+pipboundedpivot1_SOURCES = pipboundedpivot1.cc
 
 pipproblem1_SOURCES = pipproblem1.cc
 pipproblem2_SOURCES = pipproblem2.cc
@@ -147,3 +150,6 @@ brisebarre1_SOURCES = brisebarre1.cc
 # Exact original integer-row rounding and fallback answers.
 TESTS += integerrows1
 integerrows1_SOURCES = integerrows1.cc
+
+TESTS += exactcontexts1
+exactcontexts1_SOURCES = exactcontexts1.cc

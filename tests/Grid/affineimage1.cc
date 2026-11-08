@@ -417,15 +417,15 @@ coordinate_copy_collapses_congruence_lattice_to_diagonal() {
 
 namespace {
 
-// A = 1/2 + 2m, B = -1/3 + 3n, C = 4, for integers m and n.
+// A = 1/2 + 2m, B = -1/3 + period*n, C = 4, for integers m and n.
 // The optional free B coordinate replaces its integer parameter by a line.
 Grid
-rational_affine_source(bool free_b) {
+rational_affine_source(bool free_b, int period) {
   const Variable A(0), B(1), C(2);
   Grid result(3);
   result.add_congruence((2 *A %= 1) / 4);
   if (!free_b) {
-    result.add_congruence((3 *B %= -1) / 9);
+    result.add_congruence((3 *B %= -1) / (3 * period));
   }
   result.add_constraint(C == 4);
   return result;
@@ -453,7 +453,7 @@ warm_affine_source(Grid &input, unsigned history) {
 // If a is zero, old_A is existentially discarded, leaving one equality.
 bool
 check_rational_lattice_image(int a, int b, int c, int e, int d,
-                             bool free_b = false) {
+                             bool free_b = false, int period = 3) {
   const Variable A(0), B(1), C(2);
   // Nine pairs exercise both parameter signs while keeping every homogeneous
   // image coordinate within int8 for the transformations below. In particular,
@@ -476,7 +476,10 @@ check_rational_lattice_image(int a, int b, int c, int e, int d,
     = small_coefficients ? small_samples : original_samples;
   for (unsigned history = 0; history != 4; ++history) {
     for (Representation representation : {DENSE, SPARSE}) {
-      Grid input(rational_affine_source(free_b));
+      nout << "affine coefficients (" << a << "," << b << "," << c
+           << "," << e << ") / " << d << ", history " << history
+           << ", representation " << representation << "\n";
+      Grid input(rational_affine_source(free_b, period));
       warm_affine_source(input, history);
       Linear_Expression expression(a * A + b * B + c * C + e);
       expression.set_representation(representation);
@@ -485,7 +488,7 @@ check_rational_lattice_image(int a, int b, int c, int e, int d,
       Grid expected(3);
       expected.add_constraint(C == 4);
       if (!free_b) {
-        expected.add_congruence((3 *B %= -1) / 9);
+        expected.add_congruence((3 *B %= -1) / (3 * period));
       }
       if (a != 0) {
         expected.add_congruence((2 *d *A - 2 *b *B - 2 *c *C - 2 *e %= a) /
@@ -503,7 +506,7 @@ check_rational_lattice_image(int a, int b, int c, int e, int d,
       // This supplements, rather than replaces, the full congruence proof.
       for (const auto& [m, n] : parameter_samples) {
         const int old_a = 3 + 12 * m;
-        const int old_b = -2 + 18 * n;
+        const int old_b = -2 + 6 * period * n;
         int divisor = 6 * d;
         Linear_Expression point_expression(
           (a * old_a + b * old_b + 24 * c + 6 * e) * A + d * old_b * B +
@@ -556,7 +559,7 @@ fractional_fifth_images_require_wider_normal_form_coefficients() {
   // The primitive common-modulus normal form contains 180*A=0 mod 36.
   // This homogeneous coefficient cannot be reduced modulo 36 over real
   // coordinates. The full oracle is valid for wider coefficient profiles.
-  return check_rational_lattice_image(2, 3, -1, -4, 5);
+  return check_rational_lattice_image(2, 3, -1, -4, 5, false, 3);
 }
 
 /*! affineimage1 behavior checks.
@@ -564,8 +567,8 @@ fractional_fifth_images_require_wider_normal_form_coefficients() {
  */
 bool
 negative_denominators_reverse_all_affine_numerators() {
-  return check_rational_lattice_image(3, 1, 2, -7, -2) &&
-         check_rational_lattice_image(-2, -3, -1, 4, -5);
+  return check_rational_lattice_image(3, 1, 2, -7, -2, false, 2) &&
+         check_rational_lattice_image(-2, -3, -1, 4, -5, false, 2);
 }
 
 /*! affineimage1 behavior checks.

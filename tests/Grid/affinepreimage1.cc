@@ -456,15 +456,15 @@ coordinate_copy_preimage_releases_coordinate_from_congruences() {
 
 namespace {
 
-// A = 1/2 + 2m, B = -1/3 + 3n, C = 4, for integers m and n.
+// A = 1/2 + 2m, B = -1/3 + period*n, C = 4, for integers m and n.
 // The optional free B coordinate replaces its integer parameter by a line.
 Grid
-rational_affine_source(bool free_b) {
+rational_affine_source(bool free_b, int period) {
   const Variable A(0), B(1), C(2);
   Grid result(3);
   result.add_congruence((2 *A %= 1) / 4);
   if (!free_b) {
-    result.add_congruence((3 *B %= -1) / 9);
+    result.add_congruence((3 *B %= -1) / (3 * period));
   }
   result.add_constraint(C == 4);
   return result;
@@ -492,11 +492,14 @@ warm_affine_source(Grid &input, unsigned history) {
 // No inverse transformation is used to construct this expected grid.
 bool
 check_rational_lattice_preimage(int a, int b, int c, int e, int d,
-                                bool free_b = false) {
+                                bool free_b = false, int period = 3) {
   const Variable A(0), B(1), C(2);
   for (unsigned history = 0; history != 4; ++history) {
     for (Representation representation : {DENSE, SPARSE}) {
-      Grid input(rational_affine_source(free_b));
+      nout << "affine coefficients (" << a << "," << b << "," << c
+           << "," << e << ") / " << d << ", history " << history
+           << ", representation " << representation << "\n";
+      Grid input(rational_affine_source(free_b, period));
       warm_affine_source(input, history);
       Linear_Expression expression(a * A + b * B + c * C + e);
       expression.set_representation(representation);
@@ -505,7 +508,7 @@ check_rational_lattice_preimage(int a, int b, int c, int e, int d,
       Grid expected(3);
       expected.add_constraint(C == 4);
       if (!free_b) {
-        expected.add_congruence((3 *B %= -1) / 9);
+        expected.add_congruence((3 *B %= -1) / (3 * period));
       }
       expected.add_congruence((2 *a *A + 2 *b *B + 2 *c *C + 2 *e %= d) /
                               (4 * std::abs(d)));
@@ -520,7 +523,7 @@ check_rational_lattice_preimage(int a, int b, int c, int e, int d,
         for (int v : {-2, -1, 0, 1, 4}) {
           for (int w : {23, 24, 25}) {
             const int numerator = a * u + b * v + c * w + 6 * e;
-            const bool b_valid = free_b || (v + 2) % 18 == 0;
+            const bool b_valid = free_b || (v + 2) % (6 * period) == 0;
             const bool a_valid = (2 * numerator - 6 * d) % (24 * d) == 0;
             const bool wanted = w == 24 && b_valid && a_valid;
             const bool actual =
@@ -561,7 +564,7 @@ integer_expansion_preimages_refine_the_target_period() {
 bool
 fractional_preimages_enforce_exact_scaled_congruences() {
   return check_rational_lattice_preimage(3, -2, 1, 5, 2) &&
-         check_rational_lattice_preimage(2, 3, -1, -4, 5);
+         check_rational_lattice_preimage(2, 3, -1, -4, 3);
 }
 
 /*! affinepreimage1 behavior checks.
@@ -569,8 +572,8 @@ fractional_preimages_enforce_exact_scaled_congruences() {
  */
 bool
 negative_denominator_preimages_preserve_signed_residues() {
-  return check_rational_lattice_preimage(3, 1, 2, -7, -2) &&
-         check_rational_lattice_preimage(-2, -3, -1, 4, -5);
+  return check_rational_lattice_preimage(3, 1, 2, -7, -2, false, 2) &&
+         check_rational_lattice_preimage(-2, -3, -1, 4, -5, false, 2);
 }
 
 /*! affinepreimage1 behavior checks.

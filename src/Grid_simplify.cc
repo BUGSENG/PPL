@@ -342,7 +342,27 @@ Grid::reduce_pc_with_pc(R& row, R& pivot,
   PPL_DIRTY_TEMP_COEFFICIENT(t);
   PPL_DIRTY_TEMP_COEFFICIENT(reduced_row_col);
   PPL_DIRTY_TEMP_COEFFICIENT(gcd);
-  gcdext_assign(gcd, s, t, pivot_column, row_column);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  if (pivot_column.raw_value() == std::numeric_limits<Native_Coefficient>::min()
+      || row_column.raw_value() == std::numeric_limits<Native_Coefficient>::min()) {
+    // The input's positive magnitude need not fit its signed storage, even
+    // when the positive gcd and both Bezout coefficients do. Own the working
+    // magnitudes and admit only the three completed results.
+    mpz_class x, y, divisor, left, right;
+    assign_r(x, pivot_column, ROUND_NOT_NEEDED);
+    assign_r(y, row_column, ROUND_NOT_NEEDED);
+    mpz_gcdext(divisor.get_mpz_t(), left.get_mpz_t(), right.get_mpz_t(),
+                 x.get_mpz_t(), y.get_mpz_t());
+    using Admitted
+      = Checked_Number<Native_Coefficient, Bounded_Integer_Coefficient_Policy>;
+    const Admitted admitted_gcd(divisor), admitted_s(left), admitted_t(right);
+    gcd.raw_value() = admitted_gcd.raw_value();
+    s.raw_value() = admitted_s.raw_value();
+    t.raw_value() = admitted_t.raw_value();
+  }
+  else
+#endif
+    gcdext_assign(gcd, s, t, pivot_column, row_column);
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
   PPL_ASSERT(bezout_identity(gcd, s, pivot_column, t, row_column));
 #else
@@ -648,6 +668,28 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dimension_kinds) {
   }
 
   const dimension_type num_rows = ggs.num_rows();
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  // In a discrete system all point/parameter coordinates and divisors
+  // share their physical scale. Cancel it only while doing elimination,
+  // then restore it to preserve the existing strong-form storage scale.
+  Coefficient working_scale = 0;
+  for (dimension_type index = 0; index != num_rows; ++index) {
+    const Grid_Generator& generator = ggs.sys.rows[index];
+    if (generator.is_line()) {
+      working_scale = 1;
+      break;
+    }
+    Coefficient row_gcd = generator.expr.gcd(dimension_type{0},
+                                             num_columns + 1);
+    gcd_assign(working_scale, working_scale, row_gcd);
+    if (working_scale == 1) break;
+  }
+  if (working_scale > 1) {
+    for (dimension_type index = 0; index != num_rows; ++index)
+      ggs.sys.rows[index].expr /= working_scale;
+  }
+#endif
+
 
   // For each dimension `dim' move or construct a row into position
   // `pivot_index' such that the row has zero in all elements
@@ -792,6 +834,13 @@ Grid::simplify(Grid_Generator_System& ggs, Dimension_Kinds& dimension_kinds) {
     }
   }
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  if (working_scale > 1) {
+    for (dimension_type index = 0; index != ggs.num_rows(); ++index)
+      ggs.sys.rows[index].expr *= working_scale;
+  }
+#endif
+
   ggs.unset_pending_rows();
   PPL_ASSERT(ggs.sys.OK());
 }
@@ -805,6 +854,26 @@ Grid::simplify(Congruence_System& cgs, Dimension_Kinds& dimension_kinds) {
   PPL_ASSERT(cgs.space_dimension() != 0);
   // Changes here may also be required in the generator version above.
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  // Cancel each congruence's own representational factors before aligning
+  // moduli. Retain a nonzero homogeneous-coordinate integrality row.
+  for (Congruence& row : cgs.rows) {
+    if (!row.is_proper_congruence()) continue;
+    const dimension_type end = row.space_dimension() + 1;
+    const dimension_type first = row.expr.first_nonzero(1, end);
+    if (first == end && row.inhomogeneous_term() % row.modulus() == 0) {
+      row.expr.set_inhomogeneous_term(Coefficient_one());
+      row.set_modulus(Coefficient_one());
+    }
+    else if (first == end || row.expr.get(first) != 1
+             || row.inhomogeneous_term() < 0
+             || row.inhomogeneous_term() >= row.modulus()) {
+      row.strong_normalize();
+    }
+    // A positive leading unit and an admitted constant residue already
+    // prove positive sign, primitive scale and canonical residue.
+  }
+#endif
   // Normalize together to avoid rescaling earlier rows after each insertion.
   cgs.normalize_moduli();
 

@@ -26,10 +26,26 @@ Bounded-coefficient compatibility pivots shall evaluate complete rational rows
 exactly and cancel the common positive factor of their numerators and
 denominator before an otherwise unrepresentable update is admitted. Proven
 representable pivots and integer rows with an integral pivot ratio may be
-updated directly. Unrepresentable reduced numerators or
-denominators may raise the profile's arithmetic exception. Pivot selection
+updated directly. If a reduced working numerator or denominator is unrepresentable, the
+Boolean compatibility query shall replay the original context in owned
+unbounded rational storage. It shall enforce integrality of the original
+unknowns using cuts; rational feasibility alone shall not establish integer
+feasibility. Replay shall preserve source rows and shall catch only its own
+working-range signal. Allocation failures and client abandonment exceptions,
+including client overflow exceptions, shall propagate without a second attempt.
+This replay shall not widen stored public solution-tree coefficients. Pivot selection
 shall compare complete products exactly without admitting comparison-only
 products as stored coefficients.
+
+Ordinary bounded-coefficient simplex pivots shall preserve the shared rational
+tableau across both its variable and parameter numerator matrices. When direct
+arithmetic has not been proved representable, the complete pivot shall be
+evaluated exactly and the common positive factor of both numerator matrices
+and their one denominator shall be cancelled before coefficient admission.
+Rows shall not be scaled independently. Parameter-row and cut-selection
+scores, including products of residue sums, shall be compared as exact working
+integers without requiring those comparison-only values to fit a coefficient.
+Pivot and cut ties shall retain their existing traversal order.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
@@ -54,16 +70,32 @@ Exercise absent and explicitly stored zero coordinates during compatibility
 pivots, with independently bounded integer blocks and differing physical
 row capacities. Exercise owned compatibility scratch across feasible and
 infeasible queries, changing row/column counts, nested active calls and retries
-after cancellation, allocation failure and checked-coefficient overflow. Confirm
+after cancellation, allocation failure and unbounded working-row replay. Confirm
 that original contexts and candidate rows retain their complete stored form.
+Check determinant-minus-one equality and inequality families with literal
+solutions (1,1) and (0,2), including coefficients whose products exceed a machine
+word, both representations, both input orders and every cutting/pivot mode.
+Exercise consecutive nonunit pivots, common-factor cancellation, intervening
+cuts and subsequent unit pivots. Check independently constrained coordinate
+ceilings for 16 and 32 unknowns, with compatible upper bounds, across both
+representations, input orders and every cut and pivot strategy.
+Check independent GMP arithmetic for working-score multiplication, self aliasing
+and wide values; use a coupled ceiling example to force an oversized score.
 Check a pivot whose unreduced products exceed the stored range while its whole
 primitive row fits, using a literal feasible witness and an independently
 contradictory context. Check exact ordering and ties against literal optima.
+Use nonsingular symmetric equations with literal integral and half-integral
+solutions, exhaustive bounded integer models, and a one-shot client overflow
+exception. Interrupt every checkpoint of both native/replay and direct exact
+contexts, including fractional infeasible contexts; preserve sources and
+retry with the same workspace after each interruption. Evaluate symbolic
+trees with independent unbounded integers.
 <<<
 SOURCE: >>>
 ``src/Exact_Arithmetic.hh``;
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/zerofaces1.cc``;
-``src/PIP_Tree.cc``;
+``src/PIP_Tree.cc``; ``src/PIP_Exact_Compatibility.cc``;
+``tests/PIP_Problem/exactcontexts1.cc``;
 ``tests/pipcolumnsspec1.cc``;
 ``tests/PIP_Problem/contextrefinement1.cc``;
 ``tests/PIP_Problem/initialtableau1.cc``.
@@ -74,6 +106,7 @@ SOURCE: >>>
 ``tests/PIP_Problem/compatibilityzero1.cc``;
 ``src/PIP_Compatibility.hh``;
 ``tests/PIP_Problem/compatibilityworkspace1.cc``.
+``tests/PIP_Problem/pipboundedpivot1.cc``;
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -174,7 +207,9 @@ while completed solutions shall retain the same context-relative meaning.
 The maximum-column heuristic shall compare candidate pivot updates by stored
 row order, then constant/original/artificial parameter column order. These
 comparisons shall retain exact ordering and ties when intermediate two- or
-three-factor products exceed the bounded coefficient range.
+three-factor products exceed the bounded coefficient range. Internal context
+replay shall preserve reconstructed original-variable lexicographic column
+order and shall retain the integrality condition in [LINK: PPL-SPEC-001489].
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
@@ -200,8 +235,10 @@ SOURCE: >>>
 ``tests/PIP_Problem/compatibilitycandidates1.cc``;
 ``tests/PIP_Problem/pipdivisibility1.cc``;
 ``tests/PIP_Problem/compatibilityzero1.cc``;
-``src/PIP_Compatibility.hh``;
+``src/PIP_Compatibility.hh``; ``src/PIP_Exact_Compatibility.cc``;
+``tests/PIP_Problem/exactcontexts1.cc``;
 ``tests/PIP_Problem/compatibilityworkspace1.cc``.
+``tests/PIP_Problem/pipboundedpivot1.cc``;
 <<<
 RELATIONS:
 - TYPE: Parent

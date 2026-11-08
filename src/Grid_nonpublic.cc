@@ -26,6 +26,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Scalar_Products_defs.hh"
 #include "Scalar_Products_inlines.hh"
 #include "assertions.hh"
+#include "Exact_Arithmetic.hh"
+#include <numeric>
+#include <cstdint>
+#include <limits>
 #include <string>
 #include <iostream>
 #include <sstream>
@@ -344,6 +348,102 @@ PPL::Grid::frequency_no_check(const Linear_Expression& expr,
   PPL_ASSERT(space_dim >= expr.space_dimension());
   PPL_ASSERT(generators_are_minimized() && !marked_empty());
 
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  using Implementation::Exact_Arithmetic;
+  // A scalar product, or the translated point value, can exceed storage
+  // before reduction by the frequency and common point divisor.
+  const auto product = [&](const Grid_Generator& generator) {
+    Exact_Arithmetic value;
+    expr.scalar_product_exact(value, generator.expr,
+                                1, expr.space_dimension() + 1);
+    return value;
+  };
+  const auto magnitude = [](const int64_t value) -> uint64_t {
+    return value < 0 ? uint64_t(0) - uint64_t(value) : uint64_t(value);
+  };
+  // The uncommon machine-carrier overflow path owns every working value.
+  // In particular, no partial output is published for an undefined query.
+  const auto unbounded = [&]() {
+    mpz_class frequency, value, divisor, temporary, gcd;
+    for (dimension_type row = 1; row != gen_sys.num_rows(); ++row) {
+      const Grid_Generator& generator = gen_sys[row];
+      product(generator).export_to(temporary);
+      if (generator.is_line()) {
+        if (temporary != 0) return false;
+      }
+      else {
+        mpz_gcd(frequency.get_mpz_t(), frequency.get_mpz_t(),
+                  temporary.get_mpz_t());
+      }
+    }
+    const Grid_Generator& point = gen_sys[0];
+    Exact_Arithmetic point_value = product(point);
+    point_value.add_product(expr.inhomogeneous_term(), point.divisor());
+    point_value.export_to(value);
+    assign_r(divisor, point.divisor(), ROUND_NOT_NEEDED);
+    if (frequency != 0) {
+      mpz_tdiv_r(value.get_mpz_t(), value.get_mpz_t(), frequency.get_mpz_t());
+      temporary = frequency - abs(value);
+      if (value > temporary) value -= frequency;
+      else if (value < -temporary) value += frequency;
+    }
+    Coefficient fn, fd, vn, vd;
+    mpz_gcd(gcd.get_mpz_t(), frequency.get_mpz_t(), divisor.get_mpz_t());
+    assign_r(fn, mpz_class(frequency / gcd), ROUND_NOT_NEEDED);
+    assign_r(fd, mpz_class(divisor / gcd), ROUND_NOT_NEEDED);
+    mpz_gcd(gcd.get_mpz_t(), value.get_mpz_t(), divisor.get_mpz_t());
+    assign_r(vn, mpz_class(value / gcd), ROUND_NOT_NEEDED);
+    assign_r(vd, mpz_class(divisor / gcd), ROUND_NOT_NEEDED);
+    swap(freq_n, fn);
+    swap(freq_d, fd);
+    swap(val_n, vn);
+    swap(val_d, vd);
+    return true;
+  };
+  uint64_t frequency = 0;
+  for (dimension_type row = 1; row != gen_sys.num_rows(); ++row) {
+    const Grid_Generator& generator = gen_sys[row];
+    const Exact_Arithmetic value = product(generator);
+    if (generator.is_line()) {
+      if (value != 0) return false;
+    }
+    else {
+      if (!value.is_small()) return unbounded();
+      frequency = std::gcd(frequency, magnitude(value.small_value()));
+    }
+  }
+  if (frequency > uint64_t(std::numeric_limits<int64_t>::max())) {
+    return unbounded();
+  }
+  const Grid_Generator& point = gen_sys[0];
+  Exact_Arithmetic point_value = product(point);
+  point_value.add_product(expr.inhomogeneous_term(), point.divisor());
+  if (!point_value.is_small()) return unbounded();
+  const int64_t divisor = point.divisor().raw_value();
+  int64_t value = point_value.small_value();
+  if (frequency != 0) {
+    const int64_t period = static_cast<int64_t>(frequency);
+    value %= period;
+    const int64_t complement = period - static_cast<int64_t>(magnitude(value));
+    if (value > complement) value -= period;
+    else if (value < -complement) value += period;
+  }
+  const int64_t frequency_gcd
+    = static_cast<int64_t>(std::gcd(frequency, uint64_t(divisor)));
+  const int64_t value_gcd
+    = static_cast<int64_t>(std::gcd(magnitude(value), uint64_t(divisor)));
+  Coefficient fn, fd, vn, vd;
+  assign_r(fn, static_cast<int64_t>(frequency) / frequency_gcd,
+             ROUND_NOT_NEEDED);
+  assign_r(fd, divisor / frequency_gcd, ROUND_NOT_NEEDED);
+  assign_r(vn, value / value_gcd, ROUND_NOT_NEEDED);
+  assign_r(vd, divisor / value_gcd, ROUND_NOT_NEEDED);
+  swap(freq_n, fn);
+  swap(freq_d, fd);
+  swap(val_n, vn);
+  swap(val_d, vd);
+  return true;
+#else
   // The generators are up to date and minimized and the grid is non-empty.
 
   // If the grid is bounded for the expression `expr',
@@ -430,6 +530,8 @@ PPL::Grid::frequency_no_check(const Linear_Expression& expr,
   // Commit the numerator only after the query is known to be defined.
   swap(freq_n, computed_freq_n);
   return true;
+#endif
+
 }
 
 /*! @satisfies PPL-SPEC-001266

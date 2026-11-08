@@ -47,7 +47,9 @@ The integer adapter uses the XSB headers' XSB\_MININT and XSB\_MAXINT limits,
 restricted to values representable by C++ long. It supports boxed integers
 beyond the immediate integer-tag range. The boundary checks run inside XSB
 and verify signed and unsigned round trips, the declared limits and rejection
-of values outside the adapter's output range.
+of values outside the adapter's output range. Exporting a PPL coefficient
+outside that interval raises `ppl_representation_error/2`, including the
+C++ long minimum when XSB uses a symmetric integer range.
 
 Compiler and linker options are written to response files in the build
 directory and passed to the C++ compiler using its `@file` syntax.  This

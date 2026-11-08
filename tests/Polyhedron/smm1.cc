@@ -146,5 +146,5 @@ send_more_money_has_unique_digit_solution() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(send_more_money_has_unique_digit_solution);
+  DO_TEST(send_more_money_has_unique_digit_solution);
 END_MAIN

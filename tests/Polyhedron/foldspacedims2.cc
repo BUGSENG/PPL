@@ -329,7 +329,7 @@ BEGIN_MAIN
   DO_TEST(closed_folding_reuses_original_images);
   DO_TEST(fold_nnc_empty_preserves_emptiness);
   DO_TEST(empty_fold_set_preserves_strict_constraints);
-  DO_TEST_F8(fold_open_gopan_example_to_open_interval);
+  DO_TEST(fold_open_gopan_example_to_open_interval);
   DO_TEST(fold_open_coordinates_into_higher_coordinate);
   DO_TEST(fold_open_coordinates_into_lower_coordinate);
   DO_TEST(fold_open_coordinates_into_intermediate_coordinate);

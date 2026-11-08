@@ -173,3 +173,6 @@ TESTS += strictoptimizationfailure1
 strictoptimizationfailure1_SOURCES = strictoptimizationfailure1.cc
 strictoptimizationfailure1_LDFLAGS = -static
 endif
+
+TESTS += primitivepivots1
+primitivepivots1_SOURCES = primitivepivots1.cc
