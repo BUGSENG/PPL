@@ -142,7 +142,7 @@ struct float_ieee754_half {
     The unbiased exponent; adding EXPONENT_BIAS must give a value that
     fits in EXPONENT_BITS bits.
   */
-  void build(bool negative, mpz_t mantissa, int exponent);
+  void build(bool negative, const mpz_t mantissa, int exponent);
 
 };
 
@@ -247,7 +247,7 @@ struct float_ieee754_single {
     The unbiased exponent; adding EXPONENT_BIAS must give a value that
     fits in EXPONENT_BITS bits.
   */
-  void build(bool negative, mpz_t mantissa, int exponent);
+  void build(bool negative, const mpz_t mantissa, int exponent);
 };
 
 #ifdef WORDS_BIGENDIAN
@@ -519,7 +519,7 @@ struct float_intel_double_extended {
     The unbiased exponent; adding EXPONENT_BIAS must give a value that
     fits in EXPONENT_BITS bits.
   */
-  void build(bool negative, mpz_t mantissa, int exponent);
+  void build(bool negative, const mpz_t mantissa, int exponent);
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -636,7 +636,7 @@ struct float_ieee754_quad {
     The unbiased exponent; adding EXPONENT_BIAS must give a value that
     fits in EXPONENT_BITS bits.
   */
-  void build(bool negative, mpz_t mantissa, int exponent);
+  void build(bool negative, const mpz_t mantissa, int exponent);
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS

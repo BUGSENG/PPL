@@ -426,7 +426,7 @@ struct Safe_Ptr {
     @satisfies PPL-SPEC-001499
   */
   T* get_and_release() {
-    T* result = raw;
+    T* const result = raw;
     raw = nullptr;
     return result;
   }
@@ -868,7 +868,7 @@ find_lexico_minimal_column_in_set(std::vector<dimension_type>& candidates,
   for (dimension_type var_index = 0; var_index < num_vars; ++var_index) {
     new_candidates.clear();
     std::vector<dimension_type>::const_iterator i = candidates.begin();
-    std::vector<dimension_type>::const_iterator i_end = candidates.end();
+    const std::vector<dimension_type>::const_iterator i_end = candidates.end();
     PPL_ASSERT(!candidates.empty());
     new_candidates.push_back(*i);
     dimension_type min_column = *i;
@@ -914,7 +914,7 @@ find_lexico_minimal_column_in_set(std::vector<dimension_type>& candidates,
       // Not in base.
       const PIP_Tree_Node::Row& row = tableau[row_index];
       PIP_Tree_Node::Row::const_iterator row_itr = row.lower_bound(min_column);
-      PIP_Tree_Node::Row::const_iterator row_end = row.end();
+      const PIP_Tree_Node::Row::const_iterator row_end = row.end();
       PPL_DIRTY_TEMP_COEFFICIENT(row_jb);
       if ((row_itr == row_end) || (row_itr.index() > min_column)) {
         row_jb = 0;
@@ -1076,7 +1076,7 @@ void
 integral_simplification(PIP_Tree_Node::Row& row) {
   if (row[0] != 0) {
     PIP_Tree_Node::Row::const_iterator j_begin = row.begin();
-    PIP_Tree_Node::Row::const_iterator j_end = row.end();
+    const PIP_Tree_Node::Row::const_iterator j_end = row.end();
     PPL_ASSERT(j_begin != j_end && j_begin.index() == 0 && *j_begin != 0);
     /* Find next column with a non-zero value (there should be one). */
     ++j_begin;
@@ -1171,7 +1171,7 @@ compatibility_check_find_pivot_in_set(
     const dimension_type row_index = mapping[var_index];
     const bool in_base = basis[var_index];
     candidates_t::const_iterator i = candidates.begin();
-    candidates_t::const_iterator i_end = candidates.end();
+    const candidates_t::const_iterator i_end = candidates.end();
     PPL_ASSERT(i != i_end);
     dimension_type pj = i->first;
     Coefficient cost = i->second.cost;
@@ -1232,7 +1232,7 @@ compatibility_check_find_pivot_in_set(
       const PIP_Tree_Node::Row& row = s[row_index];
       PIP_Tree_Node::Row::const_iterator row_itr = row.lower_bound(pj);
       PIP_Tree_Node::Row::const_iterator new_row_itr;
-      PIP_Tree_Node::Row::const_iterator row_end = row.end();
+      const PIP_Tree_Node::Row::const_iterator row_end = row.end();
       PPL_DIRTY_TEMP_COEFFICIENT(row_value);
       if ((row_itr != row_end) && (row_itr.index() == pj)) {
         row_value = *row_itr;
@@ -1363,7 +1363,7 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
         return false;
       }
       Coefficient_traits::const_reference s_ij = s_i.get(j);
-      candidates_map_t::iterator itr = candidates_map.find(j);
+      const candidates_map_t::iterator itr = candidates_map.find(j);
       if (itr == candidates_map.end()) {
         data_struct& current_data = candidates_map[j];
         current_data.row_index = i;
@@ -1429,7 +1429,7 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
   // Refinement cannot displace a sole cached candidate.  Return it before
   // copying its coefficient-bearing record into a vector.
   if (candidates_map.size() == 1) {
-    candidates_map_t::const_iterator i = candidates_map.begin();
+    const candidates_map_t::const_iterator i = candidates_map.begin();
     pi = i->second.row_index;
     pj = i->first;
     return true;
@@ -1803,7 +1803,7 @@ PIP_Tree_Node
     // The number of increments of j plus one.
     dimension_type j_index = 1;
     Row::const_iterator i = row.begin();
-    Row::const_iterator i_end = row.end();
+    const Row::const_iterator i_end = row.end();
     if ((i != i_end) && (i.index() == 0)) {
       ++i;
     }
@@ -2371,9 +2371,9 @@ PIP_Solution_Node::Tableau
   // no column mismatch was found.
   dimension_type j_mismatch = num_params;
   Row::const_iterator j0 = t_0.end();
-  Row::const_iterator j0_end = t_0.end();
+  const Row::const_iterator j0_end = t_0.end();
   Row::const_iterator j1 = t_1.end();
-  Row::const_iterator j1_end = t_1.end();
+  const Row::const_iterator j1_end = t_1.end();
   for (dimension_type i = 0; i < num_rows; ++i) {
     const Row& s_i = s[i];
     Coefficient_traits::const_reference s_i_col_0 = s_i.get(col_0);
@@ -3566,7 +3566,7 @@ PIP_Solution_Node
   if ((big_dimension == not_a_dimension())
       && (pip.big_parameter_dimension != not_a_dimension())) {
     // Compute the column number of big parameter in tableau.t matrix.
-    Variables_Set::const_iterator pos
+    const Variables_Set::const_iterator pos
       = parameters.find(pip.big_parameter_dimension);
     big_dimension = 1U
       + static_cast<dimension_type>(std::distance(parameters.begin(), pos));
@@ -3631,7 +3631,7 @@ PIP_Solution_Node
       }
       else {
         Constraint::expr_type::const_iterator i = e.begin();
-        for (Constraint::expr_type::const_iterator i_end = e.end();
+        for (const Constraint::expr_type::const_iterator i_end = e.end();
              i != i_end; ++i) {
           const dimension_type dim = i.variable().space_dimension();
           if (dim != (last_dim + 1)) {
@@ -4889,7 +4889,7 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
     // Limiting the scope of reference row_t (may be later invalidated).
     const Row& row_t = tableau.t[index];
     Row::const_iterator j = row_t.begin();
-    Row::const_iterator j_end = row_t.end();
+    const Row::const_iterator j_end = row_t.end();
     // Skip the element with index 0.
     if ((j != j_end) && (j.index() == 0)) {
       ++j;
@@ -4916,7 +4916,7 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
     {
       const Row& row_t = tableau.t[index];
       Row::const_iterator j = row_t.begin();
-      Row::const_iterator j_end = row_t.end();
+      const Row::const_iterator j_end = row_t.end();
       if ((j != j_end) && (j.index() == 0)) {
         pos_rem_assign(mod, *j, denom);
         ++j;
@@ -4999,7 +4999,7 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
       const Row& row_t = tableau.t[index];
       {
         Row::const_iterator j = row_t.begin();
-        Row::const_iterator j_end = row_t.end();
+        const Row::const_iterator j_end = row_t.end();
         Row::iterator itr1 = ctx1.end();
         Row::iterator itr2 = ctx2.end();
         if ((j != j_end) && (j.index() == 0)) {
@@ -5250,7 +5250,7 @@ PIP_Tree_Node::print_tree(std::ostream& s, const int indent,
     indent_and_print(s, indent, "if ");
 
     Constraint_System::const_iterator ci = constraints_.begin();
-    Constraint_System::const_iterator ci_end = constraints_.end();
+    const Constraint_System::const_iterator ci_end = constraints_.end();
     PPL_ASSERT(ci != ci_end);
     s << *ci;
     for (++ci; ci != ci_end; ++ci) {
@@ -5431,7 +5431,7 @@ PIP_Solution_Node
 
     // Start from index 1 to skip the inhomogeneous term.
     Row::const_iterator j = row.begin();
-    Row::const_iterator j_end = row.end();
+    const Row::const_iterator j_end = row.end();
     // Skip the element with index 0.
     if ((j != j_end) && (j.index() == 0)) {
       ++j;

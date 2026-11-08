@@ -2184,7 +2184,7 @@ PPL::Polyhedron::unconstrain(const Variables_Set& vars) {
   // Since `gen_sys' is not empty, the topology and space dimension
   // of the inserted generators are automatically adjusted.
   Variables_Set::const_iterator vsi = vars.begin();
-  Variables_Set::const_iterator vsi_end = vars.end();
+  const Variables_Set::const_iterator vsi_end = vars.end();
   if (can_have_something_pending()) {
     for ( ; vsi != vsi_end; ++vsi) {
       gen_sys.insert_pending(Generator::line(Variable(*vsi)));

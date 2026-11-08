@@ -635,7 +635,7 @@ PPL::MIP_Problem::is_satisfiable() const {
       // MIP case.
       {
         // Temporarily relax the MIP into an LP problem.
-        RAII_Temporary_Real_Relaxation relaxed(x);
+        const RAII_Temporary_Real_Relaxation relaxed(x);
         Generator p = point();
         (void) relaxed.lp.is_lp_satisfiable(false);
 #if PPL_NOISY_SIMPLEX
@@ -692,7 +692,7 @@ PPL::MIP_Problem::solve() const{
       Generator g = point();
       {
         // Temporarily relax the MIP into an LP problem.
-        RAII_Temporary_Real_Relaxation relaxed(x);
+        const RAII_Temporary_Real_Relaxation relaxed(x);
         if (relaxed.lp.is_lp_satisfiable(false)) {
           relaxed.lp.second_phase();
         }
@@ -1942,7 +1942,7 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
   {
     working_cost_type::const_iterator i = working_cost.lower_bound(1);
     // Note that find() is used instead of lower_bound.
-    working_cost_type::const_iterator i_end
+    const working_cost_type::const_iterator i_end
       = working_cost.find(tableau_num_columns_minus_1);
     for ( ; i != i_end; ++i) {
       if (sgn(*i) == cost_sign) {
@@ -1965,11 +1965,11 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
   for (dimension_type i = tableau_num_rows; i-- > 0; ) {
     const Row& tableau_i = tableau[i];
     Row::const_iterator j = tableau_i.begin();
-    Row::const_iterator j_end = tableau_i.end();
+    const Row::const_iterator j_end = tableau_i.end();
     std::vector<std::pair<dimension_type, Coefficient> >::iterator
       k = columns.begin();
     std::vector<std::pair<dimension_type, Coefficient> >::iterator
-      k_end = columns.end();
+      const k_end = columns.end();
     while (j != j_end) {
       while ((k != k_end) && (j.index() > k->first)) {
         ++k;
@@ -2094,7 +2094,7 @@ PPL::MIP_Problem::textbook_entering_index() const {
   working_cost_type::const_iterator i = working_cost.lower_bound(1);
   // Note that find() is used instead of lower_bound() because they are
   // equivalent when searching the last element in the row.
-  working_cost_type::const_iterator i_end
+  const working_cost_type::const_iterator i_end
     = working_cost.find(cost_sign_index);
   for ( ; i != i_end; ++i) {
     if (sgn(*i) == cost_sign) {
@@ -2542,7 +2542,7 @@ PPL::MIP_Problem::erase_artificials(const dimension_type begin_artificials,
       // Search for a non-zero element to enter the base.
       Row& tableau_i = tableau[i];
       Row::const_iterator j = tableau_i.begin();
-      Row::const_iterator j_end = tableau_i.end();
+      const Row::const_iterator j_end = tableau_i.end();
       // Skip the first element
       if ((j != j_end) && (j.index() == 0)) {
         ++j;
@@ -3411,9 +3411,9 @@ PPL::MIP_Problem::OK() const {
       for (dimension_type j = tableau_num_rows; j-- > 0; ) {
         const Row& tableau_j = tableau[j];
         pair_vector_t::iterator i = vars_in_base.begin();
-        pair_vector_t::iterator i_end = vars_in_base.end();
+        const pair_vector_t::iterator i_end = vars_in_base.end();
         Row::const_iterator itr = tableau_j.begin();
-        Row::const_iterator itr_end = tableau_j.end();
+        const Row::const_iterator itr_end = tableau_j.end();
         for ( ; (i != i_end) && (itr != itr_end); ++i) {
           // tableau[i][base[j]], with i different from j, must be zero.
           if (itr.index() < i->first) {
@@ -4073,7 +4073,7 @@ PPL::optimize_mixed_integer(const Constraint_System& cs,
     }
   }
   if (!uses_continuous_strict) {
-    MIP_Problem model(n, cs.begin(), cs.end(), integers, objective, mode);
+    const MIP_Problem model(n, cs.begin(), cs.end(), integers, objective, mode);
     const auto status = model.solve();
     if (status == UNFEASIBLE_MIP_PROBLEM) {
       return Status::INFEASIBLE;

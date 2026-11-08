@@ -1642,7 +1642,7 @@ PPL::Grid::OK(bool check_not_empty) const {
           goto fail;
         }
       }
-      Grid from_generators(gen_sys);
+      const Grid from_generators(gen_sys);
       from_generators.update_congruences();
       for (const Grid_Generator& g : tmp_gr.gen_sys) {
         if (!from_generators.con_sys.satisfies_all_congruences(g)) {

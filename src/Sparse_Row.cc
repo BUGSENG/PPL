@@ -220,7 +220,7 @@ PPL::Sparse_Row::normalize() {
   // Compute the GCD of all the coefficients.
   PPL_DIRTY_TEMP_COEFFICIENT(gcd);
   const_iterator i = begin();
-  const_iterator i_end = end();
+  const const_iterator i_end = end();
   for ( ; i != i_end; ++i) {
     Coefficient_traits::const_reference x_i = *i;
     if (const int x_i_sign = sgn(x_i); x_i_sign != 0) {
@@ -471,9 +471,9 @@ PPL::Sparse_Row::linear_combine_impl(const Sparse_Row& y,
   // Count the number of elements that are stored in y but not in *this.
   {
     iterator i = begin();
-    iterator i_end = end();
+    const iterator i_end = end();
     const_iterator j = y.begin();
-    const_iterator j_end = y.end();
+    const const_iterator j_end = y.end();
     if (i != i_end) {
       while (j != j_end) {
         PPL_ASSERT(i != i_end);
@@ -521,7 +521,7 @@ PPL::Sparse_Row::linear_combine_impl(const Sparse_Row& y,
     // reset() and insert().
     const iterator& i_end = end();
     const_iterator j = y.begin();
-    const_iterator j_end = y.end();
+    const const_iterator j_end = y.end();
     while ((i != i_end) && (j != j_end)) {
       if (i.index() == j.index()) {
         multiply_row_entry<Proven>(*i, coeff1);
@@ -658,7 +658,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     // reset() and insert().
     const iterator& i_end = this->end();
     const_iterator j = y.lower_bound(start);
-    const_iterator j_end = y.lower_bound(end);
+    const const_iterator j_end = y.lower_bound(end);
     while ((i != i_end) && (i.index() < end) && (j != j_end)) {
       if (i.index() == j.index()) {
         (*i) *= c1;
@@ -702,7 +702,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     // reset() and insert().
     const iterator& i_end = this->end();
     const_iterator j = y.lower_bound(start);
-    const_iterator j_end = y.lower_bound(end);
+    const const_iterator j_end = y.lower_bound(end);
     while ((i != i_end) && (i.index() < end) && (j != j_end)) {
       if (i.index() == j.index()) {
         (*i) *= c1;
@@ -746,7 +746,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
   // reset() and insert().
   const iterator& i_end = this->end();
   const_iterator j = y.lower_bound(start);
-  const_iterator j_end = y.lower_bound(end);
+  const const_iterator j_end = y.lower_bound(end);
   while ((i != i_end) && (i.index() < end) && (j != j_end)) {
     if (i.index() == j.index()) {
       (*i) *= c1;
@@ -876,9 +876,9 @@ PPL::operator==(const Sparse_Row& x, const Sparse_Row& y) {
     return false;
   }
   Sparse_Row::const_iterator i = x.begin();
-  Sparse_Row::const_iterator i_end = x.end();
+  const Sparse_Row::const_iterator i_end = x.end();
   Sparse_Row::const_iterator j = y.begin();
-  Sparse_Row::const_iterator j_end = y.end();
+  const Sparse_Row::const_iterator j_end = y.end();
   while ((i != i_end) && (j != j_end)) {
     if (i.index() == j.index()) {
       if (*i != *j) {
@@ -1221,7 +1221,7 @@ PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
   Sparse_Row::const_iterator itr = y.lower_bound(start);
 
   if (c1 == 1) {
-    Sparse_Row::const_iterator itr_end = y.lower_bound(end);
+    const Sparse_Row::const_iterator itr_end = y.lower_bound(end);
     if (c2 == 1) {
       for ( ; itr != itr_end; ++itr) {
         x[itr.index()] += *itr;

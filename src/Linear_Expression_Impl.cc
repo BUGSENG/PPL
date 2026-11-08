@@ -70,7 +70,7 @@ Linear_Expression_Impl<Dense_Row>
   // For each variable to be removed, replace the corresponding coefficient
   // by shifting left the coefficient to the right that will be kept.
   Variables_Set::const_iterator vsi = vars.begin();
-  Variables_Set::const_iterator vsi_end = vars.end();
+  const Variables_Set::const_iterator vsi_end = vars.end();
   dimension_type dst_col = *vsi+1;
   dimension_type src_col = dst_col + 1;
   for (++vsi; vsi != vsi_end; ++vsi) {
@@ -105,7 +105,7 @@ Linear_Expression_Impl<Sparse_Row>
   // For each variable to be removed, replace the corresponding coefficient
   // by shifting left the coefficient to the right that will be kept.
   Variables_Set::const_iterator vsi = vars.begin();
-  Variables_Set::const_iterator vsi_end = vars.end();
+  const Variables_Set::const_iterator vsi_end = vars.end();
   Sparse_Row::iterator src = row.lower_bound(*vsi + 1);
   const Sparse_Row::iterator& row_end = row.end();
   dimension_type num_removed = 0;
@@ -249,7 +249,7 @@ Linear_Expression_Impl<Sparse_Row>::gcd(dimension_type start,
   // Sparse backend entries are nonzero, so an empty iterator range is exactly
   // the all-zero case, and no zero coefficients need to be materialized.
   Sparse_Row::const_iterator i = row.lower_bound(start);
-  Sparse_Row::const_iterator i_end = row.lower_bound(end);
+  const Sparse_Row::const_iterator i_end = row.lower_bound(end);
 
   if (i == i_end) {
     return 0;
@@ -284,7 +284,7 @@ Linear_Expression_Impl<Dense_Row>
   // Test only the selected variable coefficients. Variable identifiers are
   // shifted by one to skip the raw slot reserved for the constant.
   Variables_Set::const_iterator j = vars.begin();
-  Variables_Set::const_iterator j_end = vars.end();
+  const Variables_Set::const_iterator j_end = vars.end();
 
   for ( ; j != j_end; ++j) {
     if (row[*j + 1] != 0) {
@@ -304,9 +304,9 @@ Linear_Expression_Impl<Sparse_Row>
   // the preceding search position as a hint; an exact stored key proves that
   // the selected variable has a nonzero coefficient.
   Sparse_Row::const_iterator i = row.begin();
-  Sparse_Row::const_iterator i_end = row.end();
+  const Sparse_Row::const_iterator i_end = row.end();
   Variables_Set::const_iterator j = vars.begin();
-  Variables_Set::const_iterator j_end = vars.end();
+  const Variables_Set::const_iterator j_end = vars.end();
 
   for ( ; j != j_end; ++j) {
     i = row.lower_bound(i, *j + 1);
@@ -464,9 +464,9 @@ Linear_Expression_Impl<Sparse_Row>
   typedef std::set<dimension_type> set_t;
   set_t result;
   Sparse_Row::const_iterator itr = row.end();
-  Sparse_Row::const_iterator itr_end = row.end();
+  const Sparse_Row::const_iterator itr_end = row.end();
   set_t::const_iterator i = x.begin();
-  set_t::const_iterator i_end = x.end();
+  const set_t::const_iterator i_end = x.end();
   for ( ; i != i_end; ++i) {
     itr = row.lower_bound(itr, *i);
     if (itr == itr_end) {
@@ -558,9 +558,9 @@ Linear_Expression_Impl<Sparse_Row>
   PPL_ASSERT(end <= row.size());
   PPL_ASSERT(end <= y.row.size());
   Sparse_Row::const_iterator i = row.lower_bound(start);
-  Sparse_Row::const_iterator i_end = row.lower_bound(end);
+  const Sparse_Row::const_iterator i_end = row.lower_bound(end);
   Sparse_Row::const_iterator j = y.row.lower_bound(start);
-  Sparse_Row::const_iterator j_end = y.row.lower_bound(end);
+  const Sparse_Row::const_iterator j_end = y.row.lower_bound(end);
   while ((i != i_end) && (j != j_end)) {
     if (i.index() == j.index()) {
       return true;

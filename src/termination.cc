@@ -983,7 +983,7 @@ Termination_Helpers
   const Generator_System& gs_in = ph.generators();
   Generator_System gs_out;
   Generator_System::const_iterator gs_in_it = gs_in.begin();
-  Generator_System::const_iterator gs_in_end = gs_in.end();
+  const Generator_System::const_iterator gs_in_end = gs_in.end();
   if (gs_in_it == gs_in_end) {
     // The system is unsatisfiable.
     mu_space = NNC_Polyhedron(n + 1, EMPTY);
@@ -1070,7 +1070,7 @@ Termination_Helpers
 
   const Generator_System& gs_in = ph.generators();
   Generator_System::const_iterator gs_in_it = gs_in.begin();
-  Generator_System::const_iterator gs_in_end = gs_in.end();
+  const Generator_System::const_iterator gs_in_end = gs_in.end();
   if (gs_in_it == gs_in_end) {
     // The system is unsatisfiable.
     mu_space = NNC_Polyhedron(n + 1, EMPTY);
@@ -1128,8 +1128,8 @@ bool
 Termination_Helpers::pair_constraints_are_satisfiable
   (const Constraint_System& before, const Constraint_System& after) {
   // The caller has established that the before set is nonempty.
-  Constraint_System::const_iterator first = after.begin();
-  Constraint_System::const_iterator end = after.end();
+  const Constraint_System::const_iterator first = after.begin();
+  const Constraint_System::const_iterator end = after.end();
   if (first == end) {
     return true;
   }

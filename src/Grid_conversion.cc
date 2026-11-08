@@ -442,7 +442,7 @@ Grid::multiply_grid(const Coefficient& multiplier, Congruence& cg,
  * @satisfies PPL-SPEC-001250
  */
 void
-Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
+Grid::conversion(const Grid_Generator_System& source, Congruence_System& dest,
                  Dimension_Kinds& dimension_kinds) {
   // Quite similar to the congruence to generator version below.
   // Changes here may be needed there too.
@@ -669,7 +669,7 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
  * @satisfies PPL-SPEC-001250
  */
 void
-Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
+Grid::conversion(const Congruence_System& source, Grid_Generator_System& dest,
                  Dimension_Kinds& dimension_kinds) {
   // Quite similar to the generator to congruence version above.
   // Changes here may be needed there too.

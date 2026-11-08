@@ -1091,7 +1091,7 @@ public:
 
     @satisfies PPL-SPEC-001339
   */
-  void add_recycled_congruences(Congruence_System& cgs);
+  void add_recycled_congruences(const Congruence_System& cgs);
 
   /*! \brief
     Uses a copy of constraint \p c to refine \p *this.

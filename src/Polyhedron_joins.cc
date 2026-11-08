@@ -191,7 +191,7 @@ Polyhedron_Join_Rows
 polyhedron_join_directions(const Polyhedron_Join_Rows& xs,
                            const Polyhedron_Join_Rows& ys) {
   Polyhedron_Join_Rows directions;
-  for (const Polyhedron_Join_Rows* rows : {&xs, &ys}) {
+  for (const Polyhedron_Join_Rows* const rows : {&xs, &ys}) {
     for (const PPL::Constraint& c : *rows) {
       PPL::Linear_Expression e(c.expression());
       e.set_inhomogeneous_term(0);

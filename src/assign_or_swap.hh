@@ -59,7 +59,7 @@ assign_or_swap(T& to, T& from) {
 template <typename T>
 inline std::enable_if_t<!Has_Assign_Or_Swap<T>::value && !Slow_Copy<T>::value,
                         void>
-assign_or_swap(T& to, T& from) {
+assign_or_swap(T& to, const T& from) {
   to = from;
 }
 

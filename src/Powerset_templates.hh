@@ -271,7 +271,7 @@ Powerset<D>::least_upper_bound_assign(const Powerset& y) {
   omega_reduce();
   y.omega_reduce();
   iterator old_begin = begin();
-  iterator old_end = end();
+  const iterator old_end = end();
   for (const_iterator i = y.begin(), y_end = y.end(); i != y_end; ++i) {
     old_begin = add_non_bottom_disjunct_preserve_reduction(*i,
                                                            old_begin,

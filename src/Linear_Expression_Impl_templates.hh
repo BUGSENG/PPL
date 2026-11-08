@@ -233,9 +233,9 @@ Linear_Expression_Impl<Row>
   // Compare all the coefficients of the row starting from position 1.
   // NOTE: x and y may be of different size.
   typename Row::const_iterator i = x.row.lower_bound(1);
-  typename Row::const_iterator i_end = x.row.end();
+  const typename Row::const_iterator i_end = x.row.end();
   typename Row2::const_iterator j = y.row.lower_bound(1);
-  typename Row2::const_iterator j_end = y.row.end();
+  const typename Row2::const_iterator j_end = y.row.end();
   while ((i != i_end) && (j != j_end)) {
     if (i.index() < j.index()) {
       const int s = sgn(*i);
@@ -806,7 +806,7 @@ Linear_Expression_Impl<Row>
       typename Row::iterator i = row.lower_bound(start);
       const typename Row::iterator& i_end = row.end();
       typename Row2::const_iterator j = y.row.lower_bound(start);
-      typename Row2::const_iterator j_last = y.row.lower_bound(end);
+      const typename Row2::const_iterator j_last = y.row.lower_bound(end);
 
       while ((i != i_end) && (i.index() < end) && (j != j_last)) {
         if constexpr (std::is_same_v<Row, Sparse_Row>
@@ -877,7 +877,7 @@ Linear_Expression_Impl<Row>::sign_normalize() {
   // Use the first nonzero homogeneous coefficient to choose the row sign;
   // when it is negative, negate the constant slot as well.
   typename Row::iterator i = row.lower_bound(1);
-  typename Row::iterator i_end = row.end();
+  const typename Row::iterator i_end = row.end();
 
   for ( ; i != i_end; ++i) {
     if (*i != 0) {
@@ -908,7 +908,7 @@ Linear_Expression_Impl<Row>::negate(dimension_type first, dimension_type last) {
   PPL_ASSERT(first <= last);
   PPL_ASSERT(last <= row.size());
   typename Row::iterator i = row.lower_bound(first);
-  typename Row::iterator i_end = row.lower_bound(last);
+  const typename Row::iterator i_end = row.lower_bound(last);
   for ( ; i != i_end; ++i) {
     neg_assign(*i);
   }
@@ -1010,9 +1010,9 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(end <= y.row.size());
 
   typename Row::const_iterator i = x.row.lower_bound(start);
-  typename Row::const_iterator i_end = x.row.lower_bound(end);
+  const typename Row::const_iterator i_end = x.row.lower_bound(end);
   typename Row2::const_iterator j = y.row.lower_bound(start);
-  typename Row2::const_iterator j_end = y.row.lower_bound(end);
+  const typename Row2::const_iterator j_end = y.row.lower_bound(end);
   while ((i != i_end) && (j != j_end)) {
     if (i.index() == j.index()) {
       if (*i != *j) {
@@ -1084,9 +1084,9 @@ Linear_Expression_Impl<Row>
   PPL_ASSERT(c1 != 0);
   PPL_ASSERT(c2 != 0);
   typename Row::const_iterator i = x.row.lower_bound(start);
-  typename Row::const_iterator i_end = x.row.lower_bound(end);
+  const typename Row::const_iterator i_end = x.row.lower_bound(end);
   typename Row2::const_iterator j = y.row.lower_bound(start);
-  typename Row2::const_iterator j_end = y.row.lower_bound(end);
+  const typename Row2::const_iterator j_end = y.row.lower_bound(end);
   while ((i != i_end) && (j != j_end)) {
     if (i.index() == j.index()) {
       if ((*i) * c1 != (*j) * c2) {

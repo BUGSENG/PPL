@@ -184,7 +184,7 @@ Sparse_Row::get(dimension_type i) const {
   if (tree.empty()) {
     return Coefficient_zero();
   }
-  const_iterator itr = find(i);
+  const const_iterator itr = find(i);
   if (itr != end()) {
     return *itr;
   }
@@ -197,7 +197,7 @@ inline Sparse_Row::iterator
 Sparse_Row::find(dimension_type i) {
   PPL_ASSERT(i < size());
 
-  iterator itr = tree.bisect(i);
+  const iterator itr = tree.bisect(i);
 
   if ((itr != end()) && (itr.index() == i)) {
     return itr;
@@ -212,7 +212,7 @@ Sparse_Row::find(iterator hint, dimension_type i) {
   // that candidate into end rather than return a different coefficient.
   PPL_ASSERT(i < size());
 
-  iterator itr = tree.bisect_near(hint, i);
+  const iterator itr = tree.bisect_near(hint, i);
 
   if ((itr != end()) && (itr.index() == i)) {
     return itr;
@@ -224,7 +224,7 @@ inline Sparse_Row::const_iterator
 Sparse_Row::find(dimension_type i) const {
   PPL_ASSERT(i < size());
 
-  const_iterator itr = tree.bisect(i);
+  const const_iterator itr = tree.bisect(i);
 
   if ((itr != end()) && (itr.index() == i)) {
     return itr;
@@ -240,7 +240,7 @@ Sparse_Row::find(const_iterator hint, dimension_type i) const {
   // that candidate into end rather than return a different coefficient.
   PPL_ASSERT(i < size());
 
-  const_iterator itr = tree.bisect_near(hint, i);
+  const const_iterator itr = tree.bisect_near(hint, i);
 
   if ((itr != end()) && (itr.index() == i)) {
     return itr;
@@ -383,7 +383,7 @@ Sparse_Row::fast_swap(dimension_type i, iterator itr) {
 
 inline Sparse_Row::iterator
 Sparse_Row::reset(iterator i) {
-  iterator res = tree.erase(i);
+  const iterator res = tree.erase(i);
   PPL_ASSERT(OK());
   return res;
 }

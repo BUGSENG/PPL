@@ -265,7 +265,7 @@ bezout_identity(Coefficient_traits::const_reference gcd,
 namespace Parma_Polyhedra_Library {
 
 void
-Grid::reduce_line_with_line(Grid_Generator& row, Grid_Generator& pivot,
+Grid::reduce_line_with_line(Grid_Generator& row, const Grid_Generator& pivot,
                             dimension_type column) {
   Coefficient_traits::const_reference pivot_column = pivot.expr.get(column);
   Coefficient_traits::const_reference row_column = row.expr.get(column);

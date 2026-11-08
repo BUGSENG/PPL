@@ -484,8 +484,8 @@ Linear_System<Row>::sort_rows(const dimension_type first_row,
   if (num_duplicates > 0) {
     typedef typename Cont::iterator Iter;
     typedef typename std::iterator_traits<Iter>::difference_type diff_t;
-    Iter last = rows.begin() + static_cast<diff_t>(last_row);
-    Iter first = last - + static_cast<diff_t>(num_duplicates);
+    const Iter last = rows.begin() + static_cast<diff_t>(last_row);
+    const Iter first = last - + static_cast<diff_t>(num_duplicates);
     (void) rows.erase(first, last);
   }
 

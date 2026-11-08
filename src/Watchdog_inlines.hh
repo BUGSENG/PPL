@@ -97,7 +97,7 @@ Watchdog::Watchdog(long csecs, void (* const function)())
     throw std::invalid_argument("Watchdog constructor called with a"
                                 " non-positive number of centiseconds");
   }
-  Signal_Mask mask;
+  const Signal_Mask mask;
   const bool was_in_critical_section = in_critical_section;
   in_critical_section = true;
   try {
@@ -113,7 +113,7 @@ Watchdog::Watchdog(long csecs, void (* const function)())
 
 inline
 Watchdog::~Watchdog() noexcept {
-  Signal_Mask mask;
+  const Signal_Mask mask;
   if (!expired) {
     const bool was_in_critical_section = in_critical_section;
     in_critical_section = true;

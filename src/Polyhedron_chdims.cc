@@ -500,7 +500,7 @@ PPL::Polyhedron::try_constraint_projection(const Variables_Set& vars) {
     std::vector<Constraint> next;
     if (positive.empty() || negative.empty()) {
       next.reserve(zero.size());
-      for (size_t i : zero) {
+      for (const size_t i : zero) {
         next.emplace_back();
         next.back().m_swap(rows[i]);
       }
@@ -510,12 +510,12 @@ PPL::Polyhedron::try_constraint_projection(const Variables_Set& vars) {
       const size_t count = positive.size() * negative.size();
       PPL_ASSERT(count <= 16 && zero.size() + count <= 64);
       next.reserve(zero.size() + count);
-      for (size_t i : zero) {
+      for (const size_t i : zero) {
         next.emplace_back();
         next.back().m_swap(rows[i]);
       }
-      for (size_t i : positive) {
-        for (size_t j : negative) {
+      for (const size_t i : positive) {
+        for (const size_t j : negative) {
           Coefficient first, second;
           const Coefficient negative = -rows[j].coefficient(v);
           normalize2(negative, rows[i].coefficient(v), first, second);
@@ -562,7 +562,7 @@ PPL::Polyhedron::try_coupled_equality_projection(const Variables_Set& vars) {
   dimension_type indices[4], order[4];
   unsigned masks[64];
   size_t position = 0, equations = 0;
-  for (dimension_type index : vars) {
+  for (const dimension_type index : vars) {
     indices[position++] = index;
   }
   for (const Constraint& c : con_sys) {
@@ -789,7 +789,7 @@ PPL::Polyhedron::try_binary_pair_projection(const Variables_Set& vars) {
   std::vector<Constraint> rows;
   rows.reserve(con_sys.num_rows());
   for (const Constraint& c : con_sys) { rows.push_back(c); }
-  for (dimension_type index : vars) {
+  for (const dimension_type index : vars) {
     const Variable v(index);
     std::vector<size_t> positive, negative, zero;
     for (size_t i = 0; i != rows.size(); ++i) {
@@ -800,9 +800,9 @@ PPL::Polyhedron::try_binary_pair_projection(const Variables_Set& vars) {
     PPL_ASSERT(pairs <= 16 && zero.size() + pairs <= 64);
     std::vector<Constraint> next;
     next.reserve(zero.size() + pairs);
-    for (size_t i : zero) { next.emplace_back(); next.back().m_swap(rows[i]); }
-    for (size_t i : positive) {
-      for (size_t j : negative) {
+    for (const size_t i : zero) { next.emplace_back(); next.back().m_swap(rows[i]); }
+    for (const size_t i : positive) {
+      for (const size_t j : negative) {
         Coefficient first, second;
         const Coefficient minus = -rows[j].coefficient(v);
         normalize2(minus, rows[i].coefficient(v), first, second);

@@ -751,7 +751,7 @@ PPL::CO_Tree::structure_OK() const {
 
   if (size_ == 0) {
 
-    const_tree_iterator itr(*this);
+    const const_tree_iterator itr(*this);
     if (itr.index() != unused_index) {
       return false;
     }

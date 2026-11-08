@@ -619,8 +619,8 @@ PPL::Polyhedron::modify_according_to_evolution(Linear_Expression& ray,
   // the caller later checks whether the candidate widening stabilizes.
   PPL_DIRTY_TEMP_COEFFICIENT(tmp);
   std::deque<bool> considered(x.space_dimension());
-  Linear_Expression::const_iterator x_end = x.end();
-  Linear_Expression::const_iterator y_end = y.end();
+  const Linear_Expression::const_iterator x_end = x.end();
+  const Linear_Expression::const_iterator y_end = y.end();
   Linear_Expression::const_iterator y_k = y.begin();
   for (Linear_Expression::const_iterator x_k = x.begin();
        x_k != x_end; ++x_k) {

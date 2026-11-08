@@ -174,7 +174,7 @@ public:
 
     @satisfies PPL-SPEC-001321
   */
-  C_Polyhedron(Congruence_System& cgs, Recycle_Input dummy);
+  C_Polyhedron(const Congruence_System& cgs, Recycle_Input dummy);
 
   /*! \brief
     Builds a C polyhedron representing the topological closure

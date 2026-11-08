@@ -264,7 +264,7 @@ Linear_Expression_Impl<Sparse_Row>
   // itself is the sentinel when the half-open window has no nonzero entry.
   PPL_ASSERT(first <= last);
   PPL_ASSERT(last <= row.size());
-  Sparse_Row::const_iterator i = row.lower_bound(first);
+  const Sparse_Row::const_iterator i = row.lower_bound(first);
 
   if ((i != row.end()) && (i.index() < last)) {
     return i.index();
@@ -283,7 +283,7 @@ Linear_Expression_Impl<Sparse_Row>
   // in the window, unless both boundary searches select the same position.
   PPL_ASSERT(first <= last);
   PPL_ASSERT(last <= row.size());
-  Sparse_Row::const_iterator itr1 = row.lower_bound(first);
+  const Sparse_Row::const_iterator itr1 = row.lower_bound(first);
   Sparse_Row::const_iterator itr2 = row.lower_bound(last);
 
   if (itr1 == itr2) {

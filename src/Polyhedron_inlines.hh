@@ -379,7 +379,7 @@ Polyhedron::minimized_congruences() const {
 }
 
 inline void
-Polyhedron::add_recycled_congruences(Congruence_System& cgs) {
+Polyhedron::add_recycled_congruences(const Congruence_System& cgs) {
   add_congruences(cgs);
 }
 

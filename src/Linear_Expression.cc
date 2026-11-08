@@ -59,7 +59,7 @@ namespace {
 
 //! Allocates the selected concrete representation with the constructor arguments.
 constexpr auto make_linear_expression_impl
-  = []<typename... Args>(const PPL::Representation representation, Args&... args)
+  = []<typename... Args>(const PPL::Representation representation, const Args&... args)
       -> PPL::Linear_Expression_Interface* {
     switch (representation) {
     case PPL::DENSE:

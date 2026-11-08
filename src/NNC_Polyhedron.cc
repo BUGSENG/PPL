@@ -46,7 +46,7 @@ PPL::NNC_Polyhedron::NNC_Polyhedron(const Congruence_System& cgs)
   PPL_ASSERT_HEAVY(OK());
 }
 
-PPL::NNC_Polyhedron::NNC_Polyhedron(Congruence_System& cgs, Recycle_Input)
+PPL::NNC_Polyhedron::NNC_Polyhedron(const Congruence_System& cgs, Recycle_Input)
   : Polyhedron(NOT_NECESSARILY_CLOSED,
                check_space_dimension_overflow(cgs.space_dimension(),
                                               NOT_NECESSARILY_CLOSED,

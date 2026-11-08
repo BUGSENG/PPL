@@ -105,7 +105,7 @@ Interval<Boundary, Info>::CC76_widening_assign(const From& y, Iterator first,
     const Boundary& y_ub = y.upper();
     PPL_ASSERT(!y.upper_is_boundary_infinity() && y_ub <= x_ub);
     if (y_ub < x_ub) {
-      Iterator k = std::lower_bound(first, last, x_ub);
+      const Iterator k = std::lower_bound(first, last, x_ub);
       if (k != last) {
         if (x_ub < *k) {
           x_ub = *k;

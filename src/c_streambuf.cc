@@ -131,7 +131,7 @@ c_streambuf::overflow(int_type c) {
     return (sync() != 0) ? eof : traits_type::not_eof(c);
   }
   else {
-    char buf = static_cast<char>(c);
+    const char buf = static_cast<char>(c);
     if (cb_write(&buf, size_t{1}) == 1) {
       return c;
     }

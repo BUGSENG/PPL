@@ -58,7 +58,7 @@ PPL::C_Polyhedron::C_Polyhedron(const Congruence_System& cgs)
   add_congruences(cgs);
 }
 
-PPL::C_Polyhedron::C_Polyhedron(Congruence_System& cgs, Recycle_Input)
+PPL::C_Polyhedron::C_Polyhedron(const Congruence_System& cgs, Recycle_Input)
   : Polyhedron(NECESSARILY_CLOSED,
                check_space_dimension_overflow(cgs.space_dimension(),
                                               NECESSARILY_CLOSED,
@@ -246,7 +246,7 @@ PPL::C_Polyhedron::HH95_extrapolation_assign(const C_Polyhedron& y) {
   }
   std::vector<bool> is_old;
   is_old.reserve(vertices.size());
-  for (std::size_t k : vertices) {
+  for (const std::size_t k : vertices) {
     is_old.push_back(old.relation_with(*nonlines[k])
                     .implies(Poly_Gen_Relation::subsumes()));
   }
@@ -254,10 +254,10 @@ PPL::C_Polyhedron::HH95_extrapolation_assign(const C_Polyhedron& y) {
   // Minimal generators avoid assuming simplicity or counting incident facets.
   std::vector<std::vector<bool>> saturates;
   saturates.reserve(nonlines.size());
-  for (const Generator* g : nonlines) {
+  for (const Generator* const g : nonlines) {
     std::vector<bool> row;
     row.reserve(facets.size());
-    for (const Constraint* c : facets) {
+    for (const Constraint* const c : facets) {
       row.push_back(Scalar_Products::sign(*c, *g) == 0);
     }
     saturates.push_back(std::move(row));
@@ -288,7 +288,7 @@ PPL::C_Polyhedron::HH95_extrapolation_assign(const C_Polyhedron& y) {
           continue;
         }
         bool in_face = true;
-        for (std::size_t f : common) {
+        for (const std::size_t f : common) {
           if (!saturates[k][f]) {
             in_face = false;
             break;

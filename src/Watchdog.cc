@@ -442,7 +442,7 @@ void
 PPL::Watchdog::finalize() {
   const int saved_errno = errno;
   try {
-    Signal_Mask mask;
+    const Signal_Mask mask;
     assert(pending.empty());
     const itimerval stopped_timer = {};
     if (setitimer(THE_TIMER, &stopped_timer, nullptr) != 0) {

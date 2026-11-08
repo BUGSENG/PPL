@@ -2552,7 +2552,7 @@ private:
     a source copy may have a common proper-row factor cancelled; equality
     rows are preserved.
   */
-  static void conversion(Congruence_System& source,
+  static void conversion(const Congruence_System& source,
                          Grid_Generator_System& dest,
                          Dimension_Kinds& dimension_kinds);
 
@@ -2562,7 +2562,7 @@ private:
     with \p dimension_kinds. Diagonal LCM working values need not fit
     Coefficient, but every stored quotient must fit.
   */
-  static void conversion(Grid_Generator_System& source,
+  static void conversion(const Grid_Generator_System& source,
                          Congruence_System& dest,
                          Dimension_Kinds& dimension_kinds);
 
@@ -2588,7 +2588,7 @@ private:
   */
   // A member of Grid for access to Matrix<Dense_Row>::rows.
   static void reduce_line_with_line(Grid_Generator& row,
-                                    Grid_Generator& pivot,
+                                    const Grid_Generator& pivot,
                                     dimension_type column);
 
   //! Reduces the equality \p row using the equality \p pivot.

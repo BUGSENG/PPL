@@ -590,7 +590,7 @@ Linear_System<Row>::remove_rows(const std::vector<dimension_type>& indexes) {
   dimension_type last_unused_row = indexes[0];
   dimension_type i = indexes[0];
   itr_t itr = indexes.begin();
-  itr_t itr_end = indexes.end();
+  const itr_t itr_end = indexes.end();
   while (itr != itr_end) {
     // i <= *itr < rows_size
     PPL_ASSERT(i < rows_size);
@@ -632,10 +632,10 @@ Linear_System<Row>::remove_rows(const std::vector<dimension_type>& indexes) {
       // non-pending rows that must be removed.
       // This exploits the fact that `indexes' is sorted by using binary
       // search.
-      itr_t j = std::lower_bound(indexes.begin(), indexes.end(),
+      const itr_t j = std::lower_bound(indexes.begin(), indexes.end(),
                                  index_first_pending);
       std::iterator_traits<itr_t>::difference_type
-        non_pending = j - indexes.begin();
+        const non_pending = j - indexes.begin();
       index_first_pending -= static_cast<dimension_type>(non_pending);
     }
   }

@@ -155,7 +155,7 @@ public:
 
     @satisfies PPL-SPEC-001321
   */
-  NNC_Polyhedron(Congruence_System& cgs, Recycle_Input dummy);
+  NNC_Polyhedron(const Congruence_System& cgs, Recycle_Input dummy);
 
   //! Builds an NNC polyhedron from the C polyhedron \p y.
   /*!

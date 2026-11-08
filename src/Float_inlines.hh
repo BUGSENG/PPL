@@ -108,7 +108,7 @@ float_ieee754_half::set_max(const bool negative) {
   @satisfies PPL-SPEC-001589 */
 inline void
 float_ieee754_half::build(const bool negative,
-                          mpz_t mantissa, const int exponent) {
+                          const mpz_t mantissa, const int exponent) {
   // Assemble the raw floating representation from the low significand bits,
   // sign and biased exponent. The caller supplies an already scaled
   // significand, so this operation performs no numerical rounding.
@@ -202,7 +202,7 @@ float_ieee754_single::set_max(const bool negative) {
   @satisfies PPL-SPEC-001589 */
 inline void
 float_ieee754_single::build(const bool negative,
-                            mpz_t mantissa, const int exponent) {
+                            const mpz_t mantissa, const int exponent) {
   // Assemble the raw floating representation from the low significand bits,
   // sign and biased exponent. The caller supplies an already scaled
   // significand, so this operation performs no numerical rounding.
@@ -450,7 +450,7 @@ float_intel_double_extended::set_max(const bool negative) {
   @satisfies PPL-SPEC-001589 */
 inline void
 float_intel_double_extended::build(const bool negative,
-                                   mpz_t mantissa, const int exponent) {
+                                   const mpz_t mantissa, const int exponent) {
   // -E> deliberate B.NOMAGICC 1 Test the native unsigned-long word width in bits.
   if constexpr (std::numeric_limits<unsigned long>::digits == 32) {
     // GMP exports no words for zero, so initialize the whole significand.
@@ -567,7 +567,7 @@ float_ieee754_quad::set_max(const bool negative) {
   @satisfies PPL-SPEC-001589 */
 inline void
 float_ieee754_quad::build(const bool negative,
-                          mpz_t mantissa, const int exponent) {
+                          const mpz_t mantissa, const int exponent) {
   // Zero-fill also covers zero exports and significands using only one word.
   uint64_t parts[2] = {0, 0};
   (void) mpz_export(parts, nullptr, -1, sizeof(parts[0]), 0, std::size_t{0}, mantissa);

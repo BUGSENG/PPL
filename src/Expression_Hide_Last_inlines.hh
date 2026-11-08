@@ -248,9 +248,9 @@ compare(const Expression_Hide_Last<T>& x, const Expression_Hide_Last<T>& y) {
   // positions as zero. The hidden final coordinate does not participate.
   typedef typename Expression_Hide_Last<T>::const_iterator CIter;
   CIter i = x.begin();
-  CIter i_end = x.end();
+  const CIter i_end = x.end();
   CIter j = y.begin();
-  CIter j_end = y.end();
+  const CIter j_end = y.end();
   while ((i != i_end) && (j != j_end)) {
     if (i.index() < j.index()) {
       const int s = sgn(*i);
