@@ -20,11 +20,16 @@ cat >"$work/manual/refman.tex" <<'EOF'
 \input{classLimits}
 \input{limits_8hh_source}
 \input{ocamldoc}
+\input{prolog}
   \newpage
   \phantomsection
   \clearemptydoublepage
   \addcontentsline{toc}{section}{\indexname}
   \printindex
+EOF
+cat >"$work/manual/prolog.tex" <<'EOF'
+{\ttfamily ppl\+\_\+Grid\+\_\+wrap\+\_\+assign(+Handle, +List\+\_\+of\+\_\+PPL\+\_\+Var, +Width, +Representation, +Overflow)}~\newline
+\DoxyCodeLine{\Hypertarget{prolog_source_l00012}00012\ Native::unlinked\_identifier;\ \textcolor{stringliteral}{"ppl\_long\_predicate/3"};\ \hyperlink{classExample_member}{link\_label}}
 EOF
 cat >"$work/manual/ocamldoc.tex" <<'EOF'
 \Hypertarget{index_OCaml_Interface_Overview}Overview.
@@ -132,6 +137,19 @@ index($ocaml, '\hyperlink{index_OCaml_Domain_Contracts}{domain operation contrac
 $ocaml !~ /\.\.\/index\.html/ or die "Relative HTML link in OCaml PDF\n";
 index($ocaml, 'ppl_\allowbreak{}PIP_\allowbreak{}Problem_\allowbreak{}add_\allowbreak{}constraint') >= 0
     or die "OCaml signature cannot wrap at identifier boundaries\n";
+my $prolog = read_file('prolog.tex');
+index($prolog, '{\ttfamily\raggedright ppl\+\_\+Grid') >= 0
+    or die "Prolog signature is not a wrapping paragraph\n";
+index($prolog, '+Representation, +Overflow)\par}') >= 0
+    or die "Prolog signature changed its parameters\n";
+index($prolog, '\Hypertarget{prolog_source_l00012}00012') >= 0
+    or die "Unlinked-source wrapping changed a source target or line number\n";
+index($prolog, 'Native::\allowbreak{}unlinked\_\allowbreak{}identifier') >= 0
+    or die "Unlinked source identifier cannot wrap\n";
+index($prolog, '"ppl\_\allowbreak{}long\_\allowbreak{}predicate/3"') >= 0
+    or die "Source string contents changed or cannot wrap\n";
+index($prolog, '\hyperlink{classExample_member}{link\_\allowbreak{}label}') >= 0
+    or die "Source hyperlink target changed\n";
 my $refman = read_file('refman.tex');
 index($refman, '\renewcommand{\theindex}{\pploriginalindex\phantomsection') >= 0
     or die "OCaml index anchor is outside its own page\n";

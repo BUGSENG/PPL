@@ -133,8 +133,7 @@ dnl -----------------------------------------------------------------
 dnl Documentation for one simple class.
 dnl -----------------------------------------------------------------
 m4_define(`m4_one_simple_class_code', `dnl
-\anchor m4_this_interface_class`'_predicates
-<H1>Predicates for the m4_this_topology m4_this_interface_class Domain</H1>
+\section m4_this_interface_class`'_predicates Predicates for the m4_this_topology m4_this_interface_class Domain
   Here we provide a short description for each of the predicates
   available for the domain of m4_this_topology m4_this_ppl_objects.
 m4_ifdef(`m4_prolog_ci_documentation',

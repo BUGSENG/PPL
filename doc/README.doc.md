@@ -59,7 +59,7 @@ Graphviz and Perl. The supplied formula-image configuration also requires
 LaTeX (`latex`), `dvips` and Ghostscript (`gs`); bibliography generation uses
 BibTeX. OCaml interface manuals additionally use `ocamldoc`. PDF and PostScript
 generation require the relevant TeX tools and packages. The core and
-configuration-independent interface PDFs also use the `xurl` package to
+interface PDFs also use the `xurl` package to
 break long URLs.
 The make targets set process-local pdfTeX string limits suitable for the full
 developer reference. They do not require changes to the TeX installation.

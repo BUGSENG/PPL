@@ -93,7 +93,8 @@ ppl_interface_generator_prolog_dox.m4 \
 ppl_interface_generator_prolog_dox_code.m4
 
 Prolog_configured_domains.dox: \
-$(interface_generator_dox_dependencies) Makefile
+$(interface_generator_dox_dependencies) Makefile \
+$(top_builddir)/interfaces/ppl_interface_instantiations.m4
 	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
            $(srcdir)/ppl_interface_generator_prolog_dox.m4 \
                 > Prolog_configured_domains.dox
@@ -137,7 +138,7 @@ ppl_prolog_domains.cc.stamp \
 ppl_prolog_domains.hh \
 Prolog_configured_domains.dox
 
-$(top_builddir)/interfaces/ppl_interface_instantiations.m4:
+$(top_builddir)/interfaces/ppl_interface_instantiations.m4: $(top_builddir)/interfaces/Makefile
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 TESTS = check-loader

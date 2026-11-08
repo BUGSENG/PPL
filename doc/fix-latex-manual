@@ -185,6 +185,18 @@ sub links {
     return $out . substr($s, $cursor);
 }
 
+# Source listings also contain long unlinked identifiers and string
+# literals. Wrap their display while protecting destination arguments.
+sub wrap_source_code {
+    my ($code) = @_;
+    $code =~ s{
+        (\\(?:Hypertarget|hypertarget|label|hyperlink|doxylink|doxysectlink)\{[^{}]*\})
+        |(\\_)(?!\\allowbreak\{\})
+        |(::)(?!\\allowbreak\{\})
+    }{defined $1 ? $1 : (defined $2 ? $2 : $3) . '\\allowbreak{}'}gex;
+    return $code;
+}
+
 sub wrap_latex_line {
     my ($line) = @_;
     $line =~ s/(?=\\(?:doxymbox|doxylink)\{)/%\n/g;
@@ -287,6 +299,16 @@ for my $file (@files) {
         ([^{}]+)(\}\{)([0-9]+)(\}\})
     }{definition_link($file, $1, $2, $3, $4, $5)}gex;
     $text{$file} = links($text{$file});
+    # Keep full predicate signatures in their own ragged-right paragraph.
+    # Typewriter spaces have no stretch, so the following forced newline
+    # can otherwise make TeX prefer an overfull line despite legal breaks.
+    $text{$file} =~ s{
+        ^([ \t]*)\{\\ttfamily\ (ppl[^\n]*)\}~\\newline[ \t]*$
+    }{$1 . '{\\ttfamily\\raggedright ' . $2 . '\\par}'}gmex;
+
+    $text{$file} =~ s{
+        (\\DoxyCodeLine\{)([^\n]*)(\})
+    }{$1 . wrap_source_code($2) . $3}gex;
     # Doxygen emits unnumbered displays without a width constraint. Keep
     # their mathematical contents intact and let the manual style fit only
     # oversized displays. Numbered/tagged equations retain their own layout.

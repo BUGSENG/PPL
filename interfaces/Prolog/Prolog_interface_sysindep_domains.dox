@@ -605,11 +605,11 @@ and a linear partitioning operator described below.
    <EM>Assigns to the polyhedron \p P referenced by \c Handle_1
    the time elapse of \p P and the polyhedron referenced by \c Handle_2.</EM>
 
-<P><CODE>ppl_Polyhedron_poly_hull(+Handle_1, +Handle_2)</CODE><BR>
+<P><CODE>ppl_Polyhedron_poly_hull_assign(+Handle_1, +Handle_2)</CODE><BR>
    <EM>Assigns to the polyhedron \p P referenced by \c Handle_1
    the poly-hull of \p P and the polyhedron referenced by \c Handle_2.</EM>
 
-<P><CODE>ppl_Polyhedron_poly_difference(+Handle_1, +Handle_2)</CODE><BR>
+<P><CODE>ppl_Polyhedron_poly_difference_assign(+Handle_1, +Handle_2)</CODE><BR>
    <EM>Assigns to the polyhedron \p P referenced by \c Handle_1
    the poly-difference of \p P and the polyhedron referenced by \c Handle_2.</EM>
 

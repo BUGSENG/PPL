@@ -290,6 +290,7 @@ DEVREF_CONFIGURED_PROLOG_INTERFACE_HTML_DIR = \
 ppl-devref-configured-prolog-interface-@VERSION@-html
 
 USER_CONFIGURED_PROLOG_INTERFACE_STUFF = \
+configured-prolog-inputs.stamp \
 $(DOX_LICENSE_FILES) \
 user-language-interface.tex \
 ppl.sty \
@@ -303,6 +304,7 @@ $(addprefix $(top_builddir)/interfaces/Prolog/, \
   @required_instantiations_prolog_cxx_sources@)
 
 DEVREF_CONFIGURED_PROLOG_INTERFACE_STUFF = \
+configured-prolog-inputs.stamp \
 prolog-interface-namespaces.dox \
 $(DOX_LICENSE_FILES) \
 devref-language-interface.tex \
@@ -1226,7 +1228,8 @@ doxygen-source/interfaces/Prolog/ppl_prolog_pip_handles.hh \
 doxygen-source/interfaces/Prolog/ppl_prolog_common_defs.hh \
 doxygen-source/interfaces/Prolog/ppl_prolog_common.cc
 
-user-prolog-interface.latex-dir devref-prolog-interface.latex-dir: \
+user-prolog-interface.latex-dir devref-prolog-interface.latex-dir \
+user-configured-prolog-interface.latex-dir devref-configured-prolog-interface.latex-dir: \
 $(srcdir)/fix-latex-manual $(srcdir)/ppl-manual.sty
 
 user-prolog-interface.latex-dir: \
@@ -1663,6 +1666,35 @@ endif BUILD_C_INTERFACE
 # Configuration-Dependent Prolog Language Interface Targets
 if BUILD_SOME_PROLOG_INTERFACES
 
+# Generate the selected documentation and native source inputs through
+# their owning Makefile, without compiling the numerical library.
+configured_prolog_inputs = \
+$(top_builddir)/interfaces/Prolog/Prolog_configured_domains.dox \
+$(top_builddir)/interfaces/Prolog/ppl_prolog_domains.hh \
+$(top_builddir)/interfaces/Prolog/ppl_prolog_domains.cc.stamp \
+$(CONFIGURED_PROLOG_IMPLEMENTATION_FILES)
+
+configured_prolog_generator_inputs = \
+$(wildcard $(srcdir)/../interfaces/Prolog/ppl_interface_generator_prolog_*.m4) \
+$(wildcard $(srcdir)/../interfaces/ppl_interface_generator_common*.m4) \
+$(srcdir)/../interfaces/ppl_interface_generator_copyright \
+$(top_builddir)/interfaces/Prolog/Makefile \
+$(top_builddir)/interfaces/ppl_interface_instantiations.m4
+
+configured_prolog_missing_inputs = $(filter-out $(wildcard $(configured_prolog_inputs)),$(configured_prolog_inputs))
+.PHONY: $(if $(configured_prolog_missing_inputs),configured-prolog-inputs.stamp)
+
+configured-prolog-inputs.stamp: $(configured_prolog_generator_inputs)
+	$(AM_V_GEN)if test -n "$(configured_prolog_missing_inputs)"; then \
+	  rm -f $(top_builddir)/interfaces/Prolog/ppl_prolog_domains.hh \
+	    $(top_builddir)/interfaces/Prolog/ppl_prolog_domains.cc.stamp; \
+	fi
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/Prolog \
+	  Prolog_configured_domains.dox ppl_prolog_domains.hh ppl_prolog_domains.cc.stamp
+	$(AM_V_at)touch $@
+
+$(configured_prolog_inputs): | configured-prolog-inputs.stamp
+
 SED_CONFIGURED_PROLOG_OPTION = $(SED_PROLOG_NAMESPACE_OPTION) \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>/PPL_DOXYGEN_CONFIGURED_MANUAL/' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/Configured Prolog/' \
@@ -1694,27 +1726,35 @@ user-configured-prolog-interface.latex-dir: \
 user-language-interface.doxyconf \
 $(USER_CONFIGURED_PROLOG_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_CONFIGURED_PROLOG_OPTION) \
+	$(AM_V_at)$(SED) $(SED_CONFIGURED_PROLOG_OPTION) $(SED_PROLOG_PDF_HEADER_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
 	    > user-configured-prolog-interface.tex
 	$(AM_V_at)$(SED) $(SED_CONFIGURED_PROLOG_OPTION) $(SED_USER_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_PROLOG_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-configured-prolog-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' \
+	    >> Doxyfile.user-configured-prolog-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-prolog-interface-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 devref-configured-prolog-interface.latex-dir: \
 devref-language-interface.doxyconf \
 $(DEVREF_CONFIGURED_PROLOG_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_CONFIGURED_PROLOG_OPTION) \
+	$(AM_V_at)$(SED) $(SED_CONFIGURED_PROLOG_OPTION) $(SED_PROLOG_PDF_HEADER_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
 	    > devref-configured-prolog-interface.tex
 	$(AM_V_at)$(SED) $(SED_CONFIGURED_PROLOG_OPTION) $(SED_DEVREF_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_PROLOG_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-configured-prolog-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' \
+	    >> Doxyfile.devref-configured-prolog-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-prolog-interface-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-user-configured-prolog-interface-@VERSION@.pdf: \
 user-configured-prolog-interface.latex-dir
@@ -2197,6 +2237,7 @@ distclean-local:
 
 CLEANFILES = \
 configured-c-inputs.stamp \
+configured-prolog-inputs.stamp \
 configured-ocaml-inputs.stamp \
 configured-java-inputs.stamp \
 C_interface.dox.h \
