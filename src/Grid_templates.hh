@@ -340,10 +340,16 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
   // Preserve truncation toward zero without forming pivot_dim+1 at the
   // positive storage endpoint. Negative pivots retain the old rounding.
-  pivot_dim_half = pivot_dim / 2;
-  const bool odd = pivot_dim % 2 != 0;
-  if ((pivot_dim > 0 && odd) || (pivot_dim < 0 && !odd))
-    ++pivot_dim_half;
+  const auto pivot_value = pivot_dim.raw_value();
+  using Native = std::remove_cvref_t<decltype(pivot_value)>;
+  const auto half = pivot_value / 2;
+  const bool odd = pivot_value % 2 != 0;
+  const bool increment = (pivot_value > 0 && odd)
+    || (pivot_value < 0 && !odd);
+  // Division by two and this optional unit increment are representable
+  // even at either signed endpoint; no coefficient checks are needed.
+  pivot_dim_half.raw_value()
+    = static_cast<Native>(half + (increment ? 1 : 0));
 #else
   pivot_dim_half = (pivot_dim + 1) / 2;
 #endif
@@ -406,6 +412,33 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
         // added to row i.
         if (num_rows_to_subtract != 0) {
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+#ifdef PPL_CHECKED_INTEGERS
+          // Adding one row has no oversized multiplication intermediate.
+          // Reuse the sparse merge unless a proper constant needs a residue
+          // outside the coefficient range before it can be admitted.
+          if (num_rows_to_subtract == -1) {
+            bool direct = true;
+            if constexpr (std::is_same_v<M_row_type, Congruence>) {
+              if (start == 0 && row.modulus() > 0) {
+                const Coefficient& shift = pivot.expr.get(0);
+                if (shift != 0) {
+                  Implementation::Exact_Arithmetic constant(row.expr.get(0));
+                  constant.add_product(shift, Coefficient_one());
+                  using Native
+                    = std::remove_cvref_t<decltype(shift.raw_value())>;
+                  direct = constant.is_small()
+                    && constant.small_value() >= std::numeric_limits<Native>::min()
+                    && constant.small_value() <= std::numeric_limits<Native>::max();
+                }
+              }
+            }
+            if (direct) {
+              row.expr.linear_combine(pivot.expr, Coefficient_one(),
+                                      Coefficient_one(), start, end + 1);
+              continue;
+            }
+          }
+#endif
           for (dimension_type index = start; index <= end; ++index) {
             const Coefficient& factor = pivot.expr.get(index);
             if (factor == 0) continue;
