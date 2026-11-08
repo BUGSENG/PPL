@@ -24,6 +24,7 @@ cat >"$work/manual/summary.tex" <<'EOF'
 \Hypertarget{classExample_member}\label{classExample_member}Summary text.
 \doxylink{classExample_member}{Example::nested\_type}
 \hyperlink{classExample_member}{\texttt{Example::nested\_type}$<$T$>$}
+\texorpdfstring{Very\_Long::Printed\_Heading()}{Very\_Long::Printed\_Heading()}
 EOF
 cat >"$work/manual/classExample.tex" <<'EOF'
 \Hypertarget{classExample_member}\label{classExample_member}Brief entry.
@@ -48,7 +49,13 @@ use strict; use warnings;
 open my $out, '>', shift or die $!;
 print {$out} "\\begin{DoxyTable}{2}{}{}{1}\nHeader\\\\\n";
 for my $i (1..130) {
-    printf {$out} "\\SetCell{h}\\label{requirements_PPL-SPEC-%06d}\n\\Hypertarget{requirements_PPL-SPEC-%06d}Title %d\\\\\n", $i, $i, $i;
+    printf {$out} "\\SetCell{h}\\label{requirements_PPL-SPEC-%06d}\n\\Hypertarget{requirements_PPL-SPEC-%06d}Title %d", $i, $i, $i;
+    if ($i == 1) {
+        print {$out} "~\\newline\n~\\newline\nSatisfied by ";
+        print {$out} join(', ', map { "\\doxylink{classExample_member}{Relation$_}" } 1..20);
+        print {$out} ".~\\newline\n";
+    }
+    print {$out} "\\\\\n";
 }
 print {$out} "\\end{DoxyTable}\n";
 PERL
@@ -66,6 +73,14 @@ my $tables = () = $requirements =~ /\\begin\{DoxyTable\}/g;
 $tables == 3 or die "Large requirement index not split into bounded tables\n";
 my $ids = () = $requirements =~ /\\Hypertarget\{requirements_PPL-SPEC-/g;
 $ids == 130 or die "Requirement index lost records\n";
+my $continuations = () = $requirements =~ /% PPL requirement relation continuation/g;
+$continuations >= 3 or die "A page-tall relation list was not continued\n";
+my $relations = () = $requirements =~ /\\doxylink\{classExample_member\}\{Relation[0-9]+\}/g;
+$relations == 20 or die "Relation continuation lost or duplicated links\n";
+while ($requirements =~ /\\begin\{DoxyTable\}(.*?)\\end\{DoxyTable\}/gs) {
+    my $rows = () = $1 =~ /\\SetCell\{h\}/g;
+    $rows <= 64 or die "Continuation exceeded the table row budget\n";
+}
 my $long = read_file('longline.tex');
 length($_) <= 32768 or die "Generated input exceeds the line budget\n" for split /\n/, $long;
 $long =~ s/%\n//g;
@@ -77,6 +92,8 @@ my $summary = read_file('summary.tex');
 $summary !~ /\\(?:Hypertarget|label)\{/ or die "Summary retained duplicate target\n";
 index($summary, '\doxylink{classExample_member}{Example::\allowbreak{}nested\_\allowbreak{}type}') >= 0
     or die "Link target or C++ label damaged\n";
+index($summary, '\texorpdfstring{Very\_\allowbreak{}Long::\allowbreak{}Printed\_\allowbreak{}Heading()}{Very\_Long::Printed\_Heading()}') >= 0
+    or die "Printed heading did not wrap or PDF bookmark text was changed\n";
 my $detail = read_file('classExample.tex');
 index($detail, '\index{unchanged-sort-key@{Example::nested\_type}}') >= 0
     or die "Index sorting key or display was damaged\n";
