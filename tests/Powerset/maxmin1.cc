@@ -731,11 +731,11 @@ closed_unbounded_disjunct_orders() {
 
 BEGIN_MAIN
   DO_TEST(maximize_zero_dimensional_empty_and_universal_powersets);
-  DO_TEST_F8(maximize_nnc_disjunction_handles_open_and_closed_optima);
+  DO_TEST(maximize_nnc_disjunction_handles_open_and_closed_optima);
   DO_TEST_F8(maximize_polyhedral_disjunction_returns_rational_witness);
   DO_TEST(maximize_empty_or_unbounded_union_preserves_witness);
   DO_TEST(minimize_zero_dimensional_empty_and_universal_powersets);
-  DO_TEST_F8(minimize_nnc_disjunction_handles_open_and_closed_optima);
+  DO_TEST(minimize_nnc_disjunction_handles_open_and_closed_optima);
   DO_TEST(minimize_polyhedral_disjunction_returns_exact_witness);
   DO_TEST(minimize_empty_or_unbounded_union_preserves_witness);
   DO_TEST(extrema_on_distinct_disjuncts_have_distinct_attainment);

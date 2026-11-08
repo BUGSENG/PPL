@@ -112,5 +112,5 @@ mccarthy_ninety_one_analysis_reaches_expected_fixpoint() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(mccarthy_ninety_one_analysis_reaches_expected_fixpoint);
+  DO_TEST(mccarthy_ninety_one_analysis_reaches_expected_fixpoint);
 END_MAIN

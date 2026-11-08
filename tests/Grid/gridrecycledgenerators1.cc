@@ -70,7 +70,7 @@ recycled(unsigned scenario, Representation representation) {
     donor.insert(lin(A + 2 * B, dimension, representation));
     donor.insert(lin(C, dimension, representation));
   } else if (scenario == 3) {
-    donor.insert(pnt(6 * A - 4 * B + 15 * C, 12, dimension, representation));
+    donor.insert(pnt(6 * A - 4 * B + 3 * C, 12, dimension, representation));
     donor.insert(par(2 * A + B, 3, dimension, representation));
     donor.insert(par(B + 2 * C, 5, dimension, representation));
   } else if (scenario == 5) {
@@ -162,19 +162,19 @@ bool
 skew_parameters_retain_two_independent_integrality_conditions() {
   const Variable A(0), B(1), C(2);
   Grid expected(3);
-  expected.add_congruence(Congruence(12 * A - 24 * B + 12 * C == 29));
+  expected.add_congruence(Congruence(12 * A - 24 * B + 12 * C == 17));
   expected.add_congruence((6 * A %= 3) / 4);
-  expected.add_congruence((20 * C %= 25) / 8);
+  expected.add_congruence((20 * C %= 5) / 8);
   for (Representation representation : {DENSE, SPARSE}) {
     const Grid actual = recycled(3, representation);
     // The two witnesses use (u,v)=(1,1) and (-1,2), respectively.
     if (!same_grid(actual, expected) || actual.affine_dimension() != 2 ||
         !contains(actual,
-                  pnt(70 * A + 12 * B + 99 * C, 60, 3, representation)) ||
+                  pnt(70 * A + 12 * B + 39 * C, 60, 3, representation)) ||
         !contains(actual,
-                  pnt(-10 * A - 16 * B + 123 * C, 60, 3, representation)) ||
+                  pnt(-10 * A - 16 * B + 63 * C, 60, 3, representation)) ||
         contains(actual,
-                 pnt(10 * A - 2 * B + 15 * C, 12, 3, representation))) {
+                 pnt(10 * A - 2 * B + 3 * C, 12, 3, representation))) {
       return false;
     }
   }

@@ -170,7 +170,7 @@ multilimb_cached_candidates_preserve_literal_remainders() {
 } // namespace
 
 BEGIN_MAIN
-DO_TEST_F8(legacy_context_has_literal_lexicographic_solution);
+DO_TEST(legacy_context_has_literal_lexicographic_solution);
 DO_TEST(capped_remainder_family_keeps_unique_lexicographic_choice);
 #ifdef PPL_GMP_INTEGERS
 DO_TEST(multilimb_cached_candidates_preserve_literal_remainders);

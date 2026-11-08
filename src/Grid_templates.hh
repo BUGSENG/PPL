@@ -25,8 +25,10 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Grid_Generator_defs.hh"
 #include "Grid_Generator_System_defs.hh"
 #include "Grid_Generator_System_inlines.hh"
+#include "Exact_Arithmetic.hh"
 #include <algorithm>
 #include <deque>
+#include <limits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -335,7 +337,16 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
   }
 
   PPL_DIRTY_TEMP_COEFFICIENT(pivot_dim_half);
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  // Preserve truncation toward zero without forming pivot_dim+1 at the
+  // positive storage endpoint. Negative pivots retain the old rounding.
+  pivot_dim_half = pivot_dim / 2;
+  const bool odd = pivot_dim % 2 != 0;
+  if ((pivot_dim > 0 && odd) || (pivot_dim < 0 && !odd))
+    ++pivot_dim_half;
+#else
   pivot_dim_half = (pivot_dim + 1) / 2;
+#endif
   PPL_DIRTY_TEMP_COEFFICIENT(pivot_dim_upper);
   pivot_dim_upper = pivot_dim - pivot_dim_half;
   const Dimension_Kind row_kind = sys_dim_kinds[dim];
@@ -394,9 +405,38 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
         // If num_rows_to_subtract is negative, these copies of pivot are
         // added to row i.
         if (num_rows_to_subtract != 0) {
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+          for (dimension_type index = start; index <= end; ++index) {
+            const Coefficient& factor = pivot.expr.get(index);
+            if (factor == 0) continue;
+            Implementation::Exact_Arithmetic value(row.expr.get(index));
+            Implementation::Exact_Arithmetic multiple;
+            multiple.add_product(num_rows_to_subtract, factor);
+            value.subtract(multiple);
+            Coefficient admitted;
+            if constexpr (std::is_same_v<M_row_type, Congruence>) {
+              // The proper constant alone may be replaced by a residue.
+              using Native = std::remove_cvref_t<decltype(admitted.raw_value())>;
+              if (index == 0 && row.modulus() > 0
+                  && (!value.is_small()
+                      || value.small_value() < std::numeric_limits<Native>::min()
+                      || value.small_value() > std::numeric_limits<Native>::max())) {
+                mpz_class exact, modulus;
+                value.export_to(exact);
+                assign_r(modulus, row.modulus(), ROUND_NOT_NEEDED);
+                mpz_mod(exact.get_mpz_t(), exact.get_mpz_t(), modulus.get_mpz_t());
+                assign_r(admitted, exact, ROUND_NOT_NEEDED);
+              }
+              else value.assign_to(admitted);
+            }
+            else value.assign_to(admitted);
+            row.expr.set(index, admitted);
+          }
+#else
           row.expr.linear_combine(pivot.expr,
                                   Coefficient_one(), -num_rows_to_subtract,
                                   start, end + 1);
+#endif
         }
       }
     }

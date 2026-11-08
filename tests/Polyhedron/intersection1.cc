@@ -535,7 +535,7 @@ copied_pending_generator_systems_intersect_consistently() {
 
 BEGIN_MAIN
   DO_TEST(intersect_icosahedron_with_column);
-  DO_TEST_F8A(pyramid_height_slices_have_expected_vertex_counts);
+  DO_TEST(pyramid_height_slices_have_expected_vertex_counts);
   DO_TEST(intersect_diagonal_strip_with_unit_square);
   DO_TEST(empty_right_operand_absorbs_intersection);
   DO_TEST(intersect_halfspace_with_generator_halfplane);

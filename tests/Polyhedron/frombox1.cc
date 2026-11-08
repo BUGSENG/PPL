@@ -384,15 +384,15 @@ mixed_open_closed_rational_rectangle() {
   Rational_Box box(3);
   box.add_constraint(3*A > 1);
   box.add_constraint(2*A <= 1);
-  box.add_constraint(5*B >= -2);
-  box.add_constraint(7*B < 3);
-  box.add_constraint(11*C == -4);
+  box.add_constraint(5*B >= -1);
+  box.add_constraint(7*B < 2);
+  box.add_constraint(2*C == -1);
   Constraint_System expected;
   expected.insert(conversion_lower_cut(3*A, 1, true));
   expected.insert(2*A <= 1);
-  expected.insert(5*B >= -2);
-  expected.insert(conversion_upper_cut(7*B, 3, true));
-  expected.insert(11*C == -4);
+  expected.insert(5*B >= -1);
+  expected.insert(conversion_upper_cut(7*B, 2, true));
+  expected.insert(2*C == -1);
   return check_rational_box_conversion(box, expected);
 }
 

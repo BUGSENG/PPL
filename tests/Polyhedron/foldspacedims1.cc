@@ -564,12 +564,7 @@ BEGIN_MAIN
   DO_TEST(empty_fold_set_preserves_constraints);
   DO_TEST(fold_gopan_example_to_interval);
   DO_TEST(fold_expanded_example_recovers_original);
-  // fold_multiple_coordinates_into_higher_coordinate() only fails when using C_Polyhedron and 8 bit coefficients.
-#ifdef DERIVED_TEST
   DO_TEST(fold_multiple_coordinates_into_higher_coordinate);
-#else
-  DO_TEST_F8(fold_multiple_coordinates_into_higher_coordinate);
-#endif // !defined(DERIVED_TEST)
   DO_TEST(fold_rays_preserves_expected_cone);
   DO_TEST(fold_coordinates_into_lower_coordinate);
   DO_TEST(fold_coordinates_into_intermediate_coordinate);

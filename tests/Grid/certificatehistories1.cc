@@ -140,13 +140,14 @@ box_grid_is_certified_before_either_current_system_is_minimized() {
 Grid
 literal_rank_grid(unsigned equalities, unsigned discrete_axes) {
   Grid value(4);
+  const int periods[] = {3, 5, 5, 3};
   for (dimension_type i = 0; i != 4; ++i) {
     const Variable coordinate(i);
     if (i < equalities) {
       value.add_constraint((int(i) + 2) * coordinate == 2 * int(i) + 1);
     } else if (i < equalities + discrete_axes) {
       value.add_congruence(((int(i) + 2)* coordinate %= 1) /
-                           (2 * int(i) + 3));
+                           periods[i]);
     }
   }
   return value;

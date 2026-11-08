@@ -104,6 +104,20 @@ shall be mutually exclusive. Repeated queries and admissible pricing choices
 shall preserve the mathematical outcome; search effort or arithmetic failure
 shall not be reported as one of these successful conclusions.
 
+For a bounded coefficient profile, simplex row elimination shall evaluate
+complete two-product combinations and cancel the resulting row's positive
+common factor before coefficient admission when direct arithmetic has not
+been proved representable. Magnitude bounds may be reused only while their
+source rows remain unchanged, or updated conservatively after each combination.
+Such scratch shall belong to one active simplex invocation, with fresh bounds
+on a later invocation; it shall not become persistent problem state.
+After this proof, native updates may omit redundant arithmetic checks while
+retaining the existing row support merge and cancellation rules. When no
+proof is available, exact complete-row evaluation shall remain mandatory.
+This projective row normalization shall include
+constant and objective coordinates. An unrepresentable primitive row may
+raise the selected profile's arithmetic exception.
+
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
 <<<
@@ -125,7 +139,10 @@ Schrijver99 | Whole work; background on linear and integer optimization.
 <<<
 SOURCE: >>>
 ``tests/MIP_Problem/pricingoverflowpublic1.cc``;
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem2.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``;
+``src/MIP_Problem.cc``; ``src/Exact_Arithmetic.hh``;
+``tests/Polyhedron/termination2.cc``;
+``tests/MIP_Problem/primitivepivots1.cc``;
+``src/Sparse_Row.cc``; ``src/Sparse_Row_defs.hh``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/mipproblem2.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``;
 ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/mipproblem3.cc``; ``tests/MIP_Problem/mipproblem4.cc``; ``tests/MIP_Problem/exceptions1.cc``.
 <<<
 RELATIONS:

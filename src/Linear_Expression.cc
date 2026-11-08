@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Dense_Row_defs.hh"
 #include "Sparse_Row_defs.hh"
 #include "Exact_Arithmetic.hh"
+#include "Coefficient_Row_Products.hh"
 #include <algorithm>
 #include <vector>
 #include <numeric>
@@ -262,4 +263,49 @@ PPL::Linear_Expression::linear_combine_geometric(
   }
   swap(*this, result);
 }
+
+/*! @satisfies PPL-SPEC-001270
+    @satisfies PPL-SPEC-001336 */
+void
+PPL::Linear_Expression::scalar_product_exact(
+    Implementation::Exact_Arithmetic& result,
+    const Linear_Expression& other,
+    const dimension_type start, const dimension_type end) const {
+  PPL_ASSERT(start <= end);
+  PPL_ASSERT(end <= space_dimension() + 1);
+  PPL_ASSERT(end <= other.space_dimension() + 1);
+  result.reset();
+  const auto collect = [&]<typename Left, typename Right>
+    (const Linear_Expression_Impl<Left>& x,
+     const Linear_Expression_Impl<Right>& y) {
+    Implementation::visit_coefficient_products(x.row_data(), y.row_data(),
+      start, end,
+      [&](Coefficient_traits::const_reference a,
+          Coefficient_traits::const_reference b) {
+        result.add_product(a, b);
+        return true;
+      });
+  };
+  if (representation() == DENSE) {
+    const auto& x
+      = static_cast<const Linear_Expression_Impl<Dense_Row>&>(*impl);
+    if (other.representation() == DENSE)
+      collect(x, static_cast<const Linear_Expression_Impl<Dense_Row>&>
+                   (*other.impl));
+    else
+      collect(x, static_cast<const Linear_Expression_Impl<Sparse_Row>&>
+                   (*other.impl));
+  }
+  else {
+    const auto& x
+      = static_cast<const Linear_Expression_Impl<Sparse_Row>&>(*impl);
+    if (other.representation() == DENSE)
+      collect(x, static_cast<const Linear_Expression_Impl<Dense_Row>&>
+                   (*other.impl));
+    else
+      collect(x, static_cast<const Linear_Expression_Impl<Sparse_Row>&>
+                   (*other.impl));
+  }
+}
+
 #endif

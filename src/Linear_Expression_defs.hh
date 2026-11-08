@@ -1100,6 +1100,12 @@ private:
   void linear_combine_geometric(const Linear_Expression& other,
                                   const Implementation::Exact_Arithmetic& left,
                                   const Implementation::Exact_Arithmetic& right);
+
+  // Read the admitted coefficient window without admitting its working sum.
+  // Used by friends which reduce rational values or compare before storage.
+  void scalar_product_exact(Implementation::Exact_Arithmetic& result,
+                             const Linear_Expression& other,
+                             dimension_type start, dimension_type end) const;
 #endif
 
   //! Removes from the set x all the indexes of nonzero elements of *this.

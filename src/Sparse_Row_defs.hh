@@ -26,6 +26,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <vector>
 
 #include "CO_Tree_defs.hh"
+#include "MIP_Problem_types.hh"
 #include "Coefficient_defs.hh"
 #include "Dense_Row_types.hh"
 
@@ -1018,6 +1019,22 @@ public:
   bool OK(dimension_type capacity) const;
 
 private:
+
+  friend class MIP_Problem;
+
+  template <bool Proven>
+  void linear_combine_impl(const Sparse_Row& y,
+                             Coefficient_traits::const_reference coeff1,
+                             Coefficient_traits::const_reference coeff2);
+
+#if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+  // Require independent scalars and distinct rows. Every signed product
+  // and intermediate sum must already be proved inside the native range.
+  // Preserve the ordinary support-merging and zero-removal strategy.
+  void linear_combine_representable(
+      const Sparse_Row& y, Coefficient_traits::const_reference coeff1,
+      Coefficient_traits::const_reference coeff2);
+#endif
   //! The tree used to store the elements.
   CO_Tree tree;
 

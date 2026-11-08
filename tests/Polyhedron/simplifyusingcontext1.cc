@@ -981,7 +981,7 @@ nnc_strict_feasible_prefix_contexts() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8A(simplify_icosahedron_under_column_context);
+  DO_TEST(simplify_icosahedron_under_column_context);
   DO_TEST_F8(simplify_polyhedron_under_overlapping_icosahedral_context);
   DO_TEST(redundant_interval_context_allows_universe);
   DO_TEST(simplify_three_variable_bounds_to_one_halfspace);

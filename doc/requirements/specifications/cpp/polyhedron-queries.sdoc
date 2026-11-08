@@ -680,6 +680,10 @@ attained, otherwise a closure point of the receiver attaining that bound.
 On false all scalar, flag and witness outputs shall remain unchanged.
 An excess expression dimension shall throw ``std::invalid_argument``.
 The receiver's set and external expression shall be preserved.
+Bounded-coefficient generator scalar products and extremum comparisons shall
+use exact working arithmetic until the final translated rational extremum is
+reduced. Comparison-only values and unreduced numerators shall not require
+coefficient admission; the returned numerator and denominator shall.
 
 The initialization, lifetime, synchronization, coefficient-profile and failure
 conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
@@ -707,7 +711,9 @@ VERIFICATION_CRITERIA: >>>
 Use literal rational intervals and linear images of simplices, open endpoints, constant expressions, lines/rays, negative values, sentinel false outputs and witness substitution.
 <<<
 SOURCE: >>>
-``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/max_min1.cc``; ``tests/Polyhedron/querydimensioncontracts1.cc``.
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/max_min1.cc``; ``tests/Polyhedron/querydimensioncontracts1.cc``;
+``tests/exactboundedworking1.cc``;
+``src/Linear_Expression.cc``; ``src/Linear_Expression_defs.hh``.
 <<<
 RELATIONS:
 - TYPE: Parent
