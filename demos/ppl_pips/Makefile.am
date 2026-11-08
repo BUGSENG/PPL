@@ -99,13 +99,6 @@ CONFIG_SHELL="$(SHELL)"
 dist_man_MANS = \
 ppl_pips.1
 
-piplib_pips.o: $(srcdir)/ppl_pips.cc $(top_builddir)/utils/libppl_utils.a
-	$(CXXCOMPILE) -c -o $@ -DUSE_PIPLIB $(srcdir)/ppl_pips.cc
-
-piplib_pips: piplib_pips.o
-	$(CXXLINK) piplib_pips.o\
-	    -lpip -lgmpxx -lgmp $(top_builddir)/utils/libppl_utils.a
-
 EXTRA_DIST = \
 check_parser \
 check_cpu \

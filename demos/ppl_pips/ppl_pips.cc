@@ -1,4 +1,4 @@
-/* A sort of clone of the cddlib test program `lcdd'.
+/* Parametric integer programming demonstration driver.
    Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -19,33 +19,9 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: http://bugseng.com/products/ppl/ . */
 
-#if 0
-#define USE_PIPLIB 1
-#endif
-
-#if (!defined(USE_PPL) && !defined(USE_PIPLIB))
-#define USE_PPL 1
-#elif (defined(USE_PPL) && defined(USE_PIPLIB))
-#error "Exactly one among USE_PPL and USE_PIPLIB must be defined"
-#endif
-
-#if defined(USE_PPL)
-
 #include "ppl.hh"
 
 namespace PPL = Parma_Polyhedra_Library;
-
-#if PPL_VERSION_MAJOR == 0 && PPL_VERSION_MINOR < 11
-#error "PPL version 0.11 or following is required"
-#endif
-
-typedef PPL::C_Polyhedron POLYHEDRON_TYPE;
-
-#elif defined(USE_PIPLIB)
-
-#error "PipLib not supported yet"
-
-#endif
 
 #ifdef PPL_PIPS_HAVE_ISL
 #include "ppl_pips_check.hh"
@@ -679,9 +655,7 @@ struct option long_options[] = {
   {"timings",        no_argument,       nullptr, 't'},
   {"verbose",        no_argument,       nullptr, 'v'},
   {"iterations",     required_argument, nullptr, 'i'},
-#if defined(USE_PPL)
   {"version",        no_argument,       nullptr, 'V'},
-#endif
   {"cut-first",      no_argument,       nullptr, 'f'},
   {"cut-deepest",    no_argument,       nullptr, 'd'},
   {"cut-all",        no_argument,       nullptr, 'a'},
@@ -711,9 +685,7 @@ static const char* const usage_string
 "  -t, --timings           prints timings to stderr\n"
 "  -v, --verbose           produces lots of output\n"
 "  -i, --iterations=N      executes the resolution N times (default=1)\n"
-#if defined(USE_PPL)
 "  -V, --version           prints version information to stdout\n"
-#endif
 "\nCut generation options:\n"
 "  -f, --cut-first         uses the first non-integer row (default)\n"
 "  -d, --cut-deepest       tries to generate the deepest cut\n"
@@ -728,11 +700,7 @@ static const char* const usage_string
 "\n"
 "Report bugs at <https://github.com/BUGSENG/PPL/issues>.\n";
 
-#if defined(USE_PPL)
 #define OPTION_LETTERS "c:C:R:ho:Pptvi:VfdaFM"
-#else
-#define OPTION_LETTERS "c:C:R:ho:Pptvi:fdaFM"
-#endif
 
 const char* program_name = nullptr;
 int failure_status = 1;
@@ -1065,16 +1033,12 @@ process_options(const int argc, char* const argv[]) {
       }
       break;
 
-#if defined(USE_PPL)
-
     case 'V':
       if (checking_requested) {
         fatal("--check cannot be combined with --version");
       }
       fprintf(stdout, "%s\n", PPL_VERSION);
       exit(0);
-
-#endif
 
     case 'f':
       cutting_strategy = PPL::PIP_Problem::CUTTING_STRATEGY_FIRST;
@@ -1137,7 +1101,6 @@ main(int argc, char* argv[]) try {
   checking_requested = has_check_option(argc, argv);
   failure_status = checking_requested ? 2 : 1;
 
-#if defined(USE_PPL)
   if (strcmp(PPL_VERSION, PPL::version()) != 0) {
     fatal("was compiled with PPL version %s, but linked with version %s",
           PPL_VERSION, PPL::version());
@@ -1147,7 +1110,6 @@ main(int argc, char* argv[]) try {
               << "\n\nParma Polyhedra Library banner:\n" << PPL::banner()
               << std::endl;
   }
-#endif
 
   // Process command line options.
   process_options(argc, argv);
@@ -1180,8 +1142,6 @@ main(int argc, char* argv[]) try {
     set_output(output_file_name);
   }
 
-//  POLYHEDRON_TYPE ph;
-//  Representation rep = read_polyhedron(input(), ph);
   std::unique_ptr<PIP_Parser> parser;
   if (piplib_format) {
     parser.reset(new PIP_PipLib_Parser);
@@ -1247,9 +1207,7 @@ main(int argc, char* argv[]) try {
     }
   }
 
-#if defined(USE_PPL) || defined(USE_PIPLIB)
   maybe_print_clock();
-#endif
 
   return 0;
 }
