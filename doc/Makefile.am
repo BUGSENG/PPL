@@ -192,6 +192,8 @@ ppl-devref-configured-c-interface-@VERSION@-html
 
 USER_CONFIGURED_C_INTERFACE_STUFF = \
 $(COMMON_C_INTERFACE_STUFF) \
+user-language-interface.tex \
+configured-c-inputs.stamp \
 $(top_builddir)/interfaces/C/ppl_c.h
 
 CONFIGURED_C_IMPLEMENTATION_FILES = \
@@ -201,6 +203,8 @@ $(addprefix $(top_builddir)/interfaces/C/, \
 
 DEVREF_CONFIGURED_C_INTERFACE_STUFF = \
 $(COMMON_C_INTERFACE_STUFF) \
+devref-language-interface.tex \
+configured-c-inputs.stamp \
 c-interface-namespaces.dox \
 $(top_builddir)/interfaces/C/ppl_c.h \
 ../interfaces/C/ppl_c_implementation_common_defs.hh \
@@ -1090,7 +1094,8 @@ SED_C_OPTION = $(SED_C_NAMESPACE_OPTION) \
   -e 's/<PPL_SED_INTERFACE_NAME>/c-interface/' \
   -e 's/<PPL_SED_USEPACKAGE_OCAMLDOC>//'
 
-user-c-interface.latex-dir devref-c-interface.latex-dir: \
+user-c-interface.latex-dir devref-c-interface.latex-dir \
+user-configured-c-interface.latex-dir devref-configured-c-interface.latex-dir: \
 $(srcdir)/fix-latex-manual $(srcdir)/ppl-manual.sty
 
 SED_C_INPUT_USER = \
@@ -1514,6 +1519,45 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_JAVA_INTERFACE_STUFF)) $(DEVREF_CORE
 # Configuration-Dependent C Language Interface Targets
 if BUILD_C_INTERFACE
 
+# Delegate generated inputs to their owning Makefile once per update,
+# without building the numerical library.  Track its generator inputs here
+# too, so an explicit documentation build cannot use stale C declarations.
+configured_c_inputs = \
+$(top_builddir)/interfaces/C/ppl_c.h \
+$(top_builddir)/interfaces/C/ppl_c_implementation_domains.hh \
+$(top_builddir)/interfaces/C/ppl_c_implementation_domains.cc.stamp \
+$(CONFIGURED_C_IMPLEMENTATION_FILES)
+
+configured_c_generator_inputs = \
+$(wildcard $(srcdir)/../interfaces/C/ppl_interface_generator_c_*.m4) \
+$(wildcard $(srcdir)/../interfaces/ppl_interface_generator_common*.m4) \
+$(srcdir)/../interfaces/ppl_interface_generator_copyright \
+$(srcdir)/../interfaces/C/ppl_c_header.h \
+$(srcdir)/../interfaces/C/ppl_c_version.h.in \
+$(srcdir)/../utils/build_header.in \
+$(top_builddir)/interfaces/C/Makefile \
+$(top_builddir)/interfaces/C/ppl_c_version.h \
+$(top_builddir)/interfaces/ppl_interface_instantiations.m4
+
+$(top_builddir)/interfaces/ppl_interface_instantiations.m4: $(top_builddir)/interfaces/Makefile
+	$(AM_V_GEN)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
+
+# A missing generated member must invalidate the shared stamp as well.
+configured_c_missing_inputs = $(filter-out $(wildcard $(configured_c_inputs)),$(configured_c_inputs))
+.PHONY: $(if $(configured_c_missing_inputs),configured-c-inputs.stamp)
+
+configured-c-inputs.stamp: $(configured_c_generator_inputs)
+	$(AM_V_GEN)if test -n "$(configured_c_missing_inputs)"; then \
+	  rm -f $(top_builddir)/interfaces/C/ppl_c_implementation_domains.hh \
+	    $(top_builddir)/interfaces/C/ppl_c_implementation_domains.cc.stamp; \
+	fi
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils build_header
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/C \
+	  ppl_c.h ppl_c_implementation_domains.hh ppl_c_implementation_domains.cc.stamp
+	$(AM_V_at)touch $@
+
+$(configured_c_inputs): | configured-c-inputs.stamp
+
 SED_CONFIGURED_C_OPTION = $(SED_C_NAMESPACE_OPTION) \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>/PPL_DOXYGEN_CONFIGURED_MANUAL/' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/Configured C/' \
@@ -1537,27 +1581,35 @@ user-configured-c-interface.latex-dir: \
 user-language-interface.doxyconf \
 $(USER_CONFIGURED_C_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_CONFIGURED_C_OPTION) \
+	$(AM_V_at)$(SED) $(SED_CONFIGURED_C_OPTION) $(SED_C_PDF_HEADER_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
 	    > user-configured-c-interface.tex
 	$(AM_V_at)$(SED) $(SED_CONFIGURED_C_OPTION) $(SED_USER_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_C_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-configured-c-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' \
+	    >> Doxyfile.user-configured-c-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-c-interface-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 devref-configured-c-interface.latex-dir: \
 devref-language-interface.doxyconf \
 $(DEVREF_CONFIGURED_C_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_CONFIGURED_C_OPTION) \
+	$(AM_V_at)$(SED) $(SED_CONFIGURED_C_OPTION) $(SED_C_PDF_HEADER_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
 	    > devref-configured-c-interface.tex
 	$(AM_V_at)$(SED) $(SED_CONFIGURED_C_OPTION) $(SED_DEVREF_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_C_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-configured-c-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' \
+	    >> Doxyfile.devref-configured-c-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-c-interface-latex || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-user-configured-c-interface-@VERSION@.pdf: \
 user-configured-c-interface.latex-dir
@@ -2042,6 +2094,7 @@ distclean-local:
 	fi
 
 CLEANFILES = \
+configured-c-inputs.stamp \
 C_interface.dox.h \
 requirements.dox requirements.dox.*.tmp \
 $(USER_CORE_HTML_DIR).tag \
