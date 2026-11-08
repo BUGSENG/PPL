@@ -94,12 +94,13 @@ agpl.dox \
 gpl.dox \
 fdl.dox
 
+# Current manuals contain the PPL and documentation licenses. Keep the GPL
+# sources above for standalone license files and separately licensed material.
 # NOTE: this variable is used to populate Doxygen configuration tag INPUT.
 # The file path is that of the build directory, hence we cannot use
 # variable DOX_LICENSE_FILES defined above.
 DOX_LICENSE_INPUT = \
 doxygen-source/doc/agpl.dox \
-doxygen-source/doc/gpl.dox \
 doxygen-source/doc/fdl.dox
 
 DOX_FILES = \
@@ -387,6 +388,7 @@ ppl-devref-configured-ocaml-interface-@VERSION@-html
 
 USER_CONFIGURED_OCAML_INTERFACE_STUFF = \
 $(USER_OCAML_INTERFACE_STUFF) \
+configured-ocaml-inputs.stamp \
 $(top_builddir)/interfaces/OCaml/ppl_ocaml.mli
 
 CONFIGURED_OCAML_IMPLEMENTATION_FILES = \
@@ -397,6 +399,7 @@ $(addprefix $(top_builddir)/interfaces/OCaml/, \
 
 DEVREF_CONFIGURED_OCAML_INTERFACE_STUFF = \
 $(DEVREF_OCAML_INTERFACE_STUFF) \
+configured-ocaml-inputs.stamp \
 $(top_builddir)/interfaces/OCaml/ppl_ocaml.mli \
 $(CONFIGURED_OCAML_IMPLEMENTATION_FILES)
 
@@ -1306,6 +1309,7 @@ SED_OCAML_PDF_HEADER_OPTION = \
   -e 's|\\setcounter{tocdepth}{2}|\\setcounter{tocdepth}{3}|'
 
 SED_OCAML_OPTION = $(SED_OCAML_NAMESPACE_OPTION) \
+  -e 's/^\(ENABLED_SECTIONS[[:space:]]*=.*\)/\1 OCaml_Polyhedron_API/' \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>//' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/OCaml/' \
   -e 's/<PPL_SED_INTERFACE_NAME>/ocaml-interface/' \
@@ -1329,7 +1333,8 @@ OCAMLDOC_LATEX_OPTIONS = \
 -I "@zarith_dir@" -I $(top_builddir)/interfaces/OCaml \
 -latex -noheader -notrailer -notoc -latextitle 0,subsubsection
 
-user-ocaml-interface.latex-dir devref-ocaml-interface.latex-dir: \
+user-ocaml-interface.latex-dir devref-ocaml-interface.latex-dir \
+user-configured-ocaml-interface.latex-dir devref-configured-ocaml-interface.latex-dir: \
 $(srcdir)/fix-latex-manual $(srcdir)/ppl-manual.sty
 
 user-ocaml-interface.latex-dir: \
@@ -1519,7 +1524,7 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_JAVA_INTERFACE_STUFF)) $(DEVREF_CORE
 
 ##### Configuration Dependent Language Interface Targets #####
 
-# The configured C and Java manuals share the instantiation registry.
+# The configured interfaces share the instantiation registry.
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4: $(top_builddir)/interfaces/Makefile
 	$(AM_V_GEN)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
@@ -1756,7 +1761,41 @@ endif BUILD_SOME_PROLOG_INTERFACES
 # Configuration-Dependent OCaml Language Interface Targets
 if BUILD_OCAML_INTERFACE
 
+# Generate documentation inputs through their owning Makefile without
+# compiling the OCaml module or native stubs. Include the shared declarations
+# because the configured interface incorporates their contents.
+configured_ocaml_inputs = \
+$(top_builddir)/interfaces/OCaml/ppl_ocaml.mli \
+$(top_builddir)/interfaces/OCaml/ppl_ocaml_domains_cc_files.stamp \
+$(CONFIGURED_OCAML_IMPLEMENTATION_FILES)
+
+configured_ocaml_generator_inputs = \
+$(wildcard $(srcdir)/../interfaces/OCaml/ppl_interface_generator_ocaml_*.m4) \
+$(wildcard $(srcdir)/../interfaces/ppl_interface_generator_common*.m4) \
+$(srcdir)/../interfaces/ppl_interface_generator_copyright \
+$(srcdir)/../interfaces/OCaml/ppl_ocaml_globals.mli \
+$(top_builddir)/interfaces/OCaml/Makefile \
+$(top_builddir)/interfaces/ppl_interface_instantiations.m4
+
+configured_ocaml_missing_inputs = $(filter-out $(wildcard $(configured_ocaml_inputs)),$(configured_ocaml_inputs))
+.PHONY: $(if $(configured_ocaml_missing_inputs),configured-ocaml-inputs.stamp)
+
+configured-ocaml-inputs.stamp: $(configured_ocaml_generator_inputs)
+	$(AM_V_GEN)if test -n "$(configured_ocaml_missing_inputs)"; then \
+	  rm -f $(top_builddir)/interfaces/OCaml/ppl_ocaml_domains.hh \
+	    $(top_builddir)/interfaces/OCaml/ppl_ocaml_domains_cc_files.stamp; \
+	fi
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/OCaml \
+	  ppl_ocaml.mli ppl_ocaml_domains.hh ppl_ocaml_domains_cc_files.stamp
+	$(AM_V_at)touch $@
+
+$(configured_ocaml_inputs): | configured-ocaml-inputs.stamp
+
+# Match the narrative chapter to the actual selected Polyhedron bindings.
+configured_ocaml_sections = $(if $(filter ppl_ocaml_Polyhedron.cc,@required_instantiations_ocaml_cxx_sources@),OCaml_Polyhedron_API)
+
 SED_CONFIGURED_OCAML_OPTION = $(SED_OCAML_NAMESPACE_OPTION) \
+  -e 's/^\(ENABLED_SECTIONS[[:space:]]*=.*\)/\1 $(configured_ocaml_sections)/' \
   -e 's/<PPL_SED_CONFIGURED_MANUAL>/PPL_DOXYGEN_CONFIGURED_MANUAL/' \
   -e 's/<PPL_SED_LANGUAGE_NAME>/Configured OCaml/' \
   -e 's/<PPL_SED_INTERFACE_NAME>/configured-ocaml-interface/' \
@@ -1778,31 +1817,39 @@ user-configured-ocaml-interface.latex-dir: \
 user-language-interface.doxyconf \
 $(USER_CONFIGURED_OCAML_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_CONFIGURED_OCAML_OPTION) \
+	$(AM_V_at)$(SED) $(SED_CONFIGURED_OCAML_OPTION) $(SED_OCAML_PDF_HEADER_OPTION) \
 	    $(srcdir)/user-language-interface.tex \
 	    > user-configured-ocaml-interface.tex
 	$(AM_V_at)$(SED) $(SED_CONFIGURED_OCAML_OPTION) $(SED_USER_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_OCAML_INPUT_USER)"'|' \
 	    user-language-interface.doxyconf \
 	    > Doxyfile.user-configured-ocaml-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' \
+	    >> Doxyfile.user-configured-ocaml-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.user-configured-ocaml-interface-latex || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(OCAMLDOC) $(OCAMLDOC_LATEX_OPTIONS) -o $@/ocamldoc.tex \
 		../interfaces/OCaml/ppl_ocaml.mli || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 devref-configured-ocaml-interface.latex-dir: \
 devref-language-interface.doxyconf \
 $(DEVREF_CONFIGURED_OCAML_INTERFACE_STUFF)
 	$(AM_V_GEN)rm -rf $@
-	$(AM_V_at)$(SED) $(SED_CONFIGURED_OCAML_OPTION) \
+	$(AM_V_at)$(SED) $(SED_CONFIGURED_OCAML_OPTION) $(SED_OCAML_PDF_HEADER_OPTION) \
 	    $(srcdir)/devref-language-interface.tex \
 	    > devref-configured-ocaml-interface.tex
 	$(AM_V_at)$(SED) $(SED_CONFIGURED_OCAML_OPTION) $(SED_DEVREF_LATEX_OPTION) \
 	    -e 's|<PPL_SED_INPUT>|'"$(SED_CONFIGURED_OCAML_INPUT_DEVREF)"'|' \
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-configured-ocaml-interface-latex
+	$(AM_V_at)printf '%s\n' 'GENERATE_REQUIREMENTS = YES' 'REQ_TRACEABILITY_INFO = NO' \
+	    'ALWAYS_DETAILED_SEC = YES' 'MARKDOWN_SUPPORT = YES' \
+	    >> Doxyfile.devref-configured-ocaml-interface-latex
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-configured-ocaml-interface-latex || { rm -rf "$@"; exit 1; }
 	$(AM_V_at)$(OCAMLDOC) $(OCAMLDOC_LATEX_OPTIONS) -o $@/ocamldoc.tex \
 		../interfaces/OCaml/ppl_ocaml.mli || { rm -rf "$@"; exit 1; }
+	$(AM_V_at)$(LATEX_MANUAL) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-user-configured-ocaml-interface-@VERSION@.pdf: \
 user-configured-ocaml-interface.latex-dir
@@ -2150,6 +2197,7 @@ distclean-local:
 
 CLEANFILES = \
 configured-c-inputs.stamp \
+configured-ocaml-inputs.stamp \
 configured-java-inputs.stamp \
 C_interface.dox.h \
 requirements.dox requirements.dox.*.tmp \

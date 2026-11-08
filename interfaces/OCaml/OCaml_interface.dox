@@ -125,6 +125,7 @@ on the use of the OCaml interface.
   is implementation-dependent, system-dependent and
   version-dependent, and, for this reason, deliberately left unspecified.
   What we do guarantee is that the handle requires very little memory.
+\if OCaml_Polyhedron_API
 - An OCaml program can obtain a valid handle for a
   PPL object by using functions such as
 \code
@@ -134,6 +135,7 @@ on the use of the OCaml interface.
   ppl_new_C_Polyhedron_from_generators.
 \endcode
   These functions will return a new handle for referencing a PPL polyhedron.
+\endif
 - For a PPL object with space dimension \p k,
   the identifiers used for the PPL variables
   must lie between 0 and \f$k-1\f$ and correspond to the indices of the
@@ -180,7 +182,7 @@ constructor for an independent value. Representation getters return OCaml
 copies. Mutators update their indicated handle in place, commonly returning
 <code>unit</code>. Partitions return new owned result handles. There are no
 public domain-deletion functions: keep owners and thread/library state valid
-according to the <A HREF="#OCaml_Interface_Overview">overview lifetime rules</A>.
+according to the \ref OCaml_Interface_Overview "overview lifetime rules".
 Borrowed PIP and powerset views retain their owners, but retention does not
 prevent mutation invalidation. A copied OCaml expression or list is distinct
 from a borrowed native view.
@@ -781,6 +783,7 @@ existing handles.
 
 <BR>
 
+\if OCaml_Polyhedron_API
 \section main_OCaml_C_polyhedron_functions C_Polyhedron Functions
 Here we describe the main functions available for PPL objects
 defining convex and closed polyhedra.
@@ -793,7 +796,7 @@ defining convex and closed polyhedra.
    with <CODE>space_dimension</CODE> dimensions; it is empty
    or the universe polyhedron depending on whether
    <CODE>universe_or_empty</CODE>
-   is <CODE>empty</CODE> or <CODE>universe</CODE>, respectively.
+   is <CODE>Empty</CODE> or <CODE>Universe</CODE>, respectively.
 
 <H2><CODE>
 ppl_new_C_Polyhedron_from_C_Polyhedron handle
@@ -1340,6 +1343,8 @@ This is the inverse transformation to that for <CODE>ppl_affine_image</CODE>.
    of the polyhedron referenced by <CODE>handle</CODE>. Useful for
    debugging purposes.
 
+
+\endif
 
 \section OCamldoc_Documentation OCamldoc Documentation
 

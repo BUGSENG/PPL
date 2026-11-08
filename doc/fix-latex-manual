@@ -38,6 +38,7 @@ sub wrap_ocaml_code {
     my ($code) = @_;
     $code =~ s/_(?!\\allowbreak\{\})/_\\allowbreak{}/g;
     $code =~ s/->(?!\\allowbreak\{\})/->\\allowbreak{}/g;
+    $code =~ s/\*(?!\\allowbreak\{\})/*\\allowbreak{}/g;
     return $code;
 }
 if (exists $text{"$root/ocamldoc.tex"}) {

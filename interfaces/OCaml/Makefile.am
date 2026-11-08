@@ -310,7 +310,7 @@ ppl_ocaml.ml: $(interface_generator_dependencies)
 	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
 	    $(srcdir)/ppl_interface_generator_ocaml_ml.m4 > $@
 
-ppl_ocaml.mli: $(interface_generator_dependencies)
+ppl_ocaml.mli: $(interface_generator_dependencies) ppl_ocaml_globals.mli
 	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
 	    $(srcdir)/ppl_interface_generator_ocaml_mli.m4 > $@
 

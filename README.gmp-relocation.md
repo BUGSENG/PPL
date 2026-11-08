@@ -8,6 +8,29 @@ PPL requires GMP 6.3.0 or later, with its C++ interface enabled.
 Both stock GMP and patched GMP are supported.  Configure automatically
 detects the optional extension; no additional PPL option is needed.
 
+## Licensing of the patch
+
+The supplied patch retains the copying terms of the corresponding files in
+GMP 6.3.0. Its components have different terms:
+
+- Changes to `gmpxx.h` and `cxx/limits.cc` use GMP's library terms:
+  [GNU LGPL version 3](COPYING.LGPL-3) or later, or
+  [GNU GPL version 2](COPYING.GPL-2) or later, at the recipient's choice.
+- The new `tests/cxx/t-relocate.cc` test uses the
+  [GNU GPL version 3](COPYING.GPL-3) or later, as stated in its notice.
+- Additions to `doc/gmp.texi` use the
+  [GNU Free Documentation License version 1.3](COPYING.FDL-1.3) or later,
+  with no Invariant Sections and GMP's existing cover texts: the Front-Cover
+  Text is "A GNU Manual" and the Back-Cover Text is "You have freedom to copy
+  and modify this GNU Manual, like GNU software".
+- Changes to the test makefiles retain their upstream notices and applicable
+  terms, including the permissions for generated files.
+
+See the [GMP copying conditions](https://gmplib.org/manual/Copying) and the
+[GMP manual's copying notice](https://gmplib.org/manual/). The corresponding
+license texts are included in the source distribution; the existing notices
+in the patch are preserved.
+
 ## Why the patch is desirable
 
 PPL's sparse coefficient tree and dense coefficient rows transfer integer

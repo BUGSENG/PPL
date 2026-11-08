@@ -65,6 +65,8 @@ dist-hook:
 EXTRA_DIST = \
 COPYING.GPL-2 \
 COPYING.GPL-3 \
+COPYING.LGPL-3 \
+COPYING.FDL-1.3 \
 ppl-config.h \
 ppl-config.h.in \
 ppl-config.sed \
