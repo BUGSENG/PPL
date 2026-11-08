@@ -113,7 +113,7 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
   PPL_DIRTY_TEMP(N, tmp);
 
   // Amortize the sparse coefficient cache only for sufficiently large spaces.
-  //! First dimension using the sparse coefficient-pointer cache.
+  // First dimension using the sparse coefficient-pointer cache.
   constexpr dimension_type minimum_coefficient_cache_dimension = 64;
   const bool cache_coefficients
     = std::is_lvalue_reference_v<Coefficient_traits::const_reference>
@@ -525,7 +525,7 @@ BD_Shape<T>::compute_feasible_potential(Affine_Hull_Analysis& analysis) const {
     return true;
   }
   PPL_DIRTY_TEMP(N, bound);
-  /*! \brief
+  /*
     Certifies the candidate potential against every finite stored edge.
 
     Upward rounding of a difference preserves its comparison with a
@@ -7962,7 +7962,7 @@ BD_Shape<T>::compute_rounded_redundancy(
 
   // Run the same exact graph algorithm with either certified scaled int64
   // coefficients or unrestricted rationals. Both use linear workspace.
-  /*! \brief
+  /*
     Selects indispensable quotient edges using exact nonnegative reduced
     costs.
 
@@ -8094,7 +8094,7 @@ BD_Shape<T>::compute_rounded_redundancy(
                     && std::numeric_limits<coefficient_type_base>::is_signed
                     && std::numeric_limits<coefficient_type_base>::digits
                          < 64)) { // -E> L:NATIVE_SIGNED_WIDTH
-    /*! \brief
+    /*
       Tries an exact common dyadic scale with certified int64 range.
 
       Changes cross-component mask bits only after every bound and potential
@@ -8142,7 +8142,7 @@ BD_Shape<T>::compute_rounded_redundancy(
       }
       // Inputs below 2^60 leave room for reduced costs and distance sums:
       // the later certification uses the bound 6 * 2^60 < INT64_MAX.
-      //! Binary exponent bounding scaled edge and potential magnitudes.
+      // Binary exponent bounding scaled edge and potential magnitudes.
       constexpr int scaled_input_magnitude_bits = 60;
       const int64_t limit = INT64_C(1) << scaled_input_magnitude_bits;
       for (dimension_type i = 0; i < n; ++i) {
@@ -8389,7 +8389,7 @@ BD_Shape<T>::is_rounded_reduction_valid() const {
   std::vector<dimension_type> stack;
   stack.reserve(n);
   // Scan the selected graph itself, independently of the producer's trees.
-  /*! \brief
+  /*
     Traverses the selected equality graph with an optional edge omitted.
 
     Restricts traversal to the source component, optionally reverses edges,

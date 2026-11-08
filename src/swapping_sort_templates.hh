@@ -158,7 +158,7 @@ indirect_sort_and_unique(typename Sort_Comparer::size_type num_elems,
   // Only the private index vector changes here, so cancellation preserves
   // the indexed rows and any associated saturation matrix.  Share the
   // countdown across comparator copies and amortize the cancellation check.
-  //! Comparisons between abandonment checks during index sorting.
+  // Comparisons between abandonment checks during index sorting.
   constexpr unsigned int comparisons_per_abandon_check = 1024;
   unsigned int comparisons_until_check = comparisons_per_abandon_check;
   std::sort(iv_begin, iv_end,

@@ -101,7 +101,7 @@ Grid::Grid(const Box<Interval>& box, Complexity_Class)
       gen_sys.insert(grid_line(v_k));
     }
     // Above this crossover, classify axes from the smaller existing row set.
-    //! First dimension using row-set axis classification.
+    // First dimension using row-set axis classification.
     constexpr dimension_type minimum_axis_classification_dimension = 64;
     if (space_dim >= minimum_axis_classification_dimension) {
       // The box gives independent fixed axes and free coordinate lines.
