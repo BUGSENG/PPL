@@ -58,7 +58,14 @@ Manual regeneration requires Doxygen 1.18.0 or later. HTML generation uses
 Graphviz and Perl. The supplied formula-image configuration also requires
 LaTeX (`latex`), `dvips` and Ghostscript (`gs`); bibliography generation uses
 BibTeX. OCaml interface manuals additionally use `ocamldoc`. PDF and PostScript
-generation require the relevant TeX tools and packages.
+generation require the relevant TeX tools and packages. The core PDFs also
+use the `xurl` package to break long URLs.
+The make targets set process-local pdfTeX string limits suitable for the full
+developer reference. They do not require changes to the TeX installation.
+Override `PPL_TEX_POOL_SIZE` (default 40000000) or `PPL_TEX_MAX_STRINGS`
+(default 2000000) on the make command line if the TeX distribution needs
+different limits.
+
 Creating documentation archives requires GNU tar with sorted-member and
 POSIX/PAX support, as described below. Installing prebuilt manuals does not
 require the tools used to regenerate them.
@@ -108,7 +115,8 @@ All requirement and specification sources are included in source distributions,
 independently of tool availability. See [requirements/README.md](requirements/README.md)
 for standalone export, grammar and validation guidance. The API manuals' native
 requirement references complement this full documentation; they do not replace
-its complete statements.
+its complete statements. The core PDFs include an index of requirement and
+specification identities and titles, with links from the relevant API entries.
 
 ## Automatic manual installation
 
