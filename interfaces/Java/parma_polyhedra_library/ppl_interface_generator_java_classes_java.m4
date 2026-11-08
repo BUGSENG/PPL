@@ -68,9 +68,10 @@ m4_include(`ppl_interface_generator_copyright')`'dnl
 
 package parma_polyhedra_library;
 
-/*! \brief
+/*! \ingroup PPL_Java_interface
+  \brief
   Java class interfacing C++ m4_this_cplusplus_class
-  \ingroup PPL_Java_interface
+  \details
   See \ref Java_Generated_Domain_Operations for common argument and result
   conventions and ownership contracts.
 */
@@ -85,9 +86,10 @@ m4_include(`ppl_interface_generator_copyright')`'dnl
 
 package parma_polyhedra_library;
 
-/*! \brief
+/*! \ingroup PPL_Java_interface
+  \brief
   Java class interfacing C++ Parma_Polyhedra_Library::C_Polyhedron
-  \ingroup PPL_Java_interface
+  \details
   See \ref Java_Generated_Domain_Operations for common argument and result
   conventions and ownership contracts.
 */
@@ -100,9 +102,10 @@ m4_include(`ppl_interface_generator_copyright')`'dnl
 
 package parma_polyhedra_library;
 
-/*! \brief
+/*! \ingroup PPL_Java_interface
+  \brief
   Java class interfacing C++ Parma_Polyhedra_Library::NNC_Polyhedron
-  \ingroup PPL_Java_interface
+  \details
   See \ref Java_Generated_Domain_Operations for common argument and result
   conventions and ownership contracts.
 */
@@ -119,9 +122,10 @@ m4_include(`ppl_interface_generator_copyright')`'dnl
 
 package parma_polyhedra_library;
 
-/*! \brief
+/*! \ingroup PPL_Java_interface
+  \brief
   Java class interfacing C++ m4_this_cplusplus_class`':: iterator
-  \ingroup PPL_Java_interface
+  \details
   See \ref Java_Generated_Domain_Operations for common argument and result
   conventions and ownership contracts.
 */
