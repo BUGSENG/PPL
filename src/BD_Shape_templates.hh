@@ -4156,6 +4156,9 @@ BD_Shape<T>::limited_H79_extrapolation_assign(const BD_Shape& y,
           }
         }
       }
+      else {
+        // A nonzero minimum excludes this equality from the stable limiting facets.
+      }
     }
   }
 

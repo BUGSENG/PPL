@@ -579,6 +579,9 @@ Generator::ascii_load(std::istream& s) {
     else if (str == "C") {
       return false;
     }
+    else {
+      // A necessarily closed point needs no epsilon-coordinate check.
+    }
   }
 
   return true;

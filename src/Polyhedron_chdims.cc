@@ -772,6 +772,9 @@ PPL::Polyhedron::try_binary_pair_projection(const Variables_Set& vars) {
       const int sign = sgn(c.coefficient(x));
       if (sign > 0) { above[p++] = &c; }
       else if (sign < 0) { below[q++] = &c; }
+      else {
+        // A constraint independent of x belongs to neither pairing list.
+      }
     }
     for (size_t i = 0; i != p; ++i) {
       for (size_t j = 0; j != q; ++j) {

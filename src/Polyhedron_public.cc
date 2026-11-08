@@ -694,6 +694,9 @@ cached_generator_integer_test(Iterator begin, Iterator end,
     else if (anchor == nullptr && g.is_point()) {
       anchor = &g;
     }
+    else {
+      // Keep the first point as anchor; compare the remaining locations below.
+    }
   }
   if (anchor == nullptr || directions == 0) {
     return Generator_Integer_Test::inconclusive;

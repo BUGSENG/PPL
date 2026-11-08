@@ -851,6 +851,9 @@ Shape_Preserving_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
       val_n = val_n*freq_d + val_d*freq_n;
       val_d *= freq_d;
     }
+    else {
+      // A positive residue already gives the next admissible bound.
+    }
     le *= val_d;
     le -= val_n;
     refining_cs.insert(le >= 0);
@@ -889,6 +892,9 @@ Shape_Preserving_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
     else if (val_n < 0) {
       val_n = val_n*freq_d + val_d*freq_n;
       val_d *= freq_d;
+    }
+    else {
+      // A positive residue already gives the next admissible bound.
     }
     le *= val_d;
     le -= val_n;
