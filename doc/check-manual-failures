@@ -19,6 +19,14 @@ if test "$1" = --version; then
   exit 0
 fi
 printf 'doxygen\n' >>"$PPL_DOC_TEST_CALLS"
+case "$1" in
+  Doxyfile.*-c-interface-latex)
+    for setting in GENERATE_REQUIREMENTS ALWAYS_DETAILED_SEC MARKDOWN_SUPPORT; do
+      awk -v setting="$setting" '$1 == setting { value = $3 } END { exit(value != "YES") }' "$1" || exit 1
+    done
+    awk '$1 == "REQ_TRACEABILITY_INFO" { value = $3 } END { exit(value != "NO") }' "$1" || exit 1
+    ;;
+esac
 mkdir -p "$PPL_DOC_TEST_TARGET"
 printf '<html>Generated content</html>\n' >"$PPL_DOC_TEST_TARGET/index.html"
 exit "$PPL_DOC_TEST_DOXYGEN_STATUS"
@@ -46,6 +54,7 @@ run_make() {
     top_srcdir="$source_dir/.." abs_top_srcdir="$source_dir/.." \
     top_builddir="$abs_builddir/.." abs_top_builddir="$abs_builddir/.." \
     USER_CORE_STUFF= DEVREF_CORE_STUFF= \
+    USER_C_INTERFACE_STUFF= DEVREF_C_INTERFACE_STUFF= \
     USER_PROLOG_INTERFACE_STUFF= DEVREF_PROLOG_INTERFACE_STUFF= \
     USER_OCAML_INTERFACE_STUFF= DEVREF_OCAML_INTERFACE_STUFF= \
     DOXYGEN="$work/fake-doxygen" OCAMLDOC="$work/fake-ocamldoc" \
@@ -55,12 +64,12 @@ run_make() {
 cases=0
 for family in user devref; do
   for format in html latex; do
-    for interface in core prolog ocaml; do
+    for interface in core c prolog ocaml; do
       for stage in doxygen ocamldoc latex; do
         if test "$stage" = ocamldoc && test "$interface" != ocaml; then
           continue
         fi
-        if test "$stage" = latex && { test "$format" != latex || test "$interface" != core; }; then
+        if test "$stage" = latex && { test "$format" != latex || { test "$interface" != core && test "$interface" != c; }; }; then
           continue
         fi
         cases=`expr "$cases" + 1`
