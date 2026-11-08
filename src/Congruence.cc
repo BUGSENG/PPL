@@ -191,34 +191,31 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Congruence& c) {
   PPL_DIRTY_TEMP_COEFFICIENT(cv);
   bool first = true;
   const Congruence::expr_type c_e = c.expression();
-  {
-    Congruence::expr_type::const_iterator i = c_e.begin();
-    for (Congruence::expr_type::const_iterator i_end = c_e.lower_bound(Variable(num_variables));
-         i != i_end; ++i) {
-      cv = *i;
-      if (!first) {
-        if (cv > 0) {
-          s << " + ";
-        }
-        else {
-          s << " - ";
-          neg_assign(cv);
-        }
+  for (Congruence::expr_type::const_iterator i = c_e.begin(),
+        i_end = c_e.lower_bound(Variable(num_variables)); i != i_end; ++i) {
+    cv = *i;
+    if (!first) {
+      if (cv > 0) {
+        s << " + ";
       }
       else {
-        first = false;
+        s << " - ";
+        neg_assign(cv);
       }
-      if (cv == -1) {
-        s << "-";
-      }
-      else if (cv != 1) {
-        s << cv << "*";
-      }
-      else {
-        // A coefficient of one is implicit in the variable's printed form.
-      }
-      s << i.variable();
     }
+    else {
+      first = false;
+    }
+    if (cv == -1) {
+      s << "-";
+    }
+    else if (cv != 1) {
+      s << cv << "*";
+    }
+    else {
+      // A coefficient of one is implicit in the variable's printed form.
+    }
+    s << i.variable();
   }
   if (first) {
     s << Coefficient_zero();

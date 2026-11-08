@@ -2528,150 +2528,147 @@ PPL::Polyhedron::simplify_using_context_assign(const Polyhedron& y) {
       // as `lp' becomes unsatisfiable, we stop adding.
       std::vector<Ruled_Out_Pair>
         ruled_out_vec(x_cs_num_rows - num_redundant_by_y);
-      {
-        dimension_type i = 0;
-        for (dimension_type j = 0; i < x_cs_num_rows; ++i) {
-          if (!redundant_by_y[i]) {
-            const Constraint& c = x_cs[i];
-            const Topology_Adjusted_Scalar_Product_Sign sps(c);
-            dimension_type num_ruled_out_generators = 0;
-            for (const Generator& g : std::as_const(y_gs)) {
-              const int sp_sign = sps(g, c);
-              if (x.is_necessarily_closed()) {
-                if (g.is_line()) {
-                  // Lines must saturate the constraint.
-                  if (sp_sign != 0) {
+      for (dimension_type i = 0, j = 0; i < x_cs_num_rows; ++i) {
+        if (!redundant_by_y[i]) {
+          const Constraint& c = x_cs[i];
+          const Topology_Adjusted_Scalar_Product_Sign sps(c);
+          dimension_type num_ruled_out_generators = 0;
+          for (const Generator& g : std::as_const(y_gs)) {
+            const int sp_sign = sps(g, c);
+            if (x.is_necessarily_closed()) {
+              if (g.is_line()) {
+                // Lines must saturate the constraint.
+                if (sp_sign != 0) {
+                  goto ruled_out;
+                }
+              }
+              else {
+                // `g' is either a ray, a point or a closure point.
+                if (c.is_inequality()) {
+                  // `c' is a non-strict inequality.
+                  if (sp_sign < 0) {
                     goto ruled_out;
                   }
                 }
                 else {
-                  // `g' is either a ray, a point or a closure point.
-                  if (c.is_inequality()) {
-                    // `c' is a non-strict inequality.
-                    if (sp_sign < 0) {
-                      goto ruled_out;
-                    }
-                  }
-                  else {
-                    // `c' is an equality.
-                    if (sp_sign != 0) {
-                      goto ruled_out;
-                    }
+                  // `c' is an equality.
+                  if (sp_sign != 0) {
+                    goto ruled_out;
                   }
                 }
               }
-              else {
-                // The topology is not necessarily closed.
-                switch (g.type()) {
-                case Generator::LINE:
-                  // Lines must saturate the constraint.
+            }
+            else {
+              // The topology is not necessarily closed.
+              switch (g.type()) {
+              case Generator::LINE:
+                // Lines must saturate the constraint.
+                if (sp_sign != 0) {
+                  goto ruled_out;
+                }
+                break;
+              case Generator::POINT:
+                // Have to perform the special test when dealing with
+                // a strict inequality.
+                switch (c.type()) {
+                case Constraint::EQUALITY:
                   if (sp_sign != 0) {
                     goto ruled_out;
                   }
                   break;
-                case Generator::POINT:
-                  // Have to perform the special test when dealing with
-                  // a strict inequality.
-                  switch (c.type()) {
-                  case Constraint::EQUALITY:
-                    if (sp_sign != 0) {
-                      goto ruled_out;
-                    }
-                    break;
-                  case Constraint::NONSTRICT_INEQUALITY:
-                    if (sp_sign < 0) {
-                      goto ruled_out;
-                    }
-                    break;
-                  case Constraint::STRICT_INEQUALITY:
-                    if (sp_sign <= 0) {
-                      goto ruled_out;
-                    }
-                    break;
+                case Constraint::NONSTRICT_INEQUALITY:
+                  if (sp_sign < 0) {
+                    goto ruled_out;
                   }
                   break;
-                case Generator::RAY: // Fall through.
-                case Generator::CLOSURE_POINT:
-                  if (c.is_inequality()) {
-                    // Constraint `c' is either a strict or a non-strict
-                    // inequality.
-                    if (sp_sign < 0) {
-                      goto ruled_out;
-                    }
-                  }
-                  else {
-                    // Constraint `c' is an equality.
-                    if (sp_sign != 0) {
-                      goto ruled_out;
-                    }
+                case Constraint::STRICT_INEQUALITY:
+                  if (sp_sign <= 0) {
+                    goto ruled_out;
                   }
                   break;
                 }
+                break;
+              case Generator::RAY: // Fall through.
+              case Generator::CLOSURE_POINT:
+                if (c.is_inequality()) {
+                  // Constraint `c' is either a strict or a non-strict
+                  // inequality.
+                  if (sp_sign < 0) {
+                    goto ruled_out;
+                  }
+                }
+                else {
+                  // Constraint `c' is an equality.
+                  if (sp_sign != 0) {
+                    goto ruled_out;
+                  }
+                }
+                break;
               }
-              // If we reach this point, `g' satisfies `c'.
-              continue;
-            ruled_out:
-              ++num_ruled_out_generators;
             }
-            ruled_out_vec[j].constraint_index = i;
-            ruled_out_vec[j].num_ruled_out = num_ruled_out_generators;
-            ++j;
+            // If we reach this point, `g' satisfies `c'.
+            continue;
+          ruled_out:
+            ++num_ruled_out_generators;
           }
+          ruled_out_vec[j].constraint_index = i;
+          ruled_out_vec[j].num_ruled_out = num_ruled_out_generators;
+          ++j;
         }
       }
       std::sort(ruled_out_vec.begin(), ruled_out_vec.end(),
                 Ruled_Out_Less_Than());
 
-      {
-        std::vector<Ruled_Out_Pair>::const_iterator j = ruled_out_vec.begin();
-        for (std::vector<Ruled_Out_Pair>::const_iterator ruled_out_vec_end = ruled_out_vec.end();
-             j != ruled_out_vec_end; ++j) {
-          Constraint& c = x.con_sys.sys.rows[j->constraint_index];
-          result_cs.insert(c);
-          if (x.is_necessarily_closed()) {
+      for (std::vector<Ruled_Out_Pair>::const_iterator
+             j = ruled_out_vec.begin(),
+             ruled_out_vec_end = ruled_out_vec.end();
+           j != ruled_out_vec_end;
+           ++j) {
+        Constraint& c = x.con_sys.sys.rows[j->constraint_index];
+        result_cs.insert(c);
+        if (x.is_necessarily_closed()) {
+          lp.add_constraint(c);
+        }
+        else {
+          // KLUDGE: temporarily mark `c' as if it was necessarily
+          // closed, so that we can interpret the epsilon dimension as a
+          // standard dimension.  Be careful to reset the topology of `c'
+          // also on exceptional execution paths.
+          c.mark_as_necessarily_closed();
+          try {
             lp.add_constraint(c);
+            c.mark_as_not_necessarily_closed();
+          }
+          catch (...) {
+            c.mark_as_not_necessarily_closed();
+            throw;
+          }
+        }
+        const MIP_Problem_Status lp_status = lp.solve();
+        switch (lp_status) {
+        case UNFEASIBLE_MIP_PROBLEM:
+          break;
+        case OPTIMIZED_MIP_PROBLEM:
+          if (x.is_necessarily_closed()) {
+            continue;
           }
           else {
-            // KLUDGE: temporarily mark `c' as if it was necessarily
-            // closed, so that we can interpret the epsilon dimension as a
-            // standard dimension.  Be careful to reset the topology of `c'
-            // also on exceptional execution paths.
-            c.mark_as_necessarily_closed();
-            try {
-              lp.add_constraint(c);
-              c.mark_as_not_necessarily_closed();
-            }
-            catch (...) {
-              c.mark_as_not_necessarily_closed();
-              throw;
-            }
-          }
-          const MIP_Problem_Status lp_status = lp.solve();
-          switch (lp_status) {
-          case UNFEASIBLE_MIP_PROBLEM:
-            break;
-          case OPTIMIZED_MIP_PROBLEM:
-            if (x.is_necessarily_closed()) {
+            Coefficient num;
+            Coefficient den;
+            lp.optimal_value(num, den);
+            if (num != 0) {
               continue;
             }
-            else {
-              Coefficient num;
-              Coefficient den;
-              lp.optimal_value(num, den);
-              if (num != 0) {
-                continue;
-              }
-            }
-            break;
-          default:
-            PPL_UNREACHABLE;
           }
-          Polyhedron result_ph(x.topology(), x.space_dim, UNIVERSE);
-          result_ph.add_constraints(result_cs);
-          swap(x, result_ph);
-          PPL_ASSERT_HEAVY(x.OK());
-          return false;
+          break;
+        default:
+          PPL_UNREACHABLE;
         }
+        Polyhedron result_ph(x.topology(), x.space_dim, UNIVERSE);
+        result_ph.add_constraints(result_cs);
+        swap(x, result_ph);
+        PPL_ASSERT_HEAVY(x.OK());
+        return false;
       }
       // Cannot exit from here.
       PPL_UNREACHABLE;
@@ -3631,11 +3628,9 @@ PPL::Polyhedron::generalized_affine_image(const Linear_Expression& lhs,
   // While at it, check whether or not there exists a variable
   // occurring in both `lhs' and `rhs'.
   Generator_System new_lines;
-  {
-    Linear_Expression::const_iterator i = lhs.begin();
-    for (Linear_Expression::const_iterator i_end = lhs.end(); i != i_end; ++i) {
-      new_lines.insert(line(i.variable()));
-    }
+  for (Linear_Expression::const_iterator
+      i = lhs.begin(), i_end = lhs.end(); i != i_end; ++i) {
+    new_lines.insert(line(i.variable()));
   }
 
   const dimension_type num_common_dims
@@ -3771,11 +3766,9 @@ PPL::Polyhedron::generalized_affine_preimage(const Linear_Expression& lhs,
   // While at it, check whether or not there exists a variable
   // occurring in both `lhs' and `rhs'.
   Generator_System new_lines;
-  {
-    Linear_Expression::const_iterator i = lhs.begin();
-    for (Linear_Expression::const_iterator i_end = lhs.end(); i != i_end; ++i) {
-      new_lines.insert(line(i.variable()));
-    }
+  for (Linear_Expression::const_iterator
+      i = lhs.begin(), i_end = lhs.end(); i != i_end; ++i) {
+    new_lines.insert(line(i.variable()));
   }
 
   const dimension_type num_common_dims

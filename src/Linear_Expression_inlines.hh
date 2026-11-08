@@ -761,11 +761,9 @@ inline Linear_Expression::Linear_Expression(
   Linear_Expression tmp(e.representation());
   tmp.set_space_dimension(e.space_dimension());
   tmp.set_inhomogeneous_term(e.inhomogeneous_term());
-  {
-    typename LE_Adapter::const_iterator i = e.begin();
-    for (typename LE_Adapter::const_iterator i_end = e.end(); i != i_end; ++i) {
-      (void) add_mul_assign(tmp, *i, i.variable());
-    }
+  for (typename LE_Adapter::const_iterator i = e.begin(),
+         i_end = e.end(); i != i_end; ++i) {
+    (void) add_mul_assign(tmp, *i, i.variable());
   }
   using std::swap;
   swap(impl, tmp.impl);
@@ -781,11 +779,9 @@ inline Linear_Expression::Linear_Expression(
   Linear_Expression tmp(r);
   tmp.set_space_dimension(e.space_dimension());
   tmp.set_inhomogeneous_term(e.inhomogeneous_term());
-  {
-    typename LE_Adapter::const_iterator i = e.begin();
-    for (typename LE_Adapter::const_iterator i_end = e.end(); i != i_end; ++i) {
-      (void) add_mul_assign(tmp, *i, i.variable());
-    }
+  for (typename LE_Adapter::const_iterator i = e.begin(),
+         i_end = e.end(); i != i_end; ++i) {
+    (void) add_mul_assign(tmp, *i, i.variable());
   }
   using std::swap;
   swap(impl, tmp.impl);

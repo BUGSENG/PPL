@@ -280,15 +280,12 @@ Grid::map_space_dimensions(const Partial_Function& pfunc) {
     Linear_Expression expr;
     expr.set_space_dimension(new_space_dimension);
     bool all_zeroes = true;
-    {
-      Grid_Generator::expr_type::const_iterator j = old_g_e.begin();
-      for (Grid_Generator::expr_type::const_iterator j_end = old_g_e.end();
-           j != j_end; ++j) {
-        const dimension_type mapped_id = pfunc_maps[j.variable().id()];
-        if (mapped_id != not_a_dimension()) {
-          add_mul_assign(expr, *j, Variable(mapped_id));
-          all_zeroes = false;
-        }
+    for (Grid_Generator::expr_type::const_iterator j = old_g_e.begin(),
+          j_end = old_g_e.end(); j != j_end; ++j) {
+      const dimension_type mapped_id = pfunc_maps[j.variable().id()];
+      if (mapped_id != not_a_dimension()) {
+        add_mul_assign(expr, *j, Variable(mapped_id));
+        all_zeroes = false;
       }
     }
     switch (old_g.type()) {
@@ -344,60 +341,58 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
 
   PPL_DIRTY_TEMP_COEFFICIENT(num_rows_to_subtract);
   PPL_DIRTY_TEMP_COEFFICIENT(row_dim_remainder);
-  {
-    dimension_type kinds_index = dim;
-    for (dimension_type row_index = pivot_index; row_index-- > 0; ) {
-      if (generators) {
+  for (dimension_type kinds_index = dim,
+         row_index = pivot_index; row_index-- > 0; ) {
+    if (generators) {
+      --kinds_index;
+      // Move over any virtual rows.
+      while (sys_dim_kinds[kinds_index] == GEN_VIRTUAL) {
         --kinds_index;
-        // Move over any virtual rows.
-        while (sys_dim_kinds[kinds_index] == GEN_VIRTUAL) {
-          --kinds_index;
+      }
+    }
+    else {
+      ++kinds_index;
+      // Move over any virtual rows.
+      while (sys_dim_kinds[kinds_index] == CON_VIRTUAL) {
+        ++kinds_index;
+      }
+    }
+
+    // row_kind CONGRUENCE is included as PARAMETER
+    if (row_is_line_or_equality
+        || ((row_kind == PARAMETER)
+            && (sys_dim_kinds[kinds_index] == PARAMETER))) {
+      M_row_type& row = rows[row_index];
+
+      const Coefficient& row_dim = row.expr.get(dim);
+      // num_rows_to_subtract may be positive or negative.
+      num_rows_to_subtract = row_dim / pivot_dim;
+
+      // Ensure that after subtracting num_rows_to_subtract * r_dim
+      // from row_dim, -pivot_dim_half < row_dim <= pivot_dim_upper.
+      // E.g., if pivot[dim] = 9, then after this reduction
+      // -5 < row_dim <= 4.
+      row_dim_remainder = row_dim % pivot_dim;
+      if (row_dim_remainder < 0) {
+        if (row_dim_remainder <= -pivot_dim_half) {
+          --num_rows_to_subtract;
         }
+      }
+      else if ((row_dim_remainder > 0) && (row_dim_remainder > pivot_dim_upper)) {
+        ++num_rows_to_subtract;
       }
       else {
-        ++kinds_index;
-        // Move over any virtual rows.
-        while (sys_dim_kinds[kinds_index] == CON_VIRTUAL) {
-          ++kinds_index;
-        }
+        // The remainder is zero or already in the chosen centered range.
       }
-
-      // row_kind CONGRUENCE is included as PARAMETER
-      if (row_is_line_or_equality
-          || ((row_kind == PARAMETER)
-              && (sys_dim_kinds[kinds_index] == PARAMETER))) {
-        M_row_type& row = rows[row_index];
-
-        const Coefficient& row_dim = row.expr.get(dim);
-        // num_rows_to_subtract may be positive or negative.
-        num_rows_to_subtract = row_dim / pivot_dim;
-
-        // Ensure that after subtracting num_rows_to_subtract * r_dim
-        // from row_dim, -pivot_dim_half < row_dim <= pivot_dim_upper.
-        // E.g., if pivot[dim] = 9, then after this reduction
-        // -5 < row_dim <= 4.
-        row_dim_remainder = row_dim % pivot_dim;
-        if (row_dim_remainder < 0) {
-          if (row_dim_remainder <= -pivot_dim_half) {
-            --num_rows_to_subtract;
-          }
-        }
-        else if ((row_dim_remainder > 0) && (row_dim_remainder > pivot_dim_upper)) {
-          ++num_rows_to_subtract;
-        }
-        else {
-          // The remainder is zero or already in the chosen centered range.
-        }
-        // Subtract num_rows_to_subtract copies of pivot from row i.  Only the
-        // entries from dim need to be subtracted, as the preceding
-        // entries are all zero.
-        // If num_rows_to_subtract is negative, these copies of pivot are
-        // added to row i.
-        if (num_rows_to_subtract != 0) {
-          row.expr.linear_combine(pivot.expr,
-                                  Coefficient_one(), -num_rows_to_subtract,
-                                  start, end + 1);
-        }
+      // Subtract num_rows_to_subtract copies of pivot from row i.  Only the
+      // entries from dim need to be subtracted, as the preceding
+      // entries are all zero.
+      // If num_rows_to_subtract is negative, these copies of pivot are
+      // added to row i.
+      if (num_rows_to_subtract != 0) {
+        row.expr.linear_combine(pivot.expr,
+                                Coefficient_one(), -num_rows_to_subtract,
+                                start, end + 1);
       }
     }
   }

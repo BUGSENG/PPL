@@ -92,14 +92,12 @@ wrap_assign_ind(PSET& pointset,
           }
           else {
             // Variables beyond the guard's dimension have zero coefficients.
-            {
-              Variables_Set::const_iterator k = vars.begin();
-              for (Variables_Set::const_iterator vars_end = vars.end();
-                   (k != vars_end) && (*k < guard_space_dim); ++k) {
-                if (current_constraint.coefficient(Variable(*k)) != 0) {
-                  all_zeroes = false;
-                  break;
-                }
+            for (Variables_Set::const_iterator k = vars.begin(),
+                   vars_end = vars.end();
+                 (k != vars_end) && (*k < guard_space_dim); ++k) {
+              if (current_constraint.coefficient(Variable(*k)) != 0) {
+                all_zeroes = false;
+                break;
               }
             }
           }
@@ -370,15 +368,14 @@ wrap_assign(PSET& pointset,
       }
       if (collective_wrap_too_complex) {
         // Set all the dimensions in `translations' to full range.
-        {
-          Wrap_Translations::const_iterator j = translations.begin();
-          for (Wrap_Translations::const_iterator translations_end = translations.end();
-               j != translations_end; ++j) {
-            const Variable y(j->var);
-            pointset.unconstrain(y);
-            full_range_bounds.insert(min_value <= y);
-            full_range_bounds.insert(y <= max_value);
-          }
+        for (Wrap_Translations::const_iterator j = translations.begin(),
+               translations_end = translations.end();
+             j != translations_end;
+             ++j) {
+          const Variable y(j->var);
+          pointset.unconstrain(y);
+          full_range_bounds.insert(min_value <= y);
+          full_range_bounds.insert(y <= max_value);
         }
         translations.clear();
         goto set_full_range;

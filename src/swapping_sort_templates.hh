@@ -146,11 +146,8 @@ indirect_sort_and_unique(typename Sort_Comparer::size_type num_elems,
   maybe_abandon();
   std::vector<index_type> iv;
   iv.reserve(num_elems);
-  {
-    index_type i = 0;
-    for (index_type i_end = num_elems; i != i_end; ++i) {
-      iv.push_back(i);
-    }
+  for (index_type i = 0, i_end = num_elems; i != i_end; ++i) {
+    iv.push_back(i);
   }
 
   typedef typename std::vector<index_type>::iterator Iter;

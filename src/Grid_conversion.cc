@@ -396,14 +396,11 @@ Grid::conversion(Grid_Generator_System& source, Congruence_System& dest,
   // Since we are reducing the system to "strong minimal form",
   // reduce the coefficients in the congruence system
   // using "diagonal" values.
-  {
-    dimension_type dim = dims;
-    for (dimension_type i = 0; dim-- > 0; ) {
-      if (dimension_kinds[dim] != CON_VIRTUAL) {
-        // Factor the "diagonal" congruence out of the preceding rows.
-        reduce_reduced<Congruence_System>
-          (dest.rows, dim, i++, dimension_type{0}, dim, dimension_kinds, false);
-      }
+  for (dimension_type dim = dims, i = 0; dim-- > 0; ) {
+    if (dimension_kinds[dim] != CON_VIRTUAL) {
+      // Factor the "diagonal" congruence out of the preceding rows.
+      reduce_reduced<Congruence_System>
+        (dest.rows, dim, i++, dimension_type{0}, dim, dimension_kinds, false);
     }
   }
 
@@ -664,14 +661,11 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
   // Since we are reducing the system to "strong minimal form",
   // reduce the coordinates in the grid_generator system
   // using "diagonal" values.
-  {
-    dimension_type dim = 0;
-    for (dimension_type i = 0; dim < dims; ++dim) {
-      if (dimension_kinds[dim] != GEN_VIRTUAL) {
-        // Factor the "diagonal" generator out of the preceding rows.
-        reduce_reduced<Grid_Generator_System>
-          (dest.sys.rows, dim, i++, dim, dims - 1, dimension_kinds);
-      }
+  for (dimension_type dim = 0, i = 0; dim < dims; ++dim) {
+    if (dimension_kinds[dim] != GEN_VIRTUAL) {
+      // Factor the "diagonal" generator out of the preceding rows.
+      reduce_reduced<Grid_Generator_System>
+        (dest.sys.rows, dim, i++, dim, dims - 1, dimension_kinds);
     }
   }
 
@@ -680,23 +674,20 @@ Grid::conversion(Congruence_System& source, Grid_Generator_System& dest,
   const Coefficient& system_divisor
     = dest.sys.rows[0].expr.inhomogeneous_term();
 
-  {
-    dimension_type i = dest.sys.rows.size() - 1;
-    for (dimension_type dim = dims; dim-- > 1; ) {
-      switch (dimension_kinds[dim]) {
-      default:
-        // All valid dimension kinds are handled by the case labels.
-        break;
-      case PARAMETER:
-        dest.sys.rows[i].set_divisor(system_divisor);
-        FALLTHROUGH;
-        // Fall through.
-      case LINE:
-        --i;
-        break;
-      case GEN_VIRTUAL:
-        break;
-      }
+  for (dimension_type i = dest.sys.rows.size() - 1, dim = dims; dim-- > 1; ) {
+    switch (dimension_kinds[dim]) {
+    default:
+      // All valid dimension kinds are handled by the case labels.
+      break;
+    case PARAMETER:
+      dest.sys.rows[i].set_divisor(system_divisor);
+      FALLTHROUGH;
+      // Fall through.
+    case LINE:
+      --i;
+      break;
+    case GEN_VIRTUAL:
+      break;
     }
   }
 

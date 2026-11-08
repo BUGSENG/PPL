@@ -258,12 +258,9 @@ PPL::Sparse_Row::normalize() {
     }
   }
   // Divide the coefficients by the GCD.
-  {
-    iterator j = begin();
-    for (iterator j_end = end(); j != j_end; ++j) {
-      Coefficient& x_j = *j;
-      exact_div_assign(x_j, x_j, gcd);
-    }
+  for (iterator j = begin(), j_end = end(); j != j_end; ++j) {
+    Coefficient& x_j = *j;
+    exact_div_assign(x_j, x_j, gcd);
   }
 
   PPL_ASSERT(OK());
@@ -413,14 +410,11 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
   if (coeff1 == 1) {
     // Optimize for this special case.
     iterator i = end();
-    {
-      const_iterator j = y.begin();
-      for (const_iterator j_end = y.end(); j != j_end; ++j) {
-        i = insert(i, j.index());
-        add_mul_assign(*i, *j, coeff2);
-        if (*i == 0) {
-          i = reset(i);
-        }
+    for (const_iterator j = y.begin(), j_end = y.end(); j != j_end; ++j) {
+      i = insert(i, j.index());
+      add_mul_assign(*i, *j, coeff2);
+      if (*i == 0) {
+        i = reset(i);
       }
     }
     return;
@@ -557,14 +551,12 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     if (c2 == 1) {
       // Optimized implementation for c1==1, c2==1.
       iterator i = this->end();
-      {
-        const_iterator j = y.lower_bound(start);
-        for (const_iterator j_end = y.lower_bound(end); j != j_end; ++j) {
-          i = insert(i, j.index());
-          *i += *j;
-          if (*i == 0) {
-            i = reset(i);
-          }
+      for (const_iterator j = y.lower_bound(start),
+             j_end = y.lower_bound(end); j != j_end; ++j) {
+        i = insert(i, j.index());
+        *i += *j;
+        if (*i == 0) {
+          i = reset(i);
         }
       }
       return;
@@ -572,28 +564,24 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     if (c2 == -1) {
       // Optimized implementation for c1==1, c2==-1.
       iterator i = this->end();
-      {
-        const_iterator j = y.lower_bound(start);
-        for (const_iterator j_end = y.lower_bound(end); j != j_end; ++j) {
-          i = insert(i, j.index());
-          *i -= *j;
-          if (*i == 0) {
-            i = reset(i);
-          }
+      for (const_iterator j = y.lower_bound(start),
+             j_end = y.lower_bound(end); j != j_end; ++j) {
+        i = insert(i, j.index());
+        *i -= *j;
+        if (*i == 0) {
+          i = reset(i);
         }
       }
       return;
     }
     // Optimized implementation for c1==1.
     iterator i = this->end();
-    {
-      const_iterator j = y.lower_bound(start);
-      for (const_iterator j_end = y.lower_bound(end); j != j_end; ++j) {
-        i = insert(i, j.index());
-        add_mul_assign(*i, *j, c2);
-        if (*i == 0) {
-          i = reset(i);
-        }
+    for (const_iterator j = y.lower_bound(start),
+           j_end = y.lower_bound(end); j != j_end; ++j) {
+      i = insert(i, j.index());
+      add_mul_assign(*i, *j, c2);
+      if (*i == 0) {
+        i = reset(i);
       }
     }
     return;
@@ -738,18 +726,12 @@ PPL::Sparse_Row::ascii_dump(std::ostream& s) const {
   // Emit all stored entries, including stored zeroes, in ascending key order.
   s << "size " << size_ << ' ';
   dimension_type n_elements = 0;
-  {
-    const_iterator i = begin();
-    for (const_iterator i_end = end(); i != i_end; ++i) {
-      ++n_elements;
-    }
+  for (const_iterator i = begin(), i_end = end(); i != i_end; ++i) {
+    ++n_elements;
   }
   s << "elements " << n_elements << ' ';
-  {
-    const_iterator i = begin();
-    for (const_iterator i_end = end(); i != i_end; ++i) {
-      s << "[ " << i.index() << " ]= " << *i << ' ';
-    }
+  for (const_iterator i = begin(), i_end = end(); i != i_end; ++i) {
+    s << "[ " << i.index() << " ]= " << *i << ' ';
   }
   s << "\n";
 }
@@ -953,11 +935,9 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
   }
 
   if ((x.size() > y.size()) && (coeff1 != 1)) {
-    {
-      Sparse_Row::iterator i = x.lower_bound(y.size());
-      for (Sparse_Row::iterator i_end = x.end(); i != i_end; ++i) {
-        (*i) *= coeff1;
-      }
+    for (Sparse_Row::iterator i = x.lower_bound(y.size()), i_end = x.end();
+         i != i_end; ++i) {
+      (*i) *= coeff1;
     }
   }
 }
@@ -1139,11 +1119,9 @@ PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
   // where the ordered sparse iterator has a matching index.
   PPL_ASSERT(x.size() >= y.size());
   if (coeff1 == 1) {
-    {
-      Sparse_Row::const_iterator i = y.begin();
-      for (Sparse_Row::const_iterator i_end = y.end(); i != i_end; ++i) {
-        add_mul_assign(x[i.index()], *i, coeff2);
-      }
+    for (Sparse_Row::const_iterator i = y.begin(),
+           i_end = y.end(); i != i_end; ++i) {
+      add_mul_assign(x[i.index()], *i, coeff2);
     }
     return;
   }
@@ -1274,11 +1252,9 @@ void
 PPL::swap(Sparse_Row& x, Dense_Row& y) {
   Dense_Row new_dense(x.size(), x.size());
 
-  {
-    Sparse_Row::iterator i = x.begin();
-    for (Sparse_Row::iterator i_end = x.end(); i != i_end; ++i) {
-      swap(new_dense[i.index()], *i);
-    }
+  for (Sparse_Row::iterator i = x.begin(), i_end = x.end();
+       i != i_end; ++i) {
+    swap(new_dense[i.index()], *i);
   }
 
   // NOTE: This copies the coefficients, but it could steal them.

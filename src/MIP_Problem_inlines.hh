@@ -58,21 +58,15 @@ MIP_Problem::MIP_Problem(const MIP_Problem& y)
     i_variables(y.i_variables) {
   try {
     input_cs.reserve(y.input_cs.size());
-    {
-      Constraint_Sequence::const_iterator i = y.input_cs.begin();
-      for (Constraint_Sequence::const_iterator i_end = y.input_cs.end();
-           i != i_end; ++i) {
-        add_constraint_helper(*(*i));
-      }
+    for (Constraint_Sequence::const_iterator i = y.input_cs.begin(),
+           i_end = y.input_cs.end(); i != i_end; ++i) {
+      add_constraint_helper(*(*i));
     }
     PPL_ASSERT(OK());
   } catch (...) {
-    {
-      Constraint_Sequence::const_iterator i = input_cs.begin();
-      for (Constraint_Sequence::const_iterator i_end = input_cs.end();
-           i != i_end; ++i) {
-        delete *i;
-      }
+    for (Constraint_Sequence::const_iterator
+           i = input_cs.begin(), i_end = input_cs.end(); i != i_end; ++i) {
+      delete *i;
     }
     throw;
   }
@@ -123,13 +117,10 @@ inline
 MIP_Problem::~MIP_Problem() {
   // NOTE: do NOT delete inherited constraints; they are owned
   // (and will eventually be deleted) by ancestors.
-  {
-    Constraint_Sequence::const_iterator i
-      = nth_iter(input_cs, inherited_constraints);
-    for (Constraint_Sequence::const_iterator i_end = input_cs.end();
-         i != i_end; ++i) {
-      delete *i;
-    }
+  for (Constraint_Sequence::const_iterator
+         i = nth_iter(input_cs, inherited_constraints),
+         i_end = input_cs.end(); i != i_end; ++i) {
+    delete *i;
   }
 }
 
@@ -237,13 +228,10 @@ MIP_Problem::external_memory_in_bytes() const {
   // Adding the external memory for `input_cs'.
   // NOTE: disregard inherited constraints, as they are owned by ancestors.
   n += input_cs.capacity() * sizeof(Constraint*);
-  {
-    Constraint_Sequence::const_iterator i
-      = nth_iter(input_cs, inherited_constraints);
-    for (Constraint_Sequence::const_iterator i_end = input_cs.end();
-         i != i_end; ++i) {
-      n += ((*i)->total_memory_in_bytes());
-    }
+  for (Constraint_Sequence::const_iterator
+         i = nth_iter(input_cs, inherited_constraints),
+         i_end = input_cs.end(); i != i_end; ++i) {
+    n += ((*i)->total_memory_in_bytes());
   }
 
   // Adding the external memory for `base'.

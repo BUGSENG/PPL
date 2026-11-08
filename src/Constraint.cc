@@ -415,34 +415,31 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Constraint& c) {
   // using the public relation kind and the active formatter for variable names.
   PPL_DIRTY_TEMP_COEFFICIENT(cv);
   bool first = true;
-  {
-    Constraint::expr_type::const_iterator i = c.expression().begin();
-    for (Constraint::expr_type::const_iterator i_end = c.expression().end();
-         i != i_end; ++i) {
-      cv = *i;
-      if (!first) {
-        if (cv > 0) {
-          s << " + ";
-        }
-        else {
-          s << " - ";
-          neg_assign(cv);
-        }
+  for (Constraint::expr_type::const_iterator i = c.expression().begin(),
+         i_end = c.expression().end(); i != i_end; ++i) {
+    cv = *i;
+    if (!first) {
+      if (cv > 0) {
+        s << " + ";
       }
       else {
-        first = false;
+        s << " - ";
+        neg_assign(cv);
       }
-      if (cv == -1) {
-        s << "-";
-      }
-      else if (cv != 1) {
-        s << cv << "*";
-      }
-      else {
-        // A coefficient of one is implicit in the variable's printed form.
-      }
-      s << i.variable();
     }
+    else {
+      first = false;
+    }
+    if (cv == -1) {
+      s << "-";
+    }
+    else if (cv != 1) {
+      s << cv << "*";
+    }
+    else {
+      // A coefficient of one is implicit in the variable's printed form.
+    }
+    s << i.variable();
   }
   if (first) {
     s << Coefficient_zero();

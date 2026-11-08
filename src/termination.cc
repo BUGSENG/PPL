@@ -190,15 +190,12 @@ fill_constraint_systems_MS(const Constraint_System& cs,
       (void) sub_mul_assign(y_le, b_i, v_y);
       (void) sub_mul_assign(z_le, b_i, v_z);
     }
-    {
-      Constraint::expr_type::const_iterator j = c_i.expression().begin();
-      for (Constraint::expr_type::const_iterator j_end = c_i.expression().end();
-           j != j_end; ++j) {
-        Coefficient_traits::const_reference a_i_j = *j;
-        const Variable v = j.variable();
-        (void) add_mul_assign(y_les[v.id()], a_i_j, v_y);
-        (void) add_mul_assign(z_les[v.id()], a_i_j, v_z);
-      }
+    for (Constraint::expr_type::const_iterator j = c_i.expression().begin(),
+          j_end = c_i.expression().end(); j != j_end; ++j) {
+      Coefficient_traits::const_reference a_i_j = *j;
+      const Variable v = j.variable();
+      (void) add_mul_assign(y_les[v.id()], a_i_j, v_y);
+      (void) add_mul_assign(z_les[v.id()], a_i_j, v_z);
     }
   }
   z_le += Variable(z);
@@ -377,67 +374,57 @@ fill_constraint_system_PR(const Constraint_System& cs_before,
   std::vector<Linear_Expression> les_eq(2*n, le_out);
 
   dimension_type row_index = 0;
-  {
-    Constraint_System::const_iterator i = cs_before.begin();
-    for (Constraint_System::const_iterator cs_before_end = cs_before.end();
-         i != cs_before_end; ++i, ++row_index) {
-      const Variable u1_i(m + row_index);
-      const Variable u2_i(s + row_index);
-      const Constraint::expr_type e_i = i->expression();
-      {
-        Constraint::expr_type::const_iterator j = e_i.begin();
-        for (Constraint::expr_type::const_iterator j_end = e_i.end();
-             j != j_end; ++j) {
-          Coefficient_traits::const_reference A_ij_B = *j;
-          const Variable v = j.variable();
-          // (u1 - u2) A_B, in the context of j-th constraint.
-          (void) add_mul_assign(les_eq[v.id()], A_ij_B, u1_i);
-          (void) sub_mul_assign(les_eq[v.id()], A_ij_B, u2_i);
-          // u2 A_B, in the context of (j+n)-th constraint.
-          (void) add_mul_assign(les_eq[v.id() + n], A_ij_B, u2_i);
-        }
-      }
-      Coefficient_traits::const_reference b_B = e_i.inhomogeneous_term();
-      if (b_B != 0) {
-        // u2 b_B, in the context of the strict inequality constraint.
-        (void) add_mul_assign(le_out, b_B, u2_i);
-      }
+  for (Constraint_System::const_iterator i = cs_before.begin(),
+         cs_before_end = cs_before.end();
+       i != cs_before_end;
+       ++i, ++row_index) {
+    const Variable u1_i(m + row_index);
+    const Variable u2_i(s + row_index);
+    const Constraint::expr_type e_i = i->expression();
+    for (Constraint::expr_type::const_iterator
+           j = e_i.begin(), j_end = e_i.end(); j != j_end; ++j) {
+      Coefficient_traits::const_reference A_ij_B = *j;
+      const Variable v = j.variable();
+      // (u1 - u2) A_B, in the context of j-th constraint.
+      (void) add_mul_assign(les_eq[v.id()], A_ij_B, u1_i);
+      (void) sub_mul_assign(les_eq[v.id()], A_ij_B, u2_i);
+      // u2 A_B, in the context of (j+n)-th constraint.
+      (void) add_mul_assign(les_eq[v.id() + n], A_ij_B, u2_i);
+    }
+    Coefficient_traits::const_reference b_B = e_i.inhomogeneous_term();
+    if (b_B != 0) {
+      // u2 b_B, in the context of the strict inequality constraint.
+      (void) add_mul_assign(le_out, b_B, u2_i);
     }
   }
 
   row_index = 0;
-  {
-    Constraint_System::const_iterator i = cs_after.begin();
-    for (Constraint_System::const_iterator cs_after_end = cs_after.end();
-         i != cs_after_end; ++i, ++row_index) {
-      const Variable u3_i(row_index);
-      const Constraint::expr_type e_i = i->expression();
-      {
-        Constraint::expr_type::const_iterator j = e_i.lower_bound(Variable(n));
-        for (Constraint::expr_type::const_iterator j_end = e_i.end();
-             j != j_end; ++j) {
-          Coefficient_traits::const_reference A_ij_C = *j;
-          const Variable v = j.variable();
-          // - u3 A_C, in the context of the j-th constraint.
-          (void) sub_mul_assign(les_eq[v.id() - n], A_ij_C, u3_i);
-          // u3 A_C, in the context of the (j+n)-th constraint.
-          (void) add_mul_assign(les_eq[v.id()], A_ij_C, u3_i);
-        }
-      }
-      {
-        Constraint::expr_type::const_iterator j = e_i.begin();
-        for (Constraint::expr_type::const_iterator j_end = e_i.lower_bound(Variable(n));
-             j != j_end; ++j) {
-          Coefficient_traits::const_reference Ap_ij_C = *j;
-          // u3 Ap_C, in the context of the (j+n)-th constraint.
-          (void) add_mul_assign(les_eq[j.variable().id() + n], Ap_ij_C, u3_i);
-        }
-      }
-      Coefficient_traits::const_reference b_C = e_i.inhomogeneous_term();
-      if (b_C != 0) {
-        // u3 b_C, in the context of the strict inequality constraint.
-        (void) add_mul_assign(le_out, b_C, u3_i);
-      }
+  for (Constraint_System::const_iterator i = cs_after.begin(),
+         cs_after_end = cs_after.end();
+       i != cs_after_end;
+       ++i, ++row_index) {
+    const Variable u3_i(row_index);
+    const Constraint::expr_type e_i = i->expression();
+    for (Constraint::expr_type::const_iterator
+           j = e_i.lower_bound(Variable(n)),
+           j_end = e_i.end(); j != j_end; ++j) {
+      Coefficient_traits::const_reference A_ij_C = *j;
+      const Variable v = j.variable();
+      // - u3 A_C, in the context of the j-th constraint.
+      (void) sub_mul_assign(les_eq[v.id() - n], A_ij_C, u3_i);
+      // u3 A_C, in the context of the (j+n)-th constraint.
+      (void) add_mul_assign(les_eq[v.id()], A_ij_C, u3_i);
+    }
+    for (Constraint::expr_type::const_iterator j = e_i.begin(),
+           j_end = e_i.lower_bound(Variable(n)); j != j_end; ++j) {
+      Coefficient_traits::const_reference Ap_ij_C = *j;
+      // u3 Ap_C, in the context of the (j+n)-th constraint.
+      (void) add_mul_assign(les_eq[j.variable().id() + n], Ap_ij_C, u3_i);
+    }
+    Coefficient_traits::const_reference b_C = e_i.inhomogeneous_term();
+    if (b_C != 0) {
+      // u3 b_C, in the context of the strict inequality constraint.
+      (void) add_mul_assign(le_out, b_C, u3_i);
     }
   }
 
@@ -480,43 +467,35 @@ fill_constraint_system_PR_original(const Constraint_System& cs,
     les_eq(num_zero_equation_families * n, le_out);
 
   dimension_type row_index = 0;
-  {
-    Constraint_System::const_iterator i = cs.begin();
-    for (Constraint_System::const_iterator cs_end = cs.end();
-         i != cs_end; ++i, ++row_index) {
-      const Constraint::expr_type e_i = i->expression();
-      const Variable lambda1_i(row_index);
-      const Variable lambda2_i(m + row_index);
-      {
-        Constraint::expr_type::const_iterator j = e_i.begin();
-        for (Constraint::expr_type::const_iterator j_end = e_i.lower_bound(Variable(n));
-             j != j_end; ++j) {
-          Coefficient_traits::const_reference Ap_ij = *j;
-          const Variable v = j.variable();
-          // lambda_1 A'
-          (void) add_mul_assign(les_eq[v.id()], Ap_ij, lambda1_i);
-          // lambda_2 A'
-          (void) add_mul_assign(les_eq[v.id()+n+n], Ap_ij, lambda2_i);
-        }
-      }
-      {
-        Constraint::expr_type::const_iterator j = e_i.lower_bound(Variable(n));
-        for (Constraint::expr_type::const_iterator j_end = e_i.end();
-             j != j_end; ++j) {
-          Coefficient_traits::const_reference A_ij = *j;
-          const Variable v = j.variable();
-          // (lambda_1 - lambda_2) A
-          (void) add_mul_assign(les_eq[v.id()], A_ij, lambda1_i);
-          (void) sub_mul_assign(les_eq[v.id()], A_ij, lambda2_i);
-          // lambda_2 A
-          (void) add_mul_assign(les_eq[v.id()+n], A_ij, lambda2_i);
-        }
-      }
-      Coefficient_traits::const_reference b = e_i.inhomogeneous_term();
-      if (b != 0) {
-        // lambda2 b
-        (void) add_mul_assign(le_out, b, lambda2_i);
-      }
+  for (Constraint_System::const_iterator i = cs.begin(),
+         cs_end = cs.end(); i != cs_end; ++i, ++row_index) {
+    const Constraint::expr_type e_i = i->expression();
+    const Variable lambda1_i(row_index);
+    const Variable lambda2_i(m + row_index);
+    for (Constraint::expr_type::const_iterator j = e_i.begin(),
+          j_end = e_i.lower_bound(Variable(n)); j != j_end; ++j) {
+      Coefficient_traits::const_reference Ap_ij = *j;
+      const Variable v = j.variable();
+      // lambda_1 A'
+      (void) add_mul_assign(les_eq[v.id()], Ap_ij, lambda1_i);
+      // lambda_2 A'
+      (void) add_mul_assign(les_eq[v.id()+n+n], Ap_ij, lambda2_i);
+    }
+    for (Constraint::expr_type::const_iterator
+           j = e_i.lower_bound(Variable(n)),
+           j_end = e_i.end(); j != j_end; ++j) {
+      Coefficient_traits::const_reference A_ij = *j;
+      const Variable v = j.variable();
+      // (lambda_1 - lambda_2) A
+      (void) add_mul_assign(les_eq[v.id()], A_ij, lambda1_i);
+      (void) sub_mul_assign(les_eq[v.id()], A_ij, lambda2_i);
+      // lambda_2 A
+      (void) add_mul_assign(les_eq[v.id()+n], A_ij, lambda2_i);
+    }
+    Coefficient_traits::const_reference b = e_i.inhomogeneous_term();
+    if (b != 0) {
+      // lambda2 b
+      (void) add_mul_assign(le_out, b, lambda2_i);
     }
   }
 
@@ -667,26 +646,23 @@ contains_origin_MS(const C_Polyhedron& ph) {
     // back to constraints.  Lines and rays must preserve that sign.
     bool positive = true;
     bool negative = true;
-    {
-      Generator_System::const_iterator i = ph.generators().begin();
-      for (Generator_System::const_iterator end = ph.generators().end();
-           i != end; ++i) {
-        const int sign = sgn(i->coefficient(Variable(dimension_type{0})));
-        if (i->is_line()) {
-          positive = (sign == 0) && positive;
-          negative = (sign == 0) && negative;
-        }
-        else if (i->is_ray()) {
-          positive = (sign >= 0) && positive;
-          negative = (sign <= 0) && negative;
-        }
-        else {
-          positive = (sign > 0) && positive;
-          negative = (sign < 0) && negative;
-        }
-        if (!positive && !negative) {
-          break;
-        }
+    for (Generator_System::const_iterator i = ph.generators().begin(),
+           end = ph.generators().end(); i != end; ++i) {
+      const int sign = sgn(i->coefficient(Variable(dimension_type{0})));
+      if (i->is_line()) {
+        positive = (sign == 0) && positive;
+        negative = (sign == 0) && negative;
+      }
+      else if (i->is_ray()) {
+        positive = (sign >= 0) && positive;
+        negative = (sign <= 0) && negative;
+      }
+      else {
+        positive = (sign > 0) && positive;
+        negative = (sign < 0) && negative;
+      }
+      if (!positive && !negative) {
+        break;
       }
     }
     if (positive || negative) {
@@ -896,15 +872,14 @@ Termination_Helpers
   le.set_space_dimension(1 + n);
   // Multiply u_3 by E'_C to obtain mu_1, ..., mu_n.
   dimension_type row_index = 0;
-  {
-    Constraint_System::const_iterator i = cs_after.begin();
-    for (Constraint_System::const_iterator cs_after_end = cs_after.end();
-         i != cs_after_end; ++i, ++row_index) {
-      Coefficient_traits::const_reference
-        fp_i = fp.coefficient(Variable(row_index));
-      if (fp_i != 0) {
-        le.linear_combine(i->expr, Coefficient_one(), -fp_i, 1, n + 1);
-      }
+  for (Constraint_System::const_iterator i = cs_after.begin(),
+         cs_after_end = cs_after.end();
+       i != cs_after_end;
+       ++i, ++row_index) {
+    Coefficient_traits::const_reference
+      fp_i = fp.coefficient(Variable(row_index));
+    if (fp_i != 0) {
+      le.linear_combine(i->expr, Coefficient_one(), -fp_i, 1, n + 1);
     }
   }
   // Note that we can neglect the divisor of `fp' since it is positive.
@@ -950,15 +925,12 @@ Termination_Helpers
   // Multiply -lambda_2 by A' to obtain mu_1, ..., mu_n.
   // lambda_2 corresponds to space dimensions m, ..., 2*m - 1.
   dimension_type row_index = m;
-  {
-    Constraint_System::const_iterator i = cs.begin();
-    for (Constraint_System::const_iterator cs_end = cs.end();
-         i != cs_end; ++i, ++row_index) {
-      const Variable lambda_2(row_index);
-      Coefficient_traits::const_reference fp_i = fp.coefficient(lambda_2);
-      if (fp_i != 0) {
-        le.linear_combine(i->expr, Coefficient_one(), -fp_i, 1, n + 1);
-      }
+  for (Constraint_System::const_iterator i = cs.begin(),
+         cs_end = cs.end(); i != cs_end; ++i, ++row_index) {
+    const Variable lambda_2(row_index);
+    Coefficient_traits::const_reference fp_i = fp.coefficient(lambda_2);
+    if (fp_i != 0) {
+      le.linear_combine(i->expr, Coefficient_one(), -fp_i, 1, n + 1);
     }
   }
   // Note that we can neglect the divisor of `fp' since it is positive.
@@ -1023,15 +995,14 @@ Termination_Helpers
       le.set_space_dimension(n);
       // Set le to the multiplication of Linear_Expression(g) by E'_C.
       dimension_type row_index = 0;
-      {
-        Constraint_System::const_iterator i = cs_after.begin();
-        for (Constraint_System::const_iterator cs_after_end = cs_after.end();
-             i != cs_after_end; ++i, ++row_index) {
-          Coefficient_traits::const_reference
-            g_i = g.coefficient(Variable(row_index));
-          if (g_i != 0) {
-            le.linear_combine(i->expr, Coefficient_one(), -g_i, 1, n + 1);
-          }
+      for (Constraint_System::const_iterator i = cs_after.begin(),
+             cs_after_end = cs_after.end();
+           i != cs_after_end;
+           ++i, ++row_index) {
+        Coefficient_traits::const_reference
+          g_i = g.coefficient(Variable(row_index));
+        if (g_i != 0) {
+          le.linear_combine(i->expr, Coefficient_one(), -g_i, 1, n + 1);
         }
       }
 
@@ -1112,15 +1083,12 @@ Termination_Helpers
       le.set_space_dimension(n);
       // Set le to the multiplication of Linear_Expression(g) by E'_C.
       dimension_type row_index = 0;
-      {
-        Constraint_System::const_iterator i = cs.begin();
-        for (Constraint_System::const_iterator cs_end = cs.end();
-             i != cs_end; ++i, ++row_index) {
-          const Variable lambda2_i(row_index);
-          Coefficient_traits::const_reference g_i = g.coefficient(lambda2_i);
-          if (g_i != 0) {
-            le.linear_combine(i->expr, Coefficient_one(), -g_i, 1, n + 1);
-          }
+      for (Constraint_System::const_iterator i = cs.begin(),
+             cs_end = cs.end(); i != cs_end; ++i, ++row_index) {
+        const Variable lambda2_i(row_index);
+        Coefficient_traits::const_reference g_i = g.coefficient(lambda2_i);
+        if (g_i != 0) {
+          le.linear_combine(i->expr, Coefficient_one(), -g_i, 1, n + 1);
         }
       }
 

@@ -67,15 +67,12 @@ Powerset<D>::omega_reduce() const {
   }
   Powerset& x = const_cast<Powerset&>(*this);
   // First remove all bottom elements.
-  {
-    iterator xi = x.begin();
-    for (iterator x_end = x.end(); xi != x_end; ) {
-      if (xi->is_bottom()) {
-        xi = x.drop_disjunct(xi);
-      }
-      else {
-        ++xi;
-      }
+  for (iterator xi = x.begin(), x_end = x.end(); xi != x_end; ) {
+    if (xi->is_bottom()) {
+      xi = x.drop_disjunct(xi);
+    }
+    else {
+      ++xi;
     }
   }
   // Then remove non-maximal elements.
@@ -139,22 +136,19 @@ Powerset<D>::check_omega_reduced() const {
   // Check the omega-reduction certificate against actual disjuncts:
   // a reduced sequence contains neither bottom elements nor a pair
   // related by the domain's definite entailment test.
-  {
-    const_iterator x_begin = begin();
-    const_iterator x_end = end();
-    for (const_iterator xi = x_begin; xi != x_end; ++xi) {
-      const D& xv = *xi;
-      if (xv.is_bottom()) {
-        return false;
+  for (const_iterator x_begin = begin(), x_end = end(),
+         xi = x_begin; xi != x_end; ++xi) {
+    const D& xv = *xi;
+    if (xv.is_bottom()) {
+      return false;
+    }
+    for (const_iterator yi = x_begin; yi != x_end; ++yi) {
+      if (xi == yi) {
+        continue;
       }
-      for (const_iterator yi = x_begin; yi != x_end; ++yi) {
-        if (xi == yi) {
-          continue;
-        }
-        const D& yv = *yi;
-        if (xv.definitely_entails(yv) || yv.definitely_entails(xv)) {
-          return false;
-        }
+      const D& yv = *yi;
+      if (xv.definitely_entails(yv) || yv.definitely_entails(xv)) {
+        return false;
       }
     }
   }
@@ -206,16 +200,12 @@ Powerset<D>::definitely_entails(const Powerset& y) const {
   // entails. An undecidable base test cannot certify powerset entailment.
   const Powerset<D>& x = *this;
   bool found = true;
-  {
-    const_iterator xi = x.begin();
-    for (const_iterator x_end = x.end(); found && xi != x_end; ++xi) {
-      found = false;
-      {
-        const_iterator yi = y.begin();
-        for (const_iterator y_end = y.end(); !found && yi != y_end; ++yi) {
-          found = (*xi).definitely_entails(*yi);
-        }
-      }
+  for (const_iterator xi = x.begin(),
+         x_end = x.end(); found && xi != x_end; ++xi) {
+    found = false;
+    for (const_iterator yi = y.begin(),
+           y_end = y.end(); !found && yi != y_end; ++yi) {
+      found = (*xi).definitely_entails(*yi);
     }
   }
   return found;
@@ -234,18 +224,16 @@ operator==(const Powerset<D>& x, const Powerset<D>& y) {
   }
   // Take a copy of `y' and work with it.
   Powerset<D> z = y;
-  {
-    typename Powerset<D>::const_iterator xi = x.begin();
-    for (typename Powerset<D>::const_iterator x_end = x.end(); xi != x_end; ++xi) {
-      typename Powerset<D>::iterator zi = z.begin();
-      typename Powerset<D>::iterator z_end = z.end();
-      zi = std::find(zi, z_end, *xi);
-      if (zi == z_end) {
-        return false;
-      }
-      else {
-        z.drop_disjunct(zi);
-      }
+  for (typename Powerset<D>::const_iterator xi = x.begin(),
+         x_end = x.end(); xi != x_end; ++xi) {
+    typename Powerset<D>::iterator zi = z.begin();
+    typename Powerset<D>::iterator z_end = z.end();
+    zi = std::find(zi, z_end, *xi);
+    if (zi == z_end) {
+      return false;
+    }
+    else {
+      z.drop_disjunct(zi);
     }
   }
   return true;
@@ -260,17 +248,13 @@ Powerset<D>::pairwise_apply_assign(const Powerset& y,
   omega_reduce();
   y.omega_reduce();
   Sequence new_sequence;
-  {
-    const_iterator xi = begin();
-    const_iterator x_end = end();
-    const_iterator y_begin = y.begin();
-    for (const_iterator y_end = y.end(); xi != x_end; ++xi) {
-      for (const_iterator yi = y_begin; yi != y_end; ++yi) {
-        D zi = *xi;
-        op_assign(zi, *yi);
-        if (!zi.is_bottom()) {
-          new_sequence.push_back(zi);
-        }
+  for (const_iterator xi = begin(), x_end = end(),
+         y_begin = y.begin(), y_end = y.end(); xi != x_end; ++xi) {
+    for (const_iterator yi = y_begin; yi != y_end; ++yi) {
+      D zi = *xi;
+      op_assign(zi, *yi);
+      if (!zi.is_bottom()) {
+        new_sequence.push_back(zi);
       }
     }
   }
@@ -288,13 +272,10 @@ Powerset<D>::least_upper_bound_assign(const Powerset& y) {
   y.omega_reduce();
   iterator old_begin = begin();
   iterator old_end = end();
-  {
-    const_iterator i = y.begin();
-    for (const_iterator y_end = y.end(); i != y_end; ++i) {
-      old_begin = add_non_bottom_disjunct_preserve_reduction(*i,
-                                                             old_begin,
-                                                             old_end);
-    }
+  for (const_iterator i = y.begin(), y_end = y.end(); i != y_end; ++i) {
+    old_begin = add_non_bottom_disjunct_preserve_reduction(*i,
+                                                           old_begin,
+                                                           old_end);
   }
   PPL_ASSERT_HEAVY(OK());
 }
@@ -314,14 +295,12 @@ operator<<(std::ostream& s, const Powerset<D>& x) {
     s << "true";
   }
   else {
-    {
-      typename Powerset<D>::const_iterator i = x.begin();
-      for (typename Powerset<D>::const_iterator x_end = x.end(); i != x_end; ) {
-        s << "{ " << *i << " }";
-        ++i;
-        if (i != x_end) {
-          s << ", ";
-        }
+    for (typename Powerset<D>::const_iterator i = x.begin(),
+           x_end = x.end(); i != x_end; ) {
+      s << "{ " << *i << " }";
+      ++i;
+      if (i != x_end) {
+        s << ", ";
       }
     }
   }
@@ -334,15 +313,12 @@ template <typename D>
 memory_size_type
 Powerset<D>::external_memory_in_bytes() const {
   memory_size_type bytes = 0;
-  {
-    const_iterator xi = begin();
-    for (const_iterator x_end = end(); xi != x_end; ++xi) {
-      bytes += xi->total_memory_in_bytes();
-      // We assume there is at least a forward and a backward link, and
-      // that the pointers implementing them are at least the size of
-      // pointers to `D'.
-      bytes += 2*sizeof(D*);
-    }
+  for (const_iterator xi = begin(), x_end = end(); xi != x_end; ++xi) {
+    bytes += xi->total_memory_in_bytes();
+    // We assume there is at least a forward and a backward link, and
+    // that the pointers implementing them are at least the size of
+    // pointers to `D'.
+    bytes += 2*sizeof(D*);
   }
   return bytes;
 }
@@ -352,19 +328,16 @@ bool
 Powerset<D>::OK(const bool disallow_bottom) const {
   // Check each disjunct's invariants and the requested bottom-element
   // policy, then verify any asserted omega-reduction certificate.
-  {
-    const_iterator xi = begin();
-    for (const_iterator x_end = end(); xi != x_end; ++xi) {
-      if (!xi->OK()) {
-        return false;
-      }
-      if (disallow_bottom && xi->is_bottom()) {
+  for (const_iterator xi = begin(), x_end = end(); xi != x_end; ++xi) {
+    if (!xi->OK()) {
+      return false;
+    }
+    if (disallow_bottom && xi->is_bottom()) {
 #ifndef NDEBUG
-        std::cerr << "Bottom element in powerset!"
-                  << std::endl;
+      std::cerr << "Bottom element in powerset!"
+                << std::endl;
 #endif
-        return false;
-      }
+      return false;
     }
   }
   if (reduced && !check_omega_reduced()) {

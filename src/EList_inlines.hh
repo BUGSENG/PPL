@@ -94,13 +94,9 @@ template <typename T>
 inline
 EList<T>::~EList() {
   // Erase and deallocate all the elements.
-  {
-    iterator i = begin();
-    iterator lend = end();
-    for (iterator next; i != lend; i = next) {
-      next = erase(i);
-      delete &*i;
-    }
+  for (iterator i = begin(), lend = end(), next; i != lend; i = next) {
+    next = erase(i);
+    delete &*i;
   }
 }
 
@@ -109,12 +105,9 @@ inline bool
 EList<T>::OK() const {
   // Check each linked element in list order and stop at the first failed
   // node invariant.
-  {
-    const_iterator i = begin();
-    for (const_iterator lend = end(); i != lend; ++i) {
-      if (!i->OK()) {
-        return false;
-      }
+  for (const_iterator i = begin(), lend = end(); i != lend; ++i) {
+    if (!i->OK()) {
+      return false;
     }
   }
 

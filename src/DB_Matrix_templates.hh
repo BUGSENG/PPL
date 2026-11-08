@@ -43,11 +43,8 @@ DB_Matrix<T>::DB_Matrix(const DB_Matrix<U>& y)
     row_size(y.row_size),
     row_capacity(compute_capacity(y.row_size, max_num_columns())) {
   // Construct in direct order: will destroy in reverse order.
-  {
-    dimension_type i = 0;
-    for (dimension_type n_rows = rows.size(); i < n_rows; ++i) {
-      rows[i].construct_upward_approximation(y[i], row_capacity);
-    }
+  for (dimension_type i = 0, n_rows = rows.size(); i < n_rows; ++i) {
+    rows[i].construct_upward_approximation(y[i], row_capacity);
   }
   PPL_ASSERT(OK());
 }

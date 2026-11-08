@@ -27,11 +27,8 @@ namespace PPL = Parma_Polyhedra_Library;
 
 PPL::Variables_Set::Variables_Set(const Variable v, const Variable w)
   : Base() {
-  {
-    dimension_type d = v.id();
-    for (dimension_type last = w.id(); d <= last; ++d) {
-      (void) insert(d);
-    }
+  for (dimension_type d = v.id(), last = w.id(); d <= last; ++d) {
+    (void) insert(d);
   }
 }
 
@@ -39,12 +36,10 @@ bool
 PPL::Variables_Set::OK() const {
   // Validate every raw variable identifier against the exclusive upper bound;
   // a set's ordering alone does not establish that its members are valid variables.
-  {
-    const_iterator i = begin();
-    for (const_iterator set_end = end(); i != set_end; ++i) {
-      if (*i >= Variable::max_space_dimension()) {
-        return false;
-      }
+  for (const_iterator i = begin(), set_end = end();
+       i != set_end; ++i) {
+    if (*i >= Variable::max_space_dimension()) {
+      return false;
     }
   }
   return true;
@@ -61,14 +56,12 @@ PPL::Variables_Set::OK() const {
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Variables_Set& vs) {
   s << '{';
-  {
-    Variables_Set::const_iterator i = vs.begin();
-    for (Variables_Set::const_iterator vs_end = vs.end(); i != vs_end; ) {
-      s << ' ' << Variable(*i);
-      ++i;
-      if (i != vs_end) {
-        s << ',';
-      }
+  for (Variables_Set::const_iterator i = vs.begin(),
+         vs_end = vs.end(); i != vs_end; ) {
+    s << ' ' << Variable(*i);
+    ++i;
+    if (i != vs_end) {
+      s << ',';
     }
   }
   s << " }";
@@ -83,11 +76,9 @@ PPL::Variables_Set::ascii_dump(std::ostream& s) const {
   // formatter so the record retains a stable numeric representation.
   const dimension_type variables_set_size = size();
   s << "\nvariables( " << variables_set_size << " )\n";
-  {
-    Variables_Set::const_iterator i = begin();
-    for (Variables_Set::const_iterator i_end = end(); i != i_end; ++i) {
-      s << *i << " ";
-    }
+  for (Variables_Set::const_iterator i = begin(),
+         i_end = end(); i != i_end; ++i) {
+    s << *i << " ";
   }
 }
 

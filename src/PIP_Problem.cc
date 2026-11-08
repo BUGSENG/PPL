@@ -37,12 +37,9 @@ std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const PIP_Problem& pip) {
   s << "Space dimension: " << pip.space_dimension();
   s << "\nConstraints:";
-  {
-    PIP_Problem::const_iterator i = pip.constraints_begin();
-    for (PIP_Problem::const_iterator i_end = pip.constraints_end();
-         i != i_end; ++i) {
-      s << "\n" << *i;
-    }
+  for (PIP_Problem::const_iterator i = pip.constraints_begin(),
+         i_end = pip.constraints_end(); i != i_end; ++i) {
+    s << "\n" << *i;
   }
   s << "\nProblem parameters: " << pip.parameter_space_dimensions();
   if (pip.get_big_parameter_dimension() == not_a_dimension()) {
@@ -163,80 +160,75 @@ PPL::PIP_Problem::solve() const {
       bool check_feasible_context = false;
 
       // Go through all pending constraints.
-      {
-        Constraint_Sequence::const_iterator cs_i
-          = nth_iter(input_cs, first_pending_constraint);
-        for (Constraint_Sequence::const_iterator cs_end = input_cs.end();
-             cs_i != cs_end; ++cs_i) {
-          const Constraint& c = *cs_i;
-          const dimension_type c_space_dim = c.space_dimension();
-          PPL_ASSERT(external_space_dim >= c_space_dim);
+      for (Constraint_Sequence::const_iterator
+             cs_i = nth_iter(input_cs, first_pending_constraint),
+             cs_end = input_cs.end(); cs_i != cs_end; ++cs_i) {
+        const Constraint& c = *cs_i;
+        const dimension_type c_space_dim = c.space_dimension();
+        PPL_ASSERT(external_space_dim >= c_space_dim);
 
-          // Constraints having a non-zero variable coefficient
-          // should not be inserted in context.
-          if (!c.expression().all_zeroes_except(parameters, dimension_type{1}, c_space_dim + 1)) {
-            continue;
+        // Constraints having a non-zero variable coefficient
+        // should not be inserted in context.
+        if (!c.expression().all_zeroes_except(parameters, dimension_type{1}, c_space_dim + 1)) {
+          continue;
+        }
+
+        check_feasible_context = true;
+
+        initial_context.add_zero_rows(1);
+
+        Row& row = initial_context[initial_context.num_rows()-1];
+
+        {
+          Row::iterator itr = row.end();
+
+          if (c.inhomogeneous_term() != 0) {
+            itr = row.insert(dimension_type{0}, c.inhomogeneous_term());
+            // Adjust inhomogeneous term if strict.
+            if (c.is_strict_inequality()) {
+              --(*itr);
+            }
           }
+          else {
+            // Adjust inhomogeneous term if strict.
+            if (c.is_strict_inequality()) {
+              itr = row.insert(dimension_type{0}, Coefficient{-1});
+            }
+          }
+          dimension_type i = 1;
 
-          check_feasible_context = true;
-
-          initial_context.add_zero_rows(1);
-
-          Row& row = initial_context[initial_context.num_rows()-1];
-
-          {
-            Row::iterator itr = row.end();
-
-            if (c.inhomogeneous_term() != 0) {
-              itr = row.insert(dimension_type{0}, c.inhomogeneous_term());
-              // Adjust inhomogeneous term if strict.
-              if (c.is_strict_inequality()) {
-                --(*itr);
+          // Stop before the zero suffix while retaining parameter ranks.
+          const dimension_type last_nonzero = (c.representation() == SPARSE)
+            ? c.expression().last_nonzero() : c_space_dim;
+          // itr may still be end(), but it can still be used as hint.
+          for (Variables_Set::const_iterator
+               pi = param_begin; pi != param_end; ++pi, ++i) {
+            if (*pi < last_nonzero) {
+              Coefficient_traits::const_reference coeff_pi
+                = c.coefficient(Variable(*pi));
+              if (coeff_pi != 0) {
+                itr = row.insert(itr, i, coeff_pi);
               }
             }
             else {
-              // Adjust inhomogeneous term if strict.
-              if (c.is_strict_inequality()) {
-                itr = row.insert(dimension_type{0}, Coefficient{-1});
-              }
-            }
-            dimension_type i = 1;
-
-            // Stop before the zero suffix while retaining parameter ranks.
-            const dimension_type last_nonzero = (c.representation() == SPARSE)
-              ? c.expression().last_nonzero() : c_space_dim;
-            // itr may still be end(), but it can still be used as hint.
-            for (Variables_Set::const_iterator
-                 pi = param_begin; pi != param_end; ++pi, ++i) {
-              if (*pi < last_nonzero) {
-                Coefficient_traits::const_reference coeff_pi
-                  = c.coefficient(Variable(*pi));
-                if (coeff_pi != 0) {
-                  itr = row.insert(itr, i, coeff_pi);
-                }
-              }
-              else {
-                break;
-              }
+              break;
             }
           }
+        }
 
-          // If it is an equality, also insert its negation.
-          if (c.is_equality()) {
-            initial_context.add_zero_rows(1);
+        // If it is an equality, also insert its negation.
+        if (c.is_equality()) {
+          initial_context.add_zero_rows(1);
 
-            // The reference `row' has been invalidated.
+          // The reference `row' has been invalidated.
 
-            Row& last_row = initial_context[initial_context.num_rows()-1];
+          Row& last_row = initial_context[initial_context.num_rows()-1];
 
-            last_row = initial_context[initial_context.num_rows()-2];
+          last_row = initial_context[initial_context.num_rows()-2];
 
-            {
-              Row::iterator i = last_row.begin();
-              for (Row::iterator i_end = last_row.end(); i != i_end; ++i) {
-                neg_assign(*i);
-              }
-            }
+          for (Row::iterator i = last_row.begin(),
+                 i_end = last_row.end(); i != i_end; ++i) {
+            neg_assign(*i);
           }
         }
       }
@@ -855,11 +847,9 @@ PPL::PIP_Problem::external_memory_in_bytes() const {
   }
   // Adding the external memory for `input_cs'.
   n += input_cs.capacity() * sizeof(Constraint);
-  {
-    const_iterator i = input_cs.begin();
-    for (const_iterator i_end = input_cs.end(); i != i_end; ++i) {
-      n += (i->external_memory_in_bytes());
-    }
+  for (const_iterator i = input_cs.begin(),
+         i_end = input_cs.end(); i != i_end; ++i) {
+    n += (i->external_memory_in_bytes());
   }
   // Use the same set-node storage estimate as Variables_Set.
   n += parameters.external_memory_in_bytes();

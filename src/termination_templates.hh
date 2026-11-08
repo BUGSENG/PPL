@@ -187,33 +187,27 @@ inline bool
 after_constraints_are_surjective_MS(const Constraint_System& cs,
                                      dimension_type n) {
   std::vector<bool> used(n, false);
-  {
-    Constraint_System::const_iterator i = cs.begin();
-    Constraint_System::const_iterator end = cs.end();
-    for ( ; i != end; ++i) {
-      dimension_type pivot = n;
-      {
-        Constraint::expr_type::const_iterator j = i->expression().begin();
-        Constraint::expr_type::const_iterator j_end = i->expression().end();
-        for ( ; j != j_end; ++j) {
-          const dimension_type v = j.variable().id();
-          if (v >= n) {
-            break;
-          }
-          if (*j == 0) {
-            continue;
-          }
-          if (pivot != n) {
-            return false;
-          }
-          pivot = v;
-        }
+  for (Constraint_System::const_iterator i = cs.begin(),
+         end = cs.end(); i != end; ++i) {
+    dimension_type pivot = n;
+    for (Constraint::expr_type::const_iterator j = i->expression().begin(),
+           j_end = i->expression().end(); j != j_end; ++j) {
+      const dimension_type v = j.variable().id();
+      if (v >= n) {
+        break;
       }
-      if ((pivot == n) || used[pivot]) {
+      if (*j == 0) {
+        continue;
+      }
+      if (pivot != n) {
         return false;
       }
-      used[pivot] = true;
+      pivot = v;
     }
+    if ((pivot == n) || used[pivot]) {
+      return false;
+    }
+    used[pivot] = true;
   }
   return true;
 }

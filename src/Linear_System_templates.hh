@@ -903,31 +903,28 @@ Linear_System<Row>
   for (dimension_type i = old_n_rows; i-- > 0; ) {
     swap(rows[i], rows[i + n]);
   }
-  {
-    dimension_type i = n;
-    for (dimension_type c = old_space_dim; i-- > 0; ) {
-      // The top right-hand sub-system (i.e., the system made of new
-      // rows and columns) is set to the specular image of the identity
-      // matrix.
-      if (Variable(c).space_dimension() <= space_dimension()) {
-        // Variable(c) is a user variable.
-        Linear_Expression le(representation());
-        le.set_space_dimension(space_dimension());
-        le += Variable(c);
-        Row r(le, Row::LINE_OR_EQUALITY, row_topology);
-        swap(r, rows[i]);
-      }
-      else {
-        // Variable(c) is the epsilon dimension.
-        PPL_ASSERT(row_topology == NOT_NECESSARILY_CLOSED);
-        Linear_Expression le(Variable(c), representation());
-        Row r(le, Row::LINE_OR_EQUALITY, NECESSARILY_CLOSED);
-        r.mark_as_not_necessarily_closed();
-        swap(r, rows[i]);
-        // Note: `r' is strongly normalized.
-      }
-      ++c;
+  for (dimension_type i = n, c = old_space_dim; i-- > 0; ) {
+    // The top right-hand sub-system (i.e., the system made of new
+    // rows and columns) is set to the specular image of the identity
+    // matrix.
+    if (Variable(c).space_dimension() <= space_dimension()) {
+      // Variable(c) is a user variable.
+      Linear_Expression le(representation());
+      le.set_space_dimension(space_dimension());
+      le += Variable(c);
+      Row r(le, Row::LINE_OR_EQUALITY, row_topology);
+      swap(r, rows[i]);
     }
+    else {
+      // Variable(c) is the epsilon dimension.
+      PPL_ASSERT(row_topology == NOT_NECESSARILY_CLOSED);
+      Linear_Expression le(Variable(c), representation());
+      Row r(le, Row::LINE_OR_EQUALITY, NECESSARILY_CLOSED);
+      r.mark_as_not_necessarily_closed();
+      swap(r, rows[i]);
+      // Note: `r' is strongly normalized.
+    }
+    ++c;
   }
   // Compare the boundary between the new rows and pre-existing rows.
   if (was_sorted && (old_n_rows != 0)) {

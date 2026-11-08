@@ -240,36 +240,33 @@ merge_assign(Matrix<PIP_Tree_Node::Row>& x, const Constraint_System& y,
   const Variables_Set::const_iterator param_end = parameters.end();
 
   dimension_type i = old_num_rows;
-  {
-    Constraint_System::const_iterator y_i = y.begin();
-    for (Constraint_System::const_iterator y_end = y.end();
-         y_i != y_end; ++y_i, ++i) {
-      WEIGHT_BEGIN();
-      PPL_ASSERT(y_i->is_nonstrict_inequality());
-      PIP_Tree_Node::Row& x_i = x[i];
-      Coefficient_traits::const_reference inhomogeneous_term
-        = y_i->inhomogeneous_term();
-      Variables_Set::const_iterator pj = param_begin;
-      PIP_Tree_Node::Row::iterator itr = x_i.end();
-      if (inhomogeneous_term != 0) {
-        itr = x_i.insert(dimension_type{0}, inhomogeneous_term);
-      }
-      // Stop before the zero suffix while retaining parameter ranks.
-      const dimension_type last_nonzero = (y_i->representation() == SPARSE)
-        ? y_i->expression().last_nonzero() : cs_space_dim;
-      // itr may still be end() but it can still be used as a hint.
-      for (dimension_type j = 1; pj != param_end; ++pj, ++j) {
-        const Variable vj(*pj);
-        if (vj.id() >= last_nonzero) {
-          break;
-        }
-        Coefficient_traits::const_reference c = y_i->coefficient(vj);
-        if (c != 0) {
-          itr = x_i.insert(itr, j, c);
-        }
-      }
-      WEIGHT_ADD_MUL(102, params_size);
+  for (Constraint_System::const_iterator y_i = y.begin(),
+         y_end = y.end(); y_i != y_end; ++y_i, ++i) {
+    WEIGHT_BEGIN();
+    PPL_ASSERT(y_i->is_nonstrict_inequality());
+    PIP_Tree_Node::Row& x_i = x[i];
+    Coefficient_traits::const_reference inhomogeneous_term
+      = y_i->inhomogeneous_term();
+    Variables_Set::const_iterator pj = param_begin;
+    PIP_Tree_Node::Row::iterator itr = x_i.end();
+    if (inhomogeneous_term != 0) {
+      itr = x_i.insert(dimension_type{0}, inhomogeneous_term);
     }
+    // Stop before the zero suffix while retaining parameter ranks.
+    const dimension_type last_nonzero = (y_i->representation() == SPARSE)
+      ? y_i->expression().last_nonzero() : cs_space_dim;
+    // itr may still be end() but it can still be used as a hint.
+    for (dimension_type j = 1; pj != param_end; ++pj, ++j) {
+      const Variable vj(*pj);
+      if (vj.id() >= last_nonzero) {
+        break;
+      }
+      Coefficient_traits::const_reference c = y_i->coefficient(vj);
+      if (c != 0) {
+        itr = x_i.insert(itr, j, c);
+      }
+    }
+    WEIGHT_ADD_MUL(102, params_size);
   }
 }
 
@@ -289,12 +286,10 @@ inline void
 neg_assign_row(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
   WEIGHT_BEGIN();
   x = y;
-  {
-    PIP_Tree_Node::Row::iterator i = x.begin();
-    for (PIP_Tree_Node::Row::iterator i_end = x.end(); i != i_end; ++i) {
-      neg_assign(*i);
-      WEIGHT_ADD(1);
-    }
+  for (PIP_Tree_Node::Row::iterator i = x.begin(),
+         i_end = x.end(); i != i_end; ++i) {
+    neg_assign(*i);
+    WEIGHT_ADD(1);
   }
 }
 
@@ -698,13 +693,10 @@ find_lexico_minimal_column(const Matrix<PIP_Tree_Node::Row>& tableau,
 
   // This is used as a set, it is always sorted.
   std::vector<dimension_type> candidates;
-  {
-    PIP_Tree_Node::Row::const_iterator i = pivot_row.lower_bound(start_j);
-    for (PIP_Tree_Node::Row::const_iterator i_end = pivot_row.end();
-         i != i_end; ++i) {
-      if (*i > 0) {
-        candidates.push_back(i.index());
-      }
+  for (PIP_Tree_Node::Row::const_iterator i = pivot_row.lower_bound(start_j),
+         i_end = pivot_row.end(); i != i_end; ++i) {
+    if (*i > 0) {
+      candidates.push_back(i.index());
     }
   }
   WEIGHT_ADD_MUL(201, candidates.size());
@@ -814,13 +806,11 @@ row_normalize(PIP_Tree_Node::Row& x, Coefficient& denom) {
 
   // Divide the coefficients by the GCD.
   WEIGHT_BEGIN();
-  {
-    PIP_Tree_Node::Row::iterator i = x.begin();
-    for (PIP_Tree_Node::Row::iterator i_end = x.end(); i != i_end; ++i) {
-      Coefficient& x_i = *i;
-      exact_div_assign(x_i, x_i, gcd);
-      WEIGHT_ADD(22);
-    }
+  for (PIP_Tree_Node::Row::iterator i = x.begin(),
+         i_end = x.end(); i != i_end; ++i) {
+    Coefficient& x_i = *i;
+    exact_div_assign(x_i, x_i, gcd);
+    WEIGHT_ADD(22);
   }
   // Divide the denominator by the GCD.
   exact_div_assign(denom, denom, gcd);
@@ -1133,11 +1123,10 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
 
   candidates_t candidates;
   candidates.reserve(candidates_map.size());
-  {
-    candidates_map_t::iterator i = candidates_map.begin();
-    for (candidates_map_t::iterator i_end = candidates_map.end(); i != i_end; ++i) {
-      candidates.push_back(*i);
-    }
+  for (candidates_map_t::iterator
+         i = candidates_map.begin(), i_end = candidates_map.end();
+       i != i_end; ++i) {
+    candidates.push_back(*i);
   }
   if (!candidates.empty()) {
     compatibility_check_find_pivot_in_set(candidates, s, mapping, basis);
@@ -1973,31 +1962,27 @@ PIP_Solution_Node::Tableau::normalize() {
   for (dimension_type i = num_rows; i-- > 0; ) {
     WEIGHT_BEGIN();
     const Row& s_i = s[i];
-    {
-      Row::const_iterator j = s_i.begin();
-      for (Row::const_iterator j_end = s_i.end(); j != j_end; ++j) {
-        Coefficient_traits::const_reference s_ij = *j;
-        if (s_ij != 0) {
-          WEIGHT_ADD(30);
-          gcd_assign(gcd, s_ij, gcd);
-          if (gcd == 1) {
-            return;
-          }
+    for (Row::const_iterator
+           j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
+      Coefficient_traits::const_reference s_ij = *j;
+      if (s_ij != 0) {
+        WEIGHT_ADD(30);
+        gcd_assign(gcd, s_ij, gcd);
+        if (gcd == 1) {
+          return;
         }
       }
     }
     WEIGHT_BEGIN();
     const Row& t_i = t[i];
-    {
-      Row::const_iterator j = t_i.begin();
-      for (Row::const_iterator j_end = t_i.end(); j != j_end; ++j) {
-        Coefficient_traits::const_reference t_ij = *j;
-        if (t_ij != 0) {
-          WEIGHT_ADD(14);
-          gcd_assign(gcd, t_ij, gcd);
-          if (gcd == 1) {
-            return;
-          }
+    for (Row::const_iterator
+           j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+      Coefficient_traits::const_reference t_ij = *j;
+      if (t_ij != 0) {
+        WEIGHT_ADD(14);
+        gcd_assign(gcd, t_ij, gcd);
+        if (gcd == 1) {
+          return;
         }
       }
     }
@@ -2007,22 +1992,16 @@ PIP_Solution_Node::Tableau::normalize() {
   WEIGHT_BEGIN();
   for (dimension_type i = num_rows; i-- > 0; ) {
     Row& s_i = s[i];
-    {
-      Row::iterator j = s_i.begin();
-      for (Row::iterator j_end = s_i.end(); j != j_end; ++j) {
-        Coefficient& s_ij = *j;
-        WEIGHT_ADD(19);
-        exact_div_assign(s_ij, s_ij, gcd);
-      }
+    for (Row::iterator j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
+      Coefficient& s_ij = *j;
+      WEIGHT_ADD(19);
+      exact_div_assign(s_ij, s_ij, gcd);
     }
     Row& t_i = t[i];
-    {
-      Row::iterator j = t_i.begin();
-      for (Row::iterator j_end = t_i.end(); j != j_end; ++j) {
-        Coefficient& t_ij = *j;
-        WEIGHT_ADD(27);
-        exact_div_assign(t_ij, t_ij, gcd);
-      }
+    for (Row::iterator j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+      Coefficient& t_ij = *j;
+      WEIGHT_ADD(27);
+      exact_div_assign(t_ij, t_ij, gcd);
     }
   }
   // Normalize denominator.
@@ -2038,20 +2017,14 @@ PIP_Solution_Node::Tableau::scale(Coefficient_traits::const_reference ratio) {
   WEIGHT_BEGIN();
   for (dimension_type i = s.num_rows(); i-- > 0; ) {
     Row& s_i = s[i];
-    {
-      Row::iterator j = s_i.begin();
-      for (Row::iterator j_end = s_i.end(); j != j_end; ++j) {
-        WEIGHT_ADD(19);
-        *j *= ratio;
-      }
+    for (Row::iterator j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
+      WEIGHT_ADD(19);
+      *j *= ratio;
     }
     Row& t_i = t[i];
-    {
-      Row::iterator j = t_i.begin();
-      for (Row::iterator j_end = t_i.end(); j != j_end; ++j) {
-        WEIGHT_ADD(25);
-        *j *= ratio;
-      }
+    for (Row::iterator j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+      WEIGHT_ADD(25);
+      *j *= ratio;
     }
   }
   denom *= ratio;
@@ -2539,25 +2512,22 @@ PIP_Solution_Node::row_sign(const Row& x,
   }
 
   PIP_Solution_Node::Row_Sign computed_sign = ZERO;
-  {
-    Row::const_iterator i = x.begin();
-    for (Row::const_iterator i_end = x.end(); i != i_end; ++i) {
-      Coefficient_traits::const_reference x_i = *i;
-      if (x_i > 0) {
-        if (computed_sign == NEGATIVE) {
-          return MIXED;
-        }
-        computed_sign = POSITIVE;
+  for (Row::const_iterator i = x.begin(), i_end = x.end(); i != i_end; ++i) {
+    Coefficient_traits::const_reference x_i = *i;
+    if (x_i > 0) {
+      if (computed_sign == NEGATIVE) {
+        return MIXED;
       }
-      else if (x_i < 0) {
-        if (computed_sign == POSITIVE) {
-          return MIXED;
-        }
-        computed_sign = NEGATIVE;
+      computed_sign = POSITIVE;
+    }
+    else if (x_i < 0) {
+      if (computed_sign == POSITIVE) {
+        return MIXED;
       }
-      else {
-        // A zero coefficient does not change the accumulated row sign.
-      }
+      computed_sign = NEGATIVE;
+    }
+    else {
+      // A zero coefficient does not change the accumulated row sign.
     }
   }
   return computed_sign;
@@ -3011,12 +2981,10 @@ PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
         ++num_rows;
         const Row& s_mi = s[mi];
         copy_compatibility_row(cut, s_mi);
-        {
-          Row::iterator j = cut.begin();
-          for (Row::iterator j_end = cut.end(); j != j_end; ++j) {
-            WEIGHT_ADD(32);
-            pos_rem_assign(*j, *j, denom);
-          }
+        for (Row::iterator
+               j = cut.begin(), j_end = cut.end(); j != j_end; ++j) {
+          WEIGHT_ADD(32);
+          pos_rem_assign(*j, *j, denom);
         }
         cut[0] -= denom;
         scaling.push_back(denom);
@@ -3094,46 +3062,42 @@ PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
       // Perform a pivot operation on the matrix.
       Coefficient_traits::const_reference pivot_pj = pivot.get(pj);
       {
-        {
-          Row::const_iterator j = pivot.begin();
-          for (Row::const_iterator j_end = pivot.end(); j != j_end; ++j) {
-            if (j.index() == pj) {
-              continue;
-            }
-            Coefficient_traits::const_reference pivot_j = *j;
-            // Do nothing if the j-th pivot element is zero.
-            if (pivot_j == 0) {
-              continue;
-            }
+        for (Row::const_iterator
+               j = pivot.begin(), j_end = pivot.end(); j != j_end; ++j) {
+          if (j.index() == pj) {
+            continue;
+          }
+          Coefficient_traits::const_reference pivot_j = *j;
+          // Do nothing if the j-th pivot element is zero.
+          if (pivot_j == 0) {
+            continue;
+          }
 
-            WEIGHT_BEGIN();
-            for (dimension_type i = num_rows; i-- > 0; ) {
-              Row& s_i = s[i];
-              Coefficient_traits::const_reference s_i_pj = s_i.get(pj);
-              if (s_i_pj == 0) {
-                continue;
-              }
-              product = s_i_pj * pivot_j;
-              if (!coefficient_is_divisible(product, pivot_pj)) {
-                WEIGHT_ADD(103);
-                // Must scale row s_i to stay in integer case.
-                gcd_assign(gcd, product, pivot_pj);
-                exact_div_assign(scale_factor, pivot_pj, gcd);
-                {
-                  Row::iterator k = s_i.begin();
-                  for (Row::iterator k_end = s_i.end(); k != k_end; ++k) {
-                    WEIGHT_ADD(30);
-                    *k *= scale_factor;
-                  }
-                }
-                product *= scale_factor;
-                scaling[i] *= scale_factor;
-              }
-              PPL_ASSERT(product % pivot_pj == 0);
-              exact_div_assign(product, product, pivot_pj);
-              s_i[j.index()] -= product;
-              WEIGHT_ADD(134);
+          WEIGHT_BEGIN();
+          for (dimension_type i = num_rows; i-- > 0; ) {
+            Row& s_i = s[i];
+            Coefficient_traits::const_reference s_i_pj = s_i.get(pj);
+            if (s_i_pj == 0) {
+              continue;
             }
+            product = s_i_pj * pivot_j;
+            if (!coefficient_is_divisible(product, pivot_pj)) {
+              WEIGHT_ADD(103);
+              // Must scale row s_i to stay in integer case.
+              gcd_assign(gcd, product, pivot_pj);
+              exact_div_assign(scale_factor, pivot_pj, gcd);
+              for (Row::iterator
+                     k = s_i.begin(), k_end = s_i.end(); k != k_end; ++k) {
+                WEIGHT_ADD(30);
+                *k *= scale_factor;
+              }
+              product *= scale_factor;
+              scaling[i] *= scale_factor;
+            }
+            PPL_ASSERT(product % pivot_pj == 0);
+            exact_div_assign(product, product, pivot_pj);
+            s_i[j.index()] -= product;
+            WEIGHT_ADD(134);
           }
         }
       }
@@ -3152,12 +3116,10 @@ PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
             // As above, perform row scaling.
             gcd_assign(gcd, product, pivot_pj);
             exact_div_assign(scale_factor, pivot_pj, gcd);
-            {
-              Row::iterator k = s_i.begin();
-              for (Row::iterator k_end = s_i.end(); k != k_end; ++k) {
-                WEIGHT_ADD(26);
-                *k *= scale_factor;
-              }
+            for (Row::iterator
+                   k = s_i.begin(), k_end = s_i.end(); k != k_end; ++k) {
+              WEIGHT_ADD(26);
+              *k *= scale_factor;
             }
             product *= scale_factor;
             scaling[i] *= scale_factor;
@@ -3284,186 +3246,183 @@ PIP_Solution_Node
 
   Coefficient_traits::const_reference denom = tableau.denominator();
 
-  {
-    Constraint_Sequence::const_iterator c_iter
-      = nth_iter(input_cs, first_pending_constraint);
-    for (Constraint_Sequence::const_iterator c_end = input_cs.end();
-         c_iter != c_end; ++c_iter) {
-      const Constraint& constraint = *c_iter;
+  for (Constraint_Sequence::const_iterator
+         c_iter = nth_iter(input_cs, first_pending_constraint),
+         c_end = input_cs.end(); c_iter != c_end; ++c_iter) {
+    const Constraint& constraint = *c_iter;
 #ifdef PPL_GMP_INTEGERS
-      if (integer_row_gcd != nullptr) {
-        *integer_row_gcd = 0;
-      }
+    if (integer_row_gcd != nullptr) {
+      *integer_row_gcd = 0;
+    }
 #endif
-      // (Tentatively) Add new rows to s and t matrices.
-      // These will be removed at the end if they turn out to be useless.
-      const dimension_type row_id = tableau.s.num_rows();
-      tableau.s.add_zero_rows(1);
-      tableau.t.add_zero_rows(1);
-      Row& v_row = tableau.s[row_id];
-      Row& p_row = tableau.t[row_id];
+    // (Tentatively) Add new rows to s and t matrices.
+    // These will be removed at the end if they turn out to be useless.
+    const dimension_type row_id = tableau.s.num_rows();
+    tableau.s.add_zero_rows(1);
+    tableau.t.add_zero_rows(1);
+    Row& v_row = tableau.s[row_id];
+    Row& p_row = tableau.t[row_id];
 
-      {
-        dimension_type p_index = 1;
-        dimension_type v_index = 0;
-        // Setting the inhomogeneous term.
-        if (constraint.inhomogeneous_term() != 0) {
-          Coefficient& p_row0 = p_row[0];
-          p_row0 = constraint.inhomogeneous_term();
-          if (constraint.is_strict_inequality()) {
-            // Transform (expr > 0) into (expr - 1 >= 0).
-            --p_row0;
-          }
-          p_row0 *= denom;
+    {
+      dimension_type p_index = 1;
+      dimension_type v_index = 0;
+      // Setting the inhomogeneous term.
+      if (constraint.inhomogeneous_term() != 0) {
+        Coefficient& p_row0 = p_row[0];
+        p_row0 = constraint.inhomogeneous_term();
+        if (constraint.is_strict_inequality()) {
+          // Transform (expr > 0) into (expr - 1 >= 0).
+          --p_row0;
         }
-        else {
-          if (constraint.is_strict_inequality()) {
-            // Transform (expr > 0) into (expr - 1 >= 0).
-            neg_assign(p_row[0], denom);
-          }
-        }
-        WEIGHT_BEGIN();
-        dimension_type last_dim = 0;
-        const Constraint::expr_type e = constraint.expression();
-        if (initial_ordinary_tableau) {
-          Row::iterator hint = v_row.end();
-          for (Constraint::expr_type::const_iterator i = e.begin(),
-                 i_end = e.end(); i != i_end; ++i) {
-            // Each original variable occurs once in the expression. In a
-            // fresh row assignment equals adding its coefficient times one.
-            WEIGHT_ADD(140);
-            hint = v_row.insert(hint, i.variable().id(), *i);
-#ifdef PPL_GMP_INTEGERS
-            if ((integer_row_gcd != nullptr) && (*integer_row_gcd != 1)) {
-              gcd_assign(*integer_row_gcd, *integer_row_gcd, *i);
-              WEIGHT_ADD(24);
-            }
-#endif
-          }
-        }
-        else {
-          Constraint::expr_type::const_iterator i = e.begin();
-          for (Constraint::expr_type::const_iterator i_end = e.end();
-               i != i_end; ++i) {
-            const dimension_type dim = i.variable().space_dimension();
-            if (dim != (last_dim + 1)) {
-              // We have skipped some zero coefficients.
-              // Update p_index and v_index accordingly.
-              const dimension_type n
-                = static_cast<dimension_type>(
-                    std::distance(parameters.lower_bound(last_dim),
-                                  parameters.lower_bound(dim - 1)));
-              const dimension_type num_skipped = dim - last_dim - 1;
-              p_index += n;
-              v_index += (num_skipped - n);
-            }
-            PPL_ASSERT(p_index + v_index == i.variable().id() + 1);
-            const bool is_parameter = (1 == parameters.count(dim - 1));
-            Coefficient_traits::const_reference coeff_i = *i;
-#ifdef PPL_GMP_INTEGERS
-            // All original unknown AND ordinary parameter coefficients are
-            // integral. The constant is deliberately excluded from this gcd.
-            if ((integer_row_gcd != nullptr) && (*integer_row_gcd != 1)) {
-              gcd_assign(*integer_row_gcd, *integer_row_gcd, coeff_i);
-              WEIGHT_ADD(24);
-            }
-#endif
-
-            WEIGHT_ADD(140);
-            if (is_parameter) {
-              add_mul_assign(p_row[p_index], coeff_i, denom);
-              ++p_index;
-            }
-            else {
-              const dimension_type mv = mapping[v_index];
-              if (basis[v_index]) {
-                // Basic variable: add coeff_i * x_i
-                add_mul_assign(v_row[mv], coeff_i, denom);
-              }
-              else {
-                // Non-basic variable: add coeff_i * row_i
-                add_mul_assign_row(v_row, coeff_i, tableau.s[mv]);
-                add_mul_assign_row(p_row, coeff_i, tableau.t[mv]);
-              }
-              ++v_index;
-            }
-
-            last_dim = dim;
-          }
-        }
-      }
-
-      if (row_sign(v_row, not_a_dimension()) == ZERO) {
-        // Parametric-only constraints have already been inserted in
-        // initial context, so no need to insert them in the tableau.
-        tableau.s.remove_trailing_rows(1);
-        tableau.t.remove_trailing_rows(1);
+        p_row0 *= denom;
       }
       else {
-#ifdef PPL_GMP_INTEGERS
-        if ((integer_row_gcd != nullptr) && (*integer_row_gcd > 1)
-            && (!constraint.is_equality()
-                || coefficient_is_divisible(p_row.get(dimension_type{0}),
-                                            *integer_row_gcd))) {
-          // For original integer coordinates, a*z+b >= 0 is equivalent to
-          // (a/g)*z+floor(b/g) >= 0. Strict rows already have b replaced by
-          // b-1 above. These are private copied rows, not real Constraints.
-          // An equality reaches this block only when its constant is
-          // divisible by g; otherwise it keeps the original solver path.
-          WEIGHT_BEGIN();
-          for (Row::iterator i = v_row.begin(), end = v_row.end();
-               i != end; ++i) {
-            exact_div_assign(*i, *i, *integer_row_gcd);
-            WEIGHT_ADD(22);
-          }
-          for (Row::iterator i = p_row.begin(), end = p_row.end();
-               i != end; ++i) {
-            if (i.index() == 0) {
-              // GMP floor division handles negative constants correctly.
-              Coefficient& constant = *i;
-              mpz_fdiv_q(constant.get_mpz_t(), constant.get_mpz_t(),
-                         integer_row_gcd->get_mpz_t());
-            }
-            else {
-              exact_div_assign(*i, *i, *integer_row_gcd);
-            }
-            WEIGHT_ADD(22);
-          }
+        if (constraint.is_strict_inequality()) {
+          // Transform (expr > 0) into (expr - 1 >= 0).
+          neg_assign(p_row[0], denom);
         }
+      }
+      WEIGHT_BEGIN();
+      dimension_type last_dim = 0;
+      const Constraint::expr_type e = constraint.expression();
+      if (initial_ordinary_tableau) {
+        Row::iterator hint = v_row.end();
+        for (Constraint::expr_type::const_iterator i = e.begin(),
+               i_end = e.end(); i != i_end; ++i) {
+          // Each original variable occurs once in the expression. In a
+          // fresh row assignment equals adding its coefficient times one.
+          WEIGHT_ADD(140);
+          hint = v_row.insert(hint, i.variable().id(), *i);
+#ifdef PPL_GMP_INTEGERS
+          if ((integer_row_gcd != nullptr) && (*integer_row_gcd != 1)) {
+            gcd_assign(*integer_row_gcd, *integer_row_gcd, *i);
+            WEIGHT_ADD(24);
+          }
 #endif
-        const dimension_type var_id = mapping.size();
-        sign.push_back(row_sign(p_row, big_dimension));
-        basis.push_back(false);
-        mapping.push_back(row_id);
-        var_row.push_back(var_id);
-        if (constraint.is_equality()) {
-          // Handle equality constraints.
-          // After having added the f_i(x,p) >= 0 constraint,
-          // we must add -f_i(x,p) to the special equality row.
-          if ((special_equality_row == 0) || basis[special_equality_row]) {
-            // Start a new aggregate if none exists or the old one is basic.
-            // The old equalities remain in the tableau; adding -f_i >= 0
-            // together with f_i >= 0 enforces the new equality exactly.
-            // Reusing a basic aggregate would be an optional optimization.
-            tableau.s.add_zero_rows(1);
-            tableau.t.add_zero_rows(1);
-            // NOTE: addition of rows invalidates references v_row and p_row
-            // due to possible matrix reallocations: recompute them.
-            neg_assign_row(tableau.s[1 + row_id], tableau.s[row_id]);
-            neg_assign_row(tableau.t[1 + row_id], tableau.t[row_id]);
-            sign.push_back(row_sign(tableau.t[1 + row_id], big_dimension));
-            special_equality_row = mapping.size();
-            basis.push_back(false);
-            mapping.push_back(1 + row_id);
-            var_row.push_back(1 + var_id);
+        }
+      }
+      else {
+        Constraint::expr_type::const_iterator i = e.begin();
+        for (Constraint::expr_type::const_iterator i_end = e.end();
+             i != i_end; ++i) {
+          const dimension_type dim = i.variable().space_dimension();
+          if (dim != (last_dim + 1)) {
+            // We have skipped some zero coefficients.
+            // Update p_index and v_index accordingly.
+            const dimension_type n
+              = static_cast<dimension_type>(
+                  std::distance(parameters.lower_bound(last_dim),
+                                parameters.lower_bound(dim - 1)));
+            const dimension_type num_skipped = dim - last_dim - 1;
+            p_index += n;
+            v_index += (num_skipped - n);
+          }
+          PPL_ASSERT(p_index + v_index == i.variable().id() + 1);
+          const bool is_parameter = (1 == parameters.count(dim - 1));
+          Coefficient_traits::const_reference coeff_i = *i;
+#ifdef PPL_GMP_INTEGERS
+          // All original unknown AND ordinary parameter coefficients are
+          // integral. The constant is deliberately excluded from this gcd.
+          if ((integer_row_gcd != nullptr) && (*integer_row_gcd != 1)) {
+            gcd_assign(*integer_row_gcd, *integer_row_gcd, coeff_i);
+            WEIGHT_ADD(24);
+          }
+#endif
+
+          WEIGHT_ADD(140);
+          if (is_parameter) {
+            add_mul_assign(p_row[p_index], coeff_i, denom);
+            ++p_index;
           }
           else {
-            // The special constraint already exists and is nonbasic.
-            const dimension_type m_eq = mapping[special_equality_row];
-            sub_assign(tableau.s[m_eq], v_row);
-            sub_assign(tableau.t[m_eq], p_row);
-            sign[m_eq] = row_sign(tableau.t[m_eq], big_dimension);
+            const dimension_type mv = mapping[v_index];
+            if (basis[v_index]) {
+              // Basic variable: add coeff_i * x_i
+              add_mul_assign(v_row[mv], coeff_i, denom);
+            }
+            else {
+              // Non-basic variable: add coeff_i * row_i
+              add_mul_assign_row(v_row, coeff_i, tableau.s[mv]);
+              add_mul_assign_row(p_row, coeff_i, tableau.t[mv]);
+            }
+            ++v_index;
           }
+
+          last_dim = dim;
+        }
+      }
+    }
+
+    if (row_sign(v_row, not_a_dimension()) == ZERO) {
+      // Parametric-only constraints have already been inserted in
+      // initial context, so no need to insert them in the tableau.
+      tableau.s.remove_trailing_rows(1);
+      tableau.t.remove_trailing_rows(1);
+    }
+    else {
+#ifdef PPL_GMP_INTEGERS
+      if ((integer_row_gcd != nullptr) && (*integer_row_gcd > 1)
+          && (!constraint.is_equality()
+              || coefficient_is_divisible(p_row.get(dimension_type{0}),
+                                          *integer_row_gcd))) {
+        // For original integer coordinates, a*z+b >= 0 is equivalent to
+        // (a/g)*z+floor(b/g) >= 0. Strict rows already have b replaced by
+        // b-1 above. These are private copied rows, not real Constraints.
+        // An equality reaches this block only when its constant is
+        // divisible by g; otherwise it keeps the original solver path.
+        WEIGHT_BEGIN();
+        for (Row::iterator i = v_row.begin(), end = v_row.end();
+             i != end; ++i) {
+          exact_div_assign(*i, *i, *integer_row_gcd);
+          WEIGHT_ADD(22);
+        }
+        for (Row::iterator i = p_row.begin(), end = p_row.end();
+             i != end; ++i) {
+          if (i.index() == 0) {
+            // GMP floor division handles negative constants correctly.
+            Coefficient& constant = *i;
+            mpz_fdiv_q(constant.get_mpz_t(), constant.get_mpz_t(),
+                       integer_row_gcd->get_mpz_t());
+          }
+          else {
+            exact_div_assign(*i, *i, *integer_row_gcd);
+          }
+          WEIGHT_ADD(22);
+        }
+      }
+#endif
+      const dimension_type var_id = mapping.size();
+      sign.push_back(row_sign(p_row, big_dimension));
+      basis.push_back(false);
+      mapping.push_back(row_id);
+      var_row.push_back(var_id);
+      if (constraint.is_equality()) {
+        // Handle equality constraints.
+        // After having added the f_i(x,p) >= 0 constraint,
+        // we must add -f_i(x,p) to the special equality row.
+        if ((special_equality_row == 0) || basis[special_equality_row]) {
+          // Start a new aggregate if none exists or the old one is basic.
+          // The old equalities remain in the tableau; adding -f_i >= 0
+          // together with f_i >= 0 enforces the new equality exactly.
+          // Reusing a basic aggregate would be an optional optimization.
+          tableau.s.add_zero_rows(1);
+          tableau.t.add_zero_rows(1);
+          // NOTE: addition of rows invalidates references v_row and p_row
+          // due to possible matrix reallocations: recompute them.
+          neg_assign_row(tableau.s[1 + row_id], tableau.s[row_id]);
+          neg_assign_row(tableau.t[1 + row_id], tableau.t[row_id]);
+          sign.push_back(row_sign(tableau.t[1 + row_id], big_dimension));
+          special_equality_row = mapping.size();
+          basis.push_back(false);
+          mapping.push_back(1 + row_id);
+          var_row.push_back(1 + var_id);
+        }
+        else {
+          // The special constraint already exists and is nonbasic.
+          const dimension_type m_eq = mapping[special_equality_row];
+          sub_assign(tableau.s[m_eq], v_row);
+          sub_assign(tableau.t[m_eq], p_row);
+          sign[m_eq] = row_sign(tableau.t[m_eq], big_dimension);
         }
       }
     }
@@ -3618,13 +3577,11 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         const Row& s_i = tableau.s[i];
         bool has_positive = false;
         {
-          {
-            Row::const_iterator j = s_i.begin();
-            for (Row::const_iterator j_end = s_i.end(); j != j_end; ++j) {
-              if (*j > 0) {
-                has_positive = true;
-                break;
-              }
+          for (Row::const_iterator
+                 j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
+            if (*j > 0) {
+              has_positive = true;
+              break;
             }
           }
         }
@@ -3787,31 +3744,29 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
 
         WEIGHT_BEGIN();
         Row::iterator itr = s_i.end();
-        {
-          Row::const_iterator j = s_pivot.begin();
-          for (Row::const_iterator j_end = s_pivot.end(); j != j_end; ++j) {
-            if (j.index() != pj) {
-              Coefficient_traits::const_reference s_pivot_j = *j;
-              // Do nothing if the j-th pivot element is zero.
-              if (s_pivot_j != 0) {
-                product = s_pivot_j * s_i_pj;
-                if (!coefficient_is_divisible(product, s_pivot_pj)) {
-                  // Must scale matrix to stay in integer case.
-                  gcd_assign(gcd, product, s_pivot_pj);
-                  exact_div_assign(scale_factor, s_pivot_pj, gcd);
-                  tableau.scale(scale_factor);
-                  s_i_pj *= scale_factor;
-                  product *= scale_factor;
-                  WEIGHT_ADD(102);
-                }
-                PPL_ASSERT(product % s_pivot_pj == 0);
-                exact_div_assign(product, product, s_pivot_pj);
-                WEIGHT_ADD(130);
-                if (product != 0) {
-                  itr = s_i.insert(itr, j.index());
-                  *itr -= product;
-                  WEIGHT_ADD(34);
-                }
+        for (Row::const_iterator
+               j = s_pivot.begin(), j_end = s_pivot.end(); j != j_end; ++j) {
+          if (j.index() != pj) {
+            Coefficient_traits::const_reference s_pivot_j = *j;
+            // Do nothing if the j-th pivot element is zero.
+            if (s_pivot_j != 0) {
+              product = s_pivot_j * s_i_pj;
+              if (!coefficient_is_divisible(product, s_pivot_pj)) {
+                // Must scale matrix to stay in integer case.
+                gcd_assign(gcd, product, s_pivot_pj);
+                exact_div_assign(scale_factor, s_pivot_pj, gcd);
+                tableau.scale(scale_factor);
+                s_i_pj *= scale_factor;
+                product *= scale_factor;
+                WEIGHT_ADD(102);
+              }
+              PPL_ASSERT(product % s_pivot_pj == 0);
+              exact_div_assign(product, product, s_pivot_pj);
+              WEIGHT_ADD(130);
+              if (product != 0) {
+                itr = s_i.insert(itr, j.index());
+                *itr -= product;
+                WEIGHT_ADD(34);
               }
             }
           }
@@ -3845,57 +3800,55 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
 
         WEIGHT_BEGIN();
         Row::iterator k = t_i.end();
-        {
-          Row::const_iterator j = t_pivot.begin();
-          for (Row::const_iterator j_end = t_pivot.end(); j != j_end; ++j) {
-            Coefficient_traits::const_reference t_pivot_j = *j;
-            // Do nothing if the j-th pivot element is zero.
-            if (t_pivot_j != 0) {
-              product = t_pivot_j * s_i_pj;
-              if (!coefficient_is_divisible(product, s_pivot_pj)) {
-                // Must scale matrix to stay in integer case.
-                gcd_assign(gcd, product, s_pivot_pj);
-                exact_div_assign(scale_factor, s_pivot_pj, gcd);
-                tableau.scale(scale_factor);
-                product *= scale_factor;
-                WEIGHT_ADD(261);
-              }
-              PPL_ASSERT(product % s_pivot_pj == 0);
-              exact_div_assign(product, product, s_pivot_pj);
-              WEIGHT_ADD(115);
-              if (product != 0) {
-                k = t_i.insert(k, j.index());
-                *k -= product;
-                WEIGHT_ADD(41);
-              }
+        for (Row::const_iterator
+               j = t_pivot.begin(), j_end = t_pivot.end(); j != j_end; ++j) {
+          Coefficient_traits::const_reference t_pivot_j = *j;
+          // Do nothing if the j-th pivot element is zero.
+          if (t_pivot_j != 0) {
+            product = t_pivot_j * s_i_pj;
+            if (!coefficient_is_divisible(product, s_pivot_pj)) {
+              // Must scale matrix to stay in integer case.
+              gcd_assign(gcd, product, s_pivot_pj);
+              exact_div_assign(scale_factor, s_pivot_pj, gcd);
+              tableau.scale(scale_factor);
+              product *= scale_factor;
+              WEIGHT_ADD(261);
+            }
+            PPL_ASSERT(product % s_pivot_pj == 0);
+            exact_div_assign(product, product, s_pivot_pj);
+            WEIGHT_ADD(115);
+            if (product != 0) {
+              k = t_i.insert(k, j.index());
+              *k -= product;
+              WEIGHT_ADD(41);
+            }
 
-              // Update row sign.
-              Row_Sign& sign_i = sign[i];
-              switch (sign_i) {
-              case ZERO:
-                if (product > 0) {
-                  sign_i = NEGATIVE;
-                }
-                else if (product < 0) {
-                  sign_i = POSITIVE;
-                }
-                else {
-                  // A zero product leaves the row sign zero.
-                }
-                break;
-              case POSITIVE:
-                if (product > 0) {
-                  sign_i = MIXED;
-                }
-                break;
-              case NEGATIVE:
-                if (product < 0) {
-                  sign_i = MIXED;
-                }
-                break;
-              default:
-                break;
+            // Update row sign.
+            Row_Sign& sign_i = sign[i];
+            switch (sign_i) {
+            case ZERO:
+              if (product > 0) {
+                sign_i = NEGATIVE;
               }
+              else if (product < 0) {
+                sign_i = POSITIVE;
+              }
+              else {
+                // A zero product leaves the row sign zero.
+              }
+              break;
+            case POSITIVE:
+              if (product > 0) {
+                sign_i = MIXED;
+              }
+              break;
+            case NEGATIVE:
+              if (product < 0) {
+                sign_i = MIXED;
+              }
+              break;
+            default:
+              break;
             }
           }
         }
@@ -3954,13 +3907,11 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         bool has_positive = false;
         {
           const Row& s_i = tableau.s[i];
-          {
-            Row::const_iterator j = s_i.begin();
-            for (Row::const_iterator j_end = s_i.end(); j != j_end; ++j) {
-              if (*j > 0) {
-                has_positive = true;
-                break;
-              }
+          for (Row::const_iterator
+                 j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
+            if (*j > 0) {
+              has_positive = true;
+              break;
             }
           }
         }
@@ -3973,12 +3924,10 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         {
           WEIGHT_BEGIN();
           const Row& t_i = tableau.t[i];
-          {
-            Row::const_iterator j = t_i.begin();
-            for (Row::const_iterator j_end = t_i.end(); j != j_end; ++j) {
-              WEIGHT_ADD(55);
-              score += *j;
-            }
+          for (Row::const_iterator
+                 j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+            WEIGHT_ADD(55);
+            score += *j;
           }
         }
         if ((i_neg == not_a_dim) || (score < best_score)) {
@@ -4025,12 +3974,10 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         {
           WEIGHT_BEGIN();
           const Row& t_i = tableau.t[i];
-          {
-            Row::const_iterator j = t_i.begin();
-            for (Row::const_iterator j_end = t_i.end(); j != j_end; ++j) {
-              WEIGHT_ADD(51);
-              score += *j;
-            }
+          for (Row::const_iterator
+                 j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+            WEIGHT_ADD(51);
+            score += *j;
           }
         }
         if ((best_i == not_a_dim) || (score < best_score)) {
@@ -4165,12 +4112,10 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         else {
           // Merge t_node with its parent:
           // a) append into `cs' the constraints of t_node;
-          {
-            Constraint_System::const_iterator i = t_node->constraints_.begin();
-            for (Constraint_System::const_iterator i_end = t_node->constraints_.end();
-                 i != i_end; ++i) {
-              cs.insert(*i);
-            }
+          for (Constraint_System::const_iterator
+                 i = t_node->constraints_.begin(),
+                 i_end = t_node->constraints_.end(); i != i_end; ++i) {
+            cs.insert(*i);
           }
           // b) append into `aps' the parameters of t_node;
           (void) aps.insert(aps.end(),
@@ -4248,13 +4193,11 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
       const dimension_type i = mapping[k];
       const Row& t_i = tableau.t[i];
       WEIGHT_BEGIN();
-      {
-        Row::const_iterator j = t_i.begin();
-        for (Row::const_iterator j_end = t_i.end(); j != j_end; ++j) {
-          WEIGHT_ADD(27);
-          if (!coefficient_is_divisible(*j, denom)) {
-            goto non_integer;
-          }
+      for (Row::const_iterator
+             j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+        WEIGHT_ADD(27);
+        if (!coefficient_is_divisible(*j, denom)) {
+          goto non_integer;
         }
       }
     }
@@ -4285,14 +4228,12 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         WEIGHT_BEGIN();
         dimension_type pcount = 0;
         const Row& t_i = tableau.t[i];
-        {
-          Row::const_iterator j = t_i.begin();
-          for (Row::const_iterator j_end = t_i.end(); j != j_end; ++j) {
-            WEIGHT_ADD(18);
-            pos_rem_assign(mod, *j, denom);
-            if (mod != 0) {
-              ++pcount;
-            }
+        for (Row::const_iterator
+               j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+          WEIGHT_ADD(18);
+          pos_rem_assign(mod, *j, denom);
+          if (mod != 0) {
+            ++pcount;
           }
         }
         if ((pcount > 0) && ((best_i == not_a_dim) || (pcount < best_pcount))) {
@@ -4325,17 +4266,15 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         {
           WEIGHT_BEGIN();
           const Row& t_i = tableau.t[i];
-          {
-            Row::const_iterator j = t_i.begin();
-            for (Row::const_iterator j_end = t_i.end(); j != j_end; ++j) {
-              WEIGHT_ADD(46);
-              pos_rem_assign(mod, *j, denom);
-              if (mod != 0) {
-                WEIGHT_ADD(94);
-                score += denom;
-                score -= mod;
-                ++pcount;
-              }
+          for (Row::const_iterator
+                 j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+            WEIGHT_ADD(46);
+            pos_rem_assign(mod, *j, denom);
+            if (mod != 0) {
+              WEIGHT_ADD(94);
+              score += denom;
+              score -= mod;
+              ++pcount;
             }
           }
         }
@@ -4345,14 +4284,12 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         {
           WEIGHT_BEGIN();
           const Row& s_i = tableau.s[i];
-          {
-            Row::const_iterator j = s_i.begin();
-            for (Row::const_iterator j_end = s_i.end(); j != j_end; ++j) {
-              WEIGHT_ADD(94);
-              pos_rem_assign(mod, *j, denom);
-              s_score += denom;
-              s_score -= mod;
-            }
+          for (Row::const_iterator
+                 j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
+            WEIGHT_ADD(94);
+            pos_rem_assign(mod, *j, denom);
+            s_score += denom;
+            s_score -= mod;
           }
         }
         // Combine 'score' and 's_score'.
@@ -4611,27 +4548,23 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
   WEIGHT_BEGIN();
   {
     Row::iterator itr = cut_s.end();
-    {
-      Row::const_iterator j = row_s.begin();
-      for (Row::const_iterator j_end = row_s.end(); j != j_end; ++j) {
-        WEIGHT_ADD(55);
-        itr = cut_s.insert(itr, j.index(), *j);
-        pos_rem_assign(*itr, *itr, denom);
-      }
+    for (Row::const_iterator
+           j = row_s.begin(), j_end = row_s.end(); j != j_end; ++j) {
+      WEIGHT_ADD(55);
+      itr = cut_s.insert(itr, j.index(), *j);
+      pos_rem_assign(*itr, *itr, denom);
     }
   }
   {
     Row::iterator cut_t_itr = cut_t.end();
-    {
-      Row::const_iterator j = row_t.begin();
-      for (Row::const_iterator j_end = row_t.end(); j!=j_end; ++j) {
-        WEIGHT_ADD(37);
-        pos_rem_assign(mod, *j, denom);
-        if (mod != 0) {
-          WEIGHT_ADD(108);
-          cut_t_itr = cut_t.insert(cut_t_itr, j.index(), mod);
-          *cut_t_itr -= denom;
-        }
+    for (Row::const_iterator
+           j = row_t.begin(), j_end = row_t.end(); j!=j_end; ++j) {
+      WEIGHT_ADD(37);
+      pos_rem_assign(mod, *j, denom);
+      if (mod != 0) {
+        WEIGHT_ADD(108);
+        cut_t_itr = cut_t.insert(cut_t_itr, j.index(), mod);
+        *cut_t_itr -= denom;
       }
     }
   }
@@ -4683,12 +4616,10 @@ PIP_Tree_Node::external_memory_in_bytes() const {
   memory_size_type n = constraints_.external_memory_in_bytes();
   // Adding the external memory for `artificial_parameters'.
   n += artificial_parameters.capacity() * sizeof(Artificial_Parameter);
-  {
-    Artificial_Parameter_Sequence::const_iterator ap = art_parameter_begin();
-    for (Artificial_Parameter_Sequence::const_iterator ap_end = art_parameter_end();
-         ap != ap_end; ++ap) {
-      n += (ap->external_memory_in_bytes());
-    }
+  for (Artificial_Parameter_Sequence::const_iterator
+         ap = art_parameter_begin(),
+         ap_end = art_parameter_end(); ap != ap_end; ++ap) {
+    n += (ap->external_memory_in_bytes());
   }
 
   return n;
@@ -4731,12 +4662,10 @@ PIP_Solution_Node::external_memory_in_bytes() const {
   n += sign.capacity() * sizeof(Row_Sign);
   // Count both solution vector storage and each expression's allocations.
   n += solution.capacity() * sizeof(Linear_Expression);
-  {
-    std::vector<Linear_Expression>::const_iterator i = solution.begin();
-    for (std::vector<Linear_Expression>::const_iterator i_end = solution.end();
+  for (std::vector<Linear_Expression>::const_iterator
+         i = solution.begin(), i_end = solution.end();
          i != i_end; ++i) {
-      n += (i->external_memory_in_bytes());
-    }
+    n += (i->external_memory_in_bytes());
   }
 
   return n;
@@ -4783,14 +4712,12 @@ PIP_Tree_Node::print_tree(std::ostream& s, const int indent,
   using namespace IO_Operators;
 
   // Print artificial parameters.
-  {
-    Artificial_Parameter_Sequence::const_iterator api = art_parameter_begin();
-    for (Artificial_Parameter_Sequence::const_iterator api_end = art_parameter_end();
-         api != api_end; ++api) {
-      indent_and_print(s, indent, "Parameter ");
-      s << Variable(first_art_dim) << " = " << *api << "\n";
-      ++first_art_dim;
-    }
+  for (Artificial_Parameter_Sequence::const_iterator
+         api = art_parameter_begin(),
+         api_end = art_parameter_end(); api != api_end; ++api) {
+    indent_and_print(s, indent, "Parameter ");
+    s << Variable(first_art_dim) << " = " << *api << "\n";
+    ++first_art_dim;
   }
 
   // Print constraints, if any.
@@ -4848,19 +4775,16 @@ PIP_Solution_Node::print_tree(std::ostream& s, const int indent,
   const bool no_constraints = constraints_.empty();
   indent_and_print(s, indent + (no_constraints ? 0 : 1), "{");
   const dimension_type pip_space_dim = pip_dim_is_param.size();
-  {
-    dimension_type i = 0;
-    for (dimension_type num_var = 0; i < pip_space_dim; ++i) {
-      if (pip_dim_is_param[i]) {
-        continue;
-      }
-      if (num_var > 0) {
-        s << " ; ";
-      }
-      using namespace IO_Operators;
-      s << solution[num_var];
-      ++num_var;
+  for (dimension_type i = 0, num_var = 0; i < pip_space_dim; ++i) {
+    if (pip_dim_is_param[i]) {
+      continue;
     }
+    if (num_var > 0) {
+      s << " ; ";
+    }
+    using namespace IO_Operators;
+    s << solution[num_var];
+    ++num_var;
   }
   s << "}\n";
 
@@ -4950,13 +4874,10 @@ PIP_Solution_Node
   std::vector<dimension_type> all_param_names(num_all_params);
 
   // External indices for problem parameters.
-  {
-    dimension_type i = 0;
-    for (dimension_type p_index = 0; i < num_pip_dims; ++i) {
-      if (pip_dim_is_param[i]) {
-        all_param_names[p_index] = i;
-        ++p_index;
-      }
+  for (dimension_type i = 0, p_index = 0; i < num_pip_dims; ++i) {
+    if (pip_dim_is_param[i]) {
+      all_param_names[p_index] = i;
+      ++p_index;
     }
   }
   // External indices for artificial parameters.

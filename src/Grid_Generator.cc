@@ -404,34 +404,31 @@ PPL::Grid_Generator::fancy_print(std::ostream& s) const {
 
   PPL_DIRTY_TEMP_COEFFICIENT(c);
   bool first = true;
-  {
-    Linear_Expression::const_iterator i = expr.begin();
-    for (Linear_Expression::const_iterator i_end = expr.lower_bound(Variable(num_variables));
-         i != i_end; ++i) {
-      c = *i;
-      if (!first) {
-        if (c > 0) {
-          s << " + ";
-        }
-        else {
-          s << " - ";
-          neg_assign(c);
-        }
+  for (Linear_Expression::const_iterator i = expr.begin(),
+         i_end = expr.lower_bound(Variable(num_variables)); i != i_end; ++i) {
+    c = *i;
+    if (!first) {
+      if (c > 0) {
+        s << " + ";
       }
       else {
-        first = false;
+        s << " - ";
+        neg_assign(c);
       }
-      if (c == -1) {
-        s << "-";
-      }
-      else if (c != 1) {
-        s << c << "*";
-      }
-      else {
-        // A coefficient of one is implicit in the variable's printed form.
-      }
-      (void) IO_Operators::operator<<(s, i.variable());
     }
+    else {
+      first = false;
+    }
+    if (c == -1) {
+      s << "-";
+    }
+    else if (c != 1) {
+      s << c << "*";
+    }
+    else {
+      // A coefficient of one is implicit in the variable's printed form.
+    }
+    (void) IO_Operators::operator<<(s, i.variable());
   }
   if (first) {
     // A grid generator in the origin.

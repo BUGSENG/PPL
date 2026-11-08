@@ -34,12 +34,9 @@ Partial_Function::print(std::ostream& s) const {
     s << "empty" << std::endl;
   }
   else {
-    {
-      dimension_type i = 0;
-      for (dimension_type i_end = vec.size(); i < i_end; ++i) {
-        if (vec[i] != not_a_dimension()) {
-          s << Variable(i) << " --> " << Variable(vec[i]) << "\n";
-        }
+    for (dimension_type i = 0, i_end = vec.size(); i < i_end; ++i) {
+      if (vec[i] != not_a_dimension()) {
+        s << Variable(i) << " --> " << Variable(vec[i]) << "\n";
       }
     }
   }

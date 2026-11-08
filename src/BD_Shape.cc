@@ -88,12 +88,9 @@ PPL::compute_leader_indices(const std::vector<dimension_type>& predecessor,
   PPL_ASSERT(indices.size() == 0);
   PPL_ASSERT(0 == predecessor[0]);
   indices.push_back(dimension_type{0});
-  {
-    dimension_type i = 1;
-    for (dimension_type p_size = predecessor.size(); i != p_size; ++i) {
-      if (i == predecessor[i]) {
-        indices.push_back(i);
-      }
+  for (dimension_type i = 1, p_size = predecessor.size(); i != p_size; ++i) {
+    if (i == predecessor[i]) {
+      indices.push_back(i);
     }
   }
 }

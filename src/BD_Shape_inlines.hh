@@ -256,12 +256,9 @@ BD_Shape<T>::refine_with_constraints(const Constraint_System& cs) {
                            "cs and *this are space-dimension incompatible");
   }
 
-  {
-    Constraint_System::const_iterator i = cs.begin();
-    for (Constraint_System::const_iterator cs_end = cs.end();
-         !marked_empty() && i != cs_end; ++i) {
-      refine_no_check(*i);
-    }
+  for (Constraint_System::const_iterator i = cs.begin(),
+         cs_end = cs.end(); !marked_empty() && i != cs_end; ++i) {
+    refine_no_check(*i);
   }
 }
 
@@ -294,12 +291,9 @@ BD_Shape<T>::refine_with_congruences(const Congruence_System& cgs) {
                            "cgs and *this are space-dimension incompatible");
   }
 
-  {
-    Congruence_System::const_iterator i = cgs.begin();
-    for (Congruence_System::const_iterator cgs_end = cgs.end();
-         !marked_empty() && i != cgs_end; ++i) {
-      refine_no_check(*i);
-    }
+  for (Congruence_System::const_iterator i = cgs.begin(),
+         cgs_end = cgs.end(); !marked_empty() && i != cgs_end; ++i) {
+    refine_no_check(*i);
   }
 }
 

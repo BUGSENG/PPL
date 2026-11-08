@@ -284,16 +284,13 @@ void upper_bound_assign(std::map<dimension_type,
                             FP_Linear_Form>::const_iterator Const_Iter;
 
   Const_Iter i2_end = ls2.end();
-  {
-    Iter i1 = ls1.begin();
-    for (Iter i1_end = ls1.end(); i1 != i1_end; ) {
-      Const_Iter i2 = ls2.find(i1->first);
-      if ((i2 == i2_end) || (i1->second != i2->second)) {
-        i1 = ls1.erase(i1);
-      }
-      else {
-        ++i1;
-      }
+  for (Iter i1 = ls1.begin(), i1_end = ls1.end(); i1 != i1_end; ) {
+    Const_Iter i2 = ls2.find(i1->first);
+    if ((i2 == i2_end) || (i1->second != i2->second)) {
+      i1 = ls1.erase(i1);
+    }
+    else {
+      ++i1;
     }
   }
 }
