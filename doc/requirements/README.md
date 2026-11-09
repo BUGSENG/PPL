@@ -38,8 +38,11 @@ HTML API manual generation indexes specification IDs and titles directly from th
 StrictDoc sources using `doc/requirements-to-doxygen`. This supplies Doxygen's
 native requirement references without maintaining a second specification list.
 Full requirement statements remain in the StrictDoc documentation.
-PDF API manuals omit the project-wide requirement table to keep the reference
-documents compact and within the default TeX memory limit.
+Core API PDFs and both configuration-independent and configuration-dependent
+interface PDFs include an index of requirement and specification identifiers
+and titles, with associations from relevant API entries. Full statements and
+traceability remain in the StrictDoc documentation. The PDF build splits large
+tables and wraps long references to stay within TeX resource limits.
 
 Documentation tool versions checked on 2026-10-21:
 
@@ -68,7 +71,7 @@ in the source bibliography. The separate
 the PPL and the research underpinning it.
 
 Consult papers linked from the
-[published bibliography](https://support.bugseng.com/ppl/documentation/bibliography/).
+[published bibliography](https://bugseng.com/ppl/documentation/bibliography/).
 Local copies may also be available in the companion `w3ppl` repository under
 `public/documentation/`, relative to its root. Use the exact entries and passage
 locators under the

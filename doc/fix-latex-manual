@@ -324,7 +324,7 @@ for my $file (@files) {
 % PPL requirement index context
 This index lists requirement and specification identifiers and titles.
 Complete statements and traceability are available in the
-\href{https://support.bugseng.com/ppl/requirements/}{PPL requirements and specifications}.
+\href{https://bugseng.com/ppl/requirements/}{PPL requirements and specifications}.
 \par\medskip
 TEX
         $text{$file} =~ s/(?=\\begin\{DoxyTable\})/$context/;

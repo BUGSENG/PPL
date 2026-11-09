@@ -41,4 +41,4 @@ and their resolution status.
 
 Historical release-specific bug notes are available at:
 
-<https://support.bugseng.com/ppl/bugs/archive/>
+<https://bugseng.com/ppl/bugs/archive/>

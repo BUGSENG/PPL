@@ -305,7 +305,7 @@ The separate ``doc/ppl_citations.bib`` records known publications citing the
 PPL and the research underpinning it.
 
 Consult papers linked from the published bibliography at
-https://support.bugseng.com/ppl/documentation/bibliography/.
+https://bugseng.com/ppl/documentation/bibliography/.
 Local copies may also be available in the companion ``w3ppl`` repository under
 ``public/documentation/``, relative to its root.
 Do not infer a paper's identity from its filename alone.
