@@ -198,21 +198,19 @@ ppl-config --interface=C --application --cppflags --cflags --ldflags
 
 It links the PPL library and is a target executable.  --prefix and
 --exec-prefix override directory expansion in configured flags, including
-${prefix}, ${exec\_prefix}, ${includedir} and ${libdir} tokens.  Emitted flag
-words are shell-quoted; consume them with a shell-aware parser or the
---format=sh assignments.  Arbitrary literal absolute paths are retained;
+${prefix}, ${exec\_prefix}, ${includedir} and ${libdir} tokens. Emitted flag
+words are shell-quoted; the makefile examples below preserve those word
+boundaries. `--format=sh` emits assignments for shell consumers. Arbitrary
+literal absolute paths are retained;
 packagers must replace such paths with directory tokens before configuring
 if they should relocate.
 
 Installed pkg-config modules are ppl for the C++ interface and ppl\_c for the
 C interface.  Only selected public interfaces advertise a module.  The
 ppl\_private module carries private platform link dependencies; it is not a
-public interface.  For example:
-
-```
-c++ -std=c++20 client.cc $(pkg-config --cflags --libs ppl)
-cc client.c $(pkg-config --cflags --libs --static ppl_c)
-```
+public interface. The website's [application build instructions](https://bugseng.com/ppl/download/requirements/#compiling-and-linking-applications)
+provide complete C and C++ GNU make examples using these modules. Keep library
+flags after object files in link commands.
 
 The modules require GMP's gmpxx/gmp metadata for static dependencies.  They
 include required floating-point and thread options, not the library build's
@@ -220,6 +218,158 @@ optimization or warning flags.  Use a matching C++ ABI/toolchain.  Static C
 linking also needs the C++ runtime selected by configure; PPL\_CXX\_LIBS can
 provide a target-specific override, checked by compiling and linking without
 running target code.
+
+### Application Makefiles Using ppl-config
+
+Save the selected example as `Makefile` beside `myprogram.cc` or `myprogram.c`
+and run GNU make. Use `gmake` where that is its installed name. Recipe lines
+start with a tab. Set `PPL_CONFIG` on the make command line to select another
+installed executable, for example `make PPL_CONFIG="/path with spaces/bin/ppl-config"`.
+
+Each query requests one flag category, so its output is an unlabelled flag
+list. GNU make inserts that list into the recipe before the shell parses it,
+preserving the quoting printed by `ppl-config`. The link recipe places the
+returned libraries after the object files.
+
+For C++20, use:
+
+```makefile
+CXX = c++
+CXXFLAGS = -std=c++20
+PPL_CONFIG ?= ppl-config
+PPL_CPPFLAGS := $(shell "$(PPL_CONFIG)" --interface=C++ --application --cppflags)
+PPL_COMPILE_FLAGS := $(shell "$(PPL_CONFIG)" --interface=C++ --application --cxxflags)
+PPL_LIBS := $(shell "$(PPL_CONFIG)" --interface=C++ --application --ldflags)
+
+myprogram: myprogram.o
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $^ $(PPL_LIBS)
+myprogram.o: myprogram.cc
+	$(CXX) $(CPPFLAGS) $(PPL_CPPFLAGS) $(CXXFLAGS) $(PPL_COMPILE_FLAGS) -c $< -o $@
+```
+
+For C18, use:
+
+```makefile
+CC = cc
+CFLAGS = -std=c18
+PPL_CONFIG ?= ppl-config
+PPL_CPPFLAGS := $(shell "$(PPL_CONFIG)" --interface=C --application --cppflags)
+PPL_COMPILE_FLAGS := $(shell "$(PPL_CONFIG)" --interface=C --application --cflags)
+PPL_LIBS := $(shell "$(PPL_CONFIG)" --interface=C --application --ldflags)
+
+myprogram: myprogram.o
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(PPL_LIBS)
+myprogram.o: myprogram.c
+	$(CC) $(CPPFLAGS) $(PPL_CPPFLAGS) $(CFLAGS) $(PPL_COMPILE_FLAGS) -c $< -o $@
+```
+
+Select `CC` or `CXX` to match the installation's ABI and runtime, and retain
+the numerical compiler options reported by the selected interface.
+
+### Autoconf Application Examples
+
+These examples use standalone Autoconf and GNU make. Copy the selected
+`ppl.m4` or `ppl_c.m4` from the PPL installation's `share/aclocal` directory
+into the application directory. Put the files below beside your source file.
+`m4_include` makes the chosen PPL macro available without requiring Automake.
+
+The examples require final PPL 2.0 or later. To work with a prerelease,
+replace `2.0` in the minimum and error message with the prerelease version
+you intend to require, as reported by `ppl-config --version`. A final `2.0`
+minimum rejects `2.0pre1`; an explicit `2.0pre1` minimum accepts that
+prerelease and final 2.0.
+
+For a C++ application, use this `configure.ac`:
+
+```m4
+AC_INIT([myprogram], [1.0])
+AC_CONFIG_SRCDIR([myprogram.cc])
+AC_PROG_CXX
+AC_LANG([C++])
+m4_include([ppl.m4])
+AM_PATH_PPL([2.0], [], [AC_MSG_ERROR([PPL 2.0 or later is required])])
+PPL_COMPILE_FLAGS=`"$PPL_CONFIG" --interface=C++ --application --cxxflags` ||
+  AC_MSG_ERROR([cannot obtain the PPL compiler flags])
+AC_SUBST([PPL_COMPILE_FLAGS])
+AC_CONFIG_FILES([Makefile])
+AC_OUTPUT
+```
+
+and this `Makefile.in`:
+
+```makefile
+CXX = @CXX@
+CXXFLAGS = @CXXFLAGS@
+CPPFLAGS = @CPPFLAGS@
+LDFLAGS = @LDFLAGS@
+PPL_CPPFLAGS = @PPL_CPPFLAGS@
+PPL_COMPILE_FLAGS = @PPL_COMPILE_FLAGS@
+PPL_LIBS = @PPL_LDFLAGS@
+
+myprogram: myprogram.o
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $^ $(PPL_LIBS)
+myprogram.o: myprogram.cc
+	$(CXX) $(CPPFLAGS) $(PPL_CPPFLAGS) $(CXXFLAGS) $(PPL_COMPILE_FLAGS) -c $< -o $@
+```
+
+Generate and configure the application build with:
+
+```sh
+autoconf
+CXXFLAGS='-std=c++20' ./configure
+make
+```
+
+For a C application, use this `configure.ac`:
+
+```m4
+AC_INIT([myprogram], [1.0])
+AC_CONFIG_SRCDIR([myprogram.c])
+AC_PROG_CC
+AC_LANG([C])
+m4_include([ppl_c.m4])
+AM_PATH_PPL_C([2.0], [], [AC_MSG_ERROR([PPL 2.0 or later is required])])
+PPL_COMPILE_FLAGS=`"$PPL_CONFIG" --interface=C --application --cflags` ||
+  AC_MSG_ERROR([cannot obtain the PPL compiler flags])
+AC_SUBST([PPL_COMPILE_FLAGS])
+AC_CONFIG_FILES([Makefile])
+AC_OUTPUT
+```
+
+and this `Makefile.in`:
+
+```makefile
+CC = @CC@
+CFLAGS = @CFLAGS@
+CPPFLAGS = @CPPFLAGS@
+LDFLAGS = @LDFLAGS@
+PPL_CPPFLAGS = @PPL_CPPFLAGS@
+PPL_COMPILE_FLAGS = @PPL_COMPILE_FLAGS@
+PPL_LIBS = @PPL_LDFLAGS@
+
+myprogram: myprogram.o
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(PPL_LIBS)
+myprogram.o: myprogram.c
+	$(CC) $(CPPFLAGS) $(PPL_CPPFLAGS) $(CFLAGS) $(PPL_COMPILE_FLAGS) -c $< -o $@
+```
+
+Then run:
+
+```sh
+autoconf
+CFLAGS='-std=c18' ./configure
+make
+```
+
+Use compiler-specific language-mode options where they differ. Select a
+particular installation with `PPL_CONFIG=/path/to/ppl-config ./configure`, or
+use `--with-ppl-prefix` and `--with-ppl-exec-prefix` for directory overrides.
+Quote paths containing spaces. The macros supply `PPL_CPPFLAGS` and
+`PPL_LDFLAGS`; the examples separately query the interface's numerical
+compiler flags. All three flag lists remain in the form printed by
+`ppl-config` for substitution into the makefile.
+
+### Cross Builds and ABI Changes
 
 For cross builds, point PKG\_CONFIG\_LIBDIR at target metadata directories and
 set PKG\_CONFIG\_SYSROOT\_DIR to the target sysroot; clear PKG\_CONFIG\_PATH to

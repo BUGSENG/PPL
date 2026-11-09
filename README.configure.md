@@ -35,6 +35,7 @@ well-known procedure:
 
 ```
 $ tar jxf ppl-x.y.tar.bz2
+$ cd ppl-x.y
 $ ./configure
 $ make
 $ su
