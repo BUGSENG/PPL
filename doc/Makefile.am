@@ -999,7 +999,16 @@ requirement_specifications = $(wildcard $(srcdir)/requirements/specifications/*/
 requirement_registry_inputs = $(wildcard $(srcdir)/requirements/hlr/*.sdoc \
 $(srcdir)/requirements/llr/*.sdoc) $(requirement_specifications)
 
-requirements.dox: $(requirement_registry_inputs) $(srcdir)/requirements-to-doxygen
+if HAVE_PYTHON3
+requirement_trace_check = PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" \
+  "$(srcdir)/requirements/check_traceability.py" --source-root "$(abs_top_srcdir)"
+else !HAVE_PYTHON3
+requirement_trace_check = :
+endif !HAVE_PYTHON3
+
+requirements.dox: $(requirement_registry_inputs) $(srcdir)/requirements-to-doxygen \
+$(srcdir)/requirements/check_traceability.py
+	$(AM_V_at)$(requirement_trace_check)
 	$(AM_V_GEN)tmp="$@.$$$$.tmp"; \
 	  $(PERL) $(srcdir)/requirements-to-doxygen $(requirement_registry_inputs) >"$$tmp" \
 	  && mv -f "$$tmp" "$@" || { rm -f "$$tmp"; exit 1; }

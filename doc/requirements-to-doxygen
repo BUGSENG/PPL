@@ -30,7 +30,7 @@ for my $path (@ARGV) {
     while ($text =~ /^\[(HLR|LLR|SW_SPEC)\]\s*\n(.*?)(?=^\[(?:HLR|LLR|SW_SPEC)\]|\z)/msg) {
         my ($kind, $record) = ($1, $2);
         my $prefix = $kind eq 'SW_SPEC' ? 'SPEC' : $kind;
-        my ($uid) = $record =~ /^UID:[ \t]*(PPL-\Q$prefix\E-\d+)[ \t]*$/m;
+        my ($uid) = $record =~ /^UID:[ \t]*(PPL-\Q$prefix\E-\d{6})[ \t]*$/m;
         my ($title) = $record =~ /^TITLE:[ \t]*(\S[^\n]*)$/m;
         defined($uid) && defined($title)
             or die "$path: requirement requires a matching UID and title\n";
@@ -47,6 +47,19 @@ for my $path (@ARGV) {
 }
 keys(%titles) or die "no requirements or specifications found\n";
 print "// Generated from StrictDoc requirement and specification identities and titles.\n";
-for my $uid (sort keys %titles) {
-    print "/*! \\requirement $uid $titles{$uid}\n*/\n";
+# HLR/LLR navigation is deliberately separate from native trace endpoints.
+print "/*! \\page ppl_requirement_hierarchy High- and low-level requirements\n";
+print "Full statements and refinement links: ";
+print "[StrictDoc](https://bugseng.com/ppl/requirements/index.html).\n\n";
+for my $level ('HLR', 'LLR') {
+    print "\\section ppl_${level}_index $level identifiers and titles\n\n";
+    for my $uid (sort grep { /^PPL-\Q$level\E-/ } keys %titles) {
+        print "- [$uid](https://bugseng.com/ppl/requirements/index.html#$uid) $titles{$uid}\n";
+    }
+    print "\n";
+}
+print "*/\n";
+for my $uid (sort grep { /^PPL-SPEC-/ } keys %titles) {
+    print "/*! \\requirement $uid $titles{$uid}\n";
+    print "[Authoritative contract](https://bugseng.com/ppl/requirements/index.html#$uid).\n*/\n";
 }

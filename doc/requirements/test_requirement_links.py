@@ -254,6 +254,8 @@ class RequirementLinks(unittest.TestCase):
             ("unknown compound", "Unknown XML compound",
              lambda d: replace(d / "xml/index.xml", '<compound refid="two_8cc" />', "")),
             ("duplicate XML UID", "Duplicate XML requirement", duplicate_requirement),
+            ("non-specification native UID", "Non-specification Doxygen requirement",
+             lambda d: replace(d / "xml/requirements.xml", UIDS[0], "PPL-LLR-900001")),
             ("missing exact entity", "Missing exact XML entity",
              lambda d: replace(d / "xml/classN.xml", 'id="classN_1a2"',
                                'id="unrelated"')),

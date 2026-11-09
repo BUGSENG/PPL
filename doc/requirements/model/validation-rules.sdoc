@@ -209,11 +209,12 @@ Check that implicitly supplied special-member associations identify their
 class rather than fictitious declarations. Reject duplicate annotations of
 the same declaration/definition contribution and incidental-use test links.
 
-For a documentation run, export only SW_SPEC UIDs as external Doxygen
-requirements. Check the requirement titles and native requirements tagfile
-schema, stable StrictDoc UID-resolver destinations, source-comment links,
+For a documentation run, export only SW_SPEC UIDs as native Doxygen
+requirements. Keep HLR/LLR navigation separate from trace endpoints. Check
+requirement titles, stable StrictDoc UID-resolver destinations, source-comment links,
 generated reverse associations, and source navigation. Include the relevant
-test files and enable extraction of their anonymous-namespace/static symbols;
+test files and enable extraction of their anonymous-namespace, static and
+package-private contributors;
 match preprocessing to the documented configuration and check that no
 association silently disappears through preprocessing or extraction settings.
 SOURCE references remain provenance rather than formal implementation or
@@ -229,7 +230,7 @@ execution, reviewed evidence or implementation conformance. Requirement
 approval and verification acceptance remain separate decisions.
 
 Direct process and conformance-assessment evidence remains associated with
-its LLR. It does not require an external Doxygen requirement entry or a
+its LLR. It does not require a native Doxygen requirement entry or a
 fabricated interface specification. A justified direct allocation removes
 the need for a SW_SPEC child without replacing the required evidence.
 Formal Doxygen implementation and test associations remain at the
