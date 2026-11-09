@@ -149,8 +149,8 @@ Matrix<Row>::ascii_dump(std::ostream& s) const {
   // including zero positions needed to reconstruct the complete value.
   s << num_rows() << " x ";
   s << num_columns() << "\n";
-  for (const_iterator i = begin(), i_end = end(); i !=i_end; ++i) {
-    i->ascii_dump(s);
+  for (const auto& row : *this) {
+    row.ascii_dump(s);
   }
 }
 
@@ -207,8 +207,8 @@ bool
 Matrix<Row>::OK() const {
   // Every retained row must have exactly the matrix's declared column
   // count; an empty row sequence is consistent with any declared width.
-  for (const_iterator i = begin(), i_end = end(); i != i_end; ++i) {
-    if (i->size() != num_columns_) {
+  for (const auto& row : *this) {
+    if (row.size() != num_columns_) {
       return false;
     }
   }

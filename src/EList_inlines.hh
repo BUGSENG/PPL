@@ -105,8 +105,8 @@ inline bool
 EList<T>::OK() const {
   // Check each linked element in list order and stop at the first failed
   // node invariant.
-  for (const_iterator i = begin(), lend = end(); i != lend; ++i) {
-    if (!i->OK()) {
+  for (const auto& node : *this) {
+    if (!node.OK()) {
       return false;
     }
   }

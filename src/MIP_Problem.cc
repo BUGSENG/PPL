@@ -51,6 +51,7 @@ site: https://bugseng.com/ppl . */
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#include <ranges>
 
 #if PPL_NOISY_SIMPLEX
 #include <iostream>
@@ -3552,10 +3553,10 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   // is replaced incrementally; token and structural checks reject malformed
   // records without promising restoration of the previous problem.
   // Release owned constraints and reuse the destination's array capacities.
-  for (Constraint_Sequence::const_iterator
-         i = nth_iter(input_cs, inherited_constraints), end = input_cs.end();
-       i != end; ++i) {
-    delete *i;
+  const auto owned_constraints = std::ranges::subrange{
+    nth_iter(input_cs, inherited_constraints), input_cs.end()};
+  for (const auto& constraint : owned_constraints) {
+    delete constraint;
   }
   input_cs.clear();
   inherited_constraints = 0;

@@ -161,9 +161,8 @@ PPL::Generator_System::has_closure_points() const {
     return false;
   }
   // Adopt the point of view of the user.
-  for (Generator_System::const_iterator i = begin(),
-         this_end = end(); i != this_end; ++i) {
-    if (i->is_closure_point()) {
+  for (const auto& generator : *this) {
+    if (generator.is_closure_point()) {
       return true;
     }
   }

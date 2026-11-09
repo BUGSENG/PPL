@@ -146,8 +146,8 @@ PPL::Dense_Row::resize(const dimension_type new_size,
 
 void
 PPL::Dense_Row::clear() {
-  for (iterator i = begin(), i_end = end(); i != i_end; ++i) {
-    *i = 0;
+  for (auto& coefficient : *this) {
+    coefficient = 0;
   }
 }
 

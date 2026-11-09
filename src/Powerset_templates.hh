@@ -313,8 +313,8 @@ template <typename D>
 memory_size_type
 Powerset<D>::external_memory_in_bytes() const {
   memory_size_type bytes = 0;
-  for (const_iterator xi = begin(), x_end = end(); xi != x_end; ++xi) {
-    bytes += xi->total_memory_in_bytes();
+  for (const auto& disjunct : *this) {
+    bytes += disjunct.total_memory_in_bytes();
     // We assume there is at least a forward and a backward link, and
     // that the pointers implementing them are at least the size of
     // pointers to `D'.
@@ -328,11 +328,11 @@ bool
 Powerset<D>::OK(const bool disallow_bottom) const {
   // Check each disjunct's invariants and the requested bottom-element
   // policy, then verify any asserted omega-reduction certificate.
-  for (const_iterator xi = begin(), x_end = end(); xi != x_end; ++xi) {
-    if (!xi->OK()) {
+  for (const auto& disjunct : *this) {
+    if (!disjunct.OK()) {
       return false;
     }
-    if (disallow_bottom && xi->is_bottom()) {
+    if (disallow_bottom && disjunct.is_bottom()) {
 #ifndef NDEBUG
       std::cerr << "Bottom element in powerset!"
                 << std::endl;

@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #include "PIP_Problem_defs.hh"
 #include "PIP_Tree_defs.hh"
 #include <utility>
+#include <ranges>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -38,9 +39,10 @@ std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const PIP_Problem& pip) {
   s << "Space dimension: " << pip.space_dimension();
   s << "\nConstraints:";
-  for (PIP_Problem::const_iterator i = pip.constraints_begin(),
-         i_end = pip.constraints_end(); i != i_end; ++i) {
-    s << "\n" << *i;
+  const auto constraints = std::ranges::subrange{
+    pip.constraints_begin(), pip.constraints_end()};
+  for (const auto& constraint : constraints) {
+    s << "\n" << constraint;
   }
   s << "\nProblem parameters: " << pip.parameter_space_dimensions();
   if (pip.get_big_parameter_dimension() == not_a_dimension()) {

@@ -32,9 +32,8 @@ PPL::CO_Tree::external_memory_in_bytes() const {
     memory_size += (reserved_size + 1)*sizeof(data[0]);
     // Add the size of indexes[]
     memory_size += (reserved_size + 2)*sizeof(indexes[0]);
-    for (const_iterator itr = begin(), itr_end = end();
-         itr != itr_end; ++itr) {
-      memory_size += PPL::external_memory_in_bytes(*itr);
+    for (const auto& coefficient : *this) {
+      memory_size += PPL::external_memory_in_bytes(coefficient);
     }
   }
   return memory_size;

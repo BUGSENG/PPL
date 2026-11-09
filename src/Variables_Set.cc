@@ -36,9 +36,8 @@ bool
 PPL::Variables_Set::OK() const {
   // Validate every raw variable identifier against the exclusive upper bound;
   // a set's ordering alone does not establish that its members are valid variables.
-  for (const_iterator i = begin(), set_end = end();
-       i != set_end; ++i) {
-    if (*i >= Variable::max_space_dimension()) {
+  for (const auto variable_id : *this) {
+    if (variable_id >= Variable::max_space_dimension()) {
       return false;
     }
   }
@@ -76,9 +75,8 @@ PPL::Variables_Set::ascii_dump(std::ostream& s) const {
   // formatter so the record retains a stable numeric representation.
   const dimension_type variables_set_size = size();
   s << "\nvariables( " << variables_set_size << " )\n";
-  for (Variables_Set::const_iterator i = begin(),
-         i_end = end(); i != i_end; ++i) {
-    s << *i << " ";
+  for (const auto variable_id : *this) {
+    s << variable_id << " ";
   }
 }
 

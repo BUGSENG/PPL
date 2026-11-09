@@ -193,8 +193,8 @@ inline memory_size_type
 Swapping_Vector<T>::external_memory_in_bytes() const {
   // Estimate the size of vector.
   memory_size_type n = impl.capacity() * sizeof(T);
-  for (const_iterator i = begin(), i_end = end(); i != i_end; ++i) {
-    n += i->external_memory_in_bytes();
+  for (const auto& element : *this) {
+    n += element.external_memory_in_bytes();
   }
   return n;
 }

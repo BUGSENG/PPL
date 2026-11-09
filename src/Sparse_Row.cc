@@ -259,8 +259,7 @@ PPL::Sparse_Row::normalize() {
     }
   }
   // Divide the coefficients by the GCD.
-  for (iterator j = begin(), j_end = end(); j != j_end; ++j) {
-    Coefficient& x_j = *j;
+  for (auto& x_j : *this) {
     exact_div_assign(x_j, x_j, gcd);
   }
 

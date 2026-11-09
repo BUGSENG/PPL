@@ -30,6 +30,7 @@ site: https://bugseng.com/ppl . */
 #include "assertions.hh"
 #include <cstdlib>
 #include <iostream>
+#include <utility>
 
 #ifndef ENSURE_SORTEDNESS
 #define ENSURE_SORTEDNESS 0
@@ -2619,12 +2620,8 @@ PPL::Polyhedron::simplify_using_context_assign(const Polyhedron& y) {
       std::sort(ruled_out_vec.begin(), ruled_out_vec.end(),
                 Ruled_Out_Less_Than());
 
-      for (std::vector<Ruled_Out_Pair>::const_iterator
-             j = ruled_out_vec.begin(),
-             ruled_out_vec_end = ruled_out_vec.end();
-           j != ruled_out_vec_end;
-           ++j) {
-        Constraint& c = x.con_sys.sys.rows[j->constraint_index];
+      for (const auto& ruled_out : std::as_const(ruled_out_vec)) {
+        Constraint& c = x.con_sys.sys.rows[ruled_out.constraint_index];
         result_cs.insert(c);
         if (x.is_necessarily_closed()) {
           lp.add_constraint(c);
