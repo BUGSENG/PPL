@@ -1,0 +1,101 @@
+#!/bin/sh
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# Distributed under the GNU Affero General Public License, version 3 only.
+# Exercise the downstream C++ fallback from C and C++ calling contexts.
+set -eu
+LC_ALL=C
+export LC_ALL
+command -v autoconf >/dev/null 2>&1 || exit 77
+: "${CC:?Configured C compiler is required}"
+: "${CXX:?Configured C++ compiler is required}"
+source_directory=$(cd "$srcdir" && pwd)
+macro=${PPL_CXX_TEST_MACRO:-$source_directory/ppl.m4}
+work=$(pwd)/ppl-cxx-fallback-$$
+(umask 077 && mkdir "$work") || exit 1
+cleanup () {
+  if test "${PPL_CXX_TEST_KEEP-no}" = yes; then
+    echo "PPL C++ fallback evidence: $work"
+  else
+    rm -rf "$work"
+  fi
+}
+trap cleanup 0
+trap 'exit 1' 1 2 3 15
+mkdir "$work/good" "$work/bad"
+cat >"$work/good/ppl.hh" <<'HEADER'
+#ifndef __cplusplus
+#error The PPL C++ probe requires a C++ compiler.
+#endif
+namespace Parma_Polyhedra_Library {
+inline int version_major() { return 2; }
+inline int version_minor() { return 0; }
+inline int version_revision() { return 0; }
+inline int version_beta() { return 1; }
+}
+HEADER
+printf '%s\n' '#error Deliberately unavailable PPL header.' >"$work/bad/ppl.hh"
+cat >"$work/ppl-config" <<'CONFIG'
+#!/bin/sh
+case "$*" in
+  *--cppflags*) printf '%s\n' "-I../$PPL_CXX_TEST_HEADERS" ;;
+  *--ldflags*) printf '\n' ;;
+  *--version*) printf '%s\n' 2.0pre1 ;;
+  *) exit 1 ;;
+esac
+CONFIG
+chmod +x "$work/ppl-config"
+for caller in C C++; do
+  for headers in good bad; do
+    case_directory="$work/$caller-$headers"
+    mkdir "$case_directory"
+    cp "$macro" "$case_directory/ppl.m4"
+    cat >"$case_directory/configure.ac" <<'AUTOCONF'
+AC_INIT([PPL C++ fallback regression], [1])
+AC_PROG_CC
+AC_PROG_CXX
+AUTOCONF
+    printf 'AC_LANG([%s])\n' "$caller" >>"$case_directory/configure.ac"
+    cat >>"$case_directory/configure.ac" <<'AUTOCONF'
+m4_include([ppl.m4])
+ppl_cxx_saved_CPPFLAGS=$CPPFLAGS
+ppl_cxx_saved_LDFLAGS=$LDFLAGS
+# Simulate failure before the initial probe can run or create conf.ppltest.
+# The fallback must still compile and link an actual C++ program.
+m4_pushdef([AC_RUN_IFELSE], [$3])
+AM_PATH_PPL([2.0pre1], [AC_MSG_ERROR([unexpected PPL probe success])], [
+  AS_IF([test "x$CPPFLAGS" != "x$ppl_cxx_saved_CPPFLAGS" ||
+         test "x$LDFLAGS" != "x$ppl_cxx_saved_LDFLAGS"],
+    [AC_MSG_ERROR([PPL probe did not restore caller flags])])
+AUTOCONF
+    printf '  AC_LANG_ASSERT([%s])\n' "$caller" >>"$case_directory/configure.ac"
+    cat >>"$case_directory/configure.ac" <<'AUTOCONF'
+  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#ifndef PPL_CALLER_FLAGS
+#error The caller compilation flags were lost.
+#endif
+  ]], [[return 0;]])], [],
+    [AC_MSG_ERROR([caller compilation after the PPL probe failed])])
+])
+m4_popdef([AC_RUN_IFELSE])
+AC_OUTPUT
+AUTOCONF
+    if ! (cd "$case_directory" && autoconf >autoconf.log 2>&1 &&
+          CONFIG_SITE=/dev/null PPL_CONFIG="$work/ppl-config" \
+          PPL_CXX_TEST_HEADERS="$headers" \
+          CPPFLAGS="${CPPFLAGS-} -DPPL_CALLER_FLAGS=1" \
+          ./configure --cache-file=/dev/null >configure.log 2>&1); then
+      cat "$case_directory/autoconf.log" >&2
+      test ! -f "$case_directory/configure.log" || cat "$case_directory/configure.log" >&2
+      exit 1
+    fi
+    case "$headers" in
+      good) expected='The test program compiled, but did not run.' ;;
+      bad) expected='The test program failed to compile or link.' ;;
+    esac
+    if ! grep -F "$expected" "$case_directory/configure.log" >/dev/null; then
+      cat "$case_directory/configure.log" >&2
+      exit 1
+    fi
+    printf 'PASS: PPL C++ fallback caller=%s headers=%s\n' "$caller" "$headers"
+  done
+done

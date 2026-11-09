@@ -63,9 +63,9 @@ lt~obsolete.m4
 m4macros += ppl_cxx_runtime.m4 \
 ppl_cxx_test_capabilities.m4
 
-EXTRA_DIST = $(m4macros) $(m4data_DATA) check-java-tools check-java-tool-wrappers check-gmp-include
+EXTRA_DIST = $(m4macros) $(m4data_DATA) check-java-tools check-java-tool-wrappers check-gmp-include check-ppl-cxx-fallback
 
-TESTS = check-gmp-include check-java-tool-wrappers
+TESTS = check-gmp-include check-java-tool-wrappers check-ppl-cxx-fallback
 LOG_COMPILER = $(SHELL)
 TESTS_ENVIRONMENT = srcdir="$(srcdir)" SED="$(SED)" GREP="$(GREP)" \
   CC="$(CC)" CXX="$(CXX)" CPPFLAGS="$(CPPFLAGS)" \

@@ -1,4 +1,8 @@
-Optional native PIP comparison adapter
+Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+
+See below for the copying conditions.
+
+# Optional native PIP comparison adapter
 
 This development tool compares ordinary nonnegative integer lexicographic PIP
 problems. Original unknown coordinates precede original parameter coordinates;
@@ -17,8 +21,10 @@ Build explicitly; no dependency is installed, downloaded or required by PPL's
 ordinary build. PPL/GMP are required by this tool; PipLib and ISL are optional.
 Example (paths must refer to the same configured GMP release/profile):
 
-  ./build --ppl-source /source --ppl-build /build --gmp-prefix /gmp \
-    --cxx c++ --piplib-prefix /piplib --isl-prefix /isl --output /new/driver
+```sh
+./build --ppl-source /source --ppl-build /build --gmp-prefix /gmp \
+  --cxx c++ --piplib-prefix /piplib --isl-prefix /isl --output /new/driver
+```
 
 Omit either optional prefix to leave that backend unavailable. The tool links
 explicit static archives, including libisl.a even if a private shared library
@@ -26,9 +32,11 @@ also exists. Outputs and build evidence must use new paths. The source is
 compiled with C++20, -O2 -g -DNDEBUG. Compiler processes have CPU60/61 seconds
 and wall120 seconds; their accounting is separate from numerical campaigns.
 
-  /new/driver --list-backends
-  /new/driver --backend isl --input input.pip --format poly \
-    --iterations 64 --chunk 64 --mode all --render /new/answer
+```sh
+/new/driver --list-backends
+/new/driver --backend isl --input input.pip --format poly \
+  --iterations 64 --chunk 64 --mode all --render /new/answer
+```
 
 --format pip denotes the parenthesized PipLib format; poly denotes its matrix
 format (the usual .pip extension). Counts are positive, at most1048576;
@@ -40,7 +48,7 @@ These different syntaxes must be compared semantically, not byte-for-byte
 across libraries. Per-backend output must remain byte-identical across fresh
 iterations; every chunk output is checked after its phase timer stops.
 
-Timing boundaries
+## Timing boundaries
 
 All clocks are getrusage(RUSAGE_SELF) USER and SYSTEM microseconds only.
 cpu_ns is exactly1000*(user_us+system_us), not another clock measurement.
@@ -86,9 +94,11 @@ has NO solve/preflight/output. --mode output-repeat constructs/solves once,
 warms first output once and measures repeated cached formatting; it cannot
 stand in for first output on fresh solved problems. --timer-only runs no solver.
 
-Controls
+## Controls
 
-  ./check --driver /new/driver --output /new/control-evidence
+```sh
+./check --driver /new/driver --output /new/control-evidence
+```
 
 Controls are bounded4/5 CPU and30 wall seconds per process, not a benchmark.
 They cover both text formats, equality/context/infeasibility/large integers,
@@ -103,3 +113,34 @@ ISL feasible and lexmin relations, fresh unsolved input after prior results,
 canonical GMP input immutability, destruction, same-context quota failure and
 retry, and16 C++ allocation-failure frontiers/retry. C++ allocation injection
 does not intercept GMP, PipLib or ISL C malloc. There are no speed assertions.
+
+---
+
+Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+
+This document describes the Parma Polyhedra Library (PPL).
+
+Permission is granted to copy, distribute and/or modify this document
+under the terms of the GNU Free Documentation License, Version 1.2
+or any later version published by the Free Software Foundation;
+with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
+The license is included, in various formats, in the `doc` subdirectory
+of each distribution of the PPL in files named `fdl.*`.
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.  The license is included, in various
+formats, in the `doc` subdirectory of each distribution of the PPL in
+files named `agpl.*`.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+If you have not received a copy of one or both the above mentioned
+licenses along with the PPL, write to the Free Software Foundation,
+Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: <https://bugseng.com/ppl>.

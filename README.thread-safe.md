@@ -1,3 +1,7 @@
+Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+
+See below for the copying conditions.
+
 # Using the thread-safe library
 
 Configure the library with `--enable-thread-safe`. Use the resulting installed
@@ -70,3 +74,34 @@ language binding.
 Run the concurrency tests against a coherent thread-safe build. When collecting
 LLVM coverage from workers, use `-fprofile-update=atomic` in both `CFLAGS` and
 `CXXFLAGS`; report that configuration separately from ordinary builds.
+
+---
+
+Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+
+This document describes the Parma Polyhedra Library (PPL).
+
+Permission is granted to copy, distribute and/or modify this document
+under the terms of the GNU Free Documentation License, Version 1.2
+or any later version published by the Free Software Foundation;
+with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
+The license is included, in various formats, in the `doc` subdirectory
+of each distribution of the PPL in files named `fdl.*`.
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.  The license is included, in various
+formats, in the `doc` subdirectory of each distribution of the PPL in
+files named `agpl.*`.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+If you have not received a copy of one or both the above mentioned
+licenses along with the PPL, write to the Free Software Foundation,
+Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: <https://bugseng.com/ppl>.
