@@ -415,7 +415,7 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Constraint& c) {
   // using the public relation kind and the active formatter for variable names.
   PPL_DIRTY_TEMP_COEFFICIENT(cv);
   bool first = true;
-  for (Constraint::expr_type::const_iterator i = c.expression().begin(),
+  for (auto i = c.expression().begin(),
          i_end = c.expression().end(); i != i_end; ++i) {
     cv = *i;
     if (!first) {

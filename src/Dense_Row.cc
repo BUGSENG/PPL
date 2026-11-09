@@ -34,7 +34,7 @@ PPL::Dense_Row::Dense_Row(const Sparse_Row& y,
                           const dimension_type sz,
                           const dimension_type capacity) {
   resize(sz, capacity);
-  for (Sparse_Row::const_iterator i = y.begin(),
+  for (auto i = y.begin(),
          i_end = y.lower_bound(std::min(y.size(), sz)); i != i_end; ++i) {
     (*this)[i.index()] = *i;
   }

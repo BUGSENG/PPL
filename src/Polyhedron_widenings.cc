@@ -622,7 +622,7 @@ PPL::Polyhedron::modify_according_to_evolution(Linear_Expression& ray,
   const Linear_Expression::const_iterator x_end = x.end();
   const Linear_Expression::const_iterator y_end = y.end();
   Linear_Expression::const_iterator y_k = y.begin();
-  for (Linear_Expression::const_iterator x_k = x.begin();
+  for (auto x_k = x.begin();
        x_k != x_end; ++x_k) {
     const Variable k_var = x_k.variable();
     const dimension_type k = k_var.id();

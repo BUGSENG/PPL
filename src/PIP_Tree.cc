@@ -555,7 +555,7 @@ merge_assign(Matrix<PIP_Tree_Node::Row>& x, const Constraint_System& y,
   const Variables_Set::const_iterator param_end = parameters.end();
 
   dimension_type i = old_num_rows;
-  for (Constraint_System::const_iterator y_i = y.begin(),
+  for (auto y_i = y.begin(),
          y_end = y.end(); y_i != y_end; ++y_i, ++i) {
     WEIGHT_BEGIN();
     PPL_ASSERT(y_i->is_nonstrict_inequality());
@@ -1007,7 +1007,7 @@ find_lexico_minimal_column(const Matrix<PIP_Tree_Node::Row>& tableau,
 
   // This is used as a set, it is always sorted.
   std::vector<dimension_type> candidates;
-  for (PIP_Tree_Node::Row::const_iterator i = pivot_row.lower_bound(start_j),
+  for (auto i = pivot_row.lower_bound(start_j),
          i_end = pivot_row.end(); i != i_end; ++i) {
     if (*i > 0) {
       candidates.push_back(i.index());
@@ -3607,7 +3607,7 @@ PIP_Solution_Node
       const Constraint::expr_type e = constraint.expression();
       if (initial_ordinary_tableau) {
         Row::iterator hint = v_row.end();
-        for (Constraint::expr_type::const_iterator i = e.begin(),
+        for (auto i = e.begin(),
                i_end = e.end(); i != i_end; ++i) {
           // Each original variable occurs once in the expression. In a
           // fresh row assignment equals adding its coefficient times one.
@@ -3695,7 +3695,7 @@ PIP_Solution_Node
           exact_div_assign(coefficient, coefficient, *integer_row_gcd);
           WEIGHT_ADD(22);
         }
-        for (Row::iterator i = p_row.begin(), end = p_row.end();
+        for (auto i = p_row.begin(), end = p_row.end();
              i != end; ++i) {
           if (i.index() == 0) {
             // GMP floor division handles negative constants correctly.
@@ -4592,9 +4592,9 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         else {
           // Merge t_node with its parent:
           // a) append into `cs' the constraints of t_node;
-          for (Constraint_System::const_iterator
-                 i = t_node->constraints_.begin(),
-                 i_end = t_node->constraints_.end(); i != i_end; ++i) {
+          for (auto i = t_node->constraints_.begin(),
+                 i_end = t_node->constraints_.end();
+               i != i_end; ++i) {
             cs.insert(*i);
           }
           // b) append into `aps' the parameters of t_node;
@@ -4673,8 +4673,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
       const dimension_type i = mapping[k];
       const Row& t_i = tableau.t[i];
       WEIGHT_BEGIN();
-      for (Row::const_iterator
-             j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+      for (auto j = t_i.begin(), j_end = t_i.end();
+           j != j_end; ++j) {
         WEIGHT_ADD(27);
         if (!coefficient_is_divisible(*j, denom)) {
           goto non_integer;
@@ -4708,8 +4708,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         WEIGHT_BEGIN();
         dimension_type pcount = 0;
         const Row& t_i = tableau.t[i];
-        for (Row::const_iterator
-               j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+        for (auto j = t_i.begin(), j_end = t_i.end();
+             j != j_end; ++j) {
           WEIGHT_ADD(18);
           pos_rem_assign(mod, *j, denom);
           if (mod != 0) {
@@ -5066,8 +5066,8 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
   WEIGHT_BEGIN();
   {
     Row::iterator itr = cut_s.end();
-    for (Row::const_iterator
-           j = row_s.begin(), j_end = row_s.end(); j != j_end; ++j) {
+    for (auto j = row_s.begin(), j_end = row_s.end();
+         j != j_end; ++j) {
       WEIGHT_ADD(55);
       itr = cut_s.insert(itr, j.index(), *j);
       pos_rem_assign(*itr, *itr, denom);
@@ -5075,8 +5075,8 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
   }
   {
     Row::iterator cut_t_itr = cut_t.end();
-    for (Row::const_iterator
-           j = row_t.begin(), j_end = row_t.end(); j!=j_end; ++j) {
+    for (auto j = row_t.begin(), j_end = row_t.end();
+         j!=j_end; ++j) {
       WEIGHT_ADD(37);
       pos_rem_assign(mod, *j, denom);
       if (mod != 0) {
@@ -5134,10 +5134,8 @@ PIP_Tree_Node::external_memory_in_bytes() const {
   memory_size_type n = constraints_.external_memory_in_bytes();
   // Adding the external memory for `artificial_parameters'.
   n += artificial_parameters.capacity() * sizeof(Artificial_Parameter);
-  for (Artificial_Parameter_Sequence::const_iterator
-         ap = art_parameter_begin(),
-         ap_end = art_parameter_end(); ap != ap_end; ++ap) {
-    n += (ap->external_memory_in_bytes());
+  for (const auto& parameter : artificial_parameters) {
+    n += (parameter.external_memory_in_bytes());
   }
 
   return n;
@@ -5228,9 +5226,9 @@ PIP_Tree_Node::print_tree(std::ostream& s, const int indent,
   using namespace IO_Operators;
 
   // Print artificial parameters.
-  for (Artificial_Parameter_Sequence::const_iterator
-         api = art_parameter_begin(),
-         api_end = art_parameter_end(); api != api_end; ++api) {
+  for (auto api = art_parameter_begin(),
+         api_end = art_parameter_end();
+       api != api_end; ++api) {
     indent_and_print(s, indent, "Parameter ");
     s << Variable(first_art_dim) << " = " << *api << "\n";
     ++first_art_dim;

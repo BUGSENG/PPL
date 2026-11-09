@@ -55,7 +55,7 @@ PPL::Variables_Set::OK() const {
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const Variables_Set& vs) {
   s << '{';
-  for (Variables_Set::const_iterator i = vs.begin(),
+  for (auto i = vs.begin(),
          vs_end = vs.end(); i != vs_end; ) {
     s << ' ' << Variable(*i);
     ++i;

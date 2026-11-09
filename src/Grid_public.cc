@@ -1956,7 +1956,7 @@ PPL::Grid::refine_with_constraints(const Constraint_System& cs) {
     throw_dimension_incompatible("refine_with_constraints(cs)", "cs", cs);
   }
 
-  for (Constraint_System::const_iterator i = cs.begin(),
+  for (auto i = cs.begin(),
          cs_end = cs.end(); !marked_empty() && (i != cs_end); ++i) {
     refine_no_check(*i);
   }

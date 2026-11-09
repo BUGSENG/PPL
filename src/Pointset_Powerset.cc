@@ -92,8 +92,8 @@ PPL::check_containment(const NNC_Polyhedron& ph,
   tmp.add_disjunct(ph);
   for (const auto& disjunct : std::as_const(ps)) {
     const NNC_Polyhedron& pi = disjunct.pointset();
-    for (Pointset_Powerset<NNC_Polyhedron>::iterator
-           j = tmp.begin(); j != tmp.end(); ) {
+    for (auto j = tmp.begin();
+         j != tmp.end(); ) {
       const NNC_Polyhedron& pj = j->pointset();
       if (pi.contains(pj)) {
         j = tmp.drop_disjunct(j);
@@ -108,8 +108,8 @@ PPL::check_containment(const NNC_Polyhedron& ph,
     else {
       Pointset_Powerset<NNC_Polyhedron> new_disjuncts(ph.space_dimension(),
                                                       EMPTY);
-      for (Pointset_Powerset<NNC_Polyhedron>::iterator
-             j = tmp.begin(); j != tmp.end(); ) {
+      for (auto j = tmp.begin();
+           j != tmp.end(); ) {
         const NNC_Polyhedron& pj = j->pointset();
         if (pj.is_disjoint_from(pi)) {
           ++j;
@@ -245,8 +245,8 @@ PPL::check_containment(const Grid& ph,
   tmp.add_disjunct(ph);
   for (const auto& disjunct : std::as_const(ps)) {
     const Grid& pi = disjunct.pointset();
-    for (Pointset_Powerset<Grid>::iterator
-           j = tmp.begin(); j != tmp.end(); ) {
+    for (auto j = tmp.begin();
+         j != tmp.end(); ) {
       const Grid& pj = j->pointset();
       if (pi.contains(pj)) {
         j = tmp.drop_disjunct(j);
@@ -261,8 +261,8 @@ PPL::check_containment(const Grid& ph,
     else {
       Pointset_Powerset<Grid> new_disjuncts(ph.space_dimension(),
                                                       EMPTY);
-      for (Pointset_Powerset<Grid>::iterator
-             j = tmp.begin(); j != tmp.end(); ) {
+      for (auto j = tmp.begin();
+           j != tmp.end(); ) {
         const Grid& pj = j->pointset();
         if (pj.is_disjoint_from(pi)) {
           ++j;

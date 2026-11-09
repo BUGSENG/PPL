@@ -1274,7 +1274,7 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
 
     const Constraint& c = *(input_cs[i + first_pending_constraint]);
     const Constraint::expr_type c_e = c.expression();
-    for (Constraint::expr_type::const_iterator j = c_e.begin(),
+    for (auto j = c_e.begin(),
            j_end = c_e.end(); j != j_end; ++j) {
       Coefficient_traits::const_reference coeff_sd = *j;
       const std::pair<dimension_type, dimension_type> mapped
@@ -2214,7 +2214,7 @@ PPL::MIP_Problem::is_unbounded_obj_function(
   const std::vector<std::pair<dimension_type, dimension_type> >& coordinate_mapping,
   Optimization_Mode optimization_mode) {
 
-  for (Linear_Expression::const_iterator i = obj_function.begin(),
+  for (auto i = obj_function.begin(),
          i_end = obj_function.end(); i != i_end; ++i) {
     // If a the value of a variable in the objective function is
     // different from zero, the final status is unbounded.
@@ -3843,7 +3843,7 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
 std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const MIP_Problem& mip) {
   s << "Constraints:";
-  for (MIP_Problem::const_iterator i = mip.constraints_begin(),
+  for (auto i = mip.constraints_begin(),
          i_end = mip.constraints_end(); i != i_end; ++i) {
     s << "\n" << *i;
   }
