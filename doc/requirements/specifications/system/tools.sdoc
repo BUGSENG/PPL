@@ -1,0 +1,112 @@
+[DOCUMENT]
+TITLE: Command-line solver contracts
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001705
+TITLE: MPS linear optimization command protocol
+STATUS: DRAFT
+COMPONENT: COMMAND_LINE_TOOLS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Inspection
+VISIBILITY: Public
+STATEMENT: >>>
+In a build providing ``ppl_lpsol`` and its GLPK input dependency, the tool shall
+interpret supported MPS input using the documented GLPK import semantics,
+including row relations, column bounds, integrality and objective constant.
+On completed computation within the selected mode's arithmetic/resource
+preconditions, it shall report infeasibility, unboundedness or the exact
+optimum of the interpreted problem. Mixed-integer restrictions apply only in
+modes supporting them. Batch, incremental and supported worker execution
+shall preserve numerical outcomes.
+
+With GLPK comparison selected, an LP comparison shall preserve the imported
+coefficients and certify primal/dual feasibility and objective equality using
+exact arithmetic rather than treat a floating-point suggestion as proof.
+Failed input or incomplete computation shall be observably distinguished
+from a completed numerical conclusion. Supported options, mode restrictions,
+diagnostics and exit conventions shall be those advertised by the tool.
+<<<
+INTERFACE: >>>
+Executable ``ppl_lpsol``: documented options followed by the supported MPS
+input filename (or supported worker inputs). ``--help`` defines available
+options for the build. Observable outputs are status, exact rational optimum
+and requested witness/diagnostics; comparison options select an independent
+check rather than change the interpreted optimization problem.
+The GLPK-imported numerical values define the problem, including any rounding
+introduced by that input library.
+<<<
+RATIONALE: >>>
+Exact solving must retain every imported row, bound and objective term; optional comparison must assess that same mathematical problem.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check literal infeasible/unbounded/optimal LP and MIP cases, column-only bounds, fractional objective constants and row permutations. Compare batch/incremental and serial/worker outcomes. Exercise exact certificates, invalid certificates, fallback and supported input/failure modes.
+<<<
+SOURCE: >>>
+``demos/ppl_lpsol/ppl_lpsol.c``; ``demos/ppl_lpsol/exact_lp.c``; ``demos/ppl_lpsol/check_bounds_test``; ``demos/ppl_lpsol/check_objective_test``; ``demos/ppl_lpsol/exactlp1.c``.
+<<<
+COMMENT: >>>
+LANGUAGE is omitted because this is a language-neutral external protocol and artifact contract; it contains no implementation-language source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000220
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000441
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001706
+TITLE: Parametric integer solver command protocol
+STATUS: DRAFT
+COMPONENT: COMMAND_LINE_TOOLS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Inspection
+VISIBILITY: Public
+STATEMENT: >>>
+With its PPL backend, ``ppl_pips`` shall accept the documented PolyLib format
+or selected PipLib format, preserving the integer constraints, context,
+variable/parameter split and designated big-parameter convention. In ordinary
+single-solve output mode, successful completion within native arithmetic and
+resource preconditions shall display the PIP solution tree: case guards select
+parameter regions and leaves describe the lexicographically least feasible
+integer variables; bottom denotes infeasibility. Benchmark iteration mode
+need not print a solution tree.
+
+Where semantic checking is configured, a reference shall be checked against
+the interpreted problem and computed tree. Failed reference checks shall not
+publish a verified result or overwrite the requested result output. Malformed
+or incomplete input and supported failures shall produce diagnostics distinct
+from a completed mathematical result. Options and available checking capability
+shall be identified by the configured command interface.
+<<<
+INTERFACE: >>>
+Executable ``ppl_pips``: documented options and input/output selection;
+``--help`` defines the available switches. Default input is PolyLib format;
+the PipLib selection uses its documented index convention. Ordinary output is
+the textual PIP solution tree. Optional ``--check`` selects a reference-based
+semantic check and its documented distinct result statuses, requiring the
+configured checking dependency.
+<<<
+RATIONALE: >>>
+Lexicographic parametric solutions are functions of the declared parameters, so format interpretation and guarded output must agree.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check both parsers, context and equality handling, concrete parameter instances, infeasible leaves and literal expected trees. Check malformed/truncated input, reference mismatch and output isolation, parser bounds, benchmark mode and checking-disabled diagnostics.
+<<<
+SOURCE: >>>
+``demos/ppl_pips/ppl_pips.cc``; ``demos/ppl_pips/ppl_pips_check.cc``; ``demos/ppl_pips/check_parser``; ``demos/ppl_pips/check_semantics``; ``demos/ppl_pips/check_pips_captures``; ``demos/ppl_pips/check_piplib_examples``.
+<<<
+COMMENT: >>>
+LANGUAGE is omitted because this is a language-neutral external protocol and artifact contract; it contains no implementation-language source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000221
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000441
+  ROLE: Specifies

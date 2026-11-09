@@ -1,4 +1,7 @@
 #!/bin/sh
+#/** @file
+# @verifies PPL-SPEC-001706 Checks symbolic semantics and unsuccessful-run output isolation.
+# */
 # Check exact reference semantics and unsuccessful-run output isolation.
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 #

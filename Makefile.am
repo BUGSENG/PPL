@@ -1,3 +1,6 @@
+#/** @file
+# @satisfies PPL-SPEC-001704 Defines source distribution subdirectories and extra inputs.
+# */
 # Automake source file for the Parma Polyhedra Library.
 # Copyright (C) 2001-2010 Roberto Bagnara
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
@@ -98,7 +101,7 @@ distcleancheck_listfiles = \
   find . -type f -exec sh -c 'test -f "$(srcdir)/$$1" || printf "%s\n" "$$1"' sh {} ';'
 
 # The recursive make keeps the caller's parallelism through the jobserver.
-.PHONY: coverage coverage-report coverage-clean
+.PHONY: coverage coverage-report coverage-clean check-build-contracts
 if MCDC_COVERAGE_ENABLED
 coverage_environment = \
   PPL_COVERAGE_DIR="$(abs_builddir)/coverage" \
@@ -150,3 +153,13 @@ EXTRA_DIST += \
   devtools/pip-benchmarks/build \
   devtools/pip-benchmarks/check \
   devtools/pip-benchmarks/test_native.cc
+
+# Archive verification is separate from check to avoid recursive dist checks.
+EXTRA_DIST += tests/build_contracts.py
+if HAVE_PYTHON3
+check-build-contracts:
+	+$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) dist-xz DIST_DOCS=
+	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" \
+	  "$(srcdir)/tests/build_contracts.py" --archive "$(distdir).tar.xz" \
+	  --make "$(MAKE)" -- $(DISTCHECK_CONFIGURE_FLAGS)
+endif HAVE_PYTHON3

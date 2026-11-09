@@ -1,4 +1,7 @@
 #!/bin/sh
+#/** @file
+# @verifies PPL-SPEC-001705 Checks fractional objective constants in supported solving modes.
+# */
 # Regression tests for fractional MPS objective constants.
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 #

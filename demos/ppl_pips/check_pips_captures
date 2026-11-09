@@ -1,4 +1,7 @@
 #!/bin/sh
+#/** @file
+# @verifies PPL-SPEC-001706 Compares captured trees with literal expected solutions.
+# */
 # Check real PIPS feasibility captures without external runtime dependencies.
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 #

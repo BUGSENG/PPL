@@ -1,3 +1,6 @@
+#/** @file
+# @satisfies PPL-SPEC-001703 Installs configured public artifacts and client metadata.
+# */
 # Automake source file for the Parma Polyhedra Library.
 # Copyright (C) 2001-2010 Roberto Bagnara
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)

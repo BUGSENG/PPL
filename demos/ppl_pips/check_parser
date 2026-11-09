@@ -1,4 +1,7 @@
 #!/bin/sh
+#/** @file
+# @verifies PPL-SPEC-001706 Checks both parsers and malformed input rejection.
+# */
 # Exercise PIP parsing and reject malformed inputs within a bounded time.
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 #

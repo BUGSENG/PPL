@@ -1,4 +1,7 @@
 #!/bin/sh
+#/** @file
+# @verifies PPL-SPEC-001701 Checks prefixed compilers and quoted flags in native probes.
+# */
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # Distributed under the GNU Affero General Public License, version 3 only.
 # Exercise prefix arguments and quoted metadata in native Autoconf probes.

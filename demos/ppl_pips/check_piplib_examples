@@ -1,4 +1,7 @@
 #!/bin/sh
+#/** @file
+# @verifies PPL-SPEC-001706 Checks captured PipLib-format examples and expected trees.
+# */
 # Check attributed upstream PIPLib models without a PIPLib runtime dependency.
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 #

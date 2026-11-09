@@ -280,6 +280,8 @@ specifications/c/c-domains.sdoc \
 specifications/java/boundaries.sdoc \
 specifications/ocaml/boundaries.sdoc \
 specifications/prolog/boundaries.sdoc \
+specifications/system/build.sdoc \
+specifications/system/tools.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md \

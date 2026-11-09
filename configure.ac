@@ -1,3 +1,7 @@
+#/** @file
+# @satisfies PPL-SPEC-001701 Selects language modes and checks required native prerequisites.
+# @satisfies PPL-SPEC-001702 Selects optional components and reports unavailable prerequisites.
+# */
 # Autoconf source file for the Parma Polyhedra Library.
 # Copyright (C) 2001-2010 Roberto Bagnara
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)

@@ -1193,6 +1193,7 @@ check_solution(ppl_const_Constraint_System_t constraints,
 }
 #endif /* !defined(NDEBUG) */
 
+/*! @satisfies PPL-SPEC-001705 Solves the GLPK-imported problem and reports its outcome. */
 static void
 process_args(void* vp) {
   args_t* args;
@@ -1403,6 +1404,7 @@ set_output_file(const char* file_name) {
 #endif /* !defined(PPL_LPSOL_MULTI_THREADED) */
 }
 
+/*! @satisfies PPL-SPEC-001705 Imports MPS rows, bounds, objective and integrality. */
 static args_t*
 prepare_args(const char* file_name) {
   ppl_Constraint_System_t ppl_cs;

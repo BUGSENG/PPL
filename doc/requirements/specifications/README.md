@@ -2656,3 +2656,5 @@ complete-tree cursor in PPL-SPEC-001629.
 - [Java coefficient, lifecycle, failure and ownership contracts](java/boundaries.sdoc).
 - [OCaml value conversion, ownership and failure contracts](ocaml/boundaries.sdoc).
 - [Prolog values, outcomes, ownership, views and lifecycle contracts](prolog/boundaries.sdoc).
+- [Build, installation and distribution protocols](system/build.sdoc).
+- [MPS and parametric integer solver protocols](system/tools.sdoc).
