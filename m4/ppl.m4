@@ -69,13 +69,13 @@ else
   AC_MSG_CHECKING([for the Parma Polyhedra Library, version >= $min_ppl_version])
 fi
 no_ppl=""
-if test $PPL_CONFIG = no
+if test "x$PPL_CONFIG" = xno
 then
   no_ppl=yes
 else
-  PPL_CPPFLAGS=`$PPL_CONFIG $ppl_config_args --cppflags`
-  PPL_LDFLAGS=`$PPL_CONFIG $ppl_config_args --ldflags`
-  ppl_config_version="`$PPL_CONFIG $ppl_config_args --version`"
+  PPL_CPPFLAGS=`"$PPL_CONFIG" $ppl_config_args --cppflags`
+  PPL_LDFLAGS=`"$PPL_CONFIG" $ppl_config_args --ldflags`
+  ppl_config_version="`"$PPL_CONFIG" $ppl_config_args --version`"
 
   if test "x$enable_ppltest" = xyes
   then
