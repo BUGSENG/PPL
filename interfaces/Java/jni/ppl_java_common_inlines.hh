@@ -210,6 +210,7 @@ prepare_java_domain_call(JNIEnv* env, unsigned writable, bool stable,
 
 // Clear fields even for a borrowed or already invalidated view. This releases
 // Java ownership links, and makes explicit release and finalization idempotent.
+/** @satisfies PPL-SPEC-001691 Clears wrapper ownership links and deletes only owned native storage. */
 template <typename Domain>
 inline void
 release_java_domain(JNIEnv* env, jobject object) {

@@ -34,6 +34,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_JAVA_UNEXPECTED \
   throw std::runtime_error("PPL Java interface internal error")
 
+/** @satisfies PPL-SPEC-001690 Translates native failures and preserves a pending host exception. */
 #define CATCH_ALL \
   catch(const Java_ExceptionOccurred& e) { \
   } \
@@ -679,6 +680,7 @@ Java_Variable_output_function(std::ostream& s, Variable v);
 /*! \brief
   Builds a C++ Coefficient
   from Java parma_polyhedra_library::Coefficient \p j_coeff.
+  @satisfies PPL-SPEC-001688 Imports the full Java decimal coefficient.
 */
 Coefficient
 build_cxx_coeff(JNIEnv* env, jobject j_coeff);
@@ -686,6 +688,7 @@ build_cxx_coeff(JNIEnv* env, jobject j_coeff);
 /*! \brief
   Builds a Java parma_polyhedra_library::Coefficient
   from C++ Coefficient \p ppl_coeff.
+  @satisfies PPL-SPEC-001688 Exports the full native coefficient value.
 */
 jobject
 build_java_coeff(JNIEnv* env, const Coefficient& ppl_coeff);

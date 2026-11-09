@@ -68,6 +68,7 @@ site: https://bugseng.com/ppl . */
 using namespace Parma_Polyhedra_Library;
 using namespace Parma_Polyhedra_Library::Interfaces::Java;
 
+/*! @satisfies PPL-SPEC-001689 Establishes native state and JNI caches. */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_initialize_1library
 (JNIEnv* env, jclass /* ppl_class */) {
@@ -76,6 +77,7 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_initialize_1library
   java_thread_initialize_aux(env);
 }
 
+/*! @satisfies PPL-SPEC-001689 Releases JNI caches and native lifecycle resources. */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_finalize_1library
 (JNIEnv* env, jclass /* ppl_class */) {
@@ -867,8 +869,8 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_reset_1deterministic_1t
   CATCH_ALL;
 }
 
-/*! @satisfies PPL-LLR-000206
-    @satisfies PPL-LLR-000436 */
+/*! @satisfies PPL-SPEC-001690 Contains native failures.
+    @satisfies PPL-SPEC-001691 Rejects released native wrappers. */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_max_1space_1dimension
 (JNIEnv* env , jobject j_this_mip_problem) {
@@ -1623,6 +1625,7 @@ invalidate_java_pip_views(JNIEnv* env, jobject problem) {
   CHECK_EXCEPTION_THROW(env);
 }
 
+/** @satisfies PPL-SPEC-001691 Invalidates tree tokens and releases an owned PIP problem once. */
 void
 release_java_pip_problem(JNIEnv* env, jobject problem) {
   PIP_Problem* pointer = static_cast<PIP_Problem*>(get_ptr(env, problem));
@@ -1633,6 +1636,7 @@ release_java_pip_problem(JNIEnv* env, jobject problem) {
   }
 }
 
+/** @satisfies PPL-SPEC-001691 Checks the retained PIP owner and captured tree generation. */
 const PIP_Tree_Node*
 get_java_pip_tree_node(JNIEnv* env, jobject view, bool allow_bottom = false) {
   jobject owner = env->GetObjectField(view, cached_FMIDs.PIP_Tree_Node_owner_ID);
@@ -2267,8 +2271,8 @@ Java_parma_1polyhedra_1library_Artificial_1Parameter_1Sequence_initIDs
 }
 
 
-/*! @satisfies PPL-LLR-000206
-    @satisfies PPL-LLR-000436 */
+/*! @satisfies PPL-SPEC-001690 Contains native failures.
+    @satisfies PPL-SPEC-001691 Rejects released native wrappers. */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Partial_1Function_build_1cpp_1object
 (JNIEnv* env, jobject j_this_pfunc) {

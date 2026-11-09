@@ -103,10 +103,10 @@ endif HAVE_OCAMLOPT
 
 if HAS_POLYHEDRON_INTERFACE
 if HAVE_OCAMLC
-OCAMLC_TESTS += polyhedron1
+OCAMLC_TESTS += polyhedron1 boundary_contracts1
 endif HAVE_OCAMLC
 if HAVE_OCAMLOPT
-OCAMLOPT_TESTS += polyhedron1_opt
+OCAMLOPT_TESTS += polyhedron1_opt boundary_contracts1_opt
 endif HAVE_OCAMLOPT
 endif HAS_POLYHEDRON_INTERFACE
 
@@ -117,7 +117,7 @@ check_PROGRAMS = $(TESTS)
 # The selected interface changes the OCaml module signature.  Recompile the
 # legacy objects as well as the generated tests when that signature changes.
 test1.cmo test1.cmx optimization1.cmo optimization1.cmx zarith1.cmo zarith1.cmx \
-polyhedron1.cmo polyhedron1.cmx \
+polyhedron1.cmo polyhedron1.cmx boundary_contracts1.cmo boundary_contracts1.cmx \
 pip_lifetime1.cmo pip_lifetime1.cmx \
 pip_values1.cmo pip_values1.cmx \
 ppl_ocaml_generated_test.cmo ppl_ocaml_generated_test.cmx \
@@ -232,6 +232,17 @@ optimization1_opt$(EXEEXT): optimization1.cmx ../ppl_ocaml.cmxa
 		zarith.cmxa ppl_ocaml.cmxa optimization1.cmx
 
 if HAS_POLYHEDRON_INTERFACE
+boundary_contracts1_SOURCES = boundary_contracts1.ml
+boundary_contracts1_opt_SOURCES = boundary_contracts1.ml
+boundary_contracts1$(EXEEXT): boundary_contracts1.cmo ../ppl_ocaml.cma
+	$(AM_V_GEN)$(OCAMLC_ENV) $(OCAMLC) -o $@ -cc "$(CXX)" \
+	  $(OCAMLC_COMPILE_FLAGS) $(BUILT_PPL_FLAGS) $(OCAMLC_LINK_FLAGS) \
+	  $(OCAML_TEST_DLLPATH) zarith.cma ppl_ocaml.cma boundary_contracts1.cmo
+boundary_contracts1_opt$(EXEEXT): boundary_contracts1.cmx ../ppl_ocaml.cmxa
+	$(AM_V_GEN)$(OCAMLOPT_ENV) $(OCAMLOPT) -o $@ -cc "$(CXX)" \
+	  $(OCAMLOPT_COMPILE_FLAGS) $(BUILT_PPL_FLAGS) $(OCAMLOPT_LINK_FLAGS) \
+	  zarith.cmxa ppl_ocaml.cmxa boundary_contracts1.cmx
+
 polyhedron1_SOURCES = polyhedron1.ml
 polyhedron1_opt_SOURCES = polyhedron1.ml
 
@@ -285,6 +296,8 @@ ppl_ocaml_generated_test.cmx ../ppl_ocaml.cmxa
 		zarith.cmxa ppl_ocaml.cmxa ppl_ocaml_generated_test.cmx
 
 MOSTLYCLEANFILES = \
+boundary_contracts1 boundary_contracts1_opt boundary_contracts1.cmo \
+boundary_contracts1.cmx boundary_contracts1.cmi boundary_contracts1.o \
 zarith1 zarith1_opt zarith1.cmo zarith1.cmx zarith1.cmi zarith1.o zarith1.cmxs \
 loading_native loading_native.cmi loading_native.cmx loading_native.o \
 ppl_ocaml_generated_test.cmxs \

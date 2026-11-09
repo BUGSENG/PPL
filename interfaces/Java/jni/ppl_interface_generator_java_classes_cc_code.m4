@@ -27,6 +27,7 @@ m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code',
 `dnl
 #include "parma_polyhedra_library_@CLASS@_Iterator.h"
 
+/** @satisfies PPL-SPEC-001691 Binds copied cursor lifetime to its owner. */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_@1CLASS@_1Iterator_build_1cpp_1object
 (JNIEnv* env, jobject j_this, jobject j_y) try {

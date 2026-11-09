@@ -113,6 +113,7 @@ build_ppl_bounded_integer_type_representation(value caml_rep);
 Bounded_Integer_Type_Width
 build_ppl_bounded_integer_type_width(value caml_width);
 
+/** @satisfies PPL-SPEC-001692 Preserves the exchanged mathematical value. */
 Coefficient
 build_ppl_Coefficient(value coeff);
 
@@ -122,18 +123,23 @@ build_ppl_Variable(value caml_var);
 Variables_Set
 build_ppl_Variables_Set(value caml_vset);
 
+/** @satisfies PPL-SPEC-001692 Preserves the exchanged mathematical value. */
 Linear_Expression
 build_ppl_Linear_Expression(value e);
 
+/** @satisfies PPL-SPEC-001692 Preserves the exchanged mathematical value. */
 Constraint
 build_ppl_Constraint(value c);
 
+/** @satisfies PPL-SPEC-001692 Preserves the exchanged mathematical value. */
 Congruence
 build_ppl_Congruence(value c);
 
+/** @satisfies PPL-SPEC-001692 Preserves the exchanged mathematical value. */
 Generator
 build_ppl_Generator(value g);
 
+/** @satisfies PPL-SPEC-001692 Preserves the exchanged mathematical value. */
 Grid_Generator
 build_ppl_Grid_Generator(value gg);
 
@@ -155,15 +161,19 @@ build_ocaml_poly_con_relation(Poly_Con_Relation& r);
 value
 build_ocaml_poly_gen_relation(Poly_Gen_Relation& r);
 
+/** @satisfies PPL-SPEC-001692 Preserves the exchanged mathematical value. */
 value
 build_ocaml_coefficient(const Coefficient& c);
 
+/** @satisfies PPL-SPEC-001692 Preserves the exchanged mathematical value. */
 value
 build_ocaml_constraint(const Constraint& c);
 
+/** @satisfies PPL-SPEC-001692 Preserves the exchanged mathematical value. */
 value
 build_ocaml_congruence(const Congruence& cg);
 
+/** @satisfies PPL-SPEC-001692 Preserves the exchanged mathematical value. */
 value
 build_ocaml_generator(const Generator& g);
 
@@ -173,6 +183,7 @@ build_ocaml_constraint_system(const Constraint_System& cs);
 value
 build_ocaml_congruence_system(const Congruence_System& cgs);
 
+/** @satisfies PPL-SPEC-001692 Preserves the exchanged mathematical value. */
 value
 build_ocaml_grid_generator(const Grid_Generator& gg);
 
@@ -214,6 +225,7 @@ void reset_deterministic_timeout();
 
 } // namespace Parma_Polyhedra_Library
 
+/** @satisfies PPL-SPEC-001694 Contains and translates supported native exceptions. */
 #define CATCH_ALL                                                       \
 catch(std::bad_alloc&) {                                                \
   caml_raise_out_of_memory();                                           \

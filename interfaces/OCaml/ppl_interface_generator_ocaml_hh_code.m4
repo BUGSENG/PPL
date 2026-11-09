@@ -43,6 +43,7 @@ actual_p_@CLASS@_val(value v) {
             Data_custom_val(ocaml_domain_native_block(v)));
 }
 
+/** @satisfies PPL-SPEC-001693 Deletes owned domain pointers and preserves borrowed storage. */
 inline void
 custom_@CLASS@_finalize(value v) {
    if (!marked(actual_p_@CLASS@_val(v)))

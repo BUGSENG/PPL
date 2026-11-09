@@ -277,6 +277,9 @@ specifications/c/c-systems.sdoc \
 specifications/c/c-mip.sdoc \
 specifications/c/c-pip.sdoc \
 specifications/c/c-domains.sdoc \
+specifications/java/boundaries.sdoc \
+specifications/ocaml/boundaries.sdoc \
+specifications/prolog/boundaries.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md \

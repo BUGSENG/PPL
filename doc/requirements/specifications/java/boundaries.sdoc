@@ -1,0 +1,225 @@
+[DOCUMENT]
+TITLE: Java boundary contracts
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001688
+TITLE: Java integral coefficient exchange
+STATUS: DRAFT
+COMPONENT: JAVA_INTERFACE
+APPLICABILITY: IF_JAVA
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: Java
+VISIBILITY: Public
+STATEMENT: >>>
+``Coefficient`` shall hold the integer supplied through its integer, decimal
+string or ``BigInteger`` constructor, and copying and ``getBigInteger`` shall
+preserve that value. ``toString`` shall return its decimal representation.
+``bits`` shall return the configured native coefficient width, or zero for
+unbounded native coefficients.
+
+For a valid coefficient representable by the native coefficient type,
+conversion through a supported native operation and back to Java shall preserve
+its integral value, including its sign and zero. Conversion shall use the full
+decimal value, without narrowing it through ``int`` or ``long``. In an unbounded
+configuration this includes integers outside both primitive ranges. Native
+arithmetic retains its configured range and policy; Java's ``BigInteger`` does
+not extend that range. Checked out-of-range conversion shall use
+[LINK: PPL-SPEC-001690].
+<<<
+INTERFACE: >>>
+Package ``parma_polyhedra_library``.
+
+.. code-block:: java
+
+   Coefficient(int i);
+   Coefficient(long l);
+   Coefficient(java.math.BigInteger bi);
+   Coefficient(String s);
+   Coefficient(Coefficient c);
+   java.math.BigInteger getBigInteger();
+   String toString();
+   static native int bits();
+
+Native exchange occurs in coefficient-bearing expressions, constraints,
+generators and solver queries. String input shall be a valid decimal integer;
+``BigInteger`` and copy inputs shall be non-null.
+<<<
+RATIONALE: >>>
+Exchanging the decimal integer avoids truncating an exact coefficient to a host primitive width.
+<<<
+VERIFICATION_CRITERIA: >>>
+Round-trip zero, signed small values, configured endpoints and, when unbounded, values larger than 64 bits through a native constant objective. Check checked-range failures separately from valid native arithmetic.
+<<<
+SOURCE: >>>
+``interfaces/Java/parma_polyhedra_library/Coefficient.java``; ``interfaces/Java/jni/ppl_java_common_inlines.hh``; ``interfaces/Java/tests/Native_Handle_test1.java``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000204
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001689
+TITLE: Java library initialization and finalization
+STATUS: DRAFT
+COMPONENT: JAVA_INTERFACE
+APPLICABILITY: IF_JAVA
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: Java
+VISIBILITY: Public
+STATEMENT: >>>
+After loading the configured JNI library, ``initialize_library`` shall establish
+native library state and the Java class cache before supported operations.
+``finalize_library`` shall release that cache, the calling thread's variable
+stringifier and deterministic-timeout state, and the native initialization
+owner. A later initialization shall establish a new valid period of use.
+
+Clients shall release owned objects, cease using borrowed views, and end worker
+thread participation before finalization. Requests shall alternate valid
+initialization and finalization; duplicate library requests are outside this
+protocol. Participating workers shall obey [LINK: PPL-LLR-000438].
+<<<
+INTERFACE: >>>
+Package ``parma_polyhedra_library``, class ``Parma_Polyhedra_Library``.
+
+.. code-block:: java
+
+   public static native void initialize_library();
+   public static native void finalize_library();
+
+The JNI library shall first be loaded using the host's native-library loading
+mechanism. The initializing thread owns the library lifecycle.
+<<<
+RATIONALE: >>>
+JNI loading, Java class caching and native initialization have distinct resource lifetimes.
+<<<
+VERIFICATION_CRITERIA: >>>
+Load the JNI library and complete two initialize/use/release/finalize cycles, checking native coefficient and solver operations during each cycle. Inspect class-reference and thread-resource cleanup.
+<<<
+SOURCE: >>>
+``interfaces/Java/parma_polyhedra_library/Parma_Polyhedra_Library.java``; ``interfaces/Java/jni/ppl_java_globals.cc``; ``interfaces/Java/jni/ppl_java_common_inlines.hh``; ``interfaces/Java/tests/Native_Handle_test1.java``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000131
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000205
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001690
+TITLE: Java native failure and pending-exception protocol
+STATUS: DRAFT
+COMPONENT: JAVA_INTERFACE
+APPLICABILITY: IF_JAVA
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: Java
+VISIBILITY: Public
+STATEMENT: >>>
+Supported JNI numerical entry points shall contain native exceptions. Native
+``invalid_argument``, ``domain_error``, ``length_error``, ``logic_error`` and
+``overflow_error`` shall become the corresponding Java binding exceptions.
+Supported native interruption shall become ``Timeout_Exception``. Allocation
+failure shall become a Java exception describing out-of-memory failure;
+other standard and unexpected native exceptions shall become
+``RuntimeException`` with a diagnostic.
+
+A Java exception already pending after a host callback or object creation shall
+be returned to Java without replacement by a translated native exception.
+Argument-conversion callbacks shall complete before native access to a receiver
+that they may release; released receivers shall be rejected. Host-runtime
+termination and undefined behavior are outside the failure model.
+<<<
+INTERFACE: >>>
+Package ``parma_polyhedra_library``: native methods of numerical wrappers and
+``Parma_Polyhedra_Library``. The reported exception classes are
+``Invalid_Argument_Exception``, ``Domain_Error_Exception``,
+``Length_Error_Exception``, ``Logic_Error_Exception``,
+``Overflow_Error_Exception``, ``Timeout_Exception`` and
+``java.lang.RuntimeException``. A pending host exception retains its object
+identity. Operations require the lifecycle of [LINK: PPL-SPEC-001689].
+<<<
+RATIONALE: >>>
+A host callback failure and a false numerical result must remain distinguishable, and a pending exception carries the original Java cause.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check invalid dimensions, released receivers, copy and index admission, release during callbacks, and identity of a callback-thrown exception. Check checked conversion overflow in bounded checked configurations. Inspect every native failure category and failed JNI allocation path; use controlled injection for allocation and otherwise inaccessible failures.
+<<<
+SOURCE: >>>
+``interfaces/Java/jni/ppl_java_common_defs.hh``; ``interfaces/Java/jni/ppl_java_common.cc``; ``interfaces/Java/jni/ppl_java_globals.cc``; ``interfaces/Java/tests/Native_Handle_test1.java``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000206
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001691
+TITLE: Java owned wrappers and borrowed views
+STATUS: DRAFT
+COMPONENT: JAVA_INTERFACE
+APPLICABILITY: IF_JAVA
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: Java
+VISIBILITY: Public
+STATEMENT: >>>
+An owned numerical wrapper shall release its native allocation through explicit
+``free`` or managed finalization, without a later cleanup deleting that
+allocation again. Copy construction shall produce an independent native object.
+Borrowed-wrapper cleanup shall not delete the underlying owned object.
+
+MIP and partial-function wrappers shall reject native access after release.
+Powerset cursors and disjuncts shall retain their owner, validate its current
+generation, and reject stale use; disjuncts shall be read-only and copying one
+shall produce an independent writable object. Cursor operations shall reject
+boundary and foreign-owner misuse. Mutating or potentially normalizing a
+powerset shall invalidate its dependent views except for the documented cursor
+returned by single removal. Stable metadata queries shall preserve them.
+
+PIP tree views shall retain their problem owner and reject access after owner
+release or a mutation invalidating the captured tree generation. View cleanup
+shall leave independently owned problems usable. Managed cleanup timing is
+controlled by the JVM. Clients shall obey [LINK: PPL-SPEC-001689] and the
+operation-specific borrowing and synchronization prerequisites.
+<<<
+INTERFACE: >>>
+Package ``parma_polyhedra_library``: ``PPL_Object`` subclasses, owned numerical
+constructors and copy constructors, ``free`` and managed ``finalize`` methods;
+PIP solution-tree accessors; configured powerset ``begin_iterator``,
+``end_iterator``, iterator copying, traversal and ``get_disjunct`` methods.
+Released MIP/partial-function access and invalid borrowed access shall report
+``Invalid_Argument_Exception``. A borrowed view is not an independently owned
+native allocation.
+<<<
+RATIONALE: >>>
+Host reachability and native ownership differ; generation checks prevent views from referring to replaced native storage.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check both release/finalization orders, repeated cleanup, independent copies, released access and release during conversion. Check powerset owner retention, stale and read-only views, cursor bounds and owner checks; check PIP owner retention and mutation invalidation. Inspect concrete generated finalizers and use allocation-sensitive checks for owned cleanup.
+<<<
+SOURCE: >>>
+``interfaces/Java/parma_polyhedra_library/PPL_Object.java``; ``interfaces/Java/jni/ppl_interface_generator_java_classes_cc_code.m4``; ``interfaces/Java/jni/ppl_java_globals.cc``; ``interfaces/Java/tests/Native_Handle_test1.java``; ``interfaces/Java/tests/Powerset_Lifetime_test1.java``; ``interfaces/Java/tests/PIP_Lifetime_test1.java``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000436
+  ROLE: Specifies

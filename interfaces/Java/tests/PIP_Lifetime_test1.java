@@ -107,6 +107,7 @@ public class PIP_Lifetime_test1 {
         return new Handle(node, problem, root);
     }
 
+    /** @verifies PPL-SPEC-001691 Checks GC-visible owner retention. */
     public static boolean test_gc_retains_owners_for_ordinary_and_typed_views() {
         for (boolean optimizing : new boolean[] {false, true}) {
             for (int mode = 0; mode < 8; ++mode) {
@@ -176,6 +177,7 @@ public class PIP_Lifetime_test1 {
 
     private interface Update { void run(PIP_Problem problem); }
 
+    /** @verifies PPL-SPEC-001691 Checks invalidation by native updates. */
     public static boolean test_updates_invalidate_all_handle_kinds() {
         Update[] updates = new Update[] {
             new Update() { public void run(PIP_Problem p) { p.clear(); }},
@@ -252,6 +254,7 @@ public class PIP_Lifetime_test1 {
         return true;
     }
 
+    /** @verifies PPL-SPEC-001691 Checks release, stale views and independent owned copies. */
     public static boolean test_free_invalidates_views_and_copy_owners_are_independent() {
         for (boolean optimizing : new boolean[] {false, true}) {
             PIP_Problem problem = branching();

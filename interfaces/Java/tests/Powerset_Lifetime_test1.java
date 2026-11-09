@@ -78,6 +78,7 @@ public class Powerset_Lifetime_test1 {
         else { Object copy=make(d.view.getClass(),d.view); check("retained cursor unusable",(Boolean)call(copy,"equals",d.view)); free(copy); }
         free(d.view); d.view=null; collected(d.owner);
     }
+    /** @verifies PPL-SPEC-001691 Checks retained owners, cursor boundaries and generations. */
     static void iterators(Class<?> type) {
         for(int mode=0;mode<3;++mode) retention(type,mode);
         Object p=powerset(type), q=powerset(type);
@@ -117,6 +118,7 @@ public class Powerset_Lifetime_test1 {
         Object released=call(a,"begin_iterator");free(a,a);
         invalid("no longer valid",()->call(released,"next"));free(released,released,b);
     }
+    /** @verifies PPL-SPEC-001691 Checks read-only borrowed views and independent copies. */
     static void disjuncts(Class<?> type) {
         retention(type,3);
         Object p=powerset(type), i=call(p,"begin_iterator"), view=call(i,"get_disjunct");

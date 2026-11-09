@@ -24,7 +24,8 @@ package parma_polyhedra_library;
 import java.math.BigInteger;
 
 //! A PPL coefficient.
-/*! \ingroup PPL_Java_interface
+/*! @satisfies PPL-SPEC-001688 Stores full integral values.
+  \ingroup PPL_Java_interface
   Objects of type Coefficient are used to implement the integral valued
   coefficients occurring in linear expressions, constraints, generators
   and so on.

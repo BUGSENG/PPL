@@ -1413,6 +1413,7 @@ term_to_Variable(Prolog_term_ref t, const char* where) {
   throw not_a_variable(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001695 Imports a supported integral term without host-width narrowing. */
 Coefficient
 term_to_Coefficient(Prolog_term_ref t, const char* where) {
   if (Prolog_is_integer(t))
@@ -1786,6 +1787,7 @@ ppl_max_space_dimension(Prolog_term_ref t_msd) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001700 Establishes the common idempotent Prolog lifecycle. */
 extern "C" Prolog_foreign_return_type
 ppl_initialize() {
   try {
@@ -1807,6 +1809,7 @@ ppl_initialize() {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001700 Releases binding resources and registered owners. */
 extern "C" Prolog_foreign_return_type
 ppl_finalize() {
   try {
@@ -2017,7 +2020,7 @@ ppl_Coefficient_max(Prolog_term_ref t_max) {
   CATCH_ALL;
 }
 
-/*! @satisfies PPL-LLR-000212
+/*! @satisfies PPL-SPEC-001697 Publishes a typed owned MIP handle.
     MIP objects share the typed owned-object registry and interface lock. */
 extern "C" Prolog_foreign_return_type
 ppl_new_MIP_Problem_from_space_dimension

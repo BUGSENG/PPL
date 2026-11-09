@@ -5,8 +5,6 @@
 import parma_polyhedra_library.*;
 import java.util.Iterator;
 
-/*! @satisfies PPL-LLR-000206
-    @satisfies PPL-LLR-000436 */
 public class Native_Handle_test1 {
     static { System.loadLibrary("ppl_java"); }
 
@@ -69,6 +67,10 @@ public class Native_Handle_test1 {
         invalid(()->p.maps(0));
         invalid(()->p.insert(0,0));
     }
+    /** Checks repeated release, both cleanup orders and rejected access.
+     * @verifies PPL-SPEC-001690 Checks repeated release, both cleanup orders and rejected access.
+     * @verifies PPL-SPEC-001691 Checks repeated release, both cleanup orders and rejected access.
+     */
     public static boolean test_release_and_finalization() {
         invalid(()->new MIP_Problem((MIP_Problem)null));
         invalid(()->new MIP_Problem(-1));
@@ -84,6 +86,9 @@ public class Native_Handle_test1 {
         }
         return true;
     }
+    /** Checks native invalid-index translation.
+     * @verifies PPL-SPEC-001690 Checks native invalid-index translation.
+     */
     public static boolean test_map_admission_and_values() {
         Partial_Function p=new Partial_Function();
         try {
@@ -99,6 +104,9 @@ public class Native_Handle_test1 {
         } finally { p.free(); }
         return true;
     }
+    /** Checks independent owned copies after source mutation.
+     * @verifies PPL-SPEC-001691 Checks independent owned copies after source mutation.
+     */
     public static boolean test_mip_copy_and_results() {
         MIP_Problem p=new MIP_Problem(1);
         MIP_Problem copy=null;
@@ -136,6 +144,10 @@ public class Native_Handle_test1 {
         }
         public Callback_Expression clone() { return this; }
     }
+    /** Checks release during callbacks before native use.
+     * @verifies PPL-SPEC-001690 Checks release during callbacks before native use.
+     * @verifies PPL-SPEC-001691 Checks release during callbacks before native use.
+     */
     public static boolean test_release_during_conversion() {
         for (int operation=0;operation<5;++operation) {
             final MIP_Problem p=new MIP_Problem(1);
@@ -173,6 +185,9 @@ public class Native_Handle_test1 {
         }
         return true;
     }
+    /** Checks callback exception identity and receiver validity.
+     * @verifies PPL-SPEC-001690 Checks callback exception identity and receiver validity.
+     */
     public static boolean test_preserve_callback_exception() {
         final RuntimeException sentinel=new RuntimeException("conversion sentinel");
         MIP_Problem p=new MIP_Problem(1);
@@ -194,10 +209,82 @@ public class Native_Handle_test1 {
         } finally { p.free(); }
         return true;
     }
+    private static java.math.BigInteger constant_value(Linear_Expression expression) {
+        if (expression instanceof Linear_Expression_Coefficient)
+            return ((Linear_Expression_Coefficient)expression).argument().getBigInteger();
+        if (expression instanceof Linear_Expression_Sum) {
+            Linear_Expression_Sum sum = (Linear_Expression_Sum)expression;
+            return constant_value(sum.left_hand_side()).add(constant_value(sum.right_hand_side()));
+        }
+        throw new AssertionError("constant objective gained a variable or unexpected expression");
+    }
+
+    /** @verifies PPL-SPEC-001688 Checks signed native round trips, endpoints and large integers.
+     * @verifies PPL-SPEC-001690 Checks checked coefficient-conversion overflow.
+     */
+    public static boolean test_coefficient_round_trips() {
+        java.util.ArrayList<java.math.BigInteger> values = new java.util.ArrayList<>();
+        for (long n : new long[] {0, 1, -1, 7, -7})
+            values.add(java.math.BigInteger.valueOf(n));
+        int bits = Coefficient.bits();
+        if (bits == 0) {
+            java.math.BigInteger large = java.math.BigInteger.ONE.shiftLeft(257).add(
+                java.math.BigInteger.valueOf(17));
+            values.add(large); values.add(large.negate());
+        } else {
+            java.math.BigInteger limit = java.math.BigInteger.ONE.shiftLeft(bits - 1);
+            values.add(limit.negate()); values.add(limit.subtract(java.math.BigInteger.ONE));
+        }
+        for (java.math.BigInteger n : values) {
+            Coefficient original = new Coefficient(n);
+            check(new Coefficient(original).getBigInteger().equals(n));
+            check(new Coefficient(n.toString()).toString().equals(n.toString()));
+            MIP_Problem p = new MIP_Problem(0);
+            try {
+                p.set_objective_function(new Linear_Expression_Coefficient(original));
+                Linear_Expression returned = p.objective_function();
+                check(constant_value(returned).equals(n));
+                check(p.OK());
+            } finally { p.free(); }
+        }
+        if (bits != 0 && Boolean.getBoolean("ppl.checked_coefficients")) {
+            final java.math.BigInteger limit = java.math.BigInteger.ONE.shiftLeft(bits - 1);
+            for (java.math.BigInteger n : new java.math.BigInteger[] {
+                    limit, limit.negate().subtract(java.math.BigInteger.ONE)}) {
+                MIP_Problem p = new MIP_Problem(0);
+                try {
+                    try {
+                        p.set_objective_function(new Linear_Expression_Coefficient(new Coefficient(n)));
+                        throw new AssertionError("out-of-range coefficient accepted");
+                    } catch (Overflow_Error_Exception expected) { }
+                    check(p.OK());
+                } finally { p.free(); }
+            }
+        }
+        return true;
+    }
+
+    /** @verifies PPL-SPEC-001689 Checks two complete lifecycle periods after JNI loading. */
+    private static void check_lifecycle_cycles() {
+        for (int cycle = 0; cycle < 2; ++cycle) {
+            Parma_Polyhedra_Library.initialize_library();
+            MIP_Problem p = new MIP_Problem(0);
+            try {
+                p.set_objective_function(c(7));
+                check(p.space_dimension() == 0 && p.OK());
+                check(constant_value(p.objective_function()).intValueExact() == 7);
+            } finally {
+                p.free();
+                Parma_Polyhedra_Library.finalize_library();
+            }
+        }
+    }
+
     public static void main(String[] args) {
         Parma_Polyhedra_Library.initialize_library();
         boolean ok=Test_Executor.executeTests(Native_Handle_test1.class);
         Parma_Polyhedra_Library.finalize_library();
         if (!ok) System.exit(1);
+        check_lifecycle_cycles();
     }
 }

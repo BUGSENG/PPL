@@ -2650,3 +2650,9 @@ complete-tree cursor in PPL-SPEC-001629.
 | [PPL-SPEC-001685](cpp/polyhedron-advanced-projection.sdoc) | Two-coordinate full-rank equality projection |
 | [PPL-SPEC-001686](cpp/polyhedron-advanced-projection.sdoc) | Bounded coupled two-coordinate pair projection |
 | [PPL-SPEC-001687](cpp/polyhedron-advanced-projection.sdoc) | Exact one-dimensional continuous LP projection |
+
+## Foreign-language boundaries and external protocols
+
+- [Java coefficient, lifecycle, failure and ownership contracts](java/boundaries.sdoc).
+- [OCaml value conversion, ownership and failure contracts](ocaml/boundaries.sdoc).
+- [Prolog values, outcomes, ownership, views and lifecycle contracts](prolog/boundaries.sdoc).

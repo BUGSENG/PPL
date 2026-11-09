@@ -94,6 +94,7 @@ java_test_environment = \
 $(LIBTOOL) $(ppl_java_v_lt) --mode=execute $(PPL_DLOPEN) \
 	$(JAVA) -classpath .:../ppl_java.jar \
 		-Dppl.thread_safe=$(java_test_thread_safe) \
+		-Dppl.checked_coefficients=$(wrap_test_checked_coefficients) \
 		-Djava.library.path=../jni/.libs
 
 # Keep overflow expectations tied to the configured policy. Native profiles

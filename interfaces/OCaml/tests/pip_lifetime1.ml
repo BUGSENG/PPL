@@ -1,3 +1,6 @@
+(** @file
+    @verifies PPL-SPEC-001693 test_gc and test_release check owner retention and collection.
+*)
 (* PIP tree-handle ownership and invalidation regression tests.
    Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 

@@ -1,3 +1,11 @@
+%/** @file
+% @verifies PPL-SPEC-001695 get_cons, get_gens and large_integers check mathematical term meaning.
+% @verifies PPL-SPEC-001696 checks and exception_check_controls distinguish false, outputs and errors.
+% @verifies PPL-SPEC-001697 mip_handle_lifetimes checks typed owned MIP handles and failed unification.
+% @verifies PPL-SPEC-001698 domain_handle_lifetimes checks read-only views and cursor validity.
+% @verifies PPL-SPEC-001699 pip_handle_lifetimes checks tree owner generations.
+% @verifies PPL-SPEC-001700 pip_handle_reinitialization checks repeated lifecycle requests and stale handles.
+% */
 /* Various tests on the Prolog interface.
    Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)

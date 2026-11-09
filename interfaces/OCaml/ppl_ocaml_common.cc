@@ -99,6 +99,7 @@ ocaml_powerset_token(value owner) {
   CAMLreturn(token);
 }
 
+/*! @satisfies PPL-SPEC-001693 Stores GC-visible owner and generation references. */
 value
 wrap_ocaml_domain_view(value native, value owner, value token, bool read_only) {
   CAMLparam3(native, owner, token);
@@ -823,6 +824,7 @@ p_MIP_Problem_val(value v) {
   return *reinterpret_cast<MIP_Problem**>(Data_custom_val(v));
 }
 
+/*! @satisfies PPL-SPEC-001693 Releases the owned native solver object. */
 void
 custom_MIP_Problem_finalize(value v) {
   delete p_MIP_Problem_val(v);
@@ -859,6 +861,7 @@ p_PIP_Problem_val(value v) {
   return raw_p_PIP_Problem_val(Field(v, 0));
 }
 
+/*! @satisfies PPL-SPEC-001693 Releases the owned native solver object. */
 void
 custom_PIP_Problem_finalize(value v) {
   delete raw_p_PIP_Problem_val(v);
