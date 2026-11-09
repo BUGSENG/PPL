@@ -399,8 +399,8 @@ files.cc \
 ppl_test.cc
 
 LDADD = \
-$(top_builddir)/src/libppl.la \
 libppl_tests.a \
+$(top_builddir)/src/libppl.la \
 @extra_libraries@
 
 noinst_HEADERS = \
