@@ -65,10 +65,12 @@ ppl_cxx_test_capabilities.m4
 
 EXTRA_DIST = $(m4macros) $(m4data_DATA) \
 check-java-tools check-java-tool-wrappers check-gmp-include \
-check-ppl-fallbacks check-ppl-version check-ppl-config-path
+check-ppl-fallbacks check-ppl-version check-ppl-config-path \
+check-ppl-prefix-flags
 
 TESTS = check-gmp-include check-java-tool-wrappers \
-check-ppl-fallbacks check-ppl-version check-ppl-config-path
+check-ppl-fallbacks check-ppl-version check-ppl-config-path \
+check-ppl-prefix-flags
 LOG_COMPILER = $(SHELL)
 TESTS_ENVIRONMENT = srcdir="$(srcdir)" SED="$(SED)" GREP="$(GREP)" \
   CC="$(CC)" CXX="$(CXX)" CPPFLAGS="$(CPPFLAGS)" \

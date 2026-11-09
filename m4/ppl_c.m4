@@ -47,7 +47,6 @@ AC_ARG_ENABLE(ppl-test,
 
 if test "x$ppl_exec_prefix" != x
 then
-  ppl_config_args="$ppl_config_args --exec-prefix=$ppl_exec_prefix"
   if test "x${PPL_CONFIG+set}" != xset
   then
     PPL_CONFIG="$ppl_exec_prefix/bin/ppl-config"
@@ -55,12 +54,23 @@ then
 fi
 if test "x$ppl_prefix" != x
 then
-  ppl_config_args="$ppl_config_args --prefix=$ppl_prefix"
   if test "x${PPL_CONFIG+set}" != xset
   then
     PPL_CONFIG="$ppl_prefix/bin/ppl-config"
   fi
 fi
+
+dnl Keep each optional directory override as one argument. Function positional
+dnl parameters are local to the function, leaving configure's arguments intact.
+ppl_config_query () {
+  if test "x$ppl_prefix" != x; then
+    set -- "--prefix=$ppl_prefix" "[$]@"
+  fi
+  if test "x$ppl_exec_prefix" != x; then
+    set -- "--exec-prefix=$ppl_exec_prefix" "[$]@"
+  fi
+  "$PPL_CONFIG" "[$]@"
+}
 
 AC_PATH_PROG(PPL_CONFIG, ppl-config, no)
 min_ppl_version=ifelse([$1], ,0.0,$1)
@@ -75,27 +85,32 @@ if test "x$PPL_CONFIG" = xno
 then
   no_ppl=yes
 else
-  PPL_CPPFLAGS=`"$PPL_CONFIG" $ppl_config_args --cppflags`
-  PPL_LDFLAGS=`"$PPL_CONFIG" $ppl_config_args --interface=C --ldflags`
-  ppl_config_version="`"$PPL_CONFIG" $ppl_config_args --version`"
+  PPL_CPPFLAGS=`ppl_config_query --cppflags`
+  PPL_LDFLAGS=`ppl_config_query --interface=C --ldflags`
+  ppl_config_version="`ppl_config_query --version`"
 
   if test "x$enable_ppltest" = xyes
   then
     ac_save_CPPFLAGS="$CPPFLAGS"
     ac_save_LDFLAGS="$LDFLAGS"
-    CPPFLAGS="$CPPFLAGS $PPL_CPPFLAGS"
-    LDFLAGS="$PPL_LDFLAGS $LDFLAGS"
 
 dnl Now check if the installed (C interface of the) PPL is sufficiently new.
 dnl (Also sanity checks the results of ppl-config to some extent.)
 
     AC_LANG_PUSH(C)
 
+    ppl_save_ac_compile=$ac_compile
+    ppl_save_ac_link=$ac_link
+dnl Insert shell-quoted metadata before Autoconf evaluates the commands.
+    ac_compile="$ac_compile $PPL_CPPFLAGS"
+    ac_link="$ac_link $PPL_CPPFLAGS $PPL_LDFLAGS"
+
     rm -f conf.ppltest
     AC_TRY_RUN([
 #include <ppl_c.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define BOOL int
 #define TRUE 1
@@ -199,6 +214,8 @@ main() {
 }
 ],, no_ppl=yes,[echo $ac_n "cross compiling; assumed OK... $ac_c"])
 
+    ac_compile=$ppl_save_ac_compile
+    ac_link=$ppl_save_ac_link
     AC_LANG_POP
 
     CPPFLAGS="$ac_save_CPPFLAGS"
@@ -224,9 +241,9 @@ else
       :
     else
       echo "*** Could not run PPL test program, checking why..."
-      CPPFLAGS="$CPPFLAGS $PPL_CPPFLAGS"
-      LDFLAGS="$LDFLAGS $PPL_LDFLAGS"
       AC_LANG_PUSH([C])
+      ppl_save_ac_link=$ac_link
+      ac_link="$ac_link $PPL_CPPFLAGS $PPL_LDFLAGS"
       AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 #include <ppl_c.h>
 ]],
@@ -253,6 +270,7 @@ else
   echo "*** compatibility and required dependencies. Repair the installation"
   echo "*** if those files are missing or inconsistent."
 ])
+      ac_link=$ppl_save_ac_link
       AC_LANG_POP([C])
       CPPFLAGS="$ac_save_CPPFLAGS"
       LDFLAGS="$ac_save_LDFLAGS"
