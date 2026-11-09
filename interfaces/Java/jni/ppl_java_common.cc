@@ -1166,10 +1166,9 @@ build_java_constraint_system(JNIEnv* env, const Constraint_System& cs) {
   jobject j_cs = env->NewObject(cached_classes.Constraint_System,
                                 cached_FMIDs.Constraint_System_init_ID);
   CHECK_RESULT_THROW(env, j_cs);
-  for (Constraint_System::const_iterator v_begin = cs.begin(),
-         v_end = cs.end(); v_begin != v_end; ++v_begin) {
+  for (const auto& constraint : cs) {
     maybe_abandon();
-    jobject j_constraint = build_java_constraint(env, *v_begin);
+    jobject j_constraint = build_java_constraint(env, constraint);
     env->CallBooleanMethod(j_cs,
                            cached_FMIDs.Constraint_System_add_ID,
                            j_constraint);
@@ -1183,10 +1182,9 @@ build_java_generator_system(JNIEnv* env, const Generator_System& gs) {
   jobject j_gs = env->NewObject(cached_classes.Generator_System,
                                 cached_FMIDs.Generator_System_init_ID);
   CHECK_RESULT_THROW(env, j_gs);
-  for (Generator_System::const_iterator v_begin = gs.begin(),
-         v_end = gs.end(); v_begin != v_end; ++v_begin) {
+  for (const auto& generator : gs) {
     maybe_abandon();
-    jobject j_generator = build_java_generator(env, *v_begin);
+    jobject j_generator = build_java_generator(env, generator);
     env->CallBooleanMethod(j_gs,
                            cached_FMIDs.Generator_System_add_ID,
                            j_generator);
@@ -1201,10 +1199,9 @@ build_java_grid_generator_system(JNIEnv* env,
   jobject j_gs = env->NewObject(cached_classes.Grid_Generator_System,
                                 cached_FMIDs.Grid_Generator_System_init_ID);
   CHECK_RESULT_THROW(env, j_gs);
-  for (Grid_Generator_System::const_iterator v_begin = gs.begin(),
-         v_end = gs.end(); v_begin != v_end; ++v_begin) {
+  for (const auto& grid_generator : gs) {
     maybe_abandon();
-    jobject j_generator = build_java_grid_generator(env, *v_begin);
+    jobject j_generator = build_java_grid_generator(env, grid_generator);
     env->CallBooleanMethod(j_gs,
                            cached_FMIDs.Grid_Generator_System_add_ID,
                            j_generator);
@@ -1218,10 +1215,9 @@ build_java_congruence_system(JNIEnv* env, const Congruence_System& cgs) {
   jobject j_cgs = env->NewObject(cached_classes.Congruence_System,
                                  cached_FMIDs.Congruence_System_init_ID);
   CHECK_RESULT_THROW(env, j_cgs);
-  for (Congruence_System::const_iterator v_begin = cgs.begin(),
-         v_end = cgs.end(); v_begin != v_end; ++v_begin) {
+  for (const auto& congruence : cgs) {
     maybe_abandon();
-    jobject j_congruence = build_java_congruence(env,*v_begin);
+    jobject j_congruence = build_java_congruence(env,congruence);
     env->CallBooleanMethod(j_cgs,
                            cached_FMIDs.Congruence_System_add_ID,
                            j_congruence);

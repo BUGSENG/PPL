@@ -1910,22 +1910,22 @@ Box<ITV>::wrap_assign(const Variables_Set& vars,
     // No constraint refinement is needed here.
     switch (o) {
     case OVERFLOW_WRAPS:
-      for (Variables_Set::const_iterator i = vars.begin(); i != vs_end; ++i) {
-        x.seq[*i].wrap_assign(w, r, integer_quadrant_itv);
+      for (const auto variable_id : vars) {
+        x.seq[variable_id].wrap_assign(w, r, integer_quadrant_itv);
       }
       reset_empty_up_to_date();
       break;
     case OVERFLOW_UNDEFINED:
-      for (Variables_Set::const_iterator i = vars.begin(); i != vs_end; ++i) {
-        ITV& x_seq_v = x.seq[*i];
+      for (const auto variable_id : vars) {
+        ITV& x_seq_v = x.seq[variable_id];
         if (!rational_quadrant_itv.contains(x_seq_v)) {
           x_seq_v.assign(integer_quadrant_itv);
         }
       }
       break;
     case OVERFLOW_IMPOSSIBLE:
-      for (Variables_Set::const_iterator i = vars.begin(); i != vs_end; ++i) {
-        x.seq[*i].intersect_assign(integer_quadrant_itv);
+      for (const auto variable_id : vars) {
+        x.seq[variable_id].intersect_assign(integer_quadrant_itv);
       }
       reset_empty_up_to_date();
       break;

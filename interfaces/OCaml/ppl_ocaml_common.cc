@@ -609,10 +609,9 @@ build_ocaml_congruence_system(const Congruence_System& ppl_cgs) {
   CAMLparam0();
   CAMLlocal2(result, new_tail);
   result = Val_emptylist;
-  for (Congruence_System::const_iterator v_begin = ppl_cgs.begin(),
-         v_end = ppl_cgs.end(); v_begin != v_end; ++v_begin) {
+  for (const auto& congruence : ppl_cgs) {
     new_tail = caml_alloc_tuple(2);
-    Store_field(new_tail, 0, build_ocaml_congruence(*v_begin));
+    Store_field(new_tail, 0, build_ocaml_congruence(congruence));
     Store_field(new_tail, 1, result);
     result = new_tail;
   }
@@ -624,10 +623,9 @@ build_ocaml_constraint_system(const Constraint_System& ppl_cs) {
   CAMLparam0();
   CAMLlocal2(result, new_tail);
   result = Val_emptylist;
-  for (Constraint_System::const_iterator v_begin = ppl_cs.begin(),
-         v_end = ppl_cs.end(); v_begin != v_end; ++v_begin) {
+  for (const auto& constraint : ppl_cs) {
     new_tail = caml_alloc_tuple(2);
-    Store_field(new_tail, 0, build_ocaml_constraint(*v_begin));
+    Store_field(new_tail, 0, build_ocaml_constraint(constraint));
     Store_field(new_tail, 1, result);
     result = new_tail;
   }
@@ -639,10 +637,9 @@ build_ocaml_generator_system(const Generator_System& ppl_gs) {
   CAMLparam0();
   CAMLlocal2(result, new_tail);
   result = Val_emptylist;
-  for (Generator_System::const_iterator v_begin = ppl_gs.begin(),
-         v_end = ppl_gs.end(); v_begin != v_end; ++v_begin) {
+  for (const auto& generator : ppl_gs) {
     new_tail = caml_alloc_tuple(2);
-    Store_field(new_tail, 0, build_ocaml_generator(*v_begin));
+    Store_field(new_tail, 0, build_ocaml_generator(generator));
     Store_field(new_tail, 1, result);
     result = new_tail;
   }
@@ -654,10 +651,9 @@ build_ocaml_grid_generator_system(const Grid_Generator_System& ppl_ggs) {
   CAMLparam0();
   CAMLlocal2(result, new_tail);
   result = Val_emptylist;
-  for (Grid_Generator_System::const_iterator v_begin = ppl_ggs.begin(),
-         v_end = ppl_ggs.end(); v_begin != v_end; ++v_begin) {
+  for (const auto& grid_generator : ppl_ggs) {
     new_tail = caml_alloc_tuple(2);
-    Store_field(new_tail, 0, build_ocaml_grid_generator(*v_begin));
+    Store_field(new_tail, 0, build_ocaml_grid_generator(grid_generator));
     Store_field(new_tail, 1, result);
     result = new_tail;
   }
