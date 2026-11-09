@@ -54,7 +54,6 @@ void swap(Opposite_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
   point format used in the concrete domain.
 
   \par Linearization of opposite floating-point expressions
-
   Let \f$i + \sum_{v \in \cV}i_{v}v \f$ be an interval linear form and
   let \f$\adlf\f$ be a sound unary operator on linear forms such that:
 

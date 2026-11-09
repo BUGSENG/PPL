@@ -50,8 +50,7 @@ void swap(Division_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
   - The class template type parameter \p FP_Format represents the floating
   point format used in the concrete domain.
 
-  \par Linearizationd of division floating-point expressions
-
+  \par Linearization of division floating-point expressions
   Let \f$i + \sum_{v \in \cV}i_{v}v \f$ and
   \f$i' + \sum_{v \in \cV}i'_{v}v \f$
   be two linear forms, \f$\aslf\f$ and \f$\adivlf\f$ two sound abstract

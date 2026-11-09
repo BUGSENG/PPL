@@ -52,7 +52,6 @@ swap(Cast_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
   point format used in the concrete domain.
 
   \par Linearization of floating-point cast expressions
-
   Let \f$i + \sum_{v \in \cV}i_{v}v \f$ and
   \f$i' + \sum_{v \in \cV}i'_{v}v \f$
   be two linear forms and \f$\aslf\f$ a sound abstract operator on linear

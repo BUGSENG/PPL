@@ -51,7 +51,6 @@ void swap(Constant_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
   point format used in the concrete domain.
 
   \par Linearization of floating-point constant expressions
-
   The linearization of a constant floating point expression results in a
   linear form consisting of only the inhomogeneous term
   \f$[l, u]\f$, where \f$l\f$ and \f$u\f$ are the lower

@@ -52,7 +52,6 @@ void swap(Variable_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
   point format used in the concrete domain.
 
   \par Linearization of floating-point variable expressions
-
   Given a variable expression \f$v\f$ and a composite
   abstract store \f$\left \llbracket \rho^{\#}, \rho^{\#}_l \right
   \rrbracket\f$, we construct the interval
