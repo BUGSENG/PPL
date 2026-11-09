@@ -30,6 +30,7 @@ site: https://bugseng.com/ppl . */
 #include "Rational_Box.hh"
 #include "Variables_Set_defs.hh"
 #include "Is_Native.hh"
+#include <utility>
 #include <algorithm>
 #include <deque>
 #include <optional>
@@ -155,10 +156,9 @@ Pointset_Powerset<NNC_Polyhedron>
     throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
   }
   Pointset_Powerset& x = *this;
-  for (typename Pointset_Powerset<QH>::const_iterator i = y.begin(),
-         y_end = y.end(); i != y_end; ++i) {
+  for (const auto& y_disjunct : std::as_const(y)) {
     x.sequence.push_back(Determinate<NNC_Polyhedron>
-                         (NNC_Polyhedron(i->pointset(), complexity)));
+                         (NNC_Polyhedron(y_disjunct.pointset(), complexity)));
 
   }
   if constexpr (Implementation::Pointset_Powersets::
@@ -184,9 +184,8 @@ Pointset_Powerset<PSET>
     throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
   }
   Pointset_Powerset& x = *this;
-  for (typename Pointset_Powerset<QH>::const_iterator i = y.begin(),
-         y_end = y.end(); i != y_end; ++i) {
-    x.sequence.push_back(Determinate<PSET>(PSET(i->pointset(), complexity)));
+  for (const auto& y_disjunct : std::as_const(y)) {
+    x.sequence.push_back(Determinate<PSET>(PSET(y_disjunct.pointset(), complexity)));
   }
   // Note: this might be non-reduced even when `y' is known to be
   // omega-reduced, because the constructor of PSET may have made
@@ -241,9 +240,8 @@ Pointset_Powerset<PSET>::add_constraint(const Constraint& c) {
     return;
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().add_constraint(c);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().add_constraint(c);
   }
   x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
@@ -264,9 +262,8 @@ Pointset_Powerset<PSET>::refine_with_constraint(const Constraint& c) {
     return;
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().refine_with_constraint(c);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().refine_with_constraint(c);
   }
   x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
@@ -287,9 +284,8 @@ Pointset_Powerset<PSET>::add_constraints(const Constraint_System& cs) {
     return;
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().add_constraints(cs);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().add_constraints(cs);
   }
   x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
@@ -310,9 +306,8 @@ Pointset_Powerset<PSET>::refine_with_constraints(const Constraint_System& cs) {
     return;
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().refine_with_constraints(cs);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().refine_with_constraints(cs);
   }
   x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
@@ -333,9 +328,8 @@ Pointset_Powerset<PSET>::add_congruence(const Congruence& cg) {
     return;
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().add_congruence(cg);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().add_congruence(cg);
   }
   x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
@@ -356,9 +350,8 @@ Pointset_Powerset<PSET>::refine_with_congruence(const Congruence& cg) {
     return;
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().refine_with_congruence(cg);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().refine_with_congruence(cg);
   }
   x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
@@ -379,9 +372,8 @@ Pointset_Powerset<PSET>::add_congruences(const Congruence_System& cgs) {
     return;
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().add_congruences(cgs);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().add_congruences(cgs);
   }
   x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
@@ -402,9 +394,8 @@ Pointset_Powerset<PSET>::refine_with_congruences(const Congruence_System& cgs) {
     return;
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().refine_with_congruences(cgs);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().refine_with_congruences(cgs);
   }
   x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
@@ -420,9 +411,8 @@ Pointset_Powerset<PSET>::unconstrain(const Variable var) {
     throw std::invalid_argument("PPL::Pointset_Powerset: invalid variables.");
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().unconstrain(var);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().unconstrain(var);
     x.reduced = false;
   }
   PPL_ASSERT_HEAVY(x.OK());
@@ -438,9 +428,8 @@ Pointset_Powerset<PSET>::unconstrain(const Variables_Set& vars) {
     throw std::invalid_argument("PPL::Pointset_Powerset: invalid variables.");
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().unconstrain(vars);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().unconstrain(vars);
     x.reduced = false;
   }
   PPL_ASSERT_HEAVY(x.OK());
@@ -455,9 +444,8 @@ Pointset_Powerset<PSET>::add_space_dimensions_and_embed(dimension_type m) {
     throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().add_space_dimensions_and_embed(m);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().add_space_dimensions_and_embed(m);
   }
   x.space_dim += m;
   PPL_ASSERT_HEAVY(x.OK());
@@ -472,9 +460,8 @@ Pointset_Powerset<PSET>::add_space_dimensions_and_project(dimension_type m) {
     throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().add_space_dimensions_and_project(m);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().add_space_dimensions_and_project(m);
   }
   x.space_dim += m;
   PPL_ASSERT_HEAVY(x.OK());
@@ -492,9 +479,8 @@ Pointset_Powerset<PSET>::remove_space_dimensions(const Variables_Set& vars) {
   Pointset_Powerset& x = *this;
   Variables_Set::size_type num_removed = vars.size();
   if (num_removed > 0) {
-    for (Sequence_iterator si = x.sequence.begin(),
-           s_end = x.sequence.end(); si != s_end; ++si) {
-      si->pointset().remove_space_dimensions(vars);
+    for (auto& disjunct : x.sequence) {
+      disjunct.pointset().remove_space_dimensions(vars);
       x.reduced = false;
     }
     x.space_dim -= num_removed;
@@ -514,9 +500,8 @@ Pointset_Powerset<PSET>
   }
   Pointset_Powerset& x = *this;
   if (new_dimension < x.space_dim) {
-    for (Sequence_iterator si = x.sequence.begin(),
-           s_end = x.sequence.end(); si != s_end; ++si) {
-      si->pointset().remove_higher_space_dimensions(new_dimension);
+    for (auto& disjunct : x.sequence) {
+      disjunct.pointset().remove_higher_space_dimensions(new_dimension);
       x.reduced = false;
     }
     x.space_dim = new_dimension;
@@ -569,9 +554,8 @@ Pointset_Powerset<PSET>::expand_space_dimension(Variable var,
     throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().expand_space_dimension(var, m);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().expand_space_dimension(var, m);
   }
   x.space_dim += m;
   PPL_ASSERT_HEAVY(x.OK());
@@ -594,9 +578,8 @@ Pointset_Powerset<PSET>::fold_space_dimensions(const Variables_Set& vars,
   Variables_Set::size_type num_folded = vars.size();
   if (num_folded > 0) {
     x.reduced = false;
-    for (Sequence_iterator si = x.sequence.begin(),
-           s_end = x.sequence.end(); si != s_end; ++si) {
-      si->pointset().fold_space_dimensions(vars, dest);
+    for (auto& disjunct : x.sequence) {
+      disjunct.pointset().fold_space_dimensions(vars, dest);
     }
   }
   x.space_dim -= num_folded;
@@ -697,9 +680,8 @@ Pointset_Powerset<PSET>
     return;
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().generalized_affine_image(lhs, relsym, rhs);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().generalized_affine_image(lhs, relsym, rhs);
     x.reduced = false;
   }
   PPL_ASSERT_HEAVY(x.OK());
@@ -740,9 +722,8 @@ Pointset_Powerset<PSET>
     return;
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().generalized_affine_preimage(lhs, relsym, rhs);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().generalized_affine_preimage(lhs, relsym, rhs);
     x.reduced = false;
   }
   PPL_ASSERT_HEAVY(x.OK());
@@ -917,9 +898,8 @@ Pointset_Powerset<PSET>::affine_dimension() const {
   const Pointset_Powerset& x = *this;
   C_Polyhedron x_ph(space_dim, EMPTY);
 
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    PSET pi(si->pointset());
+  for (const auto& disjunct : std::as_const(x.sequence)) {
+    PSET pi(disjunct.pointset());
     if (!pi.is_empty()) {
       C_Polyhedron phi(space_dim);
       // An irredundant inequality system need not expose equalities.
@@ -968,9 +948,8 @@ Pointset_Powerset<PSET>::is_empty() const {
   // A union is empty exactly when every stored disjunct is empty; the
   // sequence need not already have removed empty elements.
   const Pointset_Powerset& x = *this;
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    if (!si->pointset().is_empty()) {
+  for (const auto& disjunct : std::as_const(x.sequence)) {
+    if (!disjunct.pointset().is_empty()) {
       return false;
     }
   }
@@ -983,9 +962,8 @@ Pointset_Powerset<PSET>::is_discrete() const {
   // Check the property on every disjunct; a finite union preserves this
   // property when all of its components have it.
   const Pointset_Powerset& x = *this;
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    if (!si->pointset().is_discrete()) {
+  for (const auto& disjunct : std::as_const(x.sequence)) {
+    if (!disjunct.pointset().is_discrete()) {
       return false;
     }
   }
@@ -999,9 +977,8 @@ Pointset_Powerset<PSET>::is_topologically_closed() const {
   // The powerset must be omega-reduced before checking
   // topological closure.
   x.omega_reduce();
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    if (!si->pointset().is_topologically_closed()) {
+  for (const auto& disjunct : std::as_const(x.sequence)) {
+    if (!disjunct.pointset().is_topologically_closed()) {
       return false;
     }
   }
@@ -1014,9 +991,8 @@ Pointset_Powerset<PSET>::is_bounded() const {
   // Check the property on every disjunct; a finite union preserves this
   // property when all of its components have it.
   const Pointset_Powerset& x = *this;
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    if (!si->pointset().is_bounded()) {
+  for (const auto& disjunct : std::as_const(x.sequence)) {
+    if (!disjunct.pointset().is_bounded()) {
       return false;
     }
   }
@@ -1042,9 +1018,8 @@ Pointset_Powerset<PSET>::constrains(Variable var) const {
   if (x.is_empty()) {
     return true;
   }
-  for (const_iterator x_i = x.begin(), x_end = x.end();
-       x_i != x_end; ++x_i) {
-    if (x_i->pointset().constrains(var)) {
+  for (const auto& disjunct : std::as_const(x)) {
+    if (disjunct.pointset().constrains(var)) {
       return true;
     }
   }
@@ -1060,12 +1035,10 @@ Pointset_Powerset<PSET>::is_disjoint_from(const Pointset_Powerset& y) const {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
   }
   const Pointset_Powerset& x = *this;
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         x_s_end = x.sequence.end(); si != x_s_end; ++si) {
-    const PSET& pi = si->pointset();
-    for (Sequence_const_iterator sj = y.sequence.begin(),
-           y_s_end = y.sequence.end(); sj != y_s_end; ++sj) {
-      const PSET& pj = sj->pointset();
+  for (const auto& disjunct : std::as_const(x.sequence)) {
+    const PSET& pi = disjunct.pointset();
+    for (const auto& other_disjunct : std::as_const(y.sequence)) {
+      const PSET& pj = other_disjunct.pointset();
       if (!pi.is_disjoint_from(pj)) {
         return false;
       }
@@ -1085,9 +1058,8 @@ Pointset_Powerset<PSET>
     throw std::invalid_argument("PPL::Pointset_Powerset: invalid variables.");
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().drop_some_non_integer_points(vars, complexity);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().drop_some_non_integer_points(vars, complexity);
   }
   x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
@@ -1100,9 +1072,8 @@ Pointset_Powerset<PSET>
   // Tighten each disjunct independently and invalidate omega reduction,
   // since removing noninteger points can change their relative order.
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().drop_some_non_integer_points(complexity);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().drop_some_non_integer_points(complexity);
   }
   x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
@@ -1117,9 +1088,8 @@ Pointset_Powerset<PSET>::topological_closure_assign() {
   if constexpr (!Closure_Is_Identity<PSET>::value) {
     Pointset_Powerset& x = *this;
     x.reduced = false;
-    for (Sequence_iterator si = x.sequence.begin(),
-           s_end = x.sequence.end(); si != s_end; ++si) {
-      si->pointset().topological_closure_assign();
+    for (auto& disjunct : x.sequence) {
+      disjunct.pointset().topological_closure_assign();
     }
     PPL_ASSERT_HEAVY(x.OK());
   }
@@ -1255,9 +1225,8 @@ Pointset_Powerset<PSET>::contains(const Pointset_Powerset& y) const {
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
   }
   const Pointset_Powerset& x = *this;
-  for (Sequence_const_iterator si = y.sequence.begin(),
-         y_s_end = y.sequence.end(); si != y_s_end; ++si) {
-    const PSET& pi = si->pointset();
+  for (const auto& source : std::as_const(y.sequence)) {
+    const PSET& pi = source.pointset();
     bool pi_is_contained = false;
     for (Sequence_const_iterator sj = x.sequence.begin(),
            x_s_end = x.sequence.end();
@@ -1286,9 +1255,8 @@ Pointset_Powerset<PSET>::strictly_contains(const Pointset_Powerset& y) const {
      contained in another disjunct of *this */
   const Pointset_Powerset& x = *this;
   x.omega_reduce();
-  for (Sequence_const_iterator si = y.sequence.begin(),
-         y_s_end = y.sequence.end(); si != y_s_end; ++si) {
-    const PSET& pi = si->pointset();
+  for (const auto& source : std::as_const(y.sequence)) {
+    const PSET& pi = source.pointset();
     bool pi_is_strictly_contained = false;
     for (Sequence_const_iterator sj = x.sequence.begin(),
            x_s_end = x.sequence.end();
@@ -1329,9 +1297,8 @@ Pointset_Powerset<PSET>::relation_with_aux(const Cons_or_Congr& c) const {
   bool disjoint_once = false;
   /* *this saturates c if all disjuncts saturate c */
   bool saturates = true;
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    Poly_Con_Relation relation_i = si->pointset().relation_with(c);
+  for (const auto& disjunct : std::as_const(x.sequence)) {
+    Poly_Con_Relation relation_i = disjunct.pointset().relation_with(c);
     if (relation_i.implies(Poly_Con_Relation::is_included())) {
       included_once = true;
     }
@@ -1379,9 +1346,8 @@ Pointset_Powerset<PSET>::relation_with(const Generator& g) const {
   }
   const Pointset_Powerset& x = *this;
 
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    Poly_Gen_Relation relation_i = si->pointset().relation_with(g);
+  for (const auto& disjunct : std::as_const(x.sequence)) {
+    Poly_Gen_Relation relation_i = disjunct.pointset().relation_with(g);
     if (relation_i.implies(Poly_Gen_Relation::subsumes())) {
       return Poly_Gen_Relation::subsumes();
     }
@@ -1401,9 +1367,8 @@ Pointset_Powerset<PSET>
   }
   const Pointset_Powerset& x = *this;
   x.omega_reduce();
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    if (!si->pointset().bounds_from_above(expr)) {
+  for (const auto& disjunct : std::as_const(x.sequence)) {
+    if (!disjunct.pointset().bounds_from_above(expr)) {
       return false;
     }
   }
@@ -1421,9 +1386,8 @@ Pointset_Powerset<PSET>
   }
   const Pointset_Powerset& x = *this;
   x.omega_reduce();
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    if (!si->pointset().bounds_from_below(expr)) {
+  for (const auto& disjunct : std::as_const(x.sequence)) {
+    if (!disjunct.pointset().bounds_from_below(expr)) {
       return false;
     }
   }
@@ -1464,9 +1428,8 @@ Pointset_Powerset<PSET>::maximize(const Linear_Expression& expr,
 
   PPL_DIRTY_TEMP_COEFFICIENT(tmp);
 
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    if (!si->pointset().maximize(expr, iter_sup_n, iter_sup_d, iter_max)) {
+  for (const auto& current_disjunct : std::as_const(x.sequence)) {
+    if (!current_disjunct.pointset().maximize(expr, iter_sup_n, iter_sup_d, iter_max)) {
       return false;
     }
     else
@@ -1534,10 +1497,9 @@ Pointset_Powerset<PSET>::maximize(const Linear_Expression& expr,
 
   PPL_DIRTY_TEMP_COEFFICIENT(tmp);
 
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    if (!si->pointset().maximize(expr,
-                                 iter_sup_n, iter_sup_d, iter_max, iter_g)) {
+  for (const auto& current_disjunct : std::as_const(x.sequence)) {
+    if (!current_disjunct.pointset().maximize(expr,
+                                              iter_sup_n, iter_sup_d, iter_max, iter_g)) {
       return false;
     }
     else {
@@ -1609,9 +1571,8 @@ Pointset_Powerset<PSET>::minimize(const Linear_Expression& expr,
 
   PPL_DIRTY_TEMP_COEFFICIENT(tmp);
 
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    if (!si->pointset().minimize(expr, iter_inf_n, iter_inf_d, iter_min)) {
+  for (const auto& current_disjunct : std::as_const(x.sequence)) {
+    if (!current_disjunct.pointset().minimize(expr, iter_inf_n, iter_inf_d, iter_min)) {
       return false;
     }
     else {
@@ -1680,10 +1641,9 @@ Pointset_Powerset<PSET>::minimize(const Linear_Expression& expr,
 
   PPL_DIRTY_TEMP_COEFFICIENT(tmp);
 
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    if (!si->pointset().minimize(expr,
-                                 iter_inf_n, iter_inf_d, iter_min, iter_g)) {
+  for (const auto& current_disjunct : std::as_const(x.sequence)) {
+    if (!current_disjunct.pointset().minimize(expr,
+                                              iter_inf_n, iter_inf_d, iter_min, iter_g)) {
       return false;
     }
     else {
@@ -1727,9 +1687,8 @@ Pointset_Powerset<PSET>::contains_integer_point() const {
   // An integer point in any disjunct is an integer point of the union;
   // stop at the first witness-bearing disjunct.
   const Pointset_Powerset& x = *this;
-  for (Sequence_const_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    if (si->pointset().contains_integer_point()) {
+  for (const auto& disjunct : std::as_const(x.sequence)) {
+    if (disjunct.pointset().contains_integer_point()) {
       return true;
     }
   }
@@ -1756,10 +1715,9 @@ Pointset_Powerset<PSET>::wrap_assign(const Variables_Set& vars,
     return;
   }
   Pointset_Powerset& x = *this;
-  for (Sequence_iterator si = x.sequence.begin(),
-         s_end = x.sequence.end(); si != s_end; ++si) {
-    si->pointset().wrap_assign(vars, w, r, o, cs_p,
-                               complexity_threshold, wrap_individually);
+  for (auto& disjunct : x.sequence) {
+    disjunct.pointset().wrap_assign(vars, w, r, o, cs_p,
+                                    complexity_threshold, wrap_individually);
   }
   x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
@@ -1920,8 +1878,8 @@ collect_certificates(std::map<Cert, size_type,
   const Pointset_Powerset& x = *this;
   PPL_ASSERT(x.is_omega_reduced());
   PPL_ASSERT(cert_ms.size() == 0);
-  for (const_iterator i = x.begin(), end = x.end(); i != end; ++i) {
-    Cert ph_cert(i->pointset());
+  for (const auto& x_disjunct : std::as_const(x)) {
+    Cert ph_cert(x_disjunct.pointset());
     ++cert_ms[ph_cert];
   }
 }
@@ -2003,14 +1961,14 @@ Pointset_Powerset<PSET>::BHZ03_widening_assign(const Pointset_Powerset& y,
 
   // Compute the poly-hull of `x'.
   PSET x_hull(x.space_dim, EMPTY);
-  for (const_iterator i = x.begin(), x_end = x.end(); i != x_end; ++i) {
-    x_hull.upper_bound_assign(i->pointset());
+  for (const auto& x_disjunct : std::as_const(x)) {
+    x_hull.upper_bound_assign(x_disjunct.pointset());
   }
 
   // Compute the poly-hull of `y'.
   PSET y_hull(y.space_dim, EMPTY);
-  for (const_iterator i = y.begin(), y_end = y.end(); i != y_end; ++i) {
-    y_hull.upper_bound_assign(i->pointset());
+  for (const auto& y_disjunct : std::as_const(y)) {
+    y_hull.upper_bound_assign(y_disjunct.pointset());
   }
   // Compute the certificate for `y_hull'.
   const Cert y_hull_cert(y_hull);
@@ -2046,9 +2004,8 @@ Pointset_Powerset<PSET>::BHZ03_widening_assign(const Pointset_Powerset& y,
 
   // Compute the poly-hull of `bgp99_heuristics'.
   PSET bgp99_heuristics_hull(x.space_dim, EMPTY);
-  for (const_iterator i = bgp99_heuristics.begin(),
-         b_h_end = bgp99_heuristics.end(); i != b_h_end; ++i) {
-    bgp99_heuristics_hull.upper_bound_assign(i->pointset());
+  for (const auto& disjunct : std::as_const(bgp99_heuristics)) {
+    bgp99_heuristics_hull.upper_bound_assign(disjunct.pointset());
   }
 
   // Check for stabilization and, if successful,
@@ -2113,9 +2070,8 @@ Pointset_Powerset<PSET>::ascii_dump(std::ostream& s) const {
   s << "size " << x.size()
     << "\nspace_dim " << x.space_dim
     << "\n";
-  for (const_iterator xi = x.begin(), x_end = x.end();
-       xi != x_end; ++xi) {
-    xi->pointset().ascii_dump(s);
+  for (const auto& x_disjunct : std::as_const(x)) {
+    x_disjunct.pointset().ascii_dump(s);
   }
 }
 
@@ -2172,8 +2128,8 @@ Pointset_Powerset<PSET>::OK() const {
   // Check that every disjunct has the ambient dimension, then delegate
   // sequence and reduction invariants to the base powerset.
   const Pointset_Powerset& x = *this;
-  for (const_iterator xi = x.begin(), x_end = x.end(); xi != x_end; ++xi) {
-    const PSET& pi = xi->pointset();
+  for (const auto& x_disjunct : std::as_const(x)) {
+    const PSET& pi = x_disjunct.pointset();
     if (pi.space_dimension() != x.space_dim) {
 #ifndef NDEBUG
       std::cerr << "Space dimension mismatch: is " << pi.space_dimension()

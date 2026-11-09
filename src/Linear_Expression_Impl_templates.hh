@@ -31,6 +31,7 @@ site: https://bugseng.com/ppl . */
 #include "Generator_defs.hh"
 #include "Grid_Generator_defs.hh"
 #include "Congruence_defs.hh"
+#include <utility>
 #include <memory>
 #include <stdexcept>
 #include <iostream>
@@ -46,9 +47,8 @@ Linear_Expression_Impl<Row>
 ::coefficient_is_owned(const Coefficient& n) const {
 #if !defined(NDEBUG)
   if constexpr (std::is_reference<Coefficient_traits::const_reference>::value) {
-    for (typename Row::const_iterator i = row.begin(), i_end = row.end();
-         i != i_end; ++i) {
-      if (std::addressof(*i) == std::addressof(n)) {
+    for (const auto& coefficient : std::as_const(row)) {
+      if (std::addressof(coefficient) == std::addressof(n)) {
         return true;
       }
     }
@@ -380,9 +380,8 @@ Linear_Expression_Impl<Row>::operator+=(const Linear_Expression_Impl<Row2>& e) &
   // Handle self-addition in place before using the distinct-source linear
   // combination path.
   if (static_cast<const void*>(this) == static_cast<const void*>(&e)) {
-    for (typename Row::iterator i = row.begin(), i_end = row.end();
-         i != i_end; ++i) {
-      *i += *i;
+    for (auto& coefficient : row) {
+      coefficient += coefficient;
     }
     PPL_ASSERT(OK());
     return *this;
@@ -477,9 +476,8 @@ Linear_Expression_Impl<Row>::operator*=(Coefficient_traits::const_reference n) &
     PPL_ASSERT(OK());
     return *this;
   }
-  for (typename Row::iterator i = row.begin(),
-         i_end = row.end(); i != i_end; ++i) {
-    (*i) *= n;
+  for (auto& coefficient : row) {
+    coefficient *= n;
   }
   PPL_ASSERT(OK());
   return *this;
@@ -516,9 +514,8 @@ Linear_Expression_Impl<Row>::operator/=(Coefficient_traits::const_reference n) &
 template <typename Row>
 void
 Linear_Expression_Impl<Row>::negate() {
-  for (typename Row::iterator i = row.begin(),
-         i_end = row.end(); i != i_end; ++i) {
-    neg_assign(*i);
+  for (auto& coefficient : row) {
+    neg_assign(coefficient);
   }
   PPL_ASSERT(OK());
 }

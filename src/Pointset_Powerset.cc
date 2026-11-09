@@ -42,13 +42,12 @@ PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
   x.omega_reduce();
   y.omega_reduce();
   Sequence new_sequence = x.sequence;
-  for (const_iterator yi = y.begin(), y_end = y.end(); yi != y_end; ++yi) {
-    const NNC_Polyhedron& ph_yi = yi->pointset();
+  for (const auto& y_disjunct : std::as_const(y)) {
+    const NNC_Polyhedron& ph_yi = y_disjunct.pointset();
     Sequence tmp_sequence;
-    for (Sequence_const_iterator itr = new_sequence.begin(),
-           ns_end = new_sequence.end(); itr != ns_end; ++itr) {
+    for (const auto& disjunct : std::as_const(new_sequence)) {
       const std::pair<NNC_Polyhedron, Pointset_Powerset<NNC_Polyhedron> >
-        partition = linear_partition(ph_yi, itr->pointset());
+        partition = linear_partition(ph_yi, disjunct.pointset());
       const Pointset_Powerset<NNC_Polyhedron>& residues = partition.second;
       // Append the contents of `residues' to `tmp_sequence'.
       (void) std::copy(residues.begin(), residues.end(), back_inserter(tmp_sequence));
@@ -70,9 +69,8 @@ PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
   }
   const Pointset_Powerset& x = *this;
-  for (const_iterator yi = y.begin(), y_end = y.end();
-       yi != y_end; ++yi) {
-    if (!check_containment(yi->pointset(), x)) {
+  for (const auto& y_disjunct : std::as_const(y)) {
+    if (!check_containment(y_disjunct.pointset(), x)) {
       return false;
     }
   }
@@ -92,9 +90,8 @@ PPL::check_containment(const NNC_Polyhedron& ph,
   // tmp is the portion of ph not yet covered by processed disjuncts.
   Pointset_Powerset<NNC_Polyhedron> tmp(ph.space_dimension(), EMPTY);
   tmp.add_disjunct(ph);
-  for (Pointset_Powerset<NNC_Polyhedron>::const_iterator
-         i = ps.begin(), ps_end = ps.end(); i != ps_end; ++i) {
-    const NNC_Polyhedron& pi = i->pointset();
+  for (const auto& disjunct : std::as_const(ps)) {
+    const NNC_Polyhedron& pi = disjunct.pointset();
     for (Pointset_Powerset<NNC_Polyhedron>::iterator
            j = tmp.begin(); j != tmp.end(); ) {
       const NNC_Polyhedron& pj = j->pointset();
@@ -246,9 +243,8 @@ PPL::check_containment(const Grid& ph,
   // Only certified finite residues replace a remaining uncovered grid.
   Pointset_Powerset<Grid> tmp(ph.space_dimension(), EMPTY);
   tmp.add_disjunct(ph);
-  for (Pointset_Powerset<Grid>::const_iterator
-         i = ps.begin(), ps_end = ps.end(); i != ps_end; ++i) {
-    const Grid& pi = i->pointset();
+  for (const auto& disjunct : std::as_const(ps)) {
+    const Grid& pi = disjunct.pointset();
     for (Pointset_Powerset<Grid>::iterator
            j = tmp.begin(); j != tmp.end(); ) {
       const Grid& pj = j->pointset();
@@ -312,14 +308,13 @@ PPL::Pointset_Powerset<PPL::Grid>
   x.omega_reduce();
   y.omega_reduce();
   Sequence new_sequence = x.sequence;
-  for (const_iterator yi = y.begin(), y_end = y.end(); yi != y_end; ++yi) {
-    const Grid& gr_yi = yi->pointset();
+  for (const auto& y_disjunct : std::as_const(y)) {
+    const Grid& gr_yi = y_disjunct.pointset();
     Sequence tmp_sequence;
-    for (Sequence_const_iterator itr = new_sequence.begin(),
-           ns_end = new_sequence.end(); itr != ns_end; ++itr) {
+    for (const auto& disjunct : std::as_const(new_sequence)) {
       bool finite_partition{};
       const std::pair<Grid, Pointset_Powerset<Grid> > partition
-        = approximate_partition(gr_yi, itr->pointset(), finite_partition);
+        = approximate_partition(gr_yi, disjunct.pointset(), finite_partition);
       const Pointset_Powerset<Grid>& residues = partition.second;
       // Append the contents of `residues' to `tmp_sequence'.
       (void) std::copy(residues.begin(), residues.end(), back_inserter(tmp_sequence));
@@ -341,9 +336,8 @@ PPL::Pointset_Powerset<PPL::Grid>
     throw std::invalid_argument("PPL::Pointset_Powerset: incompatible dimensions.");
   }
   const Pointset_Powerset& x = *this;
-  for (const_iterator yi = y.begin(), y_end = y.end();
-       yi != y_end; ++yi) {
-    if (!check_containment(yi->pointset(), x)) {
+  for (const auto& y_disjunct : std::as_const(y)) {
+    if (!check_containment(y_disjunct.pointset(), x)) {
       return false;
     }
   }
@@ -360,10 +354,9 @@ PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
     throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
   }
   Pointset_Powerset& x = *this;
-  for (Pointset_Powerset<C_Polyhedron>::const_iterator i = y.begin(),
-         y_end = y.end(); i != y_end; ++i) {
+  for (const auto& y_disjunct : std::as_const(y)) {
     x.sequence.push_back(Determinate<NNC_Polyhedron>
-                         (NNC_Polyhedron(i->pointset())));
+                         (NNC_Polyhedron(y_disjunct.pointset())));
   }
   x.reduced = y.reduced;
   PPL_ASSERT_HEAVY(x.OK());
@@ -379,10 +372,9 @@ PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
     throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
   }
   Pointset_Powerset& x = *this;
-  for (Pointset_Powerset<Grid>::const_iterator i = y.begin(),
-         y_end = y.end(); i != y_end; ++i) {
+  for (const auto& y_disjunct : std::as_const(y)) {
     x.sequence.push_back(Determinate<NNC_Polyhedron>
-                         (NNC_Polyhedron(i->pointset())));
+                         (NNC_Polyhedron(y_disjunct.pointset())));
   }
   x.reduced = false;
   PPL_ASSERT_HEAVY(x.OK());
@@ -398,10 +390,9 @@ PPL::Pointset_Powerset<PPL::C_Polyhedron>
     throw std::length_error("PPL::Pointset_Powerset: space dimension overflow.");
   }
   Pointset_Powerset& x = *this;
-  for (Pointset_Powerset<NNC_Polyhedron>::const_iterator i = y.begin(),
-         y_end = y.end(); i != y_end; ++i) {
+  for (const auto& y_disjunct : std::as_const(y)) {
     x.sequence.push_back(Determinate<C_Polyhedron>
-                         (C_Polyhedron(i->pointset())));
+                         (C_Polyhedron(y_disjunct.pointset())));
   }
 
   // Note: this might be non-reduced even when `y' is known to be

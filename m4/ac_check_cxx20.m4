@@ -29,6 +29,9 @@ do
   # Keep the selected standard after user-supplied language options.
   CXXFLAGS="$ppl_cxx20_save_CXXFLAGS $ppl_cxx20_flag"
   AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+#include <array>
+#include <ranges>
+
 #if __cplusplus != 202002L
 #error C++20 language mode is required
 #endif
@@ -43,6 +46,18 @@ consteval int ppl_cxx20_sum(int first, int second) {
 static_assert(ppl_cxx20_addable<int>);
 static_assert(ppl_cxx20_sum(1, 2) == 3);
 
+consteval bool ppl_cxx20_ranges_work() {
+  std::array<int, 3> values{1, 2, 3};
+  const auto tail = std::ranges::subrange(values.begin() + 1, values.end());
+  int sum = 0;
+  for (int value : tail) {
+    sum += value;
+  }
+  return tail.size() == 2 && sum == 5;
+}
+
+static_assert(ppl_cxx20_ranges_work());
+
 int main() {
   return ppl_cxx20_sum(1, 2) - 3;
 }
@@ -52,7 +67,7 @@ if test x"$ppl_cxx20_works" != xyes
 then
   CXXFLAGS="$ppl_cxx20_save_CXXFLAGS"
   AC_MSG_RESULT([no])
-  AC_MSG_ERROR([a compiler supporting C++20 is required; cannot select C++20 with the supplied CXX, CXXFLAGS and CPPFLAGS (see config.log)])
+  AC_MSG_ERROR([a compiler and standard library supporting C++20 are required; cannot select a usable C++20 configuration with the supplied CXX, CXXFLAGS and CPPFLAGS (see config.log)])
 fi
 AC_MSG_RESULT([$ppl_cxx20_flag])
 

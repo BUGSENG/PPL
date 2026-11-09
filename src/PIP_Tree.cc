@@ -25,6 +25,7 @@ site: https://bugseng.com/ppl . */
 #include "PIP_Divisibility.hh"
 #include "PIP_Compatibility.hh"
 #include "Exact_Arithmetic.hh"
+#include <utility>
 #include <algorithm>
 #include <climits>
 #include <memory>
@@ -600,9 +601,8 @@ inline void
 neg_assign_row(PIP_Tree_Node::Row& x, const PIP_Tree_Node::Row& y) {
   WEIGHT_BEGIN();
   x = y;
-  for (PIP_Tree_Node::Row::iterator i = x.begin(),
-         i_end = x.end(); i != i_end; ++i) {
-    neg_assign(*i);
+  for (auto& coefficient : x) {
+    neg_assign(coefficient);
     WEIGHT_ADD(1);
   }
 }
@@ -1120,9 +1120,8 @@ row_normalize(PIP_Tree_Node::Row& x, Coefficient& denom) {
 
   // Divide the coefficients by the GCD.
   WEIGHT_BEGIN();
-  for (PIP_Tree_Node::Row::iterator i = x.begin(),
-         i_end = x.end(); i != i_end; ++i) {
-    Coefficient& x_i = *i;
+  for (auto& coefficient : x) {
+    Coefficient& x_i = coefficient;
     exact_div_assign(x_i, x_i, gcd);
     WEIGHT_ADD(22);
   }
@@ -1437,10 +1436,8 @@ compatibility_check_find_pivot(const Matrix<PIP_Tree_Node::Row>& s,
 
   candidates_t candidates;
   candidates.reserve(candidates_map.size());
-  for (candidates_map_t::iterator
-         i = candidates_map.begin(), i_end = candidates_map.end();
-       i != i_end; ++i) {
-    candidates.push_back(*i);
+  for (auto& candidate : candidates_map) {
+    candidates.push_back(candidate);
   }
   if (!candidates.empty()) {
     compatibility_check_find_pivot_in_set(candidates, s, mapping, basis);
@@ -2276,9 +2273,8 @@ PIP_Solution_Node::Tableau::normalize() {
   for (dimension_type i = num_rows; i-- > 0; ) {
     WEIGHT_BEGIN();
     const Row& s_i = s[i];
-    for (Row::const_iterator
-           j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
-      Coefficient_traits::const_reference s_ij = *j;
+    for (const auto& coefficient : std::as_const(s_i)) {
+      Coefficient_traits::const_reference s_ij = coefficient;
       if (s_ij != 0) {
         WEIGHT_ADD(30);
         gcd_assign(gcd, s_ij, gcd);
@@ -2289,9 +2285,8 @@ PIP_Solution_Node::Tableau::normalize() {
     }
     WEIGHT_BEGIN();
     const Row& t_i = t[i];
-    for (Row::const_iterator
-           j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
-      Coefficient_traits::const_reference t_ij = *j;
+    for (const auto& coefficient : std::as_const(t_i)) {
+      Coefficient_traits::const_reference t_ij = coefficient;
       if (t_ij != 0) {
         WEIGHT_ADD(14);
         gcd_assign(gcd, t_ij, gcd);
@@ -2306,14 +2301,14 @@ PIP_Solution_Node::Tableau::normalize() {
   WEIGHT_BEGIN();
   for (dimension_type i = num_rows; i-- > 0; ) {
     Row& s_i = s[i];
-    for (Row::iterator j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
-      Coefficient& s_ij = *j;
+    for (auto& coefficient : s_i) {
+      Coefficient& s_ij = coefficient;
       WEIGHT_ADD(19);
       exact_div_assign(s_ij, s_ij, gcd);
     }
     Row& t_i = t[i];
-    for (Row::iterator j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
-      Coefficient& t_ij = *j;
+    for (auto& coefficient : t_i) {
+      Coefficient& t_ij = coefficient;
       WEIGHT_ADD(27);
       exact_div_assign(t_ij, t_ij, gcd);
     }
@@ -2331,14 +2326,14 @@ PIP_Solution_Node::Tableau::scale(Coefficient_traits::const_reference ratio) {
   WEIGHT_BEGIN();
   for (dimension_type i = s.num_rows(); i-- > 0; ) {
     Row& s_i = s[i];
-    for (Row::iterator j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
+    for (auto& coefficient : s_i) {
       WEIGHT_ADD(19);
-      *j *= ratio;
+      coefficient *= ratio;
     }
     Row& t_i = t[i];
-    for (Row::iterator j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+    for (auto& coefficient : t_i) {
       WEIGHT_ADD(25);
-      *j *= ratio;
+      coefficient *= ratio;
     }
   }
   denom *= ratio;
@@ -2826,8 +2821,8 @@ PIP_Solution_Node::row_sign(const Row& x,
   }
 
   PIP_Solution_Node::Row_Sign computed_sign = ZERO;
-  for (Row::const_iterator i = x.begin(), i_end = x.end(); i != i_end; ++i) {
-    Coefficient_traits::const_reference x_i = *i;
+  for (const auto& i_value : std::as_const(x)) {
+    Coefficient_traits::const_reference x_i = i_value;
     if (x_i > 0) {
       if (computed_sign == NEGATIVE) {
         return MIXED;
@@ -2858,8 +2853,8 @@ copy_compatibility_row(PIP_Tree_Node::Row& target,
                        const PIP_Tree_Node::Row& source) {
   PPL_ASSERT(&target != &source);
   PPL_ASSERT(target.size() == source.size());
-  for (auto i = target.begin(), end = target.end(); i != end; ++i) {
-    *i = 0;
+  for (auto& coefficient : target) {
+    coefficient = 0;
   }
   for (auto i = source.begin(), end = source.end(); i != end; ++i) {
     target[i.index()] = *i;
@@ -2869,8 +2864,8 @@ copy_compatibility_row(PIP_Tree_Node::Row& target,
 void
 zero_compatibility_row(PIP_Tree_Node::Row& row, dimension_type columns) {
   row.resize(columns);
-  for (auto i = row.begin(), end = row.end(); i != end; ++i) {
-    *i = 0;
+  for (auto& coefficient : row) {
+    coefficient = 0;
   }
 }
 
@@ -3309,10 +3304,9 @@ PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
         ++num_rows;
         const Row& s_mi = s[mi];
         copy_compatibility_row(cut, s_mi);
-        for (Row::iterator
-               j = cut.begin(), j_end = cut.end(); j != j_end; ++j) {
+        for (auto& coefficient : cut) {
           WEIGHT_ADD(32);
-          pos_rem_assign(*j, *j, denom);
+          pos_rem_assign(coefficient, coefficient, denom);
         }
         cut[0] -= denom;
         scaling.push_back(denom);
@@ -3414,10 +3408,9 @@ PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
               // Must scale row s_i to stay in integer case.
               gcd_assign(gcd, product, pivot_pj);
               exact_div_assign(scale_factor, pivot_pj, gcd);
-              for (Row::iterator
-                     k = s_i.begin(), k_end = s_i.end(); k != k_end; ++k) {
+              for (auto& coefficient : s_i) {
                 WEIGHT_ADD(30);
-                *k *= scale_factor;
+                coefficient *= scale_factor;
               }
               product *= scale_factor;
               scaling[i] *= scale_factor;
@@ -3444,10 +3437,9 @@ PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
             // As above, perform row scaling.
             gcd_assign(gcd, product, pivot_pj);
             exact_div_assign(scale_factor, pivot_pj, gcd);
-            for (Row::iterator
-                   k = s_i.begin(), k_end = s_i.end(); k != k_end; ++k) {
+            for (auto& coefficient : s_i) {
               WEIGHT_ADD(26);
-              *k *= scale_factor;
+              coefficient *= scale_factor;
             }
             product *= scale_factor;
             scaling[i] *= scale_factor;
@@ -3699,9 +3691,8 @@ PIP_Solution_Node
         // An equality reaches this block only when its constant is
         // divisible by g; otherwise it keeps the original solver path.
         WEIGHT_BEGIN();
-        for (Row::iterator i = v_row.begin(), end = v_row.end();
-             i != end; ++i) {
-          exact_div_assign(*i, *i, *integer_row_gcd);
+        for (auto& coefficient : v_row) {
+          exact_div_assign(coefficient, coefficient, *integer_row_gcd);
           WEIGHT_ADD(22);
         }
         for (Row::iterator i = p_row.begin(), end = p_row.end();
@@ -4126,8 +4117,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         for (dimension_type i = 0; i < num_rows; ++i) {
           const int v = sgn(tableau.s[i].get(pj));
           if (v == 0) continue;
-          for (auto j = t_pivot.begin(), end = t_pivot.end(); j != end; ++j) {
-            const int product_sign = v * sgn(*j);
+          for (auto& coefficient : t_pivot) {
+            const int product_sign = v * sgn(coefficient);
             if (product_sign == 0) continue;
             switch (sign[i]) {
             case ZERO:
@@ -4386,6 +4377,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
 #endif
         {
           WEIGHT_BEGIN();
+          // Keep coefficient loads after watchdog accounting: sparse-row
+          // const iterators return values in small-coefficient profiles.
           const Row& t_i = tableau.t[i];
           for (Row::const_iterator
                  j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
@@ -5187,10 +5180,8 @@ PIP_Solution_Node::external_memory_in_bytes() const {
   n += sign.capacity() * sizeof(Row_Sign);
   // Count both solution vector storage and each expression's allocations.
   n += solution.capacity() * sizeof(Linear_Expression);
-  for (std::vector<Linear_Expression>::const_iterator
-         i = solution.begin(), i_end = solution.end();
-         i != i_end; ++i) {
-    n += (i->external_memory_in_bytes());
+  for (const auto& expression : std::as_const(solution)) {
+    n += (expression.external_memory_in_bytes());
   }
 
   return n;

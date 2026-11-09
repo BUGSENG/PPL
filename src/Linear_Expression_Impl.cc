@@ -24,6 +24,7 @@ site: https://bugseng.com/ppl . */
 #include "Dense_Row_defs.hh"
 #include "Sparse_Row_defs.hh"
 #include "assertions.hh"
+#include <utility>
 #include <iostream>
 
 namespace Parma_Polyhedra_Library {
@@ -44,9 +45,8 @@ Linear_Expression_Impl<Sparse_Row>::OK() const {
   if (row.size() == 0) {
     return false;
   }
-  for (Sparse_Row::const_iterator i = row.begin(),
-         i_end = row.end(); i != i_end; ++i) {
-    if (*i == 0) {
+  for (const auto& coefficient : std::as_const(row)) {
+    if (coefficient == 0) {
       std::cerr << "Linear_Expression_Impl<Sparse_Row>::OK() failed."
                 << " row was:\n";
       row.ascii_dump(std::cerr);
@@ -444,9 +444,9 @@ Linear_Expression_Impl<Dense_Row>
   // the final swap discards the nonzero positions without adding new ones.
   typedef std::set<dimension_type> set_t;
   set_t result;
-  for (set_t::const_iterator i = x.begin(), i_end = x.end(); i != i_end; ++i) {
-    if (row[*i] == 0) {
-      (void) result.insert(*i);
+  for (const auto& dimension : std::as_const(x)) {
+    if (row[dimension] == 0) {
+      (void) result.insert(dimension);
     }
   }
   using std::swap;

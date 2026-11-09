@@ -32,6 +32,7 @@ site: https://bugseng.com/ppl . */
 #include "Scalar_Products_inlines.hh"
 #include "math_utilities_defs.hh"
 #include "Exact_Arithmetic.hh"
+#include <utility>
 #include <numeric>
 #include <vector>
 
@@ -65,8 +66,8 @@ template <typename Row>
 uint64_t
 row_magnitude_bound(const Row& row) {
   uint64_t maximum = 0;
-  for (auto i = row.begin(), end = row.end(); i != end; ++i) {
-    const int64_t value = (*i).raw_value();
+  for (const auto& coefficient : row) {
+    const int64_t value = coefficient.raw_value();
     const uint64_t magnitude
       = value < 0 ? uint64_t(0) - uint64_t(value) : uint64_t(value);
     maximum = std::max(maximum, magnitude);
@@ -507,9 +508,8 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
     }
     PPL_ASSERT(OK());
   } catch (...) {
-    for (Constraint_Sequence::const_iterator
-           i = input_cs.begin(), i_end = input_cs.end(); i != i_end; ++i) {
-      delete *i;
+    for (const auto& constraint : std::as_const(input_cs)) {
+      delete constraint;
     }
     throw;
   }
@@ -1319,10 +1319,8 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
   for (dimension_type i = tableau_num_rows; i-- > 0 ; ) {
     Row& tableau_i = tableau[i];
     if (tableau_i.get(dimension_type{0}) > 0) {
-      for (Row::iterator
-           j = tableau_i.begin(), j_end = tableau_i.end();
-           j != j_end; ++j) {
-        neg_assign(*j);
+      for (auto& coefficient : tableau_i) {
+        neg_assign(coefficient);
       }
     }
   }
@@ -2757,9 +2755,8 @@ PPL::MIP_Problem::second_phase() {
 
   // Negate the cost function if we are minimizing.
   if (opt_mode == MINIMIZATION) {
-    for (Row::iterator i = new_cost.begin(),
-           i_end = new_cost.end(); i != i_end; ++i) {
-      neg_assign(*i);
+    for (auto& coefficient : new_cost) {
+      neg_assign(coefficient);
     }
   }
 

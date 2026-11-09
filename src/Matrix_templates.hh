@@ -178,9 +178,8 @@ Matrix<Row>::ascii_load(std::istream& s) {
     return false;
   }
 
-  for (iterator i = rows.begin(), i_end = rows.end();
-       i != i_end; ++i) {
-    i->clear();
+  for (auto& row : rows) {
+    row.clear();
   }
 
   resize(new_num_rows, new_num_cols);

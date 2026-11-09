@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #include "ppl-config.h"
 #include "PIP_Problem_defs.hh"
 #include "PIP_Tree_defs.hh"
+#include <utility>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -226,9 +227,8 @@ PPL::PIP_Problem::solve() const {
 
           last_row = initial_context[initial_context.num_rows()-2];
 
-          for (Row::iterator i = last_row.begin(),
-                 i_end = last_row.end(); i != i_end; ++i) {
-            neg_assign(*i);
+          for (auto& coefficient : last_row) {
+            neg_assign(coefficient);
           }
         }
       }
@@ -847,9 +847,8 @@ PPL::PIP_Problem::external_memory_in_bytes() const {
   }
   // Adding the external memory for `input_cs'.
   n += input_cs.capacity() * sizeof(Constraint);
-  for (const_iterator i = input_cs.begin(),
-         i_end = input_cs.end(); i != i_end; ++i) {
-    n += (i->external_memory_in_bytes());
+  for (const auto& constraint : std::as_const(input_cs)) {
+    n += (constraint.external_memory_in_bytes());
   }
   // Use the same set-node storage estimate as Variables_Set.
   n += parameters.external_memory_in_bytes();

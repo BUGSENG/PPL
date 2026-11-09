@@ -24,6 +24,7 @@ site: https://bugseng.com/ppl . */
 
 #include "globals_defs.hh"
 #include "assertions.hh"
+#include <utility>
 #include <iostream>
 #include <algorithm>
 
@@ -224,11 +225,10 @@ operator==(const Powerset<D>& x, const Powerset<D>& y) {
   }
   // Take a copy of `y' and work with it.
   Powerset<D> z = y;
-  for (typename Powerset<D>::const_iterator xi = x.begin(),
-         x_end = x.end(); xi != x_end; ++xi) {
+  for (const auto& x_disjunct : std::as_const(x)) {
     typename Powerset<D>::iterator zi = z.begin();
     typename Powerset<D>::iterator z_end = z.end();
-    zi = std::find(zi, z_end, *xi);
+    zi = std::find(zi, z_end, x_disjunct);
     if (zi == z_end) {
       return false;
     }
@@ -272,8 +272,8 @@ Powerset<D>::least_upper_bound_assign(const Powerset& y) {
   y.omega_reduce();
   iterator old_begin = begin();
   iterator old_end = end();
-  for (const_iterator i = y.begin(), y_end = y.end(); i != y_end; ++i) {
-    old_begin = add_non_bottom_disjunct_preserve_reduction(*i,
+  for (const auto& y_disjunct : std::as_const(y)) {
+    old_begin = add_non_bottom_disjunct_preserve_reduction(y_disjunct,
                                                            old_begin,
                                                            old_end);
   }

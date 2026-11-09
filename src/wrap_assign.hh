@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 #include "Variable_defs.hh"
 #include "Constraint_System_defs.hh"
 #include "assertions.hh"
+#include <utility>
 
 namespace Parma_Polyhedra_Library {
 
@@ -368,11 +369,8 @@ wrap_assign(PSET& pointset,
       }
       if (collective_wrap_too_complex) {
         // Set all the dimensions in `translations' to full range.
-        for (Wrap_Translations::const_iterator j = translations.begin(),
-               translations_end = translations.end();
-             j != translations_end;
-             ++j) {
-          const Variable y(j->var);
+        for (const auto& translation : std::as_const(translations)) {
+          const Variable y(translation.var);
           pointset.unconstrain(y);
           full_range_bounds.insert(min_value <= y);
           full_range_bounds.insert(y <= max_value);

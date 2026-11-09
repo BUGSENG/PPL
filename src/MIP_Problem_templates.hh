@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_MIP_PROBLEM_TEMPLATES_HH 1
 
 #include "Variables_Set_defs.hh"
+#include <utility>
 
 namespace Parma_Polyhedra_Library {
 
@@ -100,10 +101,8 @@ MIP_Problem::MIP_Problem(const dimension_type dim,
   } catch (...) {
     // Delete the allocated constraints, to avoid memory leaks.
 
-    for (Constraint_Sequence::const_iterator
-          i = input_cs.begin(), i_end = input_cs.end();
-          i != i_end; ++i) {
-      delete *i;
+    for (const auto& constraint : std::as_const(input_cs)) {
+      delete constraint;
     }
 
     throw;
@@ -171,10 +170,8 @@ MIP_Problem::MIP_Problem(dimension_type dim,
   } catch (...) {
     // Delete the allocated constraints, to avoid memory leaks.
 
-    for (Constraint_Sequence::const_iterator
-          i = input_cs.begin(), i_end = input_cs.end();
-          i != i_end; ++i) {
-      delete *i;
+    for (const auto& constraint : std::as_const(input_cs)) {
+      delete constraint;
     }
 
     throw;
