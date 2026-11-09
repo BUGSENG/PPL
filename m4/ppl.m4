@@ -183,7 +183,9 @@ main() {
            || (PPL_VERSION_MAJOR == min_ppl_major
               && PPL_VERSION_MINOR == min_ppl_minor
               && PPL_VERSION_REVISION == min_ppl_revision
-              && PPL_VERSION_BETA < min_ppl_beta)) {
+              && PPL_VERSION_BETA != 0
+              && (min_ppl_beta == 0
+                  || PPL_VERSION_BETA < min_ppl_beta))) {
       cout << "\n*** An old version of PPL (" PPL_VERSION ") was found."
               "\n*** You need at least PPL version $min_ppl_version."
               "\n*** PPL downloads: https://bugseng.com/ppl/download/"

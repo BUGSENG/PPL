@@ -183,7 +183,9 @@ main() {
            || (PPL_VERSION_MAJOR == min_ppl_major
               && PPL_VERSION_MINOR == min_ppl_minor
               && PPL_VERSION_REVISION == min_ppl_revision
-              && PPL_VERSION_BETA < min_ppl_beta)) {
+              && PPL_VERSION_BETA != 0
+              && (min_ppl_beta == 0
+                  || PPL_VERSION_BETA < min_ppl_beta))) {
       printf("\n*** An old version of PPL (" PPL_VERSION ") was found."
              "\n*** You need at least PPL version $min_ppl_version."
              "\n*** PPL downloads: https://bugseng.com/ppl/download/"
@@ -224,6 +226,7 @@ else
       echo "*** Could not run PPL test program, checking why..."
       CPPFLAGS="$CPPFLAGS $PPL_CPPFLAGS"
       LDFLAGS="$LDFLAGS $PPL_LDFLAGS"
+      AC_LANG_PUSH([C])
       AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 #include <ppl_c.h>
 ]],
@@ -250,6 +253,7 @@ else
   echo "*** compatibility and required dependencies. Repair the installation"
   echo "*** if those files are missing or inconsistent."
 ])
+      AC_LANG_POP([C])
       CPPFLAGS="$ac_save_CPPFLAGS"
       LDFLAGS="$ac_save_LDFLAGS"
     fi
