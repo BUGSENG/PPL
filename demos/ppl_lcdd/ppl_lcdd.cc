@@ -1425,9 +1425,7 @@ write_polyhedron(std::ostream& out,
 #if defined(USE_PPL)
   if (rep == H) {
     const PPL::Constraint_System& cs = ph.constraints();
-    for (PPL::Constraint_System::const_iterator i = cs.begin(),
-           cs_end = cs.end(); i != cs_end; ++i) {
-      const PPL::Constraint& c = *i;
+    for (const PPL::Constraint& c : cs) {
       guarded_write(out, c.inhomogeneous_term());
       for (PPL::dimension_type j = 0; j < space_dim; ++j) {
         guarded_write(out, ' ');
@@ -1439,9 +1437,7 @@ write_polyhedron(std::ostream& out,
   else {
     assert(rep == V);
     const PPL::Generator_System& gs = ph.generators();
-    for (PPL::Generator_System::const_iterator i = gs.begin(),
-           gs_end = gs.end(); i != gs_end; ++i) {
-      const PPL::Generator& g = *i;
+    for (const PPL::Generator& g : gs) {
       if (g.is_point()) {
         guarded_write(out, '1');
         const PPL::Coefficient& divisor = g.divisor();
@@ -1727,16 +1723,12 @@ convert(const char* name_in) try {
         }
         // Count the number of generators of `ph'.
         unsigned ph_num_generators = 0;
-        const PPL::Generator_System& ph_gs = ph.generators();
-        for (PPL::Generator_System::const_iterator i = ph_gs.begin(),
-               ph_gs_end = ph_gs.end(); i != ph_gs_end; ++i) {
+        for ([[maybe_unused]] const auto& generator : ph.generators()) {
           ++ph_num_generators;
         }
         // Count the number of generators of `e_ph'.
         unsigned e_ph_num_generators = 0;
-        const PPL::Generator_System& e_ph_gs = e_ph.generators();
-        for (PPL::Generator_System::const_iterator i = e_ph_gs.begin(),
-               e_ph_gs_end = e_ph_gs.end(); i != e_ph_gs_end; ++i) {
+        for ([[maybe_unused]] const auto& generator : e_ph.generators()) {
           ++e_ph_num_generators;
         }
         // If the polyhedra differ, that is the problem.
@@ -1763,16 +1755,12 @@ convert(const char* name_in) try {
         }
         // Count the number of constraints of `ph'.
         unsigned ph_num_constraints = 0;
-        const PPL::Constraint_System& ph_cs = ph.constraints();
-        for (PPL::Constraint_System::const_iterator i = ph_cs.begin(),
-               ph_cs_end = ph_cs.end(); i != ph_cs_end; ++i) {
+        for ([[maybe_unused]] const auto& constraint : ph.constraints()) {
           ++ph_num_constraints;
         }
         // Count the number of constraints of `e_ph'.
         unsigned e_ph_num_constraints = 0;
-        const PPL::Constraint_System& e_ph_cs = e_ph.constraints();
-        for (PPL::Constraint_System::const_iterator i = e_ph_cs.begin(),
-               e_ph_cs_end = e_ph_cs.end(); i != e_ph_cs_end; ++i) {
+        for ([[maybe_unused]] const auto& constraint : e_ph.constraints()) {
           ++e_ph_num_constraints;
         }
         // If the polyhedra differ, that is the problem.
