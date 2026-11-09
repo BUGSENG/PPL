@@ -46,7 +46,6 @@ swap(Cast_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
   \ingroup PPL_CXX_interface
 
   \par Template type parameters
-
   - The class template type parameter \p FP_Interval_Type represents the type
   of the intervals used in the abstract domain.
   - The class template type parameter \p FP_Format represents the floating
