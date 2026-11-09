@@ -43,6 +43,7 @@ site: https://bugseng.com/ppl . */
 #include <sstream>
 #include <stdexcept>
 #include <algorithm>
+#include <ranges>
 #include <cmath>
 #include <cstdint>
 #include <type_traits>
@@ -8768,23 +8769,23 @@ BD_Shape<T>::drop_some_non_integer_points(const Variables_Set& vars,
   if (marked_empty()) {
     return;
   }
-  const Variables_Set::const_iterator v_begin = vars.begin();
-  const Variables_Set::const_iterator v_end = vars.end();
-  PPL_ASSERT(v_begin != v_end);
+  const auto selected_variables
+    = std::ranges::subrange{vars.begin(), vars.end()};
+  PPL_ASSERT(!selected_variables.empty());
   // Unary constraints on a variable occurring in `vars'.
   DB_Row<N>& dbm_0 = dbm[0];
-  for (Variables_Set::const_iterator v_i = v_begin; v_i != v_end; ++v_i) {
-    const dimension_type i = *v_i + 1;
+  for (const auto variable_i : selected_variables) {
+    const dimension_type i = variable_i + 1;
     drop_some_non_integer_points_helper(dbm_0[i]);
     drop_some_non_integer_points_helper(dbm[i][0]);
   }
 
   // Binary constraints where both variables occur in `vars'.
-  for (Variables_Set::const_iterator v_i = v_begin; v_i != v_end; ++v_i) {
-    const dimension_type i = *v_i + 1;
+  for (const auto variable_i : selected_variables) {
+    const dimension_type i = variable_i + 1;
     DB_Row<N>& dbm_i = dbm[i];
-    for (Variables_Set::const_iterator v_j = v_begin; v_j != v_end; ++v_j) {
-      const dimension_type j = *v_j + 1;
+    for (const auto variable_j : selected_variables) {
+      const dimension_type j = variable_j + 1;
       if (i != j) {
         drop_some_non_integer_points_helper(dbm_i[j]);
       }

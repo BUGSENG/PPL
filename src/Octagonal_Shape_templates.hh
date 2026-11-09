@@ -42,6 +42,7 @@ site: https://bugseng.com/ppl . */
 #include <sstream>
 #include <stdexcept>
 #include <algorithm>
+#include <ranges>
 #include <numeric>
 
 namespace Parma_Polyhedra_Library {
@@ -10908,8 +10909,8 @@ Octagonal_Shape<T>
     }
 
     // Binary constraints (note: only consider j < i).
-    for (Variables_Set::const_iterator v_j = v_begin; v_j != v_i; ++v_j) {
-      const dimension_type j = 2 * (*v_j);
+    for (const auto variable_j : std::ranges::subrange{v_begin, v_i}) {
+      const dimension_type j = 2 * variable_j;
       const dimension_type cj = j + 1;
       drop_some_non_integer_points_helper(m_i[j]);
       drop_some_non_integer_points_helper(m_i[cj]);
