@@ -28,6 +28,7 @@ site: https://bugseng.com/ppl . */
 
 #include <jni.h>
 #include "ppl_java_limits.hh"
+#include "ppl_java_utf_chars.hh"
 #include "interfaced_boxes.hh"
 #include "marked_pointers.hh"
 
@@ -673,6 +674,7 @@ build_java_variable(JNIEnv* env, const Variable var);
   Customization is obtained by providing an object implementing interface
   <CODE>Variable_Stringifier</CODE> and attaching it to class
   <CODE>Variable</CODE> using static method <CODE>setStringifier</CODE>.
+  @satisfies PPL-SPEC-001707 Releases formatter characters if output fails.
 */
 void
 Java_Variable_output_function(std::ostream& s, Variable v);
@@ -681,6 +683,7 @@ Java_Variable_output_function(std::ostream& s, Variable v);
   Builds a C++ Coefficient
   from Java parma_polyhedra_library::Coefficient \p j_coeff.
   @satisfies PPL-SPEC-001688 Imports the full Java decimal coefficient.
+  @satisfies PPL-SPEC-001707 Releases coefficient characters if conversion fails.
 */
 Coefficient
 build_cxx_coeff(JNIEnv* env, jobject j_coeff);

@@ -332,12 +332,10 @@ build_cxx_coeff(JNIEnv* env, jobject j_coeff) {
     = (jstring) env->CallObjectMethod(j_coeff,
                                       cached_FMIDs.Coefficient_toString_ID);
   CHECK_EXCEPTION_THROW(env);
-  const char *nativeString = env->GetStringUTFChars(bi_string, 0);
+  const char* nativeString = env->GetStringUTFChars(bi_string, 0);
   CHECK_RESULT_THROW(env, nativeString);
-  PPL_DIRTY_TEMP_COEFFICIENT(ppl_coeff);
-  ppl_coeff = Coefficient(nativeString);
-  env->ReleaseStringUTFChars(bi_string, nativeString);
-  return ppl_coeff;
+  const UTF_Chars_Lease lease(env, bi_string, nativeString);
+  return Coefficient(nativeString);
 }
 
 inline jobject
