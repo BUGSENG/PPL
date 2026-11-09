@@ -2129,9 +2129,9 @@ ppl_MIP_Problem_integer_space_dimensions(Prolog_term_ref t_mip,
     Prolog_put_nil(tail);
     const Variables_Set& i_vars = mip->integer_space_dimensions();
 
-    for (Variables_Set::const_iterator i = i_vars.begin(),
-           i_end = i_vars.end(); i != i_end; ++i)
-      Prolog_construct_cons(tail, variable_term(*i), tail);
+    for (const auto variable_id : i_vars) {
+      Prolog_construct_cons(tail, variable_term(variable_id), tail);
+    }
 
     if (Prolog_unify(t_vlist, tail))
       return PROLOG_SUCCESS;
@@ -2811,9 +2811,9 @@ ppl_PIP_Problem_parameter_space_dimensions(Prolog_term_ref t_pip,
     Prolog_put_nil(tail);
     const Variables_Set& params = pip->parameter_space_dimensions();
 
-    for (Variables_Set::const_iterator i = params.begin(),
-           i_end = params.end(); i != i_end; ++i)
-      Prolog_construct_cons(tail, variable_term(*i), tail);
+    for (const auto variable_id : params) {
+      Prolog_construct_cons(tail, variable_term(variable_id), tail);
+    }
 
     if (Prolog_unify(t_vlist, tail))
       return PROLOG_SUCCESS;

@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 
 #include "ppl_c_implementation_common_defs.hh"
 #include <climits>
+#include <algorithm>
 
 namespace Parma_Polyhedra_Library {
 
@@ -2177,10 +2178,7 @@ int
 ppl_MIP_Problem_integer_space_dimensions(ppl_const_MIP_Problem_t mip,
                                          ppl_dimension_type ds[]) try {
   const Variables_Set& vars = to_const(mip)->integer_space_dimensions();
-  ppl_dimension_type* ds_i = ds;
-  for (Variables_Set::const_iterator v_iter = vars.begin(),
-         v_end = vars.end(); v_iter != v_end; ++v_iter, ++ds_i)
-    *ds_i = *v_iter;
+  std::ranges::copy(vars, ds);
   return 0;
 }
 CATCH_ALL
@@ -2492,10 +2490,7 @@ int
 ppl_PIP_Problem_parameter_space_dimensions(ppl_const_PIP_Problem_t pip,
                                            ppl_dimension_type ds[]) try {
   const Variables_Set& vars = to_const(pip)->parameter_space_dimensions();
-  ppl_dimension_type* ds_i = ds;
-  for (Variables_Set::const_iterator v_iter = vars.begin(),
-         v_end = vars.end(); v_iter != v_end; ++v_iter, ++ds_i)
-    *ds_i = *v_iter;
+  std::ranges::copy(vars, ds);
   return 0;
 }
 CATCH_ALL

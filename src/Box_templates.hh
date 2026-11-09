@@ -1964,8 +1964,7 @@ Box<ITV>::wrap_assign(const Variables_Set& vars,
   PPL_DIRTY_TEMP(ITV, refinement_itv);
   const map_type::const_iterator var_cs_map_end = var_cs_map.end();
   // Loop through the variable indexes in `vars'.
-  for (Variables_Set::const_iterator i = vars.begin(); i != vs_end; ++i) {
-    const dimension_type v = *i;
+  for (const auto v : vars) {
     refinement_itv = integer_quadrant_itv;
     // Look for the refinement constraints for space dimension index `v'.
     map_type::const_iterator var_cs_map_iter = var_cs_map.find(v);

@@ -508,9 +508,8 @@ build_java_variables_set(JNIEnv* env, const Variables_Set& v_set) {
   jobject j_vs = env->NewObject(cached_classes.Variables_Set,
                                 cached_FMIDs.Variables_Set_init_ID);
   CHECK_RESULT_THROW(env, j_vs);
-  for (Variables_Set::const_iterator v_begin = v_set.begin(),
-         v_end = v_set.end(); v_begin != v_end; ++v_begin) {
-    Variable var(*v_begin);
+  for (const auto variable_id : v_set) {
+    Variable var(variable_id);
     jobject j_variable = build_java_variable(env, var);
     env->CallBooleanMethod(j_vs,
                            cached_FMIDs.Variables_Set_add_ID,
