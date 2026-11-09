@@ -16,7 +16,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 // This translation unit owns the whole library lifetime.  A test helper
 // compiled with automatic initialization would invalidate these checks.

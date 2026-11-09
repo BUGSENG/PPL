@@ -1,5 +1,5 @@
 /* Generic implementation of the wrap_assign() function.
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -17,7 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 #ifndef PPL_WRAP_ASSIGN_HH
 #define PPL_WRAP_ASSIGN_HH 1
@@ -27,6 +27,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Variable_defs.hh"
 #include "Constraint_System_defs.hh"
 #include "assertions.hh"
+#include <utility>
 
 namespace Parma_Polyhedra_Library {
 
@@ -368,11 +369,8 @@ wrap_assign(PSET& pointset,
       }
       if (collective_wrap_too_complex) {
         // Set all the dimensions in `translations' to full range.
-        for (Wrap_Translations::const_iterator j = translations.begin(),
-               translations_end = translations.end();
-             j != translations_end;
-             ++j) {
-          const Variable y(j->var);
+        for (const auto& translation : std::as_const(translations)) {
+          const Variable y(translation.var);
           pointset.unconstrain(y);
           full_range_bounds.insert(min_value <= y);
           full_range_bounds.insert(y <= max_value);

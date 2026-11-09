@@ -1,5 +1,5 @@
 /* PIP_Problem class implementation: non-inline functions.
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -17,11 +17,13 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 #include "ppl-config.h"
 #include "PIP_Problem_defs.hh"
 #include "PIP_Tree_defs.hh"
+#include <utility>
+#include <ranges>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -37,9 +39,10 @@ std::ostream&
 PPL::IO_Operators::operator<<(std::ostream& s, const PIP_Problem& pip) {
   s << "Space dimension: " << pip.space_dimension();
   s << "\nConstraints:";
-  for (PIP_Problem::const_iterator i = pip.constraints_begin(),
-         i_end = pip.constraints_end(); i != i_end; ++i) {
-    s << "\n" << *i;
+  const auto constraints = std::ranges::subrange{
+    pip.constraints_begin(), pip.constraints_end()};
+  for (const auto& constraint : constraints) {
+    s << "\n" << constraint;
   }
   s << "\nProblem parameters: " << pip.parameter_space_dimensions();
   if (pip.get_big_parameter_dimension() == not_a_dimension()) {
@@ -226,9 +229,8 @@ PPL::PIP_Problem::solve() const {
 
           last_row = initial_context[initial_context.num_rows()-2];
 
-          for (Row::iterator i = last_row.begin(),
-                 i_end = last_row.end(); i != i_end; ++i) {
-            neg_assign(*i);
+          for (auto& coefficient : last_row) {
+            neg_assign(coefficient);
           }
         }
       }
@@ -847,9 +849,8 @@ PPL::PIP_Problem::external_memory_in_bytes() const {
   }
   // Adding the external memory for `input_cs'.
   n += input_cs.capacity() * sizeof(Constraint);
-  for (const_iterator i = input_cs.begin(),
-         i_end = input_cs.end(); i != i_end; ++i) {
-    n += (i->external_memory_in_bytes());
+  for (const auto& constraint : std::as_const(input_cs)) {
+    n += (constraint.external_memory_in_bytes());
   }
   // Use the same set-node storage estimate as Variables_Set.
   n += parameters.external_memory_in_bytes();

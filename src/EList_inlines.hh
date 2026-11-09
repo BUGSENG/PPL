@@ -1,5 +1,5 @@
 /* EList class implementation: inline functions.
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -17,7 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 #ifndef PPL_ELIST_INLINES_HH
 #define PPL_ELIST_INLINES_HH 1
@@ -105,8 +105,8 @@ inline bool
 EList<T>::OK() const {
   // Check each linked element in list order and stop at the first failed
   // node invariant.
-  for (const_iterator i = begin(), lend = end(); i != lend; ++i) {
-    if (!i->OK()) {
+  for (const auto& node : *this) {
+    if (!node.OK()) {
       return false;
     }
   }

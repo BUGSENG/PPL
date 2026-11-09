@@ -295,4 +295,4 @@ licenses along with the PPL, write to the Free Software Foundation,
 Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: <https://support.bugseng.com/ppl/>.
+site: <https://bugseng.com/ppl>.

@@ -2,7 +2,7 @@ dnl A function to test for the existence and usability of particular
 dnl versions of the C interface of the PPL, defining macros containing
 dnl the required paths.
 dnl Copyright (C) 1997 Owen Taylor
-dnl Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+dnl Copyright (C) 2001-2010 Roberto Bagnara
 dnl Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 dnl
 dnl This file is part of the Parma Polyhedra Library (PPL).
@@ -20,7 +20,7 @@ dnl You should have received a copy of the GNU Affero General Public License
 dnl along with this program; if not, see <https://www.gnu.org/licenses/>.
 dnl
 dnl For the most up-to-date information see the Parma Polyhedra Library
-dnl site: http://bugseng.com/products/ppl/ .
+dnl site: https://bugseng.com/ppl .
 
 dnl AM_PATH_PPL_C([MINIMUM-VERSION, [ACTION-IF-FOUND [, ACTION-IF-NOT-FOUND]]])
 dnl Test for the C interface of the PPL, and define PPL_CPPFLAGS,
@@ -71,13 +71,13 @@ else
   AC_MSG_CHECKING([for the Parma Polyhedra Library, version >= $min_ppl_version])
 fi
 no_ppl=""
-if test $PPL_CONFIG = no
+if test "x$PPL_CONFIG" = xno
 then
   no_ppl=yes
 else
-  PPL_CPPFLAGS=`$PPL_CONFIG $ppl_config_args --cppflags`
-  PPL_LDFLAGS=`$PPL_CONFIG $ppl_config_args --interface=C --ldflags`
-  ppl_config_version="`$PPL_CONFIG $ppl_config_args --version`"
+  PPL_CPPFLAGS=`"$PPL_CONFIG" $ppl_config_args --cppflags`
+  PPL_LDFLAGS=`"$PPL_CONFIG" $ppl_config_args --interface=C --ldflags`
+  ppl_config_version="`"$PPL_CONFIG" $ppl_config_args --version`"
 
   if test "x$enable_ppltest" = xyes
   then
@@ -163,19 +163,10 @@ main() {
   if (strcmp("$ppl_config_version", version_string) != 0) {
     printf("\n*** 'ppl-config --version' returned $ppl_config_version, "
            "but PPL version %s", version_string);
-    printf("\n*** was found!  If ppl-config was correct, then it is best"
-           "\n*** to remove the old version of PPL."
-           "  You may also be able to fix the error"
-           "\n*** by modifying your LD_LIBRARY_PATH enviroment variable,"
-           " or by editing"
-           "\n*** /etc/ld.so.conf."
-           "  Make sure you have run ldconfig if that is"
-           "\n*** required on your system."
-           "\n*** If ppl-config was wrong, set the environment variable"
-           " PPL_CONFIG"
-           "\n*** to point to the correct copy of ppl-config,"
-           " and remove the file config.cache"
-           "\n*** before re-running configure.\n");
+    printf("\n*** was found. Select PPL_CONFIG from the intended installation."
+           "\n*** Use its matching headers and libraries, and check the platform's"
+           "\n*** run-time library search paths."
+           "\n*** Remove a stale config.cache before rerunning configure.\n");
     return 1;
   }
   else if (strcmp(PPL_VERSION, version_string) != 0) {
@@ -192,25 +183,16 @@ main() {
            || (PPL_VERSION_MAJOR == min_ppl_major
               && PPL_VERSION_MINOR == min_ppl_minor
               && PPL_VERSION_REVISION == min_ppl_revision
-              && PPL_VERSION_BETA < min_ppl_beta)) {
+              && PPL_VERSION_BETA != 0
+              && (min_ppl_beta == 0
+                  || PPL_VERSION_BETA < min_ppl_beta))) {
       printf("\n*** An old version of PPL (" PPL_VERSION ") was found."
              "\n*** You need at least PPL version $min_ppl_version."
-             "  The latest version of"
-             "\n*** PPL is always available from ftp://ftp.cs.unipr.it/ppl/ ."
-             "\n***"
-             "\n*** If you have already installed a sufficiently new version,"
-             " this error"
-             "\n*** probably means that the wrong copy of the ppl-config"
-             " program is"
-             "\n*** being found.  The easiest way to fix this is to remove"
-             " the old version"
-             "\n*** of PPL, but you can also set the PPL_CONFIG environment"
-             " variable to point"
-             "\n*** to the correct copy of ppl-config.  (In this case,"
-             " you will have to"
-             "\n*** modify your LD_LIBRARY_PATH enviroment"
-             " variable or edit /etc/ld.so.conf"
-             "\n*** so that the correct libraries are found at run-time.)\n");
+             "\n*** PPL downloads: https://bugseng.com/ppl/download/"
+             "\n*** If a suitable version is already installed, set PPL_CONFIG"
+             "\n*** to its ppl-config and use its matching headers and libraries."
+             "\n*** Check the platform's run-time library search paths."
+             "\n*** Remove a stale config.cache before rerunning configure.\n");
       return 1;
   }
   return 0;
@@ -244,6 +226,7 @@ else
       echo "*** Could not run PPL test program, checking why..."
       CPPFLAGS="$CPPFLAGS $PPL_CPPFLAGS"
       LDFLAGS="$LDFLAGS $PPL_LDFLAGS"
+      AC_LANG_PUSH([C])
       AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 #include <ppl_c.h>
 ]],
@@ -252,24 +235,25 @@ else
   || ppl_version_revision() || ppl_version_beta();
 ]])],
 [
-  echo "*** The test program compiled, but did not run.  This usually means"
-  echo "*** that the run-time linker is not finding the PPL or finding the"
-  echo "*** wrong version of the PPL.  If it is not finding the PPL, you will"
-  echo "*** need to set your LD_LIBRARY_PATH environment variable, or edit"
-  echo "*** /etc/ld.so.conf to point to the installed location.  Also, make"
-  echo "*** sure you have run ldconfig if that is required on your system."
+  echo "*** The test program compiled, but did not run. Check config.log"
+  echo "*** for the exact failure. The run-time loader may be unable to find"
+  echo "*** the intended PPL library or one of its dependencies."
+  echo "*** Select PPL_CONFIG from the intended installation and use its"
+  echo "*** matching headers and libraries. Check the platform's run-time"
+  echo "*** library search paths and loader diagnostics."
   echo "***"
-  echo "*** If you have an old version installed, it is best to remove it,"
-  echo "*** although you may also be able to get things to work by modifying"
-  echo "*** LD_LIBRARY_PATH."
+  echo "*** Multiple PPL installations can coexist when configuration and"
+  echo "*** library discovery consistently select the intended installation."
+  echo "*** Remove a stale config.cache before rerunning configure."
 ],
 [
-  echo "*** The test program failed to compile or link. See the file"
-  echo "*** config.log for the exact error that occured.  This usually means"
-  echo "*** the PPL was incorrectly installed or that someone moved the PPL"
-  echo "*** since it was installed.  In both cases you should reinstall"
-  echo "*** the library."
+  echo "*** The test program failed to compile or link. See config.log"
+  echo "*** for the exact error. Select PPL_CONFIG from the intended"
+  echo "*** installation and check its header and library paths, compiler"
+  echo "*** compatibility and required dependencies. Repair the installation"
+  echo "*** if those files are missing or inconsistent."
 ])
+      AC_LANG_POP([C])
       CPPFLAGS="$ac_save_CPPFLAGS"
       LDFLAGS="$ac_save_LDFLAGS"
     fi

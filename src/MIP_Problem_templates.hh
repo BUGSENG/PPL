@@ -1,5 +1,5 @@
 /* MIP_Problem class implementation: non-inline template functions.
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -17,12 +17,13 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 #ifndef PPL_MIP_PROBLEM_TEMPLATES_HH
 #define PPL_MIP_PROBLEM_TEMPLATES_HH 1
 
 #include "Variables_Set_defs.hh"
+#include <utility>
 
 namespace Parma_Polyhedra_Library {
 
@@ -100,10 +101,8 @@ MIP_Problem::MIP_Problem(const dimension_type dim,
   } catch (...) {
     // Delete the allocated constraints, to avoid memory leaks.
 
-    for (Constraint_Sequence::const_iterator
-          i = input_cs.begin(), i_end = input_cs.end();
-          i != i_end; ++i) {
-      delete *i;
+    for (const auto& constraint : std::as_const(input_cs)) {
+      delete constraint;
     }
 
     throw;
@@ -171,10 +170,8 @@ MIP_Problem::MIP_Problem(dimension_type dim,
   } catch (...) {
     // Delete the allocated constraints, to avoid memory leaks.
 
-    for (Constraint_Sequence::const_iterator
-          i = input_cs.begin(), i_end = input_cs.end();
-          i != i_end; ++i) {
-      delete *i;
+    for (const auto& constraint : std::as_const(input_cs)) {
+      delete constraint;
     }
 
     throw;

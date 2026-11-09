@@ -1,5 +1,5 @@
 /* Generator_System class implementation (non-inline functions).
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -17,7 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 #include "ppl-config.h"
 #include "Generator_System_defs.hh"
@@ -161,9 +161,8 @@ PPL::Generator_System::has_closure_points() const {
     return false;
   }
   // Adopt the point of view of the user.
-  for (Generator_System::const_iterator i = begin(),
-         this_end = end(); i != this_end; ++i) {
-    if (i->is_closure_point()) {
+  for (const auto& generator : *this) {
+    if (generator.is_closure_point()) {
       return true;
     }
   }

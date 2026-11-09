@@ -1,5 +1,5 @@
 # Automake source file for the Parma Polyhedra Library.
-# Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+# Copyright (C) 2001-2010 Roberto Bagnara
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 #
 # This file is part of the Parma Polyhedra Library (PPL).
@@ -17,7 +17,7 @@
 # along with this program; if not, see <https://www.gnu.org/licenses/>.
 #
 # For the most up-to-date information see the Parma Polyhedra Library
-# site: http://bugseng.com/products/ppl/ .
+# site: https://bugseng.com/ppl .
 
 SUBDIRS = . tests
 
@@ -310,7 +310,7 @@ ppl_ocaml.ml: $(interface_generator_dependencies)
 	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
 	    $(srcdir)/ppl_interface_generator_ocaml_ml.m4 > $@
 
-ppl_ocaml.mli: $(interface_generator_dependencies)
+ppl_ocaml.mli: $(interface_generator_dependencies) ppl_ocaml_globals.mli
 	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
 	    $(srcdir)/ppl_interface_generator_ocaml_mli.m4 > $@
 

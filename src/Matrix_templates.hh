@@ -1,5 +1,5 @@
 /* Matrix class implementation: non-inline template functions.
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -17,7 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 #ifndef PPL_MATRIX_TEMPLATES_HH
 #define PPL_MATRIX_TEMPLATES_HH 1
@@ -149,8 +149,8 @@ Matrix<Row>::ascii_dump(std::ostream& s) const {
   // including zero positions needed to reconstruct the complete value.
   s << num_rows() << " x ";
   s << num_columns() << "\n";
-  for (const_iterator i = begin(), i_end = end(); i !=i_end; ++i) {
-    i->ascii_dump(s);
+  for (const auto& row : *this) {
+    row.ascii_dump(s);
   }
 }
 
@@ -178,9 +178,8 @@ Matrix<Row>::ascii_load(std::istream& s) {
     return false;
   }
 
-  for (iterator i = rows.begin(), i_end = rows.end();
-       i != i_end; ++i) {
-    i->clear();
+  for (auto& row : rows) {
+    row.clear();
   }
 
   resize(new_num_rows, new_num_cols);
@@ -208,8 +207,8 @@ bool
 Matrix<Row>::OK() const {
   // Every retained row must have exactly the matrix's declared column
   // count; an empty row sequence is consistent with any declared width.
-  for (const_iterator i = begin(), i_end = end(); i != i_end; ++i) {
-    if (i->size() != num_columns_) {
+  for (const auto& row : *this) {
+    if (row.size() != num_columns_) {
       return false;
     }
   }

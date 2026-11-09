@@ -1,7 +1,7 @@
 % A toy, non-ground meta-interpreter for CLP(Q)
 % for testing the Parma Polyhedra Library and its Prolog interface.
 %
-% Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+% Copyright (C) 2001-2010 Roberto Bagnara
 % Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 %
 % This file is part of the Parma Polyhedra Library (PPL).
@@ -19,7 +19,7 @@
 % along with this program; if not, see <https://www.gnu.org/licenses/>.
 %
 % For the most up-to-date information see the Parma Polyhedra Library
-% site: http://bugseng.com/products/ppl/ .
+% site: https://bugseng.com/ppl .
 
 % Object-level clauses are stored as user_clause(Head, Body) facts.
 :- dynamic(user_clause/2).
@@ -1489,7 +1489,7 @@ show_warranty :-
 
 common_main :-
   write('\
-Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>\n\
+Copyright (C) 2001-2010 Roberto Bagnara\n\
 Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)\n\
 this program is free software, covered by the GNU Affero General Public License, version 3 only,\n\
 and you are welcome to change it and/or distribute copies of it\n\

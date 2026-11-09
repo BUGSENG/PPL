@@ -1,4 +1,4 @@
-Copyright (C) 2001-2010 Roberto Bagnara \<bagnara@cs.unipr.it\>
+Copyright (C) 2001-2010 Roberto Bagnara
 
 Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -47,7 +47,7 @@ assuming that all manuals are installed with the library.
 
 ## The Documentation You May Download
 
-The [project documentation page](https://support.bugseng.com/ppl/documentation/)
+The [project documentation page](https://bugseng.com/ppl/documentation/)
 links the manuals for the latest published release and, from PPL 2.0 onward,
 the matching full requirements and specifications. Use the manuals and release
 notes corresponding to the version of the library you use.
@@ -59,7 +59,7 @@ Graphviz and Perl. The supplied formula-image configuration also requires
 LaTeX (`latex`), `dvips` and Ghostscript (`gs`); bibliography generation uses
 BibTeX. OCaml interface manuals additionally use `ocamldoc`. PDF and PostScript
 generation require the relevant TeX tools and packages. The core and
-configuration-independent interface PDFs also use the `xurl` package to
+interface PDFs also use the `xurl` package to
 break long URLs.
 The make targets set process-local pdfTeX string limits suitable for the full
 developer reference. They do not require changes to the TeX installation.
@@ -73,8 +73,10 @@ require the tools used to regenerate them.
 
 See [README.configure.md](../README.configure.md) for dependencies and build
 configuration, and [INSTALL](../INSTALL) for generic build instructions.
-The ordinary library build does not regenerate the API manuals. From the
-configured build directory, use these explicit targets:
+The ordinary library build does not regenerate the API manuals. Configure the
+source tree with the desired interfaces and domain instances, then use the
+explicit targets below from that build directory. These targets generate their
+required inputs; compiling the numerical library first is unnecessary.
 
 | Target in `doc/` | Manuals generated |
 | --- | --- |
@@ -116,9 +118,10 @@ All requirement and specification sources are included in source distributions,
 independently of tool availability. See [requirements/README.md](requirements/README.md)
 for standalone export, grammar and validation guidance. The API manuals' native
 requirement references complement this full documentation; they do not replace
-its complete statements. The core and configuration-independent interface
-PDFs include an index of requirement and specification identities and titles,
-with links from the relevant API entries.
+its complete statements. Core API PDFs and both configuration-independent and
+configuration-dependent interface PDFs include an index of requirement and
+specification identifiers and titles, with associations from the relevant API
+entries. Full statements and traceability remain in the StrictDoc export.
 
 ## Automatic manual installation
 
@@ -195,40 +198,30 @@ perl /path/to/ppl/doc/fix-html-navigation --check /path/to/manual-html
 
 External URLs and navigation assembled by JavaScript are outside this check.
 
-It is possible that, while compiling some PostScript or PDF
-documentation, TeX dies with a "TeX capacity exceeded" error
-message.  The error should contain the indication of the TeX buffer
-whose capacity has been exceeded, e.g.:
+## TeX resource limits
 
-```
-! TeX capacity exceeded, sorry [save size=5000].
-```
+The manual build wraps long identifiers and generated input lines, splits large
+requirement tables, and supplies process-local pdfTeX string limits. Ordinary
+regeneration does not require editing the TeX installation. The shared layout
+uses `xurl` to wrap long URLs.
 
-You then need to edit the TeX configuration file that defines the
-buffer sizes so as to increase the value of the relevant buffer.
-Note: the actual name and location of the configuration file will vary
-depending on the available TeX distribution: possible names include
-texmf.cnf, texmf.cfg and 20sizes.cnf.  Continuing our example, we can
-double save\_size by editing the configuration file so that the
-relevant line becomes
+If a particular TeX distribution needs different string limits, override
+`PPL_TEX_POOL_SIZE` (default 40000000) and `PPL_TEX_MAX_STRINGS` (default 2000000)
+on the make command line. For example:
 
-```
-save_size = 10000        % for saving values outside current group
+```sh
+make -C doc user-pdf devref-pdf PPL_TEX_POOL_SIZE=50000000 PPL_TEX_MAX_STRINGS=2500000
 ```
 
-Any change to such configuration files should be followed by running
-a command like
-
-```
-texconfig init
-```
-
-for the change to become effective (on some systems the `texconfig-sys`
-command should be used to configure TeX system-wide).
+For a remaining `TeX capacity exceeded` error, retain the exact diagnostic and
+the manual's TeX log so that the affected resource and generation step can be
+identified. Other engine limits are specific to the TeX distribution. Consult
+its documentation before changing installation-wide settings; commands such as
+`texconfig init` are not a general requirement of the PPL documentation build.
 
 ---
 
-Copyright (C) 2001-2010 Roberto Bagnara \<bagnara@cs.unipr.it\>
+Copyright (C) 2001-2010 Roberto Bagnara
 
 Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -257,4 +250,4 @@ licenses along with the PPL, write to the Free Software Foundation,
 Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: <https://support.bugseng.com/ppl/>.
+site: <https://bugseng.com/ppl>.

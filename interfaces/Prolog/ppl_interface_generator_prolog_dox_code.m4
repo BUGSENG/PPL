@@ -2,7 +2,7 @@ m4_divert(-1)
 
 dnl This m4 file contains the program code for generating Prolog_interface.dox
 
-dnl Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+dnl Copyright (C) 2001-2010 Roberto Bagnara
 dnl Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 dnl
 dnl This file is part of the Parma Polyhedra Library (PPL).
@@ -20,7 +20,7 @@ dnl You should have received a copy of the GNU Affero General Public License
 dnl along with this program; if not, see <https://www.gnu.org/licenses/>.
 dnl
 dnl For the most up-to-date information see the Parma Polyhedra Library
-dnl site: http://bugseng.com/products/ppl/ .
+dnl site: https://bugseng.com/ppl .
 
 dnl category and subcategory headers and descriptions
 
@@ -28,7 +28,7 @@ dnl -----------------------------------------------------------------
 dnl Termination and affine ranking functions for simple domains.
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_ranking', `dnl
-<H2>Termination and affine ranking functions</H2>
+\subsection m4_this_interface_class`'_ranking Termination and affine ranking functions
 These predicates analyze the rational transition relation described by the
 constraints of the input domain objects.  The suffixes \c MS and \c PR
 select the methods of Mesnard and Serebrenik and of Podelski and Rybalchenko.
@@ -130,7 +130,7 @@ dnl -----------------------------------------------------------------
 dnl *** The constructor, copy, convert and destructor predicates. ***
 dnl -----------------------------------------------------------------
 m4_define(`m4_category_constr_destr', `dnl
-<H2>Constructor, copy, conversion and destructor predicates</H2>
+\subsection m4_this_interface_class`'_constructors Constructor, copy, conversion and destructor predicates
 m4_pushdef(`m4_topology_a_replacements', `')`'dnl
 m4_pushdef(`m4_Polyhedron_a_topology_replacements', `C , NNC ')`'dnl
 ')
@@ -144,7 +144,7 @@ dnl -----------------------------------------------------------------
 dnl The constructor predicates.
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_build', `dnl
-<H3>Constructor predicates for m4_this_topology m4_this_ppl_objects</H3>
+\subsubsection m4_this_interface_class`'_build Constructor predicates for m4_this_topology m4_this_ppl_objects
 The constructor predicates build a
 m4_this_topology m4_this_ppl_one_object from a specification
 and binds the given variable to a handle for future referencing.
@@ -164,9 +164,7 @@ dnl -----------------------------------------------------------------
 dnl The copy and conversion constructor predicates.
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_convert', `dnl
-<H3>Predicates that build new m4_this_topology m4_this_ppl_objects
-  by copying or converting from
-  other semantic geometric descriptions</H3>
+\subsubsection m4_this_interface_class`'_convert Predicates that build new m4_this_topology m4_this_ppl_objects by copying or converting from other semantic geometric descriptions
   Besides the constructors listed above, the library also
   provides:
 - copy constructors that will copy an element belonging
@@ -190,7 +188,7 @@ dnl -----------------------------------------------------------------
 dnl The destructor predicate
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_destruct', `dnl
-<H3>Destructor predicate</H3>
+\subsubsection m4_this_interface_class`'_destruct Destructor predicate
 Below is the destructor predicate for the m4_this_interface_class domain.
 ')
 
@@ -198,7 +196,7 @@ dnl -----------------------------------------------------------------
 dnl *** Predicates that do not modify the polyhedron. ***
 dnl -----------------------------------------------------------------
 m4_define(`m4_category_const', `dnl
-<H2>Predicates that do not change the m4_this_ppl_one_object</H2>
+\subsection m4_this_interface_class`'_observers Predicates that do not change the m4_this_ppl_one_object
 m4_pushdef(`m4_a_has_property_replacements', `dnl
   is empty, is the universe, is bounded, contains an integer point,
   is topologically closed, is discrete')`'dnl
@@ -239,7 +237,7 @@ dnl -----------------------------------------------------------------
 dnl Predicates that test a property
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_testpoly', `dnl
-<H3>Test Predicates</H3>
+\subsubsection m4_this_interface_class`'_testpoly Test Predicates
 These predicates test the m4_this_ppl_one_object for different properties
 and succeed or fail depending on the outcome.
 ')
@@ -248,7 +246,7 @@ dnl -----------------------------------------------------------------
 dnl Predicates that get information about the polyhedron.
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_constpoly', `dnl
-<H3>Predicates that return information about the m4_this_ppl_one_object</H3>
+\subsubsection m4_this_interface_class`'_constpoly Predicates that return information about the m4_this_ppl_one_object
 These predicates will obtain more detailed information about the
 m4_this_ppl_one_object
 unifying some of their arguments with the results.
@@ -258,7 +256,7 @@ dnl -----------------------------------------------------------------
 dnl Predicate that dumps.
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_dump', `dnl
-<H3>Ascii dump predicate</H3>
+\subsubsection m4_this_interface_class`'_dump Ascii dump predicate
 This output predicate is useful for debugging.
 ')
 
@@ -267,8 +265,7 @@ dnl *** Space dimension preserving predicates that may modify the ***
 dnl *** polyhedron.                                               ***
 dnl -----------------------------------------------------------------
 m4_define(`m4_category_nonconst', `dnl
-<H2>Space-dimension preserving predicates that may change
-    the m4_this_ppl_one_object</H2>
+\subsection m4_this_interface_class`'_transformations Space-dimension preserving predicates that may change the m4_this_ppl_one_object
 These predicates may modify the m4_this_ppl_one_object referred to
 by the handle in first argument;
 the (dimension of the) vector space in which it is embedded is unchanged.
@@ -276,7 +273,7 @@ m4_pushdef(`m4_binop_replacements', `dnl
   intersection_assign, upper_bound_assign, difference_assign,
   time_elapse_assign')`'dnl
 m4_pushdef(`m4_Polyhedron_binop_replacements', `dnl
-  m4_binop_replacements, poly_hull, poly_difference, minkowski_sum_assign')`'dnl
+  m4_binop_replacements, poly_hull_assign, poly_difference_assign, minkowski_sum_assign')`'dnl
 m4_pushdef(`m4_a_binop_replacements', `dnl
   intersection, upper bound, difference, time elapse')`'dnl
 m4_pushdef(`m4_Polyhedron_a_binop_replacements', `dnl
@@ -300,8 +297,7 @@ dnl Predicates that may change the polyhedron by adding
 dnl to the polyhedron's constraint or generator descriptions.
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_addto', `dnl
-<H3>Predicates that may change the m4_this_ppl_one_object by adding
-to its constraint or generator descriptions</H3>
+\subsubsection m4_this_interface_class`'_addto Predicates that may change the m4_this_ppl_one_object by adding to its constraint or generator descriptions
 Note that there are two forms of these predicates
 differentiated in the names by the
 words "add" or "refine with";
@@ -315,7 +311,7 @@ dnl -----------------------------------------------------------------
 dnl Predicates that transform a polyhedron.
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_trans', `dnl
-<H3>Predicates that transform the m4_this_ppl_one_object</H3>
+\subsubsection m4_this_interface_class`'_trans Predicates that transform the m4_this_ppl_one_object
 These predicates enable transformations
 such as taking the topological closure (which for the domain of
 m4_this_topology m4_this_ppl_one_object is the identity transformation),
@@ -333,7 +329,7 @@ dnl -----------------------------------------------------------------
 dnl Predicates that act as binary operators.
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_binop', `dnl
-<H3>Predicates whose results depend on more than one m4_this_ppl_one_object</H3>
+\subsubsection m4_this_interface_class`'_binop Predicates whose results depend on more than one m4_this_ppl_one_object
 These predicates include the binary operators which will assign to the
 m4_this_ppl_one_object referred to by the first argument
 its combination with the m4_this_ppl_one_object referred to by the second argument
@@ -349,7 +345,7 @@ dnl -----------------------------------------------------------------
 dnl Predicates for widening and extrapolation.
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_widen', `dnl
-<H3>Predicates for widening and extrapolation</H3>
+\subsubsection m4_this_interface_class`'_widen Predicates for widening and extrapolation
 In addition to the above binary operators, there are also a number
 of widening, extrapolation and narrowing operators
 as described in the
@@ -367,7 +363,7 @@ dnl -----------------------------------------------------------------
 dnl *** Predicates that may modify the dimension of the vector space. ***
 dnl -----------------------------------------------------------------
 m4_define(`m4_category_varspace', `dnl
-<H2>Predicates that may modify the vector space</H2>
+\subsection m4_this_interface_class`'_dimensions Predicates that may modify the vector space
 These predicates enable the modification of the vector space
 of the m4_this_ppl_one_object referred to in the first argument.
 ')
@@ -379,7 +375,7 @@ dnl -----------------------------------------------------------------
 dnl Concatenate predicate
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_concat', `dnl
-<H3>Predicate for concatenation</H3>
+\subsubsection m4_this_interface_class`'_concat Predicate for concatenation
 For more information on this operation, see Section
 \extref{Concatenating_Polyhedra, Concatenating Polyhedra},
 of the main \extref{preamble, PPL User Manual}.
@@ -389,7 +385,7 @@ dnl -----------------------------------------------------------------
 dnl Predicates for mapping or changing the space dimensions
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_spacemod', `dnl
-<H3>Predicates for mapping dimensions or changing the vector space</H3>
+\subsubsection m4_this_interface_class`'_spacemod Predicates for mapping dimensions or changing the vector space
 These predicates enable the modification of the vector space
 of the m4_this_ppl_one_object referred to in the first argument.
 These predicates enable the modification of the vector space
@@ -409,7 +405,7 @@ dnl *** Pointset powerset domains.                               ***
 dnl Note that this is only used for the configure independent manual.
 dnl -----------------------------------------------------------------
 m4_define(`m4_category_pps', `dnl
-<H2>Extra Predicates Specifically for the Pointset Powerset Domains</H2>
+\subsection m4_this_interface_class`'_powersets Extra Predicates Specifically for the Pointset Powerset Domains
   The powerset domains can be instantiated by taking as a base domain
   any fixed semantic geometric description
   (C and NNC polyhedra, BD and octagonal shapes, boxes and grids).
@@ -435,14 +431,40 @@ dnl -----------------------------------------------------------------
 dnl Predicates for pointset powerset iterators and disjuncts.
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_pps_iter', `dnl
-  <H3>Predicates for pointset powerset iterators and disjuncts.</H3>
-Iterators allow the user to examine and change individual elements
+  \subsection m4_this_interface_class`'_pps_iter Predicates for pointset powerset iterators and disjuncts.
+Iterators allow the user to examine and remove individual elements
 (called here disjuncts) of a pointset powerset.
 Detailed descriptions for adding and removing disjuncts can be found in the
 main \extref{preamble, PPL User Manual} in Section
 \extref{Adding_a_Disjunct, Adding a Disjunct}.
 The following predicates support useful operations
 on these iterators and disjuncts via the usual handles.
+
+A disjunct handle borrows a read-only element from its powerset. It cannot be
+modified or deleted as an owned domain. Use a domain copy constructor to obtain
+an independently owned, mutable copy. Iterators and disjunct views carry their
+owner identity and generation; stale or foreign-owner arguments raise an
+invalid-argument exception before native access.
+
+Operations on a powerset conservatively invalidate its existing iterators and
+borrowed disjuncts, including queries, conversions and copies that may normalize
+its representation. The operations <CODE>space_dimension</CODE>,
+<CODE>size</CODE>, <CODE>OK</CODE>, memory-size queries and
+<CODE>ascii_dump</CODE> preserve them. Iterator creation, copying, comparison,
+movement and disjunct retrieval also preserve them. Invalidating calls may
+invalidate handles even when they fail, throw or leave the mathematical value
+unchanged. Swap invalidates handles for both operands. The single-disjunct
+removal predicate refreshes its supplied iterator to the next element; other
+iterators and all old disjunct views remain invalid. Range removal invalidates
+all old iterators, including the supplied endpoints of an empty range.
+
+Iterator comparison and removal require the same owner. Dereferencing or
+incrementing an end iterator, decrementing a begin iterator, and removing a
+reversed range raise an invalid-argument exception. Explicit iterator deletion
+is permitted after invalidation or owner deletion, without accessing a disjunct.
+A second deletion is an error. Finalization releases any remaining iterator
+objects.
+
 m4_pushdef(`m4_Pointset_Powerset_a_beginend_replacements',
   `beginning, end')`'dnl
 ')
@@ -452,7 +474,7 @@ dnl Other ad hoc predicates for the pointset_powerset domains.
 dnl Note that these are only used for the configure independent manual.
 dnl -----------------------------------------------------------------
 m4_define(`m4_subcategory_pps_other', `dnl
-  <H3>Other Ad Hoc Predicates for the pointset powerset domains.</H3>
+  \subsubsection m4_this_interface_class`'_pps_other Other Ad Hoc Predicates for the pointset powerset domains.
 Collected here are some other predicates that are specific to
 pointset powersets of C polyhedra;
 these provide operations for
@@ -815,12 +837,12 @@ m4_define(`ppl_@CLASS@_@BINOP@_binop_doc',
 m4_define(`ppl_@CLASS@_@UB_EXACT@_binop_doc',
 `dnl
 <P><CODE>ppl_@CLASS@_@UB_EXACT@(+Handle_1, +Handle_2)</CODE><BR>
-    <EM>Succeeds if the least upper bound of the
-    m4_this_ppl_one_object \p P_1 referenced by \c Handle_1
-    with the m4_this_ppl_one_object referenced by \c Handle_2 is exact;
-    in which case the least upper bound is assigned
-    to \p P_1;
-    fails otherwise.</EM>
+   <EM>Succeeds if the least upper bound of the
+   m4_this_ppl_one_object \p P_1 referenced by \c Handle_1
+   with the m4_this_ppl_one_object referenced by \c Handle_2 is exact;
+   in which case the least upper bound is assigned
+   to \p P_1;
+   fails otherwise.</EM>
 
 ')
 
@@ -863,20 +885,20 @@ m4_define(`ppl_@CLASS@_approximate_@PARTITION@_binop_doc',
 m4_define(`ppl_@CLASS@_simplify_using_context_assign_binop_doc',
 `dnl
 <P><CODE>ppl_@CLASS@_simplify_using_context_assign(+Handle_1, +Handle_2, ?Boolean)</CODE><BR>
-    <EM>Assigns to m4_this_ppl_one_object \p P_1 referenced by \c Handle_1
-    its meet-preserving simplification with respect to m4_this_ppl_one_object
-    \p P_2 referenced by \c Handle_2. The native Boolean result is unified
-    with \c Boolean as the atom \c true or \c false.
-    With a free output argument|COMMA| the predicate can succeed for either
-    result. It fails if that output does not unify with the returned atom.
+   <EM>Assigns to m4_this_ppl_one_object \p P_1 referenced by \c Handle_1
+   its meet-preserving simplification with respect to m4_this_ppl_one_object
+   \p P_2 referenced by \c Handle_2. The native Boolean result is unified
+   with \c Boolean as the atom \c true or \c false.
+   With a free output argument|COMMA| the predicate can succeed for either
+   result. It fails if that output does not unify with the returned atom.
 
-    A \c false result certifies that the intersection is empty. A \c true
-    result has the guarantee of the selected native domain; in particular|COMMA|
-    the Grid contract does not promise that \c true proves nonemptiness.
-    The operands must satisfy the native dimension and topology preconditions.
+   A \c false result certifies that the intersection is empty. A \c true
+   result has the guarantee of the selected native domain; in particular|COMMA|
+   the Grid contract does not promise that \c true proves nonemptiness.
+   The operands must satisfy the native dimension and topology preconditions.
 
-    Simplification takes place before output unification. A subsequent
-    unification failure does not undo the mutation of \p P_1.</EM>
+   Simplification takes place before output unification. A subsequent
+   unification failure does not undo the mutation of \p P_1.</EM>
 
 ')
 
@@ -994,12 +1016,12 @@ m4_define(`ppl_@CLASS@_BHZ03_@A_DISJUNCT_WIDEN@_@DISJUNCT_WIDEN@_widening_assign
 m4_define(`ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign_widen_doc',
  `dnl
 <P><CODE>ppl_@CLASS@_BGP99_@DISJUNCT_WIDEN@_extrapolation_assign(+Handle_1, +Handle_2, C_unsigned)</CODE><BR>
-    <EM>Assigns to the pointset powerset \p P_1 referenced by
+   <EM>Assigns to the pointset powerset \p P_1 referenced by
    \c Handle_1 the result of applying the
-    \extref{pps_bgp99_extrapolation|COMMA| BGP99 extrapolation operator}
-    between \p P_1 and the pointset powerset referenced by
+   \extref{pps_bgp99_extrapolation|COMMA| BGP99 extrapolation operator}
+   between \p P_1 and the pointset powerset referenced by
    \c Handle_2|COMMA| using the @DISJUNCT_WIDEN@-widening
-    and the cardinality threshold \c C_unsigned.</EM>
+   and the cardinality threshold \c C_unsigned.</EM>
 
 ')
 
@@ -1007,7 +1029,7 @@ dnl -----------------------------------------------------------------
 dnl Documentation for each of the transform predicates;
 dnl -----------------------------------------------------------------
 
-m4_define(`ppl_@CLASS@_swap_build_trans_doc',
+m4_define(`ppl_@CLASS@_swap_trans_doc',
 `dnl
 <P><CODE>ppl_@CLASS@_swap(+Handle_1, +Handle_2)</CODE><BR>
    <EM>Swaps the m4_this_ppl_one_object referenced by \c Handle_1
@@ -1274,9 +1296,9 @@ m4_define(`ppl_@CLASS@_iterator_equals_iterator_pps_iter_doc',
 m4_define(`ppl_delete_@CLASS@_iterator_pps_iter_doc',
  `dnl
 <P><CODE>ppl_delete_@CLASS@_iterator(+Iterator)</CODE><BR>
-  <EM>Invalidates the handle referenced by <CODE>Iterator</CODE>:
-  this makes sure the corresponding resources
-  will eventually be released.</EM>
+  <EM>Deletes the iterator object and invalidates its handle.
+  The iterator may already be stale or its owner may have been deleted.
+  A second deletion raises an invalid-argument exception.</EM>
 
 ')
 
@@ -1294,9 +1316,11 @@ m4_pushdef(`m4_Pointset_Powerset_a_incdec_replacements',
 
 m4_define(`ppl_@CLASS@_get_disjunct_pps_iter_doc',
  `dnl
-<P><CODE>ppl_@CLASS@_iterator_get_disjunct(+Iterator, -Handle)</CODE><BR>
+<P><CODE>ppl_@CLASS@_get_disjunct(+Iterator, -Handle)</CODE><BR>
   <EM>Unifies with \c Handle a reference to the disjunct referred
-  to by \c Iterator_1.</EM>
+  to by \c Iterator. The returned handle is a read-only borrowed view
+  of the powerset disjunct; copy it before mutation. Its validity follows
+  the owner and invalidation rules above.</EM>
 
 ')
 
@@ -1384,5 +1408,63 @@ m4_define(`ppl_C_@CLASS@_refine_with_chvatal_cuts_binop_doc',
 `dnl
 <P><CODE>ppl_C_@CLASS@_refine_with_chvatal_cuts(+Handle, +Budget)</CODE><BR>
 Applies the native bounded Chvatal half-pair-cut pass to a closed operand. Zero budget still performs individual constraint tightening. The nonnegative budget bounds pair examination|COMMA| not normalization time. Integer points are preserved and no point outside the entry set is introduced.
+
+')
+
+m4_define(`ppl_@CLASS@_frequency_constpoly_doc', `dnl
+<P><CODE>ppl_@CLASS@_frequency(+Handle, +Expr, ?Freq_N, ?Freq_D, ?Val_N, ?Val_D)</CODE><BR>
+<EM>Queries the native frequency of the linear expression \c Expr over the
+object referenced by \c Handle. On success|COMMA| unifies the two rational
+results with \c Freq_N/\c Freq_D and \c Val_N/\c Val_D: the frequency and
+its representative expression value. Fails if the object is empty or the
+native frequency is undefined|COMMA| or if output unification fails.
+The expression must be dimension-compatible with the object.</EM>
+
+')
+
+m4_define(`ppl_@CLASS@_drop_some_non_integer_points_trans_doc', `dnl
+<P><CODE>ppl_@CLASS@_drop_some_non_integer_points(+Handle, +Complexity)</CODE><BR>
+<EM>Refines the object referenced by \c Handle by possibly discarding some
+non-integer points|COMMA| preserving all its integer points. This is an
+approximation operation; it need not compute the integer hull.
+The complexity atom is \c polynomial|COMMA| \c simplex or \c any.
+The object is updated in place.</EM>
+
+')
+
+m4_define(`ppl_@CLASS@_drop_some_non_integer_points_2_trans_doc', `dnl
+<P><CODE>ppl_@CLASS@_drop_some_non_integer_points_2(+Handle, +Variables, +Complexity)</CODE><BR>
+<EM>The preceding refinement restricted to the coordinates named by the
+list \c Variables. It preserves all points whose listed coordinates are
+integers. Variables must name existing dimensions. The complexity atom is
+\c polynomial|COMMA| \c simplex or \c any.</EM>
+
+')
+
+m4_define(`ppl_@CLASS@_positive_time_elapse_assign_binop_doc', `dnl
+<P><CODE>ppl_@CLASS@_positive_time_elapse_assign(+Handle_1, +Handle_2)</CODE><BR>
+<EM>Assigns to the first polyhedron the native best approximation of the
+positive time-elapse operation with the second polyhedron. The second
+operand is preserved. Dimensions and topologies must be compatible.
+See \extref{Positive_Time_Elapse_Operator|COMMA| Positive Time-Elapse Operator}
+in the main PPL user manual.</EM>
+
+')
+
+m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_widen_doc', `dnl
+<P><CODE>ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign(+Handle_1, +Handle_2)</CODE><BR>
+<EM>Assigns to the first object the native @EXTRAPOLATION@ extrapolation
+with the second object. Ambient dimensions must agree and the second
+operand must be contained in the first. The second operand is preserved.</EM>
+
+')
+
+m4_define(`ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_with_tokens_widen_doc', `dnl
+<P><CODE>ppl_@CLASS@_@EXTRAPOLATION@_extrapolation_assign_with_tokens(+Handle_1, +Handle_2, +Tokens_In, ?Tokens_Out)</CODE><BR>
+<EM>The preceding @EXTRAPOLATION@ extrapolation with the widening-with-tokens
+delay technique. \c Tokens_In supplies the available unsigned token count
+and \c Tokens_Out is unified with the remaining count. The first object
+is updated before output unification; a unification failure does not undo
+the update. The same containment and dimension preconditions apply.</EM>
 
 ')

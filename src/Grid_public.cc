@@ -1,5 +1,5 @@
 /* Grid class implementation (non-inline public functions).
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -17,7 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 #include "ppl-config.h"
 #include "Grid_defs.hh"
@@ -30,6 +30,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Coefficient_Row_Products.hh"
 #include "Integer_Overflow.hh"
 #include "Linear_Expression_Impl_defs.hh"
+#include <utility>
 #include <limits>
 #include <type_traits>
 #include <iostream>
@@ -2398,11 +2399,8 @@ PPL::Grid::simplify_using_context_assign(const Grid& y) {
 
     // Add the congruences in the "ruled out" order to `w'
     // until the result is the intersection.
-    for (std::vector<Ruled_Out_Pair>::const_iterator
-           j = ruled_out_vec.begin(), ruled_out_vec_end = ruled_out_vec.end();
-         j != ruled_out_vec_end;
-         ++j) {
-      const Congruence& c = x_cs[j->congruence_index];
+    for (const auto& ruled_out : std::as_const(ruled_out_vec)) {
+      const Congruence& c = x_cs[ruled_out.congruence_index];
       result_cs.insert(c);
       w.add_congruence(c);
       if ((empty_intersection && w.is_empty())

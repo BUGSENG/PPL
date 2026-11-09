@@ -1,5 +1,5 @@
 # Automake source file for the Parma Polyhedra Library.
-# Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+# Copyright (C) 2001-2010 Roberto Bagnara
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 #
 # This file is part of the Parma Polyhedra Library (PPL).
@@ -17,7 +17,7 @@
 # along with this program; if not, see <https://www.gnu.org/licenses/>.
 #
 # For the most up-to-date information see the Parma Polyhedra Library
-# site: http://bugseng.com/products/ppl/ .
+# site: https://bugseng.com/ppl .
 
 # M4 macro files to be used by the client applications with Autoconf.
 m4datadir = $(datadir)/aclocal
@@ -63,9 +63,12 @@ lt~obsolete.m4
 m4macros += ppl_cxx_runtime.m4 \
 ppl_cxx_test_capabilities.m4
 
-EXTRA_DIST = $(m4macros) $(m4data_DATA) check-java-tools check-java-tool-wrappers check-gmp-include
+EXTRA_DIST = $(m4macros) $(m4data_DATA) \
+check-java-tools check-java-tool-wrappers check-gmp-include \
+check-ppl-fallbacks check-ppl-version check-ppl-config-path
 
-TESTS = check-gmp-include check-java-tool-wrappers
+TESTS = check-gmp-include check-java-tool-wrappers \
+check-ppl-fallbacks check-ppl-version check-ppl-config-path
 LOG_COMPILER = $(SHELL)
 TESTS_ENVIRONMENT = srcdir="$(srcdir)" SED="$(SED)" GREP="$(GREP)" \
   CC="$(CC)" CXX="$(CXX)" CPPFLAGS="$(CPPFLAGS)" \

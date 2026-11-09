@@ -1,5 +1,5 @@
 /* MIP_Problem class implementation: inline functions.
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -17,13 +17,15 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 #ifndef PPL_MIP_PROBLEM_INLINES_HH
 #define PPL_MIP_PROBLEM_INLINES_HH 1
 
 #include "Constraint_defs.hh"
+#include <utility>
 #include <stdexcept>
+#include <ranges>
 
 namespace Parma_Polyhedra_Library {
 
@@ -58,15 +60,13 @@ MIP_Problem::MIP_Problem(const MIP_Problem& y)
     i_variables(y.i_variables) {
   try {
     input_cs.reserve(y.input_cs.size());
-    for (Constraint_Sequence::const_iterator i = y.input_cs.begin(),
-           i_end = y.input_cs.end(); i != i_end; ++i) {
-      add_constraint_helper(*(*i));
+    for (const auto& constraint : std::as_const(y.input_cs)) {
+      add_constraint_helper(*constraint);
     }
     PPL_ASSERT(OK());
   } catch (...) {
-    for (Constraint_Sequence::const_iterator
-           i = input_cs.begin(), i_end = input_cs.end(); i != i_end; ++i) {
-      delete *i;
+    for (const auto& constraint : std::as_const(input_cs)) {
+      delete constraint;
     }
     throw;
   }
@@ -117,10 +117,10 @@ inline
 MIP_Problem::~MIP_Problem() {
   // NOTE: do NOT delete inherited constraints; they are owned
   // (and will eventually be deleted) by ancestors.
-  for (Constraint_Sequence::const_iterator
-         i = nth_iter(input_cs, inherited_constraints),
-         i_end = input_cs.end(); i != i_end; ++i) {
-    delete *i;
+  const auto owned_constraints = std::ranges::subrange(
+    nth_iter(input_cs, inherited_constraints), input_cs.end());
+  for (const auto& constraint : owned_constraints) {
+    delete constraint;
   }
 }
 

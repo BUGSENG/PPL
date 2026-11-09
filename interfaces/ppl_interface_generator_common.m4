@@ -4,7 +4,7 @@ dnl This m4 file includes macro definitions for:
 dnl - application independent helper macros used here and by other m4 files.
 dnl - defining the main code generation macro m4_all_code.
 
-dnl Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+dnl Copyright (C) 2001-2010 Roberto Bagnara
 dnl Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 dnl
 dnl This file is part of the Parma Polyhedra Library (PPL).
@@ -22,7 +22,7 @@ dnl You should have received a copy of the GNU Affero General Public License
 dnl along with this program; if not, see <https://www.gnu.org/licenses/>.
 dnl
 dnl For the most up-to-date information see the Parma Polyhedra Library
-dnl site: http://bugseng.com/products/ppl/ .
+dnl site: https://bugseng.com/ppl .
 
 dnl ---------------------------------------------------------------------
 dnl           --- MACRO GROUPS and DEPENDENCIES ---

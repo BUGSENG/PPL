@@ -1,5 +1,5 @@
 # Automake source file for the Parma Polyhedra Library.
-# Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+# Copyright (C) 2001-2010 Roberto Bagnara
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 #
 # This file is part of the Parma Polyhedra Library (PPL).
@@ -17,7 +17,7 @@
 # along with this program; if not, see <https://www.gnu.org/licenses/>.
 #
 # For the most up-to-date information see the Parma Polyhedra Library
-# site: http://bugseng.com/products/ppl/ .
+# site: https://bugseng.com/ppl .
 
 if BUILD_CIAO_PROLOG_INTERFACE
 CIAO_PROLOG_SUBDIR = Ciao
@@ -93,7 +93,8 @@ ppl_interface_generator_prolog_dox.m4 \
 ppl_interface_generator_prolog_dox_code.m4
 
 Prolog_configured_domains.dox: \
-$(interface_generator_dox_dependencies) Makefile
+$(interface_generator_dox_dependencies) Makefile \
+$(top_builddir)/interfaces/ppl_interface_instantiations.m4
 	$(AM_V_GEN)$(M4) --prefix-builtin -I.. -I$(srcdir) -I$(srcdir)/.. \
            $(srcdir)/ppl_interface_generator_prolog_dox.m4 \
                 > Prolog_configured_domains.dox
@@ -137,7 +138,7 @@ ppl_prolog_domains.cc.stamp \
 ppl_prolog_domains.hh \
 Prolog_configured_domains.dox
 
-$(top_builddir)/interfaces/ppl_interface_instantiations.m4:
+$(top_builddir)/interfaces/ppl_interface_instantiations.m4: $(top_builddir)/interfaces/Makefile
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
 TESTS = check-loader

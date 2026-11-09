@@ -1,5 +1,5 @@
 /* Powerset class implementation: non-inline template functions.
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -17,13 +17,14 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 #ifndef PPL_POWERSET_TEMPLATES_HH
 #define PPL_POWERSET_TEMPLATES_HH 1
 
 #include "globals_defs.hh"
 #include "assertions.hh"
+#include <utility>
 #include <iostream>
 #include <algorithm>
 
@@ -224,11 +225,10 @@ operator==(const Powerset<D>& x, const Powerset<D>& y) {
   }
   // Take a copy of `y' and work with it.
   Powerset<D> z = y;
-  for (typename Powerset<D>::const_iterator xi = x.begin(),
-         x_end = x.end(); xi != x_end; ++xi) {
+  for (const auto& x_disjunct : std::as_const(x)) {
     typename Powerset<D>::iterator zi = z.begin();
     typename Powerset<D>::iterator z_end = z.end();
-    zi = std::find(zi, z_end, *xi);
+    zi = std::find(zi, z_end, x_disjunct);
     if (zi == z_end) {
       return false;
     }
@@ -272,8 +272,8 @@ Powerset<D>::least_upper_bound_assign(const Powerset& y) {
   y.omega_reduce();
   iterator old_begin = begin();
   const iterator old_end = end();
-  for (const_iterator i = y.begin(), y_end = y.end(); i != y_end; ++i) {
-    old_begin = add_non_bottom_disjunct_preserve_reduction(*i,
+  for (const auto& y_disjunct : std::as_const(y)) {
+    old_begin = add_non_bottom_disjunct_preserve_reduction(y_disjunct,
                                                            old_begin,
                                                            old_end);
   }
@@ -313,8 +313,8 @@ template <typename D>
 memory_size_type
 Powerset<D>::external_memory_in_bytes() const {
   memory_size_type bytes = 0;
-  for (const_iterator xi = begin(), x_end = end(); xi != x_end; ++xi) {
-    bytes += xi->total_memory_in_bytes();
+  for (const auto& disjunct : *this) {
+    bytes += disjunct.total_memory_in_bytes();
     // We assume there is at least a forward and a backward link, and
     // that the pointers implementing them are at least the size of
     // pointers to `D'.
@@ -328,11 +328,11 @@ bool
 Powerset<D>::OK(const bool disallow_bottom) const {
   // Check each disjunct's invariants and the requested bottom-element
   // policy, then verify any asserted omega-reduction certificate.
-  for (const_iterator xi = begin(), x_end = end(); xi != x_end; ++xi) {
-    if (!xi->OK()) {
+  for (const auto& disjunct : *this) {
+    if (!disjunct.OK()) {
       return false;
     }
-    if (disallow_bottom && xi->is_bottom()) {
+    if (disallow_bottom && disjunct.is_bottom()) {
 #ifndef NDEBUG
       std::cerr << "Bottom element in powerset!"
                 << std::endl;

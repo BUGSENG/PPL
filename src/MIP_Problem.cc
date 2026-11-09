@@ -1,5 +1,5 @@
 /* MIP_Problem class implementation: non-inline functions.
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -17,7 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 #include "ppl-config.h"
 #include "MIP_Problem_defs.hh"
@@ -32,6 +32,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include "Scalar_Products_inlines.hh"
 #include "math_utilities_defs.hh"
 #include "Exact_Arithmetic.hh"
+#include <utility>
 #include <numeric>
 #include <vector>
 
@@ -50,6 +51,7 @@ site: http://bugseng.com/products/ppl/ . */
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#include <ranges>
 
 #if PPL_NOISY_SIMPLEX
 #include <iostream>
@@ -65,8 +67,8 @@ template <typename Row>
 uint64_t
 row_magnitude_bound(const Row& row) {
   uint64_t maximum = 0;
-  for (auto i = row.begin(), end = row.end(); i != end; ++i) {
-    const int64_t value = (*i).raw_value();
+  for (const auto& coefficient : row) {
+    const int64_t value = coefficient.raw_value();
     const uint64_t magnitude
       = value < 0 ? uint64_t(0) - uint64_t(value) : uint64_t(value);
     maximum = std::max(maximum, magnitude);
@@ -507,9 +509,8 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
     }
     PPL_ASSERT(OK());
   } catch (...) {
-    for (Constraint_Sequence::const_iterator
-           i = input_cs.begin(), i_end = input_cs.end(); i != i_end; ++i) {
-      delete *i;
+    for (const auto& constraint : std::as_const(input_cs)) {
+      delete constraint;
     }
     throw;
   }
@@ -1319,10 +1320,8 @@ PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
   for (dimension_type i = tableau_num_rows; i-- > 0 ; ) {
     Row& tableau_i = tableau[i];
     if (tableau_i.get(dimension_type{0}) > 0) {
-      for (Row::iterator
-           j = tableau_i.begin(), j_end = tableau_i.end();
-           j != j_end; ++j) {
-        neg_assign(*j);
+      for (auto& coefficient : tableau_i) {
+        neg_assign(coefficient);
       }
     }
   }
@@ -2757,9 +2756,8 @@ PPL::MIP_Problem::second_phase() {
 
   // Negate the cost function if we are minimizing.
   if (opt_mode == MINIMIZATION) {
-    for (Row::iterator i = new_cost.begin(),
-           i_end = new_cost.end(); i != i_end; ++i) {
-      neg_assign(*i);
+    for (auto& coefficient : new_cost) {
+      neg_assign(coefficient);
     }
   }
 
@@ -3555,10 +3553,10 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   // is replaced incrementally; token and structural checks reject malformed
   // records without promising restoration of the previous problem.
   // Release owned constraints and reuse the destination's array capacities.
-  for (Constraint_Sequence::const_iterator
-         i = nth_iter(input_cs, inherited_constraints), end = input_cs.end();
-       i != end; ++i) {
-    delete *i;
+  const auto owned_constraints = std::ranges::subrange{
+    nth_iter(input_cs, inherited_constraints), input_cs.end()};
+  for (const auto& constraint : owned_constraints) {
+    delete constraint;
   }
   input_cs.clear();
   inherited_constraints = 0;

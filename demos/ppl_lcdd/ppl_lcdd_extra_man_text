@@ -4,11 +4,11 @@ See the
 for information on the file formats.
 
 [AUTHOR]
-See the file \fBCREDITS\fR in the source distribution or use the command
+See the file \fBCREDITS.md\fR in the source distribution or use the command
 \fBppl\-config \-\-credits\fR for a list of contributors.
 
 [COPYRIGHT]
-Copyright (C) 2001\-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+Copyright (C) 2001\-2010 Roberto Bagnara
 Copyright (C) 2010\-2026 BUGSENG srl (http://bugseng.com)
 .br
 This is free software; see the file \fBCOPYING\fR in the source
@@ -18,7 +18,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 [AVAILABILITY]
 The latest version of the Parma Polyhedra Library and all the documentation
-is available at \fBhttp://bugseng.com/products/ppl/\fR .
+is available at \fBhttps://bugseng.com/ppl\fR .
 
 [NOTES]
 The option \fB\-CSECS\fR (\fB\-\-max\-cpu\fR=\fISECS\fR) is not available

@@ -1,5 +1,5 @@
 /* A collection of useful convex polyhedra algorithms: inline functions.
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -17,7 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 #ifndef PPL_ALGORITHMS_HH
 #define PPL_ALGORITHMS_HH 1
@@ -57,12 +57,11 @@ poly_hull_assign_if_exact(PH& p, const PH& q) {
   std::pair<PH, Pointset_Powerset<NNC_Polyhedron> >
     partition = linear_partition(q, poly_hull);
   const Pointset_Powerset<NNC_Polyhedron>& s = partition.second;
-  typedef Pointset_Powerset<NNC_Polyhedron>::const_iterator iter;
-  for (iter i = s.begin(), s_end = s.end(); i != s_end; ++i) {
+  for (auto& disjunct : s) {
     // The polyhedral hull is exact if and only if all the elements
     // of the partition of the polyhedral hull of `p' and `q' with
     // respect to `q' are included in `p'
-    if (!nnc_p.contains(i->pointset())) {
+    if (!nnc_p.contains(disjunct.pointset())) {
       return false;
     }
   }

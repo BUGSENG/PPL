@@ -1,14 +1,20 @@
+[DESCRIPTION]
+The ordinary build accepts one input file. A thread-safe build accepts up
+to eight input files, processes each in a separate worker thread and requires
+\fB\-o\fR to name an existing output directory. Results are appended to
+DIRECTORY/basename(FILE).out.
+
 /algorithms provided by the PPL/
 See the
 .IR "GNU Linear Programming Kit: Reference Manual (Version 4.31)"
 for information on the MPS format.
 
 [AUTHOR]
-See the file \fBCREDITS\fR in the source distribution or use the command
+See the file \fBCREDITS.md\fR in the source distribution or use the command
 \fBppl\-config \-\-credits\fR for a list of contributors.
 
 [COPYRIGHT]
-Copyright (C) 2001\-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+Copyright (C) 2001\-2010 Roberto Bagnara
 Copyright (C) 2010\-2026 BUGSENG srl (http://bugseng.com)
 .br
 This is free software; see the file \fBCOPYING\fR in the source
@@ -18,7 +24,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 [AVAILABILITY]
 The latest version of the Parma Polyhedra Library and all the documentation
-is available at \fBhttp://bugseng.com/products/ppl/\fR .
+is available at \fBhttps://bugseng.com/ppl\fR .
 
 [NOTES]
 The options \fB\-CSECS\fR (\fB\-\-max\-cpu\fR=\fISECS\fR) and

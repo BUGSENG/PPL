@@ -1,4 +1,4 @@
-Copyright (C) 2001-2010 Roberto Bagnara \<bagnara@cs.unipr.it\>
+Copyright (C) 2001-2010 Roberto Bagnara
 
 Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
@@ -8,17 +8,19 @@ See below for the copying conditions.
 
 ## Contents
 
-1. The Standard Thing (configure, make, make install)
-2. Using the Right Version of GMP
-3. Using the Right C and C++ Compilers
-4. Enabling the Use of Alternative Coefficient Types
-5. Configuring the Language Interfaces
-6. Configuring for Optimized Performance
-7. Advanced Performance Tuning
-8. Configuring for Debugging
-9. Programs that Come with the Library
-10. Using the Git Sources
-11. Measuring MC/DC and Branch Coverage
+1. [The Standard Thing (configure, make, make install)](#1-the-standard-thing-configure-make-make-install)
+2. [Using the Right Version of GMP](#2-using-the-right-version-of-gmp)
+3. [Using the Right C and C++ Compilers](#3-using-the-right-c-and-c-compilers)
+4. [Enabling the Use of Alternative Coefficient Types](#4-enabling-the-use-of-alternative-coefficient-types)
+5. [Configuring the Language Interfaces](#5-configuring-the-language-interfaces)
+6. [Configuring for Optimized Performance](#6-configuring-for-optimized-performance)
+7. [Advanced Performance Tuning](#7-advanced-performance-tuning)
+8. [Configuring for Debugging](#8-configuring-for-debugging)
+9. [Programs that Come with the Library](#9-programs-that-come-with-the-library)
+10. [Using the Git Sources](#10-using-the-git-sources)
+11. [Measuring MC/DC and Branch Coverage](#11-measuring-mcdc-and-branch-coverage)
+12. [Thread-safe Builds](#12-thread-safe-builds)
+13. [Restricted Numerical-Backend Verification](#13-restricted-numerical-backend-verification)
 
 ## 1. The Standard Thing (configure, make, make install)
 
@@ -860,8 +862,10 @@ is separate from the `ppl_pips --check` verifier enabled by `--with-isl`.
 
 The adapter compares ordinary nonnegative integer lexicographic PIP problems,
 with separate construction, solving, first complete result serialization and
-destruction phases. These timing boundaries differ from the website's
-existing whole-process comparison tables. See
+destruction phases. The website's native PIP table reports the CPU time for
+these four phases together, excluding program startup and input parsing.
+Its constraint/generator conversion table instead reports whole-process CPU
+time, including startup, parsing and output. See
 [devtools/pip-benchmarks/README.md](devtools/pip-benchmarks/README.md) for the
 build command, supported inputs, control checks and measurement protocol.
 
@@ -1678,43 +1682,15 @@ and their limitations:
 <https://clang.llvm.org/docs/SourceBasedCodeCoverage.html>
 <https://llvm.org/docs/CommandGuide/llvm-cov.html>
 
----
+## 12. Thread-safe Builds
 
-Copyright (C) 2001-2010 Roberto Bagnara \<bagnara@cs.unipr.it\>
-
-Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
-
-This document describes the Parma Polyhedra Library (PPL).
-
-Permission is granted to copy, distribute and/or modify this document
-under the terms of the GNU Free Documentation License, Version 1.2
-or any later version published by the Free Software Foundation;
-with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
-The license is included, in various formats, in the `doc` subdirectory
-of each distribution of the PPL in files named `fdl.*`.
-
-The PPL is free software; you can redistribute it and/or modify it
-under the terms of the GNU Affero General Public License as published by
-the Free Software Foundation; version 3 of the License only.  The license is included, in various
-formats, in the `doc` subdirectory of each distribution of the PPL in
-files named `agpl.*`.
-
-The PPL is distributed in the hope that it will be useful, but WITHOUT
-ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
-FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
-License for more details.
-
-If you have not received a copy of one or both the above mentioned
-licenses along with the PPL, write to the Free Software Foundation,
-Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
-
-For the most up-to-date information see the Parma Polyhedra Library
-site: <https://support.bugseng.com/ppl/>.
+Configure with `--enable-thread-safe` and use the resulting headers and
+library together.
 
 See [README.thread-safe.md](README.thread-safe.md) for worker lifetimes,
 shared-object synchronization, binding restrictions and the tested example.
 
-### Restricted numerical-backend verification
+## 13. Restricted Numerical-Backend Verification
 
 The optional Python 3 driver `devtools/check-numerical-profiles` makes fresh,
 coherent library, helper and test builds. It is a maintainer command, outside
@@ -1758,3 +1734,36 @@ instantiations are not admitted, and unsupported backend control/status calls
 report `std::logic_error`. The `no-fpu` profile runs the unavailable-backend,
 inexact-selection, result-protocol, small-constant and remaining ten box-alias
 tests. It must not be used to claim coverage of admitted floating arithmetic.
+
+---
+
+Copyright (C) 2001-2010 Roberto Bagnara
+
+Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This document describes the Parma Polyhedra Library (PPL).
+
+Permission is granted to copy, distribute and/or modify this document
+under the terms of the GNU Free Documentation License, Version 1.2
+or any later version published by the Free Software Foundation;
+with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
+The license is included, in various formats, in the `doc` subdirectory
+of each distribution of the PPL in files named `fdl.*`.
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.  The license is included, in various
+formats, in the `doc` subdirectory of each distribution of the PPL in
+files named `agpl.*`.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+If you have not received a copy of one or both the above mentioned
+licenses along with the PPL, write to the Free Software Foundation,
+Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: <https://bugseng.com/ppl>.

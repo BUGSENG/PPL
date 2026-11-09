@@ -1,5 +1,5 @@
 /* Configuration Independent Documentation for Prolog.
-   Copyright (C) 2001-2010 Roberto Bagnara <bagnara@cs.unipr.it>
+   Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -17,7 +17,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
-site: http://bugseng.com/products/ppl/ . */
+site: https://bugseng.com/ppl . */
 
 /*! \page domains_predicates Domains Predicates
 
@@ -605,11 +605,11 @@ and a linear partitioning operator described below.
    <EM>Assigns to the polyhedron \p P referenced by \c Handle_1
    the time elapse of \p P and the polyhedron referenced by \c Handle_2.</EM>
 
-<P><CODE>ppl_Polyhedron_poly_hull(+Handle_1, +Handle_2)</CODE><BR>
+<P><CODE>ppl_Polyhedron_poly_hull_assign(+Handle_1, +Handle_2)</CODE><BR>
    <EM>Assigns to the polyhedron \p P referenced by \c Handle_1
    the poly-hull of \p P and the polyhedron referenced by \c Handle_2.</EM>
 
-<P><CODE>ppl_Polyhedron_poly_difference(+Handle_1, +Handle_2)</CODE><BR>
+<P><CODE>ppl_Polyhedron_poly_difference_assign(+Handle_1, +Handle_2)</CODE><BR>
    <EM>Assigns to the polyhedron \p P referenced by \c Handle_1
    the poly-difference of \p P and the polyhedron referenced by \c Handle_2.</EM>
 
