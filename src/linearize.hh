@@ -72,7 +72,6 @@ namespace Parma_Polyhedra_Library {
   The modified linear form.
 
   \par Linearization of sum floating-point expressions
-
   Let \f$i + \sum_{v \in \cV}i_{v}v \f$ and
   \f$i' + \sum_{v \in \cV}i'_{v}v \f$
   be two linear forms and \f$\aslf\f$ a sound abstract operator on linear
@@ -197,7 +196,6 @@ add_linearize(const Binary_Operator<Target>& bop_expr,
   The modified linear form.
 
   \par Linearization of difference floating-point expressions
-
   Let \f$i + \sum_{v \in \cV}i_{v}v \f$ and
   \f$i' + \sum_{v \in \cV}i'_{v}v \f$
   be two linear forms, \f$\aslf\f$ and \f$\adlf\f$ two sound abstract
@@ -330,7 +328,6 @@ sub_linearize(const Binary_Operator<Target>& bop_expr,
   The modified linear form.
 
   \par Linearization of multiplication floating-point expressions
-
   Let \f$i + \sum_{v \in \cV}i_{v}v \f$ and
   \f$i' + \sum_{v \in \cV}i'_{v}v \f$
   be two linear forms, \f$\aslf\f$ and \f$\amlf\f$ two sound abstract
@@ -530,7 +527,6 @@ mul_linearize(const Binary_Operator<Target>& bop_expr,
   The modified linear form.
 
   \par Linearization of division floating-point expressions
-
   Let \f$i + \sum_{v \in \cV}i_{v}v \f$ and
   \f$i' + \sum_{v \in \cV}i'_{v}v \f$
   be two linear forms, \f$\aslf\f$ and \f$\adivlf\f$ two sound abstract
