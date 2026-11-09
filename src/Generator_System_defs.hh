@@ -774,15 +774,17 @@ private:
       of the polyhedron <CODE>ph</CODE>:
       \code
   const Generator_System& gs = ph.generators();
-  for (Generator_System::const_iterator i = gs.begin(),
-          gs_end = gs.end(); i != gs_end; ++i)
-    cout << *i << endl;
+  for (const auto& generator : gs) {
+    std::cout << generator << std::endl;
+  }
       \endcode
-      The same effect can be obtained more concisely by using
-      more features of the STL:
+      These rows can also be written with
+      <CODE>std::ranges::for_each()</CODE> from <CODE>&lt;algorithm&gt;</CODE>:
       \code
   const Generator_System& gs = ph.generators();
-  copy(gs.begin(), gs.end(), ostream_iterator<Generator>(cout, "\n"));
+  std::ranges::for_each(gs, [](const auto& generator) {
+    std::cout << generator << '\n';
+  });
       \endcode
 
     @satisfies PPL-SPEC-000199

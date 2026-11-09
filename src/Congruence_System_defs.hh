@@ -328,9 +328,9 @@ public:
       defining the grid <CODE>gr</CODE>:
       \code
     const Congruence_System& cgs = gr.congruences();
-    for (Congruence_System::const_iterator i = cgs.begin(),
-           cgs_end = cgs.end(); i != cgs_end; ++i)
-      cout << *i << endl;
+    for (const auto& congruence : cgs) {
+      std::cout << congruence << std::endl;
+    }
       \endcode
 
       @satisfies PPL-SPEC-000159

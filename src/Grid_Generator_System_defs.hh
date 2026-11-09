@@ -344,16 +344,18 @@ public:
       The following code prints the system of generators
       of the grid <CODE>gr</CODE>:
       \code
-    const Grid_Generator_System& ggs = gr.generators();
-    for (Grid_Generator_System::const_iterator i = ggs.begin(),
-          ggs_end = ggs.end(); i != ggs_end; ++i)
-      cout << *i << endl;
+    const Grid_Generator_System& ggs = gr.grid_generators();
+    for (const auto& grid_generator : ggs) {
+      std::cout << grid_generator << std::endl;
+    }
       \endcode
-      The same effect can be obtained more concisely by using
-      more features of the STL:
+      These rows can also be written with
+      <CODE>std::ranges::for_each()</CODE> from <CODE>&lt;algorithm&gt;</CODE>:
       \code
-    const Grid_Generator_System& ggs = gr.generators();
-    copy(ggs.begin(), ggs.end(), ostream_iterator<Grid_Generator>(cout, "\n"));
+    const Grid_Generator_System& ggs = gr.grid_generators();
+    std::ranges::for_each(ggs, [](const auto& grid_generator) {
+      std::cout << grid_generator << '\n';
+    });
       \endcode
 
       @satisfies PPL-SPEC-000238
