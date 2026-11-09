@@ -34,7 +34,8 @@ for my $path (@ARGV) {
         my ($title) = $record =~ /^TITLE:[ \t]*(\S[^\n]*)$/m;
         defined($uid) && defined($title)
             or die "$path: requirement requires a matching UID and title\n";
-        !exists($titles{$uid}) or die "$path: duplicate requirement $uid\n";
+        my $label = $kind eq 'SW_SPEC' ? 'specification' : 'requirement';
+        !exists($titles{$uid}) or die "$path: duplicate $label $uid\n";
         $title =~ s/\s+$//;
         $title =~ s/&/&amp;/g;
         $title =~ s/</&lt;/g;

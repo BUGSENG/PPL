@@ -52,7 +52,29 @@ class RequirementRegistry(unittest.TestCase):
         record = "[SW_SPEC]\nUID: PPL-SPEC-900001\nTITLE: First\n"
         result = self.invoke([record, record])
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("duplicate requirement", result.stderr)
+        self.assertIn("duplicate specification", result.stderr)
+
+    def test_duplicate_higher_level_identifiers_are_rejected(self):
+        for kind in ("HLR", "LLR"):
+            with self.subTest(kind=kind):
+                record = f"[{kind}]\nUID: PPL-{kind}-900001\nTITLE: First\n"
+                result = self.invoke([record, record])
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"duplicate requirement PPL-{kind}-900001", result.stderr)
+
+    def test_all_higher_level_requirements_are_navigation_links(self):
+        root = Path(__file__).resolve().parent
+        paths = sorted([*root.glob("hlr/*.sdoc"), *root.glob("llr/*.sdoc")])
+        expected = {uid for path in paths for uid in re.findall(
+            r"^UID: (PPL-(?:HLR|LLR)-\d+)\s*$", path.read_text(), re.M)}
+        self.assertTrue(expected)
+        result = subprocess.run([PERL, str(GENERATOR), *map(str, paths)],
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotRegex(result.stdout, r"\\requirement PPL-(?:HLR|LLR)-")
+        actual = re.findall(r"\[(PPL-(?:HLR|LLR)-\d+)\]", result.stdout)
+        self.assertEqual(set(actual), expected)
+        self.assertEqual(len(actual), len(expected))
 
     def test_incomplete_or_empty_input_is_rejected(self):
         for text in ["[SW_SPEC]\nUID: PPL-SPEC-900001\n", "[DOCUMENT]\nTITLE: Empty\n"]:
