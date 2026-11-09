@@ -583,7 +583,6 @@ public:
     depends on the oracle's implementation).
 
     \par Template type parameters
-
     - The class template parameter \p Target specifies the implementation
     of Concrete_Expression to be used.
 

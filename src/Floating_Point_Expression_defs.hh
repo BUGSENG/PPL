@@ -40,7 +40,6 @@ namespace Parma_Polyhedra_Library {
   arithmetic operators.
 
   \par Template type parameters
-
   - The class template type parameter \p FP_Interval_Type represents the type
   of the intervals used in the abstract domain. The interval bounds
   should have a floating point type.

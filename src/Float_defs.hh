@@ -754,7 +754,6 @@ unsigned int msb_position(unsigned long long v);
   oracle. They return approximations through the output arguments.
 
   \par Template type parameters
-
   - The class template parameter \p Target specifies the implementation
   of Concrete_Expression to be used.
   - The class template parameter \p FP_Interval_Type represents the type
@@ -886,7 +885,6 @@ struct Floating_Point_Error_Parameters<float_ibm_double> {
   Computes the absolute error of floating point computations.
 
   \par Template type parameters
-
   - The class template parameter \p FP_Interval_Type represents the type
   of the intervals used in the abstract domain. Its interval operations
   must support the selected analysis. Oracle queries alone also admit exact

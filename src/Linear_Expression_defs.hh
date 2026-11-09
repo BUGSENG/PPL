@@ -334,7 +334,6 @@ std::ostream& operator<<(std::ostream& s, const Linear_Expression& e);
   and \f$b\f$ is the integer for the inhomogeneous term.
 
   \par How to build a linear expression.
-
   Linear expressions are the basic blocks for defining
   both constraints (i.e., linear equalities or inequalities)
   and generators (i.e., lines, rays, points and closure points).
