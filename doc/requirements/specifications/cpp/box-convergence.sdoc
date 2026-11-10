@@ -498,8 +498,7 @@ empty construction. Inspect the finite-rank argument independently of these
 sample histories.
 <<<
 BIBLIOGRAPHY: >>>
-BagnaraHZ06STTT | Section 2.1, finite convergence certificates; Section 7,
-Definition 16 and Theorem 3, certificate-based powerset widening.
+BagnaraHZ06STTT | Section 2.1, finite convergence certificates; Section 7, Definition 16 and Theorem 3, certificate-based powerset widening.
 BagnaraHZ06STTTerratum | Corrected figures for the preceding article.
 <<<
 SOURCE: >>>
