@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -45,9 +46,8 @@ import_nnc_halfspace_generators_above_existing_point() {
   print_generators(ph2, "*** ph2 ***");
 
   const Generator_System& gs1 = ph1.minimized_generators();
-  for (Generator_System::const_iterator i = gs1.begin(),
-         gs1_end = gs1.end(); i != gs1_end; ++i)
-    ph2.add_generator(*i);
+  for (const auto& generator : std::as_const(gs1))
+    ph2.add_generator(generator);
 
   C_Polyhedron known_result(2);
   known_result.add_constraint(A >= -1);
@@ -78,9 +78,8 @@ import_nnc_singleton_into_closed_empty() {
   print_generators(ph2, "*** ph2 ***");
 
   const Generator_System& gs1 = ph1.minimized_generators();
-  for (Generator_System::const_iterator i = gs1.begin(),
-         gs1_end = gs1.end(); i != gs1_end; ++i)
-    ph2.add_generator(*i);
+  for (const auto& generator : std::as_const(gs1))
+    ph2.add_generator(generator);
 
   C_Polyhedron known_result(2);
   known_result.add_constraint(A == 1);
@@ -110,10 +109,9 @@ omit_closure_points_when_importing_nnc_ray() {
 
   C_Polyhedron ph(2, EMPTY);
 
-  for (Generator_System::const_iterator i = gs.begin(),
-         gs_end = gs.end(); i != gs_end; ++i)
-    if (!(*i).is_closure_point())
-      ph.add_generator(*i);
+  for (const auto& generator : std::as_const(gs))
+    if (!(generator).is_closure_point())
+      ph.add_generator(generator);
 
   Generator_System gs_known;
   gs_known.insert(point(7*A + 0*B, 4));

@@ -42,8 +42,9 @@ Powerset<D>::collapse(const Sequence_iterator sink) {
   iterator next_x_sink = x_sink;
   ++next_x_sink;
   iterator x_end = end();
-  for (const_iterator xi = next_x_sink; xi != x_end; ++xi) {
-    d.upper_bound_assign(*xi);
+  for (const auto& disjunct :
+       std::ranges::subrange<const_iterator>(next_x_sink, x_end)) {
+    d.upper_bound_assign(disjunct);
   }
   // Drop the surplus disjuncts.
   drop_disjuncts(next_x_sink, x_end);

@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl-config.h"
+#include <ranges>
 #include "Sparse_Row_defs.hh"
 #include "Dense_Row_defs.hh"
 #include <type_traits>
@@ -997,9 +998,10 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
   }
 
   if ((x.size() > y.size()) && (coeff1 != 1)) {
-    for (auto i = x.lower_bound(y.size()), i_end = x.end();
-         i != i_end; ++i) {
-      (*i) *= coeff1;
+    for (auto& coefficient :
+         std::ranges::subrange(x.lower_bound(y.size()),
+                               x.end())) {
+      coefficient *= coeff1;
     }
   }
 }

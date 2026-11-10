@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <initializer_list>
 
 namespace {
@@ -126,11 +127,9 @@ cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union() {
   // empty.  When using Pointset_Powerset<C_Polyhedron>,
   // intersection will consist of objects of affine dimension at most 1.
   bool ok1 = true;
-  for (Pointset_Powerset<C_Polyhedron>::const_iterator
-         i = intersection.begin(), in_end = intersection.end();
-       i != in_end; ++i)
-    if (i->pointset().affine_dimension() > 1) {
-      nout << "intersection contains " << i->pointset() << "," << endl
+  for (const auto& disjunct : std::as_const(intersection))
+    if (disjunct.pointset().affine_dimension() > 1) {
+      nout << "intersection contains " << disjunct.pointset() << "," << endl
            << "which is of affine dimension greater than 1" << endl;
       ok1 = false;
     }

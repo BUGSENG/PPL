@@ -21,6 +21,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <initializer_list>
 
 namespace {
@@ -224,16 +225,15 @@ literal_extremum_witness(const Generator& g,
     return false;
   }
   const Constraint_System& cs = expected.constraints();
-  for (Constraint_System::const_iterator i = cs.begin(), end = cs.end();
-       i != end; ++i) {
-    Coefficient value = i->inhomogeneous_term()*divisor;
+  for (const auto& constraint : std::as_const(cs)) {
+    Coefficient value = constraint.inhomogeneous_term()*divisor;
     for (dimension_type j = 0; j < g.space_dimension()
-           && j < i->space_dimension(); ++j) {
+           && j < constraint.space_dimension(); ++j) {
       const Variable var(j);
-      value += i->coefficient(var)*g.coefficient(var);
+      value += constraint.coefficient(var)*g.coefficient(var);
     }
-    if (i->is_equality() ? value != 0
-        : ((included && i->is_strict_inequality()) ? value <= 0
+    if (constraint.is_equality() ? value != 0
+        : ((included && constraint.is_strict_inequality()) ? value <= 0
                                                   : value < 0)) {
       return false;
     }
@@ -369,9 +369,8 @@ strict_pending_segment_extrema() {
   cuts.insert(nnc ? A > 0 : A >= 0);
   cuts.insert(nnc ? 2*A < 1 : 2*A <= 1);
   actual.add_constraints(cuts);
-  for (Constraint_System::const_iterator i = cuts.begin(),
-         end = cuts.end(); i != end; ++i) {
-    cs.insert(*i);
+  for (const auto& constraint : std::as_const(cuts)) {
+    cs.insert(constraint);
   }
   C_Polyhedron expected(cs);
   // 3A-B+5=A+4 on this segment.  NNC excludes both endpoints.

@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_prolog_common_defs.hh"
+#include <utility>
+#include <ranges>
 #include "ppl_prolog_pip_handles.hh"
 #if defined(PPL_THREAD_SAFE) && PPL_THREAD_SAFE
 #include <mutex>
@@ -2152,9 +2154,10 @@ ppl_MIP_Problem_constraints(Prolog_term_ref t_mip,
 
     Prolog_term_ref tail = Prolog_new_term_ref();
     Prolog_put_nil(tail);
-    for (MIP_Problem::const_iterator i = mip->constraints_begin(),
-           i_end = mip->constraints_end(); i != i_end; ++i)
-      Prolog_construct_cons(tail, constraint_term(*i), tail);
+    for (const auto& constraint :
+         std::ranges::subrange(mip->constraints_begin(),
+                               mip->constraints_end()))
+      Prolog_construct_cons(tail, constraint_term(constraint), tail);
 
     if (Prolog_unify(t_clist, tail))
       return PROLOG_SUCCESS;
@@ -2836,9 +2839,10 @@ ppl_PIP_Problem_constraints(Prolog_term_ref t_pip,
 
     Prolog_term_ref tail = Prolog_new_term_ref();
     Prolog_put_nil(tail);
-    for (PIP_Problem::const_iterator i = pip->constraints_begin(),
-           i_end = pip->constraints_end(); i != i_end; ++i)
-      Prolog_construct_cons(tail, constraint_term(*i), tail);
+    for (const auto& constraint :
+         std::ranges::subrange(pip->constraints_begin(),
+                               pip->constraints_end()))
+      Prolog_construct_cons(tail, constraint_term(constraint), tail);
 
     if (Prolog_unify(t_clist, tail))
       return PROLOG_SUCCESS;
@@ -3195,9 +3199,8 @@ ppl_PIP_Tree_Node_constraints(Prolog_term_ref t_pip,
     Prolog_term_ref tail = Prolog_new_term_ref();
     Prolog_put_nil(tail);
     const Constraint_System& ppl_cs = pip->constraints();
-    for (Constraint_System::const_iterator i = ppl_cs.begin(),
-           ppl_cs_end = ppl_cs.end(); i != ppl_cs_end; ++i)
-      Prolog_construct_cons(tail, constraint_term(*i), tail);
+    for (const auto& constraint : std::as_const(ppl_cs))
+      Prolog_construct_cons(tail, constraint_term(constraint), tail);
 
     if (Prolog_unify(t_cs, tail)) {
       return PROLOG_SUCCESS;

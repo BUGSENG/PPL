@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 using namespace IO_Operators;
 
@@ -136,10 +137,9 @@ alternate_generator_order_strictly_intersects_closed_cut() {
   gs.insert(ray(A));
   NNC_Polyhedron ph(gs);
   Generator_System gs1;
-  for (Generator_System::const_iterator i = ph.generators().begin(),
-         gs_end = ph.generators().end(); i != gs_end; ++i)
-    if (!(*i).is_closure_point())
-      gs.insert(*i);
+  for (const auto& generator : std::as_const(ph.generators()))
+    if (!(generator).is_closure_point())
+      gs.insert(generator);
   C_Polyhedron ph1(gs);
 
   Poly_Con_Relation rel = ph1.relation_with(B >= 1);
@@ -169,10 +169,9 @@ vertical_line_strictly_intersects_equality() {
   ph1.add_constraint(A == 1);
   ph1.add_constraint(B == 1);
   Generator_System gs1;
-  for (Generator_System::const_iterator i = ph.generators().begin(),
-         gs_end = ph.generators().end(); i != gs_end; ++i)
-    if (!(*i).is_closure_point())
-      gs1.insert(*i);
+  for (const auto& generator : std::as_const(ph.generators()))
+    if (!(generator).is_closure_point())
+      gs1.insert(generator);
   ph1.add_generators(gs1);
 
   Poly_Con_Relation rel = ph1.relation_with(B == 1);

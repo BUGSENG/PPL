@@ -203,18 +203,18 @@ recycled_system_dimensions_and_counts() {
           return false;
         }
         unsigned points = 0, parameters = 0;
-        for (auto i = target.begin(); i != target.end(); ++i) {
-          if (i->space_dimension() != 4 || i->representation() != r) {
+        for (auto& element : target) {
+          if (element.space_dimension() != 4 || element.representation() != r) {
             return false;
           }
-          if (i->is_point()) {
-            if (!matches_geometry(*i, Grid_Generator::POINT,
+          if (element.is_point()) {
+            if (!matches_geometry(element, Grid_Generator::POINT,
                                   Coordinates{1, 0, 0, 0}, 2)) {
               return false;
             }
             ++points;
           } else {
-            if (!matches_geometry(*i, Grid_Generator::PARAMETER,
+            if (!matches_geometry(element, Grid_Generator::PARAMETER,
                                   Coordinates{0, 2, 0, 0})) {
               return false;
             }

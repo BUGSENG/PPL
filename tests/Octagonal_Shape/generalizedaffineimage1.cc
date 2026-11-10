@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include "rationalreference.hh"
 #include <initializer_list>
 #include <limits>
@@ -878,13 +879,13 @@ self_donor_exact_image(const Constraint_System& input, const Variable target,
                        const Linear_Expression& expression, int denominator) {
   const dimension_type dim = 6;
   Rational_Reference::Polyhedron reference(2*dim);
-  for (Constraint_System::const_iterator i = input.begin(),
-       end = input.end(); i != end; ++i) {
-    Linear_Expression lifted(i->inhomogeneous_term());
+  for (const auto& constraint : std::as_const(input)) {
+    Linear_Expression lifted(constraint.inhomogeneous_term());
     for (dimension_type j = 0; j != dim; ++j) {
-      lifted += i->coefficient(Variable(j))*Variable(dim+j);
+      lifted += constraint.coefficient(Variable(j))*Variable(dim+j);
     }
-    reference.add_constraint(i->is_equality() ? lifted == 0 : lifted >= 0);
+    reference.add_constraint(constraint.is_equality()
+                             ? lifted == 0 : lifted >= 0);
   }
   Linear_Expression old_value(expression.inhomogeneous_term());
   for (dimension_type j = 0; j != dim; ++j) {

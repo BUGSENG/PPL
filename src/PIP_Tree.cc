@@ -144,8 +144,8 @@ tableau_pivot_fits(const Matrix<PIP_Tree_Node::Row>& simplex,
                    bool& bound_valid) {
   uint64_t pivot_maximum = 0;
   const auto inspect = [](const auto& row, uint64_t& bound) {
-    for (auto j = row.begin(), end = row.end(); j != end; ++j)
-      bound = std::max(bound, pivot_coefficient_magnitude(*j));
+    for (const auto& coefficient : row)
+      bound = std::max(bound, pivot_coefficient_magnitude(coefficient));
   };
   const uint64_t pivot = pivot_coefficient_magnitude(simplex_pivot.get(column));
   const uint64_t d = pivot_coefficient_magnitude(denominator);
@@ -2985,8 +2985,8 @@ compatibility_small_pivot(const Matrix<PIP_Tree_Node::Row>& rows,
   };
   const unsigned p = bits(magnitude(pivot.get(column)));
   uint64_t q_value = 0;
-  for (auto j = pivot.begin(), end = pivot.end(); j != end; ++j)
-    q_value = std::max(q_value, magnitude(*j));
+  for (const auto& coefficient : pivot)
+    q_value = std::max(q_value, magnitude(coefficient));
   const unsigned q = bits(q_value), d = bits(magnitude(denominator));
   for (dimension_type i = rows.num_rows(); i-- > 0; ) {
     const uint64_t value = magnitude(rows[i].get(column));
@@ -2995,8 +2995,8 @@ compatibility_small_pivot(const Matrix<PIP_Tree_Node::Row>& rows,
     if (v+p+q > limit || v+p+d > limit
         || bits(magnitude(scaling[i]))+p > limit) return false;
     uint64_t r_value = 0;
-    for (auto j = rows[i].begin(), end = rows[i].end(); j != end; ++j)
-      r_value = std::max(r_value, magnitude(*j));
+    for (const auto& coefficient : rows[i])
+      r_value = std::max(r_value, magnitude(coefficient));
     if (std::max(bits(r_value)+p, v+q)+1 > limit) return false;
   }
   return true;
@@ -3976,8 +3976,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
 
 #ifdef VERY_NOISY_PIP
     std::cerr << "sign =";
-    for (dimension_type i = 0; i < sign.size(); ++i)
-      std::cerr << " " << "?0+-*"[sign[i]];
+    for (auto& row_sign : sign)
+      std::cerr << " " << "?0+-*"[row_sign];
     std::cerr << std::endl;
 #endif // #ifdef VERY_NOISY_PIP
 
@@ -5226,11 +5226,11 @@ PIP_Tree_Node::print_tree(std::ostream& s, const int indent,
   using namespace IO_Operators;
 
   // Print artificial parameters.
-  for (auto api = art_parameter_begin(),
-         api_end = art_parameter_end();
-       api != api_end; ++api) {
+  for (auto& parameter :
+       std::ranges::subrange(art_parameter_begin(),
+                             art_parameter_end())) {
     indent_and_print(s, indent, "Parameter ");
-    s << Variable(first_art_dim) << " = " << *api << "\n";
+    s << Variable(first_art_dim) << " = " << parameter << "\n";
     ++first_art_dim;
   }
 

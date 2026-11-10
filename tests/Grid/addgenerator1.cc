@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 // grid1.cc also tests add_grid_generator.
 
@@ -107,9 +108,8 @@ rational_point_and_line_create_shifted_affine_line() {
 
   print_congruences(gr, "*** gr ***");
 
-  for (Grid_Generator_System::const_iterator i = gs.begin(),
-         gs_end = gs.end(); i != gs_end; ++i)
-    gr.add_grid_generator(*i);
+  for (const auto& generator : std::as_const(gs))
+    gr.add_grid_generator(generator);
 
   Grid known_gr(2);
   known_gr.add_congruence((4*A + 4*B == 7) / 0);

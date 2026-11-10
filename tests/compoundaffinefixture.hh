@@ -44,24 +44,24 @@ Coefficient_traits::const_reference
 scalar(const Poly& p, unsigned origin) {
   if (origin >= 2) {
     const Generator_System& gs = p.generators();
-    for (auto i = gs.begin(); i != gs.end(); ++i) {
-      if (i->is_point()) {
+    for (auto& element : gs) {
+      if (element.is_point()) {
         if (origin == 2) {
-          return i->divisor();
+          return element.divisor();
         }
-        if (i->coefficient(x) != 0) {
-          return i->coefficient(x);
+        if (element.coefficient(x) != 0) {
+          return element.coefficient(x);
         }
       }
     }
   } else {
     const Constraint_System& cs = p.constraints();
-    for (auto i = cs.begin(); i != cs.end(); ++i) {
-      if (origin == 0 && i->coefficient(x) == 2) {
-        return i->coefficient(x);
+    for (auto& element : cs) {
+      if (origin == 0 && element.coefficient(x) == 2) {
+        return element.coefficient(x);
       }
-      if (origin == 1 && i->inhomogeneous_term() != 0) {
-        return i->inhomogeneous_term();
+      if (origin == 1 && element.inhomogeneous_term() != 0) {
+        return element.inhomogeneous_term();
       }
     }
   }

@@ -21,6 +21,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -165,9 +166,8 @@ report_variable_expression_and_congruence_memory_usage() {
 
   Grid gr2(3, EMPTY);
   unsigned n = 0;
-  for (Grid_Generator_System::const_iterator i = gs.begin(),
-         gs_end = gs.end(); i != gs_end; ++i) {
-    add_grid_generator(gr2, *i);
+  for (const auto& generator : std::as_const(gs)) {
+    add_grid_generator(gr2, generator);
     if (++n % 4 == 0)
       minimize(gr2);
   }
@@ -179,9 +179,8 @@ report_variable_expression_and_congruence_memory_usage() {
        << endl;
 
   memory_size_type cgs_elements_size = 0;
-  for (Congruence_System::const_iterator i = cgs.begin(),
-         cgs_end = cgs.end(); i != cgs_end; ++i)
-    cgs_elements_size += i->total_memory_in_bytes();
+  for (const auto& congruence : std::as_const(cgs))
+    cgs_elements_size += congruence.total_memory_in_bytes();
 
   nout << "Sum of sizes of contained congruences = " << cgs_elements_size
        << endl << endl
@@ -191,9 +190,8 @@ report_variable_expression_and_congruence_memory_usage() {
        << endl;
 
   memory_size_type gs_elements_size = 0;
-  for (Grid_Generator_System::const_iterator i = gs.begin(),
-         gs_end = gs.end(); i != gs_end; ++i)
-    gs_elements_size += i->total_memory_in_bytes();
+  for (const auto& generator : std::as_const(gs))
+    gs_elements_size += generator.total_memory_in_bytes();
 
   nout << "Sum of sizes of contained generators = " << gs_elements_size
        << endl << endl;

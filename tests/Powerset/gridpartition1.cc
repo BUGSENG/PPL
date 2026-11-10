@@ -31,8 +31,8 @@ member(const Grid& g, const Generator& p) {
 
 bool
 member(const Pointset_Powerset<Grid>& s, const Generator& p) {
-  for (auto i = s.begin(); i != s.end(); ++i) {
-    if (member(i->pointset(), p)) {
+  for (auto& element : s) {
+    if (member(element.pointset(), p)) {
       return true;
     }
   }

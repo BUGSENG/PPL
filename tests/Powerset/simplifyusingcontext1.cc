@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <initializer_list>
 
 namespace {
@@ -150,9 +151,8 @@ disjoint_context_simplifies_single_disjunct_to_universe() {
 
   bool ok = (ps1 == known_result);
 
-  for (Pointset_Powerset<C_Polyhedron>::const_iterator it = ps1.begin(),
-         ps1_end = ps1.end(); it != ps1_end; ++it)
-    print_constraints(it->pointset());
+  for (const auto& disjunct : std::as_const(ps1))
+    print_constraints(disjunct.pointset());
 
   return ok;
 }
@@ -207,9 +207,8 @@ partially_overlapping_context_keeps_needed_interval_bounds() {
 
   bool ok = (ps1 == known_result);
 
-  for (Pointset_Powerset<C_Polyhedron>::const_iterator it = ps1.begin(),
-         ps1_end = ps1.end(); it != ps1_end; ++it)
-    print_constraints(it->pointset());
+  for (const auto& disjunct : std::as_const(ps1))
+    print_constraints(disjunct.pointset());
 
   return ok;
 }
@@ -272,9 +271,8 @@ disjoint_disjunct_is_dropped_before_context_simplification() {
 
   bool ok = (ps1 == known_result);
 
-  for (Pointset_Powerset<C_Polyhedron>::const_iterator it = ps1.begin(),
-         ps1_end = ps1.end(); it != ps1_end; ++it)
-    print_constraints(it->pointset());
+  for (const auto& disjunct : std::as_const(ps1))
+    print_constraints(disjunct.pointset());
 
   return ok;
 }
@@ -317,9 +315,8 @@ context_relations_remove_dependent_singleton_equalities() {
 
   bool ok = (ps1 == known_result);
 
-  for (Pointset_Powerset<C_Polyhedron>::const_iterator it = ps1.begin(),
-         ps1_end = ps1.end(); it != ps1_end; ++it)
-    print_constraints(it->pointset());
+  for (const auto& disjunct : std::as_const(ps1))
+    print_constraints(disjunct.pointset());
 
   return ok;
 }
@@ -352,9 +349,8 @@ context_equality_makes_halfspace_redundant() {
 
   bool ok = (ps1 == known_result);
 
-  for (Pointset_Powerset<C_Polyhedron>::const_iterator it = ps1.begin(),
-         ps1_end = ps1.end(); it != ps1_end; ++it)
-    print_constraints(it->pointset());
+  for (const auto& disjunct : std::as_const(ps1))
+    print_constraints(disjunct.pointset());
 
   return ok;
 }
@@ -395,9 +391,8 @@ union_context_preserves_required_separating_halfspace() {
 
   bool ok = (ps1 == known_result);
 
-  for (Pointset_Powerset<C_Polyhedron>::const_iterator i = ps1.begin(),
-         iend = ps1.end(); i != iend; ++i)
-    print_constraints(i->pointset());
+  for (const auto& disjunct : std::as_const(ps1))
+    print_constraints(disjunct.pointset());
 
   return ok;
 }
@@ -424,9 +419,8 @@ nonconvex_context_preserves_original_rectangle() {
   ps1.add_disjunct(ph);
 
   nout << "Pointset_Powerset to be simplified:\n";
-  for (Pointset_Powerset<C_Polyhedron>::const_iterator i = ps1.begin(),
-         iend = ps1.end(); i != iend; ++i) {
-    print_constraints(i->pointset());
+  for (const auto& disjunct : std::as_const(ps1)) {
+    print_constraints(disjunct.pointset());
     nout << "\n";
   }
 
@@ -449,9 +443,8 @@ nonconvex_context_preserves_original_rectangle() {
   ps2.add_disjunct(ph);
 
   nout << "\nPointset_Powerset to be used as context:\n";
-  for (Pointset_Powerset<C_Polyhedron>::const_iterator i = ps2.begin(),
-         iend = ps2.end(); i != iend; ++i) {
-    print_constraints(i->pointset());
+  for (const auto& disjunct : std::as_const(ps2)) {
+    print_constraints(disjunct.pointset());
     nout << "\n";
   }
 
@@ -461,9 +454,8 @@ nonconvex_context_preserves_original_rectangle() {
 
   bool ok = (ps1 == known_result);
 
-  for (Pointset_Powerset<C_Polyhedron>::const_iterator i = ps1.begin(),
-         iend = ps1.end(); i != iend; ++i) {
-    print_constraints(i->pointset());
+  for (const auto& disjunct : std::as_const(ps1)) {
+    print_constraints(disjunct.pointset());
     nout << "\n";
   }
 

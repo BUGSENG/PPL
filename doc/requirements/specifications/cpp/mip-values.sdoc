@@ -260,6 +260,12 @@ shall not be dereferenced. Iterator arithmetic shall stay within that sequence
 and its end. Mutations that reallocate, clear, exchange or replace storage may
 invalidate borrowed views and iterators.
 
+Default-constructed constraint iterators shall be singular and compare equal
+to one another. They shall support copying, assignment and destruction;
+dereference and movement require assignment from a valid iterator first.
+The constraint iterator shall satisfy the C++20 bidirectional-iterator and
+sized-sentinel concepts, permitting standard range adapters and algorithms.
+
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
 <<<
@@ -275,6 +281,7 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
      using value_type = const Constraint;
      using pointer = const Constraint*;
      using reference = const Constraint&;
+     const_iterator();
      difference_type operator-(const const_iterator&) const;
      const_iterator& operator++(); const_iterator operator++(int);
      const_iterator& operator--(); const_iterator operator--(int);
@@ -297,9 +304,11 @@ Clients must be able to inspect the original problem without confusing it with a
 <<<
 VERIFICATION_CRITERIA: >>>
 Check insertion order, all iterator movement forms and distances, const access, empty ranges and descriptors after incremental changes.
+Check default construction, singular equality, assignment to live positions,
+and standard range iteration and copying.
 <<<
 SOURCE: >>>
-``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``.
+``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/mipfeasibilityhistories1.cc``; ``tests/MIP_Problem/mipproblem1.cc``; ``tests/MIP_Problem/persistenceadmission1.cc``; ``tests/MIP_Problem/iteratoradmission1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

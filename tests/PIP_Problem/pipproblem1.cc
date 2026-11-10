@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <ranges>
 #include <initializer_list>
 #include <sstream>
 #include <array>
@@ -855,10 +856,11 @@ evaluate_pip_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,
   }
   // Artificial parameters follow the original dimensions and those introduced
   // by ancestors.  Their positive denominators specify mathematical floors.
-  for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
-       i != end; ++i) {
-    const Coefficient numerator = evaluate_pip_expression(*i, values);
-    const Coefficient& denominator = i->denominator();
+  for (auto& parameter :
+       std::ranges::subrange(node->art_parameter_begin(),
+                             node->art_parameter_end())) {
+    const Coefficient numerator = evaluate_pip_expression(parameter, values);
+    const Coefficient& denominator = parameter.denominator();
     Coefficient quotient = numerator / denominator;
     if (numerator < 0 && numerator % denominator != 0) {
       --quotient;
@@ -867,11 +869,13 @@ evaluate_pip_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,
   }
   bool guard = true;
   const Constraint_System& constraints = node->constraints();
-  for (auto i = constraints.begin(), end = constraints.end(); i != end; ++i) {
+  for (auto& element : constraints) {
     const Coefficient value
-      = evaluate_pip_expression(Linear_Expression(i->expression()), values);
-    if (i->is_equality() ? value != 0
-                        : (i->is_strict_inequality() ? value <= 0 : value < 0)) {
+      = evaluate_pip_expression(Linear_Expression(element.expression()),
+                                values);
+    if (element.is_equality() ? value != 0
+                        : (element.is_strict_inequality()
+                           ? value <= 0 : value < 0)) {
       guard = false;
       break;
     }
@@ -905,8 +909,8 @@ check_pivot_strategies(bool reverse) {
       maximum ? PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN
               : PIP_Problem::PIVOT_ROW_STRATEGY_FIRST);
     if (reverse) {
-      for (auto i = rows.rbegin(), end = rows.rend(); i != end; ++i) {
-        problem.add_constraint(*i);
+      for (const auto& row : std::views::reverse(rows)) {
+        problem.add_constraint(row);
       }
     }
     else {
@@ -1165,8 +1169,8 @@ check_bounded_pivot_model(const std::array<Constraint, 3>& inequalities,
         maximum ? PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN
                 : PIP_Problem::PIVOT_ROW_STRATEGY_FIRST);
       if (reverse) {
-        for (auto i = rows.rbegin(), end = rows.rend(); i != end; ++i) {
-          problem.add_constraint(*i);
+        for (const auto& row : std::views::reverse(rows)) {
+          problem.add_constraint(row);
         }
       }
       else {

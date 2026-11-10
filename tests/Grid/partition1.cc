@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 #if defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS) \
     && PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -57,9 +58,8 @@ partition(const Grid& p, const Grid& q) {
   Pointset_Powerset<Grid> r(p.space_dimension(), EMPTY);
   Grid qq = q;
   const Congruence_System& pcs = p.congruences();
-  for (Congruence_System::const_iterator i = pcs.begin(),
-         pcs_end = pcs.end(); i != pcs_end; ++i)
-    partition_aux(*i, qq, r);
+  for (const auto& congruence : std::as_const(pcs))
+    partition_aux(congruence, qq, r);
   return std::pair<Grid, Pointset_Powerset<Grid> >(qq, r);
 }
 

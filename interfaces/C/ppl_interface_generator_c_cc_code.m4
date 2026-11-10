@@ -439,8 +439,8 @@ ppl_@CLASS@_unconstrain_space_dimensions
  size_t n) try {
   @CPP_CLASS@& pph = *to_nonconst(ph);
   Variables_Set vars;
-  for (ppl_dimension_type i = n; i-- > 0; )
-    vars.insert(ds[i]);
+  for (const auto& dimension : std::views::reverse(std::span(ds, n)))
+    vars.insert(dimension);
   pph.unconstrain(vars);
   return 0;
 }
@@ -934,8 +934,8 @@ ppl_@CLASS@_remove_space_dimensions
  size_t n) try {
   @CPP_CLASS@& pph = *to_nonconst(ph);
   Variables_Set vars;
-  for (ppl_dimension_type i = n; i-- > 0; )
-    vars.insert(ds[i]);
+  for (const auto& dimension : std::views::reverse(std::span(ds, n)))
+    vars.insert(dimension);
   pph.remove_space_dimensions(vars);
   return 0;
 }
@@ -998,8 +998,8 @@ ppl_@CLASS@_fold_space_dimensions
  ppl_dimension_type d) try {
   @CPP_CLASS@& pph = *to_nonconst(ph);
   Variables_Set vars;
-  for (ppl_dimension_type i = n; i-- > 0; )
-    vars.insert(ds[i]);
+  for (const auto& dimension : std::views::reverse(std::span(ds, n)))
+    vars.insert(dimension);
   pph.fold_space_dimensions(vars, Variable(d));
   return 0;
 }
@@ -1043,8 +1043,8 @@ ppl_@CLASS@_drop_some_non_integer_points_2
  int complexity) try {
   @CPP_CLASS@& pph = *to_nonconst(ph);
   Variables_Set vars;
-  for (ppl_dimension_type i = n; i-- > 0; )
-    vars.insert(ds[i]);
+  for (const auto& dimension : std::views::reverse(std::span(ds, n)))
+    vars.insert(dimension);
   switch (complexity) {
   case 0:
     pph.drop_some_non_integer_points(vars, POLYNOMIAL_COMPLEXITY);
@@ -1596,8 +1596,8 @@ ppl_@CLASS@_wrap_assign
  int wrap_individually) try {
   @CPP_CLASS@& pph = *to_nonconst(ph);
   Variables_Set vars;
-  for (ppl_dimension_type i = n; i-- > 0; )
-    vars.insert(ds[i]);
+  for (const auto& dimension : std::views::reverse(std::span(ds, n)))
+    vars.insert(dimension);
   const Constraint_System* const ccs = to_const(*pcs);
   const bool b = (wrap_individually != 0);
   pph.wrap_assign(vars,
@@ -1663,8 +1663,8 @@ m4_define(`ppl_@CLASS@_contains_integer_point_in_dimensions_code',
 ppl_@CLASS@_contains_integer_point_in_dimensions(ppl_const_@CLASS@_t ph,
  const ppl_dimension_type ds[], size_t n) try {
   Variables_Set integers;
-  for (size_t i = 0; i < n; ++i) {
-    integers.insert(ds[i]);
+  for (const auto& dimension : std::span(ds, n)) {
+    integers.insert(dimension);
   }
   return to_const(ph)->contains_integer_point(integers) ? 1 : 0;
 }

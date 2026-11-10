@@ -276,8 +276,8 @@ Grid::map_space_dimensions(const Partial_Function& pfunc) {
   }
   PPL_ASSERT(i != old_gensys_end);
   const Coefficient& system_divisor = i->divisor();
-  for (i = old_gensys.begin(); i != old_gensys_end; ++i) {
-    const Grid_Generator& old_g = *i;
+  for (const Grid_Generator& old_g :
+       std::ranges::subrange(old_gensys.begin(), old_gensys_end)) {
     const Grid_Generator::expr_type old_g_e = old_g.expression();
     Linear_Expression expr;
     expr.set_space_dimension(new_space_dimension);

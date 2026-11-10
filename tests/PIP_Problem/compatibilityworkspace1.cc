@@ -103,9 +103,8 @@ bool restore_reuses_live_coefficient_objects_instead_of_copy_assignment() {
   workspace.load_context(small, nullptr);
   if (workspace.recycled_rows.empty() || !workspace.tableau.OK()) return false;
   workspace.add_zero_row(workspace.tableau);
-  for (auto i = workspace.tableau[0].begin(), end = workspace.tableau[0].end();
-       i != end; ++i)
-    if (*i != 0) return false;
+  for (auto& element : workspace.tableau[0])
+    if (element != 0) return false;
   return workspace.tableau.num_rows() == 1 && workspace.tableau.num_columns() == 2
     && workspace.tableau[0].OK();
 }

@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <vector>
 #include <cmath>
 
@@ -35,9 +36,8 @@ int
 count_points(const C_Polyhedron& ph) {
   int count = 0;
   const Generator_System& gs = ph.minimized_generators();
-  for (Generator_System::const_iterator i = gs.begin(),
-         gs_end = gs.end(); i != gs_end; ++i)
-    if (i->type() == Generator::POINT)
+  for (const auto& generator : std::as_const(gs))
+    if (generator.type() == Generator::POINT)
       ++count;
   return count;
 }
@@ -171,13 +171,12 @@ random_polytope_minimization_preserves_expected_counts() {
     // Count the number of generators.
     const Generator_System& gs = ph.minimized_generators();
     unsigned num_points = 0;
-    for (Generator_System::const_iterator i = gs.begin(),
-           gs_end = gs.end(); i != gs_end; ++i)
-      if (i->type() == Generator::POINT)
+    for (const auto& generator : std::as_const(gs))
+      if (generator.type() == Generator::POINT)
         ++num_points;
       else {
         using namespace Parma_Polyhedra_Library::IO_Operators;
-        nout << "i->type() == " << i->type() << endl;
+        nout << "generator.type() == " << generator.type() << endl;
         return false;
       }
     nout << "dimension = " << dimension

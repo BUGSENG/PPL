@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <ranges>
 #include <array>
 #include <vector>
 #include <sstream>
@@ -54,9 +55,10 @@ embedding_appends_variables_and_parameters() {
   params.insert(Variable(7));
   ok &= (pip.parameter_space_dimensions() == params);
 
-  for (PIP_Problem::const_iterator i = pip.constraints_begin(),
-         i_end = pip.constraints_end(); i != i_end; ++i)
-    print_constraint(*i);
+  for (const auto& constraint :
+       std::ranges::subrange(pip.constraints_begin(),
+                             pip.constraints_end()))
+    print_constraint(constraint);
 
   return ok;
 }
@@ -451,8 +453,8 @@ big_model_rows(int model, int x_direction, int y_direction,
   }
   Constraint_System result;
   if (reverse) {
-    for (auto i = rows.rbegin(), end = rows.rend(); i != end; ++i)
-      result.insert(*i);
+    for (const auto& row : std::views::reverse(rows))
+      result.insert(row);
   }
   else {
     for (const Constraint& row : rows)
@@ -586,11 +588,12 @@ big_node_after_artificials(const PIP_Tree_Node* node,
                            Big_Oracle_Stats& stats) {
   bool guard = true;
   const Constraint_System& constraints = node->constraints();
-  for (auto i = constraints.begin(), end = constraints.end(); i != end; ++i) {
+  for (auto& element : constraints) {
     const Big_Affine value
-      = big_expression_value(Linear_Expression(i->expression()), values, X, Y);
-    const Big_Guard_Relation relation = i->is_equality() ? BIG_EQUAL
-      : (i->is_strict_inequality() ? BIG_STRICT : BIG_NONSTRICT);
+      = big_expression_value(Linear_Expression(element.expression()),
+                             values, X, Y);
+    const Big_Guard_Relation relation = element.is_equality() ? BIG_EQUAL
+      : (element.is_strict_inequality() ? BIG_STRICT : BIG_NONSTRICT);
     if (!big_eventual_guard(value, relation)) {
       guard = false;
       break;

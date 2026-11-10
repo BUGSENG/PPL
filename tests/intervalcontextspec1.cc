@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl-config.h"
+#include <ranges>
 #include "Rational_Interval.hh"
 #include "Integer_Interval.hh"
 #include <array>
@@ -145,9 +146,9 @@ threshold_widening() {
             }
             if (x.hi != 3 && y.hi < x.hi) {
               expected.hi = 3;
-              for (auto q = stops.rbegin(); q != stops.rend(); ++q) {
-                if (*q >= x.hi) {
-                  expected.hi = q->get_num().get_si();
+              for (auto& element : std::views::reverse(stops)) {
+                if (element >= x.hi) {
+                  expected.hi = element.get_num().get_si();
                 }
               }
               if (expected.hi == 3) {

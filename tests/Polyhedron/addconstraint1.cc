@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -38,9 +39,8 @@ import_nonstrict_nnc_constraints_into_closed_polyhedron() {
   print_constraints(ph1, "*** ph1 ***");
 
   C_Polyhedron ph2(2);
-  for (Constraint_System::const_iterator i = ph1.constraints().begin(),
-         cs_end = ph1.constraints().end(); i != cs_end; ++i)
-    ph2.add_constraint(*i);
+  for (const auto& constraint : std::as_const(ph1.constraints()))
+    ph2.add_constraint(constraint);
 
   C_Polyhedron known_result(2);
   known_result.add_constraint(A >= 0);

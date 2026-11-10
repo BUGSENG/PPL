@@ -10,6 +10,7 @@ FOR A PARTICULAR PURPOSE. See COPYING or <https://www.gnu.org/licenses/>. */
 
 
 #include "ppl_test.hh"
+#include <ranges>
 #include "pip_test_oracle.hh"
 #include <sstream>
 
@@ -153,7 +154,8 @@ reused_pivot_bounds_preserve_independent_ceiling_solutions() {
           }
           Constraint_System input(storage);
           if (reverse) {
-            for (auto i = rows.rbegin(); i != rows.rend(); ++i) input.insert(*i);
+            for (const auto& row : std::views::reverse(rows))
+              input.insert(row);
           }
           else {
             for (const Constraint& row : rows) input.insert(row);

@@ -21,6 +21,7 @@ site: https://bugseng.com/ppl . */
 
 #define PPL_NO_AUTOMATIC_INITIALIZATION
 #include "ppl_header.hh"
+#include <ranges>
 #include "boxallocationfixture.hh"
 #include <cerrno>
 #include <cstdio>
@@ -59,9 +60,10 @@ matches(const MIP_Problem& value, bool integer) {
     return false;
   }
   C_Polyhedron observed(2), expected(2);
-  for (auto i = value.constraints_begin(); i != value.constraints_end();
-       ++i) {
-    observed.add_constraint(*i);
+  for (auto& constraint :
+       std::ranges::subrange(value.constraints_begin(),
+                             value.constraints_end())) {
+    observed.add_constraint(constraint);
   }
   expected.add_constraint(2 * x == 1);
   expected.add_constraint(y >= 0);

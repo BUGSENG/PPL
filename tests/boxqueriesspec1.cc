@@ -123,9 +123,9 @@ exact_constraints(const Constraint_System& cs, const Product& input) {
     return false;
   }
   std::vector<Linear> rows;
-  for (auto i = cs.begin(); i != cs.end(); ++i) {
+  for (auto& element : cs) {
     Linear row;
-    if (!row_model(*i, n, row) || !universally_true(input, row)) {
+    if (!row_model(element, n, row) || !universally_true(input, row)) {
       return false;
     }
     rows.push_back(row);
@@ -150,16 +150,16 @@ exact_equalities(const Congruence_System& cgs, const Product& input) {
     }
   }
   bool inconsistent = false;
-  for (auto i = cgs.begin(); i != cgs.end(); ++i) {
+  for (auto& element : cgs) {
     Linear row{std::vector<int>(n), 0, 0};
-    const mpq_class b = coefficient_value(i->inhomogeneous_term()),
-                    modulus = coefficient_value(i->modulus());
+    const mpq_class b = coefficient_value(element.inhomogeneous_term()),
+                    modulus = coefficient_value(element.modulus());
     if (b.get_den() != 1 || !b.get_num().fits_sint_p()) {
       return false;
     }
     row.b = int(b.get_num().get_si());
-    for (unsigned j = 0; j < n && j < i->space_dimension(); ++j) {
-      const mpq_class a = coefficient_value(i->coefficient(Variable(j)));
+    for (unsigned j = 0; j < n && j < element.space_dimension(); ++j) {
+      const mpq_class a = coefficient_value(element.coefficient(Variable(j)));
       if (a.get_den() != 1 || !a.get_num().fits_sint_p()) {
         return false;
       }
@@ -499,24 +499,25 @@ singleton_exports(const B& value, const mpq_class& expected) {
       return false;
     }
     bool lower = false, upper = false;
-    for (auto i = cs.begin(); i != cs.end(); ++i) {
-      const mpq_class a = i->space_dimension()
-                            ? coefficient_value(i->coefficient(Variable(0)))
+    for (auto& element : cs) {
+      const mpq_class a = element.space_dimension()
+                            ? coefficient_value(
+                                element.coefficient(Variable(0)))
                             : mpq_class(0);
-      const mpq_class b = coefficient_value(i->inhomogeneous_term());
+      const mpq_class b = coefficient_value(element.inhomogeneous_term());
       if (a == 0) {
-        if (i->is_equality()            ? b != 0
-            : i->is_strict_inequality() ? b <= 0
+        if (element.is_equality()            ? b != 0
+            : element.is_strict_inequality() ? b <= 0
                                         : b < 0) {
           return false;
         }
         continue;
       }
-      if (a * expected + b != 0 || i->is_strict_inequality()) {
+      if (a * expected + b != 0 || element.is_strict_inequality()) {
         return false;
       }
-      lower |= i->is_equality() || a > 0;
-      upper |= i->is_equality() || a < 0;
+      lower |= element.is_equality() || a > 0;
+      upper |= element.is_equality() || a < 0;
     }
     if (!lower || !upper) {
       return false;
@@ -527,12 +528,13 @@ singleton_exports(const B& value, const mpq_class& expected) {
       return false;
     }
     bool fixed = false;
-    for (auto i = cgs.begin(); i != cgs.end(); ++i) {
-      const mpq_class a = i->space_dimension()
-                            ? coefficient_value(i->coefficient(Variable(0)))
+    for (auto& element : cgs) {
+      const mpq_class a = element.space_dimension()
+                            ? coefficient_value(
+                                element.coefficient(Variable(0)))
                             : mpq_class(0);
-      const mpq_class b = coefficient_value(i->inhomogeneous_term());
-      if (i->modulus() != 0 || a * expected + b != 0) {
+      const mpq_class b = coefficient_value(element.inhomogeneous_term());
+      if (element.modulus() != 0 || a * expected + b != 0) {
         return false;
       }
       fixed |= a != 0;

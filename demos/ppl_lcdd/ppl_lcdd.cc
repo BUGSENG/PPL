@@ -31,6 +31,7 @@ site: https://bugseng.com/ppl . */
 #if defined(USE_PPL)
 
 #include "ppl.hh"
+#include <utility>
 
 #ifdef PPL_THREAD_SAFE
 #define MULTI_THREADED 1
@@ -882,9 +883,8 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph
       read_indexes_set(in, linearity, "linearity");
       if (verbose) {
         std::cerr << "Linearity: ";
-        for (std::set<unsigned>::const_iterator j = linearity.begin(),
-               linearity_end = linearity.end(); j != linearity_end; ++j) {
-          std::cerr << *j << " ";
+        for (const auto& element : std::as_const(linearity)) {
+          std::cerr << element << " ";
         }
         std::cerr << std::endl;
       }
@@ -1395,10 +1395,9 @@ write_polyhedron(std::ostream& out,
   if (!linearity.empty()) {
     guarded_write(out, "linearity ");
     guarded_write(out, linearity.size());
-    for (std::set<unsigned>::const_iterator j = linearity.begin(),
-           linearity_end = linearity.end(); j != linearity_end; ++j) {
+    for (const auto& element : std::as_const(linearity)) {
       guarded_write(out, ' ');
-      guarded_write(out, *j);
+      guarded_write(out, element);
     }
     guarded_write(out, '\n');
   }

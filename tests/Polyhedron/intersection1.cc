@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -94,10 +95,8 @@ aux_pyramid_height_slices_have_expected_vertex_counts(const C_Polyhedron& ph) {
 
   int count = 0;
   const Generator_System& gs = ph.generators();
-  for (Generator_System::const_iterator i = gs.begin(), gs_end = gs.end();
-       i != gs_end;
-       ++i)
-    if (i->type() == Generator::POINT)
+  for (const auto& generator : std::as_const(gs))
+    if (generator.type() == Generator::POINT)
       ++count;
   return count;
 }

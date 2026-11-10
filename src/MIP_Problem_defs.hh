@@ -312,6 +312,13 @@ class const_iterator {
     typedef const Constraint& reference;
 
     /*! \brief
+      Builds a singular iterator that can be assigned a valid position.
+
+      @satisfies PPL-SPEC-001471
+    */
+    const_iterator();
+
+    /*! \brief
       Iterator difference: computes distances.
 
       @satisfies PPL-SPEC-001471

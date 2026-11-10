@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include "boxrefinementoracle.hh"
 
 #include <array>
@@ -403,11 +404,11 @@ mixed_contradiction_propagation(const char* policy) {
     }
     const Constraint_System saved_system(cs);
     unsigned int row = 0;
-    for (Constraint_System::const_iterator i = cs.begin(); i != cs.end(); ++i) {
+    for (const auto& constraint : std::as_const(cs)) {
       // Record the actual public iteration order without requiring it as an
       // interface contract: either order denotes the empty intersection.
       nout << "mixed box row: policy=" << policy << " insertion=" << order
-           << " row=" << row << " constant=" << (i->coefficient(A) == 0)
+           << " row=" << row << " constant=" << (constraint.coefficient(A) == 0)
            << std::endl;
       ++row;
     }

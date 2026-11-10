@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include "H79_Certificate_defs.hh"
 #include "BHRZ03_Certificate_defs.hh"
 #include "Grid_Certificate_defs.hh"
@@ -258,11 +259,11 @@ nnc_statistics_survive_equivalent_representations_and_cache_histories() {
       }
       unsigned points = 0, closure_points = 0, lines = 0, rays = 0;
       const Generator_System& gs = generated.minimized_generators();
-      for (Generator_System::const_iterator i = gs.begin(); i != gs.end(); ++i) {
-        if (i->is_point()) ++points;
-        else if (i->is_closure_point()) ++closure_points;
-        else if (i->is_line()) ++lines;
-        else if (i->is_ray()) ++rays;
+      for (const auto& generator : std::as_const(gs)) {
+        if (generator.is_point()) ++points;
+        else if (generator.is_closure_point()) ++closure_points;
+        else if (generator.is_line()) ++lines;
+        else if (generator.is_ray()) ++rays;
       }
       // Literal descriptions: closed strip has two boundary points;
       // half-open has one point and one closure point; open has an interior

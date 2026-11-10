@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include "rationalreference.hh"
 #include <cstdint>
 #include <initializer_list>
@@ -52,9 +53,8 @@ minimized_export_keeps_one_equality_and_two_essential_interval_bounds() {
   nout << "*** oct.minimized_constraints() ***" << endl;
 
   dimension_type num_constraints = 0;
-  for (Constraint_System::const_iterator i = cs.begin(),
-         iend = cs.end(); i != iend; ++i) {
-    nout << *i << endl;
+  for (const auto& constraint : std::as_const(cs)) {
+    nout << constraint << endl;
     ++num_constraints;
   }
 
@@ -93,9 +93,8 @@ minimized_singleton_export_is_irredundant_without_requiring_a_particular_basis()
   nout << "*** oct.minimized_constraints() ***" << endl;
 
   dimension_type num_constraints = 0;
-  for (Constraint_System::const_iterator i = cs.begin(),
-         iend = cs.end(); i != iend; ++i) {
-    nout << *i << endl;
+  for (const auto& constraint : std::as_const(cs)) {
+    nout << constraint << endl;
     ++num_constraints;
   }
 
@@ -138,9 +137,8 @@ zero_dimensional_universe_has_no_minimized_constraints() {
   nout << "*** oc.minimized_constraints() ***" << endl;
 
   dimension_type num_constraints = 0;
-  for (Constraint_System::const_iterator i = cs.begin(),
-         iend = cs.end(); i != iend; ++i) {
-    nout << *i << endl;
+  for (const auto& constraint : std::as_const(cs)) {
+    nout << constraint << endl;
     ++num_constraints;
   }
 
@@ -167,10 +165,10 @@ check_equalities(Octagonal_Shape<T>& actual, const C_Polyhedron& expected_native
   Export_Reference hull(dim);
   dimension_type count = 0;
   bool equalities = true;
-  for (auto i = cgs.begin(); i != cgs.end(); ++i) {
-    equalities = i->is_equality() && equalities;
-    if (i->is_equality()) {
-      hull.add_constraint(Constraint(*i));
+  for (auto& element : cgs) {
+    equalities = element.is_equality() && equalities;
+    if (element.is_equality()) {
+      hull.add_constraint(Constraint(element));
     }
     ++count;
   }

@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <ranges>
 #include <array>
 #include <sstream>
 #include <string>
@@ -77,10 +78,11 @@ answer_at(const PIP_Tree_Node* node, std::vector<Coefficient> values,
   if (node == nullptr) {
     return false;
   }
-  for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
-       i != end; ++i) {
-    const Coefficient n = evaluate(*i, values);
-    const Coefficient& d = i->denominator();
+  for (auto& parameter :
+       std::ranges::subrange(node->art_parameter_begin(),
+                             node->art_parameter_end())) {
+    const Coefficient n = evaluate(parameter, values);
+    const Coefficient& d = parameter.denominator();
     if (d <= 0) {
       return false;
     }

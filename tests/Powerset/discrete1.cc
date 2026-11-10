@@ -94,8 +94,8 @@ Pointset_Powerset<PH> powerset_integer_literal_rectangles() {
 template <typename PH>
 bool powerset_literal_subset(const Pointset_Powerset<PH>& subset,
                              const Pointset_Powerset<PH>& superset) {
-  for (auto i = subset.begin(); i != subset.end(); ++i)
-    if (!check_containment(i->pointset(), superset)) return false;
+  for (auto& element : subset)
+    if (!check_containment(element.pointset(), superset)) return false;
   return true;
 }
 template <typename PH>

@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <initializer_list>
 
 namespace {
@@ -121,9 +122,8 @@ collapsed_point_segment() {
   }
   // Collapse returns the domain hull, which includes the middle point even
   // though the original disjunction consists of only its two endpoints.
-  for (typename Cover::const_iterator i = original.begin();
-       i != original.end(); ++i) {
-    if (i->pointset().relation_with(point(B)).implies(included)) {
+  for (const auto& element : std::as_const(original)) {
+    if (element.pointset().relation_with(point(B)).implies(included)) {
       return false;
     }
   }

@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <array>
 #include <algorithm>
 #include <initializer_list>
@@ -60,9 +61,8 @@ minimization_merges_opposing_bounds_and_derived_endpoint() {
   nout << "*** bds.minimized_constraints() ***" << endl;
 
   dimension_type num_constraints = 0;
-  for (Constraint_System::const_iterator i = cs.begin(),
-         iend = cs.end(); i != iend; ++i) {
-    nout << *i << endl;
+  for (const auto& constraint : std::as_const(cs)) {
+    nout << constraint << endl;
     ++num_constraints;
   }
 
@@ -92,9 +92,8 @@ zero_dimensional_universe_has_no_minimized_constraints() {
   nout << "*** bds.minimized_constraints() ***" << endl;
 
   dimension_type num_constraints = 0;
-  for (Constraint_System::const_iterator i = cs.begin(),
-         iend = cs.end(); i != iend; ++i) {
-    nout << *i << endl;
+  for (const auto& constraint : std::as_const(cs)) {
+    nout << constraint << endl;
     ++num_constraints;
   }
 
@@ -812,11 +811,11 @@ component_representative_history(unsigned history) {
     renamed.set_space_dimension(5);
     for (dimension_type i = 0; i != 5; ++i)
       reversed.insert(i, 4-i);
-    for (auto row = input.begin(); row != input.end(); ++row) {
-      Linear_Expression expression(row->inhomogeneous_term());
+    for (auto& value : input) {
+      Linear_Expression expression(value.inhomogeneous_term());
       for (dimension_type i = 0; i != 5; ++i)
-        expression += row->coefficient(Variable(i))*Variable(4-i);
-      renamed.insert(row->is_equality() ? expression == 0 : expression >= 0);
+        expression += value.coefficient(Variable(i))*Variable(4-i);
+      renamed.insert(value.is_equality() ? expression == 0 : expression >= 0);
     }
     actual.map_space_dimensions(reversed);
     if (!check_component_representative_export(actual, renamed))

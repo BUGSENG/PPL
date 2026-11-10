@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_ocaml_common_defs.hh"
+#include <utility>
+#include <ranges>
 #include <algorithm>
 
 namespace Parma_Polyhedra_Library {
@@ -1014,10 +1016,9 @@ ppl_MIP_Problem_integer_space_dimensions(value caml_mip) try {
   MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
   const Variables_Set& ppl_ivars = ppl_mip.integer_space_dimensions();
   result = Val_emptylist;
-  for (Variables_Set::const_reverse_iterator i = ppl_ivars.rbegin(),
-         i_end = ppl_ivars.rend(); i != i_end; ++i) {
+  for (const auto& dimension : std::views::reverse(std::as_const(ppl_ivars))) {
     new_tail = caml_alloc_tuple(2);
-    Store_field(new_tail, 0, ppl_dimension_to_value(*i));
+    Store_field(new_tail, 0, ppl_dimension_to_value(dimension));
     Store_field(new_tail, 1, result);
     result = new_tail;
   }
@@ -1031,9 +1032,10 @@ ppl_MIP_Problem_constraints(value caml_mip) try {
   CAMLparam1(caml_mip);
   const MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
   Constraint_System cs;
-  for (MIP_Problem::const_iterator cs_it = ppl_mip.constraints_begin(),
-         cs_end = ppl_mip.constraints_end(); cs_it != cs_end; ++cs_it) {
-    cs.insert(*cs_it);
+  for (const auto& constraint :
+       std::ranges::subrange(ppl_mip.constraints_begin(),
+                             ppl_mip.constraints_end())) {
+    cs.insert(constraint);
   }
   CAMLreturn(build_ocaml_constraint_system(cs));
 }
@@ -1337,10 +1339,9 @@ ppl_PIP_Problem_parameter_space_dimensions(value caml_pip) try {
   PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
   const Variables_Set& ppl_ivars = ppl_pip.parameter_space_dimensions();
   result = Val_emptylist;
-  for (Variables_Set::const_reverse_iterator i = ppl_ivars.rbegin(),
-         i_end = ppl_ivars.rend(); i != i_end; ++i) {
+  for (const auto& dimension : std::views::reverse(std::as_const(ppl_ivars))) {
     new_tail = caml_alloc_tuple(2);
-    Store_field(new_tail, 0, ppl_dimension_to_value(*i));
+    Store_field(new_tail, 0, ppl_dimension_to_value(dimension));
     Store_field(new_tail, 1, result);
     result = new_tail;
   }
@@ -1354,9 +1355,10 @@ ppl_PIP_Problem_constraints(value caml_pip) try {
   CAMLparam1(caml_pip);
   const PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
   Constraint_System cs;
-  for (PIP_Problem::const_iterator cs_it = ppl_pip.constraints_begin(),
-         cs_end = ppl_pip.constraints_end(); cs_it != cs_end; ++cs_it) {
-    cs.insert(*cs_it);
+  for (const auto& constraint :
+       std::ranges::subrange(ppl_pip.constraints_begin(),
+                             ppl_pip.constraints_end())) {
+    cs.insert(constraint);
   }
   CAMLreturn(build_ocaml_constraint_system(cs));
 }

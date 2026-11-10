@@ -32,6 +32,9 @@ site: https://bugseng.com/ppl . */
 #include <vector>
 #include <set>
 
+// Keep the capacity-copy allocation observable across translation units.
+void exercise_dense_capacity_copy(const Dense_Row&, dimension_type);
+
 namespace {
 
 Coefficient
@@ -59,8 +62,8 @@ has_values(const Row& row, const std::vector<Coefficient>& expected) {
 bool
 has_capacity(const Dense_Row& row, dimension_type expected) {
   memory_size_type coefficient_memory = 0;
-  for (dimension_type i = 0; i != row.size(); ++i)
-    coefficient_memory += external_memory_in_bytes(row[i]);
+  for (const auto& element : row)
+    coefficient_memory += external_memory_in_bytes(element);
   return row.external_memory_in_bytes()
     == expected * sizeof(Coefficient) + coefficient_memory;
 }
@@ -1233,8 +1236,8 @@ dense_different_size_assignment_replaces_all_values() {
     Dense_Row target(sizes_pair[0], sizes_pair[0] + 3);
     Dense_Row donor(sizes_pair[1], sizes_pair[1] + 4);
     std::vector<Coefficient> values(sizes_pair[1]);
-    for (dimension_type i = 0; i != target.size(); ++i)
-      target[i] = coefficient(53);
+    for (auto& element : target)
+      element = coefficient(53);
     for (dimension_type i = 0; i != donor.size(); ++i)
       donor[i] = values[i] = coefficient(7 - 3 * static_cast<int>(i));
     if (&(target = donor) != &target || !has_values(target, values)
@@ -1377,7 +1380,7 @@ dense_capacity_copy_allocation_failure_preserves_donor() {
   bool caught = false;
   Test_Allocation::countdown = 0;
   try {
-    const Dense_Row attempted(donor, 9);
+    exercise_dense_capacity_copy(donor, 9);
   }
   catch (const std::bad_alloc&) {
     caught = true;

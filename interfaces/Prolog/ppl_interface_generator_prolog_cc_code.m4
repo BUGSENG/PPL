@@ -211,9 +211,8 @@ m4_define(`ppl_@CLASS@_get_@CLASS_REPRESENT@s_code',
     Prolog_put_nil(tail);
     prepare_prolog_domains(0, false, {t_ph}, where);
     const @!CLASS_REPRESENT@_System& gs = ph->@CLASS_REPRESENT@s();
-    for (@!CLASS_REPRESENT@_System::const_iterator i = gs.begin(),
-           gs_end = gs.end(); i != gs_end; ++i)
-      Prolog_construct_cons(tail, @CLASS_REPRESENT@_term(*i), tail);
+    for (const auto& representation : gs)
+      Prolog_construct_cons(tail, @CLASS_REPRESENT@_term(representation), tail);
 
     if (Prolog_unify(t_glist, tail))
       return PROLOG_SUCCESS;
@@ -237,9 +236,8 @@ m4_define(`ppl_@CLASS@_get_minimized_@CLASS_REPRESENT@s_code',
     Prolog_put_nil(tail);
     prepare_prolog_domains(0, false, {t_ph}, where);
     const @!CLASS_REPRESENT@_System& gs = ph->minimized_@CLASS_REPRESENT@s();
-    for (@!CLASS_REPRESENT@_System::const_iterator i = gs.begin(),
-           gs_end = gs.end(); i != gs_end; ++i)
-      Prolog_construct_cons(tail, @CLASS_REPRESENT@_term(*i), tail);
+    for (const auto& representation : gs)
+      Prolog_construct_cons(tail, @CLASS_REPRESENT@_term(representation), tail);
 
     if (Prolog_unify(t_glist, tail))
       return PROLOG_SUCCESS;

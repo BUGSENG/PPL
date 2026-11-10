@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_ppl_java_common_inlines_hh 1
 
 #include <cassert>
+#include <ranges>
 #include <initializer_list>
 #include <cstring>
 
@@ -197,8 +198,9 @@ prepare_java_domain_call(JNIEnv* env, unsigned writable, bool stable,
   if (stable) return;
   for (auto i = objects.begin(); i != objects.end(); ++i) {
     bool repeated = false;
-    for (auto j = objects.begin(); j != i; ++j)
-      repeated = repeated || env->IsSameObject(*i, *j);
+    for (const auto& previous_object :
+         std::ranges::subrange(objects.begin(), i))
+      repeated = repeated || env->IsSameObject(*i, previous_object);
     if (!repeated
         && env->GetBooleanField(*i, cached_FMIDs.PPL_Object_view_container_ID)
         && env->GetObjectField(*i, cached_FMIDs.PPL_Object_generation_ID) != nullptr) {
