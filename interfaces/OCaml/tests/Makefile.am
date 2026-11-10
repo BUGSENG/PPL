@@ -307,6 +307,10 @@ optimization1.cmi optimization1.cmo optimization1.cmx optimization1.o \
 optimization1 optimization1_opt \
 polyhedron1.cmi polyhedron1.cmo polyhedron1.cmx polyhedron1.o \
 polyhedron1 polyhedron1_opt \
+pip_lifetime1.cmi pip_lifetime1.cmo pip_lifetime1.cmx pip_lifetime1.o \
+pip_lifetime1 pip_lifetime1_opt \
+pip_values1.cmi pip_values1.cmo pip_values1.cmx pip_values1.o \
+pip_values1 pip_values1_opt \
 test1.cmi \
 test1.cmo \
 test1.cmx \

@@ -33,7 +33,7 @@ psdir = $(docdir)
 txtdir = $(docdir)
 
 DOXYGEN = doxygen
-RUN_DOXYGEN = $(SHELL) $(srcdir)/run-doxygen "$(DOXYGEN)"
+RUN_DOXYGEN = PERL="$(PERL)" $(SHELL) $(srcdir)/run-doxygen "$(DOXYGEN)"
 
 SUBDIRS =
 TESTS =
@@ -2231,7 +2231,7 @@ user-ocaml-interface.tex \
 user-prolog-interface.tex
 
 mostlyclean-local:
-	$(AM_V_at)rm -f doxygen-source doxygen-build
+	$(AM_V_at)rm -f doxygen-source doxygen-build .ppl-doxygen.lock
 	$(AM_V_at)rm -rf $(HTML_DIRS) $(LATEX_DIRS) $(NONDIST_MANUALS) *.aux *.log
 	$(AM_V_at)rm -rf $(GENERATED_LATEX_HEADER_FILES) Doxyfile.*
 

@@ -354,8 +354,11 @@ fi
 for input in "$case_dir/output" \
     "$source_dir/interfaces/Prolog/Prolog_interface_sysindep_domains.dox"; do
   awk '
-    /<H2>Termination and affine ranking functions<\/H2>/ { copy = 1 }
-    copy && /^\\anchor other_domains/ { exit }
+    /^\\subsection [^[:space:]]+ Termination and affine ranking functions$/ {
+      copy = 1
+      next
+    }
+    copy && /^\\(anchor other_domains|section other_domains_predicates)([[:space:]]|$)/ { exit }
     copy && NF { print }
   ' "$input" >"$case_dir/$(basename "$input").ranking"
 done

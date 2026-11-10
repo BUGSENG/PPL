@@ -34,3 +34,6 @@ ppl.lsm
 stamp-h
 stamp-h.in
 stamp-h1
+
+# Shared lock for Doxygen citation scratch files.
+doc/.ppl-doxygen.lock
