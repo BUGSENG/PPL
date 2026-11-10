@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl-config.h"
+#include <ranges>
 #include "PIP_Tree_defs.hh"
 #include "PIP_Problem_defs.hh"
 #include "PIP_Divisibility.hh"
@@ -3566,10 +3567,9 @@ PIP_Solution_Node
 
   Coefficient_traits::const_reference denom = tableau.denominator();
 
-  for (Constraint_Sequence::const_iterator
-         c_iter = nth_iter(input_cs, first_pending_constraint),
-         c_end = input_cs.end(); c_iter != c_end; ++c_iter) {
-    const Constraint& constraint = *c_iter;
+  for (const Constraint& constraint :
+       std::ranges::subrange(nth_iter(input_cs, first_pending_constraint),
+                             input_cs.end())) {
 #ifdef PPL_GMP_INTEGERS
     if (integer_row_gcd != nullptr) {
       *integer_row_gcd = 0;
@@ -3623,7 +3623,7 @@ PIP_Solution_Node
       }
       else {
         Constraint::expr_type::const_iterator i = e.begin();
-        for (const Constraint::expr_type::const_iterator i_end = e.end();
+        for (const auto i_end = e.end();
              i != i_end; ++i) {
           const dimension_type dim = i.variable().space_dimension();
           if (dim != (last_dim + 1)) {
@@ -3928,8 +3928,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         const Row& s_i = tableau.s[i];
         bool has_positive = false;
         {
-          for (Row::const_iterator
-                 j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
+          for (auto j = s_i.begin(), j_end = s_i.end();
+               j != j_end; ++j) {
             if (*j > 0) {
               has_positive = true;
               break;
@@ -4357,8 +4357,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         bool has_positive = false;
         {
           const Row& s_i = tableau.s[i];
-          for (Row::const_iterator
-                 j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
+          for (auto j = s_i.begin(), j_end = s_i.end();
+               j != j_end; ++j) {
             if (*j > 0) {
               has_positive = true;
               break;
@@ -4380,8 +4380,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           // Keep coefficient loads after watchdog accounting: sparse-row
           // const iterators return values in small-coefficient profiles.
           const Row& t_i = tableau.t[i];
-          for (Row::const_iterator
-                 j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+          for (auto j = t_i.begin(), j_end = t_i.end();
+               j != j_end; ++j) {
             WEIGHT_ADD(55);
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
             score.add_product(*j, Coefficient_one());
@@ -4444,8 +4444,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         {
           WEIGHT_BEGIN();
           const Row& t_i = tableau.t[i];
-          for (Row::const_iterator
-                 j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+          for (auto j = t_i.begin(), j_end = t_i.end();
+               j != j_end; ++j) {
             WEIGHT_ADD(51);
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
             score.add_product(*j, Coefficient_one());
@@ -4754,8 +4754,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         {
           WEIGHT_BEGIN();
           const Row& t_i = tableau.t[i];
-          for (Row::const_iterator
-                 j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+          for (auto j = t_i.begin(), j_end = t_i.end();
+               j != j_end; ++j) {
             WEIGHT_ADD(46);
             pos_rem_assign(mod, *j, denom);
             if (mod != 0) {
@@ -4781,8 +4781,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         {
           WEIGHT_BEGIN();
           const Row& s_i = tableau.s[i];
-          for (Row::const_iterator
-                 j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
+          for (auto j = s_i.begin(), j_end = s_i.end();
+               j != j_end; ++j) {
             WEIGHT_ADD(94);
             pos_rem_assign(mod, *j, denom);
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)

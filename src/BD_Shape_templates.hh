@@ -124,7 +124,7 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
   bool dbm_initialized = false;
   bool point_seen = false;
   // Going through all the points and closure points.
-  for (Generator_System::const_iterator gs_i = gs_begin;
+  for (auto gs_i = gs_begin;
        gs_i != gs_end; ++gs_i) {
     const Generator& g = *gs_i;
     switch (g.type()) {
@@ -207,7 +207,7 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
   }
 
   // Going through all the lines and rays.
-  for (Generator_System::const_iterator gs_i = gs_begin;
+  for (auto gs_i = gs_begin;
        gs_i != gs_end; ++gs_i) {
     const Generator& g = *gs_i;
     switch (g.type()) {
@@ -233,7 +233,7 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
           assign_r(dbm_i[0], PLUS_INFINITY, ROUND_NOT_NEEDED);
         }
       }
-      for (Generator::expr_type::const_iterator i = g.expression().begin(),
+      for (auto i = g.expression().begin(),
             i_end = g.expression().end(); i != i_end; ++i) {
         assign_r(dbm_0[i.variable().space_dimension()],
                  PLUS_INFINITY, ROUND_NOT_NEEDED);
@@ -265,7 +265,7 @@ BD_Shape<T>::BD_Shape(const Generator_System& gs)
           }
         }
       }
-      for (Generator::expr_type::const_iterator i = g.expression().begin(),
+      for (auto i = g.expression().begin(),
             i_end = g.expression().end(); i != i_end; ++i) {
         if (*i > 0) {
           assign_r(dbm_0[i.variable().space_dimension()],
@@ -1507,7 +1507,7 @@ BD_Shape<T>::frequency(const Linear_Expression& expr,
     // have non-zero coefficient in `le'.
     else {
       bool constant_v = false;
-      for (Linear_Expression::const_iterator j = le.begin(),
+      for (auto j = le.begin(),
             j_end = le.lower_bound(Variable(i - 1)); j != j_end; ++j) {
         const Variable vj = j.variable();
         const dimension_type j_dim = vj.space_dimension();
@@ -4397,7 +4397,7 @@ BD_Shape<T>
   PPL_DIRTY_TEMP(mpq_class, q);
   PPL_DIRTY_TEMP(mpq_class, ub_u);
   PPL_DIRTY_TEMP(N, up_approx);
-  for (Linear_Expression::const_iterator u = sc_expr.begin(),
+  for (auto u = sc_expr.begin(),
         u_end = sc_expr.lower_bound(Variable(last_v)); u != u_end; ++u) {
     const dimension_type u_dim = u.variable().space_dimension();
     if (u_dim == v) {
@@ -4471,7 +4471,7 @@ BD_Shape<T>
   PPL_DIRTY_TEMP(mpq_class, minus_lb_u);
   PPL_DIRTY_TEMP(N, up_approx);
   // No need to consider indices greater than `last_v'.
-  for (Linear_Expression::const_iterator u = sc_expr.begin(),
+  for (auto u = sc_expr.begin(),
         u_end = sc_expr.lower_bound(Variable(last_v)); u != u_end; ++u) {
     const Variable u_var = u.variable();
     const dimension_type u_dim = u_var.space_dimension();
@@ -4743,7 +4743,7 @@ BD_Shape<T>::refine(const Variable var,
       // Approximate the homogeneous part of `sc_expr'.
       // Note: indices above `w' can be disregarded, as they all have
       // a zero coefficient in `expr'.
-      for (Linear_Expression::const_iterator i = sc_expr.begin(),
+      for (auto i = sc_expr.begin(),
             i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
         const dimension_type i_dim = i.variable().space_dimension();
         const Coefficient& sc_i = *i;
@@ -4887,7 +4887,7 @@ BD_Shape<T>::refine(const Variable var,
     // Approximate the homogeneous part of `sc_expr'.
     // Note: indices above `w' can be disregarded, as they all have
     // a zero coefficient in `expr'.
-    for (Linear_Expression::const_iterator i = sc_expr.begin(),
+    for (auto i = sc_expr.begin(),
           i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
       const Coefficient& sc_i = *i;
       const dimension_type i_dim = i.variable().space_dimension();
@@ -4956,7 +4956,7 @@ BD_Shape<T>::refine(const Variable var,
     assign_r(sum, minus_sc_b, ROUND_UP);
 
     // Approximate the homogeneous part of `-sc_expr'.
-    for (Linear_Expression::const_iterator i = sc_expr.begin(),
+    for (auto i = sc_expr.begin(),
           i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
       const Coefficient& sc_i = *i;
       const dimension_type i_dim = i.variable().space_dimension();
@@ -5285,7 +5285,7 @@ BD_Shape<T>::affine_image(const Variable var,
 
   // Note: indices above `w' can be disregarded, as they all have
   // a zero coefficient in `sc_expr'.
-  for (Linear_Expression::const_iterator i = sc_expr.begin(),
+  for (auto i = sc_expr.begin(),
         i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
     const Coefficient& sc_i = *i;
     const dimension_type i_dim = i.variable().space_dimension();
@@ -6670,7 +6670,7 @@ BD_Shape<T>
   PPL_DIRTY_TEMP_COEFFICIENT(minus_sc_i);
   // Note: indices above `w' can be disregarded, as they all have
   // a zero coefficient in `sc_expr'.
-  for (Linear_Expression::const_iterator i = sc_expr.begin(),
+  for (auto i = sc_expr.begin(),
         i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
     const Coefficient& sc_i = *i;
     const dimension_type i_dim = i.variable().space_dimension();
@@ -7101,7 +7101,7 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
     // Note: indices above `w' can be disregarded, as they all have
     // a zero coefficient in `sc_expr'.
     PPL_ASSERT(w != 0);
-    for (Linear_Expression::const_iterator i = sc_expr.begin(),
+    for (auto i = sc_expr.begin(),
         i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
       const Coefficient& sc_i = *i;
       const dimension_type i_dim = i.variable().space_dimension();
@@ -7182,7 +7182,7 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
     // Approximate the inhomogeneous term.
     assign_r(sum, minus_sc_b, ROUND_UP);
     // Approximate the homogeneous part of `-sc_expr'.
-    for (Linear_Expression::const_iterator i = sc_expr.begin(),
+    for (auto i = sc_expr.begin(),
         i_end = sc_expr.lower_bound(Variable(w)); i != i_end; ++i) {
       const Coefficient& sc_i = *i;
       const int sign_i = sgn(sc_i);
@@ -7367,7 +7367,7 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
     reset_shortest_path_reduced();
     // Compute the set of variables occurring in `lhs'.
     std::vector<Variable> lhs_vars;
-    for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
+    for (auto i = lhs.begin(), i_end = lhs.end();
           i != i_end; ++i) {
       lhs_vars.push_back(i.variable());
     }
@@ -7612,7 +7612,7 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
       && maximize(lhs, upper_n, upper_d, included);
     // Compute the set of variables occurring in `lhs'.
     std::vector<Variable> lhs_vars;
-    for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
+    for (auto i = lhs.begin(), i_end = lhs.end();
           i != i_end; ++i) {
       lhs_vars.push_back(i.variable());
     }

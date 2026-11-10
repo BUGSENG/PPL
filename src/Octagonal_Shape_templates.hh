@@ -307,7 +307,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
   bool mat_initialized = false;
   bool point_seen = false;
   // Going through all the points and closure points.
-  for (Generator_System::const_iterator k = gs_begin; k != gs_end; ++k) {
+  for (auto k = gs_begin; k != gs_end; ++k) {
     const Generator& g = *k;
     switch (g.type()) {
     case Generator::POINT:
@@ -406,7 +406,7 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
   }
 
   // Going through all the lines and rays.
-  for (Generator_System::const_iterator k = gs_begin; k != gs_end; ++k) {
+  for (auto k = gs_begin; k != gs_end; ++k) {
     const Generator& g = *k;
     switch (g.type()) {
     case Generator::LINE:
@@ -2389,9 +2389,9 @@ Octagonal_Shape<T>::concatenate_assign(const Octagonal_Shape& y) {
   add_space_dimensions_and_embed(y.space_dim);
   typename OR_Matrix<N>::const_element_iterator
     y_it = y.matrix.element_begin();
-  for (typename OR_Matrix<N>::row_iterator
-         i = matrix.row_begin() + old_num_rows,
-         matrix_row_end = matrix.row_end(); i != matrix_row_end; ++i) {
+  for (auto i = matrix.row_begin() + old_num_rows,
+         matrix_row_end = matrix.row_end();
+       i != matrix_row_end; ++i) {
     typename OR_Matrix<N>::row_reference_type r = *i;
     dimension_type rs_i = i.row_size();
     for (dimension_type j = old_num_rows; j < rs_i; ++j, ++y_it) {
@@ -2439,8 +2439,7 @@ Octagonal_Shape<T>::contains(const Octagonal_Shape& y) const {
 
   // `*this' contains `y' if and only if every element of `*this'
   // is greater than or equal to the correspondent one of `y'.
-  for (typename OR_Matrix<N>::const_element_iterator
-         i = matrix.element_begin(), j = y.matrix.element_begin(),
+  for (auto i = matrix.element_begin(), j = y.matrix.element_begin(),
          matrix_element_end = matrix.element_end();
        i != matrix_element_end; ++i, ++j) {
     if (*i < *j) {
@@ -2491,7 +2490,7 @@ Octagonal_Shape<T>::is_disjoint_from(const Octagonal_Shape& y) const {
   const row_iterator y_begin = y.matrix.row_begin();
 
   PPL_DIRTY_TEMP(N, neg_y_ci_cj);
-  for (row_iterator i_iter = m_begin; i_iter != m_end; ++i_iter) {
+  for (auto i_iter = m_begin; i_iter != m_end; ++i_iter) {
     using namespace Implementation::Octagonal_Shapes;
     const dimension_type i = i_iter.index();
     const dimension_type ci = coherent_index(i);
@@ -2545,15 +2544,12 @@ Octagonal_Shape<T>::is_universe() const {
   }
 
   // An universe octagon can only contains trivial  constraints.
-  for (typename OR_Matrix<N>::const_element_iterator
-         i = matrix.element_begin(), matrix_element_end = matrix.element_end();
-       i != matrix_element_end;
-       ++i) {
-    if (!is_plus_infinity(*i)) {
+  for (const auto& element :
+       std::ranges::subrange(matrix.element_begin(), matrix.element_end())) {
+    if (!is_plus_infinity(element)) {
       return false;
     }
   }
-
   return true;
 }
 
@@ -2670,7 +2666,7 @@ Octagonal_Shape<T>::is_bounded() const {
   }
 
   // With unbounded arithmetic, closure exposes every finite bound.
-  for (typename OR_Matrix<N>::const_row_iterator i = matrix.row_begin(),
+  for (auto i = matrix.row_begin(),
          matrix_row_end = matrix.row_end(); i != matrix_row_end; ++i) {
     typename OR_Matrix<N>::const_row_reference_type x_i = *i;
     const dimension_type i_index = i.index();
@@ -2711,12 +2707,12 @@ Octagonal_Shape<T>::contains_integer_point() const {
   Octagonal_Shape<mpz_class> oct_z(space_dim);
   oct_z.reset_strongly_closed();
 
-  typedef Octagonal_Shape<mpz_class>::N Z;
   bool all_integers = true;
+
   typename OR_Matrix<N>::const_element_iterator x_i = matrix.element_begin();
-  for (typename OR_Matrix<Z>::element_iterator
-         z_i = oct_z.matrix.element_begin(),
-         z_end = oct_z.matrix.element_end(); z_i != z_end; ++z_i, ++x_i) {
+  for (auto z_i = oct_z.matrix.element_begin(),
+         z_end = oct_z.matrix.element_end();
+       z_i != z_end; ++z_i, ++x_i) {
     const N& d = *x_i;
     if (is_plus_infinity(d)) {
       continue;
@@ -2801,7 +2797,7 @@ Octagonal_Shape<T>::frequency(const Linear_Expression& expr,
   PPL_DIRTY_TEMP_COEFFICIENT(val_denom);
   val_denom = 1;
 
-  for (row_iterator i_iter = m_begin; i_iter != m_end; i_iter += 2) {
+  for (auto i_iter = m_begin; i_iter != m_end; i_iter += 2) {
     constant_v = false;
     dimension_type i = i_iter.index();
     const Variable v(i/2);
@@ -2833,7 +2829,7 @@ Octagonal_Shape<T>::frequency(const Linear_Expression& expr,
       PPL_ASSERT(!constant_v);
       using namespace Implementation::Octagonal_Shapes;
       const dimension_type ci = coherent_index(i);
-      for (row_iterator j_iter = i_iter; j_iter != m_end; j_iter += 2) {
+      for (auto j_iter = i_iter; j_iter != m_end; j_iter += 2) {
         dimension_type j = j_iter.index();
         const Variable vj(j/2);
         coeff_j = le.coefficient(vj);
@@ -2931,7 +2927,7 @@ Octagonal_Shape<T>::constrains(const Variable var) const {
     }
   }
   ++m_iter;
-  for (typename OR_Matrix<N>::const_row_iterator m_end = matrix.row_end();
+  for (auto m_end = matrix.row_end();
        m_iter != m_end; ++m_iter) {
     typename OR_Matrix<N>::const_row_reference_type r = *m_iter;
     if (!is_plus_infinity(r[n_v]) || !is_plus_infinity(r[n_v + 1])) {
@@ -3019,7 +3015,7 @@ Octagonal_Shape<T>::is_strongly_reduced() const {
   Octagonal_Shape x = *this;
   // The matrix representing an OS is strongly reduced if, by removing
   // any constraint, the resulting matrix describes a different OS.
-  for (typename OR_Matrix<N>::const_row_iterator iter = matrix.row_begin(),
+  for (auto iter = matrix.row_begin(),
          matrix_row_end = matrix.row_end(); iter != matrix_row_end; ++iter) {
     typename OR_Matrix<N>::const_row_reference_type m_i = *iter;
     const dimension_type i = iter.index();
@@ -3909,7 +3905,7 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
   PPL_DIRTY_TEMP_COEFFICIENT(product);
 
   // We find in `*this' all the constraints.
-  for (row_iterator i_iter = m_begin; i_iter != m_end; i_iter += 2) {
+  for (auto i_iter = m_begin; i_iter != m_end; i_iter += 2) {
     dimension_type i = i_iter.index();
     row_reference m_i = *i_iter;
     row_reference m_ii = *(i_iter + 1);
@@ -3997,7 +3993,7 @@ Octagonal_Shape<T>::relation_with(const Generator& g) const {
   }
 
   // We have the binary constraints.
-  for (row_iterator i_iter = m_begin ; i_iter != m_end; i_iter += 2) {
+  for (auto i_iter = m_begin ; i_iter != m_end; i_iter += 2) {
     dimension_type i = i_iter.index();
     row_reference m_i = *i_iter;
     row_reference m_ii = *(i_iter + 1);
@@ -4221,7 +4217,7 @@ Octagonal_Shape<T>::strong_closure_assign() const {
 
   // Acquire the temporary storage before changing the diagonal: an
   // allocation failure must leave the octagon ready for another closure.
-  for (row_iterator i = m_begin; i != m_end; ++i) {
+  for (auto i = m_begin; i != m_end; ++i) {
     PPL_ASSERT(is_plus_infinity((*i)[i.index()]));
     assign_r((*i)[i.index()], 0, ROUND_NOT_NEEDED);
   }
@@ -4306,7 +4302,7 @@ Octagonal_Shape<T>::strong_closure_assign() const {
 
   // A negative diagonal entry proves emptiness. Rounded or saturated
   // arithmetic can hide a negative cycle behind zero diagonal entries.
-  for (row_iterator i = m_begin; i != m_end; ++i) {
+  for (auto i = m_begin; i != m_end; ++i) {
     N& x_i_i = (*i)[i.index()];
     if (sgn(x_i_i) < 0) {
       x.set_empty();
@@ -4502,7 +4498,7 @@ Octagonal_Shape<T>::strong_coherence_assign() {
   //       ci = i - 1, if i is odd.
   // Ditto for cj.
   PPL_DIRTY_TEMP(N, semi_sum);
-  for (typename OR_Matrix<N>::row_iterator i_iter = matrix.row_begin(),
+  for (auto i_iter = matrix.row_begin(),
          i_end = matrix.row_end(); i_iter != i_end; ++i_iter) {
     typename OR_Matrix<N>::row_reference_type x_i = *i_iter;
     const dimension_type i = i_iter.index();
@@ -4624,7 +4620,7 @@ Octagonal_Shape<T>
   const row_iterator m_end = x.matrix.row_end();
 
   // Fill the main diagonal with zeros.
-  for (row_iterator i = m_begin; i != m_end; ++i) {
+  for (auto i = m_begin; i != m_end; ++i) {
     PPL_ASSERT(is_plus_infinity((*i)[i.index()]));
     assign_r((*i)[i.index()], 0, ROUND_NOT_NEEDED);
   }
@@ -4641,14 +4637,14 @@ Octagonal_Shape<T>
   const dimension_type n_rows = x.matrix.num_rows();
   PPL_DIRTY_TEMP(N, sum);
   using namespace Implementation::Octagonal_Shapes;
-  for (row_iterator k_iter = m_begin; k_iter != m_end; ++k_iter) {
+  for (auto k_iter = m_begin; k_iter != m_end; ++k_iter) {
     const dimension_type k = k_iter.index();
     const dimension_type ck = coherent_index(k);
     const dimension_type rs_k = k_iter.row_size();
     row_reference x_k = *k_iter;
     row_reference x_ck = ((k % 2) != 0) ? *(k_iter-1) : *(k_iter + 1);
 
-    for (row_iterator i_iter = m_begin; i_iter != m_end; ++i_iter) {
+    for (auto i_iter = m_begin; i_iter != m_end; ++i_iter) {
       const dimension_type i = i_iter.index();
       const dimension_type ci = coherent_index(i);
       const dimension_type rs_i = i_iter.row_size();
@@ -4691,7 +4687,7 @@ Octagonal_Shape<T>
 
   // Step 2: improve the other bounds by using the precise bounds
   // for the constraints on `var'.
-  for (row_iterator i_iter = m_begin; i_iter != m_end; ++i_iter) {
+  for (auto i_iter = m_begin; i_iter != m_end; ++i_iter) {
     const dimension_type i = i_iter.index();
     const dimension_type ci = coherent_index(i);
     const dimension_type rs_i = i_iter.row_size();
@@ -4721,7 +4717,7 @@ Octagonal_Shape<T>
 
   // A negative diagonal entry proves emptiness. Rounded or saturated
   // arithmetic can hide a negative cycle behind zero diagonal entries.
-  for (row_iterator i = m_begin; i != m_end; ++i) {
+  for (auto i = m_begin; i != m_end; ++i) {
     N& x_i_i = (*i)[i.index()];
     if (sgn(x_i_i) < 0) {
       x.set_empty();
@@ -4802,7 +4798,7 @@ Octagonal_Shape<T>
     leaders.push_back(i);
   }
   // Now compute actual leaders.
-  for (typename OR_Matrix<N>::const_row_iterator i_iter = matrix.row_begin(),
+  for (auto i_iter = matrix.row_begin(),
          matrix_row_end = matrix.row_end();
        i_iter != matrix_row_end; ++i_iter) {
     typename OR_Matrix<N>::const_row_reference_type m_i = *i_iter;
@@ -5594,7 +5590,7 @@ Octagonal_Shape<T>::upper_bound_assign(const Octagonal_Shape& y) {
 
   // The oct-hull is obtained by computing maxima.
   typename OR_Matrix<N>::const_element_iterator j = y.matrix.element_begin();
-  for (typename OR_Matrix<N>::element_iterator i = matrix.element_begin(),
+  for (auto i = matrix.element_begin(),
          matrix_element_end = matrix.element_end();
        i != matrix_element_end; ++i, ++j) {
     max_assign(*i, *j);
@@ -6036,7 +6032,7 @@ Octagonal_Shape<T>::add_space_dimensions_and_project(dimension_type m) {
   add_space_dimensions_and_embed(m);
   // We insert 0 where it needs.
   // Attention: now num_rows of matrix is update!
-  for (typename OR_Matrix<N>::row_iterator i = matrix.row_begin() + n,
+  for (auto i = matrix.row_begin() + n,
          matrix_row_end =  matrix.row_end(); i != matrix_row_end; i += 2) {
     typename OR_Matrix<N>::row_reference_type x_i = *i;
     typename OR_Matrix<N>::row_reference_type x_ci = *(i + 1);
@@ -6174,7 +6170,7 @@ Octagonal_Shape<T>::map_space_dimensions(const Partial_Function& pfunc) {
 
   row_iterator m_begin = x.row_begin();
 
-  for (row_iterator i_iter = matrix.row_begin(), i_end = matrix.row_end();
+  for (auto i_iter = matrix.row_begin(), i_end = matrix.row_end();
        i_iter != i_end; i_iter += 2) {
     dimension_type new_i;
     dimension_type i = i_iter.index()/2;
@@ -6255,7 +6251,7 @@ Octagonal_Shape<T>::intersection_assign(const Octagonal_Shape& y) {
   bool changed = false;
 
   typename OR_Matrix<N>::const_element_iterator j = y.matrix.element_begin();
-  for (typename OR_Matrix<N>::element_iterator i = matrix.element_begin(),
+  for (auto i = matrix.element_begin(),
          matrix_element_end = matrix.element_end();
        i != matrix_element_end;
        ++i, ++j) {
@@ -6325,7 +6321,7 @@ Octagonal_Shape<T>::CC76_extrapolation_assign(const Octagonal_Shape& y,
   // to the inhomogeneous term. If no such entry exists, the constraint
   // is removed altogether.
   typename OR_Matrix<N>::const_element_iterator j = y.matrix.element_begin();
-  for (typename OR_Matrix<N>::element_iterator i = matrix.element_begin(),
+  for (auto i = matrix.element_begin(),
          matrix_element_end = matrix.element_end();
        i != matrix_element_end;
        ++i, ++j) {
@@ -6504,7 +6500,7 @@ Octagonal_Shape<T>::BHMZ05_widening_assign(const Octagonal_Shape& y,
 
   // Extrapolate unstable bounds.
   typename OR_Matrix<N>::const_element_iterator j = y.matrix.element_begin();
-  for (typename OR_Matrix<N>::element_iterator i = matrix.element_begin(),
+  for (auto i = matrix.element_begin(),
        matrix_element_end = matrix.element_end();
        i != matrix_element_end;
        ++i, ++j) {
@@ -6602,7 +6598,7 @@ Octagonal_Shape<T>::CC76_narrowing_assign(const Octagonal_Shape& y) {
   // we take the value of the corresponding constraint of `y'.
   bool is_oct_changed = false;
   typename OR_Matrix<N>::const_element_iterator j = y.matrix.element_begin();
-  for (typename OR_Matrix<N>::element_iterator i = matrix.element_begin(),
+  for (auto i = matrix.element_begin(),
          matrix_element_end = matrix.element_end();
        i != matrix_element_end;
        ++i, ++j) {
@@ -6649,7 +6645,7 @@ Octagonal_Shape<T>
   PPL_DIRTY_TEMP(N, up_approx);
   PPL_DIRTY_TEMP_COEFFICIENT(minus_expr_u);
 
-  for (Linear_Expression::const_iterator u = sc_expr.begin(),
+  for (auto u = sc_expr.begin(),
       u_end = sc_expr.lower_bound(Variable(last_id + 1)); u != u_end; ++u) {
     const dimension_type u_id = u.variable().id();
     // Skip the case when `u_id == v_id'.
@@ -6766,7 +6762,7 @@ Octagonal_Shape<T>
   PPL_DIRTY_TEMP(N, up_approx);
   PPL_DIRTY_TEMP_COEFFICIENT(minus_expr_u);
 
-  for (Linear_Expression::const_iterator u = sc_expr.begin(),
+  for (auto u = sc_expr.begin(),
       u_end = sc_expr.lower_bound(Variable(last_id + 1)); u != u_end; ++u) {
     const dimension_type u_id = u.variable().id();
     // Skip the case when `u_id == v_id'.
@@ -6874,7 +6870,7 @@ Octagonal_Shape<T>
     assign_r(r_cv[h], PLUS_INFINITY, ROUND_NOT_NEEDED);
   }
   ++m_iter;
-  for (typename OR_Matrix<N>::row_iterator m_end = matrix.row_end();
+  for (auto m_end = matrix.row_end();
        m_iter != m_end; ++m_iter) {
     typename OR_Matrix<N>::row_reference_type r = *m_iter;
     assign_r(r[n_v], PLUS_INFINITY, ROUND_NOT_NEEDED);
@@ -7369,7 +7365,7 @@ Octagonal_Shape<T>::refine(const Variable var,
         PPL_DIRTY_TEMP_COEFFICIENT(minus_sc_i);
         // Note: indices above `w_id' can be disregarded, as they all have
         // a zero coefficient in `expr'.
-        for (row_iterator m_iter = m_begin,
+        for (auto m_iter = m_begin,
                m_iter_end = m_begin + ((2 * w_id) + 2);
              m_iter != m_iter_end; ) {
           const dimension_type n_i = m_iter.index();
@@ -7500,7 +7496,7 @@ Octagonal_Shape<T>::refine(const Variable var,
         PPL_DIRTY_TEMP(N, coeff_i);
         PPL_DIRTY_TEMP(N, approx_i);
         PPL_DIRTY_TEMP_COEFFICIENT(minus_sc_i);
-        for (row_iterator m_iter = m_begin,
+        for (auto m_iter = m_begin,
                m_iter_end = m_begin + ((2 * w_id) + 2);
              m_iter != m_iter_end; ) {
           const dimension_type n_i = m_iter.index();
@@ -9347,7 +9343,7 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
     // Here `lhs' is of the general form, having at least two variables.
     // Compute the set of variables occurring in `lhs'.
     std::vector<Variable> lhs_vars;
-    for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
+    for (auto i = lhs.begin(), i_end = lhs.end();
           i != i_end; ++i) {
       lhs_vars.push_back(i.variable());
     }
@@ -9953,7 +9949,7 @@ Octagonal_Shape<T>
       && maximize(lhs, upper_n, upper_d, included);
     // Compute the set of variables occurring in `lhs'.
     std::vector<Variable> lhs_vars;
-    for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
+    for (auto i = lhs.begin(), i_end = lhs.end();
           i != i_end; ++i) {
       lhs_vars.push_back(i.variable());
     }
@@ -10143,7 +10139,7 @@ Octagonal_Shape<T>::constraints() const {
   PPL_DIRTY_TEMP_COEFFICIENT(b);
 
   // Go through all the unary constraints in `matrix'.
-  for (row_iterator i_iter = m_begin; i_iter != m_end; ) {
+  for (auto i_iter = m_begin; i_iter != m_end; ) {
     const dimension_type i = i_iter.index();
     const Variable x(i/2);
     const N& c_i_ii = (*i_iter)[i + 1];
@@ -10172,7 +10168,7 @@ Octagonal_Shape<T>::constraints() const {
     }
   }
   //  Go through all the binary constraints in `matrix'.
-  for (row_iterator i_iter = m_begin; i_iter != m_end; ) {
+  for (auto i_iter = m_begin; i_iter != m_end; ) {
     const dimension_type i = i_iter.index();
     row_reference r_i = *i_iter;
     ++i_iter;
@@ -10265,7 +10261,7 @@ Octagonal_Shape<T>::expand_space_dimension(Variable var, dimension_type m) {
   Row_reference m_v = *v_iter;
   Row_reference m_cv = *(v_iter + 1);
 
-  for (row_iterator i_iter = m_begin + old_num_rows; i_iter != m_end;
+  for (auto i_iter = m_begin + old_num_rows; i_iter != m_end;
        i_iter += 2) {
     row_reference m_i = *i_iter;
     row_reference m_ci = *(i_iter + 1);
@@ -10830,9 +10826,9 @@ Octagonal_Shape<T>::drop_some_non_integer_points(Complexity_Class) {
     return;
   }
 
-  for (typename OR_Matrix<N>::element_iterator i = matrix.element_begin(),
-         i_end = matrix.element_end(); i != i_end; ++i) {
-    drop_some_non_integer_points_helper(*i);
+  for (auto& element :
+       std::ranges::subrange(matrix.element_begin(), matrix.element_end())) {
+    drop_some_non_integer_points_helper(element);
   }
 
   // Unary constraints should have an even integer boundary.
@@ -10884,7 +10880,7 @@ Octagonal_Shape<T>
   const Variables_Set::const_iterator v_end = vars.end();
   PPL_ASSERT(v_begin != v_end);
   typedef typename OR_Matrix<N>::row_reference_type row_reference;
-  for (Variables_Set::const_iterator v_i = v_begin; v_i != v_end; ++v_i) {
+  for (auto v_i = v_begin; v_i != v_end; ++v_i) {
     const dimension_type i = 2 * (*v_i);
     const dimension_type ci = i + 1;
     row_reference m_i = matrix[i];
@@ -11012,7 +11008,7 @@ IO_Operators::operator<<(std::ostream& s, const Octagonal_Shape<T>& oct) {
   PPL_DIRTY_TEMP(N, half);
   // Go through all the unary constraints.
   // (Note: loop iterator is incremented in the loop body.)
-  for (row_iterator i_iter = m_begin; i_iter != m_end; ) {
+  for (auto i_iter = m_begin; i_iter != m_end; ) {
     const dimension_type i = i_iter.index();
     const Variable v_i(i/2);
     const N& c_i_ii = (*i_iter)[i + 1];
@@ -11085,7 +11081,7 @@ IO_Operators::operator<<(std::ostream& s, const Octagonal_Shape<T>& oct) {
 
   // Go through all the binary constraints.
   // (Note: loop iterator is incremented in the loop body.)
-  for (row_iterator i_iter = m_begin; i_iter != m_end; ) {
+  for (auto i_iter = m_begin; i_iter != m_end; ) {
     const dimension_type i = i_iter.index();
     const Variable v_i(i/2);
     row_reference r_i = *i_iter;
@@ -11294,7 +11290,7 @@ Octagonal_Shape<T>::OK() const {
   }
 
   // MINUS_INFINITY cannot occur at all.
-  for (typename OR_Matrix<N>::const_row_iterator i = matrix.row_begin(),
+  for (auto i = matrix.row_begin(),
          matrix_row_end = matrix.row_end(); i != matrix_row_end; ++i) {
     typename OR_Matrix<N>::const_row_reference_type x_i = *i;
     for (dimension_type j = i.row_size(); j-- > 0; ) {
@@ -11312,7 +11308,7 @@ Octagonal_Shape<T>::OK() const {
   }
 
   // On the main diagonal only PLUS_INFINITY can occur.
-  for (typename OR_Matrix<N>::const_row_iterator i = matrix.row_begin(),
+  for (auto i = matrix.row_begin(),
          m_end = matrix.row_end(); i != m_end; ++i) {
     typename OR_Matrix<N>::const_row_reference_type r = *i;
     const N& m_i_i = r[i.index()];

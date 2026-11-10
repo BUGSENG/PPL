@@ -2885,7 +2885,7 @@ generalized_affine_image(const Linear_Expression& lhs,
       return;
     }
 
-    for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
+    for (auto i = lhs.begin(), i_end = lhs.end();
           i != i_end; ++i) {
       add_grid_generator(grid_line(i.variable()));
     }
@@ -2915,7 +2915,7 @@ generalized_affine_image(const Linear_Expression& lhs,
   // Gather in `new_lines' the collections of all the lines having the
   // direction of variables occurring in `lhs'.
   Grid_Generator_System new_lines;
-  for (Linear_Expression::const_iterator i = lhs.begin(),
+  for (auto i = lhs.begin(),
         i_end = lhs.lower_bound(Variable(lhs_space_dim)); i != i_end; ++i) {
     new_lines.insert(grid_line(i.variable()));
   }
@@ -3021,7 +3021,7 @@ generalized_affine_preimage(const Linear_Expression& lhs,
       return;
     }
 
-    for (Linear_Expression::const_iterator i = lhs.begin(), i_end = lhs.end();
+    for (auto i = lhs.begin(), i_end = lhs.end();
           i != i_end; ++i) {
       add_grid_generator(grid_line(i.variable()));
     }
@@ -3051,7 +3051,7 @@ generalized_affine_preimage(const Linear_Expression& lhs,
   // Gather in `new_lines' the collections of all the lines having
   // the direction of variables occurring in `lhs'.
   Grid_Generator_System new_lines;
-  for (Linear_Expression::const_iterator i = lhs.begin(),
+  for (auto i = lhs.begin(),
         i_end = lhs.lower_bound(Variable(lhs_space_dim)); i != i_end; ++i) {
       new_lines.insert(grid_line(i.variable()));
   }

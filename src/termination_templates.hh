@@ -187,10 +187,10 @@ inline bool
 after_constraints_are_surjective_MS(const Constraint_System& cs,
                                      dimension_type n) {
   std::vector<bool> used(n, false);
-  for (Constraint_System::const_iterator i = cs.begin(),
+  for (auto i = cs.begin(),
          end = cs.end(); i != end; ++i) {
     dimension_type pivot = n;
-    for (Constraint::expr_type::const_iterator j = i->expression().begin(),
+    for (auto j = i->expression().begin(),
            j_end = i->expression().end(); j != j_end; ++j) {
       const dimension_type v = j.variable().id();
       if (v >= n) {

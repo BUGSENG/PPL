@@ -33,8 +33,8 @@ Sparse_Row::combine_needs_first(const Sparse_Row& y,
   // where its operand requirements hold. Remove zero results and refresh
   // iterators after tree edits that can invalidate stored positions.
   if (this == &y) {
-    for (iterator i = begin(), i_end = end(); i != i_end; ++i) {
-      g(*i, *i);
+    for (auto& coefficient : *this) {
+      g(coefficient, coefficient);
     }
   }
   else {
@@ -94,14 +94,14 @@ Sparse_Row::combine_needs_second(const Sparse_Row& y,
   // where its operand requirements hold. Remove zero results and refresh
   // iterators after tree edits that can invalidate stored positions.
   if (this == &y) {
-    for (iterator i = begin(), i_end = end(); i != i_end; ++i) {
-      g(*i, *i);
+    for (auto& coefficient : *this) {
+      g(coefficient, coefficient);
     }
     return;
   }
 
   iterator i = begin();
-  for (const_iterator j = y.begin(), j_end = y.end(); j != j_end; ++j) {
+  for (auto j = y.begin(), j_end = y.end(); j != j_end; ++j) {
     i = insert(i, j.index());
     g(*i, *j);
     if (*i == 0) {
@@ -118,7 +118,7 @@ Sparse_Row::combine(const Sparse_Row& y, const Func1& f,
   // where its operand requirements hold. Remove zero results and refresh
   // iterators after tree edits that can invalidate stored positions.
   if (this == &y) {
-    for (iterator i = begin(), i_end = end(); i != i_end; ++i) {
+    for (auto i = begin(), i_end = end(); i != i_end; ++i) {
       g(*i, *i);
     }
   }

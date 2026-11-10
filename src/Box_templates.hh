@@ -193,8 +193,8 @@ Box<ITV>::Box(const Generator_System& gs)
   PPL_DIRTY_TEMP(mpq_class, q);
   bool point_seen = false;
   // Going through all the points.
-  for (Generator_System::const_iterator
-         gs_i = gs_begin; gs_i != gs_end; ++gs_i) {
+  for (auto gs_i = gs_begin;
+       gs_i != gs_end; ++gs_i) {
     const Generator& g = *gs_i;
     if (g.is_point()) {
       const Coefficient& d = g.divisor();
@@ -232,19 +232,19 @@ Box<ITV>::Box(const Generator_System& gs)
   }
 
   // Going through all the lines, rays and closure points.
-  for (Generator_System::const_iterator gs_i = gs_begin;
+  for (auto gs_i = gs_begin;
        gs_i != gs_end; ++gs_i) {
     const Generator& g = *gs_i;
     switch (g.type()) {
     case Generator::LINE:
-      for (Generator::expr_type::const_iterator i = g.expression().begin(),
+      for (auto i = g.expression().begin(),
               i_end = g.expression().end();
               i != i_end; ++i) {
           (void) seq[i.variable().id()].assign(UNIVERSE);
       }
       break;
     case Generator::RAY:
-      for (Generator::expr_type::const_iterator i = g.expression().begin(),
+      for (auto i = g.expression().begin(),
               i_end = g.expression().end();
               i != i_end; ++i) {
         switch (sgn(*i)) {
@@ -673,7 +673,7 @@ Box<ITV>::bounds(const Linear_Expression& expr, const bool from_above) const {
     return true;
   }
   const int from_above_sign = from_above ? 1 : -1;
-  for (Linear_Expression::const_iterator i = expr.begin(),
+  for (auto i = expr.begin(),
           i_end = expr.end(); i != i_end; ++i) {
     const Variable v = i.variable();
     switch (sgn(*i) * from_above_sign) {
@@ -971,7 +971,7 @@ Box<ITV>::relation_with(const Congruence& cg) const {
   PPL_DIRTY_TEMP(Rational_Interval, t);
   PPL_DIRTY_TEMP(mpq_class, m);
   r = 0;
-  for (Congruence::expr_type::const_iterator i = cg.expression().begin(),
+  for (auto i = cg.expression().begin(),
       i_end = cg.expression().end(); i != i_end; ++i) {
     const Coefficient& cg_i = *i;
     const Variable v = i.variable();
@@ -1105,7 +1105,7 @@ Box<ITV>::relation_with(const Constraint& c) const {
     PPL_DIRTY_TEMP(mpq_class, m);
     r = 0;
     const Constraint::expr_type& e = c.expression();
-    for (Constraint::expr_type::const_iterator i = e.begin(), i_end = e.end();
+    for (auto i = e.begin(), i_end = e.end();
           i != i_end; ++i) {
       assign_r(m, *i, ROUND_NOT_NEEDED);
       const Variable v = i.variable();
@@ -1149,7 +1149,7 @@ Box<ITV>::relation_with(const Generator& g) const {
   if (g.is_line_or_ray()) {
     if (g.is_line()) {
       const Generator::expr_type& e = g.expression();
-      for (Generator::expr_type::const_iterator i = e.begin(), i_end = e.end();
+      for (auto i = e.begin(), i_end = e.end();
            i != i_end; ++i) {
         if (!seq[i.variable().id()].is_universe()) {
           return Poly_Gen_Relation::nothing();
@@ -1160,7 +1160,7 @@ Box<ITV>::relation_with(const Generator& g) const {
     else {
       PPL_ASSERT(g.is_ray());
       const Generator::expr_type& e = g.expression();
-      for (Generator::expr_type::const_iterator i = e.begin(), i_end = e.end();
+      for (auto i = e.begin(), i_end = e.end();
            i != i_end; ++i) {
         const Variable v = i.variable();
         switch (sgn(*i)) {
@@ -1281,7 +1281,7 @@ Box<ITV>::max_min(const Linear_Expression& expr,
   const int maximize_sign = maximize ? 1 : -1;
   PPL_DIRTY_TEMP(mpq_class, bound_i);
   PPL_DIRTY_TEMP(mpq_class, expr_i);
-  for (Linear_Expression::const_iterator i = expr.begin(),
+  for (auto i = expr.begin(),
           i_end = expr.end(); i != i_end; ++i) {
     const ITV& seq_i = seq[i.variable().id()];
     assign_r(expr_i, *i, ROUND_NOT_NEEDED);
@@ -1729,7 +1729,7 @@ Box<ITV>::frequency(const Linear_Expression& expr,
   PPL_DIRTY_TEMP_COEFFICIENT(val_denom);
   val_denom = 1;
 
-  for (Linear_Expression::const_iterator i = expr.begin(), i_end = expr.end();
+  for (auto i = expr.begin(), i_end = expr.end();
        i != i_end; ++i) {
     const ITV& seq_i = seq[i.variable().id()];
     // Check whether this coordinate is fixed in the box.
@@ -2701,7 +2701,7 @@ Box<ITV>::refine_no_check(const Constraint_System& cs) {
   // Refine by each row until a contradiction marks the box empty; the single-row
   // implementation supplies the interval approximation for supported constraints.
   PPL_ASSERT(cs.space_dimension() <= space_dimension());
-  for (Constraint_System::const_iterator i = cs.begin(),
+  for (auto i = cs.begin(),
          cs_end = cs.end(); !marked_empty() && i != cs_end; ++i) {
     refine_no_check(*i);
   }
@@ -2735,7 +2735,7 @@ Box<ITV>::refine_no_check(const Congruence_System& cgs) {
   // Refine by each congruence until the box is known empty, using the single-row
   // implementation's supported interval approximation.
   PPL_ASSERT(cgs.space_dimension() <= space_dimension());
-  for (Congruence_System::const_iterator i = cgs.begin(),
+  for (auto i = cgs.begin(),
          cgs_end = cgs.end(); !marked_empty() && i != cgs_end; ++i) {
     refine_no_check(*i);
   }
@@ -2831,7 +2831,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
   Temp_Boundary_Type t_x;
   Ternary open{};
   const Constraint::expr_type c_e = c.expression();
-  for (Constraint::expr_type::const_iterator k = c_e.begin(),
+  for (auto k = c_e.begin(),
          k_end = c_e.lower_bound(Variable(last_k)); k != k_end; ++k) {
     const Coefficient& a_k = *k;
     const Variable k_var = k.variable();
@@ -2853,7 +2853,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
       if (propagate_constraint_check_result(r, open)) {
         goto maybe_refine_upper_1;
       }
-      for (Constraint::expr_type::const_iterator i = c_e.begin(),
+      for (auto i = c_e.begin(),
             i_end = c_e.lower_bound(Variable(last_k)); i != i_end; ++i) {
         const Variable i_var = i.variable();
         if (i_var.id() == k_var.id()) {
@@ -2948,7 +2948,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
       if (propagate_constraint_check_result(r, open)) {
         goto next_k;
       }
-      for (Constraint::expr_type::const_iterator i = c_e.begin(),
+      for (auto i = c_e.begin(),
             i_end = c_e.lower_bound(Variable(c_space_dim)); i != i_end; ++i) {
         const Variable i_var = i.variable();
         if (i_var.id() == k_var.id()) {
@@ -3040,7 +3040,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
       if (propagate_constraint_check_result(r, open)) {
         goto maybe_refine_upper_2;
       }
-      for (Constraint::expr_type::const_iterator i = c_e.begin(),
+      for (auto i = c_e.begin(),
             i_end = c_e.lower_bound(Variable(c_space_dim)); i != i_end; ++i) {
         const Variable i_var = i.variable();
         if (i_var.id() == k_var.id()) {
@@ -3134,7 +3134,7 @@ Box<ITV>::propagate_constraint_no_check(const Constraint& c) {
       if (propagate_constraint_check_result(r, open)) {
         goto next_k;
       }
-      for (Constraint::expr_type::const_iterator i = c_e.begin(),
+      for (auto i = c_e.begin(),
             i_end = c_e.lower_bound(Variable(c_space_dim)); i != i_end; ++i) {
         const Variable i_var = i.variable();
         if (i_var.id() == k_var.id()) {
@@ -3241,7 +3241,7 @@ Box<ITV>
     WEIGHT_BEGIN();
     ++num_iterations;
     copy = seq;
-    for (Constraint_System::const_iterator i = cs_begin;
+    for (auto i = cs_begin;
          !marked_empty() && i != cs_end; ++i) {
       propagate_constraint_no_check(*i);
     }
@@ -3295,7 +3295,7 @@ Box<ITV>::affine_image(const Variable var,
   Tmp_Interval_Type temp0;
   Tmp_Interval_Type temp1;
   expr_value.assign(expr.inhomogeneous_term());
-  for (Linear_Expression::const_iterator i = expr.begin(),
+  for (auto i = expr.begin(),
           i_end = expr.end(); i != i_end; ++i) {
     temp0.assign(*i);
     temp1.assign(seq[i.variable().id()]);
@@ -3388,7 +3388,7 @@ Box<ITV>::affine_preimage(const Variable var,
     Tmp_Interval_Type temp0;
     Tmp_Interval_Type temp1;
     expr_value.assign(expr.inhomogeneous_term());
-    for (Linear_Expression::const_iterator i = expr.begin(),
+    for (auto i = expr.begin(),
             i_end = expr.end(); i != i_end; ++i) {
       temp0.assign(*i);
       temp1.assign(seq[i.variable().id()]);
@@ -4289,7 +4289,7 @@ Box<ITV>::generalized_affine_preimage(const Linear_Expression& lhs,
   Linear_Expression revised_lhs = lhs;
   Linear_Expression revised_rhs = rhs;
   bool needs_forgetting = false;
-  for (Linear_Expression::const_iterator i = lhs.begin(),
+  for (auto i = lhs.begin(),
          i_end = lhs.end(); i != i_end; ++i) {
     const Variable var = i.variable();
     PPL_DIRTY_TEMP_COEFFICIENT(tmp);
@@ -4307,7 +4307,7 @@ Box<ITV>::generalized_affine_preimage(const Linear_Expression& lhs,
   // the inverse image above still keeps its post-state interval.  Forget it
   // only after using that interval in the relation, preserving empty results.
   if (needs_forgetting) {
-    for (Linear_Expression::const_iterator i = lhs.begin(),
+    for (auto i = lhs.begin(),
            i_end = lhs.end(); i != i_end; ++i) {
       const Variable var = i.variable();
       if (rhs.coefficient(var) == 0) {

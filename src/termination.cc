@@ -399,15 +399,15 @@ fill_constraint_system_PR(const Constraint_System& cs_before,
   }
 
   row_index = 0;
-  for (Constraint_System::const_iterator i = cs_after.begin(),
+  for (auto i = cs_after.begin(),
          cs_after_end = cs_after.end();
        i != cs_after_end;
        ++i, ++row_index) {
     const Variable u3_i(row_index);
     const Constraint::expr_type e_i = i->expression();
-    for (Constraint::expr_type::const_iterator
-           j = e_i.lower_bound(Variable(n)),
-           j_end = e_i.end(); j != j_end; ++j) {
+    for (auto j = e_i.lower_bound(Variable(n)),
+           j_end = e_i.end();
+         j != j_end; ++j) {
       Coefficient_traits::const_reference A_ij_C = *j;
       const Variable v = j.variable();
       // - u3 A_C, in the context of the j-th constraint.
@@ -467,7 +467,7 @@ fill_constraint_system_PR_original(const Constraint_System& cs,
     les_eq(num_zero_equation_families * n, le_out);
 
   dimension_type row_index = 0;
-  for (Constraint_System::const_iterator i = cs.begin(),
+  for (auto i = cs.begin(),
          cs_end = cs.end(); i != cs_end; ++i, ++row_index) {
     const Constraint::expr_type e_i = i->expression();
     const Variable lambda1_i(row_index);
@@ -481,9 +481,9 @@ fill_constraint_system_PR_original(const Constraint_System& cs,
       // lambda_2 A'
       (void) add_mul_assign(les_eq[v.id()+n+n], Ap_ij, lambda2_i);
     }
-    for (Constraint::expr_type::const_iterator
-           j = e_i.lower_bound(Variable(n)),
-           j_end = e_i.end(); j != j_end; ++j) {
+    for (auto j = e_i.lower_bound(Variable(n)),
+           j_end = e_i.end();
+         j != j_end; ++j) {
       Coefficient_traits::const_reference A_ij = *j;
       const Variable v = j.variable();
       // (lambda_1 - lambda_2) A
@@ -872,7 +872,7 @@ Termination_Helpers
   le.set_space_dimension(1 + n);
   // Multiply u_3 by E'_C to obtain mu_1, ..., mu_n.
   dimension_type row_index = 0;
-  for (Constraint_System::const_iterator i = cs_after.begin(),
+  for (auto i = cs_after.begin(),
          cs_after_end = cs_after.end();
        i != cs_after_end;
        ++i, ++row_index) {
@@ -925,7 +925,7 @@ Termination_Helpers
   // Multiply -lambda_2 by A' to obtain mu_1, ..., mu_n.
   // lambda_2 corresponds to space dimensions m, ..., 2*m - 1.
   dimension_type row_index = m;
-  for (Constraint_System::const_iterator i = cs.begin(),
+  for (auto i = cs.begin(),
          cs_end = cs.end(); i != cs_end; ++i, ++row_index) {
     const Variable lambda_2(row_index);
     Coefficient_traits::const_reference fp_i = fp.coefficient(lambda_2);

@@ -93,7 +93,7 @@ wrap_assign_ind(PSET& pointset,
           }
           else {
             // Variables beyond the guard's dimension have zero coefficients.
-            for (Variables_Set::const_iterator k = vars.begin(),
+            for (auto k = vars.begin(),
                    vars_end = vars.end();
                  (k != vars_end) && (*k < guard_space_dim); ++k) {
               if (current_constraint.coefficient(Variable(*k)) != 0) {

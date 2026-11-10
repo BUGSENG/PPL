@@ -282,7 +282,7 @@ Grid::map_space_dimensions(const Partial_Function& pfunc) {
     Linear_Expression expr;
     expr.set_space_dimension(new_space_dimension);
     bool all_zeroes = true;
-    for (Grid_Generator::expr_type::const_iterator j = old_g_e.begin(),
+    for (auto j = old_g_e.begin(),
           j_end = old_g_e.end(); j != j_end; ++j) {
       const dimension_type mapped_id = pfunc_maps[j.variable().id()];
       if (mapped_id != not_a_dimension()) {

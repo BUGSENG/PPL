@@ -3628,8 +3628,8 @@ PPL::Polyhedron::generalized_affine_image(const Linear_Expression& lhs,
   // While at it, check whether or not there exists a variable
   // occurring in both `lhs' and `rhs'.
   Generator_System new_lines;
-  for (Linear_Expression::const_iterator
-      i = lhs.begin(), i_end = lhs.end(); i != i_end; ++i) {
+  for (auto i = lhs.begin(), i_end = lhs.end();
+       i != i_end; ++i) {
     new_lines.insert(line(i.variable()));
   }
 
@@ -3766,8 +3766,8 @@ PPL::Polyhedron::generalized_affine_preimage(const Linear_Expression& lhs,
   // While at it, check whether or not there exists a variable
   // occurring in both `lhs' and `rhs'.
   Generator_System new_lines;
-  for (Linear_Expression::const_iterator
-      i = lhs.begin(), i_end = lhs.end(); i != i_end; ++i) {
+  for (auto i = lhs.begin(), i_end = lhs.end();
+       i != i_end; ++i) {
     new_lines.insert(line(i.variable()));
   }
 

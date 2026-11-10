@@ -163,10 +163,9 @@ PPL::PIP_Problem::solve() const {
       bool check_feasible_context = false;
 
       // Go through all pending constraints.
-      for (Constraint_Sequence::const_iterator
-             cs_i = nth_iter(input_cs, first_pending_constraint),
-             cs_end = input_cs.end(); cs_i != cs_end; ++cs_i) {
-        const Constraint& c = *cs_i;
+      for (const Constraint& c :
+           std::ranges::subrange(nth_iter(input_cs, first_pending_constraint),
+                                 input_cs.end())) {
         const dimension_type c_space_dim = c.space_dimension();
         PPL_ASSERT(external_space_dim >= c_space_dim);
 
@@ -204,8 +203,8 @@ PPL::PIP_Problem::solve() const {
           const dimension_type last_nonzero = (c.representation() == SPARSE)
             ? c.expression().last_nonzero() : c_space_dim;
           // itr may still be end(), but it can still be used as hint.
-          for (Variables_Set::const_iterator
-               pi = param_begin; pi != param_end; ++pi, ++i) {
+          for (auto pi = param_begin;
+               pi != param_end; ++pi, ++i) {
             if (*pi < last_nonzero) {
               Coefficient_traits::const_reference coeff_pi
                 = c.coefficient(Variable(*pi));

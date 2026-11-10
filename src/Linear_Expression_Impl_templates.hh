@@ -622,7 +622,7 @@ void
 Linear_Expression_Impl<Row>::print(std::ostream& s) const {
   PPL_DIRTY_TEMP_COEFFICIENT(ev);
   bool first = true;
-  for (typename Row::const_iterator i = row.lower_bound(1), i_end = row.end();
+  for (auto i = row.lower_bound(1), i_end = row.end();
        i != i_end; ++i) {
     ev = *i;
     if (ev == 0) {
@@ -712,7 +712,7 @@ Linear_Expression_Impl<Row>
   // NOTE: Since all coefficients in [start,end) are multiple of c,
   // each of the resulting coefficients will be nonzero iff the initial
   // coefficient was.
-  for (typename Row::iterator i = row.lower_bound(start),
+  for (auto i = row.lower_bound(start),
          i_end = row.lower_bound(end); i != i_end; ++i) {
     Parma_Polyhedra_Library::exact_div_assign(*i, *i, c);
   }
@@ -737,8 +737,7 @@ Linear_Expression_Impl<Row>
     }
   }
   else {
-    for (typename Row::iterator
-      i = row.lower_bound(start), i_end = row.lower_bound(end);
+    for (auto i = row.lower_bound(start), i_end = row.lower_bound(end);
       i != i_end; ++i) {
       (*i) *= n;
     }
@@ -852,7 +851,7 @@ Linear_Expression_Impl<Row>
     if (c2 == 0) {
       PPL_ASSERT(c1 != 0);
       PPL_ASSERT(c2 == 0);
-      for (typename Row::iterator i = row.lower_bound(start),
+      for (auto i = row.lower_bound(start),
              i_end = row.lower_bound(end); i != i_end; ++i) {
         (*i) *= c1;
       }

@@ -804,7 +804,7 @@ PPL::CO_Tree::OK() const {
   {
     dimension_type real_size = 0;
 
-    for (const_iterator itr = begin(), itr_end = end(); itr != itr_end; ++itr) {
+    for (auto itr = begin(), itr_end = end(); itr != itr_end; ++itr) {
       ++real_size;
     }
 

@@ -290,9 +290,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
           goto unexpected_char;
         }
         numer.base = 0;
-        for (std::string::const_iterator
-               i = numer.mantissa.begin(); i != numer.mantissa.end(); ++i) {
-          numer.base = (numer.base * decimal_radix) + static_cast<unsigned>(get_digit(*i, decimal_radix));
+        for (const char digit : numer.mantissa) {
+          numer.base = (numer.base * decimal_radix) + static_cast<unsigned>(get_digit(digit, decimal_radix));
           if (numer.base > maximum_text_radix) {
             goto unexpected_char;
           }

@@ -2003,29 +2003,28 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
     }
   }
   working_cost_type::const_iterator itr = working_cost.end();
-  for (std::vector<std::pair<dimension_type, Coefficient> >::reverse_iterator
-       k = columns.rbegin(), k_end = columns.rend(); k != k_end; ++k) {
-    itr = working_cost.lower_bound(itr, k->first);
+  for (auto& column : std::views::reverse(columns)) {
+    itr = working_cost.lower_bound(itr, column.first);
     // Candidate keys come from this unchanged cost row; pruning only
     // removes entries from the candidate vector.
-    PPL_ASSERT(itr != working_cost.end() && itr.index() == k->first);
+    PPL_ASSERT(itr != working_cost.end() && itr.index() == column.first);
     // We cannot compute the (exact) square root of abs(\Delta x_j).
     // The workaround is to compute the square of `cost[j]'.
     challenger_numer = (*itr) * (*itr);
     // Initialization during the first loop.
     if (entering_index == 0) {
       swap(current_numer, challenger_numer);
-      swap(current_denom, k->second);
-      entering_index = k->first;
+      swap(current_denom, column.second);
+      entering_index = column.first;
       continue;
     }
     challenger_value = challenger_numer * current_denom;
-    current_value = current_numer * k->second;
+    current_value = current_numer * column.second;
     // Update the values, if the challenger wins.
     if (challenger_value > current_value) {
       swap(current_numer, challenger_numer);
-      swap(current_denom, k->second);
-      entering_index = k->first;
+      swap(current_denom, column.second);
+      entering_index = column.first;
     }
   }
 

@@ -613,7 +613,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     if (c2 == 1) {
       // Optimized implementation for c1==1, c2==1.
       iterator i = this->end();
-      for (const_iterator j = y.lower_bound(start),
+      for (auto j = y.lower_bound(start),
              j_end = y.lower_bound(end); j != j_end; ++j) {
         i = insert(i, j.index());
         *i += *j;
@@ -626,7 +626,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     if (c2 == -1) {
       // Optimized implementation for c1==1, c2==-1.
       iterator i = this->end();
-      for (const_iterator j = y.lower_bound(start),
+      for (auto j = y.lower_bound(start),
              j_end = y.lower_bound(end); j != j_end; ++j) {
         i = insert(i, j.index());
         *i -= *j;
@@ -788,11 +788,11 @@ PPL::Sparse_Row::ascii_dump(std::ostream& s) const {
   // Emit all stored entries, including stored zeroes, in ascending key order.
   s << "size " << size_ << ' ';
   dimension_type n_elements = 0;
-  for (const_iterator i = begin(), i_end = end(); i != i_end; ++i) {
+  for (auto i = begin(), i_end = end(); i != i_end; ++i) {
     ++n_elements;
   }
   s << "elements " << n_elements << ' ';
-  for (const_iterator i = begin(), i_end = end(); i != i_end; ++i) {
+  for (auto i = begin(), i_end = end(); i != i_end; ++i) {
     s << "[ " << i.index() << " ]= " << *i << ' ';
   }
   s << "\n";

@@ -228,10 +228,10 @@ MIP_Problem::external_memory_in_bytes() const {
   // Adding the external memory for `input_cs'.
   // NOTE: disregard inherited constraints, as they are owned by ancestors.
   n += input_cs.capacity() * sizeof(Constraint*);
-  for (Constraint_Sequence::const_iterator
-         i = nth_iter(input_cs, inherited_constraints),
-         i_end = input_cs.end(); i != i_end; ++i) {
-    n += ((*i)->total_memory_in_bytes());
+  for (const Constraint* constraint :
+       std::ranges::subrange(nth_iter(input_cs, inherited_constraints),
+                             input_cs.end())) {
+    n += constraint->total_memory_in_bytes();
   }
 
   // Adding the external memory for `base'.
