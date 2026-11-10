@@ -45,6 +45,8 @@ Termination_test1.java \
 Linear_Expression_test1.java \
 PIP_Lifetime_test1.java \
 Powerset_Lifetime_test1.java \
+PPL_Test_Reflection.java \
+Reflection_Overloads_test1.java \
 Native_Handle_test1.java \
 JNI_UTF_Chars_test1.java \
 C_Polyhedron_test1.java \
@@ -74,6 +76,8 @@ Termination_test1.java \
 Linear_Expression_test1.java \
 PIP_Lifetime_test1.java \
 Powerset_Lifetime_test1.java \
+PPL_Test_Reflection.java \
+Reflection_Overloads_test1.java \
 Native_Handle_test1.java \
 JNI_UTF_Chars_test1.java \
 Parma_Polyhedra_Library_test1.java \
@@ -168,6 +172,7 @@ check-local: ppl_java_generated_tests.java check_thread_safety check-test-schema
 	$(AM_V_at)$(java_test_environment) Termination_test1
 	$(AM_V_at)$(java_test_environment) Linear_Expression_test1
 	$(AM_V_at)$(java_test_environment) PIP_Lifetime_test1
+	$(AM_V_at)$(java_test_environment) Reflection_Overloads_test1
 	$(AM_V_at)$(java_test_environment) Powerset_Lifetime_test1
 	$(AM_V_at)$(java_test_environment) Native_Handle_test1
 	$(AM_V_at)$(java_test_environment) Parma_Polyhedra_Library_test1

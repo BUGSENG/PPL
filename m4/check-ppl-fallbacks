@@ -5,6 +5,7 @@
 set -eu
 LC_ALL=C
 export LC_ALL
+: "${GREP:=grep}"
 command -v autoconf >/dev/null 2>&1 || exit 77
 : "${CC:?Configured C compiler is required}"
 : "${CXX:?Configured C++ compiler is required}"
@@ -111,7 +112,8 @@ AUTOCONF
         good) expected='The test program compiled, but did not run.' ;;
         bad) expected='The test program failed to compile or link.' ;;
       esac
-      if ! grep -F "$expected" "$case_directory/configure.log" >/dev/null; then
+      if ! (set -f; $GREP -F "$expected" \
+          "$case_directory/configure.log") >/dev/null; then
         cat "$case_directory/configure.log" >&2
         exit 1
       fi

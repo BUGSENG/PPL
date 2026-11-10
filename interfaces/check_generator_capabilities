@@ -20,6 +20,12 @@
 # site: https://bugseng.com/ppl .
 
 set -eu
+case "$#:${4-}" in
+  3:) prolog_documentation_generator= ;;
+  4:--check-documentation)
+    prolog_documentation_generator=Prolog/ppl_interface_generator_prolog_dox.m4 ;;
+  *) echo 'Expected source build m4 [--check-documentation]' >&2; exit 2 ;;
+esac
 : "${GREP:=grep}"
 : "${EGREP:=$GREP -E}"
 
@@ -198,7 +204,7 @@ for selection in none Grid partition isolated-powersets rational-powerset powers
   for generator in \
     Prolog/ppl_interface_generator_prolog_hh_files.m4 \
     Prolog/ppl_interface_generator_prolog_cc_files.m4 \
-    Prolog/ppl_interface_generator_prolog_dox.m4; do
+    $prolog_documentation_generator; do
     generate_checked "$source_dir/interfaces/$generator"
     check_powerset_constructors
     check_prolog_ranking_dependencies
@@ -333,37 +339,3 @@ fi
 match 'Certified powerset-box widening is only exposed for Rational_Box\.' \
   "$case_dir/diagnostics" >/dev/null
 echo 'Generator capabilities: unexported Box binding certificate rejected'
-
-# Keep the representative ranking section of the shipped generic manual
-# synchronized with the same templates used for configured manuals.
-case_dir=$work_dir/prolog-generic
-mkdir "$case_dir"
-cat >"$case_dir/ppl_interface_instantiations.m4" <<'EOF'
-m4_define(`m4_interface_classes_names', `Polyhedron@Pointset_Powerset_C_Polyhedron')
-m4_define(`m4_cplusplus_classes_names', `Polyhedron@Pointset_Powerset<C_Polyhedron>')
-EOF
-(cd "$case_dir" && "$m4" --prefix-builtin \
-  -Dm4_prolog_ci_documentation=1 \
-  -I"$source_dir/interfaces" -I"$source_dir/interfaces/Prolog" \
-  "$source_dir/interfaces/Prolog/ppl_interface_generator_prolog_dox.m4") \
-  >"$case_dir/output" 2>"$case_dir/diagnostics"
-if test -s "$case_dir/diagnostics"; then
-  cat "$case_dir/diagnostics" >&2
-  exit 1
-fi
-for input in "$case_dir/output" \
-    "$source_dir/interfaces/Prolog/Prolog_interface_sysindep_domains.dox"; do
-  awk '
-    /^\\subsection [^[:space:]]+ Termination and affine ranking functions$/ {
-      copy = 1
-      next
-    }
-    copy && /^\\(anchor other_domains|section other_domains_predicates)([[:space:]]|$)/ { exit }
-    copy && NF { print }
-  ' "$input" >"$case_dir/$(basename "$input").ranking"
-done
-match 'ppl_one_affine_ranking_function_MS_C_Polyhedron' \
-  "$case_dir/output.ranking" >/dev/null
-diff -u "$case_dir/output.ranking" \
-  "$case_dir/Prolog_interface_sysindep_domains.dox.ranking"
-echo 'Prolog generic ranking documentation passed'

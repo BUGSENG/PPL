@@ -20,6 +20,11 @@
 # site: https://bugseng.com/ppl .
 
 set -eu
+case "$#:${4-}" in
+  3:) check_documentation=no ;;
+  4:--check-documentation) check_documentation=yes ;;
+  *) echo 'Expected source build m4 [--check-documentation]' >&2; exit 2 ;;
+esac
 
 source_dir=$(cd "$1" && pwd)
 build_dir=$(cd "$2" && pwd)
@@ -79,6 +84,7 @@ nested=m4_forloop(`i', 1, 2, `m4_forloop(`i', 2, 3, `[i]')[i]')
 restored=i
 EOF
 
+if test "$check_documentation" = yes; then
 cat >"$work_dir/documentation-names.m4" <<'EOF'
 m4_define(`dnl', `m4_dnl')m4_dnl
 m4_divert(-1)m4_dnl
@@ -95,6 +101,8 @@ nnc_powerset=m4_PPL_domain2text(`Pointset_Powerset_NNC_Polyhedron')
 c_powersets=m4_plural(m4_PPL_domain2text(`Pointset_Powerset_C_Polyhedron'))
 DOCUMENTATION_NAMES_END
 EOF
+
+fi
 
 for selection in none Grid Polyhedron@Grid; do
   case_dir=$work_dir/$selection
@@ -124,11 +132,12 @@ EOF
     fail "class initialization or loop helpers returned unexpected output"
   fi
 
-  generate "$work_dir/documentation-names.m4"
-  sed -n '/^DOCUMENTATION_NAMES_BEGIN$/,/^DOCUMENTATION_NAMES_END$/p' \
-    "$case_dir/output" \
-    | sed '1d; $d; s/=[ 	]*/=/' >"$case_dir/names"
-  cat >"$case_dir/expected" <<'EOF'
+  if test "$check_documentation" = yes; then
+    generate "$work_dir/documentation-names.m4"
+    sed -n '/^DOCUMENTATION_NAMES_BEGIN$/,/^DOCUMENTATION_NAMES_END$/p' \
+      "$case_dir/output" \
+      | sed '1d; $d; s/=[ 	]*/=/' >"$case_dir/names"
+    cat >"$case_dir/expected" <<'EOF'
 c=c polyhedron
 nnc=nnc polyhedron
 grid=grids
@@ -138,12 +147,17 @@ c_powerset=pointset powerset of C polyhedra
 nnc_powerset=pointset powerset of NNC polyhedra
 c_powersets=pointset powersets of C polyhedra
 EOF
-  if ! cmp "$case_dir/expected" "$case_dir/names"; then
-    cat "$case_dir/output" >&2
-    fail "documentation domain names returned unexpected output"
+    if ! cmp "$case_dir/expected" "$case_dir/names"; then
+      cat "$case_dir/output" >&2
+      fail "documentation domain names returned unexpected output"
+    fi
   fi
 
   while read -r generator grid_pattern; do
+    case $generator in
+      Prolog/ppl_interface_generator_prolog_dox.m4)
+        test "$check_documentation" = yes || continue ;;
+    esac
     generate "$source_dir/interfaces/$generator"
     if test "$count" = 0; then
       if grep "$grid_pattern" "$case_dir/output" >/dev/null; then

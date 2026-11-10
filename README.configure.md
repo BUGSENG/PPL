@@ -278,8 +278,15 @@ remain selected and built but report explicit SKIP (exit 77):
 * MIP_Problem/integralstrict1
 * PIP_Problem/bulkconstraints1, PIP_Problem/compatibilityworkspace1
 * PIP_Problem/ownedconstraints1
+* PIP_Problem/integerrowsallocations1 (GMP coefficients only)
 * interfaces/C/tests/cerrorsspec1
 * demos/ppl_pips/check_output_cache
+
+The exact integer-row numerical, persistence and deterministic-interruption
+cases remain in `PIP_Problem/integerrows1` and still execute when shared
+allocation interception is unavailable. Only its separate allocation-injection
+fixture, `integerrowsallocations1`, requires that capability. The common
+small-problem oracle and all supported injection/retry assertions are retained.
 
 These are coverage gaps, including nonallocation subcases in those programs.
 No failed injection is accepted as PASS, and the original recovery, retry,

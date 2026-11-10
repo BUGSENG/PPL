@@ -41,11 +41,12 @@ TESTS =
 if BUILD_DOCUMENTATION
 SUBDIRS += requirements
 TESTS += check-reproducible check-html-navigation check-documentation-source check-doxygen-version check-install-manuals
-TESTS += check-manual-failures check-latex-manual
+TESTS += check-manual-failures check-latex-manual check-prolog-generic-ranking
 TESTS += check-reproducible-pdf check-reproducible-html check-parallel-html-archive
 endif BUILD_DOCUMENTATION
 LOG_COMPILER = $(SHELL)
 TESTS_ENVIRONMENT = DOC_TAR="$(DOC_TAR)" SHELL="$(SHELL)" \
+M4="$(M4)" GREP="$(GREP)" EGREP="$(EGREP)" \
 srcdir="$(srcdir)" abs_builddir="$(abs_builddir)" MAKE="$(MAKE)" DOXYGEN="$(DOXYGEN)" PERL="$(PERL)" INSTALL_MANUALS="@install_manuals@" \
 PPL_DOC_TEST_VERSION="@VERSION@"
 
@@ -2183,6 +2184,7 @@ check-reproducible-html \
 check-parallel-html-archive \
 check-html-navigation \
 check-documentation-source \
+check-prolog-generic-ranking \
 publish-documentation-source \
 check-doxygen-version \
 check-manual-failures \

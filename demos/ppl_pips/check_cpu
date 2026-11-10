@@ -19,7 +19,15 @@ workdir=$(pwd)/"check pips cpu.$$"
 (umask 077 && mkdir "$workdir") || exit 1
 producer_pid=
 guard_pid=
+phase=setup
+command_number=0
 cleanup () {
+  cleanup_status=$?
+  if test "$cleanup_status" -ne 0; then
+    echo "CPU-limit failure phase: $phase" >&2
+    echo 'CPU-limit command ledger follows:' >&2
+    cat "$workdir/commands" >&2 || :
+  fi
   if test -n "$producer_pid"; then
     kill -KILL "$producer_pid" 2>/dev/null || :
     wait "$producer_pid" 2>/dev/null || :
@@ -32,8 +40,18 @@ cleanup () {
 }
 trap cleanup 0
 trap 'exit 1' 1 2 3 15
+: >"$workdir/commands"
 mkfifo "$workdir/guard ready"
 run () {
+  command_number=$((command_number + 1))
+  {
+    printf 'command=%s phase=%s argc=%s\n' "$command_number" "$phase" "$#"
+    argument_number=0
+    for argument do
+      printf 'argv[%s]=<%s>\n' "$argument_number" "$argument"
+      argument_number=$((argument_number + 1))
+    done
+  } >>"$workdir/commands"
   rm -f "$workdir/wall timeout" "$workdir/producer pid"
   (
     sleep 30 &
@@ -60,12 +78,23 @@ run () {
   kill -TERM "$guard_pid" 2>/dev/null || :
   wait "$guard_pid" 2>/dev/null || :
   guard_pid=
+  {
+    printf 'observed_exit=%s\n' "$status"
+    echo 'stdout-begin'
+    cat "$workdir/stdout"
+    echo 'stdout-end'
+    echo 'stderr-begin'
+    cat "$workdir/stderr"
+    echo 'stderr-end'
+  } >>"$workdir/commands"
   if test -e "$workdir/wall timeout"; then
     echo "CPU-limit regression exceeded its wall-time guard: $*" >&2
     exit 1
   fi
 }
 require_status () {
+  printf 'expected_exit=%s observed_exit=%s\n' "$1" "$status" \
+    >>"$workdir/commands"
   if test "$status" -ne "$1"; then
     cat "$workdir/stderr" >&2
     echo "CPU-limit regression expected exit $1, got $status." >&2
@@ -87,6 +116,7 @@ unavailable () {
     exit 1
   fi
 }
+phase=help
 run "$PPL_PIPS" -h
 require_status 0
 cp "$workdir/stdout" "$workdir/help"
@@ -96,29 +126,39 @@ if grep 'does not support long options' "$workdir/help" >/dev/null; then
 fi
 if ! grep '  -CSECS' "$workdir/help" >/dev/null; then
   # A recognized option must report unavailability rather than silently run.
+  phase=unavailable-short-zero
   unavailable -C0
+  phase=unavailable-short-one
   unavailable -C1
   if test "$long_options" = yes; then
+    phase=unavailable-long-zero
     unavailable --max-cpu=0
+    phase=unavailable-long-one
     unavailable --max-cpu=1
   fi
   echo 'CPU limits unavailable: options rejected and help omits them.'
   exit 0
 fi
+phase=reject-short-values
 for value in '' -1 +1 ' 1' 1.0 0x1 1junk 999999999999999999999999999999; do
   reject -C "$value"
 done
+phase=reject-missing-short-value
 reject -C
 if test "$long_options" = yes; then
+  phase=reject-empty-long-value
   reject --max-cpu=
+  phase=reject-negative-long-value
   reject --max-cpu=-1
 fi
 input="$PPL_PIPS_SRCDIR/examples/test02.dat"
+phase=reference-solve
 run "$PPL_PIPS" -p "$input"
 require_status 0
 test ! -s "$workdir/stderr"
 test -s "$workdir/stdout"
 cp "$workdir/stdout" "$workdir/solution"
+phase=simple-limits
 for limit in -C0 -C10; do
   run "$PPL_PIPS" "$limit" -p "$input"
   require_status 0
@@ -128,6 +168,7 @@ done
 # Calibrate using an actual CPU-limit expiration. Reported CPU clocks can
 # remain at zero even when the kernel correctly enforces CPU limits.
 printf 'TIMEOUT\n' >"$workdir/timeout expected"
+phase=calibration
 iterations=16
 while :; do
   run "$PPL_PIPS" -C1 -i "$iterations" -p "$input"
@@ -151,17 +192,20 @@ if test "$iterations" -ge 1073741824; then
   exit 1
 fi
 iterations=$((iterations * 2))
+phase=confirmation
 run "$PPL_PIPS" -C1 -i "$iterations" -p "$input"
 require_status 124
 test ! -s "$workdir/stdout"
 cmp "$workdir/timeout expected" "$workdir/stderr"
 # A last zero option must cancel the earlier limit for that same workload.
+phase=zero-cancellation
 run "$PPL_PIPS" -C1 -C0 -i "$iterations" -p "$input"
 require_status 0
 test ! -s "$workdir/stdout"
 test ! -s "$workdir/stderr"
 # The benchmark repeatedly copies and solves a real parameterized PIP. The
 # process must fail at its CPU limit, before finishing all requested solves.
+phase=mandatory-expiry
 for limit in -C1 --max-cpu=1; do
   if test "$limit" = --max-cpu=1 && test "$long_options" = no; then continue; fi
   run "$PPL_PIPS" "$limit" -i 2147483647 -p "$input"
