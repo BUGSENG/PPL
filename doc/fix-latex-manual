@@ -21,6 +21,9 @@ sub visit {
     open my $in, '<', $file or die "$file: $!\n";
     local $/;
     $text{$file} = <$in>;
+    # TeX syntax is ASCII. Preserve UTF-8 payload bytes while tracking
+    # offsets, avoiding repeated character scans in very large manuals.
+    utf8::encode($text{$file});
     close $in or die "$file: $!\n";
     push @files, $file;
     while ($text{$file} =~ /\\(?:input|include)\{([^{}]+)\}/g) {
@@ -212,7 +215,7 @@ sub split_requirement_row {
     my ($id) = $row =~ /\\label\{requirements_([^{}]+)\}/;
     return ($row) unless defined $id;
     my ($prefix, $list, $suffix) = $row =~
-        /\A(.*?~\\newline\s*~\\newline\s*Satisfied by )(.*)(~\\newline\s*\\\\\s*)\z/s;
+        /\A(.*?~\\newline\s*(?:~\\newline\s*)?Satisfied by )(.*)(~\\newline\s*\\\\\s*)\z/s;
     return ($row) unless defined $list;
     my @terms;
     my ($depth, $from) = (0, 0);
@@ -357,6 +360,11 @@ for my $file (@files) {
     while ($text{$file} =~ /\\(?:hyperlink|doxylink|doxysectlink)\{([^{}]+)\}/g) {
         exists $actual{$1} or die "$file: missing LaTeX target $1\n";
     }
+}
+
+# Validate final UTF-8 contents before changing any generated file.
+for my $file (@files) {
+    utf8::decode($text{$file}) or die "$file: invalid UTF-8 after formatting\n";
 }
 
 # Parse and validate the complete input set before changing generated files.
