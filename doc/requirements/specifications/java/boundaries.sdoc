@@ -223,3 +223,78 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000436
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001707
+TITLE: Scoped JNI modified UTF-8 character release
+STATUS: DRAFT
+COMPONENT: JAVA_INTERFACE
+APPLICABILITY: IF_JAVA
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``UTF_Chars_Lease`` shall adopt one non-null result of a successful
+``GetStringUTFChars`` call. The JNI environment, Java string and character
+pointer shall identify that same acquisition, and shall remain valid on the
+acquiring thread until the lease is destroyed. The adopted acquisition shall
+have no other owner responsible for release.
+
+Destruction shall call ``ReleaseStringUTFChars`` exactly once with the adopted
+environment, string and pointer, both at ordinary scope exit and during C++
+exception unwinding. The lease shall neither copy the characters nor allocate
+storage. Copy construction and copy assignment shall be unavailable. Releasing
+the characters shall preserve any pending Java exception.
+
+Coefficient import, Java-customized variable output and Java text wrapping
+shall adopt each successfully acquired character pointer before any subsequent
+throwing native operation. Coefficient import shall return the value parsed
+from the acquired decimal characters. The variable formatter shall retain the
+characters through output. Text wrapping shall release them before allocating
+the returned Java string. Failed acquisition shall not create a lease and
+shall retain the entry point's existing JNI failure behavior.
+<<<
+INTERFACE: >>>
+Namespace ``Parma_Polyhedra_Library::Interfaces::Java``.
+
+.. code-block:: cpp
+
+   class UTF_Chars_Lease {
+   public:
+     UTF_Chars_Lease(JNIEnv*, jstring, const char*) noexcept;
+     ~UTF_Chars_Lease();
+     UTF_Chars_Lease(const UTF_Chars_Lease&) = delete;
+     UTF_Chars_Lease& operator=(const UTF_Chars_Lease&) = delete;
+   };
+
+Integration points are ``build_cxx_coeff``, ``Java_Variable_output_function``
+and ``Java_parma_1polyhedra_1library_IO_wrap_1string``. Ownership lasts until
+destruction; the acquired pointer shall not be used afterwards.
+<<<
+RATIONALE: >>>
+JNI character storage is not a C++ automatic object. A native conversion,
+allocation or output failure must still end its lifetime through the matching
+JNI release operation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Count successful acquisitions and matching releases during normal coefficient
+conversion, malformed conversion, checked-coefficient overflow, failing public
+Variable output and injected allocation failure in public Java text wrapping.
+Each acquired pointer shall be released once. Check zero releases after failed
+acquisition or an earlier callback exception, unchanged successful values and
+text, callback exception identity, and release with a pending Java exception.
+Exercise the lease directly at ordinary exit and bad_alloc unwinding. Inspect
+all GetStringUTFChars sites and non-copyability.
+<<<
+SOURCE: >>>
+``interfaces/Java/jni/ppl_java_utf_chars.hh``;
+``interfaces/Java/jni/ppl_java_common_inlines.hh``;
+``interfaces/Java/jni/ppl_java_common.cc``;
+``interfaces/Java/jni/ppl_java_globals.cc``;
+``interfaces/Java/tests/JNI_UTF_Chars_test1.java``;
+``interfaces/Java/tests/jni_utf_chars_test.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies

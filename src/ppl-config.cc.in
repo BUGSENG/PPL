@@ -90,7 +90,7 @@ Format required_format = NO_FORMAT;
 
 Interface required_interface = NO_INTERFACE;
 
-#define PPL_LICENSE "GNU GENERAL PUBLIC LICENSE, Version 3"
+#define PPL_LICENSE "GNU AFFERO GENERAL PUBLIC LICENSE, Version 3 only"
 
 std::string prefix;
 std::string exec_prefix;

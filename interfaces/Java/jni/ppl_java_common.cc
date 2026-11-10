@@ -1266,8 +1266,8 @@ Java_Variable_output_function(std::ostream& s, Variable v) {
   // Convert the string and print it on C++ stream.
   const char* nativeString = env->GetStringUTFChars(bi_string, 0);
   CHECK_RESULT_THROW(env, nativeString);
+  const UTF_Chars_Lease lease(env, bi_string, nativeString);
   s << nativeString;
-  env->ReleaseStringUTFChars(bi_string, nativeString);
 }
 
 } // namespace Java

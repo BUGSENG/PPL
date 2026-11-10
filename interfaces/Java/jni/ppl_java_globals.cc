@@ -1559,6 +1559,7 @@ Java_parma_1polyhedra_1library_Congruence_1System_ascii_1dump
   return 0;
 }
 
+/** @satisfies PPL-SPEC-001707 Releases wrapping characters before result creation or on failure. */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_IO_wrap_1string
 (JNIEnv* env, jclass, jstring str, jint indent_depth,
@@ -1571,8 +1572,10 @@ Java_parma_1polyhedra_1library_IO_wrap_1string
     const char* chars = env->GetStringUTFChars(str, 0);
     CHECK_RESULT_RETURN(env, chars, 0);
     using namespace Parma_Polyhedra_Library::IO_Operators;
-    std::string s = wrap_string(chars, ind, pfll, pll);
-    env->ReleaseStringUTFChars(str, chars);
+    std::string s = [&] {
+      const UTF_Chars_Lease lease(env, str, chars);
+      return wrap_string(chars, ind, pfll, pll);
+    }();
     return env->NewStringUTF(s.c_str());
   }
   CATCH_ALL;
