@@ -35,3 +35,101 @@ for TEST_DOXYGEN_VERSION in 1.17.0 1.9.8 nonsense; do
   test ! -e "$TEST_DOXYGEN_MARKER"
   grep '1.18.0 or later is required' "$work/log" >/dev/null
 done
+
+# Reproduce Doxygen 1.18's shared citation scratch-file collision. The first
+# process owns the temporary directory before the second invocation starts.
+mkdir "$work/parallel"
+parallel=`cd "$work/parallel" && pwd`
+cat >"$parallel/fake-doxygen" <<'EOF'
+#!/bin/sh
+if test "$1" = --version; then printf '1.18.0\n'; exit 0; fi
+mkdir citation-scratch || exit 9
+touch "$1-ready"
+if test "$1" = first; then
+  while test ! -f release-first; do sleep 1; done
+fi
+test -d citation-scratch || exit 10
+rmdir citation-scratch
+touch "$1-complete"
+EOF
+chmod +x "$parallel/fake-doxygen"
+(
+  cd "$parallel"
+  sh "$wrapper" ./fake-doxygen first >first.log 2>&1 &
+  first=$!
+  remaining=10
+  while test ! -f first-ready; do
+    remaining=`expr "$remaining" - 1`
+    test "$remaining" -gt 0 || { cat first.log; exit 1; }
+    sleep 1
+  done
+  sh "$wrapper" ./fake-doxygen second >second.log 2>&1 &
+  second=$!
+  sleep 1
+  touch release-first
+  wait "$first" || { cat first.log; exit 1; }
+  wait "$second" || { cat second.log; exit 1; }
+  test -f first-complete && test -f second-complete
+)
+
+# Doxygen can print an error and still return success. Do not accept its
+# incomplete manual, while retaining the diagnostic for the build log.
+cat >"$work/error-doxygen" <<'EOF'
+#!/bin/sh
+if test "$1" = --version; then printf '1.18.0\n'; exit 0; fi
+printf 'error: could not open citelist.doc for reading\n' >&2
+exit 0
+EOF
+chmod +x "$work/error-doxygen"
+if sh "$wrapper" "$work/error-doxygen" configuration >"$work/error.log" 2>&1; then
+  echo 'Doxygen error with zero exit status was accepted' >&2
+  exit 1
+fi
+grep -F 'error: could not open citelist.doc' "$work/error.log" >/dev/null
+
+# With the selected real tool, verify that concurrent manuals retain their
+# own bibliography in both formats, not another invocation's scratch data.
+if test -n "${DOXYGEN:-}"; then
+  mkdir "$work/real"
+  real=`cd "$work/real" && pwd`
+  cat >"$real/books.bib" <<'BIB'
+@article{PPLParallelA, author={Alice Author}, title={alphauniquebibliography}, year={2026}, journal={First Journal}}
+@article{PPLParallelB, author={Bob Author}, title={betauniquebibliography}, year={2026}, journal={Second Journal}}
+BIB
+  printf '/** \\mainpage First manual\n * Reference: \\cite PPLParallelA\n */\n' >"$real/first.dox"
+  printf '/** \\mainpage Second manual\n * Reference: \\cite PPLParallelB\n */\n' >"$real/second.dox"
+  for name in first second; do
+    cat >"$real/$name.conf" <<CONF
+PROJECT_NAME = $name
+OUTPUT_DIRECTORY = .
+INPUT = $name.dox
+QUIET = YES
+GENERATE_HTML = YES
+HTML_OUTPUT = $name-html
+GENERATE_LATEX = YES
+LATEX_OUTPUT = $name-latex
+CITE_BIB_FILES = "$real/books.bib"
+CONF
+  done
+  (
+    cd "$real"
+    sh "$wrapper" "$DOXYGEN" first.conf >first.log 2>&1 &
+    first=$!
+    sh "$wrapper" "$DOXYGEN" second.conf >second.log 2>&1 &
+    second=$!
+    wait "$first" || { cat first.log; exit 1; }
+    wait "$second" || { cat second.log; exit 1; }
+    for format in html tex; do
+      case "$format" in html) suffix=html ;; tex) suffix=latex ;; esac
+      grep -F alphauniquebibliography "first-$suffix/citelist.$format" >/dev/null
+      grep -F betauniquebibliography "second-$suffix/citelist.$format" >/dev/null
+      if grep -F betauniquebibliography "first-$suffix/citelist.$format" >/dev/null ||
+         grep -F alphauniquebibliography "second-$suffix/citelist.$format" >/dev/null; then
+        echo 'Concurrent manual bibliographies were mixed' >&2
+        exit 1
+      fi
+    done
+    grep -F 'DoxyCite{' first-latex/index.tex >/dev/null
+    grep -F 'DoxyCite{' second-latex/index.tex >/dev/null
+  )
+fi
