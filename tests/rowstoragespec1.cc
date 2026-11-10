@@ -24,6 +24,7 @@ site: https://bugseng.com/ppl . */
 #include <iterator>
 #include <limits>
 #include <numeric>
+#include <ranges>
 #include <sstream>
 #include <utility>
 #include <vector>
@@ -111,6 +112,38 @@ zero_construction_and_extent() {
          logically_large.size() == extent &&
          logically_large.num_stored_elements() == 0 &&
          logically_large.get(extent - 1) == 0 && logically_large.OK();
+}
+
+/*! Checks that standard range distances count stored positions.
+    @verifies PPL-SPEC-000283 Checks sparse range distances independently of
+   logical width, including explicit zeroes and empty support.
+*/
+bool
+sparse_range_distances_count_stored_entries() {
+  static_assert(!std::ranges::sized_range<Sparse_Row>);
+  static_assert(!std::ranges::sized_range<const Sparse_Row>);
+  Sparse_Row row(8);
+  const auto matches_count = [&row](dimension_type count) {
+    return row.size() == 8 && row.num_stored_elements() == count
+      && std::ranges::empty(std::as_const(row)) == (count == 0)
+      && std::ranges::distance(row) == static_cast<std::ptrdiff_t>(count)
+      && std::ranges::distance(std::as_const(row))
+           == static_cast<std::ptrdiff_t>(count);
+  };
+  if (!matches_count(0)) {
+    return false;
+  }
+  row.insert(2, Coefficient(3));
+  row.insert(7, Coefficient(4));
+  if (!matches_count(2)) {
+    return false;
+  }
+  row.insert(5, Coefficient(0));
+  if (!matches_count(3)) {
+    return false;
+  }
+  row.reset(2);
+  return matches_count(2);
 }
 
 /*! Checks owning copies and exact storage conversion.
@@ -1096,6 +1129,7 @@ BEGIN_MAIN
   DO_TEST(dense_growth_amortizes_repeated_expansion);
 DO_TEST(bulk_coordinate_removal_matches_vector_erasure);
 DO_TEST(zero_construction_and_extent);
+DO_TEST(sparse_range_distances_count_stored_entries);
 DO_TEST(copies_assignments_and_row_swaps);
 DO_TEST(resizing_and_indexed_values);
 DO_TEST(iterator_sequences_and_cached_ends);

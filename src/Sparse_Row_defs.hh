@@ -1223,6 +1223,13 @@ void linear_combine(Sparse_Row& x, const Sparse_Row& y,
 
 } // namespace Parma_Polyhedra_Library
 
+#include <ranges>
+
+// Logical width is independent of the number of entries visited by iterators.
+template <>
+inline constexpr bool
+std::ranges::disable_sized_range<Parma_Polyhedra_Library::Sparse_Row> = true;
+
 #include "Sparse_Row_inlines.hh"
 #include "Sparse_Row_templates.hh"
 
