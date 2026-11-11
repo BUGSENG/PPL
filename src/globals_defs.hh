@@ -475,8 +475,8 @@ bool is_space(char c);
 template <typename T, long long v, typename Enable = void>
 struct Fit : public std::false_type {};
 
-template <typename T, long long v>
-struct Fit<T, v, std::enable_if_t<C_Integer<T>::value>> {
+template <C_Integer_Type T, long long v>
+struct Fit<T, v> {
   //! Integer type with the same range as T, accepted by std::in_range.
   using range_type = std::conditional_t<std::is_signed_v<T>,
                                         std::make_signed_t<T>,
@@ -490,25 +490,21 @@ struct Constant_ : public std::integral_constant<T, v> {
 };
 
 //! \cond
-// Keep Doxygen off until it learns how to deal properly with `||'.
+// The recursive constant selectors are implementation details.
 
 template <typename T, long long v, bool prefer_signed>
-struct Constant_<
-  T, v, prefer_signed,
-  std::enable_if_t<(
-    Fit<typename C_Integer<T>::smaller_signed_type, v>::value &&
-    (prefer_signed ||
-     !Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value))>>
+  requires (Fit<typename C_Integer<T>::smaller_signed_type, v>::value &&
+            (prefer_signed ||
+             !Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value))
+struct Constant_<T, v, prefer_signed>
   : public Constant_<typename C_Integer<T>::smaller_signed_type, v,
                       prefer_signed> {};
 
 template <typename T, long long v, bool prefer_signed>
-struct Constant_<
-  T, v, prefer_signed,
-  std::enable_if_t<(
-    Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value &&
-    (!prefer_signed ||
-     !Fit<typename C_Integer<T>::smaller_signed_type, v>::value))>>
+  requires (Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value &&
+            (!prefer_signed ||
+             !Fit<typename C_Integer<T>::smaller_signed_type, v>::value))
+struct Constant_<T, v, prefer_signed>
   : public Constant_<typename C_Integer<T>::smaller_unsigned_type, v,
                       prefer_signed> {};
 

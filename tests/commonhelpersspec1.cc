@@ -24,6 +24,7 @@ site: https://bugseng.com/ppl . */
 #include <bit>
 #include <clocale>
 #include <cctype>
+#include <concepts>
 #include <cstdint>
 #include <limits>
 #include <sstream>
@@ -391,7 +392,112 @@ representation_records() {
 }
 } // namespace
 
+namespace {
+struct Concept_Enum_Native { int value; };
+struct Concept_Missing_Native {};
+struct Concept_Enum_Slow {};
+struct Concept_Missing_Slow {};
+struct Concept_Unknown_Criterion {};
+}
+namespace Parma_Polyhedra_Library {
+template <> struct Is_Native<Concept_Enum_Native> { enum { value = 1 }; };
+template <> struct Is_Native<Concept_Missing_Native> {};
+template <> struct Slow_Copy<Concept_Enum_Slow> { enum { value = 1 }; };
+template <> struct Slow_Copy<Concept_Missing_Slow> {};
+}
+namespace {
+template <typename T>
+concept Has_Native_From_Wrapper = requires(const T& value) {
+  typename Native_Checked_From_Wrapper<T>::Policy;
+  Native_Checked_From_Wrapper<T>::raw_value(value);
+};
+template <typename T>
+concept Has_Native_To_Wrapper = requires(T& value) {
+  typename Native_Checked_To_Wrapper<T>::Policy;
+  Native_Checked_To_Wrapper<T>::raw_value(value);
+};
+template <typename T>
+concept Complete_Dispatch = requires { sizeof(T); };
+template <typename T>
+concept Has_Cutoff_Get = requires(const T& value) { value.get(); };
+
+/*! @verifies PPL-SPEC-000558 Checks scalar adapter admission and reference identity.
+    @verifies PPL-SPEC-000899 Checks both temporary-holder selections.
+    @verifies PPL-SPEC-000682 Checks cutoff strategy admission and storage. */
+bool
+numeric_dispatch_constraints() {
+  using Checked_Int = Checked_Number<int, Checked_Number_Transparent_Policy<int>>;
+  static_assert(Native_Number<int> && Native_Number<char>);
+  static_assert(Native_Number<mpz_class> && Native_Number<mpq_class>);
+  static_assert(Native_Number<float> == bool(PPL_SUPPORTED_FLOAT));
+  static_assert(Native_Number<double> == bool(PPL_SUPPORTED_DOUBLE));
+  static_assert(Native_Number<long double> == bool(PPL_SUPPORTED_LONG_DOUBLE));
+  static_assert(!Native_Number<bool> && !Native_Number<wchar_t>);
+  static_assert(!Native_Number<char8_t> && !Native_Number<char16_t>);
+  static_assert(!Native_Number<const int> && !Native_Number<int&>);
+  static_assert(!Native_Number<Checked_Int> && !Native_Number<Variable>);
+  static_assert(Native_Number<Concept_Enum_Native>);
+  static_assert(!Native_Number<Concept_Missing_Native>);
+  static_assert(C_Integer_Type<int> && C_Integer_Type<unsigned long long>);
+  static_assert(!C_Integer_Type<bool> && !C_Integer_Type<const int>);
+  static_assert(!C_Integer_Type<mpz_class> && !C_Integer_Type<double>);
+
+  static_assert(Has_Native_From_Wrapper<int> && Has_Native_To_Wrapper<int>);
+  static_assert(Has_Native_From_Wrapper<mpz_class> && Has_Native_To_Wrapper<mpq_class>);
+  static_assert(Has_Native_From_Wrapper<Checked_Int> && Has_Native_To_Wrapper<Checked_Int>);
+  static_assert(Has_Native_From_Wrapper<Concept_Enum_Native>);
+  static_assert(!Has_Native_From_Wrapper<bool> && !Has_Native_To_Wrapper<bool>);
+  static_assert(!Has_Native_From_Wrapper<const int> && !Has_Native_To_Wrapper<const int>);
+  static_assert(!Has_Native_From_Wrapper<Variable> && !Has_Native_To_Wrapper<Variable>);
+  static_assert(!Has_Native_From_Wrapper<Concept_Missing_Native>);
+  static_assert(!Has_Native_To_Wrapper<Concept_Missing_Native>);
+  static_assert(!Complete_Dispatch<Native_Checked_From_Wrapper<int, int>>);
+  static_assert(!Complete_Dispatch<Native_Checked_To_Wrapper<int, int>>);
+  static_assert(std::is_same_v<Native_Checked_From_Wrapper<int>::Policy,
+                               Checked_Number_Transparent_Policy<int>>);
+  static_assert(std::is_same_v<Native_Checked_To_Wrapper<int>::Policy,
+                               Check_Overflow_Policy<int>>);
+  static_assert(std::is_same_v<Native_Checked_To_Wrapper<Checked_Int>::Policy,
+                               Checked_Number_Transparent_Policy<int>>);
+  static_assert(std::is_base_of_v<Temp_Value_Holder<int>, Dirty_Temp<int>>);
+  static_assert(std::is_base_of_v<Temp_Reference_Holder<mpz_class>, Dirty_Temp<mpz_class>>);
+  static_assert(std::is_base_of_v<Temp_Reference_Holder<Concept_Enum_Slow>,
+                                 Dirty_Temp<Concept_Enum_Slow>>);
+  static_assert(!Complete_Dispatch<Dirty_Temp<Concept_Missing_Slow>>);
+  static_assert(!Complete_Dispatch<Dirty_Temp<int, int>>);
+  static_assert(!Has_Cutoff_Get<Val_Or_Ref<int, Concept_Unknown_Criterion>>);
+  static_assert(!Has_Cutoff_Get<Val_Or_Ref<int, By_Value, int>>);
+  static_assert(std::is_same_v<decltype(std::declval<const Val_Or_Ref<int, By_Value>&>().get()), int>);
+  static_assert(std::is_same_v<decltype(std::declval<const Val_Or_Ref<int, By_Ref>&>().get()), const int&>);
+  static_assert(std::is_same_v<decltype(std::declval<const Val_Or_Ref<mpz_class>&>().get()), const mpz_class&>);
+  static_assert(Fit<signed char, -1>::value && !Fit<unsigned char, -1>::value);
+  static_assert(!Fit<bool, 0>::value && !Fit<mpz_class, 0>::value);
+  static_assert(!Fit<int, 1, int>::value);
+  static_assert(std::is_same_v<Constant<0>::value_type, signed char>);
+  static_assert(std::is_same_v<Constant<0, false>::value_type, unsigned char>);
+  static_assert(std::is_same_v<Constant_<long long, 0, true, int>::value_type, long long>);
+  static_assert(Checked::Safe_Int_Comparison<signed char, unsigned char>::value);
+  static_assert(!Checked::Safe_Int_Comparison<int, unsigned int>::value);
+  static_assert(Checked::Safe_Int_Comparison<long long, unsigned int>::value);
+  static_assert(!Checked::Safe_Int_Comparison<mpz_class, int>::value);
+  static_assert(std::is_same_v<decltype(std::declval<Variable>() == std::declval<Variable>()), Constraint>);
+  static_assert(!std::regular<Variable>);
+
+  int value = 7;
+  Checked_Int checked(3);
+  Val_Or_Ref<int, By_Ref> borrowed(value);
+  Val_Or_Ref<int, By_Value> owned(value);
+  Native_Checked_To_Wrapper<int>::raw_value(value) = 9;
+  Native_Checked_To_Wrapper<Checked_Int>::raw_value(checked) = 5;
+  return &Native_Checked_From_Wrapper<int>::raw_value(value) == &value &&
+         &Native_Checked_From_Wrapper<Checked_Int>::raw_value(checked) == &checked.raw_value() &&
+         &borrowed.get() == &value && borrowed.get() == 9 && owned.get() == 7 &&
+         checked.raw_value() == 5;
+}
+}
+
 BEGIN_MAIN
+DO_TEST(numeric_dispatch_constraints);
 DO_TEST(bit_positions);
 DO_TEST(dimensions_and_capacity);
 DO_TEST(iteration_and_characters);

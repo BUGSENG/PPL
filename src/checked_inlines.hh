@@ -571,9 +571,8 @@ sgn_generic(const Type& x) {
 template <typename T1, typename T2, typename Enable = void>
 struct Safe_Int_Comparison : public std::false_type {};
 
-template <typename T1, typename T2>
-struct Safe_Int_Comparison<
-  T1, T2, std::enable_if_t<(C_Integer<T1>::value && C_Integer<T2>::value)>>
+template <C_Integer_Type T1, C_Integer_Type T2>
+struct Safe_Int_Comparison<T1, T2>
   : public std::bool_constant<(
       C_Integer<T1>::is_signed
         ? (C_Integer<T2>::is_signed || (sizeof(T2) < sizeof(T1)) ||

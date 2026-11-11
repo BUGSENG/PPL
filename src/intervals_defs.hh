@@ -156,8 +156,8 @@ class Val_Or_Ref;
 /*!
   @satisfies PPL-SPEC-000682 Retains an owned value or borrowed identity, including implicit copies and assignments. */
 template <typename T, typename Criteria>
-class Val_Or_Ref<T, Criteria,
-                 std::enable_if_t<!Use_By_Ref<Criteria, T>::value>> {
+  requires (!bool(Use_By_Ref<Criteria, T>::value))
+class Val_Or_Ref<T, Criteria> {
   T value;
 public:
   typedef T Arg_Type;
@@ -198,8 +198,8 @@ public:
 /*!
   @satisfies PPL-SPEC-000682 Retains an owned value or borrowed identity, including implicit copies and assignments. */
 template <typename T, typename Criteria>
-class Val_Or_Ref<T, Criteria,
-                 std::enable_if_t<Use_By_Ref<Criteria, T>::value>> {
+  requires (bool(Use_By_Ref<Criteria, T>::value))
+class Val_Or_Ref<T, Criteria> {
   const T* ptr;
 public:
   typedef T& Arg_Type;

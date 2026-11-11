@@ -181,6 +181,10 @@ struct C_Integer<unsigned long long> : public std::true_type {
     = (std::numeric_limits<unsigned long long>::max)();
 };
 
+/*! @satisfies PPL-SPEC-000577 Classifies PPL's native integer family. */
+template <typename T>
+concept C_Integer_Type = bool(C_Integer<T>::value);
+
 } // namespace Parma_Polyhedra_Library
 
 #endif // !defined(PPL_C_INTEGER_HH)

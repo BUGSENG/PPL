@@ -167,10 +167,15 @@ text_interfaces() {
    value conversion.
     @verifies PPL-SPEC-000559 Checks installed value swap and retained storage
    references.
+    @verifies PPL-SPEC-000577 Checks installed native integer classification.
     @verifies PPL-SPEC-000560 Checks installed native storage-size queries.
 */
 bool
 scalar_objects() {
+  static_assert(PPL::Native_Number<int> && PPL::Native_Number<mpq_class>);
+  static_assert(!PPL::Native_Number<bool> && !PPL::Native_Number<const int>);
+  static_assert(PPL::C_Integer_Type<unsigned long long>);
+  static_assert(!PPL::C_Integer_Type<double> && !PPL::C_Integer_Type<mpq_class>);
   using Number = PPL::Checked_Number<int, Installed_Stream_Policy>;
   Installed_Stream_Policy::calls = 0;
   Number first;

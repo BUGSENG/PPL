@@ -105,8 +105,8 @@ struct Native_Checked_From_Wrapper;
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-template <typename T>
-struct Native_Checked_From_Wrapper<T, std::enable_if_t<Is_Native<T>::value>> {
+template <Native_Number T>
+struct Native_Checked_From_Wrapper<T> {
   typedef Checked_Number_Transparent_Policy<T> Policy;
   /*!
     @satisfies PPL-SPEC-000558 */
@@ -140,8 +140,8 @@ struct Native_Checked_To_Wrapper;
 /*!
   @satisfies PPL-SPEC-000161 Adapts native conversion destinations through checked overflow policy.
     @satisfies PPL-SPEC-000165 Enables result-returning range reports for native destinations. */
-template <typename T>
-struct Native_Checked_To_Wrapper<T, std::enable_if_t<Is_Native<T>::value>> {
+template <Native_Number T>
+struct Native_Checked_To_Wrapper<T> {
   typedef Check_Overflow_Policy<T> Policy;
   static T& raw_value(T& v) {
     return v;

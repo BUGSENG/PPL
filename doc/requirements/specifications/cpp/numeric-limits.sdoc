@@ -14,6 +14,11 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+``C_Integer_Type<I>`` shall have the truth value of ``C_Integer<I>::value``.
+The default family shall contain the eleven native integer types below,
+excluding ``bool``, wide character types and cv-qualified or reference types.
+GMP and native floating types shall not belong to this integer family.
+
 For each of the eleven standard native integer types ``I`` and an admitted
 policy ``Policy``, ``std::numeric_limits<Checked_Number<I, Policy>>`` shall
 describe the underlying integer format and its policy-reserved values.
@@ -55,6 +60,9 @@ Public header: ``<ppl.hh>``; effective instantiation:
 
 .. code-block:: cpp
 
+   template <typename I>
+   concept C_Integer_Type = bool(C_Integer<I>::value);
+
    using N = Parma_Polyhedra_Library::Checked_Number<I, Policy>;
    using Limits = std::numeric_limits<N>;
    static N min();
@@ -87,6 +95,8 @@ owned copies, preserved hardware direction, signedness alternatives for
 ``char``, and every coefficient profile without library initialization.
 <<<
 SOURCE: >>>
+``src/C_Integer.hh``; ``tests/commonhelpersspec1.cc``;
+``tests/numericpublic1.cc``;
 ``src/checked_numeric_limits.hh``; ``src/checked_int_inlines.hh``;
 ``tests/numericlimitsspec1.cc``.
 <<<
