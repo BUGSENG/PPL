@@ -708,8 +708,8 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-Iterator-position accessors shall require an lvalue receiver, with the
-corresponding ``const &&`` overloads deleted. Iterators shall not extend
+The owning expression's iterator-position accessors shall require an lvalue
+receiver, with the corresponding ``const &&`` overloads deleted. Iterators shall not extend
 the owning expression's lifetime.
 
 ``begin()`` and ``end()`` shall delimit homogeneous nonzero coefficients in
@@ -729,10 +729,24 @@ while borrowing the same expression. Iterators shall be compared only within
 the same unchanged expression. Mutating or destroying the expression shall
 invalidate them. A default iterator shall admit destruction or replacement;
 copying, dereferencing or navigating it is not required.
+
+``visit_nonzero_coefficients(visitor) const &`` shall invoke the callback
+exactly once with a concrete borrowed, bidirectional range of the same ordered
+nonzero homogeneous terms. The callback shall accept dense and sparse ranges
+and return the same type for both. Representation shall be selected once;
+constructing, traversing and copying range iterators shall not allocate.
+Range begin and end access shall take constant time; locating their positions
+may be performed when constructing the view.
+The callback result and exceptions shall propagate unchanged. Owner rvalues
+shall be rejected. A range or iterator returned by the callback shall borrow
+the expression and shall obey the same invalidation rules. Adapter visitors
+shall honor the visible dimension and omit hidden descriptor coordinates.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
 
+   template <typename Visitor>
+   decltype(auto) Linear_Expression::visit_nonzero_coefficients(Visitor&&) const &;
    class Linear_Expression::const_iterator;
    Linear_Expression::const_iterator Linear_Expression::begin() const &;
    Linear_Expression::const_iterator Linear_Expression::end() const &;
@@ -757,9 +771,10 @@ RATIONALE: >>>
 Logical nonzero iteration hides storage differences. The public iterator index also includes the constant-slot offset, unlike a Variable identifier.
 <<<
 VERIFICATION_CRITERIA: >>>
-Compare forward and reverse sequences with independently listed indices and coefficients for empty, constant, gapped and trailing-zero expressions in both representations. Check lower bounds at and between supported positions, copied/assigned iterator independence, return identity, member swap and replacement of a default iterator.
+Compare forward and reverse sequences with independently listed indices and coefficients for empty, constant, gapped and trailing-zero expressions in both representations. Check lower bounds at and between supported positions, copied/assigned iterator independence, return identity, member swap and replacement of a default iterator. Check the concrete visitor against independent coefficient lists, prefix visibility, exception propagation, rvalue rejection and an armed allocation failure.
 <<<
 SOURCE: >>>
+``src/Linear_Expression_Coefficients.hh``; ``src/Linear_Expression_templates.hh``;
 ``src/Linear_Expression_defs.hh``; ``src/Linear_Expression_inlines.hh``;
 ``src/Linear_Expression.cc``; ``src/Linear_Expression_Impl_inlines.hh``;
 ``src/Linear_Expression_Impl_templates.hh``; ``tests/linearexpressionspec1.cc``.

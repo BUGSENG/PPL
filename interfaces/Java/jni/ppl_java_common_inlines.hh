@@ -247,53 +247,55 @@ get_by_reference(JNIEnv* env, jobject by_reference) {
 template <typename R>
 jobject
 build_linear_expression(JNIEnv* env, const R& r) {
-  jobject j_ret;
-  PPL_DIRTY_TEMP_COEFFICIENT(coefficient);
-  dimension_type varid = 0;
-  dimension_type space_dimension = r.space_dimension();
-  while (varid < space_dimension
-         && (coefficient = r.coefficient(Variable(varid))) == 0)
-    ++varid;
-  if (varid >= space_dimension) {
-    jobject j_coefficient_zero = build_java_coeff(env, Coefficient(0));
-    j_ret = env->NewObject(cached_classes.Linear_Expression_Coefficient,
-                           cached_FMIDs.Linear_Expression_Coefficient_init_ID,
-                           j_coefficient_zero);
-    CHECK_RESULT_THROW(env, j_ret);
-  }
-  else {
-    jmethodID coeff_var_init_ID
-      = cached_FMIDs.Linear_Expression_Times_init_from_coeff_var_ID;
+  const auto zero = [&]() {
+    jobject coefficient = build_java_coeff(env, Coefficient(0));
+    jobject result = env->NewObject(cached_classes.Linear_Expression_Coefficient,
+      cached_FMIDs.Linear_Expression_Coefficient_init_ID, coefficient);
+    CHECK_RESULT_THROW(env, result);
+    return result;
+  };
+  const auto term = [&](Coefficient_traits::const_reference coefficient,
+                        Variable variable) {
     jobject j_coefficient = build_java_coeff(env, coefficient);
-    jobject j_variable = build_java_variable(env, Variable(varid));
-    jclass j_le_times_class = cached_classes.Linear_Expression_Times;
-    jobject j_coeff_var = env->NewObject(j_le_times_class,
-                                         coeff_var_init_ID,
-                                         j_coefficient, j_variable);
+    jobject j_variable = build_java_variable(env, variable);
+    jobject result = env->NewObject(cached_classes.Linear_Expression_Times,
+      cached_FMIDs.Linear_Expression_Times_init_from_coeff_var_ID,
+      j_coefficient, j_variable);
     CHECK_EXCEPTION_THROW(env);
-    j_ret = j_coeff_var;
-    while (true) {
-      ++varid;
-      while (varid < space_dimension
-             && (coefficient = r.coefficient(Variable(varid))) == 0)
-        ++varid;
-      if (varid >= space_dimension)
-        break;
-      else {
-        j_coefficient = build_java_coeff(env, coefficient);
-        j_variable = build_java_variable(env, Variable(varid));
-        j_coeff_var = env->NewObject(j_le_times_class,
-                                     coeff_var_init_ID,
-                                     j_coefficient, j_variable);
-        CHECK_EXCEPTION_THROW(env);
-        j_ret = env->CallObjectMethod(j_ret,
-                                      cached_FMIDs.Linear_Expression_sum_ID,
-                                      j_coeff_var);
-        CHECK_EXCEPTION_THROW(env);
-      }
-    }
+    return result;
+  };
+  // Empty and single-coordinate descriptors need no iterator setup.
+  const dimension_type dimension = r.space_dimension();
+  if (dimension == 0) {
+    return zero();
   }
-  return j_ret;
+  if (dimension == 1) {
+    Coefficient_traits::const_reference coefficient = r.coefficient(Variable(0));
+    return coefficient == 0 ? zero() : term(coefficient, Variable(0));
+  }
+  const auto& expression = [&]() -> decltype(auto) {
+    if constexpr (requires { r.expression(); }) {
+      return r.expression();
+    }
+    else {
+      return (r);
+    }
+  }();
+  return expression.visit_nonzero_coefficients([&](auto coefficients) {
+    auto i = coefficients.begin();
+    const auto end = coefficients.end();
+    if (i == end) {
+      return zero();
+    }
+    jobject result = term(*i, i.variable());
+    for (++i; i != end; ++i) {
+      jobject addendum = term(*i, i.variable());
+      result = env->CallObjectMethod(result,
+        cached_FMIDs.Linear_Expression_sum_ID, addendum);
+      CHECK_EXCEPTION_THROW(env);
+    }
+    return result;
+  });
 }
 
 template <typename R>

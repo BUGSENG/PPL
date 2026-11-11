@@ -437,48 +437,62 @@ CAMLprim value
 get_linear_expression(const R& r) {
   CAMLparam0();
   CAMLlocal2(zero_term, zero_mpz);
-  CAMLlocal5(sum, term1, ml_le_var1, term2, ml_le_var2);
-  dimension_type space_dimension = r.space_dimension();
-  dimension_type varid = 0;
-  PPL_DIRTY_TEMP_COEFFICIENT(coeff);
-  while (varid < space_dimension
-         && (coeff = r.coefficient(Variable(varid))) == 0)
-    ++varid;
-  if (varid >= space_dimension) {
+  const auto zero = [&]() {
     zero_mpz = build_ocaml_coefficient(Coefficient_zero());
-    zero_term = caml_alloc(1,1);
+    zero_term = caml_alloc(1, 1);
     Store_field(zero_term, 0, zero_mpz);
-    CAMLreturn(zero_term);
+    return zero_term;
+  };
+  const dimension_type dimension = r.space_dimension();
+  if (dimension == 0) {
+    CAMLreturn(zero());
   }
-  else {
-    ml_le_var1 = caml_alloc(1,0);
-    Store_field(ml_le_var1, 0, ppl_dimension_to_value(varid));
-    term1 = caml_alloc(2,6);
-    PPL_DIRTY_TEMP_COEFFICIENT(ppl_coeff);
-    ppl_coeff = r.coefficient(Variable(varid));
-    Store_field(term1, 0, build_ocaml_coefficient(ppl_coeff));
-    Store_field(term1, 1, ml_le_var1);
-    while (true) {
-      ++varid;
-      while (varid < space_dimension
-             && (coeff = r.coefficient(Variable(varid))) == 0)
-        ++varid;
-      if (varid >= space_dimension)
-        CAMLreturn(term1);
+  if (dimension == 1) {
+    Coefficient_traits::const_reference coefficient = r.coefficient(Variable(0));
+    if (coefficient == 0) {
+      CAMLreturn(zero());
+    }
+    CAMLlocal2(variable, term);
+    variable = caml_alloc(1, 0);
+    Store_field(variable, 0, ppl_dimension_to_value(0));
+    term = caml_alloc(2, 6);
+    Store_field(term, 0, build_ocaml_coefficient(coefficient));
+    Store_field(term, 1, variable);
+    CAMLreturn(term);
+  }
+  CAMLlocal4(sum, term1, term2, ml_le_var2);
+  const auto& expression = [&]() -> decltype(auto) {
+    if constexpr (requires { r.expression(); }) {
+      return r.expression();
+    }
+    else {
+      return (r);
+    }
+  }();
+  bool first = true;
+  expression.visit_nonzero_coefficients([&](auto coefficients) {
+    for (auto i = coefficients.begin(), end = coefficients.end(); i != end; ++i) {
+      ml_le_var2 = caml_alloc(1, 0);
+      Store_field(ml_le_var2, 0, ppl_dimension_to_value(i.variable().id()));
+      term2 = caml_alloc(2, 6);
+      Store_field(term2, 0, build_ocaml_coefficient(*i));
+      Store_field(term2, 1, ml_le_var2);
+      if (first) {
+        first = false;
+        term1 = term2;
+      }
       else {
-        ml_le_var2 = caml_alloc(1,0);
-        Store_field(ml_le_var2, 0, ppl_dimension_to_value(varid));
-        term2 = caml_alloc(2,6);
-        ppl_coeff = r.coefficient(Variable(varid));
-        Store_field(term2, 0, build_ocaml_coefficient(ppl_coeff));
-        Store_field(term2, 1, ml_le_var2);
-        sum = caml_alloc(2,4);
+        sum = caml_alloc(2, 4);
         Store_field(sum, 0, term1);
         Store_field(sum, 1, term2);
         term1 = sum;
       }
     }
+  });
+  if (first) {
+    CAMLreturn(zero());
   }
+  CAMLreturn(term1);
 }
 
 // PIP solution values and artificial-parameter numerators are affine.

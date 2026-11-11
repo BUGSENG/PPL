@@ -86,6 +86,12 @@ public:
   */
   Representation representation() const;
 
+  //! Visits the nonzero homogeneous terms visible through the inner adapter.
+  template <typename Visitor>
+  decltype(auto) visit_nonzero_coefficients(Visitor&& visitor) const {
+    return inner().visit_nonzero_coefficients(std::forward<Visitor>(visitor));
+  }
+
   /*! \brief
     Iterator pointing to the first nonzero variable coefficient.
 

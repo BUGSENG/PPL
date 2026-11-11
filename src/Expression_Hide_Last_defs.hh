@@ -65,6 +65,18 @@ public:
   //! The borrowed raw expression must be an lvalue.
   Expression_Hide_Last(const raw_type&& expr, bool hide_last) = delete;
 
+  //! Visits only the visible homogeneous terms, omitting hidden metadata.
+  template <typename Visitor>
+  decltype(auto) visit_nonzero_coefficients(Visitor&& visitor) const {
+    return this->inner().visit_nonzero_coefficients([&](auto coefficients)
+      -> decltype(auto) {
+      const dimension_type dim = coefficients.space_dimension();
+      PPL_ASSERT(!hide_last_ || dim > 0);
+      return std::forward<Visitor>(visitor)(
+        coefficients.first_dimensions(dim - dimension_type(hide_last_)));
+    });
+  }
+
   /*! \brief
     Iterator pointing after the last nonzero variable coefficient.
 

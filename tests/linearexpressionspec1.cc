@@ -19,6 +19,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include "throw_on_allocation.hh"
+#include <ranges>
 #include <algorithm>
 #include <array>
 #include <memory>
@@ -883,9 +885,129 @@ zero_target_factor_filters_dense_zeros() {
   return true;
 }
 
+
+struct Count_Coefficients {
+  template <typename View>
+  unsigned operator()(View coefficients) const {
+    unsigned count = 0;
+    for (auto i = coefficients.begin(), end = coefficients.end(); i != end; ++i) {
+      count += i.variable().id() + unsigned(*i != 0);
+    }
+    return count;
+  }
+};
+
+template <typename T>
+concept Can_Visit_Coefficients = requires(T&& value) {
+  std::forward<T>(value).visit_nonzero_coefficients(Count_Coefficients());
+};
+static_assert(Can_Visit_Coefficients<const Linear_Expression&>);
+static_assert(!Can_Visit_Coefficients<Linear_Expression>);
+static_assert(!Can_Visit_Coefficients<const Linear_Expression>);
+static_assert(std::ranges::bidirectional_range<
+              Linear_Expression_Coefficients<Dense_Row>>);
+static_assert(std::ranges::bidirectional_range<
+              Linear_Expression_Coefficients<Sparse_Row>>);
+static_assert(std::ranges::borrowed_range<
+              Linear_Expression_Coefficients<Dense_Row>>);
+static_assert(std::ranges::borrowed_range<
+              Linear_Expression_Coefficients<Sparse_Row>>);
+static_assert(!std::is_constructible_v<
+              Linear_Expression_Coefficients<Dense_Row>, Dense_Row&&>);
+
+/*! @verifies PPL-SPEC-000081 Checks typed traversal and borrowed views. */
+bool
+concrete_coefficient_visitors() {
+  const Terms examples[] = {{0}, {7}, {3, 0, 0}, {1, 2, 0, -3, 0, 4, 0}};
+  for (auto rep : representations) {
+    for (const auto& terms : examples) {
+      const auto e = expression(terms, rep);
+      unsigned calls = 0;
+      const bool correct = e.visit_nonzero_coefficients([&](auto coefficients) {
+        ++calls;
+        auto position = coefficients.begin();
+        for (dimension_type i = 1; i < terms.size(); ++i) {
+          if (terms[i] == 0) { continue; }
+          if (position == coefficients.end() || *position != terms[i] ||
+              position.variable().id() != i - 1 || position.index() != i) {
+            return false;
+          }
+          const auto copy = position++;
+          if (copy.index() != i) { return false; }
+        }
+        if (position != coefficients.end()) { return false; }
+        for (dimension_type i = terms.size(); --i > 0;) {
+          if (terms[i] == 0) { continue; }
+          if (*--position != terms[i] || position.index() != i) { return false; }
+        }
+        if (position != coefficients.begin()) { return false; }
+        for (dimension_type i = 0; i < terms.size(); ++i) {
+          auto actual = coefficients.lower_bound(Variable(i));
+          dimension_type expected = i + 1;
+          while (expected < terms.size() && terms[expected] == 0) { ++expected; }
+          if (expected == terms.size()) {
+            if (actual != coefficients.end()) { return false; }
+          }
+          else if (actual.index() != expected) { return false; }
+        }
+        return true;
+      });
+      if (!correct || calls != 1) { return false; }
+      // Construction and forward traversal must leave an armed C++
+      // allocation failure untouched.
+      Test_Allocation::countdown = 0;
+      const unsigned count = e.visit_nonzero_coefficients(Count_Coefficients());
+      const long remaining = Test_Allocation::observed_countdown();
+      Test_Allocation::countdown = -1;
+      unsigned expected = 0;
+      for (dimension_type i = 1; i < terms.size(); ++i) {
+        if (terms[i] != 0) { expected += i; }
+      }
+      if (remaining != 0 || count != expected) { return false; }
+      bool propagated = false;
+      try {
+        e.visit_nonzero_coefficients([](auto) -> void { throw 17; });
+      }
+      catch (int value) { propagated = value == 17; }
+      if (!propagated || !matches(e, terms)) { return false; }
+      // Hidden trailing coordinates must not reappear through nested views.
+      using Hidden = Expression_Hide_Last<Linear_Expression>;
+      if (e.space_dimension() != 0) {
+        Hidden hidden(e, true);
+        const unsigned hidden_count = hidden.visit_nonzero_coefficients(
+          Count_Coefficients());
+        const unsigned last = terms.back() != 0 ? terms.size() - 1 : 0;
+        if (hidden_count != expected - last) { return false; }
+        // Also exercise the independent homogeneous-only adapter.
+        Expression_Hide_Inhomo<Linear_Expression> homogeneous(e);
+        if (homogeneous.visit_nonzero_coefficients(Count_Coefficients()) !=
+            expected) { return false; }
+      }
+    }
+  }
+  // Raw stored zeroes are skipped too; this does not rely on sparse
+  // expression normalization to remove explicit zero entries.
+  Sparse_Row row(6);
+  row.insert(0, Coefficient(9));
+  row.insert(1, Coefficient(0));
+  row.insert(2, Coefficient(3));
+  row.insert(4, Coefficient(0));
+  row.insert(5, Coefficient(-2));
+  Linear_Expression_Coefficients view(row);
+  if (std::ranges::distance(view) != 2 || view.begin().index() != 2) {
+    return false;
+  }
+  auto last = view.end();
+  if ((--last).index() != 5 || (--last).index() != 2) { return false; }
+  auto prefix = view.first_dimensions(3);
+  return std::ranges::distance(prefix) == 1 &&
+         (--prefix.end()).index() == 2;
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(concrete_coefficient_visitors);
 DO_TEST(construction_and_dimensions);
 DO_TEST(copy_assignment_conversion_and_swap);
 DO_TEST(coefficient_access_and_zero_predicates);
