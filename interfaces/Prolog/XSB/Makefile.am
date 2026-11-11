@@ -32,6 +32,7 @@ ppl_interface_generator_xsb_hh.m4 \
 ppl_interface_generator_xsb_H.m4 \
 $(XSB_CFLI_FILES) \
 xsb_integer_bounds.cc \
+xsb_cached_atoms_gc.P \
 xsb_clpq.P \
 xsb_clpq2.P \
 xsb_pl_check.P \
@@ -253,7 +254,7 @@ LEGACY_TEST_DRIVER = xsb_pl_check_selected.P
 include $(top_srcdir)/interfaces/Prolog/tests/legacy_test_driver.am
 include $(top_srcdir)/interfaces/Prolog/tests/generated_test_driver.am
 
-check-local: pl_check_test ppl_prolog_generated_test integer_bounds_test $(LEGACY_POLYHEDRON_TESTS)
+check-local: pl_check_test ppl_prolog_generated_test integer_bounds_test cached_atoms_gc_test $(LEGACY_POLYHEDRON_TESTS)
 
 clpq_test: libppl_xsb.la ppl_xsb.xwam xsb_clpq.P ../tests/clpq.pl ../tests/script_clpq $(EXPECTED_CLPQ) $(CLPQ_TESTS)
 	$(AM_V_at)if [ $(abs_srcdir) != `pwd` ]; then \
@@ -309,6 +310,15 @@ ppl_prolog_generated_test: libppl_xsb.la ppl_xsb.xwam xsb_prolog_generated_test.
 	$(AM_V_at)rm -f ppl_prolog_generated_test_main.pl
 	$(AM_V_at)diff -u --ignore-all-space $(srcdir)/../tests/expected_pgt obtained_pgt
 
+# Run in a fresh engine before the ordinary tests intern the cached names.
+cached_atoms_gc_test: libppl_xsb.la ppl_xsb.xwam $(srcdir)/xsb_cached_atoms_gc.P
+	$(AM_V_GEN)cp -f $(srcdir)/xsb_cached_atoms_gc.P xsb_cached_atoms_gc_test.P
+	$(AM_V_at)rm -f xsb_cached_atoms_gc_test.xwam
+	$(AM_V_at)$(LIBTOOL) $(AM_V_lt) --mode=execute \
+		-dlopen ../../../src/libppl.la \
+		"$(XSB_PROLOG)" --nobanner --quietload --noprompt \
+		xsb_cached_atoms_gc_test </dev/null
+
 # Exercise the adapter inside XSB, including boxed integers and declared limits.
 integer_bounds_test: $(srcdir)/xsb_integer_bounds.cc $(srcdir)/xsb_cfli.hh Makefile
 	$(AM_V_at)rm -f xsb_integer_bounds.xwam xsb_integer_bounds.so xsb_integer_bounds.dylib xsb_integer_bounds.dll
@@ -333,6 +343,7 @@ ppl_xsb.cc \
 ppl_xsb.c \
 ppl_xsb_cc.rsp \
 ppl_xsb_ld.rsp \
+xsb_cached_atoms_gc_test.P \
 xsb_integer_bounds.c xsb_integer_bounds.H \
 xsb_integer_bounds_cc.rsp xsb_integer_bounds_ld.rsp \
 xsb_prolog_generated_test.P
@@ -342,6 +353,7 @@ MOSTLYCLEANFILES = \
 ppl_xsb.xwam ppl_xsb.so ppl_xsb.dylib ppl_xsb.dll \
 xsb_efli.lo xsb_efli.o \
 xsb_clpq.xwam xsb_clpq2.xwam xsb_pl_check.xwam xsb_prolog_generated_test.xwam \
+xsb_cached_atoms_gc_test.xwam \
 xsb_integer_bounds.xwam xsb_integer_bounds.so xsb_integer_bounds.dylib xsb_integer_bounds.dll \
 $(CLPQ_TESTS) obtained_clpq obtained_clpq2 obtained_pchk obtained_pgt
 

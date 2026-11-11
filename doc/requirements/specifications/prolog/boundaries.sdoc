@@ -294,7 +294,9 @@ initialized; a repeated request shall succeed harmlessly. ``ppl_finalize``
 shall release binding-owned interruption resources and registered objects and
 leave the interface uninitialized; a repeated request shall also be harmless.
 A subsequent initialization shall permit a new valid period of use without
-making old handles valid.
+making old handles valid. Fixed interface atom names cached during
+initialization shall remain valid across the engine's atom and string garbage
+collection.
 
 Each engine adapter shall invoke initialization through its documented loading
 hook or require explicit initialization before numerical predicate use.
@@ -315,10 +317,12 @@ RATIONALE: >>>
 Engine loading hooks differ, while the common lifecycle must remain safe under repeated requests.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check repeated initialize/finalize, use in two valid periods, stale-handle rejection across those periods and each configured engine loading hook. Inspect timer, registry and initialization-owner cleanup.
+Check repeated initialize/finalize, use in two valid periods, stale-handle rejection across those periods and each configured engine loading hook. Inspect timer, registry and initialization-owner cleanup. In a fresh XSB engine, collect atoms before using cached names, then check the first returned control-parameter atom in two initialization periods.
 <<<
 SOURCE: >>>
-``interfaces/Prolog/ppl_prolog_common.cc``; engine adapters; ``interfaces/Prolog/tests/pl_check.pl``.
+``interfaces/Prolog/ppl_prolog_common.cc``; engine adapters;
+``interfaces/Prolog/tests/pl_check.pl``;
+``interfaces/Prolog/XSB/xsb_cached_atoms_gc.P``.
 <<<
 RELATIONS:
 - TYPE: Parent

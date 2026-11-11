@@ -1802,9 +1802,9 @@ ppl_initialize() {
       Prolog_atom a = Prolog_atom_from_string(prolog_interface_atoms[i].name);
       *prolog_interface_atoms[i].p_atom = a;
     }
+    ppl_Prolog_sysdep_init();
     timeout_exception_atom = a_time_out;
     out_of_memory_exception_atom = a_out_of_memory;
-    ppl_Prolog_sysdep_init();
     Prolog_interface_initialized = true;
     return PROLOG_SUCCESS;
   }
