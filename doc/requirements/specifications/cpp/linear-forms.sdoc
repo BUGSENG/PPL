@@ -331,6 +331,10 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+Coefficient accessors shall require an lvalue receiver, with the
+corresponding ``const &&`` overloads deleted. References shall not outlive
+the owning form.
+
 ``max_space_dimension()`` shall report the maximum ambient dimension
 admitted by the form's coefficient-vector representation. This limit shall
 not promise that allocating every admitted dimension will succeed.
@@ -354,8 +358,8 @@ Public header: ``<ppl.hh>``. Names belong to
 
    static dimension_type max_space_dimension();
    dimension_type space_dimension() const;
-   const C& coefficient(Variable v) const;
-   const C& inhomogeneous_term() const;
+   const C& coefficient(Variable v) const &;
+   const C& inhomogeneous_term() const &;
 <<<
 RATIONALE: >>>
 Borrowing an absent zero coefficient does not change ambient dimension, while vector ownership determines view validity.

@@ -297,6 +297,9 @@ protected:
     @satisfies PPL-SPEC-001566
   */
   explicit Expression_Adapter(const raw_type& expr);
+
+  //! The borrowed raw expression must be an lvalue.
+  Expression_Adapter(const raw_type&& expr) = delete;
   //! The raw, completely unwrapped object subject to adaptation.
   const raw_type& raw_;
 };
@@ -327,6 +330,9 @@ public:
     @satisfies PPL-SPEC-001566
   */
   explicit Expression_Adapter_Transparent(const raw_type& expr);
+
+  //! The borrowed raw expression must be an lvalue.
+  Expression_Adapter_Transparent(const raw_type&& expr) = delete;
 };
 
 #include "Expression_Adapter_inlines.hh"

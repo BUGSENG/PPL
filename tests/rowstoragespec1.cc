@@ -1123,6 +1123,97 @@ dense_growth_amortizes_repeated_expansion() {
     && row.external_memory_in_bytes() == 4097 * sizeof(Coefficient);
 }
 
+
+template <typename T>
+concept Has_Stored_Entries = requires(T&& row) {
+  std::forward<T>(row).stored_entries();
+};
+
+/*! Checks stored-entry ranges independently of logical extent.
+    @verifies PPL-SPEC-000290
+    @verifies PPL-SPEC-000607
+*/
+bool
+stored_entry_views_follow_the_live_row() {
+  using View = decltype(std::declval<Sparse_Row&>().stored_entries());
+  using Read_Only = decltype(std::declval<const Sparse_Row&>().stored_entries());
+  static_assert(std::ranges::view<View>);
+  static_assert(std::ranges::view<Read_Only>);
+  static_assert(std::ranges::sized_range<View>);
+  static_assert(std::ranges::sized_range<Read_Only>);
+  static_assert(std::ranges::bidirectional_range<View>);
+  static_assert(std::ranges::bidirectional_range<Read_Only>);
+  static_assert(std::ranges::borrowed_range<View>);
+  static_assert(std::ranges::borrowed_range<Read_Only>);
+  static_assert(std::is_same_v<std::ranges::range_reference_t<const View>,
+                               Coefficient&>);
+  static_assert(!std::indirectly_writable<Read_Only::iterator, Coefficient>);
+  static_assert(Has_Stored_Entries<Sparse_Row&>);
+  static_assert(Has_Stored_Entries<const Sparse_Row&>);
+  static_assert(!Has_Stored_Entries<Sparse_Row>);
+  static_assert(!Has_Stored_Entries<const Sparse_Row>);
+  static_assert(!std::is_constructible_v<Read_Only, Sparse_Row&&>);
+  static_assert(std::is_same_v<decltype(std::ranges::find(
+                               std::declval<View>(), Coefficient(0))),
+                               Sparse_Row::iterator>);
+  Sparse_Row row(8);
+  const auto view = row.stored_entries();
+  const auto read_only = std::as_const(row).stored_entries();
+  auto copied = view;
+  if (!view.empty() || !read_only.empty() || view.size() != 0 ||
+      std::ranges::distance(view) != 0 || row.size() != 8) {
+    return false;
+  }
+  row.insert(2, Coefficient(3));
+  row.insert(5, Coefficient(0));
+  row.insert(7, Coefficient(4));
+  if (view.size() != 3 || read_only.size() != 3 ||
+      std::ranges::distance(view) != 3 ||
+      std::ranges::distance(read_only) != 3 || row.size() != 8 ||
+      std::addressof(*copied.begin()) != std::addressof(*view.begin())) {
+    return false;
+  }
+  const Sparse_Row::iterator first = view.begin();
+  *first = Coefficient(6);
+  if (row.get(2) != 6 || *read_only.begin() != 6 || view.size() != 3) {
+    return false;
+  }
+  const auto zero = std::ranges::find(row.stored_entries(), Coefficient(0));
+  if (zero == view.end() || zero.index() != 5) {
+    return false;
+  }
+  const std::array<int, 3> expected{4, 0, 6};
+  unsigned i = 0;
+  for (const auto& coefficient : std::views::reverse(view)) {
+    if (i == expected.size() || coefficient != expected[i++]) {
+      return false;
+    }
+  }
+  if (i != expected.size()) {
+    return false;
+  }
+  std::ranges::fill(view, Coefficient(2));
+  if (row.get(2) != 2 || row.get(5) != 2 || row.get(7) != 2 ||
+      row.num_stored_elements() != 3 || row.size() != 8) {
+    return false;
+  }
+  row.resize(12);
+  row.insert(11, Coefficient(5));
+  if (copied.size() != 4 || read_only.size() != 4 || row.size() != 12) {
+    return false;
+  }
+  Sparse_Row other(2);
+  other.insert(1, Coefficient(7));
+  row.m_swap(other);
+  if (view.size() != 1 || view.begin().index() != 1 ||
+      *view.begin() != 7 || row.size() != 2) {
+    return false;
+  }
+  row.resize(0);
+  return view.empty() && read_only.empty() && view.begin() == view.end()
+    && view.size() == 0 && std::ranges::distance(view) == 0;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1130,6 +1221,7 @@ BEGIN_MAIN
 DO_TEST(bulk_coordinate_removal_matches_vector_erasure);
 DO_TEST(zero_construction_and_extent);
 DO_TEST(sparse_range_distances_count_stored_entries);
+DO_TEST(stored_entry_views_follow_the_live_row);
 DO_TEST(copies_assignments_and_row_swaps);
 DO_TEST(resizing_and_indexed_values);
 DO_TEST(iterator_sequences_and_cached_ends);

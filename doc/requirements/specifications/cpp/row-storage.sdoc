@@ -555,6 +555,20 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Internal
 STATEMENT: >>>
+``stored_entries()`` shall return a borrowed view bound to a live lvalue
+row. The view shall visit exactly the stored positions, including explicit
+zeroes, and expose their count through constant-time ``size()`` and
+``empty()`` independently of logical width. Mutable and read-only views
+shall be sized bidirectional ranges; mutable cursors shall permit value
+updates without changing stored keys or count. A const view object shall
+retain its bound row's mutability. Temporary row owners shall be rejected.
+
+The view shall store the row binding without allocating or owning storage.
+Copies and queries shall follow the current row object through valid
+mutations and swaps; iterators already obtained retain the row's existing
+invalidation conditions. Iterators shall not depend on the view object's
+lifetime. The view need not have an unbound default state.
+
 Sparse iterators shall enumerate exactly stored entries in increasing index
 order, including explicitly stored zeroes. Implicit zeroes shall not appear.
 Dereference and ``index()`` shall report the stored coefficient and its key;
@@ -566,6 +580,15 @@ operation-specific invalidation. Swapping rows shall not transfer ownership
 of a cached reference to an end sentinel. No sentinel shall be dereferenced.
 <<<
 INTERFACE: >>>
+The Sparse_Row stored-entry factories have the following signatures:
+
+.. code-block:: cpp
+
+   Stored_Entries_View<false> stored_entries() &;
+   Stored_Entries_View<true> stored_entries() const &;
+   Stored_Entries_View<true> stored_entries() const && = delete;
+
+
 .. code-block:: cpp
 
    typedef CO_Tree::iterator Sparse_Row::iterator;
@@ -581,6 +604,11 @@ RATIONALE: >>>
 Stored support differs from the logical vector and can change while a row-owned end sentinel remains observable.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check sized, bidirectional and borrowed range concepts; reject temporary row
+owners. Exercise stored zeroes, constant-cursor updates, reverse traversal,
+view copies, logical resizing and swaps; verify counts without conflating
+logical width or filtering stored zeroes.
+
 Check implicit/explicit zero distinction, increasing keys, copied positions, reverse traversal and cached end references after insertion, reset, clear and row swaps.
 <<<
 SOURCE: >>>

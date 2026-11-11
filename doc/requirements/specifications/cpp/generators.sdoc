@@ -564,6 +564,11 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+Borrowed coefficient and expression accessors shall require an lvalue
+receiver, with corresponding ``const &&`` overloads deleted in every
+coefficient profile. Copying a borrowed expression view shall not extend
+the owning descriptor's lifetime.
+
 The kind predicates and ``type()`` shall identify the four public kinds
 exactly; ``is_line_or_ray()`` shall identify the two directional kinds.
 ``coefficient(v)`` shall expose a homogeneous numerator/direction coefficient
@@ -588,10 +593,10 @@ INTERFACE: >>>
    bool Generator::is_line_or_ray() const;
    bool Generator::is_point() const;
    bool Generator::is_closure_point() const;
-   Coefficient_traits::const_reference Generator::coefficient(Variable v) const;
-   Coefficient_traits::const_reference Generator::divisor() const;
+   Coefficient_traits::const_reference Generator::coefficient(Variable v) const &;
+   Coefficient_traits::const_reference Generator::divisor() const &;
    typedef Expression_Hide_Last<Expression_Hide_Inhomo<Linear_Expression>> Generator::expr_type;
-   Generator::expr_type Generator::expression() const;
+   Generator::expr_type Generator::expression() const &;
 <<<
 RATIONALE: >>>
 A public expression view gives numerators/directions, while obtaining a rational point still requires the separate divisor.

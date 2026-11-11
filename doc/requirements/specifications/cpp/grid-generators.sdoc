@@ -528,6 +528,11 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+Borrowed coefficient and expression accessors shall require an lvalue
+receiver, with corresponding ``const &&`` overloads deleted in every
+coefficient profile. Copying a borrowed expression view shall not extend
+the owning descriptor's lifetime.
+
 Kind predicates and ``type()`` shall identify line, parameter and point;
 ``is_line_or_parameter()`` and ``is_parameter_or_point()`` shall identify their
 named unions. ``coefficient(v)`` shall expose a public coordinate numerator or
@@ -553,11 +558,11 @@ INTERFACE: >>>
    bool Grid_Generator::is_point() const;
    bool Grid_Generator::is_line_or_parameter() const;
    bool Grid_Generator::is_parameter_or_point() const;
-   Coefficient_traits::const_reference Grid_Generator::coefficient(Variable v) const;
-   Coefficient_traits::const_reference Grid_Generator::divisor() const;
+   Coefficient_traits::const_reference Grid_Generator::coefficient(Variable v) const &;
+   Coefficient_traits::const_reference Grid_Generator::divisor() const &;
    bool Grid_Generator::all_homogeneous_terms_are_zero() const;
    typedef Expression_Hide_Last<Expression_Hide_Inhomo<Linear_Expression>> Grid_Generator::expr_type;
-   Grid_Generator::expr_type Grid_Generator::expression() const;
+   Grid_Generator::expr_type Grid_Generator::expression() const &;
 <<<
 RATIONALE: >>>
 Public homogeneous queries exclude both the point divisor and the parameter's separate internal divisor coordinate.

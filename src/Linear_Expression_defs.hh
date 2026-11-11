@@ -651,12 +651,18 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-000081 */
-  const_iterator begin() const;
+  const_iterator begin() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  const_iterator begin() const && = delete;
 
   //! Returns the past-the-end iterator for the nonzero homogeneous coefficients.
   /*!
     @satisfies PPL-SPEC-000081 */
-  const_iterator end() const;
+  const_iterator end() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  const_iterator end() const && = delete;
 
   /*! \brief
     Returns an iterator that points to the first nonzero coefficient of a
@@ -664,7 +670,10 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-000081 */
-  const_iterator lower_bound(Variable v) const;
+  const_iterator lower_bound(Variable v) const &;
+
+  //! Prevent borrowing from a temporary owner.
+  const_iterator lower_bound(Variable v) const && = delete;
 
   //! Returns the maximum space dimension a Linear_Expression can handle.
   /*!
@@ -689,7 +698,10 @@ public:
 
     @satisfies PPL-SPEC-000076
   */
-  Coefficient_traits::const_reference coefficient(Variable v) const;
+  Coefficient_traits::const_reference coefficient(Variable v) const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Coefficient_traits::const_reference coefficient(Variable v) const && = delete;
 
   /*! \brief
     Sets the coefficient of \p v in \p *this to \p n.
@@ -707,7 +719,10 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-000076 */
-  Coefficient_traits::const_reference inhomogeneous_term() const;
+  Coefficient_traits::const_reference inhomogeneous_term() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Coefficient_traits::const_reference inhomogeneous_term() const && = delete;
 
   //! Sets the inhomogeneous term of \p *this to \p n.
   /*!

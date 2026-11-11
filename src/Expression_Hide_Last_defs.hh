@@ -62,6 +62,9 @@ public:
   */
   explicit Expression_Hide_Last(const raw_type& expr, bool hide_last);
 
+  //! The borrowed raw expression must be an lvalue.
+  Expression_Hide_Last(const raw_type&& expr, bool hide_last) = delete;
+
   /*! \brief
     Iterator pointing after the last nonzero variable coefficient.
 

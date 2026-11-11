@@ -125,7 +125,7 @@ PPL::Polyhedron::constraints() const & {
 }
 
 const PPL::Constraint_System&
-PPL::Polyhedron::minimized_constraints() const {
+PPL::Polyhedron::minimized_constraints() const & {
   // `minimize()' or `strongly_minimize_constraints()'
   // will process any pending constraints or generators.
   if (is_necessarily_closed()) {
@@ -192,7 +192,7 @@ PPL::Polyhedron::generators() const & {
 }
 
 const PPL::Generator_System&
-PPL::Polyhedron::minimized_generators() const {
+PPL::Polyhedron::minimized_generators() const & {
   // `minimize()' or `strongly_minimize_generators()'
   // will process any pending constraints or generators.
   if (is_necessarily_closed()) {

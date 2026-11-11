@@ -55,7 +55,7 @@ Linear_Expression::set_space_dimension(dimension_type n) {
 }
 
 inline Coefficient_traits::const_reference
-Linear_Expression::coefficient(Variable v) const {
+Linear_Expression::coefficient(Variable v) const & {
   return impl->coefficient(v);
 }
 
@@ -66,7 +66,7 @@ Linear_Expression
 }
 
 inline Coefficient_traits::const_reference
-Linear_Expression::inhomogeneous_term() const {
+Linear_Expression::inhomogeneous_term() const & {
   return impl->inhomogeneous_term();
 }
 
@@ -735,19 +735,19 @@ Linear_Expression::const_iterator
 
 inline Linear_Expression::const_iterator
 Linear_Expression
-::begin() const {
+::begin() const & {
   return const_iterator(impl->begin());
 }
 
 inline Linear_Expression::const_iterator
 Linear_Expression
-::end() const {
+::end() const & {
   return const_iterator(impl->end());
 }
 
 inline Linear_Expression::const_iterator
 Linear_Expression
-::lower_bound(Variable v) const {
+::lower_bound(Variable v) const & {
   return const_iterator(impl->lower_bound(v));
 }
 

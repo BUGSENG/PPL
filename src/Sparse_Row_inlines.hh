@@ -26,6 +26,17 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+inline Sparse_Row::Stored_Entries_View<false>
+Sparse_Row::stored_entries() & {
+  return Stored_Entries_View<false>(*this);
+}
+
+inline Sparse_Row::Stored_Entries_View<true>
+Sparse_Row::stored_entries() const & {
+  return Stored_Entries_View<true>(*this);
+}
+
+
 inline
 Sparse_Row::Sparse_Row(dimension_type n)
   : size_(n) {

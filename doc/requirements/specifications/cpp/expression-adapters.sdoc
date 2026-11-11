@@ -15,6 +15,9 @@ LANGUAGE: CPP
 VISIBILITY: Internal
 STATEMENT: >>>
 ``Expression_Adapter<T>`` shall borrow a const reference to its ``raw_type``.
+Construction from a temporary raw owner shall be rejected by deleted
+rvalue overloads, including the transparent and hiding adapters. Copies and
+temporary adapter values may query their still-live lvalue raw owner.
 The raw expression shall outlive the adapter and every borrowed iterator or
 coefficient reference. Copying an adapter shall retain that binding; destroying
 it shall not destroy or modify the raw expression. Changes to the live raw
@@ -44,12 +47,13 @@ are ``Expression_Adapter_defs.hh``, ``Expression_Hide_Inhomo_defs.hh`` and
    explicit Expression_Adapter_Transparent(const raw_type&);
    explicit Expression_Hide_Inhomo(const raw_type&);
    Expression_Hide_Last(const raw_type&, bool hide_last);
+   // The corresponding const raw_type&& constructors are deleted.
 <<<
 RATIONALE: >>>
 Borrowed descriptor views must not be confused with independent expression values.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check binding and one-level type/reference identities, copies and destruction; mutate coefficients, dimension and representation between queries without retaining invalidated positions. Confirm independent exported values remain unchanged.
+Check rejection of temporary raw owners and admission of temporary views; check binding and one-level type/reference identities, copies and destruction; mutate coefficients, dimension and representation between queries without retaining invalidated positions. Confirm independent exported values remain unchanged.
 <<<
 SOURCE: >>>
 ``src/Expression_Adapter_defs.hh``; ``src/Expression_Adapter_inlines.hh``;

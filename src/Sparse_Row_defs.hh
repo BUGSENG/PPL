@@ -30,6 +30,9 @@ site: https://bugseng.com/ppl . */
 #include "Coefficient_defs.hh"
 #include "Dense_Row_types.hh"
 
+#include <ranges>
+#include <type_traits>
+
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
   A finite sparse sequence of coefficients.
@@ -81,6 +84,45 @@ public:
     \see CO_Tree::const_iterator
   */
   typedef CO_Tree::const_iterator const_iterator;
+
+  /*! \brief A borrowed range of stored coefficients, including stored zeroes.
+
+    Copying this view retains the row binding without owning its storage.
+    Queries observe the current row; obtained iterators retain the row's
+    invalidation rules. The row must outlive the view and its iterators.
+    Constness of the view does not change that of its bound row.
+
+    @satisfies PPL-SPEC-000290
+  */
+  template <bool Const>
+  class Stored_Entries_View
+    : public std::ranges::view_interface<Stored_Entries_View<Const>> {
+    using Owner = std::conditional_t<Const, const Sparse_Row, Sparse_Row>;
+    Owner* owner_;
+
+    explicit Stored_Entries_View(Owner& owner) noexcept : owner_(&owner) {}
+    friend class Sparse_Row;
+
+  public:
+    using iterator = std::conditional_t<Const, Sparse_Row::const_iterator,
+                                        Sparse_Row::iterator>;
+
+    iterator begin() const { return owner_->begin(); }
+    iterator end() const { return owner_->end(); }
+    dimension_type size() const { return owner_->num_stored_elements(); }
+    bool empty() const { return size() == 0; }
+  };
+
+  /*! \brief Borrows the stored entries with their constant-time storage count.
+
+    The view's size counts stored positions, independently of logical width.
+    @satisfies PPL-SPEC-000290
+  */
+  Stored_Entries_View<false> stored_entries() &;
+  Stored_Entries_View<true> stored_entries() const &;
+
+  //! Prevent borrowing from a temporary row.
+  Stored_Entries_View<true> stored_entries() const && = delete;
 
   /*! \brief
     Constructs a row with the specified size.
@@ -1223,12 +1265,15 @@ void linear_combine(Sparse_Row& x, const Sparse_Row& y,
 
 } // namespace Parma_Polyhedra_Library
 
-#include <ranges>
-
 // Logical width is independent of the number of entries visited by iterators.
 template <>
 inline constexpr bool
 std::ranges::disable_sized_range<Parma_Polyhedra_Library::Sparse_Row> = true;
+
+// Iterators depend on the row, rather than on the lifetime of its view.
+template <bool Const>
+inline constexpr bool std::ranges::enable_borrowed_range<
+  Parma_Polyhedra_Library::Sparse_Row::Stored_Entries_View<Const>> = true;
 
 #include "Sparse_Row_inlines.hh"
 #include "Sparse_Row_templates.hh"

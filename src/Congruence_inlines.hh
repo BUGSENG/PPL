@@ -69,7 +69,7 @@ Congruence::set_representation(const Representation r) {
 }
 
 inline Congruence::expr_type
-Congruence::expression() const {
+Congruence::expression() const & {
   return expr_type(expr);
 }
 
@@ -223,7 +223,7 @@ Congruence::space_dimension() const {
 }
 
 inline Coefficient_traits::const_reference
-Congruence::coefficient(const Variable v) const {
+Congruence::coefficient(const Variable v) const & {
   if (v.space_dimension() > space_dimension()) {
     throw_dimension_incompatible("coefficient(v)", "v", v);
   }
@@ -236,7 +236,7 @@ Congruence::permute_space_dimensions(const std::vector<Variable>& cycles) {
 }
 
 inline Coefficient_traits::const_reference
-Congruence::inhomogeneous_term() const {
+Congruence::inhomogeneous_term() const & {
   return expr.inhomogeneous_term();
 }
 

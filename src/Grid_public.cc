@@ -674,7 +674,7 @@ PPL::Grid::congruences() const & {
 /*!
   @satisfies PPL-SPEC-001250 */
 const PPL::Congruence_System&
-PPL::Grid::minimized_congruences() const {
+PPL::Grid::minimized_congruences() const & {
   if (congruences_are_up_to_date() && !congruences_are_minimized()) {
     // Minimize the congruences.
     if (simplify(con_sys, dim_kinds)) {

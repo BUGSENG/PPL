@@ -354,6 +354,10 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+Coefficient accessors shall require an lvalue receiver, with the
+corresponding ``const &&`` overloads deleted in every coefficient profile.
+References shall not outlive their owning expression.
+
 ``coefficient(v)`` shall return the stored homogeneous coefficient when
 ``v.id()`` is within the declared dimension, and zero otherwise.
 ``inhomogeneous_term()`` shall return the constant term. Returned references,
@@ -379,9 +383,9 @@ INTERFACE: >>>
 .. code-block:: cpp
 
    Coefficient_traits::const_reference
-   Linear_Expression::coefficient(Variable v) const;
+   Linear_Expression::coefficient(Variable v) const &;
    Coefficient_traits::const_reference
-   Linear_Expression::inhomogeneous_term() const;
+   Linear_Expression::inhomogeneous_term() const &;
    void Linear_Expression::set_coefficient(Variable v,
                                          Coefficient_traits::const_reference n);
    void Linear_Expression::set_inhomogeneous_term(
@@ -704,6 +708,10 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+Iterator-position accessors shall require an lvalue receiver, with the
+corresponding ``const &&`` overloads deleted. Iterators shall not extend
+the owning expression's lifetime.
+
 ``begin()`` and ``end()`` shall delimit homogeneous nonzero coefficients in
 increasing coordinate order; the constant term and zero coefficients shall
 not occur. ``end()`` shall be the past-the-end position. ``lower_bound(v)``
@@ -726,9 +734,9 @@ INTERFACE: >>>
 .. code-block:: cpp
 
    class Linear_Expression::const_iterator;
-   Linear_Expression::const_iterator Linear_Expression::begin() const;
-   Linear_Expression::const_iterator Linear_Expression::end() const;
-   Linear_Expression::const_iterator Linear_Expression::lower_bound(Variable v) const;
+   Linear_Expression::const_iterator Linear_Expression::begin() const &;
+   Linear_Expression::const_iterator Linear_Expression::end() const &;
+   Linear_Expression::const_iterator Linear_Expression::lower_bound(Variable v) const &;
 
    explicit Linear_Expression::const_iterator::const_iterator();
    Linear_Expression::const_iterator::const_iterator(const const_iterator& i);

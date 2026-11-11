@@ -453,14 +453,20 @@ public:
 
     @satisfies PPL-SPEC-000926
   */
-  const C& coefficient(Variable v) const;
+  const C& coefficient(Variable v) const &;
+
+  //! Prevent borrowing from a temporary owner.
+  const C& coefficient(Variable v) const && = delete;
 
   /*! \brief
     Returns the inhomogeneous term of \p *this.
 
     @satisfies PPL-SPEC-000926
   */
-  const C& inhomogeneous_term() const;
+  const C& inhomogeneous_term() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  const C& inhomogeneous_term() const && = delete;
 
   /*! \brief
     Negates all the coefficients of \p *this.

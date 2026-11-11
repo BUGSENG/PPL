@@ -573,7 +573,10 @@ public:
 
     @satisfies PPL-SPEC-000190
   */
-  Coefficient_traits::const_reference coefficient(Variable v) const;
+  Coefficient_traits::const_reference coefficient(Variable v) const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Coefficient_traits::const_reference coefficient(Variable v) const && = delete;
 
   /*! \brief
     If \p *this is either a point or a closure point, returns its divisor.
@@ -583,7 +586,10 @@ public:
 
     @satisfies PPL-SPEC-000190
   */
-  Coefficient_traits::const_reference divisor() const;
+  Coefficient_traits::const_reference divisor() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Coefficient_traits::const_reference divisor() const && = delete;
 
   /*! \brief
     Creates both shared zero-dimensional origin descriptors.
@@ -706,7 +712,10 @@ public:
 
     @satisfies PPL-SPEC-000190
   */
-  expr_type expression() const;
+  expr_type expression() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  expr_type expression() const && = delete;
 
 private:
   //! The possible kinds of Generator objects.

@@ -564,7 +564,10 @@ public:
 
   //! Returns the system of constraints, with no redundant constraint.
   //! @satisfies PPL-SPEC-001327
-  const Constraint_System& minimized_constraints() const;
+  const Constraint_System& minimized_constraints() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  const Constraint_System& minimized_constraints() const && = delete;
 
   //! Returns the system of generators.
   //! @satisfies PPL-SPEC-001327
@@ -575,7 +578,10 @@ public:
 
   //! Returns the system of generators, with no redundant generator.
   //! @satisfies PPL-SPEC-001327
-  const Generator_System& minimized_generators() const;
+  const Generator_System& minimized_generators() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  const Generator_System& minimized_generators() const && = delete;
 
   //! Returns a system of (equality) congruences satisfied by \p *this.
   //! @satisfies PPL-SPEC-001328

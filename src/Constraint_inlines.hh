@@ -37,7 +37,7 @@ Constraint::is_not_necessarily_closed() const {
 }
 
 inline Constraint::expr_type
-Constraint::expression() const {
+Constraint::expression() const & {
   return expr_type(expr, is_not_necessarily_closed());
 }
 
@@ -336,7 +336,7 @@ Constraint::set_is_inequality() {
 }
 
 inline Coefficient_traits::const_reference
-Constraint::coefficient(const Variable v) const {
+Constraint::coefficient(const Variable v) const & {
   if (v.space_dimension() > space_dimension()) {
     throw_dimension_incompatible("coefficient(v)", "v", v);
   }
@@ -344,7 +344,7 @@ Constraint::coefficient(const Variable v) const {
 }
 
 inline Coefficient_traits::const_reference
-Constraint::inhomogeneous_term() const {
+Constraint::inhomogeneous_term() const & {
   return expr.inhomogeneous_term();
 }
 

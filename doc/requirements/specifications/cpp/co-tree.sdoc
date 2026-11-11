@@ -378,8 +378,11 @@ VISIBILITY: Internal
 STATEMENT: >>>
 At a dereferenceable occupied position, ``index()`` shall return the
 stored key and dereference shall return its associated coefficient value.
-A nonconst mutable iterator shall provide a mutable coefficient reference;
-const iterator access shall use ``Coefficient_traits::const_reference``.
+A mutable iterator shall provide a mutable coefficient reference even
+when the cursor object itself is const; constness shall constrain the
+position rather than the referenced coefficient. Read-only access shall use
+``const_iterator`` and ``Coefficient_traits::const_reference``. Both iterator
+types shall meet C++20 bidirectional iterator requirements.
 These operations shall require an occupied entry, rather than an end or
 unbound iterator.
 
@@ -398,15 +401,14 @@ indicated nested iterator type.
 
    dimension_type iterator::index() const;
    dimension_type const_iterator::index() const;
-   Coefficient& iterator::operator*();
-   Coefficient_traits::const_reference iterator::operator*() const;
+   Coefficient& iterator::operator*() const;
    Coefficient_traits::const_reference const_iterator::operator*() const;
 <<<
 RATIONALE: >>>
 Sparse coefficient updates must preserve key identity and the stored-zero distinction.
 <<<
 VERIFICATION_CRITERIA: >>>
-Compare all key/value pairs through mutable, const mutable-iterator and const-iterator access; update each value and zero through live borrows while retaining other iterator positions.
+Check C++20 iterator concepts, constant-cursor reference identity and read-only non-writability. Compare all key/value pairs through mutable, const mutable-iterator and const-iterator access; update each value and zero through live borrows while retaining other iterator positions.
 <<<
 SOURCE: >>>
 ``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;

@@ -764,6 +764,11 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+Borrowed congruence and grid-generator accessors shall require an lvalue
+receiver, with corresponding ``const &&`` overloads deleted. Returned
+references shall not extend the receiver's lifetime. Constraint extraction
+returns an independent value and shall remain available on temporary grids.
+
 ``congruences()`` and ``grid_generators()`` shall return valid descriptions
 of the receiver's exact represented grid in the same ambient dimension.
 If the required description is stale, it shall be computed without changing
@@ -825,10 +830,10 @@ in ``Parma_Polyhedra_Library``:
 
 .. code-block:: cpp
 
-   const Congruence_System& congruences() const;
-   const Congruence_System& minimized_congruences() const;
-   const Grid_Generator_System& grid_generators() const;
-   const Grid_Generator_System& minimized_grid_generators() const;
+   const Congruence_System& congruences() const &;
+   const Congruence_System& minimized_congruences() const &;
+   const Grid_Generator_System& grid_generators() const &;
+   const Grid_Generator_System& minimized_grid_generators() const &;
 <<<
 RATIONALE: >>>
 Clients need exact dual views while ownership and normalization invalidate
@@ -844,6 +849,8 @@ and unchanged independent input systems.
 Compare exported congruences with literal rational membership conditions and
 generated points/directions. Alternate the four accessors after each input
 form and verify dimensions, value preservation and admissible minimal forms.
+Reject borrowing from temporary grids while admitting independent
+constraint extraction from them.
 Copy borrowed systems, mutate or destroy the owner, and check the copied
 systems independently. Exercise empty, redundant and inconsistent inputs.
 <<<

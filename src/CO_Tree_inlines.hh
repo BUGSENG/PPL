@@ -741,17 +741,6 @@ CO_Tree::iterator::operator--(int) {
 }
 
 inline CO_Tree::data_type&
-CO_Tree::iterator::operator*() {
-  PPL_ASSERT(current_index != nullptr);
-  PPL_ASSERT(current_data != nullptr);
-  PPL_ASSERT(OK());
-#if PPL_CO_TREE_EXTRA_DEBUG
-  PPL_ASSERT(current_index != &(tree->indexes[tree->reserved_size + 1]));
-#endif
-  return *current_data;
-}
-
-inline CO_Tree::data_type_const_reference
 CO_Tree::iterator::operator*() const {
   PPL_ASSERT(current_index != nullptr);
   PPL_ASSERT(current_data != nullptr);

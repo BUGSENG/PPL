@@ -420,6 +420,11 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+Borrowed coefficient and expression accessors shall require an lvalue
+receiver, with corresponding ``const &&`` overloads deleted in every
+coefficient profile. Copying a borrowed expression view shall not extend
+the owning descriptor's lifetime.
+
 ``coefficient(v)`` shall return the indicated homogeneous coefficient when
 ``v.id() < space_dimension()`` and otherwise throw
 ``std::invalid_argument``. ``inhomogeneous_term()`` and ``modulus()`` shall
@@ -435,11 +440,11 @@ value. Queries shall preserve the congruence.
 INTERFACE: >>>
 .. code-block:: cpp
 
-   Coefficient_traits::const_reference Congruence::coefficient(Variable v) const;
-   Coefficient_traits::const_reference Congruence::inhomogeneous_term() const;
+   Coefficient_traits::const_reference Congruence::coefficient(Variable v) const &;
+   Coefficient_traits::const_reference Congruence::inhomogeneous_term() const &;
    Coefficient_traits::const_reference Congruence::modulus() const;
    typedef Expression_Adapter_Transparent<Linear_Expression> Congruence::expr_type;
-   Congruence::expr_type Congruence::expression() const;
+   Congruence::expr_type Congruence::expression() const &;
 <<<
 RATIONALE: >>>
 A congruence separates its affine expression from its modulus; neither returned view transfers ownership.
