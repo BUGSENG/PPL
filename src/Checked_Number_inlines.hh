@@ -19,6 +19,10 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+/*! \file
+    \brief Inline checked-scalar implementations and arithmetic operator generators.
+*/
+
 #ifndef PPL_CHECKED_NUMBER_INLINES_HH
 #define PPL_CHECKED_NUMBER_INLINES_HH 1
 
@@ -630,6 +634,17 @@ PPL_DEFINE_FUNC4(gcdext_assign_r, gcdext_ext)
 
 #undef PPL_DEFINE_FUNC4
 
+/*! \brief Defines prefix updates and postfix updates with an owned entry snapshot.
+
+  \param f   The increment or decrement member-operator name.
+  \param fun The checked add/subtract assignment used for the update.
+
+  Each form dispatches one arithmetic update and one result-policy decision.
+  The postfix form copies the entry value without a constructor rounding
+  default or conversion handler.
+
+  @satisfies PPL-SPEC-001195
+*/
 #define PPL_DEFINE_INCREMENT(f, fun) \
 template <typename T, typename Policy> \
 inline Checked_Number<T, Policy>& \
@@ -638,8 +653,6 @@ Checked_Number<T, Policy>::f() { \
                             Policy::ROUND_DEFAULT_OPERATOR)); \
   return *this; \
 } \
-/*! \brief Returns an owned entry snapshot and dispatches the numerical update once. \
-    @satisfies PPL-SPEC-001195 Requires no constructor rounding default or conversion handler. */ \
 template <typename T, typename Policy> \
 inline Checked_Number<T, Policy> \
 Checked_Number<T, Policy>::f(int) {\
@@ -670,8 +683,20 @@ Checked_Number<T, Policy>::operator=(const From& y) {
   return *this;
 }
 
+/*! \brief Defines checked compound assignment for the admitted source forms.
+
+  \param f   The compound-assignment member-operator name.
+  \param fun The checked arithmetic assignment used for the update.
+
+  Same-storage operands use their existing representations. Other scalar
+  sources are converted to the destination wrapper before the update.
+  The selected operation applies the operator rounding policy and handles
+  its result once.
+
+  @satisfies PPL-SPEC-000903
+*/
 #define PPL_DEFINE_BINARY_OP_ASSIGN(f, fun)                                    \
-/*! @satisfies PPL-SPEC-000903 Applies same-storage checked-source arithmetic and one result-policy decision. */ template <typename T, typename Policy> \
+template <typename T, typename Policy> \
 template <typename From_Policy>                                                \
 inline Checked_Number<T, Policy>&                                              \
 Checked_Number<T, Policy>::f(const Checked_Number<T, From_Policy>& y) {        \

@@ -19,6 +19,10 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+/*! \file
+    \brief Common typed-handle conversions and generated C output wrappers.
+*/
+
 #ifndef PPL_ppl_c_implementation_common_defs_hh
 #define PPL_ppl_c_implementation_common_defs_hh 1
 
@@ -203,8 +207,14 @@ catch (...) { \
     return reinterpret_cast<ppl_##Type##_t>(x);         \
   }
 
+/*! \brief Defines C wrappers for human-readable output to standard output, a file or a string.
+
+    \param Type The suffix identifying the exported opaque-handle type.
+
+    Translate stream failures and allocation failures through the C error protocol.
+    @satisfies PPL-SPEC-001520
+*/
 #define DEFINE_PRINT_FUNCTIONS(Type)                                    \
-  /*! @satisfies PPL-SPEC-001520 */                                     \
   int                                                                   \
   ppl_io_print_##Type(ppl_const_##Type##_t x) try {                     \
     using namespace IO_Operators;                                       \
@@ -219,7 +229,6 @@ catch (...) { \
   }                                                                     \
   CATCH_ALL                                                             \
                                                                         \
-  /*! @satisfies PPL-SPEC-001520 */                                     \
   int                                                                   \
   ppl_io_fprint_##Type(FILE* file, ppl_const_##Type##_t x) try {        \
     using namespace IO_Operators;                                       \
@@ -234,7 +243,6 @@ catch (...) { \
   }                                                                     \
   CATCH_ALL                                                             \
                                                                         \
-  /*! @satisfies PPL-SPEC-001520 */                                     \
   int                                                                   \
   ppl_io_asprint_##Type(char** strp, ppl_const_##Type##_t x) try {      \
     using namespace IO_Operators;                                       \
@@ -253,8 +261,14 @@ catch (...) { \
   }                                                                     \
   CATCH_ALL
 
+/*! \brief Defines C wrappers for ASCII export and replacement loading.
+
+    \param Type The suffix identifying the exported opaque-handle type.
+
+    Translate stream failures and library exceptions through the C error protocol.
+    @satisfies PPL-SPEC-001522
+*/
 #define DEFINE_ASCII_DUMP_FUNCTIONS(Type)                               \
-  /*! @satisfies PPL-SPEC-001522 */                                     \
   int                                                                   \
   ppl_##Type##_ascii_dump(ppl_const_##Type##_t x, FILE* file) try {     \
     stdiobuf sb(file);                                                  \
@@ -269,7 +283,6 @@ catch (...) { \
   CATCH_ALL
 
 #define DEFINE_ASCII_LOAD_FUNCTIONS(Type)                               \
-  /*! @satisfies PPL-SPEC-001522 */                                     \
   int                                                                   \
   ppl_##Type##_ascii_load(ppl_##Type##_t x, FILE* file) try {           \
     stdiobuf sb(file);                                                  \

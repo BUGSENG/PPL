@@ -19,6 +19,10 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+/*! \file
+    \brief Checked-scalar numeric limits and representation-preserving factory generators.
+*/
+
 #ifndef PPL_CHECKED_NUMERIC_LIMITS_HH
 #define PPL_CHECKED_NUMERIC_LIMITS_HH 1
 
@@ -44,18 +48,24 @@ using namespace Parma_Polyhedra_Library;
     including signaling NaN where supported. The returned object owns its
     value; copying/returning it has the existing checked-copy prerequisites.
     This helper performs no arithmetic and requires no library initialization
-    or FPU direction setup. The macro is local to this header. */
+    or FPU direction setup. The macro is local to this header.
+
+    @satisfies PPL-SPEC-000578
+*/
 #define PPL_CHECKED_LIMITS_FACTORY(name, value) \
-    /*! @satisfies PPL-SPEC-000578 Returns an admitted native factory value as a checked object. */ \
     static Type name() {                       \
       Type result;                             \
       result.raw_value() = (value);             \
       return result;                           \
     }
 
+/*! \brief Defines checked integer limits and their reserved special endpoints.
+
+    \param T The native integer type supplying the finite representation.
+
+    @satisfies PPL-SPEC-000577
+*/
 #define PPL_SPECIALIZE_LIMITS_INT(T)                                    \
-  /*! \brief Partial specialization of std::numeric_limits.             \
-      @satisfies PPL-SPEC-000577 Exposes checked integer finite limits and typed factories. */ \
   template <typename Policy>                                            \
   class numeric_limits<Checked_Number<PPL_U(T), Policy> >              \
     : public numeric_limits<PPL_U(T)> {                                 \
@@ -78,13 +88,9 @@ using namespace Parma_Polyhedra_Library;
       return v;                                                         \
     }                                                                   \
                                                                         \
-    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ \
     static Type lowest() { return min(); }                              \
-    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ \
     static Type epsilon() { return Type(); }                            \
-    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ \
     static Type round_error() { return Type(); }                        \
-    /*! @satisfies PPL-SPEC-000577 Returns a checked finite factory value. */ \
     static Type denorm_min() { return Type(); }                         \
                                                                         \
     static Type infinity() {                                            \
@@ -118,9 +124,13 @@ PPL_SPECIALIZE_LIMITS_INT(unsigned long long)
 
 #undef PPL_SPECIALIZE_LIMITS_INT
 
+/*! \brief Defines checked floating metadata and representation-preserving factories.
+
+    \param T The configured supported native floating-point type.
+
+    @satisfies PPL-SPEC-000578
+*/
 #define PPL_SPECIALIZE_LIMITS_FLOAT(T)                                  \
-  /*! \brief Partial specialization of std::numeric_limits.             \
-      @satisfies PPL-SPEC-000578 Exposes checked floating format limits and typed factories. */ \
   template <typename Policy>                                            \
   struct numeric_limits<Checked_Number<PPL_U(T), Policy> >              \
     : public numeric_limits<PPL_U(T)> {                                 \
@@ -133,7 +143,6 @@ PPL_SPECIALIZE_LIMITS_INT(unsigned long long)
     PPL_CHECKED_LIMITS_FACTORY(denorm_min, numeric_limits<PPL_U(T)>::denorm_min()) \
     PPL_CHECKED_LIMITS_FACTORY(infinity, numeric_limits<PPL_U(T)>::infinity()) \
     PPL_CHECKED_LIMITS_FACTORY(quiet_NaN, numeric_limits<PPL_U(T)>::quiet_NaN()) \
-    /*! @satisfies PPL-SPEC-000578 Preserves the native signaling payload. */ \
     static Type                                                        \
     signaling_NaN() {                                                   \
       static constexpr PPL_U(T) native                                  \

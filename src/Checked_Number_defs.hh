@@ -646,7 +646,12 @@ public:
     @satisfies PPL-SPEC-000906 Mutates by one using the operator result policy. */
   Checked_Number& operator++();
 
-  //! Post-increment operator.
+  /*! \brief Returns an owned entry snapshot and increments \c *this once.
+
+      \return An owned copy of the entry value.
+
+      @satisfies PPL-SPEC-001195
+  */
   Checked_Number  operator++(int);
 
   //! Pre-decrement operator.
@@ -654,7 +659,12 @@ public:
     @satisfies PPL-SPEC-000906 Mutates by one using the operator result policy. */
   Checked_Number& operator--();
 
-  //! Post-decrement operator.
+  /*! \brief Returns an owned entry snapshot and decrements \c *this once.
+
+      \return An owned copy of the entry value.
+
+      @satisfies PPL-SPEC-001195
+  */
   Checked_Number  operator--(int);
 
   //@} // Increment and Decrement Operators
