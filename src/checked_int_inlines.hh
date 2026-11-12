@@ -91,8 +91,8 @@ struct Extended_Int {
         : (Policy::has_infinity ? 1 : 0)));
 };
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Reports a result below the policy's finite integer range.
 
   Upward rounding stores the lower finite endpoint. Other directions store
@@ -103,8 +103,9 @@ struct Extended_Int {
   @satisfies PPL-SPEC-000166
   @satisfies PPL-SPEC-000834
   @satisfies PPL-SPEC-000836
+
+  \endif
 */
-#endif
 template <typename Policy, typename To>
 inline Result
 set_neg_overflow_int(To& to, Rounding_Dir dir) {
@@ -123,8 +124,8 @@ set_neg_overflow_int(To& to, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Reports a result above the policy's finite integer range.
 
   Downward rounding stores the upper finite endpoint. Other directions store
@@ -135,8 +136,9 @@ set_neg_overflow_int(To& to, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000166
   @satisfies PPL-SPEC-000834
   @satisfies PPL-SPEC-000836
+
+  \endif
 */
-#endif
 template <typename Policy, typename To>
 inline Result
 set_pos_overflow_int(To& to, Rounding_Dir dir) {
@@ -155,8 +157,8 @@ set_pos_overflow_int(To& to, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Rounds below the current integer for a negative fractional remainder.
 
   The exact value is strictly below the current payload. Decrement it for
@@ -165,8 +167,9 @@ set_pos_overflow_int(To& to, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000163
   @satisfies PPL-SPEC-000242
+
+  \endif
 */
-#endif
 template <typename Policy, typename To>
 inline Result
 round_lt_int_no_overflow(To& to, Rounding_Dir dir) {
@@ -177,8 +180,8 @@ round_lt_int_no_overflow(To& to, Rounding_Dir dir) {
   return V_LT;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Rounds above the current integer for a positive fractional remainder.
 
   The exact value is strictly above the current payload. Increment it for
@@ -187,8 +190,9 @@ round_lt_int_no_overflow(To& to, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000163
   @satisfies PPL-SPEC-000242
+
+  \endif
 */
-#endif
 template <typename Policy, typename To>
 inline Result
 round_gt_int_no_overflow(To& to, Rounding_Dir dir) {
@@ -199,8 +203,8 @@ round_gt_int_no_overflow(To& to, Rounding_Dir dir) {
   return V_GT;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Rounds below the current integer, checking the lower endpoint.
 
   The exact value is strictly below the current payload. Downward rounding
@@ -210,8 +214,9 @@ round_gt_int_no_overflow(To& to, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000163
   @satisfies PPL-SPEC-000166
+
+  \endif
 */
-#endif
 template <typename Policy, typename To>
 inline Result
 round_lt_int(To& to, Rounding_Dir dir) {
@@ -233,8 +238,8 @@ round_lt_int(To& to, Rounding_Dir dir) {
   return V_LT;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Rounds above the current integer, checking the upper endpoint.
 
   The exact value is strictly above the current payload. Upward rounding
@@ -244,8 +249,9 @@ round_lt_int(To& to, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000163
   @satisfies PPL-SPEC-000166
+
+  \endif
 */
-#endif
 template <typename Policy, typename To>
 inline Result
 round_gt_int(To& to, Rounding_Dir dir) {
@@ -279,8 +285,8 @@ PPL_SPECIALIZE_COPY(copy_generic, unsigned int)
 PPL_SPECIALIZE_COPY(copy_generic, unsigned long)
 PPL_SPECIALIZE_COPY(copy_generic, unsigned long long)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Classifies a native integer payload under its source policy.
 
   Recognize admitted NaN when nan or sign is requested, then admitted
@@ -289,8 +295,9 @@ PPL_SPECIALIZE_COPY(copy_generic, unsigned long long)
   encoding under another policy remains an ordinary integer here.
 
   @satisfies PPL-SPEC-000846
+
+  \endif
 */
-#endif
 template <typename Policy, typename Type>
 inline Result
 classify_int(const Type v, bool nan, bool inf, bool sign) {
@@ -334,13 +341,14 @@ PPL_SPECIALIZE_CLASSIFY(classify_int, unsigned int)
 PPL_SPECIALIZE_CLASSIFY(classify_int, unsigned long)
 PPL_SPECIALIZE_CLASSIFY(classify_int, unsigned long long)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests whether the integer is the policy's admitted NaN encoding.
 
   @satisfies PPL-SPEC-000846
+
+  \endif
 */
-#endif
 template <typename Policy, typename Type>
 inline bool
 is_nan_int(const Type v) {
@@ -359,13 +367,14 @@ PPL_SPECIALIZE_IS_NAN(is_nan_int, unsigned int)
 PPL_SPECIALIZE_IS_NAN(is_nan_int, unsigned long)
 PPL_SPECIALIZE_IS_NAN(is_nan_int, unsigned long long)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests whether the integer is the policy's negative infinity encoding.
 
   @satisfies PPL-SPEC-000846
+
+  \endif
 */
-#endif
 template <typename Policy, typename Type>
 inline bool
 is_minf_int(const Type v) {
@@ -385,13 +394,14 @@ PPL_SPECIALIZE_IS_MINF(is_minf_int, unsigned int)
 PPL_SPECIALIZE_IS_MINF(is_minf_int, unsigned long)
 PPL_SPECIALIZE_IS_MINF(is_minf_int, unsigned long long)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests whether the integer is the policy's positive infinity encoding.
 
   @satisfies PPL-SPEC-000846
+
+  \endif
 */
-#endif
 template <typename Policy, typename Type>
 inline bool
 is_pinf_int(const Type v) {
@@ -411,16 +421,17 @@ PPL_SPECIALIZE_IS_PINF(is_pinf_int, unsigned int)
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, unsigned long)
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, unsigned long long)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests membership in the policy's extended integral domain.
 
   Finite integers and admitted infinities satisfy this predicate; admitted
   NaN does not. This is not a finiteness test.
 
   @satisfies PPL-SPEC-000846
+
+  \endif
 */
-#endif
 template <typename Policy, typename Type>
 inline bool
 is_int_int(const Type v) {
@@ -439,8 +450,8 @@ PPL_SPECIALIZE_IS_INT(is_int_int, unsigned int)
 PPL_SPECIALIZE_IS_INT(is_int_int, unsigned long)
 PPL_SPECIALIZE_IS_INT(is_int_int, unsigned long long)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Stores a special value or reports that it cannot be represented.
 
   The requested class must be NaN or signed infinity. Store an admitted
@@ -452,8 +463,9 @@ PPL_SPECIALIZE_IS_INT(is_int_int, unsigned long long)
   @satisfies PPL-SPEC-000577
   @satisfies PPL-SPEC-000844
   @satisfies PPL-SPEC-000849
+
+  \endif
 */
-#endif
 template <typename Policy, typename Type>
 inline Result
 assign_special_int(Type& v, Result_Class c, Rounding_Dir dir) {
@@ -502,8 +514,8 @@ PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned int)
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned long)
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned long long)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Converts a finite signed integer to signed integer storage.
 
   When overflow checking is enabled, compare against the destination
@@ -514,8 +526,9 @@ PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned long long)
   @satisfies PPL-SPEC-000161
   @satisfies PPL-SPEC-000165
   @satisfies PPL-SPEC-000835
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_signed_int_signed_int(To& to, const From from, Rounding_Dir dir) {
@@ -538,8 +551,8 @@ assign_signed_int_signed_int(To& to, const From from, Rounding_Dir dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Converts a finite unsigned integer to signed integer storage.
 
   When overflow checking is enabled, test the destination policy's upper
@@ -548,8 +561,9 @@ assign_signed_int_signed_int(To& to, const From from, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000161
   @satisfies PPL-SPEC-000165
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_signed_int_unsigned_int(To& to, const From from, Rounding_Dir dir) {
@@ -563,8 +577,8 @@ assign_signed_int_unsigned_int(To& to, const From from, Rounding_Dir dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Converts a finite signed integer to unsigned integer storage.
 
   When overflow checking is enabled, reject a negative source or one above
@@ -573,8 +587,9 @@ assign_signed_int_unsigned_int(To& to, const From from, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000161
   @satisfies PPL-SPEC-000165
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_unsigned_int_signed_int(To& to, const From from, Rounding_Dir dir) {
@@ -591,8 +606,8 @@ assign_unsigned_int_signed_int(To& to, const From from, Rounding_Dir dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Converts a finite unsigned integer to unsigned integer storage.
 
   When overflow checking is enabled, compare the finite policy maxima before
@@ -602,8 +617,9 @@ assign_unsigned_int_signed_int(To& to, const From from, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000161
   @satisfies PPL-SPEC-000165
   @satisfies PPL-SPEC-000835
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_unsigned_int_unsigned_int(To& to, const From from, Rounding_Dir dir) {
@@ -734,8 +750,8 @@ PPL_ASSIGN2_SIGNED_UNSIGNED(signed long, unsigned long)
 PPL_ASSIGN2_SIGNED_UNSIGNED(signed long, unsigned long long)
 PPL_ASSIGN2_SIGNED_UNSIGNED(signed long long, unsigned long long)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Converts a native floating value to a directed integer result.
 
   Handle admitted specials separately. For finite input, check the requested
@@ -748,8 +764,9 @@ PPL_ASSIGN2_SIGNED_UNSIGNED(signed long long, unsigned long long)
   @satisfies PPL-SPEC-000242
   @satisfies PPL-SPEC-000243
   @satisfies PPL-SPEC-000244
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_int_float(To& to, const From from, Rounding_Dir dir) {
@@ -875,8 +892,8 @@ PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned long long, long double)
 #undef PPL_ASSIGN2_UNSIGNED_SIGNED
 #undef PPL_ASSIGN2_SIGNED_UNSIGNED
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Converts a finite GMP integer to signed native storage.
 
   Use the native long accessor when it covers the target. For wider storage,
@@ -886,8 +903,9 @@ PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned long long, long double)
 
   @satisfies PPL-SPEC-000162
   @satisfies PPL-SPEC-000165
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename To>
 inline Result
 assign_signed_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
@@ -951,8 +969,8 @@ PPL_SPECIALIZE_ASSIGN(assign_signed_int_mpz, signed int, mpz_class)
 PPL_SPECIALIZE_ASSIGN(assign_signed_int_mpz, signed long, mpz_class)
 PPL_SPECIALIZE_ASSIGN(assign_signed_int_mpz, signed long long, mpz_class)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Converts a finite GMP integer to unsigned native storage.
 
   Enabled overflow checking rejects negative values and values above the
@@ -963,8 +981,9 @@ PPL_SPECIALIZE_ASSIGN(assign_signed_int_mpz, signed long long, mpz_class)
 
   @satisfies PPL-SPEC-000162
   @satisfies PPL-SPEC-000165
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename To>
 inline Result
 assign_unsigned_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
@@ -1014,8 +1033,8 @@ PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, unsigned int, mpz_class)
 PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, unsigned long, mpz_class)
 PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, unsigned long long, mpz_class)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Converts a finite canonical rational to a directed integer result.
 
   Divide numerator by denominator toward zero, then use the remainder's sign
@@ -1028,8 +1047,9 @@ PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, unsigned long long, mpz_class)
   @satisfies PPL-SPEC-000164
   @satisfies PPL-SPEC-000166
   @satisfies PPL-SPEC-000527
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename To>
 inline Result
 assign_int_mpq(To& to, const mpq_class& from, Rounding_Dir dir) {
@@ -1252,16 +1272,17 @@ struct Larger<unsigned long long> {
   typedef uint_fast64_t type_for_mul;
 };
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Negates in a wider carrier before assigning to the target policy.
 
   The selected carrier must represent the negation exactly. Conversion back
   applies the requested finite-range and rounding policy.
 
   @satisfies PPL-SPEC-000836
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 neg_int_larger(Type& to, const Type x, Rounding_Dir dir) {
@@ -1270,8 +1291,8 @@ neg_int_larger(Type& to, const Type x, Rounding_Dir dir) {
   return assign<To_Policy, To_Policy>(to, l, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Adds in a wider carrier before assigning to the target policy.
 
   The selected carrier must represent the sum exactly. Conversion back
@@ -1279,8 +1300,9 @@ neg_int_larger(Type& to, const Type x, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1290,8 +1312,8 @@ add_int_larger(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return assign<To_Policy, To_Policy>(to, l, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Subtracts in a wider carrier before assigning to the target policy.
 
   The selected carrier must represent the difference exactly. Conversion
@@ -1299,8 +1321,9 @@ add_int_larger(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1310,8 +1333,8 @@ sub_int_larger(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return assign<To_Policy, To_Policy>(to, l, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Multiplies in a wider carrier before assigning to the target policy.
 
   The selected carrier must represent the product exactly. Conversion back
@@ -1319,8 +1342,9 @@ sub_int_larger(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1330,8 +1354,8 @@ mul_int_larger(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return assign<To_Policy, To_Policy>(to, l, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Negates a finite signed integer with policy-selected range checking.
 
   Use a wider carrier when configured; otherwise check the negated result
@@ -1339,8 +1363,9 @@ mul_int_larger(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   representability is required.
 
   @satisfies PPL-SPEC-000836
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 neg_signed_int(Type& to, const Type from, Rounding_Dir dir) {
@@ -1355,8 +1380,8 @@ neg_signed_int(Type& to, const Type from, Rounding_Dir dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Negates a finite unsigned integer with policy-selected range checking.
 
   A nonzero source has a negative mathematical result and therefore a
@@ -1364,8 +1389,9 @@ neg_signed_int(Type& to, const Type from, Rounding_Dir dir) {
   representable result is admitted.
 
   @satisfies PPL-SPEC-000836
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 neg_unsigned_int(Type& to, const Type from, Rounding_Dir dir) {
@@ -1421,8 +1447,8 @@ builtin_signed_arithmetic(Type& to, Type x, Type y, Rounding_Dir dir) {
 }
 #endif
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Adds finite signed integers with policy-selected range checking.
 
   Use a wider carrier when configured. For a checked policy with the full
@@ -1432,8 +1458,9 @@ builtin_signed_arithmetic(Type& to, Type x, Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1471,8 +1498,8 @@ add_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 #endif
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Adds finite unsigned integers with policy-selected range checking.
 
   Use a wider carrier when configured; otherwise compare against the upper
@@ -1481,8 +1508,9 @@ add_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1498,8 +1526,8 @@ add_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Subtracts finite signed integers with policy-selected range checking.
 
   Use a wider carrier when configured. For a checked policy with the full
@@ -1509,8 +1537,9 @@ add_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1548,8 +1577,8 @@ sub_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 #endif
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Subtracts finite unsigned integers with policy-selected range checking.
 
   Use a wider carrier when configured; otherwise detect a negative
@@ -1558,8 +1587,9 @@ sub_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1575,8 +1605,8 @@ sub_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Multiplies finite signed integers with policy-selected range checking.
 
   Use a wider carrier when configured. For a checked policy with the full
@@ -1586,8 +1616,9 @@ sub_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1647,8 +1678,8 @@ mul_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 #endif
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Multiplies finite unsigned integers with policy-selected range checking.
 
   Use a wider carrier when configured. Otherwise handle zero before dividing
@@ -1657,8 +1688,9 @@ mul_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1681,8 +1713,8 @@ mul_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Rounds a finite signed quotient to an integer.
 
   Start with truncation toward zero. The signs of the remainder and divisor
@@ -1692,8 +1724,9 @@ mul_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000832
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1728,8 +1761,8 @@ div_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Rounds a finite unsigned quotient to an integer.
 
   Start with truncation toward zero and use the remainder to decide whether
@@ -1738,8 +1771,9 @@ div_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000832
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1763,8 +1797,8 @@ div_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return round_gt_int<To_Policy>(to, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Stores the truncated signed integer quotient, independently of direction.
 
   Enabled checks handle division by zero and the minimum-integer negation
@@ -1773,8 +1807,9 @@ div_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000833
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1789,8 +1824,8 @@ idiv_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Stores the truncated unsigned quotient, independently of direction.
 
   Enabled checking reports a zero divisor; otherwise the divisor must be
@@ -1799,8 +1834,9 @@ idiv_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000833
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1812,8 +1848,8 @@ idiv_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Stores the signed remainder corresponding to truncation toward zero.
 
   A nonzero result has the dividend's sign. Handle divisor minus one without
@@ -1821,8 +1857,9 @@ idiv_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir) {
   requires enabled checking or is outside the valid domain.
 
   @satisfies PPL-SPEC-000833
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1834,16 +1871,17 @@ rem_signed_int(Type& to, const Type x, const Type y, Rounding_Dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Stores the nonnegative remainder of unsigned integer division.
 
   A zero divisor requires enabled checking or is outside the valid domain.
   The rounding request does not select a different remainder convention.
 
   @satisfies PPL-SPEC-000833
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1855,8 +1893,8 @@ rem_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Rounds an unsigned integer divided by a power of two.
 
   Exponents reaching the storage width are handled without a native shift.
@@ -1864,8 +1902,9 @@ rem_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir) {
   from a rounded one.
 
   @satisfies PPL-SPEC-000838
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 div_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
@@ -1902,8 +1941,8 @@ div_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Rounds a signed integer divided by a power of two.
 
   For negative input, form the magnitude in unsigned storage, truncate it
@@ -1912,8 +1951,9 @@ div_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   correction rather than an invalid shift.
 
   @satisfies PPL-SPEC-000838
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 div_2exp_signed_int(Type& to, const Type x, unsigned int exp,
@@ -1982,8 +2022,8 @@ div_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Adds a power of two with policy-selected range checking.
 
   Checking handles exponents outside the storage width before forming the
@@ -1991,8 +2031,9 @@ div_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   and representable.
 
   @satisfies PPL-SPEC-000837
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 add_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
@@ -2008,8 +2049,8 @@ add_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   return add_unsigned_int<To_Policy, From_Policy, void>(to, x, n, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Adds a power of two with policy-selected signed range checking.
 
   At the sign-bit exponent, subtract the negative power instead of forming
@@ -2017,8 +2058,9 @@ add_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   power and result to be representable.
 
   @satisfies PPL-SPEC-000837
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 add_2exp_signed_int(Type& to, const Type x, unsigned int exp,
@@ -2040,8 +2082,8 @@ add_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Subtracts a power of two with policy-selected range checking.
 
   Checking handles exponents outside the storage width before forming the
@@ -2049,8 +2091,9 @@ add_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   and representable.
 
   @satisfies PPL-SPEC-000837
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sub_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
@@ -2066,8 +2109,8 @@ sub_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   return sub_unsigned_int<To_Policy, From_Policy, void>(to, x, n, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Subtracts a power of two with policy-selected signed range checking.
 
   At the sign-bit exponent, add the negative power instead of forming an
@@ -2075,8 +2118,9 @@ sub_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   and result to be representable.
 
   @satisfies PPL-SPEC-000837
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sub_2exp_signed_int(Type& to, const Type x, unsigned int exp,
@@ -2098,8 +2142,8 @@ sub_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Multiplies an unsigned integer by a power of two.
 
   Enabled checking handles oversized exponents and tests the upper bound
@@ -2108,8 +2152,9 @@ sub_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   representable.
 
   @satisfies PPL-SPEC-000837
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 mul_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
@@ -2132,8 +2177,8 @@ mul_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Multiplies a signed integer by a power of two.
 
   For negative input, shift the unsigned representation and verify that
@@ -2143,8 +2188,9 @@ mul_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   result.
 
   @satisfies PPL-SPEC-000837
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 mul_2exp_signed_int(Type& to, const Type x, unsigned int exp,
@@ -2193,8 +2239,8 @@ mul_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes the centered residue modulo a power of two.
 
   The residue convention is the half-open interval [-2^(exp-1), 2^(exp-1));
@@ -2203,8 +2249,9 @@ mul_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   outcome. The final assignment also accounts for policy-reserved encodings.
 
   @satisfies PPL-SPEC-000839
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 smod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
@@ -2230,8 +2277,8 @@ smod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
     (to, residue, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes the centered signed residue modulo a power of two.
 
   The residue convention is the half-open interval [-2^(exp-1), 2^(exp-1));
@@ -2240,8 +2287,9 @@ smod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   reserved encodings.
 
   @satisfies PPL-SPEC-000839
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 smod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
@@ -2262,16 +2310,17 @@ smod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
     (to, residue, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes the nonnegative residue modulo a power of two.
 
   Mask the low exp bits, or preserve the source when the exponent reaches
   the storage width. Final policy assignment checks reserved encodings.
 
   @satisfies PPL-SPEC-000839
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 umod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
@@ -2287,8 +2336,8 @@ umod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
     (to, residue, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a signed-storage nonnegative residue modulo a power of two.
 
   Use an unsigned mask when the exponent can reach the sign bit. A
@@ -2297,8 +2346,9 @@ umod_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
   assignment checks reserved encodings.
 
   @satisfies PPL-SPEC-000839
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 umod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
@@ -2321,8 +2371,8 @@ umod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
     (to, residue, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes the floor square root and residual without multiplication.
 
   The unsigned source is processed two bits at a time, from the most
@@ -2332,8 +2382,9 @@ umod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
   by value.
 
   @satisfies PPL-SPEC-000840
+
+  \endif
 */
-#endif
 template <typename Type>
 inline void
 isqrt_rem(Type& q, Type& r, const Type from) {
@@ -2350,8 +2401,8 @@ isqrt_rem(Type& q, Type& r, const Type from) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Rounds the square root of a finite unsigned integer.
 
   Compute the floor root and residual with isqrt_rem(). A nonzero residual
@@ -2359,8 +2410,9 @@ isqrt_rem(Type& q, Type& r, const Type from) {
   distinguish exact squares from inexact roots.
 
   @satisfies PPL-SPEC-000840
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sqrt_unsigned_int(Type& to, const Type from, Rounding_Dir dir) {
@@ -2380,8 +2432,8 @@ sqrt_unsigned_int(Type& to, const Type from, Rounding_Dir dir) {
   return round_gt_int<To_Policy>(to, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Rounds the square root of a nonnegative finite signed integer.
 
   Use unsigned storage for the digit-by-digit algorithm's sign-bit
@@ -2390,8 +2442,9 @@ sqrt_unsigned_int(Type& to, const Type from, Rounding_Dir dir) {
   required.
 
   @satisfies PPL-SPEC-000840
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sqrt_signed_int(Type& to, const Type from, Rounding_Dir dir) {
@@ -2407,8 +2460,8 @@ sqrt_signed_int(Type& to, const Type from, Rounding_Dir dir) {
   return r;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Adds a product using a checked product followed by a checked sum.
 
   The operation is not fused. If the product overflows, cancellation may
@@ -2417,8 +2470,9 @@ sqrt_signed_int(Type& to, const Type from, Rounding_Dir dir) {
   establishes final range failure uses the directed overflow outcome.
 
   @satisfies PPL-SPEC-000842
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -2443,8 +2497,8 @@ add_mul_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Subtracts a product using a checked product followed by subtraction.
 
   The operation is not fused. Intermediate overflow may prevent a numeric
@@ -2454,8 +2508,9 @@ add_mul_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   the product alone.
 
   @satisfies PPL-SPEC-000842
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -2481,8 +2536,8 @@ sub_mul_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Writes a character-sized integer as a number rather than a character.
 
   Use ordinary stream insertion after promotion to int. Numeric_Format and
@@ -2490,8 +2545,9 @@ sub_mul_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   ordinary stream behavior.
 
   @satisfies PPL-SPEC-000529
+
+  \endif
 */
-#endif
 template <typename Policy, typename Type>
 inline Result
 output_char(std::ostream& os, Type& from,
@@ -2500,16 +2556,17 @@ output_char(std::ostream& os, Type& from,
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Writes an integer using its ordinary stream insertion operator.
 
   Numeric_Format and rounding direction do not alter integral output; stream
   failures retain ordinary stream behavior.
 
   @satisfies PPL-SPEC-000529
+
+  \endif
 */
-#endif
 template <typename Policy, typename Type>
 inline Result
 output_int(std::ostream& os, Type& from, const Numeric_Format&, Rounding_Dir) {

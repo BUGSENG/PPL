@@ -29,8 +29,8 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Extracts the exact canonical rational components of a finite scalar.
 
   Interpret a native floating value as its exact binary rational. Copy the
@@ -42,14 +42,15 @@ namespace Parma_Polyhedra_Library {
 
   @satisfies PPL-SPEC-000098
   @satisfies PPL-SPEC-000919
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <Native_Or_Checked_Number T>
 void
 numer_denom(const T& from, Coefficient& numer, Coefficient& denom);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Converts the exact ratio x/y upward into to.
 
   Require finite coefficients and nonzero y. Form the exact rational ratio
@@ -60,8 +61,9 @@ numer_denom(const T& from, Coefficient& numer, Coefficient& denom);
   pooled scratch in a non-thread-safe build.
 
   @satisfies PPL-SPEC-000918
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <Native_Or_Checked_Number T>
 void
 div_round_up(T& to, Coefficient_traits::const_reference x,
@@ -97,8 +99,8 @@ template <Native_Or_Checked_Number T>
 bool
 is_even(const T& x);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests finite mathematical additive inverses without overflowing negation.
 
   Bounded signed minima are admitted: negate only a nonnegative operand,
@@ -109,14 +111,15 @@ is_even(const T& x);
 
   @satisfies PPL-SPEC-000059
   @satisfies PPL-SPEC-000914
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <Native_Or_Checked_Number T>
 bool
 is_additive_inverse(const T& x, const T& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Divides a nonzero coefficient pair by its positive gcd.
 
   Require finite x and y, not both zero, with representable nonnegative gcd
@@ -125,15 +128,16 @@ is_additive_inverse(const T& x, const T& y);
   alias y, with other overlap excluded.
 
   @satisfies PPL-SPEC-000058
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 void
 normalize2(Coefficient_traits::const_reference x,
            Coefficient_traits::const_reference y,
            Coefficient& n_x, Coefficient& n_y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests positive-denominator reduced form without changing x.
 
   Reject a nonpositive denominator, then canonicalize an independent copy
@@ -141,8 +145,9 @@ normalize2(Coefficient_traits::const_reference x,
   it exactly when numerator and denominator share a nontrivial gcd.
 
   @satisfies PPL-SPEC-000098
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool
 is_canonical(const mpq_class& x);
 

@@ -61,16 +61,17 @@ struct Universe_Fill_Is_Safe<
       std::is_trivially_copy_constructible<
         Interval<Boundary, Interval_Info_Bitset<T, Policy>>>::value> {};
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Allocates coordinate storage for a degenerate box.
+/*! \if Include_Implementation_Details
+  \brief Allocates coordinate storage for a degenerate box.
 
   Universe factors are initialized individually unless the known native
   interval profile permits safe value filling. Empty-box factor contents
   are inactive and need no interval initialization. n is already validated.
 
   @satisfies PPL-SPEC-000952
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename ITV>
 std::vector<ITV>
 make_sequence(dimension_type n, Degenerate_Element kind = UNIVERSE) {
@@ -4853,10 +4854,12 @@ Box<ITV>::throw_invalid_argument(const char* method, const char* reason) {
   throw std::invalid_argument(s.str());
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates Box
-    @satisfies PPL-SPEC-001055 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! \if Include_Implementation_Details
+  \relates Box
+    @satisfies PPL-SPEC-001055
+
+  \endif
+*/
 template <typename Specialization,
           typename Temp, typename To, typename ITV>
 bool

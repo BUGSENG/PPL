@@ -115,8 +115,8 @@ wrap_assign_ind(PSET& pointset,
     pointset.m_swap(hull);
   }
 }
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Joins the guarded slices for every remaining joint quadrant choice.
+/*! \if Include_Implementation_Details
+  \brief Joins the guarded slices for every remaining joint quadrant choice.
 
   Recurse through the stable translation range, shifting each selected
   coordinate by its quadrant times 2^w. At a leaf refine the copied source
@@ -126,8 +126,9 @@ wrap_assign_ind(PSET& pointset,
   pointset-operation prerequisites apply to every slice.
 
   @satisfies PPL-SPEC-001225
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename PSET>
 void
 wrap_assign_col(PSET& dest,
@@ -174,8 +175,8 @@ wrap_assign_col(PSET& dest,
     }
   }
 }
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Encloses selected-integer outcomes under the modeled overflow policy.
+/*! \if Include_Implementation_Details
+  \brief Encloses selected-integer outcomes under the modeled overflow policy.
 
   Require named width, representation and overflow values; guard coefficients
   may depend only on selected coordinates. Validate dimensions before empty
@@ -190,8 +191,9 @@ wrap_assign_col(PSET& dest,
   operations must satisfy their backend range/FPU/initialization conditions.
 
   @satisfies PPL-SPEC-001225
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename PSET>
 void
 wrap_assign(PSET& pointset,

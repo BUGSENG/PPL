@@ -31,23 +31,25 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns <CODE>true</CODE> if and only if \p x and \p y are equal.
 
   @satisfies PPL-SPEC-000641 Compares embedded-node pointer identity.
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 bool operator==(const EList_Iterator<T>& x, const EList_Iterator<T>& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns <CODE>true</CODE> if and only if \p x and \p y are different.
 
   @satisfies PPL-SPEC-000641 Compares embedded-node pointer inequality.
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 bool operator!=(const EList_Iterator<T>& x, const EList_Iterator<T>& y);
 
@@ -55,14 +57,15 @@ bool operator!=(const EList_Iterator<T>& x, const EList_Iterator<T>& y);
 
 } // namespace Parma_Polyhedra_Library
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   A class providing iterators for embedded lists.
 
   @satisfies PPL-SPEC-000637 Borrows a typed embedded-node position and its live links.
   @satisfies PPL-SPEC-000638 Retains bound node identity through implicit copying, assignment and destruction.
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 class Parma_Polyhedra_Library::Implementation::EList_Iterator {
   using node_type = std::conditional_t<std::is_const_v<T>,

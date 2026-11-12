@@ -130,8 +130,8 @@ PPL::check_containment(const NNC_Polyhedron& ph,
 
 namespace {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Splits a grid at one congruence, reporting finite exact residue.
+/*! \if Include_Implementation_Details
+  \brief Splits a grid at one congruence, reporting finite exact residue.
 
   Intersect gr with c and append residue grids to r. A disjoint cut appends
   the original grid exactly. For a nontrivial equality cut or a continuous
@@ -141,8 +141,9 @@ namespace {
   gr always retains the computed intersection.
 
   @satisfies PPL-SPEC-001430
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool
 approximate_partition_aux(const PPL::Congruence& c,
                           PPL::Grid& gr,

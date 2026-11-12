@@ -150,8 +150,8 @@ sum_sign(bool& a_neg, unsigned long& a_mod,
 
 } // namespace
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Parses a signed mantissa and exponent into a normalized token part.
 
   The state machine separates radix selection, integer/fractional digits and
@@ -163,8 +163,9 @@ sum_sign(bool& a_neg, unsigned long& a_mod,
 
   @satisfies PPL-SPEC-000525
   @satisfies PPL-SPEC-000526
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <long Encoded_Max = C_Integer<long>::max,
           unsigned long Magnitude_Max = C_Integer<unsigned long>::max>
 static Result
@@ -436,8 +437,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
   return V_CVT_STR_UNK;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Parses one numerator with an optional immediately following denominator.
 
   A slash requires a finite denominator part; otherwise base == 0 marks its
@@ -448,8 +449,9 @@ parse_number_part(std::istream& is, number_struct& numer) {
 
   @satisfies PPL-SPEC-000525
   @satisfies PPL-SPEC-000526
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 static Result
 parse_number(std::istream& is, number_struct& numer, number_struct& denom) {
   // Read the numerator.

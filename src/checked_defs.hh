@@ -606,8 +606,8 @@ PPL_DECLARE_FUN1_1_2(output,
 template <typename Policy, typename To>
 Result round(To& to, Result r, Rounding_Dir dir);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Parses one exact finite rational token or reports a nonfinite outcome.
+/*! \if Include_Implementation_Details
+  \brief Parses one exact finite rational token or reports a nonfinite outcome.
 
   Accept decimal, hexadecimal or radix^^ mantissas, optional signed exponents
   and an optional slash denominator under the numeric-text grammar. A finite
@@ -623,8 +623,9 @@ Result round(To& to, Result r, Rounding_Dir dir);
 
   @satisfies PPL-SPEC-000525
   @satisfies PPL-SPEC-000526
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 Result input_mpq(mpq_class& to, std::istream& is);
 
 /*! \brief

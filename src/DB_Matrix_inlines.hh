@@ -199,8 +199,8 @@ DB_Matrix<T>::operator=(const DB_Matrix& y) {
   return *this;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Accumulates a selected distance over all stored matrix entries.
+/*! \if Include_Implementation_Details
+  \brief Accumulates a selected distance over all stored matrix entries.
 
   Use the selected rectilinear, Euclidean or maximum-distance specialization.
   The public distance contracts specify dimensions, infinity handling,
@@ -213,8 +213,9 @@ DB_Matrix<T>::operator=(const DB_Matrix& y) {
   @satisfies PPL-SPEC-000768
   @satisfies PPL-SPEC-000769
   @satisfies PPL-SPEC-000770
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Specialization, typename Temp, typename To, typename T>
 inline bool
 l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -279,12 +280,13 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return true;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates DB_Matrix
+/*! \if Include_Implementation_Details
+  \relates DB_Matrix
     @satisfies PPL-SPEC-000767
     @satisfies PPL-SPEC-000770
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -305,12 +307,13 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates DB_Matrix
+/*! \if Include_Implementation_Details
+  \relates DB_Matrix
     @satisfies PPL-SPEC-000768
     @satisfies PPL-SPEC-000770
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -330,12 +333,13 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                                                   tmp2);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates DB_Matrix
+/*! \if Include_Implementation_Details
+  \relates DB_Matrix
     @satisfies PPL-SPEC-000769
     @satisfies PPL-SPEC-000770
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,

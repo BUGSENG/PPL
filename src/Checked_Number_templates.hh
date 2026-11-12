@@ -32,8 +32,8 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Accumulates two or three addends with the requested direction.
 
   Write to independent sum storage. Return true exactly when every addition
@@ -41,8 +41,9 @@ namespace Implementation {
   Later filtering retains the original addends for an exact fallback.
 
   @satisfies PPL-SPEC-001635
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <unsigned Count, typename N>
 bool
 checked_sum_assign(N& sum, const N* const* addends, Rounding_Dir dir) {
@@ -56,8 +57,8 @@ checked_sum_assign(N& sum, const N* const* addends, Rounding_Dir dir) {
   return exact;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests original right addends for positive infinity before addition.
 
   Require finite left addends and right addends that are finite or positive
@@ -65,8 +66,9 @@ checked_sum_assign(N& sum, const N* const* addends, Rounding_Dir dir) {
   arithmetic overflow is distinct from an original unbounded operand.
 
   @satisfies PPL-SPEC-001635
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
 checked_sum_has_infinite_right(const N* const* left, const N* const* right) {
@@ -89,8 +91,8 @@ checked_sum_has_infinite_right(const N* const* left, const N* const* right) {
   return false;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Decides exact strict ordering of finite short sums using directed filters.
 
   lhs and lhs_exact must describe the upward left sum produced from these
@@ -100,8 +102,9 @@ checked_sum_has_infinite_right(const N* const* left, const N* const* right) {
   overflowed sum.
 
   @satisfies PPL-SPEC-001635
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
 checked_finite_sum_less(const N* const* left, const N* const* right,
@@ -165,8 +168,8 @@ checked_finite_sum_less(const N* const* left, const N* const* right,
   return difference < 0;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Compares exact short sums, accepting positive-infinite right addends.
 
   A positive-infinite original right addend makes the result true before sum
@@ -175,8 +178,9 @@ checked_finite_sum_less(const N* const* left, const N* const* right,
   exactness flag; the other computes them here. Inputs remain unchanged.
 
   @satisfies PPL-SPEC-001635
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
 checked_sum_less(const N* const* left, const N* const* right,
@@ -188,8 +192,8 @@ checked_sum_less(const N* const* left, const N* const* right,
     (left, right, lhs, lhs_exact);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Compares exact short sums, accepting positive-infinite right addends.
 
   A positive-infinite original right addend makes the result true before sum
@@ -198,8 +202,9 @@ checked_sum_less(const N* const* left, const N* const* right,
   exactness flag; the other computes them here. Inputs remain unchanged.
 
   @satisfies PPL-SPEC-001635
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
 checked_sum_less(const N* const* left, const N* const* right) {

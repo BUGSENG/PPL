@@ -372,12 +372,13 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                            Temp& tmp1,
                            Temp& tmp2);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates Box
+/*! \if Include_Implementation_Details
+  \relates Box
   Helper function for computing distances.
   @satisfies PPL-SPEC-001055
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Specialization,
           typename Temp, typename To, typename ITV>
 bool
@@ -2084,8 +2085,8 @@ public:
   */
   PPL_OUTPUT_DECLARATIONS
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-  /*! \brief
+/*! \if Include_Implementation_Details
+  \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
@@ -2095,8 +2096,9 @@ public:
     as a valid box. A successful load consumes one record, not the suffix.
 
   @satisfies PPL-SPEC-000971
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
   bool ascii_load(std::istream& s);
 
 private:
@@ -2644,8 +2646,8 @@ private:
 
 namespace Parma_Polyhedra_Library {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Classifies a nonempty interval against denom*x + numer rel 0.
 
   The relation is ==, >= or > according to constraint_type. denom must
@@ -2668,8 +2670,9 @@ namespace Parma_Polyhedra_Library {
   Nonzero coefficient of x, defaulting to one.
 
   @satisfies PPL-SPEC-000973
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename ITV>
 Poly_Con_Relation
 interval_relation(const ITV& i,

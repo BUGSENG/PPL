@@ -1101,70 +1101,78 @@ namespace Parma_Polyhedra_Library {
 void swap(Parma_Polyhedra_Library::Sparse_Row& x,
           Parma_Polyhedra_Library::Sparse_Row& y) noexcept;
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Exchanges both complete vectors, retaining their respective row types.
+/*! \if Include_Implementation_Details
+  \brief Exchanges both complete vectors, retaining their respective row types.
 
   @satisfies PPL-SPEC-000285
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 void swap(Parma_Polyhedra_Library::Sparse_Row& x,
           Parma_Polyhedra_Library::Dense_Row& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Exchanges both complete vectors, retaining their respective row types.
+/*! \if Include_Implementation_Details
+  \brief Exchanges both complete vectors, retaining their respective row types.
 
   @satisfies PPL-SPEC-000285
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 void swap(Parma_Polyhedra_Library::Dense_Row& x,
           Parma_Polyhedra_Library::Sparse_Row& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Compares complete coefficient vectors, including logical size.
+/*! \if Include_Implementation_Details
+  \brief Compares complete coefficient vectors, including logical size.
 
   @satisfies PPL-SPEC-000300
   \relatesalso Sparse_Row
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator==(const Sparse_Row& x, const Sparse_Row& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Tests inequality of complete vectors, including logical size.
+/*! \if Include_Implementation_Details
+  \brief Tests inequality of complete vectors, including logical size.
 
   @satisfies PPL-SPEC-000300
   \relatesalso Sparse_Row
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator!=(const Sparse_Row& x, const Sparse_Row& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Compares complete coefficient vectors, including logical size.
+/*! \if Include_Implementation_Details
+  \brief Compares complete coefficient vectors, including logical size.
 
   @satisfies PPL-SPEC-000300
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator==(const Dense_Row& x, const Sparse_Row& y);
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Tests inequality of complete vectors, including logical size.
+/*! \if Include_Implementation_Details
+  \brief Tests inequality of complete vectors, including logical size.
 
   @satisfies PPL-SPEC-000300
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator!=(const Dense_Row& x, const Sparse_Row& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Compares complete coefficient vectors, including logical size.
+/*! \if Include_Implementation_Details
+  \brief Compares complete coefficient vectors, including logical size.
 
   @satisfies PPL-SPEC-000300
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator==(const Sparse_Row& x, const Dense_Row& y);
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Tests inequality of complete vectors, including logical size.
+/*! \if Include_Implementation_Details
+  \brief Tests inequality of complete vectors, including logical size.
 
   @satisfies PPL-SPEC-000300
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator!=(const Sparse_Row& x, const Dense_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS

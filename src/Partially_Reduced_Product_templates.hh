@@ -665,8 +665,8 @@ void Constraints_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
 
 /*!
   @satisfies PPL-SPEC-001440 */
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Uses finite bounds to select a proper congruence's hyperplanes.
+/*! \if Include_Implementation_Details
+  \brief Uses finite bounds to select a proper congruence's hyperplanes.
 
   Require a nonzero modulus and a congruence implied by d1, in the common
   component dimension. Bound its expression over d2, scale the two rational
@@ -681,8 +681,9 @@ void Constraints_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
   complete reduction. All coefficient intermediates must be representable.
 
   @satisfies PPL-SPEC-001440
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename D1, typename D2>
 bool shrink_to_congruence_no_check(D1& d1, D2& d2, const Congruence& cg) {
   // It is assumed that cg is a proper congruence.

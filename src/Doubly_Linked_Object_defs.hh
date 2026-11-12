@@ -26,13 +26,14 @@ site: https://bugseng.com/ppl . */
 #include "EList_types.hh"
 #include "EList_Iterator_types.hh"
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   A (base) class for doubly linked objects.
 
   @satisfies PPL-SPEC-000642 Maintains embedded reciprocal chain links at stable node addresses.
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 class Parma_Polyhedra_Library::Implementation::Doubly_Linked_Object {
 public:
   /*! \brief

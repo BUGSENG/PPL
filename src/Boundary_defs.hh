@@ -28,13 +28,14 @@ namespace Parma_Polyhedra_Library {
 
 namespace Boundary_NS {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Selects a Boolean endpoint property and its default/unsupported values.
 
   @satisfies PPL-SPEC-000661
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 struct Property {
   //! Identifies the independent special-value and openness properties.
   enum Type {
@@ -66,13 +67,14 @@ inline constexpr Property SPECIAL(Property::SPECIAL_);
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 inline constexpr Property OPEN(Property::OPEN_);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Identifies an endpoint side using its outward rounding-direction encoding.
 
   @satisfies PPL-SPEC-000661
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 enum Boundary_Type : int {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! Lower endpoint, with downward outward rounding.
@@ -84,16 +86,17 @@ enum Boundary_Type : int {
   UPPER = ROUND_UP
 };
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns the side's rounding direction, optionally requesting a strict
   relation.
 
   This constructs a Rounding_Dir value; it does not change the FPU mode.
 
   @satisfies PPL-SPEC-000661
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 inline Rounding_Dir
 round_dir_check(const Boundary_Type t, const bool check = false) {
   if (check) {
@@ -104,16 +107,17 @@ round_dir_check(const Boundary_Type t, const bool check = false) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Marks the selected side as its natural metadata infinity.
 
   Requires stored special endpoints. The numerical payload is left inactive
   and unchanged; the return is V_EQ.
 
   @satisfies PPL-SPEC-001079
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline Result
 special_set_boundary_infinity(const Boundary_Type type, T&, Info& info) {
@@ -122,23 +126,24 @@ special_set_boundary_infinity(const Boundary_Type type, T&, Info& info) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests whether a metadata-infinite endpoint excludes infinity.
 
   The answer is determined by the carrier policy, without reading a payload.
 
   @satisfies PPL-SPEC-001078
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline bool
 special_is_open(const Boundary_Type, const T&, const Info&) {
   return !Info::may_contain_infinity;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests the openness of an admitted normal endpoint.
 
   Use stored OPEN when supported. Otherwise only a natural scalar infinity
@@ -146,8 +151,9 @@ special_is_open(const Boundary_Type, const T&, const Info&) {
   inspected through this normal-payload path.
 
   @satisfies PPL-SPEC-001078
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline bool
 normal_is_open(const Boundary_Type type, const T& x, const Info& info) {
@@ -160,16 +166,17 @@ normal_is_open(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests endpoint exclusion using stored or inferred openness.
 
   When OPEN is not stored, only the side's natural infinity can be open,
   and only when the carrier excludes infinity.
 
   @satisfies PPL-SPEC-001078
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline bool
 is_open(const Boundary_Type type, const T& x, const Info& info) {
@@ -182,8 +189,8 @@ is_open(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Assigns the selected side's outward domain extremum.
 
   Prefer metadata infinity when available. Otherwise assign the matching
@@ -192,8 +199,9 @@ is_open(const Boundary_Type type, const T& x, const Info& info) {
   it. Existing selected properties are retained unless explicitly set.
 
   @satisfies PPL-SPEC-001079
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline Result
 set_unbounded(const Boundary_Type type, T& x, Info& info) {
@@ -217,8 +225,8 @@ set_unbounded(const Boundary_Type type, T& x, Info& info) {
   return r;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Assigns negative infinity with the selected endpoint direction.
 
   An open request requires LOWER; a closed request requires a carrier
@@ -227,8 +235,9 @@ set_unbounded(const Boundary_Type type, T& x, Info& info) {
   false request does not clear an already-open endpoint.
 
   @satisfies PPL-SPEC-001079
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline Result
 set_minus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false) {
@@ -253,8 +262,8 @@ set_minus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false
   return r;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Assigns positive infinity with the selected endpoint direction.
 
   An open request requires UPPER; a closed request requires a carrier
@@ -263,8 +272,9 @@ set_minus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false
   false request does not clear an already-open endpoint.
 
   @satisfies PPL-SPEC-001079
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline Result
 set_plus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false) {
@@ -289,8 +299,8 @@ set_plus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false)
   return r;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Assigns the natural infinity of the selected side.
 
   Use the metadata flag when supported, otherwise the side-directed scalar
@@ -298,8 +308,9 @@ set_plus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false)
   infinity-admitting carrier. A false request does not clear existing OPEN.
 
   @satisfies PPL-SPEC-001079
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline Result
 set_boundary_infinity(const Boundary_Type type, T& x, Info& info,
@@ -322,16 +333,17 @@ set_boundary_infinity(const Boundary_Type type, T& x, Info& info,
   return r;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests whether a lower endpoint is the minimum of its declared domain.
 
   The minimum may be metadata infinity, numerical infinity, or a finite
   scalar limit. An unbounded finite-only scalar domain has no such minimum.
 
   @satisfies PPL-SPEC-001077
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline bool
 is_domain_inf(const Boundary_Type type, const T& x, const Info& info) {
@@ -349,16 +361,17 @@ is_domain_inf(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests whether an upper endpoint is the maximum of its declared domain.
 
   The maximum may be metadata infinity, numerical infinity, or a finite
   scalar limit. An unbounded finite-only scalar domain has no such maximum.
 
   @satisfies PPL-SPEC-001077
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline bool
 is_domain_sup(const Boundary_Type type, const T& x, const Info& info) {
@@ -376,15 +389,16 @@ is_domain_sup(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Recognizes the selected side's natural numerical infinity.
 
   Requires an admitted normal payload; metadata SPECIAL is not consulted.
 
   @satisfies PPL-SPEC-001077
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline bool
 normal_is_boundary_infinity(const Boundary_Type type, const T& x, const Info&) {
@@ -401,16 +415,17 @@ normal_is_boundary_infinity(const Boundary_Type type, const T& x, const Info&) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Recognizes the natural infinity of the selected endpoint side.
 
   SPECIAL denotes negative infinity for LOWER and positive infinity for
   UPPER. Its scalar payload is inactive and need not be read.
 
   @satisfies PPL-SPEC-001077
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline bool
 is_boundary_infinity(const Boundary_Type type, const T& x, const Info& info) {
@@ -422,15 +437,16 @@ is_boundary_infinity(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Recognizes the opposite numerical infinity when the carrier admits it.
 
   The reverse infinity is positive on LOWER and negative on UPPER.
 
   @satisfies PPL-SPEC-001077
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline bool
 normal_is_reverse_infinity(const Boundary_Type type, const T& x, const Info&) {
@@ -445,15 +461,16 @@ normal_is_reverse_infinity(const Boundary_Type type, const T& x, const Info&) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Recognizes negative infinity in either side's admitted representation.
 
   A natural metadata infinity is classified without reading its payload.
 
   @satisfies PPL-SPEC-001077
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline bool
 is_minus_infinity(const Boundary_Type type, const T& x, const Info& info) {
@@ -470,15 +487,16 @@ is_minus_infinity(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Recognizes positive infinity in either side's admitted representation.
 
   A natural metadata infinity is classified without reading its payload.
 
   @satisfies PPL-SPEC-001077
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline bool
 is_plus_infinity(const Boundary_Type type, const T& x, const Info& info) {
@@ -495,30 +513,32 @@ is_plus_infinity(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests for the numerical infinity opposite to the selected side.
 
   The carrier must admit infinity as an element for such a value to exist.
 
   @satisfies PPL-SPEC-001077
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline bool
 is_reverse_infinity(const Boundary_Type type, const T& x, const Info& info) {
   return normal_is_reverse_infinity(type, x, info);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns -1 or +1 for an infinite endpoint, and zero for a finite one.
 
   The side determines the sign of a metadata SPECIAL endpoint.
 
   @satisfies PPL-SPEC-001077
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline int
 infinity_sign(const Boundary_Type type, const T& x, const Info& info) {
@@ -533,16 +553,17 @@ infinity_sign(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests whether the side's natural infinity is included.
 
   Requires a natural infinite encoding, an infinity-admitting carrier and
   a false OPEN query.
 
   @satisfies PPL-SPEC-001078
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline bool
 is_boundary_infinity_closed(const Boundary_Type type, const T& x, const Info& info) {
@@ -551,8 +572,8 @@ is_boundary_infinity_closed(const Boundary_Type type, const T& x, const Info& in
     && is_boundary_infinity(type, x, info);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Reports whether a natural infinite endpoint excludes infinity.
+/*! \if Include_Implementation_Details
+  \brief Reports whether a natural infinite endpoint excludes infinity.
 
   Infinity is excluded when the carrier omits it or the selected side stores
   an OPEN property.  This query uses only metadata and does not read an
@@ -561,8 +582,9 @@ is_boundary_infinity_closed(const Boundary_Type type, const T& x, const Info& in
   @satisfies PPL-SPEC-001078
   @satisfies PPL-SPEC-001083
   @satisfies PPL-SPEC-001084
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Info>
 inline bool
 boundary_infinity_is_open(const Boundary_Type type, const Info& info) {
@@ -570,8 +592,8 @@ boundary_infinity_is_open(const Boundary_Type type, const Info& info) {
     || info.get_boundary_property(type, OPEN);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns the numerical sign of the endpoint, independently of openness.
 
   A metadata infinity has its side's sign without reading the inactive
@@ -579,8 +601,9 @@ boundary_infinity_is_open(const Boundary_Type type, const Info& info) {
   zero for either signed scalar zero.
 
   @satisfies PPL-SPEC-001080
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline int
 sgn_b(const Boundary_Type type, const T& x, const Info& info) {
@@ -592,8 +615,8 @@ sgn_b(const Boundary_Type type, const T& x, const Info& info) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests equality of boundary cuts, including endpoint inclusion.
 
   At an equal numerical value, an open upper cut precedes a closed cut,
@@ -601,8 +624,9 @@ sgn_b(const Boundary_Type type, const T& x, const Info& info) {
   Infinity classification is performed before comparing active payloads.
 
   @satisfies PPL-SPEC-001081
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
 eq(const Boundary_Type type1, const T1& x1, const Info1& info1,
@@ -635,8 +659,8 @@ eq(const Boundary_Type type1, const T1& x1, const Info1& info1,
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Orders boundary cuts by numerical value and endpoint inclusion.
 
   At an equal value the order is open upper, closed, open lower.
@@ -644,8 +668,9 @@ eq(const Boundary_Type type1, const T1& x1, const Info1& info1,
   comparison. Metadata infinities are ordered without reading a payload.
 
   @satisfies PPL-SPEC-001081
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
 lt(const Boundary_Type type1, const T1& x1, const Info1& info1,
@@ -689,15 +714,16 @@ lt(const Boundary_Type type1, const T1& x1, const Info1& info1,
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests whether the first cut follows the second in cut order.
 
   This is the converse of lt(), including its endpoint-inclusion ordering.
 
   @satisfies PPL-SPEC-001081
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
 gt(const Boundary_Type type1, const T1& x1, const Info1& info1,
@@ -705,15 +731,16 @@ gt(const Boundary_Type type1, const T1& x1, const Info1& info1,
   return lt(type2, x2, info2, type1, x1, info1);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests whether the first cut precedes or equals the second.
 
   Closed lower and upper cuts at the same numerical value compare equal.
 
   @satisfies PPL-SPEC-001081
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
 le(const Boundary_Type type1, const T1& x1, const Info1& info1,
@@ -721,15 +748,16 @@ le(const Boundary_Type type1, const T1& x1, const Info1& info1,
   return !gt(type1, x1, info1, type2, x2, info2);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests whether the first cut follows or equals the second.
 
   Closed lower and upper cuts at the same numerical value compare equal.
 
   @satisfies PPL-SPEC-001081
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
 ge(const Boundary_Type type1, const T1& x1, const Info1& info1,
@@ -737,8 +765,8 @@ ge(const Boundary_Type type1, const T1& x1, const Info1& info1,
   return !lt(type1, x1, info1, type2, x2, info2);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Integrates a side-consistent numerical result into endpoint metadata.
 
   Strict outward relations require OPEN. A natural infinity can become
@@ -748,8 +776,9 @@ ge(const Boundary_Type type1, const T1& x1, const Info1& info1,
   not admissible endpoint results.
 
   @satisfies PPL-SPEC-001082
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Info>
 inline Result
 adjust_boundary(const Boundary_Type type, T& x, Info& info,
@@ -830,16 +859,17 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Forms an opposite-side cut with reversed endpoint inclusion.
+/*! \if Include_Implementation_Details
+  \brief Forms an opposite-side cut with reversed endpoint inclusion.
 
   A metadata-special source uses both its carrier policy and stored openness
   to determine inclusion.  The resulting infinity and membership must be
   representable by the receiving profile.
 
   @satisfies PPL-SPEC-001084
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 complement(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -861,16 +891,17 @@ complement(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Converts a source cut to the same receiving side.
+/*! \if Include_Implementation_Details
+  \brief Converts a source cut to the same receiving side.
 
   A metadata-special source retains its infinity-membership distinction.
   A true \p should_shrink additionally requests an open result.  Destination
   properties must be clear or compatible with the requested cut.
 
   @satisfies PPL-SPEC-001083
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -888,16 +919,17 @@ assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Replaces the receiving cut when the source cut is smaller.
+/*! \if Include_Implementation_Details
+  \brief Replaces the receiving cut when the source cut is smaller.
 
   The source information type must support independent value copying.  The
   selected source metadata is copied before clearing destination properties,
   preserving its entry meaning when the information objects overlap.
 
   @satisfies PPL-SPEC-001085
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 min_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -910,8 +942,8 @@ min_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Assigns an outward representation of the smaller of two source cuts.
 
   Equality selects the second source. The selected source side must match
@@ -919,8 +951,9 @@ min_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   source entry properties must survive that preparation when storage aliases.
 
   @satisfies PPL-SPEC-001085
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 min_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -934,16 +967,17 @@ min_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Replaces the receiving cut when the source cut is larger.
+/*! \if Include_Implementation_Details
+  \brief Replaces the receiving cut when the source cut is larger.
 
   The source information type must support independent value copying.  The
   selected source metadata is copied before clearing destination properties,
   preserving its entry meaning when the information objects overlap.
 
   @satisfies PPL-SPEC-001085
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 max_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -956,8 +990,8 @@ max_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Assigns an outward representation of the larger of two source cuts.
 
   Equality selects the second source. The selected source side must match
@@ -965,8 +999,9 @@ max_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   source entry properties must survive that preparation when storage aliases.
 
   @satisfies PPL-SPEC-001085
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 max_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -980,16 +1015,17 @@ max_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Negates a source cut onto the opposite side.
+/*! \if Include_Implementation_Details
+  \brief Negates a source cut onto the opposite side.
 
   Endpoint inclusion is preserved, including the stored openness of a
   metadata-special source.  The resulting infinity and membership must be
   representable by the receiving profile.
 
   @satisfies PPL-SPEC-001084
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 neg_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -1006,8 +1042,8 @@ neg_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Forms an outward endpoint candidate for a sum of selected source cuts.
 
   Source sides must agree and select the required extremum. Finite
@@ -1016,8 +1052,9 @@ neg_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   it. The owning interval must resolve indeterminate extended arithmetic.
 
   @satisfies PPL-SPEC-001086
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 add_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -1050,8 +1087,8 @@ add_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Forms an outward endpoint candidate for a difference of selected cuts.
 
   Source sides must differ and select the required extremum. Finite
@@ -1060,8 +1097,9 @@ add_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   indeterminate extended arithmetic before choosing this operation.
 
   @satisfies PPL-SPEC-001086
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 sub_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -1090,8 +1128,8 @@ sub_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Forms an outward product candidate for selected nonzero endpoint values.
 
   The caller selects corners and a receiving side matching the product's
@@ -1100,8 +1138,9 @@ sub_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   owning interval or mul_assign_z(), not by this nonzero kernel.
 
   @satisfies PPL-SPEC-001087
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 mul_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -1130,16 +1169,17 @@ mul_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Assigns an outward zero candidate with the requested endpoint exclusion.
 
   Numerical assignment and adjust_boundary() preserve any required
   rounding exclusion and existing compatible destination properties.
 
   @satisfies PPL-SPEC-001087
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info>
 inline Result
 set_zero(const Boundary_Type to_type, To& to, To_Info& to_info, bool should_shrink) {
@@ -1148,8 +1188,8 @@ set_zero(const Boundary_Type to_type, To& to, To_Info& to_info, bool should_shri
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Forms a product candidate while accounting for attainable zero endpoints.
 
   The supplied signs must classify the source entry values correctly.
@@ -1158,8 +1198,9 @@ set_zero(const Boundary_Type to_type, To& to, To_Info& to_info, bool should_shri
   payloads are not read by these zero branches.
 
   @satisfies PPL-SPEC-001087
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 mul_assign_z(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -1183,8 +1224,8 @@ mul_assign_z(const Boundary_Type to_type, To& to, To_Info& to_info,
   return set_zero(to_type, to, to_info, should_shrink);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Forms an outward quotient candidate for selected nonzero endpoint values.
 
   The caller selects the denominator sign and receiving side. An infinite
@@ -1193,8 +1234,9 @@ mul_assign_z(const Boundary_Type to_type, To& to, To_Info& to_info,
   are resolved by the owning interval before selecting this operation.
 
   @satisfies PPL-SPEC-001088
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 div_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -1222,8 +1264,8 @@ div_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
 }
 
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Forms quotient candidates at zero endpoints without dividing by zero.
 
   The supplied signs must classify the source entry values correctly.
@@ -1233,8 +1275,9 @@ div_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   These are endpoint candidates, not a definition of numerical zero/zero.
 
   @satisfies PPL-SPEC-001088
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
 div_assign_z(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -1257,8 +1300,8 @@ div_assign_z(const Boundary_Type to_type, To& to, To_Info& to_info,
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Transforms a same-side cut by the nonnegative residue modulo a power of
   two.
 
@@ -1268,8 +1311,9 @@ div_assign_z(const Boundary_Type to_type, To& to, To_Info& to_info,
   and selects admitted source/destination scalar specializations.
 
   @satisfies PPL-SPEC-001089
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 umod_2exp_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
@@ -1287,8 +1331,8 @@ umod_2exp_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   return adjust_boundary(to_type, to, to_info, should_shrink, r);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Transforms a same-side cut by the centered residue modulo a power of two.
 
   The finite scalar residue uses the centered half-open range about zero.
@@ -1297,8 +1341,9 @@ umod_2exp_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   source/destination scalar specializations.
 
   @satisfies PPL-SPEC-001089
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
 smod_2exp_assign(const Boundary_Type to_type, To& to, To_Info& to_info,

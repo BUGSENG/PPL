@@ -141,8 +141,8 @@ public:
                     const BHRZ03_Certificate& y) const;
   };
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-  /*! \brief
+/*! \if Include_Implementation_Details
+  \brief
     Checks structural consistency of certificate dimensions and counts.
 
     Require lineality <= affine dimension <= ambient dimension, enough
@@ -152,8 +152,10 @@ public:
     polyhedron.
 
     @satisfies PPL-SPEC-001372
-  */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+
+
+  \endif
+*/
   bool OK() const;
 
 private:

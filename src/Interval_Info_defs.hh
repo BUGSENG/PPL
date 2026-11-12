@@ -30,13 +30,14 @@ namespace Parma_Polyhedra_Library {
 
 namespace Interval_NS {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Identifies independent cardinality claims and the known-answer flag.
 
   @satisfies PPL-SPEC-000661
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 struct Property {
   enum Type {
     CARDINALITY_0_,
@@ -56,39 +57,42 @@ inline constexpr Property CARDINALITY_0(Property::CARDINALITY_0_);
 inline constexpr Property CARDINALITY_1(Property::CARDINALITY_1_);
 inline constexpr Property CARDINALITY_IS(Property::CARDINALITY_IS_);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Clears the complete unsigned flag word.
 
   @satisfies PPL-SPEC-000662
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 inline void
 reset_bits(T& bits) {
   bits = 0;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Clears exactly one valid bit, preserving the other positions.
 
   @satisfies PPL-SPEC-000662
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 inline void
 reset_bit(T& bits, unsigned int bit) {
   bits &= ~(static_cast<T>(1) << bit);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Replaces exactly one valid bit with the supplied Boolean value.
 
   @satisfies PPL-SPEC-000662
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 inline void
 set_bit(T& bits, unsigned int bit, bool value) {
@@ -100,26 +104,28 @@ set_bit(T& bits, unsigned int bit, bool value) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Queries one valid bit without changing the flag word.
 
   @satisfies PPL-SPEC-000662
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 inline bool
 get_bit(const T& bits, unsigned int bit) {
   return (bits & (static_cast<T>(1) << bit)) != 0;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Replaces a valid field with a fitting unsigned value.
 
   @satisfies PPL-SPEC-000662
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 inline void
 set_bits(T& bits, unsigned int start, unsigned int len, T value) {
@@ -127,13 +133,14 @@ set_bits(T& bits, unsigned int start, unsigned int len, T value) {
   bits |= value << start;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns a valid field as a right-aligned unsigned value.
 
   @satisfies PPL-SPEC-000662
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 inline T
 get_bits(T& bits, unsigned int start, unsigned int len) {
@@ -146,14 +153,15 @@ using namespace Interval_NS;
 using namespace Boundary_NS;
 
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Provides stateless policy traits and unsupported property answers,
   including implicit value operations.
 
   @satisfies PPL-SPEC-000663
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Policy>
 class Interval_Info_Null {
 public:
@@ -242,14 +250,15 @@ public:
   bool ascii_load(std::istream& s);
 };
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Owns one shared openness value with independent implicit copying and
   assignment.
 
   @satisfies PPL-SPEC-000664
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Policy>
 class Interval_Info_Null_Open : public Interval_Info_Null<Policy> {
 public:
@@ -300,14 +309,15 @@ private:
 };
 
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Defines policy-dependent flag layout in an initialized unsigned word.
 
   @satisfies PPL-SPEC-000665
   @satisfies PPL-SPEC-000667 Owns the complete word with independent implicit copying and assignment.
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T, typename Policy>
 class Interval_Info_Bitset {
 public:

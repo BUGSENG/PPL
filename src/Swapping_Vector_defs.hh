@@ -28,8 +28,8 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Relocates vector elements by swaps into default-constructed slots.
+/*! \if Include_Implementation_Details
+  \brief Relocates vector elements by swaps into default-constructed slots.
 
   Own an ordered element sequence independently of spare capacity. Selected
   operations require the element construction, copy, destruction and swap
@@ -39,8 +39,9 @@ namespace Parma_Polyhedra_Library {
   @satisfies PPL-SPEC-000581
   @satisfies PPL-SPEC-000583
   @satisfies PPL-SPEC-000592
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 class Swapping_Vector {
 
@@ -251,13 +252,14 @@ private:
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Swapping_Vector */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Exchanges complete swapping-vector owners.
 
   @satisfies PPL-SPEC-000590
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
 void swap(Swapping_Vector<T>& x, Swapping_Vector<T>& y) noexcept;
 

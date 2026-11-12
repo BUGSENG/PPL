@@ -48,8 +48,8 @@ namespace Parma_Polyhedra_Library {
 
 // Put them in the namespace here to declare them friend later.
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Compares generator rows with a common topology.
 
   \relates Generator
@@ -59,8 +59,9 @@ namespace Parma_Polyhedra_Library {
   magnitude at most two; it does not compare rational point coordinates.
   Both rows must have the same topology.
   @satisfies PPL-SPEC-001583
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 int compare(const Generator& x, const Generator& y);
 
 namespace IO_Operators {

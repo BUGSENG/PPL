@@ -171,8 +171,8 @@ void
 assign_all_inequalities_approximation(const Constraint_System& cs_in,
                                       Constraint_System& cs_out);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-  /*! \brief
+/*! \if Include_Implementation_Details
+  \brief
     Certifies that every before-state tuple admits an after-state tuple.
 
     Each non-tautological row must involve exactly one after-state variable,
@@ -181,8 +181,10 @@ assign_all_inequalities_approximation(const Constraint_System& cs_in,
     sufficient test does not prove infeasibility.
 
     @satisfies PPL-SPEC-001506
-  */
-#endif
+
+
+  \endif
+*/
 inline bool
 after_constraints_are_surjective_MS(const Constraint_System& cs,
                                      dimension_type n) {

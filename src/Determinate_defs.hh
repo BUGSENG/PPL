@@ -250,16 +250,18 @@ public:
   */
   PSET& pointset();
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-  /*! \brief Gives this adapter a representation unshared with other owners.
+/*! \if Include_Implementation_Details
+  \brief Gives this adapter a representation unshared with other owners.
 
     Leave an already exclusive representation in place. Otherwise copy the
     base pointset before releasing this owner's old reference, preserving
     the original binding if preparation throws. No pointset value is changed.
 
     @satisfies PPL-SPEC-001388
-  */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+
+
+  \endif
+*/
   void mutate();
 
   /*! \brief

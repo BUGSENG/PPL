@@ -29,84 +29,92 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Compares exact underlying position identity.
 
   @satisfies PPL-SPEC-000636
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 bool operator==(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Compares underlying position inequality.
 
   @satisfies PPL-SPEC-000636
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 bool operator!=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Compares underlying position order.
 
   @satisfies PPL-SPEC-000636
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 bool operator<(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Compares nonstrict underlying position order.
 
   @satisfies PPL-SPEC-000636
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 bool operator<=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Compares reverse underlying position order.
 
   @satisfies PPL-SPEC-000636
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 bool operator>(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Compares nonstrict reverse underlying position order.
 
   @satisfies PPL-SPEC-000636
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 bool operator>=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns the signed difference of compatible underlying pointer types.
 
   @satisfies PPL-SPEC-000636
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P, typename Q>
 typename Ptr_Iterator<P>::difference_type
 operator-(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns a displaced pointer view with the offset on the left.
 
   @satisfies PPL-SPEC-000635
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template<typename P>
 Ptr_Iterator<P> operator+(typename Ptr_Iterator<P>::difference_type m,
                           const Ptr_Iterator<P>& y);

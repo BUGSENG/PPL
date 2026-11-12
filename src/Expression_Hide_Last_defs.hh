@@ -291,14 +291,16 @@ private:
 
 namespace Parma_Polyhedra_Library {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Compares visible homogeneous coefficients lexicographically.
+/*! \if Include_Implementation_Details
+  \brief Compares visible homogeneous coefficients lexicographically.
 
     Return -2, zero or 2 at the first difference in increasing variable order.
     Treat missing trailing coefficients as zero. Ignore affine constants,
     hidden coefficients and differences consisting only of trailing zeroes.
-    @satisfies PPL-SPEC-001570 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+    @satisfies PPL-SPEC-001570
+
+  \endif
+*/
 template <typename T>
 int compare(const Expression_Hide_Last<T>& x,
             const Expression_Hide_Last<T>& y);

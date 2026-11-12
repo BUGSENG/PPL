@@ -26,8 +26,8 @@ site: https://bugseng.com/ppl . */
 #include "Doubly_Linked_Object_defs.hh"
 #include "EList_Iterator_defs.hh"
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Owns a doubly linked ring with links embedded in its nodes.
 
   Linked node addresses must remain stable and nodes must be eligible for
@@ -36,8 +36,10 @@ site: https://bugseng.com/ppl . */
   nodes that remain in the list. Copying link fields does not copy a ring.
 
   @satisfies PPL-SPEC-000642 Owns heap nodes in an embedded ring with a distinct stable sentinel.
-  */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+
+
+  \endif
+*/
 template <typename T>
 class Parma_Polyhedra_Library::Implementation::EList
   : private Doubly_Linked_Object {

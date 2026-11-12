@@ -70,8 +70,8 @@ ext_to_handle(const Type&) {
   return handles_special_values<Policy, Type>;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns the sign relation, interpreting policy-admitted specials.
 
   Non-native special handling returns VR_EMPTY for NaN and the corresponding
@@ -80,8 +80,9 @@ ext_to_handle(const Type&) {
 
   @satisfies PPL-SPEC-000575
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif
 template <typename Policy, typename Type>
 inline Result_Relation
 sgn_ext(const Type& x) {
@@ -102,8 +103,8 @@ sgn_ext(const Type& x) {
   return sgn<Policy>(x);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Constructs scalar storage, interpreting source-policy specials first.
 
   NaN and infinities use construct_special() under the destination policy;
@@ -112,8 +113,9 @@ sgn_ext(const Type& x) {
   not invoke a result handler.
 
   @satisfies PPL-SPEC-001636
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -135,8 +137,8 @@ construct_ext(To& to, const From& x, Rounding_Dir dir) {
   return construct<To_Policy, From_Policy>(to, x, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Assigns a scalar, interpreting source-policy specials first.
 
   NaN and infinities use assign_special() under the destination policy;
@@ -147,8 +149,9 @@ construct_ext(To& to, const From& x, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000557
   @satisfies PPL-SPEC-000844
   @satisfies PPL-SPEC-000845
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -170,8 +173,8 @@ assign_ext(To& to, const From& x, Rounding_Dir dir) {
   return assign<To_Policy, From_Policy>(to, x, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Negates a scalar with policy-aware special-value handling.
 
   Propagate NaN and reverse the sign of an infinity using the destination
@@ -179,8 +182,9 @@ assign_ext(To& to, const From& x, Rounding_Dir dir) {
   the selected negation implementation.
 
   @satisfies PPL-SPEC-000836
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -202,8 +206,8 @@ neg_ext(To& to, const From& x, Rounding_Dir dir) {
   return neg<To_Policy, From_Policy>(to, x, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a scalar floor, propagating policy-admitted specials.
 
   Non-native NaN and signed infinities are assigned through the destination
@@ -211,8 +215,9 @@ neg_ext(To& to, const From& x, Rounding_Dir dir) {
   function itself.
 
   @satisfies PPL-SPEC-000835
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -234,8 +239,8 @@ floor_ext(To& to, const From& x, Rounding_Dir dir) {
   return floor<To_Policy, From_Policy>(to, x, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a scalar ceiling, propagating policy-admitted specials.
 
   Non-native NaN and signed infinities are assigned through the destination
@@ -243,8 +248,9 @@ floor_ext(To& to, const From& x, Rounding_Dir dir) {
   function itself.
 
   @satisfies PPL-SPEC-000835
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -266,8 +272,8 @@ ceil_ext(To& to, const From& x, Rounding_Dir dir) {
   return ceil<To_Policy, From_Policy>(to, x, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Truncates a scalar toward zero, propagating admitted specials.
 
   Non-native NaN and signed infinities are assigned through the destination
@@ -275,8 +281,9 @@ ceil_ext(To& to, const From& x, Rounding_Dir dir) {
   itself.
 
   @satisfies PPL-SPEC-000835
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -298,16 +305,17 @@ trunc_ext(To& to, const From& x, Rounding_Dir dir) {
   return trunc<To_Policy, From_Policy>(to, x, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a scalar absolute value with admitted special handling.
 
   Propagate NaN and map either infinity to positive infinity through the
   destination policy. Delegate other values to abs().
 
   @satisfies PPL-SPEC-000836
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -326,8 +334,8 @@ abs_ext(To& to, const From& x, Rounding_Dir dir) {
   return abs<To_Policy, From_Policy>(to, x, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Adds scalars while interpreting non-native special encodings.
 
   Propagate a source NaN. An infinity determines the result except for
@@ -338,8 +346,9 @@ abs_ext(To& to, const From& x, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -383,8 +392,8 @@ add_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Subtracts scalars while interpreting non-native special encodings.
 
   Propagate a source NaN. Negate the second infinity's contribution;
@@ -394,8 +403,9 @@ add_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -439,8 +449,8 @@ sub_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Multiplies scalars while interpreting non-native special encodings.
 
   Propagate NaN, determine an infinite product's sign from both operands and
@@ -449,8 +459,9 @@ sub_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -514,8 +525,8 @@ mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 }
 
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Accumulates a product with non-native special-value handling.
 
   Propagate NaN from the entry accumulator or either factor. Determine an
@@ -525,8 +536,9 @@ mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   destination policy; otherwise delegate to add_mul().
 
   @satisfies PPL-SPEC-000842
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -610,8 +622,8 @@ add_mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Subtracts a product with non-native special-value handling.
 
   Propagate NaN from the entry accumulator or either factor. Determine the
@@ -620,8 +632,9 @@ add_mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   require their diagnostic capabilities. Otherwise delegate to sub_mul().
 
   @satisfies PPL-SPEC-000842
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -705,8 +718,8 @@ sub_mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Divides scalars with policy-aware non-native special handling.
 
   Propagate NaN. Finite input divided by an admitted infinity gives exact
@@ -716,8 +729,9 @@ sub_mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000832
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -775,8 +789,8 @@ div_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 }
 
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes an integer quotient with non-native special handling.
 
   Non-native NaN and infinity cases follow div_ext(). Delegate other values
@@ -785,8 +799,9 @@ div_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000833
   @satisfies PPL-SPEC-000834
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -873,8 +888,8 @@ rem_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   return rem<To_Policy, From1_Policy, From2_Policy>(to, x, y, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Adds a power of two, propagating non-native specials.
 
   Non-native NaN and signed infinities are assigned through the destination
@@ -883,8 +898,9 @@ rem_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   requirements.
 
   @satisfies PPL-SPEC-000837
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -906,8 +922,8 @@ add_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   return add_2exp<To_Policy, From_Policy>(to, x, exp, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Subtracts a power of two, propagating non-native specials.
 
   Non-native NaN and signed infinities are assigned through the destination
@@ -916,8 +932,9 @@ add_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   requirements.
 
   @satisfies PPL-SPEC-000837
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -939,8 +956,8 @@ sub_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   return sub_2exp<To_Policy, From_Policy>(to, x, exp, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Multiplies by a power of two, propagating non-native specials.
 
   Non-native NaN and signed infinities are assigned through the destination
@@ -949,8 +966,9 @@ sub_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   requirements.
 
   @satisfies PPL-SPEC-000837
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -972,8 +990,8 @@ mul_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   return mul_2exp<To_Policy, From_Policy>(to, x, exp, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Divides by a power of two, propagating non-native specials.
 
   Non-native NaN and signed infinities are assigned through the destination
@@ -982,8 +1000,9 @@ mul_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   requirements.
 
   @satisfies PPL-SPEC-000838
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -1005,8 +1024,8 @@ div_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   return div_2exp<To_Policy, From_Policy>(to, x, exp, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a centered residue with non-native special handling.
 
   Propagate NaN. An infinite source requires the infinity-modulus diagnostic
@@ -1014,8 +1033,9 @@ div_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   retaining its residue convention and exponent requirements.
 
   @satisfies PPL-SPEC-000839
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -1035,8 +1055,8 @@ smod_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   return smod_2exp<To_Policy, From_Policy>(to, x, exp, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a nonnegative residue with non-native special handling.
 
   Propagate NaN. An infinite source requires the infinity-modulus diagnostic
@@ -1044,8 +1064,9 @@ smod_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   retaining its residue convention and exponent requirements.
 
   @satisfies PPL-SPEC-000839
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -1065,8 +1086,8 @@ umod_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   return umod_2exp<To_Policy, From_Policy>(to, x, exp, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a square root with non-native special-value handling.
 
   Propagate NaN and positive infinity through the destination policy.
@@ -1074,8 +1095,9 @@ umod_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   sqrt() implementation and its domain, precision and rounding requirements.
 
   @satisfies PPL-SPEC-000840
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
 inline Result
@@ -1097,8 +1119,8 @@ sqrt_ext(To& to, const From& x, Rounding_Dir dir) {
   return sqrt<To_Policy, From_Policy>(to, x, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Applies the extended divisibility convention before finite gcd.
+/*! \if Include_Implementation_Details
+  \brief Applies the extended divisibility convention before finite gcd.
 
   Source policies distinguish admitted NaNs and signed infinities from
   ordinary values. Destination assignment retains its own policy and the
@@ -1106,8 +1128,9 @@ sqrt_ext(To& to, const From& x, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-001660 Selects the NaN, infinity or finite gcd path.
   @satisfies PPL-SPEC-000841 Delegates finite native integer gcd calculation.
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -1128,8 +1151,8 @@ gcd_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Rejects nonfinite operands before finite Bezout assignment.
+/*! \if Include_Implementation_Details
+  \brief Rejects nonfinite operands before finite Bezout assignment.
 
   A greatest divisibility element does not supply integer Bezout
   coefficients. Preserve both coefficient outputs on NaN or infinity and
@@ -1139,8 +1162,9 @@ gcd_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-001662 Rejects specials before coefficient updates.
   @satisfies PPL-SPEC-000843 Delegates finite Bezout assignment.
+
+  \endif
 */
-#endif
 template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
           typename From1_Policy, typename From2_Policy,
           typename To1, typename To2, typename To3,
@@ -1159,8 +1183,8 @@ gcdext_ext(To1& to, To2& s, To3& t, const From1& x, const From2& y,
                 From1_Policy, From2_Policy>(to, s, t, x, y, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Applies the extended divisibility convention before finite lcm.
+/*! \if Include_Implementation_Details
+  \brief Applies the extended divisibility convention before finite lcm.
 
   Propagate source-policy NaNs first. Either admitted infinity yields
   positive infinity through destination-policy assignment; finite values
@@ -1168,8 +1192,9 @@ gcdext_ext(To1& to, To2& s, To3& t, const From1& x, const From2& y,
 
   @satisfies PPL-SPEC-001660 Selects the NaN, infinity or finite lcm path.
   @satisfies PPL-SPEC-000841 Delegates finite native integer lcm calculation.
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -1188,8 +1213,8 @@ lcm_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Compares scalars in the extended ordering, retaining unordered NaN.
 
   Non-native infinities order below or above every finite value, with equal
@@ -1199,8 +1224,9 @@ lcm_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000575
   @satisfies PPL-SPEC-000576
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline Result_Relation
@@ -1229,8 +1255,8 @@ cmp_ext(const Type1& x, const Type2& y) {
   return cmp<Policy1, Policy2>(x, y);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests strict ordering, with false for a NaN operand.
 
   Interpret admitted non-native infinities before the scalar comparison.
@@ -1241,8 +1267,9 @@ cmp_ext(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000575
   @satisfies PPL-SPEC-000576
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -1263,8 +1290,8 @@ lt_ext(const Type1& x, const Type2& y) {
   return lt_p<Policy1, Policy2>(x, y);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests greater-than by reversing the extended less-than comparison.
 
   Both operands keep their own policies when their order is reversed. A NaN
@@ -1273,8 +1300,9 @@ lt_ext(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000575
   @satisfies PPL-SPEC-000576
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -1282,8 +1310,8 @@ gt_ext(const Type1& x, const Type2& y) {
   return lt_ext<Policy2, Policy1>(y, x);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests non-strict ordering, with false for a NaN operand.
 
   Interpret admitted non-native infinities before the scalar comparison.
@@ -1293,8 +1321,9 @@ gt_ext(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000575
   @satisfies PPL-SPEC-000576
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -1315,8 +1344,8 @@ le_ext(const Type1& x, const Type2& y) {
   return le_p<Policy1, Policy2>(x, y);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests greater-or-equal by reversing the extended comparison.
 
   Both operands keep their own policies when their order is reversed. A NaN
@@ -1325,8 +1354,9 @@ le_ext(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000575
   @satisfies PPL-SPEC-000576
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -1334,8 +1364,8 @@ ge_ext(const Type1& x, const Type2& y) {
   return le_ext<Policy2, Policy1>(y, x);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests scalar equality, with false for a NaN operand.
 
   Equal-sign admitted infinities compare equal; no finite value equals
@@ -1345,8 +1375,9 @@ ge_ext(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000575
   @satisfies PPL-SPEC-000576
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -1373,8 +1404,8 @@ eq_ext(const Type1& x, const Type2& y) {
   return eq_p<Policy1, Policy2>(x, y);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Negates policy-aware scalar equality, including unordered NaN.
 
   A NaN operand yields true, even when comparing a NaN object to itself.
@@ -1382,8 +1413,9 @@ eq_ext(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000575
   @satisfies PPL-SPEC-000576
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline bool
@@ -1391,8 +1423,8 @@ ne_ext(const Type1& x, const Type2& y) {
   return !eq_ext<Policy1, Policy2>(x, y);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Writes a scalar with explicit non-native special spellings.
 
   Write nan for NaN and -inf or +inf for signed infinities. Finite or
@@ -1401,8 +1433,9 @@ ne_ext(const Type1& x, const Type2& y) {
   returns V_EQ. Ordinary stream failures propagate.
 
   @satisfies PPL-SPEC-000529
+
+  \endif
 */
-#endif
 template <typename Policy, typename Type>
 inline Result
 output_ext(std::ostream& os, const Type& x,

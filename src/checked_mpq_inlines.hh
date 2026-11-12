@@ -31,8 +31,8 @@ namespace Parma_Polyhedra_Library {
 
 namespace Checked {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Classifies a canonical rational or policy-admitted special encoding.
 
   A zero denominator encodes a PPL special: numerator sign distinguishes
@@ -42,8 +42,9 @@ namespace Checked {
   positive denominator.
 
   @satisfies PPL-SPEC-000847
+
+  \endif
 */
-#endif
 template <typename Policy>
 inline Result
 classify_mpq(const mpq_class& v, bool nan, bool inf, bool sign) {
@@ -130,8 +131,8 @@ is_int_mpq(const mpq_class& v) {
 
 PPL_SPECIALIZE_IS_INT(is_int_mpq, mpq_class)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Stores a policy-admitted rational special or reports rejection.
 
   Use denominator zero and numerator minus one, zero or one for admitted
@@ -141,8 +142,9 @@ PPL_SPECIALIZE_IS_INT(is_int_mpq, mpq_class)
   rational arithmetic.
 
   @satisfies PPL-SPEC-000845
+
+  \endif
 */
-#endif
 template <typename Policy>
 inline Result
 assign_special_mpq(mpq_class& v, Result_Class c, Rounding_Dir) {
@@ -198,8 +200,8 @@ PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, unsigned short)
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, unsigned int)
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, unsigned long)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Constructs a rational from a native floating source.
 
   The destination must denote aligned, writable storage with no live
@@ -209,8 +211,9 @@ PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, unsigned long)
   destruction belongs to the caller.
 
   @satisfies PPL-SPEC-001636
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 construct_mpq_float(mpq_class& to, const From& from, const Rounding_Dir dir) {
@@ -245,8 +248,8 @@ PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, unsigned short)
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, unsigned int)
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, unsigned long)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Assigns the exact rational value of a native floating source.
 
   For finite input preserve the represented binary value as a canonical
@@ -254,8 +257,9 @@ PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, unsigned long)
   rational zero. Handle specials through the selected destination policy.
 
   @satisfies PPL-SPEC-000092
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpq_float(mpq_class& to, const From& from, const Rounding_Dir dir) {
@@ -279,8 +283,8 @@ PPL_SPECIALIZE_ASSIGN(assign_mpq_float, mpq_class, float)
 PPL_SPECIALIZE_ASSIGN(assign_mpq_float, mpq_class, double)
 PPL_SPECIALIZE_ASSIGN(assign_mpq_float, mpq_class, long double)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Assigns a signed native integer as a canonical rational.
 
   Use a denominator of one. Import wide sources through an unsigned
@@ -288,8 +292,9 @@ PPL_SPECIALIZE_ASSIGN(assign_mpq_float, mpq_class, long double)
   native negation.
 
   @satisfies PPL-SPEC-000091
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpq_signed_int(mpq_class& to, const From from, Rounding_Dir) {
@@ -314,8 +319,8 @@ assign_mpq_signed_int(mpq_class& to, const From from, Rounding_Dir) {
 
 PPL_SPECIALIZE_ASSIGN(assign_mpq_signed_int, mpq_class, signed long long)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Assigns an unsigned native integer as a canonical rational.
 
   Use the native accessor or import the complete source word, according to
@@ -323,8 +328,9 @@ PPL_SPECIALIZE_ASSIGN(assign_mpq_signed_int, mpq_class, signed long long)
   bound is imposed.
 
   @satisfies PPL-SPEC-000091
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 assign_mpq_unsigned_int(mpq_class& to, const From from, Rounding_Dir) {
@@ -423,8 +429,8 @@ mul_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_MUL(mul_mpq, mpq_class, mpq_class, mpq_class)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes the exact quotient of finite canonical rationals.
 
   The divisor must be nonzero unless policy checking reports the error.
@@ -432,8 +438,9 @@ PPL_SPECIALIZE_MUL(mul_mpq, mpq_class, mpq_class, mpq_class)
   destination/source aliasing.
 
   @satisfies PPL-SPEC-000093
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 div_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
@@ -446,8 +453,8 @@ div_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_DIV(div_mpq, mpq_class, mpq_class, mpq_class)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Stores the exact truncated quotient as a denominator-one rational.
 
   Divide the canonical operands, then truncate toward zero. The direction
@@ -456,8 +463,9 @@ PPL_SPECIALIZE_DIV(div_mpq, mpq_class, mpq_class, mpq_class)
   outside the valid domain.
 
   @satisfies PPL-SPEC-000095
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 idiv_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, const Rounding_Dir dir) {
@@ -470,8 +478,8 @@ idiv_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, const Rounding_D
 
 PPL_SPECIALIZE_IDIV(idiv_mpq, mpq_class, mpq_class, mpq_class)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes the exact rational remainder from truncation toward zero.
 
   In a temporary, divide x by y and retain the numerator's integer remainder
@@ -481,8 +489,9 @@ PPL_SPECIALIZE_IDIV(idiv_mpq, mpq_class, mpq_class, mpq_class)
   checked.
 
   @satisfies PPL-SPEC-000095
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
 rem_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
@@ -498,8 +507,8 @@ rem_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
 
 PPL_SPECIALIZE_REM(rem_mpq, mpq_class, mpq_class, mpq_class)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Adds an exact positive power of two to a canonical rational.
 
   Form the power in scratch GMP integer storage, without a native shift-
@@ -507,8 +516,9 @@ PPL_SPECIALIZE_REM(rem_mpq, mpq_class, mpq_class, mpq_class)
   build; available resources bound exp.
 
   @satisfies PPL-SPEC-000096
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy>
 inline Result
 add_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
@@ -522,8 +532,8 @@ add_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_mpq, mpq_class, mpq_class)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Subtracts an exact positive power of two from a canonical rational.
 
   Form the power in scratch GMP integer storage, without a native shift-
@@ -531,8 +541,9 @@ PPL_SPECIALIZE_ADD_2EXP(add_2exp_mpq, mpq_class, mpq_class)
   build; available resources bound exp.
 
   @satisfies PPL-SPEC-000096
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy>
 inline Result
 sub_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
@@ -546,16 +557,17 @@ sub_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_mpq, mpq_class, mpq_class)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Scales a canonical rational by an exact positive power of two.
 
   Shift the numerator and retain the denominator, then canonicalize to
   cancel any newly common factor. Destination/source aliasing is admitted.
 
   @satisfies PPL-SPEC-000096
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy>
 inline Result
 mul_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
@@ -568,16 +580,17 @@ mul_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_mpq, mpq_class, mpq_class)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Divides a canonical rational by an exact positive power of two.
 
   Retain the numerator and shift the denominator, then canonicalize to
   cancel any newly common factor. Destination/source aliasing is admitted.
 
   @satisfies PPL-SPEC-000096
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy>
 inline Result
 div_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
@@ -590,8 +603,8 @@ div_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_mpq, mpq_class, mpq_class)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes the exact centered rational residue modulo a power of two.
 
   First reduce the numerator modulo denominator*2^exp. Compare the residue
@@ -601,8 +614,9 @@ PPL_SPECIALIZE_DIV_2EXP(div_2exp_mpq, mpq_class, mpq_class)
   preserved; exp zero means modulus one.
 
   @satisfies PPL-SPEC-000096
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy>
 inline Result
 smod_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
@@ -628,8 +642,8 @@ smod_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
 
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_mpq, mpq_class, mpq_class)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes the exact nonnegative rational residue modulo a power of two.
 
   Reduce the numerator modulo denominator*2^exp, then rescale and
@@ -637,8 +651,9 @@ PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_mpq, mpq_class, mpq_class)
   exp zero means modulus one.
 
   @satisfies PPL-SPEC-000096
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy>
 inline Result
 umod_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
@@ -689,8 +704,8 @@ PPL_SPECIALIZE_SUB_MUL(sub_mul_mpq, mpq_class, mpq_class, mpq_class)
 
 extern PPL_TLS unsigned irrational_precision;
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Bounds a nonnegative rational square root on the selected precision grid.
 
   Let S=2^irrational_precision. Above one, bound S*sqrt(x) by an integer and
@@ -701,8 +716,9 @@ extern PPL_TLS unsigned irrational_precision;
   the selected grid, not merely to be rational.
 
   @satisfies PPL-SPEC-000502
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy>
 inline Result
 sqrt_mpq(mpq_class& to, const mpq_class& from, const Rounding_Dir dir) {
@@ -755,8 +771,8 @@ sqrt_mpq(mpq_class& to, const mpq_class& from, const Rounding_Dir dir) {
 
 PPL_SPECIALIZE_SQRT(sqrt_mpq, mpq_class, mpq_class)
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Loads a rational token and adapts special outcomes to the policy.
 
   Delegate token parsing to the non-template input_mpq overload. Reassign
@@ -764,8 +780,9 @@ PPL_SPECIALIZE_SQRT(sqrt_mpq, mpq_class, mpq_class)
   finite or other parser results are returned unchanged.
 
   @satisfies PPL-SPEC-000526
+
+  \endif
 */
-#endif
 template <typename Policy>
 inline Result
 input_mpq(mpq_class& to, std::istream& is, const Rounding_Dir dir) {

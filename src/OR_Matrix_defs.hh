@@ -864,8 +864,8 @@ void swap(OR_Matrix<T>& x, OR_Matrix<T>& y);
 template <typename T>
 bool operator!=(const OR_Matrix<T>& x, const OR_Matrix<T>& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Computes a directed rectilinear distance.
+/*! \if Include_Implementation_Details
+  \brief Computes a directed rectilinear distance.
 
   Use exactly the physically stored coefficient pairs, without completing
   the coherent matrix. Equal positive infinities contribute zero; a single
@@ -885,8 +885,9 @@ bool operator!=(const OR_Matrix<T>& x, const OR_Matrix<T>& y);
   \relates OR_Matrix
   @satisfies PPL-SPEC-000796
   @satisfies PPL-SPEC-000799
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const OR_Matrix<T>& x,
@@ -896,8 +897,8 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  Temp& tmp1,
                                  Temp& tmp2);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Computes a directed Euclidean distance.
+/*! \if Include_Implementation_Details
+  \brief Computes a directed Euclidean distance.
 
   Use exactly the physically stored coefficient pairs, without completing
   the coherent matrix. Equal positive infinities contribute zero; a single
@@ -917,8 +918,9 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates OR_Matrix
   @satisfies PPL-SPEC-000797
   @satisfies PPL-SPEC-000799
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                const OR_Matrix<T>& x,
@@ -928,8 +930,8 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                Temp& tmp1,
                                Temp& tmp2);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Computes a directed maximum-coordinate distance.
+/*! \if Include_Implementation_Details
+  \brief Computes a directed maximum-coordinate distance.
 
   Use exactly the physically stored coefficient pairs, without completing
   the coherent matrix. Equal positive infinities contribute zero; a single
@@ -949,8 +951,9 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates OR_Matrix
   @satisfies PPL-SPEC-000798
   @satisfies PPL-SPEC-000799
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const OR_Matrix<T>& x,

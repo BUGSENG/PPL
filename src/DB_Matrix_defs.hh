@@ -417,8 +417,8 @@ bool operator==(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
 template <typename T>
 bool operator!=(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a directed rectilinear distance of stored bound arrays.
 
   For equal dimensions, store in r an approximation of the sum of absolute
@@ -440,8 +440,9 @@ bool operator!=(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
   \relates DB_Matrix
   @satisfies PPL-SPEC-000767
   @satisfies PPL-SPEC-000770
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  const DB_Matrix<T>& x,
@@ -451,8 +452,8 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                  Temp& tmp1,
                                  Temp& tmp2);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a directed Euclidean distance of stored bound arrays.
 
   For equal dimensions, store in r an approximation of the square root of
@@ -474,8 +475,9 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates DB_Matrix
   @satisfies PPL-SPEC-000768
   @satisfies PPL-SPEC-000770
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                const DB_Matrix<T>& x,
@@ -485,8 +487,8 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                Temp& tmp1,
                                Temp& tmp2);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a directed maximum distance of stored bound arrays.
 
   For equal dimensions, store in r an approximation of the largest absolute
@@ -508,8 +510,9 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates DB_Matrix
   @satisfies PPL-SPEC-000769
   @satisfies PPL-SPEC-000770
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                 const DB_Matrix<T>& x,

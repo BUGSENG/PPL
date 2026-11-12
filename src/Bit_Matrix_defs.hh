@@ -42,14 +42,15 @@ void swap(Bit_Matrix& x, Bit_Matrix& y);
 
 } // namespace Parma_Polyhedra_Library
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   A matrix of bits.
 
   \ingroup PPL_CXX_interface
   @satisfies PPL-SPEC-000461 Stores independent Boolean rows with an explicit rectangular width.
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 class Parma_Polyhedra_Library::Bit_Matrix {
 public:
   /*! \brief
@@ -303,24 +304,26 @@ private:
 
 namespace Parma_Polyhedra_Library {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns <CODE>true</CODE> if and only if \p x and \p y are equal.
 
   \relatesalso Bit_Matrix
   @satisfies PPL-SPEC-000471 Compares both extents and every corresponding row value.
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator==(const Bit_Matrix& x, const Bit_Matrix& y);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns <CODE>true</CODE> if and only if \p x and \p y are not equal.
 
   \relatesalso Bit_Matrix
   @satisfies PPL-SPEC-000471 Negates complete rectangular equality.
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool operator!=(const Bit_Matrix& x, const Bit_Matrix& y);
 
 } // namespace Parma_Polyhedra_Library

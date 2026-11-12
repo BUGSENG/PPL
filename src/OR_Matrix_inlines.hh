@@ -460,16 +460,17 @@ OR_Matrix<T>::m_swap(OR_Matrix& y) {
   swap(vec_capacity, y.vec_capacity);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Returns the floor square root of a dimension_type value.
+/*! \if Include_Implementation_Details
+  \brief Returns the floor square root of a dimension_type value.
 
   Process the radicand in bit pairs from most to least significant, using
   trial subtraction rather than a possibly overflowing square. The result
   r satisfies r*r <= x < (r+1)*(r+1) as mathematical integer inequalities.
 
   @satisfies PPL-SPEC-000800
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 inline dimension_type
 isqrt(dimension_type x) {
   // Extract the integer square root one base-four digit at a time.
@@ -673,8 +674,8 @@ OR_Matrix<T>::resize_no_copy(const dimension_type new_dim) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Applies a distance specialization to physical matrix entries.
+/*! \if Include_Implementation_Details
+  \brief Applies a distance specialization to physical matrix entries.
 
   Traverse the flat storage once. Sort each finite pair before directed
   subtraction, then combine its nonnegative difference with the selected
@@ -697,8 +698,9 @@ OR_Matrix<T>::resize_no_copy(const dimension_type new_dim) {
   @satisfies PPL-SPEC-000797
   @satisfies PPL-SPEC-000798
   @satisfies PPL-SPEC-000799
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Specialization, typename Temp, typename To, typename T>
 inline bool
 l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -762,12 +764,13 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates OR_Matrix
+/*! \if Include_Implementation_Details
+  \relates OR_Matrix
     @satisfies PPL-SPEC-000796
     @satisfies PPL-SPEC-000799
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -787,12 +790,13 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                                                     tmp2);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates OR_Matrix
+/*! \if Include_Implementation_Details
+  \relates OR_Matrix
     @satisfies PPL-SPEC-000797
     @satisfies PPL-SPEC-000799
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -812,12 +816,13 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                                                   tmp2);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates OR_Matrix
+/*! \if Include_Implementation_Details
+  \relates OR_Matrix
     @satisfies PPL-SPEC-000798
     @satisfies PPL-SPEC-000799
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp, typename To, typename T>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,

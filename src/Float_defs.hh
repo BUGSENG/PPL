@@ -41,8 +41,8 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Raw fields and numerical metadata for IEEE 754 binary16.
 
   Normal encodings have an implicit leading significand bit; the stored
@@ -55,8 +55,9 @@ namespace Parma_Polyhedra_Library {
 
   \ingroup PPL_CXX_interface
   @satisfies PPL-SPEC-001584
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 struct float_ieee754_half {
   //! Entire unsigned sign, exponent and fraction encoding.
   uint16_t word;
@@ -146,8 +147,8 @@ struct float_ieee754_half {
 
 };
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Raw fields and numerical metadata for IEEE 754 binary32.
 
   Normal encodings have an implicit leading significand bit; the stored
@@ -160,8 +161,9 @@ struct float_ieee754_half {
 
   \ingroup PPL_CXX_interface
   @satisfies PPL-SPEC-001584
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 struct float_ieee754_single {
   //! Entire unsigned sign, exponent and fraction encoding.
   uint32_t word;
@@ -256,8 +258,8 @@ struct float_ieee754_single {
 #endif
 #endif
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Raw fields and numerical metadata for IEEE 754 binary64.
 
   Normal encodings have an implicit leading significand bit; the stored
@@ -270,8 +272,9 @@ struct float_ieee754_single {
 
   \ingroup PPL_CXX_interface
   @satisfies PPL-SPEC-001584
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 struct float_ieee754_double {
 #ifdef PPL_WORDS_BIGENDIAN
   //! High word, containing the sign, exponent and leading fraction bits.
@@ -402,8 +405,8 @@ struct float_ibm_double {
   static const int EXPONENT_BIAS = 64;
 };
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Raw fields and numerical metadata for Intel 80-bit double-extended.
 
   Classification and adjacent-magnitude operations require canonical Intel
@@ -417,8 +420,9 @@ struct float_ibm_double {
 
   \ingroup PPL_CXX_interface
   @satisfies PPL-SPEC-001584
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 struct float_intel_double_extended {
 #ifdef PPL_WORDS_BIGENDIAN
   //! Sign and exponent word; only its low 16 bits are numerical.
@@ -522,8 +526,8 @@ struct float_intel_double_extended {
   void build(bool negative, const mpz_t mantissa, int exponent);
 };
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Raw fields and numerical metadata for IEEE 754 binary128.
 
   Normal encodings have an implicit leading significand bit; the stored
@@ -536,8 +540,9 @@ struct float_intel_double_extended {
 
   \ingroup PPL_CXX_interface
   @satisfies PPL-SPEC-001584
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 struct float_ieee754_quad {
 #ifdef PPL_WORDS_BIGENDIAN
   //! High word, containing the sign, exponent and leading fraction bits.

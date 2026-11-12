@@ -320,8 +320,8 @@ copy_generic(Type& to, const Type& from) {
   to = from;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Assigns the magnitude using checked negation or direct conversion.
 
   Finite input is selected by the calling specialization. Negative values
@@ -330,8 +330,9 @@ copy_generic(Type& to, const Type& from) {
   signed minimum whose positive magnitude may not fit.
 
   @satisfies PPL-SPEC-000836
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 abs_generic(To& to, const From& from, Rounding_Dir dir) {
@@ -343,8 +344,8 @@ abs_generic(To& to, const From& from, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Runs the Euclidean remainder recurrence without sign normalization.
 
   Require finite integral inputs exactly representable in To and exact
@@ -354,8 +355,9 @@ abs_generic(To& to, const From& from, Rounding_Dir dir) {
   value conversion.
 
   @satisfies PPL-SPEC-000841
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From>
 inline void
@@ -385,8 +387,8 @@ gcd_exact(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   return abs<To_Policy, To_Policy>(to, to, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a nonnegative gcd and signed Bezout coefficients.
 
   Require finite integral inputs, three independent outputs disjoint from
@@ -402,8 +404,9 @@ gcd_exact(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-001661 Uses integer quotients in floating storage.
   @satisfies PPL-SPEC-000843
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
           typename From1_Policy, typename From2_Policy,
           typename To1, typename To2, typename To3,
@@ -513,8 +516,8 @@ gcdext_exact(To1& to, To2& s, To3& t, const From1& x, const From2& y,
 #undef PPL_MATCH_GMP_GCDEXT
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a least common multiple after dividing out the gcd.
 
   Zero in either input gives exact zero. Otherwise form nonnegative
@@ -524,8 +527,9 @@ gcdext_exact(To1& to, To2& s, To3& t, const From1& x, const From2& y,
   selected policy. Return the delegated range or arithmetic Result.
 
   @satisfies PPL-SPEC-000841
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -597,8 +601,8 @@ concept Converted_Scalar_Comparison = !Safe_Conversion<T1, T2>::value &&
   !Safe_Conversion<T2, T1>::value &&
   (!C_Integer<T1>::value || !C_Integer<T2>::value);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests strict scalar ordering for an admitted safe type pairing.
 
   Use a common native floating type where both operands are floating. For
@@ -609,8 +613,9 @@ concept Converted_Scalar_Comparison = !Safe_Conversion<T1, T2>::value &&
   @satisfies PPL-SPEC-000575
   @satisfies PPL-SPEC-000576
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename T2>
   requires Direct_Scalar_Comparison<T1, T2>
 inline bool
@@ -643,8 +648,8 @@ lt(const T1& x, const T2& y) {
     return x < y;
   }
 }
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests non-strict scalar ordering for an admitted safe type pairing.
 
   Use a common floating type for two floating operands. Intercept floating
@@ -654,8 +659,9 @@ lt(const T1& x, const T2& y) {
   @satisfies PPL-SPEC-000575
   @satisfies PPL-SPEC-000576
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename T2>
   requires Direct_Scalar_Comparison<T1, T2>
 inline bool
@@ -686,8 +692,8 @@ le(const T1& x, const T2& y) {
     return x <= y;
   }
 }
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests scalar equality for an admitted safe type pairing.
 
   Native NaN compares unequal. A nonfinite floating value cannot equal a
@@ -698,8 +704,9 @@ le(const T1& x, const T2& y) {
   @satisfies PPL-SPEC-000575
   @satisfies PPL-SPEC-000576
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename T2>
   requires Direct_Scalar_Comparison<T1, T2>
 inline bool
@@ -814,8 +821,8 @@ eq(const T1& x, const T2& y) {
   return (r == V_EQ) && (x == tmp);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Tests strict ordering through an upward-converted comparison bound.
 
   Convert y into a temporary of x's type with ROUND_UP. A positive
@@ -827,8 +834,9 @@ eq(const T1& x, const T2& y) {
   @satisfies PPL-SPEC-000575
   @satisfies PPL-SPEC-000576
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename T2>
   requires Converted_Scalar_Comparison<T1, T2>
 inline bool
@@ -935,8 +943,8 @@ eq_p(const Type1& x, const Type2& y) {
   return eq(x, y);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns the scalar comparison relation, with NaN unordered.
 
   Honor each operand policy's NaN classification first, returning VR_EMPTY
@@ -947,8 +955,9 @@ eq_p(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000575
   @satisfies PPL-SPEC-000576
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
 inline Result_Relation
@@ -990,8 +999,8 @@ assign_nan(Type& to, Result r) {
   return r;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Parses an exact rational token before converting to destination storage.
 
   Use pooled rational scratch so token precision is independent of
@@ -1003,8 +1012,9 @@ assign_nan(Type& to, Result r) {
 
   @satisfies PPL-SPEC-000527
   @satisfies PPL-SPEC-000528
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Policy, typename Type>
 inline Result
 input_generic(Type& to, std::istream& is, Rounding_Dir dir) {

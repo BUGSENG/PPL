@@ -30,8 +30,8 @@ site: https://bugseng.com/ppl . */
 #include "Congruence_types.hh"
 #include "Grid_Generator_types.hh"
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   A class implementing various scalar product functions.
 
   \ingroup PPL_CXX_interface
@@ -51,8 +51,9 @@ site: https://bugseng.com/ppl . */
   Generator) objects <CODE>x</CODE> and <CODE>y</CODE>, it is assumed
   that the space dimension of the first object <CODE>x</CODE> is less
   than or equal to the space dimension of the second object <CODE>y</CODE>.
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 class Parma_Polyhedra_Library::Scalar_Products {
 public:
   /*! \brief
@@ -297,14 +298,15 @@ public:
   static int homogeneous_sign(const Grid_Generator& g, const Constraint& c);
 };
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Scalar product sign function object depending on topology.
 
   \ingroup PPL_CXX_interface
   @satisfies PPL-SPEC-000566 Retains topology selection without borrowing a source descriptor.
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 class Parma_Polyhedra_Library::Topology_Adjusted_Scalar_Product_Sign {
 public:
   /*! \brief

@@ -187,8 +187,8 @@ inline constexpr bool native_value_needs_materialization
         || ((std::numeric_limits<Raw>::min_exponent)
              > ((FLT_EVAL_METHOD == 1) ? DBL_MIN_EXP : LDBL_MIN_EXP)));
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Materializes a value at its native floating format when necessary.
 
   When the evaluation format has excess range or precision, a volatile store
@@ -196,8 +196,9 @@ inline constexpr bool native_value_needs_materialization
   value directly. No arithmetic or rounding-mode change is introduced.
 
   @satisfies PPL-SPEC-001637
+
+  \endif
 */
-#endif
 template <typename Raw>
 inline Raw
 materialize_native_value(const Raw& value) {
@@ -211,8 +212,8 @@ materialize_native_value(const Raw& value) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Classifies a native floating payload under the requested categories.
 
   Check admitted NaN when nan or sign is requested, then infinities when inf
@@ -221,8 +222,9 @@ materialize_native_value(const Raw& value) {
   relations here describe sign, not rounding error.
 
   @satisfies PPL-SPEC-000322
+
+  \endif
 */
-#endif
 template <typename Policy, typename T>
 inline Result
 classify_float(const T v, bool nan, bool inf, bool sign) {
@@ -302,8 +304,8 @@ is_int_float(const T v) {
   return round_to_integer(v) == v;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Stores native signed infinity or a quiet NaN and returns its class.
 
   The requested class must be VC_MINUS_INFINITY, VC_PLUS_INFINITY or VC_NAN.
@@ -312,8 +314,9 @@ is_int_float(const T v) {
 
   @satisfies PPL-SPEC-000324
   @satisfies PPL-SPEC-000849
+
+  \endif
 */
-#endif
 template <typename Policy, typename T>
 inline Result
 assign_special_float(T& v, Result_Class c, Rounding_Dir) {
@@ -333,8 +336,8 @@ assign_special_float(T& v, Result_Class c, Rounding_Dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Replaces a floating value with its immediate native predecessor.
 
   The input must be finite or positive infinity, and must not be NaN. Either
@@ -342,8 +345,9 @@ assign_special_float(T& v, Result_Class c, Rounding_Dir) {
   for negative values, retaining the sign when approaching zero.
 
   @satisfies PPL-SPEC-001637
+
+  \endif
 */
-#endif
 template <typename T>
 inline void
 pred_float(T& v) {
@@ -363,8 +367,8 @@ pred_float(T& v) {
   v = f.value();
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Replaces a floating value with its immediate native successor.
 
   The input must be finite or negative infinity, and must not be NaN. Either
@@ -372,8 +376,9 @@ pred_float(T& v) {
   for negative values, retaining the sign when approaching zero.
 
   @satisfies PPL-SPEC-001637
+
+  \endif
 */
-#endif
 template <typename T>
 inline void
 succ_float(T& v) {
@@ -393,8 +398,8 @@ succ_float(T& v) {
   v = f.value();
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Rounds below the current floating value after a negative residual.
 
   The exact value lies strictly below the current payload. For downward
@@ -405,8 +410,9 @@ succ_float(T& v) {
   @satisfies PPL-SPEC-000203
   @satisfies PPL-SPEC-000204
   @satisfies PPL-SPEC-000205
+
+  \endif
 */
-#endif
 template <typename Policy, typename To>
 inline Result
 round_lt_float(To& to, Rounding_Dir dir) {
@@ -417,8 +423,8 @@ round_lt_float(To& to, Rounding_Dir dir) {
   return V_LT;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Rounds above the current floating value after a positive residual.
 
   The exact value lies strictly above the current payload. For upward
@@ -429,8 +435,9 @@ round_lt_float(To& to, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000203
   @satisfies PPL-SPEC-000204
   @satisfies PPL-SPEC-000205
+
+  \endif
 */
-#endif
 template <typename Policy, typename To>
 inline Result
 round_gt_float(To& to, Rounding_Dir dir) {
@@ -463,8 +470,8 @@ prepare_inexact(Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Derives an exact-to-computed relation from the rounding request.
 
   A strict exactness request establishes equality. Otherwise consult the FPU
@@ -483,8 +490,9 @@ prepare_inexact(Rounding_Dir dir) {
   @satisfies PPL-SPEC-000508
   @satisfies PPL-SPEC-000509
   @satisfies PPL-SPEC-000523
+
+  \endif
 */
-#endif
 template <typename Policy>
 inline Result
 result_relation(Rounding_Dir dir) {
@@ -526,8 +534,8 @@ result_relation(Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Adds the computed native value class to its rounding relation.
 
   Use result_relation(Rounding_Dir) for relation precision and inspect the
@@ -536,8 +544,9 @@ result_relation(Rounding_Dir dir) {
   @satisfies PPL-SPEC-000346
   @satisfies PPL-SPEC-000484
   @satisfies PPL-SPEC-000523
+
+  \endif
 */
-#endif
 template <typename Policy, typename T>
 inline Result
 result_relation(const T& value, Rounding_Dir dir) {
@@ -561,8 +570,8 @@ assign_float_float_exact(To& to, const From from, Rounding_Dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Converts between native floating formats with directed rounding.
 
   Use the current hardware direction directly when possible. Inverse
@@ -574,8 +583,9 @@ assign_float_float_exact(To& to, const From from, Rounding_Dir) {
   @satisfies PPL-SPEC-000344
   @satisfies PPL-SPEC-000345
   @satisfies PPL-SPEC-000346
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_float_float_inexact(To& to, const From from, Rounding_Dir dir) {
@@ -603,8 +613,8 @@ assign_float_float_inexact(To& to, const From from, Rounding_Dir dir) {
   return result_relation<To_Policy>(to, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Selects exact assignment or potentially inexact native conversion.
 
   Configured formats must permit exact containment when the source storage
@@ -615,8 +625,9 @@ assign_float_float_inexact(To& to, const From from, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000344
   @satisfies PPL-SPEC-000345
   @satisfies PPL-SPEC-000346
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_float_float(To& to, const From from, Rounding_Dir dir) {
@@ -628,8 +639,8 @@ assign_float_float(To& to, const From from, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Stores the exact floor of a finite native floating value.
 
   The Result describes the integer-valued floor function, not its difference
@@ -638,8 +649,9 @@ assign_float_float(To& to, const From from, Rounding_Dir dir) {
   and restore the caller's direction.
 
   @satisfies PPL-SPEC-000325
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 floor_float(Type& to, const Type from, Rounding_Dir) {
@@ -665,8 +677,8 @@ floor_float(Type& to, const Type from, Rounding_Dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Stores the exact ceiling of a finite native floating value.
 
   The Result describes the integer-valued ceiling function, not its
@@ -675,8 +687,9 @@ floor_float(Type& to, const Type from, Rounding_Dir) {
   rounding and restore the caller's direction.
 
   @satisfies PPL-SPEC-000325
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 ceil_float(Type& to, const Type from, Rounding_Dir) {
@@ -702,8 +715,8 @@ ceil_float(Type& to, const Type from, Rounding_Dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Stores the exact truncation toward zero of a native floating value.
 
   Choose floor for nonnegative input and ceiling for negative input,
@@ -712,8 +725,9 @@ ceil_float(Type& to, const Type from, Rounding_Dir) {
 
   @satisfies PPL-SPEC-000325
   @satisfies PPL-SPEC-000506
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 trunc_float(Type& to, const Type from, Rounding_Dir dir) {
@@ -740,8 +754,8 @@ neg_float(Type& to, const Type from, Rounding_Dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a native floating sum with the requested rounding direction.
 
   Enabled checks reject addition of opposite infinities and detect a NaN
@@ -752,8 +766,9 @@ neg_float(Type& to, const Type from, Rounding_Dir) {
 
   @satisfies PPL-SPEC-000481
   @satisfies PPL-SPEC-000484
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -786,8 +801,8 @@ add_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return result_relation<To_Policy>(to, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a native floating difference with the requested direction.
 
   Enabled checks reject subtraction of equal infinities and detect a NaN
@@ -798,8 +813,9 @@ add_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000481
   @satisfies PPL-SPEC-000484
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -832,8 +848,8 @@ sub_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return result_relation<To_Policy>(to, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a native floating product with the requested direction.
 
   Enabled checks reject infinity times zero and detect a NaN result. For
@@ -843,8 +859,9 @@ sub_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000482
   @satisfies PPL-SPEC-000484
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -879,8 +896,8 @@ mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return result_relation<To_Policy>(to, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a native floating quotient with the requested direction.
 
   Enabled checks reject infinity divided by infinity, division by zero and a
@@ -891,8 +908,9 @@ mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000483
   @satisfies PPL-SPEC-000484
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -944,8 +962,8 @@ template <typename From>
 inline void
 assign_mpq_numeric_float(mpq_class& to, const From from);
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Resolves a rounded quotient at an ambiguous integer boundary.
 
   Inputs are finite with a nonzero divisor; temp is integral or overflowed,
@@ -956,8 +974,9 @@ assign_mpq_numeric_float(mpq_class& to, const From from);
   This slow path is kept out of fast-path inlining.
 
   @satisfies PPL-SPEC-000506
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 #if defined(__GNUC__)
@@ -1017,8 +1036,8 @@ idiv_float_integral(Type& to, const Type x, const Type y, Type temp,
     (to, integer, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Rounds the exact truncated quotient of two native floating values.
 
   Truncating a rounded nonintegral quotient is safe within the consecutive-
@@ -1028,8 +1047,9 @@ idiv_float_integral(Type& to, const Type x, const Type y, Type temp,
   not mistake division rounding for integer-quotient exactness.
 
   @satisfies PPL-SPEC-000506
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1070,8 +1090,8 @@ idiv_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return round_up(dir) ? V_LE : V_GE;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes the exact native remainder from truncation toward zero.
 
   For finite inputs and a nonzero divisor, std::fmod preserves the
@@ -1082,8 +1102,9 @@ idiv_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000507
   @satisfies PPL-SPEC-000508
   @satisfies PPL-SPEC-000509
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1106,8 +1127,8 @@ struct Float_2exp {
   static constexpr bool has_infinity = false;
 };
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Adds an exactly represented positive power of two.
 
   exp must be below the width of unsigned long long, and its power must be
@@ -1116,8 +1137,9 @@ struct Float_2exp {
   first.
 
   @satisfies PPL-SPEC-000504
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 add_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
@@ -1132,8 +1154,8 @@ add_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
                                             dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Subtracts an exactly represented positive power of two.
 
   exp must be below the width of unsigned long long, and its power must be
@@ -1142,8 +1164,9 @@ add_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
   first.
 
   @satisfies PPL-SPEC-000504
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sub_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
@@ -1158,8 +1181,8 @@ sub_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
                                             dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Scales by an exactly represented positive power of two.
 
   exp must be below the width of unsigned long long, and its power must be
@@ -1168,8 +1191,9 @@ sub_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
   limits.
 
   @satisfies PPL-SPEC-000505
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 mul_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
@@ -1184,8 +1208,8 @@ mul_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
                                             dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Divides by an exactly represented positive power of two.
 
   exp must be below the width of unsigned long long, and its power must be
@@ -1193,8 +1217,9 @@ mul_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
   scaling can still require rounding at range or subnormal limits.
 
   @satisfies PPL-SPEC-000505
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 div_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
@@ -1209,8 +1234,8 @@ div_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
                                             dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes the exact centered residue modulo a power of two.
 
   The admitted power is finite and exact, with exp below the unsigned-long-
@@ -1220,8 +1245,9 @@ div_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
   particular hardware direction is required.
 
   @satisfies PPL-SPEC-000508
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 smod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir) {
@@ -1251,8 +1277,8 @@ smod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a rounded nonnegative residue modulo a power of two.
 
   The admitted power is finite and exact, with exp below the unsigned-long-
@@ -1262,8 +1288,9 @@ smod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir) {
   addition requires the native rounding protocol.
 
   @satisfies PPL-SPEC-000509
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 umod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
@@ -1322,8 +1349,8 @@ native_sqrt(const Type value) {
   return std::sqrt(value);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Computes a directed native square root under the rounding protocol.
 
   Enabled checks handle NaN and negative input. There is no inverse-rounding
@@ -1332,8 +1359,9 @@ native_sqrt(const Type value) {
   on available inexact information.
 
   @satisfies PPL-SPEC-000501
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sqrt_float(Type& to, const Type from, Rounding_Dir dir) {
@@ -1358,8 +1386,8 @@ sqrt_float(Type& to, const Type from, Rounding_Dir dir) {
   return result_relation<To_Policy>(dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns the native value's order relative to zero.
 
   Both zero signs return VR_EQ; a NaN returns VR_EMPTY. Ordinary negative
@@ -1367,8 +1395,9 @@ sqrt_float(Type& to, const Type from, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000327
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif
 template <typename Policy, typename Type>
 inline Result_Relation
 sgn_float(const Type x) {
@@ -1384,8 +1413,8 @@ sgn_float(const Type x) {
   return VR_EMPTY;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Returns the ordering of two native floating values.
 
   Opposite zero signs compare equal. If either value is NaN, return
@@ -1394,8 +1423,9 @@ sgn_float(const Type x) {
 
   @satisfies PPL-SPEC-000328
   @satisfies PPL-SPEC-000920
+
+  \endif
 */
-#endif
 template <typename Policy1, typename Policy2, typename Type>
 inline Result_Relation
 cmp_float(const Type x, const Type y) {
@@ -1411,8 +1441,8 @@ cmp_float(const Type x, const Type y) {
   return VR_EMPTY;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Converts an integer to a potentially inexact native floating value.
 
   Use direct hardware rounding when possible; otherwise save, set and
@@ -1422,8 +1452,9 @@ cmp_float(const Type x, const Type y) {
   @satisfies PPL-SPEC-000341
   @satisfies PPL-SPEC-000342
   @satisfies PPL-SPEC-000346
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_float_int_inexact(To& to, const From from, Rounding_Dir dir) {
@@ -1441,8 +1472,8 @@ assign_float_int_inexact(To& to, const From from, Rounding_Dir dir) {
   return result_relation<To_Policy>(dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Selects exact or potentially inexact native integer conversion.
 
   A native integer width exceeding the destination's fraction-bit count can
@@ -1452,8 +1483,9 @@ assign_float_int_inexact(To& to, const From from, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000341
   @satisfies PPL-SPEC-000342
   @satisfies PPL-SPEC-000346
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_float_int(To& to, const From from, Rounding_Dir dir) {
@@ -1465,8 +1497,8 @@ assign_float_int(To& to, const From from, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Selects a floating bound below the finite negative endpoint.
 
   Upward rounding stores the most negative finite value; downward or
@@ -1474,8 +1506,9 @@ assign_float_int(To& to, const From from, Rounding_Dir dir) {
   below the former or above the latter.
 
   @satisfies PPL-SPEC-000205
+
+  \endif
 */
-#endif
 template <typename Policy, typename T>
 inline Result
 set_neg_overflow_float(T& to, Rounding_Dir dir) {
@@ -1496,8 +1529,8 @@ set_neg_overflow_float(T& to, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Selects a floating bound above the finite positive endpoint.
 
   Downward rounding stores the greatest finite value; upward or delegated
@@ -1505,8 +1538,9 @@ set_neg_overflow_float(T& to, Rounding_Dir dir) {
   former or below the latter.
 
   @satisfies PPL-SPEC-000205
+
+  \endif
 */
-#endif
 template <typename Policy, typename T>
 inline Result
 set_pos_overflow_float(T& to, Rounding_Dir dir) {
@@ -1527,8 +1561,8 @@ set_pos_overflow_float(T& to, Rounding_Dir dir) {
   }
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Converts a finite GMP integer to a directed native floating bound.
 
   Find its binary exponent and discard low bits to form a native
@@ -1542,8 +1576,9 @@ set_pos_overflow_float(T& to, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000204
   @satisfies PPL-SPEC-000205
   @satisfies PPL-SPEC-000506
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename T>
 inline Result
 assign_float_mpz(T& to, const mpz_class& from, Rounding_Dir dir) {
@@ -1589,8 +1624,8 @@ assign_float_mpz(T& to, const mpz_class& from, Rounding_Dir dir) {
   return V_EQ;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Converts a finite canonical rational to a native floating bound.
 
   Require a positive denominator and a canonical representation. Estimate
@@ -1606,8 +1641,9 @@ assign_float_mpz(T& to, const mpz_class& from, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000204
   @satisfies PPL-SPEC-000205
   @satisfies PPL-SPEC-000528
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From_Policy, typename T>
 inline Result
 assign_float_mpq(T& to, const mpq_class& from, Rounding_Dir dir) {
@@ -1723,8 +1759,8 @@ infinite_product_sign_float(const Type x, const Type y) {
   return 0;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Accumulates a native product with the configured multiply-add path.
 
   Use fused evaluation when configured, otherwise the permitted contracted
@@ -1736,8 +1772,9 @@ infinite_product_sign_float(const Type x, const Type y) {
 
   @satisfies PPL-SPEC-000521
   @satisfies PPL-SPEC-000523
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
@@ -1789,8 +1826,8 @@ add_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   return result_relation<To_Policy>(to, dir);
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Subtracts a native product using the configured multiply-add path.
 
   Negate one product factor before rounding. Use fused evaluation when
@@ -1801,8 +1838,9 @@ add_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000522
   @satisfies PPL-SPEC-000523
+
+  \endif
 */
-#endif
 template <typename To_Policy, typename From1_Policy, typename From2_Policy, typename Type>
 inline Result
 sub_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
@@ -1904,8 +1942,8 @@ assign_mpq_numeric_float(mpq_class& to, const long double from) {
   to.canonicalize();
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
+/*! \if Include_Implementation_Details
+  \brief
   Writes an exact textual representation of a native floating value.
 
   Spell zero, signed infinities and NaN explicitly. For a finite nonzero
@@ -1914,8 +1952,9 @@ assign_mpq_numeric_float(mpq_class& to, const long double from) {
   different value; stream failures follow ordinary stream behavior.
 
   @satisfies PPL-SPEC-000529
+
+  \endif
 */
-#endif
 template <typename Policy, typename Type>
 inline Result
 output_float(std::ostream& os, const Type from, const Numeric_Format&,

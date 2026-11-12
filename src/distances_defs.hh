@@ -25,8 +25,8 @@ site: https://bugseng.com/ppl . */
 #include "distances_types.hh"
 #include "Rounding_Dir_defs.hh"
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Accumulates nonnegative absolute coordinate differences.
+/*! \if Include_Implementation_Details
+  \brief Accumulates nonnegative absolute coordinate differences.
 
   Start running at zero and supply admitted nonnegative differences. Keep
   the current difference and running accumulator distinct. Conversions,
@@ -35,8 +35,9 @@ site: https://bugseng.com/ppl . */
 
   @satisfies PPL-SPEC-000796
   @satisfies PPL-SPEC-000767
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp>
 struct Parma_Polyhedra_Library::Rectilinear_Distance_Specialization {
   /*! \brief
@@ -56,8 +57,8 @@ struct Parma_Polyhedra_Library::Rectilinear_Distance_Specialization {
   static void finalize(Temp&, Rounding_Dir);
 };
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Accumulates squared nonnegative coordinate differences.
+/*! \if Include_Implementation_Details
+  \brief Accumulates squared nonnegative coordinate differences.
 
   Start running at zero and supply admitted nonnegative differences. Keep
   the current difference and running accumulator distinct. Conversions,
@@ -66,8 +67,9 @@ struct Parma_Polyhedra_Library::Rectilinear_Distance_Specialization {
 
   @satisfies PPL-SPEC-000797
   @satisfies PPL-SPEC-000768
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp>
 struct Parma_Polyhedra_Library::Euclidean_Distance_Specialization {
   /*! \brief
@@ -88,8 +90,8 @@ struct Parma_Polyhedra_Library::Euclidean_Distance_Specialization {
 };
 
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Accumulates the largest nonnegative coordinate difference.
+/*! \if Include_Implementation_Details
+  \brief Accumulates the largest nonnegative coordinate difference.
 
   Start running at zero and supply admitted nonnegative differences. Keep
   the current difference and running accumulator distinct. Conversions,
@@ -98,8 +100,9 @@ struct Parma_Polyhedra_Library::Euclidean_Distance_Specialization {
 
   @satisfies PPL-SPEC-000798
   @satisfies PPL-SPEC-000769
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename Temp>
 struct Parma_Polyhedra_Library::L_Infinity_Distance_Specialization {
   /*! \brief

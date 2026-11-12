@@ -24,8 +24,8 @@ site: https://bugseng.com/ppl . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates Parma_Polyhedra_Library::Octagonal_Shape
+/*! \if Include_Implementation_Details
+  \relates Parma_Polyhedra_Library::Octagonal_Shape
     Extracts signed coordinates and doubles a unary constant.
     @satisfies PPL-SPEC-001151
     @satisfies PPL-SPEC-001152
@@ -33,8 +33,9 @@ namespace PPL = Parma_Polyhedra_Library;
     @satisfies PPL-SPEC-001168
     @satisfies PPL-SPEC-001169
     @satisfies PPL-SPEC-001170
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool
 PPL::Octagonal_Shape_Helper
 ::extract_octagonal_difference(const Constraint& c,

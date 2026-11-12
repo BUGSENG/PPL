@@ -295,8 +295,8 @@ void upper_bound_assign(std::map<dimension_type,
 
 namespace Implementation {
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Selects a bounded multiplication operand for intervalization.
+/*! \if Include_Implementation_Details
+  \brief Selects a bounded multiplication operand for intervalization.
 
   Return false only when neither input is bounded. Otherwise set
   intervalize_first to select the bounded scalar operand. When both are
@@ -307,8 +307,9 @@ namespace Implementation {
   and FPU prerequisites apply.
 
   @satisfies PPL-SPEC-001007
+
+  \endif
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename FP_Interval_Type>
 bool
 select_multiplication_operand(const FP_Interval_Type& first,
