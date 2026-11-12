@@ -31,6 +31,7 @@ site: https://bugseng.com/ppl . */
 class Status;
 #endif
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! A conjunctive assertion about a Box<ITV> object.
 /*! \ingroup PPL_CXX_interface
   The assertions supported are:
@@ -50,10 +51,10 @@ class Status;
 
   @satisfies PPL-SPEC-000671
 */
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 template <typename ITV>
 class Parma_Polyhedra_Library::Box<ITV>::Status {
 #else
+/*! @satisfies PPL-SPEC-000671 */
 class Status {
 #endif
   friend struct Box_Status_Test_Access;

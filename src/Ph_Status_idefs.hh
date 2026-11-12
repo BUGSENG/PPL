@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 #error "Do not include Ph_Status_idefs.hh directly; use Polyhedron_defs.hh instead"
 #endif
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! A conjunctive assertion about a polyhedron.
 /*! \ingroup PPL_CXX_interface
   The assertions supported are:
@@ -94,9 +95,9 @@ site: https://bugseng.com/ppl . */
 
   @satisfies PPL-SPEC-001602
 */
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 class Parma_Polyhedra_Library::Polyhedron::Status {
 #else
+/*! @satisfies PPL-SPEC-001602 */
 class Status {
 #endif
   friend struct Polyhedron_Status_Test_Access;

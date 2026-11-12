@@ -113,8 +113,6 @@ struct maybe_assign_struct<Type, Type> {
   }
 };
 
-/*!
-  @satisfies PPL-SPEC-001643 */
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
   Assigns to \p top a pointer to a location that holds the
@@ -123,6 +121,8 @@ struct maybe_assign_struct<Type, Type> {
   hold the result of conversion.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*!
+  @satisfies PPL-SPEC-001643 */
 template <typename To, typename From>
 inline Result
 maybe_assign(const To*& top, To& tmp, const From& from, Rounding_Dir dir) {

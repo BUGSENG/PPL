@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 #error "Do not include Grid_Status_idefs.hh directly; use Grid_defs.hh instead"
 #endif
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! A conjunctive assertion about a grid.
 /*!
   The assertions supported that are in use are:
@@ -79,9 +80,9 @@ site: https://bugseng.com/ppl . */
 
   @satisfies PPL-SPEC-001607
 */
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 class Parma_Polyhedra_Library::Grid::Status {
 #else
+/*! @satisfies PPL-SPEC-001607 */
 class Status {
 #endif
   friend struct Grid_Status_Test_Access;

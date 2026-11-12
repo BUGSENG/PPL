@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 #error "Do not include BDS_Status_idefs.hh directly; use BD_Shape_defs.hh instead"
 #endif
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! A conjunctive assertion about a BD_Shape<T> object.
 /*! \ingroup PPL_CXX_interface
   The assertions supported are:
@@ -56,10 +57,10 @@ site: https://bugseng.com/ppl . */
 
   @satisfies PPL-SPEC-001612
 */
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 template <typename T>
 class Parma_Polyhedra_Library::BD_Shape<T>::Status {
 #else
+/*! @satisfies PPL-SPEC-001612 */
 class Status {
 #endif
   friend struct BD_Shape_Status_Test_Access;

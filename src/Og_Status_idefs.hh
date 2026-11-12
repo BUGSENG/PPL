@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 #error "Do not include Og_Status_idefs.hh directly; use Octagonal_Shape_defs.hh instead"
 #endif
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! A conjunctive assertion about an Octagonal_Shape<T> object.
 /*!
   The assertions supported are:
@@ -52,10 +53,10 @@ site: https://bugseng.com/ppl . */
 
   @satisfies PPL-SPEC-001617
 */
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 template <typename T>
 class Parma_Polyhedra_Library::Octagonal_Shape<T>::Status {
 #else
+/*! @satisfies PPL-SPEC-001617 */
 class Status {
 #endif
   friend struct Octagonal_Shape_Status_Test_Access;

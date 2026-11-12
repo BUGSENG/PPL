@@ -663,8 +663,6 @@ void Constraints_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
   }
 }
 
-/*!
-  @satisfies PPL-SPEC-001440 */
 /*! \if Include_Implementation_Details
   \brief Uses finite bounds to select a proper congruence's hyperplanes.
 
