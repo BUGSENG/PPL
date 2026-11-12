@@ -234,10 +234,10 @@ literal_tightening_hull(const std::vector<std::array<int, N>>& rows,
   return hull;
 }
 
-template <typename Poly>
 /*!
  * @verifies PPL-SPEC-001362
  */
+template <typename Poly>
 bool
 check_selected_tightening(Poly& actual, const Poly& literal_input,
                           const Poly& integer_hull,

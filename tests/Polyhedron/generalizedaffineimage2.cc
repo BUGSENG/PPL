@@ -629,10 +629,10 @@ matrix_image_cache(PH& input, int cache) {
   }
 }
 
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001350
  */
+template <typename PH>
 bool
 matrix_overlap_image(int r, int s, int k, unsigned ends,
                       Relation_Symbol relation, int cache) {
@@ -700,10 +700,10 @@ generator_first_image_attainment() {
   return ok;
 }
 
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001350
  */
+template <typename PH>
 bool
 matrix_disjoint_image(bool ray_input, Relation_Symbol relation, int cache) {
   const Variable A(0), B(1), C(2);
@@ -739,10 +739,10 @@ disjoint_expression_image_fibers() {
   return ok;
 }
 
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001350
  */
+template <typename PH>
 bool
 matrix_constant_image(int k, Relation_Symbol relation, int cache) {
   const Variable A(0), B(1), C(2);

@@ -370,7 +370,8 @@ exact_pricing_matches_rational_oracles() {
 // 24). The duplicate row must be discarded during artificial cleanup.
 // Starting phase I at zero already attains its upper bound. Pricing or
 // updating its discarded objective can needlessly overflow checked int8.
-/*! @verifies PPL-SPEC-001475, PPL-SPEC-001476 */
+/*! @verifies PPL-SPEC-001475
+ * @verifies PPL-SPEC-001476 */
 bool
 zero_auxiliary_objective_needs_only_artificial_cleanup() {
   const Variable x(0), y(1);
@@ -415,7 +416,8 @@ zero_auxiliary_objective_needs_only_artificial_cleanup() {
 // Nonnegativity and the two equalities force the origin, attaining the
 // upper bound 7 on 7-x. Eliminating x first would form 12*12 and overflow
 // checked int8. Pivoting the less coupled y and z needs no such combination.
-/*! @verifies PPL-SPEC-001475, PPL-SPEC-001476 */
+/*! @verifies PPL-SPEC-001475
+ * @verifies PPL-SPEC-001476 */
 bool
 artificial_cleanup_avoids_unnecessary_row_fill() {
   const Variable x(0), y(1), z(2);

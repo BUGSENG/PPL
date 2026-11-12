@@ -69,10 +69,10 @@ namespace {
 
 // The mandatory oracle is the current set inside the returned enclosure,
 // itself inside the independently specified valid-limit envelope.
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001369
  */
+template <typename PH>
 bool
 check_limited_enclosure(PH& current, const PH& previous,
                         const Constraint_System& limits,
@@ -361,10 +361,10 @@ contracts_limitedbhrz03extrapolation1_interval(int lower_n, int upper_n, int den
   return result;
 }
 
-template <typename PH, typename OLD>
 /*!
  * @verifies PPL-SPEC-001369
  */
+template <typename PH, typename OLD>
 bool
 contracts_limitedbhrz03extrapolation1_rejected_without_set_changes(PH& current, const OLD& old,
                                 const Constraint_System& limits) {

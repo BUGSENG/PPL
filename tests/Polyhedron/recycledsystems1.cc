@@ -37,11 +37,11 @@ enum Generator_Family {
   OPEN_RAY
 };
 
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001338
  * @verifies PPL-SPEC-001375
  */
+template <typename Domain>
 bool
 recycle_generators(Generator_Family family) {
   const Variable A(0), B(1), C(2);
@@ -123,10 +123,10 @@ recycle_generators(Generator_Family family) {
   return true;
 }
 
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001375
  */
+template <typename Domain>
 bool
 recycle_zero_dimensional_constraints() {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -152,10 +152,10 @@ recycle_zero_dimensional_constraints() {
   return true;
 }
 
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001375
  */
+template <typename Domain>
 bool
 recycle_zero_dimensional_generators() {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -175,10 +175,10 @@ recycle_zero_dimensional_generators() {
   return true;
 }
 
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001375
  */
+template <typename Domain>
 bool
 recycle_dimensioned_empty_generators() {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -237,11 +237,11 @@ retains_public_dump_pending_rows(const std::string& before,
 // A current public system can carry pending rows in its machine dump.
 // Roundtrip that exact dump into an owned system: ordinary copies instead
 // integrate pending rows, so they would not exercise this constructor route.
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001338
  * @verifies PPL-SPEC-001375
  */
+template <typename Domain>
 bool
 recycle_dumped_pending_constraints() {
   const Variable A(0), B(1);
@@ -285,12 +285,12 @@ recycle_dumped_pending_constraints() {
   return true;
 }
 
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001338
  * @verifies PPL-SPEC-001340
  * @verifies PPL-SPEC-001375
  */
+template <typename Domain>
 bool
 recycle_dumped_pending_generators() {
   const Variable A(0), B(1);

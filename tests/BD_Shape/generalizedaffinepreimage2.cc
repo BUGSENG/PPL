@@ -780,8 +780,8 @@ bd_matrix_quotient_cut(C_Polyhedron& literal, const Linear_Expression& rhs,
     literal.add_constraint(rhs <= divisor*endpoint);
 }
 
-template <typename Shape>
 /*! @verifies PPL-SPEC-001116 */
+template <typename Shape>
 bool
 bd_matrix_check_cell(unsigned family, unsigned order, bool cached,
                   Relation_Symbol relation, int divisor, int sign) {

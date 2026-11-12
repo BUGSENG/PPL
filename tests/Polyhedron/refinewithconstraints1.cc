@@ -616,10 +616,10 @@ cached_closed_polyhedra_accept_individual_nnc_closed_rows() {
 
 namespace {
 
-template <typename Shape>
 /*!
  * @verifies PPL-SPEC-001338
  */
+template <typename Shape>
 bool
 stored_scalar_tautologies_preserve_zero_dimensional_kind() {
   for (Representation representation : {DENSE, SPARSE})

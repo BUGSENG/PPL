@@ -22,10 +22,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001347
  */
+template <typename Domain>
 bool
 pending_empty_noninvertible_preimage() {
   const Variable A(0), B(1);
@@ -37,10 +37,10 @@ pending_empty_noninvertible_preimage() {
   return input.is_empty() && input.space_dimension() == 2 && input.OK();
 }
 
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001347
  */
+template <typename Domain>
 bool
 nonempty_noninvertible_preimage_keeps_free_assigned_coordinate() {
   const Variable A(0), B(1);

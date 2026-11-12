@@ -503,11 +503,11 @@ constraint_default_diagnostics_preserve_machine_and_human_forms() {
   return true;
 }
 
-template <typename Polyhedron_Type>
 /*!
  * @verifies PPL-SPEC-001326
  * @verifies PPL-SPEC-001327
  */
+template <typename Polyhedron_Type>
 bool
 polyhedron_status_replacement_history() {
   const Variable A(0), B(1);

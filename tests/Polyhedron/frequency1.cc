@@ -246,10 +246,10 @@ equality_reduction_computes_integral_constant_frequency() {
 // Query before comparing or exporting geometry, so the first call can see
 // pending/stale representations. On false the public contract preserves all
 // four outputs; no unspecified failed output is used as an oracle.
-template <typename Poly>
 /*!
  * @verifies PPL-SPEC-001337
  */
+template <typename Poly>
 bool
 check_literal_level(const Poly& actual, const Poly& expected,
                     const Linear_Expression& expression, bool unique,

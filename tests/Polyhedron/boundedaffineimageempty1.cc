@@ -22,10 +22,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-template <typename Domain, int Case>
 /*!
  * @verifies PPL-SPEC-001352
  */
+template <typename Domain, int Case>
 bool
 latent_empty_bounded_image() {
   const Variable A(0), B(1), C(2);

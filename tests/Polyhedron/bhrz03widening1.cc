@@ -882,11 +882,11 @@ widening_spends_last_token_before_extrapolating() {
 // non-strict facet must retain a strict lower bound in the NNC examples.
 // The extra coordinates test an affine hull
 // equality and an unconstrained line without changing the planar geometry.
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001365
  * @verifies PPL-SPEC-001366
  */
+template <typename PH>
 bool
 check_combined_facets(const bool strict, const bool embedded,
                       const bool from_generators) {
@@ -945,11 +945,11 @@ combined_facet_widening_across_topologies_and_representations() {
 // Each old axis vertex saturates only one discarded facet of the larger
 // pentagon.  Keeping those singleton facets recovers the triangle bounded
 // by the axes and A+B<=3; H79 retains only the diagonal upper bound.
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001365
  * @verifies PPL-SPEC-001366
  */
+template <typename PH>
 bool
 check_singleton_facets(const bool strict, const bool from_generators) {
   Variable A(0);

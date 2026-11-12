@@ -91,10 +91,10 @@ contracts_boundedh79extrapolation1_interval(int lower_n, int upper_n, int denomi
   return result;
 }
 
-template <typename PH, typename OLD>
 /*!
  * @verifies PPL-SPEC-001368
  */
+template <typename PH, typename OLD>
 bool
 contracts_boundedh79extrapolation1_rejected_without_set_changes(PH& current, const OLD& old,
                                 const Constraint_System& limits) {

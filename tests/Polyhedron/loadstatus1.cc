@@ -194,11 +194,11 @@ private_polyhedron_status_checker_matches_every_documented_conjunction() {
   return Polyhedron_Status_Test_Access::exhaustive_conjunctions();
 }
 
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001373
  * @verifies PPL-SPEC-001375
  */
+template <typename Domain>
 bool
 replaces_empty_domain_and_zero_dimensional_history() {
   const Variable A(0);

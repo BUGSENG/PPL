@@ -210,11 +210,11 @@ bool check_deferred_nonemptiness_without_mutation(const Domain& value,
   return true;
 }
 
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001326
  * @verifies PPL-SPEC-001329
  */
+template <typename Domain>
 bool constructor_constraint_conflict_model(bool strict) {
   const Variable A(0);
   Constraint_System impossible, satisfiable;
@@ -240,11 +240,11 @@ bool constructor_constraint_conflicts_are_checked_without_normalizing_input() {
     && constructor_constraint_conflict_model<NNC_Polyhedron>(true);
 }
 
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001326
  * @verifies PPL-SPEC-001329
  */
+template <typename Domain>
 bool incremental_constraint_conflict_model(bool strict) {
   const Variable A(0), B(1);
   Domain bad(3), good(3);
@@ -269,11 +269,11 @@ bool incremental_constraint_conflicts_are_checked_without_normalizing_input() {
 }
 
 
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001326
  * @verifies PPL-SPEC-001329
  */
+template <typename Domain>
 bool recycled_constraint_conflict_model(bool strict) {
   const Variable A(0), B(1);
   Constraint_System impossible, satisfiable;
@@ -300,11 +300,11 @@ bool recycled_rational_constraint_conflicts_preserve_valid_donors() {
     && recycled_constraint_conflict_model<NNC_Polyhedron>(true);
 }
 
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001326
  * @verifies PPL-SPEC-001329
  */
+template <typename Domain>
 bool deferred_constraint_conflict_owner_model(bool strict) {
   const Variable A(0), B(1);
   Constraint_System rows;

@@ -36,10 +36,10 @@ omitted_witness(const Domain& left, const Domain& right, const Domain& hull,
   return subsumes(hull, g) && !subsumes(left, g) && !subsumes(right, g);
 }
 
-template <typename Domain>
 /*!
  * @verifies PPL-SPEC-001342
  */
+template <typename Domain>
 bool
 check_pair(const Domain& left, const Domain& right, bool exact,
            const Domain& literal_hull) {

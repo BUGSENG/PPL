@@ -273,10 +273,10 @@ reflected_vertical_ray_widening_keeps_right_halfplane() {
 
 namespace {
 
-template <typename Polyhedron>
 /*!
  * @verifies PPL-SPEC-001366
  */
+template <typename Polyhedron>
 bool
 bhrz_empty_identity_matrix() {
   const Variable A(0);

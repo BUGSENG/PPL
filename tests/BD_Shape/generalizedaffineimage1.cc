@@ -1161,8 +1161,8 @@ self_donor_exact_image(const Constraint_System& input, const Variable target,
   return reference;
 }
 
-template <typename Shape>
 /*! @verifies PPL-SPEC-001113 */
+template <typename Shape>
 bool
 check_self_donor_image(const Constraint_System& input, const Variable target,
                        const Relation_Symbol relation,

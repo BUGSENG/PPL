@@ -489,10 +489,10 @@ polyhedron_rejects_codec_fragment(const std::string& text) {
   return !destination.ascii_load(input);
 }
 
-template <typename Poly>
 /*!
  * @verifies PPL-SPEC-001373
  */
+template <typename Poly>
 bool
 polyhedron_codec_fresh_roundtrips() {
   const Variable A(0), B(1);
@@ -563,10 +563,10 @@ polyhedron_codec_rejects_unknown_section_and_cache_tokens() {
   return true;
 }
 
-template <typename Poly>
 /*!
  * @verifies PPL-SPEC-001373
  */
+template <typename Poly>
 bool
 polyhedron_codec_record_history() {
   const Variable A(0), B(1);
@@ -787,10 +787,10 @@ std::string public_system_codec_text(const System& system) {
   return output.str();
 }
 
-template <typename System>
 /*!
  * @verifies PPL-SPEC-001373
  */
+template <typename System>
 bool public_system_codec_roundtrip_owns_rows() {
   for (Representation representation : {DENSE, SPARSE}) {
     System source = Public_System_Codec_Model<System>::make(representation);
@@ -812,10 +812,10 @@ bool public_system_codec_roundtrip_owns_rows() {
   return true;
 }
 
-template <typename System>
 /*!
  * @verifies PPL-SPEC-001373
  */
+template <typename System>
 bool public_system_codec_consecutive_records_replace_rows() {
   for (Representation representation : {DENSE, SPARSE}) {
     const System source = Public_System_Codec_Model<System>::make(representation);
@@ -875,10 +875,10 @@ bool public_system_codec_header_matches(
   return tokens.size() > 4 && tokens.at(1).value == "x";
 }
 
-template <typename System>
 /*!
  * @verifies PPL-SPEC-001373
  */
+template <typename System>
 bool public_system_codec_fragment_is_rejected(const std::string& text) {
   System fresh;
   std::istringstream input(text);

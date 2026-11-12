@@ -83,10 +83,10 @@ add_relation(NNC_Polyhedron& relation, const Linear_Expression& lhs,
   }
 }
 
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001351
  */
+template <typename PH>
 bool
 check_expression_preimage(const PH& post, const Linear_Expression& lhs,
                           Relation_Symbol symbol,
@@ -289,10 +289,10 @@ empty_and_contradictory_expression_preimages() {
                                    Linear_Expression(C), &expected);
 }
 
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001351
  */
+template <typename PH>
 bool
 reject_expression_preimage(const PH& post, const Linear_Expression& lhs,
                            Relation_Symbol symbol,
@@ -366,10 +366,10 @@ matrix_preimage_cache(PH& input, int cache) {
   }
 }
 
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001351
  */
+template <typename PH>
 bool
 matrix_rectangle_preimage(int p, int q, int k, unsigned ends,
                           Relation_Symbol relation) {
@@ -422,10 +422,10 @@ overlapping_signed_preimage_matrix() {
   return ok;
 }
 
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001351
  */
+template <typename PH>
 bool
 matrix_triangle_preimage(unsigned ends, Relation_Symbol relation, int cache) {
   const Variable A(0), B(1), C(2);

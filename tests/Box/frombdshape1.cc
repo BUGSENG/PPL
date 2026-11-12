@@ -81,9 +81,9 @@ derive_both_coordinate_endpoints_from_difference_bounds() {
 }
 
 
-template <typename Shape>
 /*! @verifies PPL-SPEC-001047
     @verifies PPL-SPEC-001048 */
+template <typename Shape>
 bool
 shape_box_degenerate_histories() {
   for (dimension_type dim : {0U, 1U, 3U}) {

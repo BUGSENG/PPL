@@ -69,6 +69,7 @@ assign_or_swap(T& to, const T& from) {
   If there is no assign_or_swap() and copies are slow, delegate to swap().
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001633 Delegates slow value transfer to unqualified swap. */
 template <typename T>
   requires (!Has_Assign_Or_Swap<T>::value && Slow_Copy<T>::value)
 inline void

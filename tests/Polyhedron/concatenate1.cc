@@ -294,10 +294,10 @@ concatenate_redundant_vertices_with_fixed_coordinate() {
 
 // Products are checked against literal block constraints. Copies used for
 // comparison do not force the actual operands into the same cached state.
-template<typename PH>
 /*!
  * @verifies PPL-SPEC-001355
  */
+template<typename PH>
 bool check_product(const char* label, PH& left, const PH& right,
                    const PH& expected) {
   const PH donor(right);

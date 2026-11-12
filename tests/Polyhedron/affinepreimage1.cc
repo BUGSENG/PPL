@@ -467,10 +467,10 @@ noninvertible_image_preimage_loses_old_coordinate() {
 
 // Literal substitution into 0 <= A' <= 2, -1 <= B <= 1. Multiplying
 // by a negative denominator reverses both comparisons, not their openness.
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001347
  */
+template <typename PH>
 bool
 matrix_affine_case(int s, int t, int k, int d, unsigned ends,
                    int correlation, int cache) {
@@ -569,10 +569,10 @@ correlated_affine_substitution_matrix() {
   return ok;
 }
 
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001347
  */
+template <typename PH>
 bool
 matrix_sequential_affine(bool open, int cache) {
   const Variable A(0), B(1), C(2);

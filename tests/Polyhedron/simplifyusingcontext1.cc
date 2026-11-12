@@ -629,10 +629,10 @@ context_removes_dependent_masked_equalities() {
 
 // Only the contextual meet is prescribed: no particular deleted facet,
 // basis cardinality, or cache representation is part of this oracle.
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001344
  */
+template <typename PH>
 bool
 matrix_context_meet(PH& actual, const PH& context,
                     const NNC_Polyhedron& expected, const char* label) {

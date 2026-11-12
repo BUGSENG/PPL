@@ -531,10 +531,10 @@ signed_gcd_equalities_and_pending_cuts() {
 // A ray or line is not, by itself, an integer-feasibility certificate.
 // The literal equations and witnesses below decide the integer question
 // independently of Polyhedron's MIP fallback and generator normalization.
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001330
  */
+template <typename PH>
 bool
 check_unbounded_integer_geometry(const PH& generated,
                                   const PH& constrained,
@@ -780,10 +780,10 @@ open_transverse_strip_with_line() {
 }
 
 // The only point of R^0 is integral; the empty set has no point at all.
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001330
  */
+template <typename PH>
 bool
 check_zero_dimensional_integer_membership() {
   PH universe(0, UNIVERSE), empty(0, EMPTY);
@@ -804,10 +804,10 @@ zero_dimensional_integer_membership() {
     && check_zero_dimensional_integer_membership<NNC_Polyhedron>();
 }
 
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001330
  */
+template <typename PH>
 bool
 check_marked_empty_integer_membership() {
   for (dimension_type dimension : {1U, 2U, 5U}) {
@@ -867,10 +867,10 @@ nnc_cached_generator_pending_contradiction() {
 
 // Holding the cached line A=0 fixed, change only its new upper bound.
 // A<=0 keeps the integer origin; A<=-1 contradicts A=0.
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001330
  */
+template <typename PH>
 bool
 check_cached_integer_boundary_cut_pair() {
   const Variable A(0), B(1);
@@ -896,10 +896,10 @@ cached_integer_boundary_cut_pair() {
     && check_cached_integer_boundary_cut_pair<NNC_Polyhedron>();
 }
 
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001330
  */
+template <typename PH>
 bool
 check_integer_query_recovery_by_generators() {
   const Variable A(0), B(1);
@@ -947,10 +947,10 @@ nnc_excluded_endpoints_with_pending_equalities() {
   return true;
 }
 
-template <typename PH>
 /*!
  * @verifies PPL-SPEC-001330
  */
+template <typename PH>
 bool
 check_fractional_singleton_integer_query() {
   const Variable A(0), B(1), C(2);

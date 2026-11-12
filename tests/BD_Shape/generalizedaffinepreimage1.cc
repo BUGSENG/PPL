@@ -979,8 +979,8 @@ opposing_post_and_donor_ray_preimages() {
 // Check documented rejection contracts before the empty-set shortcuts.
 // The literal oracle is constructed independently and never queries the
 // receiver before the rejected operation, retaining pending empty histories.
-template <typename Operation>
 /*! @verifies PPL-SPEC-001114 */
+template <typename Operation>
 bool
 preimage_contract_rejection_preserves_receiver(Operation operation,
                                                dimension_type min_dim = 0) {

@@ -449,8 +449,8 @@ static bool lower_bounded_small_graph_propagation_is_sound() {
   return ok;
 }
 
-template <typename F>
 /*! @verifies PPL-SPEC-001020 */
+template <typename F>
 bool negative_coefficient_propagation_rounds_upper_bound_outward() {
   const Variable x(0), y(1);
   mpq_class epsilon;

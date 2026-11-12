@@ -662,10 +662,10 @@ wrap_preserves_fractional_unwrapped_coordinate() {
   return ok;
 }
 
-template <typename PSET>
 /*!
  * @verifies PPL-SPEC-001363
  */
+template <typename PSET>
 bool
 check_collective_wrap(dimension_type dim, unsigned threshold,
                       bool precise, bool guarded) {
@@ -1015,10 +1015,10 @@ wrap_boundary_fixture_with_bounded_coefficients(const Run& run) {
 #endif // defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS > 0 && PPL_COEFFICIENT_BITS <= 16
 }
 
-template <typename Polyhedron>
 /*!
  * @verifies PPL-SPEC-001363
  */
+template <typename Polyhedron>
 bool
 wrap_no_variables_is_identity_without_a_guard_for() {
   const Variable A(0);
@@ -1043,10 +1043,10 @@ wrapping_no_variables_without_a_guard_preserves_every_geometry() {
     && wrap_no_variables_is_identity_without_a_guard_for<NNC_Polyhedron>();
 }
 
-template <typename Polyhedron>
 /*!
  * @verifies PPL-SPEC-001363
  */
+template <typename Polyhedron>
 bool
 wrap_empty_receiver_is_identity_for() {
   const Variable A(0);
@@ -1076,10 +1076,10 @@ wrapping_an_empty_receiver_preserves_bottom_dimension_and_inputs() {
     && wrap_empty_receiver_is_identity_for<NNC_Polyhedron>();
 }
 
-template <typename Polyhedron>
 /*!
  * @verifies PPL-SPEC-001363
  */
+template <typename Polyhedron>
 bool
 impossible_overflow_clips_only_the_crossed_endpoint_for(bool lower) {
   const Variable A(0), B(1);
@@ -1122,10 +1122,10 @@ impossible_overflow_keeps_the_unaffected_lower_endpoint() {
   });
 }
 
-template <typename Polyhedron>
 /*!
  * @verifies PPL-SPEC-001363
  */
+template <typename Polyhedron>
 bool
 unrepresentable_quadrant_count_uses_a_bounded_fallback_for(bool guarded) {
   // 2^(unsigned_digits+1)+1 quadrants cannot fit in unsigned. Keep this
@@ -1175,10 +1175,10 @@ unrepresentable_quadrant_counts_retain_the_guard_and_unwrapped_frame() {
 
 namespace {
 
-template <typename Polyhedron>
 /*!
  * @verifies PPL-SPEC-001363
  */
+template <typename Polyhedron>
 bool
 collective_translation_product_overflow_keeps_a_bounded_leaf_for(bool guarded) {
   // Each factor fits unsigned, while their product exceeds its maximum.
@@ -1221,10 +1221,10 @@ collective_translation_product_overflow_applies_the_guard_to_its_leaf() {
     && collective_translation_product_overflow_keeps_a_bounded_leaf_for<NNC_Polyhedron>(true);
 }
 
-template <typename Polyhedron>
 /*!
  * @verifies PPL-SPEC-001363
  */
+template <typename Polyhedron>
 bool
 short_nominal_guard_tracks_its_remaining_dependencies_for(bool inconsistent) {
   const Variable A(0), B(1), C(2), frame(3);
