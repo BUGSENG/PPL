@@ -76,6 +76,7 @@ public:
     //! Returns a copy of *this.
     //! This returns a pointer to dynamic-allocated memory. The caller has the
     //! duty to free the memory when it's not needed anymore.
+    [[nodiscard("the caller owns the allocated iterator")]]
     virtual const_iterator_interface* clone() const = 0;
 
     virtual ~const_iterator_interface();
@@ -112,10 +113,12 @@ public:
 
   //! This returns a pointer to dynamic-allocated memory. The caller has the
   //! duty to free the memory when it's not needed anymore.
+  [[nodiscard("the caller owns the allocated iterator")]]
   virtual const_iterator_interface* begin() const = 0;
 
   //! This returns a pointer to dynamic-allocated memory. The caller has the
   //! duty to free the memory when it's not needed anymore.
+  [[nodiscard("the caller owns the allocated iterator")]]
   virtual const_iterator_interface* end() const = 0;
 
   //! This returns a pointer to dynamic-allocated memory. The caller has the
@@ -123,6 +126,7 @@ public:
   //! Returns (a pointer to) an iterator that points to the first nonzero
   //! coefficient of a variable greater than or equal to v, or at end if no
   //! such coefficient exists.
+  [[nodiscard("the caller owns the allocated iterator")]]
   virtual const_iterator_interface* lower_bound(Variable v) const = 0;
 
   //! Returns the dimension of the vector space enclosing \p *this.

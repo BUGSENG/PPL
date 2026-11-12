@@ -115,6 +115,7 @@ public:
   /*!
     @satisfies PPL-SPEC-001499
   */
+  [[nodiscard("the caller owns the cloned subtree")]]
   virtual PIP_Tree_Node* clone() const = 0;
 
   /*! \brief
@@ -586,6 +587,7 @@ public:
 
     @satisfies PPL-SPEC-001499
   */
+  [[nodiscard("the caller owns the cloned subtree")]]
   PIP_Tree_Node* clone() const override;
 
   //! Destructor.
@@ -1090,6 +1092,7 @@ public:
 
     @satisfies PPL-SPEC-001499
   */
+  [[nodiscard("the caller owns the cloned subtree")]]
   PIP_Tree_Node* clone() const override;
 
   //! Destructor.

@@ -24,7 +24,6 @@ site: https://bugseng.com/ppl . */
 
 #include "Handler_defs.hh"
 #include <cstdlib>
-#include <memory>
 #include <stdexcept>
 
 namespace Parma_Polyhedra_Library {
@@ -36,10 +35,9 @@ Watchdog::Watchdog(long csecs,
                    const Flag_Base* volatile& holder,
                    Flag& flag)
   : expired(false),
-    handler(*new
+    handler(new
             Implementation::Watchdog::Handler_Flag<Flag_Base, Flag>(holder,
                                                                     flag)) {
-  std::unique_ptr<const WD_Handler> handler_owner(&handler);
   if (csecs <= 0) {
     throw std::invalid_argument("Watchdog constructor called with a"
                                 " non-positive number of centiseconds");
@@ -48,13 +46,12 @@ Watchdog::Watchdog(long csecs,
   const bool was_in_critical_section = in_critical_section;
   in_critical_section = true;
   try {
-    pending_position = new_watchdog_event(csecs, handler, expired);
+    pending_position = new_watchdog_event(csecs, *handler, expired);
   }
   catch (...) {
     in_critical_section = was_in_critical_section;
     throw;
   }
-  handler_owner.release();
   in_critical_section = was_in_critical_section;
 }
 
@@ -64,10 +61,9 @@ Watchdog::Watchdog(long csecs,
                    std::atomic<const Flag_Base*>& holder,
                    Flag& flag)
   : expired(false),
-    handler(*new
+    handler(new
             Implementation::Watchdog::Handler_Atomic_Timeout_Flag<Flag_Base>(holder,
                                                                     flag)) {
-  std::unique_ptr<const WD_Handler> handler_owner(&handler);
   if (csecs <= 0) {
     throw std::invalid_argument("Watchdog constructor called with a"
                                 " non-positive number of centiseconds");
@@ -76,13 +72,12 @@ Watchdog::Watchdog(long csecs,
   const bool was_in_critical_section = in_critical_section;
   in_critical_section = true;
   try {
-    pending_position = new_watchdog_event(csecs, handler, expired);
+    pending_position = new_watchdog_event(csecs, *handler, expired);
   }
   catch (...) {
     in_critical_section = was_in_critical_section;
     throw;
   }
-  handler_owner.release();
   in_critical_section = was_in_critical_section;
 }
 
@@ -91,8 +86,7 @@ Watchdog::Watchdog(long csecs,
 inline
 Watchdog::Watchdog(long csecs, void (* const function)())
   : expired(false),
-    handler(*new Implementation::Watchdog::Handler_Function(function)) {
-  std::unique_ptr<const WD_Handler> handler_owner(&handler);
+    handler(new Implementation::Watchdog::Handler_Function(function)) {
   if (csecs <= 0) {
     throw std::invalid_argument("Watchdog constructor called with a"
                                 " non-positive number of centiseconds");
@@ -101,13 +95,12 @@ Watchdog::Watchdog(long csecs, void (* const function)())
   const bool was_in_critical_section = in_critical_section;
   in_critical_section = true;
   try {
-    pending_position = new_watchdog_event(csecs, handler, expired);
+    pending_position = new_watchdog_event(csecs, *handler, expired);
   }
   catch (...) {
     in_critical_section = was_in_critical_section;
     throw;
   }
-  (void) handler_owner.release();
   in_critical_section = was_in_critical_section;
 }
 
@@ -120,7 +113,8 @@ Watchdog::~Watchdog() noexcept {
     remove_watchdog_event(pending_position);
     in_critical_section = was_in_critical_section;
   }
-  delete &handler;
+  // Destroy the handler before the signal mask is restored.
+  handler.reset();
 }
 
 /*! @satisfies PPL-SPEC-000885

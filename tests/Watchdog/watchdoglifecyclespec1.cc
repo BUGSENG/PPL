@@ -54,6 +54,7 @@ check(bool value, const char* description) {
 
 void
 prepare(bool blocked) {
+  Timer::before_restore_mask = nullptr;
   Timer::value = {};
   Timer::signal_action = {};
   Timer::signal_action.sa_handler = preceding_handler;
@@ -88,6 +89,56 @@ previous_action() {
          Timer::signal_action.sa_handler == preceding_handler &&
          Timer::signal_action.sa_flags == SA_RESTART &&
          sigismember(&Timer::signal_action.sa_mask, SIGUSR2) == 1;
+}
+
+long expected_handler_release_allocations = 0;
+unsigned release_observations = 0;
+bool handler_released_under_mask = false;
+
+void
+observe_handler_release() {
+  ++release_observations;
+  handler_released_under_mask = Timer::blocked(THE_SIGNAL) &&
+    Timer::allocations() == expected_handler_release_allocations;
+}
+
+/*! @verifies PPL-SPEC-000879
+    @verifies PPL-SPEC-000882 Checks that handler deletion precedes restoring
+   the caller's signal mask for both canceled and expired owners.
+*/
+bool
+handler_cleanup_precedes_signal_mask_restoration() {
+  for (bool initially_blocked : {false, true}) {
+    for (bool expire : {false, true}) {
+      prepare(initially_blocked);
+      Watchdog::initialize();
+      std::optional<Watchdog> owner;
+      owner.emplace(10, watchdog_handler);
+      if (expire) {
+        // Dispatch even for an initially blocked caller, then restore its mask.
+        sigdelset(&Timer::blocked_signals, THE_SIGNAL);
+        Timer::fire();
+        if (initially_blocked) {
+          sigaddset(&Timer::blocked_signals, THE_SIGNAL);
+        }
+      }
+      expected_handler_release_allocations = Timer::allocations() - 1;
+      release_observations = 0;
+      handler_released_under_mask = false;
+      Timer::before_restore_mask = observe_handler_release;
+      owner.reset();
+      Timer::before_restore_mask = nullptr;
+      const bool released = release_observations == 1 &&
+        handler_released_under_mask &&
+        Timer::blocked(THE_SIGNAL) == initially_blocked &&
+        Timer::blocked(SIGUSR1) && watchdog_calls == (expire ? 1 : 0);
+      Watchdog::finalize();
+      if (!check(released, "handler destruction escaped the cancellation mask")) {
+        return false;
+      }
+    }
+  }
+  return true;
 }
 
 /*! @verifies PPL-SPEC-000888 Checks one-shot setup, saved preceding action
@@ -349,6 +400,8 @@ main() {
   };
 
   const Test tests[] = {
+    {"handler_cleanup_precedes_signal_mask_restoration",
+     handler_cleanup_precedes_signal_mask_restoration},
     {"initialization_failure_preserves_preceding_resources",
      initialization_failure_preserves_preceding_resources},
     {"pre_event_rollback_restores_only_acquired_signal_action",

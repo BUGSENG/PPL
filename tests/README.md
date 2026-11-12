@@ -49,6 +49,17 @@ test subdirectory to run that suite alone.  To display diagnostic output,
 use `PPL_NOISY_TESTS=1 make check`; `PPL_VERY_NOISY_TESTS=1` enables the
 additional diagnostics provided by some tests.
 
+With Python 3 available, `nodiscard1.cc` is a compile-only test of ownership
+diagnostics in the generated public header. It accepts retained results and
+borrowed views, then requires a diagnostic for each discarded allocating
+result, through both base classes and concrete overrides. Qualified calls
+check every declaration. A separate probe enables the same checks through
+virtual dispatch when the compiler supports those diagnostics; GCC 14 misses
+them because of [GCC PR 84476](https://gcc.gnu.org/pipermail/gcc-bugs/2025-August/924787.html).
+This limitation is reported without dropping the declaration checks.
+A compiler that cannot enforce even ordinary `nodiscard` diagnostics reports
+an explicit capability skip.
+
 Suites using Automake's parallel test driver save each test's output in
 its `.log` file.  When either noisy flag is set, that output is also
 printed after the test completes.  Without the flags, the terminal shows

@@ -161,6 +161,7 @@ public:
       This returns a pointer to dynamic-allocated memory. The caller has the
       duty to free the memory when it's not needed anymore.
     */
+    [[nodiscard("the caller owns the allocated iterator")]]
     const_iterator_interface* clone() const override;
 
     /*! \brief
@@ -218,6 +219,7 @@ public:
 
     The caller has the duty to free the memory when it's not needed anymore.
   */
+  [[nodiscard("the caller owns the allocated iterator")]]
   const_iterator_interface* begin() const override;
 
   /*! \brief
@@ -225,6 +227,7 @@ public:
 
     The caller has the duty to free the memory when it's not needed anymore.
   */
+  [[nodiscard("the caller owns the allocated iterator")]]
   const_iterator_interface* end() const override;
 
   /*! \brief
@@ -235,6 +238,7 @@ public:
     coefficient of a variable greater than or equal to v, or at end if no
     such coefficient exists.
   */
+  [[nodiscard("the caller owns the allocated iterator")]]
   const_iterator_interface* lower_bound(Variable v) const override;
 
   //! Returns the maximum space dimension a Linear_Expression_Impl can handle.

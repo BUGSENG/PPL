@@ -77,6 +77,7 @@ unsigned int action_calls = 0;
 unsigned int fail_action_at = 0;
 bool clobber_action_errno = false;
 long allocations_at_failure = 0;
+void (*before_restore_mask)() = nullptr;
 
 long
 allocations() {
@@ -117,6 +118,9 @@ mask(int how, const sigset_t* next, sigset_t* previous) {
   }
   const int saved_errno = errno;
   if (how == SIG_SETMASK) {
+    if (before_restore_mask != nullptr) {
+      before_restore_mask();
+    }
     blocked_signals = *next;
   } else if (how == SIG_BLOCK || how == SIG_UNBLOCK) {
     for (int signal_number = 1; signal_number < NSIG; ++signal_number) {
