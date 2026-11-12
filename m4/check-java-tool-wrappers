@@ -40,16 +40,72 @@ run() {
       "${SHELL:-/bin/sh}" "$source_directory/check-java-tools" <<'PYTHON'
 import os
 from pathlib import Path
+import select
 import signal
 import subprocess
 import sys
+import time
 
-process = subprocess.Popen(sys.argv[1:], start_new_session=True)
+# One aggregate deadline incorrectly charges later cases for earlier work.
+# Allow 60 seconds per named phase, with a finite overall cap. Only the next
+# source-ordered phase can advance the deadline: output alone cannot extend it.
+phases = ["autoconf", "configure-explicit", "configure-prefix",
+          "configure-compile-fails", "configure-runtime-fails",
+          "configure-missing-compiler"]
+cases = ["explicit expected=yes", "prefix expected=yes",
+         "compile-fails expected=no", "runtime-fails expected=no",
+         "missing-compiler expected=no"]
+phase_seconds = 60
+started = time.monotonic()
+absolute_deadline = started + phase_seconds * (len(phases) + 1)
+deadline = started + phase_seconds
+phase = "setup"
+phase_index = case_index = 0
+pending = b""
+process = subprocess.Popen(sys.argv[1:], start_new_session=True,
+                           stdout=subprocess.PIPE)
 timed_out = False
 try:
-    result = process.wait(timeout=60)
-except subprocess.TimeoutExpired:
-    timed_out = True
+    while True:
+        remaining = min(deadline, absolute_deadline) - time.monotonic()
+        if remaining <= 0:
+            raise subprocess.TimeoutExpired(sys.argv[1:], phase_seconds)
+        readable, _, _ = select.select([process.stdout], [], [], remaining)
+        if not readable:
+            raise subprocess.TimeoutExpired(sys.argv[1:], phase_seconds)
+        output = os.read(process.stdout.fileno(), 65536)
+        if not output:
+            result = process.wait(timeout=max(
+                0, min(deadline, absolute_deadline) - time.monotonic()))
+            break
+        sys.stdout.buffer.write(output)
+        sys.stdout.buffer.flush()
+        pending += output
+        while b"\n" in pending:
+            line, pending = pending.split(b"\n", 1)
+            if line.startswith(b"Java-tool phase: "):
+                name = line.split()[2].decode("ascii")
+                if phase_index == len(phases) or name != phases[phase_index]:
+                    raise RuntimeError("unexpected Java-tool phase: " + name)
+                now = time.monotonic()
+                print("Java-tool guard: phase=%s elapsed=%.3fs" %
+                      (name, now - started), file=sys.stderr, flush=True)
+                phase = name
+                phase_index += 1
+                deadline = min(now + phase_seconds, absolute_deadline)
+            elif line.startswith(b"PASS: Java-tool case "):
+                case = line[len(b"PASS: Java-tool case "):].decode("ascii")
+                if case_index == len(cases) or case != cases[case_index]:
+                    raise RuntimeError("unexpected Java-tool case: " + case)
+                case_index += 1
+        if len(pending) > 65536:
+            raise RuntimeError("overlong Java-tool fixture output line")
+    if result == 0 and (phase_index != len(phases) or case_index != len(cases)):
+        raise RuntimeError("incomplete Java-tool phase/case ledger")
+except (subprocess.TimeoutExpired, RuntimeError) as error:
+    timed_out = isinstance(error, subprocess.TimeoutExpired)
+    print("Java-tool guard failed: phase=%s elapsed=%.3fs reason=%s" %
+          (phase, time.monotonic() - started, error), file=sys.stderr, flush=True)
     try:
         os.killpg(process.pid, signal.SIGTERM)
     except ProcessLookupError:
