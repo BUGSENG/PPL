@@ -45,13 +45,13 @@ public:
                   double min_threshold = 0, double max_threshold = 0)
     : file(file), line(line), delta(delta),
       min_threshold(min_threshold), max_threshold(max_threshold) {
-    for (int i = 0; i < 2; ++i) {
-      stat[i].samples = 0;
-      stat[i].count = 0;
-      stat[i].sum = 0;
-      stat[i].squares_sum = 0;
-      stat[i].min = 0;
-      stat[i].max = 0;
+    for (auto& sample : stat) {
+      sample.samples = 0;
+      sample.count = 0;
+      sample.sum = 0;
+      sample.squares_sum = 0;
+      sample.min = 0;
+      sample.max = 0;
     }
   }
 

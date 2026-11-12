@@ -15,7 +15,8 @@ namespace Parma_Polyhedra_Library {
 namespace Interfaces {
 namespace Prolog {
 
-/*! @satisfies PPL-LLR-000212
+/*! @satisfies PPL-SPEC-001697 Checks typed, non-reused owner identities.
+    @satisfies PPL-SPEC-001698 Checks powerset generations and cursor ownership.
     Callers protect lookup, native use and mutation with the interface lock.
     Identities never wrap or restart at finalization. Borrowed views occupy
     only their owner's current generation. Iterators are explicitly owned

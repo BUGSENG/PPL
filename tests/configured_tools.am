@@ -1,0 +1,9 @@
+# Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+# Distributed under the GNU Affero General Public License, version 3 only.
+
+# A command variable can include arguments (for example, GREP -E).
+ppl_configured_grep_environment = \
+GREP="$(GREP)" FGREP="$(FGREP)" EGREP="$(EGREP)"
+ppl_shell = $(ppl_configured_grep_environment) $(SHELL)
+AM_TESTS_ENVIRONMENT = $(ppl_configured_grep_environment); \
+  export GREP FGREP EGREP;

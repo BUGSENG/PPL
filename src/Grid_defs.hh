@@ -647,7 +647,10 @@ public:
     triangular representation may include administrative integrality rows;
     equivalent grids need not have byte-identical storage.
   */
-  const Congruence_System& minimized_congruences() const;
+  const Congruence_System& minimized_congruences() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  const Congruence_System& minimized_congruences() const && = delete;
 
   /*! \brief
     Borrows a generator description of this grid.

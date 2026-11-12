@@ -139,8 +139,8 @@ public_constraint_interface() {
           sizeof(reloaded) + reloaded.external_memory_in_bytes()) {
       return false;
     }
-    for (auto i = reloaded.begin(); i != reloaded.end(); ++i) {
-      if (i->space_dimension() != 3) {
+    for (auto& element : reloaded) {
+      if (element.space_dimension() != 3) {
         return false;
       }
     }

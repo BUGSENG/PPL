@@ -150,6 +150,14 @@ brisebarre1_SOURCES = brisebarre1.cc
 # Exact original integer-row rounding and fallback answers.
 TESTS += integerrows1
 integerrows1_SOURCES = integerrows1.cc
+EXTRA_DIST += integerrows_helpers.hh
+
+# Only the allocation fixture needs executable/shared allocation interception.
+# Keep the exact numerical and interruption regressions active on every host.
+if USE_GMP_INTEGERS
+TESTS += integerrowsallocations1
+integerrowsallocations1_SOURCES = integerrowsallocations1.cc
+endif USE_GMP_INTEGERS
 
 TESTS += exactcontexts1
 exactcontexts1_SOURCES = exactcontexts1.cc

@@ -32,36 +32,47 @@ site: https://bugseng.com/ppl . */
 #include "compiler.hh"
 using namespace Parma_Polyhedra_Library;
 
-/*! @verifies PPL-SPEC-001630 */
+namespace {
+template <typename U>
 bool
-portable_bit_positions() {
-  for (unsigned k = 0; k != 64; ++k) {
-    const uint64_t bit = uint64_t(1) << k;
-    for (uint64_t value :
-         {bit, uint64_t(bit | (bit - 1)), uint64_t(UINT64_MAX ^ (bit - 1))}) {
-      if (clz64(value) != unsigned(std::countl_zero(value)) ||
-          ctz64(value) != unsigned(std::countr_zero(value))) {
-        return false;
-      }
-      const auto low = uint32_t(value);
-      if (low && (clz32(low) != unsigned(std::countl_zero(low)) ||
-                  ctz32(low) != unsigned(std::countr_zero(low)))) {
+bit_type() {
+  constexpr unsigned width = std::numeric_limits<U>::digits;
+  const auto check = [](U value) {
+    unsigned leading = 0;
+    for (U bit = U(1) << (width - 1); (value & bit) == 0; bit >>= 1) {
+      ++leading;
+    }
+    unsigned trailing = 0;
+    for (U rest = value; (rest & U(1)) == 0; rest >>= 1) {
+      ++trailing;
+    }
+    return clz(value) == leading && ctz(value) == trailing;
+  };
+  for (unsigned k = 0; k != width; ++k) {
+    const U bit = U(1) << k;
+    for (U value : {bit, U(bit | (bit - 1)),
+                    U(std::numeric_limits<U>::max() ^ (bit - 1))}) {
+      if (!check(value)) {
         return false;
       }
     }
   }
-  uint64_t state = 1;
+  U state = 1;
   for (unsigned i = 0; i != 8192; ++i) {
-    state = state * UINT64_C(6364136223846793005) + 1;
-    if (state && (clz64(state) != unsigned(std::countl_zero(state)) ||
-                  ctz64(state) != unsigned(std::countr_zero(state)))) {
+    state = state * U(1664525) + U(1013904223);
+    if (state != 0 && !check(state)) {
       return false;
     }
   }
-  return clz(1U) == sizeof_to_bits(sizeof(unsigned)) - 1 &&
-         clz(1UL) == sizeof_to_bits(sizeof(unsigned long)) - 1 &&
-         clz(1ULL) == sizeof_to_bits(sizeof(unsigned long long)) - 1 &&
-         ctz(8U) == 3 && ctz(8UL) == 3 && ctz(8ULL) == 3;
+  return true;
+}
+} // namespace
+
+/*! @verifies PPL-SPEC-001630 */
+bool
+portable_bit_positions() {
+  return bit_type<unsigned>() && bit_type<unsigned long>() &&
+         bit_type<unsigned long long>();
 }
 
 int

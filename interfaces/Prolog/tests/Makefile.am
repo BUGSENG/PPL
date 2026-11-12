@@ -19,6 +19,8 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
+include $(top_srcdir)/tests/configured_tools.am
+
 AM_CPPFLAGS = -I$(srcdir)/..
 check_PROGRAMS = pip_handles1 domain_handles1
 TESTS = pip_handles1 domain_handles1
@@ -67,10 +69,10 @@ check-local: ensure-generated-tests pl_check_selected.pl check-generated-test-bo
 
 .PHONY: check-generated-test-bodies check-legacy-test-selector
 check-generated-test-bodies:
-	$(AM_V_at)$(SHELL) $(srcdir)/check_test_bodies_test "$(AWK)" $(srcdir)/check_test_bodies.awk
+	$(AM_V_at)$(ppl_shell) $(srcdir)/check_test_bodies_test "$(AWK)" $(srcdir)/check_test_bodies.awk
 
 check-legacy-test-selector:
-	$(AM_V_at)$(SHELL) $(srcdir)/check_test_driver_selector "$(AWK)" $(srcdir)
+	$(AM_V_at)$(ppl_shell) $(srcdir)/check_test_driver_selector "$(AWK)" $(srcdir)
 
 if USE_NATIVE_INTEGERS
 test_coefficient_kind = native

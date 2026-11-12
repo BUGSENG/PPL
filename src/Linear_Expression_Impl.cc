@@ -374,7 +374,7 @@ Linear_Expression_Impl<Sparse_Row>
   // an excluded variable. Raw coefficient keys are one above variable IDs.
   PPL_ASSERT(start != 0);
   PPL_ASSERT(start <= end);
-  for (Sparse_Row::const_iterator i = row.lower_bound(start),
+  for (auto i = row.lower_bound(start),
          i_end = row.lower_bound(end); i != i_end; ++i) {
     if (vars.count(i.index() - 1) == 0) {
       return false;
@@ -523,7 +523,7 @@ Linear_Expression_Impl<Sparse_Row>
   PPL_ASSERT(start <= end);
   PPL_ASSERT(end <= row.size());
   PPL_ASSERT(end <= y.row.size());
-  for (Sparse_Row::const_iterator i = row.lower_bound(start),
+  for (auto i = row.lower_bound(start),
         i_end = row.lower_bound(end); i != i_end; ++i) {
     if (y.row[i.index()] != 0) {
       return true;

@@ -147,9 +147,8 @@ Public header: ``<ppl.hh>``; names belong to
 .. code-block:: cpp
 
    // Member of Interval<Boundary,Info>:
-   template <typename From>
-   std::enable_if_t<Is_Singleton<From>::value
-                       || Is_Interval<From>::value, I_Result>
+   template <Interval_Source From>
+   I_Result
    wrap_assign(Bounded_Integer_Type_Width w,
                Bounded_Integer_Type_Representation r,
                const From& refinement);

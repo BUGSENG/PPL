@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <ranges>
 
 #include "files.hh"
 #include <string>
@@ -617,28 +618,30 @@ serialized_tree_values(const PIP_Tree_Node* node,
                        std::vector<Coefficient>& answer) {
   if (node == nullptr)
     return false;
-  for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
-       i != end; ++i) {
+  for (auto& parameter :
+       std::ranges::subrange(node->art_parameter_begin(),
+                             node->art_parameter_end())) {
     Coefficient numerator;
-    if (i->denominator() <= 0
-        || !serialized_expression_value(*i, values, original_dimensions,
+    if (parameter.denominator() <= 0
+        || !serialized_expression_value(parameter, values, original_dimensions,
                                        parameters, numerator))
       return false;
-    Coefficient quotient = numerator / i->denominator();
-    if (numerator < 0 && numerator % i->denominator() != 0)
+    Coefficient quotient = numerator / parameter.denominator();
+    if (numerator < 0 && numerator % parameter.denominator() != 0)
       --quotient;
     values.push_back(quotient);
   }
   bool guard = true;
   const Constraint_System& constraints = node->constraints();
-  for (auto i = constraints.begin(), end = constraints.end(); i != end; ++i) {
+  for (auto& element : constraints) {
     Coefficient value;
-    if (!serialized_expression_value(Linear_Expression(i->expression()),
+    if (!serialized_expression_value(Linear_Expression(element.expression()),
                                       values, original_dimensions,
                                       parameters, value))
       return false;
-    if (i->is_equality() ? value != 0
-                        : (i->is_strict_inequality() ? value <= 0 : value < 0)) {
+    if (element.is_equality() ? value != 0
+                        : (element.is_strict_inequality()
+                           ? value <= 0 : value < 0)) {
       guard = false;
       break;
     }
@@ -1115,11 +1118,14 @@ bool pip_owned_tree_memory(const PIP_Tree_Node* node, dimension_type& parameters
   if (node == nullptr) return true;
   if (!node->OK()) return false;
   memory_size_type parameter_storage = 0;
-  for (auto i = node->art_parameter_begin(); i != node->art_parameter_end(); ++i) {
-    if (!i->OK() || i->denominator() <= 0
-        || i->total_memory_in_bytes() != sizeof(*i) + i->external_memory_in_bytes())
+  for (auto& parameter :
+       std::ranges::subrange(node->art_parameter_begin(),
+                             node->art_parameter_end())) {
+    if (!parameter.OK() || parameter.denominator() <= 0
+        || parameter.total_memory_in_bytes()
+           != sizeof(parameter) + parameter.external_memory_in_bytes())
       return false;
-    parameter_storage += i->total_memory_in_bytes();
+    parameter_storage += parameter.total_memory_in_bytes();
     ++parameters;
   }
   if (node->external_memory_in_bytes() < parameter_storage) return false;
@@ -1418,8 +1424,8 @@ pip_dump_with_unknown_sign_cache(const PIP_Problem& problem,
   if (tokens.empty())
     return false;
   changed = original;
-  for (auto i = tokens.rbegin(); i != tokens.rend(); ++i)
-    changed.replace(i->first, i->second.size(), "UNKNOWN");
+  for (auto& entry : std::views::reverse(tokens))
+    changed.replace(entry.first, entry.second.size(), "UNKNOWN");
   // Independently reverse the edits, including any changes in token length.
   std::string restored = changed;
   for (const auto& token : tokens) {

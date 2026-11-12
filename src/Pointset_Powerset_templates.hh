@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_POINTSET_POWERSET_TEMPLATES_HH 1
 
 #include "Constraint_defs.hh"
+#include <ranges>
 #include "Constraint_System_defs.hh"
 #include "Constraint_System_inlines.hh"
 #include "C_Polyhedron_defs.hh"
@@ -209,9 +210,9 @@ Pointset_Powerset<PSET>::concatenate_assign(const Pointset_Powerset& y) {
   Pointset_Powerset<PSET> new_x(x.space_dim + y.space_dim, EMPTY);
   for (const_iterator xi = x.begin(), x_end = x.end(),
          y_begin = y.begin(), y_end = y.end(); xi != x_end; ) {
-    for (const_iterator yi = y_begin; yi != y_end; ++yi) {
+    for (const auto& source : std::ranges::subrange(y_begin, y_end)) {
       Det_PSET zi = *xi;
-      zi.concatenate_assign(*yi);
+      zi.concatenate_assign(source);
       PPL_ASSERT_HEAVY(!zi.is_bottom());
       new_x.sequence.push_back(zi);
     }
@@ -531,9 +532,8 @@ Pointset_Powerset<PSET>::map_space_dimensions(const Partial_Function& pfunc) {
   }
   else {
     Sequence_iterator s_begin = x.sequence.begin();
-    for (Sequence_iterator si = s_begin,
-           s_end = x.sequence.end(); si != s_end; ++si) {
-      si->pointset().map_space_dimensions(pfunc);
+    for (auto& disjunct : x.sequence) {
+      disjunct.pointset().map_space_dimensions(pfunc);
     }
     x.space_dim = s_begin->pointset().space_dimension();
     x.reduced = false;
@@ -927,9 +927,8 @@ Pointset_Powerset<PSET>::is_universe() const {
   }
 
   // A powerset is universe iff one of its disjuncts is.
-  for (const_iterator x_i = x.begin(), x_end = x.end();
-       x_i != x_end; ++x_i) {
-    if (x_i->pointset().is_universe()) {
+  for (const auto& disjunct : x) {
+    if (disjunct.pointset().is_universe()) {
       // Speculative omega-reduction, if it is worth.
       if (x.size() > 1) {
         Pointset_Powerset<PSET> universe(x.space_dimension(), UNIVERSE);
@@ -1186,7 +1185,7 @@ Pointset_Powerset<PSET>
   if (singleton_context) {
     // More efficient, special handling of the singleton context case.
     const PSET& y_i = y.sequence.begin()->pointset();
-    for (Sequence_iterator si = x.sequence.begin(),
+    for (auto si = x.sequence.begin(),
            s_end = x.sequence.end(); si != s_end; ) {
       PSET& x_i = si->pointset();
       if (x_i.simplify_using_context_assign(y_i)) {
@@ -1200,7 +1199,7 @@ Pointset_Powerset<PSET>
   }
   else {
     // The context is not a singleton.
-    for (Sequence_iterator si = x.sequence.begin(),
+    for (auto si = x.sequence.begin(),
            s_end = x.sequence.end(); si != s_end; ) {
       if (y.intersection_preserving_enlarge_element(si->pointset())) {
         ++si;
@@ -1228,7 +1227,7 @@ Pointset_Powerset<PSET>::contains(const Pointset_Powerset& y) const {
   for (const auto& source : std::as_const(y.sequence)) {
     const PSET& pi = source.pointset();
     bool pi_is_contained = false;
-    for (Sequence_const_iterator sj = x.sequence.begin(),
+    for (auto sj = x.sequence.begin(),
            x_s_end = x.sequence.end();
          (sj != x_s_end && !pi_is_contained);
          ++sj) {
@@ -1258,7 +1257,7 @@ Pointset_Powerset<PSET>::strictly_contains(const Pointset_Powerset& y) const {
   for (const auto& source : std::as_const(y.sequence)) {
     const PSET& pi = source.pointset();
     bool pi_is_strictly_contained = false;
-    for (Sequence_const_iterator sj = x.sequence.begin(),
+    for (auto sj = x.sequence.begin(),
            x_s_end = x.sequence.end();
          (sj != x_s_end && !pi_is_strictly_contained); ++sj) {
       const PSET& pj = sj->pointset();
@@ -1741,7 +1740,7 @@ Pointset_Powerset<PSET>::pairwise_reduce() {
     Sequence_iterator s_begin = x.sequence.begin();
     Sequence_iterator s_end = x.sequence.end();
     unsigned si_index = 0;
-    for (Sequence_iterator si = s_begin; si != s_end; ++si, ++si_index) {
+    for (auto si = s_begin; si != s_end; ++si, ++si_index) {
       if (marked[si_index]) {
         continue;
       }
@@ -1808,12 +1807,12 @@ BGP99_heuristics_assign(const Pointset_Powerset& y, Widening widen_fun) {
   const_iterator x_begin = x.begin();
   const_iterator x_end = x.end();
   unsigned i_index = 0;
-  for (const_iterator i = x_begin,
+  for (auto i = x_begin,
          y_begin = y.begin(), y_end = y.end();
          i != x_end; ++i, ++i_index) {
-    for (const_iterator j = y_begin; j != y_end; ++j) {
+    for (const auto& previous : std::ranges::subrange(y_begin, y_end)) {
       const PSET& pi = i->pointset();
-      const PSET& pj = j->pointset();
+      const PSET& pj = previous.pointset();
       if (pi.contains(pj)) {
         PSET pi_copy = pi;
         widen_fun(pi_copy, pj);
@@ -1825,7 +1824,7 @@ BGP99_heuristics_assign(const Pointset_Powerset& y, Widening widen_fun) {
   iterator new_x_begin = new_x.begin();
   iterator new_x_end = new_x.end();
   i_index = 0;
-  for (const_iterator i = x_begin; i != x_end; ++i, ++i_index) {
+  for (auto i = x_begin; i != x_end; ++i, ++i_index) {
     if (!marked[i_index]) {
       new_x_begin
         = new_x.add_non_bottom_disjunct_preserve_reduction(*i,

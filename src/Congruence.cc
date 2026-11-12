@@ -293,7 +293,7 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Congruence& c) {
   PPL_DIRTY_TEMP_COEFFICIENT(cv);
   bool first = true;
   const Congruence::expr_type c_e = c.expression();
-  for (Congruence::expr_type::const_iterator i = c_e.begin(),
+  for (auto i = c_e.begin(),
         i_end = c_e.lower_bound(Variable(num_variables)); i != i_end; ++i) {
     cv = *i;
     if (!first) {

@@ -57,16 +57,14 @@ Public header: ``<ppl.hh>``; members of
 .. code-block:: cpp
 
    I_Result assign(Degenerate_Element e);
-   template <typename From>
-   std::enable_if_t<Is_Special<From>::value, I_Result>
+   template <Special_Marker From>
+   I_Result
    assign(const From& value);
    I_Result set_infinities();
-   template <typename From>
-   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                      I_Result> assign(const From& x);
-   template <typename T>
-   std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value,
-                      Interval&> operator=(const T& x);
+   template <Interval_Source From>
+   I_Result assign(const From& x);
+   template <Interval_Source T>
+   Interval& operator=(const T& x);
 <<<
 RATIONALE: >>>
 Assignment must distinguish mathematical set preservation from outward endpoint conversion when source and destination policies differ.
@@ -138,13 +136,10 @@ Public header: ``<ppl.hh>``; members of
 
 .. code-block:: cpp
 
-   template <typename From>
-   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                      I_Result> join_assign(const From& x);
-   template <typename From1, typename From2>
-   std::enable_if_t<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
-                     && (Is_Singleton<From2>::value || Is_Interval<From2>::value),
-                     I_Result> join_assign(const From1& x, const From2& y);
+   template <Interval_Source From>
+   I_Result join_assign(const From& x);
+   template <Interval_Source From1, Interval_Source From2>
+   I_Result join_assign(const From1& x, const From2& y);
 <<<
 RATIONALE: >>>
 The interval join is the least enclosing interval when representable; it need not equal a disconnected union.
@@ -211,9 +206,8 @@ Public header: ``<ppl.hh>``; members of
 
 .. code-block:: cpp
 
-   template <typename Type>
-   std::enable_if_t<Is_Singleton<Type>::value || Is_Interval<Type>::value,
-                      bool> can_be_exactly_joined_to(const Type& x) const;
+   template <Interval_Source Type>
+   bool can_be_exactly_joined_to(const Type& x) const;
 <<<
 RATIONALE: >>>
 Gap detection and endpoint representability are different properties. Conflating them could incorrectly certify a rounded hull as an exact union.
@@ -281,13 +275,10 @@ Public header: ``<ppl.hh>``; members of
 
 .. code-block:: cpp
 
-   template <typename From>
-   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                      I_Result> intersect_assign(const From& x);
-   template <typename From1, typename From2>
-   std::enable_if_t<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
-                     && (Is_Singleton<From2>::value || Is_Interval<From2>::value),
-                     I_Result> intersect_assign(const From1& x, const From2& y);
+   template <Interval_Source From>
+   I_Result intersect_assign(const From& x);
+   template <Interval_Source From1, Interval_Source From2>
+   I_Result intersect_assign(const From1& x, const From2& y);
 <<<
 RATIONALE: >>>
 Intersection requires both endpoint membership conditions and an explicit emptiness outcome, including when the receiver aliases an input.
@@ -359,13 +350,10 @@ Public header: ``<ppl.hh>``; members of
 
 .. code-block:: cpp
 
-   template <typename From>
-   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                      I_Result> difference_assign(const From& x);
-   template <typename From1, typename From2>
-   std::enable_if_t<(Is_Singleton<From1>::value || Is_Interval<From1>::value)
-                     && (Is_Singleton<From2>::value || Is_Interval<From2>::value),
-                     I_Result> difference_assign(const From1& x, const From2& y);
+   template <Interval_Source From>
+   I_Result difference_assign(const From& x);
+   template <Interval_Source From1, Interval_Source From2>
+   I_Result difference_assign(const From1& x, const From2& y);
 <<<
 RATIONALE: >>>
 A literal difference can be disconnected. Its interval abstraction must preserve surviving values and use complementary membership at a newly exposed limit.

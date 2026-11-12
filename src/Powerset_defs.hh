@@ -94,18 +94,21 @@ operator<<(std::ostream& s, const Powerset<D>& x);
     (possibly so as to later add back modified versions).  As an example
     of iterator usage, the following template function drops from
     powerset \p ps all the disjuncts that would have become redundant by
-    the addition of an external element \p d.
+    the addition of an external element \p d. Continue after erasure using
+    the iterator returned by <CODE>drop_disjunct()</CODE>.
 
     \code
   template <typename D>
   void
   drop_subsumed(Powerset<D>& ps, const D& d) {
-    for (typename Powerset<D>::iterator i = ps.begin(),
-           ps_end = ps.end(), i != ps_end; )
-      if (i->definitely_entails(d))
+    for (auto i = ps.begin(), ps_end = ps.end(); i != ps_end; ) {
+      if (i->definitely_entails(d)) {
         i = ps.drop_disjunct(i);
-      else
+      }
+      else {
         ++i;
+      }
+    }
   }
     \endcode
 

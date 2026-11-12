@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -44,9 +45,8 @@ minimized_constraints_merge_opposing_bounds_into_equality() {
   nout << "*** box.minimized_constraints() ***" << endl;
 
   dimension_type num_constraints = 0;
-  for (Constraint_System::const_iterator i = cs.begin(),
-         iend = cs.end(); i != iend; ++i) {
-    nout << *i << endl;
+  for (const auto& constraint : std::as_const(cs)) {
+    nout << constraint << endl;
     ++num_constraints;
   }
 
@@ -76,9 +76,8 @@ zero_dimensional_universe_has_no_minimized_constraints() {
   nout << "*** box.minimized_constraints() ***" << endl;
 
   dimension_type num_constraints = 0;
-  for (Constraint_System::const_iterator i = cs.begin(),
-         iend = cs.end(); i != iend; ++i) {
-    nout << *i << endl;
+  for (const auto& constraint : std::as_const(cs)) {
+    nout << constraint << endl;
     ++num_constraints;
   }
 
@@ -105,9 +104,9 @@ bool minimized_exports_preserve_every_finite_endpoint_and_singleton_equality() {
     NNC_Polyhedron expected(3);expected.add_constraint(open_lower ? 2*A>-3 : 2*A>=-3);
     expected.add_constraint(open_upper ? 2*A<5 : 2*A<=5);expected.add_constraint(2*B==1);
     unsigned equalities=0,strict=0;
-    for (Constraint_System::const_iterator i=rows.begin(),end=rows.end();i!=end;++i) {
-      if (i->is_equality())++equalities;
-      if (i->is_strict_inequality())++strict;
+    for (const auto& constraint : std::as_const(rows)) {
+      if (constraint.is_equality())++equalities;
+      if (constraint.is_strict_inequality())++strict;
     }
     if (NNC_Polyhedron(rows)!=expected || exported_constraint_count(rows)!=3
         || equalities!=1 || strict!=unsigned(open_lower)+unsigned(open_upper)

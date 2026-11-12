@@ -11,6 +11,10 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 workdir=check-incremental-test.$$
 (umask 077 && mkdir "$workdir") || exit 1
 trap 'rm -rf "$workdir"' 0
@@ -132,7 +136,7 @@ check () {
   # Require that trace so accidentally dropping -i cannot turn this into
   # another batch-only check.
   if test "$mode" = incremental \
-       && ! grep '^Solving constraint [1-9][0-9]*$' "$prefix.normalized" >/dev/null; then
+       && ! $GREP '^Solving constraint [1-9][0-9]*$' "$prefix.normalized" >/dev/null; then
     echo "$name: incremental constraint trace missing" >&2
     exit 1
   fi

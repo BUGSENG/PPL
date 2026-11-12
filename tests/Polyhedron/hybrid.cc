@@ -21,6 +21,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -523,9 +524,8 @@ void
 time_elapse(Pointset_Powerset<NNC_Polyhedron>& ps,
             const NNC_Polyhedron& ph) {
   Pointset_Powerset<NNC_Polyhedron> ps_result(ps.space_dimension(), EMPTY);
-  for (Pointset_Powerset<NNC_Polyhedron>::const_iterator i = ps.begin(),
-         ps_end = ps.end(); i != ps_end; ++i) {
-    NNC_Polyhedron di = i->pointset();
+  for (const auto& disjunct : std::as_const(ps)) {
+    NNC_Polyhedron di = disjunct.pointset();
     NNC_Polyhedron d(di);
     d.time_elapse_assign(ph);
     ps_result.add_disjunct(d);
@@ -540,9 +540,8 @@ affine_image(Pointset_Powerset<NNC_Polyhedron>& ps, Variable var,
              Coefficient_traits::const_reference denominator
              = Coefficient_one()) {
   Pointset_Powerset<NNC_Polyhedron> ps_result(ps.space_dimension(), EMPTY);
-  for (Pointset_Powerset<NNC_Polyhedron>::iterator i = ps.begin(),
-         ps_end = ps.end(); i != ps_end; ++i) {
-    NNC_Polyhedron phi = i->pointset();
+  for (auto& disjunct : ps) {
+    NNC_Polyhedron phi = disjunct.pointset();
     NNC_Polyhedron ph(phi);
     ph.affine_image(var, expr, denominator);
     ps_result.add_disjunct(ph);
@@ -555,9 +554,8 @@ void
 powerset_upper_bound(Pointset_Powerset<NNC_Polyhedron>& ps,
                      NNC_Polyhedron& ph) {
   Pointset_Powerset<NNC_Polyhedron> ps_result(ps.space_dimension(), EMPTY);
-  for (Pointset_Powerset<NNC_Polyhedron>::iterator i = ps.begin(),
-                                   ps_end = ps.end(); i != ps_end; ++i) {
-    NNC_Polyhedron phi = i->pointset();
+  for (auto& disjunct : ps) {
+    NNC_Polyhedron phi = disjunct.pointset();
     ph.upper_bound_assign(phi);
     (void) ph.is_empty();
   }

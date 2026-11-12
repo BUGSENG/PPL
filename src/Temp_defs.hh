@@ -105,7 +105,7 @@ public:
   //! Returns a reference to the held item.
 /*! @satisfies PPL-SPEC-000895
     @satisfies PPL-SPEC-000897 Borrows the holder-owned lease. */
-  T& item();
+  T& item() &;
 
 private:
   //! Copy construction is not allowed.
@@ -157,7 +157,8 @@ class Dirty_Temp;
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000899 Selects the pool-backed reference holder. */
 template <typename T>
-class Dirty_Temp<T, std::enable_if_t<Slow_Copy<T>::value>>
+  requires (bool(Slow_Copy<T>::value))
+class Dirty_Temp<T>
   : public Temp_Reference_Holder<T> {};
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -165,7 +166,8 @@ class Dirty_Temp<T, std::enable_if_t<Slow_Copy<T>::value>>
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000899 Selects the local value holder. */
 template <typename T>
-class Dirty_Temp<T, std::enable_if_t<!Slow_Copy<T>::value>>
+  requires (!bool(Slow_Copy<T>::value))
+class Dirty_Temp<T>
   : public Temp_Value_Holder<T> {};
 
 } // namespace Parma_Polyhedra_Library

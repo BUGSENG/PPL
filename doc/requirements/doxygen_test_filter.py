@@ -29,6 +29,8 @@ import hashlib
 from pathlib import Path
 import sys
 
+from doxygen_protocol_filter import filter_source as protocol_source
+
 
 def test_path(path):
     """Return a stable test-source path, or None for a pass-through input."""
@@ -145,7 +147,7 @@ def anonymous_openings(source):
 def filter_source(source, path):
     key = test_path(path)
     if key is None:
-        return source
+        return protocol_source(source.decode("utf-8"), path).encode("utf-8")
     # Doxygen can lose line counts inside multiline raw literals. Bodies of
     # test literals carry no declaration information; source listings remain
     # unfiltered, so mask their parser input without moving following tokens.

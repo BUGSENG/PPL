@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -353,9 +354,8 @@ check_nnc_equality_refinement(C_Polyhedron& ph, NNC_Polyhedron& donor,
   const NNC_Polyhedron original_donor(donor);
   const Constraint_System cs(donor.constraints());
   bool has_equality = false;
-  for (Constraint_System::const_iterator i = cs.begin(), i_end = cs.end();
-       i != i_end; ++i) {
-    has_equality = has_equality || i->is_equality();
+  for (const auto& constraint : std::as_const(cs)) {
+    has_equality = has_equality || constraint.is_equality();
   }
   ph.refine_with_constraints(cs);
   const bool ok = has_equality

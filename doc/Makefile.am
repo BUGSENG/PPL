@@ -20,6 +20,8 @@
 # site: https://bugseng.com/ppl .
 
 # Doxygen's generated TeX makefiles need make's own quiet switch.
+include $(top_srcdir)/tests/configured_tools.am
+
 ppl_latex_makeflags = $(ppl_latex_makeflags_$(V))
 ppl_latex_makeflags_ = $(ppl_latex_makeflags_$(AM_DEFAULT_VERBOSITY))
 ppl_latex_makeflags_0 = -s
@@ -33,7 +35,7 @@ psdir = $(docdir)
 txtdir = $(docdir)
 
 DOXYGEN = doxygen
-RUN_DOXYGEN = $(SHELL) $(srcdir)/run-doxygen "$(DOXYGEN)"
+RUN_DOXYGEN = PERL="$(PERL)" $(SHELL) $(srcdir)/run-doxygen "$(DOXYGEN)"
 
 SUBDIRS =
 TESTS =
@@ -41,11 +43,12 @@ TESTS =
 if BUILD_DOCUMENTATION
 SUBDIRS += requirements
 TESTS += check-reproducible check-html-navigation check-documentation-source check-doxygen-version check-install-manuals
-TESTS += check-manual-failures check-latex-manual
+TESTS += check-manual-failures check-latex-manual check-prolog-generic-ranking
 TESTS += check-reproducible-pdf check-reproducible-html check-parallel-html-archive
 endif BUILD_DOCUMENTATION
 LOG_COMPILER = $(SHELL)
 TESTS_ENVIRONMENT = DOC_TAR="$(DOC_TAR)" SHELL="$(SHELL)" \
+M4="$(M4)" GREP="$(GREP)" EGREP="$(EGREP)" \
 srcdir="$(srcdir)" abs_builddir="$(abs_builddir)" MAKE="$(MAKE)" DOXYGEN="$(DOXYGEN)" PERL="$(PERL)" INSTALL_MANUALS="@install_manuals@" \
 PPL_DOC_TEST_VERSION="@VERSION@"
 
@@ -999,7 +1002,16 @@ requirement_specifications = $(wildcard $(srcdir)/requirements/specifications/*/
 requirement_registry_inputs = $(wildcard $(srcdir)/requirements/hlr/*.sdoc \
 $(srcdir)/requirements/llr/*.sdoc) $(requirement_specifications)
 
-requirements.dox: $(requirement_registry_inputs) $(srcdir)/requirements-to-doxygen
+if HAVE_PYTHON3
+requirement_trace_check = PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" \
+  "$(srcdir)/requirements/check_traceability.py" --source-root "$(abs_top_srcdir)"
+else !HAVE_PYTHON3
+requirement_trace_check = :
+endif !HAVE_PYTHON3
+
+requirements.dox: $(requirement_registry_inputs) $(srcdir)/requirements-to-doxygen \
+$(srcdir)/requirements/check_traceability.py
+	$(AM_V_at)$(requirement_trace_check)
 	$(AM_V_GEN)tmp="$@.$$$$.tmp"; \
 	  $(PERL) $(srcdir)/requirements-to-doxygen $(requirement_registry_inputs) >"$$tmp" \
 	  && mv -f "$$tmp" "$@" || { rm -f "$$tmp"; exit 1; }
@@ -2118,39 +2130,39 @@ $(USER_CORE_HTML_MANUAL): $(core_html_render_dependency) $(srcdir)/user.doxyconf
 $(call manual_source_inputs,$(USER_CORE_STUFF)) $(wildcard $(PPL_SOURCE_FILES)) \
 $(srcdir)/../src/Makefile.am $(manual_registry_sources) $(srcdir)/make-archive
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_CORE_HTML_DIR)
-	$(AM_V_at)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_CORE_HTML_DIR)" "$@"
+	$(AM_V_at)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_CORE_HTML_DIR)" "$@"
 
 $(USER_C_INTERFACE_HTML_MANUAL): $(c_html_render_dependency) $(USER_CORE_HTML_MANUAL) \
 $(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_C_INTERFACE_STUFF)) \
 $(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_C_INTERFACE_HTML_DIR)
-	$(AM_V_at)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_C_INTERFACE_HTML_DIR)" "$@"
+	$(AM_V_at)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_C_INTERFACE_HTML_DIR)" "$@"
 
 $(USER_PROLOG_INTERFACE_HTML_MANUAL): $(prolog_html_render_dependency) $(USER_CORE_HTML_MANUAL) \
 $(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_PROLOG_INTERFACE_STUFF)) \
 $(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_PROLOG_INTERFACE_HTML_DIR)
-	$(AM_V_at)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_PROLOG_INTERFACE_HTML_DIR)" "$@"
+	$(AM_V_at)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_PROLOG_INTERFACE_HTML_DIR)" "$@"
 
 $(USER_OCAML_INTERFACE_HTML_MANUAL): $(ocaml_html_render_dependency) $(USER_CORE_HTML_MANUAL) \
 $(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_OCAML_INTERFACE_STUFF)) \
 $(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_OCAML_INTERFACE_HTML_DIR)
-	$(AM_V_at)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_OCAML_INTERFACE_HTML_DIR)" "$@"
+	$(AM_V_at)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_OCAML_INTERFACE_HTML_DIR)" "$@"
 
 $(USER_JAVA_INTERFACE_HTML_MANUAL): $(java_html_render_dependency) $(USER_CORE_HTML_MANUAL) \
 $(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_JAVA_INTERFACE_STUFF)) \
 $(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_JAVA_INTERFACE_HTML_DIR)
-	$(AM_V_at)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_JAVA_INTERFACE_HTML_DIR)" "$@"
+	$(AM_V_at)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_JAVA_INTERFACE_HTML_DIR)" "$@"
 
 ############################################################################
 
 %.tar.gz: % $(srcdir)/make-archive
-	$(AM_V_GEN)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$<" "$@"
+	$(AM_V_GEN)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$<" "$@"
 
 %.tar: % $(srcdir)/make-archive
-	$(AM_V_GEN)$(SHELL) $(srcdir)/make-archive "$(DOC_TAR)" "$<" "$@"
+	$(AM_V_GEN)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$<" "$@"
 
 SUFFIXES = .ps .ps.gz
 
@@ -2174,6 +2186,7 @@ check-reproducible-html \
 check-parallel-html-archive \
 check-html-navigation \
 check-documentation-source \
+check-prolog-generic-ranking \
 publish-documentation-source \
 check-doxygen-version \
 check-manual-failures \
@@ -2222,7 +2235,7 @@ user-ocaml-interface.tex \
 user-prolog-interface.tex
 
 mostlyclean-local:
-	$(AM_V_at)rm -f doxygen-source doxygen-build
+	$(AM_V_at)rm -f doxygen-source doxygen-build .ppl-doxygen.lock
 	$(AM_V_at)rm -rf $(HTML_DIRS) $(LATEX_DIRS) $(NONDIST_MANUALS) *.aux *.log
 	$(AM_V_at)rm -rf $(GENERATED_LATEX_HEADER_FILES) Doxyfile.*
 

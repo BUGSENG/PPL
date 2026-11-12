@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_TEST_PIP_ORACLE_HH 1
 
 #include "ppl_test.hh"
+#include <ranges>
 #include <stdexcept>
 #include <vector>
 
@@ -57,14 +58,16 @@ evaluate_exact(const PIP_Tree_Node* node, std::vector<mpz_class> values,
                 std::vector<mpz_class>& answer,
                 dimension_type original_dimension) {
   if (node == nullptr) return false;
-  for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
-       i != end; ++i) {
+  for (auto& parameter :
+       std::ranges::subrange(node->art_parameter_begin(),
+                             node->art_parameter_end())) {
     const mpz_class numerator
-      = affine_value(*i, values, original_dimension, original_parameters);
-    if (i->denominator() <= 0)
+      = affine_value(parameter, values, original_dimension,
+                     original_parameters);
+    if (parameter.denominator() <= 0)
       throw std::runtime_error("nonpositive artificial denominator");
     mpz_class denominator, quotient;
-    assign_r(denominator, i->denominator(), ROUND_NOT_NEEDED);
+    assign_r(denominator, parameter.denominator(), ROUND_NOT_NEEDED);
     mpz_fdiv_q(quotient.get_mpz_t(), numerator.get_mpz_t(),
                 denominator.get_mpz_t());
     values.push_back(quotient);

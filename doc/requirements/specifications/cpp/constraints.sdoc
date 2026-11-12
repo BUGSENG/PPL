@@ -406,6 +406,11 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+Borrowed coefficient and expression accessors shall require an lvalue
+receiver, with corresponding ``const &&`` overloads deleted in every
+coefficient profile. Copying a borrowed expression view shall not extend
+the owning descriptor's lifetime.
+
 ``type()`` and the four kind predicates shall identify equality, either
 inequality, nonstrict inequality and strict inequality exactly.
 ``coefficient(v)`` shall return the corresponding homogeneous coefficient
@@ -430,10 +435,10 @@ INTERFACE: >>>
    bool Constraint::is_inequality() const;
    bool Constraint::is_nonstrict_inequality() const;
    bool Constraint::is_strict_inequality() const;
-   Coefficient_traits::const_reference Constraint::coefficient(Variable v) const;
-   Coefficient_traits::const_reference Constraint::inhomogeneous_term() const;
+   Coefficient_traits::const_reference Constraint::coefficient(Variable v) const &;
+   Coefficient_traits::const_reference Constraint::inhomogeneous_term() const &;
    typedef Expression_Hide_Last<Linear_Expression> Constraint::expr_type;
-   Constraint::expr_type Constraint::expression() const;
+   Constraint::expr_type Constraint::expression() const &;
 <<<
 RATIONALE: >>>
 Public affine coefficients have geometric meaning independently of internal representation columns.

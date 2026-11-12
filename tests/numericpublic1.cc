@@ -167,11 +167,26 @@ text_interfaces() {
    value conversion.
     @verifies PPL-SPEC-000559 Checks installed value swap and retained storage
    references.
+    @verifies PPL-SPEC-000577 Checks installed native integer classification.
     @verifies PPL-SPEC-000560 Checks installed native storage-size queries.
 */
 bool
 scalar_objects() {
+  static_assert(PPL::Native_Number<int> && PPL::Native_Number<mpq_class>);
+  static_assert(!PPL::Native_Number<bool> && !PPL::Native_Number<const int>);
+  static_assert(PPL::C_Integer_Type<unsigned long long>);
+  static_assert(!PPL::C_Integer_Type<double> && !PPL::C_Integer_Type<mpq_class>);
   using Number = PPL::Checked_Number<int, Installed_Stream_Policy>;
+  static_assert(PPL::Native_Or_Checked_Number<Number>);
+  static_assert(!PPL::Native_Or_Checked_Number<const Number>);
+  static_assert(PPL::Special_Marker<PPL::Plus_Infinity>);
+  static_assert(!PPL::Special_Marker<int>);
+  static_assert(PPL::Interval_Singleton<Number>);
+  static_assert(PPL::Interval_Like<PPL::Rational_Interval>);
+  static_assert(PPL::Interval_Source<int>);
+  static_assert(!PPL::Interval_Source<PPL::Variable>);
+  static_assert(!std::is_constructible_v<PPL::Rational_Interval, bool>);
+  static_assert(!std::is_constructible_v<PPL::Rational_Interval, PPL::Variable>);
   Installed_Stream_Policy::calls = 0;
   Number first;
   if (first.raw_value() != 0 || Installed_Stream_Policy::calls != 0) {

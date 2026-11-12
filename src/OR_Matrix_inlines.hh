@@ -281,8 +281,8 @@ OR_Matrix<T>::any_row_iterator<U>::operator+=(const difference_type m) {
 template <typename T>
 template <typename U>
 template <typename Unsigned>
-inline std::enable_if_t<(static_cast<Unsigned>(-1) > 0),
-                        typename OR_Matrix<T>::template any_row_iterator<U>&>
+  requires (static_cast<Unsigned>(-1) > 0)
+inline typename OR_Matrix<T>::template any_row_iterator<U>&
 OR_Matrix<T>::any_row_iterator<U>::operator+=(Unsigned m) {
   // Sum the pseudo-triangular row strides in closed form. An odd
   // displacement from an even row needs one parity correction.
@@ -326,8 +326,8 @@ OR_Matrix<T>::any_row_iterator<U>::operator+(difference_type m) const {
 template <typename T>
 template <typename U>
 template <typename Unsigned>
-inline std::enable_if_t<(static_cast<Unsigned>(-1) > 0),
-                        typename OR_Matrix<T>::template any_row_iterator<U>>
+  requires (static_cast<Unsigned>(-1) > 0)
+inline typename OR_Matrix<T>::template any_row_iterator<U>
 OR_Matrix<T>::any_row_iterator<U>::operator+(Unsigned m) const {
   any_row_iterator r = *this;
   r += m;
@@ -629,7 +629,7 @@ OR_Matrix<T>::grow(const dimension_type new_dim) {
       // We cannot recycle the old vec.
       OR_Matrix<T> new_matrix(new_dim);
       element_iterator j = new_matrix.element_begin();
-      for (element_iterator i = element_begin(),
+      for (auto i = element_begin(),
              mend = element_end(); i != mend; ++i, ++j) {
         assign_or_swap(*j, *i);
       }
@@ -715,9 +715,9 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     return false;
   }
   assign_r(tmp0, 0, ROUND_NOT_NEEDED);
-  for (typename OR_Matrix<T>::const_element_iterator
-         i = x.element_begin(), j = y.element_begin(),
-         mat_end = x.element_end(); i != mat_end; ++i, ++j) {
+  for (auto i = x.element_begin(), j = y.element_begin(),
+         mat_end = x.element_end();
+       i != mat_end; ++i, ++j) {
     const T& x_i = *i;
     const T& y_i = *j;
     if (is_plus_infinity(x_i)) {

@@ -66,8 +66,8 @@ Internal header: ``math_utilities_defs.hh``; function template in
 
 .. code-block:: cpp
 
-   template <typename T>
-   std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
+   template <Native_Or_Checked_Number T>
+   void
    div_round_up(T& to, Coefficient_traits::const_reference x,
                 Coefficient_traits::const_reference y);
 <<<

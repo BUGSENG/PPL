@@ -115,6 +115,7 @@ public:
   /*!
     @satisfies PPL-SPEC-001499
   */
+  [[nodiscard("the caller owns the cloned subtree")]]
   virtual PIP_Tree_Node* clone() const = 0;
 
   /*! \brief
@@ -179,14 +180,20 @@ public:
 
     @satisfies PPL-SPEC-001497
   */
-  Artificial_Parameter_Sequence::const_iterator art_parameter_begin() const;
+  Artificial_Parameter_Sequence::const_iterator art_parameter_begin() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Artificial_Parameter_Sequence::const_iterator art_parameter_begin() const && = delete;
 
   /*! \brief
     Returns a const_iterator to the end of local artificial parameters.
 
     @satisfies PPL-SPEC-001497
   */
-  Artificial_Parameter_Sequence::const_iterator art_parameter_end() const;
+  Artificial_Parameter_Sequence::const_iterator art_parameter_end() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Artificial_Parameter_Sequence::const_iterator art_parameter_end() const && = delete;
 
   /*! \brief
     Returns the number of local artificial parameters.
@@ -586,6 +593,7 @@ public:
 
     @satisfies PPL-SPEC-001499
   */
+  [[nodiscard("the caller owns the cloned subtree")]]
   PIP_Tree_Node* clone() const override;
 
   //! Destructor.
@@ -636,7 +644,10 @@ public:
   /*!
     @satisfies PPL-SPEC-001503
   */
-  const Linear_Expression& parametric_values(Variable var) const;
+  const Linear_Expression& parametric_values(Variable var) const &;
+
+  //! Prevent borrowing from a temporary owner.
+  const Linear_Expression& parametric_values(Variable var) const && = delete;
 
   /*! \brief
     Dumps to \p os an ASCII representation of \p *this.
@@ -1090,6 +1101,7 @@ public:
 
     @satisfies PPL-SPEC-001499
   */
+  [[nodiscard("the caller owns the cloned subtree")]]
   PIP_Tree_Node* clone() const override;
 
   //! Destructor.
@@ -1133,7 +1145,7 @@ public:
   /*!
     @satisfies PPL-SPEC-001504
   */
-  const PIP_Tree_Node* child_node(bool b) const;
+  const PIP_Tree_Node* child_node(bool b) const &;
 
   /*! \brief
     Returns a pointer to the \p b (true or false) branch of \p *this.
@@ -1144,7 +1156,10 @@ public:
   /*!
     @satisfies PPL-SPEC-001504
   */
-  PIP_Tree_Node* child_node(bool b);
+  PIP_Tree_Node* child_node(bool b) &;
+
+  //! Prevent borrowing from a temporary owner.
+  const PIP_Tree_Node* child_node(bool b) const && = delete;
 
   /*! \brief
     Dumps to \p s an ASCII representation of \p *this.

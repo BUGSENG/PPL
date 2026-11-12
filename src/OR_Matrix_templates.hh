@@ -77,7 +77,7 @@ OR_Matrix<T>::ascii_dump(std::ostream& s) const {
   const char separator = ' ';
   dimension_type space = x.space_dimension();
   s << space << separator << "\n";
-  for (const_row_iterator i = x.row_begin(),
+  for (auto i = x.row_begin(),
          x_row_end = x.row_end(); i != x_row_end; ++i) {
     const_row_reference_type r = *i;
     dimension_type rs = i.row_size();
@@ -102,7 +102,7 @@ OR_Matrix<T>::ascii_load(std::istream& s) {
     return false;
   }
   resize_no_copy(space);
-  for (row_iterator i = row_begin(),
+  for (auto i = row_begin(),
          this_row_end = row_end(); i != this_row_end; ++i) {
     row_reference_type r_i = *i;
     const dimension_type rs = i.row_size();
@@ -125,7 +125,7 @@ std::ostream&
 IO_Operators::operator<<(std::ostream& s, const OR_Matrix<T>& m) {
   // Print the stored matrix rows in physical order for inspection,
   // returning the supplied stream so ordinary stream chaining is preserved.
-  for (typename OR_Matrix<T>::const_row_iterator m_iter = m.row_begin(),
+  for (auto m_iter = m.row_begin(),
          m_end = m.row_end(); m_iter != m_end; ++m_iter) {
     typename OR_Matrix<T>::const_row_reference_type r_m = *m_iter;
     const dimension_type mr_size = m_iter.row_size();

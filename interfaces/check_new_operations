@@ -3,6 +3,15 @@
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # Distributed under the GNU Affero General Public License, version 3 only.
 set -eu
+case "$#:${4-}" in
+  3:) check_documentation=no ;;
+  4:--check-documentation) check_documentation=yes ;;
+  *) echo 'Expected source build m4 [--check-documentation]' >&2; exit 2 ;;
+esac
+prolog_documentation_generator=
+if test "$check_documentation" = yes; then
+  prolog_documentation_generator=Prolog/ppl_interface_generator_prolog_dox.m4
+fi
 : "${GREP:=grep}"
 : "${EGREP:=$GREP -E}"
 source_dir=$(cd "$1" && pwd)
@@ -39,7 +48,7 @@ for selection in none grid powerset polyhedron mixed; do
     OCaml/tests/ppl_interface_generator_ocaml_test_ml.m4 \
     Prolog/ppl_interface_generator_prolog_hh_files.m4 \
     Prolog/ppl_interface_generator_prolog_cc_files.m4 \
-    Prolog/ppl_interface_generator_prolog_dox.m4 \
+    $prolog_documentation_generator \
     Prolog/Ciao/ppl_interface_generator_ciao_pl.m4 \
     Prolog/GNU/ppl_interface_generator_gprolog_pl.m4 \
     Prolog/YAP/ppl_interface_generator_yap_cc.m4 \

@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include "Matrix_defs.hh"
 #include <initializer_list>
 
@@ -186,9 +187,8 @@ memory_partition(const Matrix<Row>& matrix) {
   // external allocation. Do not compare capacities of independent copies.
   memory_size_type owned =
     static_cast<memory_size_type>(matrix.capacity()) * sizeof(Row);
-  for (typename Matrix<Row>::const_iterator i = matrix.begin();
-       i != matrix.end(); ++i) {
-    owned += i->external_memory_in_bytes();
+  for (const auto& element : std::as_const(matrix)) {
+    owned += element.external_memory_in_bytes();
   }
   return matrix.external_memory_in_bytes() == owned &&
          matrix.total_memory_in_bytes() == sizeof(matrix) + owned;

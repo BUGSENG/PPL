@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -116,10 +117,9 @@ dyadic_conversion(bool octagonal) {
   // native generator-relation path. These dyadic bounds have small exact
   // numerators and denominators even with wider native floating types.
   const Generator_System& witnesses = expected.generators();
-  for (Generator_System::const_iterator i = witnesses.begin(),
-                                        end = witnesses.end();
-       i != end; ++i) {
-    if (!converted.relation_with(*i).implies(Poly_Gen_Relation::subsumes())) {
+  for (const auto& generator : std::as_const(witnesses)) {
+    if (!converted.relation_with(generator)
+          .implies(Poly_Gen_Relation::subsumes())) {
       return false;
     }
   }

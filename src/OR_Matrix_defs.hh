@@ -380,7 +380,8 @@ private:
       @satisfies PPL-SPEC-000783 Changes the row position by the admitted unsigned displacement.
     */
     template <typename Unsigned>
-    std::enable_if_t<(static_cast<Unsigned>(-1) > 0), any_row_iterator&>
+      requires (static_cast<Unsigned>(-1) > 0)
+    any_row_iterator&
     operator+=(Unsigned m);
 
     /*! \brief
@@ -410,7 +411,8 @@ private:
       @satisfies PPL-SPEC-000783 Returns an unsigned-offset cursor without changing this cursor.
     */
     template <typename Unsigned>
-    std::enable_if_t<(static_cast<Unsigned>(-1) > 0), any_row_iterator>
+      requires (static_cast<Unsigned>(-1) > 0)
+    any_row_iterator
     operator+(Unsigned m) const;
 
     /*! \brief

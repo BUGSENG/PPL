@@ -1,0 +1,47 @@
+/* Cold XSB atom-cache garbage-collection regression test.
+   Copyright (C) 2001-2010 Roberto Bagnara
+   Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
+
+This file is part of the Parma Polyhedra Library (PPL).
+
+The PPL is free software; you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation; version 3 of the License only.
+
+The PPL is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
+License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+For the most up-to-date information see the Parma Polyhedra Library
+site: https://bugseng.com/ppl . */
+
+% @verifies PPL-SPEC-001700
+:- import gc_strings/0, gc_heap/0 from machine.
+:- import ppl_initialize/0, ppl_finalize/0,
+          ppl_new_PIP_Problem_from_space_dimension/2,
+          ppl_PIP_Problem_get_control_parameter/3,
+          ppl_delete_PIP_Problem/1 from ppl_xsb.
+
+one_period :-
+    ppl_initialize,
+    gc_strings, gc_heap,
+    ppl_new_PIP_Problem_from_space_dimension(0, P),
+    ppl_PIP_Problem_get_control_parameter(P, cutting_strategy, Value),
+    ppl_delete_PIP_Problem(P),
+    ppl_finalize,
+    atom_codes(Value,
+               [99,117,116,116,105,110,103,95,115,116,114,
+                97,116,101,103,121,95,102,105,114,115,116]).
+
+main :-
+    (catch((one_period, one_period), _, fail) ->
+        writeln('XSB cached atom garbage collection checks passed.'), halt(0)
+    ;
+        halt(1)
+    ).
+
+:- main.

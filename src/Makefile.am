@@ -1,3 +1,6 @@
+#/** @file
+# @satisfies PPL-SPEC-001703 Installs configured public artifacts and client metadata.
+# */
 # Automake source file for the Parma Polyhedra Library.
 # Copyright (C) 2001-2010 Roberto Bagnara
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
@@ -287,6 +290,7 @@ Grid_Generator_System_defs.hh \
 Congruence_System_defs.hh \
 Linear_Expression_defs.hh \
 Linear_Expression_inlines.hh \
+Linear_Expression_Coefficients.hh \
 Expression_Adapter_defs.hh \
 Expression_Adapter_inlines.hh \
 Expression_Hide_Last_defs.hh \
@@ -468,7 +472,8 @@ Watchdog_defs.hh \
 Watchdog_inlines.hh \
 Threshold_Watcher_defs.hh \
 Threshold_Watcher_inlines.hh \
-Threshold_Watcher_templates.hh
+Threshold_Watcher_templates.hh \
+Linear_Expression_templates.hh
 
 NESTED_INCLUDE_FILES = \
 Exact_Arithmetic.hh \

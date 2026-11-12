@@ -48,8 +48,8 @@ def repair(variant, output):
     xml_path = variant / "xml/requirements.xml"
     xml_bytes = xml_path.read_bytes()
     requirements = ET.fromstring(xml_bytes).findall(".//requirement")
-    requirements = [node for node in requirements
-                    if re.fullmatch(r"PPL-SPEC-\d{6}", node.get("refid", ""))]
+    require(all(re.fullmatch(r"PPL-SPEC-\d{6}", node.get("refid", ""))
+                for node in requirements), "Non-specification Doxygen requirement")
     expected = {node.get("refid"): node for node in requirements}
     require(len(expected) == len(requirements), "Duplicate XML requirement")
     pages, compounds = {}, {}

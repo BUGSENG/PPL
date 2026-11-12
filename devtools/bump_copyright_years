@@ -1,4 +1,8 @@
 #!/bin/bash
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -e
 export LC_ALL=C
 
@@ -26,7 +30,7 @@ trap 'exit 1' HUP INT TERM
 find . \( -name .git -o -name .hg -o -name .svn \) -prune \
   -o -type f -print0 > "$file_list"
 while IFS= read -r -d '' file; do
-  if grep -Iq "Copyright.*${from_year} BUGSENG srl" "$file"; then
+  if $GREP -Iq "Copyright.*${from_year} BUGSENG srl" "$file"; then
     temp_file=$(mktemp "${file}.XXXXXXXXXX")
     # cp -p preserves permissions on both BSD and GNU systems.
     cp -p "$file" "$temp_file"

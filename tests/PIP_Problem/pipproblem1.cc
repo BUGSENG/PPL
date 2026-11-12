@@ -20,14 +20,66 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <ranges>
 #include <initializer_list>
 #include <sstream>
 #include <array>
 #include <vector>
 
 #include <memory>
+#include <type_traits>
+#include <utility>
 
 namespace {
+
+template <typename T>
+concept Has_Artificial_Parameter_Begin = requires(T&& value) {
+  std::forward<T>(value).art_parameter_begin();
+};
+template <typename T>
+concept Has_Artificial_Parameter_End = requires(T&& value) {
+  std::forward<T>(value).art_parameter_end();
+};
+template <typename T>
+concept Has_Parametric_Value = requires(T&& value) {
+  std::forward<T>(value).parametric_values(Variable(0));
+};
+template <typename T>
+concept Has_Child_Node = requires(T&& value) {
+  std::forward<T>(value).child_node(true);
+};
+
+template <typename T>
+constexpr bool artificial_parameters_require_lvalues =
+  Has_Artificial_Parameter_Begin<T&> && Has_Artificial_Parameter_Begin<const T&>
+  && Has_Artificial_Parameter_End<T&> && Has_Artificial_Parameter_End<const T&>
+  && !Has_Artificial_Parameter_Begin<T> && !Has_Artificial_Parameter_Begin<const T>
+  && !Has_Artificial_Parameter_End<T> && !Has_Artificial_Parameter_End<const T>;
+
+/*! @verifies PPL-SPEC-001497
+    @verifies PPL-SPEC-001503
+    @verifies PPL-SPEC-001504 Checks lvalue admission and rvalue rejection for
+    node-owned iterators, expressions and child pointers.
+*/
+bool
+node_owned_borrows_require_lvalues() {
+  static_assert(artificial_parameters_require_lvalues<PIP_Tree_Node>);
+  static_assert(artificial_parameters_require_lvalues<PIP_Solution_Node>);
+  static_assert(artificial_parameters_require_lvalues<PIP_Decision_Node>);
+  static_assert(Has_Parametric_Value<PIP_Solution_Node&>);
+  static_assert(Has_Parametric_Value<const PIP_Solution_Node&>);
+  static_assert(!Has_Parametric_Value<PIP_Solution_Node>);
+  static_assert(!Has_Parametric_Value<const PIP_Solution_Node>);
+  static_assert(Has_Child_Node<PIP_Decision_Node&>);
+  static_assert(Has_Child_Node<const PIP_Decision_Node&>);
+  static_assert(!Has_Child_Node<PIP_Decision_Node>);
+  static_assert(!Has_Child_Node<const PIP_Decision_Node>);
+  static_assert(std::is_same_v<decltype(std::declval<PIP_Decision_Node&>()
+                                       .child_node(true)), PIP_Tree_Node*>);
+  static_assert(std::is_same_v<decltype(std::declval<const PIP_Decision_Node&>()
+                                       .child_node(true)), const PIP_Tree_Node*>);
+  return true;
+}
 
 bool
 solve_coupled_parameter_equality_problem() {
@@ -855,10 +907,11 @@ evaluate_pip_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,
   }
   // Artificial parameters follow the original dimensions and those introduced
   // by ancestors.  Their positive denominators specify mathematical floors.
-  for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
-       i != end; ++i) {
-    const Coefficient numerator = evaluate_pip_expression(*i, values);
-    const Coefficient& denominator = i->denominator();
+  for (auto& parameter :
+       std::ranges::subrange(node->art_parameter_begin(),
+                             node->art_parameter_end())) {
+    const Coefficient numerator = evaluate_pip_expression(parameter, values);
+    const Coefficient& denominator = parameter.denominator();
     Coefficient quotient = numerator / denominator;
     if (numerator < 0 && numerator % denominator != 0) {
       --quotient;
@@ -867,11 +920,13 @@ evaluate_pip_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,
   }
   bool guard = true;
   const Constraint_System& constraints = node->constraints();
-  for (auto i = constraints.begin(), end = constraints.end(); i != end; ++i) {
+  for (auto& element : constraints) {
     const Coefficient value
-      = evaluate_pip_expression(Linear_Expression(i->expression()), values);
-    if (i->is_equality() ? value != 0
-                        : (i->is_strict_inequality() ? value <= 0 : value < 0)) {
+      = evaluate_pip_expression(Linear_Expression(element.expression()),
+                                values);
+    if (element.is_equality() ? value != 0
+                        : (element.is_strict_inequality()
+                           ? value <= 0 : value < 0)) {
       guard = false;
       break;
     }
@@ -905,8 +960,8 @@ check_pivot_strategies(bool reverse) {
       maximum ? PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN
               : PIP_Problem::PIVOT_ROW_STRATEGY_FIRST);
     if (reverse) {
-      for (auto i = rows.rbegin(), end = rows.rend(); i != end; ++i) {
-        problem.add_constraint(*i);
+      for (const auto& row : std::views::reverse(rows)) {
+        problem.add_constraint(row);
       }
     }
     else {
@@ -1165,8 +1220,8 @@ check_bounded_pivot_model(const std::array<Constraint, 3>& inequalities,
         maximum ? PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN
                 : PIP_Problem::PIVOT_ROW_STRATEGY_FIRST);
       if (reverse) {
-        for (auto i = rows.rbegin(), end = rows.rend(); i != end; ++i) {
-          problem.add_constraint(*i);
+        for (const auto& row : std::views::reverse(rows)) {
+          problem.add_constraint(row);
         }
       }
       else {
@@ -2166,6 +2221,7 @@ artificial_parameter_padding_is_an_explicit_value_dimension() {
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(node_owned_borrows_require_lvalues);
   DO_TEST(solve_coupled_parameter_equality_problem);
   DO_TEST(solution_tree_matches_piecewise_lexicographic_oracle);
   DO_TEST(solve_parameterized_coupled_equality);

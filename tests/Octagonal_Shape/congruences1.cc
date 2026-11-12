@@ -22,6 +22,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -224,13 +225,11 @@ check_signed_affine_congruences(const TOctagonal_Shape& source,
   TOctagonal_Shape fresh(source);
   const Congruence_System minimal = fresh.minimized_congruences();
   bool equalities = true;
-  for (Congruence_System::const_iterator i = ordinary.begin(),
-         end = ordinary.end(); i != end; ++i)
-    equalities &= i->is_equality();
+  for (const auto& congruence : std::as_const(ordinary))
+    equalities &= congruence.is_equality();
   dimension_type minimal_count = 0;
-  for (Congruence_System::const_iterator i = minimal.begin(),
-         end = minimal.end(); i != end; ++i) {
-    equalities &= i->is_equality();
+  for (const auto& congruence : std::as_const(minimal)) {
+    equalities &= congruence.is_equality();
     ++minimal_count;
   }
   const Congruence_System repeated = fresh.congruences();

@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 #include <vector>
 
@@ -123,10 +124,9 @@ bool
 add_nnc_generator(C_Polyhedron& target, const NNC_Polyhedron& donor,
                   Generator::Type kind) {
   const Generator_System& generators = donor.minimized_generators();
-  for (Generator_System::const_iterator i = generators.begin(),
-         end = generators.end(); i != end; ++i) {
-    if (i->type() == kind) {
-      target.add_generator(*i);
+  for (const auto& generator : std::as_const(generators)) {
+    if (generator.type() == kind) {
+      target.add_generator(generator);
       return true;
     }
   }

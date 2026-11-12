@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <ranges>
 #include "coefficient_test.hh"
 #include <memory>
 #include <climits>
@@ -727,8 +728,10 @@ bool dependent_check(const MIP_Problem& mip, const Dependent_MIP_Model& m,
       || point.space_dimension() != m.dimension || point.divisor() <= 0)
     return false;
   const auto& divisor = MIP_Coefficient_Test::integer(point.divisor());
-  for (auto i = mip.constraints_begin(); i != mip.constraints_end(); ++i) {
-    const Constraint& c = *i;
+  for (auto& constraint :
+       std::ranges::subrange(mip.constraints_begin(),
+                             mip.constraints_end())) {
+    const Constraint& c = constraint;
     mpz_class value
       = MIP_Coefficient_Test::integer(c.inhomogeneous_term())*divisor;
     for (dimension_type j = 0; j != c.space_dimension(); ++j)
@@ -1186,9 +1189,10 @@ frontier_iterator_values(const MIP_Problem& problem,
 std::vector<Constraint>
 frontier_input_sequence(const MIP_Problem& problem) {
   std::vector<Constraint> sequence;
-  for (auto i = problem.constraints_begin(), end = problem.constraints_end();
-       i != end; ++i) {
-    sequence.push_back(*i);
+  for (auto& constraint :
+       std::ranges::subrange(problem.constraints_begin(),
+                             problem.constraints_end())) {
+    sequence.push_back(constraint);
   }
   return sequence;
 }

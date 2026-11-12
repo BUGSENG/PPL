@@ -5,10 +5,9 @@ libppl \- the C++ interface of the Parma Polyhedra Library
 .SH SYNOPSIS
 .nf
 .B #include <ppl.hh>
-.sp
-c++ \-std=c++20 $(pkg-config \-\-cflags ppl) \-c file.cc \-o file.o
-c++ file.o $(pkg-config \-\-libs ppl) \-o myprogram
 .fi
+.PP
+See the GNU make example under LINKING WITH THE LIBRARY.
 
 .SH DESCRIPTION
 This is a short overview on how to use the Parma Polyhedra Library (PPL)
@@ -107,34 +106,66 @@ Use the installed
 .B pkg-config
 module
 .B ppl
-to obtain the configured include paths, library paths and dependencies,
-as in the synopsis. The metadata includes the required GMP dependencies
-and platform flags.
+to obtain the configured include paths, library paths and dependencies.
+The metadata includes the required GMP dependencies and platform flags.
 .PP
-When linking against static PPL libraries, request their private dependencies:
+Save the following as
+.I Makefile
+beside
+.I myprogram.cc
+and run GNU make; use
+.B gmake
+where that is its installed name. Recipe lines start with a tab.
+GNU make inserts the metadata into each recipe before the shell parses it,
+preserving the quoting and escaping used for paths containing spaces.
+The link recipe places library flags after object files.
 .sp
 .nf
-c++ file.o $(pkg-config \-\-static \-\-libs ppl) \-o myprogram
+CXX = c++
+CXXFLAGS = \-std=c++20
+PKG_CONFIG ?= pkg\-config
+PPL_COMPILE_FLAGS := $(shell $(PKG_CONFIG) \-\-cflags ppl)
+PPL_LIBS := $(shell $(PKG_CONFIG) \-\-libs ppl)
+
+myprogram: myprogram.o
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) \-o $@ $^ $(PPL_LIBS)
+myprogram.o: myprogram.cc
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(PPL_COMPILE_FLAGS) \-c $< \-o $@
+.fi
+.PP
+For static PPL libraries, change the library-flags assignment to:
+.sp
+.nf
+PPL_LIBS := $(shell $(PKG_CONFIG) \-\-static \-\-libs ppl)
 .fi
 .sp
 The
 .B pkg-config \-\-static
-option supplies dependency flags; selecting static libraries remains the
-linker's responsibility.
+option supplies private dependency flags; selecting static libraries remains
+the linker's responsibility.
+.PP
+Use compilers and runtimes compatible with the installed library. Override
+.B CC
+or
+.B CXX
+on the make command line when necessary, and retain the numerical compiler
+options supplied by the metadata.
 .PP
 The installed
 .B ppl-config
-program is an alternative source of configuration information:
+program is an alternative source of configuration information.
+To inspect the selected interface's build information, use:
 .sp
 .nf
 ppl-config \-\-interface=C++ \-\-application \-\-cppflags \-\-cxxflags \-\-ldflags
 .fi
 .sp
-See
-.B ppl-config \-\-help
+This combined query produces labelled fields. Build recipes should query
+each flag category separately, as shown in
+.BR ppl-config (1)
 and
 .I README.packaging.md
-in the source distribution for output formats and usage.
+in the source distribution.
 .PP
 For a nonstandard installation prefix, make the installed
 .B .pc

@@ -1,3 +1,8 @@
+(** @file
+    @verifies PPL-SPEC-001692 test and test_constant check Zarith/native value round trips.
+    @verifies PPL-SPEC-001693 test compacts around a live native problem and checks usability.
+    @verifies PPL-SPEC-001694 The driver checks negative dimensions and checked conversion overflow.
+*)
 (* Zarith conversion and GC regression for every interface selection.
    Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
    Distributed under the GNU Affero General Public License, version 3 only. *)

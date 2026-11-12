@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_TEST_RATIONAL_REFERENCE_HH 1
 
 #include "octagonalshapedistanceoracle.hh"
+#include <ranges>
 #include <numeric>
 
 // Test-only Fourier-Motzkin references. The existing independent rational
@@ -629,8 +630,8 @@ public:
     }
     rows_ = project(rows_, variables);
     for (auto& h : rows_) {
-      for (auto i = variables.rbegin(); i != variables.rend(); ++i) {
-        h.a.erase(h.a.begin() + *i);
+      for (auto& element : std::views::reverse(variables)) {
+        h.a.erase(h.a.begin() + element);
       }
     }
     dimension_ -= unsigned(variables.size());

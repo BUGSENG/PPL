@@ -18,9 +18,7 @@ For a nonzero value of ``unsigned int``, ``unsigned long`` or
 ``unsigned long long`` with :math:`w` value bits, ``clz`` shall return
 :math:`w-1-\lfloor\log_2 x\rfloor`; ``ctz`` shall return the greatest
 :math:`k` such that :math:`2^k` divides :math:`x`. Zero shall be outside
-their admitted input domain. Configured non-GNU 32-bit and 64-bit kernels
-``clz32``, ``clz64``, ``ctz32`` and ``ctz64`` shall have the same meaning
-at their respective widths. ``msb_position(x)`` shall return the zero-based
+their admitted input domain. ``msb_position(x)`` shall return the zero-based
 position :math:`\lfloor\log_2 x\rfloor` of a nonzero ``unsigned long long``.
 The ``Implementation::first_one`` and ``Implementation::last_one`` overloads
 for the same three unsigned types shall return the least and greatest set-bit
@@ -29,7 +27,7 @@ no library initialization.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
@@ -45,17 +43,12 @@ Template excerpts omit SFINAE return-type restrictions where stated in the text.
      unsigned first_one(unsigned long); unsigned last_one(unsigned long);
      unsigned first_one(unsigned long long); unsigned last_one(unsigned long long);
    }
-   // Configured portable implementation kernels:
-   unsigned clz32(uint32_t);
-   unsigned clz64(uint64_t);
-   unsigned ctz32(uint32_t);
-   unsigned ctz64(uint64_t);
 <<<
 RATIONALE: >>>
 Bit positions drive exact normalization and representation operations; zero has no admitted highest or lowest set bit.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check every single-bit position, adjacent values, alternating masks, all-one values and reproducible pseudorandom nonzero values against independent bit-by-bit oracles. Exercise compiler builtins and the actual portable kernel definitions.
+Check every single-bit position, adjacent values, alternating masks, all-one values and reproducible pseudorandom nonzero values against independent bit-by-bit oracles. Exercise the compiler-intrinsic path and the standard-library fallback against independent bit-by-bit oracles.
 <<<
 SOURCE: >>>
 ``src/compiler.hh``;
@@ -101,7 +94,7 @@ These helpers shall require no library initialization.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
@@ -154,15 +147,15 @@ The checked-wrapper forwarding rule shall remain [LINK: PPL-SPEC-000560].
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
-   template <typename T>
-   std::enable_if_t<Is_Native<T>::value, memory_size_type>
+   template <Native_Number T>
+   memory_size_type
    external_memory_in_bytes(const T&);
-   template <typename T>
-   std::enable_if_t<Is_Native<T>::value, memory_size_type>
+   template <Native_Number T>
+   memory_size_type
    total_memory_in_bytes(const T&);
    memory_size_type external_memory_in_bytes(const mpz_class&);
    memory_size_type total_memory_in_bytes(const mpz_class&);
@@ -220,13 +213,13 @@ prerequisites and exception behavior.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
    namespace Parma_Polyhedra_Library {
      template <typename T> void assign_or_swap(T&, T&);
-     // SFINAE selects the three strategies described above.
+     // Constraints select the three strategies described above.
      template <typename T> bool f_OK(const T&);
    }
    // Global overloads found by argument-dependent lookup:
@@ -275,7 +268,7 @@ selector. Neither function shall require library initialization.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
@@ -341,7 +334,7 @@ the original finite addends. No input addend shall change.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
@@ -424,7 +417,7 @@ These raw construction paths shall not be required by the ordinary converting
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
@@ -502,7 +495,7 @@ hardware setup and floating exceptions shall follow that native operation.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
@@ -592,7 +585,7 @@ thread's state. The no-control backend's control/status functions shall throw
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 

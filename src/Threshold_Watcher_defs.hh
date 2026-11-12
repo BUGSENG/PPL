@@ -102,9 +102,9 @@ private:
   const TW_Handler& handler;
   typename TW_Pending_List::iterator pending_position;
 
-  // Just to prevent their use.
-  Threshold_Watcher(const Threshold_Watcher&);
-  Threshold_Watcher& operator=(const Threshold_Watcher&);
+  // Copying a watcher would duplicate its event and handler ownership.
+  Threshold_Watcher(const Threshold_Watcher&) = delete;
+  Threshold_Watcher& operator=(const Threshold_Watcher&) = delete;
 
   struct Initialize {
     //! The ordered queue of pending thresholds.

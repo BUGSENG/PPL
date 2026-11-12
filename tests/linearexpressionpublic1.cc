@@ -24,8 +24,14 @@ site: https://bugseng.com/ppl . */
 #include <ppl.hh>
 #include <iostream>
 #include <sstream>
+#include <ranges>
 
 namespace PPL = Parma_Polyhedra_Library;
+
+static_assert(PPL::Expression_Adapter_Source<
+                PPL::Expression_Adapter<PPL::Linear_Expression>>);
+static_assert(!PPL::Expression_Adapter_Source<int>);
+
 
 namespace {
 
@@ -62,6 +68,17 @@ public_affine_interface() {
     e -= y;
     if (e.space_dimension() != 3 || e.inhomogeneous_term() != 3 ||
         e.coefficient(x) != 1 || e.coefficient(y) != -1) {
+      return false;
+    }
+    if (!e.visit_nonzero_coefficients([&](auto coefficients) {
+          static_assert(std::ranges::bidirectional_range<decltype(coefficients)>);
+          static_assert(std::ranges::borrowed_range<decltype(coefficients)>);
+          auto i = coefficients.begin();
+          const auto end = coefficients.end();
+          if (i == end || i.variable().id() != x.id() || *i != 1) { return false; }
+          if (++i == end || i.variable().id() != y.id() || *i != -1) { return false; }
+          return ++i == end;
+        })) {
       return false;
     }
     PPL::Linear_Expression copy(e);

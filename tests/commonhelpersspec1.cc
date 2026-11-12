@@ -24,6 +24,7 @@ site: https://bugseng.com/ppl . */
 #include <bit>
 #include <clocale>
 #include <cctype>
+#include <concepts>
 #include <cstdint>
 #include <limits>
 #include <sstream>
@@ -107,6 +108,26 @@ static_assert(!Has_OK<Private_Members>::value);
 static_assert(!Has_Assign_Or_Swap<int>::value);
 static_assert(!Has_OK<int>::value);
 
+template <typename T>
+concept Has_Free_OK = requires(const T& value) { f_OK(value); };
+
+template <typename T>
+concept Has_Mutable_Transfer = requires(T& to, T& from) {
+  assign_or_swap(to, from);
+};
+
+template <typename T>
+concept Has_Const_Transfer = requires(T& to, const T& from) {
+  assign_or_swap(to, from);
+};
+
+static_assert(Has_Free_OK<Invariant>);
+static_assert(!Has_Free_OK<Wrong_Member_Signatures>);
+static_assert(!Has_Free_OK<Private_Members>);
+static_assert(Has_Mutable_Transfer<Member_Transfer>);
+static_assert(!Has_Const_Transfer<Member_Transfer>);
+static_assert(Has_Const_Transfer<int>);
+
 static_assert(Is_Native<char>::value);
 static_assert(Is_Native<long long>::value);
 static_assert(Is_Native<unsigned long long>::value);
@@ -129,6 +150,9 @@ struct Slow_Copy<Slow_Transfer> : std::true_type {};
 } // namespace Parma_Polyhedra_Library
 
 namespace {
+
+static_assert(Has_Mutable_Transfer<Slow_Transfer>);
+static_assert(!Has_Const_Transfer<Slow_Transfer>);
 
 template <typename U>
 bool
@@ -391,7 +415,206 @@ representation_records() {
 }
 } // namespace
 
+namespace {
+struct Concept_Enum_Native { int value; };
+struct Concept_Missing_Native {};
+struct Concept_Enum_Slow {};
+struct Concept_Missing_Slow {};
+struct Concept_Unknown_Criterion {};
+}
+namespace Parma_Polyhedra_Library {
+template <> struct Is_Native<Concept_Enum_Native> { enum { value = 1 }; };
+template <> struct Is_Native<Concept_Missing_Native> {};
+template <> struct Slow_Copy<Concept_Enum_Slow> { enum { value = 1 }; };
+template <> struct Slow_Copy<Concept_Missing_Slow> {};
+}
+namespace {
+template <typename T>
+concept Has_Native_From_Wrapper = requires(const T& value) {
+  typename Native_Checked_From_Wrapper<T>::Policy;
+  Native_Checked_From_Wrapper<T>::raw_value(value);
+};
+template <typename T>
+concept Has_Native_To_Wrapper = requires(T& value) {
+  typename Native_Checked_To_Wrapper<T>::Policy;
+  Native_Checked_To_Wrapper<T>::raw_value(value);
+};
+template <typename T>
+concept Complete_Dispatch = requires { sizeof(T); };
+template <typename T>
+concept Has_Cutoff_Get = requires(const T& value) { value.get(); };
+
+/*! @verifies PPL-SPEC-000558 Checks scalar adapter admission and reference identity.
+    @verifies PPL-SPEC-000899 Checks both temporary-holder selections.
+    @verifies PPL-SPEC-000682 Checks cutoff strategy admission and storage. */
+bool
+numeric_dispatch_constraints() {
+  using Checked_Int = Checked_Number<int, Checked_Number_Transparent_Policy<int>>;
+  static_assert(Native_Number<int> && Native_Number<char>);
+  static_assert(Native_Number<mpz_class> && Native_Number<mpq_class>);
+  static_assert(Native_Number<float> == bool(PPL_SUPPORTED_FLOAT));
+  static_assert(Native_Number<double> == bool(PPL_SUPPORTED_DOUBLE));
+  static_assert(Native_Number<long double> == bool(PPL_SUPPORTED_LONG_DOUBLE));
+  static_assert(!Native_Number<bool> && !Native_Number<wchar_t>);
+  static_assert(!Native_Number<char8_t> && !Native_Number<char16_t>);
+  static_assert(!Native_Number<const int> && !Native_Number<int&>);
+  static_assert(!Native_Number<Checked_Int> && !Native_Number<Variable>);
+  static_assert(Native_Number<Concept_Enum_Native>);
+  static_assert(!Native_Number<Concept_Missing_Native>);
+  static_assert(C_Integer_Type<int> && C_Integer_Type<unsigned long long>);
+  static_assert(!C_Integer_Type<bool> && !C_Integer_Type<const int>);
+  static_assert(!C_Integer_Type<mpz_class> && !C_Integer_Type<double>);
+
+  static_assert(Has_Native_From_Wrapper<int> && Has_Native_To_Wrapper<int>);
+  static_assert(Has_Native_From_Wrapper<mpz_class> && Has_Native_To_Wrapper<mpq_class>);
+  static_assert(Has_Native_From_Wrapper<Checked_Int> && Has_Native_To_Wrapper<Checked_Int>);
+  static_assert(Has_Native_From_Wrapper<Concept_Enum_Native>);
+  static_assert(!Has_Native_From_Wrapper<bool> && !Has_Native_To_Wrapper<bool>);
+  static_assert(!Has_Native_From_Wrapper<const int> && !Has_Native_To_Wrapper<const int>);
+  static_assert(!Has_Native_From_Wrapper<Variable> && !Has_Native_To_Wrapper<Variable>);
+  static_assert(!Has_Native_From_Wrapper<Concept_Missing_Native>);
+  static_assert(!Has_Native_To_Wrapper<Concept_Missing_Native>);
+  static_assert(!Complete_Dispatch<Native_Checked_From_Wrapper<int, int>>);
+  static_assert(!Complete_Dispatch<Native_Checked_To_Wrapper<int, int>>);
+  static_assert(std::is_same_v<Native_Checked_From_Wrapper<int>::Policy,
+                               Checked_Number_Transparent_Policy<int>>);
+  static_assert(std::is_same_v<Native_Checked_To_Wrapper<int>::Policy,
+                               Check_Overflow_Policy<int>>);
+  static_assert(std::is_same_v<Native_Checked_To_Wrapper<Checked_Int>::Policy,
+                               Checked_Number_Transparent_Policy<int>>);
+  static_assert(std::is_base_of_v<Temp_Value_Holder<int>, Dirty_Temp<int>>);
+  static_assert(std::is_base_of_v<Temp_Reference_Holder<mpz_class>, Dirty_Temp<mpz_class>>);
+  static_assert(std::is_base_of_v<Temp_Reference_Holder<Concept_Enum_Slow>,
+                                 Dirty_Temp<Concept_Enum_Slow>>);
+  static_assert(!Complete_Dispatch<Dirty_Temp<Concept_Missing_Slow>>);
+  static_assert(!Complete_Dispatch<Dirty_Temp<int, int>>);
+  static_assert(!Has_Cutoff_Get<Val_Or_Ref<int, Concept_Unknown_Criterion>>);
+  static_assert(!Has_Cutoff_Get<Val_Or_Ref<int, By_Value, int>>);
+  static_assert(std::is_same_v<decltype(std::declval<const Val_Or_Ref<int, By_Value>&>().get()), int>);
+  static_assert(std::is_same_v<decltype(std::declval<const Val_Or_Ref<int, By_Ref>&>().get()), const int&>);
+  static_assert(std::is_same_v<decltype(std::declval<const Val_Or_Ref<mpz_class>&>().get()), const mpz_class&>);
+  static_assert(Fit<signed char, -1>::value && !Fit<unsigned char, -1>::value);
+  static_assert(!Fit<bool, 0>::value && !Fit<mpz_class, 0>::value);
+  static_assert(!Fit<int, 1, int>::value);
+  static_assert(std::is_same_v<Constant<0>::value_type, signed char>);
+  static_assert(std::is_same_v<Constant<0, false>::value_type, unsigned char>);
+  static_assert(std::is_same_v<Constant_<long long, 0, true, int>::value_type, long long>);
+  static_assert(Checked::Safe_Int_Comparison<signed char, unsigned char>::value);
+  static_assert(!Checked::Safe_Int_Comparison<int, unsigned int>::value);
+  static_assert(Checked::Safe_Int_Comparison<long long, unsigned int>::value);
+  static_assert(!Checked::Safe_Int_Comparison<mpz_class, int>::value);
+  static_assert(std::is_same_v<decltype(std::declval<Variable>() == std::declval<Variable>()), Constraint>);
+  static_assert(!std::regular<Variable>);
+
+  int value = 7;
+  Checked_Int checked(3);
+  Val_Or_Ref<int, By_Ref> borrowed(value);
+  Val_Or_Ref<int, By_Value> owned(value);
+  Native_Checked_To_Wrapper<int>::raw_value(value) = 9;
+  Native_Checked_To_Wrapper<Checked_Int>::raw_value(checked) = 5;
+  return &Native_Checked_From_Wrapper<int>::raw_value(value) == &value &&
+         &Native_Checked_From_Wrapper<Checked_Int>::raw_value(checked) == &checked.raw_value() &&
+         &borrowed.get() == &value && borrowed.get() == 9 && owned.get() == 7 &&
+         checked.raw_value() == 5;
+}
+}
+
+namespace {
+struct Constraint_Plain {};
+struct Constraint_Public_Source : Expression_Adapter_Base {};
+struct Constraint_Private_Source : private Expression_Adapter_Base {};
+struct Constraint_Other_Source : Expression_Adapter_Base {};
+struct Constraint_Ambiguous_Source
+  : Constraint_Public_Source, Constraint_Other_Source {};
+struct Constraint_Implicit_Source {
+  operator const Expression_Adapter_Base&() const;
+};
+struct Constraint_Explicit_Source {
+  explicit operator const Expression_Adapter_Base&() const;
+};
+
+template <typename To, typename From>
+concept Has_Numeric_Assignment = requires(To& to, const From& from) {
+  { Parma_Polyhedra_Library::assign_r(to, from, ROUND_NOT_NEEDED) }
+    -> std::same_as<Result>;
+};
+template <typename T>
+concept Has_Numeric_Classification = requires(const T& value) {
+  { Parma_Polyhedra_Library::is_not_a_number(value) } -> std::same_as<bool>;
+  { Parma_Polyhedra_Library::infinity_sign(value) } -> std::same_as<int>;
+};
+template <typename L, typename R>
+concept Has_Checked_Addition = requires(const L& left, const R& right) {
+  Parma_Polyhedra_Library::operator+(left, right);
+};
+
+/*! @verifies PPL-SPEC-000556 Checks raw/checked overload participation.
+    @verifies PPL-SPEC-000844 Checks marker classification and assignment.
+    @verifies PPL-SPEC-000072 Checks adapter admission and constructor arities. */
+bool
+constrained_numeric_overloads() {
+  using C = Checked_Number<int, Checked_Number_Transparent_Policy<int>>;
+  using A = Expression_Adapter<Linear_Expression>;
+  static_assert(Native_Or_Checked_Number<int>);
+  static_assert(Native_Or_Checked_Number<mpz_class>);
+  static_assert(Native_Or_Checked_Number<C>);
+  static_assert(Native_Or_Checked_Number<Concept_Enum_Native>);
+  static_assert(!Native_Or_Checked_Number<const C>);
+  static_assert(!Native_Or_Checked_Number<bool>);
+  static_assert(!Native_Or_Checked_Number<Variable>);
+  static_assert(Special_Marker<Minus_Infinity> && Special_Marker<Plus_Infinity>);
+  static_assert(Special_Marker<Not_A_Number>);
+  static_assert(!Special_Marker<const Plus_Infinity> && !Special_Marker<int>);
+  static_assert(Has_Numeric_Assignment<int, long>);
+  static_assert(Has_Numeric_Assignment<C, mpq_class>);
+  static_assert(Has_Numeric_Assignment<mpz_class, C>);
+  static_assert(Has_Numeric_Assignment<C, Plus_Infinity>);
+  static_assert(Has_Numeric_Assignment<int, const int>);
+  static_assert(!Has_Numeric_Assignment<const int, int>);
+  static_assert(!Has_Numeric_Assignment<int, bool>);
+  static_assert(!Has_Numeric_Assignment<bool, int>);
+  static_assert(!Has_Numeric_Assignment<int, Variable>);
+  static_assert(!Has_Numeric_Assignment<int, Constraint_Plain>);
+  static_assert(Has_Numeric_Classification<C>);
+  static_assert(Has_Numeric_Classification<mpq_class>);
+  static_assert(!Has_Numeric_Classification<Variable>);
+  static_assert(!Has_Numeric_Classification<bool>);
+  static_assert(Has_Checked_Addition<C, int> && Has_Checked_Addition<int, C>);
+  static_assert(!Has_Checked_Addition<C, bool>);
+  static_assert(!Has_Checked_Addition<C, Constraint_Plain>);
+  static_assert(std::is_constructible_v<C, Plus_Infinity>);
+  static_assert(std::is_constructible_v<C, Plus_Infinity, Rounding_Dir>);
+  static_assert(std::is_constructible_v<C, Plus_Infinity, bool>);
+  static_assert(std::is_constructible_v<C, Plus_Infinity, Rounding_Dir, bool>);
+  static_assert(Expression_Adapter_Source<A>);
+  static_assert(Expression_Adapter_Source<Constraint_Public_Source>);
+  static_assert(Expression_Adapter_Source<Constraint_Implicit_Source>);
+  static_assert(!Expression_Adapter_Source<Constraint_Private_Source>);
+  static_assert(!Expression_Adapter_Source<Constraint_Ambiguous_Source>);
+  static_assert(!Expression_Adapter_Source<Constraint_Explicit_Source>);
+  static_assert(!Expression_Adapter_Source<Constraint_Plain>);
+  static_assert(std::is_constructible_v<Linear_Expression, const A&>);
+  static_assert(std::is_constructible_v<Linear_Expression, const A&,
+                                        Representation>);
+  static_assert(std::is_constructible_v<Linear_Expression, const A&,
+                                        dimension_type>);
+  static_assert(std::is_constructible_v<Linear_Expression, const A&,
+                                        dimension_type, Representation>);
+  static_assert(std::is_constructible_v<Linear_Expression, const A&, void*>);
+  static_assert(std::is_constructible_v<Linear_Expression, const A&,
+                                        Representation, void*>);
+  static_assert(std::is_same_v<decltype(std::declval<Variable>() ==
+                                        std::declval<Variable>()), Constraint>);
+  static_assert(!std::regular<Variable>);
+  static_assert(!Interval_Source<Variable>);
+  static_assert(!Interval_Constraint_Source<Variable>);
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
+DO_TEST(numeric_dispatch_constraints);
+DO_TEST(constrained_numeric_overloads);
 DO_TEST(bit_positions);
 DO_TEST(dimensions_and_capacity);
 DO_TEST(iteration_and_characters);

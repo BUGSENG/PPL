@@ -30,27 +30,64 @@ chmod +x "$work/bin/java" "$work/bin/javac"
 run() {
   name=$1 compiler=$2 runtime=$3
   mkdir "$work/$name"
+  printf 'Java-tool wrapper case: %s compiler=%s runtime=%s\n' \
+    "$name" "$compiler" "$runtime"
   (
     cd "$work/$name"
     # Bound the whole private process group, including self-exec loops.
     PATH="$work/bin:$PATH" JAVA="$runtime" JAVAC="$compiler" \
-      srcdir="$source_directory" python3 - \
+      PPL_JAVA_TOOL_OUTER_GUARD=yes srcdir="$source_directory" python3 - \
       "${SHELL:-/bin/sh}" "$source_directory/check-java-tools" <<'PYTHON'
 import os
+from pathlib import Path
 import signal
 import subprocess
 import sys
 
 process = subprocess.Popen(sys.argv[1:], start_new_session=True)
+timed_out = False
 try:
     result = process.wait(timeout=60)
 except subprocess.TimeoutExpired:
-    os.killpg(process.pid, signal.SIGTERM)
+    timed_out = True
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
     try:
         process.wait(timeout=5)
     except subprocess.TimeoutExpired:
         os.killpg(process.pid, signal.SIGKILL)
         process.wait()
+    result = 1
+if result:
+    # The inner failure trap leaves files for this snapshot. Terminate at the
+    # original deadline before reading logs; the outer trap removes them last.
+    print("Java-tool failure: private log snapshot follows", file=sys.stderr,
+          flush=True)
+    remaining = 1024 * 1024
+    for path in sorted(Path.cwd().glob("java-tools-*/**/*")):
+        if path.name not in {"autoconf.log", "configure.log", "config.log",
+                             "tools.log", "result"} or not path.is_file():
+            continue
+        if remaining <= 0:
+            print("Java-tool failure snapshot truncated", file=sys.stderr)
+            break
+        try:
+            with path.open("rb") as stream:
+                stream.seek(0, os.SEEK_END)
+                size = stream.tell()
+                count = min(size, 65536, remaining)
+                stream.seek(size - count)
+                data = stream.read(count)
+            remaining -= len(data)
+            print("--- %s (last %s of %s bytes) ---" % (path, len(data), size),
+                  file=sys.stderr)
+            print(data.decode("utf-8", errors="replace"), file=sys.stderr,
+                  flush=True)
+        except OSError as error:
+            print("Java-tool snapshot: %s: %s" % (path, error), file=sys.stderr)
+if timed_out:
     sys.exit("Java-tool wrapper fixture timed out")
 sys.exit(result)
 PYTHON

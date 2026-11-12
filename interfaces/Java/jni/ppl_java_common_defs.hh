@@ -28,12 +28,14 @@ site: https://bugseng.com/ppl . */
 
 #include <jni.h>
 #include "ppl_java_limits.hh"
+#include "ppl_java_utf_chars.hh"
 #include "interfaced_boxes.hh"
 #include "marked_pointers.hh"
 
 #define PPL_JAVA_UNEXPECTED \
   throw std::runtime_error("PPL Java interface internal error")
 
+/** @satisfies PPL-SPEC-001690 Translates native failures and preserves a pending host exception. */
 #define CATCH_ALL \
   catch(const Java_ExceptionOccurred& e) { \
   } \
@@ -672,6 +674,7 @@ build_java_variable(JNIEnv* env, const Variable var);
   Customization is obtained by providing an object implementing interface
   <CODE>Variable_Stringifier</CODE> and attaching it to class
   <CODE>Variable</CODE> using static method <CODE>setStringifier</CODE>.
+  @satisfies PPL-SPEC-001707 Releases formatter characters if output fails.
 */
 void
 Java_Variable_output_function(std::ostream& s, Variable v);
@@ -679,6 +682,8 @@ Java_Variable_output_function(std::ostream& s, Variable v);
 /*! \brief
   Builds a C++ Coefficient
   from Java parma_polyhedra_library::Coefficient \p j_coeff.
+  @satisfies PPL-SPEC-001688 Imports the full Java decimal coefficient.
+  @satisfies PPL-SPEC-001707 Releases coefficient characters if conversion fails.
 */
 Coefficient
 build_cxx_coeff(JNIEnv* env, jobject j_coeff);
@@ -686,6 +691,7 @@ build_cxx_coeff(JNIEnv* env, jobject j_coeff);
 /*! \brief
   Builds a Java parma_polyhedra_library::Coefficient
   from C++ Coefficient \p ppl_coeff.
+  @satisfies PPL-SPEC-001688 Exports the full native coefficient value.
 */
 jobject
 build_java_coeff(JNIEnv* env, const Coefficient& ppl_coeff);

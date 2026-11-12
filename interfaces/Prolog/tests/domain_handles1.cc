@@ -103,7 +103,8 @@ void exhaustion() {
   rejects<std::invalid_argument>([&] { r.get_iterator<It>(cursor); });
 }
 }
-/*! @satisfies PPL-LLR-000212 */
+/*! @verifies PPL-SPEC-001697 Checks destruction, reuse and exhaustion.
+    @verifies PPL-SPEC-001698 Checks views, cursors and invalidation. */
 int main() {
   try { views_and_iterators(); address_reuse(); concrete_destruction(); exhaustion(); check(Set::alive==0); }
   catch (const std::exception& e) { std::cerr<<e.what()<<'\n';return 1; }

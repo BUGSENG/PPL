@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl-config.h"
+#include <ranges>
 #include "Sparse_Row_defs.hh"
 #include "Dense_Row_defs.hh"
 #include <type_traits>
@@ -456,7 +457,7 @@ PPL::Sparse_Row::linear_combine_impl(const Sparse_Row& y,
   if (coeff1 == 1) {
     // Optimize for this special case.
     iterator i = end();
-    for (const_iterator j = y.begin(), j_end = y.end(); j != j_end; ++j) {
+    for (auto j = y.begin(), j_end = y.end(); j != j_end; ++j) {
       i = insert(i, j.index());
       add_row_product<Proven>(*i, *j, coeff2);
       if (*i == 0) {
@@ -613,7 +614,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     if (c2 == 1) {
       // Optimized implementation for c1==1, c2==1.
       iterator i = this->end();
-      for (const_iterator j = y.lower_bound(start),
+      for (auto j = y.lower_bound(start),
              j_end = y.lower_bound(end); j != j_end; ++j) {
         i = insert(i, j.index());
         *i += *j;
@@ -626,7 +627,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     if (c2 == -1) {
       // Optimized implementation for c1==1, c2==-1.
       iterator i = this->end();
-      for (const_iterator j = y.lower_bound(start),
+      for (auto j = y.lower_bound(start),
              j_end = y.lower_bound(end); j != j_end; ++j) {
         i = insert(i, j.index());
         *i -= *j;
@@ -638,7 +639,7 @@ PPL::Sparse_Row::linear_combine(const Sparse_Row& y,
     }
     // Optimized implementation for c1==1.
     iterator i = this->end();
-    for (const_iterator j = y.lower_bound(start),
+    for (auto j = y.lower_bound(start),
            j_end = y.lower_bound(end); j != j_end; ++j) {
       i = insert(i, j.index());
       add_mul_assign(*i, *j, c2);
@@ -788,11 +789,11 @@ PPL::Sparse_Row::ascii_dump(std::ostream& s) const {
   // Emit all stored entries, including stored zeroes, in ascending key order.
   s << "size " << size_ << ' ';
   dimension_type n_elements = 0;
-  for (const_iterator i = begin(), i_end = end(); i != i_end; ++i) {
+  for (auto i = begin(), i_end = end(); i != i_end; ++i) {
     ++n_elements;
   }
   s << "elements " << n_elements << ' ';
-  for (const_iterator i = begin(), i_end = end(); i != i_end; ++i) {
+  for (auto i = begin(), i_end = end(); i != i_end; ++i) {
     s << "[ " << i.index() << " ]= " << *i << ' ';
   }
   s << "\n";
@@ -997,9 +998,10 @@ PPL::linear_combine(Sparse_Row& x, const Dense_Row& y,
   }
 
   if ((x.size() > y.size()) && (coeff1 != 1)) {
-    for (Sparse_Row::iterator i = x.lower_bound(y.size()), i_end = x.end();
-         i != i_end; ++i) {
-      (*i) *= coeff1;
+    for (auto& coefficient :
+         std::ranges::subrange(x.lower_bound(y.size()),
+                               x.end())) {
+      coefficient *= coeff1;
     }
   }
 }
@@ -1181,7 +1183,7 @@ PPL::linear_combine(Dense_Row& x, const Sparse_Row& y,
   // where the ordered sparse iterator has a matching index.
   PPL_ASSERT(x.size() >= y.size());
   if (coeff1 == 1) {
-    for (Sparse_Row::const_iterator i = y.begin(),
+    for (auto i = y.begin(),
            i_end = y.end(); i != i_end; ++i) {
       add_mul_assign(x[i.index()], *i, coeff2);
     }
@@ -1314,7 +1316,7 @@ void
 PPL::swap(Sparse_Row& x, Dense_Row& y) {
   Dense_Row new_dense(x.size(), x.size());
 
-  for (Sparse_Row::iterator i = x.begin(), i_end = x.end();
+  for (auto i = x.begin(), i_end = x.end();
        i != i_end; ++i) {
     swap(new_dense[i.index()], *i);
   }

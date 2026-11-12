@@ -22,3 +22,22 @@ site: https://bugseng.com/ppl . */
 // in a shared library.  Compile the unchanged implementation here so that
 // the row tests can inject allocation failures on those platforms too.
 #include "../src/Dense_Row.cc"
+
+void
+exercise_dense_capacity_copy(const Parma_Polyhedra_Library::Dense_Row& donor,
+                             Parma_Polyhedra_Library::dimension_type capacity);
+
+// An unused inline copy can be removed by an optimizing compiler. Publish
+// its owned storage through a volatile observer so allocation-failure tests
+// exercise the copy operation even for trivial checked coefficients.
+#if defined(__GNUC__)
+__attribute__((__noinline__))
+#endif
+void
+exercise_dense_capacity_copy(const Parma_Polyhedra_Library::Dense_Row& donor,
+                             Parma_Polyhedra_Library::dimension_type capacity) {
+  Parma_Polyhedra_Library::Dense_Row copied(donor, capacity);
+  [[maybe_unused]] static const Parma_Polyhedra_Library::Coefficient*
+    volatile observed;
+  observed = copied.size() == 0 ? nullptr : &copied[0];
+}

@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -55,13 +56,11 @@ large_five_dimensional_generator_set_minimizes_consistently() {
 
   bool ok = true;
   unsigned num_points = 0;
-  for (Generator_System::const_iterator i = gs.begin(), gs_end = gs.end();
-       i != gs_end;
-       ++i) {
+  for (const auto& generator : std::as_const(gs)) {
     using namespace IO_Operators;
-    nout << *i << endl;
-    if (i->type() != Generator::POINT) {
-      nout << "i->type() == " << i->type() << endl;
+    nout << generator << endl;
+    if (generator.type() != Generator::POINT) {
+      nout << "generator.type() == " << generator.type() << endl;
       ok = false;
     }
     ++num_points;

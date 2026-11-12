@@ -25,6 +25,7 @@ site: https://bugseng.com/ppl . */
 #include <cstddef>
 #include <climits>
 #include <cassert>
+#include <bit>
 
 // Select each operation independently in the consuming compiler. Defining
 // PPL_DISABLE_INTEGER_OVERFLOW_BUILTINS exercises the original arithmetic.
@@ -119,77 +120,8 @@ sizeof_to_bits(const std::size_t size) noexcept {
   return size * static_cast<std::size_t>(CHAR_BIT);
 }
 
-#if !defined(__GNUC__)
-
-/*!
-    @satisfies PPL-SPEC-001630
-*/
-inline unsigned int
-clz32(uint32_t w) {
-  unsigned int r = 31;
-  if ((w & 0xffff0000U) != 0) {
-    w >>= 16;
-    r -= 16;
-  }
-  if ((w & 0xff00U) != 0) {
-    w >>= 8;
-    r -= 8;
-  }
-  if ((w & 0xf0U) != 0) {
-    w >>= 4;
-    r -= 4;
-  }
-  if ((w & 0xcU) != 0) {
-    w >>= 2;
-    r -= 2;
-  }
-  if ((w & 0x2U) != 0) {
-    r -= 1;
-  }
-  return r;
-}
-
-/*!
-    @satisfies PPL-SPEC-001630
-*/
-inline unsigned int
-clz64(uint64_t w) {
-  if ((w & 0xffffffff00000000ULL) == 0) {
-    return clz32(static_cast<uint32_t>(w)) + 32;
-  }
-  else {
-    return clz32(static_cast<uint32_t>(w >> 32));
-  }
-}
-
-/*!
-    @satisfies PPL-SPEC-001630
-*/
-inline unsigned int
-ctz32(uint32_t w) {
-  static const unsigned int mod37_table[] = {
-    32, 0, 1, 26, 2, 23, 27, 0, 3, 16, 24, 30, 28, 11, 0, 13,
-    4, 7, 17, 0, 25, 22, 31, 15, 29, 10, 12, 6, 0, 21, 14, 9,
-    5, 20, 8, 19, 18
-  };
-  return mod37_table[(w & -w) % 37];
-}
-
-/*!
-    @satisfies PPL-SPEC-001630
-*/
-inline unsigned int
-ctz64(uint64_t w) {
-  if ((w & 0x00000000ffffffffULL) == 0) {
-    return ctz32(static_cast<uint32_t>(w >> 32)) + 32;
-  }
-  else {
-    return ctz32(static_cast<uint32_t>(w));
-  }
-}
-
-#endif
-
+// Keep nonzero GNU intrinsics: standard zero handling can add instructions.
+// Other compilers use the standard library instead of fixed-width kernels.
 /*!
     @satisfies PPL-SPEC-001630
 */
@@ -198,12 +130,8 @@ clz(unsigned int u) {
   assert(u != 0);
 #if defined(__GNUC__)
   return static_cast<unsigned int>(__builtin_clz(u));
-#elif PPL_SIZEOF_INT == 4
-  return clz32(u);
-#elif PPL_SIZEOF_INT == 8
-  return clz64(u);
 #else
-  #error "Unsupported unsigned int size"
+  return static_cast<unsigned int>(std::countl_zero(u));
 #endif
 }
 
@@ -215,12 +143,8 @@ clz(unsigned long ul) {
   assert(ul != 0);
 #if defined(__GNUC__)
   return static_cast<unsigned int>(__builtin_clzl(ul));
-#elif PPL_SIZEOF_LONG == 4
-  return clz32(ul);
-#elif PPL_SIZEOF_LONG == 8
-  return clz64(ul);
 #else
-  #error "Unsupported unsigned long size"
+  return static_cast<unsigned int>(std::countl_zero(ul));
 #endif
 }
 
@@ -232,12 +156,8 @@ clz(unsigned long long ull) {
   assert(ull != 0);
 #if defined(__GNUC__)
   return static_cast<unsigned int>(__builtin_clzll(ull));
-#elif PPL_SIZEOF_LONG_LONG == 4
-  return clz32(ull);
-#elif PPL_SIZEOF_LONG_LONG == 8
-  return clz64(ull);
 #else
-  #error "Unsupported unsigned long long size"
+  return static_cast<unsigned int>(std::countl_zero(ull));
 #endif
 }
 
@@ -250,12 +170,8 @@ ctz(unsigned int u) {
   assert(u != 0);
 #if defined(__GNUC__)
   return static_cast<unsigned int>(__builtin_ctz(u));
-#elif PPL_SIZEOF_INT == 4
-  return ctz32(u);
-#elif PPL_SIZEOF_INT == 8
-  return ctz64(u);
 #else
-  #error "Unsupported unsigned int size"
+  return static_cast<unsigned int>(std::countr_zero(u));
 #endif
 }
 
@@ -267,12 +183,8 @@ ctz(unsigned long ul) {
   assert(ul != 0);
 #if defined(__GNUC__)
   return static_cast<unsigned int>(__builtin_ctzl(ul));
-#elif PPL_SIZEOF_LONG == 4
-  return ctz32(ul);
-#elif PPL_SIZEOF_LONG == 8
-  return ctz64(ul);
 #else
-  #error "Unsupported unsigned long size"
+  return static_cast<unsigned int>(std::countr_zero(ul));
 #endif
 }
 
@@ -284,12 +196,8 @@ ctz(unsigned long long ull) {
   assert(ull != 0);
 #if defined(__GNUC__)
   return static_cast<unsigned int>(__builtin_ctzll(ull));
-#elif PPL_SIZEOF_LONG_LONG == 4
-  return ctz32(ull);
-#elif PPL_SIZEOF_LONG_LONG == 8
-  return ctz64(ull);
 #else
-  #error "Unsupported unsigned long long size"
+  return static_cast<unsigned int>(std::countr_zero(ull));
 #endif
 }
 

@@ -1,3 +1,6 @@
+#/** @file
+# @satisfies PPL-SPEC-001703 Installs the selected interface artifacts in configured directories.
+# */
 # Automake source file for the Parma Polyhedra Library.
 # Copyright (C) 2001-2010 Roberto Bagnara
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
@@ -18,6 +21,8 @@
 #
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
+
+include $(top_srcdir)/tests/configured_tools.am
 
 if BUILD_CIAO_PROLOG_INTERFACE
 CIAO_PROLOG_SUBDIR = Ciao

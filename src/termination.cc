@@ -190,7 +190,7 @@ fill_constraint_systems_MS(const Constraint_System& cs,
       (void) sub_mul_assign(y_le, b_i, v_y);
       (void) sub_mul_assign(z_le, b_i, v_z);
     }
-    for (Constraint::expr_type::const_iterator j = c_i.expression().begin(),
+    for (auto j = c_i.expression().begin(),
           j_end = c_i.expression().end(); j != j_end; ++j) {
       Coefficient_traits::const_reference a_i_j = *j;
       const Variable v = j.variable();
@@ -374,15 +374,15 @@ fill_constraint_system_PR(const Constraint_System& cs_before,
   std::vector<Linear_Expression> les_eq(2*n, le_out);
 
   dimension_type row_index = 0;
-  for (Constraint_System::const_iterator i = cs_before.begin(),
+  for (auto i = cs_before.begin(),
          cs_before_end = cs_before.end();
        i != cs_before_end;
        ++i, ++row_index) {
     const Variable u1_i(m + row_index);
     const Variable u2_i(s + row_index);
     const Constraint::expr_type e_i = i->expression();
-    for (Constraint::expr_type::const_iterator
-           j = e_i.begin(), j_end = e_i.end(); j != j_end; ++j) {
+    for (auto j = e_i.begin(), j_end = e_i.end();
+         j != j_end; ++j) {
       Coefficient_traits::const_reference A_ij_B = *j;
       const Variable v = j.variable();
       // (u1 - u2) A_B, in the context of j-th constraint.
@@ -399,15 +399,15 @@ fill_constraint_system_PR(const Constraint_System& cs_before,
   }
 
   row_index = 0;
-  for (Constraint_System::const_iterator i = cs_after.begin(),
+  for (auto i = cs_after.begin(),
          cs_after_end = cs_after.end();
        i != cs_after_end;
        ++i, ++row_index) {
     const Variable u3_i(row_index);
     const Constraint::expr_type e_i = i->expression();
-    for (Constraint::expr_type::const_iterator
-           j = e_i.lower_bound(Variable(n)),
-           j_end = e_i.end(); j != j_end; ++j) {
+    for (auto j = e_i.lower_bound(Variable(n)),
+           j_end = e_i.end();
+         j != j_end; ++j) {
       Coefficient_traits::const_reference A_ij_C = *j;
       const Variable v = j.variable();
       // - u3 A_C, in the context of the j-th constraint.
@@ -415,7 +415,7 @@ fill_constraint_system_PR(const Constraint_System& cs_before,
       // u3 A_C, in the context of the (j+n)-th constraint.
       (void) add_mul_assign(les_eq[v.id()], A_ij_C, u3_i);
     }
-    for (Constraint::expr_type::const_iterator j = e_i.begin(),
+    for (auto j = e_i.begin(),
            j_end = e_i.lower_bound(Variable(n)); j != j_end; ++j) {
       Coefficient_traits::const_reference Ap_ij_C = *j;
       // u3 Ap_C, in the context of the (j+n)-th constraint.
@@ -467,12 +467,12 @@ fill_constraint_system_PR_original(const Constraint_System& cs,
     les_eq(num_zero_equation_families * n, le_out);
 
   dimension_type row_index = 0;
-  for (Constraint_System::const_iterator i = cs.begin(),
+  for (auto i = cs.begin(),
          cs_end = cs.end(); i != cs_end; ++i, ++row_index) {
     const Constraint::expr_type e_i = i->expression();
     const Variable lambda1_i(row_index);
     const Variable lambda2_i(m + row_index);
-    for (Constraint::expr_type::const_iterator j = e_i.begin(),
+    for (auto j = e_i.begin(),
           j_end = e_i.lower_bound(Variable(n)); j != j_end; ++j) {
       Coefficient_traits::const_reference Ap_ij = *j;
       const Variable v = j.variable();
@@ -481,9 +481,9 @@ fill_constraint_system_PR_original(const Constraint_System& cs,
       // lambda_2 A'
       (void) add_mul_assign(les_eq[v.id()+n+n], Ap_ij, lambda2_i);
     }
-    for (Constraint::expr_type::const_iterator
-           j = e_i.lower_bound(Variable(n)),
-           j_end = e_i.end(); j != j_end; ++j) {
+    for (auto j = e_i.lower_bound(Variable(n)),
+           j_end = e_i.end();
+         j != j_end; ++j) {
       Coefficient_traits::const_reference A_ij = *j;
       const Variable v = j.variable();
       // (lambda_1 - lambda_2) A
@@ -646,7 +646,7 @@ contains_origin_MS(const C_Polyhedron& ph) {
     // back to constraints.  Lines and rays must preserve that sign.
     bool positive = true;
     bool negative = true;
-    for (Generator_System::const_iterator i = ph.generators().begin(),
+    for (auto i = ph.generators().begin(),
            end = ph.generators().end(); i != end; ++i) {
       const int sign = sgn(i->coefficient(Variable(dimension_type{0})));
       if (i->is_line()) {
@@ -872,7 +872,7 @@ Termination_Helpers
   le.set_space_dimension(1 + n);
   // Multiply u_3 by E'_C to obtain mu_1, ..., mu_n.
   dimension_type row_index = 0;
-  for (Constraint_System::const_iterator i = cs_after.begin(),
+  for (auto i = cs_after.begin(),
          cs_after_end = cs_after.end();
        i != cs_after_end;
        ++i, ++row_index) {
@@ -925,7 +925,7 @@ Termination_Helpers
   // Multiply -lambda_2 by A' to obtain mu_1, ..., mu_n.
   // lambda_2 corresponds to space dimensions m, ..., 2*m - 1.
   dimension_type row_index = m;
-  for (Constraint_System::const_iterator i = cs.begin(),
+  for (auto i = cs.begin(),
          cs_end = cs.end(); i != cs_end; ++i, ++row_index) {
     const Variable lambda_2(row_index);
     Coefficient_traits::const_reference fp_i = fp.coefficient(lambda_2);
@@ -995,7 +995,7 @@ Termination_Helpers
       le.set_space_dimension(n);
       // Set le to the multiplication of Linear_Expression(g) by E'_C.
       dimension_type row_index = 0;
-      for (Constraint_System::const_iterator i = cs_after.begin(),
+      for (auto i = cs_after.begin(),
              cs_after_end = cs_after.end();
            i != cs_after_end;
            ++i, ++row_index) {
@@ -1083,7 +1083,7 @@ Termination_Helpers
       le.set_space_dimension(n);
       // Set le to the multiplication of Linear_Expression(g) by E'_C.
       dimension_type row_index = 0;
-      for (Constraint_System::const_iterator i = cs.begin(),
+      for (auto i = cs.begin(),
              cs_end = cs.end(); i != cs_end; ++i, ++row_index) {
         const Variable lambda2_i(row_index);
         Coefficient_traits::const_reference g_i = g.coefficient(lambda2_i);

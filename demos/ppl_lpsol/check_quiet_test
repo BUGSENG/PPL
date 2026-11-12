@@ -11,6 +11,11 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+: "${FGREP:=$GREP -F}"
+export GREP FGREP
+
 workdir=check-quiet-test.$$
 (umask 077 && mkdir "$workdir") || exit 1
 trap 'rm -rf "$workdir"' 0
@@ -65,8 +70,8 @@ for input in malformed missing; do
     exit 1
   fi
   if test -s "$workdir/stdout" \
-       || ! grep -F "cannot read MPS file" "$workdir/stderr" >/dev/null \
-       || ! grep -F "$workdir/$input.mps" "$workdir/stderr" >/dev/null; then
+       || ! $FGREP "cannot read MPS file" "$workdir/stderr" >/dev/null \
+       || ! $FGREP "$workdir/$input.mps" "$workdir/stderr" >/dev/null; then
     echo "$input: missing quiet read-failure diagnostic" >&2
     cat "$workdir/stdout" "$workdir/stderr" >&2
     exit 1
@@ -76,7 +81,7 @@ done
 # Ordinary verbosity must continue to report the result.
 if ! lpsol_run "$workdir/result" -s -r -v2 "$workdir/bounded.mps" \
      >"$workdir/stdout" 2>"$workdir/stderr" \
-     || ! grep '^Optimum value: ' "$workdir/result" >/dev/null; then
+     || ! $GREP '^Optimum value: ' "$workdir/result" >/dev/null; then
   echo 'ordinary verbosity: missing solver result' >&2
   cat "$workdir/stderr" >&2
   exit 1

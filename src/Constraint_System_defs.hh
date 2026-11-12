@@ -719,9 +719,9 @@ private:
     defining the polyhedron <CODE>ph</CODE>:
     \code
   const Constraint_System& cs = ph.constraints();
-  for (Constraint_System::const_iterator i = cs.begin(),
-          cs_end = cs.end(); i != cs_end; ++i)
-    cout << *i << endl;
+  for (const auto& constraint : cs) {
+    std::cout << constraint << std::endl;
+  }
     \endcode
 */
 // NOTE: This is not an inner class of Constraint_System, so Constraint can

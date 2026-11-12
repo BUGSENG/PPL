@@ -3,40 +3,17 @@
    Distributed under the GNU Affero General Public License, version 3 only. */
 import parma_polyhedra_library.*;
 import java.lang.ref.WeakReference;
-import java.lang.reflect.*;
 
 public class Powerset_Lifetime_test1 {
     static { System.loadLibrary("ppl_java"); }
     static void check(String message, boolean ok) {
         if (!ok) throw new AssertionError(message);
     }
-    static Class<?> boxed(Class<?> t) { return t == long.class ? Long.class : t; }
-    static boolean accepts(Class<?>[] types, Object[] args) {
-        if (types.length != args.length) return false;
-        for (int i=0; i<types.length; ++i)
-            if (!boxed(types[i]).isInstance(args[i])) return false;
-        return true;
-    }
-    static RuntimeException failure(ReflectiveOperationException e) {
-        Throwable cause = e instanceof InvocationTargetException ? e.getCause() : e;
-        if (cause instanceof RuntimeException) return (RuntimeException)cause;
-        if (cause instanceof Error) throw (Error)cause;
-        return new RuntimeException(cause);
-    }
     static Object call(Object object, String name, Object... args) {
-        try {
-            for (Method m : object.getClass().getMethods())
-                if (m.getName().equals(name) && accepts(m.getParameterTypes(),args))
-                    return m.invoke(object,args);
-            throw new AssertionError("missing method " + object.getClass() + "." + name);
-        } catch (ReflectiveOperationException e) { throw failure(e); }
+        return PPL_Test_Reflection.call(object, name, args);
     }
     static Object make(Class<?> type, Object... args) {
-        try {
-            for (Constructor<?> c : type.getConstructors())
-                if (accepts(c.getParameterTypes(),args)) return c.newInstance(args);
-            throw new AssertionError("missing constructor " + type);
-        } catch (ReflectiveOperationException e) { throw failure(e); }
+        return PPL_Test_Reflection.make(type, args);
     }
     static Object powerset(Class<?> type) { return make(type,1L,Degenerate_Element.UNIVERSE); }
     static void free(Object... objects) { for (Object o:objects) call(o,"free"); }
@@ -75,9 +52,17 @@ public class Powerset_Lifetime_test1 {
         check("powerset collected while a view survives",d.owner.get()!=null);
         if(mode>=2) collected(d.parent);
         if(mode==3) check("retained disjunct unusable",call(d.view,"space_dimension").equals(1L));
-        else { Object copy=make(d.view.getClass(),d.view); check("retained cursor unusable",(Boolean)call(copy,"equals",d.view)); free(copy); }
+        else {
+            Object copy=make(d.view.getClass(),d.view);
+            String equality=PPL_Test_Reflection.method(copy.getClass().getMethods(),
+                                                       "equals",d.view).toString();
+            check("retained cursor unusable: " + type.getName() + " mode=" + mode
+                  + " via " + equality,(Boolean)call(copy,"equals",d.view));
+            free(copy);
+        }
         free(d.view); d.view=null; collected(d.owner);
     }
+    /** @verifies PPL-SPEC-001691 Checks retained owners, cursor boundaries and generations. */
     static void iterators(Class<?> type) {
         for(int mode=0;mode<3;++mode) retention(type,mode);
         Object p=powerset(type), q=powerset(type);
@@ -117,6 +102,7 @@ public class Powerset_Lifetime_test1 {
         Object released=call(a,"begin_iterator");free(a,a);
         invalid("no longer valid",()->call(released,"next"));free(released,released,b);
     }
+    /** @verifies PPL-SPEC-001691 Checks read-only borrowed views and independent copies. */
     static void disjuncts(Class<?> type) {
         retention(type,3);
         Object p=powerset(type), i=call(p,"begin_iterator"), view=call(i,"get_disjunct");

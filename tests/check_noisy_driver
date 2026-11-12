@@ -16,6 +16,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with the PPL; if not, see <https://www.gnu.org/licenses/>.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -eu
 
 source_dir=$(CDPATH= cd "$(dirname "$0")" && pwd)
@@ -99,7 +103,7 @@ check_result() {
       || fail "$case_name/$case_mode: original driver failed"
     test "$wrapped_status" -eq "$reference_status" \
       || fail "$case_name/$case_mode: driver status changed"
-    grep "^:test-result: $expected_result\$" "$case_dir/reference.trs" \
+    $GREP "^:test-result: $expected_result\$" "$case_dir/reference.trs" \
       >/dev/null || fail "$case_name/$case_mode: unexpected reference result"
     cmp "$case_dir/reference.trs" "$case_dir/wrapped.trs" \
       || fail "$case_name/$case_mode: test metadata changed"

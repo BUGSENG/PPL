@@ -2,6 +2,10 @@
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # Distributed under the GNU Affero General Public License, version 3 only.
 # Exercise the real C and C++ version probes with private version-query APIs.
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -eu
 LC_ALL=C
 export LC_ALL
@@ -138,4 +142,4 @@ if ! (cd "$work/run" && autoconf >autoconf.log 2>&1 &&
   test ! -f "$work/run/configure.log" || cat "$work/run/configure.log" >&2
   exit 1
 fi
-grep 'PASS: PPL .* version' "$work/run/configure.log"
+$GREP 'PASS: PPL .* version' "$work/run/configure.log"

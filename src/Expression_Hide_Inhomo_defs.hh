@@ -59,6 +59,9 @@ public:
   */
   explicit Expression_Hide_Inhomo(const raw_type& expr);
 
+  //! The borrowed raw expression must be an lvalue.
+  Expression_Hide_Inhomo(const raw_type&& expr) = delete;
+
 public:
   //! The type of const iterators on coefficients.
   typedef typename base_type::const_iterator const_iterator;

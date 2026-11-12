@@ -277,14 +277,22 @@ specifications/c/c-systems.sdoc \
 specifications/c/c-mip.sdoc \
 specifications/c/c-pip.sdoc \
 specifications/c/c-domains.sdoc \
+specifications/java/boundaries.sdoc \
+specifications/ocaml/boundaries.sdoc \
+specifications/prolog/boundaries.sdoc \
+specifications/system/build.sdoc \
+specifications/system/tools.sdoc \
 strictdoc_config.py
 
 EXTRA_DIST = $(requirements_sources) README.md specifications/README.md \
 doxygen_test_filter.py repair_doxygen_requirements_html.py \
-test_requirement_links.py test_doxygen_test_filter.py test_doxygen_requirements.py
+test_requirement_links.py test_doxygen_test_filter.py test_doxygen_requirements.py \
+check_traceability.py doxygen_protocol_filter.py test_traceability.py
 
 if HAVE_PYTHON3
 check-local:
+	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/check_traceability.py"
+	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_traceability.py"
 	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_requirement_links.py"
 	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_doxygen_test_filter.py"
 	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" "$(srcdir)/test_doxygen_requirements.py" "$(PERL)"

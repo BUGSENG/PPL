@@ -1,0 +1,172 @@
+[DOCUMENT]
+TITLE: OCaml boundary contracts
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001692
+TITLE: OCaml mathematical representation exchange
+STATUS: APPROVED
+COMPONENT: OCAML_INTERFACE
+APPLICABILITY: IF_OCAML
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: OCaml
+VISIBILITY: Public
+STATEMENT: >>>
+For well-formed values of the exposed algebraic types, conversion to native
+objects shall preserve zero-based variable identities, signed integral ``Z.t``
+coefficients within the configured native range, affine expression meaning,
+equality and strict/non-strict inequality meaning, and generator kind.
+Returned values shall denote the native result; syntactic tree shape and
+normalization need not be preserved.
+
+A point or closure point with expression coordinates :math:`a_i` and nonzero
+divisor :math:`d` denotes coordinates :math:`a_i/d`. Lines and rays denote the
+native direction described by the expression. Grid generators and congruences
+shall preserve their native rational-divisor and integral-modulus meanings.
+Native validity and operation-specific topology and arithmetic preconditions
+apply. A ``Z.t`` may be immediate or heap allocated; the binding shall use its
+value rather than assume either memory layout.
+<<<
+INTERFACE: >>>
+Module ``Ppl_ocaml``.
+
+.. code-block:: ocaml
+
+   type linear_expression =
+     Variable of int | Coefficient of Z.t
+     | Unary_Plus of linear_expression | Unary_Minus of linear_expression
+     | Plus of linear_expression * linear_expression
+     | Minus of linear_expression * linear_expression
+     | Times of Z.t * linear_expression
+   type linear_constraint =
+     Less_Than of linear_expression * linear_expression
+     | Less_Or_Equal of linear_expression * linear_expression
+     | Equal of linear_expression * linear_expression
+     | Greater_Than of linear_expression * linear_expression
+     | Greater_Or_Equal of linear_expression * linear_expression
+   type linear_generator =
+     Line of linear_expression | Ray of linear_expression
+     | Point of linear_expression * Z.t
+     | Closure_Point of linear_expression * Z.t
+
+Configured domain and solver constructors consume these types; their
+expression, constraint and generator queries return the corresponding types.
+The companion ``linear_grid_generator`` and ``linear_congruence`` types in the
+module signature define grid exchange.
+<<<
+RATIONALE: >>>
+An algebraic representation can change tree shape while preserving exactly the same affine function or geometric object.
+<<<
+VERIFICATION_CRITERIA: >>>
+Independently evaluate returned affine expressions, round-trip positive/negative/zero and configured coefficient endpoints, and check multiple coordinates, all five relation kinds and all four polyhedral generator kinds. Include immediate and large Zarith values, divisor normalization and compacting collections.
+<<<
+SOURCE: >>>
+``interfaces/OCaml/ppl_ocaml_globals.mli``; ``interfaces/OCaml/ppl_ocaml_common.cc``; ``interfaces/OCaml/tests/zarith1.ml``; ``interfaces/OCaml/tests/polyhedron1.ml``; ``interfaces/OCaml/tests/boundary_contracts1.ml``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000207
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001693
+TITLE: OCaml managed native ownership
+STATUS: APPROVED
+COMPONENT: OCAML_INTERFACE
+APPLICABILITY: IF_OCAML
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: OCaml
+VISIBILITY: Public
+STATEMENT: >>>
+Owned domain, MIP and PIP problem handles shall register a custom finalizer
+which releases the owned native object exactly once when the OCaml runtime
+finalizes the handle. Independent copies shall own independent allocations.
+A marked borrowed native pointer shall not be deleted by its wrapper finalizer.
+
+Borrowed powerset iterators and read-only disjuncts shall keep their owner in
+GC-scanned storage and check its generation before native access. PIP tree
+views shall keep their problem owner reachable and reject generation-invalid
+access. View collection shall not delete the owner's native allocation.
+Clients shall respect the library lifecycle and operation-specific view
+invalidation rules. No collection time or prompt finalization is promised.
+<<<
+INTERFACE: >>>
+Module ``Ppl_ocaml``: abstract configured domain types, ``mip_problem``,
+``pip_problem``, ``pip_tree_node``, configured powerset iterator types and
+constructors, copies and solution/disjunct view accessors. Owned-object
+reclamation is through OCaml custom-block finalization rather than an explicit
+user deletion operation.
+<<<
+RATIONALE: >>>
+Native pointers are outside the OCaml heap, while owner references must remain visible to its collector.
+<<<
+VERIFICATION_CRITERIA: >>>
+Create and copy domain and solver handles, collect unreachable wrappers, and check live independent objects remain usable. Compact while a borrowed PIP or powerset view is reachable; check retention and stale-use rejection. Inspect each generated finalizer and native allocation balance.
+<<<
+SOURCE: >>>
+``interfaces/OCaml/ppl_interface_generator_ocaml_hh_code.m4``; ``interfaces/OCaml/ppl_ocaml_common.cc``; ``interfaces/OCaml/tests/zarith1.ml``; ``interfaces/OCaml/tests/pip_lifetime1.ml``; generated powerset tests.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000208
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001694
+TITLE: OCaml native exception translation
+STATUS: APPROVED
+COMPONENT: OCAML_INTERFACE
+APPLICABILITY: IF_OCAML
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: OCaml
+VISIBILITY: Public
+STATEMENT: >>>
+Native exceptions raised by supported OCaml numerical entry points shall be
+contained. ``bad_alloc`` shall raise ``Out_of_memory`` and
+``invalid_argument`` shall raise ``Invalid_argument``. Native overflow, domain,
+length, logic and runtime errors shall raise the corresponding declared
+``PPL_arithmetic_overflow``, ``PPL_domain_error``, ``PPL_length_error``,
+``PPL_logic_error`` and ``PPL_internal_error`` exceptions with diagnostics.
+Other standard exceptions shall raise ``PPL_unknown_standard_exception``;
+unexpected native exceptions shall raise ``PPL_unexpected_error``.
+Supported timeout exceptions shall reset the triggering binding-owned timer
+and raise ``PPL_timeout_exception``.
+
+Resources acquired before a host exception is raised shall obey the common
+failure-cleanup guarantees; raising an exception does not promise rollback
+beyond an operation's contract. Well-typed host representations, lifecycle,
+range and synchronization preconditions still apply.
+<<<
+INTERFACE: >>>
+Module ``Ppl_ocaml``: the exception constructors above, as declared in
+``ppl_ocaml_globals.mli``, and supported foreign entry points. String-bearing
+exceptions carry the native diagnostic. ``Out_of_memory`` and
+``PPL_timeout_exception`` have no diagnostic payload.
+<<<
+RATIONALE: >>>
+OCaml callers need a host exception rather than native unwinding across the runtime boundary.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check invalid arguments, invalid dimensions, checked coefficient overflow and supported deterministic/wall-clock interruption. Inspect all translation categories and temporary-resource cleanup; inject allocation and otherwise unreachable native failures in a controlled boundary test.
+<<<
+SOURCE: >>>
+``interfaces/OCaml/ppl_ocaml_common_defs.hh``; ``interfaces/OCaml/ppl_ocaml_globals.ml``; ``interfaces/OCaml/tests/zarith1.ml``; ``interfaces/OCaml/tests/test1.ml``; ``interfaces/OCaml/tests/boundary_contracts1.ml``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000209
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000439
+  ROLE: Specifies

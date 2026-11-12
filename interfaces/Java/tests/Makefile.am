@@ -19,6 +19,8 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
+include $(top_srcdir)/tests/configured_tools.am
+
 JAVAROOT = .
 
 interface_generator_files = \
@@ -45,7 +47,10 @@ Termination_test1.java \
 Linear_Expression_test1.java \
 PIP_Lifetime_test1.java \
 Powerset_Lifetime_test1.java \
+PPL_Test_Reflection.java \
+Reflection_Overloads_test1.java \
 Native_Handle_test1.java \
+JNI_UTF_Chars_test1.java \
 C_Polyhedron_test1.java \
 NNC_Polyhedron_test1.java \
 MIP_Problem_test1.java \
@@ -73,7 +78,10 @@ Termination_test1.java \
 Linear_Expression_test1.java \
 PIP_Lifetime_test1.java \
 Powerset_Lifetime_test1.java \
+PPL_Test_Reflection.java \
+Reflection_Overloads_test1.java \
 Native_Handle_test1.java \
+JNI_UTF_Chars_test1.java \
 Parma_Polyhedra_Library_test1.java \
 Custom_Variable_Stringifier.java \
 Variable_Output_thread_safe1.java \
@@ -90,10 +98,19 @@ ppl_java_v_lt_ = $(ppl_java_v_lt_$(AM_DEFAULT_VERBOSITY))
 ppl_java_v_lt_0 = --silent
 ppl_java_v_lt_1 =
 
+# On Darwin, /usr/bin/env strips inherited DYLD_* variables. Restore the
+# uninstalled PPL search path explicitly when env adds a preload assignment.
+# Otherwise the helper is loaded before PPL has been installed by distcheck.
+if HOST_OS_DARWIN
+java_test_loader_environment = \
+DYLD_LIBRARY_PATH="$(abs_top_builddir)/src/.libs$${DYLD_LIBRARY_PATH:+:$$DYLD_LIBRARY_PATH}"
+endif HOST_OS_DARWIN
+
 java_test_environment = \
-$(LIBTOOL) $(ppl_java_v_lt) --mode=execute $(PPL_DLOPEN) \
+$(LIBTOOL) $(ppl_java_v_lt) --mode=execute $(PPL_DLOPEN) $(if $(1),env $(java_test_loader_environment) $(1)) \
 	$(JAVA) -classpath .:../ppl_java.jar \
 		-Dppl.thread_safe=$(java_test_thread_safe) \
+		-Dppl.checked_coefficients=$(wrap_test_checked_coefficients) \
 		-Djava.library.path=../jni/.libs
 
 # Keep overflow expectations tied to the configured policy. Native profiles
@@ -126,11 +143,38 @@ check_thread_safety:
 
 endif !THREAD_SAFE
 
-check-local: ppl_java_generated_tests.java check_thread_safety check-test-schemas-local
+check_LTLIBRARIES = libjni_utf_chars_test.la
+libjni_utf_chars_test_la_SOURCES = jni_utf_chars_test.cc
+libjni_utf_chars_test_la_CPPFLAGS = $(AM_CPPFLAGS) \
+-I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
+libjni_utf_chars_test_la_LIBADD = $(top_builddir)/src/libppl.la @extra_libraries@
+libjni_utf_chars_test_la_LDFLAGS = -avoid-version -rpath $(abs_builddir)
+if HOST_OS_DARWIN
+libjni_utf_chars_test_la_LDFLAGS += -shrext .jnilib
+endif HOST_OS_DARWIN
+if HOST_OS_MINGW
+libjni_utf_chars_test_la_CPPFLAGS += -D_JNI_IMPLEMENTATION_
+libjni_utf_chars_test_la_LDFLAGS += -no-undefined -Wl,--kill-at
+endif HOST_OS_MINGW
+
+check-jni-utf-chars: libjni_utf_chars_test.la classcheck.stamp
+	$(AM_V_at)jni_test_dlname=`$(SED) -n "s/^dlname='\(.*\)'/\1/p" libjni_utf_chars_test.la`; \
+	  jni_test_library="$(abs_builddir)/.libs/$$jni_test_dlname"; \
+	  jni_test_inject=false; set --; \
+	  case '@host_os@:@PPL_CXX_NEW_INTERPOSITION_RESULT@' in \
+	    darwin*:yes) set -- "DYLD_INSERT_LIBRARIES=$$jni_test_library"; jni_test_inject=true ;; \
+	    linux*:yes) set -- "LD_PRELOAD=$$jni_test_library"; jni_test_inject=true ;; \
+	  esac; \
+	  $(call java_test_environment,"$$@") \
+	    "-Dppl.jni_utf_test_library=$$jni_test_library" \
+	    "-Dppl.inject_cpp_allocations=$$jni_test_inject" JNI_UTF_Chars_test1
+
+check-local: ppl_java_generated_tests.java check_thread_safety check-test-schemas-local check-jni-utf-chars
 	$(AM_V_at)$(java_test_environment) ppl_java_generated_tests
 	$(AM_V_at)$(java_test_environment) Termination_test1
 	$(AM_V_at)$(java_test_environment) Linear_Expression_test1
 	$(AM_V_at)$(java_test_environment) PIP_Lifetime_test1
+	$(AM_V_at)$(java_test_environment) Reflection_Overloads_test1
 	$(AM_V_at)$(java_test_environment) Powerset_Lifetime_test1
 	$(AM_V_at)$(java_test_environment) Native_Handle_test1
 	$(AM_V_at)$(java_test_environment) Parma_Polyhedra_Library_test1
@@ -159,8 +203,8 @@ endif ENABLE_SHARED
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
-.PHONY: check-test-schemas-local
+.PHONY: check-test-schemas-local check-jni-utf-chars
 check-test-schemas-local:
-	$(AM_V_at)$(SHELL) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4" \
+	$(AM_V_at)$(ppl_shell) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4" \
 	  "$(top_srcdir)/interfaces/ppl_interface_generator_common_procedure_generators.m4" \
 	  "$(srcdir)/../ppl_interface_generator_java_procedure_generators.m4"

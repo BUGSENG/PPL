@@ -38,7 +38,7 @@ Pending_List<Traits>::insert(const typename Traits::Threshold& deadline,
   // Insert by nondecreasing deadline, reusing a free node when possible
   // so repeated events do not require repeated allocations.
   iterator position = active_list.begin();
-  for (iterator active_list_end = active_list.end();
+  for (auto active_list_end = active_list.end();
        (position != active_list_end)
          && Traits::less_than(position->deadline(), deadline);
        ++position) {
@@ -81,7 +81,7 @@ Pending_List<Traits>::OK() const {
   const_iterator i = active_list.begin();
   old = &i->deadline();
   ++i;
-  for (const_iterator active_list_end = active_list.end(); i != active_list_end; ++i) {
+  for (auto active_list_end = active_list.end(); i != active_list_end; ++i) {
     const typename Traits::Threshold& t = i->deadline();
     if (Traits::less_than(t, *old)) {
 #ifndef NDEBUG

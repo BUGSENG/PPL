@@ -37,8 +37,19 @@ long Prolog_min_integer;
 
 long Prolog_max_integer;
 
+/*! @satisfies PPL-SPEC-001700 Keeps cached atom names alive during XSB GC. */
 void
 ppl_Prolog_sysdep_init() {
+  // C++ atom handles are not scanned by XSB's string collector. Interning
+  // each fixed name as a functor gives it a symbol-table root in the binding's module.
+  // Use the literal names and refresh the handles before publishing aliases.
+  char module_name[] = "ppl_xsb";
+  for (const auto* atom = prolog_interface_atoms;
+       atom->p_atom != nullptr; ++atom) {
+    const Prolog_term_ref root = Prolog_new_term_ref();
+    c2p_functor_in_mod(module_name, const_cast<char*>(atom->name), 1, root);
+    *atom->p_atom = p2c_functor(root);
+  }
   Prolog_has_unbounded_integers = false;
   Prolog_min_integer = XSB_min_integer;
   Prolog_max_integer = XSB_max_integer;

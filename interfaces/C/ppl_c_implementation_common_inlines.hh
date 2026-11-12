@@ -23,6 +23,8 @@ site: https://bugseng.com/ppl . */
 #define PPL_ppl_c_implementation_common_inlines_hh 1
 
 #include "ppl_c_implementation_common_defs.hh"
+#include <span>
+#include <ranges>
 
 namespace Parma_Polyhedra_Library {
 
@@ -167,8 +169,8 @@ inline bool
 Array_Partial_Function_Wrapper::has_empty_codomain() const {
   if (empty < 0) {
     empty = 1;
-    for (size_t i = vec_size; i-- > 0; )
-      if (vec[i] != not_a_dimension()) {
+    for (const auto& dimension : std::views::reverse(std::span(vec, vec_size)))
+      if (dimension != not_a_dimension()) {
         empty = 0;
         break;
       }
@@ -179,8 +181,8 @@ Array_Partial_Function_Wrapper::has_empty_codomain() const {
 inline dimension_type
 Array_Partial_Function_Wrapper::max_in_codomain() const {
   if (max_in_codomain_ == not_a_dimension()) {
-    for (size_t i = vec_size; i-- > 0; ) {
-      dimension_type vec_i = vec[i];
+    for (const dimension_type vec_i :
+         std::views::reverse(std::span(vec, vec_size))) {
       if (vec_i != not_a_dimension()
           && (max_in_codomain_ == not_a_dimension()
               || vec_i > max_in_codomain_))

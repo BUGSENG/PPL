@@ -1,9 +1,6 @@
 /* Literal semantic tests for newly exposed C operations.
    Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
    Distributed under the GNU Affero General Public License, version 3 only. */
-/* @satisfies PPL-SPEC-001555
-   @satisfies PPL-SPEC-001557
-   @satisfies PPL-SPEC-001542 */
 #include "ppl_c_test.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,6 +42,7 @@ row(ppl_Constraint_System_t cs, unsigned dimension, const long coefficients[],
   OK(ppl_delete_Linear_Expression(e));
 }
 
+/*! @verifies PPL-SPEC-001542 Checks strict mixed-integer outcomes and invalid dimensions. */
 static void
 strict_feasibility(void) {
   const long x[] = {1}, minus_x[] = {-1};
@@ -92,6 +90,7 @@ interval(long lower, long upper, int open) {
   row(cs,1,minus_x,upper,PPL_CONSTRAINT_TYPE_GREATER_OR_EQUAL);
   return cs;
 }
+/*! @verifies PPL-SPEC-001557 Checks literal sums, aliasing and operand preservation. */
 static void
 minkowski_sums(void) {
   int nnc;
@@ -108,6 +107,7 @@ minkowski_sums(void) {
     OK(ppl_delete_Constraint_System(a)); OK(ppl_delete_Constraint_System(b)); OK(ppl_delete_Constraint_System(expected));
   }
 }
+/*! @verifies PPL-SPEC-001557 Checks closed extrapolations and Chvatal cuts. */
 static void
 closed_extrapolations_and_cuts(void) {
   typedef int (*operation)(ppl_Polyhedron_t,ppl_const_Polyhedron_t);
@@ -141,6 +141,7 @@ closed_extrapolations_and_cuts(void) {
     OK(ppl_delete_Polyhedron(p)); OK(ppl_delete_Polyhedron(saved)); OK(ppl_delete_Polyhedron(expected)); OK(ppl_delete_Constraint_System(cs));
   }
 }
+/*! @verifies PPL-SPEC-001555 Checks selected-coordinate integer predicates. */
 static void
 selected_integer_points(void) {
   const long x[] = {2,0}, y[] = {0,1};

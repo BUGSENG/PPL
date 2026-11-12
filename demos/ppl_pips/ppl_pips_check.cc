@@ -12,6 +12,7 @@ with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
 */
 
 #include "ppl_pips_check.hh"
+#include <ranges>
 
 #include <isl/ctx.h>
 #include <isl/map.h>
@@ -291,15 +292,16 @@ ppl_formula(PPL::PIP_Tree tree, std::vector<std::string> names,
     return "false";
   }
   std::vector<std::string> locals, definitions;
-  for (auto definition = tree->art_parameter_begin(),
-       end = tree->art_parameter_end(); definition != end; ++definition) {
-    if (definition->denominator() <= 0) {
+  for (auto& parameter :
+       std::ranges::subrange(tree->art_parameter_begin(),
+                             tree->art_parameter_end())) {
+    if (parameter.denominator() <= 0) {
       throw Inconclusive("PPL tree contains an invalid artificial denominator");
     }
     std::ostringstream denominator;
-    denominator << definition->denominator();
+    denominator << parameter.denominator();
     const std::string local = "a" + std::to_string(next_local++);
-    define_floor(definitions, local, ppl_affine(*definition, names),
+    define_floor(definitions, local, ppl_affine(parameter, names),
                   denominator.str());
     locals.push_back(local);
     names.push_back(local);

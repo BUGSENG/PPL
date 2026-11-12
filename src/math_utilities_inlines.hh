@@ -48,8 +48,8 @@ low_bits_mask(const unsigned n) {
   return static_cast<T>((static_cast<T>(1) << n) - 1);
 }
 
-template <typename T>
-inline std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
+template <Native_Or_Checked_Number T>
+inline void
 numer_denom(const T& from, Coefficient& numer, Coefficient& denom) {
   // Convert through an exact rational before extracting numerator and
   // denominator, avoiding a rounded intermediate representation.
@@ -62,8 +62,8 @@ numer_denom(const T& from, Coefficient& numer, Coefficient& denom) {
   denom = q.get_den();
 }
 
-template <typename T>
-inline std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
+template <Native_Or_Checked_Number T>
+inline void
 div_round_up(T& to, Coefficient_traits::const_reference x,
              Coefficient_traits::const_reference y) {
   PPL_DIRTY_TEMP(mpq_class, q_x);
@@ -92,16 +92,16 @@ max_assign(N& x, const N& y) {
   }
 }
 
-template <typename T>
-inline std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
+template <Native_Or_Checked_Number T>
+inline bool
 is_even(const T& x) {
   T mod;
   return (umod_2exp_assign_r(mod, x, 1, ROUND_DIRECT | ROUND_STRICT_RELATION) == V_EQ)
     && (mod == 0);
 }
 
-template <typename T>
-inline std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
+template <Native_Or_Checked_Number T>
+inline bool
 is_additive_inverse(const T& x, const T& y) {
   // For bounded native integers, negate only a nonnegative signed operand
   // and compare the other side, avoiding negation of the minimum value.

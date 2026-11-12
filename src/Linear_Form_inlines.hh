@@ -95,7 +95,7 @@ Linear_Form<C>::space_dimension() const {
 
 template <typename C>
 inline const C&
-Linear_Form<C>::coefficient(Variable v) const {
+Linear_Form<C>::coefficient(Variable v) const & {
   if (v.space_dimension() > space_dimension()) {
     return zero;
   }
@@ -118,7 +118,7 @@ Linear_Form<C>::operator[](dimension_type i) const {
 
 template <typename C>
 inline const C&
-Linear_Form<C>::inhomogeneous_term() const {
+Linear_Form<C>::inhomogeneous_term() const & {
   return vec[0];
 }
 

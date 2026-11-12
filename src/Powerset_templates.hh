@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_POWERSET_TEMPLATES_HH 1
 
 #include "globals_defs.hh"
+#include <ranges>
 #include "assertions.hh"
 #include <utility>
 #include <iostream>
@@ -41,14 +42,15 @@ Powerset<D>::collapse(const Sequence_iterator sink) {
   iterator next_x_sink = x_sink;
   ++next_x_sink;
   iterator x_end = end();
-  for (const_iterator xi = next_x_sink; xi != x_end; ++xi) {
-    d.upper_bound_assign(*xi);
+  for (const auto& disjunct :
+       std::ranges::subrange<const_iterator>(next_x_sink, x_end)) {
+    d.upper_bound_assign(disjunct);
   }
   // Drop the surplus disjuncts.
   drop_disjuncts(next_x_sink, x_end);
 
   // Ensure omega-reduction.
-  for (iterator xi = begin(); xi != x_sink; ) {
+  for (auto xi = begin(); xi != x_sink; ) {
     if (xi->definitely_entails(d)) {
       xi = drop_disjunct(xi);
     }
@@ -68,7 +70,7 @@ Powerset<D>::omega_reduce() const {
   }
   Powerset& x = const_cast<Powerset&>(*this);
   // First remove all bottom elements.
-  for (iterator xi = x.begin(), x_end = x.end(); xi != x_end; ) {
+  for (auto xi = x.begin(), x_end = x.end(); xi != x_end; ) {
     if (xi->is_bottom()) {
       xi = x.drop_disjunct(xi);
     }
@@ -77,10 +79,10 @@ Powerset<D>::omega_reduce() const {
     }
   }
   // Then remove non-maximal elements.
-  for (iterator xi = x.begin(); xi != x.end(); ) {
+  for (auto xi = x.begin(); xi != x.end(); ) {
     const D& xv = *xi;
     bool dropping_xi = false;
-    for (iterator yi = x.begin(); yi != x.end(); ) {
+    for (auto yi = x.begin(); yi != x.end(); ) {
       if (xi == yi) {
         ++yi;
       }
@@ -137,13 +139,13 @@ Powerset<D>::check_omega_reduced() const {
   // Check the omega-reduction certificate against actual disjuncts:
   // a reduced sequence contains neither bottom elements nor a pair
   // related by the domain's definite entailment test.
-  for (const_iterator x_begin = begin(), x_end = end(),
+  for (auto x_begin = begin(), x_end = end(),
          xi = x_begin; xi != x_end; ++xi) {
     const D& xv = *xi;
     if (xv.is_bottom()) {
       return false;
     }
-    for (const_iterator yi = x_begin; yi != x_end; ++yi) {
+    for (auto yi = x_begin; yi != x_end; ++yi) {
       if (xi == yi) {
         continue;
       }
@@ -174,7 +176,7 @@ Powerset<D>::add_non_bottom_disjunct_preserve_reduction(const D& d,
   // retained elements subsumed by the candidate. Preserve the caller's
   // range boundary while those erasures move the first iterator.
   PPL_ASSERT_HEAVY(!d.is_bottom());
-  for (iterator xi = first; xi != last; ) {
+  for (auto xi = first; xi != last; ) {
     const D& xv = *xi;
     if (d.definitely_entails(xv)) {
       return first;
@@ -201,10 +203,10 @@ Powerset<D>::definitely_entails(const Powerset& y) const {
   // entails. An undecidable base test cannot certify powerset entailment.
   const Powerset<D>& x = *this;
   bool found = true;
-  for (const_iterator xi = x.begin(),
+  for (auto xi = x.begin(),
          x_end = x.end(); found && xi != x_end; ++xi) {
     found = false;
-    for (const_iterator yi = y.begin(),
+    for (auto yi = y.begin(),
            y_end = y.end(); !found && yi != y_end; ++yi) {
       found = (*xi).definitely_entails(*yi);
     }
@@ -250,9 +252,9 @@ Powerset<D>::pairwise_apply_assign(const Powerset& y,
   Sequence new_sequence;
   for (const_iterator xi = begin(), x_end = end(),
          y_begin = y.begin(), y_end = y.end(); xi != x_end; ++xi) {
-    for (const_iterator yi = y_begin; yi != y_end; ++yi) {
+    for (const auto& source : std::ranges::subrange(y_begin, y_end)) {
       D zi = *xi;
-      op_assign(zi, *yi);
+      op_assign(zi, source);
       if (!zi.is_bottom()) {
         new_sequence.push_back(zi);
       }
@@ -295,7 +297,7 @@ operator<<(std::ostream& s, const Powerset<D>& x) {
     s << "true";
   }
   else {
-    for (typename Powerset<D>::const_iterator i = x.begin(),
+    for (auto i = x.begin(),
            x_end = x.end(); i != x_end; ) {
       s << "{ " << *i << " }";
       ++i;

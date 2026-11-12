@@ -22,7 +22,10 @@ site: https://bugseng.com/ppl . */
 /* Interface for Coefficient. */
 
 #include "ppl_c_implementation_common_defs.hh"
+#include <span>
+#include <ranges>
 #include <climits>
+#include <algorithm>
 
 namespace Parma_Polyhedra_Library {
 
@@ -2177,10 +2180,7 @@ int
 ppl_MIP_Problem_integer_space_dimensions(ppl_const_MIP_Problem_t mip,
                                          ppl_dimension_type ds[]) try {
   const Variables_Set& vars = to_const(mip)->integer_space_dimensions();
-  ppl_dimension_type* ds_i = ds;
-  for (Variables_Set::const_iterator v_iter = vars.begin(),
-         v_end = vars.end(); v_iter != v_end; ++v_iter, ++ds_i)
-    *ds_i = *v_iter;
+  std::ranges::copy(vars, ds);
   return 0;
 }
 CATCH_ALL
@@ -2254,8 +2254,8 @@ ppl_MIP_Problem_add_to_integer_space_dimensions(ppl_MIP_Problem_t mip,
                                                 size_t n) try {
   MIP_Problem& mmip = *to_nonconst(mip);
   Variables_Set vars;
-  for (ppl_dimension_type i = n; i-- > 0; )
-    vars.insert(ds[i]);
+  for (const auto& dimension : std::views::reverse(std::span(ds, n)))
+    vars.insert(dimension);
   mmip.add_to_integer_space_dimensions(vars);
   return 0;
 }
@@ -2441,8 +2441,8 @@ ppl_new_PIP_Problem_from_constraints
  size_t n,
  ppl_dimension_type ds[]) try {
   Variables_Set p_vars;
-  for (ppl_dimension_type i = n; i-- > 0; )
-    p_vars.insert(ds[i]);
+  for (const auto& dimension : std::views::reverse(std::span(ds, n)))
+    p_vars.insert(dimension);
   *ppip = to_nonconst(new PIP_Problem(d, *to_const(first),
                                       *to_const(last), p_vars));
   return 0;
@@ -2492,10 +2492,7 @@ int
 ppl_PIP_Problem_parameter_space_dimensions(ppl_const_PIP_Problem_t pip,
                                            ppl_dimension_type ds[]) try {
   const Variables_Set& vars = to_const(pip)->parameter_space_dimensions();
-  ppl_dimension_type* ds_i = ds;
-  for (Variables_Set::const_iterator v_iter = vars.begin(),
-         v_end = vars.end(); v_iter != v_end; ++v_iter, ++ds_i)
-    *ds_i = *v_iter;
+  std::ranges::copy(vars, ds);
   return 0;
 }
 CATCH_ALL
@@ -2551,8 +2548,8 @@ ppl_PIP_Problem_add_to_parameter_space_dimensions(ppl_PIP_Problem_t pip,
                                                   size_t n) try {
   PIP_Problem& ppip = *to_nonconst(pip);
   Variables_Set vars;
-  for (ppl_dimension_type i = n; i-- > 0; )
-    vars.insert(ds[i]);
+  for (const auto& dimension : std::views::reverse(std::span(ds, n)))
+    vars.insert(dimension);
   ppip.add_to_parameter_space_dimensions(vars);
   return 0;
 }
@@ -3018,8 +3015,8 @@ ppl_is_mixed_integer_satisfiable(ppl_dimension_type dimension,
                                 const ppl_dimension_type integers[],
                                 size_t n) try {
   Variables_Set indices;
-  for (size_t i = 0; i < n; ++i) {
-    indices.insert(integers[i]);
+  for (const auto& dimension : std::span(integers, n)) {
+    indices.insert(dimension);
   }
   return Interfaces::mixed_integer_satisfiable_for_interfaces(
     dimension, *to_const(cs), indices) ? 1 : 0;

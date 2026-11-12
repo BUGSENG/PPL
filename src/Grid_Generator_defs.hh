@@ -584,7 +584,10 @@ public:
 
     @satisfies PPL-SPEC-000229
   */
-  Coefficient_traits::const_reference coefficient(Variable v) const;
+  Coefficient_traits::const_reference coefficient(Variable v) const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Coefficient_traits::const_reference coefficient(Variable v) const && = delete;
 
   /*! \brief
     Returns the divisor of \p *this.
@@ -594,7 +597,10 @@ public:
 
     @satisfies PPL-SPEC-000229
   */
-  Coefficient_traits::const_reference divisor() const;
+  Coefficient_traits::const_reference divisor() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Coefficient_traits::const_reference divisor() const && = delete;
 
   //! Initializes the class.
   static void initialize();
@@ -731,7 +737,10 @@ public:
 
     @satisfies PPL-SPEC-000229
   */
-  expr_type expression() const;
+  expr_type expression() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  expr_type expression() const && = delete;
 
 private:
   Linear_Expression expr;

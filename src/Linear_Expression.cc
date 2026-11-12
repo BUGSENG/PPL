@@ -158,8 +158,8 @@ PPL::Linear_Expression::linear_combine_geometric(
           && a_magnitude + b_magnitude <= maximum) {
         const uint64_t limit = maximum / (a_magnitude + b_magnitude);
         const auto bounded = [&](const auto& row) {
-          for (auto i = row.begin(), end = row.end(); i != end; ++i)
-            if (magnitude((*i).raw_value()) > limit) return false;
+          for (const auto& coefficient : row)
+            if (magnitude(coefficient.raw_value()) > limit) return false;
           return true;
         };
         const auto admitted = [&](const Linear_Expression& e) {

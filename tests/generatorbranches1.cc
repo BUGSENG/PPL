@@ -120,9 +120,9 @@ promoted(Generator::Type kind, const Coordinates& coordinates, int divisor,
                           Coordinates(coordinates.size(), 0), 1,
                           representation));
   system.insert(generator(kind, coordinates, divisor, representation));
-  for (auto i = system.begin(); i != system.end(); ++i) {
-    if (matches(*i, kind, coordinates, divisor)) {
-      return *i;
+  for (auto& element : system) {
+    if (matches(element, kind, coordinates, divisor)) {
+      return element;
     }
   }
   throw std::logic_error("The inserted generator is missing.");

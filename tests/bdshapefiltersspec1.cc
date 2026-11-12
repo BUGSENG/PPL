@@ -202,9 +202,10 @@ bounded_type() {
     }
     for (const auto& input : std::vector<std::vector<V::Linear>>{
            inputs[n == 1 ? 2 : 6], correlated}) {
-      for (unsigned i = 0; i < catalog.size(); ++i) {
-        for (unsigned j = 0; j < catalog.size(); ++j) {
-          if (!filter_case<T>(n, input, catalog[i], catalog[j], LESS_OR_EQUAL,
+      for (const auto& left_filter : catalog) {
+        for (const auto& right_filter : catalog) {
+          if (!filter_case<T>(n, input, left_filter, right_filter,
+                              LESS_OR_EQUAL,
                               true)) {
             return false;
           }

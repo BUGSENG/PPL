@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -182,9 +183,8 @@ report_expression_and_polyhedron_memory_during_mutation() {
 
   C_Polyhedron qh(3, EMPTY);
   unsigned n = 0;
-  for (Generator_System::const_iterator i = gs.begin(),
-         gs_end = gs.end(); i != gs_end; ++i) {
-    add_generator(qh, *i);
+  for (const auto& generator : std::as_const(gs)) {
+    add_generator(qh, generator);
     if (++n % 4 == 0)
       minimize(qh);
   }
@@ -197,9 +197,8 @@ report_expression_and_polyhedron_memory_during_mutation() {
        << endl;
 
   memory_size_type cs_elements_size = 0;
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i)
-    cs_elements_size += i->total_memory_in_bytes();
+  for (const auto& constraint : std::as_const(cs))
+    cs_elements_size += constraint.total_memory_in_bytes();
 
   nout << "Sum of sizes of contained constraints = " << cs_elements_size
        << endl << endl;
@@ -210,9 +209,8 @@ report_expression_and_polyhedron_memory_during_mutation() {
        << endl;
 
   memory_size_type gs_elements_size = 0;
-  for (Generator_System::const_iterator i = gs.begin(),
-         gs_end = gs.end(); i != gs_end; ++i)
-    gs_elements_size += i->total_memory_in_bytes();
+  for (const auto& generator : std::as_const(gs))
+    gs_elements_size += generator.total_memory_in_bytes();
 
   nout << "Sum of sizes of contained generators = " << gs_elements_size
        << endl << endl;

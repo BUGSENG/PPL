@@ -234,7 +234,7 @@ Member excerpts apply to their corresponding class template.
 
 .. code-block:: cpp
 
-   T& item();
+   T& item() &;
 <<<
 RATIONALE: >>>
 Clients use the temporary value through a borrowed reference, whose lifetime is shorter than retained cache storage.
@@ -320,6 +320,7 @@ the retained ``T`` or allocate another item. Each separate default construction 
 construction, assignment and moving shall be inaccessible.
 A returned value reference shall remain borrowed only while that holder
 is live and retains its lease.
+Calling ``item()`` on a temporary reference holder shall be ill-formed.
 <<<
 INTERFACE: >>>
 Internal source headers: ``Temp_defs.hh``, ``Temp_inlines.hh``,
@@ -331,7 +332,7 @@ Member excerpts apply to their corresponding class template.
 
    Temp_Reference_Holder();
    ~Temp_Reference_Holder();
-   T& item();
+   T& item() &;
 <<<
 RATIONALE: >>>
 A scope-bound holder makes pool return automatic without changing the temporary element's value lifetime.
@@ -380,7 +381,7 @@ Member excerpts apply to their corresponding class template.
 .. code-block:: cpp
 
    Temp_Value_Holder();
-   T& item();
+   T& item() &;
 <<<
 RATIONALE: >>>
 Fast-copy temporaries use ordinary local lifetime and must not inherit the pool's retained-value behavior or an invented zero-initialization guarantee.

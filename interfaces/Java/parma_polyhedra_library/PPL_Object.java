@@ -23,6 +23,7 @@ package parma_polyhedra_library;
 
 /*!
   \brief Common base class for wrappers of native PPL objects.
+  @satisfies PPL-SPEC-001691 Stores owned/borrowed wrapper and generation state.
 
   \ingroup PPL_Java_interface
   Concrete interface classes provide the operations and resource-release methods.

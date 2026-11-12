@@ -153,8 +153,8 @@ public_congruence_interface() {
           sizeof(restored) + restored.external_memory_in_bytes()) {
       return false;
     }
-    for (auto i = restored.begin(); i != restored.end(); ++i) {
-      if (i->space_dimension() != 3) {
+    for (auto& element : restored) {
+      if (element.space_dimension() != 3) {
         return false;
       }
     }

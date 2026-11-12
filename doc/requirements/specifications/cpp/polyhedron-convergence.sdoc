@@ -493,9 +493,8 @@ Public header: ``<ppl.hh>``; namespace
 
    H79_Certificate();
    H79_Certificate(const Polyhedron&);
-   template <typename PH,
-    typename = std::enable_if_t<
-     !std::is_convertible_v<const PH&, const Polyhedron&>, void>>
+   template <typename PH, typename = void>
+     requires (!std::is_convertible_v<const PH&, const Polyhedron&>)
    H79_Certificate(const PH&);
    H79_Certificate(const H79_Certificate&);
    H79_Certificate& operator=(const H79_Certificate&);
@@ -503,7 +502,8 @@ Public header: ``<ppl.hh>``; namespace
    int compare(const H79_Certificate&) const;
    int compare(const Polyhedron&) const;
    template <typename PH>
-   std::enable_if_t<!std::is_convertible_v<const PH&, const Polyhedron&>, int>
+     requires (!std::is_convertible_v<const PH&, const Polyhedron&>)
+   int
    compare(const PH&) const;
    struct Compare {
      bool operator()(const H79_Certificate&, const H79_Certificate&) const;

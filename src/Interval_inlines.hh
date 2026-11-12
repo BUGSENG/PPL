@@ -112,46 +112,45 @@ Scalar_As_Interval_Info_Open;
 
 /*!
   @satisfies PPL-SPEC-001642 */
-template <typename T>
-inline std::enable_if_t<Is_Singleton<T>::value, const T&>
+template <Interval_Singleton T>
+inline const T&
 f_lower(const T& x) {
   return x;
 }
 /*!
   @satisfies PPL-SPEC-001642 */
-template <typename T>
-inline std::enable_if_t<Is_Singleton<T>::value, const T&>
+template <Interval_Singleton T>
+inline const T&
 f_upper(const T& x) {
   return x;
 }
 /*!
   @satisfies PPL-SPEC-001642 */
-template <typename T>
-inline std::enable_if_t<Is_Singleton<T>::value,
-                        const Scalar_As_Interval_Info&>
+template <Interval_Singleton T>
+inline const Scalar_As_Interval_Info&
 f_info(const T&) {
   return SCALAR_INFO;
 }
 /*!
   @satisfies PPL-SPEC-001642 */
-template <typename T>
-inline std::enable_if_t<Is_Singleton<T>::value, Scalar_As_Interval_Info_Open>
+template <Interval_Singleton T>
+inline Scalar_As_Interval_Info_Open
 f_info(const T&, bool open) {
   return Scalar_As_Interval_Info_Open(open);
 }
 
 /*!
   @satisfies PPL-SPEC-001642 */
-template <typename T>
-inline std::enable_if_t<Is_Singleton<T>::value, bool>
+template <Interval_Singleton T>
+inline bool
 f_is_empty(const T& x) {
   return is_not_a_number(x);
 }
 
 /*!
   @satisfies PPL-SPEC-001642 */
-template <typename T>
-inline std::enable_if_t<Is_Singleton<T>::value, bool>
+template <Interval_Singleton T>
+inline bool
 f_is_singleton(const T& x) {
   return !f_is_empty(x);
 }
@@ -178,9 +177,8 @@ f_is_singleton(const T& x) {
   @satisfies PPL-SPEC-001042
 */
 template <typename Boundary, typename Info>
-template <typename From>
-inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                        I_Result>
+template <Interval_Source From>
+inline I_Result
 Interval<Boundary, Info>::wrap_assign_stable(
   Bounded_Integer_Type_Width w, Bounded_Integer_Type_Representation r,
   const From& refinement) {
@@ -240,16 +238,16 @@ Interval<Boundary, Info>::wrap_assign_stable(
 
 /*!
   @satisfies PPL-SPEC-001642 */
-template <typename T>
-inline std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
+template <Interval_Source T>
+inline bool
 is_singleton_integer(const T& x) {
   return f_is_singleton(x) && is_integer(f_lower(x));
 }
 
 /*!
   @satisfies PPL-SPEC-001642 */
-template <typename T>
-inline std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
+template <Interval_Source T>
+inline bool
 check_empty_arg(const T& x) {
   using Info = std::remove_cvref_t<decltype(f_info(x))>;
   if (Info::may_be_empty) {
@@ -263,12 +261,9 @@ check_empty_arg(const T& x) {
 
 /*! \relates Parma_Polyhedra_Library::Interval
     @satisfies PPL-SPEC-000704 Compares exact represented interval sets. */
-template <typename T1, typename T2>
-inline std::enable_if_t<
-  ((Is_Singleton<T1>::value || Is_Interval<T1>::value) &&
-   (Is_Singleton<T2>::value || Is_Interval<T2>::value) &&
-   (Is_Interval<T1>::value || Is_Interval<T2>::value)),
-  bool>
+template <Interval_Source T1, Interval_Source T2>
+  requires (Interval_Like<T1> || Interval_Like<T2>)
+inline bool
 operator==(const T1& x, const T2& y) {
   PPL_ASSERT(f_OK(x));
   PPL_ASSERT(f_OK(y));
@@ -287,19 +282,16 @@ operator==(const T1& x, const T2& y) {
 
 /*! \relates Parma_Polyhedra_Library::Interval
     @satisfies PPL-SPEC-000704 Complements exact represented-set equality. */
-template <typename T1, typename T2>
-inline std::enable_if_t<
-  ((Is_Singleton<T1>::value || Is_Interval<T1>::value) &&
-   (Is_Singleton<T2>::value || Is_Interval<T2>::value) &&
-   (Is_Interval<T1>::value || Is_Interval<T2>::value)),
-  bool>
+template <Interval_Source T1, Interval_Source T2>
+  requires (Interval_Like<T1> || Interval_Like<T2>)
+inline bool
 operator!=(const T1& x, const T2& y) {
   return !(x == y);
 }
 
 template <typename Boundary, typename Info>
-template <typename T>
-inline std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
+template <Interval_Source T>
+inline bool
 Interval<Boundary, Info>::contains(const T& y) const {
   // Compare endpoint cuts, including their openness, after handling empty
   // sets. Proper containment additionally needs a strict cut on at least
@@ -317,8 +309,8 @@ Interval<Boundary, Info>::contains(const T& y) const {
 }
 
 template <typename Boundary, typename Info>
-template <typename T>
-inline std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
+template <Interval_Source T>
+inline bool
 Interval<Boundary, Info>::strictly_contains(const T& y) const {
   // Compare endpoint cuts, including their openness, after handling empty
   // sets. Proper containment additionally needs a strict cut on at least
@@ -338,8 +330,8 @@ Interval<Boundary, Info>::strictly_contains(const T& y) const {
 }
 
 template <typename Boundary, typename Info>
-template <typename T>
-inline std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
+template <Interval_Source T>
+inline bool
 Interval<Boundary, Info>::is_disjoint_from(const T& y) const {
   PPL_ASSERT(OK());
   PPL_ASSERT(f_OK(y));
@@ -351,9 +343,8 @@ Interval<Boundary, Info>::is_disjoint_from(const T& y) const {
 }
 
 template <typename To_Boundary, typename To_Info>
-template <typename From>
-inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                        I_Result>
+template <Interval_Source From>
+inline I_Result
 Interval<To_Boundary, To_Info>::assign(const From& x) {
   // Convert both boundaries outward into temporary metadata before
   // replacing the destination properties, allowing the source to alias it.
@@ -373,9 +364,8 @@ Interval<To_Boundary, To_Info>::assign(const From& x) {
 }
 
 template <typename To_Boundary, typename To_Info>
-template <typename From>
-inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                        I_Result>
+template <Interval_Source From>
+inline I_Result
 Interval<To_Boundary, To_Info>::join_assign(const From& x) {
   // The interval hull selects the least lower cut and greatest upper cut.
   // Empty operands contribute nothing; boundary conversion remains outward.
@@ -395,11 +385,8 @@ Interval<To_Boundary, To_Info>::join_assign(const From& x) {
 }
 
 template <typename To_Boundary, typename To_Info>
-template <typename From1, typename From2>
-inline std::enable_if_t<
-  ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-   (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-  I_Result>
+template <Interval_Source From1, Interval_Source From2>
+inline I_Result
 Interval<To_Boundary, To_Info>::join_assign(const From1& x, const From2& y) {
   // The interval hull selects the least lower cut and greatest upper cut.
   // Empty operands contribute nothing; boundary conversion remains outward.
@@ -427,9 +414,8 @@ Interval<To_Boundary, To_Info>::join_assign(const From1& x, const From2& y) {
 }
 
 template <typename Boundary, typename Info>
-template <typename Type>
-inline std::enable_if_t<Is_Singleton<Type>::value || Is_Interval<Type>::value,
-                        bool>
+template <Interval_Source Type>
+inline bool
 Interval<Boundary, Info>::can_be_exactly_joined_to(const Type& x) const {
   PPL_ASSERT(!check_empty_arg(*this));
   PPL_ASSERT(!check_empty_arg(x));
@@ -461,9 +447,8 @@ Interval<Boundary, Info>::can_be_exactly_joined_to(const Type& x) const {
 }
 
 template <typename To_Boundary, typename To_Info>
-template <typename From>
-inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                        I_Result>
+template <Interval_Source From>
+inline I_Result
 Interval<To_Boundary, To_Info>::intersect_assign(const From& x) {
   // Intersection selects the greatest lower cut and least upper cut,
   // including endpoint exclusion, then checks whether the cuts cross.
@@ -475,11 +460,8 @@ Interval<To_Boundary, To_Info>::intersect_assign(const From& x) {
 }
 
 template <typename To_Boundary, typename To_Info>
-template <typename From1, typename From2>
-inline std::enable_if_t<
-  ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-   (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-  I_Result>
+template <Interval_Source From1, Interval_Source From2>
+inline I_Result
 Interval<To_Boundary, To_Info>::intersect_assign(const From1& x,
                                                  const From2& y) {
   // Intersection selects the greatest lower cut and least upper cut,
@@ -500,9 +482,8 @@ Interval<To_Boundary, To_Info>::intersect_assign(const From1& x,
 }
 
 template <typename To_Boundary, typename To_Info>
-template <typename From>
-inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                        I_Result>
+template <Interval_Source From>
+inline I_Result
 Interval<To_Boundary, To_Info>::difference_assign(const From& x) {
   PPL_ASSERT(f_OK(x));
   if (lt(UPPER, upper(), info(), LOWER, f_lower(x), f_info(x))
@@ -534,11 +515,8 @@ Interval<To_Boundary, To_Info>::difference_assign(const From& x) {
 }
 
 template <typename To_Boundary, typename To_Info>
-template <typename From1, typename From2>
-inline std::enable_if_t<
-  ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-   (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-  I_Result>
+template <Interval_Source From1, Interval_Source From2>
+inline I_Result
 Interval<To_Boundary, To_Info>::difference_assign(const From1& x,
                                                   const From2& y) {
   // Removing an overlapping prefix or suffix changes one complementary
@@ -585,9 +563,8 @@ Interval<To_Boundary, To_Info>::difference_assign(const From1& x,
 }
 
 template <typename To_Boundary, typename To_Info>
-template <typename From>
-inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                        I_Result>
+template <Interval_Source From>
+inline I_Result
 Interval<To_Boundary, To_Info>::refine_existential(Relation_Symbol rel,
                                                    const From& x) {
   // An existential inequality is bounded by the witness set's endpoint
@@ -674,9 +651,8 @@ Interval<To_Boundary, To_Info>::refine_existential(Relation_Symbol rel,
 }
 
 template <typename To_Boundary, typename To_Info>
-template <typename From>
-inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                        I_Result>
+template <Interval_Source From>
+inline I_Result
 Interval<To_Boundary, To_Info>::refine_universal(Relation_Symbol rel,
                                                  const From& x) {
   PPL_ASSERT(OK());
@@ -798,9 +774,8 @@ Interval<To_Boundary, To_Info>::refine_universal(Relation_Symbol rel,
 }
 
 template <typename To_Boundary, typename To_Info>
-template <typename From>
-inline std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                        I_Result>
+template <Interval_Source From>
+inline I_Result
 Interval<To_Boundary, To_Info>::neg_assign(const From& x) {
   // Negation reverses lower and upper cuts. Preserve the converted lower
   // endpoint separately so an aliased source remains readable while the
@@ -825,11 +800,8 @@ Interval<To_Boundary, To_Info>::neg_assign(const From& x) {
 }
 
 template <typename To_Boundary, typename To_Info>
-template <typename From1, typename From2>
-inline std::enable_if_t<
-  ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-   (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-  I_Result>
+template <Interval_Source From1, Interval_Source From2>
+inline I_Result
 Interval<To_Boundary, To_Info>::add_assign(const From1& x, const From2& y) {
   // Use the endpoint directions of the arithmetic image, treating
   // included infinity singletons before ordinary boundary arithmetic.
@@ -870,11 +842,8 @@ Interval<To_Boundary, To_Info>::add_assign(const From1& x, const From2& y) {
 }
 
 template <typename To_Boundary, typename To_Info>
-template <typename From1, typename From2>
-inline std::enable_if_t<
-  ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-   (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-  I_Result>
+template <Interval_Source From1, Interval_Source From2>
+inline I_Result
 Interval<To_Boundary, To_Info>::sub_assign(const From1& x, const From2& y) {
   // Use the endpoint directions of the arithmetic image, treating
   // included infinity singletons before ordinary boundary arithmetic.
@@ -933,11 +902,8 @@ Interval<To_Boundary, To_Info>::sub_assign(const From1& x, const From2& y) {
 +---------+-----------+-----------+-----------------+
 */
 template <typename To_Boundary, typename To_Info>
-template <typename From1, typename From2>
-inline std::enable_if_t<
-  ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-   (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-  I_Result>
+template <Interval_Source From1, Interval_Source From2>
+inline I_Result
 Interval<To_Boundary, To_Info>::mul_assign(const From1& x, const From2& y) {
   // Select endpoint products by the signs of both operand intervals.
   // When both straddle zero, compare the two candidate extrema on each
@@ -1125,11 +1091,8 @@ Interval<To_Boundary, To_Info>::mul_assign(const From1& x, const From2& y) {
 +-----------+-----------+-----------+
 */
 template <typename To_Boundary, typename To_Info>
-template <typename From1, typename From2>
-inline std::enable_if_t<
-  ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-   (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-  I_Result>
+template <Interval_Source From1, Interval_Source From2>
+inline I_Result
 Interval<To_Boundary, To_Info>::div_assign(const From1& x, const From2& y) {
   // Choose quotient extrema from operand signs without evaluating a zero
   // divisor endpoint. A divisor straddling zero may require a universal
@@ -1236,8 +1199,8 @@ Interval<To_Boundary, To_Info>::div_assign(const From1& x, const From2& y) {
 
 /*! \relates Parma_Polyhedra_Library::Interval
     @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
-template <typename B, typename Info, typename T>
-inline std::enable_if_t<Is_Singleton<T>::value, Interval<B, Info>>
+template <typename B, typename Info, Interval_Singleton T>
+inline Interval<B, Info>
 operator+(const Interval<B, Info>& x, const T& y) {
   Interval<B, Info> z;
   z.add_assign(x, y);
@@ -1246,8 +1209,8 @@ operator+(const Interval<B, Info>& x, const T& y) {
 
 /*! \relates Parma_Polyhedra_Library::Interval
     @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
-template <typename B, typename Info, typename T>
-inline std::enable_if_t<Is_Singleton<T>::value, Interval<B, Info>>
+template <typename B, typename Info, Interval_Singleton T>
+inline Interval<B, Info>
 operator+(const T& x, const Interval<B, Info>& y) {
   Interval<B, Info> z;
   z.add_assign(x, y);
@@ -1266,8 +1229,8 @@ operator+(const Interval<B, Info>& x, const Interval<B, Info>& y) {
 
 /*! \relates Parma_Polyhedra_Library::Interval
     @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
-template <typename B, typename Info, typename T>
-inline std::enable_if_t<Is_Singleton<T>::value, Interval<B, Info>>
+template <typename B, typename Info, Interval_Singleton T>
+inline Interval<B, Info>
 operator-(const Interval<B, Info>& x, const T& y) {
   Interval<B, Info> z;
   z.sub_assign(x, y);
@@ -1276,8 +1239,8 @@ operator-(const Interval<B, Info>& x, const T& y) {
 
 /*! \relates Parma_Polyhedra_Library::Interval
     @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
-template <typename B, typename Info, typename T>
-inline std::enable_if_t<Is_Singleton<T>::value, Interval<B, Info>>
+template <typename B, typename Info, Interval_Singleton T>
+inline Interval<B, Info>
 operator-(const T& x, const Interval<B, Info>& y) {
   Interval<B, Info> z;
   z.sub_assign(x, y);
@@ -1296,8 +1259,8 @@ operator-(const Interval<B, Info>& x, const Interval<B, Info>& y) {
 
 /*! \relates Parma_Polyhedra_Library::Interval
     @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
-template <typename B, typename Info, typename T>
-inline std::enable_if_t<Is_Singleton<T>::value, Interval<B, Info>>
+template <typename B, typename Info, Interval_Singleton T>
+inline Interval<B, Info>
 operator*(const Interval<B, Info>& x, const T& y) {
   Interval<B, Info> z;
   z.mul_assign(x, y);
@@ -1306,8 +1269,8 @@ operator*(const Interval<B, Info>& x, const T& y) {
 
 /*! \relates Parma_Polyhedra_Library::Interval
     @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
-template <typename B, typename Info, typename T>
-inline std::enable_if_t<Is_Singleton<T>::value, Interval<B, Info>>
+template <typename B, typename Info, Interval_Singleton T>
+inline Interval<B, Info>
 operator*(const T& x, const Interval<B, Info>& y) {
   Interval<B, Info> z;
   z.mul_assign(x, y);
@@ -1326,8 +1289,8 @@ operator*(const Interval<B, Info>& x, const Interval<B, Info>& y) {
 
 /*! \relates Parma_Polyhedra_Library::Interval
     @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
-template <typename B, typename Info, typename T>
-inline std::enable_if_t<Is_Singleton<T>::value, Interval<B, Info>>
+template <typename B, typename Info, Interval_Singleton T>
+inline Interval<B, Info>
 operator/(const Interval<B, Info>& x, const T& y) {
   Interval<B, Info> z;
   z.div_assign(x, y);
@@ -1336,8 +1299,8 @@ operator/(const Interval<B, Info>& x, const T& y) {
 
 /*! \relates Parma_Polyhedra_Library::Interval
     @satisfies PPL-SPEC-000733 Returns an independently owned interval arithmetic result. */
-template <typename B, typename Info, typename T>
-inline std::enable_if_t<Is_Singleton<T>::value, Interval<B, Info>>
+template <typename B, typename Info, Interval_Singleton T>
+inline Interval<B, Info>
 operator/(const T& x, const Interval<B, Info>& y) {
   Interval<B, Info> z;
   z.div_assign(x, y);

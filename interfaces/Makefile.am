@@ -1,3 +1,6 @@
+#/** @file
+# @satisfies PPL-SPEC-001703 Installs configured public artifacts and client metadata.
+# */
 # Automake source file for the Parma Polyhedra Library.
 # Copyright (C) 2001-2010 Roberto Bagnara
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
@@ -18,6 +21,8 @@
 #
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
+
+include $(top_srcdir)/tests/configured_tools.am
 
 if BUILD_C_INTERFACE
 C_SUBDIR = C
@@ -66,16 +71,16 @@ ppl_interface_generator_copyright
 
 check-local:
 	$(AM_V_at)if test -n "$(C_SUBDIR)$(JAVA_SUBDIR)$(OCAML_SUBDIR)$(PROLOG_SUBDIR)"; then \
-	  $(SHELL) "$(srcdir)/check_instantiations" \
+	  $(ppl_shell) "$(srcdir)/check_instantiations" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
-	  GREP="$(GREP)" EGREP="$(EGREP)" \
-	  $(SHELL) "$(srcdir)/check_generator_capabilities" \
+	  $(ppl_configured_grep_environment) \
+	  $(ppl_shell) "$(srcdir)/check_generator_capabilities" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
-	  GREP="$(GREP)" EGREP="$(EGREP)" \
-	  $(SHELL) "$(srcdir)/check_composite_constructors" \
+	  $(ppl_configured_grep_environment) \
+	  $(ppl_shell) "$(srcdir)/check_composite_constructors" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
-	  GREP="$(GREP)" EGREP="$(EGREP)" \
-	  $(SHELL) "$(srcdir)/check_new_operations" \
+	  $(ppl_configured_grep_environment) \
+	  $(ppl_shell) "$(srcdir)/check_new_operations" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)"; \
 	fi
 
@@ -154,6 +159,6 @@ installcheck-local:
 	OCAMLOPT="$(OCAMLOPT)" OCAML="$(OCAML)" OCAMLFIND="$(OCAMLFIND)" \
 	CIAOC="$(CIAOC)" GPLC="$(GPLC)" SWI_PROLOG="$(SWI_PROLOG)" \
 	XSB_PROLOG="$(XSB_PROLOG)" YAP_PROLOG="$(YAP_PROLOG)" \
-	  $(SHELL) "$(srcdir)/check-installed" $(installed_interfaces)
+	  $(ppl_shell) "$(srcdir)/check-installed" $(installed_interfaces)
 
 EXTRA_DIST += check-installed check-installed-pkgconfig.py

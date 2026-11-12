@@ -24,6 +24,7 @@ site: https://bugseng.com/ppl . */
 #include "Integer_Interval.hh"
 #include <array>
 #include <cfenv>
+#include <concepts>
 #include <iostream>
 #include <limits>
 #include <sstream>
@@ -32,6 +33,110 @@ site: https://bugseng.com/ppl . */
 using namespace Parma_Polyhedra_Library;
 
 namespace {
+struct Interval_Test_Singleton {};
+struct Interval_Test_Custom {};
+}
+namespace Parma_Polyhedra_Library {
+template <> struct Is_Singleton<Interval_Test_Singleton> {
+  enum { value = 1 };
+};
+template <> struct Is_Interval<Interval_Test_Custom> {
+  enum { value = 1 };
+};
+}
+
+namespace {
+
+struct Plain_Interval_Source {};
+struct Public_Interval_Source : Interval_Base {};
+struct Private_Interval_Source : private Interval_Base {};
+struct Other_Interval_Source : Interval_Base {};
+struct Ambiguous_Interval_Source
+  : Public_Interval_Source, Other_Interval_Source {};
+struct Implicit_Interval_Source {
+  operator const Interval_Base&() const;
+};
+struct Explicit_Interval_Source {
+  explicit operator const Interval_Base&() const;
+};
+struct Public_Constraint_Source : I_Constraint_Base {};
+struct Private_Constraint_Source : private I_Constraint_Base {};
+struct Other_Constraint_Source : I_Constraint_Base {};
+struct Ambiguous_Constraint_Source
+  : Public_Constraint_Source, Other_Constraint_Source {};
+struct Implicit_Constraint_Source {
+  operator const I_Constraint_Base&() const;
+};
+struct Explicit_Constraint_Source {
+  explicit operator const I_Constraint_Base&() const;
+};
+struct Empty_Interval_Source {
+  operator Degenerate_Element() const { return EMPTY; }
+};
+
+template <typename T>
+concept Has_Interval_Assignment = requires(Rational_Interval& to, const T& x) {
+  { to.assign(x) } -> std::same_as<I_Result>;
+};
+template <typename T>
+concept Has_Interval_Build = requires(Rational_Interval& to, const T& x) {
+  { to.build(x) } -> std::same_as<I_Result>;
+};
+template <typename L, typename R>
+concept Has_Interval_Equality = requires(const L& x, const R& y) {
+  { Parma_Polyhedra_Library::operator==(x, y) } -> std::same_as<bool>;
+};
+
+/*! @verifies PPL-SPEC-000701 Checks interval source admission and forwarding
+    constructor participation without changing the singleton/interval traits.
+    @verifies PPL-SPEC-000718 Checks interval constraint conversions. */
+bool
+source_constraints() {
+  using I = Rational_Interval;
+  using C = Checked_Number<int, Checked_Number_Transparent_Policy<int>>;
+  static_assert(Interval_Singleton<int> && Interval_Singleton<mpq_class>);
+  static_assert(Interval_Singleton<C>);
+  static_assert(!Interval_Singleton<bool> && !Interval_Singleton<const int>);
+  static_assert(Interval_Singleton<Interval_Test_Singleton>);
+  static_assert(Interval_Like<Interval_Test_Custom>);
+  static_assert(Interval_Like<I> && Interval_Like<const I>);
+  static_assert(Interval_Source<int> && Interval_Source<I>);
+  static_assert(!Interval_Source<Plain_Interval_Source>);
+  static_assert(Interval_Like<Public_Interval_Source>);
+  static_assert(Interval_Like<Implicit_Interval_Source>);
+  static_assert(!Interval_Like<Private_Interval_Source>);
+  static_assert(!Interval_Like<Ambiguous_Interval_Source>);
+  static_assert(!Interval_Like<Explicit_Interval_Source>);
+  static_assert(Interval_Constraint_Source<Public_Constraint_Source>);
+  static_assert(Interval_Constraint_Source<Implicit_Constraint_Source>);
+  static_assert(!Interval_Constraint_Source<Private_Constraint_Source>);
+  static_assert(!Interval_Constraint_Source<Ambiguous_Constraint_Source>);
+  static_assert(!Interval_Constraint_Source<Explicit_Constraint_Source>);
+  static_assert(Has_Interval_Assignment<int> && Has_Interval_Assignment<I>);
+  static_assert(Has_Interval_Assignment<Plus_Infinity>);
+  static_assert(!Has_Interval_Assignment<bool>);
+  static_assert(!Has_Interval_Assignment<Plain_Interval_Source>);
+  static_assert(Has_Interval_Build<Public_Constraint_Source>);
+  static_assert(!Has_Interval_Build<Private_Constraint_Source>);
+  static_assert(!Has_Interval_Build<int>);
+  static_assert(Has_Interval_Equality<I, I>);
+  static_assert(Has_Interval_Equality<I, int>);
+  static_assert(Has_Interval_Equality<int, I>);
+  static_assert(!Has_Interval_Equality<int, int>);
+  static_assert(!Has_Interval_Equality<I, Plain_Interval_Source>);
+  static_assert(std::is_constructible_v<I, int>);
+  static_assert(std::is_constructible_v<I, const I&>);
+  static_assert(std::is_constructible_v<I, Degenerate_Element>);
+  static_assert(std::is_constructible_v<I, Empty_Interval_Source>);
+  static_assert(std::is_constructible_v<I, Plus_Infinity>);
+  static_assert(std::is_constructible_v<I, const char*>);
+  static_assert(!std::is_constructible_v<I, bool>);
+  static_assert(!std::is_constructible_v<I, Plain_Interval_Source>);
+  const mpq_class n(3, 2);
+  I scalar(n), copied(scalar), empty(Empty_Interval_Source{}), text("3/2");
+  return scalar.is_singleton() && scalar.lower() == n && copied == scalar
+    && empty.is_empty() && text == scalar;
+}
 
 struct Closed_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
@@ -706,6 +811,7 @@ main() {
       return 1;                                                              \
     }                                                                        \
   } while (false)
+  RUN_CASE(source_constraints);
   RUN_CASE(construction_copy_and_assignment);
   RUN_CASE(endpoint_references_and_constraints);
   RUN_CASE(classifications);

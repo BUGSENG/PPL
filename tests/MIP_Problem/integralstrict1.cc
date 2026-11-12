@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 
 
 #include "ppl_test.hh"
+#include <ranges>
 #include "throw_on_allocation.hh"
 #include <sstream>
 #include <iterator>
@@ -105,7 +106,11 @@ bool strict_construction_and_canonical_views() {
     if (cursor != rows.size()) return false;
     if(m.solve()!=OPTIMIZED_MIP_PROBLEM)return false;
     Coefficient n,d;m.optimal_value(n,d);if(n!=(mode==MINIMIZATION?1:2)*d)return false;
-    for(auto i=m.constraints_begin();i!=m.constraints_end();++i)if(i->is_strict_inequality())return false;
+    for (auto& constraint :
+         std::ranges::subrange(m.constraints_begin(),
+                               m.constraints_end())) {
+      if (constraint.is_strict_inequality()) return false;
+    }
     std::ostringstream out;m.ascii_dump(out);std::istringstream input(out.str());MIP_Problem copy;
     if(!copy.ascii_load(input)||copy.solve()!=OPTIMIZED_MIP_PROBLEM)return false;
     Coefficient cn,cd;copy.optimal_value(cn,cd);if(n*cd!=cn*d)return false;

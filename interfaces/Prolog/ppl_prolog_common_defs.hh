@@ -446,6 +446,7 @@ public:
 void
 handle_exception(const deterministic_timeout_exception&);
 
+/** @satisfies PPL-SPEC-001696 Contains native failures and raises Prolog errors. */
 #define CATCH_ALL \
   catch (const Prolog_unsigned_out_of_range& e) { \
     handle_exception(e); \
@@ -739,33 +740,43 @@ unify_long(Prolog_term_ref t, long l);
 bool
 unify_ulong(Prolog_term_ref t, unsigned long l);
 
+/** @satisfies PPL-SPEC-001695 Preserves the common mathematical term meaning. */
 Parma_Polyhedra_Library::Linear_Expression
 build_linear_expression(Prolog_term_ref t, const char* where);
 
+/** @satisfies PPL-SPEC-001695 Preserves the common mathematical term meaning. */
 Parma_Polyhedra_Library::Constraint
 build_constraint(Prolog_term_ref t, const char* where);
 
+/** @satisfies PPL-SPEC-001695 Preserves the common mathematical term meaning. */
 Parma_Polyhedra_Library::Congruence
 build_congruence(Prolog_term_ref t, const char* where);
 
+/** @satisfies PPL-SPEC-001695 Preserves the common mathematical term meaning. */
 Parma_Polyhedra_Library::Generator
 build_generator(Prolog_term_ref t, const char* where);
 
+/** @satisfies PPL-SPEC-001695 Preserves the common mathematical term meaning. */
 Parma_Polyhedra_Library::Grid_Generator
 build_grid_generator(Prolog_term_ref t, const char* where);
 
+/** @satisfies PPL-SPEC-001695 Preserves the common mathematical term meaning. */
 Prolog_term_ref
 get_linear_expression(const Parma_Polyhedra_Library::Linear_Expression& le);
 
+/** @satisfies PPL-SPEC-001695 Preserves the common mathematical term meaning. */
 Prolog_term_ref
 constraint_term(const Parma_Polyhedra_Library::Constraint& c);
 
+/** @satisfies PPL-SPEC-001695 Preserves the common mathematical term meaning. */
 Prolog_term_ref
 congruence_term(const Parma_Polyhedra_Library::Congruence& cg);
 
+/** @satisfies PPL-SPEC-001695 Preserves the common mathematical term meaning. */
 Prolog_term_ref
 generator_term(const Parma_Polyhedra_Library::Generator& g);
 
+/** @satisfies PPL-SPEC-001695 Preserves the common mathematical term meaning. */
 Prolog_term_ref
 grid_generator_term(const Parma_Polyhedra_Library::Grid_Generator& g);
 

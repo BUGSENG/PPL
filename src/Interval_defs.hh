@@ -64,6 +64,35 @@ template <typename T>
 struct Is_Interval
   : public std::is_convertible<const T&, const Interval_Base&> {};
 
+/*! @satisfies PPL-SPEC-000701 Classifies scalar singleton sources. */
+template <typename T>
+concept Interval_Singleton = bool(Is_Singleton<T>::value);
+
+/*! @satisfies PPL-SPEC-000701 Classifies interval-tag conversions. */
+template <typename T>
+concept Interval_Like = bool(Is_Interval<T>::value);
+
+/*! @satisfies PPL-SPEC-000701 Classifies interval or scalar operands. */
+template <typename T>
+concept Interval_Source =
+  bool(Is_Singleton<T>::value || Is_Interval<T>::value);
+
+/*! @satisfies PPL-SPEC-000718 Classifies constraint-tag conversions. */
+template <typename T>
+concept Interval_Constraint_Source =
+  std::is_convertible_v<const T&, const I_Constraint_Base&>;
+
+namespace Implementation {
+
+// Match the operation performed by the forwarding constructor. Defer lookup
+// until the target interval and its assignment overloads are complete.
+template <typename To, typename From>
+concept Interval_Assignable_Source = requires(To& to, const From& from) {
+  to.assign(from);
+};
+
+} // namespace Implementation
+
 /*! \brief
   A generic, not necessarily closed, possibly restricted interval.
 
@@ -114,8 +143,8 @@ public:
 
     @satisfies PPL-SPEC-000711
   */
-  template <typename T>
-  std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, Interval&>
+  template <Interval_Source T>
+  Interval&
   operator=(const T& x) {
     assign(x);
     return *this;
@@ -126,8 +155,8 @@ public:
     The arithmetic member supplies endpoint, policy and rounding conditions.
     This operator discards its logical I_Result flags.
   */
-  template <typename T>
-  std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, Interval&>
+  template <Interval_Source T>
+  Interval&
   operator+=(const T& x) {
     add_assign(*this, x);
     return *this;
@@ -138,8 +167,8 @@ public:
     The arithmetic member supplies endpoint, policy and rounding conditions.
     This operator discards its logical I_Result flags.
   */
-  template <typename T>
-  std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, Interval&>
+  template <Interval_Source T>
+  Interval&
   operator-=(const T& x) {
     sub_assign(*this, x);
     return *this;
@@ -150,8 +179,8 @@ public:
     The arithmetic member supplies endpoint, policy and rounding conditions.
     This operator discards its logical I_Result flags.
   */
-  template <typename T>
-  std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, Interval&>
+  template <Interval_Source T>
+  Interval&
   operator*=(const T& x) {
     mul_assign(*this, x);
     return *this;
@@ -162,8 +191,8 @@ public:
     The arithmetic member supplies endpoint, policy and rounding conditions.
     This operator discards its logical I_Result flags.
   */
-  template <typename T>
-  std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, Interval&>
+  template <Interval_Source T>
+  Interval&
   operator/=(const T& x) {
     div_assign(*this, x);
     return *this;
@@ -414,9 +443,8 @@ public:
 
     @satisfies PPL-SPEC-000720
   */
-  template <typename C>
-  std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
-                   I_Result>
+  template <Interval_Constraint_Source C>
+  I_Result
   lower_extend(const C& c);
 
   /*! \brief
@@ -441,9 +469,8 @@ public:
 
     @satisfies PPL-SPEC-000720
   */
-  template <typename C>
-  std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
-                   I_Result>
+  template <Interval_Constraint_Source C>
+  I_Result
   upper_extend(const C& c);
 
   /*! \brief
@@ -467,9 +494,8 @@ public:
 
     @satisfies PPL-SPEC-000718
   */
-  template <typename C>
-  std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
-                   I_Result>
+  template <Interval_Constraint_Source C>
+  I_Result
   build(const C& c) {
     Relation_Symbol rs{};
     switch (c.rel()) {
@@ -502,11 +528,8 @@ public:
 
     @satisfies PPL-SPEC-000718
   */
-  template <typename C1, typename C2>
-  std::enable_if_t<
-    std::is_convertible_v<const C1&, const I_Constraint_Base&> &&
-      std::is_convertible_v<const C2&, const I_Constraint_Base&>,
-    I_Result>
+  template <Interval_Constraint_Source C1, Interval_Constraint_Source C2>
+  I_Result
   build(const C1& c1, const C2& c2) {
     switch (c1.rel()) {
     case V_LGE:
@@ -540,9 +563,8 @@ public:
 
     @satisfies PPL-SPEC-000719
   */
-  template <typename C>
-  std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
-                   I_Result>
+  template <Interval_Constraint_Source C>
+  I_Result
   add_constraint(const C& c) {
     Interval x;
     (void) x.build(c);
@@ -593,8 +615,8 @@ public:
 
     @satisfies PPL-SPEC-000711
   */
-  template <typename From>
-  std::enable_if_t<Is_Special<From>::value, I_Result>
+  template <Special_Marker From>
+  I_Result
   assign(const From&) {
     info().clear();
     Result rl;
@@ -818,9 +840,8 @@ public:
 
     @satisfies PPL-SPEC-001042
   */
-  template <typename From>
-  std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                   I_Result>
+  template <Interval_Source From>
+  I_Result
   wrap_assign(Bounded_Integer_Type_Width w,
               Bounded_Integer_Type_Representation r, const From& refinement) {
     if (is_empty()) {
@@ -973,6 +994,7 @@ public:
     @satisfies PPL-SPEC-000701
   */
   template <typename T>
+    requires Implementation::Interval_Assignable_Source<Interval, T>
   explicit Interval(const T& x) {
     assign(x);
   }
@@ -990,8 +1012,8 @@ public:
 
     @satisfies PPL-SPEC-000704
   */
-  template <typename T>
-  std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
+  template <Interval_Source T>
+  bool
   contains(const T& y) const;
 
   /*! \brief
@@ -999,8 +1021,8 @@ public:
 
     @satisfies PPL-SPEC-000704
   */
-  template <typename T>
-  std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
+  template <Interval_Source T>
+  bool
   strictly_contains(const T& y) const;
 
   /*! \brief
@@ -1008,8 +1030,8 @@ public:
 
     @satisfies PPL-SPEC-000704
   */
-  template <typename T>
-  std::enable_if_t<Is_Singleton<T>::value || Is_Interval<T>::value, bool>
+  template <Interval_Source T>
+  bool
   is_disjoint_from(const T& y) const;
 
   /*! \brief
@@ -1017,9 +1039,8 @@ public:
 
     @satisfies PPL-SPEC-000711
   */
-  template <typename From>
-  std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                   I_Result>
+  template <Interval_Source From>
+  I_Result
   assign(const From& x);
 
   /*! \brief
@@ -1032,9 +1053,8 @@ public:
 
   @satisfies PPL-SPEC-000713 Decides geometric union gaps independently of endpoint conversion.
   */
-  template <typename Type>
-  std::enable_if_t<Is_Singleton<Type>::value || Is_Interval<Type>::value,
-                   bool>
+  template <Interval_Source Type>
+  bool
   can_be_exactly_joined_to(const Type& x) const;
 
   /*! \brief
@@ -1044,9 +1064,8 @@ public:
 
   @satisfies PPL-SPEC-000712 Computes an outward interval hull from operand entry values.
   */
-  template <typename From>
-  std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                   I_Result>
+  template <Interval_Source From>
+  I_Result
   join_assign(const From& x);
 
   /*! \brief
@@ -1056,11 +1075,8 @@ public:
 
   @satisfies PPL-SPEC-000712 Computes an outward interval hull from operand entry values.
   */
-  template <typename From1, typename From2>
-  std::enable_if_t<
-    ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-     (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-    I_Result>
+  template <Interval_Source From1, Interval_Source From2>
+  I_Result
   join_assign(const From1& x, const From2& y);
 
   /*! \brief
@@ -1068,9 +1084,8 @@ public:
 
     @satisfies PPL-SPEC-000714 Intersects operand sets with endpoint membership and reports emptiness.
   */
-  template <typename From>
-  std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                   I_Result>
+  template <Interval_Source From>
+  I_Result
   intersect_assign(const From& x);
 
   /*! \brief
@@ -1079,11 +1094,8 @@ public:
 
     @satisfies PPL-SPEC-000714 Intersects operand sets with endpoint membership and reports emptiness.
   */
-  template <typename From1, typename From2>
-  std::enable_if_t<
-    ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-     (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-    I_Result>
+  template <Interval_Source From1, Interval_Source From2>
+  I_Result
   intersect_assign(const From1& x, const From2& y);
 
   /*! \brief
@@ -1095,9 +1107,8 @@ public:
 
   @satisfies PPL-SPEC-000715 Encloses literal set difference with an interval hull.
   */
-  template <typename From>
-  std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                   I_Result>
+  template <Interval_Source From>
+  I_Result
   difference_assign(const From& x);
 
   /*! \brief
@@ -1109,11 +1120,8 @@ public:
 
   @satisfies PPL-SPEC-000715 Encloses literal set difference with an interval hull.
   */
-  template <typename From1, typename From2>
-  std::enable_if_t<
-    ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-     (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-    I_Result>
+  template <Interval_Source From1, Interval_Source From2>
+  I_Result
   difference_assign(const From1& x, const From2& y);
 
   /*! \brief
@@ -1125,8 +1133,8 @@ public:
 
   @satisfies PPL-SPEC-000722 Enlarges while preserving intersection with the entry context.
   */
-  template <typename From>
-  std::enable_if_t<Is_Interval<From>::value, bool>
+  template <Interval_Like From>
+  bool
   simplify_using_context_assign(const From& y);
 
   /*! \brief
@@ -1146,8 +1154,8 @@ public:
 
   @satisfies PPL-SPEC-000723 Constructs a representable component disjoint from the entry context.
   */
-  template <typename From>
-  std::enable_if_t<Is_Interval<From>::value, void>
+  template <Interval_Like From>
+  void
   empty_intersection_assign(const From& y);
 
   /*! \brief
@@ -1172,9 +1180,8 @@ public:
 
   @satisfies PPL-SPEC-000716 Filters receiving values by an existential relation with the witness entry set.
   */
-  template <typename From>
-  std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                   I_Result>
+  template <Interval_Source From>
+  I_Result
   refine_existential(Relation_Symbol rel, const From& x);
 
   /*! \brief
@@ -1199,9 +1206,8 @@ public:
 
   @satisfies PPL-SPEC-000717 Filters receiving values by a universal relation with the witness entry set.
   */
-  template <typename From>
-  std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                   I_Result>
+  template <Interval_Source From>
+  I_Result
   refine_universal(Relation_Symbol rel, const From& x);
 
   /*! \brief
@@ -1215,9 +1221,8 @@ public:
 
     @satisfies PPL-SPEC-000729
   */
-  template <typename From>
-  std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                   I_Result>
+  template <Interval_Source From>
+  I_Result
   neg_assign(const From& x);
 
   /*! \brief
@@ -1232,11 +1237,8 @@ public:
 
     @satisfies PPL-SPEC-000730
   */
-  template <typename From1, typename From2>
-  std::enable_if_t<
-    ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-     (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-    I_Result>
+  template <Interval_Source From1, Interval_Source From2>
+  I_Result
   add_assign(const From1& x, const From2& y);
 
   /*! \brief
@@ -1252,11 +1254,8 @@ public:
 
     @satisfies PPL-SPEC-000730
   */
-  template <typename From1, typename From2>
-  std::enable_if_t<
-    ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-     (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-    I_Result>
+  template <Interval_Source From1, Interval_Source From2>
+  I_Result
   sub_assign(const From1& x, const From2& y);
 
   /*! \brief
@@ -1271,11 +1270,8 @@ public:
 
     @satisfies PPL-SPEC-000731
   */
-  template <typename From1, typename From2>
-  std::enable_if_t<
-    ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-     (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-    I_Result>
+  template <Interval_Source From1, Interval_Source From2>
+  I_Result
   mul_assign(const From1& x, const From2& y);
 
   /*! \brief
@@ -1293,11 +1289,8 @@ public:
 
     @satisfies PPL-SPEC-000732
   */
-  template <typename From1, typename From2>
-  std::enable_if_t<
-    ((Is_Singleton<From1>::value || Is_Interval<From1>::value) &&
-     (Is_Singleton<From2>::value || Is_Interval<From2>::value)),
-    I_Result>
+  template <Interval_Source From1, Interval_Source From2>
+  I_Result
   div_assign(const From1& x, const From2& y);
 
   /*! \brief
@@ -1313,8 +1306,8 @@ public:
 
     @satisfies PPL-SPEC-000721
   */
-  template <typename From, typename Iterator>
-  std::enable_if_t<Is_Interval<From>::value, void>
+  template <Interval_Like From, typename Iterator>
+  void
   CC76_widening_assign(const From& y, Iterator first, Iterator last);
 
 private:
@@ -1326,9 +1319,8 @@ private:
     cut, refine the two resulting arcs separately and join their interval
     hull. The public wrap contract supplies numerical and precision limits.
   */
-  template <typename From>
-  std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                   I_Result>
+  template <Interval_Source From>
+  I_Result
   wrap_assign_stable(Bounded_Integer_Type_Width w,
                      Bounded_Integer_Type_Representation r,
                      const From& refinement);

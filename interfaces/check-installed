@@ -1,9 +1,16 @@
 #!/bin/sh
+#/** @file
+# @verifies PPL-SPEC-001703 Compiles and loads clients using only installed artifacts.
+# */
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # This file is part of the Parma Polyhedra Library (PPL).
 # Distributed under the GNU Affero General Public License, version 3 only.
 
 # Exercise only installed files, from a private client working directory.
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -eu
 work=$(pwd)/installed-consumers-$$
 mkdir "$work"
@@ -123,7 +130,7 @@ EOF
   gnu_prolog)
     printf '%s\n' "(($goal) -> true; halt(1))." \
       | "$PPL_INSTALLED_BINDIR/ppl_gprolog" >prolog.out 2>&1
-    grep 'ppl-installed-ok' prolog.out >/dev/null
+    $GREP 'ppl-installed-ok' prolog.out >/dev/null
     cat >consumer-gnu.pl <<EOF
 :- initialization(main).
 main :- (($goal) -> true; halt(1)).
@@ -135,7 +142,7 @@ EOF
       -L "$CXXFLAGS $LDFLAGS -L$PPL_INSTALLED_LIBDIR -lppl $PPL_INSTALLED_LIBS" \
       >prolog.out 2>&1
     ./consumer-gnu >>prolog.out 2>&1
-    grep 'ppl-installed-ok' prolog.out >/dev/null
+    $GREP 'ppl-installed-ok' prolog.out >/dev/null
     ;;
   swi_prolog)
     if test "$PPL_INSTALLED_SHARED" = yes; then
@@ -144,7 +151,7 @@ EOF
       run_public_loader "$SWI_PROLOG" -q -f none -g \
         "load_foreign_library('$module'), (($goal) -> true; halt(1))" \
         </dev/null >prolog-native.out 2>&1
-      grep 'ppl-installed-ok' prolog-native.out >/dev/null
+      $GREP 'ppl-installed-ok' prolog-native.out >/dev/null
       loader=$(prolog_quote "$PPL_INSTALLED_DATADIR/ppl_swiprolog.pl")
       run_public_loader "$SWI_PROLOG" -q -f none -g \
         "consult('$loader'), (($goal) -> true; halt(1))" \
@@ -153,14 +160,14 @@ EOF
       "$PPL_INSTALLED_BINDIR/ppl_pl" -q -f none -g \
         "(($goal) -> true; halt(1))" </dev/null >prolog.out 2>&1
     fi
-    grep 'ppl-installed-ok' prolog.out >/dev/null
+    $GREP 'ppl-installed-ok' prolog.out >/dev/null
     ;;
   xsb_prolog)
     module=$(prolog_quote "$PPL_INSTALLED_DATADIR/ppl_xsb")
     native_module ppl_xsb >/dev/null
     printf '%s\n' "catch((consult('$module'), (($goal) -> true; halt(1))), E, (writeln(E), halt(1)))." \
       | "$XSB_PROLOG" >prolog.out 2>&1
-    grep 'ppl-installed-ok' prolog.out >/dev/null
+    $GREP 'ppl-installed-ok' prolog.out >/dev/null
     ;;
   ciao_prolog)
     module=$(prolog_quote "$PPL_INSTALLED_PKGLIBDIR/ppl_ciao")
@@ -173,13 +180,13 @@ main :- (($goal) -> true; halt(1)).
 EOF
     "$CIAOC" -S -o consumer-ciao consumer.pl >prolog.out 2>&1
     ./consumer-ciao >>prolog.out 2>&1
-    grep 'ppl-installed-ok' prolog.out >/dev/null
+    $GREP 'ppl-installed-ok' prolog.out >/dev/null
     ;;
   sicstus_prolog)
     "$PPL_INSTALLED_BINDIR/ppl_sicstus" \
       -l "$PPL_INSTALLED_PKGLIBDIR/ppl_sicstus.pl" --goal \
       "(($goal) -> true; halt(1))." </dev/null >prolog.out 2>&1
-    grep 'ppl-installed-ok' prolog.out >/dev/null
+    $GREP 'ppl-installed-ok' prolog.out >/dev/null
     ;;
   yap_prolog)
     native_module ppl_yap >/dev/null
@@ -190,7 +197,7 @@ EOF
 main :- (($goal) -> true; halt(1)).
 EOF
     run_public_loader "$YAP_PROLOG" -l consumer-yap.pl </dev/null >prolog.out 2>&1
-    grep 'ppl-installed-ok' prolog.out >/dev/null
+    $GREP 'ppl-installed-ok' prolog.out >/dev/null
     ;;
   *) echo "Unknown installed interface: $interface" >&2; exit 1 ;;
   esac

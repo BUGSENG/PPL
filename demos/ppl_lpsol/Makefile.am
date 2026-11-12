@@ -19,6 +19,8 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
+include $(top_srcdir)/tests/configured_tools.am
+
 SUBDIRS = examples
 
 EXTRA_DIST = \
@@ -276,7 +278,7 @@ check-local: ppl_lpsol$(EXEEXT)
 	  $(FGREP) $$file individually_checked_problems >/dev/null 2>&1 && continue; \
 	  $(FGREP) $$file tough_examples >/dev/null 2>&1 && continue; \
 	  echo "*** ppl_lpsol -e -r $$m -oobtained $$file" >>obtained; \
-	  $(SHELL) $(srcdir)/run_lpsol ./ppl_lpsol$(EXEEXT) obtained -e -r $(CHECK_OPTION) $$m $$path >/dev/null; $(RECORD_STATUS); \
+	  $(ppl_shell) $(srcdir)/run_lpsol ./ppl_lpsol$(EXEEXT) obtained -e -r $(CHECK_OPTION) $$m $$path >/dev/null; $(RECORD_STATUS); \
 	done
 	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.00000000518 boeing1.mps" >>obtained
 	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.00000000518 $(srcdir)/examples/boeing1.mps >/dev/null; $(RECORD_STATUS)
@@ -303,7 +305,7 @@ check-local: ppl_lpsol$(EXEEXT)
 	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.0290 $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
 	$(AM_V_at)$(ECHO_SIMPLEX) "-n modglob.mps" >>obtained
 	$(AM_V_at)LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
-	$(AM_V_at)AWK="$(AWK)" SED="$(SED)" $(SHELL) $(srcdir)/check_output \
+	$(AM_V_at)AWK="$(AWK)" SED="$(SED)" $(ppl_shell) $(srcdir)/check_output \
 	  $(srcdir)/$(EXPECTED) obtained obtained_status "$(host_os)"
 
 endif !USE_NATIVE_INTEGERS

@@ -19,7 +19,10 @@ markers for ``VC_MINUS_INFINITY``, ``VC_PLUS_INFINITY`` and ``VC_NAN``.
 Their static ``vclass`` members shall give those classes, and ``Is_Special``
 shall identify those three unqualified marker types. ``MINUS_INFINITY``,
 ``PLUS_INFINITY`` and ``NOT_A_NUMBER`` shall provide corresponding marker
-objects.
+objects. ``Special_Marker<T>`` shall have the truth value of
+``Is_Special<T>::value``; it shall not strip qualifiers or require numeric
+operations from the marker. Existing trait specializations shall determine
+its admission.
 
 For the raw or checked native integer destinations in
 [LINK: PPL-SPEC-000831], ``assign_r`` shall replace the destination according
@@ -66,6 +69,9 @@ in ``Parma_Polyhedra_Library``:
 
 .. code-block:: cpp
 
+   template <typename T>
+   concept Special_Marker = bool(Is_Special<T>::value);
+
    Result assign_r(To& to, const Special& marker, Rounding_Dir dir);
 <<<
 RATIONALE: >>>
@@ -81,6 +87,7 @@ markers and hardware direction, require no handler or initialization, and
 reset/reuse destinations after unsupported results.
 <<<
 SOURCE: >>>
+``src/Checked_Number_defs.hh``; ``tests/commonhelpersspec1.cc``;
 ``src/checked_defs.hh``; ``src/checked_int_inlines.hh``;
 ``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
 ``tests/scalarspecialmarkersspec1.cc``.

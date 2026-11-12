@@ -6,6 +6,10 @@
 # Use the real PDF rule, including its date environment, with different
 # source-resource paths.  In particular, PDF image metadata must not leak
 # those paths into otherwise identical manuals.
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -eu
 if ! command -v pdflatex >/dev/null 2>&1; then
   echo "pdflatex is unavailable"
@@ -41,7 +45,7 @@ TEX
     SOURCE_DATE_EPOCH=1609459200 TZ=$zone FORCE_SOURCE_DATE=0 \
       "$MAKE" -f "$abs_builddir/Makefile" \
       abs_srcdir="$work/resources-$variant" manual.pdf
-    grep 'PPL-TEX-DATE: 2021-1-1' manual.log
+    $GREP 'PPL-TEX-DATE: 2021-1-1' manual.log
   )
 done
 cmp "$work/first/manual.pdf" "$work/second/manual.pdf"

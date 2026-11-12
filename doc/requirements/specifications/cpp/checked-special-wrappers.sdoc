@@ -54,7 +54,7 @@ shall suffice for underlying objects. Calls shall require no library
 initialization, coefficient-constant stage or FPU setup and shall preserve
 hardware direction. Unavailable floating-point formats shall not be
 instantiated. Native floating-point exception/status conditions shall follow
-[LINK: PPL-SPEC-000324]. The optional SFINAE Boolean parameters shall not alter the operation.
+[LINK: PPL-SPEC-000324].
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; members of an admitted
@@ -62,18 +62,16 @@ Public header: ``<ppl.hh>``; members of an admitted
 
 .. code-block:: cpp
 
-   template <typename Special>
-   Checked_Number(const Special&, Rounding_Dir dir,
-       std::enable_if_t<Is_Special<Special>::value, bool>
-           ignored = false);
+   template <Special_Marker Special>
+   Checked_Number(const Special&, Rounding_Dir dir, bool ignored = false);
 
-   template <typename Special>
-   Checked_Number(const Special&,
-       std::enable_if_t<Is_Special<Special>::value, bool>
-           ignored = false);
+   template <Special_Marker Special>
+   Checked_Number(const Special&, bool ignored = false);
 
    template <typename From>
    Checked_Number& operator=(const From&);
+
+The optional Boolean parameter shall be ignored for either value.
 
 The assignment instantiations admitted here shall have ``From`` equal to
 one of the three special-marker types.
@@ -89,7 +87,8 @@ results, explicit directions without defaults, constructor-only and
 assignment-only defaults, and distinct constructor/operator rounding
 choices. Check supported and unsupported marker outcomes across storage
 families, returned assignment identity, unchanged markers, handler
-exceptions and destination reuse after assignment failure. Check all
+exceptions and destination reuse after assignment failure. Cross both
+values of the ignored Boolean parameter. Check all
 admitted requests, available floating formats and hardware directions
 without initialization; require truthful supported-NaN flags.
 <<<

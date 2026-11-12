@@ -101,6 +101,7 @@ PPL::PIP_Problem::Control_Parameter_Value pivot_row_strategy
 
 long loop_iterations = 1;
 
+/*! @satisfies PPL-SPEC-001706 Builds the native parameterized problem and prints its guarded solution. */
 class PIP_Parser {
 public:
   PIP_Parser() : pip() {
@@ -1095,6 +1096,7 @@ maybe_print_clock() {
   }
 }
 
+/*! @satisfies PPL-SPEC-001706 Implements solver, reference-check and failure output protocols. */
 int
 main(int argc, char* argv[]) try {
   program_name = argv[0];

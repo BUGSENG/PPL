@@ -131,7 +131,9 @@ no stored entries. The compatibility capacity argument shall be ignored.
 stored positions, including explicitly stored zeroes. ``max_size()`` shall
 return ``CO_Tree::max_size()``, the supported number of stored elements;
 logical extent and admissible dimension keys shall remain distinct from
-that storage count.
+that storage count. The type shall opt out of the C++20 sized-range
+customization so that standard range distances count iterated entries,
+including explicitly stored zeroes, rather than the logical extent.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
@@ -146,7 +148,9 @@ RATIONALE: >>>
 Sparse vectors can carry a large zero extent while storing no coefficients.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check logical-size independence from stored counts, ignored capacity, empty iteration and safe large logical zero extents.
+Check logical-size independence from stored counts, standard range distances
+with explicit zeroes and empty support, ignored capacity, empty iteration
+and safe large logical zero extents.
 <<<
 SOURCE: >>>
 ``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
@@ -551,6 +555,20 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Internal
 STATEMENT: >>>
+``stored_entries()`` shall return a borrowed view bound to a live lvalue
+row. The view shall visit exactly the stored positions, including explicit
+zeroes, and expose their count through constant-time ``size()`` and
+``empty()`` independently of logical width. Mutable and read-only views
+shall be sized bidirectional ranges; mutable cursors shall permit value
+updates without changing stored keys or count. A const view object shall
+retain its bound row's mutability. Temporary row owners shall be rejected.
+
+The view shall store the row binding without allocating or owning storage.
+Copies and queries shall follow the current row object through valid
+mutations and swaps; iterators already obtained retain the row's existing
+invalidation conditions. Iterators shall not depend on the view object's
+lifetime. The view need not have an unbound default state.
+
 Sparse iterators shall enumerate exactly stored entries in increasing index
 order, including explicitly stored zeroes. Implicit zeroes shall not appear.
 Dereference and ``index()`` shall report the stored coefficient and its key;
@@ -562,6 +580,15 @@ operation-specific invalidation. Swapping rows shall not transfer ownership
 of a cached reference to an end sentinel. No sentinel shall be dereferenced.
 <<<
 INTERFACE: >>>
+The Sparse_Row stored-entry factories have the following signatures:
+
+.. code-block:: cpp
+
+   Stored_Entries_View<false> stored_entries() &;
+   Stored_Entries_View<true> stored_entries() const &;
+   Stored_Entries_View<true> stored_entries() const && = delete;
+
+
 .. code-block:: cpp
 
    typedef CO_Tree::iterator Sparse_Row::iterator;
@@ -577,6 +604,11 @@ RATIONALE: >>>
 Stored support differs from the logical vector and can change while a row-owned end sentinel remains observable.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check sized, bidirectional and borrowed range concepts; reject temporary row
+owners. Exercise stored zeroes, constant-cursor updates, reverse traversal,
+view copies, logical resizing and swaps; verify counts without conflating
+logical width or filtering stored zeroes.
+
 Check implicit/explicit zero distinction, increasing keys, copied positions, reverse traversal and cached end references after insertion, reset, clear and row swaps.
 <<<
 SOURCE: >>>

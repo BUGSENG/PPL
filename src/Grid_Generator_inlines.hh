@@ -144,7 +144,7 @@ Grid_Generator::~Grid_Generator() {
 }
 
 inline Grid_Generator::expr_type
-Grid_Generator::expression() const {
+Grid_Generator::expression() const & {
   return expr_type(expr, true);
 }
 
@@ -247,7 +247,7 @@ Grid_Generator::set_divisor(Coefficient_traits::const_reference d) {
 }
 
 inline Coefficient_traits::const_reference
-Grid_Generator::divisor() const {
+Grid_Generator::divisor() const & {
   if (is_line()) {
     throw_invalid_argument("divisor()", "*this is a line");
   }
@@ -285,7 +285,7 @@ Grid_Generator::operator=(const Grid_Generator& g) & {
 }
 
 inline Coefficient_traits::const_reference
-Grid_Generator::coefficient(const Variable v) const {
+Grid_Generator::coefficient(const Variable v) const & {
   if (v.space_dimension() > space_dimension()) {
     throw_dimension_incompatible("coefficient(v)", "v", v);
   }

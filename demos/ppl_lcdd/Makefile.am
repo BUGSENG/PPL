@@ -19,6 +19,8 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
+include $(top_srcdir)/tests/configured_tools.am
+
 SUBDIRS = examples
 
 AM_CPPFLAGS = \
@@ -188,7 +190,7 @@ if USE_NATIVE_INTEGERS
 	$(AM_V_at)$(SED) -n 's/  overflow  -$$//p' \
 	  "$(srcdir)/expected_int8_a" >>tough_examples
 endif USE_NATIVE_INTEGERS
-	$(SHELL) "$(srcdir)/check_examples" \
+	$(ppl_shell) "$(srcdir)/check_examples" \
 	  "$(abs_builddir)/ppl_lcdd$(EXEEXT)" "$(PPL_LCDD_MODE)" \
 	  "$(abs_srcdir)/examples" "$(EXPECTED)" \
 	  "$(abs_builddir)/obtained" "$(abs_builddir)/tough_examples" \

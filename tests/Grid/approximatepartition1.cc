@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <initializer_list>
 
 /*!
@@ -173,13 +174,11 @@ check_literal_partition(const Grid& cut, const Grid& source,
     Grid point(source.space_dimension(), EMPTY);
     point.add_grid_generator(point_generator);
     bool in_actual_rest = false;
-    for (Pointset_Powerset<Grid>::const_iterator i = result.second.begin(),
-           end = result.second.end(); i != end; ++i)
-      in_actual_rest = i->pointset().contains(point) || in_actual_rest;
+    for (const auto& disjunct : std::as_const(result.second))
+      in_actual_rest = disjunct.pointset().contains(point) || in_actual_rest;
     bool in_literal_rest = false;
-    for (Pointset_Powerset<Grid>::const_iterator i = expected_rest.begin(),
-           end = expected_rest.end(); i != end; ++i)
-      in_literal_rest = i->pointset().contains(point) || in_literal_rest;
+    for (const auto& disjunct : std::as_const(expected_rest))
+      in_literal_rest = disjunct.pointset().contains(point) || in_literal_rest;
     witnesses_ok = !point.is_empty() && source.contains(point)
       && cut.is_disjoint_from(point) && in_actual_rest && in_literal_rest
       && witnesses_ok;

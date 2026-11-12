@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_java_common_defs.hh"
+#include <ranges>
 #include "parma_polyhedra_library_Artificial_Parameter.h"
 #include "parma_polyhedra_library_Artificial_Parameter_Sequence.h"
 #include "parma_polyhedra_library_Bounded_Integer_Type_Overflow.h"
@@ -68,6 +69,7 @@ site: https://bugseng.com/ppl . */
 using namespace Parma_Polyhedra_Library;
 using namespace Parma_Polyhedra_Library::Interfaces::Java;
 
+/*! @satisfies PPL-SPEC-001689 Establishes native state and JNI caches. */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_initialize_1library
 (JNIEnv* env, jclass /* ppl_class */) {
@@ -76,6 +78,7 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_initialize_1library
   java_thread_initialize_aux(env);
 }
 
+/*! @satisfies PPL-SPEC-001689 Releases JNI caches and native lifecycle resources. */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_finalize_1library
 (JNIEnv* env, jclass /* ppl_class */) {
@@ -867,8 +870,8 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_reset_1deterministic_1t
   CATCH_ALL;
 }
 
-/*! @satisfies PPL-LLR-000206
-    @satisfies PPL-LLR-000436 */
+/*! @satisfies PPL-SPEC-001690 Contains native failures.
+    @satisfies PPL-SPEC-001691 Rejects released native wrappers. */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_max_1space_1dimension
 (JNIEnv* env , jobject j_this_mip_problem) {
@@ -987,9 +990,10 @@ Java_parma_1polyhedra_1library_MIP_1Problem_constraints
 
     MIP_Problem* mip
       = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
-    for (MIP_Problem::const_iterator cs_it = mip->constraints_begin(),
-           cs_end = mip->constraints_end(); cs_it != cs_end; ++cs_it) {
-      jobject j_constraint = build_java_constraint(env, *cs_it);
+    for (const auto& constraint :
+         std::ranges::subrange(mip->constraints_begin(),
+                               mip->constraints_end())) {
+      jobject j_constraint = build_java_constraint(env, constraint);
       env->CallBooleanMethod(j_cs,
                              cached_FMIDs.Constraint_System_add_ID,
                              j_constraint);
@@ -1557,6 +1561,7 @@ Java_parma_1polyhedra_1library_Congruence_1System_ascii_1dump
   return 0;
 }
 
+/** @satisfies PPL-SPEC-001707 Releases wrapping characters before result creation or on failure. */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_IO_wrap_1string
 (JNIEnv* env, jclass, jstring str, jint indent_depth,
@@ -1569,8 +1574,10 @@ Java_parma_1polyhedra_1library_IO_wrap_1string
     const char* chars = env->GetStringUTFChars(str, 0);
     CHECK_RESULT_RETURN(env, chars, 0);
     using namespace Parma_Polyhedra_Library::IO_Operators;
-    std::string s = wrap_string(chars, ind, pfll, pll);
-    env->ReleaseStringUTFChars(str, chars);
+    std::string s = [&] {
+      const UTF_Chars_Lease lease(env, str, chars);
+      return wrap_string(chars, ind, pfll, pll);
+    }();
     return env->NewStringUTF(s.c_str());
   }
   CATCH_ALL;
@@ -1623,6 +1630,7 @@ invalidate_java_pip_views(JNIEnv* env, jobject problem) {
   CHECK_EXCEPTION_THROW(env);
 }
 
+/** @satisfies PPL-SPEC-001691 Invalidates tree tokens and releases an owned PIP problem once. */
 void
 release_java_pip_problem(JNIEnv* env, jobject problem) {
   PIP_Problem* pointer = static_cast<PIP_Problem*>(get_ptr(env, problem));
@@ -1633,6 +1641,7 @@ release_java_pip_problem(JNIEnv* env, jobject problem) {
   }
 }
 
+/** @satisfies PPL-SPEC-001691 Checks the retained PIP owner and captured tree generation. */
 const PIP_Tree_Node*
 get_java_pip_tree_node(JNIEnv* env, jobject view, bool allow_bottom = false) {
   jobject owner = env->GetObjectField(view, cached_FMIDs.PIP_Tree_Node_owner_ID);
@@ -2041,9 +2050,10 @@ Java_parma_1polyhedra_1library_PIP_1Problem_constraints
 
     PIP_Problem* pip
       = get_java_pip_problem(env, j_this_pip_problem);
-    for (PIP_Problem::const_iterator cs_it = pip->constraints_begin(),
-           cs_end = pip->constraints_end(); cs_it != cs_end; ++cs_it) {
-      jobject j_constraint = build_java_constraint(env, *cs_it);
+    for (const auto& constraint :
+         std::ranges::subrange(pip->constraints_begin(),
+                               pip->constraints_end())) {
+      jobject j_constraint = build_java_constraint(env, constraint);
       env->CallBooleanMethod(j_cs,
                              cached_FMIDs.Constraint_System_add_ID,
                              j_constraint);
@@ -2141,9 +2151,10 @@ Java_parma_1polyhedra_1library_PIP_1Tree_1Node_artificials
     jobject result = env->NewObject(cached_classes.Artificial_Parameter_Sequence,
                         cached_FMIDs.Artificial_Parameter_Sequence_init_ID);
     CHECK_RESULT_THROW(env, result);
-    for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
-         i != end; ++i) {
-      jobject parameter = build_java_artificial_parameter(env, *i);
+    for (auto& value :
+         std::ranges::subrange(node->art_parameter_begin(),
+                               node->art_parameter_end())) {
+      jobject parameter = build_java_artificial_parameter(env, value);
       env->CallBooleanMethod(result,
                              cached_FMIDs.Artificial_Parameter_Sequence_add_ID,
                              parameter);
@@ -2267,8 +2278,8 @@ Java_parma_1polyhedra_1library_Artificial_1Parameter_1Sequence_initIDs
 }
 
 
-/*! @satisfies PPL-LLR-000206
-    @satisfies PPL-LLR-000436 */
+/*! @satisfies PPL-SPEC-001690 Contains native failures.
+    @satisfies PPL-SPEC-001691 Rejects released native wrappers. */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Partial_1Function_build_1cpp_1object
 (JNIEnv* env, jobject j_this_pfunc) {

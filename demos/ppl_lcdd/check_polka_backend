@@ -11,6 +11,11 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+: "${FGREP:=$GREP -F}"
+export GREP FGREP
+
 set -eu
 LC_ALL=C
 export LC_ALL
@@ -154,7 +159,7 @@ reject_case () {
     status=$?
   fi
   if test "$status" -ne 1 \
-      || ! grep "$diagnostic" "$workdir/diagnostics" >/dev/null \
+      || ! $GREP "$diagnostic" "$workdir/diagnostics" >/dev/null \
       || test -s "$workdir/actual"; then
     echo "$name: expected a clean rejection, got exit $status" >&2
     cat "$workdir/diagnostics" >&2
@@ -570,7 +575,7 @@ for option in -c --check -V --version; do
   fi
 done
 "$PPL_LCDD_POLKA" -h >"$workdir/help"
-if grep -e '--check' -e '--version' "$workdir/help" >/dev/null; then
+if $GREP -e '--check' -e '--version' "$workdir/help" >/dev/null; then
   echo 'Standalone Polka help advertises an unsupported option.' >&2
   exit 1
 fi
@@ -579,7 +584,7 @@ fi
 # Endless comments keep the parser busy without constructing huge inputs.
 # A separate wall guard bounds failures of the CPU-limit implementation.
 cpu_checks=0
-if grep '  -CSECS' "$workdir/help" >/dev/null; then
+if $GREP '  -CSECS' "$workdir/help" >/dev/null; then
   "$PPL_LCDD_POLKA" -C10 "$workdir/timing H input" \
       >"$workdir/actual" 2>"$workdir/diagnostics"
   test ! -s "$workdir/diagnostics"
@@ -691,8 +696,8 @@ EOF
 # boundary is tested with a header rejected before any workspace allocation.
 runtime_checks=0
 runtime_bound_checks=0
-if ! grep 'does not support long options' "$workdir/help" >/dev/null; then
-  if ! grep -F -e '--polka-max-rows=N' "$workdir/help" >/dev/null; then
+if ! $GREP 'does not support long options' "$workdir/help" >/dev/null; then
+  if ! $FGREP -e '--polka-max-rows=N' "$workdir/help" >/dev/null; then
     echo 'Standalone Polka help omits the runtime workspace option.' >&2
     exit 1
   fi
@@ -762,7 +767,7 @@ if ! grep 'does not support long options' "$workdir/help" >/dev/null; then
     runtime_run "$runtime_program" -o "$workdir/runtime absent output" "$@"
     if test "$status" -ne 1 || test -s "$workdir/actual" \
         || test -e "$workdir/runtime absent output" \
-        || ! grep -F "$runtime_diagnostic" "$workdir/diagnostics" >/dev/null; then
+        || ! $FGREP "$runtime_diagnostic" "$workdir/diagnostics" >/dev/null; then
       echo "$runtime_name: expected a clean runtime workspace rejection, got exit $status." >&2
       cat "$workdir/diagnostics" >&2
       exit 1
@@ -870,7 +875,7 @@ EOF
   runtime_run "$PPL_LCDD_POLKA" -o "$workdir/runtime seeded output" \
     --polka-max-rows=0 "$workdir/runtime unread input"
   if test "$status" -ne 1 || test -s "$workdir/actual" \
-      || ! grep -F 'invalid or excessive Polka workspace capacity' "$workdir/diagnostics" >/dev/null \
+      || ! $FGREP 'invalid or excessive Polka workspace capacity' "$workdir/diagnostics" >/dev/null \
       || ! cmp "$workdir/runtime saved output" "$workdir/runtime seeded output"; then
     echo 'Invalid runtime capacity changed an existing output or was not rejected.' >&2
     exit 1
@@ -889,7 +894,7 @@ EOF
   rm -f "$workdir/runtime absent output"
   runtime_run "$PPL_LCDD_POLKA" -o "$workdir/runtime absent output" --polka-max-rows
   if test "$status" -ne 1 \
-      || ! grep -F 'polka-max-rows' "$workdir/diagnostics" >/dev/null \
+      || ! $FGREP 'polka-max-rows' "$workdir/diagnostics" >/dev/null \
       || test -e "$workdir/runtime absent output"; then
     echo 'Missing runtime capacity argument was not cleanly rejected.' >&2
     exit 1
@@ -902,7 +907,7 @@ EOF
   if test -n "${PPL_LCDD:-}"; then
     runtime_run "$PPL_LCDD" -h
     if test "$status" -ne 0 \
-        || grep -F -e '--polka-max-rows' "$workdir/actual" >/dev/null; then
+        || $FGREP -e '--polka-max-rows' "$workdir/actual" >/dev/null; then
       echo 'Ordinary PPL help advertises the Polka-only capacity option.' >&2
       exit 1
     fi

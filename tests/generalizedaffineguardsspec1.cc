@@ -37,11 +37,11 @@ preimage(const Constraint_System& target, const Linear_Expression& lhs,
   const dimension_type n = target.space_dimension();
   C_Polyhedron result(n);
   result.add_space_dimensions_and_embed(n);
-  for (auto i = target.begin(), end = target.end(); i != end; ++i) {
-    Linear_Expression after(i->inhomogeneous_term());
+  for (auto& element : target) {
+    Linear_Expression after(element.inhomogeneous_term());
     for (dimension_type j = 0; j < n; ++j)
-      after += i->coefficient(Variable(j)) * Variable(n + j);
-    result.add_constraint(i->is_equality() ? after == 0 : after >= 0);
+      after += element.coefficient(Variable(j)) * Variable(n + j);
+    result.add_constraint(element.is_equality() ? after == 0 : after >= 0);
   }
   Linear_Expression after(lhs.inhomogeneous_term());
   for (dimension_type j = 0; j < n; ++j) {

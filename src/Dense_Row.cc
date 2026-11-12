@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 #include "Sparse_Row_defs.hh"
 #include <iostream>
 #include <iomanip>
+#include <memory>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -34,7 +35,7 @@ PPL::Dense_Row::Dense_Row(const Sparse_Row& y,
                           const dimension_type sz,
                           const dimension_type capacity) {
   resize(sz, capacity);
-  for (Sparse_Row::const_iterator i = y.begin(),
+  for (auto i = y.begin(),
          i_end = y.lower_bound(std::min(y.size(), sz)); i != i_end; ++i) {
     (*this)[i.index()] = *i;
   }
@@ -73,7 +74,7 @@ PPL::Dense_Row::resize(const dimension_type new_size) {
     PPL_ASSERT(new_size <= impl.capacity);
     // Construct the additional elements.
     while (impl.size != new_size) {
-      new(&impl.vec[impl.size]) Coefficient();
+      std::construct_at(impl.vec + impl.size);
       ++impl.size;
     }
   }
@@ -168,13 +169,13 @@ PPL::Dense_Row::add_zeroes_and_shift(const dimension_type n,
       // Construct coefficients with value 0 in
       // new_row.impl.vec[i ... i + n - 1]
       for ( ; j < (i + n); ++j) {
-        new(&(new_row.impl.vec[j])) Coefficient(0);
+        std::construct_at(new_row.impl.vec + j, 0);
       }
     } catch (...) {
       // Destroy the zeroes constructed so far.
       while (j != i) {
         --j;
-        new_row.impl.vec[j].~Coefficient();
+        std::destroy_at(new_row.impl.vec + j);
       }
       // The new_row's destructor will de-allocate the memory.
       throw;
@@ -212,7 +213,7 @@ PPL::Dense_Row::add_zeroes_and_shift(const dimension_type n,
     try {
       // Reconstruct the consumed source slots and construct any extra zeroes.
       while (impl.size != target_size) {
-        new(&impl.vec[impl.size]) Coefficient(0);
+        std::construct_at(impl.vec + impl.size, 0);
         ++impl.size;
       }
       impl.size = new_size;
@@ -224,7 +225,7 @@ PPL::Dense_Row::add_zeroes_and_shift(const dimension_type n,
 
       // NOTE: This loop can't throw, because destructors must not throw.
       for (dimension_type j = target_size; j < new_size; ++j) {
-        impl.vec[j].~Coefficient();
+        std::destroy_at(impl.vec + j);
       }
 
       throw;
@@ -241,7 +242,7 @@ PPL::Dense_Row::expand_within_capacity(const dimension_type new_size) {
   PPL_ASSERT(new_size <= impl.capacity);
   PPL_ASSERT(size() <= new_size && new_size <= max_size());
   while (impl.size != new_size) {
-    new(&impl.vec[impl.size]) Coefficient();
+    std::construct_at(impl.vec + impl.size);
     ++impl.size;
   }
   PPL_ASSERT(size() == new_size);
@@ -257,7 +258,7 @@ PPL::Dense_Row::shrink(const dimension_type new_size) {
   // We thus perform destruction "backward".
   while (impl.size != new_size) {
     --impl.size;
-    impl.vec[impl.size].~Coefficient();
+    std::destroy_at(impl.vec + impl.size);
   }
 
   PPL_ASSERT(size() == new_size);
@@ -285,11 +286,11 @@ PPL::Dense_Row::init(const Sparse_Row& row) {
   while (impl.size != impl.capacity) {
     // Constructs (*this)[impl.size] with row[impl.size].
     if ((itr != itr_end) && (itr.index() == impl.size)) {
-      new(&impl.vec[impl.size]) Coefficient(*itr);
+      std::construct_at(impl.vec + impl.size, *itr);
       ++itr;
     }
     else {
-      new(&impl.vec[impl.size]) Coefficient();
+      std::construct_at(impl.vec + impl.size);
     }
     ++impl.size;
   }
@@ -334,11 +335,11 @@ PPL::Dense_Row::operator=(const Sparse_Row& row) & {
       for ( ; impl.size != row.size(); ++impl.size) {
         // Constructs (*this)[impl.size] with row[impl.size].
         if ((itr != itr_end) && (itr.index() == impl.size)) {
-          new(&impl.vec[impl.size]) Coefficient(*itr);
+          std::construct_at(impl.vec + impl.size, *itr);
           ++itr;
         }
         else {
-          new(&impl.vec[impl.size]) Coefficient();
+          std::construct_at(impl.vec + impl.size);
         }
       }
     }

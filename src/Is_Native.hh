@@ -59,6 +59,10 @@ template <> struct Is_Native<mpz_class> : public std::true_type { };
 
 template <> struct Is_Native<mpq_class> : public std::true_type { };
 
+/*! @satisfies PPL-SPEC-000556 Classifies the supported raw scalar family. */
+template <typename T>
+concept Native_Number = bool(Is_Native<T>::value);
+
 } // namespace Parma_Polyhedra_Library
 
 #endif // !defined(PPL_IS_NATIVE_HH)

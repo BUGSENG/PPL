@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -181,9 +182,8 @@ cached_generators_pending_boundedness() {
       cuts.insert(A + B >= 1);
     }
     actual.add_constraints(cuts);
-    for (Constraint_System::const_iterator i = cuts.begin(),
-           end = cuts.end(); i != end; ++i) {
-      cs.insert(*i);
+    for (const auto& constraint : std::as_const(cuts)) {
+      cs.insert(constraint);
     }
     const C_Polyhedron expected(cs);
     ok = check_first_boundedness(actual, expected, model != 2,
@@ -244,9 +244,8 @@ pending_recession_clipping_boundedness() {
   cuts.insert(3*A >= -1);
   cuts.insert(3*A <= 2);
   actual.add_constraints(cuts);
-  for (Constraint_System::const_iterator i = cuts.begin(),
-         end = cuts.end(); i != end; ++i) {
-    cs.insert(*i);
+  for (const auto& constraint : std::as_const(cuts)) {
+    cs.insert(constraint);
   }
   expected = C_Polyhedron(cs);
   ok = check_first_boundedness(actual, expected, true,

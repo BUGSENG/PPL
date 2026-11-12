@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_TEST_MIP_RECOVERY_HH
 
 #include <iterator>
+#include <ranges>
 #include <sstream>
 
 namespace Recovery_Test {
@@ -30,8 +31,10 @@ namespace Recovery_Test {
 inline bool
 witness_matches(const MIP_Problem& model, const Generator& p) {
   C_Polyhedron retained(model.space_dimension());
-  for (auto i = model.constraints_begin(); i != model.constraints_end(); ++i) {
-    retained.add_constraint(*i);
+  for (auto& constraint :
+       std::ranges::subrange(model.constraints_begin(),
+                             model.constraints_end())) {
+    retained.add_constraint(constraint);
   }
   if (!retained.relation_with(p).implies(Poly_Gen_Relation::subsumes())) {
     return false;

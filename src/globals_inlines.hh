@@ -140,8 +140,8 @@ compute_capacity(const dimension_type requested_size,
 /*!
     @satisfies PPL-SPEC-001632
 */
-template <typename T>
-inline std::enable_if_t<Is_Native<T>::value, memory_size_type>
+template <Native_Number T>
+inline memory_size_type
 external_memory_in_bytes(const T&) {
   return 0;
 }
@@ -149,8 +149,8 @@ external_memory_in_bytes(const T&) {
 /*!
     @satisfies PPL-SPEC-001632
 */
-template <typename T>
-inline std::enable_if_t<Is_Native<T>::value, memory_size_type>
+template <Native_Number T>
+inline memory_size_type
 total_memory_in_bytes(const T&) {
   return sizeof(T);
 }

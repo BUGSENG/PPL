@@ -107,6 +107,16 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
 TEST_EXTENSIONS = .pl
+if HAVE_PYTHON3
+TEST_EXTENSIONS += .cc
+TESTS += nodiscard1.cc
+CC_LOG_COMPILER = $(PYTHON3) $(srcdir)/check_nodiscard.py
+AM_CC_LOG_FLAGS = --cxx="$(CXX)" \
+  --cppflags="-I$(top_builddir)/src $(CPPFLAGS) @extra_includes@" \
+  --cxxflags="$(AM_CXXFLAGS) $(CXXFLAGS)"
+CC_LOG_DRIVER = $(LOG_DRIVER)
+endif HAVE_PYTHON3
+EXTRA_DIST = nodiscard1.cc check_nodiscard.py
 if HAVE_PERL
 TESTS += git2cl1.pl
 PL_LOG_COMPILER = $(PERL)
@@ -413,7 +423,7 @@ Random_Number_Generator_defs.hh \
 Random_Number_Generator_inlines.hh \
 Random_Number_Generator_types.hh
 
-EXTRA_DIST = rationalreference.hh generatorconstructionfixture.hh coordinatemappingfixture.hh valgrind_suppressions check_noisy_driver ppl_test_driver git2cl1.pl \
+EXTRA_DIST += rationalreference.hh generatorconstructionfixture.hh coordinatemappingfixture.hh valgrind_suppressions check_noisy_driver ppl_test_driver git2cl1.pl \
   $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
   linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc \
   generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc watchdogpublic1.cc \

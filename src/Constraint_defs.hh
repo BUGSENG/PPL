@@ -592,14 +592,20 @@ public:
 
     @satisfies PPL-SPEC-000107
   */
-  Coefficient_traits::const_reference coefficient(Variable v) const;
+  Coefficient_traits::const_reference coefficient(Variable v) const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Coefficient_traits::const_reference coefficient(Variable v) const && = delete;
 
   /*! \brief
     Returns the inhomogeneous term of \p *this.
 
     @satisfies PPL-SPEC-000107
   */
-  Coefficient_traits::const_reference inhomogeneous_term() const;
+  Coefficient_traits::const_reference inhomogeneous_term() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Coefficient_traits::const_reference inhomogeneous_term() const && = delete;
 
   /*! \brief
     Constructs the shared false, positivity and epsilon-bound constraints.
@@ -761,7 +767,10 @@ public:
 
     @satisfies PPL-SPEC-000107
   */
-  expr_type expression() const;
+  expr_type expression() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  expr_type expression() const && = delete;
 
 private:
 

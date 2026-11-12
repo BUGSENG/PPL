@@ -534,16 +534,12 @@ public:
     /*! \brief
       Returns the current element.
 
+      Constness of the cursor does not make its coefficient const.
+      Use const_iterator for read-only access.
+
       @satisfies PPL-SPEC-000607 Borrows the occupied coefficient for direct value updates.
     */
-    data_type& operator*();
-
-    /*! \brief
-      Returns the current element.
-
-      @satisfies PPL-SPEC-000607 Reads the occupied coefficient through a const iterator object.
-    */
-    data_type_const_reference operator*() const;
+    data_type& operator*() const;
 
     /*! \brief
       Returns the index of the element pointed to by \c *this.

@@ -20,6 +20,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_prolog_common_defs.hh"
+#include <utility>
+#include <ranges>
 #include "ppl_prolog_pip_handles.hh"
 #if defined(PPL_THREAD_SAFE) && PPL_THREAD_SAFE
 #include <mutex>
@@ -1413,6 +1415,7 @@ term_to_Variable(Prolog_term_ref t, const char* where) {
   throw not_a_variable(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001695 Imports a supported integral term without host-width narrowing. */
 Coefficient
 term_to_Coefficient(Prolog_term_ref t, const char* where) {
   if (Prolog_is_integer(t))
@@ -1786,6 +1789,7 @@ ppl_max_space_dimension(Prolog_term_ref t_msd) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001700 Establishes the common idempotent Prolog lifecycle. */
 extern "C" Prolog_foreign_return_type
 ppl_initialize() {
   try {
@@ -1798,15 +1802,16 @@ ppl_initialize() {
       Prolog_atom a = Prolog_atom_from_string(prolog_interface_atoms[i].name);
       *prolog_interface_atoms[i].p_atom = a;
     }
+    ppl_Prolog_sysdep_init();
     timeout_exception_atom = a_time_out;
     out_of_memory_exception_atom = a_out_of_memory;
-    ppl_Prolog_sysdep_init();
     Prolog_interface_initialized = true;
     return PROLOG_SUCCESS;
   }
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001700 Releases binding resources and registered owners. */
 extern "C" Prolog_foreign_return_type
 ppl_finalize() {
   try {
@@ -2017,7 +2022,7 @@ ppl_Coefficient_max(Prolog_term_ref t_max) {
   CATCH_ALL;
 }
 
-/*! @satisfies PPL-LLR-000212
+/*! @satisfies PPL-SPEC-001697 Publishes a typed owned MIP handle.
     MIP objects share the typed owned-object registry and interface lock. */
 extern "C" Prolog_foreign_return_type
 ppl_new_MIP_Problem_from_space_dimension
@@ -2129,9 +2134,9 @@ ppl_MIP_Problem_integer_space_dimensions(Prolog_term_ref t_mip,
     Prolog_put_nil(tail);
     const Variables_Set& i_vars = mip->integer_space_dimensions();
 
-    for (Variables_Set::const_iterator i = i_vars.begin(),
-           i_end = i_vars.end(); i != i_end; ++i)
-      Prolog_construct_cons(tail, variable_term(*i), tail);
+    for (const auto variable_id : i_vars) {
+      Prolog_construct_cons(tail, variable_term(variable_id), tail);
+    }
 
     if (Prolog_unify(t_vlist, tail))
       return PROLOG_SUCCESS;
@@ -2149,9 +2154,10 @@ ppl_MIP_Problem_constraints(Prolog_term_ref t_mip,
 
     Prolog_term_ref tail = Prolog_new_term_ref();
     Prolog_put_nil(tail);
-    for (MIP_Problem::const_iterator i = mip->constraints_begin(),
-           i_end = mip->constraints_end(); i != i_end; ++i)
-      Prolog_construct_cons(tail, constraint_term(*i), tail);
+    for (const auto& constraint :
+         std::ranges::subrange(mip->constraints_begin(),
+                               mip->constraints_end()))
+      Prolog_construct_cons(tail, constraint_term(constraint), tail);
 
     if (Prolog_unify(t_clist, tail))
       return PROLOG_SUCCESS;
@@ -2811,9 +2817,9 @@ ppl_PIP_Problem_parameter_space_dimensions(Prolog_term_ref t_pip,
     Prolog_put_nil(tail);
     const Variables_Set& params = pip->parameter_space_dimensions();
 
-    for (Variables_Set::const_iterator i = params.begin(),
-           i_end = params.end(); i != i_end; ++i)
-      Prolog_construct_cons(tail, variable_term(*i), tail);
+    for (const auto variable_id : params) {
+      Prolog_construct_cons(tail, variable_term(variable_id), tail);
+    }
 
     if (Prolog_unify(t_vlist, tail))
       return PROLOG_SUCCESS;
@@ -2833,9 +2839,10 @@ ppl_PIP_Problem_constraints(Prolog_term_ref t_pip,
 
     Prolog_term_ref tail = Prolog_new_term_ref();
     Prolog_put_nil(tail);
-    for (PIP_Problem::const_iterator i = pip->constraints_begin(),
-           i_end = pip->constraints_end(); i != i_end; ++i)
-      Prolog_construct_cons(tail, constraint_term(*i), tail);
+    for (const auto& constraint :
+         std::ranges::subrange(pip->constraints_begin(),
+                               pip->constraints_end()))
+      Prolog_construct_cons(tail, constraint_term(constraint), tail);
 
     if (Prolog_unify(t_clist, tail))
       return PROLOG_SUCCESS;
@@ -3192,9 +3199,8 @@ ppl_PIP_Tree_Node_constraints(Prolog_term_ref t_pip,
     Prolog_term_ref tail = Prolog_new_term_ref();
     Prolog_put_nil(tail);
     const Constraint_System& ppl_cs = pip->constraints();
-    for (Constraint_System::const_iterator i = ppl_cs.begin(),
-           ppl_cs_end = ppl_cs.end(); i != ppl_cs_end; ++i)
-      Prolog_construct_cons(tail, constraint_term(*i), tail);
+    for (const auto& constraint : std::as_const(ppl_cs))
+      Prolog_construct_cons(tail, constraint_term(constraint), tail);
 
     if (Prolog_unify(t_cs, tail)) {
       return PROLOG_SUCCESS;

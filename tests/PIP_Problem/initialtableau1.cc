@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <ranges>
 #include <limits>
 
 #include <stdexcept>
@@ -48,10 +49,11 @@ evaluate_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,
     return false;
   }
   const dimension_type dim = answer.size();
-  for (auto i = node->art_parameter_begin(), end = node->art_parameter_end();
-       i != end; ++i) {
-    const Coefficient numerator = evaluate(*i, values, dim);
-    const Coefficient& denominator = i->denominator();
+  for (auto& parameter :
+       std::ranges::subrange(node->art_parameter_begin(),
+                             node->art_parameter_end())) {
+    const Coefficient numerator = evaluate(parameter, values, dim);
+    const Coefficient& denominator = parameter.denominator();
     if (denominator <= 0) {
       throw std::runtime_error("nonpositive artificial denominator");
     }

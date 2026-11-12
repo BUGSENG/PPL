@@ -19,6 +19,10 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -eu
 
 if [ "$#" -ne 1 ]; then
@@ -74,8 +78,8 @@ else
     printf 'Bibliography conversion failed; preserved %s\n' "$output" >&2
     exit "$status"
 fi
-if ! grep -q '^<DT>' "$temporary/bibliography.dox" \
-    || ! grep -q '^</DL>' "$temporary/bibliography.dox"; then
+if ! $GREP -q '^<DT>' "$temporary/bibliography.dox" \
+    || ! $GREP -q '^</DL>' "$temporary/bibliography.dox"; then
     printf 'No complete bibliography generated; preserved %s\n' "$output" >&2
     exit 1
 fi

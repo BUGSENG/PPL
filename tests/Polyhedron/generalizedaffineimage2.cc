@@ -859,7 +859,7 @@ BEGIN_MAIN
   DO_TEST(strict_upper_image_of_half_open_polygon);
   DO_TEST(scaled_expression_lower_image_matches_variable_image);
   DO_TEST(scaled_negative_denominator_image_matches_variable_image);
-  DO_TEST_F8(scaled_self_referential_upper_image_matches_variable_image);
+  DO_TEST_F8A(scaled_self_referential_upper_image_matches_variable_image);
   DO_TEST(scaled_strict_image_matches_variable_image);
   DO_TEST(scaled_equality_image_matches_variable_image);
   DO_TEST(scaled_multi_variable_image_preserves_semantics);

@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <string>
 #include <vector>
 #include <sstream>
@@ -728,13 +729,12 @@ simplified_generator_kinds_are_valid(const Generator_System& generators,
                                     dimension_type expected_rays) {
   dimension_type lines = 0;
   dimension_type rays = 0;
-  for (Generator_System::const_iterator i = generators.begin(),
-         end = generators.end(); i != end; ++i) {
-    if (!i->OK()) {
+  for (const auto& generator : std::as_const(generators)) {
+    if (!generator.OK()) {
       return false;
     }
-    lines += i->is_line();
-    rays += i->is_ray();
+    lines += generator.is_line();
+    rays += generator.is_ray();
   }
   return lines == expected_lines && rays == expected_rays;
 }
@@ -838,8 +838,8 @@ point_exported_from_nnc_singleton(dimension_type dim, int first) {
   for (dimension_type i = 0; i < dim; ++i)
     singleton.add_constraint(Variable(i) == (i == 0 ? first : 0));
   const Generator_System& generators = singleton.generators();
-  for (auto i = generators.begin(); i != generators.end(); ++i)
-    if (i->is_point()) return *i;
+  for (auto& element : generators)
+    if (element.is_point()) return element;
   // A nonempty singleton necessarily has a point generator.
   throw std::logic_error("no point generator for a literal singleton");
 }

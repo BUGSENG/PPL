@@ -30,9 +30,8 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 template <typename Boundary, typename Info>
-template <typename C>
-std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
-                 I_Result>
+template <Interval_Constraint_Source C>
+I_Result
 Interval<Boundary, Info>::lower_extend(const C& c) {
   // Extend only the requested side of the interval. Convert the admitted
   // constraint outward; an already unbounded side needs no finite cutoff.
@@ -59,9 +58,8 @@ Interval<Boundary, Info>::lower_extend(const C& c) {
 }
 
 template <typename Boundary, typename Info>
-template <typename C>
-std::enable_if_t<std::is_convertible_v<const C&, const I_Constraint_Base&>,
-                 I_Result>
+template <Interval_Constraint_Source C>
+I_Result
 Interval<Boundary, Info>::upper_extend(const C& c) {
   // Extend only the requested side of the interval. Convert the admitted
   // constraint outward; an already unbounded side needs no finite cutoff.
@@ -88,8 +86,8 @@ Interval<Boundary, Info>::upper_extend(const C& c) {
 }
 
 template <typename Boundary, typename Info>
-template <typename From, typename Iterator>
-std::enable_if_t<Is_Interval<From>::value, void>
+template <Interval_Like From, typename Iterator>
+void
 Interval<Boundary, Info>::CC76_widening_assign(const From& y, Iterator first,
                                                Iterator last) {
   // Move an unstable endpoint outward to the next supplied threshold,
@@ -451,8 +449,8 @@ operator>>(std::istream& is, Interval<Boundary, Info>& x) {
 }
 
 template <typename Boundary, typename Info>
-template <typename From>
-std::enable_if_t<Is_Interval<From>::value, bool>
+template <Interval_Like From>
+bool
 Interval<Boundary, Info>::simplify_using_context_assign(const From& y) {
   // Weaken a bound only where the context already supplies an equally
   // strong cut, preserving the intersection while simplifying this interval.
@@ -481,8 +479,8 @@ Interval<Boundary, Info>::simplify_using_context_assign(const From& y) {
 }
 
 template <typename Boundary, typename Info>
-template <typename From>
-std::enable_if_t<Is_Interval<From>::value, void>
+template <Interval_Like From>
+void
 Interval<Boundary, Info>::empty_intersection_assign(const From& y) {
   PPL_ASSERT(f_OK(y));
   if (f_is_empty(y)) {

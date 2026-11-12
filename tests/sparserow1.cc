@@ -626,8 +626,8 @@ check_sparse_values(const Sparse_Row& row,
     return false;
   // Cancellation must remove the stored element, not leave an explicit zero.
   dimension_type nonzero = 0;
-  for (dimension_type i = 0; i < expected.size(); ++i) {
-    if (expected[i] != 0)
+  for (auto& element : expected) {
+    if (element != 0)
       ++nonzero;
   }
   return row.num_stored_elements() == nonzero;

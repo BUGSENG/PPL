@@ -490,7 +490,8 @@ LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
 ``~Watchdog()`` shall not throw. It shall destroy its owned handler
-exactly once. An unexpired watchdog shall remove its own event without
+exactly once while its timer signal is blocked, before restoring the
+caller's signal mask. An unexpired watchdog shall remove its own event without
 notifying it; an expired watchdog shall not remove or notify another
 event. Cancellation of a nonleading or equal-deadline event shall preserve
 remaining deadlines; canceling the first event shall schedule the next

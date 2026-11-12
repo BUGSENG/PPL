@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_ppl_test_hh 1
 
 #include "ppl_header.hh"
+#include <utility>
 #include "Random_Number_Generator_defs.hh"
 #include <stdexcept>
 #include <sstream>
@@ -916,9 +917,8 @@ FCAIBVP::FCAIBVP(const Variable x)
 inline
 FCAIBVP::FCAIBVP(const Variables_Set& y)
   : set() {
-  for (Variables_Set::const_iterator i = y.begin(),
-         y_end = y.end(); i != y_end; ++i)
-    set.insert(*i);
+  for (const auto& dimension : std::as_const(y))
+    set.insert(dimension);
 }
 
 inline memory_size_type

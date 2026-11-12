@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include "throw_on_allocation.hh"
 #include <algorithm>
 
@@ -308,17 +309,15 @@ minimize_hulled_open_intervals_removes_redundant_generators() {
        << num_minimized_constraints << endl;
 
   int num_points = 0;
-  for (Generator_System::const_iterator i = copy_ph1.generators().begin(),
-         gs_end = copy_ph1.generators().end(); i != gs_end; ++i)
-    if ((*i).is_point() || (*i).is_closure_point())
+  for (const auto& generator : std::as_const(copy_ph1.generators()))
+    if ((generator).is_point() || (generator).is_closure_point())
       ++num_points;
 
   copy_ph1.minimized_generators();
 
   int num_minimized_points = 0;
-  for (Generator_System::const_iterator i = copy_ph1.generators().begin(),
-         gs_end = copy_ph1.generators().end(); i != gs_end; ++i)
-    if ((*i).is_point() || (*i).is_closure_point())
+  for (const auto& generator : std::as_const(copy_ph1.generators()))
+    if ((generator).is_point() || (generator).is_closure_point())
       ++num_minimized_points;
 
   bool ok = (num_constraints == num_minimized_constraints + 1

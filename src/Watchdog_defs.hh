@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_WATCHDOG_DEFS_HH 1
 
 #include "Watchdog_types.hh"
+#include <memory>
 #include "Time_defs.hh"
 #include "Handler_types.hh"
 #include "Pending_List_defs.hh"
@@ -230,7 +231,7 @@ private:
   typedef Implementation::Watchdog::Handler
   WD_Handler;
 
-  const WD_Handler& handler;
+  std::unique_ptr<const WD_Handler> handler;
   WD_Pending_List::iterator pending_position;
 
   // Copy construction is not allowed.

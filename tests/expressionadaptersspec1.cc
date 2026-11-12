@@ -23,6 +23,8 @@ site: https://bugseng.com/ppl . */
 #include <vector>
 #include <array>
 #include <set>
+#include <type_traits>
+#include <utility>
 
 namespace {
 
@@ -606,6 +608,128 @@ homogeneous_comparison_matches_literal_lexicographic_order() {
   return true;
 }
 
+
+template <typename T>
+concept Has_Borrowed_Expression = requires(T&& value) {
+  std::forward<T>(value).expression();
+};
+template <typename T>
+concept Has_Borrowed_Coefficient = requires(T&& value) {
+  std::forward<T>(value).coefficient(Variable(0));
+};
+template <typename T>
+concept Has_Borrowed_Constant = requires(T&& value) {
+  std::forward<T>(value).inhomogeneous_term();
+};
+template <typename T>
+concept Has_Borrowed_Divisor = requires(T&& value) {
+  std::forward<T>(value).divisor();
+};
+template <typename T>
+concept Has_Expression_Lower_Bound = requires(T&& value) {
+  std::forward<T>(value).lower_bound(Variable(0));
+};
+template <typename T>
+concept Has_Minimized_Constraints = requires(T&& value) {
+  std::forward<T>(value).minimized_constraints();
+};
+template <typename T>
+concept Has_Minimized_Generators = requires(T&& value) {
+  std::forward<T>(value).minimized_generators();
+};
+template <typename T>
+concept Has_Minimized_Congruences = requires(T&& value) {
+  std::forward<T>(value).minimized_congruences();
+};
+template <typename T>
+concept Has_Expression_Begin = requires(T&& value) {
+  std::forward<T>(value).begin();
+};
+
+template <typename T>
+constexpr bool owner_expression_is_borrowed_from_lvalues =
+  Has_Borrowed_Expression<T&> && Has_Borrowed_Expression<const T&>
+  && !Has_Borrowed_Expression<T> && !Has_Borrowed_Expression<const T>;
+
+template <typename T>
+constexpr bool owner_coefficient_is_borrowed_from_lvalues =
+  Has_Borrowed_Coefficient<T&> && Has_Borrowed_Coefficient<const T&>
+  && !Has_Borrowed_Coefficient<T> && !Has_Borrowed_Coefficient<const T>;
+
+/*! Checks owner lifetime restrictions while admitting temporary views.
+    @verifies PPL-SPEC-001566
+    @verifies PPL-SPEC-001567
+    @verifies PPL-SPEC-000076
+    @verifies PPL-SPEC-000081
+    @verifies PPL-SPEC-000107
+    @verifies PPL-SPEC-000147
+    @verifies PPL-SPEC-000190
+    @verifies PPL-SPEC-000229
+    @verifies PPL-SPEC-001250
+    @verifies PPL-SPEC-001327
+    @verifies PPL-SPEC-000926
+*/
+bool
+borrowed_access_requires_a_live_lvalue_owner() {
+  static_assert(owner_expression_is_borrowed_from_lvalues<Constraint>);
+  static_assert(owner_expression_is_borrowed_from_lvalues<Congruence>);
+  static_assert(owner_expression_is_borrowed_from_lvalues<Generator>);
+  static_assert(owner_expression_is_borrowed_from_lvalues<Grid_Generator>);
+  static_assert(owner_coefficient_is_borrowed_from_lvalues<Constraint>);
+  static_assert(owner_coefficient_is_borrowed_from_lvalues<Congruence>);
+  static_assert(owner_coefficient_is_borrowed_from_lvalues<Generator>);
+  static_assert(owner_coefficient_is_borrowed_from_lvalues<Grid_Generator>);
+  static_assert(owner_coefficient_is_borrowed_from_lvalues<Linear_Expression>);
+  static_assert(owner_coefficient_is_borrowed_from_lvalues<
+                  Linear_Form<Rational_Interval>>);
+  static_assert(Has_Borrowed_Constant<const Linear_Expression&>);
+  static_assert(!Has_Borrowed_Constant<Linear_Expression>);
+  static_assert(!Has_Borrowed_Constant<const Linear_Expression>);
+  static_assert(!Has_Borrowed_Constant<Constraint>);
+  static_assert(!Has_Borrowed_Constant<Congruence>);
+  static_assert(!Has_Borrowed_Constant<Linear_Form<Rational_Interval>>);
+  static_assert(Has_Borrowed_Divisor<const Generator&>);
+  static_assert(Has_Borrowed_Divisor<const Grid_Generator&>);
+  static_assert(!Has_Borrowed_Divisor<Generator>);
+  static_assert(!Has_Borrowed_Divisor<const Generator>);
+  static_assert(!Has_Borrowed_Divisor<Grid_Generator>);
+  static_assert(!Has_Borrowed_Divisor<const Grid_Generator>);
+  static_assert(Has_Expression_Lower_Bound<const Linear_Expression&>);
+  static_assert(!Has_Expression_Lower_Bound<Linear_Expression>);
+  static_assert(!Has_Expression_Lower_Bound<const Linear_Expression>);
+  using Full = Expression_Adapter_Transparent<Linear_Expression>;
+  using Homogeneous = Expression_Hide_Inhomo<Linear_Expression>;
+  using Hidden = Expression_Hide_Last<Linear_Expression>;
+  static_assert(std::is_constructible_v<Full, const Linear_Expression&>);
+  static_assert(!std::is_constructible_v<Full, Linear_Expression&&>);
+  static_assert(!std::is_constructible_v<Full, const Linear_Expression&&>);
+  static_assert(!std::is_constructible_v<Homogeneous, Linear_Expression&&>);
+  static_assert(!std::is_constructible_v<Hidden, Linear_Expression&&, bool>);
+  static_assert(Has_Borrowed_Coefficient<Full>);
+  static_assert(Has_Borrowed_Coefficient<Homogeneous>);
+  static_assert(Has_Borrowed_Coefficient<Hidden>);
+  static_assert(Has_Minimized_Constraints<const C_Polyhedron&>);
+  static_assert(!Has_Minimized_Constraints<C_Polyhedron>);
+  static_assert(!Has_Minimized_Generators<NNC_Polyhedron>);
+  static_assert(!Has_Minimized_Congruences<Grid>);
+  // Grid extraction returns an independent value, so rvalues remain admitted.
+  static_assert(Has_Minimized_Constraints<Grid>);
+  static_assert(Has_Expression_Begin<const Linear_Expression&>);
+  static_assert(!Has_Expression_Begin<Linear_Expression>);
+  const Variable A(0);
+  const Constraint constraint = A >= 0;
+  if (constraint.expression().coefficient(A) != 1 ||
+      constraint.expression().inhomogeneous_term() != 0) {
+    return false;
+  }
+  // Range-for keeps its temporary owner alive and calls begin on an lvalue.
+  Coefficient sum = 0;
+  for (const auto& coefficient : Linear_Expression(2*A + 3)) {
+    sum += coefficient;
+  }
+  return sum == 2;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -626,5 +750,6 @@ DO_TEST(sparse_hidden_last_literal_rows);
 DO_TEST(sparse_hidden_last_borrowed_dimensions);
 DO_TEST(sparse_composed_generator_views_literal_payloads);
 DO_TEST(borrowed_copies_and_visible_iterators);
+DO_TEST(borrowed_access_requires_a_live_lvalue_owner);
 DO_TEST(homogeneous_comparison_matches_literal_lexicographic_order);
 END_MAIN

@@ -19,5 +19,9 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 export LC_ALL=C
-grep -n "[^	 -~]" "$@"
+$GREP -n "[^	 -~]" "$@"

@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include "H79_Certificate_defs.hh"
 #include "BHRZ03_Certificate_defs.hh"
 #include "Grid_Certificate_defs.hh"
@@ -26,6 +27,29 @@ site: https://bugseng.com/ppl . */
 #include <vector>
 
 namespace {
+
+template <typename PH>
+concept Has_Adapted_Certificate_Comparison = requires(const H79_Certificate& c,
+                                                    const PH& ph) {
+  c.template compare<PH>(ph);
+};
+
+static_assert(Has_Adapted_Certificate_Comparison<Rational_Box>);
+static_assert(!Has_Adapted_Certificate_Comparison<C_Polyhedron>);
+static_assert(!Has_Adapted_Certificate_Comparison<NNC_Polyhedron>);
+
+template <typename T>
+concept Has_Box_Extrapolation = requires(Rational_Box& box, const T& y,
+                                        const mpq_class* thresholds) {
+  box.CC76_widening_assign(y);
+  box.CC76_widening_assign(y, thresholds, thresholds);
+  box.CC76_narrowing_assign(y);
+};
+
+struct Derived_Box : Rational_Box {};
+static_assert(Has_Box_Extrapolation<Rational_Box>);
+static_assert(!Has_Box_Extrapolation<Derived_Box>);
+static_assert(!Has_Box_Extrapolation<int>);
 
 /*! @verifies PPL-SPEC-001371 */
 bool
@@ -258,11 +282,11 @@ nnc_statistics_survive_equivalent_representations_and_cache_histories() {
       }
       unsigned points = 0, closure_points = 0, lines = 0, rays = 0;
       const Generator_System& gs = generated.minimized_generators();
-      for (Generator_System::const_iterator i = gs.begin(); i != gs.end(); ++i) {
-        if (i->is_point()) ++points;
-        else if (i->is_closure_point()) ++closure_points;
-        else if (i->is_line()) ++lines;
-        else if (i->is_ray()) ++rays;
+      for (const auto& generator : std::as_const(gs)) {
+        if (generator.is_point()) ++points;
+        else if (generator.is_closure_point()) ++closure_points;
+        else if (generator.is_line()) ++lines;
+        else if (generator.is_ray()) ++rays;
       }
       // Literal descriptions: closed strip has two boundary points;
       // half-open has one point and one closure point; open has an interior

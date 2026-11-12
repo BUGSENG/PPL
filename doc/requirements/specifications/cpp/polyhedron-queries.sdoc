@@ -76,6 +76,10 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+Borrowed-description accessors shall require an lvalue receiver, with
+corresponding ``const &&`` overloads deleted. Returned descriptions shall
+not extend the receiver's lifetime.
+
 Constraint and generator accessors shall return receiver-owned const views
 whose descriptions denote exactly the receiver, including pending changes,
 latent emptiness, equalities and excluded NNC boundaries. Minimized accessors
@@ -103,10 +107,10 @@ by both concrete classes unless a concrete class or free function is shown.
 
 .. code-block:: cpp
 
-   const Constraint_System& constraints() const;
-   const Constraint_System& minimized_constraints() const;
-   const Generator_System& generators() const;
-   const Generator_System& minimized_generators() const;
+   const Constraint_System& constraints() const &;
+   const Constraint_System& minimized_constraints() const &;
+   const Generator_System& generators() const &;
+   const Generator_System& minimized_generators() const &;
 <<<
 RATIONALE: >>>
 Dual descriptions and pending rows are storage choices; their materialization must not change the set or boundary membership.

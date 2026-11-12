@@ -16,7 +16,7 @@ namespace Parma_Polyhedra_Library {
 namespace Interfaces {
 namespace Prolog {
 
-/*! @satisfies PPL-LLR-000212
+/*! @satisfies PPL-SPEC-001699 Checks PIP owner identities and tree generations.
     Own problems and identify published nodes without exporting addresses.
     Callers serialize every lookup, native use and mutation. Owner identities
     survive clear_all(); generations never wrap. Only the current generation

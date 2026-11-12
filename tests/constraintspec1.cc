@@ -117,8 +117,8 @@ satisfied(const Constraint& c, const Point& point) {
 
 bool
 satisfied(const Constraint_System& cs, const Point& point) {
-  for (auto i = cs.begin(); i != cs.end(); ++i) {
-    if (!satisfied(*i, point)) {
+  for (auto& element : cs) {
+    if (!satisfied(element, point)) {
       return false;
     }
   }
@@ -676,9 +676,9 @@ constraint_system_values_and_iterators() {
       if (!system_matches(source, 3) || source.representation() != s) {
         return false;
       }
-      for (auto i = source.begin(); i != source.end(); ++i) {
-        if (i->representation() != s || i->space_dimension() != 3 ||
-            i->is_tautological()) {
+      for (auto& element : source) {
+        if (element.representation() != s || element.space_dimension() != 3 ||
+            element.is_tautological()) {
           return false;
         }
       }
@@ -933,12 +933,12 @@ constraint_output_and_storage_queries() {
     cs.insert(z > x);
     std::ostringstream output, expected, error;
     bool first = true;
-    for (auto i = cs.begin(); i != cs.end(); ++i) {
+    for (auto& element : cs) {
       if (!first) {
         expected << ", ";
       }
       first = false;
-      IO_Operators::operator<<(expected, *i);
+      IO_Operators::operator<<(expected, element);
     }
     IO_Operators::operator<<(output, cs);
     {

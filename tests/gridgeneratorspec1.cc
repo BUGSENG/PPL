@@ -581,8 +581,8 @@ grid_generator_system_values_and_iterators() {
       if (old != copy || first == old || &++old != &old || old != first) {
         return false;
       }
-      for (auto i = source.begin(); i != source.end(); ++i) {
-        if (i->space_dimension() != 1 || i->representation() != s) {
+      for (auto& element : source) {
+        if (element.space_dimension() != 1 || element.representation() != s) {
           return false;
         }
       }
@@ -749,12 +749,12 @@ grid_generator_output_and_diagnostics() {
     gs = periodic_system(r);
     std::ostringstream output, expected, error;
     bool first = true;
-    for (auto i = gs.begin(); i != gs.end(); ++i) {
+    for (auto& element : gs) {
       if (!first) {
         expected << ", ";
       }
       first = false;
-      IO_Operators::operator<<(expected, *i);
+      IO_Operators::operator<<(expected, element);
     }
     IO_Operators::operator<<(output, gs);
     {

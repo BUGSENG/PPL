@@ -61,9 +61,8 @@ public:
 
     @satisfies PPL-SPEC-001371
   */
-  template <typename PH,
-            typename = std::enable_if_t<
-              !std::is_convertible_v<const PH&, const Polyhedron&>, void>>
+  template <typename PH, typename = void>
+    requires (!std::is_convertible_v<const PH&, const Polyhedron&>)
   H79_Certificate(const PH& ph);
 
   /*! \brief
@@ -110,7 +109,8 @@ public:
     @satisfies PPL-SPEC-001371
   */
   template <typename PH>
-  std::enable_if_t<!std::is_convertible_v<const PH&, const Polyhedron&>, int>
+    requires (!std::is_convertible_v<const PH&, const Polyhedron&>)
+  int
   compare(const PH& ph) const;
 
   /*! \brief

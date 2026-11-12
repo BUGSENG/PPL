@@ -1,3 +1,6 @@
+(** @file
+    @verifies PPL-SPEC-001694 expect_timeout checks supported native interruption translation.
+*)
 (* Simple program testing the PPL OCaml interface on a few random things.
    Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)

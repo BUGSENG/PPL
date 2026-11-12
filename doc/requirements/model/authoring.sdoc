@@ -258,8 +258,8 @@ place longer explanations in a separate paragraph. Do not tag a test merely
 because it calls the operation incidentally. A test association is independent
 of execution, results, completeness of verification and acceptance of the evidence.
 
-For publication, import only SW_SPEC nodes through Doxygen's external
-requirements tagfile schema and preserve their UIDs. Doxygen generates the
+For publication, import only SW_SPEC nodes as Doxygen native
+requirements and preserve their UIDs. Doxygen generates the
 reverse requirement-to-implementation/test listing; do not hand-maintain a
 parallel association registry. Source comments link back to the authoritative
 StrictDoc publication. Use its UID resolver for requirement destinations so

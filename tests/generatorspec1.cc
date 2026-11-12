@@ -523,9 +523,9 @@ generator_system_hulls_and_insertion() {
     shrink.insert(ray(z));
     shrink.insert(line(z));
     shrink.set_space_dimension(1);
-    for (auto i = shrink.begin(); i != shrink.end(); ++i) {
-      if (!i->is_point() ||
-          !matches_geometry(*i, Generator::POINT, Coordinates{2}, 2)) {
+    for (auto& element : shrink) {
+      if (!element.is_point() ||
+          !matches_geometry(element, Generator::POINT, Coordinates{2}, 2)) {
         return false;
       }
     }
@@ -586,8 +586,8 @@ generator_system_values_and_iterators() {
       if (old != copy || first == old || &++old != &old || old != first) {
         return false;
       }
-      for (auto i = source.begin(); i != source.end(); ++i) {
-        if (i->space_dimension() != 1 || i->representation() != s) {
+      for (auto& element : source) {
+        if (element.space_dimension() != 1 || element.representation() != s) {
           return false;
         }
       }
@@ -816,12 +816,12 @@ generator_output_and_diagnostics() {
     gs = open_segment(r);
     std::ostringstream output, expected, error;
     bool first = true;
-    for (auto i = gs.begin(); i != gs.end(); ++i) {
+    for (auto& element : gs) {
       if (!first) {
         expected << ", ";
       }
       first = false;
-      IO_Operators::operator<<(expected, *i);
+      IO_Operators::operator<<(expected, element);
     }
     IO_Operators::operator<<(output, gs);
     {

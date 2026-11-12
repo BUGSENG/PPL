@@ -19,6 +19,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include <iterator>
+#include <concepts>
+#include <type_traits>
 #include "ppl_test.hh"
 #include "throw_on_allocation.hh"
 #include <algorithm>
@@ -30,6 +32,15 @@ site: https://bugseng.com/ppl . */
 #include <vector>
 
 namespace Parma_Polyhedra_Library {
+
+static_assert(std::bidirectional_iterator<CO_Tree::iterator>);
+static_assert(std::bidirectional_iterator<CO_Tree::const_iterator>);
+static_assert(std::is_same_v<std::iter_reference_t<CO_Tree::iterator>,
+                             Coefficient&>);
+static_assert(std::is_same_v<std::iter_reference_t<const CO_Tree::iterator>,
+                             Coefficient&>);
+static_assert(!std::indirectly_writable<CO_Tree::const_iterator, Coefficient>);
+
 
 struct CO_Tree_Test_Access {
   static bool
@@ -448,9 +459,9 @@ iterator_lifecycles_and_ordered_navigation() {
     for (const auto& entry : expected) {
       CO_Tree::iterator copied(i);
       CO_Tree::const_iterator converted(i), const_copied(c);
-      const CO_Tree::iterator immutable = i;
+      const CO_Tree::iterator fixed_position = i;
       if (copied != i || converted != c || const_copied != c ||
-          i.index() != entry.first || *immutable != entry.second) {
+          i.index() != entry.first || *fixed_position != entry.second) {
         return false;
       }
       auto old = i++;

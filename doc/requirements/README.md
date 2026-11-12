@@ -36,7 +36,10 @@ in source distributions independently of tool availability.
 
 HTML API manual generation indexes specification IDs and titles directly from the
 StrictDoc sources using `doc/requirements-to-doxygen`. This supplies Doxygen's
-native requirement references without maintaining a second specification list.
+native requirement references for software specifications only, without maintaining
+a second specification list. HLRs and LLRs remain available in a separate
+navigation index, linked through StrictDoc's stable UID resolver; they are not
+code or test trace endpoints.
 Full requirement statements remain in the StrictDoc documentation.
 Core API PDFs and both configuration-independent and configuration-dependent
 interface PDFs include an index of requirement and specification identifiers
@@ -77,3 +80,28 @@ Local copies may also be available in the companion `w3ppl` repository under
 locators under the
 [bibliography conventions](model/authoring.sdoc); prefer the relevant journal
 publication and include applicable errata.
+
+`make check` in this directory checks the three-level graph, specification-only
+annotation endpoints, implementation/test association presence and publication
+regressions. `check_traceability.py --xml-dir PATH` additionally compares the
+exact forward and reverse owners in native Doxygen XML exports. Repeat
+`--xml-dir` for distinct documented configurations; association presence is
+checked across their union.
+These checks establish trace structure; they do not establish semantic test
+completeness or acceptance of directly verified LLR evidence.
+
+For OCaml, Prolog and build/test scripts, `doxygen_protocol_filter.py` exposes
+explicit file documentation while preserving original line numbers. It does
+not invent C++ declarations. Use Doxygen extension mappings to C++ for these
+parser inputs and keep `FILTER_SOURCE_FILES=NO`. `doxygen_test_filter.py` delegates these files to the protocol filter and
+handles anonymous C++ test namespaces. Native source input is otherwise passed
+through. A complete trace export also enables `EXTRACT_ALL`, `EXTRACT_PRIVATE`,
+`EXTRACT_PACKAGE`, `EXTRACT_STATIC` and `EXTRACT_ANON_NSPACES` so that test
+contributors are retained in both native directions.
+
+From a configured top-level build, `make check-build-contracts` creates a fresh
+source archive without prebuilt manual bundles and verifies configuration,
+archive build/installation and the registered interface installed clients in
+isolation. Documentation export is checked separately. Set `DISTCHECK_CONFIGURE_FLAGS` for
+local external prerequisites and selected optional interfaces. This check is
+separate from `make check` to avoid recursive archive verification.

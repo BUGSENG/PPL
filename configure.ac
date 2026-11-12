@@ -1,3 +1,7 @@
+#/** @file
+# @satisfies PPL-SPEC-001701 Selects language modes and checks required native prerequisites.
+# @satisfies PPL-SPEC-001702 Selects optional components and reports unavailable prerequisites.
+# */
 # Autoconf source file for the Parma Polyhedra Library.
 # Copyright (C) 2001-2010 Roberto Bagnara
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
@@ -264,6 +268,7 @@ int main() {
   AC_LANG_POP(C++)
 fi
 
+AC_PROG_GREP
 AC_PROG_FGREP
 AC_PROG_EGREP
 AC_PROG_SED
@@ -1677,11 +1682,13 @@ fi
 AM_CONDITIONAL(BUILD_SOME_PROLOG_INTERFACES,
                test x$build_some_prolog_interfaces = xyes)
 
-if test x$build_c_interface = xyes \
+if test x$build_documentation = xyes \
+|| test x$build_c_interface = xyes \
 || test x$build_java_interface = xyes \
 || test x$build_ocaml_interface = xyes \
 || test x$build_some_prolog_interfaces = xyes
 then
+  # The documentation regression also expands the Prolog manual templates.
   # Look for a recent enough version of GNU M4.
   AC_PROG_GNU_M4
 fi

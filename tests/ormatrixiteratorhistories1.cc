@@ -27,6 +27,21 @@ namespace {
 
 using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
 using Matrix = OR_Matrix<Number>;
+template <typename Offset>
+concept Has_Unsigned_Row_Displacement = requires(Matrix::row_iterator i,
+                                                 Offset offset) {
+  i.template operator+=<Offset>(offset);
+  i.template operator+<Offset>(offset);
+};
+
+static_assert(Has_Unsigned_Row_Displacement<unsigned>);
+static_assert(Has_Unsigned_Row_Displacement<unsigned long long>);
+// bool is admitted by the historical unsigned-offset predicate.
+static_assert(Has_Unsigned_Row_Displacement<bool>);
+static_assert(!Has_Unsigned_Row_Displacement<int>);
+static_assert(!Has_Unsigned_Row_Displacement<double>);
+static_assert(!Has_Unsigned_Row_Displacement<void*>);
+
 using Table = std::array<std::array<int, 6>, 6>;
 const std::array<dimension_type, 6> widths = {{2, 2, 4, 4, 6, 6}};
 const Table initial = {{{{2, -3, 0, 0, 0, 0}},

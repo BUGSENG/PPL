@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -148,9 +149,8 @@ display_memory_queries_during_constraint_insertion_and_export() {
        << endl;
 
   memory_size_type cs_elements_size = 0;
-  for (Constraint_System::const_iterator i = cs.begin(),
-         cs_end = cs.end(); i != cs_end; ++i)
-    cs_elements_size += i->total_memory_in_bytes();
+  for (const auto& constraint : std::as_const(cs))
+    cs_elements_size += constraint.total_memory_in_bytes();
 
   nout << "Sum of sizes of contained constraints = " << cs_elements_size
        << endl << endl;

@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include "throw_on_allocation.hh"
 #ifndef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 #include "../src/PIP_Tree.cc"
 #endif
@@ -127,53 +128,82 @@ coherent_columns() {
   return cases > 10000;
 }
 
-struct Owned_Probe {
-  inline static unsigned live = 0;
-
-  Owned_Probe() {
-    ++live;
-  }
-
-  ~Owned_Probe() {
-    --live;
-  }
-};
-
 /*! @verifies PPL-SPEC-001499 */
 bool
-temporary_node_ownership_helpers() {
-  {
-    Safe_Ptr<Owned_Probe> owner(new Owned_Probe);
-    if (owner.get() == nullptr || Owned_Probe::live != 1) {
+cloning_releases_partial_children_on_allocation_failure() {
+  const Variable x(0), p(1);
+  for (auto storage : {DENSE, SPARSE}) {
+    Constraint_System rows(storage);
+    rows.insert(x + p >= 3);
+    PIP_Problem owner(2, rows.begin(), rows.end(), Variables_Set(p));
+    if (owner.solve() != OPTIMIZED_PIP_PROBLEM) {
       return false;
     }
+    const PIP_Tree_Node* root = owner.solution();
+    const auto* decision = root->as_decision();
+    if (!decision || !decision->child_node(false) || !decision->child_node(true)) {
+      return false;
+    }
+    std::ostringstream original;
+    root->print(original);
+    long sites;
+    constexpr long allocation_limit = 4096;
+    {
+      Test_Allocation::countdown = allocation_limit;
+      std::unique_ptr<PIP_Tree_Node> copy;
+      try {
+        copy.reset(root->clone());
+      }
+      catch (...) {
+        Test_Allocation::countdown = -1;
+        throw;
+      }
+      sites = allocation_limit - Test_Allocation::observed_countdown();
+      Test_Allocation::countdown = -1;
+      if (!copy->OK()) {
+        return false;
+      }
+    }
+    if (sites <= 0 || sites >= allocation_limit) {
+      return false;
+    }
+    // Fail every C++ allocation, including true-child copying after the
+    // false child has already been acquired. GMP's C allocator is separate.
+    for (long site = 0; site < sites; ++site) {
+      bool failed = false;
+      std::unique_ptr<PIP_Tree_Node> copy;
+      Test_Allocation::countdown = site;
+      try {
+        copy.reset(root->clone());
+      }
+      catch (const std::bad_alloc&) {
+        failed = true;
+      }
+      catch (...) {
+        Test_Allocation::countdown = -1;
+        throw;
+      }
+      Test_Allocation::countdown = -1;
+      if (!failed || !root->OK() || !owner.OK()) {
+        return false;
+      }
+      std::ostringstream retained;
+      root->print(retained);
+      if (retained.str() != original.str()) {
+        return false;
+      }
+      copy.reset(root->clone());
+      const auto* cloned = copy->as_decision();
+      if (!cloned || !copy->OK() || cloned == decision ||
+          cloned->child_node(false) == decision->child_node(false) ||
+          cloned->child_node(true) == decision->child_node(true)) {
+        return false;
+      }
+    }
+    nout << "Clone allocation frontiers: " << sites << '\n';
   }
-  if (Owned_Probe::live != 0) {
-    return false;
-  }
-  {
-    Safe_Ptr<Owned_Probe> owner(nullptr);
-    if (owner.get() != nullptr) {
-      return false;
-    }
-    owner.release_and_reset(new Owned_Probe);
-    Owned_Probe* transferred = owner.get_and_release();
-    if (owner.get() != nullptr || transferred == nullptr) {
-      return false;
-    }
-    delete transferred;
-    owner.release_and_reset(new Owned_Probe);
-    Owned_Probe* released = owner.get();
-    owner.release();
-    const bool empty = owner.get() == nullptr;
-    delete released;
-    if (!empty) {
-      return false;
-    }
-  }
-  return Owned_Probe::live == 0;
+  return true;
 }
-
 
 /*! @verifies PPL-SPEC-001489 */
 bool
@@ -243,6 +273,6 @@ context_merging_preserves_parameter_ranks_and_zero_suffixes() {
 
 BEGIN_MAIN
 DO_TEST(coherent_columns);
-DO_TEST(temporary_node_ownership_helpers);
+DO_TEST(cloning_releases_partial_children_on_allocation_failure);
   DO_TEST(context_merging_preserves_parameter_ranks_and_zero_suffixes);
 END_MAIN

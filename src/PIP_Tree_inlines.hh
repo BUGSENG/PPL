@@ -70,12 +70,12 @@ PIP_Tree_Node::constraints() const & {
 }
 
 inline PIP_Tree_Node::Artificial_Parameter_Sequence::const_iterator
-PIP_Tree_Node::art_parameter_begin() const {
+PIP_Tree_Node::art_parameter_begin() const & {
   return artificial_parameters.begin();
 }
 
 inline PIP_Tree_Node::Artificial_Parameter_Sequence::const_iterator
-PIP_Tree_Node::art_parameter_end() const {
+PIP_Tree_Node::art_parameter_end() const & {
   return artificial_parameters.end();
 }
 
@@ -86,13 +86,13 @@ PIP_Tree_Node::art_parameter_count() const {
 
 inline
 const PIP_Tree_Node*
-PIP_Decision_Node::child_node(bool b) const {
+PIP_Decision_Node::child_node(bool b) const & {
   return b ? true_child : false_child;
 }
 
 inline
 PIP_Tree_Node*
-PIP_Decision_Node::child_node(bool b) {
+PIP_Decision_Node::child_node(bool b) & {
   return b ? true_child : false_child;
 }
 

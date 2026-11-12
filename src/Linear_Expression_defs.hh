@@ -423,24 +423,22 @@ public:
 
     @satisfies PPL-SPEC-000072
   */
-  template <typename LE_Adapter>
+  template <Expression_Adapter_Source LE_Adapter>
   explicit Linear_Expression(
     const LE_Adapter& e,
-    std::enable_if_t<std::is_convertible_v<const LE_Adapter&,
-                                           const Expression_Adapter_Base&>,
-                     void*> = nullptr);
+    Implementation::Expression_Adapter_Constructor_Argument<LE_Adapter>
+      = nullptr);
 
   /*! \brief Copy constructor from a linear expression adapter that takes a
     Representation.
 
     @satisfies PPL-SPEC-000072
   */
-  template <typename LE_Adapter>
+  template <Expression_Adapter_Source LE_Adapter>
   Linear_Expression(
     const LE_Adapter& e, Representation r,
-    std::enable_if_t<std::is_convertible_v<const LE_Adapter&,
-                                           const Expression_Adapter_Base&>,
-                     void*> = nullptr);
+    Implementation::Expression_Adapter_Constructor_Argument<LE_Adapter>
+      = nullptr);
 
   /*! \brief
     Copy constructor from a linear expression adapter that takes a
@@ -451,12 +449,11 @@ public:
 
     @satisfies PPL-SPEC-000072
   */
-  template <typename LE_Adapter>
+  template <Expression_Adapter_Source LE_Adapter>
   explicit Linear_Expression(
     const LE_Adapter& e, dimension_type space_dim,
-    std::enable_if_t<std::is_convertible_v<const LE_Adapter&,
-                                           const Expression_Adapter_Base&>,
-                     void*> = nullptr);
+    Implementation::Expression_Adapter_Constructor_Argument<LE_Adapter>
+      = nullptr);
 
   /*! \brief
     Copy constructor from a linear expression adapter that takes a
@@ -464,12 +461,11 @@ public:
 
     @satisfies PPL-SPEC-000072
   */
-  template <typename LE_Adapter>
+  template <Expression_Adapter_Source LE_Adapter>
   Linear_Expression(
     const LE_Adapter& e, dimension_type space_dim, Representation r,
-    std::enable_if_t<std::is_convertible_v<const LE_Adapter&,
-                                           const Expression_Adapter_Base&>,
-                     void*> = nullptr);
+    Implementation::Expression_Adapter_Constructor_Argument<LE_Adapter>
+      = nullptr);
 
   /*! \brief
     Assignment operator.
@@ -512,11 +508,22 @@ public:
     @satisfies PPL-SPEC-000074 */
   void set_representation(Representation r);
 
-  /*! \brief
-    A const %iterator on the expression (homogeneous) coefficient that are
-    nonzero.
+  /*! \brief Invokes visitor once with a concrete borrowed coefficient view.
+
+    Dispatches on storage representation once. The callback must accept both
+    dense and sparse views and return the same type for both. Traversal and
+    iterator copies allocate no memory. The expression must outlive any
+    returned borrow and must not be mutated while it is used.
+    @satisfies PPL-SPEC-000081
   */
-  /*!
+  template <typename Visitor>
+  decltype(auto) visit_nonzero_coefficients(Visitor&& visitor) const &;
+
+  template <typename Visitor>
+  decltype(auto) visit_nonzero_coefficients(Visitor&& visitor) const && = delete;
+
+  /*! \brief A const iterator on nonzero homogeneous coefficients.
+
     These iterators are invalidated by operations that modify the expression.
   */
   class const_iterator {
@@ -651,12 +658,18 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-000081 */
-  const_iterator begin() const;
+  const_iterator begin() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  const_iterator begin() const && = delete;
 
   //! Returns the past-the-end iterator for the nonzero homogeneous coefficients.
   /*!
     @satisfies PPL-SPEC-000081 */
-  const_iterator end() const;
+  const_iterator end() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  const_iterator end() const && = delete;
 
   /*! \brief
     Returns an iterator that points to the first nonzero coefficient of a
@@ -664,7 +677,10 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-000081 */
-  const_iterator lower_bound(Variable v) const;
+  const_iterator lower_bound(Variable v) const &;
+
+  //! Prevent borrowing from a temporary owner.
+  const_iterator lower_bound(Variable v) const && = delete;
 
   //! Returns the maximum space dimension a Linear_Expression can handle.
   /*!
@@ -689,7 +705,10 @@ public:
 
     @satisfies PPL-SPEC-000076
   */
-  Coefficient_traits::const_reference coefficient(Variable v) const;
+  Coefficient_traits::const_reference coefficient(Variable v) const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Coefficient_traits::const_reference coefficient(Variable v) const && = delete;
 
   /*! \brief
     Sets the coefficient of \p v in \p *this to \p n.
@@ -707,7 +726,10 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-000076 */
-  Coefficient_traits::const_reference inhomogeneous_term() const;
+  Coefficient_traits::const_reference inhomogeneous_term() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Coefficient_traits::const_reference inhomogeneous_term() const && = delete;
 
   //! Sets the inhomogeneous term of \p *this to \p n.
   /*!
@@ -1279,5 +1301,8 @@ void swap(Linear_Expression::const_iterator& x,
 } // namespace Parma_Polyhedra_Library
 
 #include "Linear_Expression_inlines.hh"
+
+// Concrete coefficient visitors are defined separately in
+// Linear_Expression_templates.hh, keeping backend definitions out of this header.
 
 #endif // !defined(PPL_LINEAR_EXPRESSION_DEFS_HH)

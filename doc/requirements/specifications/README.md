@@ -10,14 +10,14 @@ Software specifications define interface contracts and link to LLRs using
 
 | UID | Contract |
 | --- | --- |
-| PPL-SPEC-000001 | Public type, finite-map meaning and valid use |
-| PPL-SPEC-000002 | Empty construction |
+| PPL-SPEC-000001 | Public partial coordinate-map type and valid use |
+| PPL-SPEC-000002 | Empty partial-map construction |
 | PPL-SPEC-000003 | Injective insertion and failure atomicity |
-| PPL-SPEC-000004 | Lookup and unchanged output on absence |
-| PPL-SPEC-000005 | Empty-codomain query |
-| PPL-SPEC-000006 | Largest image and defined empty-query failure |
-| PPL-SPEC-000007 | Copying, assignment and owned-storage cleanup |
-| PPL-SPEC-000008 | Diagnostic printing and output failures |
+| PPL-SPEC-000004 | Exact partial-map lookup and unchanged absent output |
+| PPL-SPEC-000005 | Exact empty-codomain query |
+| PPL-SPEC-000006 | Largest image and defined empty-map failure |
+| PPL-SPEC-000007 | Independent copies, assignment and owned-storage cleanup |
+| PPL-SPEC-000008 | Coordinate-map diagnostic printing and output failures |
 | PPL-SPEC-000009 | Move construction and empty source |
 | PPL-SPEC-000010 | Move assignment and empty source |
 
@@ -201,6 +201,7 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000158 | System insertion, ownership transfer and coordinate changes |
 | PPL-SPEC-000159 | Filtered system iteration, emptiness and retained row counts |
 | PPL-SPEC-000160 | Reloadable congruence-system representation |
+| [PPL-SPEC-001656](cpp/congruences.sdoc) | Common-modulus normalization of congruence systems |
 
 ## C++ finite integral scalar conversions
 
@@ -343,7 +344,7 @@ Software specifications define interface contracts and link to LLRs using
 | --- | --- |
 | PPL-SPEC-000321 | Native floating-point NaN and infinity predicates |
 | PPL-SPEC-000322 | Selective classification of native floating-point checked values |
-| PPL-SPEC-000323 | Finite native floating-point integrality and quiet-NaN rejection |
+| PPL-SPEC-000323 | Native floating-point extended integrality and quiet-NaN rejection |
 | PPL-SPEC-000324 | Typed special-value assignment to native floating-point storage |
 
 ## Internal C++ coefficient matrices
@@ -439,6 +440,7 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000448 | Least-significant differing-position total order |
 | PPL-SPEC-000449 | Bit-row owner exchange and vector element exchange |
 | PPL-SPEC-000450 | Bit-row validity and allocated-memory accounting |
+| [PPL-SPEC-001648](cpp/bit-rows.sdoc) | Translation of bit-row member positions |
 
 ## C++ finite native floating-point binary arithmetic
 
@@ -631,6 +633,7 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000613 | Managed storage counts backing arrays and live coefficient payloads |
 | PPL-SPEC-000614 | Diagnostic tree output reflects current stored pairs |
 | PPL-SPEC-000615 | Physical-slot iterator construction preserves the selected live position |
+| [PPL-SPEC-001629](cpp/co-tree.sdoc) | Complete-tree cursor positions, topology and occupied-node search |
 
 ## Internal coefficient-tree insertion, removal and coordinate changes
 
@@ -643,7 +646,7 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000618 | Hinted insertion preserves the unhinted map result |
 | PPL-SPEC-000619 | Erasure by key returns the strict successor |
 | PPL-SPEC-000620 | Erasure by occupied iterator removes exactly its entry |
-| PPL-SPEC-000621 | Coordinate removal shifts precisely the greater stored keys |
+| PPL-SPEC-000621 | Coordinate removal and order-preserving reindexing |
 | PPL-SPEC-000622 | Positive coordinate insertion shifts the complete selected suffix |
 | PPL-SPEC-000623 | Fast leftward key replacement preserves occupied positions |
 | PPL-SPEC-000624 | Backing-array allocation failure preserves the prior map |
@@ -1030,7 +1033,7 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000852 | Flag-notification watcher construction |
 | PPL-SPEC-000853 | Function-notification watcher construction |
 | PPL-SPEC-000854 | Threshold conversion and already-reached rejection |
-| PPL-SPEC-000855 | Shared per-trait event ordering and multiplicity |
+| PPL-SPEC-000855 | Per-trait event ordering and multiplicity |
 | PPL-SPEC-000856 | Published checking function and empty-queue transitions |
 | PPL-SPEC-000857 | Due-event dispatch and successful expiration |
 | PPL-SPEC-000858 | Action exceptions and partially completed dispatch |
@@ -1321,6 +1324,7 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-000905 | Mixed operand conversion before checked arithmetic |
 | PPL-SPEC-000906 | Checked unary signs and prefix increment or decrement |
 | PPL-SPEC-001195 | Checked postfix increment and decrement entry snapshots |
+| [PPL-SPEC-001654](cpp/checked-arithmetic-operators.sdoc) | Remainder with a policy-admitted infinite divisor |
 
 ## C++ interval linear forms
 
@@ -1473,6 +1477,8 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-000997 | Nonzero interval-divisor linearization |
 | PPL-SPEC-000998 | Floating and integer cast linearization |
 | PPL-SPEC-000999 | Reference association and symbolic-store lookup |
+| [PPL-SPEC-001658](cpp/expression-linearization.sdoc) | Native value membership in modeled floating formats |
+| [PPL-SPEC-001659](cpp/expression-linearization.sdoc) | Constant affine enclosures closed under destination rounding |
 
 ## C++ configured-coefficient quotient conversion
 
@@ -1741,6 +1747,7 @@ from the annotations. Requirement definitions remain in StrictDoc.
 | PPL-SPEC-001106 | Injective partial remapping of bounded-difference coordinates |
 | PPL-SPEC-001107 | Bounded-difference coordinate expansion by independent fibers |
 | PPL-SPEC-001108 | Alternative-coordinate folding of bounded-difference values |
+| [PPL-SPEC-001655](cpp/bd-shape-coordinates.sdoc) | Extension of bounded-difference redundancy bitmaps |
 
 ## C++ bounded-difference affine transfers
 
@@ -2345,6 +2352,8 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001478 | Mixed integer feasible witness access |
 | PPL-SPEC-001479 | Mixed integer optimal witnesses and values |
 | PPL-SPEC-001480 | Mixed integer pricing controls |
+| [PPL-SPEC-001651](cpp/mip-solving.sdoc) | Point-coordinate integrality predicate |
+| [PPL-SPEC-001652](cpp/mip-solving.sdoc) | Fractional branching-variable selection |
 
 [Mip persistence](cpp/mip-persistence.sdoc):
 
@@ -2413,6 +2422,489 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001511 | PR termination decisions |
 | PPL-SPEC-001512 | PR affine ranking witnesses |
 | PPL-SPEC-001513 | PR affine ranking spaces |
+
+## C++ convex-polyhedron values
+
+[C++ convex-polyhedron values](cpp/polyhedron-values.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001316](cpp/polyhedron-values.sdoc) | Polyhedral values, coefficient profile and valid use |
+| [PPL-SPEC-001317](cpp/polyhedron-values.sdoc) | Dimensioned empty and universe polyhedra |
+| [PPL-SPEC-001318](cpp/polyhedron-values.sdoc) | Owned polyhedron copying, assignment and exchange |
+| [PPL-SPEC-001319](cpp/polyhedron-values.sdoc) | Polyhedron construction from constraints |
+| [PPL-SPEC-001320](cpp/polyhedron-values.sdoc) | Polyhedron construction from generators |
+| [PPL-SPEC-001321](cpp/polyhedron-values.sdoc) | Polyhedron construction from representable congruences |
+| [PPL-SPEC-001322](cpp/polyhedron-values.sdoc) | Closed and NNC value conversion |
+| [PPL-SPEC-001323](cpp/polyhedron-values.sdoc) | Polyhedron conversion from boxes |
+| [PPL-SPEC-001324](cpp/polyhedron-values.sdoc) | Polyhedron conversion from difference and octagonal shapes |
+| [PPL-SPEC-001325](cpp/polyhedron-values.sdoc) | Polyhedral affine hull of a rational grid |
+
+## C++ convex-polyhedron queries
+
+[C++ convex-polyhedron queries](cpp/polyhedron-queries.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001326](cpp/polyhedron-queries.sdoc) | Polyhedron ambient and affine dimensions |
+| [PPL-SPEC-001327](cpp/polyhedron-queries.sdoc) | Equivalent borrowed polyhedral descriptions |
+| [PPL-SPEC-001328](cpp/polyhedron-queries.sdoc) | Polyhedral equality-congruence extraction |
+| [PPL-SPEC-001329](cpp/polyhedron-queries.sdoc) | Exact elementary polyhedral predicates |
+| [PPL-SPEC-001330](cpp/polyhedron-queries.sdoc) | Exact integer-point existence in polyhedra |
+| [PPL-SPEC-001331](cpp/polyhedron-queries.sdoc) | Polyhedral set comparison and hashing |
+| [PPL-SPEC-001332](cpp/polyhedron-queries.sdoc) | Exact polyhedron relation with a constraint |
+| [PPL-SPEC-001333](cpp/polyhedron-queries.sdoc) | Exact polyhedron relation with a generator |
+| [PPL-SPEC-001334](cpp/polyhedron-queries.sdoc) | Exact polyhedron relation with a congruence |
+| [PPL-SPEC-001335](cpp/polyhedron-queries.sdoc) | Polyhedral coordinate and expression boundedness |
+| [PPL-SPEC-001336](cpp/polyhedron-queries.sdoc) | Exact rational polyhedral extrema and witnesses |
+| [PPL-SPEC-001337](cpp/polyhedron-queries.sdoc) | Constant affine-expression frequency in polyhedra |
+
+## C++ convex-polyhedron operations
+
+[C++ convex-polyhedron operations](cpp/polyhedron-operations.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001338](cpp/polyhedron-operations.sdoc) | Polyhedral constraint addition and refinement |
+| [PPL-SPEC-001339](cpp/polyhedron-operations.sdoc) | Polyhedral congruence addition and conservative refinement |
+| [PPL-SPEC-001340](cpp/polyhedron-operations.sdoc) | Polyhedral generator insertion |
+| [PPL-SPEC-001341](cpp/polyhedron-operations.sdoc) | Exact polyhedral intersection |
+| [PPL-SPEC-001342](cpp/polyhedron-operations.sdoc) | Polyhedral hull and exact-union recognition |
+| [PPL-SPEC-001343](cpp/polyhedron-operations.sdoc) | Polyhedral enclosure of set difference |
+| [PPL-SPEC-001344](cpp/polyhedron-operations.sdoc) | Polyhedral context-preserving simplification |
+
+## C++ convex-polyhedron coordinates
+
+[C++ convex-polyhedron coordinates](cpp/polyhedron-coordinates.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001345](cpp/polyhedron-coordinates.sdoc) | Exact polyhedral cylindrification |
+| [PPL-SPEC-001354](cpp/polyhedron-coordinates.sdoc) | Polyhedral coordinate growth |
+| [PPL-SPEC-001355](cpp/polyhedron-coordinates.sdoc) | Exact polyhedral Cartesian concatenation |
+| [PPL-SPEC-001356](cpp/polyhedron-coordinates.sdoc) | Exact polyhedral coordinate deletion |
+| [PPL-SPEC-001357](cpp/polyhedron-coordinates.sdoc) | Exact partial coordinate mapping of polyhedra |
+| [PPL-SPEC-001358](cpp/polyhedron-coordinates.sdoc) | Polyhedral coordinate expansion |
+| [PPL-SPEC-001359](cpp/polyhedron-coordinates.sdoc) | Polyhedral coordinate folding |
+
+## C++ convex-polyhedron affine
+
+[C++ convex-polyhedron affine](cpp/polyhedron-affine.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001346](cpp/polyhedron-affine.sdoc) | Exact rational polyhedral image |
+| [PPL-SPEC-001347](cpp/polyhedron-affine.sdoc) | Exact rational polyhedral preimage |
+| [PPL-SPEC-001348](cpp/polyhedron-affine.sdoc) | Polyhedral variable-update relational image |
+| [PPL-SPEC-001349](cpp/polyhedron-affine.sdoc) | Polyhedral variable-update relational preimage |
+| [PPL-SPEC-001350](cpp/polyhedron-affine.sdoc) | Polyhedral expression-update relational image |
+| [PPL-SPEC-001351](cpp/polyhedron-affine.sdoc) | Polyhedral expression-update relational preimage |
+| [PPL-SPEC-001352](cpp/polyhedron-affine.sdoc) | Exact bounded polyhedral affine image |
+| [PPL-SPEC-001353](cpp/polyhedron-affine.sdoc) | Exact bounded polyhedral affine preimage |
+
+## C++ convex-polyhedron evolution
+
+[C++ convex-polyhedron evolution](cpp/polyhedron-evolution.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001360](cpp/polyhedron-evolution.sdoc) | Nonnegative polyhedral time elapse |
+| [PPL-SPEC-001361](cpp/polyhedron-evolution.sdoc) | Positive polyhedral time elapse |
+| [PPL-SPEC-001362](cpp/polyhedron-evolution.sdoc) | Integer-point-preserving polyhedral restriction |
+| [PPL-SPEC-001363](cpp/polyhedron-evolution.sdoc) | Sound bounded-integer wrapping in polyhedra |
+| [PPL-SPEC-001364](cpp/polyhedron-evolution.sdoc) | Exact polyhedral topological closure |
+
+## C++ convex-polyhedron convergence
+
+[C++ convex-polyhedron convergence](cpp/polyhedron-convergence.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001365](cpp/polyhedron-convergence.sdoc) | H79 polyhedral widening |
+| [PPL-SPEC-001366](cpp/polyhedron-convergence.sdoc) | BHRZ03 polyhedral widening |
+| [PPL-SPEC-001367](cpp/polyhedron-convergence.sdoc) | Limited H79 polyhedral extrapolation |
+| [PPL-SPEC-001368](cpp/polyhedron-convergence.sdoc) | Bounded H79 polyhedral extrapolation |
+| [PPL-SPEC-001369](cpp/polyhedron-convergence.sdoc) | Limited BHRZ03 polyhedral extrapolation |
+| [PPL-SPEC-001370](cpp/polyhedron-convergence.sdoc) | Bounded BHRZ03 polyhedral extrapolation |
+| [PPL-SPEC-001371](cpp/polyhedron-convergence.sdoc) | H79 convergence certificate values and comparisons |
+| [PPL-SPEC-001372](cpp/polyhedron-convergence.sdoc) | BHRZ03 convergence certificate values and comparisons |
+
+## C++ convex-polyhedron persistence
+
+[C++ convex-polyhedron persistence](cpp/polyhedron-persistence.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001373](cpp/polyhedron-persistence.sdoc) | Reloadable polyhedral ASCII descriptions |
+| [PPL-SPEC-001374](cpp/polyhedron-persistence.sdoc) | Polyhedral memory accounting |
+| [PPL-SPEC-001375](cpp/polyhedron-persistence.sdoc) | Polyhedron representation invariant query |
+
+## C++ convex-polyhedron floating forms
+
+[C++ convex-polyhedron floating forms](cpp/polyhedron-floating-forms.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001376](cpp/polyhedron-floating-forms.sdoc) | Sound polyhedral filtering by interval linear forms |
+| [PPL-SPEC-001377](cpp/polyhedron-floating-forms.sdoc) | Sound polyhedral image of interval linear forms |
+| [PPL-SPEC-001378](cpp/polyhedron-floating-forms.sdoc) | Polyhedral refinement of a floating interval store |
+
+## C++ compound values
+
+[C++ compound values](cpp/compound-values.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001379](cpp/compound-values.sdoc) | Compound-domain values and valid use |
+
+## C++ powerset foundations
+
+[C++ powerset foundations](cpp/powerset-foundations.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001380](cpp/powerset-foundations.sdoc) | Generic powerset construction and ownership |
+| [PPL-SPEC-001381](cpp/powerset-foundations.sdoc) | Generic powerset entailment and equality |
+| [PPL-SPEC-001382](cpp/powerset-foundations.sdoc) | Generic powerset traversal and erasure |
+| [PPL-SPEC-001383](cpp/powerset-foundations.sdoc) | Omega reduction of generic powersets |
+| [PPL-SPEC-001384](cpp/powerset-foundations.sdoc) | Disjunctive insertion and exact powerset union |
+| [PPL-SPEC-001385](cpp/powerset-foundations.sdoc) | Pairwise lifting and generic powerset meet |
+| [PPL-SPEC-001386](cpp/powerset-foundations.sdoc) | Explicit powerset collapse |
+| [PPL-SPEC-001387](cpp/powerset-foundations.sdoc) | Generic powerset diagnostics and memory accounting |
+
+## C++ determinate values
+
+[C++ determinate values](cpp/determinate-values.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001388](cpp/determinate-values.sdoc) | Determinate values and copy-on-write ownership |
+| [PPL-SPEC-001389](cpp/determinate-values.sdoc) | Determinate order and distinguished values |
+| [PPL-SPEC-001390](cpp/determinate-values.sdoc) | Determinate operations and binary lifting |
+| [PPL-SPEC-001391](cpp/determinate-values.sdoc) | Determinate display, invariants and memory |
+
+## C++ pointset powerset values
+
+[C++ pointset powerset values](cpp/pointset-powerset-values.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001392](cpp/pointset-powerset-values.sdoc) | Dimensioned pointset-powerset construction |
+| [PPL-SPEC-001393](cpp/pointset-powerset-values.sdoc) | Pointset-powerset copying, assignment and exchange |
+| [PPL-SPEC-001394](cpp/pointset-powerset-values.sdoc) | Pointset-powerset construction from descriptor systems |
+| [PPL-SPEC-001395](cpp/pointset-powerset-values.sdoc) | Pointset-powerset construction from a simple domain |
+| [PPL-SPEC-001396](cpp/pointset-powerset-values.sdoc) | Cross-base powerset conversion and assignment |
+| [PPL-SPEC-001397](cpp/pointset-powerset-values.sdoc) | Pointset-powerset construction from a product |
+| [PPL-SPEC-001398](cpp/pointset-powerset-values.sdoc) | Insertion of pointset disjuncts |
+
+## C++ pointset powerset queries
+
+[C++ pointset powerset queries](cpp/pointset-powerset-queries.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001399](cpp/pointset-powerset-queries.sdoc) | Pointset-powerset empty and universe queries |
+| [PPL-SPEC-001400](cpp/pointset-powerset-queries.sdoc) | Affine dimension of a pointset powerset |
+| [PPL-SPEC-001401](cpp/pointset-powerset-queries.sdoc) | Pointset-powerset structural shape queries |
+| [PPL-SPEC-001402](cpp/pointset-powerset-queries.sdoc) | Structural pointset-powerset containments |
+| [PPL-SPEC-001403](cpp/pointset-powerset-queries.sdoc) | Geometric powerset coverage and equality |
+| [PPL-SPEC-001404](cpp/pointset-powerset-queries.sdoc) | Pointset-powerset directional bound tests |
+| [PPL-SPEC-001405](cpp/pointset-powerset-queries.sdoc) | Pointset-powerset extrema and witnesses |
+| [PPL-SPEC-001406](cpp/pointset-powerset-queries.sdoc) | Pointset-powerset descriptor relations |
+
+## C++ pointset powerset operations
+
+[C++ pointset powerset operations](cpp/pointset-powerset-operations.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001407](cpp/pointset-powerset-operations.sdoc) | Lifted constraint addition and refinement |
+| [PPL-SPEC-001408](cpp/pointset-powerset-operations.sdoc) | Lifted congruence addition and refinement |
+| [PPL-SPEC-001409](cpp/pointset-powerset-operations.sdoc) | Lifted cylindrification |
+| [PPL-SPEC-001410](cpp/pointset-powerset-operations.sdoc) | Lifted pointset-powerset intersection |
+| [PPL-SPEC-001411](cpp/pointset-powerset-operations.sdoc) | Pointset-powerset set difference |
+| [PPL-SPEC-001412](cpp/pointset-powerset-operations.sdoc) | Meet-preserving powerset context simplification |
+| [PPL-SPEC-001424](cpp/pointset-powerset-operations.sdoc) | Powerset topological closure and time elapse |
+| [PPL-SPEC-001425](cpp/pointset-powerset-operations.sdoc) | Powerset integer restriction and wrapping |
+
+## C++ pointset powerset affine
+
+[C++ pointset powerset affine](cpp/pointset-powerset-affine.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001413](cpp/pointset-powerset-affine.sdoc) | Lifted powerset image |
+| [PPL-SPEC-001414](cpp/pointset-powerset-affine.sdoc) | Lifted powerset preimage |
+| [PPL-SPEC-001415](cpp/pointset-powerset-affine.sdoc) | Lifted powerset generalized image |
+| [PPL-SPEC-001416](cpp/pointset-powerset-affine.sdoc) | Lifted powerset generalized preimage |
+| [PPL-SPEC-001417](cpp/pointset-powerset-affine.sdoc) | Lifted powerset bounded image |
+| [PPL-SPEC-001418](cpp/pointset-powerset-affine.sdoc) | Lifted powerset bounded preimage |
+| [PPL-SPEC-001419](cpp/pointset-powerset-affine.sdoc) | Lifted expression-to-expression affine relations |
+
+## C++ pointset powerset coordinates
+
+[C++ pointset powerset coordinates](cpp/pointset-powerset-coordinates.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001420](cpp/pointset-powerset-coordinates.sdoc) | Pointset-powerset coordinate growth |
+| [PPL-SPEC-001421](cpp/pointset-powerset-coordinates.sdoc) | Pointset-powerset projection and coordinate mapping |
+| [PPL-SPEC-001422](cpp/pointset-powerset-coordinates.sdoc) | Pointset-powerset dimension expansion and folding |
+| [PPL-SPEC-001423](cpp/pointset-powerset-coordinates.sdoc) | Pointset-powerset concatenation |
+
+## C++ pointset powerset convergence
+
+[C++ pointset powerset convergence](cpp/pointset-powerset-convergence.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001426](cpp/pointset-powerset-convergence.sdoc) | Exact pairwise powerset reduction |
+| [PPL-SPEC-001427](cpp/pointset-powerset-convergence.sdoc) | BGP99 powerset extrapolation |
+| [PPL-SPEC-001428](cpp/pointset-powerset-convergence.sdoc) | Certificate-based powerset widening |
+
+## C++ compound partitions
+
+[C++ compound partitions](cpp/compound-partitions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001429](cpp/compound-partitions.sdoc) | Exact linear polyhedron partitioning |
+| [PPL-SPEC-001430](cpp/compound-partitions.sdoc) | Finite and approximate grid partitioning |
+
+## C++ compound persistence
+
+[C++ compound persistence](cpp/compound-persistence.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001431](cpp/compound-persistence.sdoc) | Reloadable pointset-powerset representations |
+| [PPL-SPEC-001432](cpp/compound-persistence.sdoc) | Pointset-powerset diagnostics, display and hash |
+| [PPL-SPEC-001464](cpp/compound-persistence.sdoc) | Reloadable product representations |
+| [PPL-SPEC-001465](cpp/compound-persistence.sdoc) | Product diagnostics, display, memory and hash |
+
+## C++ product values
+
+[C++ product values](cpp/product-values.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001433](cpp/product-values.sdoc) | Partially reduced product values and policy aliases |
+| [PPL-SPEC-001434](cpp/product-values.sdoc) | Dimensioned product construction and extent |
+| [PPL-SPEC-001435](cpp/product-values.sdoc) | Product copying, assignment and exchange |
+| [PPL-SPEC-001436](cpp/product-values.sdoc) | Product construction from descriptor systems |
+| [PPL-SPEC-001437](cpp/product-values.sdoc) | Conversions to a product |
+
+## C++ product reductions
+
+[C++ product reductions](cpp/product-reductions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001438](cpp/product-reductions.sdoc) | Direct and smash reduction policies |
+| [PPL-SPEC-001439](cpp/product-reductions.sdoc) | Constraint-sharing product reduction |
+| [PPL-SPEC-001440](cpp/product-reductions.sdoc) | Congruence-sharing product reduction |
+| [PPL-SPEC-001441](cpp/product-reductions.sdoc) | Shape-preserving product reduction |
+| [PPL-SPEC-001442](cpp/product-reductions.sdoc) | Lazy product reduction and component views |
+
+## C++ product queries
+
+[C++ product queries](cpp/product-queries.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001443](cpp/product-queries.sdoc) | Product constraint and congruence exports |
+| [PPL-SPEC-001444](cpp/product-queries.sdoc) | Component-based product property tests |
+| [PPL-SPEC-001445](cpp/product-queries.sdoc) | Component-based product descriptor relations |
+| [PPL-SPEC-001446](cpp/product-queries.sdoc) | Component-selected product bounds and witnesses |
+| [PPL-SPEC-001447](cpp/product-queries.sdoc) | Product component order and equality |
+
+## C++ product operations
+
+[C++ product operations](cpp/product-operations.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001448](cpp/product-operations.sdoc) | Product descriptor addition, refinement and recycling |
+| [PPL-SPEC-001449](cpp/product-operations.sdoc) | Product intersection |
+| [PPL-SPEC-001450](cpp/product-operations.sdoc) | Product component joins and component exactness |
+| [PPL-SPEC-001451](cpp/product-operations.sdoc) | Sound product set difference |
+| [PPL-SPEC-001461](cpp/product-operations.sdoc) | Product closure and time elapse |
+| [PPL-SPEC-001462](cpp/product-operations.sdoc) | Product integer-coordinate tightening |
+
+## C++ product affine
+
+[C++ product affine](cpp/product-affine.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001452](cpp/product-affine.sdoc) | Componentwise product image |
+| [PPL-SPEC-001453](cpp/product-affine.sdoc) | Componentwise product preimage |
+| [PPL-SPEC-001454](cpp/product-affine.sdoc) | Componentwise product generalized image |
+| [PPL-SPEC-001455](cpp/product-affine.sdoc) | Componentwise product generalized preimage |
+| [PPL-SPEC-001456](cpp/product-affine.sdoc) | Componentwise product bounded image |
+| [PPL-SPEC-001457](cpp/product-affine.sdoc) | Componentwise product bounded preimage |
+| [PPL-SPEC-001458](cpp/product-affine.sdoc) | Product expression-to-expression affine relations |
+
+## C++ product coordinates
+
+[C++ product coordinates](cpp/product-coordinates.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001459](cpp/product-coordinates.sdoc) | Product coordinate operations |
+| [PPL-SPEC-001460](cpp/product-coordinates.sdoc) | Product concatenation |
+
+## C++ product convergence
+
+[C++ product convergence](cpp/product-convergence.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001463](cpp/product-convergence.sdoc) | Product component widening and convergence scope |
+
+## Borrowed affine-expression views
+
+[Borrowed affine-expression views](cpp/expression-adapters.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001566](cpp/expression-adapters.sdoc) | Borrowed expression-view construction and one-level access |
+| [PPL-SPEC-001567](cpp/expression-adapters.sdoc) | Expression-view coefficients, iterators and independent row export |
+| [PPL-SPEC-001568](cpp/expression-adapters.sdoc) | Expression-view predicates, coefficient ranges and support filtering |
+| [PPL-SPEC-001569](cpp/expression-adapters.sdoc) | Expression view with a hidden inhomogeneous coefficient |
+| [PPL-SPEC-001570](cpp/expression-adapters.sdoc) | Expression view with an optional hidden final coordinate |
+
+## Borrowed widening-function wrappers
+
+[Borrowed widening-function wrappers](cpp/widening-functions.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001571](cpp/widening-functions.sdoc) | Selected widening-method delegation |
+| [PPL-SPEC-001572](cpp/widening-functions.sdoc) | Limited widening with borrowed limiting constraints |
+
+## Byte-stream adapters
+
+[Byte-stream adapters](cpp/stream-buffers.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001573](cpp/stream-buffers.sdoc) | Callback input protocol, lookahead and single-character putback |
+| [PPL-SPEC-001574](cpp/stream-buffers.sdoc) | Callback output, synchronization and failure propagation |
+| [PPL-SPEC-001575](cpp/stream-buffers.sdoc) | Borrowed stdio input and putback |
+| [PPL-SPEC-001576](cpp/stream-buffers.sdoc) | Borrowed stdio output and synchronization |
+
+## Byte-oriented text wrapping
+
+[Byte-oriented text wrapping](cpp/text-wrapping.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001577](cpp/text-wrapping.sdoc) | Text-wrapping separators, widths and indentation |
+
+## Library version and banner access
+
+[Library version and banner access](cpp/version.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001578](cpp/version.sdoc) | Configured version components and borrowed metadata strings |
+
+## Polyhedron internal status
+
+[Polyhedron internal status](cpp/polyhedron-status.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001602](cpp/polyhedron-status.sdoc) | Polyhedron internal status value ownership and prerequisites |
+| [PPL-SPEC-001603](cpp/polyhedron-status.sdoc) | Polyhedron internal status flag queries and transitions |
+| [PPL-SPEC-001604](cpp/polyhedron-status.sdoc) | Polyhedron internal status consistency predicate |
+| [PPL-SPEC-001605](cpp/polyhedron-status.sdoc) | Polyhedron internal status signed-keyword export |
+| [PPL-SPEC-001606](cpp/polyhedron-status.sdoc) | Polyhedron internal status signed-keyword loading and rejection |
+
+## Grid internal status
+
+[Grid internal status](cpp/grid-status.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001607](cpp/grid-status.sdoc) | Grid internal status value ownership and prerequisites |
+| [PPL-SPEC-001608](cpp/grid-status.sdoc) | Grid internal status flag queries and transitions |
+| [PPL-SPEC-001609](cpp/grid-status.sdoc) | Grid internal status consistency predicate |
+| [PPL-SPEC-001610](cpp/grid-status.sdoc) | Grid internal status signed-keyword export |
+| [PPL-SPEC-001611](cpp/grid-status.sdoc) | Grid internal status signed-keyword loading and rejection |
+
+## BD_Shape<T> internal status
+
+[BD_Shape<T> internal status](cpp/bd-shape-status.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001612](cpp/bd-shape-status.sdoc) | BD_Shape&lt;T&gt; internal status value ownership and prerequisites |
+| [PPL-SPEC-001613](cpp/bd-shape-status.sdoc) | BD_Shape&lt;T&gt; internal status flag queries and transitions |
+| [PPL-SPEC-001614](cpp/bd-shape-status.sdoc) | BD_Shape&lt;T&gt; internal status consistency predicate |
+| [PPL-SPEC-001615](cpp/bd-shape-status.sdoc) | BD_Shape&lt;T&gt; internal status signed-keyword export |
+| [PPL-SPEC-001616](cpp/bd-shape-status.sdoc) | BD_Shape&lt;T&gt; internal status signed-keyword loading and rejection |
+
+## Octagonal_Shape<T> internal status
+
+[Octagonal_Shape<T> internal status](cpp/octagonal-shape-status.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001617](cpp/octagonal-shape-status.sdoc) | Octagonal_Shape&lt;T&gt; internal status value ownership and prerequisites |
+| [PPL-SPEC-001618](cpp/octagonal-shape-status.sdoc) | Octagonal_Shape&lt;T&gt; internal status flag queries and transitions |
+| [PPL-SPEC-001619](cpp/octagonal-shape-status.sdoc) | Octagonal_Shape&lt;T&gt; internal status consistency predicate |
+| [PPL-SPEC-001620](cpp/octagonal-shape-status.sdoc) | Octagonal_Shape&lt;T&gt; internal status signed-keyword export |
+| [PPL-SPEC-001621](cpp/octagonal-shape-status.sdoc) | Octagonal_Shape&lt;T&gt; internal status signed-keyword loading and rejection |
+
+## Internal numerical and common scalar helpers
+
+[Internal numerical and common scalar helpers](cpp/numerical-helpers.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001630](cpp/numerical-helpers.sdoc) | Native unsigned bit positions |
+| [PPL-SPEC-001631](cpp/numerical-helpers.sdoc) | Dimension arithmetic, capacity and common access helpers |
+| [PPL-SPEC-001632](cpp/numerical-helpers.sdoc) | Raw scalar memory accounting |
+| [PPL-SPEC-001633](cpp/numerical-helpers.sdoc) | Assignment, swap and invariant dispatch |
+| [PPL-SPEC-001634](cpp/numerical-helpers.sdoc) | Representation-selector ASCII records |
+| [PPL-SPEC-001635](cpp/numerical-helpers.sdoc) | Exact comparison of short sums through directed filters |
+| [PPL-SPEC-001636](cpp/numerical-helpers.sdoc) | Raw scalar placement construction and exact assignment |
+| [PPL-SPEC-001637](cpp/numerical-helpers.sdoc) | Native floating storage, neighbors and precision barriers |
+| [PPL-SPEC-001638](cpp/numerical-helpers.sdoc) | Configured FPU backend control and status |
+| [PPL-SPEC-001650](cpp/numerical-helpers.sdoc) | Native finite affine interval congruence classification |
+| [PPL-SPEC-001663](cpp/numerical-helpers.sdoc) | Native integer overflow primitives |
+
+## Native coefficient lifetime and scalar support adapters
+
+[Native coefficient lifetime and scalar support adapters](cpp/scalar-support.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001639](cpp/scalar-support.sdoc) | Native integral checked-number value move |
+| [PPL-SPEC-001640](cpp/scalar-support.sdoc) | Consuming coefficient relocation |
+| [PPL-SPEC-001641](cpp/scalar-support.sdoc) | Weakly relational extended-number policies |
+| [PPL-SPEC-001642](cpp/scalar-support.sdoc) | Interval and scalar view adapters |
+| [PPL-SPEC-001643](cpp/scalar-support.sdoc) | Borrowed or converted distance operands |
+| [PPL-SPEC-001644](cpp/scalar-support.sdoc) | Common dimension validation and domain limit |
+
+## Descriptor comparisons and revised PIP column support
+
+[Descriptor comparisons and revised PIP column support](cpp/domain-support.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001645](cpp/domain-support.sdoc) | Descriptor collection identity and affine comparison |
+| [PPL-SPEC-001646](cpp/domain-support.sdoc) | Exact comparison of revised PIP tableau columns |
+
+## C++ command-line output pathname support
+
+[C++ command-line output pathname support](cpp/command-line-output.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001657](cpp/command-line-output.sdoc) | Native output pathname construction for polyhedral conversion |
 
 ## C interface
 
@@ -2519,6 +3011,7 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001581 | Maximum-coordinate distance between generator points |
 | PPL-SPEC-001582 | Generator-distance admission, workspaces and dispatch |
 | PPL-SPEC-001583 | Stored ordering of polyhedral generators |
+| [PPL-SPEC-001653](cpp/generator-metrics-ordering.sdoc) | Admitted generator-distance evaluation kernel |
 
 ## C++ binary floating-format representations
 
@@ -2588,6 +3081,16 @@ continued lines; keep the published macro bodies identical to the source.
 | --- | --- |
 | [Expression backends](cpp/expression-backends.sdoc) | PPL-SPEC-001622 through PPL-SPEC-001628 |
 
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001622](cpp/expression-backends.sdoc) | Internal affine value, coefficient storage and dispatch prerequisites |
+| [PPL-SPEC-001623](cpp/expression-backends.sdoc) | Independent backend construction, copying and affine arithmetic |
+| [PPL-SPEC-001624](cpp/expression-backends.sdoc) | Raw coefficient access, zero ranges, gcd and support filtering |
+| [PPL-SPEC-001625](cpp/expression-backends.sdoc) | Range scaling and exact affine elimination |
+| [PPL-SPEC-001626](cpp/expression-backends.sdoc) | Backend equality, comparison and common-variable queries |
+| [PPL-SPEC-001627](cpp/expression-backends.sdoc) | Owned raw iterator handles and borrowed coefficient positions |
+| [PPL-SPEC-001628](cpp/expression-backends.sdoc) | Backend row export, serialization, diagnostics and accounting |
+
 The [coefficient-tree contracts](cpp/co-tree.sdoc) also specify its internal
 complete-tree cursor in PPL-SPEC-001629.
 
@@ -2611,19 +3114,16 @@ complete-tree cursor in PPL-SPEC-001629.
 
 | UID | Contract |
 | --- | --- |
-| [PPL-SPEC-001664](cpp/polyhedron-minkowski-sum.sdoc) | Exact polyhedral Minkowski addition |
+| [PPL-SPEC-001664](cpp/polyhedron-minkowski-sum.sdoc) | Exact Minkowski sum of polyhedra |
 | [PPL-SPEC-001665](cpp/polyhedron-hpw01.sdoc) | HPW01 closed-polyhedron extrapolation |
 | [PPL-SPEC-001666](cpp/polyhedron-chvatal.sdoc) | Bounded Chvatal half-pair refinement |
 | [PPL-SPEC-001667](cpp/polyhedron-hh95.sdoc) | HH95 closed-polyhedron edge extrapolation |
-
 | [PPL-SPEC-001668](cpp/mip-strict-admission.sdoc) | Integer-supported strict MIP admission |
 | [PPL-SPEC-001671](cpp/mip-strict-kernels.sdoc) | Strict-row support and admission kernels |
-
 | [PPL-SPEC-001669](cpp/mip-strict-feasibility.sdoc) | Exact strict mixed-integer feasibility |
 | [PPL-SPEC-001680](cpp/mip-feasibility-witness.sdoc) | Exact strict mixed-integer feasibility witnesses |
 | [PPL-SPEC-001681](cpp/mip-strict-optimization.sdoc) | Uniform strict-margin denominator |
 | [PPL-SPEC-001682](cpp/mip-strict-optimization.sdoc) | Exact general strict mixed-integer optimization |
-
 | [PPL-SPEC-001670](cpp/polyhedron-selected-integer.sdoc) | Selected-coordinate integer-point existence |
 
 ## C++ polyhedral enclosing approximations
@@ -2632,13 +3132,13 @@ complete-tree cursor in PPL-SPEC-001629.
 
 | UID | Contract |
 | --- | --- |
-| [PPL-SPEC-001672](cpp/polyhedron-joins.sdoc) | Envelope from entry constraint descriptions |
-| [PPL-SPEC-001673](cpp/polyhedron-joins.sdoc) | Captured inequality candidates |
-| [PPL-SPEC-001674](cpp/polyhedron-joins.sdoc) | Exact support queries and boundary attainment |
-| [PPL-SPEC-001675](cpp/polyhedron-joins.sdoc) | Support backend selection |
-| [PPL-SPEC-001676](cpp/polyhedron-joins.sdoc) | Homogeneous candidate directions |
-| [PPL-SPEC-001677](cpp/polyhedron-joins.sdoc) | Tight directional weak join and NNC attainment |
-| [PPL-SPEC-001678](cpp/polyhedron-joins.sdoc) | Rational support-bound comparison |
+| [PPL-SPEC-001672](cpp/polyhedron-joins.sdoc) | Polyhedral envelope from entry constraint descriptions |
+| [PPL-SPEC-001673](cpp/polyhedron-joins.sdoc) | Captured inequality candidates for polyhedral approximations |
+| [PPL-SPEC-001674](cpp/polyhedron-joins.sdoc) | Exact support queries for polyhedral approximations |
+| [PPL-SPEC-001675](cpp/polyhedron-joins.sdoc) | Support backend selection for polyhedral approximations |
+| [PPL-SPEC-001676](cpp/polyhedron-joins.sdoc) | Homogeneous directions for weak polyhedral join |
+| [PPL-SPEC-001677](cpp/polyhedron-joins.sdoc) | Weak join with exact directional bounds and NNC attainment |
+| [PPL-SPEC-001678](cpp/polyhedron-joins.sdoc) | Comparison of finite rational support bounds |
 
 ## C++ constraint-based projection
 
@@ -2650,3 +3150,66 @@ complete-tree cursor in PPL-SPEC-001629.
 | [PPL-SPEC-001685](cpp/polyhedron-advanced-projection.sdoc) | Two-coordinate full-rank equality projection |
 | [PPL-SPEC-001686](cpp/polyhedron-advanced-projection.sdoc) | Bounded coupled two-coordinate pair projection |
 | [PPL-SPEC-001687](cpp/polyhedron-advanced-projection.sdoc) | Exact one-dimensional continuous LP projection |
+
+## Foreign-language boundaries and external protocols
+
+- [Java coefficient, lifecycle, failure and ownership contracts](java/boundaries.sdoc).
+- [OCaml value conversion, ownership and failure contracts](ocaml/boundaries.sdoc).
+- [Prolog values, outcomes, ownership, views and lifecycle contracts](prolog/boundaries.sdoc).
+- [Build, installation and distribution protocols](system/build.sdoc).
+- [MPS and parametric integer solver protocols](system/tools.sdoc).
+
+## Java boundary contracts
+
+[Java boundary contracts](java/boundaries.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001688](java/boundaries.sdoc) | Java integral coefficient exchange |
+| [PPL-SPEC-001689](java/boundaries.sdoc) | Java library initialization and finalization |
+| [PPL-SPEC-001690](java/boundaries.sdoc) | Java native failure and pending-exception protocol |
+| [PPL-SPEC-001691](java/boundaries.sdoc) | Java owned wrappers and borrowed views |
+| [PPL-SPEC-001707](java/boundaries.sdoc) | Scoped JNI modified UTF-8 character release |
+
+## OCaml boundary contracts
+
+[OCaml boundary contracts](ocaml/boundaries.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001692](ocaml/boundaries.sdoc) | OCaml mathematical representation exchange |
+| [PPL-SPEC-001693](ocaml/boundaries.sdoc) | OCaml managed native ownership |
+| [PPL-SPEC-001694](ocaml/boundaries.sdoc) | OCaml native exception translation |
+
+## Prolog boundary contracts
+
+[Prolog boundary contracts](prolog/boundaries.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001695](prolog/boundaries.sdoc) | Prolog mathematical term exchange |
+| [PPL-SPEC-001696](prolog/boundaries.sdoc) | Prolog success failure and exception outcomes |
+| [PPL-SPEC-001697](prolog/boundaries.sdoc) | Prolog owned domain and MIP handles |
+| [PPL-SPEC-001698](prolog/boundaries.sdoc) | Prolog powerset iterator and disjunct validity |
+| [PPL-SPEC-001699](prolog/boundaries.sdoc) | Prolog PIP owner and tree generations |
+| [PPL-SPEC-001700](prolog/boundaries.sdoc) | Prolog library lifecycle protocol |
+
+## Build and distribution contracts
+
+[Build and distribution contracts](system/build.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001701](system/build.sdoc) | Core configuration prerequisite protocol |
+| [PPL-SPEC-001702](system/build.sdoc) | Optional component configuration protocol |
+| [PPL-SPEC-001703](system/build.sdoc) | Installed artifacts and client configuration |
+| [PPL-SPEC-001704](system/build.sdoc) | Self-contained source distribution |
+
+## Command-line solver contracts
+
+[Command-line solver contracts](system/tools.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| [PPL-SPEC-001705](system/tools.sdoc) | MPS linear optimization command protocol |
+| [PPL-SPEC-001706](system/tools.sdoc) | Parametric integer solver command protocol |

@@ -2,6 +2,10 @@
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # This file is part of the Parma Polyhedra Library (PPL).
 # Distributed under the GNU Affero General Public License, version 3 only.
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -eu
 work=documentation-source-$$
 mkdir "$work"
@@ -12,8 +16,8 @@ cp "$work/example.dox" "$work/original"
 printf '' >"$work/doxygen.css"
 "$PERL" "$srcdir/publish-documentation-source" "$work/example.dox" "$work/example.html"
 cmp "$work/example.dox" "$work/original"
-grep '&lt;script&gt;unsafe &amp; text&lt;/script&gt;' "$work/example.html" >/dev/null
-if grep '<script>' "$work/example.html"; then
+$GREP '&lt;script&gt;unsafe &amp; text&lt;/script&gt;' "$work/example.html" >/dev/null
+if $GREP '<script>' "$work/example.html"; then
   echo 'Documentation source was not escaped' >&2; exit 1
 fi
 printf '<a href="example.html#l00002">Actual last source line</a>\n' >"$work/index.html"
@@ -22,5 +26,5 @@ printf '<a href="example.html#l00003">Nonexistent source line</a>\n' >"$work/ind
 if "$PERL" "$srcdir/fix-html-navigation" --check "$work" >"$work/errors" 2>&1; then
   echo 'A nonexistent source line was accepted' >&2; exit 1
 fi
-grep 'missing anchor: example.html#l00003' "$work/errors" >/dev/null
+$GREP 'missing anchor: example.html#l00003' "$work/errors" >/dev/null
 echo 'Verbatim documentation-source regression passed.'

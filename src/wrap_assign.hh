@@ -28,6 +28,7 @@ site: https://bugseng.com/ppl . */
 #include "Constraint_System_defs.hh"
 #include "assertions.hh"
 #include <utility>
+#include <ranges>
 
 namespace Parma_Polyhedra_Library {
 
@@ -62,8 +63,7 @@ wrap_assign_ind(PSET& pointset,
                 Coefficient& tmp1,
                 Coefficient& tmp2) {
   const dimension_type space_dim = pointset.space_dimension();
-  for (Wrap_Translations::const_iterator i = first; i != end; ++i) {
-    const Wrap_Dim_Translations& wrap_dim_translations = *i;
+  for (const auto& wrap_dim_translations : std::ranges::subrange{first, end}) {
     const Variable x(wrap_dim_translations.var);
     const Coefficient& first_quadrant = wrap_dim_translations.first_quadrant;
     const Coefficient& last_quadrant = wrap_dim_translations.last_quadrant;
@@ -93,7 +93,7 @@ wrap_assign_ind(PSET& pointset,
           }
           else {
             // Variables beyond the guard's dimension have zero coefficients.
-            for (Variables_Set::const_iterator k = vars.begin(),
+            for (auto k = vars.begin(),
                    vars_end = vars.end();
                  (k != vars_end) && (*k < guard_space_dim); ++k) {
               if (current_constraint.coefficient(Variable(*k)) != 0) {

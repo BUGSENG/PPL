@@ -1641,9 +1641,9 @@ public:
     @satisfies PPL-SPEC-001035
   */
   template <typename T>
-  std::enable_if_t<std::is_same_v<T, Box> &&
-                     std::is_convertible_v<const ITV&, const Interval_Base&>,
-                   void>
+    requires (std::is_same_v<T, Box<ITV>> &&
+              std::is_convertible_v<const ITV&, const Interval_Base&>)
+  void
   CC76_widening_assign(const T& y, unsigned* tp = nullptr);
 
   /*! \brief
@@ -1664,9 +1664,9 @@ public:
     @satisfies PPL-SPEC-001034
   */
   template <typename T, typename Iterator>
-  std::enable_if_t<std::is_same_v<T, Box> &&
-                     std::is_convertible_v<const ITV&, const Interval_Base&>,
-                   void>
+    requires (std::is_same_v<T, Box<ITV>> &&
+              std::is_convertible_v<const ITV&, const Interval_Base&>)
+  void
   CC76_widening_assign(const T& y, Iterator first, Iterator last);
 
   /*! Same as CC76_widening_assign(y, tp).
@@ -1725,9 +1725,9 @@ public:
     @satisfies PPL-SPEC-001037
   */
   template <typename T>
-  std::enable_if_t<std::is_same_v<T, Box> &&
-                     std::is_convertible_v<const ITV&, const Interval_Base&>,
-                   void>
+    requires (std::is_same_v<T, Box<ITV>> &&
+              std::is_convertible_v<const ITV&, const Interval_Base&>)
+  void
   CC76_narrowing_assign(const T& y);
 
   //@} Space-Dimension Preserving Member Functions that May Modify [...]

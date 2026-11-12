@@ -35,7 +35,7 @@ Generator::is_not_necessarily_closed() const {
 }
 
 inline Generator::expr_type
-Generator::expression() const {
+Generator::expression() const & {
   return expr_type(expr, is_not_necessarily_closed());
 }
 
@@ -353,7 +353,7 @@ Generator::set_is_ray_or_point() {
 }
 
 inline Coefficient_traits::const_reference
-Generator::coefficient(const Variable v) const {
+Generator::coefficient(const Variable v) const & {
   if (v.space_dimension() > space_dimension()) {
     throw_dimension_incompatible("coefficient(v)", "v", v);
   }
@@ -361,7 +361,7 @@ Generator::coefficient(const Variable v) const {
 }
 
 inline Coefficient_traits::const_reference
-Generator::divisor() const {
+Generator::divisor() const & {
   Coefficient_traits::const_reference d = expr.inhomogeneous_term();
   if (!is_ray_or_point() || (d == 0)) {
     throw_invalid_argument("divisor()",

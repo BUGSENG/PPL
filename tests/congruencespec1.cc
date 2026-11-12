@@ -96,8 +96,8 @@ satisfied(const Congruence& cg, const Point& point) {
 
 bool
 satisfied(const Congruence_System& cgs, const Point& point) {
-  for (auto i = cgs.begin(); i != cgs.end(); ++i) {
-    if (!satisfied(*i, point)) {
+  for (auto& element : cgs) {
+    if (!satisfied(element, point)) {
       return false;
     }
   }
@@ -678,9 +678,9 @@ congruence_system_values_and_iterators() {
       if (old != copy || first == old || &++old != &old || old != first) {
         return false;
       }
-      for (auto i = source.begin(); i != source.end(); ++i) {
-        if (i->space_dimension() != 3 || i->representation() != s ||
-            i->is_tautological()) {
+      for (auto& element : source) {
+        if (element.space_dimension() != 3 || element.representation() != s ||
+            element.is_tautological()) {
           return false;
         }
       }
@@ -897,8 +897,8 @@ congruence_output_and_diagnostics() {
       system = sample_system(r);
       std::ostringstream displayed, wanted, system_error;
       bool first = true;
-      for (auto i = system.begin(); i != system.end(); ++i) {
-        Congruence copy(*i);
+      for (auto& element : system) {
+        Congruence copy(element);
         copy.strong_normalize();
         if (!first) {
           wanted << ", ";

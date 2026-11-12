@@ -19,6 +19,8 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
+include $(top_srcdir)/tests/configured_tools.am
+
 SUBDIRS = examples
 
 include $(top_srcdir)/tests/test_capabilities.am
@@ -217,7 +219,7 @@ if USE_NATIVE_INTEGERS
 else !USE_NATIVE_INTEGERS
 	$(AM_V_at): >tough_examples
 endif !USE_NATIVE_INTEGERS
-	PPL_PIPS_CHECKER="$(CHECKER)" $(SHELL) "$(srcdir)/check_examples" \
+	PPL_PIPS_CHECKER="$(CHECKER)" $(ppl_shell) "$(srcdir)/check_examples" \
 	  "$(abs_builddir)/ppl_pips$(EXEEXT)" "$(abs_srcdir)/examples" \
 	  "$(EXPECTED)" "$(abs_builddir)/obtained" \
 	  "$(abs_builddir)/tough_examples" $(TEXT_MD5SUM)

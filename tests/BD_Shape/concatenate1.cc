@@ -251,11 +251,11 @@ zero_dimensional_unit_between_nonempty_factors_preserves_product_associativity()
   alternate.concatenate_assign(right);
   Constraint_System literal(first_rows);
   literal.set_space_dimension(5);
-  for (auto row = last_rows.begin(); row != last_rows.end(); ++row) {
-    Linear_Expression expression(row->inhomogeneous_term());
+  for (auto& value : last_rows) {
+    Linear_Expression expression(value.inhomogeneous_term());
     for (dimension_type i = 0; i != 3; ++i)
-      expression += row->coefficient(Variable(i))*Variable(i+2);
-    literal.insert(row->is_equality() ? expression == 0 : expression >= 0);
+      expression += value.coefficient(Variable(i))*Variable(i+2);
+    literal.insert(value.is_equality() ? expression == 0 : expression >= 0);
   }
   return left.space_dimension() == 5 && alternate.space_dimension() == 5
     && C_Polyhedron(left.constraints()) == C_Polyhedron(literal)

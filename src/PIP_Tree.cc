@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl-config.h"
+#include <ranges>
 #include "PIP_Tree_defs.hh"
 #include "PIP_Problem_defs.hh"
 #include "PIP_Divisibility.hh"
@@ -143,8 +144,8 @@ tableau_pivot_fits(const Matrix<PIP_Tree_Node::Row>& simplex,
                    bool& bound_valid) {
   uint64_t pivot_maximum = 0;
   const auto inspect = [](const auto& row, uint64_t& bound) {
-    for (auto j = row.begin(), end = row.end(); j != end; ++j)
-      bound = std::max(bound, pivot_coefficient_magnitude(*j));
+    for (const auto& coefficient : row)
+      bound = std::max(bound, pivot_coefficient_magnitude(coefficient));
   };
   const uint64_t pivot = pivot_coefficient_magnitude(simplex_pivot.get(column));
   const uint64_t d = pivot_coefficient_magnitude(denominator);
@@ -396,51 +397,9 @@ pivot_tableau_exact(Matrix<PIP_Tree_Node::Row>& simplex,
 #endif
 
 
-/*! \brief Temporarily owns a subtree while solving may consume or transfer it.
-
-  Destruction deletes only the currently protected pointer. release() and
-  get_and_release() relinquish ownership; release_and_reset() relinquishes
-  the old pointer without deleting it, then protects the replacement. The
-  solving operation must already have disposed of or transferred the old
-  subtree. These semantics differ from std::unique_ptr::reset().
-*/
-template <typename T>
-struct Safe_Ptr {
-  /*!
-    @satisfies PPL-SPEC-001499 */
-  explicit Safe_Ptr(T* ptr) : raw(ptr) {}
-  /*!
-    @satisfies PPL-SPEC-001499 */
-  void release() { raw = nullptr; }
-  /*!
-    @satisfies PPL-SPEC-001499 */
-  void release_and_reset(T* ptr) { raw = ptr; }
-  /*!
-    @satisfies PPL-SPEC-001499 */
-  T* get() { return raw; }
-  /*! \brief
-    Returns the protected subtree and relinquishes its ownership.
-
-    Clear the guard before returning; the caller acquires the returned
-    pointer's deletion obligation, including when null.
-
-    @satisfies PPL-SPEC-001499
-  */
-  T* get_and_release() {
-    T* const result = raw;
-    raw = nullptr;
-    return result;
-  }
-  /*!
-    @satisfies PPL-SPEC-001499 */
-  ~Safe_Ptr() { delete raw; }
-private:
-  T* raw;
-  Safe_Ptr(const Safe_Ptr&) = delete;
-  Safe_Ptr& operator=(const Safe_Ptr&) = delete;
-};
-
-typedef Safe_Ptr<PIP_Tree_Node> Safe_Node;
+// A local deleter keeps this owner specialization out of the exported ABI.
+using Subtree_Owner = std::unique_ptr<PIP_Tree_Node,
+  decltype([](PIP_Tree_Node* node) { delete node; })>;
 
 /*!
   @satisfies PPL-SPEC-001489 */
@@ -555,7 +514,7 @@ merge_assign(Matrix<PIP_Tree_Node::Row>& x, const Constraint_System& y,
   const Variables_Set::const_iterator param_end = parameters.end();
 
   dimension_type i = old_num_rows;
-  for (Constraint_System::const_iterator y_i = y.begin(),
+  for (auto y_i = y.begin(),
          y_end = y.end(); y_i != y_end; ++y_i, ++i) {
     WEIGHT_BEGIN();
     PPL_ASSERT(y_i->is_nonstrict_inequality());
@@ -1007,7 +966,7 @@ find_lexico_minimal_column(const Matrix<PIP_Tree_Node::Row>& tableau,
 
   // This is used as a set, it is always sorted.
   std::vector<dimension_type> candidates;
-  for (PIP_Tree_Node::Row::const_iterator i = pivot_row.lower_bound(start_j),
+  for (auto i = pivot_row.lower_bound(start_j),
          i_end = pivot_row.end(); i != i_end; ++i) {
     if (*i > 0) {
       candidates.push_back(i.index());
@@ -1672,13 +1631,13 @@ PIP_Decision_Node::PIP_Decision_Node(const PIP_Decision_Node& y)
     false_child->set_parent(this);
   }
   // Protect false_child from exception safety issues.
-  Safe_Node safe_node(false_child);
+  Subtree_Owner safe_node(false_child);
   if (y.true_child != nullptr) {
     true_child = y.true_child->clone();
     true_child->set_parent(this);
   }
   // It is now safe to release false_child.
-  safe_node.release();
+  (void) safe_node.release();
 }
 
 PIP_Decision_Node::~PIP_Decision_Node() {
@@ -2984,8 +2943,8 @@ compatibility_small_pivot(const Matrix<PIP_Tree_Node::Row>& rows,
   };
   const unsigned p = bits(magnitude(pivot.get(column)));
   uint64_t q_value = 0;
-  for (auto j = pivot.begin(), end = pivot.end(); j != end; ++j)
-    q_value = std::max(q_value, magnitude(*j));
+  for (const auto& coefficient : pivot)
+    q_value = std::max(q_value, magnitude(coefficient));
   const unsigned q = bits(q_value), d = bits(magnitude(denominator));
   for (dimension_type i = rows.num_rows(); i-- > 0; ) {
     const uint64_t value = magnitude(rows[i].get(column));
@@ -2994,8 +2953,8 @@ compatibility_small_pivot(const Matrix<PIP_Tree_Node::Row>& rows,
     if (v+p+q > limit || v+p+d > limit
         || bits(magnitude(scaling[i]))+p > limit) return false;
     uint64_t r_value = 0;
-    for (auto j = rows[i].begin(), end = rows[i].end(); j != end; ++j)
-      r_value = std::max(r_value, magnitude(*j));
+    for (const auto& coefficient : rows[i])
+      r_value = std::max(r_value, magnitude(coefficient));
     if (std::max(bits(r_value)+p, v+q)+1 > limit) return false;
   }
   return true;
@@ -3566,10 +3525,9 @@ PIP_Solution_Node
 
   Coefficient_traits::const_reference denom = tableau.denominator();
 
-  for (Constraint_Sequence::const_iterator
-         c_iter = nth_iter(input_cs, first_pending_constraint),
-         c_end = input_cs.end(); c_iter != c_end; ++c_iter) {
-    const Constraint& constraint = *c_iter;
+  for (const Constraint& constraint :
+       std::ranges::subrange(nth_iter(input_cs, first_pending_constraint),
+                             input_cs.end())) {
 #ifdef PPL_GMP_INTEGERS
     if (integer_row_gcd != nullptr) {
       *integer_row_gcd = 0;
@@ -3607,7 +3565,7 @@ PIP_Solution_Node
       const Constraint::expr_type e = constraint.expression();
       if (initial_ordinary_tableau) {
         Row::iterator hint = v_row.end();
-        for (Constraint::expr_type::const_iterator i = e.begin(),
+        for (auto i = e.begin(),
                i_end = e.end(); i != i_end; ++i) {
           // Each original variable occurs once in the expression. In a
           // fresh row assignment equals adding its coefficient times one.
@@ -3623,7 +3581,7 @@ PIP_Solution_Node
       }
       else {
         Constraint::expr_type::const_iterator i = e.begin();
-        for (const Constraint::expr_type::const_iterator i_end = e.end();
+        for (const auto i_end = e.end();
              i != i_end; ++i) {
           const dimension_type dim = i.variable().space_dimension();
           if (dim != (last_dim + 1)) {
@@ -3695,7 +3653,7 @@ PIP_Solution_Node
           exact_div_assign(coefficient, coefficient, *integer_row_gcd);
           WEIGHT_ADD(22);
         }
-        for (Row::iterator i = p_row.begin(), end = p_row.end();
+        for (auto i = p_row.begin(), end = p_row.end();
              i != end; ++i) {
           if (i.index() == 0) {
             // GMP floor division handles negative constants correctly.
@@ -3928,8 +3886,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         const Row& s_i = tableau.s[i];
         bool has_positive = false;
         {
-          for (Row::const_iterator
-                 j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
+          for (auto j = s_i.begin(), j_end = s_i.end();
+               j != j_end; ++j) {
             if (*j > 0) {
               has_positive = true;
               break;
@@ -3976,8 +3934,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
 
 #ifdef VERY_NOISY_PIP
     std::cerr << "sign =";
-    for (dimension_type i = 0; i < sign.size(); ++i)
-      std::cerr << " " << "?0+-*"[sign[i]];
+    for (auto& row_sign : sign)
+      std::cerr << " " << "?0+-*"[row_sign];
     std::cerr << std::endl;
 #endif // #ifdef VERY_NOISY_PIP
 
@@ -4357,8 +4315,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         bool has_positive = false;
         {
           const Row& s_i = tableau.s[i];
-          for (Row::const_iterator
-                 j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
+          for (auto j = s_i.begin(), j_end = s_i.end();
+               j != j_end; ++j) {
             if (*j > 0) {
               has_positive = true;
               break;
@@ -4380,8 +4338,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           // Keep coefficient loads after watchdog accounting: sparse-row
           // const iterators return values in small-coefficient profiles.
           const Row& t_i = tableau.t[i];
-          for (Row::const_iterator
-                 j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+          for (auto j = t_i.begin(), j_end = t_i.end();
+               j != j_end; ++j) {
             WEIGHT_ADD(55);
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
             score.add_product(*j, Coefficient_one());
@@ -4444,8 +4402,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         {
           WEIGHT_BEGIN();
           const Row& t_i = tableau.t[i];
-          for (Row::const_iterator
-                 j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+          for (auto j = t_i.begin(), j_end = t_i.end();
+               j != j_end; ++j) {
             WEIGHT_ADD(51);
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
             score.add_product(*j, Coefficient_one());
@@ -4488,7 +4446,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
       // Create a solution node for the "true" version of current node.
       PIP_Tree_Node* t_node = new PIP_Solution_Node(*this, No_Constraints());
       // Protect it from exception safety issues.
-      Safe_Node safe_node(t_node);
+      Subtree_Owner safe_node(t_node);
 
       // Add parametric constraint to context.
       ctx.add_row(t_test);
@@ -4499,8 +4457,10 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
       t_node = t_node->solve(pip, check_feasible_context,
                              ctx, all_params, space_dim,
                              indent_level + 1);
-      // Resolution may have changed t_node: re-wrap it.
-      safe_node.release_and_reset(t_node);
+      // solve() has consumed or transferred the old subtree. Relinquish
+      // that ownership before protecting the returned root.
+      (void) safe_node.release();
+      safe_node.reset(t_node);
 
       // Modify *this in place to become the "false" version of current node.
       PIP_Tree_Node* f_node = this;
@@ -4538,14 +4498,16 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           // Keep the returned context beneath the saved parent context.
           if ((f_node != this) || !f_node->constraints_.empty()
               || !f_node->artificial_parameters.empty()) {
-            safe_node.release_and_reset(f_node);
+            (void) safe_node.release();
+            safe_node.reset(f_node);
             PIP_Tree_Node* const parent
               = new PIP_Decision_Node(f_node->get_owner(), nullptr, f_node);
-            safe_node.release_and_reset(parent);
+            (void) safe_node.release();
+            safe_node.reset(parent);
             swap(parent->constraints_, cs);
             swap(parent->artificial_parameters, aps);
             parent->add_constraint(f_test, all_params);
-            return safe_node.get_and_release();
+            return safe_node.release();
           }
           // Restore cs and aps into the unchanged solution node.
           PPL_ASSERT(f_node == this);
@@ -4579,7 +4541,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
             = new PIP_Decision_Node(t_node->get_owner(), nullptr, t_node);
           // Previously wrapped 't_node' is now safe: release it
           // and protect new 'parent' node from exception safety issues.
-          safe_node.release_and_reset(parent);
+          (void) safe_node.release();
+          safe_node.reset(parent);
           // Restore into parent `cs' and `aps'.
           swap(parent->constraints_, cs);
           swap(parent->artificial_parameters, aps);
@@ -4587,14 +4550,14 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           parent->add_constraint(t_test, all_params);
           // It is now safe to release previously wrapped parent pointer
           // and return it to caller.
-          return safe_node.get_and_release();
+          return safe_node.release();
         }
         else {
           // Merge t_node with its parent:
           // a) append into `cs' the constraints of t_node;
-          for (Constraint_System::const_iterator
-                 i = t_node->constraints_.begin(),
-                 i_end = t_node->constraints_.end(); i != i_end; ++i) {
+          for (auto i = t_node->constraints_.begin(),
+                 i_end = t_node->constraints_.end();
+               i != i_end; ++i) {
             cs.insert(*i);
           }
           // b) append into `aps' the parameters of t_node;
@@ -4608,7 +4571,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           t_node->add_constraint(t_test, all_params);
           // It is now safe to release previously wrapped t_node pointer
           // and return it to caller.
-          return safe_node.get_and_release();
+          return safe_node.release();
         }
       }
       else {
@@ -4625,7 +4588,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         = new PIP_Decision_Node(f_node->get_owner(), f_node, t_node);
       // Previously wrapped 't_node' is now safe: release it
       // and protect new 'parent' node from exception safety issues.
-      safe_node.release_and_reset(parent);
+      (void) safe_node.release();
+      safe_node.reset(parent);
 
       // Add t_test to the constraints of the new decision node.
       parent->add_constraint(t_test, all_params);
@@ -4642,13 +4606,14 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         parent = new PIP_Decision_Node(parent->get_owner(), nullptr, parent);
         // Previously wrapped 'parent' node is now safe: release it
         // and protect new 'parent' node from exception safety issues.
-        safe_node.release_and_reset(parent);
+        (void) safe_node.release();
+        safe_node.reset(parent);
         swap(parent->constraints_, cs);
       }
       swap(parent->artificial_parameters, aps);
       // It is now safe to release previously wrapped decision node
       // and return it to the caller.
-      return safe_node.get_and_release();
+      return safe_node.release();
     } // if (first_mixed != not_a_dim)
 
     PPL_ASSERT(first_negative == not_a_dim);
@@ -4673,8 +4638,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
       const dimension_type i = mapping[k];
       const Row& t_i = tableau.t[i];
       WEIGHT_BEGIN();
-      for (Row::const_iterator
-             j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+      for (auto j = t_i.begin(), j_end = t_i.end();
+           j != j_end; ++j) {
         WEIGHT_ADD(27);
         if (!coefficient_is_divisible(*j, denom)) {
           goto non_integer;
@@ -4708,8 +4673,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         WEIGHT_BEGIN();
         dimension_type pcount = 0;
         const Row& t_i = tableau.t[i];
-        for (Row::const_iterator
-               j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+        for (auto j = t_i.begin(), j_end = t_i.end();
+             j != j_end; ++j) {
           WEIGHT_ADD(18);
           pos_rem_assign(mod, *j, denom);
           if (mod != 0) {
@@ -4754,8 +4719,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         {
           WEIGHT_BEGIN();
           const Row& t_i = tableau.t[i];
-          for (Row::const_iterator
-                 j = t_i.begin(), j_end = t_i.end(); j != j_end; ++j) {
+          for (auto j = t_i.begin(), j_end = t_i.end();
+               j != j_end; ++j) {
             WEIGHT_ADD(46);
             pos_rem_assign(mod, *j, denom);
             if (mod != 0) {
@@ -4781,8 +4746,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         {
           WEIGHT_BEGIN();
           const Row& s_i = tableau.s[i];
-          for (Row::const_iterator
-                 j = s_i.begin(), j_end = s_i.end(); j != j_end; ++j) {
+          for (auto j = s_i.begin(), j_end = s_i.end();
+               j != j_end; ++j) {
             WEIGHT_ADD(94);
             pos_rem_assign(mod, *j, denom);
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
@@ -5066,8 +5031,8 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
   WEIGHT_BEGIN();
   {
     Row::iterator itr = cut_s.end();
-    for (Row::const_iterator
-           j = row_s.begin(), j_end = row_s.end(); j != j_end; ++j) {
+    for (auto j = row_s.begin(), j_end = row_s.end();
+         j != j_end; ++j) {
       WEIGHT_ADD(55);
       itr = cut_s.insert(itr, j.index(), *j);
       pos_rem_assign(*itr, *itr, denom);
@@ -5075,8 +5040,8 @@ PIP_Solution_Node::generate_cut(const dimension_type index,
   }
   {
     Row::iterator cut_t_itr = cut_t.end();
-    for (Row::const_iterator
-           j = row_t.begin(), j_end = row_t.end(); j!=j_end; ++j) {
+    for (auto j = row_t.begin(), j_end = row_t.end();
+         j!=j_end; ++j) {
       WEIGHT_ADD(37);
       pos_rem_assign(mod, *j, denom);
       if (mod != 0) {
@@ -5134,10 +5099,8 @@ PIP_Tree_Node::external_memory_in_bytes() const {
   memory_size_type n = constraints_.external_memory_in_bytes();
   // Adding the external memory for `artificial_parameters'.
   n += artificial_parameters.capacity() * sizeof(Artificial_Parameter);
-  for (Artificial_Parameter_Sequence::const_iterator
-         ap = art_parameter_begin(),
-         ap_end = art_parameter_end(); ap != ap_end; ++ap) {
-    n += (ap->external_memory_in_bytes());
+  for (const auto& parameter : artificial_parameters) {
+    n += (parameter.external_memory_in_bytes());
   }
 
   return n;
@@ -5228,11 +5191,11 @@ PIP_Tree_Node::print_tree(std::ostream& s, const int indent,
   using namespace IO_Operators;
 
   // Print artificial parameters.
-  for (Artificial_Parameter_Sequence::const_iterator
-         api = art_parameter_begin(),
-         api_end = art_parameter_end(); api != api_end; ++api) {
+  for (auto& parameter :
+       std::ranges::subrange(art_parameter_begin(),
+                             art_parameter_end())) {
     indent_and_print(s, indent, "Parameter ");
-    s << Variable(first_art_dim) << " = " << *api << "\n";
+    s << Variable(first_art_dim) << " = " << parameter << "\n";
     ++first_art_dim;
   }
 
@@ -5311,7 +5274,7 @@ PIP_Solution_Node::print_tree(std::ostream& s, const int indent,
 }
 
 const Linear_Expression&
-PIP_Solution_Node::parametric_values(const Variable var) const {
+PIP_Solution_Node::parametric_values(const Variable var) const & {
   // Translate the requested original decision variable to the compressed
   // solution index by skipping earlier parameters. Parameters themselves
   // have no decision-variable solution entry.

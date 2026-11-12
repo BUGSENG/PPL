@@ -268,7 +268,10 @@ public:
 
     @satisfies PPL-SPEC-000147
   */
-  expr_type expression() const;
+  expr_type expression() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  expr_type expression() const && = delete;
 
   /*! \brief
     Returns the coefficient of \p v in \p *this.
@@ -278,14 +281,20 @@ public:
 
     @satisfies PPL-SPEC-000147
   */
-  Coefficient_traits::const_reference coefficient(Variable v) const;
+  Coefficient_traits::const_reference coefficient(Variable v) const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Coefficient_traits::const_reference coefficient(Variable v) const && = delete;
 
   /*! \brief
     Returns the inhomogeneous term of \p *this.
 
     @satisfies PPL-SPEC-000147
   */
-  Coefficient_traits::const_reference inhomogeneous_term() const;
+  Coefficient_traits::const_reference inhomogeneous_term() const &;
+
+  //! Prevent borrowing from a temporary owner.
+  Coefficient_traits::const_reference inhomogeneous_term() const && = delete;
 
   /*! \brief
     Returns a const reference to the modulus of \p *this.

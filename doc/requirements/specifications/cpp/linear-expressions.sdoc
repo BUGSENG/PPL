@@ -91,6 +91,13 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+``Expression_Adapter_Source<T>`` shall have the truth value of
+``std::is_convertible_v<const T&, const Expression_Adapter_Base&>``.
+The four adapter-copy constructors shall use this predicate as their type
+constraint, including implicit base-reference conversions and excluding
+inaccessible or ambiguous base conversions. Their optional trailing ``void*``
+parameter shall retain its default null value and shall be ignored.
+
 Construction with only an optional representation shall produce dimension
 zero and value zero. Construction from a coefficient shall produce dimension
 zero and that constant value. Construction from ``Variable v`` shall produce
@@ -119,6 +126,10 @@ apply the same truncation and zero-extension rules as ordinary copies.
 INTERFACE: >>>
 .. code-block:: cpp
 
+   template <typename T>
+   concept Expression_Adapter_Source =
+     std::is_convertible_v<const T&, const Expression_Adapter_Base&>;
+
    explicit Linear_Expression(Representation r = default_representation);
    explicit Linear_Expression(Coefficient_traits::const_reference n,
                              Representation r = default_representation);
@@ -141,11 +152,14 @@ space dimension ``d``, these effective constructor calls shall be admitted:
 <<<
 RATIONALE: >>>
 Constructor dimensions are observable and must not be inferred from the last nonzero term. Explicit dimensioned copying is a semantic truncation when removed coefficients are nonzero.
+Named constraints expose source admission while the implementation argument
+alias preserves the established constructor linkage.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check both representations, constants of each sign, variables including a nonleading coordinate, zero-sized and trailing-zero copies, shrink/extend operations, independent later mutations and variable-limit rejection. Evaluate copies over rational points against a separately transformed coefficient vector. Check all four adapter-copy forms with constraint and congruence expression views, including hidden strictness, shrinking, extending and later independent mutations.
 <<<
 SOURCE: >>>
+``src/Expression_Adapter_defs.hh``; ``tests/commonhelpersspec1.cc``;
 ``src/Linear_Expression_defs.hh``; ``src/Linear_Expression_inlines.hh``;
 ``src/Linear_Expression.cc``; ``src/Linear_Expression_Impl_inlines.hh``;
 ``src/Linear_Expression_Impl_templates.hh``; ``tests/linearexpressionspec1.cc``; ``tests/linearexpressionfailure1.cc``; ``tests/linearexpressionbranches1.cc``.
@@ -354,6 +368,10 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+Coefficient accessors shall require an lvalue receiver, with the
+corresponding ``const &&`` overloads deleted in every coefficient profile.
+References shall not outlive their owning expression.
+
 ``coefficient(v)`` shall return the stored homogeneous coefficient when
 ``v.id()`` is within the declared dimension, and zero otherwise.
 ``inhomogeneous_term()`` shall return the constant term. Returned references,
@@ -379,9 +397,9 @@ INTERFACE: >>>
 .. code-block:: cpp
 
    Coefficient_traits::const_reference
-   Linear_Expression::coefficient(Variable v) const;
+   Linear_Expression::coefficient(Variable v) const &;
    Coefficient_traits::const_reference
-   Linear_Expression::inhomogeneous_term() const;
+   Linear_Expression::inhomogeneous_term() const &;
    void Linear_Expression::set_coefficient(Variable v,
                                          Coefficient_traits::const_reference n);
    void Linear_Expression::set_inhomogeneous_term(
@@ -704,6 +722,10 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+The owning expression's iterator-position accessors shall require an lvalue
+receiver, with the corresponding ``const &&`` overloads deleted. Iterators shall not extend
+the owning expression's lifetime.
+
 ``begin()`` and ``end()`` shall delimit homogeneous nonzero coefficients in
 increasing coordinate order; the constant term and zero coefficients shall
 not occur. ``end()`` shall be the past-the-end position. ``lower_bound(v)``
@@ -721,14 +743,28 @@ while borrowing the same expression. Iterators shall be compared only within
 the same unchanged expression. Mutating or destroying the expression shall
 invalidate them. A default iterator shall admit destruction or replacement;
 copying, dereferencing or navigating it is not required.
+
+``visit_nonzero_coefficients(visitor) const &`` shall invoke the callback
+exactly once with a concrete borrowed, bidirectional range of the same ordered
+nonzero homogeneous terms. The callback shall accept dense and sparse ranges
+and return the same type for both. Representation shall be selected once;
+constructing, traversing and copying range iterators shall not allocate.
+Range begin and end access shall take constant time; locating their positions
+may be performed when constructing the view.
+The callback result and exceptions shall propagate unchanged. Owner rvalues
+shall be rejected. A range or iterator returned by the callback shall borrow
+the expression and shall obey the same invalidation rules. Adapter visitors
+shall honor the visible dimension and omit hidden descriptor coordinates.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
 
+   template <typename Visitor>
+   decltype(auto) Linear_Expression::visit_nonzero_coefficients(Visitor&&) const &;
    class Linear_Expression::const_iterator;
-   Linear_Expression::const_iterator Linear_Expression::begin() const;
-   Linear_Expression::const_iterator Linear_Expression::end() const;
-   Linear_Expression::const_iterator Linear_Expression::lower_bound(Variable v) const;
+   Linear_Expression::const_iterator Linear_Expression::begin() const &;
+   Linear_Expression::const_iterator Linear_Expression::end() const &;
+   Linear_Expression::const_iterator Linear_Expression::lower_bound(Variable v) const &;
 
    explicit Linear_Expression::const_iterator::const_iterator();
    Linear_Expression::const_iterator::const_iterator(const const_iterator& i);
@@ -749,9 +785,10 @@ RATIONALE: >>>
 Logical nonzero iteration hides storage differences. The public iterator index also includes the constant-slot offset, unlike a Variable identifier.
 <<<
 VERIFICATION_CRITERIA: >>>
-Compare forward and reverse sequences with independently listed indices and coefficients for empty, constant, gapped and trailing-zero expressions in both representations. Check lower bounds at and between supported positions, copied/assigned iterator independence, return identity, member swap and replacement of a default iterator.
+Compare forward and reverse sequences with independently listed indices and coefficients for empty, constant, gapped and trailing-zero expressions in both representations. Check lower bounds at and between supported positions, copied/assigned iterator independence, return identity, member swap and replacement of a default iterator. Check the concrete visitor against independent coefficient lists, prefix visibility, exception propagation, rvalue rejection and an armed allocation failure.
 <<<
 SOURCE: >>>
+``src/Linear_Expression_Coefficients.hh``; ``src/Linear_Expression_templates.hh``;
 ``src/Linear_Expression_defs.hh``; ``src/Linear_Expression_inlines.hh``;
 ``src/Linear_Expression.cc``; ``src/Linear_Expression_Impl_inlines.hh``;
 ``src/Linear_Expression_Impl_templates.hh``; ``tests/linearexpressionspec1.cc``.

@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <array>
 #include <initializer_list>
 #include <stdexcept>
@@ -819,15 +820,13 @@ check_guarded_modular_wrap(const C_Polyhedron& source,
                      signed_representation ? SIGNED_2_COMPLEMENT : UNSIGNED,
                      OVERFLOW_WRAPS, &guard, 16, true);
   C_Polyhedron envelope = guarded_wrap_frame(sparse);
-  for (Variables_Set::const_iterator i = vars.begin(), end = vars.end();
-       i != end; ++i) {
-    const Variable axis(*i);
+  for (const auto& dimension : std::as_const(vars)) {
+    const Variable axis(dimension);
     envelope.add_constraint(axis >= (signed_representation ? -128 : 0));
     envelope.add_constraint(axis <= (signed_representation ? 127 : 255));
   }
-  for (Constraint_System::const_iterator i = guard.begin(), end = guard.end();
-       i != end; ++i)
-    envelope.add_constraint(*i);
+  for (const auto& constraint : std::as_const(guard))
+    envelope.add_constraint(constraint);
   bool ok = result.OK() && expected.OK() && envelope.OK()
     && result.space_dimension() == source.space_dimension()
     && expected.space_dimension() == source.space_dimension()
