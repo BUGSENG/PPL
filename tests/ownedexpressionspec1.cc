@@ -311,6 +311,110 @@ struct Model {
     return ref.linearize(b, store, out) && out == snapshot.at(2);
   }
 
+  class Ownership_Probe final : public B {
+    Trace& trace;
+    unsigned id;
+  public:
+    Ownership_Probe(Trace& t, unsigned n) : trace(t), id(n) { ++trace.live; }
+    ~Ownership_Probe() override {
+      trace.call(id);
+      --trace.live;
+      ++trace.deleted;
+    }
+    bool linearize(const Box_Type&, const Store&, F&) const override {
+      return false;
+    }
+  };
+
+  struct Child_Construction_Failure {};
+
+  static std::unique_ptr<B>
+  fail_child_construction() {
+    throw Child_Construction_Failure();
+  }
+
+  template <class Owner>
+  static bool
+  owning_binary_construction() {
+    using Ptr = std::unique_ptr<B>;
+    static_assert(std::is_nothrow_constructible_v<Owner, Ptr, Ptr>);
+    static_assert(!std::is_constructible_v<Owner, std::unique_ptr<int>, Ptr>);
+    static_assert(!std::is_constructible_v<Owner, std::unique_ptr<const B>, Ptr>);
+    static_assert(!std::is_constructible_v<
+                  Owner, std::unique_ptr<Ownership_Probe[]>, Ptr>);
+    static_assert(!std::is_constructible_v<Owner, const Ptr&, const Ptr&>);
+    static_assert(!std::is_copy_constructible_v<Owner> &&
+                  !std::is_copy_assignable_v<Owner> &&
+                  !std::is_move_constructible_v<Owner> &&
+                  !std::is_move_assignable_v<Owner>);
+    Trace t;
+    {
+      auto first = std::make_unique<Ownership_Probe>(t, 1);
+      auto second = std::make_unique<Ownership_Probe>(t, 2);
+      auto owner = std::make_unique<Owner>(std::move(first), std::move(second));
+      if (first || second || t.live != 2 || t.deleted != 0) {
+        return false;
+      }
+      owner->m_swap(*owner);
+    }
+    if (t.live != 0 || t.deleted != 2 || t.used != 2 ||
+        t.order[0] != 1 || t.order[1] != 2) {
+      return false;
+    }
+    // Exercise a throwing argument on each side, independently of the
+    // compiler's choice of argument evaluation order.
+    for (bool throw_first : {false, true}) {
+      Trace interrupted;
+      bool caught = false;
+      {
+        auto child = std::make_unique<Ownership_Probe>(interrupted, 3);
+        try {
+          if (throw_first) {
+            Owner owner(fail_child_construction(), std::move(child));
+          } else {
+            Owner owner(std::move(child), fail_child_construction());
+          }
+        } catch (const Child_Construction_Failure&) {
+          caught = true;
+        }
+        if (!child || interrupted.live != 1 || interrupted.deleted != 0) {
+          return false;
+        }
+      }
+      if (!caught || interrupted.live != 0 || interrupted.deleted != 1 ||
+          interrupted.used != 1 || interrupted.order[0] != 3) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  template <class Owner>
+  static bool
+  owning_unary_construction() {
+    using Ptr = std::unique_ptr<B>;
+    static_assert(std::is_nothrow_constructible_v<Owner, Ptr>);
+    static_assert(!std::is_constructible_v<Owner, std::unique_ptr<int>>);
+    static_assert(!std::is_constructible_v<Owner, std::unique_ptr<const B>>);
+    static_assert(!std::is_constructible_v<
+                  Owner, std::unique_ptr<Ownership_Probe[]>>);
+    static_assert(!std::is_constructible_v<Owner, const Ptr&>);
+    static_assert(!std::is_copy_constructible_v<Owner> &&
+                  !std::is_copy_assignable_v<Owner> &&
+                  !std::is_move_constructible_v<Owner> &&
+                  !std::is_move_assignable_v<Owner>);
+    Trace t;
+    {
+      auto child = std::make_unique<Ownership_Probe>(t, 1);
+      auto owner = std::make_unique<Owner>(std::move(child));
+      if (child || t.live != 1 || t.deleted != 0) {
+        return false;
+      }
+      owner->m_swap(*owner);
+    }
+    return t.live == 0 && t.deleted == 1 && t.used == 1 && t.order[0] == 1;
+  }
+
   template <class Owner>
   static bool
   binary_lifetime() {
@@ -333,6 +437,15 @@ struct Model {
      deletion and callback exceptions followed by reuse. */
   static bool
   ownership_and_callbacks() {
+    if (!owning_binary_construction<Sum>() ||
+        !owning_binary_construction<Difference>() ||
+        !owning_binary_construction<Product>() ||
+        !owning_binary_construction<Quotient>() ||
+        !owning_unary_construction<Opposite>() ||
+        !owning_unary_construction<Cast>()) {
+      return false;
+    }
+
     static_assert(!std::is_copy_constructible<Opposite>::value &&
                   !std::is_copy_constructible<Cast>::value);
     static_assert(!std::is_copy_constructible<Sum>::value &&

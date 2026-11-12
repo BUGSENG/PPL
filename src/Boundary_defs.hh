@@ -338,10 +338,10 @@ is_domain_inf(const Boundary_Type type, const T& x, const Info& info) {
   if (Info::store_special && (type == LOWER)) {
     return info.get_boundary_property(type, SPECIAL);
   }
-  else if (std::numeric_limits<T>::has_infinity) {
+  else if constexpr (std::numeric_limits<T>::has_infinity) {
     return Parma_Polyhedra_Library::is_minus_infinity(x);
   }
-  else if (std::numeric_limits<T>::is_bounded) {
+  else if constexpr (std::numeric_limits<T>::is_bounded) {
     return x == std::numeric_limits<T>::min();
   }
   else {
@@ -365,10 +365,10 @@ is_domain_sup(const Boundary_Type type, const T& x, const Info& info) {
   if (Info::store_special && (type == UPPER)) {
     return info.get_boundary_property(type, SPECIAL);
   }
-  else if (std::numeric_limits<T>::has_infinity) {
+  else if constexpr (std::numeric_limits<T>::has_infinity) {
     return Parma_Polyhedra_Library::is_plus_infinity(x);
   }
-  else if (std::numeric_limits<T>::is_bounded) {
+  else if constexpr (std::numeric_limits<T>::is_bounded) {
       return x == std::numeric_limits<T>::max();
   }
   else {
@@ -754,6 +754,8 @@ template <typename T, typename Info>
 inline Result
 adjust_boundary(const Boundary_Type type, T& x, Info& info,
                 bool open, Result r) {
+  // Keep both store_special tests below as ordinary constant conditions:
+  // making both constexpr regresses GCC 14 i686 interval code generation.
   // Convert directed arithmetic outcomes into cut metadata. Inexact
   // outward results exclude the unattainable endpoint; infinities must use
   // the representation supported by the destination policy.

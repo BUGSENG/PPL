@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #endif
 #include <ppl.hh>
 #include <cfenv>
+#include <memory>
 #include <iostream>
 #include <limits>
 namespace PPL = Parma_Polyhedra_Library;
@@ -173,6 +174,14 @@ installed_owned_interfaces() {
   store.emplace(1, form);
   x.linear_form_assign(Form(I(9)), store);
   if (store.size() != 1 || store.at(0) != Form(I(9))) {
+    return false;
+  }
+  auto first_child = std::make_unique<Constant>(2, 2);
+  auto second_child = std::make_unique<Constant>(3, 3);
+  auto typed_owner = std::make_unique<Sum>(std::move(first_child),
+                                          std::move(second_child));
+  if (first_child || second_child ||
+      !typed_owner->linearize(box, store, out) || !contains(out, 5)) {
     return false;
   }
   Base* owned = new Sum(new Constant(2, 2), new Constant(3, 3));

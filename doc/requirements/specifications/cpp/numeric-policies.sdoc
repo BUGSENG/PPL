@@ -17,7 +17,9 @@ STATEMENT: >>>
 ``Checked_Number<T, Policy>`` shall obtain numerical checks, special-value
 capabilities, rounding defaults and result handling from the members of
 ``Policy`` required by the selected operation. Availability of one operation
-shall not require policy members used only by another operation.
+shall not require policy members used only by another operation. Checking
+and capability flags required by a selected operation shall be constant
+expressions.
 
 Default construction, same-type copying and raw storage access shall not
 require a rounding default or ``handle_result``. A named result-returning

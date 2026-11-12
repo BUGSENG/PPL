@@ -399,10 +399,9 @@ is_integer(const T& x) {
 
 template <typename T, typename Policy>
 inline
-Checked_Number<T, Policy>::operator T() const {
-  if (Policy::convertible) {
-    return v;
-  }
+Checked_Number<T, Policy>::operator T() const
+  requires (implicit_conversion_enabled()) {
+  return v;
 }
 
 template <typename T, typename Policy>
@@ -1181,7 +1180,7 @@ swap(Checked_Number<T, Policy>& x, Checked_Number<T, Policy>& y) {
 template <typename T>
 inline void
 maybe_reset_fpu_inexact() {
-  if (FPU_Related<T>::value) {
+  if constexpr (FPU_Related<T>::value) {
     return fpu_reset_inexact();
   }
 }
@@ -1189,7 +1188,7 @@ maybe_reset_fpu_inexact() {
 template <typename T>
 inline int
 maybe_check_fpu_inexact() {
-  if (FPU_Related<T>::value) {
+  if constexpr (FPU_Related<T>::value) {
     return fpu_check_inexact();
   }
   else {

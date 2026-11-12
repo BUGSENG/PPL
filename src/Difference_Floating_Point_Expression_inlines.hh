@@ -39,6 +39,20 @@ Difference_Floating_Point_Expression<FP_Interval_Type, FP_Format>
 }
 
 template <typename FP_Interval_Type, typename FP_Format>
+template <typename E1, typename E2>
+  requires (
+    std::convertible_to<
+      E1*, Floating_Point_Expression<FP_Interval_Type, FP_Format>*>
+    && std::convertible_to<
+      E2*, Floating_Point_Expression<FP_Interval_Type, FP_Format>*>)
+inline
+Difference_Floating_Point_Expression<FP_Interval_Type, FP_Format>
+::Difference_Floating_Point_Expression(
+    std::unique_ptr<E1>&& x, std::unique_ptr<E2>&& y) noexcept
+  : Difference_Floating_Point_Expression(x.release(), y.release()) {
+}
+
+template <typename FP_Interval_Type, typename FP_Format>
 inline
 Difference_Floating_Point_Expression<FP_Interval_Type, FP_Format>
 ::~Difference_Floating_Point_Expression() {

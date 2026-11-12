@@ -230,7 +230,7 @@ ascii_dump(std::ostream& s, const T& t) {
                 || std::is_same<T, unsigned char>::value) {
     s << +t;
   }
-  else if (std::numeric_limits<T>::is_exact) {
+  else if constexpr (std::numeric_limits<T>::is_exact) {
     // An exact data type: pretty printer is accurate.
     s << t;
   }
@@ -294,7 +294,7 @@ ascii_load(std::istream& s, T& t) {
     t = static_cast<T>(value);
     return true;
   }
-  else if (std::numeric_limits<T>::is_exact) {
+  else if constexpr (std::numeric_limits<T>::is_exact) {
     // An exact data type: input from pretty printed version is accurate.
     s >> t;
     return !s.fail();

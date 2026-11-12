@@ -148,21 +148,21 @@ inline Result
 assign_special_mpq(mpq_class& v, Result_Class c, Rounding_Dir) {
   switch (c) {
   case VC_NAN:
-    if (Policy::has_nan) {
+    if constexpr (Policy::has_nan) {
       v.get_num() = 0;
       v.get_den() = 0;
       return V_NAN;
     }
     return V_NAN;
   case VC_MINUS_INFINITY:
-    if (Policy::has_infinity) {
+    if constexpr (Policy::has_infinity) {
       v.get_num() = -1;
       v.get_den() = 0;
       return V_EQ_MINUS_INFINITY;
     }
     return V_EQ_MINUS_INFINITY | V_UNREPRESENTABLE;
   case VC_PLUS_INFINITY:
-    if (Policy::has_infinity) {
+    if constexpr (Policy::has_infinity) {
       v.get_num() = 1;
       v.get_den() = 0;
       return V_EQ_PLUS_INFINITY;

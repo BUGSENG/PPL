@@ -36,6 +36,15 @@ Floating_Point_Expression<FP_Interval_Type, FP_Format>* const e)
 }
 
 template <typename FP_Interval_Type, typename FP_Format>
+template <typename E>
+  requires std::convertible_to<E*, Floating_Point_Expression<FP_Interval_Type, FP_Format>*>
+inline
+Cast_Floating_Point_Expression<FP_Interval_Type, FP_Format>
+::Cast_Floating_Point_Expression(std::unique_ptr<E>&& x) noexcept
+  : Cast_Floating_Point_Expression(x.release()) {
+}
+
+template <typename FP_Interval_Type, typename FP_Format>
 inline
 Cast_Floating_Point_Expression<FP_Interval_Type, FP_Format>::
 ~Cast_Floating_Point_Expression() {
