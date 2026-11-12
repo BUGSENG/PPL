@@ -59,7 +59,9 @@ std::atomic<unsigned> all_live{0};
 template <class Tag, unsigned Id>
 struct alignas(64) Owned {
   static inline std::atomic<unsigned> live{0}, constructed{0}, destroyed{0};
-  static inline thread_local bool fail_default = false;
+  // Keep TLS byte flags off the final segment offset: Valgrind 3.24 on
+  // i386 faults on a valid %gs:-1 byte access. Retain thread-local state.
+  alignas(unsigned) static inline thread_local bool fail_default = false;
   std::unique_ptr<unsigned> payload;
 
   Owned() : payload(new unsigned(17 + Id)) {

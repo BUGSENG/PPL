@@ -66,6 +66,14 @@ printed after the test completes.  Without the flags, the terminal shows
 only the usual test results.  Tests run directly, and suites using the
 serial driver, print enabled diagnostics as they run.
 
+The temporary-cache fixture aligns its thread-local Boolean failure flags to
+`unsigned` alignment. Valgrind 3.24 on i386 rejects a valid byte access at
+`%gs:-1` because its segment-limit check excludes the final byte. Alignment
+avoids that address while retaining Boolean flags, thread isolation and every
+failure-injection assertion. When running this fixture under Memcheck, use
+`--soname-synonyms=somalloc=nouserintercepts` so its replacement allocation
+functions remain active.
+
 After a failure, save the suite's `test-suite.log` and the individual
 `.log` files before rerunning: `make check` replaces them.  For example,
 failures in the Powerset suite are collected in
