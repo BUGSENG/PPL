@@ -4,6 +4,10 @@
 # This file is part of the Parma Polyhedra Library (PPL).
 # The PPL is free software under the GNU Affero General Public License, version 3 only. See COPYING for details.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -eu
 awk_program=$1
 checker=$2
@@ -48,7 +52,7 @@ if "$awk_program" -f "$checker" "$workdir/missing" >"$workdir/diagnostic"; then
   echo 'Missing generated Prolog test body was accepted' >&2
   exit 1
 fi
-grep 'Generated Prolog test has no body: ppl_missing_3_test' \
+$GREP 'Generated Prolog test has no body: ppl_missing_3_test' \
   "$workdir/diagnostic" >/dev/null
 
 # A body alone cannot compensate for a test omitted from the driver.
@@ -66,7 +70,7 @@ if "$awk_program" -f "$checker" "$workdir/unscheduled" >"$workdir/diagnostic"; t
 fi
 for name in ppl_example_BHZ03_H79_H79_widening_assign_2_test \
             ppl_example_generalized_affine_preimage_lhs_rhs_4_test; do
-  grep "Selected Prolog predicate has no scheduled test: $name" \
+  $GREP "Selected Prolog predicate has no scheduled test: $name" \
     "$workdir/diagnostic" >/dev/null
 done
 
@@ -93,7 +97,7 @@ for fixture in duplicate-helper missing-clause missing-declaration misplaced-hel
     echo "Invalid generated Prolog comparison helper was accepted: $fixture" >&2
     exit 1
   fi
-  grep 'Generated Prolog comparison helper needs one declaration and two clauses:' \
+  $GREP 'Generated Prolog comparison helper needs one declaration and two clauses:' \
     "$workdir/diagnostic" >/dev/null
 done
 echo 'Generated Prolog test-body checker regressions passed.'

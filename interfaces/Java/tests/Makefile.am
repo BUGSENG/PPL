@@ -19,6 +19,8 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
+include $(top_srcdir)/tests/configured_tools.am
+
 JAVAROOT = .
 
 interface_generator_files = \
@@ -203,6 +205,6 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 
 .PHONY: check-test-schemas-local check-jni-utf-chars
 check-test-schemas-local:
-	$(AM_V_at)$(SHELL) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4" \
+	$(AM_V_at)$(ppl_shell) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4" \
 	  "$(top_srcdir)/interfaces/ppl_interface_generator_common_procedure_generators.m4" \
 	  "$(srcdir)/../ppl_interface_generator_java_procedure_generators.m4"

@@ -3,6 +3,10 @@
 # This file is part of the Parma Polyhedra Library (PPL).
 # Distributed under the GNU Affero General Public License, version 3 only.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -eu
 if ! command -v "$PERL" >/dev/null 2>&1; then
   echo 'Perl is unavailable'
@@ -57,15 +61,15 @@ if "$PERL" "$tool" --check "$work/html" >"$work/out" 2>&1; then
 fi
 "$PERL" "$tool" "$work/html"
 "$PERL" "$tool" --check "$work/html"
-grep 'functions_~.html#index__7E' "$work/html/functions.html" >/dev/null
-grep '<li id="index_n">name' "$work/html/functions_vars.html" >/dev/null
-grep '<li id="index_p">pointer' "$work/html/functions_vars.html" >/dev/null
-grep 'href="#index__7E"' "$work/html/functions_short.html" >/dev/null
-grep '<li id="index__7E">~Small' "$work/html/functions_short.html" >/dev/null
-grep 'Example__inlines_8hh_source.html#l00042">Example_inlines.hh:42' \
+$GREP 'functions_~.html#index__7E' "$work/html/functions.html" >/dev/null
+$GREP '<li id="index_n">name' "$work/html/functions_vars.html" >/dev/null
+$GREP '<li id="index_p">pointer' "$work/html/functions_vars.html" >/dev/null
+$GREP 'href="#index__7E"' "$work/html/functions_short.html" >/dev/null
+$GREP '<li id="index__7E">~Small' "$work/html/functions_short.html" >/dev/null
+$GREP 'Example__inlines_8hh_source.html#l00042">Example_inlines.hh:42' \
   "$work/html/Example__defs_8hh_source.html" >/dev/null
-grep 'Public API contract' "$work/html/api.html" >/dev/null
-grep 'Example__inlines_8hh_source.html#l00042">Example_inlines.hh:42' \
+$GREP 'Public API contract' "$work/html/api.html" >/dev/null
+$GREP 'Example__inlines_8hh_source.html#l00042">Example_inlines.hh:42' \
   "$work/html/macro_source.html" >/dev/null
 cp -R "$work/html" "$work/repaired"
 "$PERL" "$tool" "$work/html"
@@ -113,14 +117,14 @@ if "$PERL" "$tool" "$work/html" >"$work/out" 2>&1; then
   echo 'Unknown missing anchor was accepted' >&2
   exit 1
 fi
-grep 'missing anchor: api.html#missing' "$work/out" >/dev/null
+$GREP 'missing anchor: api.html#missing' "$work/out" >/dev/null
 rm "$work/html/broken.html"
 printf '<a href="absent.html">Broken</a>\n' >"$work/html/broken.html"
 if "$PERL" "$tool" --check "$work/html" >"$work/out" 2>&1; then
   echo 'Missing local file was accepted' >&2
   exit 1
 fi
-grep 'missing file: absent.html' "$work/out" >/dev/null
+$GREP 'missing file: absent.html' "$work/out" >/dev/null
 rm "$work/html/broken.html"
 printf '<a class="qindex" href="#index_z">Z</a><ul><li>apple</li></ul>\n' \
   >"$work/html/functions_bad.html"

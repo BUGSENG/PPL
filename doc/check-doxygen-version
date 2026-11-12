@@ -2,6 +2,11 @@
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # This file is part of the Parma Polyhedra Library (PPL).
 # Distributed under the GNU Affero General Public License, version 3 only.
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+: "${FGREP:=$GREP -F}"
+export GREP FGREP
+
 set -eu
 wrapper=`cd "$srcdir" && pwd`/run-doxygen
 work=doxygen-version-$$
@@ -33,7 +38,7 @@ for TEST_DOXYGEN_VERSION in 1.17.0 1.9.8 nonsense; do
     exit 1
   fi
   test ! -e "$TEST_DOXYGEN_MARKER"
-  grep '1.18.0 or later is required' "$work/log" >/dev/null
+  $GREP '1.18.0 or later is required' "$work/log" >/dev/null
 done
 
 # Reproduce Doxygen 1.18's shared citation scratch-file collision. The first
@@ -85,7 +90,7 @@ if sh "$wrapper" "$work/error-doxygen" configuration >"$work/error.log" 2>&1; th
   echo 'Doxygen error with zero exit status was accepted' >&2
   exit 1
 fi
-grep -F 'error: could not open citelist.doc' "$work/error.log" >/dev/null
+$FGREP 'error: could not open citelist.doc' "$work/error.log" >/dev/null
 
 # With the selected real tool, verify that concurrent manuals retain their
 # own bibliography in both formats, not another invocation's scratch data.
@@ -121,15 +126,15 @@ CONF
     wait "$second" || { cat second.log; exit 1; }
     for format in html tex; do
       case "$format" in html) suffix=html ;; tex) suffix=latex ;; esac
-      grep -F alphauniquebibliography "first-$suffix/citelist.$format" >/dev/null
-      grep -F betauniquebibliography "second-$suffix/citelist.$format" >/dev/null
-      if grep -F betauniquebibliography "first-$suffix/citelist.$format" >/dev/null ||
-         grep -F alphauniquebibliography "second-$suffix/citelist.$format" >/dev/null; then
+      $FGREP alphauniquebibliography "first-$suffix/citelist.$format" >/dev/null
+      $FGREP betauniquebibliography "second-$suffix/citelist.$format" >/dev/null
+      if $FGREP betauniquebibliography "first-$suffix/citelist.$format" >/dev/null ||
+         $FGREP alphauniquebibliography "second-$suffix/citelist.$format" >/dev/null; then
         echo 'Concurrent manual bibliographies were mixed' >&2
         exit 1
       fi
     done
-    grep -F 'DoxyCite{' first-latex/index.tex >/dev/null
-    grep -F 'DoxyCite{' second-latex/index.tex >/dev/null
+    $FGREP 'DoxyCite{' first-latex/index.tex >/dev/null
+    $FGREP 'DoxyCite{' second-latex/index.tex >/dev/null
   )
 fi

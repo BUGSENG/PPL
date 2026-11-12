@@ -22,6 +22,8 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
+include $(top_srcdir)/tests/configured_tools.am
+
 if BUILD_CIAO_PROLOG_INTERFACE
 CIAO_PROLOG_SUBDIR = Ciao
 endif BUILD_CIAO_PROLOG_INTERFACE

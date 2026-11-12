@@ -11,6 +11,10 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -eu
 LC_ALL=C
 export LC_ALL
@@ -85,7 +89,7 @@ reject_case () {
     status=$?
   fi
   if test "$status" -ne 1 \
-      || ! grep "$diagnostic" "$workdir/diagnostics" >/dev/null; then
+      || ! $GREP "$diagnostic" "$workdir/diagnostics" >/dev/null; then
     echo "$name: expected a clean rejection, got exit $status" >&2
     cat "$workdir/diagnostics" >&2
     exit 1
@@ -353,7 +357,7 @@ for option in -c --check -V --version; do
   fi
 done
 "$PPL_LCDD_POLYLIB" -h >"$workdir/help"
-if grep -e '--check' -e '--version' "$workdir/help" >/dev/null; then
+if $GREP -e '--check' -e '--version' "$workdir/help" >/dev/null; then
   echo 'PolyLib help advertises an unsupported option.' >&2
   exit 1
 fi

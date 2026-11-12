@@ -1,6 +1,10 @@
 #!/bin/sh
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # Distributed under the GNU Affero General Public License, version 3 only.
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -eu
 command -v autoconf >/dev/null 2>&1 || exit 77
 test "$JAVA" != no && test "$JAVAC" != no || exit 77
@@ -106,7 +110,7 @@ run() {
       "$work/configure" >configure.log 2>&1
   )
   ppl_phase=verify-$name
-  grep "^works=$expected$" "$work/$name/result" >/dev/null
+  $GREP "^works=$expected$" "$work/$name/result" >/dev/null
   test ! -e "$work/$name/Test.java" && test ! -e "$work/$name/Test.class"
   test ! -e "$ppl_tool_log.uudecode"
   printf 'PASS: Java-tool case %s expected=%s\n' "$name" "$expected"
@@ -114,16 +118,16 @@ run() {
 run explicit yes "$REAL_JAVAC" "$REAL_JAVA" /nonexistent-prefix
 run prefix yes '' '' "$work/bin"
 ppl_phase=verify-forwarded-flags
-grep 'java .*\-Dppl.tools.probe=yes' "$ppl_tool_log" >/dev/null
-grep 'javac .*\-g:none' "$ppl_tool_log" >/dev/null
+$GREP 'java .*\-Dppl.tools.probe=yes' "$ppl_tool_log" >/dev/null
+$GREP 'javac .*\-g:none' "$ppl_tool_log" >/dev/null
 run compile-fails no "$work/bin/compile-fails" "$work/bin/java" ''
 ppl_phase=verify-no-runtime
-if grep '^java ' "$ppl_tool_log" >/dev/null; then
+if $GREP '^java ' "$ppl_tool_log" >/dev/null; then
   echo 'Runtime invoked after a failed bytecode compilation' >&2; exit 1
 fi
 run runtime-fails no "$REAL_JAVAC" "$work/bin/runtime-fails" ''
 run missing-compiler no no "$work/bin/java" ''
 ppl_phase=verify-no-runtime
-if grep '^java ' "$ppl_tool_log" >/dev/null; then
+if $GREP '^java ' "$ppl_tool_log" >/dev/null; then
   echo 'Runtime invoked without a usable compiler' >&2; exit 1
 fi

@@ -5,6 +5,11 @@
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # Distributed under the GNU Affero General Public License, version 3 only.
 # Exercise prefix arguments and quoted metadata in native Autoconf probes.
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+: "${FGREP:=$GREP -F}"
+export GREP FGREP
+
 set -eu
 LC_ALL=C
 export LC_ALL
@@ -205,7 +210,7 @@ AUTOCONF
     cmp "$directory/expected-cppflags" "$directory/actual-cppflags"
     cmp "$directory/expected-ldflags" "$directory/actual-ldflags"
   else
-    grep -F 'The test program compiled, but did not run.' \
+    $FGREP 'The test program compiled, but did not run.' \
       "$directory/configure.log" >/dev/null
   fi
   printf 'PASS: PPL prefix/flags interface=%s caller=%s layout=%s mode=%s\n' \

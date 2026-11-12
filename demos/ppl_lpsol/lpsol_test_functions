@@ -1,15 +1,21 @@
+#!/bin/sh
 # Helpers for the serial and worker output protocols.
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # This file is part of the Parma Polyhedra Library (PPL), distributed under
 # version 3 of the GNU Affero General Public License. There is NO WARRANTY.
 # See COPYING for the license terms.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+: "${FGREP:=$GREP -F}"
+export GREP FGREP
+
 lpsol_init () {
   solver=./ppl_lpsol
   test -x "$solver" || solver=./ppl_lpsol.exe
   "$solver" -h >"$workdir/help" 2>"$workdir/help.error" || return 1
   lpsol_worker=no
-  if grep -F 'output files in directory' "$workdir/help" >/dev/null; then
+  if $FGREP 'output files in directory' "$workdir/help" >/dev/null; then
     lpsol_worker=yes
   fi
 }

@@ -5,6 +5,11 @@
 # version 3 of the GNU Affero General Public License. There is NO WARRANTY.
 # See COPYING for the license terms.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+: "${FGREP:=$GREP -F}"
+export GREP FGREP
+
 solver=./ppl_lpsol
 test -x "$solver" || solver=./ppl_lpsol.exe
 workdir=check-worker-output.$$
@@ -38,7 +43,7 @@ for directory in "$workdir/out dir" "$workdir/out dir/"; do
   fi
   for name in first second; do
     case $name in first) expected=1 ;; second) expected=2 ;; esac
-    if ! grep "^Optimum value: $expected\$" "$workdir/out dir/$name.mps.out" >/dev/null; then
+    if ! $GREP "^Optimum value: $expected\$" "$workdir/out dir/$name.mps.out" >/dev/null; then
       echo "Missing worker result for $name" >&2
       exit 1
     fi
@@ -50,10 +55,10 @@ if "$solver" -s -o '' "$workdir/in dir/first.mps" \
   echo 'Empty output directory was accepted.' >&2
   exit 1
 fi
-grep -F 'non-empty output directory' "$workdir/stderr" >/dev/null || exit 1
+$FGREP 'non-empty output directory' "$workdir/stderr" >/dev/null || exit 1
 if "$solver" -s -o "$workdir/missing" "$workdir/in dir/first.mps" \
      >"$workdir/stdout" 2>"$workdir/stderr"; then
   echo 'Missing output directory was accepted.' >&2
   exit 1
 fi
-grep -F 'cannot open output file' "$workdir/stderr" >/dev/null || exit 1
+$FGREP 'cannot open output file' "$workdir/stderr" >/dev/null || exit 1

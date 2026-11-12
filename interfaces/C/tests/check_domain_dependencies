@@ -19,6 +19,10 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -eu
 
 source_dir=$(cd "$1" && pwd)
@@ -54,7 +58,7 @@ generate() {
 
 require_function() {
   for generated in ppl_c_domains.h implementation.cc; do
-    if ! grep "^$1\$" "$case_dir/$generated" >/dev/null; then
+    if ! $GREP "^$1\$" "$case_dir/$generated" >/dev/null; then
       fail "$1 missing from $generated"
     fi
   done
@@ -112,7 +116,7 @@ EOF
 
   if test "$have_polyhedron" = no; then
     for generated in ppl_c_domains.h implementation.cc; do
-      if grep '^ppl_all_affine_ranking_functions_' \
+      if $GREP '^ppl_all_affine_ranking_functions_' \
               "$case_dir/$generated" >/dev/null; then
         fail "Polyhedron result functions present in $generated"
       fi

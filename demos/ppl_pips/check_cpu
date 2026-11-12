@@ -11,6 +11,11 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+: "${FGREP:=$GREP -F}"
+export GREP FGREP
+
 set -eu
 LC_ALL=C
 export LC_ALL
@@ -109,7 +114,7 @@ reject () {
 }
 unavailable () {
   reject "$@"
-  if ! grep -F 'CPU time limits are not supported on this platform' \
+  if ! $FGREP 'CPU time limits are not supported on this platform' \
       "$workdir/stderr" >/dev/null; then
     cat "$workdir/stderr" >&2
     echo 'Missing CPU-limit platform-unavailability diagnostic.' >&2
@@ -121,10 +126,10 @@ run "$PPL_PIPS" -h
 require_status 0
 cp "$workdir/stdout" "$workdir/help"
 long_options=yes
-if grep 'does not support long options' "$workdir/help" >/dev/null; then
+if $GREP 'does not support long options' "$workdir/help" >/dev/null; then
   long_options=no
 fi
-if ! grep '  -CSECS' "$workdir/help" >/dev/null; then
+if ! $GREP '  -CSECS' "$workdir/help" >/dev/null; then
   # A recognized option must report unavailability rather than silently run.
   phase=unavailable-short-zero
   unavailable -C0

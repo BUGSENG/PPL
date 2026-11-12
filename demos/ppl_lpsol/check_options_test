@@ -11,6 +11,11 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+: "${FGREP:=$GREP -F}"
+export GREP FGREP
+
 solver=./ppl_lpsol
 test -x "$solver" || solver=./ppl_lpsol.exe
 workdir=check-options-test.$$
@@ -38,9 +43,9 @@ check () {
   fi
   if test "$expected_status" = 0; then
     test ! -s "$workdir/error" \
-      && grep '^Usage:' "$workdir/output" >/dev/null || exit 1
+      && $GREP '^Usage:' "$workdir/output" >/dev/null || exit 1
   else
-    grep -F "$diagnostic" "$workdir/error" >/dev/null || exit 1
+    $FGREP "$diagnostic" "$workdir/error" >/dev/null || exit 1
   fi
 }
 
@@ -56,7 +61,7 @@ huge=9999999999999999999999999999999999999999
 check 0 '' -R "$huge"
 
 # Validate finite comparison tolerances in serial and worker builds.
-if grep -F '  -c,' "$workdir/help" >/dev/null; then
+if $FGREP '  -c,' "$workdir/help" >/dev/null; then
   check 0 '' -R "$huge" -c0
   check 0 '' -c0 -R "$huge"
   check 1 'non-negative floating point number' -c1e999999

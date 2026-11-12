@@ -13,6 +13,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program; if not, see <https://www.gnu.org/licenses/>.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -eu
 LC_ALL=C
 export LC_ALL
@@ -144,10 +148,10 @@ fi
 "$LLVM_COV" export "$work_dir/archive_dormant.o" \
   "-instr-profile=$PPL_COVERAGE_DIR/coverage.profdata" --skip-functions \
   "$work_dir/src/archive_dormant.cc" >"$work_dir/archive.expected.json"
-grep '"functions":{"count":1,"covered":0,' \
+$GREP '"functions":{"count":1,"covered":0,' \
   "$work_dir/archive.expected.json" >/dev/null \
   || fail 'static archive fixture has no uncovered function'
-grep 'archive_dormant.cc' "$PPL_COVERAGE_DIR/coverage.json" >/dev/null \
+$GREP 'archive_dormant.cc' "$PPL_COVERAGE_DIR/coverage.json" >/dev/null \
   || fail 'production report omitted dormant static archive code'
 "$LLVM_COV" export "@$PPL_COVERAGE_DIR/objects.rsp" --skip-functions \
   "$work_dir/src/archive_dormant.cc" >"$work_dir/archive.actual.json"
@@ -176,7 +180,7 @@ for variant in active dormant_3 dormant_4; do
     "-instr-profile=$work_dir/$variant.profdata" --skip-functions \
     "$work_dir/src/$variant.cc" >"$work_dir/$variant.expected.json"
   # Ensure a missing mapping cannot cause a vacuous export comparison.
-  grep '"filename":' "$work_dir/$variant.expected.json" >/dev/null \
+  $GREP '"filename":' "$work_dir/$variant.expected.json" >/dev/null \
     || fail "$variant has no source mapping"
   "$LLVM_COV" report "$object" \
     "-instr-profile=$work_dir/$variant.profdata" \

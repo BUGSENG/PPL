@@ -4,6 +4,10 @@
 # Distributed under the GNU Affero General Public License, version 3 only.
 
 # Exercise real archive/compression rules with different input metadata.
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+export GREP
+
 set -eu
 if test "${DOC_TAR-no}" = no || ! command -v gzip >/dev/null 2>&1; then
   echo "GNU tar or gzip is unavailable"
@@ -53,8 +57,8 @@ for variant in first second; do
     test "`cat "manual/$long_name"`" = 'long filename'
     LC_ALL=C TZ=UTC "$DOC_TAR" --numeric-owner --full-time -tvf manual.tar \
       > listing
-    test "`grep -c ' 0/0 ' listing`" = 4
-    test "`grep -c '2021-01-01 00:00:00' listing`" = 4
+    test "`$GREP -c ' 0/0 ' listing`" = 4
+    test "`$GREP -c '2021-01-01 00:00:00' listing`" = 4
   )
 done
 cmp "$work/first/manual.tar.gz" "$work/second/manual.tar.gz"

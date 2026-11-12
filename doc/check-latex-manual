@@ -3,6 +3,12 @@
 # This file is part of the Parma Polyhedra Library (PPL).
 # Distributed under the GNU Affero General Public License, version 3 only.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+: "${FGREP:=$GREP -F}"
+: "${EGREP:=$GREP -E}"
+export GREP FGREP EGREP
+
 set -eu
 source_dir=`cd "$srcdir" && pwd`
 work=latex-manual-$$
@@ -212,15 +218,15 @@ EOF
   (
     cd "$work/index"
     TEXINPUTS=".:$source_dir:" pdflatex -halt-on-error -interaction=nonstopmode manual >first.log
-    grep -F 'sort-key@{Long\_Namespace::Long\_Container::Really\_Long\_Type}' manual.idx >/dev/null
-    grep -F 'ocaml-sort-key@{\texttt{ppl\_PIP\_Problem\_add\_to\_parameter\_space\_dimensions}}' manual.idx >/dev/null
-    if grep -E 'allowbreak|pplindexterm|penalty' manual.idx >/dev/null; then
+    $FGREP 'sort-key@{Long\_Namespace::Long\_Container::Really\_Long\_Type}' manual.idx >/dev/null
+    $FGREP 'ocaml-sort-key@{\texttt{ppl\_PIP\_Problem\_add\_to\_parameter\_space\_dimensions}}' manual.idx >/dev/null
+    if $EGREP 'allowbreak|pplindexterm|penalty' manual.idx >/dev/null; then
       echo 'Formatting changed the index records' >&2
       exit 1
     fi
     makeindex manual.idx >makeindex.log 2>&1
     TEXINPUTS=".:$source_dir:" pdflatex -halt-on-error -interaction=nonstopmode manual >second.log
-    if grep -F 'Overfull \hbox' manual.log >/dev/null; then
+    if $FGREP 'Overfull \hbox' manual.log >/dev/null; then
       echo 'Long index label did not wrap' >&2
       exit 1
     fi

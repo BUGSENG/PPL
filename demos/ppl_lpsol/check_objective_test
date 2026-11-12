@@ -15,6 +15,11 @@
 #
 # Verifies PPL-LLR-000220: constant terms survive objective denominator clearing.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+: "${FGREP:=$GREP -F}"
+export GREP FGREP
+
 workdir=check-objective-test.$$
 (umask 077 && mkdir "$workdir") || exit 1
 trap 'rm -rf "$workdir"' 0
@@ -24,7 +29,7 @@ export LC_ALL
 . "${srcdir:-.}/lpsol_test_functions"
 lpsol_init || exit 1
 checks=plain
-if grep -F '  -c,' "$workdir/help" >/dev/null; then
+if $FGREP '  -c,' "$workdir/help" >/dev/null; then
   checks='plain checked'
 fi
 
@@ -59,7 +64,7 @@ EOF
           cat "$workdir/stderr" >&2
           exit 1
         fi
-        if ! grep -F -x "Optimum value: $expected" "$result" >/dev/null; then
+        if ! $FGREP -x "Optimum value: $expected" "$result" >/dev/null; then
           echo "$model $mode $schedule $check: wrong objective constant" >&2
           cat "$result" >&2
           exit 1

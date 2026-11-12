@@ -19,6 +19,8 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
+include $(top_srcdir)/tests/configured_tools.am
+
 AUTOMAKE_OPTIONS = serial-tests
 
 if VALGRIND_TESTS_ENABLED
@@ -35,7 +37,7 @@ CHECKER =
 
 endif !VALGRIND_TESTS_ENABLED
 
-TESTS_ENVIRONMENT = $(CHECKER)
+TESTS_ENVIRONMENT = $(ppl_configured_grep_environment) $(CHECKER)
 
 AM_CPPFLAGS = \
 $(TEST_CPPFLAGS) \

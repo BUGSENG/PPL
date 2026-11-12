@@ -20,6 +20,8 @@
 # site: https://bugseng.com/ppl .
 
 # M4 macro files to be used by the client applications with Autoconf.
+include $(top_srcdir)/tests/configured_tools.am
+
 m4datadir = $(datadir)/aclocal
 m4data_DATA = \
 ppl.m4 \

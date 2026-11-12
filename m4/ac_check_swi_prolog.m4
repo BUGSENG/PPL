@@ -21,6 +21,7 @@ dnl site: https://bugseng.com/ppl .
 
 AC_DEFUN([AC_CHECK_SWI_PROLOG],
 [
+AC_REQUIRE([AC_PROG_GREP])dnl
 dnl By default, old versions of SWI-Prolog were installed as `pl',
 dnl though some administrators called it `swipl' or `swi-prolog'.
 dnl In particular, on Mac OS X `pl' is the name of another program.
@@ -53,11 +54,11 @@ then
   *)
     ;;
   esac
-  swi_prolog_base=`$EXEINTERPRETER $swi_prolog --dump-runtime-variables | grep PLBASE= | sed 's/PLBASE="\([[a-z]]:\)\{0,1\}\(.*\)";.*/\2/'`
-  swi_prolog_version=`$EXEINTERPRETER $swi_prolog --dump-runtime-variables | grep PLVERSION= | sed 's/PLVERSION="\(.*\)";.*/\1/'`
-  swi_prolog_arch=`$EXEINTERPRETER $swi_prolog --dump-runtime-variables | grep PLARCH= | sed 's/PLARCH="\(.*\)";.*/\1/'`
-  swi_prolog_libs=`$EXEINTERPRETER $swi_prolog --dump-runtime-variables | grep PLLIBS= | sed 's/PLLIBS="\(.*\)";.*/\1/'`
-  swi_prolog_lib=`$EXEINTERPRETER $swi_prolog --dump-runtime-variables | grep PLLIB= | sed 's/PLLIB="\(.*\)";.*/\1/'`
+  swi_prolog_base=`$EXEINTERPRETER $swi_prolog --dump-runtime-variables | $GREP PLBASE= | sed 's/PLBASE="\([[a-z]]:\)\{0,1\}\(.*\)";.*/\2/'`
+  swi_prolog_version=`$EXEINTERPRETER $swi_prolog --dump-runtime-variables | $GREP PLVERSION= | sed 's/PLVERSION="\(.*\)";.*/\1/'`
+  swi_prolog_arch=`$EXEINTERPRETER $swi_prolog --dump-runtime-variables | $GREP PLARCH= | sed 's/PLARCH="\(.*\)";.*/\1/'`
+  swi_prolog_libs=`$EXEINTERPRETER $swi_prolog --dump-runtime-variables | $GREP PLLIBS= | sed 's/PLLIBS="\(.*\)";.*/\1/'`
+  swi_prolog_lib=`$EXEINTERPRETER $swi_prolog --dump-runtime-variables | $GREP PLLIB= | sed 's/PLLIB="\(.*\)";.*/\1/'`
 
   dnl Additional version checks could be inserted here, if necessary.
 

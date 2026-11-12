@@ -23,6 +23,8 @@
 # site: https://bugseng.com/ppl .
 
 # Tell aclocal where to find `.m4' files.
+include $(top_srcdir)/tests/configured_tools.am
+
 ACLOCAL_AMFLAGS = -I m4
 
 SUBDIRS = . utils src tests interfaces demos doc m4
@@ -110,20 +112,20 @@ coverage_environment = \
 # Keep fixture profiles separate from any enclosing coverage collection.
 check-local:
 	$(AM_V_at)LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" AR="$(AR)" \
-	  $(SHELL) "$(abs_srcdir)/devtools/check_coverage" \
+	  $(ppl_shell) "$(abs_srcdir)/devtools/check_coverage" \
 	  "$(abs_srcdir)" "$(abs_builddir)" c \
 	  $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS)
 	$(AM_V_at)LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" AR="$(AR)" \
-	  $(SHELL) "$(abs_srcdir)/devtools/check_coverage" \
+	  $(ppl_shell) "$(abs_srcdir)/devtools/check_coverage" \
 	  "$(abs_srcdir)" "$(abs_builddir)" c++ \
 	  $(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS)
 
 coverage:
-	+$(AM_V_at)$(coverage_environment) $(SHELL) "$(abs_srcdir)/devtools/coverage" \
+	+$(AM_V_at)$(coverage_environment) $(ppl_shell) "$(abs_srcdir)/devtools/coverage" \
 	  run "$(abs_builddir)" "$(abs_srcdir)" $(MAKE) $(AM_MAKEFLAGS)
 
 coverage-report:
-	$(AM_V_at)$(coverage_environment) $(SHELL) "$(abs_srcdir)/devtools/coverage" \
+	$(AM_V_at)$(coverage_environment) $(ppl_shell) "$(abs_srcdir)/devtools/coverage" \
 	  report "$(abs_builddir)" "$(abs_srcdir)"
 
 else !MCDC_COVERAGE_ENABLED
@@ -134,7 +136,7 @@ endif !MCDC_COVERAGE_ENABLED
 
 # Also allow cleanup after reconfiguring with coverage disabled.
 coverage-clean:
-	$(AM_V_at)$(SHELL) "$(abs_srcdir)/devtools/coverage" \
+	$(AM_V_at)$(ppl_shell) "$(abs_srcdir)/devtools/coverage" \
 	  clean "$(abs_builddir)" "$(abs_srcdir)"
 
 distclean-local: coverage-clean
@@ -162,4 +164,28 @@ check-build-contracts:
 	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" \
 	  "$(srcdir)/tests/build_contracts.py" --archive "$(distdir).tar.xz" \
 	  --make "$(MAKE)" -- $(DISTCHECK_CONFIGURE_FLAGS)
+endif HAVE_PYTHON3
+
+# Catch unconfigured matcher calls before they reach a less permissive host.
+TESTS = tests/check_configured_grep
+LOG_COMPILER = $(SHELL)
+TESTS_ENVIRONMENT = PYTHON3="$(PYTHON3)" \
+  PPL_GREP_SOURCE_ROOT="$(abs_top_srcdir)" \
+  PPL_GREP_CHECK_DOCUMENTATION="$(ppl_grep_check_documentation)"
+EXTRA_DIST += tests/check_configured_grep tests/configured_grep.py \
+  tests/configured_tools.am
+
+if BUILD_DOCUMENTATION
+ppl_grep_check_documentation = yes
+else !BUILD_DOCUMENTATION
+ppl_grep_check_documentation = no
+endif !BUILD_DOCUMENTATION
+
+# Maintainer audit covers documentation sources without running documentation.
+.PHONY: check-configured-grep-all
+if HAVE_PYTHON3
+check-configured-grep-all:
+	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" \
+	  "$(srcdir)/tests/configured_grep.py" "$(abs_srcdir)"
+check-build-contracts: check-configured-grep-all
 endif HAVE_PYTHON3

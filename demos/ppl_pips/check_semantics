@@ -14,6 +14,11 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
 
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+: "${FGREP:=$GREP -F}"
+export GREP FGREP
+
 set -eu
 LC_ALL=C
 export LC_ALL
@@ -112,7 +117,7 @@ run -h
 require_status 0
 cp "$workdir/stdout" "$workdir/help"
 long_options=yes
-if grep 'does not support long options' "$workdir/help" >/dev/null; then
+if $GREP 'does not support long options' "$workdir/help" >/dev/null; then
   long_options=no
 fi
 # Select checking-mode errors even when getopt encounters the bad option first.
@@ -144,12 +149,12 @@ require_status 1
 test ! -s "$workdir/stdout"
 test -s "$workdir/stderr"
 if test "$PPL_PIPS_ISL" = no; then
-  if grep -e '--check' "$workdir/help" >/dev/null; then
+  if $GREP -e '--check' "$workdir/help" >/dev/null; then
     echo 'Help advertises a verifier unavailable in this build.' >&2
     exit 1
   fi
   check 2 unavailable "$fixtures/identity.ll" "$fixtures/identity.pip"
-  grep -i unavailable "$workdir/check diagnostics" >/dev/null
+  $GREP -i unavailable "$workdir/check diagnostics" >/dev/null
   case_name=unavailable-output-creation
   run -P -c "$fixtures/identity.ll" -o "$workdir/no output" \
       "$fixtures/identity.pip"
@@ -166,7 +171,7 @@ if test "$PPL_PIPS_ISL" = no; then
   echo 'Unavailable verifier is rejected without modifying solution output.'
   exit 0
 fi
-if ! grep -e '--check' "$workdir/help" >/dev/null; then
+if ! $GREP -e '--check' "$workdir/help" >/dev/null; then
   echo 'Help omits the enabled exact verifier.' >&2
   exit 1
 fi
@@ -199,9 +204,9 @@ check 0 shared-local-chain "$workdir/shared locals reference" "$fixtures/identit
 check 0 infeasible "$fixtures/bottom.ll" "$fixtures/infeasible.pip"
 check 0 empty-tuple "$fixtures/zero-vars.ll" "$fixtures/zero-vars.pip"
 check 0 empty-context "$fixtures/identity.ll" "$fixtures/empty-context.pip"
-grep -i vacuous "$workdir/check diagnostics" >/dev/null
+$GREP -i vacuous "$workdir/check diagnostics" >/dev/null
 check 0 void-context "$fixtures/void.ll" "$fixtures/empty-context.pip"
-grep -i vacuous "$workdir/check diagnostics" >/dev/null
+$GREP -i vacuous "$workdir/check diagnostics" >/dev/null
 
 # The two input formats place the constant and parameter columns differently.
 case_name=native-input-order
@@ -214,7 +219,7 @@ cmp "$workdir/stdout" "$workdir/native solution"
 
 check 1 missing-feasible-region "$fixtures/identity-gap.ll" "$fixtures/identity.pip"
 for detail in 'p0=' 'PPL=' 'reference=' 'minimum='; do
-  grep -F "$detail" "$workdir/check diagnostics" >/dev/null
+  $FGREP "$detail" "$workdir/check diagnostics" >/dev/null
 done
 check 1 extra-feasible-region "$fixtures/identity.ll" "$fixtures/bounded.pip"
 check 1 feasible-nonminimal "$fixtures/identity-nonminimal.ll" "$fixtures/identity.pip"
@@ -288,7 +293,7 @@ check 2 deep-tree "$workdir/deep reference" "$fixtures/identity.pip"
 # Keep the reference parser busy without allocating a huge reference file.
 # The writer cannot finish or unblock its FIFO open before the checked reader
 # starts; after CPU exhaustion, stop and reap it even if SIGPIPE already fired.
-if grep '  -CSECS' "$workdir/help" >/dev/null; then
+if $GREP '  -CSECS' "$workdir/help" >/dev/null; then
   mkfifo "$workdir/resource reference"
   (
     printf '(('

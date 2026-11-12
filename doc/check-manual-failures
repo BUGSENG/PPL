@@ -4,6 +4,11 @@
 # Distributed under the GNU Affero General Public License, version 3 only.
 
 # Exercise real configured recipes with generators that leave partial output.
+# Honor the matchers selected by configure, including in child fixtures.
+: "${GREP:=grep}"
+: "${FGREP:=$GREP -F}"
+export GREP FGREP
+
 set -eu
 work=manual-failures-$$
 mkdir "$work"
@@ -31,8 +36,8 @@ case "$1" in
   Doxyfile.*-java-interface-latex)
     awk '$1 == "CASE_SENSE_NAMES" { value = $3 } END { exit(value != "NO") }' "$1" || exit 1
     header=`awk '$1 == "LATEX_HEADER" { print $3 }' "$1"`
-    grep -F '\hyperlink{_g_f_d_l}' "$header" >/dev/null || exit 1
-    grep -F '\hyperlink{_a_g_p_l}' "$header" >/dev/null || exit 1
+    $FGREP '\hyperlink{_g_f_d_l}' "$header" >/dev/null || exit 1
+    $FGREP '\hyperlink{_a_g_p_l}' "$header" >/dev/null || exit 1
     ;;
 esac
 mkdir -p "$PPL_DOC_TEST_TARGET"
@@ -132,7 +137,7 @@ for family in user devref; do
           done
           # The second make must run the failed generator again.
           test -f "$PPL_DOC_TEST_CALLS" || { cat first.log >&2; exit 1; }
-          calls=`grep -c "^$stage\$" "$PPL_DOC_TEST_CALLS"`
+          calls=`$GREP -c "^$stage\$" "$PPL_DOC_TEST_CALLS"`
           test "$calls" -eq 2
           PPL_DOC_TEST_DOXYGEN_STATUS=0
           PPL_DOC_TEST_OCAMLDOC_STATUS=0
