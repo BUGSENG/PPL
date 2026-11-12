@@ -123,12 +123,12 @@ Public header: ``<ppl.hh>``; function templates in
 
 .. code-block:: cpp
 
-   template <typename T>
-   std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
+   template <Native_Or_Checked_Number T>
+   bool
    is_even(const T& x);
 
-   template <typename T>
-   std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
+   template <Native_Or_Checked_Number T>
+   bool
    is_additive_inverse(const T& x, const T& y);
 <<<
 RATIONALE: >>>

@@ -177,6 +177,10 @@ scalar_objects() {
   static_assert(PPL::C_Integer_Type<unsigned long long>);
   static_assert(!PPL::C_Integer_Type<double> && !PPL::C_Integer_Type<mpq_class>);
   using Number = PPL::Checked_Number<int, Installed_Stream_Policy>;
+  static_assert(PPL::Native_Or_Checked_Number<Number>);
+  static_assert(!PPL::Native_Or_Checked_Number<const Number>);
+  static_assert(PPL::Special_Marker<PPL::Plus_Infinity>);
+  static_assert(!PPL::Special_Marker<int>);
   Installed_Stream_Policy::calls = 0;
   Number first;
   if (first.raw_value() != 0 || Installed_Stream_Policy::calls != 0) {

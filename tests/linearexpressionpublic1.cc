@@ -28,6 +28,11 @@ site: https://bugseng.com/ppl . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+static_assert(PPL::Expression_Adapter_Source<
+                PPL::Expression_Adapter<PPL::Linear_Expression>>);
+static_assert(!PPL::Expression_Adapter_Source<int>);
+
+
 namespace {
 
 /*! @verifies PPL-SPEC-000071 Checks the public affine descriptor and shared

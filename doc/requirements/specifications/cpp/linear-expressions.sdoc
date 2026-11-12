@@ -91,6 +91,13 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+``Expression_Adapter_Source<T>`` shall have the truth value of
+``std::is_convertible_v<const T&, const Expression_Adapter_Base&>``.
+The four adapter-copy constructors shall use this predicate as their type
+constraint, including implicit base-reference conversions and excluding
+inaccessible or ambiguous base conversions. Their optional trailing ``void*``
+parameter shall retain its default null value and shall be ignored.
+
 Construction with only an optional representation shall produce dimension
 zero and value zero. Construction from a coefficient shall produce dimension
 zero and that constant value. Construction from ``Variable v`` shall produce
@@ -119,6 +126,10 @@ apply the same truncation and zero-extension rules as ordinary copies.
 INTERFACE: >>>
 .. code-block:: cpp
 
+   template <typename T>
+   concept Expression_Adapter_Source =
+     std::is_convertible_v<const T&, const Expression_Adapter_Base&>;
+
    explicit Linear_Expression(Representation r = default_representation);
    explicit Linear_Expression(Coefficient_traits::const_reference n,
                              Representation r = default_representation);
@@ -141,11 +152,14 @@ space dimension ``d``, these effective constructor calls shall be admitted:
 <<<
 RATIONALE: >>>
 Constructor dimensions are observable and must not be inferred from the last nonzero term. Explicit dimensioned copying is a semantic truncation when removed coefficients are nonzero.
+Named constraints expose source admission while the implementation argument
+alias preserves the established constructor linkage.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check both representations, constants of each sign, variables including a nonleading coordinate, zero-sized and trailing-zero copies, shrink/extend operations, independent later mutations and variable-limit rejection. Evaluate copies over rational points against a separately transformed coefficient vector. Check all four adapter-copy forms with constraint and congruence expression views, including hidden strictness, shrinking, extending and later independent mutations.
 <<<
 SOURCE: >>>
+``src/Expression_Adapter_defs.hh``; ``tests/commonhelpersspec1.cc``;
 ``src/Linear_Expression_defs.hh``; ``src/Linear_Expression_inlines.hh``;
 ``src/Linear_Expression.cc``; ``src/Linear_Expression_Impl_inlines.hh``;
 ``src/Linear_Expression_Impl_templates.hh``; ``tests/linearexpressionspec1.cc``; ``tests/linearexpressionfailure1.cc``; ``tests/linearexpressionbranches1.cc``.

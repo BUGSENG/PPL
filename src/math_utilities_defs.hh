@@ -44,8 +44,8 @@ namespace Parma_Polyhedra_Library {
   @satisfies PPL-SPEC-000919
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-template <typename T>
-std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
+template <Native_Or_Checked_Number T>
+void
 numer_denom(const T& from, Coefficient& numer, Coefficient& denom);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -62,8 +62,8 @@ numer_denom(const T& from, Coefficient& numer, Coefficient& denom);
   @satisfies PPL-SPEC-000918
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-template <typename T>
-std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
+template <Native_Or_Checked_Number T>
+void
 div_round_up(T& to, Coefficient_traits::const_reference x,
              Coefficient_traits::const_reference y);
 
@@ -93,8 +93,8 @@ max_assign(N& x, const N& y);
 /*!
   @satisfies PPL-SPEC-000059 Tests integral coefficient parity.
     @satisfies PPL-SPEC-000914 Tests finite scalar membership in the even integers. */
-template <typename T>
-std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
+template <Native_Or_Checked_Number T>
+bool
 is_even(const T& x);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -111,8 +111,8 @@ is_even(const T& x);
   @satisfies PPL-SPEC-000914
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-template <typename T>
-std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
+template <Native_Or_Checked_Number T>
+bool
 is_additive_inverse(const T& x, const T& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS

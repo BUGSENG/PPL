@@ -18,9 +18,7 @@ For a nonzero value of ``unsigned int``, ``unsigned long`` or
 ``unsigned long long`` with :math:`w` value bits, ``clz`` shall return
 :math:`w-1-\lfloor\log_2 x\rfloor`; ``ctz`` shall return the greatest
 :math:`k` such that :math:`2^k` divides :math:`x`. Zero shall be outside
-their admitted input domain. Configured non-GNU 32-bit and 64-bit kernels
-``clz32``, ``clz64``, ``ctz32`` and ``ctz64`` shall have the same meaning
-at their respective widths. ``msb_position(x)`` shall return the zero-based
+their admitted input domain. ``msb_position(x)`` shall return the zero-based
 position :math:`\lfloor\log_2 x\rfloor` of a nonzero ``unsigned long long``.
 The ``Implementation::first_one`` and ``Implementation::last_one`` overloads
 for the same three unsigned types shall return the least and greatest set-bit
@@ -45,17 +43,12 @@ Template excerpts omit SFINAE return-type restrictions where stated in the text.
      unsigned first_one(unsigned long); unsigned last_one(unsigned long);
      unsigned first_one(unsigned long long); unsigned last_one(unsigned long long);
    }
-   // Configured portable implementation kernels:
-   unsigned clz32(uint32_t);
-   unsigned clz64(uint64_t);
-   unsigned ctz32(uint32_t);
-   unsigned ctz64(uint64_t);
 <<<
 RATIONALE: >>>
 Bit positions drive exact normalization and representation operations; zero has no admitted highest or lowest set bit.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check every single-bit position, adjacent values, alternating masks, all-one values and reproducible pseudorandom nonzero values against independent bit-by-bit oracles. Exercise compiler builtins and the actual portable kernel definitions.
+Check every single-bit position, adjacent values, alternating masks, all-one values and reproducible pseudorandom nonzero values against independent bit-by-bit oracles. Exercise the compiler-intrinsic path and the standard-library fallback against independent bit-by-bit oracles.
 <<<
 SOURCE: >>>
 ``src/compiler.hh``;

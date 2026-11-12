@@ -27,12 +27,33 @@ site: https://bugseng.com/ppl . */
 #include "Variables_Set_types.hh"
 #include "Dense_Row_defs.hh"
 #include "Sparse_Row_defs.hh"
+#include <type_traits>
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Adapters' base type (for template meta-programming).
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 class Parma_Polyhedra_Library::Expression_Adapter_Base {
 };
+
+namespace Parma_Polyhedra_Library {
+
+/*! @satisfies PPL-SPEC-000072 Classifies expression-adapter copy sources. */
+template <typename T>
+concept Expression_Adapter_Source =
+  std::is_convertible_v<const T&, const Expression_Adapter_Base&>;
+
+namespace Implementation {
+
+// Keep the dependent parameter type used by existing constructor symbols.
+// Expression_Adapter_Source supplies the public overload constraint.
+template <typename T>
+using Expression_Adapter_Constructor_Argument =
+  std::enable_if_t<
+    std::is_convertible_v<const T&, const Expression_Adapter_Base&>, void*>;
+
+} // namespace Implementation
+
+} // namespace Parma_Polyhedra_Library
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief

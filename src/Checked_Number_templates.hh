@@ -222,8 +222,8 @@ checked_sum_less(const N* const* left, const N* const* right) {
     @satisfies PPL-SPEC-000572
     @satisfies PPL-SPEC-000574
 */
-template <typename T>
-std::enable_if_t<Is_Native_Or_Checked<T>::value, void>
+template <Native_Or_Checked_Number T>
+void
 ascii_dump(std::ostream& s, const T& t) {
   if constexpr (std::is_same<T, char>::value
                 || std::is_same<T, signed char>::value
@@ -262,8 +262,8 @@ ascii_dump(std::ostream& s, const T& t) {
     @satisfies PPL-SPEC-000573
     @satisfies PPL-SPEC-000574
 */
-template <typename T>
-std::enable_if_t<Is_Native_Or_Checked<T>::value, bool>
+template <Native_Or_Checked_Number T>
+bool
 ascii_load(std::istream& s, T& t) {
   if constexpr (std::is_same<T, char>::value
                 || std::is_same<T, signed char>::value

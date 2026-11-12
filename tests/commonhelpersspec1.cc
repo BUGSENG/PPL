@@ -496,8 +496,100 @@ numeric_dispatch_constraints() {
 }
 }
 
+namespace {
+struct Constraint_Plain {};
+struct Constraint_Public_Source : Expression_Adapter_Base {};
+struct Constraint_Private_Source : private Expression_Adapter_Base {};
+struct Constraint_Other_Source : Expression_Adapter_Base {};
+struct Constraint_Ambiguous_Source
+  : Constraint_Public_Source, Constraint_Other_Source {};
+struct Constraint_Implicit_Source {
+  operator const Expression_Adapter_Base&() const;
+};
+struct Constraint_Explicit_Source {
+  explicit operator const Expression_Adapter_Base&() const;
+};
+
+template <typename To, typename From>
+concept Has_Numeric_Assignment = requires(To& to, const From& from) {
+  { Parma_Polyhedra_Library::assign_r(to, from, ROUND_NOT_NEEDED) }
+    -> std::same_as<Result>;
+};
+template <typename T>
+concept Has_Numeric_Classification = requires(const T& value) {
+  { Parma_Polyhedra_Library::is_not_a_number(value) } -> std::same_as<bool>;
+  { Parma_Polyhedra_Library::infinity_sign(value) } -> std::same_as<int>;
+};
+template <typename L, typename R>
+concept Has_Checked_Addition = requires(const L& left, const R& right) {
+  Parma_Polyhedra_Library::operator+(left, right);
+};
+
+/*! @verifies PPL-SPEC-000556 Checks raw/checked overload participation.
+    @verifies PPL-SPEC-000844 Checks marker classification and assignment.
+    @verifies PPL-SPEC-000072 Checks adapter admission and constructor arities. */
+bool
+constrained_numeric_overloads() {
+  using C = Checked_Number<int, Checked_Number_Transparent_Policy<int>>;
+  using A = Expression_Adapter<Linear_Expression>;
+  static_assert(Native_Or_Checked_Number<int>);
+  static_assert(Native_Or_Checked_Number<mpz_class>);
+  static_assert(Native_Or_Checked_Number<C>);
+  static_assert(Native_Or_Checked_Number<Concept_Enum_Native>);
+  static_assert(!Native_Or_Checked_Number<const C>);
+  static_assert(!Native_Or_Checked_Number<bool>);
+  static_assert(!Native_Or_Checked_Number<Variable>);
+  static_assert(Special_Marker<Minus_Infinity> && Special_Marker<Plus_Infinity>);
+  static_assert(Special_Marker<Not_A_Number>);
+  static_assert(!Special_Marker<const Plus_Infinity> && !Special_Marker<int>);
+  static_assert(Has_Numeric_Assignment<int, long>);
+  static_assert(Has_Numeric_Assignment<C, mpq_class>);
+  static_assert(Has_Numeric_Assignment<mpz_class, C>);
+  static_assert(Has_Numeric_Assignment<C, Plus_Infinity>);
+  static_assert(Has_Numeric_Assignment<int, const int>);
+  static_assert(!Has_Numeric_Assignment<const int, int>);
+  static_assert(!Has_Numeric_Assignment<int, bool>);
+  static_assert(!Has_Numeric_Assignment<bool, int>);
+  static_assert(!Has_Numeric_Assignment<int, Variable>);
+  static_assert(!Has_Numeric_Assignment<int, Constraint_Plain>);
+  static_assert(Has_Numeric_Classification<C>);
+  static_assert(Has_Numeric_Classification<mpq_class>);
+  static_assert(!Has_Numeric_Classification<Variable>);
+  static_assert(!Has_Numeric_Classification<bool>);
+  static_assert(Has_Checked_Addition<C, int> && Has_Checked_Addition<int, C>);
+  static_assert(!Has_Checked_Addition<C, bool>);
+  static_assert(!Has_Checked_Addition<C, Constraint_Plain>);
+  static_assert(std::is_constructible_v<C, Plus_Infinity>);
+  static_assert(std::is_constructible_v<C, Plus_Infinity, Rounding_Dir>);
+  static_assert(std::is_constructible_v<C, Plus_Infinity, bool>);
+  static_assert(std::is_constructible_v<C, Plus_Infinity, Rounding_Dir, bool>);
+  static_assert(Expression_Adapter_Source<A>);
+  static_assert(Expression_Adapter_Source<Constraint_Public_Source>);
+  static_assert(Expression_Adapter_Source<Constraint_Implicit_Source>);
+  static_assert(!Expression_Adapter_Source<Constraint_Private_Source>);
+  static_assert(!Expression_Adapter_Source<Constraint_Ambiguous_Source>);
+  static_assert(!Expression_Adapter_Source<Constraint_Explicit_Source>);
+  static_assert(!Expression_Adapter_Source<Constraint_Plain>);
+  static_assert(std::is_constructible_v<Linear_Expression, const A&>);
+  static_assert(std::is_constructible_v<Linear_Expression, const A&,
+                                        Representation>);
+  static_assert(std::is_constructible_v<Linear_Expression, const A&,
+                                        dimension_type>);
+  static_assert(std::is_constructible_v<Linear_Expression, const A&,
+                                        dimension_type, Representation>);
+  static_assert(std::is_constructible_v<Linear_Expression, const A&, void*>);
+  static_assert(std::is_constructible_v<Linear_Expression, const A&,
+                                        Representation, void*>);
+  static_assert(std::is_same_v<decltype(std::declval<Variable>() ==
+                                        std::declval<Variable>()), Constraint>);
+  static_assert(!std::regular<Variable>);
+  return true;
+}
+} // namespace
+
 BEGIN_MAIN
 DO_TEST(numeric_dispatch_constraints);
+DO_TEST(constrained_numeric_overloads);
 DO_TEST(bit_positions);
 DO_TEST(dimensions_and_capacity);
 DO_TEST(iteration_and_characters);

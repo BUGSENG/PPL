@@ -26,6 +26,12 @@ exclude ``bool``, wide character types, checked wrappers and cv-qualified or
 reference types; it shall not strip qualifiers. Existing trait specializations
 shall continue to determine admission. This numeric classification shall not
 require Boolean equality or alter symbolic ``Variable`` comparisons.
+``Native_Or_Checked_Number<T>`` shall have the truth value of
+``Is_Native_Or_Checked<T>::value`` and classify raw scalars or checked wrappers.
+Its default classification shall exclude marker types and retain the same
+qualifier and trait-specialization rules. Numeric function templates shall
+use these classifications as constraints without requiring regular Boolean
+equality for unrelated symbolic types.
 
 Default construction shall produce finite mathematical zero. Native floating
 zero shall initially have positive sign. Same-type copy construction and copy
@@ -51,6 +57,8 @@ Public header: ``<ppl.hh>``; members of
 
    template <typename T>
    concept Native_Number = bool(Is_Native<T>::value);
+   template <typename T>
+   concept Native_Or_Checked_Number = bool(Is_Native_Or_Checked<T>::value);
 
    Checked_Number();
    Checked_Number(const Checked_Number& source);

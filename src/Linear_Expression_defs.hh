@@ -423,24 +423,22 @@ public:
 
     @satisfies PPL-SPEC-000072
   */
-  template <typename LE_Adapter>
+  template <Expression_Adapter_Source LE_Adapter>
   explicit Linear_Expression(
     const LE_Adapter& e,
-    std::enable_if_t<std::is_convertible_v<const LE_Adapter&,
-                                           const Expression_Adapter_Base&>,
-                     void*> = nullptr);
+    Implementation::Expression_Adapter_Constructor_Argument<LE_Adapter>
+      = nullptr);
 
   /*! \brief Copy constructor from a linear expression adapter that takes a
     Representation.
 
     @satisfies PPL-SPEC-000072
   */
-  template <typename LE_Adapter>
+  template <Expression_Adapter_Source LE_Adapter>
   Linear_Expression(
     const LE_Adapter& e, Representation r,
-    std::enable_if_t<std::is_convertible_v<const LE_Adapter&,
-                                           const Expression_Adapter_Base&>,
-                     void*> = nullptr);
+    Implementation::Expression_Adapter_Constructor_Argument<LE_Adapter>
+      = nullptr);
 
   /*! \brief
     Copy constructor from a linear expression adapter that takes a
@@ -451,12 +449,11 @@ public:
 
     @satisfies PPL-SPEC-000072
   */
-  template <typename LE_Adapter>
+  template <Expression_Adapter_Source LE_Adapter>
   explicit Linear_Expression(
     const LE_Adapter& e, dimension_type space_dim,
-    std::enable_if_t<std::is_convertible_v<const LE_Adapter&,
-                                           const Expression_Adapter_Base&>,
-                     void*> = nullptr);
+    Implementation::Expression_Adapter_Constructor_Argument<LE_Adapter>
+      = nullptr);
 
   /*! \brief
     Copy constructor from a linear expression adapter that takes a
@@ -464,12 +461,11 @@ public:
 
     @satisfies PPL-SPEC-000072
   */
-  template <typename LE_Adapter>
+  template <Expression_Adapter_Source LE_Adapter>
   Linear_Expression(
     const LE_Adapter& e, dimension_type space_dim, Representation r,
-    std::enable_if_t<std::is_convertible_v<const LE_Adapter&,
-                                           const Expression_Adapter_Base&>,
-                     void*> = nullptr);
+    Implementation::Expression_Adapter_Constructor_Argument<LE_Adapter>
+      = nullptr);
 
   /*! \brief
     Assignment operator.
