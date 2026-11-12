@@ -2,6 +2,7 @@
    Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
    Distributed under the GNU Affero General Public License, version 3 only. */
 import parma_polyhedra_library.*;
+import parma_polyhedra_library.IO;
 
 public class JNI_UTF_Chars_test1 {
     static {

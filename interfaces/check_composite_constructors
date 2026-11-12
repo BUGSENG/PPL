@@ -26,8 +26,8 @@ check_name() {
         else pattern="$pattern, Complexity_Class"; fi
         mode=F ;;
       Java/jni/*)
-        jtarget=$(printf '%s' "$target" | sed 's/_/_1/g')
-        jorigin=$(printf '%s' "$origin" | sed 's/_/_1/g')
+        jtarget=$(printf '%s\n' "$target" | sed 's/_/_1/g')
+        jorigin=$(printf '%s\n' "$origin" | sed 's/_/_1/g')
         pattern="Java_parma_1polyhedra_1library_${jtarget}_build_1cpp_1object__Lparma_1polyhedra_1library_${jorigin}_2"
         if test "$complexity" = complex; then
           pattern="${pattern}Lparma_1polyhedra_1library_Complexity_1Class_2"
@@ -72,7 +72,7 @@ for selection in product-only products powersets mixed reverse; do
   esac
   if test "$selection" = reverse; then classes="$powersets $products"
   else classes="$products $powersets"; fi
-  classes=$(printf '%s' "$classes" | sed 's/^ *//;s/ *$//;s/  */@/g')
+  classes=$(printf '%s\n' "$classes" | sed 's/^ *//;s/ *$//;s/  */@/g')
   case_dir=$work_dir/$selection
   mkdir "$case_dir"
   printf '%s\n' \
