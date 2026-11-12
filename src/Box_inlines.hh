@@ -606,7 +606,9 @@ Box<ITV>::unconstrain(const Variable var) {
 }
 
 /*! \relates Box
-    @satisfies PPL-SPEC-001052 */
+  @satisfies PPL-SPEC-001052
+  @satisfies PPL-SPEC-001055
+*/
 template <typename Temp, typename To, typename ITV>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -623,7 +625,9 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 /*! \relates Box
-    @satisfies PPL-SPEC-001052 */
+  @satisfies PPL-SPEC-001052
+  @satisfies PPL-SPEC-001055
+*/
 template <typename Temp, typename To, typename ITV>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -640,7 +644,9 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 /*! \relates Box
-    @satisfies PPL-SPEC-001052 */
+  @satisfies PPL-SPEC-001052
+  @satisfies PPL-SPEC-001055
+*/
 template <typename To, typename ITV>
 inline bool
 rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -653,7 +659,9 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 /*! \relates Box
-    @satisfies PPL-SPEC-001053 */
+  @satisfies PPL-SPEC-001053
+  @satisfies PPL-SPEC-001055
+*/
 template <typename Temp, typename To, typename ITV>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -670,7 +678,9 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 /*! \relates Box
-    @satisfies PPL-SPEC-001053 */
+  @satisfies PPL-SPEC-001053
+  @satisfies PPL-SPEC-001055
+*/
 template <typename Temp, typename To, typename ITV>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -687,7 +697,9 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 /*! \relates Box
-    @satisfies PPL-SPEC-001053 */
+  @satisfies PPL-SPEC-001053
+  @satisfies PPL-SPEC-001055
+*/
 template <typename To, typename ITV>
 inline bool
 euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -700,7 +712,9 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 /*! \relates Box
-    @satisfies PPL-SPEC-001054 */
+  @satisfies PPL-SPEC-001054
+  @satisfies PPL-SPEC-001055
+*/
 template <typename Temp, typename To, typename ITV>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -717,7 +731,9 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 /*! \relates Box
-    @satisfies PPL-SPEC-001054 */
+  @satisfies PPL-SPEC-001054
+  @satisfies PPL-SPEC-001055
+*/
 template <typename Temp, typename To, typename ITV>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -734,7 +750,9 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 }
 
 /*! \relates Box
-    @satisfies PPL-SPEC-001054 */
+  @satisfies PPL-SPEC-001054
+  @satisfies PPL-SPEC-001055
+*/
 template <typename To, typename ITV>
 inline bool
 l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,

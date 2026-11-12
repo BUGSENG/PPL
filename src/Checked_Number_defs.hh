@@ -739,7 +739,8 @@ bool
 is_integer(const T& x);
 
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000849 Begins a native scalar lifetime with typed special assignment. */
+    @satisfies PPL-SPEC-000849 Begins a native scalar lifetime with typed special assignment.
+    @satisfies PPL-SPEC-001197 Begins a complete checked-wrapper lifetime without a result handler. */
 template <Native_Or_Checked_Number To, Special_Marker From>
 Result
 construct(To& to, const From& x, Rounding_Dir dir);

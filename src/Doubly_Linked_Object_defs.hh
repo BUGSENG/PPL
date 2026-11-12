@@ -73,6 +73,7 @@ public:
     element.
 
     @satisfies PPL-SPEC-000645 Unlinks this node and returns its former successor.
+    @satisfies PPL-SPEC-000648
   */
   Doubly_Linked_Object* erase();
 

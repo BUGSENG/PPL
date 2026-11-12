@@ -255,7 +255,6 @@ public:
     leave partial or inconsistent flags. Restore consistent status
     before using it as domain state.
 
-    @satisfies PPL-SPEC-001373
     @satisfies PPL-SPEC-001606
   */
   bool ascii_load(std::istream& s);

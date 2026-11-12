@@ -338,9 +338,11 @@ assign_r(To& to, const From&, const Rounding_Dir dir) {
   \return The checked special-assignment result for a checked wrapper, or the
           existing special-construction result for a raw scalar.
 
-  @satisfies PPL-SPEC-001197 Checked destinations are placement-constructed as
+  Checked destinations are placement-constructed as
   complete wrappers without a conversion handler or rounding default. Raw
   destinations retain their own construction contract and prerequisites.
+  @satisfies PPL-SPEC-000849
+  @satisfies PPL-SPEC-001197
 */
 template <Native_Or_Checked_Number To, Special_Marker From>
 inline Result
@@ -854,29 +856,47 @@ bool                                                                           \
      Native_Checked_From_Wrapper<T2>::raw_value(y));                           \
 }
 
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_DEFINE_COMPARE_OP(operator ==, eq_ext)
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_DEFINE_COMPARE_OP(operator !=, ne_ext)
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_DEFINE_COMPARE_OP(operator >=, ge_ext)
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_DEFINE_COMPARE_OP(operator >, gt_ext)
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_DEFINE_COMPARE_OP(operator <=, le_ext)
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_DEFINE_COMPARE_OP(operator <, lt_ext)
 
 #undef PPL_DEFINE_COMPARE_OP
@@ -891,29 +911,47 @@ inline bool                                                                    \
      Native_Checked_From_Wrapper<T2>::raw_value(y));                           \
 }
 
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_DEFINE_COMPARE(equal, eq_ext)
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_DEFINE_COMPARE(not_equal, ne_ext)
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_DEFINE_COMPARE(greater_or_equal, ge_ext)
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_DEFINE_COMPARE(greater_than, gt_ext)
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_DEFINE_COMPARE(less_or_equal, le_ext)
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_DEFINE_COMPARE(less_than, lt_ext)
 
 #undef PPL_DEFINE_COMPARE
@@ -966,7 +1004,10 @@ inline void                                                             \
   Policy::handle_result((fun)(x, s, t, y, z, Policy::ROUND_DEFAULT_FUNCTION)); \
 }
 
-/*! @satisfies PPL-SPEC-000912 */
+/*!
+  @satisfies PPL-SPEC-000057
+  @satisfies PPL-SPEC-000912
+*/
 PPL_DEFINE_ASSIGN_FUN2_2(sqrt_assign, sqrt_assign_r)
 
 /*! @satisfies PPL-SPEC-000907 */
@@ -984,33 +1025,60 @@ PPL_DEFINE_ASSIGN_FUN2_1(trunc_assign, trunc_assign_r)
 /*! @satisfies PPL-SPEC-000907 */
 PPL_DEFINE_ASSIGN_FUN2_2(trunc_assign, trunc_assign_r)
 
-/*! @satisfies PPL-SPEC-000907 */
+/*!
+  @satisfies PPL-SPEC-000052
+  @satisfies PPL-SPEC-000907
+*/
 PPL_DEFINE_ASSIGN_FUN2_1(neg_assign, neg_assign_r)
-/*! @satisfies PPL-SPEC-000907 */
+/*!
+  @satisfies PPL-SPEC-000052
+  @satisfies PPL-SPEC-000907
+*/
 PPL_DEFINE_ASSIGN_FUN2_2(neg_assign, neg_assign_r)
 
-/*! @satisfies PPL-SPEC-000907 */
+/*!
+  @satisfies PPL-SPEC-000052
+  @satisfies PPL-SPEC-000907
+*/
 PPL_DEFINE_ASSIGN_FUN2_1(abs_assign, abs_assign_r)
-/*! @satisfies PPL-SPEC-000907 */
+/*!
+  @satisfies PPL-SPEC-000052
+  @satisfies PPL-SPEC-000907
+*/
 PPL_DEFINE_ASSIGN_FUN2_2(abs_assign, abs_assign_r)
 
-/*! @satisfies PPL-SPEC-000910 */
+/*!
+  @satisfies PPL-SPEC-000056
+  @satisfies PPL-SPEC-000910
+*/
 PPL_DEFINE_ASSIGN_FUN3_3(add_mul_assign, add_mul_assign_r)
 
-/*! @satisfies PPL-SPEC-000910 */
+/*!
+  @satisfies PPL-SPEC-000056
+  @satisfies PPL-SPEC-000910
+*/
 PPL_DEFINE_ASSIGN_FUN3_3(sub_mul_assign, sub_mul_assign_r)
 
 /*! @fn void Parma_Polyhedra_Library::rem_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y, const Checked_Number<T, Policy>& z)
     @satisfies PPL-SPEC-000908 Reports the finite remainder through the function result policy. */
 PPL_DEFINE_ASSIGN_FUN3_3(rem_assign, rem_assign_r)
 
-/*! @satisfies PPL-SPEC-000909 */
+/*!
+  @satisfies PPL-SPEC-000054
+  @satisfies PPL-SPEC-000909
+*/
 PPL_DEFINE_ASSIGN_FUN3_3(gcd_assign, gcd_assign_r)
 
-/*! @satisfies PPL-SPEC-000909 */
+/*!
+  @satisfies PPL-SPEC-000055
+  @satisfies PPL-SPEC-000909
+*/
 PPL_DEFINE_ASSIGN_FUN5_5(gcdext_assign, gcdext_assign_r)
 
-/*! @satisfies PPL-SPEC-000909 */
+/*!
+  @satisfies PPL-SPEC-000054
+  @satisfies PPL-SPEC-000909
+*/
 PPL_DEFINE_ASSIGN_FUN3_3(lcm_assign, lcm_assign_r)
 
 #undef PPL_DEFINE_ASSIGN_FUN2_1
@@ -1032,7 +1100,10 @@ PPL_DEFINE_ASSIGN_2EXP(mul_2exp_assign, mul_2exp_assign_r)
 PPL_DEFINE_ASSIGN_2EXP(div_2exp_assign, div_2exp_assign_r)
 
 /*! Delivers an exact quotient or range report to the policy handler. */
-/*! @satisfies PPL-SPEC-000908 */
+/*!
+  @satisfies PPL-SPEC-000053
+  @satisfies PPL-SPEC-000908
+*/
 template <typename T, typename Policy>
 inline void
 exact_div_assign(Checked_Number<T, Policy>& x,
@@ -1045,9 +1116,13 @@ exact_div_assign(Checked_Number<T, Policy>& x,
   Policy::handle_result(result);
 }
 
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000051
+  @satisfies PPL-SPEC-000099
+  @satisfies PPL-SPEC-000327
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000920
+*/
 // Returns the scalar sign without policy-handler dispatch.
 template <Native_Or_Checked_Number From>
 inline int
@@ -1069,9 +1144,14 @@ sgn(const From& x) {
   }
 }
 
-/*! @satisfies PPL-SPEC-000575
-    @satisfies PPL-SPEC-000576
-    @satisfies PPL-SPEC-000920 */
+/*!
+  @satisfies PPL-SPEC-000051
+  @satisfies PPL-SPEC-000099
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 // Returns mathematical scalar ordering without policy-handler dispatch.
 template <Native_Or_Checked_Number From1, Native_Or_Checked_Number From2>
 inline int

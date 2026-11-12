@@ -144,7 +144,8 @@ Octagonal_Shape<T>::Status::set_strongly_closed() {
 }
 
 /*!
-  @satisfies PPL-SPEC-001619 */
+  @satisfies PPL-SPEC-001619
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::Status::OK() const {
@@ -220,7 +221,8 @@ get_field(std::istream& s, const char* keyword, bool& positive) {
 } // namespace Implementation
 
 /*!
-  @satisfies PPL-SPEC-001620 */
+  @satisfies PPL-SPEC-001620
+*/
 template <typename T>
 inline void
 Octagonal_Shape<T>::Status::ascii_dump(std::ostream& s) const {
@@ -237,7 +239,8 @@ Octagonal_Shape<T>::Status::ascii_dump(std::ostream& s) const {
 }
 
 /*!
-  @satisfies PPL-SPEC-001621 */
+  @satisfies PPL-SPEC-001621
+*/
 template <typename T>
 inline bool
 Octagonal_Shape<T>::Status::ascii_load(std::istream& s) {

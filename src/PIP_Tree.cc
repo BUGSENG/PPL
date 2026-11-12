@@ -1425,7 +1425,8 @@ operator<<(std::ostream& os, const PIP_Tree_Node& x) {
 }
 
 /*!
-  @satisfies PPL-SPEC-001505 */
+  @satisfies PPL-SPEC-001501
+*/
 std::ostream&
 operator<<(std::ostream& os, const PIP_Tree_Node::Artificial_Parameter& x) {
   const Linear_Expression& expr = static_cast<const Linear_Expression&>(x);

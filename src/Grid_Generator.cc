@@ -164,9 +164,11 @@ PPL::Grid_Generator::swap_space_dimensions(const Variable v1,
 }
 
 /*! Retains coordinate-removal line-span normalization.
-    @satisfies PPL-SPEC-000227 Removes selected coordinates without changing kind.
-    @satisfies PPL-SPEC-000232 Preserves canonical line signs for equivalence.
-*/
+    Removes selected coordinates without changing kind.
+    Preserves canonical line signs for equivalence.
+  @satisfies PPL-SPEC-000227
+    @satisfies PPL-SPEC-000232
+  */
 bool
 PPL::Grid_Generator::remove_space_dimensions(const Variables_Set& vars) {
   PPL_ASSERT(vars.space_dimension() <= space_dimension());
@@ -221,7 +223,7 @@ PPL::Grid_Generator::ascii_dump(std::ostream& s) const {
 PPL_OUTPUT_DEFINITIONS(Grid_Generator)
 
 /*! \brief Reloads a grid generator with consistent point and parameter fields.
-    @satisfies PPL-SPEC-000233
+  @satisfies PPL-SPEC-000233
 */
 bool
 PPL::Grid_Generator::ascii_load(std::istream& s) {

@@ -977,9 +977,6 @@ protected:
   PIP_Solution_Node(const PIP_Solution_Node& y, No_Constraints);
 
   // PIP_Problem::ascii load() method needs access set_owner().
-  /*!
-    @satisfies PPL-SPEC-001502
-  */
   friend bool PIP_Problem::ascii_load(std::istream& s);
 
   /*! \brief
@@ -1205,9 +1202,6 @@ private:
   friend class PIP_Solution_Node;
 
   // PIP_Problem ascii load method needs access to private constructors.
-  /*!
-    @satisfies PPL-SPEC-001502
-  */
   friend bool PIP_Problem::ascii_load(std::istream& s);
 
   //! Pointer to the "false" child of \p *this.

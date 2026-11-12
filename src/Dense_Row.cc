@@ -428,9 +428,11 @@ PPL::Dense_Row::linear_combine(const Dense_Row& y,
 }
 
 /*!
-  @satisfies PPL-SPEC-000298 Handles whole-row calls delegated to this window.
-    @satisfies PPL-SPEC-000299 Preserves values outside the selected window.
-*/
+  Handles whole-row calls delegated to this window.
+  Preserves values outside the selected window.
+  @satisfies PPL-SPEC-000299
+    @satisfies PPL-SPEC-000298
+  */
 void
 PPL::Dense_Row::linear_combine(const Dense_Row& y,
                                Coefficient_traits::const_reference c1,

@@ -128,7 +128,8 @@ PPL::Grid_Generator_System::ascii_dump(std::ostream& s) const {
 }
 
 /*!
-  @satisfies PPL-SPEC-000240 */
+  @satisfies PPL-SPEC-000240
+*/
 bool
 PPL::Grid_Generator_System::ascii_load(std::istream& s) {
   if (!sys.ascii_load(s) || (sys.space_dimension() > max_space_dimension())) {

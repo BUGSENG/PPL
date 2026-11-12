@@ -730,8 +730,9 @@ Linear_System<Row>::gauss_sparse(const dimension_type n_lines_or_equalities) {
 
 /*! \brief Substitutes nonconstant pivots while retaining contradictory
     constant equality rows during simplification.
+  @satisfies PPL-SPEC-000426
     @satisfies PPL-SPEC-000427
-*/
+  */
 template <typename Row>
 void
 Linear_System<Row>

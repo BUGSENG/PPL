@@ -55,7 +55,8 @@ Doubly_Linked_Object::insert_after(Doubly_Linked_Object& y) {
 
 /*!
   @satisfies PPL-SPEC-000645
-    @satisfies PPL-SPEC-000648 */
+    @satisfies PPL-SPEC-000648
+  */
 inline Doubly_Linked_Object*
 Doubly_Linked_Object::erase() {
   Doubly_Linked_Object* const following = next;

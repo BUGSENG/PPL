@@ -2796,7 +2796,10 @@ private:
   template <typename Redundancy>
   bool native_strict_reduction_certificate(Redundancy& mask) const;
 
-  //! Removes the redundant constraints from \c this->matrix. @satisfies PPL-SPEC-001216
+  /*! \brief Removes the redundant constraints from \c this->matrix.
+    @satisfies PPL-SPEC-001154 Supplies the reduced matrix for minimized constraints.
+    @satisfies PPL-SPEC-001216 Reduces the previous iterate before widening.
+  */
   void strong_reduction_assign() const;
 
   /*! \brief

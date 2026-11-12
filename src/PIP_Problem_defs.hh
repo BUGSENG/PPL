@@ -746,6 +746,7 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001488
   */
   PIP_Problem_Status solve() const;
 

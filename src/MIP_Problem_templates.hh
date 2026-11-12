@@ -27,7 +27,10 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
-/*! @satisfies PPL-SPEC-001668 */
+/*!
+  @satisfies PPL-SPEC-001469
+  @satisfies PPL-SPEC-001668
+*/
 template <typename In>
 MIP_Problem::MIP_Problem(const dimension_type dim,
                          In first, In last,
@@ -109,7 +112,10 @@ MIP_Problem::MIP_Problem(const dimension_type dim,
   }
 }
 
-/*! @satisfies PPL-SPEC-001668 */
+/*!
+  @satisfies PPL-SPEC-001469
+  @satisfies PPL-SPEC-001668
+*/
 template <typename In>
 MIP_Problem::MIP_Problem(dimension_type dim,
                          In first, In last,

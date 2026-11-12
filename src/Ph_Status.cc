@@ -101,7 +101,8 @@ PPL::Polyhedron::Status::ascii_dump(std::ostream& s) const {
 PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Polyhedron::Status)
 
 /*!
-  @satisfies PPL-SPEC-001606 */
+  @satisfies PPL-SPEC-001606
+*/
 bool
 PPL::Polyhedron::Status::ascii_load(std::istream& s) {
   // Read signed fields in producer order, reconstructing dependent status bits

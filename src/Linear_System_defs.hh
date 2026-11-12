@@ -647,7 +647,9 @@ public:
     in all the other rows.
   */
   /*!
-    @satisfies PPL-SPEC-000426 */
+    @satisfies PPL-SPEC-000426
+    @satisfies PPL-SPEC-000427
+  */
   void back_substitute(dimension_type n_lines_or_equalities);
 
   /*! \brief

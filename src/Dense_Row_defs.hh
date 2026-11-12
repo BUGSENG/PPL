@@ -595,6 +595,7 @@ public:
       coeff1 and coeff2 must not be 0.
 
     @satisfies PPL-SPEC-000299
+    @satisfies PPL-SPEC-000298
   */
   void linear_combine(const Dense_Row& y,
                       Coefficient_traits::const_reference c1,

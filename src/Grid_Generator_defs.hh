@@ -491,6 +491,7 @@ public:
     the Generator class.
 
     @satisfies PPL-SPEC-000227
+    @satisfies PPL-SPEC-000232
   */
   bool remove_space_dimensions(const Variables_Set& vars);
 
@@ -693,7 +694,6 @@ public:
     fields, requiring complete valid replacement before geometric use.
 
     @satisfies PPL-SPEC-000233
-    @satisfies PPL-SPEC-000234
   */
   bool ascii_load(std::istream& s);
 

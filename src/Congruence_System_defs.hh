@@ -483,7 +483,6 @@ public:
     promise rollback or cross-version wire-format stability.
 
     @satisfies PPL-SPEC-000160
-    @satisfies PPL-SPEC-000154
   */
   bool ascii_load(std::istream& s);
 

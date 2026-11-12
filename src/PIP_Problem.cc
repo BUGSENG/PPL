@@ -125,9 +125,9 @@ PPL::PIP_Problem::control_parameters_init() {
 }
 
 /*! Builds and solves the context including pending parameter constraints.
+  @satisfies PPL-SPEC-001489
     @satisfies PPL-SPEC-001488
-    @satisfies PPL-SPEC-001489
-*/
+  */
 PPL::PIP_Problem_Status
 PPL::PIP_Problem::solve() const {
   switch (status) {

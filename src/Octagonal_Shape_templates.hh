@@ -4852,7 +4852,8 @@ Octagonal_Shape<T>
 }
 
 /*! Removes redundant bounds while retaining the represented real set.
-    @satisfies PPL-SPEC-001154
+  @satisfies PPL-SPEC-001154
+  @satisfies PPL-SPEC-001216
 */
 template <typename T>
 void

@@ -89,7 +89,6 @@ public:
   //@}
 
   /*! Checks status-condition compatibility.
-    @satisfies PPL-SPEC-001229
     @satisfies PPL-SPEC-001619
   */
   bool OK() const;
@@ -97,7 +96,6 @@ public:
   /*! \brief
     Writes to \p s an ASCII representation of the internal
     representation of \p *this.
-  @satisfies PPL-SPEC-001227
     @satisfies PPL-SPEC-001620
   */
   void ascii_dump(std::ostream& s) const;
@@ -111,7 +109,6 @@ public:
     is no rollback. Restore consistent status before using it as
     domain state.
 
-    @satisfies PPL-SPEC-001228
     @satisfies PPL-SPEC-001621
   */
   bool ascii_load(std::istream& s);

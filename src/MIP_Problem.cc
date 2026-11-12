@@ -451,7 +451,8 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim)
 }
 
 /*! Owns temporary constraint copies for exact octagonal objective optimization.
-    @satisfies PPL-SPEC-001160
+  @satisfies PPL-SPEC-001469
+  @satisfies PPL-SPEC-001668
 */
 PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
                               const Constraint_System& cs,
@@ -516,7 +517,10 @@ PPL::MIP_Problem::MIP_Problem(const dimension_type dim,
   }
 }
 
-/*! @satisfies PPL-SPEC-001668 */
+/*!
+  @satisfies PPL-SPEC-001472
+  @satisfies PPL-SPEC-001668
+*/
 void
 PPL::MIP_Problem::add_constraint(const Constraint& c) {
   // Append validated nonstrict constraints while preserving any known
@@ -543,8 +547,8 @@ PPL::MIP_Problem::add_constraint(const Constraint& c) {
 
 /*! Conjoins admitted rows, preserving a queryable model after allocation failure.
     A retained prefix invalidates cached non-infeasibility conclusions.
-    @satisfies PPL-SPEC-001472
-    @satisfies PPL-SPEC-001668
+  @satisfies PPL-SPEC-001472
+  @satisfies PPL-SPEC-001668
 */
 void
 PPL::MIP_Problem::add_constraints(const Constraint_System& cs) {
@@ -3012,9 +3016,9 @@ PPL::MIP_Problem::solve_mip(bool& have_incumbent_solution,
 }
 
 /*! Tests selected coordinates for integrality and selects a fractional coordinate.
+  @satisfies PPL-SPEC-001652
     @satisfies PPL-SPEC-001475
-    @satisfies PPL-SPEC-001652
-*/
+  */
 bool
 PPL::MIP_Problem::choose_branching_variable(const MIP_Problem& mip,
                                             const Variables_Set& i_vars,

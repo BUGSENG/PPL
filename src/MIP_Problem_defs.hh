@@ -161,6 +161,7 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-001469
+    @satisfies PPL-SPEC-001668 Admits strict constraints with integral support.
   */
   template <typename In>
   MIP_Problem(dimension_type dim,
@@ -202,6 +203,7 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-001469
+    @satisfies PPL-SPEC-001668 Admits strict constraints with integral support.
   */
   template <typename In>
   MIP_Problem(dimension_type dim,
@@ -236,6 +238,7 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-001469
+    @satisfies PPL-SPEC-001668 Admits strict constraints with integral support.
   */
   MIP_Problem(dimension_type dim,
               const Constraint_System& cs,
@@ -513,6 +516,7 @@ class const_iterator {
   */
   /*!
     @satisfies PPL-SPEC-001472
+    @satisfies PPL-SPEC-001668 Admits strict constraints with integral support.
   */
   void add_constraint(const Constraint& c);
 
@@ -526,6 +530,7 @@ class const_iterator {
   */
   /*!
     @satisfies PPL-SPEC-001472
+    @satisfies PPL-SPEC-001668 Admits strict constraints with integral support.
   */
   void add_constraints(const Constraint_System& cs);
 
@@ -1273,6 +1278,7 @@ private:
     infeasibility.
 
     @satisfies PPL-SPEC-001652
+    @satisfies PPL-SPEC-001475
   */
   static bool choose_branching_variable(const MIP_Problem& mip,
                                         const Variables_Set& i_vars,

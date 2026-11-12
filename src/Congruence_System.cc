@@ -549,7 +549,8 @@ PPL::Congruence_System::ascii_dump(std::ostream& s) const {
 PPL_OUTPUT_DEFINITIONS(Congruence_System)
 
 /*!
-  @satisfies PPL-SPEC-000160 */
+  @satisfies PPL-SPEC-000160
+*/
 bool
 PPL::Congruence_System::ascii_load(std::istream& s) {
   // Read the shape and storage representation before replacing individual
