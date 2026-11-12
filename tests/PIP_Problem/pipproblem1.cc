@@ -27,8 +27,59 @@ site: https://bugseng.com/ppl . */
 #include <vector>
 
 #include <memory>
+#include <type_traits>
+#include <utility>
 
 namespace {
+
+template <typename T>
+concept Has_Artificial_Parameter_Begin = requires(T&& value) {
+  std::forward<T>(value).art_parameter_begin();
+};
+template <typename T>
+concept Has_Artificial_Parameter_End = requires(T&& value) {
+  std::forward<T>(value).art_parameter_end();
+};
+template <typename T>
+concept Has_Parametric_Value = requires(T&& value) {
+  std::forward<T>(value).parametric_values(Variable(0));
+};
+template <typename T>
+concept Has_Child_Node = requires(T&& value) {
+  std::forward<T>(value).child_node(true);
+};
+
+template <typename T>
+constexpr bool artificial_parameters_require_lvalues =
+  Has_Artificial_Parameter_Begin<T&> && Has_Artificial_Parameter_Begin<const T&>
+  && Has_Artificial_Parameter_End<T&> && Has_Artificial_Parameter_End<const T&>
+  && !Has_Artificial_Parameter_Begin<T> && !Has_Artificial_Parameter_Begin<const T>
+  && !Has_Artificial_Parameter_End<T> && !Has_Artificial_Parameter_End<const T>;
+
+/*! @verifies PPL-SPEC-001497
+    @verifies PPL-SPEC-001503
+    @verifies PPL-SPEC-001504 Checks lvalue admission and rvalue rejection for
+    node-owned iterators, expressions and child pointers.
+*/
+bool
+node_owned_borrows_require_lvalues() {
+  static_assert(artificial_parameters_require_lvalues<PIP_Tree_Node>);
+  static_assert(artificial_parameters_require_lvalues<PIP_Solution_Node>);
+  static_assert(artificial_parameters_require_lvalues<PIP_Decision_Node>);
+  static_assert(Has_Parametric_Value<PIP_Solution_Node&>);
+  static_assert(Has_Parametric_Value<const PIP_Solution_Node&>);
+  static_assert(!Has_Parametric_Value<PIP_Solution_Node>);
+  static_assert(!Has_Parametric_Value<const PIP_Solution_Node>);
+  static_assert(Has_Child_Node<PIP_Decision_Node&>);
+  static_assert(Has_Child_Node<const PIP_Decision_Node&>);
+  static_assert(!Has_Child_Node<PIP_Decision_Node>);
+  static_assert(!Has_Child_Node<const PIP_Decision_Node>);
+  static_assert(std::is_same_v<decltype(std::declval<PIP_Decision_Node&>()
+                                       .child_node(true)), PIP_Tree_Node*>);
+  static_assert(std::is_same_v<decltype(std::declval<const PIP_Decision_Node&>()
+                                       .child_node(true)), const PIP_Tree_Node*>);
+  return true;
+}
 
 bool
 solve_coupled_parameter_equality_problem() {
@@ -2170,6 +2221,7 @@ artificial_parameter_padding_is_an_explicit_value_dimension() {
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(node_owned_borrows_require_lvalues);
   DO_TEST(solve_coupled_parameter_equality_problem);
   DO_TEST(solution_tree_matches_piecewise_lexicographic_oracle);
   DO_TEST(solve_parameterized_coupled_equality);

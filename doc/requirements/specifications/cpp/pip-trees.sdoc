@@ -77,7 +77,8 @@ parameter guards. Artificial-parameter iterators shall traverse the local
 stored sequence in introduction order; the count shall report its size, without
 including ancestor parameters. The half-open range shall be empty when no
 local artificial parameter is introduced. Storage changes and node destruction
-may invalidate these borrowed views and iterators.
+may invalidate these borrowed views and iterators. Borrowing local constraints
+or artificial-parameter iterators shall require an lvalue node.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
@@ -87,9 +88,9 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
 
 .. code-block:: cpp
 
-   const Constraint_System& constraints() const;
-   Artificial_Parameter_Sequence::const_iterator art_parameter_begin() const;
-   Artificial_Parameter_Sequence::const_iterator art_parameter_end() const;
+   const Constraint_System& constraints() const &;
+   Artificial_Parameter_Sequence::const_iterator art_parameter_begin() const &;
+   Artificial_Parameter_Sequence::const_iterator art_parameter_end() const &;
    dimension_type art_parameter_count() const;
 <<<
 RATIONALE: >>>
@@ -451,7 +452,8 @@ and in-scope artificial parameters describing that decision coordinate on the
 leaf's valid path context. Its coordinate shall be an original problem variable;
 a parameter coordinate or dimension-incompatible variable shall raise
 ``std::invalid_argument``. Cached expressions may be materialized lazily.
-No tuple shall be inferred from the leaf when its guards fail.
+No tuple shall be inferred from the leaf when its guards fail. Returning a
+parametric-value reference shall require an lvalue solution node.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
@@ -463,7 +465,7 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
 
    const PIP_Solution_Node* as_solution() const;
    const PIP_Decision_Node* as_decision() const;
-   const Linear_Expression& parametric_values(Variable) const;
+   const Linear_Expression& parametric_values(Variable) const &;
 <<<
 RATIONALE: >>>
 Coordinate formulas are meaningful only after interpreting artificial parameters and the guards that select the leaf.
@@ -506,6 +508,8 @@ exactly one local guard. The mutable accessor shall expose the same node as
 the const accessor; callers shall preserve the owner's structure, backlinks
 and coordinate meaning when mutating an independently owned tree.
 
+Borrowing a child pointer shall require an lvalue decision node.
+
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
 <<<
@@ -516,8 +520,8 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
 
    const PIP_Decision_Node* as_decision() const;
    const PIP_Solution_Node* as_solution() const;
-   const PIP_Tree_Node* child_node(bool) const;
-   PIP_Tree_Node* child_node(bool);
+   const PIP_Tree_Node* child_node(bool) const &;
+   PIP_Tree_Node* child_node(bool) &;
 <<<
 RATIONALE: >>>
 A false branch complements one predicate, whereas a missing false branch leaves the excluded context infeasible.

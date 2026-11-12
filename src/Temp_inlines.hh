@@ -89,7 +89,7 @@ Temp_Reference_Holder<T>::~Temp_Reference_Holder() {
 
 template <typename T>
 inline T&
-Temp_Reference_Holder<T>::item() {
+Temp_Reference_Holder<T>::item() & {
   return held.item();
 }
 

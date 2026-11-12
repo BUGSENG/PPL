@@ -29,10 +29,22 @@ site: https://bugseng.com/ppl . */
 #include <iostream>
 #include <memory>
 #include <type_traits>
+#include <utility>
 #ifdef PPL_THREAD_SAFE
 #include <thread>
 #endif
 namespace PPL = Parma_Polyhedra_Library;
+
+template <typename T>
+concept Has_Temporary_Item = requires(T&& value) {
+  std::forward<T>(value).item();
+};
+
+static_assert(Has_Temporary_Item<PPL::Temp_Reference_Holder<int>&>);
+static_assert(!Has_Temporary_Item<PPL::Temp_Reference_Holder<int>>);
+static_assert(!Has_Temporary_Item<const PPL::Temp_Reference_Holder<int>&>);
+static_assert(Has_Temporary_Item<PPL::Dirty_Temp<int>&>);
+static_assert(!Has_Temporary_Item<PPL::Dirty_Temp<int>>);
 
 struct Slow_Tag {};
 
@@ -223,6 +235,8 @@ bool
 reference_holders_return_leases_on_every_scope_exit() {
   using T = Owned<Slow_Tag, 3>;
   using Holder = PPL::Temp_Reference_Holder<T>;
+  static_assert(Has_Temporary_Item<PPL::Dirty_Temp<T>&>);
+  static_assert(!Has_Temporary_Item<PPL::Dirty_Temp<T>>);
   static_assert(!std::is_copy_constructible<Holder>::value &&
                 !std::is_move_constructible<Holder>::value);
   static_assert(!std::is_copy_assignable<Holder>::value &&

@@ -105,7 +105,7 @@ public:
   //! Returns a reference to the held item.
 /*! @satisfies PPL-SPEC-000895
     @satisfies PPL-SPEC-000897 Borrows the holder-owned lease. */
-  T& item();
+  T& item() &;
 
 private:
   //! Copy construction is not allowed.

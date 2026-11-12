@@ -5274,7 +5274,7 @@ PIP_Solution_Node::print_tree(std::ostream& s, const int indent,
 }
 
 const Linear_Expression&
-PIP_Solution_Node::parametric_values(const Variable var) const {
+PIP_Solution_Node::parametric_values(const Variable var) const & {
   // Translate the requested original decision variable to the compressed
   // solution index by skipping earlier parameters. Parameters themselves
   // have no decision-variable solution entry.
