@@ -397,51 +397,9 @@ pivot_tableau_exact(Matrix<PIP_Tree_Node::Row>& simplex,
 #endif
 
 
-/*! \brief Temporarily owns a subtree while solving may consume or transfer it.
-
-  Destruction deletes only the currently protected pointer. release() and
-  get_and_release() relinquish ownership; release_and_reset() relinquishes
-  the old pointer without deleting it, then protects the replacement. The
-  solving operation must already have disposed of or transferred the old
-  subtree. These semantics differ from std::unique_ptr::reset().
-*/
-template <typename T>
-struct Safe_Ptr {
-  /*!
-    @satisfies PPL-SPEC-001499 */
-  explicit Safe_Ptr(T* ptr) : raw(ptr) {}
-  /*!
-    @satisfies PPL-SPEC-001499 */
-  void release() { raw = nullptr; }
-  /*!
-    @satisfies PPL-SPEC-001499 */
-  void release_and_reset(T* ptr) { raw = ptr; }
-  /*!
-    @satisfies PPL-SPEC-001499 */
-  T* get() { return raw; }
-  /*! \brief
-    Returns the protected subtree and relinquishes its ownership.
-
-    Clear the guard before returning; the caller acquires the returned
-    pointer's deletion obligation, including when null.
-
-    @satisfies PPL-SPEC-001499
-  */
-  T* get_and_release() {
-    T* const result = raw;
-    raw = nullptr;
-    return result;
-  }
-  /*!
-    @satisfies PPL-SPEC-001499 */
-  ~Safe_Ptr() { delete raw; }
-private:
-  T* raw;
-  Safe_Ptr(const Safe_Ptr&) = delete;
-  Safe_Ptr& operator=(const Safe_Ptr&) = delete;
-};
-
-typedef Safe_Ptr<PIP_Tree_Node> Safe_Node;
+// A local deleter keeps this owner specialization out of the exported ABI.
+using Subtree_Owner = std::unique_ptr<PIP_Tree_Node,
+  decltype([](PIP_Tree_Node* node) { delete node; })>;
 
 /*!
   @satisfies PPL-SPEC-001489 */
@@ -1673,13 +1631,13 @@ PIP_Decision_Node::PIP_Decision_Node(const PIP_Decision_Node& y)
     false_child->set_parent(this);
   }
   // Protect false_child from exception safety issues.
-  Safe_Node safe_node(false_child);
+  Subtree_Owner safe_node(false_child);
   if (y.true_child != nullptr) {
     true_child = y.true_child->clone();
     true_child->set_parent(this);
   }
   // It is now safe to release false_child.
-  safe_node.release();
+  (void) safe_node.release();
 }
 
 PIP_Decision_Node::~PIP_Decision_Node() {
@@ -4488,7 +4446,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
       // Create a solution node for the "true" version of current node.
       PIP_Tree_Node* t_node = new PIP_Solution_Node(*this, No_Constraints());
       // Protect it from exception safety issues.
-      Safe_Node safe_node(t_node);
+      Subtree_Owner safe_node(t_node);
 
       // Add parametric constraint to context.
       ctx.add_row(t_test);
@@ -4499,8 +4457,10 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
       t_node = t_node->solve(pip, check_feasible_context,
                              ctx, all_params, space_dim,
                              indent_level + 1);
-      // Resolution may have changed t_node: re-wrap it.
-      safe_node.release_and_reset(t_node);
+      // solve() has consumed or transferred the old subtree. Relinquish
+      // that ownership before protecting the returned root.
+      (void) safe_node.release();
+      safe_node.reset(t_node);
 
       // Modify *this in place to become the "false" version of current node.
       PIP_Tree_Node* f_node = this;
@@ -4538,14 +4498,16 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           // Keep the returned context beneath the saved parent context.
           if ((f_node != this) || !f_node->constraints_.empty()
               || !f_node->artificial_parameters.empty()) {
-            safe_node.release_and_reset(f_node);
+            (void) safe_node.release();
+            safe_node.reset(f_node);
             PIP_Tree_Node* const parent
               = new PIP_Decision_Node(f_node->get_owner(), nullptr, f_node);
-            safe_node.release_and_reset(parent);
+            (void) safe_node.release();
+            safe_node.reset(parent);
             swap(parent->constraints_, cs);
             swap(parent->artificial_parameters, aps);
             parent->add_constraint(f_test, all_params);
-            return safe_node.get_and_release();
+            return safe_node.release();
           }
           // Restore cs and aps into the unchanged solution node.
           PPL_ASSERT(f_node == this);
@@ -4579,7 +4541,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
             = new PIP_Decision_Node(t_node->get_owner(), nullptr, t_node);
           // Previously wrapped 't_node' is now safe: release it
           // and protect new 'parent' node from exception safety issues.
-          safe_node.release_and_reset(parent);
+          (void) safe_node.release();
+          safe_node.reset(parent);
           // Restore into parent `cs' and `aps'.
           swap(parent->constraints_, cs);
           swap(parent->artificial_parameters, aps);
@@ -4587,7 +4550,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           parent->add_constraint(t_test, all_params);
           // It is now safe to release previously wrapped parent pointer
           // and return it to caller.
-          return safe_node.get_and_release();
+          return safe_node.release();
         }
         else {
           // Merge t_node with its parent:
@@ -4608,7 +4571,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
           t_node->add_constraint(t_test, all_params);
           // It is now safe to release previously wrapped t_node pointer
           // and return it to caller.
-          return safe_node.get_and_release();
+          return safe_node.release();
         }
       }
       else {
@@ -4625,7 +4588,8 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         = new PIP_Decision_Node(f_node->get_owner(), f_node, t_node);
       // Previously wrapped 't_node' is now safe: release it
       // and protect new 'parent' node from exception safety issues.
-      safe_node.release_and_reset(parent);
+      (void) safe_node.release();
+      safe_node.reset(parent);
 
       // Add t_test to the constraints of the new decision node.
       parent->add_constraint(t_test, all_params);
@@ -4642,13 +4606,14 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
         parent = new PIP_Decision_Node(parent->get_owner(), nullptr, parent);
         // Previously wrapped 'parent' node is now safe: release it
         // and protect new 'parent' node from exception safety issues.
-        safe_node.release_and_reset(parent);
+        (void) safe_node.release();
+        safe_node.reset(parent);
         swap(parent->constraints_, cs);
       }
       swap(parent->artificial_parameters, aps);
       // It is now safe to release previously wrapped decision node
       // and return it to the caller.
-      return safe_node.get_and_release();
+      return safe_node.release();
     } // if (first_mixed != not_a_dim)
 
     PPL_ASSERT(first_negative == not_a_dim);

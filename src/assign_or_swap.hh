@@ -43,7 +43,8 @@ namespace Parma_Polyhedra_Library {
     @satisfies PPL-SPEC-001633
 */
 template <typename T>
-inline std::enable_if_t<Has_Assign_Or_Swap<T>::value, void>
+  requires Has_Assign_Or_Swap<T>::value
+inline void
 assign_or_swap(T& to, T& from) {
   to.assign_or_swap(from);
 }
@@ -57,8 +58,8 @@ assign_or_swap(T& to, T& from) {
     @satisfies PPL-SPEC-001633
 */
 template <typename T>
-inline std::enable_if_t<!Has_Assign_Or_Swap<T>::value && !Slow_Copy<T>::value,
-                        void>
+  requires (!Has_Assign_Or_Swap<T>::value && !Slow_Copy<T>::value)
+inline void
 assign_or_swap(T& to, const T& from) {
   to = from;
 }
@@ -69,8 +70,8 @@ assign_or_swap(T& to, const T& from) {
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T>
-inline std::enable_if_t<!Has_Assign_Or_Swap<T>::value && Slow_Copy<T>::value,
-                        void>
+  requires (!Has_Assign_Or_Swap<T>::value && Slow_Copy<T>::value)
+inline void
 assign_or_swap(T& to, T& from) {
   using std::swap;
   swap(to, from);

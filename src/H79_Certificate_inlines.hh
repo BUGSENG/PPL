@@ -51,6 +51,7 @@ H79_Certificate::Compare::operator()(const H79_Certificate& x,
 }
 
 template <typename PH, typename>
+  requires (!std::is_convertible_v<const PH&, const Polyhedron&>)
 inline
 H79_Certificate::H79_Certificate(const PH& ph)
   : affine_dim(0), num_constraints(0) {
@@ -60,8 +61,8 @@ H79_Certificate::H79_Certificate(const PH& ph)
 }
 
 template <typename PH>
-inline std::enable_if_t<!std::is_convertible_v<const PH&, const Polyhedron&>,
-                        int>
+  requires (!std::is_convertible_v<const PH&, const Polyhedron&>)
+inline int
 H79_Certificate::compare(const PH& ph) const {
   return this->compare(Polyhedron(NECESSARILY_CLOSED, ph.constraints()));
 }

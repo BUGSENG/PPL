@@ -27,7 +27,7 @@ no library initialization.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
@@ -94,7 +94,7 @@ These helpers shall require no library initialization.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
@@ -147,15 +147,15 @@ The checked-wrapper forwarding rule shall remain [LINK: PPL-SPEC-000560].
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
-   template <typename T>
-   std::enable_if_t<Is_Native<T>::value, memory_size_type>
+   template <Native_Number T>
+   memory_size_type
    external_memory_in_bytes(const T&);
-   template <typename T>
-   std::enable_if_t<Is_Native<T>::value, memory_size_type>
+   template <Native_Number T>
+   memory_size_type
    total_memory_in_bytes(const T&);
    memory_size_type external_memory_in_bytes(const mpz_class&);
    memory_size_type total_memory_in_bytes(const mpz_class&);
@@ -213,13 +213,13 @@ prerequisites and exception behavior.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
    namespace Parma_Polyhedra_Library {
      template <typename T> void assign_or_swap(T&, T&);
-     // SFINAE selects the three strategies described above.
+     // Constraints select the three strategies described above.
      template <typename T> bool f_OK(const T&);
    }
    // Global overloads found by argument-dependent lookup:
@@ -268,7 +268,7 @@ selector. Neither function shall require library initialization.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
@@ -334,7 +334,7 @@ the original finite addends. No input addend shall change.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
@@ -417,7 +417,7 @@ These raw construction paths shall not be required by the ordinary converting
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
@@ -495,7 +495,7 @@ hardware setup and floating exceptions shall follow that native operation.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 
@@ -585,7 +585,7 @@ thread's state. The no-control backend's control/status functions shall throw
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library`` unless a nested namespace is shown.
-Template excerpts omit SFINAE return-type restrictions where stated in the text.
+Template excerpts omit constraints where stated in the text.
 
 .. code-block:: cpp
 

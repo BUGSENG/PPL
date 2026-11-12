@@ -28,6 +28,29 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+template <typename PH>
+concept Has_Adapted_Certificate_Comparison = requires(const H79_Certificate& c,
+                                                    const PH& ph) {
+  c.template compare<PH>(ph);
+};
+
+static_assert(Has_Adapted_Certificate_Comparison<Rational_Box>);
+static_assert(!Has_Adapted_Certificate_Comparison<C_Polyhedron>);
+static_assert(!Has_Adapted_Certificate_Comparison<NNC_Polyhedron>);
+
+template <typename T>
+concept Has_Box_Extrapolation = requires(Rational_Box& box, const T& y,
+                                        const mpq_class* thresholds) {
+  box.CC76_widening_assign(y);
+  box.CC76_widening_assign(y, thresholds, thresholds);
+  box.CC76_narrowing_assign(y);
+};
+
+struct Derived_Box : Rational_Box {};
+static_assert(Has_Box_Extrapolation<Rational_Box>);
+static_assert(!Has_Box_Extrapolation<Derived_Box>);
+static_assert(!Has_Box_Extrapolation<int>);
+
 /*! @verifies PPL-SPEC-001371 */
 bool
 h79_default_is_the_zero_dimensional_universe_certificate() {

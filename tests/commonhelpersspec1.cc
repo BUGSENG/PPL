@@ -108,6 +108,26 @@ static_assert(!Has_OK<Private_Members>::value);
 static_assert(!Has_Assign_Or_Swap<int>::value);
 static_assert(!Has_OK<int>::value);
 
+template <typename T>
+concept Has_Free_OK = requires(const T& value) { f_OK(value); };
+
+template <typename T>
+concept Has_Mutable_Transfer = requires(T& to, T& from) {
+  assign_or_swap(to, from);
+};
+
+template <typename T>
+concept Has_Const_Transfer = requires(T& to, const T& from) {
+  assign_or_swap(to, from);
+};
+
+static_assert(Has_Free_OK<Invariant>);
+static_assert(!Has_Free_OK<Wrong_Member_Signatures>);
+static_assert(!Has_Free_OK<Private_Members>);
+static_assert(Has_Mutable_Transfer<Member_Transfer>);
+static_assert(!Has_Const_Transfer<Member_Transfer>);
+static_assert(Has_Const_Transfer<int>);
+
 static_assert(Is_Native<char>::value);
 static_assert(Is_Native<long long>::value);
 static_assert(Is_Native<unsigned long long>::value);
@@ -130,6 +150,9 @@ struct Slow_Copy<Slow_Transfer> : std::true_type {};
 } // namespace Parma_Polyhedra_Library
 
 namespace {
+
+static_assert(Has_Mutable_Transfer<Slow_Transfer>);
+static_assert(!Has_Const_Transfer<Slow_Transfer>);
 
 template <typename U>
 bool

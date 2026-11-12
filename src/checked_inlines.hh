@@ -314,7 +314,8 @@ assign_exact(To& to, const From& from, Rounding_Dir) {
 /*!
   @satisfies PPL-SPEC-000850 Copies same-policy special representations independently. */
 template <typename To_Policy, typename From_Policy, typename Type>
-inline std::enable_if_t<std::is_same_v<To_Policy, From_Policy>, void>
+  requires std::is_same_v<To_Policy, From_Policy>
+inline void
 copy_generic(Type& to, const Type& from) {
   to = from;
 }
@@ -580,6 +581,22 @@ struct Safe_Int_Comparison<T1, T2>
         : (!C_Integer<T2>::is_signed || (sizeof(T1) < sizeof(T2)) ||
            (sizeof(T1) < sizeof(int))))> {};
 
+// Type pairs that can use their native comparison without a lossy conversion.
+template <typename T1, typename T2>
+concept Direct_Scalar_Comparison = Safe_Int_Comparison<T1, T2>::value ||
+  Safe_Conversion<T1, T2>::value || Safe_Conversion<T2, T1>::value;
+
+// Mixed integer pairs needing a sign check before unsigned comparison.
+template <typename S, typename U>
+concept Mixed_Integer_Comparison = !Safe_Int_Comparison<S, U>::value &&
+  C_Integer<U>::value && C_Integer<S>::is_signed;
+
+// Remaining non-integral pairs use directed checked conversion.
+template <typename T1, typename T2>
+concept Converted_Scalar_Comparison = !Safe_Conversion<T1, T2>::value &&
+  !Safe_Conversion<T2, T1>::value &&
+  (!C_Integer<T1>::value || !C_Integer<T2>::value);
+
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
   Tests strict scalar ordering for an admitted safe type pairing.
@@ -595,10 +612,8 @@ struct Safe_Int_Comparison<T1, T2>
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename T2>
-inline std::enable_if_t<(Safe_Int_Comparison<T1, T2>::value ||
-                         Safe_Conversion<T1, T2>::value ||
-                         Safe_Conversion<T2, T1>::value),
-                        bool>
+  requires Direct_Scalar_Comparison<T1, T2>
+inline bool
 lt(const T1& x, const T2& y) {
   if constexpr (std::is_floating_point<T1>::value
                 && std::is_floating_point<T2>::value) {
@@ -642,10 +657,8 @@ lt(const T1& x, const T2& y) {
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename T2>
-inline std::enable_if_t<(Safe_Int_Comparison<T1, T2>::value ||
-                         Safe_Conversion<T1, T2>::value ||
-                         Safe_Conversion<T2, T1>::value),
-                        bool>
+  requires Direct_Scalar_Comparison<T1, T2>
+inline bool
 le(const T1& x, const T2& y) {
   if constexpr (std::is_floating_point<T1>::value
                 && std::is_floating_point<T2>::value) {
@@ -688,10 +701,8 @@ le(const T1& x, const T2& y) {
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename T2>
-inline std::enable_if_t<(Safe_Int_Comparison<T1, T2>::value ||
-                         Safe_Conversion<T1, T2>::value ||
-                         Safe_Conversion<T2, T1>::value),
-                        bool>
+  requires Direct_Scalar_Comparison<T1, T2>
+inline bool
 eq(const T1& x, const T2& y) {
   if constexpr (std::is_floating_point<T1>::value
                 && std::is_floating_point<T2>::value) {
@@ -723,9 +734,8 @@ eq(const T1& x, const T2& y) {
 /*!
   @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename S, typename U>
-inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
-                         C_Integer<U>::value && C_Integer<S>::is_signed),
-                        bool>
+  requires Mixed_Integer_Comparison<S, U>
+inline bool
 lt(const S& x, const U& y) {
   return (x < 0) || (static_cast<typename C_Integer<S>::other_type>(x) < y);
 }
@@ -733,9 +743,8 @@ lt(const S& x, const U& y) {
 /*!
   @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename U, typename S>
-inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
-                         C_Integer<U>::value && C_Integer<S>::is_signed),
-                        bool>
+  requires Mixed_Integer_Comparison<S, U>
+inline bool
 lt(const U& x, const S& y) {
   return (y >= 0) && (x < static_cast<typename C_Integer<S>::other_type>(y));
 }
@@ -743,9 +752,8 @@ lt(const U& x, const S& y) {
 /*!
   @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename S, typename U>
-inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
-                         C_Integer<U>::value && C_Integer<S>::is_signed),
-                        bool>
+  requires Mixed_Integer_Comparison<S, U>
+inline bool
 le(const S& x, const U& y) {
   return (x < 0) || (static_cast<typename C_Integer<S>::other_type>(x) <= y);
 }
@@ -753,9 +761,8 @@ le(const S& x, const U& y) {
 /*!
   @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename U, typename S>
-inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
-                         C_Integer<U>::value && C_Integer<S>::is_signed),
-                        bool>
+  requires Mixed_Integer_Comparison<S, U>
+inline bool
 le(const U& x, const S& y) {
   return (y >= 0) && (x <= static_cast<typename C_Integer<S>::other_type>(y));
 }
@@ -763,9 +770,8 @@ le(const U& x, const S& y) {
 /*!
   @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename S, typename U>
-inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
-                         C_Integer<U>::value && C_Integer<S>::is_signed),
-                        bool>
+  requires Mixed_Integer_Comparison<S, U>
+inline bool
 eq(const S& x, const U& y) {
   return (x >= 0) && (static_cast<typename C_Integer<S>::other_type>(x) == y);
 }
@@ -773,9 +779,8 @@ eq(const S& x, const U& y) {
 /*!
   @satisfies PPL-SPEC-000575 Preserves exact signed/unsigned integer ordering. */
 template <typename U, typename S>
-inline std::enable_if_t<(!Safe_Int_Comparison<S, U>::value &&
-                         C_Integer<U>::value && C_Integer<S>::is_signed),
-                        bool>
+  requires Mixed_Integer_Comparison<S, U>
+inline bool
 eq(const U& x, const S& y) {
   return (y >= 0) && (x == static_cast<typename C_Integer<S>::other_type>(y));
 }
@@ -785,10 +790,8 @@ eq(const U& x, const S& y) {
     @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
     @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
-inline std::enable_if_t<(!Safe_Conversion<T1, T2>::value &&
-                         !Safe_Conversion<T2, T1>::value &&
-                         (!C_Integer<T1>::value || !C_Integer<T2>::value)),
-                        bool>
+  requires Converted_Scalar_Comparison<T1, T2>
+inline bool
 eq(const T1& x, const T2& y) {
   if constexpr (std::is_floating_point<T1>::value && C_Integer<T2>::value) {
     T1 rounded;
@@ -827,10 +830,8 @@ eq(const T1& x, const T2& y) {
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 template <typename T1, typename T2>
-inline std::enable_if_t<(!Safe_Conversion<T1, T2>::value &&
-                         !Safe_Conversion<T2, T1>::value &&
-                         (!C_Integer<T1>::value || !C_Integer<T2>::value)),
-                        bool>
+  requires Converted_Scalar_Comparison<T1, T2>
+inline bool
 lt(const T1& x, const T2& y) {
   PPL_DIRTY_TEMP(T1, tmp);
   Result r = assign_r(tmp, y, ROUND_UP);
@@ -854,10 +855,8 @@ lt(const T1& x, const T2& y) {
     @satisfies PPL-SPEC-000576 Preserves mixed finite floating/exact ordering.
     @satisfies PPL-SPEC-000920 Compares native special values without unsafe exact-type conversion. */
 template <typename T1, typename T2>
-inline std::enable_if_t<(!Safe_Conversion<T1, T2>::value &&
-                         !Safe_Conversion<T2, T1>::value &&
-                         (!C_Integer<T1>::value || !C_Integer<T2>::value)),
-                        bool>
+  requires Converted_Scalar_Comparison<T1, T2>
+inline bool
 le(const T1& x, const T2& y) {
   if constexpr (std::is_floating_point<T1>::value && C_Integer<T2>::value) {
     T1 rounded;

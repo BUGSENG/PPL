@@ -132,7 +132,8 @@ hash_code_from_dimension(dimension_type dim);
     @satisfies PPL-SPEC-001633
 */
 template <typename T>
-inline std::enable_if_t<Slow_Copy<T>::value, void>
+  requires Slow_Copy<T>::value
+inline void
 swap(T&, T&) {
   static_assert(!Slow_Copy<T>::value, "missing swap specialization");
 }
@@ -525,8 +526,8 @@ struct Constant : public Constant_<long long, v, prefer_signed> {
   occupied by the type T of the (unused) parameter, i.e., sizeof(T).
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-template <typename T>
-std::enable_if_t<Is_Native<T>::value, memory_size_type>
+template <Native_Number T>
+memory_size_type
 total_memory_in_bytes(const T&);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -535,8 +536,8 @@ total_memory_in_bytes(const T&);
   by the type of the (unused) parameter, i.e., 0.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-template <typename T>
-std::enable_if_t<Is_Native<T>::value, memory_size_type>
+template <Native_Number T>
+memory_size_type
 external_memory_in_bytes(const T&);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -580,7 +581,8 @@ struct Has_OK<T> : public std::true_type {};
     @satisfies PPL-SPEC-001633
 */
 template <typename T>
-inline std::enable_if_t<Has_OK<T>::value, bool>
+  requires Has_OK<T>::value
+inline bool
 f_OK(const T& to) {
   return to.OK();
 }

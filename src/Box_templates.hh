@@ -4320,9 +4320,9 @@ Box<ITV>::generalized_affine_preimage(const Linear_Expression& lhs,
 
 template <typename ITV>
 template <typename T, typename Iterator>
-std::enable_if_t<std::is_same_v<T, Box<ITV>> &&
-                   std::is_convertible_v<const ITV&, const Interval_Base&>,
-                 void>
+  requires (std::is_same_v<T, Box<ITV>> &&
+            std::is_convertible_v<const ITV&, const Interval_Base&>)
+void
 Box<ITV>::CC76_widening_assign(const T& y, const Iterator first,
                                const Iterator last) {
   // Apply interval CC76 widening coordinate by coordinate with the same
@@ -4342,9 +4342,9 @@ Box<ITV>::CC76_widening_assign(const T& y, const Iterator first,
 
 template <typename ITV>
 template <typename T>
-std::enable_if_t<std::is_same_v<T, Box<ITV>> &&
-                   std::is_convertible_v<const ITV&, const Interval_Base&>,
-                 void>
+  requires (std::is_same_v<T, Box<ITV>> &&
+            std::is_convertible_v<const ITV&, const Interval_Base&>)
+void
 Box<ITV>::CC76_widening_assign(const T& y, unsigned* const tp) {
   if (space_dimension() != y.space_dimension()) {
     throw_dimension_incompatible("CC76_widening_assign(y, tp)", y);
@@ -4450,9 +4450,9 @@ Box<ITV>::limited_CC76_extrapolation_assign(const Box& y,
 
 template <typename ITV>
 template <typename T>
-std::enable_if_t<std::is_same_v<T, Box<ITV>> &&
-                   std::is_convertible_v<const ITV&, const Interval_Base&>,
-                 void>
+  requires (std::is_same_v<T, Box<ITV>> &&
+            std::is_convertible_v<const ITV&, const Interval_Base&>)
+void
 Box<ITV>::CC76_narrowing_assign(const T& y) {
   const dimension_type space_dim = space_dimension();
 

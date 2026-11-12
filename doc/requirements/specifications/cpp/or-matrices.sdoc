@@ -722,12 +722,14 @@ Nested aliases retain their source-declared dependent types.
    // Members apply to any_row_iterator<U>.
    any_row_iterator& operator+=(difference_type m);
    template <typename Unsigned>
-     std::enable_if_t<(static_cast<Unsigned>(-1)>0), any_row_iterator&>
+       requires (static_cast<Unsigned>(-1) > 0)
+     any_row_iterator&
      operator+=(Unsigned m);
    any_row_iterator& operator-=(difference_type m);
    any_row_iterator operator+(difference_type m) const;
    template <typename Unsigned>
-     std::enable_if_t<(static_cast<Unsigned>(-1)>0), any_row_iterator>
+       requires (static_cast<Unsigned>(-1) > 0)
+     any_row_iterator
      operator+(Unsigned m) const;
    any_row_iterator operator-(difference_type m) const;
    value_type operator[](difference_type m) const;

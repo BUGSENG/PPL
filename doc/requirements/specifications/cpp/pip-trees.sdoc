@@ -188,6 +188,10 @@ subtree already acquired. Initial solution-node construction shall create
 solver state associated with the supplied owner; numerical leaf access shall
 require a complete solved representation.
 
+Temporary ownership during recursive solving shall protect the successfully
+returned subtree or newly adopting parent. Retargeting that protection shall
+not delete a root already consumed by solving or adopted by the parent.
+
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
 <<<
