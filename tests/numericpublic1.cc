@@ -181,6 +181,12 @@ scalar_objects() {
   static_assert(!PPL::Native_Or_Checked_Number<const Number>);
   static_assert(PPL::Special_Marker<PPL::Plus_Infinity>);
   static_assert(!PPL::Special_Marker<int>);
+  static_assert(PPL::Interval_Singleton<Number>);
+  static_assert(PPL::Interval_Like<PPL::Rational_Interval>);
+  static_assert(PPL::Interval_Source<int>);
+  static_assert(!PPL::Interval_Source<PPL::Variable>);
+  static_assert(!std::is_constructible_v<PPL::Rational_Interval, bool>);
+  static_assert(!std::is_constructible_v<PPL::Rational_Interval, PPL::Variable>);
   Installed_Stream_Policy::calls = 0;
   Number first;
   if (first.raw_value() != 0 || Installed_Stream_Policy::calls != 0) {

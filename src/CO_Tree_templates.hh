@@ -22,6 +22,8 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_CO_TREE_TEMPLATES_HH
 #define PPL_CO_TREE_TEMPLATES_HH 1
 
+#include <memory>
+
 namespace Parma_Polyhedra_Library {
 
 template <typename Iterator>
@@ -119,7 +121,7 @@ CO_Tree::CO_Tree(Iterator i, const dimension_type n) {
         PPL_ASSERT(root.index() == unused_index);
         try {
           const dimension_type key = i.index();
-          new(&(*root)) data_type(*i);
+          std::construct_at(data + root.dfs_index(), *i);
           // Mark the slot live only after construction has succeeded.
           root.index() = key;
           ++i;

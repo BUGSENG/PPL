@@ -21,6 +21,7 @@ site: https://bugseng.com/ppl . */
 
 #include "ppl-config.h"
 #include "CO_Tree_defs.hh"
+#include <memory>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -524,7 +525,7 @@ PPL::CO_Tree::insert_precise_aux(const dimension_type key,
     }
     PPL_ASSERT(itr.index() == unused_index);
 
-    new(&(*itr)) data_type(value);
+    std::construct_at(&(*itr), value);
     // Set the index only if the construction was successful.
     itr.index() = key;
   }
@@ -579,7 +580,7 @@ PPL::CO_Tree::erase(tree_iterator itr) {
   const tree_iterator deleted_node = itr;
   // Destroy the erased value once. Each relocation below consumes its
   // source and leaves a hole for the next step, without destroying it.
-  (*itr).~data_type();
+  std::destroy_at(&(*itr));
   while (true) {
     dimension_type& current_key  = itr.index();
     data_type* const current_data = data + itr.dfs_index();
@@ -696,7 +697,7 @@ PPL::CO_Tree::destroy() {
   if (reserved_size != 0) {
     for (dimension_type i = 1; i <= reserved_size; ++i) {
       if (indexes[i] != unused_index) {
-        data[i].~data_type();
+        std::destroy_at(data + i);
       }
     }
 
@@ -1034,7 +1035,7 @@ PPL::CO_Tree
             || (last_index_in_subtree != first_unused_index)) {
           PPL_ASSERT(first_unused_index != indexes);
           PPL_ASSERT(*first_unused_index == unused_index);
-          new(first_unused_data) data_type(value);
+          std::construct_at(first_unused_data, value);
           // Set the index only if the construction was successful.
           *first_unused_index = key;
           --first_unused_index;
@@ -1135,7 +1136,7 @@ PPL::CO_Tree::redistribute_elements_in_subtree(const dimension_type root_index,
         PPL_ASSERT(last_used != top_i);
         PPL_ASSERT(indexes[top_i] == unused_index);
         add_element = false;
-        new(&(data[top_i])) data_type(value);
+        std::construct_at(data + top_i, value);
         // Set the index only if the construction was successful.
         indexes[top_i] = key;
       }
@@ -1313,7 +1314,7 @@ PPL::CO_Tree::copy_data_from(const CO_Tree& tree) {
     for (i = tree.reserved_size; i > 0; --i) {
       if (tree.indexes[i] != unused_index) {
         indexes[i] = tree.indexes[i];
-        new(&(data[i])) data_type(tree.data[i]);
+        std::construct_at(data + i, tree.data[i]);
       }
       else {
         PPL_ASSERT(indexes[i] == unused_index);
@@ -1328,7 +1329,7 @@ PPL::CO_Tree::copy_data_from(const CO_Tree& tree) {
     // 1. Destroy the data elements that have been constructed successfully.
     for (dimension_type j = tree.reserved_size; j > i; --j) {
       if (indexes[j] != unused_index) {
-        data[j].~data_type();
+        std::destroy_at(data + j);
       }
     }
 

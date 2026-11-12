@@ -26,6 +26,7 @@ site: https://bugseng.com/ppl . */
 #include <cstddef>
 #include <limits>
 #include <algorithm>
+#include <memory>
 
 namespace Parma_Polyhedra_Library {
 
@@ -40,7 +41,7 @@ inline
 Dense_Row::Impl::~Impl() {
   while (size != 0) {
     --size;
-    vec[size].~Coefficient();
+    std::destroy_at(vec + size);
   }
   coeff_allocator.deallocate(vec, capacity);
 }
@@ -89,6 +90,7 @@ Dense_Row::Dense_Row(const dimension_type sz)
   PPL_ASSERT(OK());
 }
 
+// Preserve the optimized bounded-coefficient copy loops in these constructors.
 inline
 Dense_Row::Dense_Row(const Dense_Row& y)
   : impl() {
@@ -151,7 +153,7 @@ Dense_Row::Dense_Row(const Dense_Row& y,
     ++impl.size;
   }
   while (impl.size != sz) {
-    new(&impl.vec[impl.size]) Coefficient();
+    std::construct_at(impl.vec + impl.size);
     ++impl.size;
   }
 

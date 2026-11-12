@@ -63,9 +63,8 @@ Public header: ``<ppl.hh>``; member of
 
 .. code-block:: cpp
 
-   template <typename From>
-   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                      I_Result>
+   template <Interval_Source From>
+   I_Result
    refine_existential(Relation_Symbol rel, const From& x);
 <<<
 RATIONALE: >>>
@@ -161,9 +160,8 @@ Public header: ``<ppl.hh>``; member of
 
 .. code-block:: cpp
 
-   template <typename From>
-   std::enable_if_t<Is_Singleton<From>::value || Is_Interval<From>::value,
-                      I_Result>
+   template <Interval_Source From>
+   I_Result
    refine_universal(Relation_Symbol rel, const From& x);
 <<<
 RATIONALE: >>>

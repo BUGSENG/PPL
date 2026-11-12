@@ -32,6 +32,20 @@ construction, assignment or build operation before using its numerical
 value. Construction from a supported scalar, interval or degenerate element
 shall have the value meaning of the corresponding assignment operation.
 
+``Interval_Singleton<T>`` and ``Interval_Like<T>`` shall have the truth
+values of ``Is_Singleton<T>::value`` and ``Is_Interval<T>::value``.
+``Interval_Source<T>`` shall classify their union, preserving existing trait
+specializations and qualifier rules. The default interval classification
+shall retain implicit const-reference conversions to ``Interval_Base`` and
+exclude inaccessible, ambiguous and explicit-only conversions. These
+classifications shall not impose Boolean regularity on symbolic types.
+The forwarding constructor shall participate when overload resolution makes
+the receiver's existing ``assign(source)`` operation available. Sources
+without an admitted assignment overload shall be excluded. This admission
+check shall not instantiate the assignment body or extend the underlying
+endpoint operations' supported combinations.
+The separate scalar-text constructor shall remain available.
+
 Copy construction and same-type copy assignment of initialized valid
 intervals shall preserve the represented interval, active boundary values
 and metadata. Their owned storage shall be independent; changing or destroying
@@ -56,12 +70,24 @@ preset aliases belong to PPL. Template forms below denote admitted instantiation
 
 .. code-block:: cpp
 
+   template <typename T>
+   concept Interval_Singleton = bool(Is_Singleton<T>::value);
+   template <typename T>
+   concept Interval_Like = bool(Is_Interval<T>::value);
+   template <typename T>
+   concept Interval_Source =
+     bool(Is_Singleton<T>::value || Is_Interval<T>::value);
+
    template <typename Boundary, typename Info> class Interval;
    typedef Interval<mpq_class, Rational_Interval_Info> Rational_Interval;
    typedef Interval<mpz_class, Integer_Interval_Info> Integer_Interval;
 
    Interval();
-   template <typename T> explicit Interval(const T& source);
+   template <typename T>
+     requires requires (Interval& target, const T& value) {
+       target.assign(value);
+     }
+   explicit Interval(const T& source);
    Interval(const Interval& source);
    Interval& operator=(const Interval& source);
    ~Interval();
@@ -70,13 +96,16 @@ RATIONALE: >>>
 Explicit ownership and initial-state rules permit temporary storage without making an uninitialized native endpoint into a usable numerical value. Copies preserve independently mutable interval values.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check preset type/policy traits, initialization before native reads, independent copies and assignments, self-assignment, source destruction, open endpoints, empty/universe values and large GMP endpoint allocation.
+Check positive and negative source/constraint admission, trait specializations,
+implicit versus inaccessible/ambiguous/explicit conversions, forwarding and
+text constructor participation. Check preset type/policy traits, initialization before native reads, independent copies and assignments, self-assignment, source destruction, open endpoints, empty/universe values and large GMP endpoint allocation.
 Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 SOURCE: >>>
 ``src/Interval_defs.hh``; ``src/Interval_inlines.hh``;
 ``src/Rational_Interval.hh``; ``src/Integer_Interval.hh``;
-``tests/intervalvaluesspec1.cc``.
+``tests/intervalvaluesspec1.cc``; ``tests/commonhelpersspec1.cc``;
+``tests/numericpublic1.cc``.
 ``tests/interfacedboxpolicies1.cc``: Check each configured binding alias with finite rational range crossings, outward enclosure, independent equal-box intersection and empty-box join.
 <<<
 RELATIONS:

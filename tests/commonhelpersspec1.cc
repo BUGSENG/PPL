@@ -583,6 +583,8 @@ constrained_numeric_overloads() {
   static_assert(std::is_same_v<decltype(std::declval<Variable>() ==
                                         std::declval<Variable>()), Constraint>);
   static_assert(!std::regular<Variable>);
+  static_assert(!Interval_Source<Variable>);
+  static_assert(!Interval_Constraint_Source<Variable>);
   return true;
 }
 } // namespace

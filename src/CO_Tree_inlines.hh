@@ -24,6 +24,7 @@ site: https://bugseng.com/ppl . */
 
 #include "Coefficient_relocation.hh"
 #include <cstddef>
+#include <memory>
 
 namespace Parma_Polyhedra_Library {
 
@@ -352,7 +353,7 @@ CO_Tree::insert_in_empty_tree(const dimension_type key,
   rebuild_bigger_tree();
   tree_iterator itr(*this);
   PPL_ASSERT(itr.index() == unused_index);
-  new(&(*itr)) data_type(value);
+  std::construct_at(data + itr.dfs_index(), value);
   // Set the index afterwards, so that if the constructor above throws
   // the tree's structure is consistent.
   itr.index() = key;
