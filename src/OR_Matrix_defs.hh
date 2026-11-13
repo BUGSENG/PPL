@@ -380,9 +380,9 @@ private:
       @satisfies PPL-SPEC-000783 Changes the row position by the admitted unsigned displacement.
     */
     template <typename Unsigned>
-      requires (static_cast<Unsigned>(-1) > 0)
     any_row_iterator&
-    operator+=(Unsigned m);
+    operator+=(Unsigned m)
+      requires (static_cast<Unsigned>(-1) > 0);
 
     /*! \brief
       Assignment-decrement operator.
@@ -411,9 +411,9 @@ private:
       @satisfies PPL-SPEC-000783 Returns an unsigned-offset cursor without changing this cursor.
     */
     template <typename Unsigned>
-      requires (static_cast<Unsigned>(-1) > 0)
     any_row_iterator
-    operator+(Unsigned m) const;
+    operator+(Unsigned m) const
+      requires (static_cast<Unsigned>(-1) > 0);
 
     /*! \brief
       Returns the difference of \p *this and \p m.
