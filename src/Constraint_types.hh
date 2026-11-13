@@ -17,6 +17,26 @@ namespace Parma_Polyhedra_Library {
 
 class Constraint;
 
+/*! \brief A common iterator that supplies readable constraint input.
+
+    Requires implicit copying of a traversal lvalue, reading as
+    <CODE>const Constraint&</CODE>, prefix increment and a boolean inequality
+    test. Does not require default construction or a postfix result.
+
+    @satisfies PPL-SPEC-001469
+    @satisfies PPL-SPEC-001484
+*/
+template <typename In>
+concept Constraint_Input_Iterator = requires(In& first, In& last) {
+  // Argument initialization checks the implicit copy and reference binding.
+  // Avoid iterator_traits: deduced pointer types can instantiate client code
+  // before its normal use and alter optimized function layout.
+  [](In) {}(first);
+  [](const Constraint&) {}(*first);
+  ++first;
+  bool(first != last);
+};
+
 } // namespace Parma_Polyhedra_Library
 
 #endif // !defined(PPL_CONSTRAINT_TYPES_HH)
