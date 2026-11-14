@@ -964,9 +964,6 @@ Octagonal_Shape<T>::refine_with_linear_form_inequality(
   PPL_ASSERT(OK());
 }
 
-/*! Applies supported constraint refinement, including strict relaxation.
-    @satisfies PPL-SPEC-001169
-*/
 /*! Refines an affine guard without discarding its nonrepresentable parts.
     @satisfies PPL-SPEC-001210
     @satisfies PPL-SPEC-001211 */
