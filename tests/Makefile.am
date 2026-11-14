@@ -1898,6 +1898,12 @@ descriptorequalityspec1_LDADD = $(float1_LDADD)
 pipcolumnsspec1_SOURCES = pipcolumnsspec1.cc
 pipcolumnsspec1_LDADD = $(float1_LDADD)
 
+# Shared clone allocation interception is a separate capability-gated scope.
+TESTS += pipcloneallocationsspec1
+check_PROGRAMS += pipcloneallocationsspec1
+pipcloneallocationsspec1_SOURCES = pipcloneallocationsspec1.cc
+pipcloneallocationsspec1_LDADD = $(float1_LDADD)
+
 TESTS += shapequerycertificatespec1
 check_PROGRAMS += shapequerycertificatespec1
 shapequerycertificatespec1_SOURCES = shapequerycertificatespec1.cc

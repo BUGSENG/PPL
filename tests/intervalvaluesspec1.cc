@@ -48,6 +48,7 @@ template <> struct Is_Interval<Interval_Test_Custom> {
 namespace {
 
 struct Plain_Interval_Source {};
+enum class Unrelated_Interval_Enum { value };
 struct Public_Interval_Source : Interval_Base {};
 struct Private_Interval_Source : private Interval_Base {};
 struct Other_Interval_Source : Interval_Base {};
@@ -83,7 +84,14 @@ concept Has_Interval_Build = requires(Rational_Interval& to, const T& x) {
   { to.build(x) } -> std::same_as<I_Result>;
 };
 template <typename L, typename R>
-concept Has_Interval_Equality = requires(const L& x, const R& y) {
+concept Has_Interval_Equality =
+  // An overloaded operator requires a class or enum operand. Older Clang
+  // diagnoses a builtin/builtin candidate before testing its constraints.
+  (std::is_class_v<std::remove_cvref_t<L>>
+   || std::is_enum_v<std::remove_cvref_t<L>>
+   || std::is_class_v<std::remove_cvref_t<R>>
+   || std::is_enum_v<std::remove_cvref_t<R>>)
+  && requires(const L& x, const R& y) {
   { Parma_Polyhedra_Library::operator==(x, y) } -> std::same_as<bool>;
 };
 
@@ -123,6 +131,9 @@ source_constraints() {
   static_assert(Has_Interval_Equality<I, int>);
   static_assert(Has_Interval_Equality<int, I>);
   static_assert(!Has_Interval_Equality<int, int>);
+  static_assert(!Has_Interval_Equality<Unrelated_Interval_Enum, int>);
+  static_assert(!Has_Interval_Equality<Plain_Interval_Source,
+                                       Plain_Interval_Source>);
   static_assert(!Has_Interval_Equality<I, Plain_Interval_Source>);
   static_assert(std::is_constructible_v<I, int>);
   static_assert(std::is_constructible_v<I, const I&>);

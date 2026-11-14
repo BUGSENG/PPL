@@ -31,7 +31,7 @@ case $allocation in
       variablesset1|boxqueriesspec1|boxrefinementspec1|bdshapetextspec1|\
       gridpersistencespec1|cotreespec1|cotreemutationspec1|\
       integralstrict1|bulkconstraints1|compatibilityworkspace1|ownedconstraints1|\
-      integerrowsallocations1|cerrorsspec1|check_output_cache)
+      integerrowsallocations1|cerrorsspec1|check_output_cache|pipcloneallocationsspec1)
         echo "SKIP: shared C++ allocation-interception check: $allocation (see README.configure.md)"
         exit 77 ;;
     esac ;;

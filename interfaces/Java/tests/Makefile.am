@@ -106,12 +106,16 @@ java_test_loader_environment = \
 DYLD_LIBRARY_PATH="$(abs_top_builddir)/src/.libs$${DYLD_LIBRARY_PATH:+:$$DYLD_LIBRARY_PATH}"
 endif HOST_OS_DARWIN
 
-java_test_environment = \
-$(LIBTOOL) $(ppl_java_v_lt) --mode=execute $(PPL_DLOPEN) $(if $(1),env $(java_test_loader_environment) $(1)) \
-	$(JAVA) -classpath .:../ppl_java.jar \
-		-Dppl.thread_safe=$(java_test_thread_safe) \
-		-Dppl.checked_coefficients=$(wrap_test_checked_coefficients) \
-		-Djava.library.path=../jni/.libs
+java_test_launcher = \
+$(LIBTOOL) $(ppl_java_v_lt) --mode=execute $(PPL_DLOPEN)
+
+java_test_command = \
+$(JAVA) -classpath .:../ppl_java.jar \
+	-Dppl.thread_safe=$(java_test_thread_safe) \
+	-Dppl.checked_coefficients=$(wrap_test_checked_coefficients) \
+	-Djava.library.path=../jni/.libs
+
+java_test_environment = $(java_test_launcher) $(java_test_command)
 
 # Keep overflow expectations tied to the configured policy. Native profiles
 # must not execute wrapping fixtures whose intermediates exceed their range.
@@ -160,12 +164,13 @@ endif HOST_OS_MINGW
 check-jni-utf-chars: libjni_utf_chars_test.la classcheck.stamp
 	$(AM_V_at)jni_test_dlname=`$(SED) -n "s/^dlname='\(.*\)'/\1/p" libjni_utf_chars_test.la`; \
 	  jni_test_library="$(abs_builddir)/.libs/$$jni_test_dlname"; \
-	  jni_test_inject=false; set --; \
+	  jni_test_inject=false; jni_test_preload=; \
 	  case '@host_os@:@PPL_CXX_NEW_INTERPOSITION_RESULT@' in \
-	    darwin*:yes) set -- "DYLD_INSERT_LIBRARIES=$$jni_test_library"; jni_test_inject=true ;; \
-	    linux*:yes) set -- "LD_PRELOAD=$$jni_test_library"; jni_test_inject=true ;; \
+	    darwin*:yes) jni_test_preload="DYLD_INSERT_LIBRARIES=$$jni_test_library"; jni_test_inject=true ;; \
+	    linux*:yes) jni_test_preload="LD_PRELOAD=$$jni_test_library"; jni_test_inject=true ;; \
 	  esac; \
-	  $(call java_test_environment,"$$@") \
+	  $(java_test_launcher) env $(java_test_loader_environment) \
+	    $${jni_test_preload:+"$$jni_test_preload"} $(java_test_command) \
 	    "-Dppl.jni_utf_test_library=$$jni_test_library" \
 	    "-Dppl.inject_cpp_allocations=$$jni_test_inject" JNI_UTF_Chars_test1
 
