@@ -915,12 +915,12 @@ PPL_DECLARE_FUNC2(div_assign_r)
     @satisfies PPL-SPEC-000833 Assigns an exact native integer truncated quotient or remainder.
     @satisfies PPL-SPEC-000834 Reports native integer quotient range outcomes. */
 PPL_DECLARE_FUNC2(idiv_assign_r)
-/*!
-  @satisfies PPL-SPEC-000053 Computes the bounded remainder for named assignment.
-    @satisfies PPL-SPEC-000507 Assigns the exact finite native remainder.
-    @satisfies PPL-SPEC-000514 Assigns the exact signed unbounded remainder.
-    @satisfies PPL-SPEC-000833 Assigns an exact native integer truncated quotient or remainder. */
-/*! @satisfies PPL-SPEC-001654 */
+/*! @satisfies PPL-SPEC-000053 Computes the bounded remainder for named assignment.
+  @satisfies PPL-SPEC-000507 Assigns the exact finite native remainder.
+  @satisfies PPL-SPEC-000514 Assigns the exact signed unbounded remainder.
+  @satisfies PPL-SPEC-000833 Assigns an exact native integer quotient or remainder.
+  @satisfies PPL-SPEC-001654 Handles a policy-admitted infinite divisor.
+*/
 PPL_DECLARE_FUNC2(rem_assign_r)
 /*! \brief Assigns the nonnegative gcd with policy-admitted infinities.
 

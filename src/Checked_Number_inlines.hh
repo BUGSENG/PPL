@@ -596,7 +596,13 @@ PPL_DEFINE_FUNC2(sub_assign_r, sub_ext)
 PPL_DEFINE_FUNC2(mul_assign_r, mul_ext)
 PPL_DEFINE_FUNC2(div_assign_r, div_ext)
 PPL_DEFINE_FUNC2(idiv_assign_r, idiv_ext)
-/*! @satisfies PPL-SPEC-001654 */
+/*
+  @satisfies PPL-SPEC-000053 Implements coefficient remainder assignment.
+  @satisfies PPL-SPEC-000507 Dispatches exact native floating-point remainder.
+  @satisfies PPL-SPEC-000514 Dispatches exact unbounded integer remainder.
+  @satisfies PPL-SPEC-000833 Dispatches exact native integer remainder.
+  @satisfies PPL-SPEC-001654 Handles a policy-admitted infinite divisor.
+*/
 PPL_DEFINE_FUNC2(rem_assign_r, rem_ext)
 PPL_DEFINE_FUNC2(gcd_assign_r, gcd_ext)
 PPL_DEFINE_FUNC2(lcm_assign_r, lcm_ext)
