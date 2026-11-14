@@ -23,8 +23,9 @@ site: https://bugseng.com/ppl . */
 #include <cstdio>
 using namespace Parma_Polyhedra_Library;
 
-// @verifies PPL-SPEC-001250
-// Query genuinely const grids whose congruences or generators are authoritative.
+/*! \brief Query caches of genuinely const grids in both representations.
+  @verifies PPL-SPEC-001250
+*/
 int main() {
   const Variable x(0), y(1);
   Congruence_System congruences;

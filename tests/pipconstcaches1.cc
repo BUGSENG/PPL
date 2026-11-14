@@ -22,9 +22,11 @@ site: https://bugseng.com/ppl . */
 #include <cstdio>
 using namespace Parma_Polyhedra_Library;
 
-// @verifies PPL-SPEC-001488
-// @verifies PPL-SPEC-001489
-// @verifies PPL-SPEC-001503
+/*! \brief Check solving and coordinate caches on genuinely const PIP objects.
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 int main() {
   const Variable x(0), parameter_id(1);
   const Variables_Set parameters(parameter_id);
