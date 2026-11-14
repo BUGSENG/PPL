@@ -110,6 +110,7 @@ BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, Definition 1 and The Generator Representation (PDF page indices 6–7, zero-based).
 <<<
 SOURCE: >>>
+``tests/recyclingconstructors1.cc``;
 ``src/Grid_defs.hh``; ``src/Grid_nonpublic.cc``; ``src/Grid_simplify.cc``;
 ``src/Grid_conversion.cc``; ``src/Linear_Expression_Impl_defs.hh``;
 ``tests/Grid/congruences1.cc``; ``tests/gridvaluesspec1.cc``;
@@ -359,7 +360,7 @@ shall give universe or empty according to their constant conditions.
 
 ``can_recycle_congruence_systems()`` shall return true.
 
-The const-reference form shall preserve its source. The ``Recycle_Input``
+The const-reference form shall preserve its source. The non-const rvalue
 form may consume source storage; after successful or exceptional return the
 source shall require no operation other than destruction. Both forms shall
 reject a source dimension above ``max_space_dimension()`` with
@@ -380,7 +381,7 @@ in ``Parma_Polyhedra_Library``:
 
    static bool can_recycle_congruence_systems();
    explicit Grid(const Congruence_System& source);
-   Grid(Congruence_System& source, Recycle_Input);
+   Grid(Congruence_System&& source);
 <<<
 RATIONALE: >>>
 Congruence input is an exact defining description, including periodicity
@@ -438,7 +439,7 @@ construct zero-dimensional universe. Generator insertion order, redundant
 points and equivalent simultaneous rescaling of generator numerators and
 divisors shall not change the represented set.
 
-The const-reference form shall preserve its source. The ``Recycle_Input``
+The const-reference form shall preserve its source. The non-const rvalue
 form may consume source storage; after successful or exceptional return the
 source shall require no operation other than destruction. A source dimension
 above ``max_space_dimension()`` shall throw ``std::length_error`` before
@@ -458,7 +459,7 @@ in ``Parma_Polyhedra_Library``:
 .. code-block:: cpp
 
    explicit Grid(const Grid_Generator_System& source);
-   Grid(Grid_Generator_System& source, Recycle_Input);
+   Grid(Grid_Generator_System&& source);
 <<<
 RATIONALE: >>>
 A supporting point fixes the affine offset; parameters and lines supply
@@ -520,7 +521,7 @@ inequality. Both forms shall inherit the source's ambient dimension.
 
 ``can_recycle_constraint_systems()`` shall return true.
 
-The const-reference form shall preserve its source. ``Recycle_Input`` shall
+The const-reference form shall preserve its source. The non-const rvalue form shall
 permit source consumption; after successful or exceptional return the source
 shall require no operation other than destruction. Oversized source dimensions
 shall throw ``std::length_error`` before dimension-dependent grid storage.
@@ -540,7 +541,7 @@ in ``Parma_Polyhedra_Library``:
 
    static bool can_recycle_constraint_systems();
    explicit Grid(const Constraint_System& source);
-   Grid(Constraint_System& source, Recycle_Input);
+   Grid(Constraint_System&& source);
 <<<
 RATIONALE: >>>
 Affine equalities are grid congruences with zero modulus. Positive-dimensional

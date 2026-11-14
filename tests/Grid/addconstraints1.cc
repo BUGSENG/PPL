@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -377,7 +378,7 @@ equality_insertions_preserve_scaled_rational_intersections() {
           for (unsigned form = 0; form != 3; ++form) {
             Congruence_System initial(n, target);
             initial.insert((2*x == 1) / 0);
-            Grid value(initial, Recycle_Input());
+            Grid value(std::move(initial));
             if (history == 1) {
               value.add_grid_generator(grid_point(x, 2));
             } else if (history == 2) {

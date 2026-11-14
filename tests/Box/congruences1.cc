@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <initializer_list>
 
 namespace {
@@ -426,7 +427,7 @@ box_congruence_admission_rejects_noninterval_forms_and_recovers() {
         return false;
       Congruence_System recyclable(source);
       constructor_caught = false;
-      try { const TBox constructed(recyclable,Recycle_Input()); }
+      try { const TBox constructed(std::move(recyclable)); }
       catch (const std::invalid_argument&) { constructor_caught = true; }
       if (!constructor_caught)
         return false;
@@ -459,7 +460,7 @@ box_congruence_constructors_and_recycling_keep_literal_equalities() {
     const TBox constructed(source);
     TBox added(4); added.add_congruences(source);
     Congruence_System recyclable(source);
-    TBox recycled(recyclable,Recycle_Input());
+    TBox recycled(std::move(recyclable));
     Congruence_System reusable(source);
     TBox recycled_added(4); recycled_added.add_recycled_congruences(reusable);
     if (!admission_matches(constructed,expected) || !admission_matches(added,expected)

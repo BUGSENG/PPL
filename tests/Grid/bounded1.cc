@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -497,7 +498,7 @@ boundedness_uses_independent_equalities_and_survives_cache_changes() {
           if (periodic) {
             rows.insert((2*Variable(selected) %= selected+1) / 3);
           }
-          Grid grid(rows, Recycle_Input());
+          Grid grid(std::move(rows));
           if (minimized) {
             (void) grid.minimized_congruences();
           }
@@ -533,7 +534,7 @@ redundant_equalities_do_not_fix_free_coordinates() {
     rows.insert(x-y == 0);
     rows.insert(2*x-2*y == 0);
     rows.insert(3*x-3*y == 0);
-    Grid grid(rows, Recycle_Input());
+    Grid grid(std::move(rows));
     if (grid.is_bounded() || !grid.OK()) {
       return false;
     }

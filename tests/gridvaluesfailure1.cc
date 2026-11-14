@@ -21,6 +21,7 @@ site: https://bugseng.com/ppl . */
 
 #define PPL_NO_AUTOMATIC_INITIALIZATION
 #include "ppl_test.hh"
+#include <utility>
 #include "gridvalueoracle.hh"
 #include "boxallocationfixture.hh"
 #include <cerrno>
@@ -91,13 +92,13 @@ operation(unsigned form, bool observe, long position) {
           result.emplace(static_cast<const Congruence_System&>(cgs));
           break;
         case 2:
-          result.emplace(cgs, Recycle_Input());
+          result.emplace(std::move(cgs));
           break;
         case 3:
           result.emplace(static_cast<const Grid_Generator_System&>(gs));
           break;
         case 4:
-          result.emplace(gs, Recycle_Input());
+          result.emplace(std::move(gs));
           break;
         case 5:
           result.emplace(static_cast<const Constraint_System&>(cs));
@@ -105,7 +106,7 @@ operation(unsigned form, bool observe, long position) {
         case 6:
         case 16:
         case 17:
-          result.emplace(cs, Recycle_Input());
+          result.emplace(std::move(cs));
           break;
         case 7:
           result.emplace(source);

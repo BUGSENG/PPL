@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_TEST_POLYHEDRAL_JOINS_HH
 #define PPL_TEST_POLYHEDRAL_JOINS_HH
 #include "ppl_test.hh"
+#include <utility>
 #include <vector>
 #include <set>
 #include <sstream>
@@ -55,7 +56,7 @@ template<class P> P reference_envelope(P x, P y) {
     if (y.relation_with(c).implies(Poly_Con_Relation::is_included())) kept.insert(c);
   for (const Constraint& c : ys)
     if (x.relation_with(c).implies(Poly_Con_Relation::is_included())) kept.insert(c);
-  return P(kept, Recycle_Input());
+  return P(std::move(kept));
 }
 template<class P> P interval(dimension_type n, int lower, int upper,
                              bool lower_open = false, bool upper_open = false) {
@@ -128,7 +129,7 @@ template<class P>P reference_weak_join(P x,P y) {
     const bool included=(xv<=yv&&xi)||(yv<=xv&&yi);
     kept.insert(included?Constraint(d*e>=n):Constraint(d*e>n));
   }
-  return P(kept,Recycle_Input());
+  return P(std::move(kept));
 }
 template<class P>void check_weak(const P& x,const P& y,const P& expected) {
   check_operation(x,y,expected,Weak_Join{},[](P a,P b){return reference_weak_join(a,b);});

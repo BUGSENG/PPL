@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -334,7 +335,7 @@ discreteness_counts_independent_pivots_including_the_integrality_row() {
       rows.insert((x-y %= 0) / 2);
       rows.insert((y-z %= 0) / 2);
       rows.insert((2*x-2*y %= 0) / 4);
-      Grid grid(rows, Recycle_Input());
+      Grid grid(std::move(rows));
       if (minimized) {
         (void) grid.minimized_congruences();
       }
@@ -375,7 +376,7 @@ mixed_equality_and_periodic_pivots_give_discrete_grids() {
             rows.insert((2*Variable(i) %= i+1) / 3);
           }
         }
-        Grid grid(rows, Recycle_Input());
+        Grid grid(std::move(rows));
         if (minimized) {
           (void) grid.minimized_congruences();
         }

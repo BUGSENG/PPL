@@ -529,7 +529,6 @@ beginend,
 incdec,
 partition,
 disjunct_widen,
-recycle,
 cpp_class,
 generator,
 point,
@@ -870,18 +869,6 @@ dnl The different kinds of objects that can refine a class.
 dnl ---------------------------------------------------------------------
 
 m4_define(`m4_refine_represent_replacements', `constraint, congruence')
-
-dnl ---------------------------------------------------------------------
-dnl pattern == recycle_represent
-dnl The recycling argument which is only needed for the Polyhedron
-dnl or Grid class in the C interface.
-dnl ---------------------------------------------------------------------
-
-m4_define(`m4_recycle_replacements', `')
-m4_define(`m4_Polyhedron_recycle_replacements',
-         `|COMMA| Recycle_Input()')
-m4_define(`m4_Grid_recycle_replacements',
-         `|COMMA| Recycle_Input()')
 
 dnl ---------------------------------------------------------------------
 dnl pattern == partition

@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <sstream>
 #include <thread>
 
@@ -144,7 +145,7 @@ constraint_construction() {
     return false;
   }
   Constraint_System recycled(cs);
-  C_Polyhedron stolen(recycled, Recycle_Input());
+  C_Polyhedron stolen(std::move(recycled));
   if (stolen != actual) {
     return false;
   }
@@ -169,7 +170,7 @@ congruence_construction_and_capabilities() {
   expected.add_constraint(2 * x == 1);
   Congruence_System recycled(eq);
   NNC_Polyhedron from_const(eq);
-  NNC_Polyhedron nnc(recycled, Recycle_Input());
+  NNC_Polyhedron nnc(std::move(recycled));
   if (actual != expected || C_Polyhedron(nnc) != expected ||
       from_const != NNC_Polyhedron(expected)) {
     return false;

@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include "Polyhedron_simplify_templates.hh"
 #include <algorithm>
 #include <iterator>
@@ -125,7 +126,7 @@ bool closed_rectangle(Representation rep, bool equality_prefix) {
     input_h.insert(z >= 0); input_h.insert(-z >= 0);
     input_h.insert(2*z == 0); input_h.insert(x+z >= 0);
   }
-  C_Polyhedron from_h(input_h, Recycle_Input());
+  C_Polyhedron from_h(std::move(input_h));
   if (!same_rows(from_h.minimized_generators(), expected_v) || !from_h.OK())
     return false;
   Generator_System input_v(expected_v);
@@ -133,7 +134,7 @@ bool closed_rectangle(Representation rep, bool equality_prefix) {
   // sets, and are redundant to its endpoints; one interior point is redundant.
   input_v.insert(point(x)); input_v.insert(point(x, 2));
   input_v.insert(point(x+y)); input_v.insert(point());
-  C_Polyhedron from_v(input_v, Recycle_Input());
+  C_Polyhedron from_v(std::move(input_v));
   return same_rows(from_v.minimized_constraints(), expected_h) && from_v.OK();
 }
 
@@ -165,12 +166,12 @@ bool open_rectangle(Representation rep) {
   box_answer(expected_h, expected_v, 2, true);
   Constraint_System input_h(expected_h);
   input_h.insert(x+y > 0); input_h.insert(x+2*y > 0); input_h.insert(x < 7);
-  NNC_Polyhedron from_h(input_h, Recycle_Input());
+  NNC_Polyhedron from_h(std::move(input_h));
   if (!open_generator_answer(from_h.minimized_generators(), expected_h, expected_v)
       || !from_h.OK()) return false;
   Generator_System input_v(expected_v);
   input_v.insert(point(x+2*y)); input_v.insert(point(x+y));
-  NNC_Polyhedron from_v(input_v, Recycle_Input());
+  NNC_Polyhedron from_v(std::move(input_v));
   return same_rows(from_v.minimized_constraints(), expected_h) && from_v.OK();
 }
 
@@ -187,10 +188,10 @@ bool closed_cross_polytope(Representation rep) {
   for (dimension_type i=0; i!=dim; ++i) {
     v.insert(point(Variable(i))); v.insert(point(-Variable(i)));
   }
-  Constraint_System ih(h); C_Polyhedron from_h(ih, Recycle_Input());
+  Constraint_System ih(h); C_Polyhedron from_h(std::move(ih));
   if (!same_rows(from_h.minimized_generators(), v)) return false;
   Generator_System iv(v); iv.insert(point());
-  C_Polyhedron from_v(iv, Recycle_Input());
+  C_Polyhedron from_v(std::move(iv));
   return same_rows(from_v.minimized_constraints(), h) && from_h.OK() && from_v.OK();
 }
 

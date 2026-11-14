@@ -146,7 +146,7 @@ PPL::C_Polyhedron::HPW01_extrapolation_assign(const C_Polyhedron& y) {
       kept.insert(c);
     }
   }
-  C_Polyhedron result(kept, Recycle_Input());
+  C_Polyhedron result(std::move(kept));
   m_swap(result);
   PPL_ASSERT_HEAVY(OK());
 }

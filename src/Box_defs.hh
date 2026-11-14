@@ -500,30 +500,6 @@ public:
   explicit Box(const Constraint_System& cs);
 
   /*! \brief
-    Builds a box recycling a system of constraints \p cs.
-
-    The box inherits the space dimension of \p cs.
-
-    \param cs
-    A system of constraints optimally supported by the Box domain.
-    Non-interval constraints are rejected, as are nontrivial strict
-    constraints when \c ITV does not support open boundaries.
-
-    \param dummy
-    A dummy tag to syntactically differentiate this one
-    from the other constructors.
-
-    \exception std::invalid_argument
-    Thrown if \p cs contains a constraint that is not optimally
-    supported by the Box domain.
-
-    \exception std::length_error
-    Thrown if the space dimension of \p cs exceeds max_space_dimension().
-    @satisfies PPL-SPEC-001044
-  */
-  Box(const Constraint_System& cs, Recycle_Input dummy);
-
-  /*! \brief
     Builds a box from the system of generators \p gs.
 
     Builds the smallest box containing the polyhedron defined by \p gs.
@@ -544,25 +520,6 @@ public:
   */
   explicit Box(const Generator_System& gs);
 
-  /*! \brief
-    Builds a box recycling the system of generators \p gs.
-
-    Builds the smallest box containing the polyhedron defined by \p gs.
-    The box inherits the space dimension of \p gs.
-
-    \param gs
-    The generator system describing the polyhedron to be approximated.
-
-    \param dummy
-    A dummy tag to syntactically differentiate this one
-    from the other constructors.
-
-    \exception std::invalid_argument
-    Thrown if the system of generators is not empty but has no points.
-    @satisfies PPL-SPEC-001046
-  */
-  Box(const Generator_System& gs, Recycle_Input dummy);
-
   /*!
     Builds the smallest box containing the grid defined by a
     system of congruences \p cgs.
@@ -581,29 +538,6 @@ public:
     @satisfies PPL-SPEC-001045
   */
   explicit Box(const Congruence_System& cgs);
-
-  /*!
-    Builds the smallest box containing the grid defined by a
-    system of congruences \p cgs, recycling \p cgs.
-    The box inherits the space dimension of \p cgs.
-
-    \param cgs
-    A system of congruences optimally supported by the Box domain.
-    Non-interval equalities and nontrivial proper congruences are rejected.
-
-    \param dummy
-    A dummy tag to syntactically differentiate this one
-    from the other constructors.
-
-    \exception std::invalid_argument
-    Thrown if \p cgs contains a congruence that is not optimally
-    supported by the Box domain.
-
-    \exception std::length_error
-    Thrown if the space dimension of \p cgs exceeds max_space_dimension().
-    @satisfies PPL-SPEC-001045
-  */
-  Box(const Congruence_System& cgs, Recycle_Input dummy);
 
   /*! \brief
     Builds a box containing the BDS \p bds.

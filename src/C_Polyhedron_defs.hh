@@ -96,20 +96,15 @@ public:
     The polyhedron inherits the space dimension of the constraint system.
 
     \param cs
-    The system of constraints defining the polyhedron.  It is not
-    declared <CODE>const</CODE> because its data-structures may be
-    recycled to build the polyhedron.
-
-    \param dummy
-    A dummy tag to syntactically differentiate this one
-    from the other constructors.
+    The system of constraints defining the polyhedron. Pass
+    <CODE>std::move(cs)</CODE> to permit recycling its data-structures.
 
     \exception std::invalid_argument
     Thrown if the system of constraints contains strict inequalities.
 
     @satisfies PPL-SPEC-001319
   */
-  C_Polyhedron(Constraint_System& cs, Recycle_Input dummy);
+  explicit C_Polyhedron(Constraint_System&& cs);
 
   //! Builds a C polyhedron from a system of generators.
   /*!
@@ -131,13 +126,8 @@ public:
     The polyhedron inherits the space dimension of the generator system.
 
     \param gs
-    The system of generators defining the polyhedron.  It is not
-    declared <CODE>const</CODE> because its data-structures may be
-    recycled to build the polyhedron.
-
-    \param dummy
-    A dummy tag to syntactically differentiate this one
-    from the other constructors.
+    The system of generators defining the polyhedron. Pass
+    <CODE>std::move(gs)</CODE> to permit recycling its data-structures.
 
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points,
@@ -145,7 +135,7 @@ public:
 
     @satisfies PPL-SPEC-001320
   */
-  C_Polyhedron(Generator_System& gs, Recycle_Input dummy);
+  explicit C_Polyhedron(Generator_System&& gs);
 
   //! Builds a C polyhedron from a system of congruences.
   /*!
@@ -157,24 +147,6 @@ public:
     @satisfies PPL-SPEC-001321
   */
   explicit C_Polyhedron(const Congruence_System& cgs);
-
-  //! Builds a C polyhedron recycling a system of congruences.
-  /*!
-    The polyhedron inherits the space dimension of the congruence
-    system.
-
-    \param cgs
-    The system of congruences defining the polyhedron.  It is not
-    declared <CODE>const</CODE> because its data-structures may be
-    recycled to build the polyhedron.
-
-    \param dummy
-    A dummy tag to syntactically differentiate this one
-    from the other constructors.
-
-    @satisfies PPL-SPEC-001321
-  */
-  C_Polyhedron(const Congruence_System& cgs, Recycle_Input dummy);
 
   /*! \brief
     Builds a C polyhedron representing the topological closure
@@ -377,6 +349,13 @@ public:
     @satisfies PPL-SPEC-001665
   */
   void HPW01_extrapolation_assign(const C_Polyhedron& y);
+private:
+  // Reuse the established consuming implementations without changing their
+  // entry points. Existing binaries can also retain the copying tag entry.
+  C_Polyhedron(Constraint_System& cs, Recycle_Input);
+  C_Polyhedron(Generator_System& gs, Recycle_Input);
+  C_Polyhedron(const Congruence_System& cgs, Recycle_Input);
+
 };
 
 #include "C_Polyhedron_inlines.hh"

@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <iterator>
 #include <vector>
 
@@ -124,14 +125,14 @@ closed_conversion(const Answer& answer, bool clip_cube) {
   Constraint_System h(answer.constraints);
   h.insert(2 * Variable(0) <= 3); // Redundant, including a rational bound.
   h.insert(*answer.constraints.begin());
-  C_Polyhedron from_h(h, Recycle_Input());
+  C_Polyhedron from_h(std::move(h));
   if (!same_rows(from_h.minimized_generators(), answer.generators)) {
     return false;
   }
   Generator_System v(answer.generators);
   v.insert(point()); // Redundant interior point.
   v.insert(*answer.generators.begin());
-  C_Polyhedron from_v(v, Recycle_Input());
+  C_Polyhedron from_v(std::move(v));
   if (!same_rows(from_v.minimized_constraints(), answer.constraints)
       || !from_h.OK() || !from_v.OK()) {
     return false;
@@ -206,13 +207,13 @@ strict_nnc_cube_both_directions() {
     const Answer answer = cube(3, representation, true);
     Constraint_System h(answer.constraints);
     h.insert(Variable(0) < 2); // Strict but redundant.
-    NNC_Polyhedron from_h(h, Recycle_Input());
+    NNC_Polyhedron from_h(std::move(h));
     if (!open_generator_answer(from_h.minimized_generators(), answer)) {
       return false;
     }
     Generator_System v(answer.generators);
     v.insert(point(Variable(0), 2)); // Another strictly interior point.
-    NNC_Polyhedron from_v(v, Recycle_Input());
+    NNC_Polyhedron from_v(std::move(v));
     if (!same_rows(from_v.minimized_constraints(), answer.constraints)
         || !from_h.OK() || !from_v.OK()) {
       return false;

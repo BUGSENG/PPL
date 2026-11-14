@@ -467,7 +467,14 @@ VISIBILITY: Internal
 STATEMENT: >>>
 For a configured supported native floating type ``T``, ``Float<T>(v)``
 shall retain the native value and expose its corresponding binary descriptor;
-``value()`` shall return that stored native value. Default construction shall
+``value()`` shall return that stored native value. Representation access shall
+use standard-defined object-representation copies, without reading an inactive
+union member. Native padding shall not be interpreted as an integer field;
+x87 conversions shall preserve the 64-bit significand and 16-bit sign/exponent,
+ignoring native padding and the descriptor's high padding bits. The binary
+descriptor shall remain the active union member, including after default
+construction.
+Default construction shall
 leave the raw storage unspecified until the caller establishes a valid value
 or complete binary encoding. Reads shall require such initialization and an
 admitted encoding of the configured native format.

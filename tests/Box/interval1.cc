@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include "Integer_Interval.hh"
 #include <array>
 #include <type_traits>
@@ -1022,7 +1023,7 @@ bool recycled_generator_box_owns_literal_hull_and_recession_bounds() {
     donor.insert(point(-2*A + B)); donor.insert(point(3*A + 5*B));
     donor.insert(ray(C)); donor.insert(line(D));
     const Generator_System before(donor);
-    result = TBox(donor, Recycle_Input());
+    result = TBox(std::move(donor));
     // This particular constructor takes const&, unlike consuming add calls.
     if (donor != before || !donor.OK()) return false;
   }

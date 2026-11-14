@@ -28,6 +28,16 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 inline
+C_Polyhedron::C_Polyhedron(Constraint_System&& cs)
+  : C_Polyhedron(cs, Recycle_Input()) {
+}
+
+inline
+C_Polyhedron::C_Polyhedron(Generator_System&& gs)
+  : C_Polyhedron(gs, Recycle_Input()) {
+}
+
+inline
 C_Polyhedron::~C_Polyhedron() {
 }
 

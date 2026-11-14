@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
@@ -368,7 +369,7 @@ copied_congruences_preserve_rational_cosets_and_source_storage() {
         for (unsigned history = 0; history != 3; ++history) {
           Congruence_System initial(n, target);
           initial.insert((2*x == 1) / 0);
-          Grid value(initial, Recycle_Input());
+          Grid value(std::move(initial));
           if (history == 1) {
             value.add_grid_generator(grid_point(x, 2));
           } else if (history == 2) {

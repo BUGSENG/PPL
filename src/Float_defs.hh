@@ -662,8 +662,9 @@ public:
 #else
 #error "Invalid value for PPL_CXX_FLOAT_BINARY_FORMAT"
 #endif
+  // Reserve the complete native extent and alignment; only binary is active.
   union {
-    float number;
+    float native_storage;
     Binary binary;
   } u;
   Float();
@@ -689,8 +690,9 @@ public:
 #else
 #error "Invalid value for PPL_CXX_DOUBLE_BINARY_FORMAT"
 #endif
+  // Reserve the complete native extent and alignment; only binary is active.
   union {
-    double number;
+    double native_storage;
     Binary binary;
   } u;
   Float();
@@ -716,8 +718,9 @@ public:
 #else
 #error "Invalid value for PPL_CXX_LONG_DOUBLE_BINARY_FORMAT"
 #endif
+  // Reserve the complete native extent and alignment; only binary is active.
   union {
-    long double number;
+    long double native_storage;
     Binary binary;
   } u;
   Float();

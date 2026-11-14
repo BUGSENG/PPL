@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include "gridinsertionoracle.hh"
 
 namespace {
@@ -336,7 +337,7 @@ copied_generators_preserve_divisors_and_zero_extended_coordinates() {
           }
           initial.insert(parameter(x - y, 2));
           initial.insert(grid_point(x + 2*y, 2));
-          Grid value(initial, Recycle_Input());
+          Grid value(std::move(initial));
           Grid_Generator_System input(input_dimension, source);
           input.insert(grid_line(y));
           input.insert(parameter(x + 3*y, 2));

@@ -29,6 +29,9 @@ constexpr int platform_up = PPL_FPU_UPWARD;
 #endif
 #include "ppl_test.hh"
 #include <array>
+#include <cstddef>
+#include <cstring>
+#include <type_traits>
 #include <cfenv>
 #include <cmath>
 #include <limits>
@@ -80,7 +83,7 @@ native_type() {
       return false;
     }
     Float<T> empty;
-    empty.u.number = value;
+    empty = Float<T>(value);
     if (empty.value() != value) {
       return false;
     }
@@ -119,6 +122,158 @@ native_type() {
 #else
   return materialized == value;
 #endif
+}
+
+template <typename T>
+bool
+binary_storage_roundtrips() {
+  using Binary = typename Float<T>::Binary;
+  static_assert(alignof(Float<T>) >= alignof(T));
+  static_assert(alignof(Float<T>) >= alignof(Binary));
+  const T values[] = {T(0), T(-0.0), T(1.25), T(-1.25),
+                      std::numeric_limits<T>::denorm_min(),
+                      std::numeric_limits<T>::min(),
+                      std::numeric_limits<T>::max(),
+                      std::numeric_limits<T>::infinity(),
+                      -std::numeric_limits<T>::infinity(),
+                      std::numeric_limits<T>::quiet_NaN()};
+  for (const T value : values) {
+    Float<T> original(value);
+    Float<T> copy;
+    copy.u.binary = original.u.binary;
+    const T result = copy.value();
+    if (std::isnan(value)) {
+      if (!std::isnan(result) || !copy.u.binary.is_nan()) {
+        return false;
+      }
+    } else if (result != value ||
+               std::signbit(result) != std::signbit(value)) {
+      return false;
+    }
+    copy.u.binary.negate();
+    const T negative = copy.value();
+    if (!std::isnan(value) &&
+        (negative != -value ||
+         std::signbit(negative) == std::signbit(value))) {
+      return false;
+    }
+    if constexpr (std::is_same_v<Binary, float_intel_double_extended>) {
+      // Populate only ABI padding with arbitrary bytes. Classification must
+      // still read precisely the 80 numerical bits of the native value.
+      std::array<unsigned char, sizeof(T)> bytes;
+      std::memcpy(bytes.data(), &value, sizeof(T));
+      constexpr auto significand = offsetof(Binary, lsp);
+#ifdef PPL_WORDS_BIGENDIAN
+      constexpr auto exponent = offsetof(Binary, msp) + sizeof(uint16_t);
+#else
+      constexpr auto exponent = offsetof(Binary, msp);
+#endif
+      for (std::size_t i = 0; i != sizeof(T); ++i) {
+        if (!((i >= significand && i < significand + sizeof(uint64_t)) ||
+              (i >= exponent && i < exponent + sizeof(uint16_t)))) {
+          bytes[i] = 0xa5;
+        }
+      }
+      T padded;
+      std::memcpy(&padded, bytes.data(), sizeof(T));
+      Float<T> from_padded(padded);
+      if (from_padded.u.binary.msp != original.u.binary.msp ||
+          from_padded.u.binary.lsp != original.u.binary.lsp ||
+          (from_padded.u.binary.msp & 0xffff0000U) != 0) {
+        return false;
+      }
+      // High bits of the descriptor's exponent word are not native value bits.
+      from_padded.u.binary.msp |= 0xa5a50000U;
+      const T restored = from_padded.value();
+      if (std::isnan(value) ? !std::isnan(restored)
+                           : (restored != value ||
+                              std::signbit(restored) != std::signbit(value))) {
+        return false;
+      }
+    }
+  }
+  // A quiet NaN payload is a stored encoding, not an arithmetic result.
+  // Exercise a nondefault payload in both native/binary directions.
+  Float<T> payload(std::numeric_limits<T>::quiet_NaN());
+  if constexpr (requires { payload.u.binary.word; }) {
+    payload.u.binary.word |= 1U;
+  } else {
+    payload.u.binary.lsp |= 1U;
+  }
+  Float<T> restored(payload.value());
+  if (!restored.u.binary.is_nan()) {
+    return false;
+  }
+  if constexpr (requires { payload.u.binary.word; }) {
+    if (restored.u.binary.word != payload.u.binary.word) {
+      return false;
+    }
+  } else if (restored.u.binary.lsp != payload.u.binary.lsp ||
+             restored.u.binary.msp != payload.u.binary.msp) {
+    return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001637 */
+bool
+padded_representation_copies() {
+#if PPL_SUPPORTED_DOUBLE && PPL_CXX_DOUBLE_BINARY_FORMAT == PPL_FLOAT_IEEE754_DOUBLE
+  using Binary = Float<double>::Binary;
+  struct Padded_Native {
+    double value;
+    std::byte padding[sizeof(double)];
+  };
+  struct Padded_Binary {
+    Binary value;
+    std::byte padding[sizeof(double)];
+  };
+  const Padded_Native padded{1.25, {}};
+  union Native_Storage {
+    Padded_Native native_storage;
+    Binary binary;
+  };
+  Native_Storage storage{.binary = {}};
+  Float_Impl::store_native(storage, padded);
+  const Binary bits = storage.binary;
+  const Float<double> expected(1.25);
+  if (bits.msp != expected.u.binary.msp || bits.lsp != expected.u.binary.lsp) {
+    return false;
+  }
+  const auto native = Float_Impl::load_native<Padded_Native>(storage);
+  union Binary_Storage {
+    double native_storage;
+    Padded_Binary binary;
+  };
+  Binary_Storage descriptor{.binary = {}};
+  Float_Impl::store_native(descriptor, 1.25);
+  if (native.value != 1.25 ||
+      Float_Impl::load_native<double>(descriptor) != 1.25) {
+    return false;
+  }
+#endif
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001637 */
+bool
+standard_representation_access() {
+#if PPL_SUPPORTED_FLOAT
+  if (!binary_storage_roundtrips<float>()) {
+    return false;
+  }
+#endif
+#if PPL_SUPPORTED_DOUBLE
+  if (!binary_storage_roundtrips<double>()) {
+    return false;
+  }
+#endif
+#if PPL_SUPPORTED_LONG_DOUBLE
+  if (!binary_storage_roundtrips<long double>()) {
+    return false;
+  }
+#endif
+  return true;
 }
 
 /*! @verifies PPL-SPEC-001637 */
@@ -210,6 +365,8 @@ original_infinite_product_signs() {
 
 BEGIN_MAIN
 DO_TEST(storage_and_neighbors);
+DO_TEST(standard_representation_access);
+DO_TEST(padded_representation_copies);
 DO_TEST(active_direction_integral_rounding);
 DO_TEST(original_infinite_product_signs);
 END_MAIN

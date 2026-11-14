@@ -28,6 +28,7 @@ AC_LANG_PUSH(C++)
 AC_MSG_CHECKING([the binary format of C++ floats])
 AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <limits>
+#include <cstring>
 #ifdef HAVE_STDINT_H
 #ifndef __STDC_LIMIT_MACROS
 #define __STDC_LIMIT_MACROS 1
@@ -42,13 +43,10 @@ AC_RUN_IFELSE([AC_LANG_SOURCE([[
 
 inline float
 convert(uint32_t x) {
-  union {
-    float value;
-    uint32_t word;
-  } u;
-
-  u.word = x;
-  return u.value;
+  float value{};
+  std::memcpy(&value, &x,
+              sizeof(value) < sizeof(x) ? sizeof(value) : sizeof(x));
+  return value;
 }
 
 int

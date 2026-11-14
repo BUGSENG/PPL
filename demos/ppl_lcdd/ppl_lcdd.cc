@@ -1282,7 +1282,7 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph
 
   if (rep == H) {
 #if defined(USE_PPL)
-    ph = PPL::C_Polyhedron(cs, PPL::Recycle_Input());
+    ph = PPL::C_Polyhedron(std::move(cs));
 #elif defined(USE_POLKA)
     // Standalone Polka requires the homogeneous positivity constraint.
     // Attach raw input directly, so sorting and dual conversion are timed
@@ -1307,7 +1307,7 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph
   }
   else {
 #if defined(USE_PPL)
-    ph = PPL::C_Polyhedron(gs, PPL::Recycle_Input());
+    ph = PPL::C_Polyhedron(std::move(gs));
 #elif defined(USE_POLKA)
     if (num_rows == 0) {
       ph.reset(poly_empty(space_dim));

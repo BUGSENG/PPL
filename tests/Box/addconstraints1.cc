@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <initializer_list>
 
 namespace {
@@ -347,7 +348,7 @@ box_admission_rejects_relations_before_empty_shortcuts() {
         return false;
       Constraint_System recyclable(source);
       constructor_caught = false;
-      try { const TBox constructed(recyclable,Recycle_Input()); }
+      try { const TBox constructed(std::move(recyclable)); }
       catch (const std::invalid_argument&) { constructor_caught = true; }
       if (!constructor_caught)
         return false;

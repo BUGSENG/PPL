@@ -68,6 +68,7 @@ BagnaraHZ05FAC | whole work (background)
 BagnaraHZ10CGTA | Sections 2.1–2.3, Theorems 2.1 and 2.3, Definition 2.2 (closed and NNC generator semantics).
 <<<
 SOURCE: >>>
+``tests/recyclingconstructors1.cc``;
 ``src/Exact_Arithmetic.hh``;
 ``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/cnncconversion1.cc``; ``tests/Polyhedron/constraints1.cc``; ``tests/Polyhedron/generators1.cc``; ``tests/Polyhedron/nncminimize1.cc``; ``tests/polyhedronvaluesspec1.cc``; ``tests/descriptorequalityspec1.cc``.
 <<<
@@ -248,7 +249,7 @@ boundaries. Closed construction shall reject every strict inequality with
 ``std::invalid_argument``, even if redundant; NNC-encoded non-strict rows shall
 be accepted without changing their meaning. Empty conjunction shall denote
 universe. Contradictory conjunction shall denote empty. The const-input form
-shall preserve its external source. The ``Recycle_Input`` form may consume
+shall preserve its external source. The non-const rvalue form may consume
 source storage; on either return its source need only remain safely
 destructible. Structural dimension overflow shall throw ``std::length_error``.
 
@@ -267,9 +268,9 @@ by both concrete classes unless a concrete class or free function is shown.
 .. code-block:: cpp
 
    explicit C_Polyhedron(const Constraint_System&);
-   C_Polyhedron(Constraint_System&, Recycle_Input);
+   C_Polyhedron(Constraint_System&&);
    explicit NNC_Polyhedron(const Constraint_System&);
-   NNC_Polyhedron(Constraint_System&, Recycle_Input);
+   NNC_Polyhedron(Constraint_System&&);
 <<<
 RATIONALE: >>>
 Constraint construction is conjunction, with topology admission independent of whether a strict row happens to be redundant.
@@ -337,9 +338,9 @@ by both concrete classes unless a concrete class or free function is shown.
 .. code-block:: cpp
 
    explicit C_Polyhedron(const Generator_System&);
-   C_Polyhedron(Generator_System&, Recycle_Input);
+   C_Polyhedron(Generator_System&&);
    explicit NNC_Polyhedron(const Generator_System&);
-   NNC_Polyhedron(Generator_System&, Recycle_Input);
+   NNC_Polyhedron(Generator_System&&);
 <<<
 RATIONALE: >>>
 Points establish nonemptiness; line and ray directions or closure points alone do not establish an included point.
@@ -411,9 +412,9 @@ by both concrete classes unless a concrete class or free function is shown.
 .. code-block:: cpp
 
    explicit C_Polyhedron(const Congruence_System&);
-   C_Polyhedron(Congruence_System&, Recycle_Input);
+
    explicit NNC_Polyhedron(const Congruence_System&);
-   NNC_Polyhedron(Congruence_System&, Recycle_Input);
+
    static bool can_recycle_constraint_systems();
    static bool can_recycle_congruence_systems();
 <<<

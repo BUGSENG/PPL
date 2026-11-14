@@ -32,7 +32,7 @@ interval policy cannot retain open boundaries, shall throw
 row already made the conjunction empty. Tautological and inconsistent constant
 rows shall retain their declared meanings.
 
-The ``Recycle_Input`` overload shall have the same result and rejection
+Construction from an rvalue system shall have the same result and rejection
 behavior. Its const source shall not be consumed or have its rows removed.
 
 The result shall inherit the source's ambient dimension, including when empty.
@@ -59,7 +59,6 @@ Public header: ``<ppl.hh>``; constructor excerpts for ``Box<ITV>`` in
 .. code-block:: cpp
 
    explicit Box(const Constraint_System& cs);
-   Box(const Constraint_System& cs, Recycle_Input dummy);
 <<<
 RATIONALE: >>>
 A coordinate-constraint conjunction directly describes an interval product,
@@ -68,11 +67,12 @@ but construction must retain row admission and empty-system distinctions.
 VERIFICATION_CRITERIA: >>>
 Use an independent rational conjunction model for unary equalities,
 weak/strict inequalities, scaled rows, contradictions, constants and zero
-dimensions. Check ordinary/recycle agreement, source value preservation,
+dimensions. Check lvalue/rvalue agreement, source value preservation,
 finite-profile outward conversion and every unsupported-row rejection,
 including after a contradiction.
 <<<
 SOURCE: >>>
+``tests/recyclingconstructors1.cc``;
 ``src/Box_defs.hh``; ``src/Box_inlines.hh``; ``src/Box_templates.hh``;
 ``tests/boxconversionsspec1.cc``; ``tests/boxconversionoracle.hh``;
 ``tests/boxrefinementoracle.hh``; ``tests/boxallocationfixture.hh``;
@@ -126,7 +126,7 @@ conjunction empty. A proper congruence whose meaning is tautological or
 inconsistent shall retain that meaning instead of being rejected merely
 because its modulus is nonzero.
 
-The ``Recycle_Input`` overload shall have the same result and rejection
+Construction from an rvalue system shall have the same result and rejection
 behavior; its const source shall retain its rows and value.
 
 The result shall inherit the source's ambient dimension, including when empty.
@@ -153,7 +153,6 @@ Public header: ``<ppl.hh>``; constructor excerpts for ``Box<ITV>`` in
 .. code-block:: cpp
 
    explicit Box(const Congruence_System& cgs);
-   Box(const Congruence_System& cgs, Recycle_Input dummy);
 <<<
 RATIONALE: >>>
 A box can express coordinate equalities and the two constant truth values
@@ -220,9 +219,8 @@ coordinate ranges.
 
 An empty generator system shall produce empty with the inherited dimension. A
 nonempty system with no ordinary point shall throw ``std::invalid_argument``.
-A point in dimension zero shall generate the unique empty tuple. The
-``Recycle_Input`` overload shall have the same result, rejection and
-const-source preservation as ordinary construction.
+A point in dimension zero shall generate the unique empty tuple. Construction from an rvalue system shall have the same result, rejection and
+source preservation as ordinary construction.
 
 The result shall inherit the source's ambient dimension, including when empty.
 A source dimension above ``max_space_dimension()`` shall throw
@@ -248,7 +246,6 @@ Public header: ``<ppl.hh>``; constructor excerpts for ``Box<ITV>`` in
 .. code-block:: cpp
 
    explicit Box(const Generator_System& gs);
-   Box(const Generator_System& gs, Recycle_Input dummy);
 <<<
 RATIONALE: >>>
 Independent coordinate extrema give the Cartesian enclosure of a generated

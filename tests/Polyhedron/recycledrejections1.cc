@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <stdexcept>
 
 namespace {
@@ -26,7 +27,7 @@ namespace {
 bool
 rejects_closed_constraints(Constraint_System& input) {
   try {
-    const C_Polyhedron unexpected(input, Recycle_Input());
+    const C_Polyhedron unexpected(std::move(input));
     PPL_USED(unexpected);
   } catch (const std::invalid_argument&) {
     return input.OK();
@@ -38,7 +39,7 @@ template <typename Domain>
 bool
 rejects_recycled_generators(Generator_System& input) {
   try {
-    const Domain unexpected(input, Recycle_Input());
+    const Domain unexpected(std::move(input));
     PPL_USED(unexpected);
   } catch (const std::invalid_argument&) {
     return input.OK();
@@ -70,7 +71,7 @@ recovers_closed_unit_segment(Generator_System& input) {
   input.clear();
   input.insert(point());
   input.insert(point(A));
-  const C_Polyhedron actual(input, Recycle_Input());
+  const C_Polyhedron actual(std::move(input));
   C_Polyhedron expected(1);
   expected.add_constraint(A >= 0);
   expected.add_constraint(A <= 1);
@@ -96,7 +97,7 @@ strict_half_open_constraints_reject_closed_recycling() {
     input.clear();
     input.insert(A == 3);
     input.insert(B == 7);
-    const C_Polyhedron recovered(input, Recycle_Input());
+    const C_Polyhedron recovered(std::move(input));
     C_Polyhedron expected_point(2);
     expected_point.add_constraint(A == 3);
     expected_point.add_constraint(B == 7);
@@ -107,7 +108,7 @@ strict_half_open_constraints_reject_closed_recycling() {
     open_input.insert(A > 0);
     open_input.insert(A <= 1);
     open_input.insert(B == 2 * A + 1);
-    const NNC_Polyhedron actual(open_input, Recycle_Input());
+    const NNC_Polyhedron actual(std::move(open_input));
     NNC_Polyhedron expected(2);
     expected.add_constraint(A > 0);
     expected.add_constraint(A <= 1);
@@ -138,7 +139,7 @@ strict_sparse_rational_band_has_nnc_positive_control() {
     input.clear();
     input.insert(A == -1);
     input.insert(B == 2);
-    const C_Polyhedron recovered(input, Recycle_Input());
+    const C_Polyhedron recovered(std::move(input));
     C_Polyhedron expected_fixed(6);
     expected_fixed.add_constraint(A == -1);
     expected_fixed.add_constraint(B == 2);
@@ -149,7 +150,7 @@ strict_sparse_rational_band_has_nnc_positive_control() {
     open_input.insert(2 * A - B > 0);
     open_input.insert(2 * A - B < 2);
     open_input.insert(B == 1);
-    const NNC_Polyhedron actual(open_input, Recycle_Input());
+    const NNC_Polyhedron actual(std::move(open_input));
     NNC_Polyhedron expected(6);
     expected.add_constraint(2 * A > 1);
     expected.add_constraint(2 * A < 3);
@@ -177,7 +178,7 @@ point_free_cone_case(Representation representation) {
   input.insert(point());
   input.insert(ray(A));
   input.insert(ray(2 * A + B));
-  const Domain actual(input, Recycle_Input());
+  const Domain actual(std::move(input));
   Domain expected(2);
   expected.add_constraint(B >= 0);
   expected.add_constraint(A >= 2 * B);
@@ -213,7 +214,7 @@ point_free_plane_case(Representation representation) {
   input.insert(point());
   input.insert(line(A - 2 * B));
   input.insert(line(C));
-  const Domain actual(input, Recycle_Input());
+  const Domain actual(std::move(input));
   Domain expected(3);
   expected.add_constraint(2 * A + B == 0);
   return actual.OK() && actual == expected &&
@@ -262,7 +263,7 @@ closure_endpoints_still_require_an_included_point() {
     input.insert(closure_point(A));
     input.insert(point(3 * A, 2));
     input.insert(closure_point(2 * A));
-    const NNC_Polyhedron actual(input, Recycle_Input());
+    const NNC_Polyhedron actual(std::move(input));
     NNC_Polyhedron expected(1);
     expected.add_constraint(A > 1);
     expected.add_constraint(A < 2);
@@ -290,7 +291,7 @@ half_open_generator_segment_rejects_closed_recycling() {
     Generator_System open_input(representation);
     open_input.insert(point(A));
     open_input.insert(closure_point(Linear_Expression(0)));
-    const NNC_Polyhedron actual(open_input, Recycle_Input());
+    const NNC_Polyhedron actual(std::move(open_input));
     NNC_Polyhedron expected(1);
     expected.add_constraint(A > 0);
     expected.add_constraint(A <= 1);
@@ -319,7 +320,7 @@ open_generator_ray_rejects_closed_recycling() {
     input.clear();
     input.insert(point());
     input.insert(ray(A));
-    const C_Polyhedron recovered(input, Recycle_Input());
+    const C_Polyhedron recovered(std::move(input));
     C_Polyhedron closed_expected(1);
     closed_expected.add_constraint(A >= 0);
     if (!recovered.OK() || recovered != closed_expected) {
@@ -329,7 +330,7 @@ open_generator_ray_rejects_closed_recycling() {
     open_input.insert(closure_point(Linear_Expression(0)));
     open_input.insert(point(A));
     open_input.insert(ray(A));
-    const NNC_Polyhedron actual(open_input, Recycle_Input());
+    const NNC_Polyhedron actual(std::move(open_input));
     NNC_Polyhedron expected(1);
     expected.add_constraint(A > 0);
     if (!actual.OK() || actual != expected ||
@@ -358,7 +359,7 @@ rational_open_generator_cylinder_rejects_closed_recycling() {
     input.insert(point(A + 2 * B, 3));
     input.insert(point(4 * A - B, 3));
     input.insert(line(C));
-    const C_Polyhedron recovered(input, Recycle_Input());
+    const C_Polyhedron recovered(std::move(input));
     C_Polyhedron closed_expected(3);
     closed_expected.add_constraint(A + B == 1);
     closed_expected.add_constraint(3 * A >= 1);
@@ -370,7 +371,7 @@ rational_open_generator_cylinder_rejects_closed_recycling() {
     open_input.insert(closure_point(A + 2 * B, 3));
     open_input.insert(point(4 * A - B, 3));
     open_input.insert(line(C));
-    const NNC_Polyhedron actual(open_input, Recycle_Input());
+    const NNC_Polyhedron actual(std::move(open_input));
     NNC_Polyhedron expected(3);
     expected.add_constraint(A + B == 1);
     expected.add_constraint(3 * A > 1);

@@ -110,7 +110,7 @@ int
 ppl_new_@TOPOLOGY@@CLASS@_recycle_@!BUILD_REPRESENT@_System
 (ppl_@CLASS@_t* pph, ppl_@!BUILD_REPRESENT@_System_t cs) try {
   @!BUILD_REPRESENT@_System& ccs = *to_nonconst(cs);
-  *pph = to_nonconst(new @TOPOLOGY@@CPP_CLASS@(ccs@RECYCLE@));
+  *pph = to_nonconst(new @TOPOLOGY@@CPP_CLASS@(std::move(ccs)));
   return 0;
 }
 CATCH_ALL

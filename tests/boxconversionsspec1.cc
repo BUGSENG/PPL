@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include "boxconversionoracle.hh"
 #include "boxallocationfixture.hh"
 #include "polyhedroncachefixture.hh"
@@ -53,7 +54,7 @@ constraint_conjunctions() {
       const Constraint_System cs = constraints(n, rows);
       const std::string saved = record(cs);
       const Product expected = projection(n, rows);
-      B ordinary(cs), recycled(cs, Recycle_Input());
+      B ordinary(cs), recycled(std::move(cs));
       if (!matches(ordinary, expected) || !matches(recycled, expected) ||
           record(cs) != saved) {
         return false;
@@ -86,7 +87,7 @@ constraint_rejections_and_rounding() {
           B result(cs);
         }) ||
         !rejects([&] {
-          B result(cs, Recycle_Input());
+          B result(std::move(cs));
         }) ||
         record(cs) != saved) {
       return false;
@@ -98,7 +99,7 @@ constraint_rejections_and_rounding() {
         Box<Integer_Interval> result(strict);
       }) ||
       !rejects([&] {
-        Box<Integer_Interval> result(strict, Recycle_Input());
+        Box<Integer_Interval> result(std::move(strict));
       })) {
     return false;
   }
@@ -107,7 +108,7 @@ constraint_rejections_and_rounding() {
                                         {{{3}, -1, 1}, {{-3}, 2, 1}},
                                         {{{3}, -1, 0}, {{3}, -2, 0}}}) {
     const Constraint_System cs = constraints(1, rows);
-    Box<Integer_Interval> actual(cs), recycled(cs, Recycle_Input());
+    Box<Integer_Interval> actual(cs), recycled(std::move(cs));
     if (!encloses(actual, projection(1, rows)) ||
         !encloses(recycled, projection(1, rows))) {
       return false;
@@ -139,7 +140,7 @@ congruence_conjunctions() {
         cgs.insert(congruence(row, 0));
       }
       const std::string saved = record(cgs);
-      B actual(cgs), recycled(cgs, Recycle_Input());
+      B actual(cgs), recycled(std::move(cgs));
       if (!matches(actual, projection(n, rows)) ||
           !matches(recycled, projection(n, rows)) || record(cgs) != saved) {
         return false;
@@ -157,7 +158,7 @@ congruence_conjunctions() {
       expected.forced_empty = constant % 2 != 0;
       const std::string saved = record(cgs);
       if (!matches(B(cgs), expected) ||
-          !matches(B(cgs, Recycle_Input()), expected) ||
+          !matches(B(std::move(cgs)), expected) ||
           record(cgs) != saved) {
         return false;
       }
@@ -184,7 +185,7 @@ congruence_rejections() {
             B result(cgs);
           }) ||
           !rejects([&] {
-            B result(cgs, Recycle_Input());
+            B result(std::move(cgs));
           }) ||
           record(cgs) != saved) {
         return false;
@@ -221,7 +222,7 @@ generator_coordinate_hulls() {
       const Generator_System gs = generators(2, vectors);
       const std::string saved = record(gs);
       const Product expected = generator_hull(2, vectors);
-      B result(gs), recycled(gs, Recycle_Input());
+      B result(gs), recycled(std::move(gs));
       if (!matches(result, expected) || !matches(recycled, expected) ||
           record(gs) != saved) {
         return false;
@@ -237,7 +238,7 @@ generator_coordinate_hulls() {
     Product expected = universe(n);
     expected.forced_empty = true;
     if (!matches(B(empty), expected) ||
-        !matches(B(empty, Recycle_Input()), expected)) {
+        !matches(B(std::move(empty)), expected)) {
       return false;
     }
     if (n == 0) {
@@ -253,7 +254,7 @@ generator_coordinate_hulls() {
             B result(no_point);
           }) ||
           !rejects([&] {
-            B result(no_point, Recycle_Input());
+            B result(std::move(no_point));
           })) {
         return false;
       }
@@ -265,7 +266,7 @@ generator_coordinate_hulls() {
           B result(no_point);
         }) ||
         !rejects([&] {
-          B result(no_point, Recycle_Input());
+          B result(std::move(no_point));
         })) {
       return false;
     }
@@ -548,12 +549,12 @@ native_profile() {
   const Octagonal_Shape<mpq_class> octagon(cs);
   const C_Polyhedron poly(cs);
   return encloses(Target(cs), expected) &&
-         encloses(Target(cs, Recycle_Input()), expected) &&
+         encloses(Target(std::move(cs)), expected) &&
          encloses(Target(cgs), projection(2, {{{3, 0}, -1, 0}})) &&
-         encloses(Target(cgs, Recycle_Input()),
+         encloses(Target(std::move(cgs)),
                   projection(2, {{{3, 0}, -1, 0}})) &&
          encloses(Target(gs), generator_hull(2, vectors)) &&
-         encloses(Target(gs, Recycle_Input()), generator_hull(2, vectors)) &&
+         encloses(Target(std::move(gs)), generator_hull(2, vectors)) &&
          encloses(Target(difference), expected) &&
          encloses(Target(octagon), expected) &&
          encloses(Target(poly), expected) &&
@@ -649,19 +650,19 @@ constructor_allocation_cleanup() {
            return B(cs);
          }) &&
          construction_cleanup([&] {
-           return B(cs, Recycle_Input());
+           return B(std::move(cs));
          }) &&
          construction_cleanup([&] {
            return B(cgs);
          }) &&
          construction_cleanup([&] {
-           return B(cgs, Recycle_Input());
+           return B(std::move(cgs));
          }) &&
          construction_cleanup([&] {
            return B(gs);
          }) &&
          construction_cleanup([&] {
-           return B(gs, Recycle_Input());
+           return B(std::move(gs));
          }) &&
          construction_cleanup([&] {
            return B(difference);
@@ -710,7 +711,7 @@ dimension_guards_and_pending_generator_history() {
     const auto length_rejected = [](const auto& source, bool recycle) {
       try {
         if (recycle) {
-          B result(source, Recycle_Input());
+          B result(std::move(source));
         } else {
           B result(source);
         }

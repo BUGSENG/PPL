@@ -80,17 +80,12 @@ public:
     The polyhedron inherits the space dimension of the constraint system.
 
     \param cs
-    The system of constraints defining the polyhedron.  It is not
-    declared <CODE>const</CODE> because its data-structures may be
-    recycled to build the polyhedron.
-
-    \param dummy
-    A dummy tag to syntactically differentiate this one
-    from the other constructors.
+    The system of constraints defining the polyhedron. Pass
+    <CODE>std::move(cs)</CODE> to permit recycling its data-structures.
 
     @satisfies PPL-SPEC-001319
   */
-  NNC_Polyhedron(Constraint_System& cs, Recycle_Input dummy);
+  explicit NNC_Polyhedron(Constraint_System&& cs);
 
   //! Builds an NNC polyhedron from a system of generators.
   /*!
@@ -111,51 +106,26 @@ public:
     The polyhedron inherits the space dimension of the generator system.
 
     \param gs
-    The system of generators defining the polyhedron.  It is not
-    declared <CODE>const</CODE> because its data-structures may be
-    recycled to build the polyhedron.
-
-    \param dummy
-    A dummy tag to syntactically differentiate this one
-    from the other constructors.
+    The system of generators defining the polyhedron. Pass
+    <CODE>std::move(gs)</CODE> to permit recycling its data-structures.
 
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points.
 
     @satisfies PPL-SPEC-001320
   */
-  NNC_Polyhedron(Generator_System& gs, Recycle_Input dummy);
+  explicit NNC_Polyhedron(Generator_System&& gs);
 
   //! Builds an NNC polyhedron from a system of congruences.
   /*!
     The polyhedron inherits the space dimension of the congruence system.
 
     \param cgs
-    The system of congruences defining the polyhedron.  It is not
-    declared <CODE>const</CODE> because its data-structures may be
-    recycled to build the polyhedron.
+    The system of congruences defining the polyhedron. Its value is preserved.
 
     @satisfies PPL-SPEC-001321
   */
   explicit NNC_Polyhedron(const Congruence_System& cgs);
-
-  //! Builds an NNC polyhedron recycling a system of congruences.
-  /*!
-    The polyhedron inherits the space dimension of the congruence
-    system.
-
-    \param cgs
-    The system of congruences defining the polyhedron.  It is not
-    declared <CODE>const</CODE> because its data-structures may be
-    recycled to build the polyhedron.
-
-    \param dummy
-    A dummy tag to syntactically differentiate this one
-    from the other constructors.
-
-    @satisfies PPL-SPEC-001321
-  */
-  NNC_Polyhedron(const Congruence_System& cgs, Recycle_Input dummy);
 
   //! Builds an NNC polyhedron from the C polyhedron \p y.
   /*!
@@ -299,6 +269,13 @@ public:
     @satisfies PPL-SPEC-001361
   */
   void positive_time_elapse_assign(const Polyhedron& y);
+private:
+  // Reuse the established consuming implementations without changing their
+  // entry points. Existing binaries can also retain the copying tag entry.
+  NNC_Polyhedron(Constraint_System& cs, Recycle_Input);
+  NNC_Polyhedron(Generator_System& gs, Recycle_Input);
+  NNC_Polyhedron(const Congruence_System& cgs, Recycle_Input);
+
 };
 
 #include "NNC_Polyhedron_inlines.hh"

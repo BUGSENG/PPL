@@ -2052,3 +2052,9 @@ TESTS += rowmovespec1
 check_PROGRAMS += rowmovespec1
 rowmovespec1_SOURCES = rowmovespec1.cc throw_on_allocation.hh
 rowmovespec1_LDADD = $(float1_LDADD)
+
+# Consuming system constructors and source-preserving const-rvalue copies.
+TESTS += recyclingconstructors1
+check_PROGRAMS += recyclingconstructors1
+recyclingconstructors1_SOURCES = recyclingconstructors1.cc
+recyclingconstructors1_LDADD = $(float1_LDADD)

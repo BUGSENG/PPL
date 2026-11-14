@@ -27,6 +27,16 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 inline
+NNC_Polyhedron::NNC_Polyhedron(Constraint_System&& cs)
+  : NNC_Polyhedron(cs, Recycle_Input()) {
+}
+
+inline
+NNC_Polyhedron::NNC_Polyhedron(Generator_System&& gs)
+  : NNC_Polyhedron(gs, Recycle_Input()) {
+}
+
+inline
 NNC_Polyhedron::~NNC_Polyhedron() {
 }
 

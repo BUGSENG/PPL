@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_GRID_VALUES_MANUAL_INITIALIZATION 1
 #endif
 #include <ppl.hh>
+#include <utility>
 #include <iostream>
 #include <stdexcept>
 #include <type_traits>
@@ -96,14 +97,14 @@ public_grid_values() {
     return false;
   }
   auto recycled_rows = saved;
-  const Grid a(recycled_rows, Recycle_Input());
+  const Grid a(std::move(recycled_rows));
   auto recycled_generators = points;
-  const Grid b(recycled_generators, Recycle_Input());
+  const Grid b(std::move(recycled_generators));
   Constraint_System equalities;
   equalities.insert(2 * x - y == 1);
   const Grid affine(equalities);
   auto consumed = equalities;
-  const Grid affine_recycled(consumed, Recycle_Input());
+  const Grid affine_recycled(std::move(consumed));
   if (a != original || b != original || affine != affine_recycled ||
       affine.affine_dimension() != 1 || !affine.contains_integer_point()) {
     return false;
