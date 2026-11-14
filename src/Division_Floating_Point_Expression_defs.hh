@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_DIVISION_FLOATING_POINT_EXPRESSION_DEFS_HH
 #define PPL_DIVISION_FLOATING_POINT_EXPRESSION_DEFS_HH 1
 
+#include <memory>
+#include <concepts>
+
 #include "Floating_Point_Expression_defs.hh"
 #include "globals_defs.hh"
 #include "Division_Floating_Point_Expression_types.hh"
@@ -121,6 +124,10 @@ class Division_Floating_Point_Expression
 
 public:
 
+  //! Unique ownership of a child expression.
+  using operand_ptr =
+    std::unique_ptr<Floating_Point_Expression<FP_Interval_Type, FP_Format>>;
+
   /*! \brief
      Alias for the Linear_Form<FP_Interval_Type> from
      Floating_Point_Expression
@@ -173,6 +180,20 @@ public:
            Floating_Point_Expression<FP_Interval_Type, FP_Format>* const num,
            Floating_Point_Expression<FP_Interval_Type, FP_Format>* const den);
 
+  /*! \brief
+    Consumes nonnull, independently owned child expressions.
+
+    @satisfies PPL-SPEC-001000
+  */
+  template <typename E1, typename E2>
+    requires (
+      std::convertible_to<
+        E1*, Floating_Point_Expression<FP_Interval_Type, FP_Format>*>
+      && std::convertible_to<
+        E2*, Floating_Point_Expression<FP_Interval_Type, FP_Format>*>)
+  Division_Floating_Point_Expression(
+    std::unique_ptr<E1>&& x, std::unique_ptr<E2>&& y) noexcept;
+
   /*!
     Destructor.
 
@@ -197,7 +218,7 @@ public:
     <CODE>false</CODE> otherwise.
 
     Note that all variables occuring in the expressions represented
-    by \p first_operand and \p second_operand MUST have an associated value in
+    by the two operands must have an associated value in
     \p int_store. If this precondition is not met, calling the method
     causes an undefined behavior.
 
@@ -227,21 +248,21 @@ private:
 
   #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   /*! \brief
-    Copy constructor: temporary inhibited.
+    Copy construction is disabled.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   Division_Floating_Point_Expression(
          const Division_Floating_Point_Expression<FP_Interval_Type,
-                                                  FP_Format>& e);
+                                                  FP_Format>& e) = delete;
 
   #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   /*! \brief
-    Assignment operator: temporary inhibited.
+    Copy assignment is disabled.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   Division_Floating_Point_Expression<FP_Interval_Type, FP_Format>&
   operator=(const Division_Floating_Point_Expression<FP_Interval_Type,
-            FP_Format>& e);
+            FP_Format>& e) = delete;
 
 }; // class Division_Floating_Point_Expression
 

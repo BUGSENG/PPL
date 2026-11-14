@@ -250,7 +250,7 @@ template <Interval_Source T>
 inline bool
 check_empty_arg(const T& x) {
   using Info = std::remove_cvref_t<decltype(f_info(x))>;
-  if (Info::may_be_empty) {
+  if constexpr (Info::may_be_empty) {
     return f_is_empty(x);
   }
   else {

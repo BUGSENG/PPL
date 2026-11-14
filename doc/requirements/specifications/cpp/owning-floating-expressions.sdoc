@@ -48,6 +48,19 @@ the base pointer shall destroy every owned child exactly once. Concrete
 nodes shall provide neither public copying nor implicit move ownership.
 Borrowed access to a child shall not transfer its ownership.
 
+Each of the six unary and binary operator nodes shall expose
+``operand_ptr`` as ``std::unique_ptr<Floating_Point_Expression<I, Format>>``
+and accept default-deleter ``unique_ptr`` rvalues whose child pointers
+convert to the base pointer, in addition to its raw-pointer adoption
+constructor. These arguments shall be nonnull and independently owned.
+The owning overloads shall not throw and shall consume their arguments'
+ownership. A pre-existing child owner shall retain its subtree until the
+parent constructor begins. If evaluating another argument throws, temporary
+owning arguments already created shall destroy their subtrees during
+unwinding. Binary nodes shall destroy the first operand before the second
+operand; unary nodes shall destroy their sole operand. Neither ownership
+form shall add a child allocation.
+
 ``overflows()`` shall return true exactly when the constant or a homogeneous
 coefficient interval is unbounded. It shall inspect every declared
 coordinate, treating absent coefficients as zero under
@@ -78,7 +91,13 @@ RATIONALE: >>>
 Owned trees need a numerical success promise and an explicit lifetime model independent of the non-owning target adapters.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check virtual destruction, child counters, noncopyable concrete types, callback exception/retry, both refusal and recovery, input snapshots and boundedness at each coefficient position. Evaluate successful forms using exact rational and independently rounded native-format samples.
+Check virtual destruction, child counters, noncopyable concrete types,
+nonthrowing consuming construction, first-before-second destruction,
+rejection of unrelated and const child types, and retention of a caller's
+owners when argument evaluation throws. Check callback exception/retry,
+both refusal and recovery, input snapshots and boundedness at each
+coefficient position. Evaluate successful forms using exact rational and
+independently rounded native-format samples.
 <<<
 BIBLIOGRAPHY: >>>
 Mine04 | Section 5, Theorem 1 and failed linearization (PDF page index 7, zero-based).

@@ -436,6 +436,68 @@ operation_capabilities() {
          rational.raw_value() == fraction;
 }
 
+struct Conversion_Forbidden {
+  static constexpr bool convertible = false;
+};
+
+struct Conversion_Unspecified {};
+
+struct Conversion_Integral_Flag {
+  static constexpr int convertible = 2;
+};
+
+struct Conversion_Runtime_Flag {
+  static inline bool convertible = true;
+};
+
+class Conversion_Private_Flag {
+  template <typename, typename> friend class
+    Parma_Polyhedra_Library::Checked_Number;
+  static constexpr bool convertible = true;
+};
+
+/*! @verifies PPL-SPEC-000551 Checks operation-specific policy admission.
+    @verifies PPL-SPEC-000558 Checks conversion availability independently
+    of construction and raw access, including a befriended policy. */
+bool
+implicit_conversion_admission() {
+  using Forbidden = Checked_Number<int, Conversion_Forbidden>;
+  using Unspecified = Checked_Number<int, Conversion_Unspecified>;
+  using Runtime = Checked_Number<int, Conversion_Runtime_Flag>;
+  using Allowed = Checked_Number<int, Conversion_Integral_Flag>;
+  using Befriended = Checked_Number<int, Conversion_Private_Flag>;
+  static_assert(!std::is_convertible_v<const Forbidden&, int>);
+  static_assert(!std::is_convertible_v<const Unspecified&, int>);
+  static_assert(!std::is_convertible_v<const Runtime&, int>);
+  static_assert(std::is_default_constructible_v<Forbidden> &&
+                std::is_default_constructible_v<Unspecified> &&
+                std::is_default_constructible_v<Runtime>);
+  static_assert(std::is_convertible_v<const Allowed&, int> &&
+                std::is_convertible_v<const Befriended&, int>);
+  Forbidden forbidden;
+  Unspecified unspecified;
+  Runtime runtime;
+  runtime.raw_value() = 5;
+  forbidden.raw_value() = 17;
+  unspecified.raw_value() = -9;
+  Allowed allowed;
+  allowed.raw_value() = 23;
+  int copy = allowed;
+  copy += 1;
+  Befriended private_flag;
+  private_flag.raw_value() = -7;
+  const int private_copy = private_flag;
+  using Big = Checked_Number<mpz_class, Conversion_Integral_Flag>;
+  Big big;
+  big.raw_value() = mpz_class(1) << 80;
+  mpz_class big_copy = big;
+  ++big_copy;
+  return forbidden.raw_value() == 17 && unspecified.raw_value() == -9 &&
+         runtime.raw_value() == 5 &&
+         copy == 24 && allowed.raw_value() == 23 && private_copy == -7 &&
+         big.raw_value() == (mpz_class(1) << 80);
+}
+
 struct Test {
   const char* name;
   bool (*function)();
@@ -453,6 +515,7 @@ main() {
     {"bounded_coefficient_policy", bounded_coefficient_policy},
 #endif
     {"operation_capabilities", operation_capabilities},
+    {"implicit_conversion_admission", implicit_conversion_admission},
   };
   const int original = std::fegetround();
   bool passed = true;

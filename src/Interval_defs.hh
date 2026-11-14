@@ -703,7 +703,7 @@ public:
   */
   void remove_inf() {
     PPL_ASSERT(!is_empty());
-    if (!Info::store_open) {
+    if constexpr (!Info::store_open) {
       return;
     }
     info().set_boundary_property(LOWER, OPEN, true);
@@ -720,7 +720,7 @@ public:
   */
   void remove_sup() {
     PPL_ASSERT(!is_empty());
-    if (!Info::store_open) {
+    if constexpr (!Info::store_open) {
       return;
     }
     info().set_boundary_property(UPPER, OPEN, true);

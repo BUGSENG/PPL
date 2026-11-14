@@ -204,7 +204,13 @@ same storage object until its owner is destroyed; changing the owned value
 shall not rebind it. Callers that modify raw storage shall maintain its
 representation and policy prerequisites, including canonical rational form.
 
-Where ``Policy::convertible`` is true, conversion to ``T`` shall return an
+The conversion shall participate only when ``Policy::convertible`` is a
+constant expression with a true Boolean value. A missing, false or
+nonconstant flag shall leave default construction and raw access available
+without advertising this conversion. Policy access granted to the checked
+class shall remain usable for this decision.
+
+Where conversion is enabled, conversion to ``T`` shall return an
 independent value copy, preserving the finite value and native floating zero
 sign. Altering that copy shall not alter the checked object. Raw access and
 this value conversion shall not invoke a result handler or numerical rounding.
@@ -219,6 +225,7 @@ Public header: ``<ppl.hh>``; members and related functions in PPL:
 
    T& Checked_Number<T, Policy>::raw_value();
    const T& Checked_Number<T, Policy>::raw_value() const;
+   // Participates only for a constant true Policy::convertible flag.
    Checked_Number<T, Policy>::operator T() const;
    template <typename T, typename Policy>
    T& raw_value(Checked_Number<T, Policy>& source);
@@ -235,11 +242,15 @@ forms. Retain references across assignments and swaps, mutate through each
 mutable reference and confirm the checked value changes. For convertible
 policies, mutate converted copies and confirm independence, including GMP
 allocation and native floating negative zero. Confirm no handler calls and
-unchanged FPU rounding state.
+unchanged FPU rounding state. Reject missing, false and nonconstant
+conversion flags in conversion traits; retain default construction and raw
+access. Admit constant true integral flags and flags accessible through
+checked-class friendship.
 <<<
 SOURCE: >>>
 ``src/Checked_Number_defs.hh``; ``src/Checked_Number_inlines.hh``;
-``tests/checkedscalarsspec1.cc``; ``tests/numericpublic1.cc``.
+``tests/checkedscalarsspec1.cc``; ``tests/numericpublic1.cc``;
+``tests/numericpoliciesspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

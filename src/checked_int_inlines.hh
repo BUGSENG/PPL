@@ -472,13 +472,13 @@ assign_special_int(Type& v, Result_Class c, Rounding_Dir dir) {
   PPL_ASSERT(c == VC_MINUS_INFINITY || c == VC_PLUS_INFINITY || c == VC_NAN);
   switch (c) {
   case VC_NAN:
-    if (Policy::has_nan) {
+    if constexpr (Policy::has_nan) {
       v = Extended_Int<Policy, Type>::not_a_number;
       return V_NAN;
     }
     return V_NAN | V_UNREPRESENTABLE;
   case VC_MINUS_INFINITY:
-    if (Policy::has_infinity) {
+    if constexpr (Policy::has_infinity) {
       v = Extended_Int<Policy, Type>::minus_infinity;
       return V_EQ_MINUS_INFINITY;
     }
@@ -488,7 +488,7 @@ assign_special_int(Type& v, Result_Class c, Rounding_Dir dir) {
     }
     return V_EQ_MINUS_INFINITY | V_UNREPRESENTABLE;
   case VC_PLUS_INFINITY:
-    if (Policy::has_infinity) {
+    if constexpr (Policy::has_infinity) {
       v = Extended_Int<Policy, Type>::plus_infinity;
       return V_EQ_PLUS_INFINITY;
     }
@@ -784,7 +784,7 @@ assign_int_float(To& to, const From from, Rounding_Dir dir) {
   }
   From min;
   From max;
-  if (std::numeric_limits<From>::radix == 2) {
+  if constexpr (std::numeric_limits<From>::radix == 2) {
     // Round the integer bounds inward before converting them, so that
     // both conversions are exact regardless of the FPU rounding mode.
     // In particular, a rounded-up maximum must not admit 2^digits.
@@ -910,7 +910,7 @@ template <typename To_Policy, typename From_Policy, typename To>
 inline Result
 assign_signed_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
   if constexpr (sizeof(To) <= sizeof(signed long)) {
-    if (!To_Policy::check_overflow) {
+    if constexpr (!To_Policy::check_overflow) {
       to = static_cast<To>(from.get_si());
       return V_EQ;
     }
@@ -991,7 +991,7 @@ assign_unsigned_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
     return set_neg_overflow_int<To_Policy>(to, dir);
   }
   if (sizeof(To) <= sizeof(unsigned long)) {
-    if (!To_Policy::check_overflow) {
+    if constexpr (!To_Policy::check_overflow) {
       to = static_cast<To>(from.get_ui());
       return V_EQ;
     }
@@ -1369,7 +1369,7 @@ mul_int_larger(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 neg_signed_int(Type& to, const Type from, Rounding_Dir dir) {
-  if (To_Policy::check_overflow && Larger<Type>::use_for_neg) {
+  if constexpr (To_Policy::check_overflow && Larger<Type>::use_for_neg) {
     return neg_int_larger<To_Policy, From_Policy>(to, from, dir);
   }
   if (CHECK_P(To_Policy::check_overflow,
@@ -1395,7 +1395,7 @@ neg_signed_int(Type& to, const Type from, Rounding_Dir dir) {
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 neg_unsigned_int(Type& to, const Type from, Rounding_Dir dir) {
-  if (To_Policy::check_overflow && Larger<Type>::use_for_neg) {
+  if constexpr (To_Policy::check_overflow && Larger<Type>::use_for_neg) {
     return neg_int_larger<To_Policy, From_Policy>(to, from, dir);
   }
   if (CHECK_P(To_Policy::check_overflow, from != 0)) {
@@ -1474,10 +1474,10 @@ add_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
   else {
 #endif
-  if (To_Policy::check_overflow && Larger<Type>::use_for_add) {
+  if constexpr (To_Policy::check_overflow && Larger<Type>::use_for_add) {
     return add_int_larger<To_Policy, From1_Policy, From2_Policy>(to, x, y, dir);
   }
-  if (To_Policy::check_overflow) {
+  if constexpr (To_Policy::check_overflow) {
     if (y >= 0) {
       if (x > Extended_Int<To_Policy, Type>::max - y) {
         return set_pos_overflow_int<To_Policy>(to, dir);
@@ -1515,7 +1515,7 @@ template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
 add_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
-  if (To_Policy::check_overflow && Larger<Type>::use_for_add) {
+  if constexpr (To_Policy::check_overflow && Larger<Type>::use_for_add) {
     return add_int_larger<To_Policy, From1_Policy, From2_Policy>(to, x, y, dir);
   }
   if (CHECK_P(To_Policy::check_overflow,
@@ -1553,10 +1553,10 @@ sub_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
   else {
 #endif
-  if (To_Policy::check_overflow && Larger<Type>::use_for_sub) {
+  if constexpr (To_Policy::check_overflow && Larger<Type>::use_for_sub) {
     return sub_int_larger<To_Policy, From1_Policy, From2_Policy>(to, x, y, dir);
   }
-  if (To_Policy::check_overflow) {
+  if constexpr (To_Policy::check_overflow) {
     if (y >= 0) {
       if (x < Extended_Int<To_Policy, Type>::min + y) {
         return set_neg_overflow_int<To_Policy>(to, dir);
@@ -1594,7 +1594,7 @@ template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
 sub_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
-  if (To_Policy::check_overflow && Larger<Type>::use_for_sub) {
+  if constexpr (To_Policy::check_overflow && Larger<Type>::use_for_sub) {
     return sub_int_larger<To_Policy, From1_Policy, From2_Policy>(to, x, y, dir);
   }
   if (CHECK_P(To_Policy::check_overflow,
@@ -1632,10 +1632,10 @@ mul_signed_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   }
   else {
 #endif
-  if (To_Policy::check_overflow && Larger<Type>::use_for_mul) {
+  if constexpr (To_Policy::check_overflow && Larger<Type>::use_for_mul) {
     return mul_int_larger<To_Policy, From1_Policy, From2_Policy>(to, x, y, dir);
   }
-  if (!To_Policy::check_overflow) {
+  if constexpr (!To_Policy::check_overflow) {
     to = x * y;
     return V_EQ;
   }
@@ -1695,10 +1695,10 @@ template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
 inline Result
 mul_unsigned_int(Type& to, const Type x, const Type y, Rounding_Dir dir) {
-  if (To_Policy::check_overflow && Larger<Type>::use_for_mul) {
+  if constexpr (To_Policy::check_overflow && Larger<Type>::use_for_mul) {
     return mul_int_larger<To_Policy, From1_Policy, From2_Policy>(to, x, y, dir);
   }
-  if (!To_Policy::check_overflow) {
+  if constexpr (!To_Policy::check_overflow) {
     to = x * y;
     return V_EQ;
   }
@@ -2038,7 +2038,7 @@ template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 add_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
                       Rounding_Dir dir) {
-  if (!To_Policy::check_overflow) {
+  if constexpr (!To_Policy::check_overflow) {
     to = static_cast<Type>(x + (Type(1) << exp));
     return V_EQ;
   }
@@ -2065,7 +2065,7 @@ template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 add_2exp_signed_int(Type& to, const Type x, unsigned int exp,
                     Rounding_Dir dir) {
-  if (!To_Policy::check_overflow) {
+  if constexpr (!To_Policy::check_overflow) {
     to = static_cast<Type>(x + (Type(1) << exp));
     return V_EQ;
   }
@@ -2098,7 +2098,7 @@ template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sub_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
                       Rounding_Dir dir) {
-  if (!To_Policy::check_overflow) {
+  if constexpr (!To_Policy::check_overflow) {
     to = static_cast<Type>(x - (Type(1) << exp));
     return V_EQ;
   }
@@ -2125,7 +2125,7 @@ template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 sub_2exp_signed_int(Type& to, const Type x, unsigned int exp,
                     Rounding_Dir dir) {
-  if (!To_Policy::check_overflow) {
+  if constexpr (!To_Policy::check_overflow) {
     to = static_cast<Type>(x - (Type(1) << exp));
     return V_EQ;
   }
@@ -2159,7 +2159,7 @@ template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
 mul_2exp_unsigned_int(Type& to, const Type x, unsigned int exp,
                       Rounding_Dir dir) {
-  if (!To_Policy::check_overflow) {
+  if constexpr (!To_Policy::check_overflow) {
     to = static_cast<Type>(x << exp);
     return V_EQ;
   }
@@ -2196,7 +2196,7 @@ inline Result
 mul_2exp_signed_int(Type& to, const Type x, unsigned int exp,
                     Rounding_Dir dir) {
   if (x < 0) {
-    if (!To_Policy::check_overflow) {
+    if constexpr (!To_Policy::check_overflow) {
       typedef typename C_Integer<Type>::other_type UType;
       to = static_cast<Type>(static_cast<UType>(x) << exp);
       return V_EQ;
@@ -2220,7 +2220,7 @@ mul_2exp_signed_int(Type& to, const Type x, unsigned int exp,
     to = n;
   }
   else {
-    if (!To_Policy::check_overflow) {
+    if constexpr (!To_Policy::check_overflow) {
       to = static_cast<Type>(x << exp);
       return V_EQ;
     }

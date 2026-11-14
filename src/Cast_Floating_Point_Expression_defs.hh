@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_CAST_FLOATING_POINT_EXPRESSION_DEFS_HH
 #define PPL_CAST_FLOATING_POINT_EXPRESSION_DEFS_HH 1
 
+#include <memory>
+#include <concepts>
+
 #include "Floating_Point_Expression_defs.hh"
 #include "globals_defs.hh"
 #include "Cast_Floating_Point_Expression_types.hh"
@@ -93,6 +96,10 @@ class Cast_Floating_Point_Expression
 
 public:
 
+  //! Unique ownership of a child expression.
+  using operand_ptr =
+    std::unique_ptr<Floating_Point_Expression<FP_Interval_Type, FP_Format>>;
+
   /*! \brief
      Alias for the Linear_Form<FP_Interval_Type> from
      Floating_Point_Expression
@@ -129,6 +136,15 @@ public:
   */
   Cast_Floating_Point_Expression(
     Floating_Point_Expression<FP_Interval_Type, FP_Format>* const expr);
+
+  /*! \brief
+    Consumes nonnull, independently owned child expressions.
+
+    @satisfies PPL-SPEC-001000
+  */
+  template <typename E>
+    requires std::convertible_to<E*, Floating_Point_Expression<FP_Interval_Type, FP_Format>*>
+  explicit Cast_Floating_Point_Expression(std::unique_ptr<E>&& x) noexcept;
 
   /*!
     Destructor.
@@ -175,19 +191,19 @@ private:
 
   #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   /*! \brief
-    Inhibited copy constructor.
+    Copy construction is disabled.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   Cast_Floating_Point_Expression(
-                          const Cast_Floating_Point_Expression& y);
+                          const Cast_Floating_Point_Expression& y) = delete;
 
   #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   /*! \brief
-    Inhibited assignment operator.
+    Copy assignment is disabled.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   Cast_Floating_Point_Expression& operator=(
-                          const Cast_Floating_Point_Expression& y);
+                          const Cast_Floating_Point_Expression& y) = delete;
 
 }; // class Cast_Floating_Point_Expression
 

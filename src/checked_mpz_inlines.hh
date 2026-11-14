@@ -110,7 +110,7 @@ set_mp_size(mpz_class &v, mp_size_field_t size) {
 template <typename Policy>
 inline Result
 classify_mpz(const mpz_class& v, bool nan, bool inf, bool sign) {
-  if (Policy::has_nan || Policy::has_infinity) {
+  if constexpr (Policy::has_nan || Policy::has_infinity) {
     mp_size_field_t s = get_mp_size(v);
     if (Policy::has_nan
         && (nan || sign)
@@ -200,18 +200,18 @@ inline Result
 assign_special_mpz(mpz_class& v, Result_Class c, Rounding_Dir) {
   switch (c) {
   case VC_NAN:
-    if (Policy::has_nan) {
+    if constexpr (Policy::has_nan) {
       set_mp_size(v, C_Integer<mp_size_field_t>::min + 1);
     }
     return V_NAN;
   case VC_MINUS_INFINITY:
-    if (Policy::has_infinity) {
+    if constexpr (Policy::has_infinity) {
       set_mp_size(v, C_Integer<mp_size_field_t>::min);
       return V_EQ_MINUS_INFINITY;
     }
     return V_EQ_MINUS_INFINITY | V_UNREPRESENTABLE;
   case VC_PLUS_INFINITY:
-    if (Policy::has_infinity) {
+    if constexpr (Policy::has_infinity) {
       set_mp_size(v, C_Integer<mp_size_field_t>::max);
       return V_EQ_PLUS_INFINITY;
     }

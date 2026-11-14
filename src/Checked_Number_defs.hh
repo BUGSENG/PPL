@@ -207,6 +207,19 @@ struct Checked_Number_Construct;
 */
 template <typename T, typename Policy>
 class Checked_Number {
+  // Conversion permission is a compile-time property. Keep this decision
+  // in the checked class so a policy can grant it access to a private flag.
+  static consteval bool implicit_conversion_enabled() {
+    if constexpr (requires {
+      typename std::bool_constant<static_cast<bool>(Policy::convertible)>;
+    }) {
+      return static_cast<bool>(Policy::convertible);
+    }
+    else {
+      return false;
+    }
+  }
+
 public:
 
   //! \name Constructors
@@ -477,7 +490,7 @@ public:
   /*!
     @satisfies PPL-SPEC-000558 Returns an independent scalar copy when the
       policy permits conversion. */
-  operator T() const;
+  operator T() const requires (implicit_conversion_enabled());
 
   /*! \brief
     Borrows the owned mutable scalar without conversion or policy dispatch.
