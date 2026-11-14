@@ -138,6 +138,20 @@ public:
   */
   explicit Sparse_Row(dimension_type n = dimension_type{0});
 
+  /*! \brief Copies stored coefficients and logical extent independently.
+
+    Declaring the copy operations keeps rvalue row copies source preserving,
+    independently of the storage-transfer operations of the backing tree.
+    @satisfies PPL-SPEC-000284
+  */
+  Sparse_Row(const Sparse_Row&) = default;
+
+  /*! \brief Preserves source values, including for rvalue assignments.
+    @satisfies PPL-SPEC-000285
+  */
+  Sparse_Row& operator=(const Sparse_Row&) = default;
+
+
   /*! \brief
     Constructs a row with the specified size.
 

@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_SWAPPING_VECTOR_INLINES_HH 1
 
 #include "assertions.hh"
+#include <type_traits>
 
 namespace Parma_Polyhedra_Library {
 
@@ -45,7 +46,19 @@ template <typename T>
 inline
 Swapping_Vector<T>::Swapping_Vector(dimension_type new_size, const T& x)
   : impl() {
-  resize(new_size, x);
+  if constexpr (requires { T(x, Container_Copy_Tag{}); }) {
+    // The fill value cannot alias the new vector's storage. Construct directly
+    // in the reserved array, without staging another copy of the input.
+    if (new_size != 0) {
+      impl.reserve(compute_capacity(new_size, max_num_rows()));
+      for (dimension_type i = 0; i != new_size; ++i) {
+        impl.emplace_back(x, Container_Copy_Tag{});
+      }
+    }
+  }
+  else {
+    resize(new_size, x);
+  }
 }
 
 template <typename T>
@@ -58,21 +71,24 @@ template <typename T>
 inline void
 Swapping_Vector<T>::reserve(dimension_type new_capacity) {
   if (impl.capacity() < new_capacity) {
-    // Reallocation will take place.
-    std::vector<T> new_impl;
-
-    new_impl.reserve(compute_capacity(new_capacity, max_num_rows()));
-    new_impl.resize(impl.size());
-
-    using std::swap;
-
-    // Steal the old elements.
-    for (dimension_type i = impl.size(); i-- > 0; ) {
-      swap(new_impl[i], impl[i]);
+    // A noexcept copy alone can make the move trait true. Keep the swap
+    // path for such nontrivial copy-only types rather than copying owners.
+    if constexpr (std::is_nothrow_move_constructible_v<T>
+                  && (std::is_trivially_copyable_v<T>
+                      || !std::is_nothrow_copy_constructible_v<T>)) {
+      impl.reserve(compute_capacity(new_capacity, max_num_rows()));
     }
+    else {
+      std::vector<T> new_impl;
+      new_impl.reserve(compute_capacity(new_capacity, max_num_rows()));
+      new_impl.resize(impl.size());
 
-    // Put the new vector into place.
-    swap(impl, new_impl);
+      using std::swap;
+      for (dimension_type i = impl.size(); i-- > 0; ) {
+        swap(new_impl[i], impl[i]);
+      }
+      swap(impl, new_impl);
+    }
   }
 }
 

@@ -187,8 +187,8 @@ copies_assignments_and_row_swaps() {
       &(sparse_assigned = sparse_assigned) != &sparse_assigned) {
     return false;
   }
-  Dense_Row rvalue_dense(std::move(dc));
-  Sparse_Row rvalue_sparse(std::move(sc));
+  Dense_Row rvalue_dense(std::move(std::as_const(dc)));
+  Sparse_Row rvalue_sparse(std::move(std::as_const(sc)));
   if (!matches(dc, values) || !matches(sc, values) ||
       !matches(rvalue_dense, values) || !matches(rvalue_sparse, values)) {
     return false;

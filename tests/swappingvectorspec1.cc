@@ -84,7 +84,7 @@ struct Owned {
     ++live;
   }
 
-  Owned(Owned&& other) noexcept : payload(std::move(other.payload)) {
+  Owned(Owned&& other) noexcept(false) : payload(std::move(other.payload)) {
     ++moves;
     ++live;
   }
@@ -132,6 +132,87 @@ long Owned::fail_default = -1, Owned::fail_copy = -1,
 void
 swap(Owned& x, Owned& y) noexcept {
   x.payload.swap(y.payload);
+}
+
+static_assert(!std::is_nothrow_move_constructible_v<Owned>);
+
+// No copy or swap is available: reserve must use the nonthrowing move.
+struct Movable {
+  Payload payload;
+  static inline long moves = 0, defaults = 0;
+  Movable() : payload(make_payload(0)) { ++defaults; }
+  Movable(const Movable&) = delete;
+  Movable& operator=(const Movable&) = delete;
+  Movable(Movable&& other) noexcept : payload(std::move(other.payload)) {
+    ++moves;
+  }
+  Movable& operator=(Movable&&) = delete;
+};
+void swap(Movable&, Movable&) = delete;
+static_assert(std::is_nothrow_move_constructible_v<Movable>);
+
+// A copy-only owner's noexcept copy must not be mistaken for a cheap move.
+struct Copy_Only {
+  int value = 0;
+  static inline long copies = 0;
+  Copy_Only() = default;
+  Copy_Only(const Copy_Only& other) noexcept : value(other.value) { ++copies; }
+  Copy_Only& operator=(const Copy_Only&) = default;
+};
+void swap(Copy_Only& x, Copy_Only& y) noexcept {
+  std::swap(x.value, y.value);
+}
+static_assert(std::is_nothrow_move_constructible_v<Copy_Only>);
+static_assert(!std::is_trivially_copyable_v<Copy_Only>);
+
+/*! @verifies PPL-SPEC-000585 Checks allocation-only failure, move-only
+    relocation, unchanged payload owners and the copy-only swap fallback.
+    @verifies PPL-SPEC-000592 Checks that backing-allocation failure leaves
+    the preceding sequence, capacity and element locations intact. */
+bool nonthrowing_move_reservation_and_copy_only_fallback() {
+  const auto initial = live_payloads;
+  {
+    Swapping_Vector<Movable> rows(7);
+    std::vector<const int*> addresses;
+    for (dimension_type i = 0; i != rows.size(); ++i) {
+      *rows[i].payload = int(i) * 3 - 5;
+      addresses.push_back(rows[i].payload.get());
+    }
+    const auto defaults = Movable::defaults;
+    for (unsigned step = 0; step != 4; ++step) {
+      const auto capacity = rows.capacity();
+      const auto* position = &rows[0];
+      const auto moves = Movable::moves;
+      rows.reserve(capacity);
+      if (&rows[0] != position || rows.capacity() != capacity
+          || Movable::moves != moves) return false;
+      bool failed = false;
+      Test_Allocation::countdown = 0;
+      try { rows.reserve(capacity + 3); }
+      catch (const std::bad_alloc&) { failed = true; }
+      catch (...) { Test_Allocation::countdown = -1; throw; }
+      Test_Allocation::countdown = -1;
+      if (!failed || &rows[0] != position || rows.capacity() != capacity
+          || Movable::moves != moves || Movable::defaults != defaults)
+        return false;
+      rows.reserve(capacity + 3);
+      if (rows.capacity() < capacity + 3 || rows.size() != 7
+          || Movable::moves != moves + 7 || Movable::defaults != defaults)
+        return false;
+      for (dimension_type i = 0; i != rows.size(); ++i)
+        if (rows[i].payload.get() != addresses[i]
+            || *rows[i].payload != int(i) * 3 - 5) return false;
+    }
+  }
+  if (live_payloads != initial) return false;
+  Swapping_Vector<Copy_Only> copies(7);
+  for (dimension_type i = 0; i != copies.size(); ++i) copies[i].value = int(i)-3;
+  const auto before = Copy_Only::copies;
+  copies.reserve(copies.capacity() + 7);
+  if (Copy_Only::copies != before) return false;
+  for (dimension_type i = 0; i != copies.size(); ++i)
+    if (copies[i].value != int(i)-3) return false;
+  return true;
 }
 
 using Rows = Swapping_Vector<Owned>;
@@ -883,6 +964,8 @@ main() {
   };
 
   const Case cases[] = {
+    {"nonthrowing moves and copy-only fallback",
+     nonthrowing_move_reservation_and_copy_only_fallback},
     {"construction/views/accounting", construction_views_and_accounting},
     {"copies/moves/exchanges", copies_moves_and_owner_exchanges},
     {"reservation", reservation_preserves_values_and_owned_resources},

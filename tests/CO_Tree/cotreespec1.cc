@@ -358,7 +358,7 @@ copies_assignment_and_owner_lifetimes() {
         &(assigned = same) != &assigned) {
       return false;
     }
-    CO_Tree rvalue_copy(std::move(original));
+    CO_Tree rvalue_copy(std::move(std::as_const(original)));
     if (!matches(original, expected) || !matches(copy, expected) ||
         !matches(assigned, expected) || !matches(rvalue_copy, expected)) {
       return false;

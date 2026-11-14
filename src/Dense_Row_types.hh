@@ -15,6 +15,8 @@ PURPOSE. */
 
 namespace Parma_Polyhedra_Library {
 
+struct Container_Copy_Tag;
+
 class Dense_Row;
 
 } // namespace Parma_Polyhedra_Library

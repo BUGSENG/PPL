@@ -29,7 +29,15 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief Relocates vector elements by swaps into default-constructed slots.
+/*! \brief Selects the local-progress copy used during container fill.
+  @satisfies PPL-SPEC-000582
+*/
+#endif
+struct Container_Copy_Tag {};
+
+
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*! \brief Relocates owned vector elements without copying their resources.
 
   Own an ordered element sequence independently of spare capacity. Selected
   operations require the element construction, copy, destruction and swap
@@ -77,13 +85,13 @@ public:
 */
   void clear();
   /*! \brief
-  Prepares replacement storage and transfers existing elements by swaps.
+  Prepares replacement storage and transfers existing element owners.
 
 
   Requests within capacity preserve element locations. Larger requests
-  default-construct replacement slots and swap each live value into them;
-  no element copy is required for relocation. With nonthrowing swaps,
-  failed replacement preparation leaves the original allocation intact.
+  use nonthrowing moves when available without nontrivial copy fallback;
+  otherwise they swap each live value into a default-constructed slot.
+  Failed replacement preparation leaves the original allocation intact.
   @satisfies PPL-SPEC-000585
       @satisfies PPL-SPEC-000592 Cleans incomplete replacement preparation without altering the old sequence.
 */
@@ -93,7 +101,7 @@ public:
 
 
   Retain the common prefix and destroy a removed suffix. Growth value-
-  initializes added elements and may relocate existing storage by swaps.
+  initializes added elements and may relocate existing storage by moves or swaps.
   Recoverable construction failure preserves the preceding logical sequence,
   but a completed preliminary reservation may have invalidated borrows.
   @satisfies PPL-SPEC-000586

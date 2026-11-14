@@ -25,6 +25,7 @@ site: https://bugseng.com/ppl . */
 #include "Coefficient_relocation.hh"
 #include <cstddef>
 #include <memory>
+#include <utility>
 
 namespace Parma_Polyhedra_Library {
 
@@ -52,6 +53,36 @@ CO_Tree::CO_Tree() {
   PPL_ASSERT(OK());
 }
 
+/*! @satisfies PPL-SPEC-000603 */
+inline
+CO_Tree::CO_Tree(CO_Tree&& y) noexcept
+  : max_depth(0), indexes(nullptr),
+    data_allocator(std::move(y.data_allocator)), data(nullptr),
+    reserved_size(0), size_(0) {
+  if (y.indexes != nullptr) {
+    max_depth = std::exchange(y.max_depth, height_t{0});
+    indexes = std::exchange(y.indexes, nullptr);
+    data = std::exchange(y.data, nullptr);
+    reserved_size = std::exchange(y.reserved_size, dimension_type{0});
+    size_ = std::exchange(y.size_, dimension_type{0});
+    y.refresh_cached_iterators();
+  }
+  refresh_cached_iterators();
+  PPL_ASSERT(structure_OK());
+  PPL_ASSERT(y.structure_OK());
+}
+
+/*! @satisfies PPL-SPEC-000603 */
+inline CO_Tree&
+CO_Tree::operator=(CO_Tree&& y) & noexcept {
+  // Distinct owners share an array address only when both are empty.
+  if (indexes == y.indexes) {
+    return *this;
+  }
+  m_swap(y);
+  return *this;
+}
+
 inline
 CO_Tree::CO_Tree(const CO_Tree& y) {
   PPL_ASSERT(y.OK());
@@ -73,7 +104,8 @@ CO_Tree::operator=(const CO_Tree& y) & {
 
 inline void
 CO_Tree::clear() {
-  *this = CO_Tree();
+  const CO_Tree empty;
+  *this = empty;
 }
 
 inline

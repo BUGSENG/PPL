@@ -2046,3 +2046,9 @@ TESTS += constraintinput1
 check_PROGRAMS += constraintinput1
 constraintinput1_SOURCES = constraintinput1.cc throw_on_allocation.hh
 constraintinput1_LDADD = $(fpu1_LDADD)
+
+# Nonthrowing row-owner transfers and cached-end/view lifetime contracts.
+TESTS += rowmovespec1
+check_PROGRAMS += rowmovespec1
+rowmovespec1_SOURCES = rowmovespec1.cc throw_on_allocation.hh
+rowmovespec1_LDADD = $(float1_LDADD)
