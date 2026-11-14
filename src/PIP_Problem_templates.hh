@@ -29,6 +29,7 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 template <typename In>
+  requires Constraint_Input_Iterator<In>
 PIP_Problem::PIP_Problem(dimension_type dim,
                          In first, In last,
                          const Variables_Set& p_vars)

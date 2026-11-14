@@ -281,9 +281,9 @@ OR_Matrix<T>::any_row_iterator<U>::operator+=(const difference_type m) {
 template <typename T>
 template <typename U>
 template <typename Unsigned>
-  requires (static_cast<Unsigned>(-1) > 0)
 inline typename OR_Matrix<T>::template any_row_iterator<U>&
-OR_Matrix<T>::any_row_iterator<U>::operator+=(Unsigned m) {
+OR_Matrix<T>::any_row_iterator<U>::operator+=(Unsigned m)
+  requires (static_cast<Unsigned>(-1) > 0) {
   // Sum the pseudo-triangular row strides in closed form. An odd
   // displacement from an even row needs one parity correction.
   dimension_type n = m;
@@ -326,9 +326,9 @@ OR_Matrix<T>::any_row_iterator<U>::operator+(difference_type m) const {
 template <typename T>
 template <typename U>
 template <typename Unsigned>
-  requires (static_cast<Unsigned>(-1) > 0)
 inline typename OR_Matrix<T>::template any_row_iterator<U>
-OR_Matrix<T>::any_row_iterator<U>::operator+(Unsigned m) const {
+OR_Matrix<T>::any_row_iterator<U>::operator+(Unsigned m) const
+  requires (static_cast<Unsigned>(-1) > 0) {
   any_row_iterator r = *this;
   r += m;
   return r;

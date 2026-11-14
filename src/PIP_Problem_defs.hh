@@ -548,6 +548,9 @@ public:
 
     \param first
     An input iterator to the start of the sequence of constraints.
+    The iterator shall satisfy <CODE>Constraint_Input_Iterator</CODE>.
+    <CODE>std::common_iterator</CODE> can adapt readable C++20 input
+    iterators and distinct sentinel types to this interface.
 
     \param last
     A past-the-end input iterator to the sequence of constraints.
@@ -566,6 +569,7 @@ public:
     @satisfies PPL-SPEC-001484
   */
   template <typename In>
+    requires Constraint_Input_Iterator<In>
   PIP_Problem(dimension_type dim, In first, In last,
               const Variables_Set& p_vars);
 

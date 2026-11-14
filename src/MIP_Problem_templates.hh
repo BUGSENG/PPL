@@ -32,6 +32,7 @@ namespace Parma_Polyhedra_Library {
   @satisfies PPL-SPEC-001668
 */
 template <typename In>
+  requires Constraint_Input_Iterator<In>
 MIP_Problem::MIP_Problem(const dimension_type dim,
                          In first, In last,
                          const Variables_Set& int_vars,
@@ -117,6 +118,7 @@ MIP_Problem::MIP_Problem(const dimension_type dim,
   @satisfies PPL-SPEC-001668
 */
 template <typename In>
+  requires Constraint_Input_Iterator<In>
 MIP_Problem::MIP_Problem(dimension_type dim,
                          In first, In last,
                          const Linear_Expression& obj,

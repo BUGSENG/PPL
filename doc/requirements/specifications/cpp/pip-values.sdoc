@@ -74,6 +74,16 @@ Construction from a dimension shall create an unconstrained problem
 with no parameters and the all-zero decision tuple as optimum. Default
 dimension shall be zero. Range construction shall copy the constraints in its
 valid half-open input range and interpret ``p_vars`` as parameter indices.
+
+The common iterator type shall satisfy ``Constraint_Input_Iterator``: it shall
+support implicit copying of a traversal lvalue, prefix increment, a boolean
+inequality test, and a dereferenced result implicitly convertible to
+``const Constraint&``.
+C++20 inputs with distinct sentinel types or value/proxy results can use
+``std::common_iterator`` when its standard copyability requirements are met.
+The adapter shall preserve single-pass traversal and caller-owned rows; the
+constructed problem shall own its acquired constraints.
+
 An ambient extent above the supported maximum shall raise
 ``std::length_error``; incompatible constraint or parameter dimensions shall
 raise ``std::invalid_argument``. Failed construction shall release owned
@@ -89,6 +99,7 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
 
    explicit PIP_Problem(dimension_type dim=0);
    template<class In>
+     requires Constraint_Input_Iterator<In>
    PIP_Problem(dimension_type dim, In first, In last, const Variables_Set& p_vars);
    static dimension_type max_space_dimension();
    dimension_type space_dimension() const;
@@ -97,6 +108,9 @@ RATIONALE: >>>
 Parameter selection and implicit nonnegativity must be fixed before interpreting a symbolic solution.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check constrained overload admission and standard common-iterator adapters for
+non-common sentinels, single-pass reference/value/proxy inputs, source
+independence, failed acquisition and allocation failure followed by retry.
 Check empty/no-parameter/all-parameter problems, source independence, strict constraints, incompatible inputs, extent limits and construction failures.
 Exercise true single-pass ranges without preliminary traversal, sized ranges
 whose declared count exceeds pending-vector capacity, and invalid rows after
@@ -104,6 +118,7 @@ a valid prefix. Verify one row evaluation per copy and prompt failure without
 accessing the remainder of an invalid range.
 <<<
 SOURCE: >>>
+``src/Constraint_types.hh``; ``tests/constraintinput1.cc``;
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/exceptions1.cc``; ``tests/PIP_Problem/pipproblem1.cc``.
 ``tests/PIP_Problem/bulkconstraints1.cc``; ``tests/PIP_Problem/bulkparser1.cc``.
 <<<

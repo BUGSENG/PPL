@@ -2040,3 +2040,9 @@ rationalreference1_LDADD = $(float1_LDADD)
 TESTS += exactboundedworking1
 check_PROGRAMS += exactboundedworking1
 exactboundedworking1_SOURCES = exactboundedworking1.cc
+
+# Constraint-readable C++20 inputs, single-pass ownership and sentinel coverage.
+TESTS += constraintinput1
+check_PROGRAMS += constraintinput1
+constraintinput1_SOURCES = constraintinput1.cc throw_on_allocation.hh
+constraintinput1_LDADD = $(fpu1_LDADD)

@@ -127,6 +127,16 @@ Range construction shall copy the constraints in the valid half-open input
 range; the overload with ``int_vars`` shall additionally select those integer
 coordinates. Omitted objectives and modes shall mean zero and maximization.
 
+The common iterator type shall satisfy ``Constraint_Input_Iterator``: it shall
+support implicit copying of a traversal lvalue, prefix increment, a boolean
+inequality test, and a dereferenced result implicitly convertible to
+``const Constraint&``.
+It shall additionally provide ``operator->`` for constraint metadata.
+C++20 inputs with distinct sentinel types or value/proxy results can use
+``std::common_iterator`` when its standard copyability requirements are met.
+The adapter shall preserve single-pass traversal and caller-owned rows; the
+constructed problem shall own its acquired constraints.
+
 An excessive ambient dimension shall raise ``std::length_error``. Strict
 rows shall follow [LINK: PPL-SPEC-001668]. Unsupported strict support or
 constraint, objective or integer-coordinate dimensions greater than ``dim``
@@ -145,10 +155,12 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
                const Linear_Expression& obj=Linear_Expression::zero(),
                Optimization_Mode mode=MAXIMIZATION);
    template<class In>
+     requires Constraint_Input_Iterator<In>
    MIP_Problem(dimension_type dim, In first, In last,
                const Linear_Expression& obj=Linear_Expression::zero(),
                Optimization_Mode mode=MAXIMIZATION);
    template<class In>
+     requires Constraint_Input_Iterator<In>
    MIP_Problem(dimension_type dim, In first, In last,
                const Variables_Set& int_vars,
                const Linear_Expression& obj=Linear_Expression::zero(),
@@ -158,6 +170,9 @@ RATIONALE: >>>
 Admission must precede mathematical solving, and partial acquisition must not leak owned constraints.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check constrained overload admission and standard common-iterator adapters for
+non-common sentinels, single-pass reference/value/proxy inputs, source
+independence, failed acquisition and allocation failure followed by retry.
 Exercise metadata and row-dimension rejection using live borrowed MIP constraint
 iterators, including rejection before any copy and after an acquired prefix.
 Check that the owner retains its value and the failed construction releases
@@ -165,6 +180,7 @@ its copies.
 Check all constructor forms, single-pass ranges, integer-supported strict rows, rejected continuous-support strict/dimensioned inputs, source independence and allocation failure after each acquired constraint.
 <<<
 SOURCE: >>>
+``src/Constraint_types.hh``; ``tests/constraintinput1.cc``;
 ``tests/MIP_Problem/borrowediterator1.cc``;
 ``src/MIP_Problem.cc``; ``src/MIP_Problem_defs.hh``; ``src/MIP_Problem_inlines.hh``; ``src/MIP_Problem_templates.hh``; ``src/MIP_Problem_types.hh``; ``tests/MIP_Problem/constructorownership1.cc``; ``tests/MIP_Problem/enumeratedmodels1.cc``; ``tests/MIP_Problem/exceptions1.cc``; ``tests/MIP_Problem/iteratoradmission1.cc``.
 <<<
