@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 #include "interfaced_polyhedra.hh"
 
 #include <jni.h>
+#include <utility>
 #include "ppl_java_limits.hh"
 #include "ppl_java_utf_chars.hh"
 #include "interfaced_boxes.hh"

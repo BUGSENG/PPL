@@ -30,6 +30,7 @@ site: https://bugseng.com/ppl . */
 #include <cerrno>
 #include <stdexcept>
 #include <type_traits>
+#include <utility>
 
 namespace Parma_Polyhedra_Library {
 

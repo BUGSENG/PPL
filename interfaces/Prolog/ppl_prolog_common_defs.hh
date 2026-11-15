@@ -31,6 +31,7 @@ site: https://bugseng.com/ppl . */
 #include <initializer_list>
 #include <cstring>
 #include <type_traits>
+#include <utility>
 #if defined(PPL_THREAD_SAFE) && PPL_THREAD_SAFE
 #include <mutex>
 #endif

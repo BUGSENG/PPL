@@ -955,7 +955,7 @@ m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@s_code',
     check_nil_terminating(t_clist_tail, where);
 
     prepare_prolog_domains(1, false, {t_ph}, where);
-    ph->add_@CLASS_REPRESENT@s(cs);
+    ph->add_@CLASS_REPRESENT@s(std::move(cs));
     return PROLOG_SUCCESS;
   }
   CATCH_ALL;

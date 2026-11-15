@@ -51,6 +51,7 @@ extern "C" {
 
 #include <initializer_list>
 #include <cstring>
+#include <utility>
 
 namespace Parma_Polyhedra_Library {
 
