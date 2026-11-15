@@ -23,6 +23,15 @@ site: https://bugseng.com/ppl . */
 #define PPL_INIT_INTERNAL_HH 1
 
 #include "ppl-config.h"
+#include "thread_safe.hh"
+
+#if PPL_CAN_CONTROL_FPU \
+  && defined(PPL_ARM_CAN_CONTROL_FPU) && PPL_ARM_CAN_CONTROL_FPU
+namespace Parma_Polyhedra_Library::Implementation {
+extern PPL_TLS int (*volatile ppl_check_function_p)();
+extern PPL_TLS int (*volatile ppl_setround_function_p)(int);
+}
+#endif
 
 /*! @satisfies PPL-SPEC-000031 Compatibility hook retaining the current GMP allocators. */
 extern "C" void

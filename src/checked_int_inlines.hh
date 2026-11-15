@@ -2255,8 +2255,10 @@ smod_2exp_signed_int(Type& to, const Type x, unsigned int exp,
     residue = x;
   }
   else {
-    Type m = Type(1) << (exp - 1);
-    residue = (x & (m - 1)) - (x & m);
+    // Here 0 < exp < the bit width, so the positive mask fits Type.
+    const Type m = static_cast<Type>(Type(1) << (exp - 1));
+    // Integral promotion preserves the residue range [-m, m-1].
+    residue = static_cast<Type>((x & (m - 1)) - (x & m));
   }
   return assign<To_Policy, Checked_Number_Transparent_Policy<Type>>
     (to, residue, dir);

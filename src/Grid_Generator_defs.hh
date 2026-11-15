@@ -289,7 +289,9 @@ public:
 
   //! The possible kinds of Grid_Generator objects.
   enum Kind : int {
+    //! A grid line, represented with the equality-row encoding.
     LINE_OR_EQUALITY = 0,
+    //! A grid point or parameter, represented with the non-equality encoding.
     RAY_OR_POINT_OR_INEQUALITY = 1
   };
 

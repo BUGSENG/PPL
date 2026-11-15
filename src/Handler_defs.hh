@@ -35,6 +35,10 @@ site: https://bugseng.com/ppl . */
 */
 class Parma_Polyhedra_Library::Implementation::Watchdog::Handler {
 public:
+  Handler() = default;
+  Handler(const Handler&) = default;
+  Handler& operator=(const Handler&) = default;
+
   /*! \brief
     Does the job.
 

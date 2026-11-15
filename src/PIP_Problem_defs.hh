@@ -887,9 +887,7 @@ public:
     CUTTING_STRATEGY,
     //! Pivot row strategy
     PIVOT_ROW_STRATEGY,
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
     //! Number of different enumeration values.
-#endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
     CONTROL_PARAMETER_NAME_SIZE
   };
 
@@ -919,9 +917,7 @@ public:
     */
     PIVOT_ROW_STRATEGY_MAX_COLUMN,
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
     //! Number of different enumeration values.
-#endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
     CONTROL_PARAMETER_VALUE_SIZE
   };
 

@@ -517,8 +517,8 @@ PPL::Polyhedron::try_constraint_projection(const Variables_Set& vars) {
       for (const size_t i : positive) {
         for (const size_t j : negative) {
           Coefficient first, second;
-          const Coefficient negative = -rows[j].coefficient(v);
-          normalize2(negative, rows[i].coefficient(v), first, second);
+          const Coefficient negated_coefficient = -rows[j].coefficient(v);
+          normalize2(negated_coefficient, rows[i].coefficient(v), first, second);
           Linear_Expression e(rows[i].expression());
           const Linear_Expression other(rows[j].expression());
           e.linear_combine(other, first, second);
@@ -794,18 +794,18 @@ PPL::Polyhedron::try_binary_pair_projection(const Variables_Set& vars) {
   for (const Constraint& c : con_sys) { rows.push_back(c); }
   for (const dimension_type index : vars) {
     const Variable v(index);
-    std::vector<size_t> positive, negative, zero;
+    std::vector<size_t> positive_rows, negative_rows, zero_rows;
     for (size_t i = 0; i != rows.size(); ++i) {
       const int sign = sgn(rows[i].coefficient(v));
-      (sign > 0 ? positive : sign < 0 ? negative : zero).push_back(i);
+      (sign > 0 ? positive_rows : sign < 0 ? negative_rows : zero_rows).push_back(i);
     }
-    const size_t pairs = positive.size()*negative.size();
-    PPL_ASSERT(pairs <= 16 && zero.size() + pairs <= 64);
+    const size_t pairs = positive_rows.size()*negative_rows.size();
+    PPL_ASSERT(pairs <= 16 && zero_rows.size() + pairs <= 64);
     std::vector<Constraint> next;
-    next.reserve(zero.size() + pairs);
-    for (const size_t i : zero) { next.emplace_back(); next.back().m_swap(rows[i]); }
-    for (const size_t i : positive) {
-      for (const size_t j : negative) {
+    next.reserve(zero_rows.size() + pairs);
+    for (const size_t i : zero_rows) { next.emplace_back(); next.back().m_swap(rows[i]); }
+    for (const size_t i : positive_rows) {
+      for (const size_t j : negative_rows) {
         Coefficient first, second;
         const Coefficient minus = -rows[j].coefficient(v);
         normalize2(minus, rows[i].coefficient(v), first, second);

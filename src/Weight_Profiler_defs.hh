@@ -40,11 +40,11 @@ public:
   /*! \brief Borrow the source location and initialize both statistical classes.
     @satisfies PPL-SPEC-001600
   */
-  Weight_Profiler(const char* file, int line,
-                  Weightwatch_Traits::Delta delta,
-                  double min_threshold = 0, double max_threshold = 0)
-    : file(file), line(line), delta(delta),
-      min_threshold(min_threshold), max_threshold(max_threshold) {
+  Weight_Profiler(const char* source_file, int source_line,
+                  Weightwatch_Traits::Delta weight_delta,
+                  double minimum_threshold = 0, double maximum_threshold = 0)
+    : file(source_file), line(source_line), delta(weight_delta),
+      min_threshold(minimum_threshold), max_threshold(maximum_threshold) {
     for (auto& sample : stat) {
       sample.samples = 0;
       sample.count = 0;
@@ -85,17 +85,17 @@ public:
       return;
     }
     Weightwatch_Traits::weight
-      += (Weightwatch_Traits::Threshold) delta * factor;
+      += static_cast<Weightwatch_Traits::Threshold>(delta) * factor;
     struct timespec start = stamp;
     begin();
     double elapsed;
     if (stamp.tv_nsec >= start.tv_nsec) {
-      elapsed = (stamp.tv_nsec - start.tv_nsec)
-        + (stamp.tv_sec - start.tv_sec) * 1e9;
+      elapsed = static_cast<double>(stamp.tv_nsec - start.tv_nsec)
+        + static_cast<double>(stamp.tv_sec - start.tv_sec) * 1e9;
     }
     else {
-      elapsed = (1000000000 - start.tv_nsec + stamp.tv_nsec )
-        + (stamp.tv_sec - start.tv_sec - 1) * 1e9;
+      elapsed = static_cast<double>(1000000000 - start.tv_nsec + stamp.tv_nsec)
+        + static_cast<double>(stamp.tv_sec - start.tv_sec - 1) * 1e9;
     }
     elapsed -= adjustment;
     double elapsed1 = elapsed / factor;

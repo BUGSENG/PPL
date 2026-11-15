@@ -3015,8 +3015,8 @@ ppl_is_mixed_integer_satisfiable(ppl_dimension_type dimension,
                                 const ppl_dimension_type integers[],
                                 size_t n) try {
   Variables_Set indices;
-  for (const auto& dimension : std::span(integers, n)) {
-    indices.insert(dimension);
+  for (const auto& integer_dimension : std::span(integers, n)) {
+    indices.insert(integer_dimension);
   }
   return Interfaces::mixed_integer_satisfiable_for_interfaces(
     dimension, *to_const(cs), indices) ? 1 : 0;
