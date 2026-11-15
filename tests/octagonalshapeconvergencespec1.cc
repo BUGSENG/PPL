@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "octagonalshapevalueoracle.hh"
 #include <forward_list>
@@ -178,7 +179,7 @@ threshold_models() {
   const std::vector<std::vector<mpq_class>> ranges{
     {}, {-2, -1, 0, 1, 2}, {-3, -1, 0, 2, 2, 5}};
   for (unsigned k = 0; k < previous.size(); ++k) {
-    const unsigned n = previous[k][0].a.size();
+    const unsigned n = PPL_Test::checked_integer_cast<unsigned>(previous[k][0].a.size());
     const auto x = rows(n, current[k]), y = rows(n, previous[k]);
     if (!C::subset(n, y, x)) {
       return false;
@@ -343,7 +344,7 @@ narrowing_models() {
     {{{1, 0}, 0, 1}, {{0, 1}, 0, 1}, {{-1, -1}, 4, 1}},
     {{{-1, 0}, 3, 1}, {{-1, -1}, 5, 1}}};
   for (unsigned k = 0; k < current.size(); ++k) {
-    const unsigned n = current[k][0].a.size();
+    const unsigned n = PPL_Test::checked_integer_cast<unsigned>(current[k][0].a.size());
     const auto x = rows(n, current[k]), y = rows(n, previous[k]);
     const auto expected = narrow(n, x, y);
     B actual = shape(n, current[k]), old = shape(n, previous[k]);

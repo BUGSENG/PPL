@@ -19,16 +19,11 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include "mip_test_declarations.hh"
 #include <cstdint>
 #include <limits>
 #include <type_traits>
 #include <vector>
-
-bool test_coordinate_is_integral(Coefficient_traits::const_reference,
-                                 Coefficient_traits::const_reference);
-
-dimension_type test_first_fractional_coordinate(const Generator&,
-                                                 const Variables_Set&);
 
 namespace {
 

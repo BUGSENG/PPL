@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "../checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "rationalreference.hh"
 #include <array>
@@ -492,7 +493,7 @@ check_preimage(const TBox& input, Variable var, Relation_Symbol rel,
     swap.insert(i, i == var.id() ? dim : i);
   swap.insert(dim, var.id());
   exact.map_space_dimensions(swap);
-  exact.remove_higher_space_dimensions(dim);
+  exact.remove_higher_space_dimensions(PPL_Test::checked_integer_cast<unsigned>(dim));
 
   TBox actual(input);
   actual.generalized_affine_preimage(var, rel, expr, denominator);
@@ -612,7 +613,7 @@ check_expression_preimage(const TBox& input, const Linear_Expression& lhs,
   TBox actual(input);
   const dimension_type dim = input.space_dimension();
   Rational_Reference::Polyhedron exact(input);
-  exact.add_space_dimensions_and_embed(dim);
+  exact.add_space_dimensions_and_embed(PPL_Test::checked_integer_cast<unsigned>(dim));
   Linear_Expression old_rhs(rhs.inhomogeneous_term());
   Variables_Set post_variables;
   for (dimension_type i = 0; i < dim; ++i) {

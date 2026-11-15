@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_TEST_BOX_AFFINE_ORACLE_HH
 #define PPL_TEST_BOX_AFFINE_ORACLE_HH 1
 
+#include "checked_test_conversions.hh"
 #include "boxrefinementoracle.hh"
 #include <array>
 #include <iostream>
@@ -82,7 +83,7 @@ frame(unsigned n, const std::vector<bool>& changed) {
 inline Product
 project(const Product& entry, const std::vector<Linear>& relation,
         bool backward) {
-  const unsigned n = entry.axes.size();
+  const unsigned n = PPL_Test::checked_integer_cast<unsigned>(entry.axes.size());
   Product joined{std::vector<Axis>(2 * n), empty(entry)};
   for (unsigned j = 0; j < n; ++j) {
     joined.axes[(backward ? n : 0) + j] = entry.axes[j];
@@ -98,7 +99,7 @@ project(const Product& entry, const std::vector<Linear>& relation,
 inline Product
 single(const Product& entry, unsigned k, const Linear& e, int d,
        Relation_Symbol rel, bool backward) {
-  const unsigned n = entry.axes.size();
+  const unsigned n = PPL_Test::checked_integer_cast<unsigned>(entry.axes.size());
   std::vector<bool> changed(n);
   changed[k] = true;
   auto hs = frame(n, changed);
@@ -109,7 +110,7 @@ single(const Product& entry, unsigned k, const Linear& e, int d,
 inline Product
 bounded_image(const Product& entry, unsigned k, const Linear& lower,
               const Linear& upper, int d, bool backward) {
-  const unsigned n = entry.axes.size();
+  const unsigned n = PPL_Test::checked_integer_cast<unsigned>(entry.axes.size());
   std::vector<bool> changed(n);
   changed[k] = true;
   auto hs = frame(n, changed);
@@ -121,7 +122,7 @@ bounded_image(const Product& entry, unsigned k, const Linear& lower,
 inline Product
 multiple(const Product& entry, const Linear& left, Relation_Symbol rel,
          const Linear& right, bool backward) {
-  const unsigned n = entry.axes.size();
+  const unsigned n = PPL_Test::checked_integer_cast<unsigned>(entry.axes.size());
   std::vector<bool> changed(n);
   std::vector<int> a(2 * n);
   for (unsigned j = 0; j < n; ++j) {

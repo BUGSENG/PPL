@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_TEST_BD_SHAPE_VALUE_ORACLE_HH
 #define PPL_TEST_BD_SHAPE_VALUE_ORACLE_HH 1
 
+#include "checked_test_conversions.hh"
 #include "boxrefinementoracle.hh"
 #include "boxsetoracle.hh"
 #include <limits>
@@ -190,7 +191,7 @@ integral_abstraction(const std::vector<Linear>& rows,
         mpz_cdiv_q(integer.get_mpz_t(), bound.get_num_mpz_t(),
                    bound.get_den_mpz_t());
       }
-      normalized.b = integer.get_si();
+      normalized.b = PPL_Test::checked_int(integer);
       result.push_back(normalized);
     }
   }

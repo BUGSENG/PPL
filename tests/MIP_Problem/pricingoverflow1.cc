@@ -19,8 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
-bool reduced_pricing_bounds_preserve_sums_on_overflow();
-bool pricing_overflow_preserves_exact_candidates();
+#include "mip_test_declarations.hh"
 BEGIN_MAIN
 DO_TEST(reduced_pricing_bounds_preserve_sums_on_overflow);
 DO_TEST(pricing_overflow_preserves_exact_candidates);

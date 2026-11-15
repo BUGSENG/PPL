@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "../../src/Polyhedron_joins.cc"
+#include "joinsupport1_test.hh"
 #include "C_Polyhedron_defs.hh"
 #include "C_Polyhedron_inlines.hh"
 #include "NNC_Polyhedron_defs.hh"

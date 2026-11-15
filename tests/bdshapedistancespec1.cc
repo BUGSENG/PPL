@@ -247,14 +247,14 @@ literal_norms_and_precision() {
   if (pn.sum != 2 || pn.squares != 2 || pn.maximum != 1) {
     return false;
   }
-  for (unsigned precision : {8U, 32U, 80U}) {
-    set_irrational_precision(precision);
+  for (unsigned requested_precision : {8U, 32U, 80U}) {
+    set_irrational_precision(requested_precision);
     for (unsigned metric = 0; metric != 3; ++metric) {
       for (Rounding_Dir dir : directions) {
         Q result;
         if (!basic(metric, result, p, q, dir) ||
             !D::result_bound(result, pn, metric, dir, true) ||
-            irrational_precision() != precision) {
+            irrational_precision() != requested_precision) {
           return false;
         }
         Checked_Number<mpz_class, Extended_Number_Policy> integer;

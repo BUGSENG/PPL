@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "../checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "bdshapeconversionoracle.hh"
 #include <initializer_list>
@@ -608,7 +609,7 @@ oct_matrix_preserves_frame(const Shape& actual,
   namespace Rational = BD_Shape_Conversion_Oracle;
   const dimension_type dim = actual.space_dimension();
   return dim == frame.space_dimension()
-    && Rational::subset(dim, Rational::observe(actual.constraints()),
+    && Rational::subset(PPL_Test::checked_integer_cast<unsigned>(dim), Rational::observe(actual.constraints()),
                         Rational::observe(frame));
 }
 

@@ -106,9 +106,8 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   atomicwatchdogspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
-TEST_EXTENSIONS = .pl
+TEST_EXTENSIONS = .pl .cc
 if HAVE_PYTHON3
-TEST_EXTENSIONS += .cc
 TESTS += nodiscard1.cc
 CC_LOG_COMPILER = $(PYTHON3) $(srcdir)/check_nodiscard.py
 AM_CC_LOG_FLAGS = --cxx="$(CXX)" \
@@ -116,7 +115,7 @@ AM_CC_LOG_FLAGS = --cxx="$(CXX)" \
   --cxxflags="$(AM_CXXFLAGS) $(CXXFLAGS)"
 CC_LOG_DRIVER = $(LOG_DRIVER)
 endif HAVE_PYTHON3
-EXTRA_DIST = nodiscard1.cc check_nodiscard.py
+EXTRA_DIST = nodiscard1.cc check_nodiscard.py checked_test_conversions.hh
 if HAVE_PERL
 TESTS += git2cl1.pl
 PL_LOG_COMPILER = $(PERL)
@@ -146,7 +145,7 @@ fpu1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
 # Manual-lifetime tests must not link a helper with automatic initialization.
 initialization1_SOURCES = initialization1.cc
 initialization1_LDADD = $(fpu1_LDADD)
-initialization2_SOURCES = initialization2.cc initialization2_aux.cc
+initialization2_SOURCES = initialization2.cc initialization2_aux.cc initialization2_aux.hh
 initialization2_LDADD = $(fpu1_LDADD)
 
 # Complete replacement-new/delete observations require static library binding.

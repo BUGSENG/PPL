@@ -18,6 +18,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "bdshapefiltersoracle.hh"
 #include "octagonalshapevalueoracle.hh"
@@ -186,7 +187,7 @@ template <typename I>
 C::Halfspaces
 box_rows(const Box<I>& value) {
   const auto product = Box_Refinement_Oracle::observe(value);
-  const unsigned n = product.axes.size();
+  const unsigned n = PPL_Test::checked_integer_cast<unsigned>(product.axes.size());
   if (product.forced_empty) {
     return {{std::vector<mpq_class>(n), -1, false}};
   }

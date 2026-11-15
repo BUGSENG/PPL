@@ -28,7 +28,7 @@ site: https://bugseng.com/ppl . */
 using namespace Parma_Polyhedra_Library;
 
 /*! @verifies PPL-SPEC-001638 */
-bool
+static bool
 unsupported_backend_throws() {
   const auto direction = static_cast<fpu_rounding_direction_type>(0);
   const auto token = static_cast<fpu_rounding_control_word_type>(0);

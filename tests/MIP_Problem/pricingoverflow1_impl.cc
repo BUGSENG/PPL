@@ -21,6 +21,7 @@ site: https://bugseng.com/ppl . */
 // The reduced test-only bound reaches resource-limited integration paths.
 #define PPL_TEST_PRICING_ACCUMULATOR_LIMIT 4294967295ULL
 #include "../../src/MIP_Problem.cc"
+#include "mip_test_declarations.hh"
 
 /*! @verifies PPL-SPEC-001480 */
 bool

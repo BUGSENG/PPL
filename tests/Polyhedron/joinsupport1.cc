@@ -20,11 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
-bool join_candidates_preserve_rows();
-bool join_support_matches_literal_bounds();
-bool join_backend_thresholds();
-bool join_directions_are_distinct();
-bool join_bound_comparisons_match_rationals();
+#include "joinsupport1_test.hh"
 BEGIN_MAIN
 DO_TEST(join_candidates_preserve_rows);
 DO_TEST(join_support_matches_literal_bounds);

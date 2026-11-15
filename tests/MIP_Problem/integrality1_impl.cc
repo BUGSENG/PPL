@@ -20,6 +20,7 @@ site: https://bugseng.com/ppl . */
 
 // Compile the actual translation-unit-local predicate into this executable.
 #include "../../src/MIP_Problem.cc"
+#include "mip_test_declarations.hh"
 
 bool
 test_coordinate_is_integral(

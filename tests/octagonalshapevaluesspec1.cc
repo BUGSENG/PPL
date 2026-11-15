@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "octagonalshapevalueoracle.hh"
 #include "boxallocationfixture.hh"
@@ -822,7 +823,7 @@ integral_profile() {
   }
   for (const auto& rows : std::vector<std::vector<Linear>>{
          {{{3}, -1, 0}}, {{{3, 3}, -1, 0}}, {{{3, -3}, 1, 0}}}) {
-    const unsigned n = rows.front().a.size();
+    const unsigned n = PPL_Test::checked_integer_cast<unsigned>(rows.front().a.size());
     const Octagonal_Shape<T> normalized(O::constraints(n, rows));
     if (!O::matches(normalized, n, O::primitive_normalization<T>(n, rows))) {
       return false;
@@ -1060,7 +1061,7 @@ rounded_descriptor_catalog() {
         }
         continue;
       }
-      std::vector<std::vector<mpq_class>> normals;
+      std::vector<std::vector<mpq_class>> equality_normals;
       for (const auto& cg : *system) {
         if (!cg.is_equality() || cg.space_dimension() > n) {
           return false;
@@ -1069,10 +1070,10 @@ rounded_descriptor_catalog() {
         for (unsigned i = 0; i < cg.space_dimension(); ++i) {
           normal[i] = C::integer(cg.coefficient(Variable(i)));
         }
-        normals.push_back(normal);
+        equality_normals.push_back(normal);
       }
-      if (normals.size() != n - dimension ||
-          V::rank(normals, n) != n - dimension) {
+      if (equality_normals.size() != n - dimension ||
+          V::rank(equality_normals, n) != n - dimension) {
         return false;
       }
     }

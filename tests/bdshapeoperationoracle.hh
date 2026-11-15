@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_TEST_BD_SHAPE_OPERATION_ORACLE_HH
 #define PPL_TEST_BD_SHAPE_OPERATION_ORACLE_HH 1
 
+#include "checked_test_conversions.hh"
 #include "bdshapeconversionoracle.hh"
 #include <functional>
 
@@ -180,7 +181,7 @@ normalized(const Linear& raw, bool ignore_unsupported = false,
   if (!constant && raw.relation == 2 && !relax_strict) {
     throw std::invalid_argument("Nonconstant strict model descriptor.");
   }
-  auto rows = V::halfspaces(raw.a.size(), {raw});
+  auto rows = V::halfspaces(PPL_Test::checked_integer_cast<unsigned>(raw.a.size()), {raw});
   for (Halfspace& row : rows) {
     const auto first =
       std::find_if(row.a.begin(), row.a.end(), [](const mpq_class& a) {
@@ -325,7 +326,7 @@ minimum_constraint_count(const Hull& hull) {
       facets.push_back(active);
     }
   }
-  return equations + facets.size();
+  return PPL_Test::checked_integer_cast<unsigned>(equations + facets.size());
 }
 } // namespace BD_Shape_Operation_Oracle
 #endif // !defined(PPL_TEST_BD_SHAPE_OPERATION_ORACLE_HH)

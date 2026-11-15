@@ -18,6 +18,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "throw_on_allocation.hh"
 #include <ranges>
@@ -976,7 +977,7 @@ concrete_coefficient_visitors() {
         Hidden hidden(e, true);
         const unsigned hidden_count = hidden.visit_nonzero_coefficients(
           Count_Coefficients());
-        const unsigned last = terms.back() != 0 ? terms.size() - 1 : 0;
+        const unsigned last = PPL_Test::checked_integer_cast<unsigned>(terms.back() != 0 ? terms.size() - 1 : 0);
         if (hidden_count != expected - last) { return false; }
         // Also exercise the independent homogeneous-only adapter.
         Expression_Hide_Inhomo<Linear_Expression> homogeneous(e);

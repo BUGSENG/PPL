@@ -478,11 +478,11 @@ bool primitive_geometric_rows_cancel_large_products() {
   Coefficient k(1);
   for (unsigned i = 0; i < bits - 2; ++i) k *= 2;
   const Coefficient successor(k + 1);
-  const Variable x(0), y(1);
+  const Variable first_coordinate(0), second_coordinate(1);
   for (Representation r : {DENSE, SPARSE}) {
     Constraint_System equations(r);
-    equations.insert(k*x + y == successor);
-    equations.insert(x + k*y == successor);
+    equations.insert(k*first_coordinate + second_coordinate == successor);
+    equations.insert(first_coordinate + k*second_coordinate == successor);
     std::ostringstream before;
     equations.ascii_dump(before);
     // Subtraction gives (k-1)*(x-y)=0, then x=y=1. The raw
@@ -492,8 +492,8 @@ bool primitive_geometric_rows_cancel_large_products() {
         : NNC_Polyhedron(C_Polyhedron(equations));
       const Generator_System& points = actual.minimized_generators();
       auto i = points.begin();
-      if (i == points.end() || !i->is_point() || i->coefficient(x) != 1
-          || i->coefficient(y) != 1 || i->divisor() != 1) return false;
+      if (i == points.end() || !i->is_point() || i->coefficient(first_coordinate) != 1
+          || i->coefficient(second_coordinate) != 1 || i->divisor() != 1) return false;
       ++i;
       if (i != points.end() || !actual.OK()) return false;
     }

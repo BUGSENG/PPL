@@ -388,10 +388,10 @@ valid_object_invariants() {
 template <typename Bound>
 bool
 public_bd_records_reject_unsupported_matrix_extents_type() {
-  using Shape = BD_Shape<Bound>;
+  using Boundary_Shape = BD_Shape<Bound>;
   for (dimension_type small : {0U, 1U, 3U}) {
     for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
-      const Shape source(small, kind);
+      const Boundary_Shape source(small, kind);
       std::ostringstream output;
       source.ascii_dump(output);
       const std::string valid = output.str();
@@ -403,7 +403,7 @@ public_bd_records_reject_unsupported_matrix_extents_type() {
       }
       std::string malformed = valid;
       malformed.replace(inner, end - inner, std::to_string(not_a_dimension()));
-      Shape target(2, UNIVERSE);
+      Boundary_Shape target(2, UNIVERSE);
       std::istringstream input(malformed);
       if (target.ascii_load(input)) {
         return false;

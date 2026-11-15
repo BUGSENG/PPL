@@ -34,7 +34,7 @@ struct Destination {};
 
 struct Source {};
 
-Result
+static Result
 assign_r(Destination&, const Source&, Rounding_Dir) {
   throw std::domain_error("conversion fixture");
 }

@@ -8,6 +8,7 @@ Free Software Foundation; version 3 of the License only.
 The PPL is distributed WITHOUT ANY WARRANTY; see COPYING for details. */
 
 // Exercise exactly the production parser/formatter, without optional ISL.
+int ppl_pips_program_main_for_output_test(int, char**);
 #define main ppl_pips_program_main_for_output_test
 #include "ppl_pips.cc"
 #undef main
@@ -110,9 +111,9 @@ PPL::PIP_Problem artificial() {
   return model(3,cs,parameters);
 }
 
-unsigned artificial_count(PPL::PIP_Tree tree) {
+PPL::dimension_type artificial_count(PPL::PIP_Tree tree) {
   if (!tree) return 0;
-  unsigned count=tree->art_parameter_count();
+  PPL::dimension_type count=tree->art_parameter_count();
   if (const auto* d=tree->as_decision())
     count+=artificial_count(d->child_node(true))+artificial_count(d->child_node(false));
   return count;

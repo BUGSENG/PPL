@@ -341,11 +341,11 @@ floating_profile() {
   B x(2), y(2);
   auto seed = [](B& v, const Product& p) {
     for (unsigned k = 0; k < 2; ++k) {
-      const Axis& a = p.axes[k];
-      I factor(F(a.lower.get_d()));
-      factor.join_assign(F(a.upper.get_d()));
-      factor.info().set_boundary_property(LOWER, OPEN, a.lower_open);
-      factor.info().set_boundary_property(UPPER, OPEN, a.upper_open);
+      const Axis& axis = p.axes[k];
+      I factor(F(axis.lower.get_d()));
+      factor.join_assign(F(axis.upper.get_d()));
+      factor.info().set_boundary_property(LOWER, OPEN, axis.lower_open);
+      factor.info().set_boundary_property(UPPER, OPEN, axis.upper_open);
       v.set_interval(Variable(k), factor);
     }
   };

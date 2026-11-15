@@ -18,6 +18,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include <cfenv>
 #include <cmath>
@@ -102,7 +103,7 @@ public:
       empty = true;
     }
     if (empty && !empty_at) {
-      empty_at = calls.size();
+      empty_at = PPL_Test::checked_integer_cast<unsigned>(calls.size());
     }
     if (throw_at && calls.size() == throw_at) {
       if (allocation_exception) {

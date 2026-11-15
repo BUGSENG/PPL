@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include <algorithm>
 #include <functional>
@@ -185,7 +186,7 @@ hull(Axis x, const Axis& y) {
 bool
 forgetting() {
   for (const Model& m : cases(3)) {
-    const unsigned n = m.factors.size();
+    const unsigned n = PPL_Test::checked_integer_cast<unsigned>(m.factors.size());
     for (unsigned mask = 0; mask < (1U << n); ++mask) {
       Model expected = m;
       for (unsigned i = 0; i < n; ++i) {
@@ -285,7 +286,7 @@ concatenation() {
 bool
 selected_projection() {
   for (const Model& m : cases(3)) {
-    const unsigned n = m.factors.size();
+    const unsigned n = PPL_Test::checked_integer_cast<unsigned>(m.factors.size());
     for (unsigned mask = 0; mask < (1U << n); ++mask) {
       Rational_Box x = box(m);
       x.remove_space_dimensions(selected(mask, n));
@@ -454,7 +455,7 @@ struct Mapping {
 bool
 remapping() {
   for (const Model& m : cases(3)) {
-    const unsigned n = m.factors.size();
+    const unsigned n = PPL_Test::checked_integer_cast<unsigned>(m.factors.size());
     for (unsigned kept = 0; kept < (1U << n); ++kept) {
       std::vector<unsigned> order;
       for (unsigned i = 0; i < n; ++i) {
@@ -517,7 +518,7 @@ expansion() {
 bool
 folding() {
   for (const Model& m : cases(3)) {
-    const unsigned n = m.factors.size();
+    const unsigned n = PPL_Test::checked_integer_cast<unsigned>(m.factors.size());
     for (unsigned dest = 0; dest < n; ++dest) {
       for (unsigned mask = 0; mask < (1U << n); ++mask) {
         if (mask & (1U << dest)) {

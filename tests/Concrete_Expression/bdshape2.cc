@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "../checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "rationalreference.hh"
 #include <initializer_list>
@@ -623,7 +624,7 @@ check_multi_right_refinement(bool constant_left, bool reflected) {
   const Variable C(2);
   const dimension_type dim = constant_left ? 2 : 3;
   FP_BD_Shape input(dim);
-  Rational_Reference::Polyhedron expected(dim);
+  Rational_Reference::Polyhedron expected(PPL_Test::checked_integer_cast<unsigned>(dim));
   for (dimension_type i = 0; i != dim; ++i) {
     const Variable coordinate(i);
     const int bound = constant_left ? 2 : (i == 0 ? 4 : 1);

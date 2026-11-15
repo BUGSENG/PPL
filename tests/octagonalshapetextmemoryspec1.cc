@@ -927,11 +927,11 @@ owned_invariant_checks() {
 template <typename T>
 bool
 legacy_infeasible_closure_record() {
-  const Variable c(2);
+  const Variable third_coordinate(2);
   Octagonal_Shape<T> source(3);
   source.add_constraint(a - b <= 0);
-  source.add_constraint(b - c <= 0);
-  source.add_constraint(c - a <= -1);
+  source.add_constraint(b - third_coordinate <= 0);
+  source.add_constraint(third_coordinate - a <= -1);
   // Export without asking for closure.  The bounds themselves prove the
   // empty represented set: summing them gives 0 <= -1.  Set a coherent
   // legacy closure claim, including its derived zero-universe status word.

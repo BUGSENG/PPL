@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "checked_test_conversions.hh"
 #include "boxallocationfixture.hh"
 #include "ppl_test.hh"
 #include "boxqueryoracle.hh"
@@ -118,7 +119,7 @@ universally_true(const Product& input, const Linear& row) {
 
 bool
 exact_constraints(const Constraint_System& cs, const Product& input) {
-  const unsigned n = input.axes.size();
+  const unsigned n = PPL_Test::checked_integer_cast<unsigned>(input.axes.size());
   if (cs.space_dimension() != n) {
     return false;
   }
@@ -135,7 +136,7 @@ exact_constraints(const Constraint_System& cs, const Product& input) {
 
 bool
 exact_equalities(const Congruence_System& cgs, const Product& input) {
-  const unsigned n = input.axes.size();
+  const unsigned n = PPL_Test::checked_integer_cast<unsigned>(input.axes.size());
   if (cgs.space_dimension() != n) {
     return false;
   }
@@ -721,7 +722,7 @@ unattained_witness_coordinates() {
   unsigned checked = 0;
   for (const Product& input : inputs) {
     const Rational_Box value = box(input);
-    for (const Linear& e : objectives(input.axes.size())) {
+    for (const Linear& e : objectives(PPL_Test::checked_integer_cast<unsigned>(input.axes.size()))) {
       const Range range = objective_range(input, e);
       const Linear_Expression expr = expression(e);
       const std::string saved = record(expr);

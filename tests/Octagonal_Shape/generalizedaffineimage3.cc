@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "../checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "rationalreference.hh"
 #include <array>
@@ -593,7 +594,7 @@ check_reflected_image(const TOctagonal_Shape& input, const Variable var,
   }
   swap.insert(dim, var.id());
   reference.map_space_dimensions(swap);
-  reference.remove_higher_space_dimensions(dim);
+  reference.remove_higher_space_dimensions(PPL_Test::checked_integer_cast<unsigned>(dim));
 
   result.generalized_affine_image(var, rel, rhs, denominator);
   const Rational_Reference::Polyhedron actual(result);

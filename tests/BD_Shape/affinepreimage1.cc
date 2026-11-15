@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "../checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "rationalreference.hh"
 
@@ -463,7 +464,7 @@ check_unit_preimage(const TBD_Shape& post, Variable var, Variable source,
   const TBD_Shape oracle_input(post);
   const dimension_type dim = post.space_dimension();
   Rational_Reference::Polyhedron reference(oracle_input);
-  reference.add_space_dimensions_and_embed(dim);
+  reference.add_space_dimensions_and_embed(PPL_Test::checked_integer_cast<unsigned>(dim));
   Variables_Set post_variables;
   for (dimension_type i = 0; i < dim; ++i) {
     const Variable after(i), before(dim + i);
@@ -481,7 +482,7 @@ check_unit_preimage(const TBD_Shape& post, Variable var, Variable source,
   const bool state_ok = actual.space_dimension() == dim && actual.OK();
   const Constraint_System before_reduction(actual.constraints());
   const Rational_Reference::Polyhedron result(actual);
-  Rational_Reference::Polyhedron reduced(dim);
+  Rational_Reference::Polyhedron reduced(PPL_Test::checked_integer_cast<unsigned>(dim));
   reduced.add_constraints(actual.minimized_constraints());
   const bool reference_ok = reference == expected;
   const bool sound = result.contains(reference);

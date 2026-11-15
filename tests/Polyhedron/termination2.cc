@@ -1213,7 +1213,7 @@ direct_ms_empty_relation_with_line_of_slopes() {
 
 /*! @verifies PPL-SPEC-001509
     @verifies PPL-SPEC-001510 */
-bool direct_ms_helper_preserves_vacuity_on_empty_transitions() {
+static bool direct_ms_helper_preserves_vacuity_on_empty_transitions() {
   const Variable after(0);
   Constraint_System transition;
   transition.insert(after>=1);transition.insert(after<=0);

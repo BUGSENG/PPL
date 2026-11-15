@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "../checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "rationalreference.hh"
 #include <algorithm>
@@ -464,7 +465,7 @@ check_translation(const TBD_Shape& input, Variable var,
   const TBD_Shape oracle_input(input);
   const dimension_type dim = input.space_dimension();
   Rational_Reference::Polyhedron reference(oracle_input);
-  reference.add_space_dimensions_and_embed(dim);
+  reference.add_space_dimensions_and_embed(PPL_Test::checked_integer_cast<unsigned>(dim));
   Variables_Set old_variables;
   for (dimension_type i = 0; i < dim; ++i) {
     const Variable before(i), after(dim + i);
