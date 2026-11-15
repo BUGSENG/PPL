@@ -187,6 +187,10 @@ public:
   */
   explicit Congruence(Representation r = default_representation);
 
+  // Internal transfer into a container. The donor is destroyed or
+  // restored before any descriptor operation can observe it.
+  Congruence(Congruence& source, const Container_Transfer_Tag&) noexcept;
+
   /*! \brief
     Ordinary copy constructor.
 

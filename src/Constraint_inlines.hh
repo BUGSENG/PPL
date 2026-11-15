@@ -26,6 +26,14 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+inline
+Constraint::Constraint(Constraint& source,
+                       const Container_Transfer_Tag& tag) noexcept
+  : expr(source.expr, tag),
+    kind_(source.kind_),
+    topology_(source.topology_) {
+}
+
 inline bool
 Constraint::is_necessarily_closed() const {
   return (topology_ == NECESSARILY_CLOSED);

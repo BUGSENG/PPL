@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 #include <array>
 
@@ -307,7 +308,7 @@ insert_larger_dimensional_generator_system() {
   gs1.insert(grid_point(5*A + 2*B, 3));
   gs1.insert(parameter(11*C, 2));
 
-  gs.insert(gs1, Recycle_Input());
+  gs.insert(std::move(gs1));
 
   Grid gr(gs);
 
@@ -403,7 +404,7 @@ recycle_parameter_and_line_generator_system() {
   ggs1.insert(grid_point(3*B));
 
   Grid_Generator_System ggs;
-  ggs.insert(ggs1, Recycle_Input());
+  ggs.insert(std::move(ggs1));
   print_generators(ggs, "*** ggs ***");
 
   Grid gr(ggs);
@@ -461,7 +462,7 @@ zero_recycled_parameter_extends_dimension() {
   ggs.insert(grid_line(C));
   const Grid_Generator_System saved(ggs);
   Grid_Generator zero = parameter(0*D, 15);
-  ggs.insert(zero, Recycle_Input());
+  ggs.insert(std::move(zero));
 
   Grid expected(4);
   expected.add_congruence((6*A - 12*B %= -1) / 0);
@@ -493,9 +494,9 @@ recycled_rational_step_system() {
   donor.insert(parameter(5*A + 10*B, 3));
   donor.insert(grid_line(C));
   Grid_Generator zero = parameter(0*D);
-  donor.insert(zero, Recycle_Input());
+  donor.insert(std::move(zero));
   bool ok = donor.space_dimension() == 4 && donor.OK();
-  receiver.insert(donor, Recycle_Input());
+  receiver.insert(std::move(donor));
 
   Grid expected(4);
   expected.add_congruence((3*A %= 0) / 1);
@@ -527,10 +528,10 @@ empty_recycled_system_preserves_zero_extension() {
   Grid_Generator_System donor;
   Grid_Generator zero_c = parameter(0*C);
   Grid_Generator zero_e = parameter(0*E);
-  donor.insert(zero_c, Recycle_Input());
-  donor.insert(zero_e, Recycle_Input());
+  donor.insert(std::move(zero_c));
+  donor.insert(std::move(zero_e));
   bool ok = donor.empty() && donor.space_dimension() == 5 && donor.OK();
-  receiver.insert(donor, Recycle_Input());
+  receiver.insert(std::move(donor));
 
   Grid expected(5);
   expected.add_congruence((2*A %= 0) / 1);

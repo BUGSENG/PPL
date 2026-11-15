@@ -1055,7 +1055,7 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-Ordinary insertion shall add a copy of a grid generator to the generating
+Const-reference insertion shall add a copy of a grid generator to the generating
 collection, preserve its source and retain target storage. Result dimension
 shall be the maximum input dimension, zero-extending shorter rows. A zero
 parameter shall add no row but shall still extend ambient dimension as needed;
@@ -1063,20 +1063,24 @@ it shall not supply a supporting point. Copy insertion of a borrowed target
 row shall use its entry value. Duplicates/redundant generators may be removed
 or reordered while preserving the generated grid.
 
-Recycle-input row insertion shall transfer a source not borrowed from the
+Rvalue row insertion shall transfer a source not borrowed from the
 target, with the same generated-grid effect as copying; the source shall remain
-destructible. Recycled-system insertion shall require distinct systems, combine
+destructible. Consuming-system insertion shall require distinct systems, combine
 their generating collections in aligned dimensions, and clear the source to
 a dimension-zero empty system on success. No unchanged-value guarantee shall
 apply to transferred inputs. Numerical/failure prerequisites in
 [LINK: PPL-SPEC-000221] shall apply.
+
+Const row sources, including const rvalues, shall use preserving insertion.
+Successful rvalue row insertion shall leave its source a valid descriptor
+with an unspecified value.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
 
    void Grid_Generator_System::insert(const Grid_Generator& g);
-   void Grid_Generator_System::insert(Grid_Generator& g, Recycle_Input);
-   void Grid_Generator_System::insert(Grid_Generator_System& gs, Recycle_Input);
+   void Grid_Generator_System::insert(Grid_Generator&& g);
+   void Grid_Generator_System::insert(Grid_Generator_System&& gs);
 <<<
 RATIONALE: >>>
 Zero displacement is redundant yet still carries ambient dimension. Ownership transfer must not accidentally add a supporting point or change a parameter period.
@@ -1085,6 +1089,8 @@ VERIFICATION_CRITERIA: >>>
 Check dimension alignment, zero-parameter discarding, borrowed-row insertion, copied-source preservation and recycled row/system ownership. Compare independent generated-grid examples before/after adding points, lines and rational parameters.
 <<<
 SOURCE: >>>
+``src/Row_Transfers.cc``;
+``tests/consuminginsertions1.cc``;
 ``src/Grid_Generator_defs.hh``; ``src/Grid_Generator_inlines.hh``;
 ``src/Grid_Generator.cc``; ``src/Grid_Generator_System_defs.hh``;
 ``src/Grid_Generator_System_inlines.hh``; ``src/Grid_Generator_System.cc``;

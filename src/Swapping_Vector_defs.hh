@@ -35,6 +35,12 @@ namespace Parma_Polyhedra_Library {
 #endif
 struct Container_Copy_Tag {};
 
+// Only container implementation code creates this transfer token.
+class Container_Transfer_Tag {
+  Container_Transfer_Tag() = default;
+  template <typename> friend class Swapping_Vector;
+};
+
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief Relocates owned vector elements without copying their resources.
@@ -96,6 +102,9 @@ public:
       @satisfies PPL-SPEC-000592 Cleans incomplete replacement preparation without altering the old sequence.
 */
   void reserve(dimension_type new_capacity);
+
+  // Reserve by transferring internal owners that are immediately destroyed.
+  void reserve_consume(dimension_type new_capacity);
   /*! \brief
   Retains the common prefix and value-initializes introduced elements.
 
@@ -185,6 +194,9 @@ public:
       @satisfies PPL-SPEC-000592 Retains owned storage when append copying reports failure.
 */
   void push_back(const T& x);
+
+  // Append an independent transient owner, then destroy or restore its value.
+  void push_back_consume(T& x);
   /*! \brief
   Destroys exactly the final element.
 

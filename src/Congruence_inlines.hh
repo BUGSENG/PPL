@@ -28,6 +28,14 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 inline
+Congruence::Congruence(Congruence& source,
+                       const Container_Transfer_Tag& tag) noexcept
+  : expr(source.expr, tag),
+    modulus_(std::move(source.modulus_)) {
+  static_assert(std::is_nothrow_move_constructible_v<Coefficient>);
+}
+
+inline
 Congruence::Congruence(const Representation r)
   : expr(r) {
   PPL_ASSERT(OK());

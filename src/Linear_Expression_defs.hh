@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_LINEAR_EXPRESSION_DEFS_HH 1
 
 #include "Linear_Expression_types.hh"
+#include "Swapping_Vector_types.hh"
 
 #include "Constraint_types.hh"
 #include "Generator_types.hh"
@@ -406,6 +407,10 @@ public:
     @satisfies PPL-SPEC-000072
   */
   Linear_Expression(const Linear_Expression& e);
+
+  // Internal transfer; destroy or restore the donor before descriptor use.
+  Linear_Expression(Linear_Expression& e,
+                    const Container_Transfer_Tag&) noexcept;
 
   //! Copy constructor that takes also a Representation.
   /*!

@@ -375,6 +375,10 @@ public:
   static Generator
   closure_point(const Linear_Expression& e, Representation r);
 
+  // Internal transfer into a container. The donor is destroyed or
+  // restored before any descriptor operation can observe it.
+  Generator(Generator& source, const Container_Transfer_Tag&) noexcept;
+
   /*! \brief
     Ordinary copy constructor.
 

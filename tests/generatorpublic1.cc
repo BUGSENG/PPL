@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_GENERATOR_MANUAL_INITIALIZATION 1
 #endif
 #include <ppl.hh>
+#include <utility>
 #include <iostream>
 #include <cfenv>
 #include <limits>
@@ -127,7 +128,7 @@ public_generator_interface() {
     system.insert(PPL::closure_point(0 * x));
     system.insert(PPL::point(x));
     PPL::Generator recycled = PPL::closure_point(2 * x);
-    system.insert(recycled, PPL::Recycle_Input());
+    system.insert(std::move(recycled));
     PPL::Generator_System copy(system), target;
     if (&(target = system) != &target || system.empty() ||
         system.space_dimension() != 1) {

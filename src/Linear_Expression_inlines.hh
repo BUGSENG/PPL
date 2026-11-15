@@ -24,8 +24,16 @@ site: https://bugseng.com/ppl . */
 
 #include "Expression_Adapter_defs.hh"
 #include <type_traits>
+#include <utility>
 
 namespace Parma_Polyhedra_Library {
+
+inline
+Linear_Expression::Linear_Expression(Linear_Expression& e,
+                                     const Container_Transfer_Tag&) noexcept
+  : impl(std::exchange(e.impl, nullptr)) {
+  PPL_ASSERT(impl != nullptr);
+}
 
 inline Linear_Expression&
 Linear_Expression::operator=(const Linear_Expression& e) & {

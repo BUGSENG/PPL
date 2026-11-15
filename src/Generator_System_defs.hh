@@ -307,9 +307,12 @@ public:
     Inserts in \p *this the generator \p g, stealing its contents and
     increasing the number of space dimensions if needed.
 
+    Pass <CODE>std::move(g)</CODE> to consume a named source.
+    The source remains valid with an unspecified value.
+
     @satisfies PPL-SPEC-000197
   */
-  void insert(Generator& g, Recycle_Input);
+  void insert(Generator&& g);
 
   //! Initializes the class.
   static void initialize();
@@ -404,6 +407,8 @@ public:
   void m_swap(Generator_System& y);
 
 private:
+  // Retain the established consuming implementations and ABI entry points.
+  void insert(Generator& g, Recycle_Input);
   // Allows focused tests of the private simplification contract.
   friend struct Generator_System_Test_Access;
 

@@ -720,3 +720,6 @@ $(top_builddir)/utils/text2cxxarray:
 
 $(top_builddir)/ppl-config.h:
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir) ppl-config.h
+
+# New consuming entry points follow the established implementation units.
+libppl_la_SOURCES += Row_Transfers.cc

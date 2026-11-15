@@ -600,14 +600,14 @@ congruence_system_construction_and_insertion() {
       return false;
     }
     Congruence_System recycled = sample_system(r);
-    cgs.insert(recycled, Recycle_Input());
+    cgs.insert(std::move(recycled));
     if (!system_matches(cgs, 3) || !recycled.empty() ||
         recycled.space_dimension() != 0) {
       return false;
     }
     Congruence row = (x %= 0) / 2;
     Congruence_System row_target(r);
-    row_target.insert(row, Recycle_Input());
+    row_target.insert(std::move(row));
     if (row_target.empty()) {
       return false;
     }

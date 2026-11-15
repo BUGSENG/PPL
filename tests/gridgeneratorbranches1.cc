@@ -197,7 +197,7 @@ recycled_system_dimensions_and_counts() {
         if (populated) {
           donor.insert(parameter(2 * y));
         }
-        target.insert(donor, Recycle_Input());
+        target.insert(std::move(donor));
         if (!donor.empty() || donor.space_dimension() != 0 ||
             target.space_dimension() != 4 || !target.OK()) {
           return false;

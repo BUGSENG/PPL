@@ -260,9 +260,12 @@ public:
 
     \p cg will be strongly normalized.
 
+    Pass <CODE>std::move(cg)</CODE> to consume a named source.
+    The source remains valid with an unspecified value.
+
     @satisfies PPL-SPEC-000158
   */
-  void insert(Congruence& cg, Recycle_Input);
+  void insert(Congruence&& cg);
 
   /*! \brief
     Inserts in \p *this a copy of the equality constraint \p c, seen
@@ -294,9 +297,12 @@ public:
     Inserts into \p *this the congruences in \p cgs, increasing the
     number of space dimensions if needed.
 
+    Pass <CODE>std::move(cgs)</CODE> to consume a named source.
+    Require a source distinct from the receiver; the source is cleared.
+
     @satisfies PPL-SPEC-000158
   */
-  void insert(Congruence_System& cgs, Recycle_Input);
+  void insert(Congruence_System&& cgs);
 
   //! Initializes the class.
   static void initialize();
@@ -586,6 +592,10 @@ protected:
   bool satisfies_all_congruences(const Grid_Generator& g) const;
 
 private:
+  // Retain the established consuming implementations and ABI entry points.
+  void insert(Congruence& cg, Recycle_Input);
+  void insert(Congruence_System& cgs, Recycle_Input);
+
   //! Returns the number of rows in the system.
   dimension_type num_rows() const;
 

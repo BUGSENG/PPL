@@ -1118,7 +1118,7 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-Ordinary insertion of a congruence, equality constraint or congruence system
+Const-reference insertion of a congruence, equality constraint or congruence system
 shall conjoin copies, preserving sources and target representation. Inequality
 constraints shall throw ``std::invalid_argument``. Single congruence and
 constraint insertion shall strongly normalize the inserted copy. Result
@@ -1126,7 +1126,7 @@ dimension shall be the maximum input dimension, zero-extending shorter rows.
 Ordinary self-system insertion and insertion of a borrowed row from the
 target shall be admitted using entry values.
 
-Recycle-input insertion shall conjoin transferred relations, requiring a
+Rvalue insertion shall conjoin transferred relations, requiring a
 source distinct from the target system and not borrowing one of its rows.
 Transferred inputs shall remain destructible. Successful recycled-system
 insertion shall clear the source to a dimension-zero empty system.
@@ -1140,15 +1140,20 @@ zero extension and retain moduli. Swapping/permuting system
 coordinates shall apply [LINK: PPL-SPEC-000146] to every row. Dimension and
 variable arguments shall satisfy that contract's bounds. These are coefficient
 transformations rather than existential projection.
+
+Const row sources, including const rvalues, shall use preserving insertion.
+Const system sources shall likewise use preserving insertion.
+Successful rvalue row insertion shall leave its source a valid descriptor
+with an unspecified value.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
 
    void Congruence_System::insert(const Congruence& cg);
-   void Congruence_System::insert(Congruence& cg, Recycle_Input);
+   void Congruence_System::insert(Congruence&& cg);
    void Congruence_System::insert(const Constraint& c);
    void Congruence_System::insert(const Congruence_System& y);
-   void Congruence_System::insert(Congruence_System& y, Recycle_Input);
+   void Congruence_System::insert(Congruence_System&& y);
    void Congruence_System::clear();
    static dimension_type Congruence_System::max_space_dimension();
    dimension_type Congruence_System::space_dimension() const;
@@ -1163,6 +1168,8 @@ VERIFICATION_CRITERIA: >>>
 Check mixed dimensions, duplicates, borrowed-row and self-system ordinary insertion, recycled rows/systems, rejected inequalities, clear/reuse and coordinate transformations against independently evaluated conjunctions. Check source preservation for copy forms and source clearing for successful recycled systems.
 <<<
 SOURCE: >>>
+``src/Row_Transfers.cc``;
+``tests/consuminginsertions1.cc``;
 ``src/Congruence_defs.hh``; ``src/Congruence_inlines.hh``; ``src/Congruence.cc``;
 ``src/Congruence_System_defs.hh``; ``src/Congruence_System_inlines.hh``;
 ``src/Congruence_System.cc``; ``tests/congruencespec1.cc``;

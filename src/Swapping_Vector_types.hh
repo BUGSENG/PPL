@@ -15,6 +15,8 @@ PURPOSE. */
 
 namespace Parma_Polyhedra_Library {
 
+class Container_Transfer_Tag;
+
 template <typename T>
 class Swapping_Vector;
 

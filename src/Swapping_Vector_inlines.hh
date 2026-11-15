@@ -292,6 +292,40 @@ swap(Swapping_Vector<T>& vec1, Swapping_Vector<T>& vec2) noexcept {
   vec1.m_swap(vec2);
 }
 
+template <typename T>
+inline void
+Swapping_Vector<T>::reserve_consume(dimension_type new_capacity) {
+  if constexpr (std::is_nothrow_constructible_v<
+                  T, T&, const Container_Transfer_Tag&>) {
+    if (impl.capacity() < new_capacity) {
+      std::vector<T> replacement;
+      replacement.reserve(compute_capacity(new_capacity, max_num_rows()));
+      for (auto& element : impl) {
+        replacement.emplace_back(element, Container_Transfer_Tag{});
+      }
+      impl.swap(replacement);
+    }
+  }
+  else {
+    reserve(new_capacity);
+  }
+}
+
+template <typename T>
+inline void
+Swapping_Vector<T>::push_back_consume(T& x) {
+  if constexpr (std::is_nothrow_constructible_v<
+                  T, T&, const Container_Transfer_Tag&>) {
+    reserve_consume(size() + 1);
+    impl.emplace_back(x, Container_Transfer_Tag{});
+  }
+  else {
+    resize(size() + 1);
+    using std::swap;
+    swap(impl.back(), x);
+  }
+}
+
 } // namespace Parma_Polyhedra_Library
 
 

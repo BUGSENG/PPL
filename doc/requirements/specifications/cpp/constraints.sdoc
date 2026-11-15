@@ -980,7 +980,7 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-``insert(c)`` shall conjoin a copy of ``c`` with the system's existing
+``insert(const Constraint&)`` shall conjoin a copy of its source with the system's existing
 meaning, preserve the source constraint and retain system representation.
 The resulting dimension shall be the maximum of old system and inserted
 constraint dimensions. Rows with fewer coordinates shall be extended with
@@ -988,6 +988,12 @@ zero coefficients. Inserting duplicates or tautologies shall preserve the
 corresponding conjunction; insertion of an inconsistent constraint shall
 make it unsatisfiable. Retrievable rows need only describe an equivalent
 conjunction and need not preserve insertion order or duplicate multiplicity.
+
+Rvalue insertion shall have the same mathematical, coordinate and topology
+semantics while permitting reuse of source storage. The source shall not
+borrow a row of the receiving system and shall remain destructible and
+assignable, with no unchanged-value guarantee. Const sources, including
+const rvalues, shall use preserving insertion.
 
 ``max_space_dimension()`` shall return the constraint dimension limit.
 ``space_dimension()`` shall return the declared system dimension.
@@ -997,18 +1003,21 @@ apply the constraint coordinate-resizing semantics in
 dimension. ``clear()`` shall remove all constraints and reset dimension zero,
 retaining representation. These are descriptor transformations and do not
 promise existential projection when nonzero coefficients are discarded.
+Successful rvalue row insertion shall leave its source a valid descriptor
+with an unspecified value.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
 
    void Constraint_System::insert(const Constraint& c);
+   void Constraint_System::insert(Constraint&& c);
    static dimension_type Constraint_System::max_space_dimension();
    dimension_type Constraint_System::space_dimension() const;
    void Constraint_System::set_space_dimension(dimension_type n);
    void Constraint_System::clear();
 <<<
 RATIONALE: >>>
-Insertion must align coordinates without transferring ownership of the input. Declared dimensions also matter for empty systems.
+Insertion must align coordinates and distinguish preserving inputs from explicitly consumed sources. Declared dimensions also matter for empty systems.
 <<<
 VERIFICATION_CRITERIA: >>>
 Insert different-dimension equality, nonstrict and strict constraints in multiple orders, duplicates, tautologies and contradictions. Compare conjunction truth over independent valuations. Check source preservation, empty-system extension, nonzero coefficient truncation, clear and reuse.
@@ -1017,6 +1026,8 @@ and differing topology, and smaller/equal/larger declared row dimensions;
 verify NNC epsilon placement, independent conjunction and source preservation.
 <<<
 SOURCE: >>>
+``src/Row_Transfers.cc``;
+``tests/consuminginsertions1.cc``;
 ``src/Constraint_defs.hh``; ``src/Constraint_inlines.hh``; ``src/Constraint.cc``;
 ``src/Constraint_System_defs.hh``; ``src/Constraint_System_inlines.hh``;
 ``src/Constraint_System.cc``; ``tests/constraintspec1.cc``.

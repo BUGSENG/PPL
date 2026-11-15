@@ -1022,7 +1022,7 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-Ordinary insertion shall add a copy of the generator to the system's
+Const-reference insertion shall add a copy of the generator to the system's
 geometric generator collection, preserving the source and target storage.
 Result dimension shall be the maximum input dimension; shorter tuples shall
 be zero-extended. Inserting a closure point shall retain its topological role;
@@ -1031,17 +1031,21 @@ kind of existing generators. Duplicates or redundant generators may be
 reordered/removed provided the generated hull is preserved. Publicly
 retrieved rows need not reproduce insertion order or multiplicity.
 
-Recycle-input insertion shall transfer a generator not borrowed from the
+Rvalue insertion shall transfer a generator not borrowed from the
 target, producing the same generated hull as copying it. The source shall
 remain destructible; no unchanged-value guarantee shall apply to it. Ordinary
 insertion of a borrowed row from the same target shall use its entry value.
 Numerical/failure prerequisites in [LINK: PPL-SPEC-000181] shall apply.
+
+Const row sources, including const rvalues, shall use preserving insertion.
+Successful rvalue row insertion shall leave its source a valid descriptor
+with an unspecified value.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
 
    void Generator_System::insert(const Generator& g);
-   void Generator_System::insert(Generator& g, Recycle_Input);
+   void Generator_System::insert(Generator&& g);
 <<<
 RATIONALE: >>>
 Adding a generator expands a geometric description and can require NNC representation, without conjoining a new constraint.
@@ -1050,6 +1054,7 @@ VERIFICATION_CRITERIA: >>>
 Check mixed dimensions, borrowed-row insertion, duplicate/closure/ray/line insertion and recycled ownership. Verify unchanged copied sources and preserved existing rational coordinates when closure-point insertion promotes a closed system.
 <<<
 SOURCE: >>>
+``tests/consuminginsertions1.cc``;
 ``src/Generator_defs.hh``; ``src/Generator_inlines.hh``; ``src/Generator.cc``;
 ``src/Generator_System_defs.hh``; ``src/Generator_System_inlines.hh``;
 ``src/Generator_System.cc``; ``tests/generatorspec1.cc``; ``tests/generatorbranches1.cc``.

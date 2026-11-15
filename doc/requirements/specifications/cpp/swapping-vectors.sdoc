@@ -360,6 +360,14 @@ element locations.
 
 ``pop_back()`` shall require a nonempty sequence, destroy exactly the
 last element and preserve every preceding value and allocated capacity.
+
+Internal disposable owners may opt into nonthrowing transfer construction.
+When growth is needed, ``reserve_consume(n)`` shall allocate a replacement
+buffer before transferring any live owner. It shall destroy the old transient
+owners after committing the replacement. ``push_back_consume(x)`` shall require an independent donor
+that is destroyed or restored before further descriptor use. Prepared
+transfers of participating descriptor types shall allocate no descriptor
+backend. Nonparticipating element types shall retain the established reserve and swap paths.
 <<<
 INTERFACE: >>>
 Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
@@ -369,17 +377,19 @@ Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
 .. code-block:: cpp
 
    void push_back(const T& x);
+   void reserve_consume(dimension_type new_capacity);
+   void push_back_consume(T& x);
    void pop_back();
 <<<
 RATIONALE: >>>
 Appending must preserve the argument value across any storage growth and keep a clear ownership boundary for the final element.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check repeated external appends through reallocation, borrowed arguments with spare capacity, independent owned copies, pop/reappend histories and copy-construction failure.
+Check allocation-free prepared transfers, storage identity, restoration of internal donors, replacement-allocation failure, and repeated external appends through reallocation, borrowed arguments with spare capacity, independent owned copies, pop/reappend histories and copy-construction failure.
 <<<
 SOURCE: >>>
 ``src/Swapping_Vector_defs.hh``; ``src/Swapping_Vector_inlines.hh``;
-``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``.
+``tests/rowtransferspec1.cc``; ``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

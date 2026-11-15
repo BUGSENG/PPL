@@ -269,6 +269,17 @@ public:
   */
   void insert(const Constraint& c);
 
+  /*! \brief
+    Inserts a constraint, permitting reuse of its coefficient storage.
+
+    Pass <CODE>std::move(c)</CODE> to consume a named constraint.
+    The result has the same mathematical meaning as preserving insertion.
+    The source remains valid with an unspecified value.
+
+    @satisfies PPL-SPEC-000116
+  */
+  void insert(Constraint&& c);
+
   //! Initializes the class.
   static void initialize();
 

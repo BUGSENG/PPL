@@ -24,6 +24,13 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+inline
+Grid_Generator::Grid_Generator(Grid_Generator& source,
+                               const Container_Transfer_Tag& tag) noexcept
+  : expr(source.expr, tag),
+    kind_(source.kind_) {
+}
+
 inline bool
 Grid_Generator::is_necessarily_closed() const {
   return true;

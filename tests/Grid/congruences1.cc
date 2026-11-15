@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <vector>
 #include <sstream>
 #include <cstdint>
@@ -215,7 +216,7 @@ insert_larger_dimensional_congruence_system() {
   cgs1.insert((A %= 0) / 2);
   cgs.insert(cgs1);
   cgs1.insert((A + B %= 0) / 2);
-  cgs.insert(cgs1, Recycle_Input());
+  cgs.insert(std::move(cgs1));
 
   Grid gr(2);
 

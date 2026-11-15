@@ -2064,3 +2064,14 @@ TESTS += recyclingconstructors1
 check_PROGRAMS += recyclingconstructors1
 recyclingconstructors1_SOURCES = recyclingconstructors1.cc
 recyclingconstructors1_LDADD = $(float1_LDADD)
+
+# Consuming row and whole-system insertion interfaces.
+TESTS += consuminginsertions1
+check_PROGRAMS += consuminginsertions1
+consuminginsertions1_SOURCES = consuminginsertions1.cc
+consuminginsertions1_LDADD = $(float1_LDADD)
+
+TESTS += rowtransferspec1
+check_PROGRAMS += rowtransferspec1
+rowtransferspec1_SOURCES = rowtransferspec1.cc
+rowtransferspec1_LDADD = $(float1_LDADD)
