@@ -2334,8 +2334,18 @@ public:
   */
   void m_swap(Polyhedron& y);
 
-  /*!
-    @satisfies PPL-SPEC-001373
+  /*! @fn void ascii_dump() const
+      \brief Writes the reloadable polyhedral representation to std::cerr.
+
+      @satisfies PPL-SPEC-001373
+  */
+  /*! @fn void ascii_dump(std::ostream& s) const
+      @satisfies PPL-SPEC-001373
+  */
+  /*! @fn void print() const
+      \brief Writes the human-readable polyhedron to std::cerr.
+
+      @satisfies PPL-SPEC-001373
   */
   PPL_OUTPUT_DECLARATIONS
 
