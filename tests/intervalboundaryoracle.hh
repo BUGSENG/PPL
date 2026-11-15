@@ -22,7 +22,10 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_TEST_INTERVAL_BOUNDARY_ORACLE_HH
 #define PPL_TEST_INTERVAL_BOUNDARY_ORACLE_HH 1
 
+#include "Float_defs.hh"
 #include <gmpxx.h>
+#include <cstddef>
+#include <cstdint>
 #include <cmath>
 #include <limits>
 #include <string>
@@ -71,8 +74,27 @@ scalar_record(const T& x) {
   if constexpr (std::is_integral<T>::value) {
     return std::to_string(x);
   } else {
-    const unsigned char* p = reinterpret_cast<const unsigned char*>(&x);
-    return std::string(reinterpret_cast<const char*>(p), sizeof(T));
+    const char* bytes = reinterpret_cast<const char*>(&x);
+    if constexpr (requires { typename Parma_Polyhedra_Library::Float<T>::Binary; }) {
+      using Binary = typename Parma_Polyhedra_Library::Float<T>::Binary;
+      if constexpr (std::is_same_v<Binary,
+                      Parma_Polyhedra_Library::float_intel_double_extended>) {
+        // Record the complete significand and sign/exponent value bits.
+        // The remaining native object bytes are padding, not payload.
+        constexpr std::size_t significand = offsetof(Binary, lsp);
+        constexpr std::size_t exponent = offsetof(Binary, msp)
+#ifdef PPL_WORDS_BIGENDIAN
+          + sizeof(std::uint32_t) - sizeof(std::uint16_t)
+#endif
+          ;
+        static_assert(sizeof(T) >= significand + sizeof(std::uint64_t));
+        static_assert(sizeof(T) >= exponent + sizeof(std::uint16_t));
+        std::string result(bytes + significand, sizeof(std::uint64_t));
+        result.append(bytes + exponent, sizeof(std::uint16_t));
+        return result;
+      }
+    }
+    return std::string(bytes, sizeof(T));
   }
 }
 
