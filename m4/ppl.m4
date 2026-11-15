@@ -104,7 +104,7 @@ dnl Insert shell-quoted metadata before Autoconf evaluates the commands.
     ac_link="$ac_link $PPL_CPPFLAGS $PPL_LDFLAGS"
 
     rm -f conf.ppltest
-    AC_TRY_RUN([
+    AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <ppl.hh>
 #include <iostream>
 #include <cstdio>
@@ -214,7 +214,8 @@ main() {
   }
   return 0;
 }
-],, no_ppl=yes,[echo $ac_n "cross compiling; assumed OK... $ac_c"])
+]])], [], [no_ppl=yes],
+      [echo $ac_n "cross compiling; assumed OK... $ac_c"])
 
     ac_compile=$ppl_save_ac_compile
     ac_link=$ppl_save_ac_link

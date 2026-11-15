@@ -192,6 +192,21 @@ library.  These switches are
 --with-cxxflags=XXX     add XXX to the options for the C++ compiler
 ```
 
+On macOS, choose one minimum supported OS version before configuring and
+use the same `MACOSX_DEPLOYMENT_TARGET` for C, C++, library links and client
+builds. Different compiler families can choose different defaults. For
+example, for a build intended for macOS 27.2 or later:
+
+```sh
+export MACOSX_DEPLOYMENT_TARGET=27.2
+../configure --with-gmp=/opt/homebrew
+make
+make distcheck DISTCHECK_CONFIGURE_FLAGS='--enable-shared --with-gmp=/opt/homebrew'
+```
+
+Select the minimum version appropriate to the intended machines and check
+that dependencies support it too. Rebuild objects when changing that target.
+
 PPL requires C++20.  The configure script checks for a compiler option
 that selects C++20 and uses it for C++ configuration checks and builds,
 including thread-safe builds.  This option takes precedence over
