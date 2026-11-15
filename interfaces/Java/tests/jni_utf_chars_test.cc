@@ -5,6 +5,8 @@
 #include "ppl.hh"
 #include "ppl_java_utf_chars.hh"
 #include <cstdlib>
+#include <cstdio>
+#include <exception>
 #include <new>
 #include <streambuf>
 #include <ostream>
@@ -49,9 +51,21 @@ void JNICALL release_chars(JNIEnv* env, jstring string, const char* chars) {
   }
   observer.original->ReleaseStringUTFChars(env, string, chars);
 }
+struct Formatter_Stream_Failure {};
+
 class Failing_Buffer : public std::streambuf {
-  std::streamsize xsputn(const char*, std::streamsize) override { return 0; }
-  int_type overflow(int_type) override { return traits_type::eof(); }
+public:
+  unsigned writes = 0;
+
+private:
+  std::streamsize xsputn(const char*, std::streamsize) override {
+    ++writes;
+    throw Formatter_Stream_Failure();
+  }
+  int_type overflow(int_type) override {
+    ++writes;
+    throw Formatter_Stream_Failure();
+  }
 };
 thread_local int fake_acquisitions = 0;
 thread_local int fake_releases = 0;
@@ -128,15 +142,33 @@ Java_JNI_1UTF_1Chars_1test1_guardCleanup(JNIEnv*, jclass) {
 /** @verifies PPL-SPEC-001707 Checks cleanup when the public Variable output stream fails. */
 extern "C" JNIEXPORT jboolean JNICALL
 Java_JNI_1UTF_1Chars_1test1_writeVariableToFailingStream(JNIEnv*, jclass) {
+  Failing_Buffer buffer;
+  std::ostream stream(&buffer);
   try {
-    Failing_Buffer buffer;
-    std::ostream stream(&buffer);
     stream.exceptions(std::ios_base::badbit);
     using namespace Parma_Polyhedra_Library::IO_Operators;
     stream << Parma_Polyhedra_Library::Variable(0);
-  } catch (const std::ios_base::failure&) {
-    return JNI_TRUE;
-  } catch (...) { }
+  } catch (const Formatter_Stream_Failure&) {
+    // Require the exact injected exception after a real failed write.
+    if (buffer.writes != 0 && stream.bad()) return JNI_TRUE;
+    std::fprintf(stderr,
+                 "formatter stream fault: writes=%u bad=%d\n",
+                 buffer.writes, int(stream.bad()));
+    return JNI_FALSE;
+  } catch (const std::exception& error) {
+    std::fprintf(stderr,
+                 "formatter stream unexpected exception: %s; writes=%u bad=%d\n",
+                 error.what(), buffer.writes, int(stream.bad()));
+    return JNI_FALSE;
+  } catch (...) {
+    std::fprintf(stderr,
+                 "formatter stream unknown exception: writes=%u bad=%d\n",
+                 buffer.writes, int(stream.bad()));
+    return JNI_FALSE;
+  }
+  std::fprintf(stderr,
+               "formatter stream fault not raised: writes=%u bad=%d\n",
+               buffer.writes, int(stream.bad()));
   return JNI_FALSE;
 }
 

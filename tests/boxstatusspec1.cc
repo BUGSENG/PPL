@@ -35,7 +35,7 @@ struct Box_Status_Test_Access {
   template <typename Box_Type>
   static bool
   exhaustive_invariants() {
-    typedef typename Box_Type::Status Status;
+    typedef typename Box_Type::Status Local_Status;
     unsigned accepted = 0;
     for (unsigned conjunction = 0; conjunction != 8; ++conjunction) {
       const bool current = conjunction & 1;
@@ -44,7 +44,7 @@ struct Box_Status_Test_Access {
       // A stale empty assertion has no meaning until refreshed. Only the
       // conjunction of current emptiness and universality is contradictory.
       const bool expected = !(current && empty && universe);
-      Status status;
+      Local_Status status;
       if (current) {
         status.set_empty_up_to_date();
       }
@@ -88,14 +88,14 @@ struct Box_Status_Test_Access {
   template <typename Box_Type>
   static bool
   conjunctions() {
-    typedef typename Box_Type::Status Status;
-    typedef typename Status::flags_t flags_t;
+    typedef typename Box_Type::Status Local_Status;
+    typedef typename Local_Status::flags_t flags_t;
     const std::array<flags_t, 8> masks = {
-      {0, Status::EMPTY_UP_TO_DATE, Status::EMPTY,
-       Status::EMPTY_UP_TO_DATE | Status::EMPTY, Status::UNIVERSE,
-       Status::EMPTY_UP_TO_DATE | Status::UNIVERSE,
-       Status::EMPTY | Status::UNIVERSE,
-       Status::EMPTY_UP_TO_DATE | Status::EMPTY | Status::UNIVERSE}};
+      {0, Local_Status::EMPTY_UP_TO_DATE, Local_Status::EMPTY,
+       Local_Status::EMPTY_UP_TO_DATE | Local_Status::EMPTY, Local_Status::UNIVERSE,
+       Local_Status::EMPTY_UP_TO_DATE | Local_Status::UNIVERSE,
+       Local_Status::EMPTY | Local_Status::UNIVERSE,
+       Local_Status::EMPTY_UP_TO_DATE | Local_Status::EMPTY | Local_Status::UNIVERSE}};
     const std::array<std::array<bool, 8>, 7> expected = {
       {{{true, false, false, false, false, false, false, false}},
        {{true, true, false, false, false, false, false, false}},
@@ -105,7 +105,7 @@ struct Box_Status_Test_Access {
        {{true, true, false, false, true, true, false, false}},
        {{true, false, true, false, true, false, true, false}}}};
     for (std::size_t state = 0; state != expected.size(); ++state) {
-      Status status;
+      Local_Status status;
       if (!status.OK()) {
         return false;
       }
@@ -485,14 +485,14 @@ using Box_Type = Access::Box_Type;
 
 /*! @verifies PPL-SPEC-000673 Checks all eight claim conjunctions and the
  * exact diagnostic for a contradictory one. */
-bool
+static bool
 status_invariants() {
   return Access::exhaustive_invariants<Box_Type>();
 }
 
 /*! @verifies PPL-SPEC-000672 Checks all mask conjunctions for the seven legal
  * cached states. */
-bool
+static bool
 status_conjunctions() {
   return Access::conjunctions<Box_Type>();
 }

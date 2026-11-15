@@ -314,7 +314,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_build_1cpp_1object__Lparma_1p
 (JNIEnv* env, jobject j_this, jobject j_iterable) try {
   @!BUILD_REPRESENT@_System cs
     = build_cxx_@BUILD_REPRESENT@_system(env, j_iterable);
-  @TOPOLOGY@@CPP_CLASS@* this_ptr = new @TOPOLOGY@@CPP_CLASS@(cs@RECYCLE@);
+  @TOPOLOGY@@CPP_CLASS@* this_ptr = new @TOPOLOGY@@CPP_CLASS@(std::move(cs));
   set_ptr(env, j_this, this_ptr);
 }
 CATCH_ALL
@@ -773,7 +773,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_add_1@1CLASS_REPRESENT@s
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @!CLASS_REPRESENT@_System cs = build_cxx_@CLASS_REPRESENT@_system(env, j_cs);
   prepare_java_domain_call(env, 1, false, {j_this});
-  this_ptr->add_@CLASS_REPRESENT@s(cs);
+  this_ptr->add_@CLASS_REPRESENT@s(std::move(cs));
 }
 CATCH_ALL
 

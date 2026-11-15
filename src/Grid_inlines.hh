@@ -29,6 +29,21 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+inline
+Grid::Grid(Congruence_System&& cgs)
+  : Grid(cgs, Recycle_Input()) {
+}
+
+inline
+Grid::Grid(Constraint_System&& cs)
+  : Grid(cs, Recycle_Input()) {
+}
+
+inline
+Grid::Grid(Grid_Generator_System&& ggs)
+  : Grid(ggs, Recycle_Input()) {
+}
+
 inline bool
 Grid::marked_empty() const {
   return status.test_empty();

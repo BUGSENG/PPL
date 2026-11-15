@@ -91,13 +91,13 @@ observe(const BD_Shape<T>& value) {
   }
   result.dimension = m - 1;
   result.entries.resize(m * m);
-  for (auto& value : result.entries) {
+  for (auto& entry : result.entries) {
     std::string token;
     if (!(in >> token)) {
       throw std::logic_error("matrix entry");
     }
     if (token != "+inf") {
-      value = decimal(token);
+      entry = decimal(token);
     }
   }
   return result;

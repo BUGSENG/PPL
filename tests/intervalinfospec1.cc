@@ -667,8 +667,8 @@ metadata_text() {
       return false;
     }
 
-    for (const std::string token : {"wrong", ""}) {
-      std::istringstream bad(token);
+    for (const std::string invalid_token : {"wrong", ""}) {
+      std::istringstream bad(invalid_token);
       if (info.ascii_load(bad) ||
           info.get_boundary_property(NB::LOWER, NB::OPEN) != open) {
         return false;

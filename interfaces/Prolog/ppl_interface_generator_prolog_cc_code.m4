@@ -137,7 +137,7 @@ m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_code',
     check_nil_terminating(t_clist_tail, where);
 
     @TOPOLOGY@@CPP_CLASS@* ph;
-    ph = new @TOPOLOGY@@CPP_CLASS@(cs@RECYCLE@);
+    ph = new @TOPOLOGY@@CPP_CLASS@(std::move(cs));
     if (unify_new_prolog_domain(t_ph, ph))
       return PROLOG_SUCCESS;
   }
@@ -955,7 +955,7 @@ m4_define(`ppl_@CLASS@_add_@CLASS_REPRESENT@s_code',
     check_nil_terminating(t_clist_tail, where);
 
     prepare_prolog_domains(1, false, {t_ph}, where);
-    ph->add_@CLASS_REPRESENT@s(cs);
+    ph->add_@CLASS_REPRESENT@s(std::move(cs));
     return PROLOG_SUCCESS;
   }
   CATCH_ALL;

@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -365,11 +366,11 @@ concatenation_preserves_mixed_storage_and_entry_self_input() {
           Congruence_System left_rows(2, left_rep);
           left_rows.insert(2*x == 1);
           left_rows.insert((y %= 1) / 3);
-          Grid left(left_rows, Recycle_Input());
+          Grid left(std::move(left_rows));
           Congruence_System right_rows(3, right_rep);
           right_rows.insert((x-y %= 2) / 5);
           right_rows.insert(z == 2);
-          Grid right(right_rows, Recycle_Input());
+          Grid right(std::move(right_rows));
           if (history == 1) {
             (void) left.minimized_congruences();
             (void) right.minimized_congruences();

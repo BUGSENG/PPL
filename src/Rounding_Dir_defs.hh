@@ -45,6 +45,7 @@ enum Rounding_Dir : int {
     Rounding is delegated to lower level. Result info is evaluated lazily.
   */
   ROUND_IGNORE = 6U,
+  //! Alias for delegating rounding to the lower level.
   ROUND_NATIVE = ROUND_IGNORE,
 
   /*! \hideinitializer
@@ -54,9 +55,12 @@ enum Rounding_Dir : int {
   */
   ROUND_NOT_NEEDED = 7U,
 
+  //! Direct rounding, toward positive infinity.
   ROUND_DIRECT = ROUND_UP,
+  //! Inverse rounding, toward negative infinity.
   ROUND_INVERSE = ROUND_DOWN,
 
+  //! Mask selecting the rounding direction without relation flags.
   ROUND_DIR_MASK = 7U,
 
   /*! \hideinitializer
@@ -65,6 +69,7 @@ enum Rounding_Dir : int {
    */
   ROUND_STRICT_RELATION = 8U,
 
+  //! Direct rounding with an exact-to-computed relation check.
   ROUND_CHECK
     = static_cast<unsigned int>(ROUND_DIRECT)
       | static_cast<unsigned int>(ROUND_STRICT_RELATION)

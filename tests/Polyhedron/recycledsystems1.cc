@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <initializer_list>
 #include <sstream>
 #include <string>
@@ -106,7 +107,7 @@ recycle_generators(Generator_Family family) {
         input.insert(point(A + B + 3 * C));
         input.insert(ray(A));
       }
-      Domain constructed(input, Recycle_Input());
+      Domain constructed(std::move(input));
       // Recycle_Input permits transfer of the donor's storage.  Rebuild
       // and destroy the donor before observing the resulting polyhedron;
       // its coefficients must be independently owned throughout.
@@ -137,7 +138,7 @@ recycle_zero_dimensional_constraints() {
         if (inconsistent) {
           input.insert(Linear_Expression(0) == 1);
         }
-        Domain constructed(input, Recycle_Input());
+        Domain constructed(std::move(input));
         input.clear();
         input.insert(Variable(0) == 17);
         return constructed;
@@ -162,7 +163,7 @@ recycle_zero_dimensional_generators() {
     const Domain actual = [&]() {
       Generator_System input(representation);
       input.insert(point());
-      Domain constructed(input, Recycle_Input());
+      Domain constructed(std::move(input));
       input.clear();
       input.insert(point(17 * Variable(0)));
       return constructed;
@@ -185,7 +186,7 @@ recycle_dimensioned_empty_generators() {
     const Domain actual = [&]() {
       Generator_System input(representation);
       input.set_space_dimension(3);
-      Domain constructed(input, Recycle_Input());
+      Domain constructed(std::move(input));
       input.clear();
       input.insert(point(17 * Variable(0)));
       return constructed;
@@ -269,7 +270,7 @@ recycle_dumped_pending_constraints() {
       if (!retains_public_dump_pending_rows(dump.str(), input)) {
         return false;
       }
-      Domain constructed(input, Recycle_Input());
+      Domain constructed(std::move(input));
       input.clear();
       input.insert(A == 17);
       donor = Domain(0, EMPTY);
@@ -325,7 +326,7 @@ recycle_dumped_pending_generators() {
       if (!retains_public_dump_pending_rows(dump.str(), input)) {
         return false;
       }
-      Domain constructed(input, Recycle_Input());
+      Domain constructed(std::move(input));
       input.clear();
       input.insert(point(17 * A - 19 * B));
       donor = Domain(0, EMPTY);

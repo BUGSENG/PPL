@@ -132,13 +132,23 @@ Copy construction and assignment shall preserve the source map and
 produce independently owned coefficient objects and backing arrays.
 Copies shall remain usable after source mutation or destruction.
 Assignment shall admit self-assignment and return its target. Copying
-an rvalue through these copy interfaces shall preserve its source.
+a const rvalue through these copy interfaces shall preserve its source.
 Destruction shall release all live coefficients and both backing arrays.
 
 Recoverable copy-construction failure shall preserve the source and
 release the incomplete copy's resources. A recoverable assignment failure
 may discard the target's preceding contents, but shall leave a valid
 empty reusable target and preserve the source.
+
+Transfer construction from a non-const rvalue shall acquire the complete owned
+storage without allocating or throwing and leave its source empty and reusable.
+Move assignment shall exchange complete storage owners without allocation or
+exceptions, return its target and leave its source holding the preceding target
+value. Self-move shall preserve both value and storage. References to elements
+shall follow their storage; distinct-owner transfers shall invalidate element
+iterators. References to cached ends shall remain bound to their original tree owners
+and shall be refreshed after transfer. Explicitly stored zeroes and physical
+layout metadata shall be transferred with their arrays.
 <<<
 INTERFACE: >>>
 Internal source header: ``CO_Tree_defs.hh``. Names belong to
@@ -150,14 +160,21 @@ indicated nested iterator type.
    CO_Tree(const CO_Tree& y);
    CO_Tree& operator=(const CO_Tree& y);
    ~CO_Tree();
+   CO_Tree(CO_Tree&& y) noexcept;
+   CO_Tree& operator=(CO_Tree&& y) & noexcept;
+
 <<<
 RATIONALE: >>>
 Tree copies need separate value ownership, while destructive replacement assignment has an explicit empty-target failure state.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check nonthrowing move traits, zero C++/GMP allocation during transfers, exact
+values and storage ownership, empty and reserved-empty inputs, self-moves,
+const-rvalue copies, source reuse and independent mutations after exchange.
 Check independent populated/empty copies and assignments, self-assignment, source destruction, rvalue copying, multi-limb owners where available and both backing-allocation failures followed by retry.
 <<<
 SOURCE: >>>
+``tests/rowmovespec1.cc``;
 ``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
 ``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
 ``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
@@ -530,6 +547,7 @@ VERIFICATION_CRITERIA: >>>
 Check begin construction/access and the identity of cached end references across insertion growth, erase/shrink, clear, copy assignment and swaps, reacquiring ordinary iterators after each structural change.
 <<<
 SOURCE: >>>
+``tests/rowmovespec1.cc``;
 ``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
 ``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
 ``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;

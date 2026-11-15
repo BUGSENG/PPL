@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <sstream>
 
 namespace {
@@ -462,7 +463,7 @@ bool recycled_rational_congruence_conflicts_preserve_valid_donors() {
   satisfiable.insert((2*A %= 1) / 4);
   impossible.set_space_dimension(2);
   satisfiable.set_space_dimension(2);
-  Grid bad(impossible, Recycle_Input()), good(satisfiable, Recycle_Input());
+  Grid bad(std::move(impossible)), good(std::move(satisfiable));
   // A=1/2 cannot also be an integer. The neighbor permits A=1/2, any B.
   // Recycling promises donor validity, not preservation of donor contents.
   if (!impossible.OK() || !satisfiable.OK()

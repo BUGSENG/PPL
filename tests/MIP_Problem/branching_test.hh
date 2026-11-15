@@ -46,7 +46,7 @@ template struct Branching_Access<Input_Rows, &MIP_Problem::input_cs>;
 template struct Branching_Access<Choose_Branch,
                                  &MIP_Problem::choose_branching_variable>;
 
-mpz_class
+inline mpz_class
 exact_integer(const Coefficient& value) {
   mpz_class result;
   assign_r(result, value, ROUND_NOT_NEEDED);
@@ -55,7 +55,7 @@ exact_integer(const Coefficient& value) {
 
 // Populate only the state read by the branching helper. Rows are satisfied by
 // the cached rational point; tableau construction is not needed for this query.
-void
+inline void
 anchor_row(MIP_Problem& problem, Linear_Expression row,
            Representation representation, bool equality, bool active) {
   const Generator& p = problem.*member(Cached_Point{});
@@ -75,7 +75,7 @@ anchor_row(MIP_Problem& problem, Linear_Expression row,
 
 // Independent dense rational evaluation of fractional candidates and active
 // constraints. The oracle does not use the optimized sparse position searches.
-bool
+inline bool
 branch_matches_counts(MIP_Problem& problem, const Variables_Set& integers) {
   const Generator saved(problem.*member(Cached_Point{}));
   const mpz_class divisor = exact_integer(saved.divisor());

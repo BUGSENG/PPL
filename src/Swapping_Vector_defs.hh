@@ -25,11 +25,26 @@ site: https://bugseng.com/ppl . */
 #include "Swapping_Vector_types.hh"
 #include "globals_defs.hh"
 #include <vector>
+#include <concepts>
 
 namespace Parma_Polyhedra_Library {
 
 /*! \if Include_Implementation_Details
-  \brief Relocates vector elements by swaps into default-constructed slots.
+  \brief Selects the local-progress copy used during container fill.
+  @satisfies PPL-SPEC-000582
+  \endif
+*/
+struct Container_Copy_Tag {};
+
+// Only container implementation code creates this transfer token.
+class Container_Transfer_Tag {
+  Container_Transfer_Tag() = default;
+  template <typename> friend class Swapping_Vector;
+};
+
+
+/*! \if Include_Implementation_Details
+  \brief Relocates owned vector elements without copying their resources.
 
   Own an ordered element sequence independently of spare capacity. Selected
   operations require the element construction, copy, destruction and swap
@@ -72,29 +87,49 @@ public:
   Swapping_Vector(dimension_type new_size, const T& x);
 
   /*! \brief
+    Copies each element directly with an additional construction argument.
+
+    \tparam Arg
+    The type of the common additional construction argument.
+    \param source
+    The vector whose elements are copied.
+    \param argument
+    The additional argument supplied to each element constructor.
+
+    @satisfies PPL-SPEC-000582
+  */
+  template <typename Arg>
+    requires std::constructible_from<T, const T&, const Arg&>
+  Swapping_Vector(const Swapping_Vector& source, const Arg& argument);
+
+
+  /*! \brief
   Destroys live elements while retaining vector capacity.
 
   @satisfies PPL-SPEC-000590
 */
   void clear();
   /*! \brief
-  Prepares replacement storage and transfers existing elements by swaps.
+  Prepares replacement storage and transfers existing element owners.
 
 
   Requests within capacity preserve element locations. Larger requests
-  default-construct replacement slots and swap each live value into them;
-  no element copy is required for relocation. With nonthrowing swaps,
-  failed replacement preparation leaves the original allocation intact.
+  use nonthrowing moves when available without nontrivial copy fallback;
+  otherwise they swap each live value into a default-constructed slot.
+  Failed replacement preparation leaves the original allocation intact.
   @satisfies PPL-SPEC-000585
       @satisfies PPL-SPEC-000592 Cleans incomplete replacement preparation without altering the old sequence.
 */
   void reserve(dimension_type new_capacity);
+
+  // Reserve by transferring internal owners that are immediately destroyed.
+  void reserve_consume(dimension_type new_capacity);
   /*! \brief
   Retains the common prefix and value-initializes introduced elements.
 
 
   Retain the common prefix and destroy a removed suffix. Growth value-
-  initializes added elements and may relocate existing storage by swaps.
+  initializes added elements and may relocate existing storage by moves or swaps.
   Recoverable construction failure preserves the preceding logical sequence,
   but a completed preliminary reservation may have invalidated borrows.
   @satisfies PPL-SPEC-000586
@@ -178,6 +213,10 @@ public:
       @satisfies PPL-SPEC-000592 Retains owned storage when append copying reports failure.
 */
   void push_back(const T& x);
+
+  // Append an independent transient owner, then destroy or restore its value.
+  void push_back_consume(T& x);
+
   /*! \brief
   Destroys exactly the final element.
 

@@ -302,17 +302,23 @@ public:
     Inserts into \p *this the generator \p g, increasing the number of
     space dimensions if needed.
 
+    Pass <CODE>std::move(g)</CODE> to consume a named source.
+    The source remains valid with an unspecified value.
+
     @satisfies PPL-SPEC-000237
   */
-  void insert(Grid_Generator& g, Recycle_Input);
+  void insert(Grid_Generator&& g);
 
   /*! \brief
     Inserts into \p *this the generators in \p gs, increasing the
     number of space dimensions if needed.
 
+    Pass <CODE>std::move(gs)</CODE> to consume a named source.
+    Require a source distinct from the receiver; the source is cleared.
+
     @satisfies PPL-SPEC-000237
   */
-  void insert(Grid_Generator_System& gs, Recycle_Input);
+  void insert(Grid_Generator_System&& gs);
 
   //! Initializes the class.
   static void initialize();
@@ -556,6 +562,16 @@ public:
   void m_swap(Grid_Generator_System& y) noexcept;
 
 private:
+  // Consume a distinct empty source without preparing row storage.
+  void insert_empty(Grid_Generator_System& source);
+
+  // Transfer a nonempty, distinct source after public dispatch.
+  void insert_nonempty(Grid_Generator_System& source);
+
+  // Retain the established consuming implementations and ABI entry points.
+  void insert(Grid_Generator& g, Recycle_Input);
+  void insert(Grid_Generator_System& gs, Recycle_Input);
+
   //! Returns a constant reference to the \p k- th generator of the system.
   const Grid_Generator& operator[](dimension_type k) const;
 

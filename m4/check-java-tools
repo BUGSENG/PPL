@@ -118,8 +118,8 @@ run() {
 run explicit yes "$REAL_JAVAC" "$REAL_JAVA" /nonexistent-prefix
 run prefix yes '' '' "$work/bin"
 ppl_phase=verify-forwarded-flags
-$GREP 'java .*\-Dppl.tools.probe=yes' "$ppl_tool_log" >/dev/null
-$GREP 'javac .*\-g:none' "$ppl_tool_log" >/dev/null
+$GREP 'java .*-Dppl[.]tools[.]probe=yes' "$ppl_tool_log" >/dev/null
+$GREP 'javac .*-g:none' "$ppl_tool_log" >/dev/null
 run compile-fails no "$work/bin/compile-fails" "$work/bin/java" ''
 ppl_phase=verify-no-runtime
 if $GREP '^java ' "$ppl_tool_log" >/dev/null; then

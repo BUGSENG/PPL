@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "bdshapevalueoracle.hh"
 #include "boxallocationfixture.hh"
@@ -73,14 +74,14 @@ rows(const Constraint_System& cs) {
       throw std::overflow_error(
         "Test row constant exceeds oracle integer range.");
     }
-    row.b = b.get_si();
+    row.b = PPL_Test::checked_int(b);
     for (unsigned i = 0; i < row.a.size(); ++i) {
       const mpz_class a = integer(c.coefficient(Variable(i)));
       if (!a.fits_sint_p()) {
         throw std::overflow_error(
           "Test row coefficient exceeds oracle integer range.");
       }
-      row.a[i] = a.get_si();
+      row.a[i] = PPL_Test::checked_int(a);
     }
     result.push_back(row);
   }

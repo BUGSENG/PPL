@@ -297,8 +297,8 @@ matches(const CO_Tree& tree, const Map& expected) {
   }
   dimension_type payload = 0;
 #if PPL_COEFFICIENT_BITS == 0
-  for (auto i = tree.cbegin(); i != tree.cend(); ++i) {
-    payload += (*i).get_mpz_t()[0]._mp_alloc * sizeof(mp_limb_t);
+  for (auto entry = tree.cbegin(); entry != tree.cend(); ++entry) {
+    payload += (*entry).get_mpz_t()[0]._mp_alloc * sizeof(mp_limb_t);
   }
 #endif
   const dimension_type slots = CO_Tree_Test_Access::slots(tree);
@@ -358,7 +358,7 @@ copies_assignment_and_owner_lifetimes() {
         &(assigned = same) != &assigned) {
       return false;
     }
-    CO_Tree rvalue_copy(std::move(original));
+    CO_Tree rvalue_copy(std::move(std::as_const(original)));
     if (!matches(original, expected) || !matches(copy, expected) ||
         !matches(assigned, expected) || !matches(rvalue_copy, expected)) {
       return false;

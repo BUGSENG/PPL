@@ -241,7 +241,6 @@ direct_product_componentwise_extrema_select_tighter_available_component() {
   dp.refine_with_constraint(A - B >= 1);
   dp.refine_with_constraint(A - B <= 1);
   dp.refine_with_congruence(3*B %= 2);
-;
   Linear_Expression le = A - B;
 
   Coefficient max_n;

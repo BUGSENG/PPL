@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "../checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "rationalreference.hh"
 #include <initializer_list>
@@ -638,7 +639,7 @@ preimage_contract_rejection_preserves_receiver(Operation operation,
         continue;
       const Degenerate_Element kind = state == 0 ? EMPTY : UNIVERSE;
       TBD_Shape receiver(dim, kind);
-      Rational_Reference::Polyhedron literal(dim, kind);
+      Rational_Reference::Polyhedron literal(PPL_Test::checked_integer_cast<unsigned>(dim), kind);
       Constraint_System cs;
       if (state == 2) {
         const Variable A(0);

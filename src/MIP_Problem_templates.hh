@@ -85,20 +85,21 @@ MIP_Problem::MIP_Problem(const dimension_type dim,
   // Check the constraints.
   try {
     for (In i = first; i != last; ++i) {
-      if (i->space_dimension() > dim) {
+      const Constraint& current_constraint = *i;
+      if (current_constraint.space_dimension() > dim) {
         std::ostringstream s;
         s << "PPL::MIP_Problem::"
           << "MIP_Problem(dim, first, last, int_vars, obj, mode):\n"
           << "range [first, last) contains a constraint having space"
-          << "dimension  == " << i->space_dimension() << " that exceeds"
+          << "dimension  == " << current_constraint.space_dimension() << " that exceeds"
           "this->space_dimension == " << dim << ".";
         throw std::invalid_argument(s.str());
       }
-      if (i->is_strict_inequality()) {
-        add_integral_strict_constraint(*i);
+      if (current_constraint.is_strict_inequality()) {
+        add_integral_strict_constraint(current_constraint);
       }
       else {
-        add_constraint_helper(*i);
+        add_constraint_helper(current_constraint);
       }
     }
     PPL_ASSERT(OK());
@@ -158,20 +159,21 @@ MIP_Problem::MIP_Problem(dimension_type dim,
   // Check the constraints.
   try {
     for (In i = first; i != last; ++i) {
-      if (i->space_dimension() > dim) {
+      const Constraint& current_constraint = *i;
+      if (current_constraint.space_dimension() > dim) {
         std::ostringstream s;
         s << "PPL::MIP_Problem::"
           << "MIP_Problem(dim, first, last, obj, mode):\n"
           << "range [first, last) contains a constraint having space"
-          << "dimension" << " == " << i->space_dimension() << " that exceeds"
+          << "dimension" << " == " << current_constraint.space_dimension() << " that exceeds"
           "this->space_dimension == " << dim << ".";
         throw std::invalid_argument(s.str());
       }
-      if (i->is_strict_inequality()) {
-        add_integral_strict_constraint(*i);
+      if (current_constraint.is_strict_inequality()) {
+        add_integral_strict_constraint(current_constraint);
       }
       else {
-        add_constraint_helper(*i);
+        add_constraint_helper(current_constraint);
       }
     }
     PPL_ASSERT(OK());

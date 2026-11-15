@@ -129,18 +129,12 @@ Linear_System<Row>::Linear_System(const Linear_System& y)
 template <typename Row>
 inline
 Linear_System<Row>::Linear_System(const Linear_System& y, Representation r)
-  : rows(),
+  : rows(y.rows, r),
     space_dimension_(y.space_dimension_),
     row_topology(y.row_topology),
     index_first_pending(y.num_rows()),
     sorted((y.num_pending_rows() > 0) ? false : y.sorted),
     representation_(r) {
-  rows.resize(y.num_rows());
-  for (dimension_type i = 0; i < y.num_rows(); ++i) {
-    // Create the copies with the right representation.
-    Row row(y.rows[i], r);
-    swap(rows[i], row);
-  }
   PPL_ASSERT(OK());
 }
 
@@ -160,18 +154,12 @@ template <typename Row>
 inline
 Linear_System<Row>::Linear_System(const Linear_System& y, Representation r,
                                   With_Pending)
-  : rows(),
+  : rows(y.rows, r),
     space_dimension_(y.space_dimension_),
     row_topology(y.row_topology),
     index_first_pending(y.index_first_pending),
     sorted(y.sorted),
     representation_(r) {
-  rows.resize(y.num_rows());
-  for (dimension_type i = 0; i < y.num_rows(); ++i) {
-    // Create the copies with the right representation.
-    Row row(y.rows[i], r);
-    swap(rows[i], row);
-  }
   PPL_ASSERT(OK());
 }
 

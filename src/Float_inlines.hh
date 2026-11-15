@@ -27,7 +27,67 @@ site: https://bugseng.com/ppl . */
 #include "Linear_Form_defs.hh"
 #include <limits>
 
+#include <bit>
+#include <cstddef>
+#include <cstring>
+#include <new>
+#include <type_traits>
+
 namespace Parma_Polyhedra_Library {
+
+namespace Float_Impl {
+
+#ifdef PPL_WORDS_BIGENDIAN
+constexpr std::size_t extended_exponent_offset
+  = offsetof(float_intel_double_extended, msp) + sizeof(uint16_t);
+#else
+constexpr std::size_t extended_exponent_offset
+  = offsetof(float_intel_double_extended, msp);
+#endif
+constexpr std::size_t extended_significand_offset
+  = offsetof(float_intel_double_extended, lsp);
+
+template <typename Binary, typename Native>
+concept Word_sized_representation = requires(Binary b) {
+  b.word;
+  requires sizeof(decltype(b.word)) == sizeof(Native);
+};
+
+template <typename Storage, typename Native>
+inline void
+store_native(Storage& storage, const Native& value) {
+  using Binary = decltype(storage.binary);
+  static_assert(sizeof(Storage) >= sizeof(Native));
+  if constexpr (std::is_same_v<Binary, float_intel_double_extended>) {
+    // Native padding must never become value bits of the 32-bit integer field.
+    static_assert(sizeof(Native) >= extended_exponent_offset + sizeof(uint16_t));
+    static_assert(sizeof(Native) >= extended_significand_offset + sizeof(uint64_t));
+    const auto* bytes = reinterpret_cast<const unsigned char*>(&value);
+    uint16_t exponent;
+    std::memcpy(&exponent, bytes + extended_exponent_offset, sizeof(exponent));
+    storage.binary.msp = exponent;
+    std::memcpy(&storage.binary.lsp, bytes + extended_significand_offset,
+                sizeof(storage.binary.lsp));
+  }
+  else if constexpr (Word_sized_representation<Binary, Native>) {
+    using Word = decltype(Binary::word);
+    storage.binary.word = std::bit_cast<Word>(value);
+  }
+  else {
+    std::memcpy(&storage, &value, sizeof(value));
+  }
+}
+
+template <typename Native, typename Storage>
+inline Native
+load_native(const Storage& storage) {
+  static_assert(sizeof(Storage) >= sizeof(Native));
+  Native value;
+  std::memcpy(&value, &storage, sizeof(value));
+  return value;
+}
+
+} // namespace Float_Impl
 
 /*!
   @satisfies PPL-SPEC-001585 */
@@ -439,11 +499,8 @@ float_intel_double_extended::inc() {
   @satisfies PPL-SPEC-001588 */
 inline void
 float_intel_double_extended::set_max(const bool negative) {
-  msp = MSP_MAX;
+  msp = negative ? MSP_MAX | MSP_SGN_MASK : MSP_MAX;
   lsp = LSP_NMAX;
-  if (negative) {
-    msp |= MSP_SGN_MASK;
-  }
 }
 
 /*!
@@ -638,14 +695,17 @@ affine_form_image(std::map<dimension_type,
 */
 inline
 Float<float>::Float() {
+  // Start the descriptor lifetime without initializing its numeric fields.
+  ::new (static_cast<void*>(&u.binary)) Binary;
 }
 
 /*!
     @satisfies PPL-SPEC-001637
 */
 inline
-Float<float>::Float(const float v) {
-  u.number = v;
+Float<float>::Float(const float v)
+  : Float() {
+  Float_Impl::store_native(u, v);
 }
 
 /*!
@@ -653,7 +713,7 @@ Float<float>::Float(const float v) {
 */
 inline float
 Float<float>::value() {
-  return u.number;
+  return Float_Impl::load_native<float>(u);
 }
 #endif
 
@@ -663,14 +723,17 @@ Float<float>::value() {
 */
 inline
 Float<double>::Float() {
+  // Start the descriptor lifetime without initializing its numeric fields.
+  ::new (static_cast<void*>(&u.binary)) Binary;
 }
 
 /*!
     @satisfies PPL-SPEC-001637
 */
 inline
-Float<double>::Float(const double v) {
-  u.number = v;
+Float<double>::Float(const double v)
+  : Float() {
+  Float_Impl::store_native(u, v);
 }
 
 /*!
@@ -678,7 +741,7 @@ Float<double>::Float(const double v) {
 */
 inline double
 Float<double>::value() {
-  return u.number;
+  return Float_Impl::load_native<double>(u);
 }
 #endif
 
@@ -686,16 +749,19 @@ Float<double>::value() {
 /// @cond PPL_NATIVE_FLOAT_INLINE_DEFINITIONS
 inline
 Float<long double>::Float() {
+  // Start the descriptor lifetime without initializing its numeric fields.
+  ::new (static_cast<void*>(&u.binary)) Binary;
 }
 
 inline
-Float<long double>::Float(const long double v) {
-  u.number = v;
+Float<long double>::Float(const long double v)
+  : Float() {
+  Float_Impl::store_native(u, v);
 }
 
 inline long double
 Float<long double>::value() {
-  return u.number;
+  return Float_Impl::load_native<long double>(u);
 }
 /// @endcond
 #endif

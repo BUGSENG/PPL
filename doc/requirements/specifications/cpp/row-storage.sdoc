@@ -188,7 +188,7 @@ positions and zero-extend added positions. Explicit dense capacity shall be
 at least result size; sparse compatibility capacity shall be ignored.
 Cross-storage construction shall preserve that same complete coefficient
 vector. Dense-to-sparse construction may omit zero entries; sparse-to-dense
-construction shall materialize implicit zeroes. Rvalue forms selecting copy
+construction shall materialize implicit zeroes. Const-rvalue forms selecting copy
 constructors shall retain the source value.
 <<<
 INTERFACE: >>>
@@ -199,7 +199,7 @@ INTERFACE: >>>
    Dense_Row(const Dense_Row& y, dimension_type size, dimension_type capacity);
    explicit Dense_Row(const Sparse_Row& y);
    Dense_Row(const Sparse_Row& y, dimension_type size, dimension_type capacity);
-   Sparse_Row(const Sparse_Row& y); // Implicitly declared.
+   Sparse_Row(const Sparse_Row& y); // Explicitly defaulted.
    Sparse_Row(const Sparse_Row& y, dimension_type capacity);
    Sparse_Row(const Sparse_Row& y, dimension_type size, dimension_type capacity);
    explicit Sparse_Row(const Dense_Row& y);
@@ -245,7 +245,7 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Internal
 STATEMENT: >>>
-Successful assignment shall replace the complete vector, return the target,
+Successful copy assignment shall replace the complete vector, return the target,
 preserve its distinct source and admit self-assignment. Cross-storage assignment
 shall preserve values while retaining the target's row type. Copies shall
 remain independently mutable. Whole-row swaps shall exchange full vectors,
@@ -256,13 +256,30 @@ Destruction shall release owned coefficient and backing storage.
 
 Replacement allocation failure shall preserve the source; target-state
 guarantees shall follow [LINK: PPL-SPEC-000281].
+
+For trivially destructible coefficient types, ``Dense_Row`` transfer
+construction from a non-const rvalue shall acquire the
+complete owned storage without allocating or throwing and leave its source
+empty and reusable. References to dense elements shall follow their storage;
+distinct-owner transfers shall invalidate element iterators.
+
+For other coefficient types, dense construction from rvalues shall retain
+independent, source-preserving copy behavior. Dense assignment from rvalues
+shall retain independent, source-preserving copy behavior for every coefficient
+type; self-assignment shall preserve the value.
+
+``Sparse_Row`` construction and assignment from rvalues shall retain independent,
+source-preserving copy behavior, including logical extent and explicit stored
+zeroes. Its copy declarations shall prevent new backing-tree transfer operations
+from implicitly changing the row-level interface.
+
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
 
    Dense_Row& Dense_Row::operator=(const Dense_Row& y);
    Dense_Row& Dense_Row::operator=(const Sparse_Row& y);
-   Sparse_Row& Sparse_Row::operator=(const Sparse_Row& y); // Implicitly declared.
+   Sparse_Row& Sparse_Row::operator=(const Sparse_Row& y); // Explicitly defaulted.
    Sparse_Row& Sparse_Row::operator=(const Dense_Row& y);
    void Dense_Row::m_swap(Dense_Row& y);
    void Sparse_Row::m_swap(Sparse_Row& y);
@@ -273,14 +290,25 @@ INTERFACE: >>>
    void iter_swap(std::vector<Dense_Row>::iterator x, std::vector<Dense_Row>::iterator y);
    Dense_Row::~Dense_Row();
    Sparse_Row::~Sparse_Row(); // Implicitly declared.
+   // This transfer overload requires trivially destructible coefficients.
+   Dense_Row(Dense_Row&& y) noexcept;
+
 <<<
 RATIONALE: >>>
 Replacing or exchanging vector owners must not make coefficient values depend on another row lifetime.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check dense nonthrowing construction traits, zero C++/GMP allocation during
+construction transfers, exact values and storage ownership, empty and
+reserved-empty inputs, const-rvalue copies and source reuse. Check independently
+mutable source-preserving rvalue assignments and self-assignment.
+Check that sparse rvalue construction and assignment preserve their sources and
+create independently mutable copies. Verify the same source-preserving dense
+construction behavior for nontrivial coefficient types.
 Check chained/self/rvalue assignments, empty and different-sized sources, swaps in every storage pairing, vector iter_swap and destruction independence. Exercise allocation-failure paths.
 <<<
 SOURCE: >>>
+``tests/rowmovespec1.cc``;
 ``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
 ``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
 ``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;
@@ -612,6 +640,7 @@ logical width or filtering stored zeroes.
 Check implicit/explicit zero distinction, increasing keys, copied positions, reverse traversal and cached end references after insertion, reset, clear and row swaps.
 <<<
 SOURCE: >>>
+``tests/rowmovespec1.cc``;
 ``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
 ``src/Dense_Row_templates.hh``; ``src/Dense_Row.cc``;
 ``src/Sparse_Row_defs.hh``; ``src/Sparse_Row_inlines.hh``;

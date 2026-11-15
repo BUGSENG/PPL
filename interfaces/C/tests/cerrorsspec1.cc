@@ -18,7 +18,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
-#include "config.h"
+#include "ppl-config.h"
 #include "ppl_c_implementation_common_defs.hh"
 #include <cerrno>
 #include <cstdio>

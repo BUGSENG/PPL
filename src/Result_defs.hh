@@ -24,7 +24,8 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
-/*! @satisfies PPL-SPEC-000121 Defines numerical computed-value classes. */
+/*! \brief Classes of computed numerical values.
+    @satisfies PPL-SPEC-000121 Defines numerical computed-value classes. */
 enum Result_Class : int {
   //! \hideinitializer Representable number result class.
   VC_NORMAL = 0U << 4,
@@ -38,11 +39,13 @@ enum Result_Class : int {
   //! \hideinitializer Not a number result class.
   VC_NAN = 3U << 4,
 
+  //! Mask selecting the computed-value class from a Result.
   VC_MASK = VC_NAN
 };
 
 // This must be kept in sync with Relation_Symbol
-/*! @satisfies PPL-SPEC-000121 Defines exact-to-computed value relations. */
+/*! \brief Relations between exact and computed numerical values.
+    @satisfies PPL-SPEC-000121 Defines exact-to-computed value relations. */
 enum Result_Relation : int {
   //! \hideinitializer No values satisfies the relation.
   VR_EMPTY = 0U,
@@ -71,6 +74,7 @@ enum Result_Relation : int {
       | static_cast<unsigned int>(VR_EQ)
       | static_cast<unsigned int>(VR_GT),
 
+  //! Mask selecting the exact-to-computed relation from a Result.
   VR_MASK = VR_LGE
 };
 

@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_TEST_OCTAGONAL_SHAPE_OPERATION_ORACLE_HH
 #define PPL_TEST_OCTAGONAL_SHAPE_OPERATION_ORACLE_HH 1
 
+#include "checked_test_conversions.hh"
 #include "octagonalshapevalueoracle.hh"
 #include <functional>
 
@@ -138,13 +139,13 @@ normalized(const Linear& raw, bool ignore_unsupported = false,
     }
     throw std::invalid_argument("Unsupported model descriptor.");
   }
-  const unsigned count = std::count_if(raw.a.begin(), raw.a.end(), [](int a) {
+  const unsigned count = PPL_Test::checked_integer_cast<unsigned>(std::count_if(raw.a.begin(), raw.a.end(), [](int a) {
     return a != 0;
-  });
+  }));
   if (count && raw.relation == 2 && !relax_strict) {
     throw std::invalid_argument("A strict nonconstant model addition.");
   }
-  auto rows = V::halfspaces(raw.a.size(), {raw});
+  auto rows = V::halfspaces(PPL_Test::checked_integer_cast<unsigned>(raw.a.size()), {raw});
   if (!count) {
     return rows;
   }
@@ -443,7 +444,7 @@ minimum_constraint_count(const Hull& h) {
       facets.push_back(std::move(active));
     }
   }
-  return equations + facets.size();
+  return PPL_Test::checked_integer_cast<unsigned>(equations + facets.size());
 }
 } // namespace Octagonal_Shape_Operation_Oracle
 #endif // !defined(PPL_TEST_OCTAGONAL_SHAPE_OPERATION_ORACLE_HH)

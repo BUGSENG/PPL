@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <initializer_list>
 #include <stdexcept>
 
@@ -84,7 +85,7 @@ recycled(unsigned scenario, Representation representation) {
     donor.insert(lin(B, dimension, representation));
     donor.insert(par(2 * D, 3, dimension, representation));
   }
-  return Grid(donor, Recycle_Input());
+  return Grid(std::move(donor));
 }
 
 bool
@@ -191,12 +192,12 @@ empty_and_scalar_donors_preserve_their_degenerate_sets() {
     Grid scalar_empty(2), scalar_point(2, EMPTY);
     {
       Grid_Generator_System donor(dimension_type(0), representation);
-      scalar_empty = Grid(donor, Recycle_Input());
+      scalar_empty = Grid(std::move(donor));
     }
     {
       Grid_Generator_System donor(dimension_type(0), representation);
       donor.insert(pnt(Linear_Expression(0), 1, 0, representation));
-      scalar_point = Grid(donor, Recycle_Input());
+      scalar_point = Grid(std::move(donor));
     }
     if (!same_grid(scalar_empty, Grid(0, EMPTY)) ||
         !same_grid(scalar_point, Grid(0))) {
@@ -264,7 +265,7 @@ point_free_systems_are_rejected_without_reading_the_consumed_donor() {
                             : par(2 * B - C, 3, 3, representation));
       bool rejected = false;
       try {
-        const Grid unexpected(donor, Recycle_Input());
+        const Grid unexpected(std::move(donor));
         PPL_USED(unexpected);
       } catch (const std::invalid_argument&) {
         rejected = true;

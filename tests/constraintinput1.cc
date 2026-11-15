@@ -101,6 +101,15 @@ struct Input_Range {
 
 using Rows = std::vector<Constraint>;
 
+// The public iterator concept requires dereference, not operator->.
+struct Arrowless_Input {
+  Rows::const_iterator current;
+  const Constraint& operator*() const { return *current; }
+  Arrowless_Input& operator++() { ++current; return *this; }
+  friend bool operator==(const Arrowless_Input&, const Arrowless_Input&) = default;
+};
+static_assert(Constraint_Input_Iterator<Arrowless_Input>);
+
 struct Unsized_End {
   Rows::const_iterator end;
   friend bool operator==(Rows::const_iterator i, Unsized_End s) {
@@ -263,6 +272,11 @@ bool standard_ranges_sentinels_and_source_ownership() {
   for (auto rep : {DENSE, SPARSE}) {
     auto source = rows(rep);
     const auto before = dump(source);
+    const Arrowless_Input first{source.cbegin()}, last{source.cend()};
+    MIP_Problem continuous(1, first, last, Linear_Expression(x));
+    MIP_Problem integral(1, first, last, Variables_Set(x), Linear_Expression(x));
+    if (!same_rows(continuous, source) || !same_rows(integral, source)
+        || !literal_answer(continuous) || !literal_answer(integral)) return false;
     auto values = source | std::views::transform([](const Constraint& c) {
       return Constraint(c);
     });

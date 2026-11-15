@@ -189,7 +189,7 @@ ppl_@CLASS@_add_@CLASS_REPRESENT@s(value ph, value cs) try {
   @CPP_CLASS@& pph = *p_@CLASS@_val(ph);
   @!CLASS_REPRESENT@_System pcs = build_ppl_@!CLASS_REPRESENT@_System(cs);
   prepare_ocaml_domain_call(1, false, {ph});
-  pph.add_@CLASS_REPRESENT@s(pcs);
+  pph.add_@CLASS_REPRESENT@s(std::move(pcs));
   CAMLreturn(Val_unit);
 }
 CATCH_ALL

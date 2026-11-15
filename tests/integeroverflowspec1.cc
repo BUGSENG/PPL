@@ -29,9 +29,9 @@ site: https://bugseng.com/ppl . */
 #include <type_traits>
 #include <vector>
 namespace O = Parma_Polyhedra_Library::Checked::Integer_Overflow;
-std::uint64_t checks = 0;
-std::uint64_t random_value = 0x87295b4e6d123ac9ULL;
-std::uint64_t
+static std::uint64_t checks = 0;
+static std::uint64_t random_value = 0x87295b4e6d123ac9ULL;
+static std::uint64_t
 next() {
   random_value ^= random_value << 13;
   random_value ^= random_value >> 7;
@@ -47,11 +47,11 @@ pair(T x, T y) {
     T expected;
     bool overflow;
     auto integer = [](T v) {
-      using U = std::make_unsigned_t<T>;
+      using Unsigned_Value = std::make_unsigned_t<T>;
       const bool negative = std::is_signed_v<T> && v < T(0);
-      U magnitude = negative ? U(U(0) - U(v)) : U(v);
+      Unsigned_Value magnitude = negative ? Unsigned_Value(Unsigned_Value(0) - Unsigned_Value(v)) : Unsigned_Value(v);
       mpz_class z;
-      mpz_import(z.get_mpz_t(), 1, 1, sizeof(U), 0, 0, &magnitude);
+      mpz_import(z.get_mpz_t(), 1, 1, sizeof(Unsigned_Value), 0, 0, &magnitude);
       return negative ? mpz_class(-z) : z;
     };
     const mpz_class a = integer(x), b = integer(y);
@@ -81,8 +81,8 @@ pair(T x, T y) {
             stderr,
             "primitive mismatch bits%u signed%u op%u portable%u x%llu y%llu\n",
             unsigned(sizeof(T) * 8), unsigned(std::is_signed_v<T>), op,
-            unsigned(portable), (unsigned long long)static_cast<U>(x),
-            (unsigned long long)static_cast<U>(y));
+            unsigned(portable), static_cast<unsigned long long>(static_cast<U>(x)),
+            static_cast<unsigned long long>(static_cast<U>(y)));
         return false;
       }
       T alias = x;
@@ -162,7 +162,7 @@ main() {
                   type<long>() && type<unsigned long>() && type<long long>() &&
                   type<unsigned long long>();
   std::printf("checks %llu result %s builtins %d%d%d char_signed %d\n",
-              (unsigned long long)checks, ok ? "PASS" : "FAIL",
+              static_cast<unsigned long long>(checks), ok ? "PASS" : "FAIL",
               PPL_HAVE_BUILTIN_ADD_OVERFLOW, PPL_HAVE_BUILTIN_SUB_OVERFLOW,
               PPL_HAVE_BUILTIN_MUL_OVERFLOW, std::is_signed_v<char>);
   return !ok;

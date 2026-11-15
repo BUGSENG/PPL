@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "../checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "rationalreference.hh"
 
@@ -595,7 +596,7 @@ constant_box_residues_have_zero_dimensional_and_singleton_oracles() {
   for (dimension_type dim : {0U, 3U}) {
     for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
       const TBox box(dim, kind);
-      const Rational_Reference::Polyhedron literal(dim, kind);
+      const Rational_Reference::Polyhedron literal(PPL_Test::checked_integer_cast<unsigned>(dim), kind);
       for (int value : {-3, 0, 3})
         for (int modulus : {1, 3, 5})
           for (int residue : {-4, 0, 4}) {
@@ -635,7 +636,7 @@ box_congruence_dimension_rejections_precede_empty_and_tautology_checks() {
   for (dimension_type dim : {0U, 1U, 3U}) {
     for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
       const TBox box(dim, kind);
-      const Rational_Reference::Polyhedron literal(dim, kind);
+      const Rational_Reference::Polyhedron literal(PPL_Test::checked_integer_cast<unsigned>(dim), kind);
       Congruence oversized = (Linear_Expression(0) %= 0) / 3;
       oversized.set_space_dimension(dim+1);
       for (const Congruence& query :

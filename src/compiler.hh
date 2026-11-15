@@ -128,7 +128,7 @@ sizeof_to_bits(const std::size_t size) noexcept {
 inline unsigned int
 clz(unsigned int u) {
   assert(u != 0);
-#if defined(__GNUC__)
+#if defined(__GNUC__) && !defined(PPL_TEST_PORTABLE_BITS)
   return static_cast<unsigned int>(__builtin_clz(u));
 #else
   return static_cast<unsigned int>(std::countl_zero(u));
@@ -141,7 +141,7 @@ clz(unsigned int u) {
 inline unsigned int
 clz(unsigned long ul) {
   assert(ul != 0);
-#if defined(__GNUC__)
+#if defined(__GNUC__) && !defined(PPL_TEST_PORTABLE_BITS)
   return static_cast<unsigned int>(__builtin_clzl(ul));
 #else
   return static_cast<unsigned int>(std::countl_zero(ul));
@@ -154,7 +154,7 @@ clz(unsigned long ul) {
 inline unsigned int
 clz(unsigned long long ull) {
   assert(ull != 0);
-#if defined(__GNUC__)
+#if defined(__GNUC__) && !defined(PPL_TEST_PORTABLE_BITS)
   return static_cast<unsigned int>(__builtin_clzll(ull));
 #else
   return static_cast<unsigned int>(std::countl_zero(ull));
@@ -168,7 +168,7 @@ clz(unsigned long long ull) {
 inline unsigned int
 ctz(unsigned int u) {
   assert(u != 0);
-#if defined(__GNUC__)
+#if defined(__GNUC__) && !defined(PPL_TEST_PORTABLE_BITS)
   return static_cast<unsigned int>(__builtin_ctz(u));
 #else
   return static_cast<unsigned int>(std::countr_zero(u));
@@ -181,7 +181,7 @@ ctz(unsigned int u) {
 inline unsigned int
 ctz(unsigned long ul) {
   assert(ul != 0);
-#if defined(__GNUC__)
+#if defined(__GNUC__) && !defined(PPL_TEST_PORTABLE_BITS)
   return static_cast<unsigned int>(__builtin_ctzl(ul));
 #else
   return static_cast<unsigned int>(std::countr_zero(ul));
@@ -194,7 +194,7 @@ ctz(unsigned long ul) {
 inline unsigned int
 ctz(unsigned long long ull) {
   assert(ull != 0);
-#if defined(__GNUC__)
+#if defined(__GNUC__) && !defined(PPL_TEST_PORTABLE_BITS)
   return static_cast<unsigned int>(__builtin_ctzll(ull));
 #else
   return static_cast<unsigned int>(std::countr_zero(ull));

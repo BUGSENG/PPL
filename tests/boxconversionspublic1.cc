@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_BOX_CONVERSIONS_MANUAL_INITIALIZATION 1
 #endif
 #include <ppl.hh>
+#include <utility>
 #include <iostream>
 using namespace Parma_Polyhedra_Library;
 
@@ -53,7 +54,7 @@ coordinate_constraints() {
   source.insert(3 * x > 1);
   source.insert(2 * x <= 5);
   source.insert(y == 2);
-  const Rational_Box ordinary(source), recycled(source, Recycle_Input());
+  const Rational_Box ordinary(source), recycled(std::move(source));
   return ordinary.space_dimension() == 2 && recycled == ordinary &&
          bounds(ordinary, 0, mpq_class(1, 3), mpq_class(5, 2), true) &&
          bounds(ordinary, 1, 2, 2) && source.space_dimension() == 2;
@@ -67,7 +68,7 @@ coordinate_congruences() {
   Congruence_System source;
   source.insert((2 * x %= 1) / 0);
   source.insert((3 * y %= -2) / 0);
-  const Rational_Box ordinary(source), recycled(source, Recycle_Input());
+  const Rational_Box ordinary(source), recycled(std::move(source));
   return ordinary.space_dimension() == 2 && recycled == ordinary &&
          bounds(ordinary, 0, mpq_class(1, 2), mpq_class(1, 2)) &&
          bounds(ordinary, 1, mpq_class(-2, 3), mpq_class(-2, 3)) &&
@@ -84,7 +85,7 @@ polyhedral_generators() {
   source.insert(closure_point(Linear_Expression(0)));
   source.insert(closure_point(2 * x));
   source.insert(ray(y));
-  const Rational_Box ordinary(source), recycled(source, Recycle_Input());
+  const Rational_Box ordinary(source), recycled(std::move(source));
   if (ordinary.space_dimension() != 2 || recycled != ordinary ||
       !bounds(ordinary, 0, 0, 2, true, true)) {
     return false;

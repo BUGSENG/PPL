@@ -28,7 +28,7 @@ using namespace Parma_Polyhedra_Library;
 
 /*! @verifies PPL-SPEC-001639
     @verifies PPL-SPEC-001644 */
-bool
+static bool
 scalar_helpers_without_initialization() {
   using Number = Checked_Number<long, Check_Overflow_Policy<long>>;
   Number source;

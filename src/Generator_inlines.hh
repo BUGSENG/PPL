@@ -24,6 +24,14 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+inline
+Generator::Generator(Generator& source,
+                     const Container_Transfer_Tag& tag) noexcept
+  : expr(source.expr, tag),
+    kind_(source.kind_),
+    topology_(source.topology_) {
+}
+
 inline bool
 Generator::is_necessarily_closed() const {
   return (topology() == NECESSARILY_CLOSED);
@@ -375,7 +383,6 @@ Generator::epsilon_coefficient() const {
   PPL_ASSERT(is_not_necessarily_closed());
   return expr.coefficient(Variable(expr.space_dimension() - 1));
 }
-
 
 inline void
 Generator::set_epsilon_coefficient(Coefficient_traits::const_reference n) {

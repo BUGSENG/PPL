@@ -26,6 +26,14 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+#if defined(__APPLE__)
+inline void
+Constraint_System::insert(Constraint&& c) {
+  // Preserve Darwin's fused conversion and established library code layout.
+  insert(static_cast<const Constraint&>(c));
+}
+#endif
+
 inline
 Constraint_System::Constraint_System(const Representation r)
   : sys(NECESSARILY_CLOSED, r) {

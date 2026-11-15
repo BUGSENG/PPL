@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_TEST_BD_SHAPE_FILTERS_ORACLE_HH
 #define PPL_TEST_BD_SHAPE_FILTERS_ORACLE_HH 1
 
+#include "checked_test_conversions.hh"
 #include "bdshapeaffineoracle.hh"
 #include <optional>
 #include <sstream>
@@ -196,9 +197,9 @@ exact_unit_cut(unsigned n, const Form& left, const Form& right) {
     return std::nullopt;
   }
   const unsigned nonzero =
-    std::count_if(a.begin(), a.end(), [](const mpq_class& v) {
+    PPL_Test::checked_integer_cast<unsigned>(std::count_if(a.begin(), a.end(), [](const mpq_class& v) {
       return v != 0;
-    });
+    }));
   if (nonzero == 0 || nonzero > 2) {
     return std::nullopt;
   }

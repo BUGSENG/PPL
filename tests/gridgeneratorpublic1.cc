@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_GRID_GENERATOR_MANUAL_INITIALIZATION 1
 #endif
 #include <ppl.hh>
+#include <utility>
 #include <iostream>
 #include <sstream>
 
@@ -124,7 +125,7 @@ public_grid_generator_interface() {
     }
     system.insert(PPL::grid_point(x, 2));
     PPL::Grid_Generator recycled = PPL::parameter(2 * x);
-    system.insert(recycled, PPL::Recycle_Input());
+    system.insert(std::move(recycled));
     if (!system.has_points() || system.num_parameters() != 1 ||
         system.num_lines() != 0) {
       return false;

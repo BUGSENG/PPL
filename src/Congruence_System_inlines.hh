@@ -26,6 +26,20 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+inline void
+Congruence_System::insert(Congruence&& cg) {
+  insert(cg, Recycle_Input());
+}
+
+#if defined(__APPLE__)
+inline void
+Congruence_System::insert(Congruence_System&& source) {
+  PPL_ASSERT(this != &source);
+  // Keep the established Darwin implementation behind the consuming API.
+  insert(source, Recycle_Input());
+}
+#endif
+
 inline const Congruence&
 Congruence_System::operator[](const dimension_type k) const {
   return rows[k];

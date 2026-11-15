@@ -289,7 +289,9 @@ public:
 
   //! The possible kinds of Grid_Generator objects.
   enum Kind : int {
+    //! A grid line, represented with the equality-row encoding.
     LINE_OR_EQUALITY = 0,
+    //! A grid point or parameter, represented with the non-equality encoding.
     RAY_OR_POINT_OR_INEQUALITY = 1
   };
 
@@ -389,6 +391,10 @@ public:
     @satisfies PPL-SPEC-000224
   */
   explicit Grid_Generator(Representation r = default_representation);
+
+  // Internal transfer into a container. The donor is destroyed or
+  // restored before any descriptor operation can observe it.
+  Grid_Generator(Grid_Generator& source, const Container_Transfer_Tag&) noexcept;
 
   /*! \brief
     Ordinary copy constructor.

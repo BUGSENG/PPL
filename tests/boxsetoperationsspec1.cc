@@ -263,10 +263,10 @@ generator_relations_profile(bool closed) {
                           << ", closure " << closure << ", expected "
                           << wanted.get_flags() << ", actual "
                           << value.relation_with(g).get_flags() << '\n';
-                for (const auto& a : m.axes) {
-                  std::cerr << a.lower_infinite << ' ' << a.lower << ' '
-                            << a.lower_open << " / " << a.upper_infinite
-                            << ' ' << a.upper << ' ' << a.upper_open << '\n';
+                for (const auto& axis : m.axes) {
+                  std::cerr << axis.lower_infinite << ' ' << axis.lower << ' '
+                            << axis.lower_open << " / " << axis.upper_infinite
+                            << ' ' << axis.upper << ' ' << axis.upper_open << '\n';
                 }
                 return false;
               }

@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -263,7 +264,7 @@ recycled_constraint_geometry() {
   Constraint_System equations;
   equations.insert(A + B == 3);
   equations.insert(B - C == 1);
-  Grid actual(equations, Recycle_Input());
+  Grid actual(std::move(equations));
 
   Grid_Generator_System generators;
   generators.insert(grid_point(2*A + B));
@@ -282,7 +283,7 @@ recycled_constraint_geometry() {
   contradiction.insert(A == 1);
   contradiction.insert(A == 2);
   contradiction.insert(C == 0);
-  Grid empty(contradiction, Recycle_Input());
+  Grid empty(std::move(contradiction));
   return empty.space_dimension() == 3 && empty == Grid(3, EMPTY)
     && empty.OK();
 }
@@ -290,11 +291,11 @@ recycled_constraint_geometry() {
 bool
 recycled_zero_dim_constraints() {
   Constraint_System no_constraints;
-  Grid universe(no_constraints, Recycle_Input());
+  Grid universe(std::move(no_constraints));
   Constraint_System tautology(Linear_Expression(0) == 0);
-  Grid also_universe(tautology, Recycle_Input());
+  Grid also_universe(std::move(tautology));
   Constraint_System contradiction(Linear_Expression(0) == 1);
-  Grid empty(contradiction, Recycle_Input());
+  Grid empty(std::move(contradiction));
   return universe.space_dimension() == 0
     && universe == Grid(0, UNIVERSE) && universe.OK()
     && also_universe.space_dimension() == 0
@@ -309,7 +310,7 @@ recycled_inequality_rejected() {
   invalid.insert(B == 2);
   invalid.insert(A <= 1);
   try {
-    Grid unexpected(invalid, Recycle_Input());
+    Grid unexpected(std::move(invalid));
   }
   catch (const std::invalid_argument&) {
     return true;

@@ -26,6 +26,11 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+inline void
+Generator_System::insert(Generator&& g) {
+  insert(g, Recycle_Input());
+}
+
 inline
 Generator_System::Generator_System(const Representation r)
   : sys(NECESSARILY_CLOSED, r) {

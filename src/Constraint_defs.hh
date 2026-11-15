@@ -394,6 +394,10 @@ public:
   */
   explicit Constraint(Representation r = default_representation);
 
+  // Internal transfer into a container. The donor is destroyed or
+  // restored before any descriptor operation can observe it.
+  Constraint(Constraint& source, const Container_Transfer_Tag&) noexcept;
+
   /*! \brief
     Ordinary copy constructor.
 

@@ -412,18 +412,14 @@ public:
     The grid inherits the space dimension of the congruence system.
 
     \param cgs
-    The system of congruences defining the grid.  Its data-structures
-    may be recycled to build the grid.
-
-    \param dummy
-    A dummy tag to syntactically differentiate this one
-    from the other constructors.
+    The system of congruences defining the grid. Pass
+    <CODE>std::move(cgs)</CODE> to permit recycling its data-structures.
 
     \exception std::length_error
     Thrown if \p num_dimensions exceeds the maximum allowed space
     dimension.
   */
-  Grid(Congruence_System& cgs, Recycle_Input dummy);
+  explicit Grid(Congruence_System&& cgs);
 
   //! Builds a grid, copying a system of constraints.
   /*!
@@ -448,12 +444,8 @@ public:
     The grid inherits the space dimension of the constraint system.
 
     \param cs
-    The system of constraints defining the grid.  Its data-structures
-    may be recycled to build the grid.
-
-    \param dummy
-    A dummy tag to syntactically differentiate this one
-    from the other constructors.
+    The system of constraints defining the grid. Pass
+    <CODE>std::move(cs)</CODE> to permit recycling its data-structures.
 
     \exception std::invalid_argument
     Thrown if \p cs has positive space dimension and contains inequality
@@ -464,7 +456,7 @@ public:
     Thrown if \p num_dimensions exceeds the maximum allowed space
     dimension.
   */
-  Grid(Constraint_System& cs, Recycle_Input dummy);
+  explicit Grid(Constraint_System&& cs);
 
   //! Builds a grid, copying a system of grid generators.
   /*!
@@ -490,17 +482,13 @@ public:
     The system of generators defining the grid.  Its data-structures
     may be recycled to build the grid.
 
-    \param dummy
-    A dummy tag to syntactically differentiate this one
-    from the other constructors.
-
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points.
 
     \exception std::length_error
     Thrown if \p num_dimensions exceeds the maximum allowed space dimension.
   */
-  Grid(Grid_Generator_System& ggs, Recycle_Input dummy);
+  explicit Grid(Grid_Generator_System&& ggs);
 
   //! Builds a grid out of a box.
   /*!
@@ -2098,6 +2086,12 @@ public:
   //@} // Miscellaneous Member Functions
 
 private:
+
+  // Back the consuming overloads with the existing recycling implementations.
+  // Retain their entry points for clients built against the current ABI.
+  Grid(Congruence_System& cgs, Recycle_Input);
+  Grid(Constraint_System& cs, Recycle_Input);
+  Grid(Grid_Generator_System& ggs, Recycle_Input);
 
   //! The system of congruences.
   mutable Congruence_System con_sys;

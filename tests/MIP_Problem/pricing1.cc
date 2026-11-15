@@ -19,8 +19,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include "mip_test_declarations.hh"
 
-bool test_pricing_bounds();
 
 namespace {
 

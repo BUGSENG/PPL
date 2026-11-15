@@ -28,6 +28,9 @@ site: https://bugseng.com/ppl . */
 #include "Interval_inlines.hh"
 #include "intervalboundaryupdateoracle.hh"
 #include <cfenv>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
 #include <cmath>
 #include <iostream>
 using namespace Parma_Polyhedra_Library;
@@ -1161,11 +1164,97 @@ special_infinity_transforms_preserve_membership() {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 template <class T>
+constexpr const char*
+native_type_name() {
+  if constexpr (std::is_same_v<T, float>) {
+    return "float";
+  } else if constexpr (std::is_same_v<T, double>) {
+    return "double";
+  } else {
+    return "long double";
+  }
+}
+
+template <class T>
+bool
+native_payload_records() {
+  const T one = 1;
+  const T two = 2;
+  const T positive_zero = 0;
+  const T negative_zero = -T(0);
+  const T positive_infinity = std::numeric_limits<T>::infinity();
+  const T negative_infinity = -positive_infinity;
+  if (scalar_record(one) == scalar_record(two) ||
+      scalar_record(positive_zero) == scalar_record(negative_zero) ||
+      scalar_record(positive_infinity) == scalar_record(negative_infinity)) {
+    return false;
+  }
+  using Binary = typename Float<T>::Binary;
+  T first = std::numeric_limits<T>::quiet_NaN();
+  T second;
+  std::memcpy(&second, &first, sizeof(T));
+  auto* second_bytes = reinterpret_cast<unsigned char*>(&second);
+#ifdef PPL_WORDS_BIGENDIAN
+  constexpr std::size_t payload_byte =
+    std::is_same_v<Binary, float_intel_double_extended>
+      ? offsetof(float_intel_double_extended, lsp) + sizeof(std::uint64_t) - 1
+      : sizeof(T) - 1;
+#else
+  constexpr std::size_t payload_byte = 0;
+#endif
+  second_bytes[payload_byte] ^= 1;
+  if (!std::isnan(second) || scalar_record(first) == scalar_record(second)) {
+    return false;
+  }
+  if constexpr (std::is_same_v<Binary, float_intel_double_extended>) {
+    first = 1;
+    std::memcpy(&second, &first, sizeof(T));
+    auto* first_bytes = reinterpret_cast<unsigned char*>(&first);
+#ifdef PPL_WORDS_BIGENDIAN
+    constexpr std::size_t exponent = offsetof(Binary, msp)
+                                      + sizeof(std::uint32_t)
+                                      - sizeof(std::uint16_t);
+#else
+    constexpr std::size_t exponent = offsetof(Binary, msp);
+#endif
+    for (std::size_t i = 0; i != sizeof(T); ++i) {
+      const bool value_byte =
+        (i >= offsetof(Binary, lsp) &&
+         i < offsetof(Binary, lsp) + sizeof(std::uint64_t)) ||
+        (i >= exponent && i < exponent + sizeof(std::uint16_t));
+      if (!value_byte) {
+        first_bytes[i] = 0x35;
+        second_bytes[i] = 0xca;
+      }
+    }
+    if (first != second || scalar_record(first) != scalar_record(second)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+template <class T>
 bool
 native_metadata_updates_type() {
   using NI = Info<false, true, true>;
-  return shared_entry_extrema_type<T, NI>() &&
-         numerical_infinity_membership_type<T, NI>();
+  if (!native_payload_records<T>()) {
+    std::cerr << native_type_name<T>() << ": payload record controls failed\n";
+    return false;
+  }
+  if (!shared_entry_extrema_type<T, NI>()) {
+    std::cerr << native_type_name<T>()
+              << ": shared metadata extrema failed; rounding="
+              << std::fegetround() << '\n';
+    return false;
+  }
+  if (!numerical_infinity_membership_type<T, NI>()) {
+    std::cerr << native_type_name<T>()
+              << ": numerical infinity membership failed; rounding="
+              << std::fegetround() << '\n';
+    return false;
+  }
+  return true;
 }
 #endif
 
@@ -1196,9 +1285,12 @@ guarded_native_metadata_updates() {
   okay = native_metadata_updates_type<long double>() && okay;
 #endif
   if (std::fegetround() != FE_UPWARD) {
+    std::cerr << "native metadata updates changed caller rounding to "
+              << std::fegetround() << '\n';
     okay = false;
   }
   if (std::fesetenv(&saved) != 0) {
+    std::cerr << "native metadata updates could not restore caller environment\n";
     okay = false;
   }
 #endif

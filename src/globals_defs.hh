@@ -51,15 +51,15 @@ site: https://bugseng.com/ppl . */
 /*! @satisfies PPL-SPEC-001598 Shared profiling points require serialized use. */
 #define WEIGHT_ADD(delta)                                     \
   do {                                                        \
-    static Weight_Profiler wp__(__FILE__, __LINE__, delta);   \
-    wp__.end();                                               \
+    static Weight_Profiler ppl_weight_profiler_local(__FILE__, __LINE__, delta);   \
+    ppl_weight_profiler_local.end();                                               \
   } while (false)
 
 /*! @satisfies PPL-SPEC-001598 Shared profiling points require serialized use. */
 #define WEIGHT_ADD_MUL(delta, factor)                                   \
   do {                                                                  \
-    static Weight_Profiler wp__(__FILE__, __LINE__, delta);             \
-    wp__.end(factor);                                                   \
+    static Weight_Profiler ppl_weight_profiler_local(__FILE__, __LINE__, delta);             \
+    ppl_weight_profiler_local.end(factor);                                                   \
   } while (false)
 
 #else // !PPL_PROFILE_ADD_WEIGHT

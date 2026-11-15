@@ -499,13 +499,13 @@ grid_generator_system_generation_and_insertion() {
       return false;
     }
     Grid_Generator_System recycled = periodic_system(r);
-    gs.insert(recycled, Recycle_Input());
+    gs.insert(std::move(recycled));
     if (!periodic_membership(gs) || !recycled.empty() ||
         recycled.space_dimension() != 0) {
       return false;
     }
     Grid_Generator row = parameter(2 * x);
-    gs.insert(row, Recycle_Input());
+    gs.insert(std::move(row));
     if (!periodic_membership(gs)) {
       return false;
     }

@@ -54,7 +54,7 @@ struct Constructor_Failure {
   unsigned identity;
 };
 
-std::atomic<unsigned> all_live{0};
+static std::atomic<unsigned> all_live{0};
 
 template <class Tag, unsigned Id>
 struct alignas(64) Owned {

@@ -27,6 +27,27 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 inline void
+Grid_Generator_System::insert(Grid_Generator&& g) {
+  insert(g, Recycle_Input());
+}
+
+inline void
+Grid_Generator_System::insert(Grid_Generator_System&& source) {
+  PPL_ASSERT(this != &source);
+#if defined(__APPLE__)
+  // Preserve the established path where the direct bulk transfer costs more.
+  insert(source, Recycle_Input());
+#else
+  if (source.sys.rows.empty()) {
+    insert_empty(source);
+  }
+  else {
+    insert_nonempty(source);
+  }
+#endif
+}
+
+inline void
 Grid_Generator_System::set_sorted(const bool b) {
   sys.set_sorted(b);
 }

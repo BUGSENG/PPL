@@ -106,9 +106,8 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   atomicwatchdogspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
-TEST_EXTENSIONS = .pl
+TEST_EXTENSIONS = .pl .cc
 if HAVE_PYTHON3
-TEST_EXTENSIONS += .cc
 TESTS += nodiscard1.cc
 CC_LOG_COMPILER = $(PYTHON3) $(srcdir)/check_nodiscard.py
 AM_CC_LOG_FLAGS = --cxx="$(CXX)" \
@@ -116,7 +115,7 @@ AM_CC_LOG_FLAGS = --cxx="$(CXX)" \
   --cxxflags="$(AM_CXXFLAGS) $(CXXFLAGS)"
 CC_LOG_DRIVER = $(LOG_DRIVER)
 endif HAVE_PYTHON3
-EXTRA_DIST = nodiscard1.cc check_nodiscard.py
+EXTRA_DIST = nodiscard1.cc check_nodiscard.py checked_test_conversions.hh
 if HAVE_PERL
 TESTS += git2cl1.pl
 PL_LOG_COMPILER = $(PERL)
@@ -146,7 +145,7 @@ fpu1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
 # Manual-lifetime tests must not link a helper with automatic initialization.
 initialization1_SOURCES = initialization1.cc
 initialization1_LDADD = $(fpu1_LDADD)
-initialization2_SOURCES = initialization2.cc initialization2_aux.cc
+initialization2_SOURCES = initialization2.cc initialization2_aux.cc initialization2_aux.hh
 initialization2_LDADD = $(fpu1_LDADD)
 
 # Complete replacement-new/delete observations require static library binding.
@@ -1898,6 +1897,12 @@ descriptorequalityspec1_LDADD = $(float1_LDADD)
 pipcolumnsspec1_SOURCES = pipcolumnsspec1.cc
 pipcolumnsspec1_LDADD = $(float1_LDADD)
 
+# Shared clone allocation interception is a separate capability-gated scope.
+TESTS += pipcloneallocationsspec1
+check_PROGRAMS += pipcloneallocationsspec1
+pipcloneallocationsspec1_SOURCES = pipcloneallocationsspec1.cc
+pipcloneallocationsspec1_LDADD = $(float1_LDADD)
+
 TESTS += shapequerycertificatespec1
 check_PROGRAMS += shapequerycertificatespec1
 shapequerycertificatespec1_SOURCES = shapequerycertificatespec1.cc
@@ -2046,3 +2051,36 @@ TESTS += constraintinput1
 check_PROGRAMS += constraintinput1
 constraintinput1_SOURCES = constraintinput1.cc throw_on_allocation.hh
 constraintinput1_LDADD = $(fpu1_LDADD)
+
+# Nonthrowing row-owner transfers and cached-end/view lifetime contracts.
+TESTS += rowmovespec1
+check_PROGRAMS += rowmovespec1
+rowmovespec1_SOURCES = rowmovespec1.cc throw_on_allocation.hh
+rowmovespec1_LDADD = $(float1_LDADD)
+
+# Consuming system constructors and source-preserving const-rvalue copies.
+TESTS += recyclingconstructors1
+check_PROGRAMS += recyclingconstructors1
+recyclingconstructors1_SOURCES = recyclingconstructors1.cc
+recyclingconstructors1_LDADD = $(float1_LDADD)
+
+# Consuming row and whole-system insertion interfaces.
+TESTS += consuminginsertions1
+check_PROGRAMS += consuminginsertions1
+consuminginsertions1_SOURCES = consuminginsertions1.cc
+consuminginsertions1_LDADD = $(float1_LDADD)
+
+TESTS += rowtransferspec1
+check_PROGRAMS += rowtransferspec1
+rowtransferspec1_SOURCES = rowtransferspec1.cc
+rowtransferspec1_LDADD = $(float1_LDADD)
+
+TESTS += systemconversionspec1
+check_PROGRAMS += systemconversionspec1
+systemconversionspec1_SOURCES = systemconversionspec1.cc
+systemconversionspec1_LDADD = $(float1_LDADD)
+
+TESTS += systembulktransferspec1
+check_PROGRAMS += systembulktransferspec1
+systembulktransferspec1_SOURCES = systembulktransferspec1.cc
+systembulktransferspec1_LDADD = $(float1_LDADD)

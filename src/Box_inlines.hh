@@ -87,30 +87,6 @@ Box<ITV>::m_swap(Box& y) {
 }
 
 template <typename ITV>
-inline
-Box<ITV>::Box(const Constraint_System& cs, Recycle_Input) {
-  // Recycling is useless: just delegate.
-  Box<ITV> tmp(cs);
-  this->m_swap(tmp);
-}
-
-template <typename ITV>
-inline
-Box<ITV>::Box(const Generator_System& gs, Recycle_Input) {
-  // Recycling is useless: just delegate.
-  Box<ITV> tmp(gs);
-  this->m_swap(tmp);
-}
-
-template <typename ITV>
-inline
-Box<ITV>::Box(const Congruence_System& cgs, Recycle_Input) {
-  // Recycling is useless: just delegate.
-  Box<ITV> tmp(cgs);
-  this->m_swap(tmp);
-}
-
-template <typename ITV>
 inline memory_size_type
 Box<ITV>::total_memory_in_bytes() const {
   return sizeof(*this) + external_memory_in_bytes();

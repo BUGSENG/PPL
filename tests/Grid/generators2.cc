@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -34,7 +35,7 @@ recycled_generator_insertion_extends_system_dimension() {
 
   Grid_Generator g = grid_point(A + B);
 
-  gs.insert(g, Recycle_Input());
+  gs.insert(std::move(g));
 
   print_generators(gs, "*** gs ***");
 

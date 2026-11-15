@@ -797,7 +797,7 @@ selectedinteger1_SOURCES = selectedinteger1.cc
 
 TESTS += polyhedralenvelope1 joinsupport1
 polyhedralenvelope1_SOURCES = polyhedralenvelope1.cc joins_test.hh
-joinsupport1_SOURCES = joinsupport1.cc joinsupport1_impl.cc
+joinsupport1_SOURCES = joinsupport1.cc joinsupport1_impl.cc joinsupport1_test.hh
 
 TESTS += polyhedralweakjoin1
 polyhedralweakjoin1_SOURCES = polyhedralweakjoin1.cc joins_test.hh

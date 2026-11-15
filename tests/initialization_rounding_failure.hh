@@ -26,6 +26,8 @@ namespace Parma_Polyhedra_Library {
 namespace Initialization_Test {
 
 void
+initialize_rounding();
+void
 arm_rounding_failure();
 bool
 rounding_failure_was_injected();

@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_header.hh"
+#include "initialization2_aux.hh"
 #include <cfenv>
 #include <cstdlib>
 #include <iostream>
@@ -29,9 +30,6 @@ site: https://bugseng.com/ppl . */
 
 using namespace Parma_Polyhedra_Library;
 using namespace Parma_Polyhedra_Library::IO_Operators;
-
-bool
-initialization_aux_model_ok();
 
 namespace {
 

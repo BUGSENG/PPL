@@ -46,40 +46,40 @@ namespace Parma_Polyhedra_Library::Implementation::Test_Watchdog {
 
 namespace Timer {
 
-itimerval value = {};
-struct sigaction signal_action = {};
-void (*handler)(int) = nullptr;
-int signum = 0;
-bool fail_get = false;
-bool fail_set = false;
-bool queued_signal = false;
-bool in_handler = false;
-bool clobber_get_errno = false;
-bool clobber_set_errno = false;
+inline itimerval value = {};
+inline struct sigaction signal_action = {};
+inline void (*handler)(int) = nullptr;
+inline int signum = 0;
+inline bool fail_get = false;
+inline bool fail_set = false;
+inline bool queued_signal = false;
+inline bool in_handler = false;
+inline bool clobber_get_errno = false;
+inline bool clobber_set_errno = false;
 enum class Malformed_Get {
   none,
   negative_seconds,
   negative_microseconds,
   large_microseconds
 };
-Malformed_Get malformed_get = Malformed_Get::none;
-bool expire_after_set = false;
-bool deliver_after_get = false;
-bool deliver_before_block = false;
-bool fail_block = false;
-bool fail_restore = false;
-sigset_t blocked_signals = {};
-long now = 0;
-unsigned int mask_calls = 0;
-unsigned int get_calls = 0;
-unsigned int set_calls = 0;
-unsigned int action_calls = 0;
-unsigned int fail_action_at = 0;
-bool clobber_action_errno = false;
-long allocations_at_failure = 0;
-void (*before_restore_mask)() = nullptr;
+inline Malformed_Get malformed_get = Malformed_Get::none;
+inline bool expire_after_set = false;
+inline bool deliver_after_get = false;
+inline bool deliver_before_block = false;
+inline bool fail_block = false;
+inline bool fail_restore = false;
+inline sigset_t blocked_signals = {};
+inline long now = 0;
+inline unsigned int mask_calls = 0;
+inline unsigned int get_calls = 0;
+inline unsigned int set_calls = 0;
+inline unsigned int action_calls = 0;
+inline unsigned int fail_action_at = 0;
+inline bool clobber_action_errno = false;
+inline long allocations_at_failure = 0;
+inline void (*before_restore_mask)() = nullptr;
 
-long
+inline long
 allocations() {
   // Replacement allocation functions can be called from deleting
   // destructors: read the observer rather than an optimizer's snapshot.
@@ -91,12 +91,12 @@ fire();
 void
 deliver();
 
-bool
+inline bool
 blocked(int signal_number) {
   return sigismember(&blocked_signals, signal_number) == 1;
 }
 
-int
+inline int
 mask(int how, const sigset_t* next, sigset_t* previous) {
   ++mask_calls;
   // pthread_sigmask returns an error number without changing errno.
@@ -141,7 +141,7 @@ mask(int how, const sigset_t* next, sigset_t* previous) {
   return 0;
 }
 
-int
+inline int
 get(int, itimerval* result) {
   ++get_calls;
   if (fail_get) {
@@ -177,7 +177,7 @@ get(int, itimerval* result) {
   return 0;
 }
 
-int
+inline int
 set(int, const itimerval* next, itimerval* previous) {
   ++set_calls;
   if (fail_set) {
@@ -203,7 +203,7 @@ set(int, const itimerval* next, itimerval* previous) {
   return 0;
 }
 
-int
+inline int
 action(int signal_number, const struct sigaction* next,
        struct sigaction* previous) {
   ++action_calls;
@@ -228,13 +228,13 @@ action(int signal_number, const struct sigaction* next,
   return 0;
 }
 
-bool
+inline bool
 remaining(long csecs) {
   return value.it_value.tv_sec == csecs / 100 &&
          value.it_value.tv_usec == (csecs % 100) * 10000;
 }
 
-void
+inline void
 elapse(long remaining_csecs) {
   const long before =
     value.it_value.tv_sec * 100 + value.it_value.tv_usec / 10000;
@@ -243,7 +243,7 @@ elapse(long remaining_csecs) {
   value.it_value.tv_usec = (remaining_csecs % 100) * 10000;
 }
 
-void
+inline void
 expire() {
   elapse(0);
   queued_signal = true;

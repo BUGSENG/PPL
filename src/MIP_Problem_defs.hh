@@ -137,7 +137,6 @@ public:
     \param first
     An input iterator to the start of the sequence of constraints.
     The iterator shall satisfy <CODE>Constraint_Input_Iterator</CODE>.
-    It shall also provide <CODE>operator-></CODE> for constraint metadata.
     <CODE>std::common_iterator</CODE> can adapt readable C++20 input
     iterators and distinct sentinel types to this interface.
 
@@ -187,7 +186,6 @@ public:
     \param first
     An input iterator to the start of the sequence of constraints.
     The iterator shall satisfy <CODE>Constraint_Input_Iterator</CODE>.
-    It shall also provide <CODE>operator-></CODE> for constraint metadata.
     <CODE>std::common_iterator</CODE> can adapt readable C++20 input
     iterators and distinct sentinel types to this interface.
 
@@ -1303,6 +1301,10 @@ namespace Parma_Polyhedra_Library {
     share a continuous slack variable whose positive optimum decides feasibility.
     The input system and integer-index set are preserved.
 
+    \param cs The constraints describing the original feasible set.
+    \param integer_dimensions Coordinates constrained to integer values.
+    \return True exactly when the strict mixed-integer set is nonempty.
+
     \exception std::invalid_argument
     An integer index is outside the constraint system's ambient dimension.
     \exception std::length_error
@@ -1315,6 +1317,10 @@ bool is_mixed_integer_satisfiable(const Constraint_System& cs,
 /*! Tests exact feasibility, assigning a feasible POINT on true.
     False preserves witness. Inputs and arithmetic preconditions are those of
     the Boolean overload, including capacity for a needed slack coordinate.
+    \param cs The constraints describing the original feasible set.
+    \param integer_dimensions Coordinates constrained to integer values.
+    \param witness Receives a feasible point on true; unchanged on false.
+    \return True exactly when a feasible mixed-integer point exists.
     @satisfies PPL-SPEC-001680
 */
 bool is_mixed_integer_satisfiable(const Constraint_System& cs,
@@ -1325,7 +1331,14 @@ bool is_mixed_integer_satisfiable(const Constraint_System& cs,
     @satisfies PPL-SPEC-001682
 */
 enum class Mixed_Integer_Optimization_Status {
-  INFEASIBLE, UNBOUNDED, ATTAINED, UNATTAINED
+  //! The original mixed-integer feasible set is empty.
+  INFEASIBLE,
+  //! The objective is unbounded in the requested optimization direction.
+  UNBOUNDED,
+  //! The finite optimum is achieved by a feasible point.
+  ATTAINED,
+  //! The finite bound is approached but is not achieved by a feasible point.
+  UNATTAINED
 };
 
 /*! Optimizes the original strict mixed-integer feasible set.
@@ -1339,6 +1352,14 @@ enum class Mixed_Integer_Optimization_Status {
     A margin denominator beyond the configured signed coefficient range
     throws overflow_error. Solving and output construction retain the
     library's configured-arithmetic and resource preconditions.
+    \param cs The original strict constraints.
+    \param integer_dimensions Coordinates constrained to integer values.
+    \param objective The linear objective to optimize.
+    \param mode Selects minimization or maximization.
+    \param numerator Receives the numerator of a finite optimum bound.
+    \param denominator Receives its positive denominator; distinct from numerator.
+    \param extremum Receives an attaining point or an unattained closure point.
+    \return The feasibility, boundedness and attainment classification.
     @satisfies PPL-SPEC-001682
 */
 Mixed_Integer_Optimization_Status

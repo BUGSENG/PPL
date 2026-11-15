@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_TEST_BOX_QUERY_ORACLE_HH
 #define PPL_TEST_BOX_QUERY_ORACLE_HH 1
 
+#include "checked_test_conversions.hh"
 #include "boxrefinementoracle.hh"
 #include <cmath>
 #include <limits>
@@ -134,7 +135,7 @@ witness(const Generator& g, const Product& input, const Linear& e,
       a.upper_open = false;
     }
   }
-  const std::vector<mpq_class> point = coordinates(g, input.axes.size());
+  const std::vector<mpq_class> point = coordinates(g, PPL_Test::checked_integer_cast<unsigned>(input.axes.size()));
   return member(admitted, point) && evaluate(e, point) == extremum;
 }
 

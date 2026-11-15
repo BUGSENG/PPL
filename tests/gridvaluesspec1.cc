@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include "gridvalueoracle.hh"
 #include <type_traits>
 
@@ -104,7 +105,7 @@ independent_values_and_dual_views() {
       }
     }
     auto consumed = cgs;
-    const Grid recycled(consumed, Recycle_Input());
+    const Grid recycled(std::move(consumed));
     if (!O::classify(recycled, model) || !O::views(recycled, model) ||
         O::record(cgs) != before) {
       return false;
@@ -135,7 +136,7 @@ independent_values_and_dual_views() {
         }
       }
       auto input = gs;
-      const Grid value(input, Recycle_Input());
+      const Grid value(std::move(input));
       if (!O::classify(value, model) || !O::views(value, model) ||
           O::record(gs) != saved) {
         return false;
@@ -244,7 +245,7 @@ generator_order_discreteness() {
       if (periodic) {
         input.insert(parameter(y));
       }
-      const Grid value = recycle ? Grid(input, Recycle_Input()) : Grid(input);
+      const Grid value = recycle ? Grid(std::move(input)) : Grid(input);
       if (value.is_bounded() || value.is_discrete()) {
         return false;
       }
@@ -267,7 +268,7 @@ cold_constant_congruences() {
         Congruence_System rows;
         rows.set_space_dimension(n);
         rows.insert((Linear_Expression(0) %= 1) / (proper ? 2 : 0));
-        const Grid value = recycle ? Grid(rows, Recycle_Input()) : Grid(rows);
+        const Grid value = recycle ? Grid(std::move(rows)) : Grid(rows);
         if (value.is_universe() || !value.is_empty() || value.is_universe() ||
             !value.OK()) {
           return false;
@@ -419,7 +420,7 @@ descriptor_edge_cases() {
       too_large.set_space_dimension(oversized);
       try {
         const Grid rejected =
-          recycle ? Grid(too_large, Recycle_Input()) : Grid(too_large);
+          recycle ? Grid(std::move(too_large)) : Grid(too_large);
         return false;
       } catch (const std::length_error&) {
       }
@@ -429,7 +430,7 @@ descriptor_edge_cases() {
       too_large.set_space_dimension(oversized);
       try {
         const Grid rejected =
-          recycle ? Grid(too_large, Recycle_Input()) : Grid(too_large);
+          recycle ? Grid(std::move(too_large)) : Grid(too_large);
         return false;
       } catch (const std::length_error&) {
       }
@@ -439,7 +440,7 @@ descriptor_edge_cases() {
     cs.insert(4 * x - 2 * y == 2);
     cs.set_space_dimension(3);
     const auto saved = O::record(cs);
-    const Grid affine = recycle ? Grid(cs, Recycle_Input()) : Grid(cs);
+    const Grid affine = recycle ? Grid(std::move(cs)) : Grid(cs);
     const O::Model model{
       3,
       {{{2, -1, 0}, 1, 0}},
@@ -459,7 +460,7 @@ descriptor_edge_cases() {
       unsupported.insert(strict ? x > 0 : x >= 0);
       try {
         const Grid rejected =
-          recycle ? Grid(unsupported, Recycle_Input()) : Grid(unsupported);
+          recycle ? Grid(std::move(unsupported)) : Grid(unsupported);
         return false;
       } catch (const std::invalid_argument&) {
       }
@@ -472,7 +473,7 @@ descriptor_edge_cases() {
                          : relation == 1 ? e >= 0
                                          : e > 0);
         const Grid zero =
-          recycle ? Grid(constants, Recycle_Input()) : Grid(constants);
+          recycle ? Grid(std::move(constants)) : Grid(constants);
         const bool truth = relation == 0   ? a == 0
                            : relation == 1 ? a >= 0
                                            : a > 0;
@@ -486,7 +487,7 @@ descriptor_edge_cases() {
     contradictory.insert(x == 0);
     contradictory.insert(x == 1);
     const Grid empty =
-      recycle ? Grid(contradictory, Recycle_Input()) : Grid(contradictory);
+      recycle ? Grid(std::move(contradictory)) : Grid(contradictory);
     if (!empty.is_empty() || empty.space_dimension() != 1) {
       return false;
     }
@@ -494,7 +495,7 @@ descriptor_edge_cases() {
       Constraint_System free;
       free.set_space_dimension(dimension);
       const Grid universe =
-        recycle ? Grid(free, Recycle_Input()) : Grid(free);
+        recycle ? Grid(std::move(free)) : Grid(free);
       if (!universe.is_universe() ||
           universe.space_dimension() != dimension) {
         return false;
@@ -504,7 +505,7 @@ descriptor_edge_cases() {
       Grid_Generator_System missing_point;
       missing_point.insert(line ? grid_line(x) : parameter(x));
       try {
-        const Grid rejected = recycle ? Grid(missing_point, Recycle_Input())
+        const Grid rejected = recycle ? Grid(std::move(missing_point))
                                       : Grid(missing_point);
         return false;
       } catch (const std::invalid_argument&) {
@@ -538,7 +539,7 @@ recycled_equalities_handle_nnc_storage_and_free_dimensions() {
         Constraint_System donor(nnc ? ph.constraints() : equalities,
                                 representation);
         donor.set_space_dimension(construct ? 5 : 3);
-        Grid value = construct ? Grid(donor, Recycle_Input()) : Grid(5);
+        Grid value = construct ? Grid(std::move(donor)) : Grid(5);
         if (!construct) {
           value.add_recycled_constraints(donor);
         }
@@ -600,7 +601,7 @@ common_modulus_normalization_preserves_grids() {
       const Grid expected(generators);
       for (bool recycle : {false, true}) {
         Congruence_System donor(rows);
-        Grid value = recycle ? Grid(donor, Recycle_Input()) : Grid(donor);
+        Grid value = recycle ? Grid(std::move(donor)) : Grid(donor);
         std::ostringstream after;
         rows.ascii_dump(after);
         if (!value.OK() || value.space_dimension() != 3 || value != expected

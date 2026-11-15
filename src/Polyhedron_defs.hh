@@ -1006,6 +1006,23 @@ public:
   void add_constraints(const Constraint_System& cs);
 
   /*! \brief
+    Adds the constraints in \p cs, consuming their owned storage.
+
+    \param cs
+    The system whose rows may be transferred into \p *this.
+
+    \exception std::invalid_argument
+    Thrown for the incompatibilities rejected by add_recycled_constraints().
+
+    \warning
+    The only assumption that can be made on \p cs upon successful or
+    exceptional return is that it can be safely destroyed.
+
+    @satisfies PPL-SPEC-001338
+  */
+  void add_constraints(Constraint_System&& cs);
+
+  /*! \brief
     Adds the constraints in \p cs to the system of constraints
     of \p *this (without minimizing the result).
 
@@ -1041,6 +1058,23 @@ public:
     @satisfies PPL-SPEC-001340
   */
   void add_generators(const Generator_System& gs);
+
+  /*! \brief
+    Adds the generators in \p gs, consuming their owned storage.
+
+    \param gs
+    The system whose rows may be transferred into \p *this.
+
+    \exception std::invalid_argument
+    Thrown for the incompatibilities rejected by add_recycled_generators().
+
+    \warning
+    The only assumption that can be made on \p gs upon successful or
+    exceptional return is that it can be safely destroyed.
+
+    @satisfies PPL-SPEC-001340
+  */
+  void add_generators(Generator_System&& gs);
 
   /*! \brief
     Adds the generators in \p gs to the system of generators
@@ -2335,6 +2369,16 @@ public:
   //@} // Miscellaneous Member Functions
 
 private:
+  // Nonempty rvalue insertion work stays separate from the empty fast return.
+#if defined(__GNUC__) || defined(__clang__)
+  __attribute__((visibility("hidden")))
+#endif
+  void add_constraints_consume(Constraint_System& cs);
+#if defined(__GNUC__) || defined(__clang__)
+  __attribute__((visibility("hidden")))
+#endif
+  void add_generators_consume(Generator_System& gs);
+
   static const Representation default_con_sys_repr = DENSE;
   static const Representation default_gen_sys_repr = DENSE;
 

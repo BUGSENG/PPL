@@ -30,6 +30,7 @@ AC_MSG_CHECKING([the binary format of C++ doubles])
 
 AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <limits>
+#include <cstring>
 #ifdef HAVE_STDINT_H
 #ifndef __STDC_LIMIT_MACROS
 #define __STDC_LIMIT_MACROS 1
@@ -44,22 +45,22 @@ AC_RUN_IFELSE([AC_LANG_SOURCE([[
 
 double
 convert(uint32_t msp, uint32_t lsp) {
-  union {
-    double value;
-    struct {
+  struct {
 #ifdef WORDS_BIGENDIAN
-      uint32_t msp;
-      uint32_t lsp;
+    uint32_t msp;
+    uint32_t lsp;
 #else
-      uint32_t lsp;
-      uint32_t msp;
+    uint32_t lsp;
+    uint32_t msp;
 #endif
-    } parts;
-  } u;
-
-  u.parts.msp = msp;
-  u.parts.lsp = lsp;
-  return u.value;
+  } parts;
+  parts.msp = msp;
+  parts.lsp = lsp;
+  // Keep the probe within both objects, including on unsupported formats.
+  double value{};
+  std::memcpy(&value, &parts,
+              sizeof(value) < sizeof(parts) ? sizeof(value) : sizeof(parts));
+  return value;
 }
 
 int

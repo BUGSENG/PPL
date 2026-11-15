@@ -30,14 +30,16 @@ for variant in first second; do
   printf '/** @mainpage Reproducible documentation */\n' > "$source_root/doc/definitions.dox"
   printf '/** @page AGPL License */\n' > "$source_root/doc/agpl.dox"
   printf '/** @page GFDL License */\n' > "$source_root/doc/fdl.dox"
-  printf '/** @requirement PPL-SPEC-900001 A reproducible specification. */\n' \
+  printf '/*! \\requirement PPL-SPEC-900001 A reproducible specification.\n*/\n' \
     > "$build_root/doc/requirements.dox"
   cat > "$build_root/src/ppl.hh" <<'EOF'
 /** @file ppl.hh A header. */
 /** A class. */
 class Example {
 public:
-  /** A value. @satisfies PPL-SPEC-900001 */
+  /** A value.
+      @satisfies PPL-SPEC-900001
+  */
   int value;
   /** Destructor. */
   ~Example();
@@ -57,8 +59,13 @@ EOF
     # Diagrams are irrelevant to the input-path regression; preserve all
     # configured INPUT paths, page generation and directory navigation.
     printf '\nHAVE_DOT=NO\nGENERATE_TAGFILE=\nHTML_OUTPUT=html\n' >> Doxyfile
+    # A reproducible pair must also contain valid requirement links.
+    printf 'WARN_AS_ERROR=FAIL_ON_WARNINGS\n' >> Doxyfile
     SOURCE_DATE_EPOCH=1609459200 "$SHELL" "$doxygen_wrapper" "$DOXYGEN" Doxyfile
     "$PERL" "$navigation_tool" html
+    "$PERL" -0777 -ne 'exit !/id="PPL-SPEC-900001"/' html/requirements.html
+    "$PERL" -0777 -ne 'exit !/href="requirements\.html#PPL-SPEC-900001"/' \
+      html/classExample.html
   )
 done
 diff -r "$work/build-first/doc/html" "$work/build-second/doc/html"

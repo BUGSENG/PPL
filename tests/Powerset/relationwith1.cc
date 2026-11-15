@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "../checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include <vector>
 
@@ -343,7 +344,7 @@ bool descriptor_flags_match_literal_sign_regions() {
       Pointset_Powerset<D> value(1, EMPTY);
       unsigned present = 0;
       for (unsigned j = 0; j != regions.size(); ++j) {
-        const unsigned i = reverse ? regions.size() - j - 1 : j;
+        const unsigned i = PPL_Test::checked_integer_cast<unsigned>(reverse ? regions.size() - j - 1 : j);
         if (selection & (1U << i)) {
           value.add_disjunct(regions[i]); present |= signs[i];
         }

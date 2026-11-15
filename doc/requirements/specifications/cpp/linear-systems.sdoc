@@ -135,6 +135,8 @@ processed; if any source row was pending they shall clear the sorted
 certificate, otherwise retain it. ``With_Pending`` copies shall preserve the
 pending boundary and sorted certificate. Explicit-storage copies shall use
 the supplied representation; other copies shall retain source representation.
+Explicit-storage copies shall construct converted rows directly, without
+constructing disposable default row backends.
 The source shall be preserved through successful copying and remain intact
 if construction fails. Copies shall survive source mutation/destruction.
 <<<
@@ -157,7 +159,8 @@ Check all four copy forms with empty, processed-only and mixed systems; compare 
 SOURCE: >>>
 ``src/Linear_System_defs.hh``; ``src/Linear_System_inlines.hh``;
 ``src/Linear_System_templates.hh``; ``tests/linearsystemspec1.cc``;
-``tests/linearsystem1.cc``.
+``tests/linearsystem1.cc``;
+``tests/systemconversionspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -532,6 +535,12 @@ and admit self-copy insertion by capturing its entry sequence. Recycled
 sources shall be distinct from the target and, when transferred, clear to an
 empty dimension-zero system retaining source topology/representation.
 Transferred rows shall retain their entry order and use target storage.
+For participating descriptor rows, the insert_pending_consume and insert_consume entry points
+shall prepare capacity and representation conversions before destructive transfers.
+They shall require a nonempty source, equal dimensions and matching topology.
+Prepared transfers shall reuse owned expression backends without constructing default row backends.
+An empty pending source shall still be cleared; an empty processed source shall
+retain the existing no-op behavior.
 
 Processed insertion shall require no target pending rows and make all added
 source rows processed. It shall preserve a true certificate only when the
@@ -548,6 +557,9 @@ INTERFACE: >>>
    void Linear_System<Row>::insert(Linear_System<Row>& y, Recycle_Input);
    void Linear_System<Row>::insert_pending(const Linear_System<Row>& y);
    void Linear_System<Row>::insert_pending(Linear_System<Row>& y, Recycle_Input);
+   // Available for rows with nonthrowing container ownership transfer.
+   void Linear_System<Row>::insert_pending_consume(Linear_System<Row>& y);
+   void Linear_System<Row>::insert_consume(Linear_System<Row>& y);
 <<<
 RATIONALE: >>>
 Whole-container insertion has distinct ownership and pending policies that must not be inferred from the source flags.
@@ -559,7 +571,8 @@ SOURCE: >>>
 ``src/Linear_System_defs.hh``; ``src/Linear_System_inlines.hh``;
 ``src/Linear_System_templates.hh``; ``tests/linearsystemspec1.cc``;
 ``tests/linearsystem1.cc``;
-``tests/linearsystembranches1.cc``.
+``tests/linearsystembranches1.cc``;
+``tests/systembulktransferspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

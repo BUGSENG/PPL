@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "checked_test_conversions.hh"
 #include "ppl_test.hh"
 #include "bdshapeconvergenceoracle.hh"
 #include <array>
@@ -1010,7 +1011,7 @@ dimensioned_constant_limit_case(const Pair& pair, unsigned stored_dimension,
       cs.insert(V::constraint(constant));
     }
   }
-  const unsigned limits_dimension = cs.space_dimension();
+  const unsigned limits_dimension = PPL_Test::checked_integer_cast<unsigned>(cs.space_dimension());
   const auto limits_before = C::observe(cs);
   const Hull current = O::conjunction<T>(pair.dimension, pair.current),
              previous = O::conjunction<T>(pair.dimension, pair.previous);

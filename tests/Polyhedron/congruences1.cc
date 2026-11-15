@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 
 namespace {
 
@@ -386,7 +387,7 @@ recycled_congruence_equalities_and_donor_reuse() {
     Congruence_System input(3, rep);
     input.insert((A - 2*B %= 3) / 0);
     input.insert((3*B %= 2) / 0);
-    const Polyhedron_Type actual(input, Recycle_Input());
+    const Polyhedron_Type actual(std::move(input));
     Polyhedron_Type expected(3);
     // B=2/3 and A=3+2B=13/3; the third dimension remains free.
     expected.add_constraint(3*A == 13);
@@ -398,7 +399,7 @@ recycled_congruence_equalities_and_donor_reuse() {
     input.clear();
     input.set_space_dimension(2);
     input.insert((A + B %= 0) / 0);
-    const Polyhedron_Type replacement(input, Recycle_Input());
+    const Polyhedron_Type replacement(std::move(input));
     Polyhedron_Type known(2);
     known.add_constraint(A + B == 0);
     if (replacement != known || !replacement.OK() || actual != expected)
@@ -413,13 +414,13 @@ recycled_congruence_empty_and_universe() {
   for (Representation rep : {DENSE, SPARSE}) {
     for (dimension_type dimension : {dimension_type(0), dimension_type(3)}) {
       Congruence_System empty_system(dimension, rep);
-      const Polyhedron_Type universe(empty_system, Recycle_Input());
+      const Polyhedron_Type universe(std::move(empty_system));
       if (!universe.is_universe() || universe.space_dimension() != dimension
           || !universe.OK() || !empty_system.OK())
         return false;
       Congruence_System inconsistent(dimension, rep);
       inconsistent.insert(Congruence::zero_dim_false());
-      const Polyhedron_Type empty(inconsistent, Recycle_Input());
+      const Polyhedron_Type empty(std::move(inconsistent));
       if (!empty.is_empty() || empty.space_dimension() != dimension
           || !empty.OK() || !inconsistent.OK())
         return false;

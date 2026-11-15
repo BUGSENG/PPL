@@ -27,8 +27,8 @@ site: https://bugseng.com/ppl . */
 #include <limits>
 #include <cstdio>
 #include <initializer_list>
-// Select the actual portable definitions after system headers are parsed.
-#undef __GNUC__
+// Select the actual portable definitions without changing compiler identity.
+#define PPL_TEST_PORTABLE_BITS 1
 #include "compiler.hh"
 using namespace Parma_Polyhedra_Library;
 
@@ -69,7 +69,7 @@ bit_type() {
 } // namespace
 
 /*! @verifies PPL-SPEC-001630 */
-bool
+static bool
 portable_bit_positions() {
   return bit_type<unsigned>() && bit_type<unsigned long>() &&
          bit_type<unsigned long long>();

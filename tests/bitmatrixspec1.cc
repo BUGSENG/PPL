@@ -237,8 +237,8 @@ borrowed_rows_and_width_invariant() {
   Bit_Matrix matrix(3, width);
   Bit_Row& borrowed = matrix[1];
   for (unsigned long bit :
-       {0UL, 1UL, (unsigned long)GMP_NUMB_BITS - 1,
-        (unsigned long)GMP_NUMB_BITS + 1, (unsigned long)width - 1}) {
+       {0UL, 1UL, static_cast<unsigned long>(GMP_NUMB_BITS) - 1,
+        static_cast<unsigned long>(GMP_NUMB_BITS) + 1, static_cast<unsigned long>(width) - 1}) {
     borrowed.set(bit);
     expected.rows[1][bit] = true;
   }
@@ -580,11 +580,11 @@ ascii_round_trips_and_rejections() {
     }
     matrix.clear();
   }
-  for (const char* text :
+  for (const char* invalid_record :
        {"bad x 1", "2 times 3", "1 times 1 1", "0 times 0", "2 x bad",
         "1 x 1 bad", "1 x 1 999999999999999999999999"}) {
     matrix = matrix_from(pattern(3, 4));
-    std::istringstream input(text);
+    std::istringstream input(invalid_record);
     if (matrix.ascii_load(input) || !matrix.OK()) {
       return false;
     }

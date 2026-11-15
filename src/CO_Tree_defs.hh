@@ -612,6 +612,16 @@ public:
     @satisfies PPL-SPEC-000603 Copies the complete independently owned coefficient map. */
   CO_Tree(const CO_Tree& y);
 
+  /*! \brief Transfers the complete storage and leaves y empty.
+
+    Does not allocate or throw. Element iterators are invalidated; references
+    to transferred elements follow their storage to the new owner.
+    References to cached ends remain bound to their original owners and
+    observe the refreshed end positions.
+    @satisfies PPL-SPEC-000603
+  */
+  CO_Tree(CO_Tree&& y) noexcept;
+
   /*! \brief
     A constructor from a sequence of \p n elements.
 
@@ -647,6 +657,15 @@ public:
   /*!
     @satisfies PPL-SPEC-000603 Replaces the target by a source-preserving copy or a reusable empty failure state. */
   CO_Tree& operator=(const CO_Tree& y) &;
+
+  /*! \brief Exchanges storage with y without allocation or exceptions.
+
+    The source receives the preceding target value and remains reusable.
+    Self-move preserves the value and storage. Element iterators are
+    invalidated; references to elements follow their exchanged storage.
+    @satisfies PPL-SPEC-000603
+  */
+  CO_Tree& operator=(CO_Tree&& y) & noexcept;
 
   /*! \brief
     Removes all elements from the tree.

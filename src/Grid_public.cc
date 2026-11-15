@@ -1333,7 +1333,7 @@ PPL::Grid::contains_integer_point() const {
   // grid is non-empty.
   Congruence_System cgs;
   for (dimension_type var_index = space_dim; var_index-- > 0; ) {
-    cgs.insert(Variable(var_index) %= 0);
+    cgs.insert(static_cast<const Congruence&>(Variable(var_index) %= 0));
   }
 
   Grid gr = *this;

@@ -110,7 +110,7 @@ int
 ppl_new_@TOPOLOGY@@CLASS@_recycle_@!BUILD_REPRESENT@_System
 (ppl_@CLASS@_t* pph, ppl_@!BUILD_REPRESENT@_System_t cs) try {
   @!BUILD_REPRESENT@_System& ccs = *to_nonconst(cs);
-  *pph = to_nonconst(new @TOPOLOGY@@CPP_CLASS@(ccs@RECYCLE@));
+  *pph = to_nonconst(new @TOPOLOGY@@CPP_CLASS@(std::move(ccs)));
   return 0;
 }
 CATCH_ALL
@@ -614,7 +614,9 @@ ppl_@CLASS@_add_recycled_@CLASS_REPRESENT@s
  ppl_@!CLASS_REPRESENT@_System_t cs) try {
   @CPP_CLASS@& pph = *to_nonconst(ph);
   @!CLASS_REPRESENT@_System& ccs = *to_nonconst(cs);
-  pph.add_recycled_@CLASS_REPRESENT@s(ccs);
+`m4_ifelse(m4_current_interface, `Polyhedron',
+  `  pph.add_@CLASS_REPRESENT@s(std::move(ccs));',
+  `  pph.add_recycled_@CLASS_REPRESENT@s(ccs);')'
   return 0;
 }
 CATCH_ALL

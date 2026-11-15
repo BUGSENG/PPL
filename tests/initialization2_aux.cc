@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_header.hh"
+#include "initialization2_aux.hh"
 #include <cstdlib>
 
 using namespace Parma_Polyhedra_Library;

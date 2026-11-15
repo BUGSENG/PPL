@@ -79,7 +79,8 @@ PPL::C_Polyhedron::C_Polyhedron(const Grid& grid, Complexity_Class)
                                               "exceeds the maximum allowed "
                                               "space dimension"),
                UNIVERSE) {
-  add_constraints(grid.constraints());
+  const Constraint_System cs = grid.constraints();
+  add_constraints(cs);
 }
 
 bool
@@ -146,7 +147,7 @@ PPL::C_Polyhedron::HPW01_extrapolation_assign(const C_Polyhedron& y) {
       kept.insert(c);
     }
   }
-  C_Polyhedron result(kept, Recycle_Input());
+  C_Polyhedron result(std::move(kept));
   m_swap(result);
   PPL_ASSERT_HEAVY(OK());
 }

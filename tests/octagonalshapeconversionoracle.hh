@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_TEST_OCTAGONAL_SHAPE_CONVERSION_ORACLE_HH
 #define PPL_TEST_OCTAGONAL_SHAPE_CONVERSION_ORACLE_HH 1
 
+#include "checked_test_conversions.hh"
 #include "octagonalshapevalueoracle.hh"
 
 namespace Octagonal_Shape_Conversion_Oracle {
@@ -164,7 +165,7 @@ difference_source(const BD_Shape<T>& value) {
     empty |= token == "+EM";
   }
   unsigned m;
-  const unsigned n = value.space_dimension();
+  const unsigned n = PPL_Test::checked_integer_cast<unsigned>(value.space_dimension());
   if (!(in >> m) || m != n + 1) {
     throw std::logic_error("Bounded-difference matrix framing.");
   }

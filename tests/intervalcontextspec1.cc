@@ -19,6 +19,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
+#include "checked_test_conversions.hh"
 #include "ppl-config.h"
 #include <ranges>
 #include "Rational_Interval.hh"
@@ -137,7 +138,7 @@ threshold_widening() {
               expected.lo = -3;
               for (const auto& q : stops) {
                 if (q <= x.lo) {
-                  expected.lo = q.get_num().get_si();
+                  expected.lo = PPL_Test::checked_int(q.get_num());
                 }
               }
               if (expected.lo == -3) {
@@ -148,7 +149,7 @@ threshold_widening() {
               expected.hi = 3;
               for (auto& element : std::views::reverse(stops)) {
                 if (element >= x.hi) {
-                  expected.hi = element.get_num().get_si();
+                  expected.hi = PPL_Test::checked_int(element.get_num());
                 }
               }
               if (expected.hi == 3) {

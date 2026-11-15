@@ -110,7 +110,7 @@ TESTS += persistenceadmission1
 persistenceadmission1_SOURCES = persistenceadmission1.cc
 
 TESTS += integrality1 integralityfallback1 branching1 sparsebranching1
-integrality1_SOURCES = integrality1.cc integrality1_impl.cc
+integrality1_SOURCES = integrality1.cc integrality1_impl.cc mip_test_declarations.hh
 integralityfallback1_SOURCES = integrality1.cc integralityfallback1_impl.cc
 branching1_SOURCES = branching1.cc
 sparsebranching1_SOURCES = sparsebranching1.cc
@@ -120,7 +120,7 @@ sparsecandidates1_SOURCES = sparsecandidates1.cc
 EXTRA_DIST = branching_test.hh
 
 TESTS += pricing1
-pricing1_SOURCES = pricing1.cc pricing1_impl.cc
+pricing1_SOURCES = pricing1.cc pricing1_impl.cc mip_test_declarations.hh
 
 TESTS += iteratoradmission1
 iteratoradmission1_SOURCES = iteratoradmission1.cc
@@ -150,7 +150,7 @@ TESTS += exactpricingkeys1
 exactpricingkeys1_SOURCES = exactpricingkeys1.cc
 
 TESTS += pricingoverflow1
-pricingoverflow1_SOURCES = pricingoverflow1.cc pricingoverflow1_impl.cc
+pricingoverflow1_SOURCES = pricingoverflow1.cc pricingoverflow1_impl.cc mip_test_declarations.hh
 
 TESTS += pricingoverflowpublic1 pricingoverflowfallback1
 pricingoverflowpublic1_SOURCES = pricingoverflowpublic1.cc

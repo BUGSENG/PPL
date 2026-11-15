@@ -90,7 +90,21 @@ Dense_Row::Dense_Row(const dimension_type sz)
   PPL_ASSERT(OK());
 }
 
-// Preserve the optimized bounded-coefficient copy loops in these constructors.
+/*! @satisfies PPL-SPEC-000285 */
+template <typename C>
+  requires (std::same_as<C, Coefficient>
+            && std::is_trivially_destructible_v<C>)
+inline
+Dense_Row::Dense_Row(Dense_Row&& y) noexcept
+  : impl() {
+#if !defined(__clang__) || !defined(__aarch64__) || !defined(_LIBCPP_VERSION)
+  if (y.impl.vec == nullptr) {
+    return;
+  }
+#endif
+  m_swap(y);
+}
+
 inline
 Dense_Row::Dense_Row(const Dense_Row& y)
   : impl() {
@@ -102,6 +116,25 @@ Dense_Row::Dense_Row(const Dense_Row& y)
       new(&impl.vec[impl.size]) Coefficient(y[impl.size]);
       ++impl.size;
     }
+  }
+  PPL_ASSERT(size() == y.size());
+  PPL_ASSERT(capacity() == y.capacity());
+  PPL_ASSERT(OK());
+}
+
+template <typename C>
+  requires (std::same_as<C, Coefficient>
+            && std::is_trivially_destructible_v<C>)
+inline
+Dense_Row::Dense_Row(const Dense_Row& y, const Container_Copy_Tag&)
+  : impl() {
+  impl.coeff_allocator = y.impl.coeff_allocator;
+  if (y.impl.vec != nullptr) {
+    impl.capacity = y.capacity();
+    impl.vec = impl.coeff_allocator.allocate(impl.capacity);
+    // The algorithm destroys a partially constructed prefix if copying throws.
+    std::uninitialized_copy_n(y.impl.vec, y.size(), impl.vec);
+    impl.size = y.size();
   }
   PPL_ASSERT(size() == y.size());
   PPL_ASSERT(capacity() == y.capacity());

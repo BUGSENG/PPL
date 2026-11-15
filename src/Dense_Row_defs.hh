@@ -30,6 +30,8 @@ site: https://bugseng.com/ppl . */
 #include "Sparse_Row_types.hh"
 #include "Coefficient_defs.hh"
 #include <memory>
+#include <concepts>
+#include <type_traits>
 #include <vector>
 #include <limits>
 #include <cstddef>
@@ -92,6 +94,30 @@ public:
     @satisfies PPL-SPEC-000284
   */
   Dense_Row(const Dense_Row& y);
+
+  /*! \brief Copies a row while keeping construction progress local.
+
+    Used by container fill construction; copies the source independently
+    and preserves its capacity, like the ordinary copy constructor.
+    @satisfies PPL-SPEC-000284
+  */
+  template <typename C = Coefficient>
+  requires (std::same_as<C, Coefficient>
+            && std::is_trivially_destructible_v<C>)
+  Dense_Row(const Dense_Row& y, const Container_Copy_Tag&);
+
+
+  /*! \brief Transfers the complete storage and leaves y empty.
+
+    Available for trivially destructible coefficients. Does not allocate or
+    throw. Element iterators are invalidated; references
+    to transferred elements follow their storage to the new owner.
+    @satisfies PPL-SPEC-000285
+  */
+  template <typename C = Coefficient>
+  requires (std::same_as<C, Coefficient>
+            && std::is_trivially_destructible_v<C>)
+  Dense_Row(Dense_Row&& y) noexcept;
 
   /*! \brief
     Copy constructor with specified capacity.

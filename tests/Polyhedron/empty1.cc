@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <utility>
 #include <sstream>
 
 namespace {
@@ -283,7 +284,7 @@ bool recycled_constraint_conflict_model(bool strict) {
   satisfiable.insert(strict ? B > -2 : B >= -2);
   impossible.set_space_dimension(3);
   satisfiable.set_space_dimension(3);
-  Domain bad(impossible, Recycle_Input()), good(satisfiable, Recycle_Input());
+  Domain bad(std::move(impossible)), good(std::move(satisfiable));
   // A=1/2 contradicts A>=1 (or A>1); (A,B,C)=(1/2,0,0) is a good witness.
   if (!impossible.OK() || !satisfiable.OK()
       || !check_deferred_nonemptiness_without_mutation(bad, false,

@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_TEST_BD_SHAPE_CONVERGENCE_ORACLE_HH
 #define PPL_TEST_BD_SHAPE_CONVERGENCE_ORACLE_HH 1
 
+#include "checked_test_conversions.hh"
 #include "bdshapeoperationoracle.hh"
 #include <optional>
 
@@ -236,7 +237,7 @@ polyhedral_limits(const Hull& current, const std::vector<Linear>& limits) {
       throw std::invalid_argument(
         "Invalid polyhedral limit oracle descriptor.");
     }
-    auto rows = BD_Shape_Value_Oracle::halfspaces(raw.a.size(), {raw});
+    auto rows = BD_Shape_Value_Oracle::halfspaces(PPL_Test::checked_integer_cast<unsigned>(raw.a.size()), {raw});
     for (auto& row : rows) {
       row.a.resize(current.dimension);
     }

@@ -30,6 +30,7 @@ AC_MSG_CHECKING([the binary format of C++ long doubles])
 
 AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <limits>
+#include <cstring>
 #ifdef HAVE_STDINT_H
 #ifndef __STDC_LIMIT_MACROS
 #define __STDC_LIMIT_MACROS 1
@@ -44,22 +45,22 @@ AC_RUN_IFELSE([AC_LANG_SOURCE([[
 
 long double
 convert(uint32_t msp, uint64_t lsp) {
-  union {
-    long double value;
-    struct {
+  struct {
 #ifdef WORDS_BIGENDIAN
-      uint32_t msp;
-      uint64_t lsp;
+    uint32_t msp;
+    uint64_t lsp;
 #else
-      uint64_t lsp;
-      uint32_t msp;
+    uint64_t lsp;
+    uint32_t msp;
 #endif
-    } parts;
-  } u;
-
-  u.parts.msp = msp;
-  u.parts.lsp = lsp;
-  return u.value;
+  } parts;
+  parts.msp = msp;
+  parts.lsp = lsp;
+  // Keep the probe within both objects, including on unsupported formats.
+  long double value{};
+  std::memcpy(&value, &parts,
+              sizeof(value) < sizeof(parts) ? sizeof(value) : sizeof(parts));
+  return value;
 }
 
 int
@@ -97,6 +98,7 @@ if test x"$ac_cxx_long_double_binary_format" = x"unknown"
 then
 AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <limits>
+#include <cstring>
 #ifdef HAVE_STDINT_H
 #ifndef __STDC_LIMIT_MACROS
 #define __STDC_LIMIT_MACROS 1
@@ -111,22 +113,22 @@ AC_RUN_IFELSE([AC_LANG_SOURCE([[
 
 long double
 convert(uint64_t msp, uint64_t lsp) {
-  union {
-    long double value;
-    struct {
+  struct {
 #ifdef WORDS_BIGENDIAN
-      uint64_t msp;
-      uint64_t lsp;
+    uint64_t msp;
+    uint64_t lsp;
 #else
-      uint64_t lsp;
-      uint64_t msp;
+    uint64_t lsp;
+    uint64_t msp;
 #endif
-    } parts;
-  } u;
-
-  u.parts.msp = msp;
-  u.parts.lsp = lsp;
-  return u.value;
+  } parts;
+  parts.msp = msp;
+  parts.lsp = lsp;
+  // Keep the probe within both objects, including on unsupported formats.
+  long double value{};
+  std::memcpy(&value, &parts,
+              sizeof(value) < sizeof(parts) ? sizeof(value) : sizeof(parts));
+  return value;
 }
 
 int
@@ -166,6 +168,7 @@ if test x"$ac_cxx_long_double_binary_format" = x"unknown"
 then
 AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <limits>
+#include <cstring>
 #ifdef HAVE_STDINT_H
 #ifndef __STDC_LIMIT_MACROS
 #define __STDC_LIMIT_MACROS 1
@@ -180,22 +183,22 @@ AC_RUN_IFELSE([AC_LANG_SOURCE([[
 
 long double
 convert(uint64_t msp, uint64_t lsp) {
-  union {
-    long double value;
-    struct {
+  struct {
 #ifdef WORDS_BIGENDIAN
-      uint64_t msp;
-      uint64_t lsp;
+    uint64_t msp;
+    uint64_t lsp;
 #else
-      uint64_t lsp;
-      uint64_t msp;
+    uint64_t lsp;
+    uint64_t msp;
 #endif
-    } parts;
-  } u;
-
-  u.parts.msp = msp;
-  u.parts.lsp = lsp;
-  return u.value;
+  } parts;
+  parts.msp = msp;
+  parts.lsp = lsp;
+  // Keep the probe within both objects, including on unsupported formats.
+  long double value{};
+  std::memcpy(&value, &parts,
+              sizeof(value) < sizeof(parts) ? sizeof(value) : sizeof(parts));
+  return value;
 }
 
 int
@@ -234,6 +237,7 @@ if test x"$ac_cxx_long_double_binary_format" = x"unknown"
 then
 AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <limits>
+#include <cstring>
 #ifdef HAVE_STDINT_H
 #ifndef __STDC_LIMIT_MACROS
 #define __STDC_LIMIT_MACROS 1
@@ -246,24 +250,24 @@ AC_RUN_IFELSE([AC_LANG_SOURCE([[
 
 #if SIZEOF_LONG_DOUBLE == 8
 
-double
+long double
 convert(uint32_t msp, uint32_t lsp) {
-  union {
-    long double value;
-    struct {
+  struct {
 #ifdef WORDS_BIGENDIAN
-      uint32_t msp;
-      uint32_t lsp;
+    uint32_t msp;
+    uint32_t lsp;
 #else
-      uint32_t lsp;
-      uint32_t msp;
+    uint32_t lsp;
+    uint32_t msp;
 #endif
-    } parts;
-  } u;
-
-  u.parts.msp = msp;
-  u.parts.lsp = lsp;
-  return u.value;
+  } parts;
+  parts.msp = msp;
+  parts.lsp = lsp;
+  // Keep the probe within both objects, including on unsupported formats.
+  long double value{};
+  std::memcpy(&value, &parts,
+              sizeof(value) < sizeof(parts) ? sizeof(value) : sizeof(parts));
+  return value;
 }
 
 int

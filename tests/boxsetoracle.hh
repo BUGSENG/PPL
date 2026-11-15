@@ -384,12 +384,12 @@ difference_hull(const Product& a, const Product& b,
     return true;
   });
   if (close_finite && !empty(out)) {
-    for (auto& a : out.axes) {
-      if (!a.lower_infinite) {
-        a.lower_open = false;
+    for (auto& axis : out.axes) {
+      if (!axis.lower_infinite) {
+        axis.lower_open = false;
       }
-      if (!a.upper_infinite) {
-        a.upper_open = false;
+      if (!axis.upper_infinite) {
+        axis.upper_open = false;
       }
     }
   }

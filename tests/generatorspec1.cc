@@ -506,7 +506,7 @@ generator_system_hulls_and_insertion() {
       return false;
     }
     Generator recycled = point(x, 2);
-    open.insert(recycled, Recycle_Input());
+    open.insert(std::move(recycled));
     if (!interval_membership(open, true)) {
       return false;
     }

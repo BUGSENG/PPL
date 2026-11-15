@@ -73,6 +73,10 @@ shall produce that many element copies of its argument, according to
 admitted. Successfully constructed elements shall belong to the new
 owner, and construction failure shall destroy every element already
 constructed for that incomplete owner.
+Parameterized copy construction shall construct each destination element from
+its corresponding const source element and the supplied additional argument,
+without default-constructing replacement elements. It shall preserve source
+order and values and clean up partial destination construction on failure.
 <<<
 INTERFACE: >>>
 Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
@@ -84,6 +88,9 @@ Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
    Swapping_Vector();
    explicit Swapping_Vector(dimension_type new_size);
    Swapping_Vector(dimension_type new_size, const T& x);
+   template <typename Arg>
+     requires std::constructible_from<T, const T&, const Arg&>
+   Swapping_Vector(const Swapping_Vector& source, const Arg& argument);
 <<<
 RATIONALE: >>>
 Internal row arrays need unambiguous empty and populated initial values and cleanup after partial element creation.
@@ -93,7 +100,8 @@ Check zero/populated default and fill construction, source lifetime/independence
 <<<
 SOURCE: >>>
 ``src/Swapping_Vector_defs.hh``; ``src/Swapping_Vector_inlines.hh``;
-``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``.
+``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``;
+``tests/systemconversionspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -229,7 +237,7 @@ RELATIONS:
 
 [SW_SPEC]
 UID: PPL-SPEC-000585
-TITLE: Reservation relocates by element swaps and preserves the sequence
+TITLE: Reservation transfers element owners and preserves the sequence
 STATUS: APPROVED
 COMPONENT: CORE_DATA_STRUCTURES
 APPLICABILITY: IF_CPP
@@ -240,16 +248,18 @@ STATEMENT: >>>
 Reservation at or below current capacity shall preserve the sequence,
 capacity, element locations and existing borrows. A successful larger
 reservation shall establish capacity at least the requested count while
-preserving size and every element value. It shall default-construct
-replacement slots for the live elements and transfer their values using
-unqualified ordinary swaps with standard overloads available. Existing
-elements shall not be copied to relocate them. A particular growth factor
-or exact reserved capacity shall not be promised.
+preserving size and every element value. Element ownership shall transfer
+without deep copying retained resources. For nonthrowing move construction,
+reservation may move-construct the retained elements directly into new backing
+storage, without constructing intermediate default elements. A nontrivial copy-only type whose noexcept copy satisfies the move-construction trait shall
+retain the swap path. Other element types shall use default-constructed live
+replacement slots and unqualified ordinary swaps with standard overloads
+available. A particular growth factor or exact capacity shall not be promised.
 
-With the nonthrowing swaps of [LINK: PPL-SPEC-000581], a recoverable
-allocation or replacement-element construction failure shall preserve
-the original sequence, capacity and element locations and release the
-incomplete replacement storage.
+With the nonthrowing moves or swaps of [LINK: PPL-SPEC-000581], a recoverable
+allocation or replacement-element construction failure shall preserve the
+original sequence, capacity and element locations and release the incomplete
+replacement storage.
 <<<
 INTERFACE: >>>
 Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
@@ -264,10 +274,11 @@ RATIONALE: >>>
 Rows with separately owned coefficient storage should relocate by transferring ownership, and failed replacement preparation must leave their owner intact.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check no-op and increasing reservations, old values and owned-resource identities, absence of element copies during relocation, and failure at every observed replacement allocation.
+Check no-op and increasing reservations, exact values and payload identities, move-only relocation without default replacements, copy-only and potentially throwing move fallbacks, and every observed replacement-allocation failure.
 <<<
 SOURCE: >>>
 ``src/Swapping_Vector_defs.hh``; ``src/Swapping_Vector_inlines.hh``;
+``src/Sparse_Row_defs.hh``;
 ``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``.
 <<<
 RELATIONS:
@@ -357,6 +368,14 @@ element locations.
 
 ``pop_back()`` shall require a nonempty sequence, destroy exactly the
 last element and preserve every preceding value and allocated capacity.
+
+Internal disposable owners may opt into nonthrowing transfer construction.
+When growth is needed, ``reserve_consume(n)`` shall allocate a replacement
+buffer before transferring any live owner. It shall destroy the old transient
+owners after committing the replacement. ``push_back_consume(x)`` shall require an independent donor
+that is destroyed or restored before further descriptor use. Prepared
+transfers of participating descriptor types shall allocate no descriptor
+backend. Nonparticipating element types shall retain the established reserve and swap paths.
 <<<
 INTERFACE: >>>
 Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
@@ -366,17 +385,19 @@ Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
 .. code-block:: cpp
 
    void push_back(const T& x);
+   void reserve_consume(dimension_type new_capacity);
+   void push_back_consume(T& x);
    void pop_back();
 <<<
 RATIONALE: >>>
 Appending must preserve the argument value across any storage growth and keep a clear ownership boundary for the final element.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check repeated external appends through reallocation, borrowed arguments with spare capacity, independent owned copies, pop/reappend histories and copy-construction failure.
+Check allocation-free prepared transfers, storage identity, restoration of internal donors, replacement-allocation failure, and repeated external appends through reallocation, borrowed arguments with spare capacity, independent owned copies, pop/reappend histories and copy-construction failure.
 <<<
 SOURCE: >>>
 ``src/Swapping_Vector_defs.hh``; ``src/Swapping_Vector_inlines.hh``;
-``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``.
+``tests/rowtransferspec1.cc``; ``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -625,7 +646,9 @@ Inject each observed allocation and element copy/default construction failure, c
 <<<
 SOURCE: >>>
 ``src/Swapping_Vector_defs.hh``; ``src/Swapping_Vector_inlines.hh``;
-``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``.
+``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``;
+``tests/systemconversionspec1.cc``;
+``tests/systembulktransferspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
