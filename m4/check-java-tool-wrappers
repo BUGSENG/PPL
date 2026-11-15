@@ -39,6 +39,7 @@ run() {
       PPL_JAVA_TOOL_OUTER_GUARD=yes srcdir="$source_directory" python3 - \
       "${SHELL:-/bin/sh}" "$source_directory/check-java-tools" <<'PYTHON'
 import os
+import re
 from pathlib import Path
 import select
 import signal
@@ -64,6 +65,10 @@ phase_index = case_index = 0
 pending = b""
 process = subprocess.Popen(sys.argv[1:], start_new_session=True,
                            stdout=subprocess.PIPE)
+print("Java-tool child: pid=%s argv=%r phase-limit=%ss overall-limit=%ss" %
+      (process.pid, sys.argv[1:], phase_seconds,
+       phase_seconds * (len(phases) + 1)), file=sys.stderr, flush=True)
+phase_started = started
 timed_out = False
 try:
     while True:
@@ -90,6 +95,9 @@ try:
                 now = time.monotonic()
                 print("Java-tool guard: phase=%s elapsed=%.3fs" %
                       (name, now - started), file=sys.stderr, flush=True)
+                print("Java-tool previous phase: %s duration=%.3fs" %
+                      (phase, now - phase_started), file=sys.stderr, flush=True)
+                phase_started = now
                 phase = name
                 phase_index += 1
                 deadline = min(now + phase_seconds, absolute_deadline)
@@ -106,6 +114,8 @@ except (subprocess.TimeoutExpired, RuntimeError) as error:
     timed_out = isinstance(error, subprocess.TimeoutExpired)
     print("Java-tool guard failed: phase=%s elapsed=%.3fs reason=%s" %
           (phase, time.monotonic() - started, error), file=sys.stderr, flush=True)
+    print("Java-tool failed phase duration: %.3fs" %
+          (time.monotonic() - phase_started), file=sys.stderr, flush=True)
     try:
         os.killpg(process.pid, signal.SIGTERM)
     except ProcessLookupError:
@@ -122,6 +132,44 @@ if result:
     print("Java-tool failure: private log snapshot follows", file=sys.stderr,
           flush=True)
     remaining = 1024 * 1024
+    # AIX reports configure[N]; other shells report configure: line N.
+    # Preserve the corresponding generated source before the outer cleanup.
+    # Bound log reads, source reads, line references and printed context.
+    for root in sorted(Path.cwd().glob("java-tools-*")):
+        source = root / "configure"
+        references = set()
+        for log in sorted(root.glob("*/configure.log")):
+            try:
+                with log.open("rb") as stream:
+                    stream.seek(0, os.SEEK_END)
+                    stream.seek(max(0, stream.tell() - 65536))
+                    tail = stream.read(65536)
+                references.update(int(n) for n in re.findall(
+                    rb"configure(?:\[|: line )(\d+)", tail))
+            except OSError as error:
+                print("Java-tool source reference: %s" % error, file=sys.stderr)
+        try:
+            with source.open("rb") as stream:
+                raw = stream.read(1024 * 1024 + 1)
+            print("Java-tool generated source: %s bytes-read=%s truncated=%s" %
+                  (source, len(raw), len(raw) > 1024 * 1024), file=sys.stderr)
+            # No reported line is a localization gap, not a successful probe.
+            if not references:
+                print("Java-tool generated source: no configure line reference",
+                      file=sys.stderr)
+            lines = raw[:1024 * 1024].splitlines()
+            for number in sorted(references)[:8]:
+                print("Java-tool configure source context: line %s" % number,
+                      file=sys.stderr)
+                for index in range(max(0, number - 13), min(len(lines), number + 12)):
+                    row = ("%s: " % (index + 1)).encode() + lines[index][:1024] + b"\n"
+                    if len(row) > remaining:
+                        break
+                    remaining -= len(row)
+                    print(row.decode("utf-8", errors="replace"), end="",
+                          file=sys.stderr)
+        except OSError as error:
+            print("Java-tool generated source: %s" % error, file=sys.stderr)
     for path in sorted(Path.cwd().glob("java-tools-*/**/*")):
         if path.name not in {"autoconf.log", "configure.log", "config.log",
                              "tools.log", "result"} or not path.is_file():

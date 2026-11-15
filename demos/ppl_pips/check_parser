@@ -33,10 +33,33 @@ cleanup () {
 }
 trap cleanup 0
 trap 'exit 1' 1 2 3 15
+# Print bounded evidence before the normal trap removes this private fixture.
+report_file () {
+  test -f "$2" || return 0
+  printf '\nPIPS parser %s: %s bytes; first 65536 bytes follow\n' \
+    "$1" "$(wc -c <"$2")" >&2
+  dd if="$2" bs=4096 count=16 >&2 2>/dev/null || :
+  printf '\n' >&2
+}
+report_failure () {
+  report_file stdout "$workdir/stdout"
+  report_file stderr "$workdir/stderr"
+  test -z "$input_path" || report_file input "$input_path"
+}
 run () {
+  printf 'PIPS parser start: %s executable=<%s> guard=10s\n' \
+    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$PPL_PIPS" >&2
+  argument_index=0
+  input_path=
+  for argument do
+    printf 'PIPS parser argv[%s]=<%s>\n' "$argument_index" "$argument" >&2
+    argument_index=$((argument_index + 1))
+    input_path=$argument
+  done
   rm -f "$workdir/timed out"
   "$PPL_PIPS" "$@" >"$workdir/stdout" 2>"$workdir/stderr" &
   producer_pid=$!
+  printf 'PIPS parser producer PID=%s\n' "$producer_pid" >&2
   (
     sleep 10 &
     sleeper=$!
@@ -53,15 +76,18 @@ run () {
   kill -TERM "$guard_pid" 2>/dev/null || :
   wait "$guard_pid" 2>/dev/null || :
   guard_pid=
+  printf 'PIPS parser finish: %s status=%s\n' \
+    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$status" >&2
   if test -e "$workdir/timed out"; then
     echo "ppl_pips timed out: $*" >&2
+    report_failure
     exit 1
   fi
 }
 valid () {
   run "$@"
   if test "$status" -ne 0 || test -s "$workdir/stderr"; then
-    cat "$workdir/stderr" >&2
+    report_failure
     echo "Valid input failed (exit $status): $*" >&2
     exit 1
   fi
@@ -70,7 +96,7 @@ invalid () {
   run "$@"
   if test "$status" -ne 1 || test -s "$workdir/stdout" \
       || test ! -s "$workdir/stderr"; then
-    cat "$workdir/stderr" >&2
+    report_failure
     echo "Malformed input was not rejected cleanly (exit $status): $*" >&2
     exit 1
   fi
