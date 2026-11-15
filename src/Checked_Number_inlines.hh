@@ -726,9 +726,13 @@ Checked_Number<T, Policy>::f(const From& y) {                                  \
   return *this;                                                                \
 }
 
+/*! @satisfies PPL-SPEC-000903 */
 PPL_DEFINE_BINARY_OP_ASSIGN(operator +=, add_assign_r)
+/*! @satisfies PPL-SPEC-000903 */
 PPL_DEFINE_BINARY_OP_ASSIGN(operator -=, sub_assign_r)
+/*! @satisfies PPL-SPEC-000903 */
 PPL_DEFINE_BINARY_OP_ASSIGN(operator *=, mul_assign_r)
+/*! @satisfies PPL-SPEC-000903 */
 PPL_DEFINE_BINARY_OP_ASSIGN(operator /=, div_assign_r)
 /*! @satisfies PPL-SPEC-001654 */
 PPL_DEFINE_BINARY_OP_ASSIGN(operator %=, rem_assign_r)
