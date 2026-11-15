@@ -79,7 +79,8 @@ PPL::C_Polyhedron::C_Polyhedron(const Grid& grid, Complexity_Class)
                                               "exceeds the maximum allowed "
                                               "space dimension"),
                UNIVERSE) {
-  add_constraints(grid.constraints());
+  const Constraint_System cs = grid.constraints();
+  add_constraints(cs);
 }
 
 bool

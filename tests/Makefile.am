@@ -2074,3 +2074,13 @@ TESTS += rowtransferspec1
 check_PROGRAMS += rowtransferspec1
 rowtransferspec1_SOURCES = rowtransferspec1.cc
 rowtransferspec1_LDADD = $(float1_LDADD)
+
+TESTS += systemconversionspec1
+check_PROGRAMS += systemconversionspec1
+systemconversionspec1_SOURCES = systemconversionspec1.cc
+systemconversionspec1_LDADD = $(float1_LDADD)
+
+TESTS += systembulktransferspec1
+check_PROGRAMS += systembulktransferspec1
+systembulktransferspec1_SOURCES = systembulktransferspec1.cc
+systembulktransferspec1_LDADD = $(float1_LDADD)

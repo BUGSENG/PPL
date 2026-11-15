@@ -73,6 +73,10 @@ shall produce that many element copies of its argument, according to
 admitted. Successfully constructed elements shall belong to the new
 owner, and construction failure shall destroy every element already
 constructed for that incomplete owner.
+Parameterized copy construction shall construct each destination element from
+its corresponding const source element and the supplied additional argument,
+without default-constructing replacement elements. It shall preserve source
+order and values and clean up partial destination construction on failure.
 <<<
 INTERFACE: >>>
 Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
@@ -84,6 +88,9 @@ Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
    Swapping_Vector();
    explicit Swapping_Vector(dimension_type new_size);
    Swapping_Vector(dimension_type new_size, const T& x);
+   template <typename Arg>
+     requires std::constructible_from<T, const T&, const Arg&>
+   Swapping_Vector(const Swapping_Vector& source, const Arg& argument);
 <<<
 RATIONALE: >>>
 Internal row arrays need unambiguous empty and populated initial values and cleanup after partial element creation.
@@ -93,7 +100,8 @@ Check zero/populated default and fill construction, source lifetime/independence
 <<<
 SOURCE: >>>
 ``src/Swapping_Vector_defs.hh``; ``src/Swapping_Vector_inlines.hh``;
-``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``.
+``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``;
+``tests/systemconversionspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -638,7 +646,9 @@ Inject each observed allocation and element copy/default construction failure, c
 <<<
 SOURCE: >>>
 ``src/Swapping_Vector_defs.hh``; ``src/Swapping_Vector_inlines.hh``;
-``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``.
+``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``;
+``tests/systemconversionspec1.cc``;
+``tests/systembulktransferspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -62,6 +62,21 @@ Swapping_Vector<T>::Swapping_Vector(dimension_type new_size, const T& x)
 }
 
 template <typename T>
+template <typename Arg>
+  requires std::constructible_from<T, const T&, const Arg&>
+inline
+Swapping_Vector<T>::Swapping_Vector(const Swapping_Vector& source,
+                                    const Arg& argument)
+  : impl() {
+  if (!source.empty()) {
+    impl.reserve(compute_capacity(source.size(), max_num_rows()));
+    for (const auto& element : source.impl) {
+      impl.emplace_back(element, argument);
+    }
+  }
+}
+
+template <typename T>
 inline void
 Swapping_Vector<T>::clear() {
   impl.clear();
@@ -325,6 +340,7 @@ Swapping_Vector<T>::push_back_consume(T& x) {
     swap(impl.back(), x);
   }
 }
+
 
 } // namespace Parma_Polyhedra_Library
 

@@ -334,6 +334,32 @@ Linear_System<Row>::insert_pending(Linear_System& r, Recycle_Input) {
   PPL_ASSERT(x.OK());
 }
 
+/*! @satisfies PPL-SPEC-000411 */
+template <typename Row>
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((noinline, visibility("hidden")))
+#endif
+void
+Linear_System<Row>::insert_pending_consume(Linear_System& r)
+  requires std::is_nothrow_constructible_v<
+             Row, Row&, const Container_Transfer_Tag&> {
+  PPL_ASSERT(this != &r);
+  PPL_ASSERT(space_dimension() == r.space_dimension());
+  PPL_ASSERT(topology() == r.topology());
+  const dimension_type count = r.num_rows();
+  PPL_ASSERT(count != 0);
+  rows.reserve_consume(num_rows() + count);
+  // Complete every allocating conversion before making donors transient.
+  for (dimension_type i = 0; i != count; ++i) {
+    r.rows[i].set_representation(representation());
+  }
+  for (dimension_type i = 0; i != count; ++i) {
+    rows.push_back_consume(r.rows[i]);
+  }
+  r.clear();
+  PPL_ASSERT(OK());
+}
+
 /*! Copies and integrates source rows with a conservative ordering certificate.
     @satisfies PPL-SPEC-000411
 */
@@ -392,6 +418,30 @@ Linear_System<Row>::insert(Linear_System& r, Recycle_Input) {
   // Ordinary insertion integrates all source rows, including pending ones.
   unset_pending_rows();
 
+  PPL_ASSERT(OK());
+}
+
+/*! @satisfies PPL-SPEC-000411 */
+template <typename Row>
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((noinline, visibility("hidden")))
+#endif
+void
+Linear_System<Row>::insert_consume(Linear_System& r)
+  requires std::is_nothrow_constructible_v<
+             Row, Row&, const Container_Transfer_Tag&> {
+  PPL_ASSERT(num_pending_rows() == 0);
+  PPL_ASSERT(!r.has_no_rows());
+  if (is_sorted()) {
+    if (!r.is_sorted() || r.num_pending_rows() > 0) {
+      sorted = false;
+    }
+    else if (num_rows() > 0) {
+      sorted = compare(rows.back(), r.rows[0]) <= 0;
+    }
+  }
+  insert_pending_consume(r);
+  unset_pending_rows();
   PPL_ASSERT(OK());
 }
 

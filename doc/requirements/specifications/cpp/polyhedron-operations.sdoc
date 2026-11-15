@@ -14,6 +14,8 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+The rvalue add_constraints overload shall permit transferring owned rows through prepared
+insertion, with the compatibility and ownership guarantees of recycled insertion.
 Adding an admitted constraint or system shall compute its exact
 conjunction with the receiver. Closed addition shall reject strict rows with
 ``std::invalid_argument``; NNC addition shall preserve their strictness.
@@ -41,6 +43,7 @@ by both concrete classes unless a concrete class or free function is shown.
 
    void add_constraint(const Constraint&);
    void add_constraints(const Constraint_System&);
+   void add_constraints(Constraint_System&&);
    void add_recycled_constraints(Constraint_System&);
    void refine_with_constraint(const Constraint&);
    void refine_with_constraints(const Constraint_System&);
@@ -56,7 +59,8 @@ processed/pending histories, both refinement APIs and unchanged const inputs.
 <<<
 SOURCE: >>>
 ``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/addconstraint1.cc``; ``tests/Polyhedron/addconstraints1.cc``; ``tests/Polyhedron/addconstraints2.cc``; ``tests/Polyhedron/refinewithconstraint1.cc``; ``tests/Polyhedron/refinewithconstraints1.cc``; ``tests/Polyhedron/recycledsystems1.cc``.
-``src/Constraint_System.cc``.
+``src/Constraint_System.cc``;
+``tests/systembulktransferspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -162,6 +166,8 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+The rvalue add_generators overload shall permit transferring owned rows through prepared
+insertion, with the compatibility and ownership guarantees of recycled insertion.
 Generator insertion shall extend the receiver's generator description
 with the supplied generators and denote that combined description exactly.
 Inserting points shall form their polyhedral hull with the receiver; rays and
@@ -189,6 +195,7 @@ by both concrete classes unless a concrete class or free function is shown.
 
    void add_generator(const Generator&);
    void add_generators(const Generator_System&);
+   void add_generators(Generator_System&&);
    void add_recycled_generators(Generator_System&);
 <<<
 RATIONALE: >>>
@@ -198,7 +205,8 @@ VERIFICATION_CRITERIA: >>>
 Check latent empty receivers, all generator kinds, points supplied after directions, fractional coordinates, borrowed rows/systems, topology rejection and recycle ownership.
 <<<
 SOURCE: >>>
-``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/addgenerator1.cc``; ``tests/Polyhedron/addgenerator2.cc``; ``tests/Polyhedron/addgenerators1.cc``; ``tests/Polyhedron/addgenerators2.cc``; ``tests/Polyhedron/recycledsystems1.cc``.
+``src/Polyhedron_defs.hh``; ``src/Polyhedron_inlines.hh``; ``src/Polyhedron_public.cc``; ``src/Polyhedron_nonpublic.cc``; ``src/Polyhedron_templates.hh``; ``src/C_Polyhedron_defs.hh``; ``src/C_Polyhedron_inlines.hh``; ``src/C_Polyhedron.cc``; ``src/NNC_Polyhedron_defs.hh``; ``src/NNC_Polyhedron_inlines.hh``; ``src/NNC_Polyhedron.cc``; ``tests/Polyhedron/addgenerator1.cc``; ``tests/Polyhedron/addgenerator2.cc``; ``tests/Polyhedron/addgenerators1.cc``; ``tests/Polyhedron/addgenerators2.cc``; ``tests/Polyhedron/recycledsystems1.cc``;
+``tests/systembulktransferspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -25,6 +25,7 @@ site: https://bugseng.com/ppl . */
 #include "Swapping_Vector_types.hh"
 #include "globals_defs.hh"
 #include <vector>
+#include <concepts>
 
 namespace Parma_Polyhedra_Library {
 
@@ -83,6 +84,23 @@ public:
       @satisfies PPL-SPEC-000592 Destroys partial fill construction on failure.
 */
   Swapping_Vector(dimension_type new_size, const T& x);
+
+  /*! \brief
+    Copies each element directly with an additional construction argument.
+
+    \tparam Arg
+    The type of the common additional construction argument.
+    \param source
+    The vector whose elements are copied.
+    \param argument
+    The additional argument supplied to each element constructor.
+
+    @satisfies PPL-SPEC-000582
+  */
+  template <typename Arg>
+    requires std::constructible_from<T, const T&, const Arg&>
+  Swapping_Vector(const Swapping_Vector& source, const Arg& argument);
+
 
   /*! \brief
   Destroys live elements while retaining vector capacity.
@@ -197,6 +215,7 @@ public:
 
   // Append an independent transient owner, then destroy or restore its value.
   void push_back_consume(T& x);
+
   /*! \brief
   Destroys exactly the final element.
 

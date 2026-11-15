@@ -26,6 +26,7 @@ site: https://bugseng.com/ppl . */
 #include "compiler.hh"
 #include <algorithm>
 #include <deque>
+#include <utility>
 
 namespace Parma_Polyhedra_Library {
 
@@ -461,6 +462,223 @@ Polyhedron::drop_some_non_integer_points(const Variables_Set& vars,
   drop_some_non_integer_points(&vars, complexity);
 }
 
+
+/*! @satisfies PPL-SPEC-001338 */
+inline void
+Polyhedron::add_constraints(Constraint_System&& cs) {
+  if (cs.has_no_rows()) {
+    if (space_dim < cs.space_dimension()) {
+      throw_dimension_incompatible("add_constraints(cs)", "cs", cs);
+    }
+    return;
+  }
+  add_constraints_consume(cs);
+}
+
+/*! \brief
+  Integrates a nonempty system using prepared ownership transfers.
+
+  \param cs
+  The nonempty source to validate, adapt and consume.
+
+  @satisfies PPL-SPEC-001338
+*/
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((noinline, visibility("hidden")))
+#endif
+inline void
+Polyhedron::add_constraints_consume(Constraint_System& cs) {
+  PPL_ASSERT(!cs.has_no_rows());
+  // Topology compatibility check.
+  if (is_necessarily_closed() && cs.has_strict_inequalities()) {
+    // We check if _all_ strict inequalities in cs are trivially false.
+    // (The iterators already filter away trivially true constraints.)
+    for (const Constraint& current_constraint : std::as_const(cs)) {
+      if (current_constraint.is_strict_inequality()
+          && !current_constraint.is_inconsistent()) {
+        throw_topology_incompatible("add_constraints(cs)",
+                                    "cs", cs);
+      }
+    }
+    // If we reach this point, all strict inequalities were inconsistent.
+    set_empty();
+    return;
+  }
+
+  // Dimension-compatibility check:
+  // the dimension of `cs' can not be greater than space_dim.
+  const dimension_type cs_space_dim = cs.space_dimension();
+  if (space_dim < cs_space_dim) {
+    throw_dimension_incompatible("add_constraints(cs)", "cs", cs);
+  }
+
+  if (space_dim == 0) {
+    // In a 0-dimensional space the constraints are
+    // tautologies (e.g., 0 == 0 or 1 >= 0 or 1 > 0) or
+    // inconsistent (e.g., 1 == 0 or -1 >= 0 or 0 > 0).
+    // In a system of constraints `begin()' and `end()' are equal
+    // if and only if the system only contains tautologies.
+    if (cs.begin() != cs.end()) {
+      // There is a constraint, it must be inconsistent,
+      // the polyhedron is empty.
+      status.set_empty();
+    }
+    return;
+  }
+
+  if (marked_empty()) {
+    return;
+  }
+
+  // The constraints (possibly with pending rows) are required.
+  if (has_pending_generators()) {
+    process_pending_generators();
+  }
+  else if (!constraints_are_up_to_date()) {
+    update_constraints();
+  }
+  else {
+    // The constraint system is already current and has no pending generators.
+  }
+
+  // Adjust `cs' to the right topology and space dimension.
+  // NOTE: we already checked for topology compatibility.
+  (void) cs.adjust_topology_and_space_dimension(topology(), space_dim);
+
+  const bool adding_pending = can_have_something_pending();
+
+  // Here we do not require `con_sys' to be sorted.
+  // also, we _recycle_ (instead of copying) the coefficients of `cs'.
+  if (adding_pending) {
+    if (cs.has_no_rows()) {
+      cs.clear();
+    }
+    else {
+      con_sys.sys.insert_pending_consume(cs.sys);
+    }
+    set_constraints_pending();
+  }
+  else {
+    if (!cs.has_no_rows()) {
+      con_sys.sys.insert_consume(cs.sys);
+    }
+    // Constraints are not minimized and generators are not up-to-date.
+    clear_constraints_minimized();
+    clear_generators_up_to_date();
+  }
+
+  // Note: the constraint system may have become unsatisfiable, thus
+  // we do not check for satisfiability.
+  PPL_ASSERT_HEAVY(OK());
+}
+
+/*! @satisfies PPL-SPEC-001340 */
+inline void
+Polyhedron::add_generators(Generator_System&& gs) {
+  if (gs.has_no_rows()) {
+    if (space_dim < gs.space_dimension()) {
+      throw_dimension_incompatible("add_generators(gs)", "gs", gs);
+    }
+    return;
+  }
+  add_generators_consume(gs);
+}
+
+/*! \brief
+  Integrates a nonempty system using prepared ownership transfers.
+
+  \param gs
+  The nonempty source to validate, adapt and consume.
+
+  @satisfies PPL-SPEC-001340
+*/
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((noinline, visibility("hidden")))
+#endif
+inline void
+Polyhedron::add_generators_consume(Generator_System& gs) {
+  PPL_ASSERT(!gs.has_no_rows());
+  // Topology compatibility check.
+  if (is_necessarily_closed() && gs.has_closure_points()) {
+    throw_topology_incompatible("add_generators(gs)", "gs", gs);
+  }
+  // Dimension-compatibility check:
+  // the dimension of `gs' can not be greater than space_dim.
+  const dimension_type gs_space_dim = gs.space_dimension();
+  if (space_dim < gs_space_dim) {
+    throw_dimension_incompatible("add_generators(gs)", "gs", gs);
+  }
+
+
+  // Adding valid generators to a zero-dimensional polyhedron
+  // transform it in the zero-dimensional universe polyhedron.
+  if (space_dim == 0) {
+    if (marked_empty() && !gs.has_points()) {
+      throw_invalid_generators("add_generators(gs)", "gs");
+    }
+    set_zero_dim_univ();
+    PPL_ASSERT_HEAVY(OK(true));
+    return;
+  }
+
+  // Adjust `gs' to the right topology and dimensions.
+  // NOTE: we already checked for topology compatibility.
+  (void) gs.adjust_topology_and_space_dimension(topology(), space_dim);
+  // For NNC polyhedra, each point must be matched by
+  // the corresponding closure point.
+  if (!is_necessarily_closed()) {
+    gs.add_corresponding_closure_points();
+  }
+
+  // The generators (possibly with pending rows) are required.
+  if ((has_pending_constraints() && !process_pending_constraints())
+      || (!generators_are_up_to_date() && !minimize())) {
+    // We have just discovered that `*this' is empty.
+    // So `gs' must contain at least one point.
+    if (!gs.has_points()) {
+      throw_invalid_generators("add_generators(gs)", "gs");
+    }
+    // The polyhedron is no longer empty and generators are up-to-date.
+    swap(gen_sys, gs);
+    if (gen_sys.num_pending_rows() > 0) {
+      // Even though `gs' has pending generators, since the constraints
+      // of the polyhedron are not up-to-date, the polyhedron cannot
+      // have pending generators. By integrating the pending part
+      // of `gen_sys' we may loose sortedness.
+      gen_sys.sys.index_first_pending = gen_sys.num_rows();
+      gen_sys.set_sorted(false);
+    }
+    set_generators_up_to_date();
+    clear_empty();
+    PPL_ASSERT_HEAVY(OK());
+    return;
+  }
+
+  if (can_have_something_pending()) {
+    gen_sys.sys.insert_pending_consume(gs.sys);
+
+    set_generators_pending();
+  }
+  else {
+    // Retain exactly the certificate established by per-row insertion, even
+    // when the source has no certificate for its complete sequence.
+    bool ordered = gen_sys.sys.is_sorted();
+    if (ordered && gen_sys.num_rows() != 0) {
+      ordered = compare(gen_sys.sys.rows.back(), gs.sys.rows[0]) <= 0;
+    }
+    for (dimension_type i = 1; ordered && i < gs.num_rows(); ++i) {
+      ordered = compare(gs.sys.rows[i - 1], gs.sys.rows[i]) <= 0;
+    }
+    gen_sys.sys.insert_pending_consume(gs.sys);
+    gen_sys.sys.set_sorted(ordered);
+    gen_sys.sys.unset_pending_rows();
+
+    // Constraints are not up-to-date and generators are not minimized.
+    clear_constraints_up_to_date();
+    clear_generators_minimized();
+  }
+  PPL_ASSERT_HEAVY(OK(true));
+}
 
 namespace Interfaces {
 

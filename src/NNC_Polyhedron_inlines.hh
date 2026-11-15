@@ -116,7 +116,8 @@ NNC_Polyhedron::NNC_Polyhedron(const BD_Shape<U>& bd, Complexity_Class)
                                               "exceeds the maximum allowed "
                                               "space dimension"),
                UNIVERSE) {
-  add_constraints(bd.constraints());
+  const Constraint_System cs = bd.constraints();
+  add_constraints(cs);
 }
 
 template <typename U>
@@ -130,7 +131,8 @@ NNC_Polyhedron::NNC_Polyhedron(const Octagonal_Shape<U>& os, Complexity_Class)
                                               "exceeds the maximum allowed "
                                               "space dimension"),
                UNIVERSE) {
-  add_constraints(os.constraints());
+  const Constraint_System cs = os.constraints();
+  add_constraints(cs);
 }
 
 inline

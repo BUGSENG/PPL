@@ -35,6 +35,8 @@ site: https://bugseng.com/ppl . */
 #include "Generator_System_types.hh"
 #include "Topology_types.hh"
 
+#include <type_traits>
+
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
   Common internal row storage for constraint and generator systems.
@@ -565,6 +567,45 @@ public:
     @satisfies PPL-SPEC-000411
   */
   void insert_pending(Linear_System& r, Recycle_Input);
+
+  /*! \brief
+    Transfers a nonempty compatible source, preparing storage before consuming
+    any row. Participating row types provide a nonthrowing ownership transfer.
+
+    \param r
+    The nonempty compatible source whose owned rows are transferred.
+
+    Require distinct owners, matching dimensions and topology. Preserve entry
+    row order, receiver pending boundary and sorted certificate; clear the source
+    to dimension zero while retaining topology and representation.
+
+    @satisfies PPL-SPEC-000411
+  */
+#if defined(__GNUC__) || defined(__clang__)
+  __attribute__((visibility("hidden")))
+#endif
+  void insert_pending_consume(Linear_System& r)
+    requires std::is_nothrow_constructible_v<
+               Row, Row&, const Container_Transfer_Tag&>;
+
+  /*! \brief
+    Integrates a nonempty compatible source using prepared ownership transfers.
+
+    \param r
+    The nonempty compatible source whose owned rows are transferred.
+
+    Require no receiver pending rows and the same source conditions as the
+    pending transfer overload. Preserve the ordinary insertion certificate rule.
+
+    @satisfies PPL-SPEC-000411
+  */
+#if defined(__GNUC__) || defined(__clang__)
+  __attribute__((visibility("hidden")))
+#endif
+  void insert_consume(Linear_System& r)
+    requires std::is_nothrow_constructible_v<
+               Row, Row&, const Container_Transfer_Tag&>;
+
 
   /*! \brief
     Sorts the non-pending rows (in growing order) and eliminates
