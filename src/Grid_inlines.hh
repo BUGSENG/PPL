@@ -380,8 +380,56 @@ Grid::add_grid_generators(Grid_Generator_System&& gs) {
     add_grid_generators(static_cast<const Grid_Generator_System&>(gs));
     return;
   }
+#if defined(__APPLE__)
   add_recycled_grid_generators(gs);
+#else
+  add_grid_generators_consume(gs);
+#endif
 }
+
+#if !defined(__APPLE__)
+/*! @satisfies PPL-SPEC-001272 */
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((noinline, visibility("hidden")))
+#endif
+inline void
+Grid::add_grid_generators_consume(Grid_Generator_System& gs) {
+  // The public overload has already handled physically empty inputs and
+  // conversions for which copying directly into the receiver is cheaper.
+  if (space_dim < gs.space_dimension()) {
+    throw_dimension_incompatible("add_grid_generators(gs)", "gs", gs);
+  }
+  PPL_ASSERT(!gs.has_no_rows());
+  if (space_dim == 0) {
+    if (marked_empty()) {
+      set_zero_dim_univ();
+    }
+    else {
+      PPL_ASSERT(gs.has_points());
+    }
+    PPL_ASSERT(OK(true));
+    return;
+  }
+  if (!marked_empty()
+      && (generators_are_up_to_date() || update_generators())) {
+    normalize_divisors(gs, gen_sys);
+    gen_sys.insert(std::move(gs));
+    clear_congruences_up_to_date();
+    clear_generators_minimized();
+    PPL_ASSERT(OK(true));
+    return;
+  }
+  if (!gs.has_points()) {
+    throw_invalid_generators("add_grid_generators(gs)", "gs");
+  }
+  gs.set_space_dimension(space_dim);
+  gen_sys.m_swap(gs);
+  normalize_divisors(gen_sys);
+  set_generators_up_to_date();
+  clear_empty();
+  PPL_ASSERT(OK());
+}
+#endif
 
 inline void
 Grid::refine_with_congruence(const Congruence& cg) {

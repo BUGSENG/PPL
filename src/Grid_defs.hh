@@ -2121,6 +2121,11 @@ public:
 
 private:
 
+#if !defined(__APPLE__)
+  // Keep prepared row transfers separate from the empty-input fast return.
+  void add_grid_generators_consume(Grid_Generator_System& gs);
+#endif
+
   // Back the consuming overloads with the existing recycling implementations.
   // Retain their entry points for clients built against the current ABI.
   Grid(Congruence_System& cgs, Recycle_Input);

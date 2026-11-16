@@ -25,8 +25,8 @@ site: https://bugseng.com/ppl . */
 namespace {
 using Cgs_Add = void (Grid::*)(Congruence_System&&);
 using Ggs_Add = void (Grid::*)(Grid_Generator_System&&);
-static_assert(static_cast<Cgs_Add>(&Grid::add_congruences) != nullptr);
-static_assert(static_cast<Ggs_Add>(&Grid::add_grid_generators) != nullptr);
+static_assert(requires { static_cast<Cgs_Add>(&Grid::add_congruences); });
+static_assert(requires { static_cast<Ggs_Add>(&Grid::add_grid_generators); });
 
 template <class T>
 std::string encoding(const T& value) {
@@ -107,6 +107,17 @@ bool geometry_storage_caches_and_const_rvalues() {
         copied_gs.add_grid_generators(lower_gs);
         moved_gs.add_grid_generators(std::move(lower_gs));
         if (copied_gs != moved_gs) return false;
+        for (bool half_step : {false, true}) {
+          Grid_Generator_System additions(from), expected_rows(to);
+          additions.insert(grid_line(b));
+          expected_rows.insert(grid_point(0*b));
+          expected_rows.insert(grid_line(b));
+          if (half_step) additions.insert(parameter(a, 2));
+          expected_rows.insert(parameter(a, half_step ? 2 : 1));
+          Grid point_free(seed);
+          point_free.add_grid_generators(std::move(additions));
+          if (point_free != Grid(expected_rows) || !point_free.OK()) return false;
+        }
       }
   return true;
 }
