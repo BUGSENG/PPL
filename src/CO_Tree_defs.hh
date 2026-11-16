@@ -1182,7 +1182,11 @@ private:
   //! Percentage denominator used by the density thresholds.
   static constexpr dimension_type percentage_scale = 100;
 
-  //! Actions used by the explicit subtree-traversal stack.
+  /*!
+    \brief Actions used by the explicit subtree-traversal stack.
+
+    @satisfies PPL-SPEC-000604
+  */
   enum class Traversal_Operation : signed char {
     //! Move to the parent and discard this frame.
     PARENT,

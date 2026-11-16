@@ -879,9 +879,15 @@ sgn_generic(const Type& x) {
   return VR_LT;
 }
 
+/*!
+  @satisfies PPL-SPEC-000575
+*/
 template <typename T1, typename T2, typename Enable = void>
 struct Safe_Int_Comparison : public std::false_type {};
 
+/*!
+  @satisfies PPL-SPEC-000575
+*/
 template <C_Integer_Type T1, C_Integer_Type T2>
 struct Safe_Int_Comparison<T1, T2>
   : public std::bool_constant<(

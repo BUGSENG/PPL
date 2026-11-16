@@ -67,6 +67,7 @@ namespace Octagonal_Shapes {
     a row directory. The owner allocates one zeroed buffer, including empty
     rows, instead of allocating each nonempty Bit_Row separately. Set bits
     retain the producer's canonical entries, including zero-class cycles.
+  @satisfies PPL-SPEC-001176
 */
 class Packed_Redundancy {
   using Word = std::uint64_t;
@@ -90,6 +91,9 @@ class Packed_Redundancy {
   }
 
 public:
+  /*!
+    @satisfies PPL-SPEC-001176
+  */
   class Const_Row {
     const Word* words;
     size_t size;
@@ -104,6 +108,9 @@ public:
     }
   };
 
+  /*!
+    @satisfies PPL-SPEC-001176
+  */
   class Row {
     Word* words;
     size_t size;
@@ -487,6 +494,10 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
 // This class contains some helper functions that need to be friends of
 // Linear_Expression.
+/*!
+  @satisfies PPL-SPEC-001151
+  @satisfies PPL-SPEC-001167
+*/
 class Octagonal_Shape_Helper {
 public:
   #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -2657,7 +2668,11 @@ private:
   */
   bool native_exact_closure_certificate() const;
 
-  //! Transient affine-hull information; no rational matrix is materialized.
+  /*!
+    \brief Transient affine-hull information; no rational matrix is materialized.
+
+    @satisfies PPL-SPEC-001153
+  */
   struct Rounded_Affine_Analysis {
     std::vector<N> potential;
     std::vector<mpq_class> exact_potential;

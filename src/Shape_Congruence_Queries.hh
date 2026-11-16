@@ -329,6 +329,11 @@ mip_relation(const Shape& shape, const Linear_Expression& expr,
 // The getter reads the native matrix without copying it. Its diagonal is
 // stored as +infinity and denotes zero-length paths. Bellman-Ford also checks
 // components unrelated to the queried expression for negative cycles.
+/*!
+  @satisfies PPL-SPEC-001066
+  @satisfies PPL-SPEC-001156
+  @satisfies PPL-SPEC-001157
+*/
 struct Exact_Feasibility {
   std::vector<mpq_class> potential;
   bool feasible;
@@ -471,6 +476,11 @@ finite_reachability(dimension_type size, const Get_Bound& get_bound,
   return false;
 }
 
+/*!
+  @satisfies PPL-SPEC-001066
+  @satisfies PPL-SPEC-001157
+  @satisfies PPL-SPEC-001166
+*/
 struct Exact_Distances {
   std::vector<mpq_class> value;
   std::vector<bool> reached;

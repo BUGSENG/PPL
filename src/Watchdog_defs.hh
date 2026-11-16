@@ -50,6 +50,9 @@ namespace Parma_Polyhedra_Library {
     @satisfies PPL-SPEC-000890 Provides the internal signal-entry bridge under the native watchdog protocol. */
 extern "C" void PPL_handle_timeout(int signum);
 
+/*!
+  @satisfies PPL-SPEC-000876
+*/
 struct Watchdog_Traits {
   typedef Implementation::Watchdog::Time Threshold;
   /*! \brief

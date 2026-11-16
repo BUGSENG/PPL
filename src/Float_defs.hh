@@ -863,6 +863,10 @@ namespace Implementation {
 
 // The generic descriptor contract requires only these three fields and
 // retains its historical radix powers, including custom decimal formats.
+/*!
+  @satisfies PPL-SPEC-001012
+  @satisfies PPL-SPEC-000941
+*/
 template <typename Format>
 struct Floating_Point_Error_Parameters {
   static const int ABSOLUTE_EXPONENT
@@ -876,6 +880,10 @@ struct Floating_Point_Error_Parameters {
 // digits, a one-ulp relative bound is 16^(1-p): p is 6 or 14, not 24 or 56.
 // See IBM z/Architecture Principles of Operation, HFP representation and
 // HFP-Exponent-Underflow Exception, and the HLASM normalized value ranges.
+/*!
+  @satisfies PPL-SPEC-001012
+  @satisfies PPL-SPEC-000941
+*/
 template <>
 struct Floating_Point_Error_Parameters<float_ibm_single> {
   // -E> deliberate B.NOMAGICC :IBM_SINGLE_EXPONENTS Hexadecimal exponent-model constants.
@@ -883,6 +891,10 @@ struct Floating_Point_Error_Parameters<float_ibm_single> {
   static const int RELATIVE_EXPONENT = -5; // -E> L:IBM_SINGLE_EXPONENTS
 };
 
+/*!
+  @satisfies PPL-SPEC-001012
+  @satisfies PPL-SPEC-000941
+*/
 template <>
 struct Floating_Point_Error_Parameters<float_ibm_double> {
   // -E> deliberate B.NOMAGICC :IBM_DOUBLE_EXPONENTS Hexadecimal exponent-model constants.

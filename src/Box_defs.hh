@@ -2615,6 +2615,12 @@ interval_relation(const ITV& i,
                   Coefficient_traits::const_reference denom
                   = Coefficient_one());
 
+/*!
+  @satisfies PPL-SPEC-001016
+  @satisfies PPL-SPEC-001017
+  @satisfies PPL-SPEC-001018
+  @satisfies PPL-SPEC-001019
+*/
 class Box_Helpers {
 public:
   // This is declared here so that Linear_Expression needs to be friend of

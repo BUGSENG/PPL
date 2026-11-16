@@ -569,9 +569,15 @@ external_memory_in_bytes(const mpq_class& x);
 //@} // Memory Size Inspection Functions
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 
+/*!
+  @satisfies PPL-SPEC-001633
+*/
 template <typename T, typename Enable = void>
 struct Has_OK : public std::false_type {};
 
+/*!
+  @satisfies PPL-SPEC-001633
+*/
 template <typename T>
   requires requires {
     typename std::integral_constant<bool (T::*)() const, &T::OK>;

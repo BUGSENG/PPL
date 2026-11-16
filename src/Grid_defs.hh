@@ -2117,6 +2117,10 @@ private:
   //! The number of dimensions of the enclosing vector space.
   dimension_type space_dim{};
 
+  /*!
+    @satisfies PPL-SPEC-001248
+    @satisfies PPL-SPEC-001250
+  */
   enum Dimension_Kind : int {
     PARAMETER = 0,
     LINE = 1,
@@ -2274,6 +2278,9 @@ private:
 
   //@} // Minimization of Descriptions
 
+  /*!
+    @satisfies PPL-SPEC-001251
+  */
   enum Three_Valued_Boolean {
     TVB_TRUE,
     TVB_FALSE,

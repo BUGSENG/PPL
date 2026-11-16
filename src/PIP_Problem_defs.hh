@@ -974,7 +974,11 @@ private:
   */
   mutable dimension_type internal_space_dim;
 
-  //! An enumerated type describing the internal status of the PIP problem.
+  /*!
+    \brief An enumerated type describing the internal status of the PIP problem.
+
+    @satisfies PPL-SPEC-001489
+  */
   enum Status {
     //! The PIP problem is unsatisfiable.
     UNSATISFIABLE,

@@ -347,6 +347,7 @@ private:
     By adopting the <EM>copy-on-write</EM> technique, a single
     representation of the base-level object may be shared by more than
     one object of the class Determinate.
+    @satisfies PPL-SPEC-001388
   */
   class Rep {
   private:

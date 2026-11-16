@@ -46,6 +46,9 @@ namespace Implementation {
 // A pointer view for the byte transfers below, retaining coefficient alignment
 // without identifying the destination as a nontrivially copyable object.  No
 // object of this type is constructed or accessed through the view.
+/*!
+  @satisfies PPL-SPEC-001640
+*/
 struct alignas(Coefficient) Coefficient_Relocation_Storage {
   unsigned char bytes[sizeof(Coefficient)];
 };

@@ -33,6 +33,10 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+/*!
+  @satisfies PPL-SPEC-001018
+  @satisfies PPL-SPEC-001020
+*/
 enum Ternary { T_YES, T_NO, T_MAYBE };
 
 /*! \brief Returns conservative logical flags for two endpoint outcomes.

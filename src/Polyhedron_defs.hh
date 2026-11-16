@@ -2823,6 +2823,9 @@ private:
 
   //@} // Weak and Strong Minimization of Descriptions
 
+  /*!
+    @satisfies PPL-SPEC-001331
+  */
   enum Three_Valued_Boolean {
     TVB_TRUE,
     TVB_FALSE,

@@ -781,7 +781,12 @@ public:
 
 private:
 
-  //! The possible kinds of Constraint objects.
+  /*!
+    \brief The possible kinds of Constraint objects.
+
+    @satisfies PPL-SPEC-000101
+    @satisfies PPL-SPEC-000107
+  */
   enum Kind : int {
     LINE_OR_EQUALITY = 0,
     RAY_OR_POINT_OR_INEQUALITY = 1

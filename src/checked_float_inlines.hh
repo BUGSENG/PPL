@@ -1122,6 +1122,10 @@ rem_float(Type& to, const Type x, const Type y, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000504
+  @satisfies PPL-SPEC-000505
+*/
 struct Float_2exp {
   static constexpr bool has_nan = false;
   static constexpr bool has_infinity = false;

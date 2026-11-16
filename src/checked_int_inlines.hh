@@ -69,6 +69,10 @@ typedef uint32_t uint_fast32_t;
 typedef uint64_t uint_fast64_t;
 #endif
 
+/*!
+  @satisfies PPL-SPEC-000577
+  @satisfies PPL-SPEC-000844
+*/
 template <typename Policy, typename Type>
 struct Extended_Int {
   static const Type plus_infinity = C_Integer<Type>::max;
@@ -2401,6 +2405,12 @@ struct Larger<char> {
 #endif
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<signed char> {
   static constexpr bool use_for_neg = true;
@@ -2413,6 +2423,12 @@ struct Larger<signed char> {
   typedef int_fast16_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<unsigned char> {
   static constexpr bool use_for_neg = true;
@@ -2425,6 +2441,12 @@ struct Larger<unsigned char> {
   typedef uint_fast16_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<signed short> {
   static constexpr bool use_for_neg = true;
@@ -2437,6 +2459,12 @@ struct Larger<signed short> {
   typedef int_fast32_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<unsigned short> {
   static constexpr bool use_for_neg = true;
@@ -2449,6 +2477,12 @@ struct Larger<unsigned short> {
   typedef uint_fast32_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<signed int> {
   // -E> deliberate B.NOMAGICC :SIGNED_INT_FAST_PATHS These fast paths require a 64-bit unsigned long.
@@ -2462,6 +2496,12 @@ struct Larger<signed int> {
   typedef int_fast64_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<unsigned int> {
   // -E> deliberate B.NOMAGICC :UNSIGNED_INT_FAST_PATHS These fast paths require a 64-bit unsigned long.
@@ -2476,6 +2516,12 @@ struct Larger<unsigned int> {
   typedef uint_fast64_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<signed long> {
   static constexpr bool use_for_neg = false;
@@ -2489,6 +2535,12 @@ struct Larger<signed long> {
   typedef int_fast64_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<unsigned long> {
   static constexpr bool use_for_neg = false;
@@ -2502,6 +2554,12 @@ struct Larger<unsigned long> {
   typedef uint_fast64_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<signed long long> {
   static constexpr bool use_for_neg = false;
@@ -2514,6 +2572,12 @@ struct Larger<signed long long> {
   typedef int_fast64_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<unsigned long long> {
   static constexpr bool use_for_neg = false;
@@ -2662,6 +2726,10 @@ neg_unsigned_int(Type& to, const Type from, Rounding_Dir dir) {
 #if PPL_USE_CHECKED_INTEGER_OVERFLOW_BUILTINS \
     && (PPL_HAVE_BUILTIN_ADD_OVERFLOW || PPL_HAVE_BUILTIN_SUB_OVERFLOW \
         || PPL_HAVE_BUILTIN_MUL_OVERFLOW)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 enum class Integer_Operation { Add, Subtract, Multiply };
 
 // The caller selects a signed checked type without reserved values or a wider carrier.

@@ -285,7 +285,10 @@ struct Checked_Number_Construct {
   }
 };
 
-/*! \brief Provides exact-type access to private complete-wrapper construction. */
+/*! \brief Provides exact-type access to private complete-wrapper construction.
+  @satisfies PPL-SPEC-000578
+  @satisfies PPL-SPEC-001197
+*/
 template <typename T, typename Policy>
 struct Checked_Number_Construct<Checked_Number<T, Policy>> {
   /*! \brief Returns a directly constructed admitted floating representation.

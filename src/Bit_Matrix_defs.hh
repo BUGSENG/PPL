@@ -293,6 +293,8 @@ private:
     Ordering predicate (used when implementing the sort algorithm).
 
     \ingroup PPL_CXX_interface
+    @satisfies PPL-SPEC-000468
+    @satisfies PPL-SPEC-000469
   */
   struct Bit_Row_Less_Than {
     bool operator()(const Bit_Row& x, const Bit_Row& y) const;

@@ -131,6 +131,7 @@ public:
     \ingroup PPL_CXX_interface
     This binary predicate defines a total ordering on BHRZ03 certificates
     which is used when storing information about sets of polyhedra.
+    @satisfies PPL-SPEC-001372
   */
   struct Compare {
     /*! \brief

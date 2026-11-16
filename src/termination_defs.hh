@@ -36,6 +36,10 @@ namespace Parma_Polyhedra_Library {
   Provides shared constraint encodings for affine ranking synthesis.
 */
 #endif
+/*!
+  @satisfies PPL-SPEC-001506
+  @satisfies PPL-SPEC-001513
+*/
 class Termination_Helpers {
 public:
   /*! \brief

@@ -726,7 +726,12 @@ public:
   expr_type expression() const && = delete;
 
 private:
-  //! The possible kinds of Generator objects.
+  /*!
+    \brief The possible kinds of Generator objects.
+
+    @satisfies PPL-SPEC-000181
+    @satisfies PPL-SPEC-000190
+  */
   enum Kind : int {
     LINE_OR_EQUALITY = 0,
     RAY_OR_POINT_OR_INEQUALITY = 1

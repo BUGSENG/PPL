@@ -57,21 +57,51 @@ template <typename PSET>
 struct Strict_Affine_Admission { static constexpr int value = -1;
 };
 
+/*!
+  @satisfies PPL-SPEC-001415
+  @satisfies PPL-SPEC-001416
+  @satisfies PPL-SPEC-001419
+*/
 template <>
 struct Strict_Affine_Admission<C_Polyhedron> : std::false_type {};
 
+/*!
+  @satisfies PPL-SPEC-001415
+  @satisfies PPL-SPEC-001416
+  @satisfies PPL-SPEC-001419
+*/
 template <>
 struct Strict_Affine_Admission<NNC_Polyhedron> : std::true_type {};
 
+/*!
+  @satisfies PPL-SPEC-001415
+  @satisfies PPL-SPEC-001416
+  @satisfies PPL-SPEC-001419
+*/
 template <>
 struct Strict_Affine_Admission<Grid> : std::true_type {};
 
+/*!
+  @satisfies PPL-SPEC-001415
+  @satisfies PPL-SPEC-001416
+  @satisfies PPL-SPEC-001419
+*/
 template <typename Interval>
 struct Strict_Affine_Admission<Box<Interval>> : std::true_type {};
 
+/*!
+  @satisfies PPL-SPEC-001415
+  @satisfies PPL-SPEC-001416
+  @satisfies PPL-SPEC-001419
+*/
 template <typename T>
 struct Strict_Affine_Admission<BD_Shape<T>> : std::false_type {};
 
+/*!
+  @satisfies PPL-SPEC-001415
+  @satisfies PPL-SPEC-001416
+  @satisfies PPL-SPEC-001419
+*/
 template <typename T>
 struct Strict_Affine_Admission<Octagonal_Shape<T>> : std::false_type {};
 
@@ -83,14 +113,29 @@ struct Strict_Affine_Admission<Octagonal_Shape<T>> : std::false_type {};
 */
 template <typename PSET>
 struct Closure_Is_Identity : std::false_type {};
+/*!
+  @satisfies PPL-SPEC-001424
+*/
 template <>
 struct Closure_Is_Identity<C_Polyhedron> : std::true_type {};
+/*!
+  @satisfies PPL-SPEC-001424
+*/
 template <>
 struct Closure_Is_Identity<Grid> : std::true_type {};
+/*!
+  @satisfies PPL-SPEC-001424
+*/
 template <typename T>
 struct Closure_Is_Identity<BD_Shape<T>> : std::true_type {};
+/*!
+  @satisfies PPL-SPEC-001424
+*/
 template <typename T>
 struct Closure_Is_Identity<Octagonal_Shape<T>> : std::true_type {};
+/*!
+  @satisfies PPL-SPEC-001424
+*/
 template <typename Boundary, typename Info>
 struct Closure_Is_Identity<Box<Interval<Boundary, Info>>>
   : std::bool_constant<!Info::store_open> {};
@@ -98,18 +143,34 @@ struct Closure_Is_Identity<Box<Interval<Boundary, Info>>>
 // Preserve reduction only when converting a disjunct to NNC_Polyhedron is
 // known to preserve its represented set. Derived/custom domains must prove
 // this independently, even when their base class has an exact conversion.
+/*!
+  @satisfies PPL-SPEC-001395
+  @satisfies PPL-SPEC-001396
+*/
 template <typename QH>
 struct NNC_Conversion_Is_Exact : public std::false_type {};
 
+/*!
+  @satisfies PPL-SPEC-001395
+  @satisfies PPL-SPEC-001396
+*/
 template <>
 struct NNC_Conversion_Is_Exact<C_Polyhedron> : public std::true_type {};
 
+/*!
+  @satisfies PPL-SPEC-001395
+  @satisfies PPL-SPEC-001396
+*/
 template <>
 struct NNC_Conversion_Is_Exact<NNC_Polyhedron> : public std::true_type {};
 
 // Rational_Box has no discrete restrictions. The NNC Box constructor copies
 // its rational endpoints and their openness exactly. Other interval policies
 // are deliberately not covered by this specialization.
+/*!
+  @satisfies PPL-SPEC-001395
+  @satisfies PPL-SPEC-001396
+*/
 template <>
 struct NNC_Conversion_Is_Exact<Rational_Box> : public std::true_type {};
 
@@ -117,10 +178,18 @@ struct NNC_Conversion_Is_Exact<Rational_Box> : public std::true_type {};
 // shape. For PPL's explicitly supported native/GMP coefficient types,
 // numer_denom exports finite bounds exactly; octagonal unary bounds keep
 // their factor of two in the integer constraint coefficient.
+/*!
+  @satisfies PPL-SPEC-001395
+  @satisfies PPL-SPEC-001396
+*/
 template <typename T>
 struct NNC_Conversion_Is_Exact<BD_Shape<T> > : public Is_Native<T> {
 };
 
+/*!
+  @satisfies PPL-SPEC-001395
+  @satisfies PPL-SPEC-001396
+*/
 template <typename T>
 struct NNC_Conversion_Is_Exact<Octagonal_Shape<T> > : public Is_Native<T> {
 };

@@ -105,6 +105,9 @@ struct Native_Checked_From_Wrapper;
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*!
+  @satisfies PPL-SPEC-000558
+*/
 template <Native_Number T>
 struct Native_Checked_From_Wrapper<T> {
   typedef Checked_Number_Transparent_Policy<T> Policy;
@@ -118,6 +121,9 @@ struct Native_Checked_From_Wrapper<T> {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*!
+  @satisfies PPL-SPEC-000558
+*/
 template <typename T, typename P>
 struct Native_Checked_From_Wrapper<Checked_Number<T, P> > {
   typedef P Policy;
@@ -151,6 +157,9 @@ struct Native_Checked_To_Wrapper<T> {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*!
+  @satisfies PPL-SPEC-000558
+*/
 template <typename T, typename P>
 struct Native_Checked_To_Wrapper<Checked_Number<T, P> > {
   typedef P Policy;
@@ -164,12 +173,18 @@ struct Native_Checked_To_Wrapper<Checked_Number<T, P> > {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*!
+  @satisfies PPL-SPEC-000556
+*/
 template <typename T>
 struct Is_Checked : public std::false_type {};
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*!
+  @satisfies PPL-SPEC-000556
+*/
 template <typename T, typename P>
 struct Is_Checked<Checked_Number<T, P>> : public std::true_type {};
 
@@ -685,8 +700,14 @@ public:
 
 private:
   friend struct Checked_Number_Construct<Checked_Number<T, Policy>>;
+  /*!
+    @satisfies PPL-SPEC-001197
+  */
   struct Construct_Tag {};
 
+  /*!
+    @satisfies PPL-SPEC-000578
+  */
   struct Representation_Tag {};
 
   /*! \brief Copies an admitted floating representation without arithmetic.

@@ -37,6 +37,10 @@ namespace Parma_Polyhedra_Library {
 struct Container_Copy_Tag {};
 
 // Only container implementation code creates this transfer token.
+/*!
+  @satisfies PPL-SPEC-000583
+  @satisfies PPL-SPEC-000585
+*/
 class Container_Transfer_Tag {
   Container_Transfer_Tag() = default;
   template <typename> friend class Swapping_Vector;

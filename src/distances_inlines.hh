@@ -30,13 +30,25 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
-//! Identifies the scalar storage type used by distance arithmetic.
+/*!
+  \brief Identifies the scalar storage type used by distance arithmetic.
+
+  @satisfies PPL-SPEC-000770
+  @satisfies PPL-SPEC-000799
+  @satisfies PPL-SPEC-001055
+*/
 template <typename T>
 struct Distance_Scalar_Type {
   typedef T type;
 };
 
-//! Identifies the storage type of a checked distance scalar.
+/*!
+  \brief Identifies the storage type of a checked distance scalar.
+
+  @satisfies PPL-SPEC-000770
+  @satisfies PPL-SPEC-000799
+  @satisfies PPL-SPEC-001055
+*/
 template <typename T, typename Policy>
 struct Distance_Scalar_Type<Checked_Number<T, Policy> > {
   typedef T type;

@@ -34,6 +34,9 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
+/*!
+  @satisfies PPL-SPEC-001225
+*/
 struct Wrap_Dim_Translations {
   Variable var;
   Coefficient first_quadrant;

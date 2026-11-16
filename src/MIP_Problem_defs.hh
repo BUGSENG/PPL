@@ -802,7 +802,12 @@ private:
   //! The current basic solution.
   std::vector<dimension_type> base;
 
-  //! An enumerated type describing the internal status of the MIP problem.
+  /*!
+    \brief An enumerated type describing the internal status of the MIP problem.
+
+    @satisfies PPL-SPEC-001475
+    @satisfies PPL-SPEC-001476
+  */
   enum Status {
     //! The MIP problem is unsatisfiable.
     UNSATISFIABLE,
@@ -865,7 +870,12 @@ private:
   */
   Variables_Set i_variables;
 
-  //! A helper class to temporarily relax a MIP problem using RAII.
+  /*!
+    \brief A helper class to temporarily relax a MIP problem using RAII.
+
+    @satisfies PPL-SPEC-001475
+    @satisfies PPL-SPEC-001476
+  */
   struct RAII_Temporary_Real_Relaxation {
     MIP_Problem& lp;
     Variables_Set i_vars;
@@ -891,7 +901,11 @@ private:
   };
   friend struct RAII_Temporary_Real_Relaxation;
 
-  //! A tag type to distinguish normal vs. inheriting copy constructor.
+  /*!
+    \brief A tag type to distinguish normal vs. inheriting copy constructor.
+
+    @satisfies PPL-SPEC-001469
+  */
   struct Inherit_Constraints {};
 
   /*! \brief

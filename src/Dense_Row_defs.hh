@@ -720,6 +720,11 @@ private:
   //! Destroys live coefficients and releases their backing allocation.
   void destroy();
 
+  /*!
+    @satisfies PPL-SPEC-000281
+    @satisfies PPL-SPEC-000282
+    @satisfies PPL-SPEC-000285
+  */
   struct Impl {
 
     //! Initializes zero live coefficients, zero capacity and null storage.
