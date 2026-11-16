@@ -2875,6 +2875,7 @@ continued lines; keep the published macro bodies identical to the source.
 | [PPL-SPEC-001638](cpp/numerical-helpers.sdoc) | Configured FPU backend control and status |
 | [PPL-SPEC-001650](cpp/numerical-helpers.sdoc) | Native finite affine interval congruence classification |
 | [PPL-SPEC-001663](cpp/numerical-helpers.sdoc) | Native integer overflow primitives |
+| [PPL-SPEC-001708](cpp/numerical-helpers.sdoc) | Certified finite scalar embeddings |
 
 ## Native coefficient lifetime and scalar support adapters
 
@@ -3098,7 +3099,7 @@ complete-tree cursor in PPL-SPEC-001629.
 
 | Document | Identifiers |
 | --- | --- |
-| [Numerical helpers](cpp/numerical-helpers.sdoc) | PPL-SPEC-001630 through PPL-SPEC-001638; PPL-SPEC-001650; PPL-SPEC-001663 |
+| [Numerical helpers](cpp/numerical-helpers.sdoc) | PPL-SPEC-001630 through PPL-SPEC-001638; PPL-SPEC-001650; PPL-SPEC-001663; PPL-SPEC-001708 |
 
 ## C++ checked divisor special values
 

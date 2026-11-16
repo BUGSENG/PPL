@@ -44,9 +44,15 @@ namespace Parma_Polyhedra_Library {
 
 namespace Checked {
 
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 template <typename T1, typename T2>
 struct Safe_Conversion : public std::false_type {};
 
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 template <typename T>
 struct Safe_Conversion<T, T> : public std::true_type {};
 
@@ -55,193 +61,487 @@ struct Safe_Conversion<T, T> : public std::true_type {};
     : public std::true_type { }
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed short, char);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed short, signed char);
 #if PPL_SIZEOF_CHAR < PPL_SIZEOF_SHORT
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed short, char);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed short, unsigned char);
 #endif
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed int, char);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed int, signed char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed int, signed short);
 #if PPL_SIZEOF_CHAR < PPL_SIZEOF_INT
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed int, char);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed int, unsigned char);
 #endif
 #if PPL_SIZEOF_SHORT < PPL_SIZEOF_INT
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed int, unsigned short);
 #endif
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long, char);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long, signed char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long, signed short);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long, signed int);
 #if PPL_SIZEOF_CHAR < PPL_SIZEOF_LONG
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long, char);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long, unsigned char);
 #endif
 #if PPL_SIZEOF_SHORT < PPL_SIZEOF_LONG
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long, unsigned short);
 #endif
 #if PPL_SIZEOF_INT < PPL_SIZEOF_LONG
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long, unsigned int);
 #endif
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long long, char);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long long, signed char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long long, signed short);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long long, signed int);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long long, signed long);
 #if PPL_SIZEOF_CHAR < PPL_SIZEOF_LONG_LONG
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long long, char);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long long, unsigned char);
 #endif
 #if PPL_SIZEOF_SHORT < PPL_SIZEOF_LONG_LONG
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long long, unsigned short);
 #endif
 #if PPL_SIZEOF_INT < PPL_SIZEOF_LONG_LONG
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long long, unsigned int);
 #endif
 #if PPL_SIZEOF_LONG < PPL_SIZEOF_LONG_LONG
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(signed long long, unsigned long);
 #endif
 
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned short, char);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned short, unsigned char);
 
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned int, char);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned int, unsigned char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned int, unsigned short);
 
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned long, char);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned long, unsigned char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned long, unsigned short);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned long, unsigned int);
 
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned long long, char);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned long long, unsigned char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned long long, unsigned short);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned long long, unsigned int);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(unsigned long long, unsigned long);
 
 
 #if PPL_SIZEOF_CHAR <= (PPL_SIZEOF_FLOAT - 2)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(float, char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(float, signed char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(float, unsigned char);
 #endif
 #if PPL_SIZEOF_SHORT <= (PPL_SIZEOF_FLOAT - 2)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(float, signed short);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(float, unsigned short);
 #endif
 #if PPL_SIZEOF_INT <= (PPL_SIZEOF_FLOAT - 2)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(float, signed int);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(float, unsigned int);
 #endif
 #if PPL_SIZEOF_LONG <= (PPL_SIZEOF_FLOAT - 2)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(float, signed long);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(float, unsigned long);
 #endif
 #if PPL_SIZEOF_LONG_LONG <= (PPL_SIZEOF_FLOAT - 2)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(float, signed long long);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(float, unsigned long long);
 #endif
 
 #if PPL_SIZEOF_CHAR <= (PPL_SIZEOF_DOUBLE - 4)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(double, char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(double, signed char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(double, unsigned char);
 #endif
 #if PPL_SIZEOF_SHORT <= (PPL_SIZEOF_DOUBLE - 4)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(double, signed short);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(double, unsigned short);
 #endif
 #if PPL_SIZEOF_INT <= (PPL_SIZEOF_DOUBLE - 4)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(double, signed int);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(double, unsigned int);
 #endif
 #if PPL_SIZEOF_LONG <= (PPL_SIZEOF_DOUBLE - 4)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(double, signed long);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(double, unsigned long);
 #endif
 #if PPL_SIZEOF_LONG_LONG <= (PPL_SIZEOF_DOUBLE - 4)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(double, signed long long);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(double, unsigned long long);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(double, float);
 
 #if PPL_SIZEOF_CHAR <= (PPL_SIZEOF_LONG_DOUBLE - 4)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(long double, char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(long double, signed char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(long double, unsigned char);
 #endif
 #if PPL_SIZEOF_SHORT <= (PPL_SIZEOF_LONG_DOUBLE - 4)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(long double, signed short);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(long double, unsigned short);
 #endif
 #if PPL_SIZEOF_INT <= (PPL_SIZEOF_LONG_DOUBLE - 4)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(long double, signed int);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(long double, unsigned int);
 #endif
 #if PPL_SIZEOF_LONG <= (PPL_SIZEOF_LONG_DOUBLE - 4)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(long double, signed long);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(long double, unsigned long);
 #endif
 #if PPL_SIZEOF_LONG_LONG <= (PPL_SIZEOF_LONG_DOUBLE - 4)
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(long double, signed long long);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(long double, unsigned long long);
 #endif
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(long double, float);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(long double, double);
 
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpz_class, char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpz_class, signed char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpz_class, signed short);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpz_class, signed int);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpz_class, signed long);
 // GMP's API does not support signed long long.
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpz_class, unsigned char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpz_class, unsigned short);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpz_class, unsigned int);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpz_class, unsigned long);
 // GMP's API does not support unsigned long long.
 
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpq_class, char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpq_class, signed char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpq_class, signed short);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpq_class, signed int);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpq_class, signed long);
 // GMP's API does not support signed long long.
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpq_class, unsigned char);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpq_class, unsigned short);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpq_class, unsigned int);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpq_class, unsigned long);
 // GMP's API does not support unsigned long long.
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpq_class, float);
+/*!
+  @satisfies PPL-SPEC-001708
+*/
 PPL_SAFE_CONVERSION(mpq_class, double);
 // GMP's API does not support long double.
 

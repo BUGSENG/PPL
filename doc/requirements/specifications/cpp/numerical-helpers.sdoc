@@ -783,3 +783,66 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000001
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001708
+TITLE: Certified finite scalar embeddings
+STATUS: APPROVED
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For the default raw scalar families admitted by [LINK: PPL-SPEC-000556],
+``Checked::Safe_Conversion<To, From>::value`` shall be a constant-expression
+Boolean certificate. A true value shall certify that every admitted finite
+mathematical value of ``From`` is exactly representable as a finite ``To``
+value. Native floating values shall mean their exact stored binary values;
+finite rational storage shall be canonical. Unbounded storage shall require
+sufficient resources. The certificate shall concern finite values, not the
+policy-dependent handling of infinities or NaNs.
+
+Identical types shall have a true certificate, including identical nonnumeric
+types; the numerical guarantee shall concern admitted numerical types only.
+The unspecialized different-type case shall be false. The supplied numerical
+specializations may be conservative: false shall mean that no certificate is
+provided, rather than that every conversion loses information. This trait
+shall neither perform conversion nor admit additional scalar types. Its use
+shall require no runtime inspection, allocation, rounding change or policy
+handler. Consumers shall retain their own operand and operation prerequisites,
+including [LINK: PPL-SPEC-000575], [LINK: PPL-SPEC-000576] and
+[LINK: PPL-SPEC-001074].
+<<<
+INTERFACE: >>>
+Internal source header: ``checked_inlines.hh``; namespace
+``Parma_Polyhedra_Library::Checked``.
+
+.. code-block:: cpp
+
+   template <typename To, typename From> struct Safe_Conversion;
+   // Safe_Conversion<To, From>::value
+<<<
+RATIONALE: >>>
+Comparison and domain conversion share a finite-value embedding certificate
+without acquiring a common runtime conversion path.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check every supplied true certificate against independently derived signed
+ranges, floating precision and exponent limits, including subnormal extents,
+and the unbounded integer/rational cases. Check identical types and default
+false cases. Exercise mixed scalar comparisons and domain conversions with
+their existing finite-value, special-value and policy controls.
+<<<
+SOURCE: >>>
+``src/checked_inlines.hh``; ``src/Shape_Conversion_Support.hh``;
+``tests/commonhelpersspec1.cc``; ``tests/scalarorderingspec1.cc``;
+``tests/bdshapeconversionsspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

@@ -30,6 +30,7 @@ site: https://bugseng.com/ppl . */
 #include <sstream>
 #include <stdexcept>
 #include <type_traits>
+#include <tuple>
 #include <vector>
 
 namespace {
@@ -612,7 +613,76 @@ constrained_numeric_overloads() {
 }
 } // namespace
 
+namespace {
+
+/*! @verifies PPL-SPEC-001708 Derives finite-domain containment from independent range and precision limits. */
+template <typename To, typename From>
+constexpr bool
+finite_embedding_capacity() {
+  if constexpr (std::is_same_v<To, From>) {
+    return true;
+  }
+  else if constexpr (std::is_same_v<To, mpq_class>) {
+    return true;
+  }
+  else if constexpr (std::is_same_v<To, mpz_class>) {
+    return std::is_integral_v<From>;
+  }
+  else if constexpr (!std::is_arithmetic_v<From>) {
+    return false;
+  }
+  else if constexpr (std::is_integral_v<To>) {
+    return std::is_integral_v<From>
+      && (!std::is_signed_v<From> || std::is_signed_v<To>)
+      && (std::numeric_limits<To>::digits >= std::numeric_limits<From>::digits);
+  }
+  else if constexpr (std::is_integral_v<From>) {
+    return (std::numeric_limits<To>::radix == 2)
+      && (std::numeric_limits<To>::digits >= std::numeric_limits<From>::digits)
+      && (std::numeric_limits<To>::max_exponent >= std::numeric_limits<From>::digits);
+  }
+  else {
+    return (std::numeric_limits<To>::radix == std::numeric_limits<From>::radix)
+      && (std::numeric_limits<To>::digits >= std::numeric_limits<From>::digits)
+      && (std::numeric_limits<To>::max_exponent >= std::numeric_limits<From>::max_exponent)
+      && ((std::numeric_limits<To>::min_exponent - std::numeric_limits<To>::digits)
+          <= (std::numeric_limits<From>::min_exponent - std::numeric_limits<From>::digits));
+  }
+}
+
+/*! @verifies PPL-SPEC-001708 Checks all certified destinations for one source family. */
+template <typename From, typename Types, std::size_t... I>
+constexpr bool
+finite_embedding_destinations(std::index_sequence<I...>) {
+  return ((!Checked::Safe_Conversion<std::tuple_element_t<I, Types>, From>::value
+           || finite_embedding_capacity<std::tuple_element_t<I, Types>, From>()) && ...);
+}
+
+/*! @verifies PPL-SPEC-001708 Checks every ordered pair in the configured scalar families. */
+template <typename Types, std::size_t... I>
+constexpr bool
+finite_embedding_pairs(std::index_sequence<I...> indices) {
+  return (finite_embedding_destinations<std::tuple_element_t<I, Types>, Types>(indices) && ...);
+}
+
+/*! @verifies PPL-SPEC-001708 Checks all scalar certificates, identity and default false cases. */
+bool
+finite_embedding_certificates() {
+  using Types = std::tuple<char, signed char, unsigned char, short, unsigned short,
+                           int, unsigned int, long, unsigned long,
+                           long long, unsigned long long, float, double,
+                           long double, mpz_class, mpq_class>;
+  static_assert(Checked::Safe_Conversion<Member_Transfer, Member_Transfer>::value);
+  static_assert(!Checked::Safe_Conversion<Member_Transfer, int>::value);
+  static_assert(!Checked::Safe_Conversion<int, Member_Transfer>::value);
+  static_assert(finite_embedding_pairs<Types>(std::make_index_sequence<16>{}));
+  return finite_embedding_pairs<Types>(std::make_index_sequence<16>{});
+}
+
+} // namespace
+
 BEGIN_MAIN
+DO_TEST(finite_embedding_certificates);
 DO_TEST(numeric_dispatch_constraints);
 DO_TEST(constrained_numeric_overloads);
 DO_TEST(bit_positions);
