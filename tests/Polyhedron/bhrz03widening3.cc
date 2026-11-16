@@ -1143,7 +1143,7 @@ BEGIN_MAIN
   DO_TEST_F8(widening_spatial_chain_retains_coordinate_order);
   DO_TEST(widening_finite_vertices_with_rotating_ray);
   DO_TEST(widening_opposed_rays_retains_sloping_halfspace);
-  DO_TEST_F8(widening_rational_evolution_vertex_and_rays);
+  DO_TEST(widening_rational_evolution_vertex_and_rays);
   DO_TEST(widening_closure_vertices_gives_open_horizontal_strip);
   DO_TEST(widening_lost_boundary_point_adds_downward_ray);
   DO_TEST(certificate_literal_component_order_matrix);

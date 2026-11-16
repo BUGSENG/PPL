@@ -103,9 +103,11 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+``add_grid_generators(std::move(input))`` and
 ``add_recycled_grid_generators(input)`` shall produce the same mathematical
 receiver value, ambient dimension and ordinary input-rejection outcomes as
-[LINK: PPL-SPEC-001271]. It may transfer ownership from the supplied system.
+[LINK: PPL-SPEC-001271]. These operations may transfer ownership from the
+supplied system.
 The input shall be a separate writable object; it shall not alias receiver-owned
 storage. After successful or exceptional return the input shall retain ownership
 sufficient for destruction. Its rows, dimension, storage and suitability for
@@ -136,6 +138,7 @@ Public header: ``<ppl.hh>``; member of ``Parma_Polyhedra_Library::Grid``.
 
 .. code-block:: cpp
 
+   void add_grid_generators(Grid_Generator_System&& input);
    void add_recycled_grid_generators(Grid_Generator_System& input);
 <<<
 RATIONALE: >>>
@@ -148,7 +151,8 @@ BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid and generator definitions (PDF page indices 6–8, zero-based).
 <<<
 SOURCE: >>>
-``src/Grid_public.cc``; ``src/Grid_nonpublic.cc``; ``src/Grid_inlines.hh``; ``tests/gridinsertionspec1.cc``; ``tests/gridinsertionpublic1.cc``; ``tests/gridinsertionfailure1.cc``; ``tests/Grid/addgenerators1.cc``; ``tests/Grid/grid1.cc``.
+``src/Grid_public.cc``; ``src/Grid_nonpublic.cc``; ``src/Grid_inlines.hh``; ``tests/gridinsertionspec1.cc``; ``tests/gridinsertionpublic1.cc``; ``tests/gridinsertionfailure1.cc``; ``tests/Grid/addgenerators1.cc``; ``tests/Grid/grid1.cc``;
+``tests/gridconsuminginsertions1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

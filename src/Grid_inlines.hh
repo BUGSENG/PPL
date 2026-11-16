@@ -26,6 +26,7 @@ site: https://bugseng.com/ppl . */
 #include "Grid_Generator_System_defs.hh"
 #include "Grid_Generator_System_inlines.hh"
 #include <algorithm>
+#include <utility>
 
 namespace Parma_Polyhedra_Library {
 
@@ -323,6 +324,63 @@ Grid::add_congruences(const Congruence_System& cgs) {
   clear_congruences_minimized();
   clear_generators_up_to_date();
   PPL_ASSERT(OK());
+}
+
+/*! @satisfies PPL-SPEC-001276 */
+inline void
+Grid::add_congruences(Congruence_System&& cgs) {
+  // Refine by the source congruences, handling empty and zero-dimensional values
+  // before updating the receiver's cached congruence description.
+  // Space dimension compatibility check.
+  if (space_dim < cgs.space_dimension()) {
+    throw_dimension_incompatible("add_congruences(cgs)", "cgs", cgs);
+  }
+  if (marked_empty() || cgs.has_no_rows()) {
+    return;
+  }
+  if (space_dim == 0) {
+    if (cgs.begin() != cgs.end()) {
+      set_empty();
+    }
+    return;
+  }
+  if (!congruences_are_up_to_date()) {
+    update_congruences();
+  }
+#if defined(__APPLE__)
+  // Darwin's consuming system insertion uses the legacy recycling path.
+  // Convert directly into the receiver when that path would first convert
+  // the disposable source to a different representation.
+  if (cgs.representation() != con_sys.representation()) {
+    con_sys.insert(static_cast<const Congruence_System&>(cgs));
+  }
+  else
+#endif
+  {
+    con_sys.insert(std::move(cgs));
+  }
+  clear_congruences_minimized();
+  clear_generators_up_to_date();
+  PPL_ASSERT(OK());
+}
+
+/*! @satisfies PPL-SPEC-001272 */
+inline void
+Grid::add_grid_generators(Grid_Generator_System&& gs) {
+  if (gs.has_no_rows()) {
+    if (space_dim < gs.space_dimension()) {
+      throw_dimension_incompatible("add_grid_generators(gs)", "gs", gs);
+    }
+    return;
+  }
+  // An empty receiver can take over the whole input system. Otherwise,
+  // preserve the copy path when the receiver needs a different representation.
+  if (gs.representation() != gen_sys.representation()
+      && space_dim != 0 && !marked_empty()) {
+    add_grid_generators(static_cast<const Grid_Generator_System&>(gs));
+    return;
+  }
+  add_recycled_grid_generators(gs);
 }
 
 inline void

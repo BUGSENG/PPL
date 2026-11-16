@@ -2084,3 +2084,8 @@ TESTS += systembulktransferspec1
 check_PROGRAMS += systembulktransferspec1
 systembulktransferspec1_SOURCES = systembulktransferspec1.cc
 systembulktransferspec1_LDADD = $(float1_LDADD)
+
+TESTS += gridconsuminginsertions1
+check_PROGRAMS += gridconsuminginsertions1
+gridconsuminginsertions1_SOURCES = gridconsuminginsertions1.cc
+gridconsuminginsertions1_LDADD = $(float1_LDADD)
