@@ -530,6 +530,7 @@ public:
   /*! \brief A const iterator on nonzero homogeneous coefficients.
 
     These iterators are invalidated by operations that modify the expression.
+    @satisfies PPL-SPEC-000081
   */
   class const_iterator {
   private:

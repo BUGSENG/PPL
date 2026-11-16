@@ -1684,6 +1684,7 @@ private:
   dimension_type size_;
 };
 
+/*! @satisfies PPL-SPEC-001629 */
 template <bool Const>
 class CO_Tree::basic_tree_iterator {
 

@@ -50,16 +50,19 @@ combine(Result, Result) {
   return I_ANY;
 }
 
+/*! @satisfies PPL-SPEC-000701 */
 struct Interval_Base {
 };
 
 using namespace Boundary_NS;
 using namespace Interval_NS;
 
+/*! @satisfies PPL-SPEC-000701 */
 template <typename T, typename Enable = void>
 struct Is_Singleton : public Is_Native_Or_Checked<T> {};
 
 // Retain implicit const-reference conversions, including user-defined ones.
+/*! @satisfies PPL-SPEC-000701 */
 template <typename T>
 struct Is_Interval
   : public std::is_convertible<const T&, const Interval_Base&> {};

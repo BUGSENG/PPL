@@ -647,10 +647,12 @@ struct float_ieee754_quad {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001637 */
 template <typename T>
 class Float : public std::false_type {};
 
 #if PPL_SUPPORTED_FLOAT
+/*! @satisfies PPL-SPEC-001637 */
 template <>
 class Float<float> : public std::true_type {
 public:
@@ -679,6 +681,7 @@ public:
 #endif
 
 #if PPL_SUPPORTED_DOUBLE
+/*! @satisfies PPL-SPEC-001637 */
 template <>
 class Float<double> : public std::true_type {
 public:
@@ -707,6 +710,7 @@ public:
 #endif
 
 #if PPL_SUPPORTED_LONG_DOUBLE
+/*! @satisfies PPL-SPEC-001637 */
 template <>
 class Float<long double> : public std::true_type {
 public:

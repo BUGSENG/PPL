@@ -176,6 +176,7 @@ struct Is_Checked<Checked_Number<T, P>> : public std::true_type {};
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000556 */
 template <typename T>
 struct Is_Native_Or_Checked
   : public std::bool_constant<Is_Native<T>::value || Is_Checked<T>::value> {};
@@ -714,6 +715,7 @@ private:
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000892 */
 template <typename T, typename P>
 struct Slow_Copy<Checked_Number<T, P>>
   : public std::bool_constant<Slow_Copy<T>::value> {};

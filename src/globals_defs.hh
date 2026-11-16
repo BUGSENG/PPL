@@ -347,6 +347,7 @@ maybe_abandon();
 /*! \ingroup PPL_CXX_interface
   Tag class to distinguish those constructors that recycle the data
   structures of their arguments, instead of taking a copy.
+  @satisfies PPL-SPEC-000409
 */
 struct Recycle_Input {
 };

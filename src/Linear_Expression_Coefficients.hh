@@ -38,11 +38,13 @@ namespace Parma_Polyhedra_Library {
   descriptor metadata beyond its visible space dimension. Initial positions
   are found once when constructing the view; begin() and end() then take
   constant time.
+  @satisfies PPL-SPEC-000081
 */
 template <typename Row>
 class Linear_Expression_Coefficients
   : public std::ranges::view_interface<Linear_Expression_Coefficients<Row>> {
 public:
+  /*! @satisfies PPL-SPEC-000081 */
   class iterator {
   public:
     using value_type = Coefficient;

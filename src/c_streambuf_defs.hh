@@ -26,6 +26,7 @@ site: https://bugseng.com/ppl . */
 #include <streambuf>
 #include <cstddef>
 
+/*! @satisfies PPL-SPEC-001573 @satisfies PPL-SPEC-001574 */
 class Parma_Polyhedra_Library::c_streambuf
   : public std::basic_streambuf<char, std::char_traits<char> > {
 public:

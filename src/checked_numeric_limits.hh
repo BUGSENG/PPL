@@ -108,18 +108,29 @@ using namespace Parma_Polyhedra_Library;
     }                                                                   \
   };
 
+/*! @satisfies PPL-SPEC-000577 */
 PPL_SPECIALIZE_LIMITS_INT(char)
 
+/*! @satisfies PPL-SPEC-000577 */
 PPL_SPECIALIZE_LIMITS_INT(signed char)
+/*! @satisfies PPL-SPEC-000577 */
 PPL_SPECIALIZE_LIMITS_INT(signed short)
+/*! @satisfies PPL-SPEC-000577 */
 PPL_SPECIALIZE_LIMITS_INT(signed int)
+/*! @satisfies PPL-SPEC-000577 */
 PPL_SPECIALIZE_LIMITS_INT(signed long)
+/*! @satisfies PPL-SPEC-000577 */
 PPL_SPECIALIZE_LIMITS_INT(signed long long)
 
+/*! @satisfies PPL-SPEC-000577 */
 PPL_SPECIALIZE_LIMITS_INT(unsigned char)
+/*! @satisfies PPL-SPEC-000577 */
 PPL_SPECIALIZE_LIMITS_INT(unsigned short)
+/*! @satisfies PPL-SPEC-000577 */
 PPL_SPECIALIZE_LIMITS_INT(unsigned int)
+/*! @satisfies PPL-SPEC-000577 */
 PPL_SPECIALIZE_LIMITS_INT(unsigned long)
+/*! @satisfies PPL-SPEC-000577 */
 PPL_SPECIALIZE_LIMITS_INT(unsigned long long)
 
 #undef PPL_SPECIALIZE_LIMITS_INT
@@ -152,12 +163,15 @@ PPL_SPECIALIZE_LIMITS_INT(unsigned long long)
 };
 
 #if PPL_SUPPORTED_FLOAT
+/*! @satisfies PPL-SPEC-000578 */
 PPL_SPECIALIZE_LIMITS_FLOAT(float)
 #endif
 #if PPL_SUPPORTED_DOUBLE
+/*! @satisfies PPL-SPEC-000578 */
 PPL_SPECIALIZE_LIMITS_FLOAT(double)
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
+/*! @satisfies PPL-SPEC-000578 */
 PPL_SPECIALIZE_LIMITS_FLOAT(long double)
 #endif
 

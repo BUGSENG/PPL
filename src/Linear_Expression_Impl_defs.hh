@@ -97,6 +97,7 @@ operator<<(std::ostream& s, const Linear_Expression_Impl<Row>& e);
   in the fifth line.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001622 */
 template <typename Row>
 class Parma_Polyhedra_Library::Linear_Expression_Impl
   : public Linear_Expression_Interface {
@@ -143,6 +144,7 @@ public:
 
     These iterators are invalidated by operations that modify the
     expression.
+    @satisfies PPL-SPEC-001627
   */
   class const_iterator: public const_iterator_interface {
   public:

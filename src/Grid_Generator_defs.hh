@@ -528,7 +528,10 @@ public:
   */
   void shift_space_dimensions(Variable v, dimension_type n);
 
-  //! The generator type.
+  /*! \brief The generator type.
+
+    @satisfies PPL-SPEC-000221
+  */
   enum Type {
     /*! The generator is a grid line. */
     LINE,
