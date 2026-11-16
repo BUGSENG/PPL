@@ -24,6 +24,7 @@ site: https://bugseng.com/ppl . */
 #include "Grid_defs.hh"
 #include "assertions.hh"
 #include <iostream>
+#include <utility>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -268,7 +269,7 @@ PPL::Grid::select_wider_generators(const Grid& y,
         else {
           const Linear_Expression expr(gg.expression());
           Grid_Generator line = grid_line(expr);
-          widened_ggs.insert(line, Recycle_Input());
+          widened_ggs.insert(std::move(line));
         }
         ++x_row;
         ++y_row;

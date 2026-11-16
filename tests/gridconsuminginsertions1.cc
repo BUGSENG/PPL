@@ -214,6 +214,173 @@ bool divisor_rescaling_and_latent_inconsistency() {
   return true;
 }
 
+
+void warm_caller(Grid& g, unsigned cache) {
+  if (cache == 1) (void)g.minimized_grid_generators();
+  else if (cache == 2) (void)g.minimized_congruences();
+}
+
+/*! @verifies PPL-SPEC-001291
+    @verifies PPL-SPEC-001292 */
+bool consuming_affine_callers_preserve_values() {
+  const Variable a(0), b(1);
+  for (Representation rep : {DENSE, SPARSE})
+    for (unsigned cache = 0; cache != 3; ++cache) {
+      Grid_Generator_System diagonal(rep), image_rows(rep), line_rows(rep);
+      diagonal.insert(grid_point(0*b));
+      diagonal.insert(parameter(2*a + 2*b));
+      image_rows.insert(grid_point(0*b));
+      image_rows.insert(parameter(4*a + 2*b));
+      line_rows.insert(grid_point(0*b));
+      line_rows.insert(grid_line(a));
+      Grid image(diagonal), preimage(diagonal);
+      warm_caller(image, cache); warm_caller(preimage, cache);
+      image.generalized_affine_image(a, EQUAL, 2*b);
+      preimage.generalized_affine_preimage(a, EQUAL, 2*b);
+      if (image != Grid(image_rows) || preimage != Grid(line_rows)) return false;
+      Congruence_System sum(rep), difference(rep), integral_sum(rep);
+      sum.insert((a+b %= 0) / 2);
+      difference.insert((a-b %= 0) / 2);
+      integral_sum.insert((a+b %= 0) / 1);
+      Grid overlapping_image = integer_plane(rep);
+      Grid overlapping_preimage(sum);
+      warm_caller(overlapping_image, cache);
+      warm_caller(overlapping_preimage, cache);
+      overlapping_image.generalized_affine_image(a+b, EQUAL, a-b);
+      overlapping_preimage.generalized_affine_preimage(a+b, EQUAL, a-b);
+      if (overlapping_image != Grid(integral_sum)
+          || overlapping_preimage != Grid(difference)
+          || !image.OK() || !preimage.OK()
+          || !overlapping_image.OK() || !overlapping_preimage.OK()) return false;
+    }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001282
+    @verifies PPL-SPEC-001285
+    @verifies PPL-SPEC-001303 */
+bool consuming_join_time_and_context_callers_preserve_values() {
+  const Variable a(0), b(1);
+  for (Representation from : {DENSE, SPARSE})
+    for (Representation to : {DENSE, SPARSE})
+      for (unsigned cache = 0; cache != 3; ++cache) {
+        const Grid added(images(from));
+        Grid joined = integer_plane(to);
+        warm_caller(joined, cache);
+        joined.upper_bound_assign(added);
+        if (joined != added) return false;
+        Grid self(joined);
+        self.upper_bound_assign(self);
+        if (self != joined) return false;
+        Grid_Generator_System rates(from), expected(to), origin(to);
+        rates.insert(grid_point(a, 3));
+        rates.insert(parameter(a, 2)); rates.insert(grid_line(b));
+        expected.insert(grid_point(0*b));
+        expected.insert(parameter(a, 6)); expected.insert(grid_line(b));
+        origin.insert(grid_point(0*b));
+        const Grid rate(rates);
+        Grid elapsed(origin);
+        warm_caller(elapsed, cache);
+        elapsed.time_elapse_assign(rate);
+        if (elapsed != Grid(expected) || rate != Grid(rates)) return false;
+        Grid self_time = integer_plane(to);
+        self_time.time_elapse_assign(self_time);
+        if (self_time != integer_plane(to)) return false;
+        Congruence_System lhs(to), rhs(from);
+        lhs.insert((a %= 0) / 2); lhs.insert(b == 0);
+        rhs.insert(a == 0); rhs.insert((b %= 0) / 2);
+        const Grid original(lhs), context(rhs);
+        Grid reduced(original), intersection(original);
+        intersection.intersection_assign(context);
+        warm_caller(reduced, cache);
+        if (!reduced.simplify_using_context_assign(context)
+            || !reduced.contains(original)) return false;
+        reduced.intersection_assign(context);
+        if (reduced != intersection || !joined.OK() || !elapsed.OK()
+            || !reduced.OK()) return false;
+      }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001249
+    @verifies PPL-SPEC-001301 */
+bool consuming_integer_and_expansion_callers_preserve_values() {
+  const Variable a(0), b(1), c(2), d(3);
+  for (Representation rep : {DENSE, SPARSE})
+    for (unsigned cache = 0; cache != 3; ++cache) {
+      Grid_Generator_System fractional(rep);
+      fractional.insert(grid_point(a, 2));
+      fractional.insert(parameter(b));
+      Grid no_integer(fractional);
+      fractional.insert(parameter(a, 2));
+      Grid has_integer(fractional);
+      warm_caller(no_integer, cache); warm_caller(has_integer, cache);
+      if (no_integer.contains_integer_point()
+          || !has_integer.contains_integer_point()) return false;
+      Congruence_System input(rep), expected(rep);
+      input.insert((a-b %= 0) / 2);
+      expected.insert((a-b %= 0) / 2);
+      expected.insert((c-b %= 0) / 2);
+      expected.insert((d-b %= 0) / 2);
+      Grid expanded(input);
+      warm_caller(expanded, cache);
+      expanded.expand_space_dimension(a, 2);
+      if (expanded != Grid(expected) || !expanded.OK()) return false;
+    }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001307
+    @verifies PPL-SPEC-001308
+    @verifies PPL-SPEC-001309
+    @verifies PPL-SPEC-001310 */
+bool consuming_widening_callers_preserve_values_and_tokens() {
+  const Variable a(0), b(1);
+  for (Representation from : {DENSE, SPARSE})
+    for (Representation to : {DENSE, SPARSE})
+      for (unsigned cache = 0; cache != 3; ++cache) {
+        Grid_Generator_System coarse(from);
+        coarse.insert(grid_point(0*b));
+        coarse.insert(parameter(2*a)); coarse.insert(parameter(2*b));
+        const Grid y(coarse);
+        Congruence_System limits(from);
+        limits.insert((a %= 0) / 1); limits.set_space_dimension(2);
+        for (unsigned op = 0; op != 6; ++op)
+          for (unsigned supplied : {0U, 1U}) {
+            Grid target = integer_plane(to);
+            warm_caller(target, cache);
+            unsigned tokens = supplied;
+            switch (op) {
+            case 0: target.congruence_widening_assign(y, &tokens); break;
+            case 1: target.generator_widening_assign(y, &tokens); break;
+            case 2: target.widening_assign(y, &tokens); break;
+            case 3: target.limited_congruence_extrapolation_assign(y, limits, &tokens); break;
+            case 4: target.limited_generator_extrapolation_assign(y, limits, &tokens); break;
+            default: target.limited_extrapolation_assign(y, limits, &tokens); break;
+            }
+            const Grid expected = supplied ? integer_plane(to)
+                                  : op < 3 ? Grid(2) : Grid(limits);
+            if (target != expected || tokens != 0 || !target.OK()) return false;
+          }
+        Grid_Generator_System partly_coarse(from);
+        partly_coarse.insert(grid_point(0*b));
+        partly_coarse.insert(parameter(2*a));
+        partly_coarse.insert(parameter(b));
+        Congruence_System stable(to);
+        stable.insert((b %= 0) / 1);
+        for (unsigned op = 0; op != 3; ++op) {
+          Grid target = integer_plane(to);
+          warm_caller(target, cache);
+          const Grid subset(partly_coarse);
+          if (op == 0) target.congruence_widening_assign(subset);
+          else if (op == 1) target.generator_widening_assign(subset);
+          else target.widening_assign(subset);
+          if (target != Grid(stable) || !target.OK()) return false;
+        }
+      }
+  return true;
+}
+
 /*! @verifies PPL-SPEC-001276
     @verifies PPL-SPEC-001272 */
 bool allocation_failures_leave_destructible_owners() {
@@ -263,5 +430,9 @@ BEGIN_MAIN
 DO_TEST(geometry_storage_caches_and_const_rvalues);
 DO_TEST(empty_zero_dimension_and_rejections);
 DO_TEST(divisor_rescaling_and_latent_inconsistency);
+DO_TEST(consuming_affine_callers_preserve_values);
+DO_TEST(consuming_join_time_and_context_callers_preserve_values);
+DO_TEST(consuming_integer_and_expansion_callers_preserve_values);
+DO_TEST(consuming_widening_callers_preserve_values_and_tokens);
 DO_TEST(allocation_failures_leave_destructible_owners);
 END_MAIN
