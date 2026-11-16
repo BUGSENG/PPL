@@ -1322,7 +1322,33 @@ ppl_Coefficient_max PPL_PROTO((mpz_t max));
 /* No ascii dump for Coefficient */
 /*! \brief \name I/O Functions */
 /*@{*/
-PPL_DECLARE_AND_DOCUMENT_PRINT_FUNCTIONS(Coefficient)
+/*! \relates ppl_Coefficient_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_Coefficient
+PPL_PROTO((ppl_const_Coefficient_t x));
+
+/*! \relates ppl_Coefficient_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_Coefficient
+PPL_PROTO((FILE* stream, ppl_const_Coefficient_t x));
+
+/*! \relates ppl_Coefficient_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_Coefficient
+PPL_PROTO((char** strp, ppl_const_Coefficient_t x));
 /*@}*/ /* I/O Functions */
 
 
@@ -1516,7 +1542,56 @@ PPL_PROTO((ppl_Linear_Expression_t le, ppl_const_Coefficient_t n));
 
 /*@}*/ /* Functions that May Modify the Linear Expression */
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(Linear_Expression)
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_Linear_Expression_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_Linear_Expression
+PPL_PROTO((ppl_const_Linear_Expression_t x));
+
+/*! \relates ppl_Linear_Expression_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_Linear_Expression
+PPL_PROTO((FILE* stream, ppl_const_Linear_Expression_t x));
+
+/*! \relates ppl_Linear_Expression_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_Linear_Expression
+PPL_PROTO((char** strp, ppl_const_Linear_Expression_t x));
+
+/*! \relates ppl_Linear_Expression_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Linear_Expression_ascii_dump
+PPL_PROTO((ppl_const_Linear_Expression_t x, FILE* stream));
+
+/*! \relates ppl_Linear_Expression_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Linear_Expression_ascii_load
+PPL_PROTO((ppl_Linear_Expression_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
 
 /*! \brief \ingroup Datatypes
   Describes the relations represented by a constraint.
@@ -1639,7 +1714,56 @@ ppl_Constraint_OK PPL_PROTO((ppl_const_Constraint_t c));
 
 /*@}*/ /* Functions that Do Not Modify the Constraint */
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(Constraint)
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_Constraint_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_Constraint
+PPL_PROTO((ppl_const_Constraint_t x));
+
+/*! \relates ppl_Constraint_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_Constraint
+PPL_PROTO((FILE* stream, ppl_const_Constraint_t x));
+
+/*! \relates ppl_Constraint_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_Constraint
+PPL_PROTO((char** strp, ppl_const_Constraint_t x));
+
+/*! \relates ppl_Constraint_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Constraint_ascii_dump
+PPL_PROTO((ppl_const_Constraint_t x, FILE* stream));
+
+/*! \relates ppl_Constraint_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Constraint_ascii_load
+PPL_PROTO((ppl_Constraint_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
 
 
 /*! \brief \name Constructors, Assignment and Destructor */
@@ -1789,7 +1913,56 @@ ppl_Constraint_System_insert_Constraint PPL_PROTO((ppl_Constraint_System_t cs,
 
 /*@}*/ /* Functions that May Modify the Constraint System */
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(Constraint_System)
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_Constraint_System_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_Constraint_System
+PPL_PROTO((ppl_const_Constraint_System_t x));
+
+/*! \relates ppl_Constraint_System_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_Constraint_System
+PPL_PROTO((FILE* stream, ppl_const_Constraint_System_t x));
+
+/*! \relates ppl_Constraint_System_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_Constraint_System
+PPL_PROTO((char** strp, ppl_const_Constraint_System_t x));
+
+/*! \relates ppl_Constraint_System_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Constraint_System_ascii_dump
+PPL_PROTO((ppl_const_Constraint_System_t x, FILE* stream));
+
+/*! \relates ppl_Constraint_System_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Constraint_System_ascii_load
+PPL_PROTO((ppl_Constraint_System_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
 
 
 /*! \brief \name Constructors, Assignment and Destructor */
@@ -1997,7 +2170,56 @@ ppl_Generator_OK PPL_PROTO((ppl_const_Generator_t g));
 
 /*@}*/ /* Functions that Do Not Modify the Generator */
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(Generator)
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_Generator_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_Generator
+PPL_PROTO((ppl_const_Generator_t x));
+
+/*! \relates ppl_Generator_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_Generator
+PPL_PROTO((FILE* stream, ppl_const_Generator_t x));
+
+/*! \relates ppl_Generator_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_Generator
+PPL_PROTO((char** strp, ppl_const_Generator_t x));
+
+/*! \relates ppl_Generator_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Generator_ascii_dump
+PPL_PROTO((ppl_const_Generator_t x, FILE* stream));
+
+/*! \relates ppl_Generator_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Generator_ascii_load
+PPL_PROTO((ppl_Generator_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
 
 
 /*! \brief \name Constructors, Assignment and Destructor */
@@ -2139,7 +2361,56 @@ ppl_Generator_System_insert_Generator PPL_PROTO((ppl_Generator_System_t gs,
 
 /*@}*/ /* Functions that May Modify the Generator System */
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(Generator_System)
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_Generator_System_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_Generator_System
+PPL_PROTO((ppl_const_Generator_System_t x));
+
+/*! \relates ppl_Generator_System_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_Generator_System
+PPL_PROTO((FILE* stream, ppl_const_Generator_System_t x));
+
+/*! \relates ppl_Generator_System_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_Generator_System
+PPL_PROTO((char** strp, ppl_const_Generator_System_t x));
+
+/*! \relates ppl_Generator_System_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Generator_System_ascii_dump
+PPL_PROTO((ppl_const_Generator_System_t x, FILE* stream));
+
+/*! \relates ppl_Generator_System_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Generator_System_ascii_load
+PPL_PROTO((ppl_Generator_System_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
 
 
 /*! \brief \name Constructors, Assignment and Destructor */
@@ -2330,7 +2601,56 @@ ppl_Congruence_OK PPL_PROTO((ppl_const_Congruence_t c));
 
 /*@}*/ /* Functions that Do Not Modify the Congruence */
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(Congruence)
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_Congruence_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_Congruence
+PPL_PROTO((ppl_const_Congruence_t x));
+
+/*! \relates ppl_Congruence_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_Congruence
+PPL_PROTO((FILE* stream, ppl_const_Congruence_t x));
+
+/*! \relates ppl_Congruence_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_Congruence
+PPL_PROTO((char** strp, ppl_const_Congruence_t x));
+
+/*! \relates ppl_Congruence_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Congruence_ascii_dump
+PPL_PROTO((ppl_const_Congruence_t x, FILE* stream));
+
+/*! \relates ppl_Congruence_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Congruence_ascii_load
+PPL_PROTO((ppl_Congruence_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
 
 
 /*! \brief \name Constructors, Assignment and Destructor */
@@ -2471,7 +2791,56 @@ ppl_Congruence_System_insert_Congruence PPL_PROTO((ppl_Congruence_System_t cs,
 
 /*@}*/ /* Functions that May Modify the Congruence System */
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(Congruence_System)
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_Congruence_System_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_Congruence_System
+PPL_PROTO((ppl_const_Congruence_System_t x));
+
+/*! \relates ppl_Congruence_System_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_Congruence_System
+PPL_PROTO((FILE* stream, ppl_const_Congruence_System_t x));
+
+/*! \relates ppl_Congruence_System_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_Congruence_System
+PPL_PROTO((char** strp, ppl_const_Congruence_System_t x));
+
+/*! \relates ppl_Congruence_System_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Congruence_System_ascii_dump
+PPL_PROTO((ppl_const_Congruence_System_t x, FILE* stream));
+
+/*! \relates ppl_Congruence_System_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Congruence_System_ascii_load
+PPL_PROTO((ppl_Congruence_System_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
 
 
 /*! \brief \name Constructors, Assignment and Destructor */
@@ -2670,7 +3039,56 @@ ppl_Grid_Generator_OK PPL_PROTO((ppl_const_Grid_Generator_t g));
 
 /*@}*/ /* Functions that Do Not Modify the Generator */
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(Grid_Generator)
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_Grid_Generator_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_Grid_Generator
+PPL_PROTO((ppl_const_Grid_Generator_t x));
+
+/*! \relates ppl_Grid_Generator_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_Grid_Generator
+PPL_PROTO((FILE* stream, ppl_const_Grid_Generator_t x));
+
+/*! \relates ppl_Grid_Generator_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_Grid_Generator
+PPL_PROTO((char** strp, ppl_const_Grid_Generator_t x));
+
+/*! \relates ppl_Grid_Generator_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Grid_Generator_ascii_dump
+PPL_PROTO((ppl_const_Grid_Generator_t x, FILE* stream));
+
+/*! \relates ppl_Grid_Generator_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Grid_Generator_ascii_load
+PPL_PROTO((ppl_Grid_Generator_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
 
 
 /*! \brief \name Constructors, Assignment and Destructor */
@@ -2817,7 +3235,56 @@ PPL_PROTO((ppl_Grid_Generator_System_t gs,
 
 /*@}*/ /* Functions that May Modify the Grid Generator System */
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(Grid_Generator_System)
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_Grid_Generator_System_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_Grid_Generator_System
+PPL_PROTO((ppl_const_Grid_Generator_System_t x));
+
+/*! \relates ppl_Grid_Generator_System_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_Grid_Generator_System
+PPL_PROTO((FILE* stream, ppl_const_Grid_Generator_System_t x));
+
+/*! \relates ppl_Grid_Generator_System_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_Grid_Generator_System
+PPL_PROTO((char** strp, ppl_const_Grid_Generator_System_t x));
+
+/*! \relates ppl_Grid_Generator_System_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Grid_Generator_System_ascii_dump
+PPL_PROTO((ppl_const_Grid_Generator_System_t x, FILE* stream));
+
+/*! \relates ppl_Grid_Generator_System_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Grid_Generator_System_ascii_load
+PPL_PROTO((ppl_Grid_Generator_System_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
 
 
 /*! \brief \name Constructors, Assignment and Destructor */
@@ -4086,17 +4553,311 @@ PPL_PROTO((ppl_const_Artificial_Parameter_Sequence_const_iterator_t x,
 
 /*@}*/ /* Dereferencing, Incrementing and Equality Testing */
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(MIP_Problem)
+/*! \brief \name Input/Output Functions */
+/*@{*/
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(PIP_Problem)
+/*! \relates ppl_MIP_Problem_tag \brief
+  Prints \p x to \c stdout.
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(PIP_Tree_Node)
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_MIP_Problem
+PPL_PROTO((ppl_const_MIP_Problem_t x));
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(PIP_Solution_Node)
+/*! \relates ppl_MIP_Problem_tag \brief
+  Prints \p x to the given output \p stream.
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(PIP_Decision_Node)
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_MIP_Problem
+PPL_PROTO((FILE* stream, ppl_const_MIP_Problem_t x));
 
-PPL_DECLARE_AND_DOCUMENT_IO_FUNCTIONS(Artificial_Parameter)
+/*! \relates ppl_MIP_Problem_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_MIP_Problem
+PPL_PROTO((char** strp, ppl_const_MIP_Problem_t x));
+
+/*! \relates ppl_MIP_Problem_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_MIP_Problem_ascii_dump
+PPL_PROTO((ppl_const_MIP_Problem_t x, FILE* stream));
+
+/*! \relates ppl_MIP_Problem_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_MIP_Problem_ascii_load
+PPL_PROTO((ppl_MIP_Problem_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
+
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_PIP_Problem_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_PIP_Problem
+PPL_PROTO((ppl_const_PIP_Problem_t x));
+
+/*! \relates ppl_PIP_Problem_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_PIP_Problem
+PPL_PROTO((FILE* stream, ppl_const_PIP_Problem_t x));
+
+/*! \relates ppl_PIP_Problem_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_PIP_Problem
+PPL_PROTO((char** strp, ppl_const_PIP_Problem_t x));
+
+/*! \relates ppl_PIP_Problem_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_PIP_Problem_ascii_dump
+PPL_PROTO((ppl_const_PIP_Problem_t x, FILE* stream));
+
+/*! \relates ppl_PIP_Problem_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_PIP_Problem_ascii_load
+PPL_PROTO((ppl_PIP_Problem_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
+
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_PIP_Tree_Node_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_PIP_Tree_Node
+PPL_PROTO((ppl_const_PIP_Tree_Node_t x));
+
+/*! \relates ppl_PIP_Tree_Node_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_PIP_Tree_Node
+PPL_PROTO((FILE* stream, ppl_const_PIP_Tree_Node_t x));
+
+/*! \relates ppl_PIP_Tree_Node_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_PIP_Tree_Node
+PPL_PROTO((char** strp, ppl_const_PIP_Tree_Node_t x));
+
+/*! \relates ppl_PIP_Tree_Node_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_PIP_Tree_Node_ascii_dump
+PPL_PROTO((ppl_const_PIP_Tree_Node_t x, FILE* stream));
+
+/*! \relates ppl_PIP_Tree_Node_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_PIP_Tree_Node_ascii_load
+PPL_PROTO((ppl_PIP_Tree_Node_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
+
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_PIP_Solution_Node_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_PIP_Solution_Node
+PPL_PROTO((ppl_const_PIP_Solution_Node_t x));
+
+/*! \relates ppl_PIP_Solution_Node_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_PIP_Solution_Node
+PPL_PROTO((FILE* stream, ppl_const_PIP_Solution_Node_t x));
+
+/*! \relates ppl_PIP_Solution_Node_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_PIP_Solution_Node
+PPL_PROTO((char** strp, ppl_const_PIP_Solution_Node_t x));
+
+/*! \relates ppl_PIP_Solution_Node_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_PIP_Solution_Node_ascii_dump
+PPL_PROTO((ppl_const_PIP_Solution_Node_t x, FILE* stream));
+
+/*! \relates ppl_PIP_Solution_Node_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_PIP_Solution_Node_ascii_load
+PPL_PROTO((ppl_PIP_Solution_Node_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
+
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_PIP_Decision_Node_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_PIP_Decision_Node
+PPL_PROTO((ppl_const_PIP_Decision_Node_t x));
+
+/*! \relates ppl_PIP_Decision_Node_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_PIP_Decision_Node
+PPL_PROTO((FILE* stream, ppl_const_PIP_Decision_Node_t x));
+
+/*! \relates ppl_PIP_Decision_Node_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_PIP_Decision_Node
+PPL_PROTO((char** strp, ppl_const_PIP_Decision_Node_t x));
+
+/*! \relates ppl_PIP_Decision_Node_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_PIP_Decision_Node_ascii_dump
+PPL_PROTO((ppl_const_PIP_Decision_Node_t x, FILE* stream));
+
+/*! \relates ppl_PIP_Decision_Node_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_PIP_Decision_Node_ascii_load
+PPL_PROTO((ppl_PIP_Decision_Node_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
+
+/*! \brief \name Input/Output Functions */
+/*@{*/
+
+/*! \relates ppl_Artificial_Parameter_tag \brief
+  Prints \p x to \c stdout.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_print_Artificial_Parameter
+PPL_PROTO((ppl_const_Artificial_Parameter_t x));
+
+/*! \relates ppl_Artificial_Parameter_tag \brief
+  Prints \p x to the given output \p stream.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_fprint_Artificial_Parameter
+PPL_PROTO((FILE* stream, ppl_const_Artificial_Parameter_t x));
+
+/*! \relates ppl_Artificial_Parameter_tag \brief
+  Prints \p x to a malloc-allocated string, a pointer to which is returned via
+  \p strp.
+
+  @satisfies PPL-SPEC-001520
+*/
+int
+ppl_io_asprint_Artificial_Parameter
+PPL_PROTO((char** strp, ppl_const_Artificial_Parameter_t x));
+
+/*! \relates ppl_Artificial_Parameter_tag \brief
+  Dumps an ascii representation of \p x on \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Artificial_Parameter_ascii_dump
+PPL_PROTO((ppl_const_Artificial_Parameter_t x, FILE* stream));
+
+/*! \relates ppl_Artificial_Parameter_tag \brief
+  Loads an ascii representation of \p x from \p stream.
+
+  @satisfies PPL-SPEC-001522
+*/
+int
+ppl_Artificial_Parameter_ascii_load
+PPL_PROTO((ppl_Artificial_Parameter_t x, FILE* stream));
+
+/*@}*/ /* Input/Output Functions */
 
 #include "ppl_c_domains.h"
 
