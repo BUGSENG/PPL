@@ -72,6 +72,9 @@ classify_mpq(const mpq_class& v, bool nan, bool inf, bool sign) {
   return V_LGE;
 }
 
+/*!
+  @satisfies PPL-SPEC-000847
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_mpq, mpq_class)
 
 /*!
@@ -85,6 +88,10 @@ is_nan_mpq(const mpq_class& v) {
     && (::sgn(v.get_num()) == 0);
 }
 
+/*!
+  @satisfies PPL-SPEC-000099
+  @satisfies PPL-SPEC-000847
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_mpq, mpq_class)
 
 /*!
@@ -98,6 +105,10 @@ is_minf_mpq(const mpq_class& v) {
     && (::sgn(v.get_num()) < 0);
 }
 
+/*!
+  @satisfies PPL-SPEC-000099
+  @satisfies PPL-SPEC-000847
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_mpq, mpq_class)
 
 /*!
@@ -111,6 +122,10 @@ is_pinf_mpq(const mpq_class& v) {
     && (::sgn(v.get_num()) > 0);
 }
 
+/*!
+  @satisfies PPL-SPEC-000099
+  @satisfies PPL-SPEC-000847
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_mpq, mpq_class)
 
 /*!
@@ -129,6 +144,10 @@ is_int_mpq(const mpq_class& v) {
   }
 }
 
+/*!
+  @satisfies PPL-SPEC-000099
+  @satisfies PPL-SPEC-000847
+*/
 PPL_SPECIALIZE_IS_INT(is_int_mpq, mpq_class)
 
 /*! \if Include_Implementation_Details
@@ -175,8 +194,14 @@ assign_special_mpq(mpq_class& v, Result_Class c, Rounding_Dir) {
   }
 }
 
+/*!
+  @satisfies PPL-SPEC-000845
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_mpq, mpq_class)
 
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, mpq_class)
 
 /*!
@@ -189,15 +214,45 @@ construct_mpq_base(mpq_class& to, const From& from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, mpz_class)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, char)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, signed char)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, signed short)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, signed int)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, signed long)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, unsigned char)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, unsigned short)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, unsigned int)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, unsigned long)
 
 /*! \if Include_Implementation_Details
@@ -233,19 +288,58 @@ construct_mpq_float(mpq_class& to, const From& from, const Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_float, mpq_class, float)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_CONSTRUCT(construct_mpq_float, mpq_class, double)
 
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, mpq_class)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, mpz_class)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, char)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, signed char)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, signed short)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, signed int)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, signed long)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, unsigned char)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, unsigned short)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, unsigned int)
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, unsigned long)
 
 /*! \if Include_Implementation_Details
@@ -279,8 +373,17 @@ assign_mpq_float(mpq_class& to, const From& from, const Rounding_Dir dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000092
+*/
 PPL_SPECIALIZE_ASSIGN(assign_mpq_float, mpq_class, float)
+/*!
+  @satisfies PPL-SPEC-000092
+*/
 PPL_SPECIALIZE_ASSIGN(assign_mpq_float, mpq_class, double)
+/*!
+  @satisfies PPL-SPEC-000092
+*/
 PPL_SPECIALIZE_ASSIGN(assign_mpq_float, mpq_class, long double)
 
 /*! \if Include_Implementation_Details
@@ -317,6 +420,9 @@ assign_mpq_signed_int(mpq_class& to, const From from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000091
+*/
 PPL_SPECIALIZE_ASSIGN(assign_mpq_signed_int, mpq_class, signed long long)
 
 /*! \if Include_Implementation_Details
@@ -344,6 +450,9 @@ assign_mpq_unsigned_int(mpq_class& to, const From from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000091
+*/
 PPL_SPECIALIZE_ASSIGN(assign_mpq_unsigned_int, mpq_class, unsigned long long)
 
 /*!
@@ -357,6 +466,9 @@ floor_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000094
+*/
 PPL_SPECIALIZE_FLOOR(floor_mpq, mpq_class, mpq_class)
 
 /*!
@@ -370,6 +482,9 @@ ceil_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000094
+*/
 PPL_SPECIALIZE_CEIL(ceil_mpq, mpq_class, mpq_class)
 
 /*!
@@ -383,6 +498,9 @@ trunc_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000094
+*/
 PPL_SPECIALIZE_TRUNC(trunc_mpq, mpq_class, mpq_class)
 
 /*!
@@ -394,6 +512,9 @@ neg_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000094
+*/
 PPL_SPECIALIZE_NEG(neg_mpq, mpq_class, mpq_class)
 
 /*!
@@ -405,6 +526,9 @@ add_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000093
+*/
 PPL_SPECIALIZE_ADD(add_mpq, mpq_class, mpq_class, mpq_class)
 
 /*!
@@ -416,6 +540,9 @@ sub_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000093
+*/
 PPL_SPECIALIZE_SUB(sub_mpq, mpq_class, mpq_class, mpq_class)
 
 /*!
@@ -427,6 +554,9 @@ mul_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000093
+*/
 PPL_SPECIALIZE_MUL(mul_mpq, mpq_class, mpq_class, mpq_class)
 
 /*! \if Include_Implementation_Details
@@ -451,6 +581,9 @@ div_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000093
+*/
 PPL_SPECIALIZE_DIV(div_mpq, mpq_class, mpq_class, mpq_class)
 
 /*! \if Include_Implementation_Details
@@ -476,6 +609,9 @@ idiv_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, const Rounding_D
   return trunc<To_Policy, To_Policy>(to, to, dir);
 }
 
+/*!
+  @satisfies PPL-SPEC-000095
+*/
 PPL_SPECIALIZE_IDIV(idiv_mpq, mpq_class, mpq_class, mpq_class)
 
 /*! \if Include_Implementation_Details
@@ -505,6 +641,9 @@ rem_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000095
+*/
 PPL_SPECIALIZE_REM(rem_mpq, mpq_class, mpq_class, mpq_class)
 
 /*! \if Include_Implementation_Details
@@ -530,6 +669,9 @@ add_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000096
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_mpq, mpq_class, mpq_class)
 
 /*! \if Include_Implementation_Details
@@ -555,6 +697,9 @@ sub_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000096
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_mpq, mpq_class, mpq_class)
 
 /*! \if Include_Implementation_Details
@@ -578,6 +723,9 @@ mul_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000096
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_mpq, mpq_class, mpq_class)
 
 /*! \if Include_Implementation_Details
@@ -601,6 +749,9 @@ div_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000096
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_mpq, mpq_class, mpq_class)
 
 /*! \if Include_Implementation_Details
@@ -640,6 +791,9 @@ smod_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000096
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_mpq, mpq_class, mpq_class)
 
 /*! \if Include_Implementation_Details
@@ -665,6 +819,9 @@ umod_2exp_mpq(mpq_class& to, const mpq_class& x, unsigned int exp,
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000096
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_mpq, mpq_class, mpq_class)
 
 /*!
@@ -676,6 +833,9 @@ abs_mpq(mpq_class& to, const mpq_class& from, Rounding_Dir) {
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000094
+*/
 PPL_SPECIALIZE_ABS(abs_mpq, mpq_class, mpq_class)
 
 /*!
@@ -688,6 +848,9 @@ add_mul_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y,
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000097
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_mpq, mpq_class, mpq_class, mpq_class)
 
 /*!
@@ -700,6 +863,9 @@ sub_mul_mpq(mpq_class& to, const mpq_class& x, const mpq_class& y,
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000097
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_mpq, mpq_class, mpq_class, mpq_class)
 
 extern PPL_TLS unsigned irrational_precision;
@@ -769,6 +935,9 @@ sqrt_mpq(mpq_class& to, const mpq_class& from, const Rounding_Dir dir) {
   return result;
 }
 
+/*!
+  @satisfies PPL-SPEC-000502
+*/
 PPL_SPECIALIZE_SQRT(sqrt_mpq, mpq_class, mpq_class)
 
 /*! \if Include_Implementation_Details
@@ -799,6 +968,10 @@ input_mpq(mpq_class& to, std::istream& is, const Rounding_Dir dir) {
   }
 }
 
+/*!
+  @satisfies PPL-SPEC-000525
+  @satisfies PPL-SPEC-000526
+*/
 PPL_SPECIALIZE_INPUT(input_mpq, mpq_class)
 
 /*!
@@ -813,6 +986,9 @@ output_mpq(std::ostream& os,
   return V_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_mpq, mpq_class)
 
 } // namespace Checked

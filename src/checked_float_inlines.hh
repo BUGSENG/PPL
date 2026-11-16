@@ -1981,177 +1981,771 @@ output_float(std::ostream& os, const Type from, const Numeric_Format&,
 }
 
 #if PPL_SUPPORTED_FLOAT
+/*!
+  @satisfies PPL-SPEC-000343
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_float_exact, float, float)
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  @satisfies PPL-SPEC-000343
+  @satisfies PPL-SPEC-000344
+  @satisfies PPL-SPEC-000345
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_float, float, double)
+/*!
+  @satisfies PPL-SPEC-000343
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_float_exact, double, float)
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @satisfies PPL-SPEC-000343
+  @satisfies PPL-SPEC-000344
+  @satisfies PPL-SPEC-000345
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_float, float, long double)
+/*!
+  @satisfies PPL-SPEC-000343
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_float_exact, long double, float)
 #endif
 #endif
 
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  @satisfies PPL-SPEC-000343
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_float_exact, double, double)
 #if PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @satisfies PPL-SPEC-000343
+  @satisfies PPL-SPEC-000344
+  @satisfies PPL-SPEC-000345
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_float, double, long double)
+/*!
+  @satisfies PPL-SPEC-000343
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_float_exact, long double, double)
 #endif
 #endif
 
 #if PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @satisfies PPL-SPEC-000343
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_float_exact, long double, long double)
 #endif
 
 #if PPL_SUPPORTED_FLOAT
+/*!
+  @satisfies PPL-SPEC-000322
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_float, float)
+/*!
+  @satisfies PPL-SPEC-000321
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_float, float)
+/*!
+  @satisfies PPL-SPEC-000321
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_float, float)
+/*!
+  @satisfies PPL-SPEC-000321
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_float, float)
+/*!
+  @satisfies PPL-SPEC-000324
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_float, float)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, float, char)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, float, signed char)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, float, signed short)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, float, signed int)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, float, signed long)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, float, signed long long)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, float, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, float, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, float, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, float, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, float, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000201
+  @satisfies PPL-SPEC-000202
+  @satisfies PPL-SPEC-000204
+  @satisfies PPL-SPEC-000205
+  @satisfies PPL-SPEC-000506
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_mpz, float, mpz_class)
+/*!
+  @satisfies PPL-SPEC-000201
+  @satisfies PPL-SPEC-000202
+  @satisfies PPL-SPEC-000203
+  @satisfies PPL-SPEC-000204
+  @satisfies PPL-SPEC-000205
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_mpq, float, mpq_class)
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, float)
+/*!
+  @satisfies PPL-SPEC-000323
+*/
 PPL_SPECIALIZE_IS_INT(is_int_float, float)
+/*!
+  @satisfies PPL-SPEC-000325
+*/
 PPL_SPECIALIZE_FLOOR(floor_float, float, float)
+/*!
+  @satisfies PPL-SPEC-000325
+*/
 PPL_SPECIALIZE_CEIL(ceil_float, float, float)
+/*!
+  @satisfies PPL-SPEC-000325
+  @satisfies PPL-SPEC-000506
+*/
 PPL_SPECIALIZE_TRUNC(trunc_float, float, float)
+/*!
+  @satisfies PPL-SPEC-000326
+*/
 PPL_SPECIALIZE_NEG(neg_float, float, float)
+/*!
+  @satisfies PPL-SPEC-000326
+*/
 PPL_SPECIALIZE_ABS(abs_float, float, float)
+/*!
+  @satisfies PPL-SPEC-000481
+  @satisfies PPL-SPEC-000484
+*/
 PPL_SPECIALIZE_ADD(add_float, float, float, float)
+/*!
+  @satisfies PPL-SPEC-000481
+  @satisfies PPL-SPEC-000484
+*/
 PPL_SPECIALIZE_SUB(sub_float, float, float, float)
+/*!
+  @satisfies PPL-SPEC-000482
+  @satisfies PPL-SPEC-000484
+*/
 PPL_SPECIALIZE_MUL(mul_float, float, float, float)
+/*!
+  @satisfies PPL-SPEC-000483
+  @satisfies PPL-SPEC-000484
+*/
 PPL_SPECIALIZE_DIV(div_float, float, float, float)
+/*!
+  @satisfies PPL-SPEC-000506
+*/
 PPL_SPECIALIZE_IDIV(idiv_float, float, float, float)
+/*!
+  @satisfies PPL-SPEC-000507
+  @satisfies PPL-SPEC-000508
+  @satisfies PPL-SPEC-000509
+*/
 PPL_SPECIALIZE_REM(rem_float, float, float, float)
+/*!
+  @satisfies PPL-SPEC-000504
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_float, float, float)
+/*!
+  @satisfies PPL-SPEC-000504
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_float, float, float)
+/*!
+  @satisfies PPL-SPEC-000505
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_float, float, float)
+/*!
+  @satisfies PPL-SPEC-000505
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_float, float, float)
+/*!
+  @satisfies PPL-SPEC-000508
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_float, float, float)
+/*!
+  @satisfies PPL-SPEC-000509
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_float, float, float)
+/*!
+  @satisfies PPL-SPEC-000501
+*/
 PPL_SPECIALIZE_SQRT(sqrt_float, float, float)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, float, float, float)
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact, float, float, float, float, float)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, float, float, float)
+/*!
+  @satisfies PPL-SPEC-000327
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_SGN(sgn_float, float)
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_float, float, float)
+/*!
+  @satisfies PPL-SPEC-000521
+  @satisfies PPL-SPEC-000523
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_float, float, float, float)
+/*!
+  @satisfies PPL-SPEC-000522
+  @satisfies PPL-SPEC-000523
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_float, float, float, float)
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, float)
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_float, float)
 #endif
 
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  @satisfies PPL-SPEC-000322
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_float, double)
+/*!
+  @satisfies PPL-SPEC-000321
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_float, double)
+/*!
+  @satisfies PPL-SPEC-000321
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_float, double)
+/*!
+  @satisfies PPL-SPEC-000321
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_float, double)
+/*!
+  @satisfies PPL-SPEC-000324
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_float, double)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, double, char)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, double, signed char)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, double, signed short)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, double, signed int)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, double, signed long)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, double, signed long long)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, double, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, double, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, double, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, double, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, double, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000201
+  @satisfies PPL-SPEC-000202
+  @satisfies PPL-SPEC-000204
+  @satisfies PPL-SPEC-000205
+  @satisfies PPL-SPEC-000506
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_mpz, double, mpz_class)
+/*!
+  @satisfies PPL-SPEC-000201
+  @satisfies PPL-SPEC-000202
+  @satisfies PPL-SPEC-000203
+  @satisfies PPL-SPEC-000204
+  @satisfies PPL-SPEC-000205
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_mpq, double, mpq_class)
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, double)
+/*!
+  @satisfies PPL-SPEC-000323
+*/
 PPL_SPECIALIZE_IS_INT(is_int_float, double)
+/*!
+  @satisfies PPL-SPEC-000325
+*/
 PPL_SPECIALIZE_FLOOR(floor_float, double, double)
+/*!
+  @satisfies PPL-SPEC-000325
+*/
 PPL_SPECIALIZE_CEIL(ceil_float, double, double)
+/*!
+  @satisfies PPL-SPEC-000325
+  @satisfies PPL-SPEC-000506
+*/
 PPL_SPECIALIZE_TRUNC(trunc_float, double, double)
+/*!
+  @satisfies PPL-SPEC-000326
+*/
 PPL_SPECIALIZE_NEG(neg_float, double, double)
+/*!
+  @satisfies PPL-SPEC-000326
+*/
 PPL_SPECIALIZE_ABS(abs_float, double, double)
+/*!
+  @satisfies PPL-SPEC-000481
+  @satisfies PPL-SPEC-000484
+*/
 PPL_SPECIALIZE_ADD(add_float, double, double, double)
+/*!
+  @satisfies PPL-SPEC-000481
+  @satisfies PPL-SPEC-000484
+*/
 PPL_SPECIALIZE_SUB(sub_float, double, double, double)
+/*!
+  @satisfies PPL-SPEC-000482
+  @satisfies PPL-SPEC-000484
+*/
 PPL_SPECIALIZE_MUL(mul_float, double, double, double)
+/*!
+  @satisfies PPL-SPEC-000483
+  @satisfies PPL-SPEC-000484
+*/
 PPL_SPECIALIZE_DIV(div_float, double, double, double)
+/*!
+  @satisfies PPL-SPEC-000506
+*/
 PPL_SPECIALIZE_IDIV(idiv_float, double, double, double)
+/*!
+  @satisfies PPL-SPEC-000507
+  @satisfies PPL-SPEC-000508
+  @satisfies PPL-SPEC-000509
+*/
 PPL_SPECIALIZE_REM(rem_float, double, double, double)
+/*!
+  @satisfies PPL-SPEC-000504
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_float, double, double)
+/*!
+  @satisfies PPL-SPEC-000504
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_float, double, double)
+/*!
+  @satisfies PPL-SPEC-000505
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_float, double, double)
+/*!
+  @satisfies PPL-SPEC-000505
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_float, double, double)
+/*!
+  @satisfies PPL-SPEC-000508
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_float, double, double)
+/*!
+  @satisfies PPL-SPEC-000509
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_float, double, double)
+/*!
+  @satisfies PPL-SPEC-000501
+*/
 PPL_SPECIALIZE_SQRT(sqrt_float, double, double)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, double, double, double)
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact, double, double, double, double, double)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, double, double, double)
+/*!
+  @satisfies PPL-SPEC-000327
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_SGN(sgn_float, double)
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_float, double, double)
+/*!
+  @satisfies PPL-SPEC-000521
+  @satisfies PPL-SPEC-000523
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_float, double, double, double)
+/*!
+  @satisfies PPL-SPEC-000522
+  @satisfies PPL-SPEC-000523
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_float, double, double, double)
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, double)
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_float, double)
 #endif
 
 #if PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @satisfies PPL-SPEC-000322
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_float, long double)
+/*!
+  @satisfies PPL-SPEC-000321
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_float, long double)
+/*!
+  @satisfies PPL-SPEC-000321
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_float, long double)
+/*!
+  @satisfies PPL-SPEC-000321
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_float, long double)
+/*!
+  @satisfies PPL-SPEC-000324
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_float, long double)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, long double, char)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, long double, signed char)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, long double, signed short)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, long double, signed int)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, long double, signed long)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, long double, signed long long)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, long double, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, long double, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, long double, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, long double, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000341
+  @satisfies PPL-SPEC-000342
+  @satisfies PPL-SPEC-000346
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_int, long double, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000201
+  @satisfies PPL-SPEC-000202
+  @satisfies PPL-SPEC-000204
+  @satisfies PPL-SPEC-000205
+  @satisfies PPL-SPEC-000506
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_mpz, long double, mpz_class)
+/*!
+  @satisfies PPL-SPEC-000201
+  @satisfies PPL-SPEC-000202
+  @satisfies PPL-SPEC-000203
+  @satisfies PPL-SPEC-000204
+  @satisfies PPL-SPEC-000205
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_ASSIGN(assign_float_mpq, long double, mpq_class)
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, long double)
+/*!
+  @satisfies PPL-SPEC-000323
+*/
 PPL_SPECIALIZE_IS_INT(is_int_float, long double)
+/*!
+  @satisfies PPL-SPEC-000325
+*/
 PPL_SPECIALIZE_FLOOR(floor_float, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000325
+*/
 PPL_SPECIALIZE_CEIL(ceil_float, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000325
+  @satisfies PPL-SPEC-000506
+*/
 PPL_SPECIALIZE_TRUNC(trunc_float, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000326
+*/
 PPL_SPECIALIZE_NEG(neg_float, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000326
+*/
 PPL_SPECIALIZE_ABS(abs_float, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000481
+  @satisfies PPL-SPEC-000484
+*/
 PPL_SPECIALIZE_ADD(add_float, long double, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000481
+  @satisfies PPL-SPEC-000484
+*/
 PPL_SPECIALIZE_SUB(sub_float, long double, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000482
+  @satisfies PPL-SPEC-000484
+*/
 PPL_SPECIALIZE_MUL(mul_float, long double, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000483
+  @satisfies PPL-SPEC-000484
+*/
 PPL_SPECIALIZE_DIV(div_float, long double, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000506
+*/
 PPL_SPECIALIZE_IDIV(idiv_float, long double, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000507
+  @satisfies PPL-SPEC-000508
+  @satisfies PPL-SPEC-000509
+*/
 PPL_SPECIALIZE_REM(rem_float, long double, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000504
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_float, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000504
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_float, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000505
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_float, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000505
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_float, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000508
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_float, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000509
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_float, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000501
+*/
 PPL_SPECIALIZE_SQRT(sqrt_float, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, long double, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact, long double, long double, long double,
                   long double, long double)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, long double, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000327
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_SGN(sgn_float, long double)
+/*!
+  @satisfies PPL-SPEC-000328
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_float, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000521
+  @satisfies PPL-SPEC-000523
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_float, long double, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000522
+  @satisfies PPL-SPEC-000523
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_float, long double, long double, long double)
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, long double)
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_float, long double)
 #endif
 

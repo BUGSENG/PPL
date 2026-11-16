@@ -247,6 +247,9 @@ PPL_SAFE_CONVERSION(mpq_class, double);
 
 #undef PPL_SAFE_CONVERSION
 
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 template <typename Policy, typename Type>
 struct PPL_FUNCTION_CLASS(construct)<Policy, Policy, Type, Type> {
   /*! \brief
@@ -265,6 +268,9 @@ struct PPL_FUNCTION_CLASS(construct)<Policy, Policy, Type, Type> {
   }
 };
 
+/*!
+  @satisfies PPL-SPEC-001636
+*/
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 struct PPL_FUNCTION_CLASS(construct) {
   /*! \brief
@@ -974,6 +980,11 @@ cmp_generic(const Type1& x, const Type2& y) {
   return VR_EQ;
 }
 
+/*!
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 template <typename Policy1, typename Policy2, typename Type1, typename Type2>
 struct cmp_function_struct {
   /*!
