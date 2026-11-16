@@ -2904,47 +2904,55 @@ PPL_PROTO((ppl_const_Grid_Generator_System_const_iterator_t x,
 
 /*! \brief \ingroup Datatypes
   Code of the worst-case polynomial complexity class.
+  @satisfies PPL-SPEC-001517
 */
 extern unsigned int PPL_COMPLEXITY_CLASS_POLYNOMIAL;
 
 /*! \brief \ingroup Datatypes
   Code of the worst-case exponential but typically polynomial
   complexity class.
+  @satisfies PPL-SPEC-001517
 */
 extern unsigned int PPL_COMPLEXITY_CLASS_SIMPLEX;
 
 /*! \brief \ingroup Datatypes
   Code of the universal complexity class.
+  @satisfies PPL-SPEC-001517
 */
 extern unsigned int PPL_COMPLEXITY_CLASS_ANY;
 
 /*! \brief \ingroup Datatypes
   Individual bit saying that the polyhedron and the set of points
   satisfying the constraint are disjoint.
+  @satisfies PPL-SPEC-001517
 */
 extern unsigned int PPL_POLY_CON_RELATION_IS_DISJOINT;
 
 /*! \brief \ingroup Datatypes
   Individual bit saying that the polyhedron intersects the set of
   points satisfying the constraint, but it is not included in it.
+  @satisfies PPL-SPEC-001517
 */
 extern unsigned int PPL_POLY_CON_RELATION_STRICTLY_INTERSECTS;
 
 /*! \brief \ingroup Datatypes
   Individual bit saying that the polyhedron is included in the set of
   points satisfying the constraint.
+  @satisfies PPL-SPEC-001517
 */
 extern unsigned int PPL_POLY_CON_RELATION_IS_INCLUDED;
 
 /*! \brief \ingroup Datatypes
   Individual bit saying that the polyhedron is included in the set of
   points saturating the constraint.
+  @satisfies PPL-SPEC-001517
 */
 extern unsigned int PPL_POLY_CON_RELATION_SATURATES;
 
 /*! \brief \ingroup Datatypes
   Individual bit saying that adding the generator would not change the
   polyhedron.
+  @satisfies PPL-SPEC-001517
 */
 extern unsigned int PPL_POLY_GEN_RELATION_SUBSUMES;
 
@@ -3021,46 +3029,55 @@ enum ppl_enum_Bounded_Integer_Type_Overflow {
 
 /*! \relates ppl_MIP_Problem_tag \brief
   Code of the "maximization" optimization mode.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_OPTIMIZATION_MODE_MAXIMIZATION;
 
 /*! \relates ppl_MIP_Problem_tag \brief
   Code of the "minimization" optimization mode.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_OPTIMIZATION_MODE_MINIMIZATION;
 
 /*! \relates ppl_MIP_Problem_tag \brief
   Code of the "unfeasible MIP problem" status.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_MIP_PROBLEM_STATUS_UNFEASIBLE;
 
 /*! \relates ppl_MIP_Problem_tag \brief
   Code of the "unbounded MIP problem" status.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_MIP_PROBLEM_STATUS_UNBOUNDED;
 
 /*! \relates ppl_MIP_Problem_tag \brief
   Code of the "optimized MIP problem" status.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_MIP_PROBLEM_STATUS_OPTIMIZED;
 
 /*! \relates ppl_MIP_Problem_tag \brief
   Code for the MIP problem's "pricing" control parameter name.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_MIP_PROBLEM_CONTROL_PARAMETER_NAME_PRICING;
 
 /*! \relates ppl_MIP_Problem_tag \brief
   Code of MIP problem's "textbook" pricing method.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_MIP_PROBLEM_CONTROL_PARAMETER_PRICING_TEXTBOOK;
 
 /*! \relates ppl_MIP_Problem_tag \brief
   Code of MIP problem's "exact steepest-edge" pricing method.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_MIP_PROBLEM_CONTROL_PARAMETER_PRICING_STEEPEST_EDGE_EXACT;
 
 /*! \relates ppl_MIP_Problem_tag \brief
   Code of MIP problem's "float steepest-edge" pricing method.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_MIP_PROBLEM_CONTROL_PARAMETER_PRICING_STEEPEST_EDGE_FLOAT;
 
@@ -3068,46 +3085,55 @@ extern int PPL_MIP_PROBLEM_CONTROL_PARAMETER_PRICING_STEEPEST_EDGE_FLOAT;
 
 /*! \relates ppl_PIP_Problem_tag \brief
   Code of the "unfeasible PIP problem" status.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_PIP_PROBLEM_STATUS_UNFEASIBLE;
 
 /*! \relates ppl_PIP_Problem_tag \brief
   Code of the "optimized PIP problem" status.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_PIP_PROBLEM_STATUS_OPTIMIZED;
 
 /*! \relates ppl_PIP_Problem_tag \brief
   Code for the PIP problem's "cutting strategy" control parameter name.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_PIP_PROBLEM_CONTROL_PARAMETER_NAME_CUTTING_STRATEGY;
 
 /*! \relates ppl_PIP_Problem_tag \brief
   Code for the PIP problem's "pivot row strategy" control parameter name.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_PIP_PROBLEM_CONTROL_PARAMETER_NAME_PIVOT_ROW_STRATEGY;
 
 /*! \relates ppl_PIP_Problem_tag \brief
   Code of PIP problem's "first" cutting strategy.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_PIP_PROBLEM_CONTROL_PARAMETER_CUTTING_STRATEGY_FIRST;
 
 /*! \relates ppl_PIP_Problem_tag \brief
   Code of PIP problem's "deepest" cutting strategy.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_PIP_PROBLEM_CONTROL_PARAMETER_CUTTING_STRATEGY_DEEPEST;
 
 /*! \relates ppl_PIP_Problem_tag \brief
   Code of PIP problem's "all" cutting strategy.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_PIP_PROBLEM_CONTROL_PARAMETER_CUTTING_STRATEGY_ALL;
 
 /*! \relates ppl_PIP_Problem_tag \brief
   Code of PIP problem's "first" pivot row strategy.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_PIP_PROBLEM_CONTROL_PARAMETER_PIVOT_ROW_STRATEGY_FIRST;
 
 /*! \relates ppl_PIP_Problem_tag \brief
   Code of PIP problem's "max column" pivot row strategy.
+  @satisfies PPL-SPEC-001517
 */
 extern int PPL_PIP_PROBLEM_CONTROL_PARAMETER_PIVOT_ROW_STRATEGY_MAX_COLUMN;
 
