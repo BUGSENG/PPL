@@ -73,6 +73,7 @@ integer_value(I source) {
   return negative ? mpz_class(-value) : value;
 }
 
+/*! @verifies PPL-SPEC-001709 Checks native range boundaries against exact integer bounds. */
 template <typename T, long long Value>
 bool
 integer_fit_case() {
@@ -83,6 +84,7 @@ integer_fit_case() {
   return Fit<T, Value>::value == expected;
 }
 
+/*! @verifies PPL-SPEC-001709 Checks native range boundaries against exact integer bounds. */
 template <typename T>
 bool
 integer_fit_type() {
@@ -110,6 +112,7 @@ integer_fit_type() {
 }
 
 // GMP bounds provide an oracle independent of the native range predicate.
+/*! @verifies PPL-SPEC-001709 Checks native range boundaries against exact integer bounds. */
 bool
 integer_fit_boundaries() {
   return integer_fit_type<char>()

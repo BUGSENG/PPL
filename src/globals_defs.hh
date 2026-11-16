@@ -474,9 +474,15 @@ struct Recycle_Input {
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 bool is_space(char c);
 
+/*!
+  @satisfies PPL-SPEC-001709
+*/
 template <typename T, long long v, typename Enable = void>
 struct Fit : public std::false_type {};
 
+/*!
+  @satisfies PPL-SPEC-001709
+*/
 template <C_Integer_Type T, long long v>
 struct Fit<T, v> {
   //! Integer type with the same range as T, accepted by std::in_range.
@@ -486,6 +492,9 @@ struct Fit<T, v> {
   static constexpr bool value = std::in_range<range_type>(v);
 };
 
+/*!
+  @satisfies PPL-SPEC-001709
+*/
 template <typename T, long long v, bool prefer_signed = true,
           typename Enable = void>
 struct Constant_ : public std::integral_constant<T, v> {
@@ -494,6 +503,9 @@ struct Constant_ : public std::integral_constant<T, v> {
 //! \cond
 // The recursive constant selectors are implementation details.
 
+/*!
+  @satisfies PPL-SPEC-001709
+*/
 template <typename T, long long v, bool prefer_signed>
   requires (Fit<typename C_Integer<T>::smaller_signed_type, v>::value &&
             (prefer_signed ||
@@ -502,6 +514,9 @@ struct Constant_<T, v, prefer_signed>
   : public Constant_<typename C_Integer<T>::smaller_signed_type, v,
                       prefer_signed> {};
 
+/*!
+  @satisfies PPL-SPEC-001709
+*/
 template <typename T, long long v, bool prefer_signed>
   requires (Fit<typename C_Integer<T>::smaller_unsigned_type, v>::value &&
             (!prefer_signed ||
@@ -512,6 +527,9 @@ struct Constant_<T, v, prefer_signed>
 
 //! \endcond
 
+/*!
+  @satisfies PPL-SPEC-001709
+*/
 template <long long v, bool prefer_signed = true>
 struct Constant : public Constant_<long long, v, prefer_signed> {
 };

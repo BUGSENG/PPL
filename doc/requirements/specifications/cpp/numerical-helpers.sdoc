@@ -846,3 +846,70 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001709
+TITLE: Integral constant representability and type selection
+STATUS: APPROVED
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+With its default third template argument, ``Fit<T, v>`` shall report true
+exactly when the ``long long`` value ``v`` is representable in the unqualified
+native integer type ``T`` admitted by ``C_Integer_Type``. This includes plain
+``char`` with its configured signedness. Other types, including ``bool``,
+GMP classes, cv-qualified or reference types, and a non-void third argument,
+shall use the false primary template.
+
+``Constant<v, prefer_signed>`` shall expose ``value_type`` and ``value``
+through the standard ``std::integral_constant`` interface. Its value shall
+be exactly ``v``. It shall select the first representable rank in this order:
+``signed char``/``unsigned char``, ``short``/``unsigned short``,
+``int``/``unsigned int``, ``long``/``unsigned long``, then ``long long``.
+Within each of the first four ranks it shall select the preferred signedness
+when both candidates fit, otherwise the candidate that fits. The default
+preference shall be signed. The final fallback shall always be signed
+``long long``, including when unsigned is preferred. Plain ``char``, ``bool``
+and ``unsigned long long`` shall not be selection candidates.
+
+``C_Integer`` shall provide the predecessor types for this rank traversal.
+``Constant_`` shall implement the recursion; nondefault implementation
+parameters shall not form part of this selection interface. The traits shall
+be usable in constant expressions and require no runtime initialization,
+allocation, conversion, policy handler or FPU rounding control.
+<<<
+INTERFACE: >>>
+Internal source headers: ``globals_defs.hh`` and ``C_Integer.hh``;
+namespace ``Parma_Polyhedra_Library``.
+
+.. code-block:: cpp
+
+   template <typename T, long long v, typename Enable = void> struct Fit;
+   template <long long v, bool prefer_signed = true> struct Constant;
+<<<
+RATIONALE: >>>
+Representability and integer rank selection supply compile-time constants
+without relying on an incidental platform data model.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check representability against an independent mathematical integer oracle
+at signed and unsigned boundaries for every admitted native integer type.
+Check selection against an independent ordered candidate list, with both
+signedness preferences, zero, negative values and each rank boundary,
+including the signed-long-long fallback. Check excluded types and nondefault
+implementation parameters separately.
+<<<
+SOURCE: >>>
+``src/globals_defs.hh``; ``src/C_Integer.hh``;
+``tests/commonhelpersspec1.cc``; ``tests/numericlimitsspec1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

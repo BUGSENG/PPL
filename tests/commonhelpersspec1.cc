@@ -552,6 +552,7 @@ concept Has_Checked_Addition = requires(const L& left, const R& right) {
 /*! @verifies PPL-SPEC-000556 Checks raw/checked overload participation.
     @verifies PPL-SPEC-000844 Checks marker classification and assignment.
     @verifies PPL-SPEC-000072 Checks adapter admission and constructor arities. */
+/*! @verifies PPL-SPEC-001709 Checks excluded and explicitly selected trait parameters. */
 bool
 constrained_numeric_overloads() {
   using C = Checked_Number<int, Checked_Number_Transparent_Policy<int>>;
@@ -681,8 +682,77 @@ finite_embedding_certificates() {
 
 } // namespace
 
+namespace {
+
+/*! @verifies PPL-SPEC-001709 Checks a candidate against native limits without using Fit or C_Integer. */
+template <typename T, long long Value>
+constexpr bool
+constant_candidate_fits() {
+  if constexpr (std::is_signed_v<T>) {
+    return (Value >= static_cast<long long>(std::numeric_limits<T>::min()))
+      && (Value <= static_cast<long long>(std::numeric_limits<T>::max()));
+  }
+  else {
+    return (Value >= 0)
+      && (static_cast<unsigned long long>(Value)
+          <= static_cast<unsigned long long>(std::numeric_limits<T>::max()));
+  }
+}
+
+/*! @verifies PPL-SPEC-001709 Checks selection against an ordered candidate list rather than predecessor recursion. */
+template <long long Value, bool Prefer_Signed>
+constexpr bool
+constant_selection_case() {
+  using Candidates = std::tuple<signed char, unsigned char, short, unsigned short,
+                                int, unsigned int, long, unsigned long, long long>;
+  using Actual = typename Constant<Value, Prefer_Signed>::value_type;
+  const auto check = []<std::size_t... I>(std::index_sequence<I...>) {
+    const std::array<bool, sizeof...(I)> fits = {
+      constant_candidate_fits<std::tuple_element_t<I, Candidates>, Value>()...
+    };
+    const std::array<bool, sizeof...(I)> selected = {
+      std::is_same_v<Actual, std::tuple_element_t<I, Candidates>>...
+    };
+    for (std::size_t rank = 0; rank != 8; rank += 2) {
+      if (fits[rank] || fits[rank + 1]) {
+        const std::size_t preferred = rank + (Prefer_Signed ? 0 : 1);
+        return selected[fits[preferred] ? preferred : rank + (Prefer_Signed ? 1 : 0)];
+      }
+    }
+    return selected[8];
+  };
+  return check(std::make_index_sequence<9>{})
+    && (Constant<Value, Prefer_Signed>::value == Value);
+}
+
+/*! @verifies PPL-SPEC-001709 Checks both preferences at integral representation transitions. */
+template <long long... Value>
+constexpr bool
+constant_selection_values(std::integer_sequence<long long, Value...>) {
+  return ((constant_selection_case<Value, true>()
+           && constant_selection_case<Value, false>()) && ...);
+}
+
+/*! @verifies PPL-SPEC-001709 Checks negative, unsigned and final signed fallback boundaries. */
+bool
+integral_constant_selection() {
+  using Values = std::integer_sequence<long long,
+    LLONG_MIN, -4294967297LL, -2147483649LL, -2147483648LL,
+    -65537, -32769, -32768, -129, -128, -1, 0, 1, 127, 128, 255, 256,
+    32767, 32768, 65535, 65536, 2147483647LL, 2147483648LL,
+    4294967295LL, 4294967296LL, LLONG_MAX>;
+  static_assert(constant_selection_values(Values{}));
+  static_assert(!Fit<const int, 0>::value && !Fit<int&, 0>::value);
+  static_assert(!Fit<bool, 0>::value && !Fit<mpz_class, 0>::value);
+  static_assert(!Fit<int, 0, int>::value);
+  return constant_selection_values(Values{});
+}
+
+} // namespace
+
 BEGIN_MAIN
 DO_TEST(finite_embedding_certificates);
+DO_TEST(integral_constant_selection);
 DO_TEST(numeric_dispatch_constraints);
 DO_TEST(constrained_numeric_overloads);
 DO_TEST(bit_positions);
