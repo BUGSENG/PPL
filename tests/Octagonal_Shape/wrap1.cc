@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001225
+*/
 bool
 unsigned_byte_wrap_preserves_octagonal_sum_and_difference_bounds() {
   Variable x(0);
@@ -66,6 +69,9 @@ unsigned_byte_wrap_preserves_octagonal_sum_and_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001225
+*/
 bool
 wrapped_value_guard_tightens_octagonal_residues() {
   Variable x(0);
@@ -193,6 +199,9 @@ wrapping_policies_and_guards_on_difference_relation() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001225
+*/
 template <typename PSET>
 bool
 check_collective_wrap(dimension_type dim, unsigned threshold,
@@ -252,6 +261,9 @@ collective_wrap_has_required_native_range() {
                    && std::numeric_limits<T>::min() > -516)));
 }
 
+/*!
+  @verifies PPL-SPEC-001225
+*/
 bool
 collective_wrap_threshold() {
   typedef TOctagonal_Shape PSET;

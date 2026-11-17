@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 fractional_negative_combination_derives_sum_upper_bounds() {
   Variable A(0);
@@ -59,6 +62,9 @@ fractional_negative_combination_derives_sum_upper_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 one_free_positive_unit_contributor_preserves_difference_upper_bound() {
   Variable A(0);
@@ -89,6 +95,9 @@ one_free_positive_unit_contributor_preserves_difference_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 free_positive_unit_axis_preserves_fractional_difference_upper_bound() {
   Variable A(0);
@@ -119,6 +128,9 @@ free_positive_unit_axis_preserves_fractional_difference_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 negative_denominator_free_contributor_preserves_sum_upper_bound() {
   Variable A(0);
@@ -149,6 +161,9 @@ negative_denominator_free_contributor_preserves_sum_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 free_negative_unit_axis_preserves_fractional_sum_upper_bound() {
   Variable A(0);
@@ -179,6 +194,9 @@ free_negative_unit_axis_preserves_fractional_sum_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 free_positive_unit_axis_preserves_fractional_difference_lower_bound() {
   Variable A(0);
@@ -209,6 +227,9 @@ free_positive_unit_axis_preserves_fractional_difference_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 bounded_other_axis_preserves_free_contributor_difference_lower_bound() {
   Variable A(0);
@@ -239,6 +260,9 @@ bounded_other_axis_preserves_free_contributor_difference_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 missing_other_axis_lower_bound_forgets_target_relations() {
   Variable A(0);
@@ -266,6 +290,9 @@ missing_other_axis_lower_bound_forgets_target_relations() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 negative_denominator_free_axis_preserves_sum_lower_bound() {
   Variable A(0);
@@ -296,6 +323,9 @@ negative_denominator_free_axis_preserves_sum_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 negative_free_contributor_preserves_sum_lower_bound() {
   Variable A(0);

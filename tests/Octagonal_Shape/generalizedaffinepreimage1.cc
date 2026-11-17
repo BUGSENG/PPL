@@ -33,6 +33,9 @@ constexpr bool exact_rational_arithmetic
     && !std::numeric_limits<Octagonal_Coefficient>::is_bounded
     && !std::numeric_limits<Octagonal_Coefficient>::is_integer;
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 compatible_constant_lower_update_forgets_target() {
   Variable A(0);
@@ -58,6 +61,9 @@ compatible_constant_lower_update_forgets_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 incompatible_constant_upper_update_has_empty_preimage() {
   Variable A(0);
@@ -82,6 +88,9 @@ incompatible_constant_upper_update_has_empty_preimage() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_self_upper_update_reverses_post_lower_bound() {
   Variable A(0);
@@ -108,6 +117,9 @@ negative_self_upper_update_reverses_post_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 positive_self_upper_update_translates_post_lower_bound() {
   Variable A(0);
@@ -134,6 +146,9 @@ positive_self_upper_update_translates_post_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 double_self_upper_update_halves_post_lower_bound() {
   Variable A(0);
@@ -160,6 +175,9 @@ double_self_upper_update_halves_post_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_double_self_upper_update_derives_upper_bound() {
   Variable A(0);
@@ -186,6 +204,9 @@ negative_double_self_upper_update_derives_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 fixed_positive_contributor_tightens_negative_self_preimage() {
   Variable A(0);
@@ -212,6 +233,9 @@ fixed_positive_contributor_tightens_negative_self_preimage() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 fixed_negative_contributor_tightens_negative_self_preimage() {
   Variable A(0);
@@ -238,6 +262,9 @@ fixed_negative_contributor_tightens_negative_self_preimage() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 positive_other_contributor_derives_fractional_difference_bounds() {
   Variable A(0);
@@ -269,6 +296,9 @@ positive_other_contributor_derives_fractional_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_bounded_contributor_derives_fractional_sum_bounds() {
   // If the Coefficient type is not wide enough, do nothing.
@@ -310,6 +340,9 @@ negative_bounded_contributor_derives_fractional_sum_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_denominator_unbounded_contributor_forgets_target() {
   Variable A(0);
@@ -338,6 +371,9 @@ negative_denominator_unbounded_contributor_forgets_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_denominator_bounded_contributor_derives_lower_bound() {
   Variable A(0);
@@ -375,6 +411,9 @@ negative_denominator_bounded_contributor_derives_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_denominator_lower_update_derives_upper_difference_bounds() {
   Variable A(0);
@@ -406,6 +445,9 @@ negative_denominator_lower_update_derives_upper_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_denominator_lower_update_preserves_sum_bounds() {
   Variable A(0);
@@ -441,6 +483,9 @@ negative_denominator_lower_update_preserves_sum_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 unbounded_post_upper_direction_forgets_target() {
   Variable A(0);
@@ -471,6 +516,9 @@ unbounded_post_upper_direction_forgets_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 equality_preimage_preserves_independent_fractional_bounds() {
   Variable A(0);
@@ -501,6 +549,9 @@ equality_preimage_preserves_independent_fractional_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 constant_lower_update_meets_upper_bounded_poststate() {
   Variable A(0);
@@ -526,6 +577,9 @@ constant_lower_update_meets_upper_bounded_poststate() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 equality_preimage_preserves_hidden_empty_coordinate() {
   Variable A(0);
@@ -553,6 +607,9 @@ equality_preimage_preserves_hidden_empty_coordinate() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 scaled_copy_upper_update_filters_source_bound() {
   Variable A(0);
@@ -578,6 +635,9 @@ scaled_copy_upper_update_filters_source_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 fractional_copy_upper_update_preserves_source_upper_bound() {
   Variable A(0);
@@ -603,6 +663,10 @@ fractional_copy_upper_update_preserves_source_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001211
+*/
 bool
 self_reflection_preimage_transfers_unbounded_sum_and_difference_equalities() {
   const Variable w(0);
@@ -714,6 +778,9 @@ project_destructive_preimage(const Constraint_System& post, Variable target,
 // Non-native halfspaces may admit a non-optimal approximation.  Require
 // exact soundness and two independently justified native envelopes rather
 // than equating the result with the current implementation's precision.
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 check_destructive_preimage(const Constraint_System& post, Variable target,
                           Relation_Symbol relation,
@@ -756,6 +823,9 @@ check_destructive_preimage(const Constraint_System& post, Variable target,
   return oracle && enclosure && preserved && invariants;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 fixed_post_general_preimages() {
   const Variable A(0), B(1), C(2), D(3);
@@ -784,6 +854,9 @@ fixed_post_general_preimages() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 reflected_donor_preimages() {
   const Variable B(1);
@@ -818,6 +891,9 @@ reflected_donor_preimages() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 correlated_post_nonunit_preimages() {
   const Variable A(0), B(1), C(2), D(3);
@@ -842,6 +918,9 @@ correlated_post_nonunit_preimages() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 fractional_preimage_overwrite_history() {
   const Variable A(0), B(1), C(2), D(3);
@@ -899,6 +978,9 @@ fractional_preimage_overwrite_history() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 opposing_post_and_donor_ray_preimages() {
   const Variable A(0), B(1), C(2), D(3);
@@ -934,6 +1016,9 @@ opposing_post_and_donor_ray_preimages() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 noninvertible_positive_donor_soundness() {
   const Variable A(0), B(1), C(2), D(3);
@@ -978,6 +1063,9 @@ noninvertible_positive_donor_soundness() {
 // Check documented rejection contracts before the empty-set shortcuts.
 // The literal oracle is constructed independently and never queries the
 // receiver before the rejected operation, retaining pending empty histories.
+/*!
+  @verifies PPL-SPEC-001209
+*/
 template <typename Operation>
 bool
 preimage_contract_rejection_preserves_receiver(Operation operation,
@@ -1045,6 +1133,9 @@ preimage_contract_rejection_preserves_receiver(Operation operation,
 }
 
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 generalized_preimage_zero_denominator_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(
@@ -1054,6 +1145,9 @@ generalized_preimage_zero_denominator_preserves_receiver() {
     });
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 generalized_preimage_invalid_target_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(
@@ -1063,6 +1157,9 @@ generalized_preimage_invalid_target_preserves_receiver() {
     });
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 generalized_preimage_oversized_expression_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(
@@ -1073,6 +1170,9 @@ generalized_preimage_oversized_expression_preserves_receiver() {
     }, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 generalized_preimage_unsupported_relations_preserve_receiver() {
   for (Relation_Symbol relation : {LESS_THAN, GREATER_THAN, NOT_EQUAL}) {

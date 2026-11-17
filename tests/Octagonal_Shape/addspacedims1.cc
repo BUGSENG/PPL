@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001198
+*/
 bool
 embedding_preserves_a_unary_bound_and_adds_free_coordinates() {
   Variable x(0);
@@ -52,6 +55,9 @@ embedding_preserves_a_unary_bound_and_adds_free_coordinates() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001198
+*/
 bool
 embedding_empty_spaces_preserves_emptiness() {
   TOctagonal_Shape oc1(0, EMPTY);
@@ -71,6 +77,9 @@ embedding_empty_spaces_preserves_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001199
+*/
 bool
 projection_adds_zero_coordinates_to_a_halfspace() {
   Variable x(0);
@@ -97,6 +106,9 @@ projection_adds_zero_coordinates_to_a_halfspace() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001199
+*/
 bool
 projection_adds_zero_coordinates_to_a_bounded_box() {
   Variable x(0);
@@ -131,6 +143,10 @@ projection_adds_zero_coordinates_to_a_bounded_box() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+*/
 bool
 adding_no_coordinates_leaves_embedding_and_projection_equal() {
   Variable A(0);
@@ -155,6 +171,9 @@ adding_no_coordinates_leaves_embedding_and_projection_equal() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001199
+*/
 bool
 projecting_empty_spaces_preserves_emptiness() {
   TOctagonal_Shape oc1(0, EMPTY);
@@ -174,6 +193,9 @@ projecting_empty_spaces_preserves_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001199
+*/
 bool
 projecting_the_zero_dimensional_universe_creates_the_origin() {
   Variable A(0);
@@ -196,6 +218,9 @@ projecting_the_zero_dimensional_universe_creates_the_origin() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001199
+*/
 bool
 successive_projections_preserve_old_free_coordinates() {
   //  Variable A(0);

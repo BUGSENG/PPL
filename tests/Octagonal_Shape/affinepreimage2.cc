@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 sum_preimage_transfers_unary_bound_to_sum() {
   Variable A(0);
@@ -50,6 +53,9 @@ sum_preimage_transfers_unary_bound_to_sum() {
  return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 negative_self_preimage_transfers_unary_bound_to_difference() {
   Variable A(0);
@@ -77,6 +83,9 @@ negative_self_preimage_transfers_unary_bound_to_difference() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 difference_preimage_uses_other_nonnegative_axis() {
   Variable A(0);
@@ -105,6 +114,9 @@ difference_preimage_uses_other_nonnegative_axis() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 negative_sum_preimage_derives_sum_upper_bound() {
   Variable A(0);
@@ -133,6 +145,9 @@ negative_sum_preimage_derives_sum_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 unbounded_difference_preimage_preserves_other_axis_bounds() {
   Variable A(0);
@@ -159,6 +174,9 @@ unbounded_difference_preimage_preserves_other_axis_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 double_self_preimage_derives_fractional_lower_bound() {
   Variable A(0);
@@ -186,6 +204,9 @@ double_self_preimage_derives_fractional_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 scaled_difference_preimage_retains_exact_difference() {
   Variable A(0);
@@ -214,6 +235,9 @@ scaled_difference_preimage_retains_exact_difference() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 negative_denominator_difference_preimage_reverses_relation() {
   Variable A(0);
@@ -241,6 +265,9 @@ negative_denominator_difference_preimage_reverses_relation() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 positive_self_multivariate_preimage_derives_fractional_lower_bound() {
   Variable A(0);
@@ -268,6 +295,9 @@ positive_self_multivariate_preimage_derives_fractional_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 negative_denominator_self_preimage_forgets_unary_bound() {
   Variable A(0);
@@ -294,6 +324,9 @@ negative_denominator_self_preimage_forgets_unary_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 negative_denominator_other_axis_preimage_projects_target() {
   Variable A(0);
@@ -320,6 +353,9 @@ negative_denominator_other_axis_preimage_projects_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 negative_self_multivariate_preimage_retains_difference_bound() {
   Variable A(0);
@@ -348,6 +384,9 @@ negative_self_multivariate_preimage_retains_difference_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 positive_self_multivariate_preimage_derives_fractional_upper_bound() {
   Variable A(0);
@@ -374,6 +413,9 @@ positive_self_multivariate_preimage_derives_fractional_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 fixed_contributors_tighten_four_axis_preimage() {
   Variable A(0);

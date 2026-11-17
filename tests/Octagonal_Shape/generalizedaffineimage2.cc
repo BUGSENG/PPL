@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 expression_update_preserves_hidden_empty_input() {
   Variable x(0);
@@ -49,6 +52,9 @@ expression_update_preserves_hidden_empty_input() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 constant_lhs_equality_preserves_explicit_empty_input() {
   Variable x(0);
@@ -72,6 +78,9 @@ constant_lhs_equality_preserves_explicit_empty_input() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 constant_rhs_expression_upper_update_replaces_target() {
   Variable A(0);
@@ -99,6 +108,9 @@ constant_rhs_expression_upper_update_replaces_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 offset_lhs_equality_fixes_target() {
   Variable A(0);
@@ -125,6 +137,9 @@ offset_lhs_equality_fixes_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 constant_lhs_guard_tightens_axis_in_sum_equality() {
   Variable A(0);
@@ -153,6 +168,9 @@ constant_lhs_guard_tightens_axis_in_sum_equality() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 offset_lhs_upper_update_creates_sum_and_difference_bounds() {
   Variable A(0);
@@ -186,6 +204,9 @@ offset_lhs_upper_update_creates_sum_and_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 offset_lhs_equality_matches_affine_copy() {
   Variable A(0);
@@ -214,6 +235,9 @@ offset_lhs_equality_matches_affine_copy() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 offset_lhs_lower_update_preserves_untouched_sum() {
   Variable A(0);
@@ -244,6 +268,9 @@ offset_lhs_lower_update_preserves_untouched_sum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 negative_lhs_upper_update_reverses_difference_relation() {
   Variable A(0);
@@ -276,6 +303,9 @@ negative_lhs_upper_update_reverses_difference_relation() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 negative_lhs_lower_update_preserves_other_equality_class() {
   Variable A(0);
@@ -309,6 +339,9 @@ negative_lhs_lower_update_preserves_other_equality_class() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 contradictory_constant_lhs_guard_makes_image_empty() {
   Variable A(0);

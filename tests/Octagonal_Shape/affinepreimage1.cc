@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 copy_preimage_projects_old_target() {
   Variable x(0);
@@ -47,6 +50,9 @@ copy_preimage_projects_old_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 offset_copy_preimage_preserves_source_halfspace() {
   Variable A(0);
@@ -71,6 +77,9 @@ offset_copy_preimage_preserves_source_halfspace() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 self_translation_preimage_shifts_lower_bound() {
   Variable A(0);
@@ -96,6 +105,9 @@ self_translation_preimage_shifts_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 constant_preimage_forgets_valid_target_bound() {
   Variable A(0);
@@ -119,6 +131,9 @@ constant_preimage_forgets_valid_target_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 negative_translation_preimage_raises_lower_endpoint() {
   Variable A(0);
@@ -146,6 +161,9 @@ negative_translation_preimage_raises_lower_endpoint() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 reject_affine_preimage_zero_denominator() {
   Variable x(0);
@@ -175,6 +193,9 @@ reject_affine_preimage_zero_denominator() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 reject_copy_preimage_rhs_outside_space() {
   Variable x(0);
@@ -202,6 +223,9 @@ reject_copy_preimage_rhs_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 reject_affine_preimage_target_outside_space() {
   Variable x(0);
@@ -229,6 +253,9 @@ reject_affine_preimage_target_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 affine_preimage_preserves_hidden_empty_poststate() {
   Variable A(0);
@@ -252,6 +279,9 @@ affine_preimage_preserves_hidden_empty_poststate() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 fractional_self_preimage_derives_negative_upper_bound() {
   Variable A(0);
@@ -276,6 +306,9 @@ fractional_self_preimage_derives_negative_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 check_cross_variable_unit_preimage(bool reflected) {
   const Variable C(2);
@@ -316,11 +349,17 @@ check_cross_variable_unit_preimage(bool reflected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 test_cross_variable_positive_unit_preimage() {
   return check_cross_variable_unit_preimage(false);
 }
 
+/*!
+  @verifies PPL-SPEC-001207
+*/
 bool
 test_cross_variable_negative_unit_preimage() {
   return check_cross_variable_unit_preimage(true);

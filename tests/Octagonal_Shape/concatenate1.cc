@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001181
+*/
 bool
 concatenation_shifts_difference_constraints_to_the_appended_coordinates() {
   Variable x1(0);
@@ -69,6 +72,9 @@ concatenation_shifts_difference_constraints_to_the_appended_coordinates() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001181
+*/
 bool
 empty_zero_dimensional_left_operand_makes_concatenation_empty() {
   Variable x(0);
@@ -95,6 +101,9 @@ empty_zero_dimensional_left_operand_makes_concatenation_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001181
+*/
 bool
 empty_zero_dimensional_right_operand_makes_concatenation_empty() {
   Variable x(0);
@@ -121,6 +130,9 @@ empty_zero_dimensional_right_operand_makes_concatenation_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001181
+*/
 bool
 concatenation_shifts_sum_constraints_to_the_appended_coordinates() {
   Variable x1(0);
@@ -164,6 +176,9 @@ concatenation_shifts_sum_constraints_to_the_appended_coordinates() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001181
+*/
 bool
 zero_dimensional_universe_is_a_right_concatenation_identity() {
   TOctagonal_Shape oc1(4);
@@ -183,6 +198,9 @@ zero_dimensional_universe_is_a_right_concatenation_identity() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001181
+*/
 bool
 zero_dimensional_universe_is_a_left_concatenation_identity() {
   Variable A(0);
@@ -208,6 +226,9 @@ zero_dimensional_universe_is_a_left_concatenation_identity() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001181
+*/
 bool
 concatenating_two_zero_dimensional_empty_octagons_is_empty() {
   TOctagonal_Shape oc1(0, EMPTY);
@@ -227,6 +248,9 @@ concatenating_two_zero_dimensional_empty_octagons_is_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001181
+*/
 bool
 concatenation_preserves_distinct_unary_and_difference_bounds() {
   Variable x1(0);

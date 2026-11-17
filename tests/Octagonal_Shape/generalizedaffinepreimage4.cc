@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 unbounded_multivariate_upper_update_preserves_projected_axis_bounds() {
   Variable A(0);
@@ -52,6 +55,9 @@ unbounded_multivariate_upper_update_preserves_projected_axis_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 bounded_negative_contributor_preserves_projected_rectangle() {
   Variable A(0);
@@ -85,6 +91,9 @@ bounded_negative_contributor_preserves_projected_rectangle() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 positive_free_contributor_derives_fractional_sum_and_difference_bounds() {
   Variable A(0);
@@ -116,6 +125,9 @@ positive_free_contributor_derives_fractional_sum_and_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 permuted_positive_free_contributor_preserves_fractional_facets() {
   Variable A(0);
@@ -149,6 +161,9 @@ permuted_positive_free_contributor_preserves_fractional_facets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_free_contributor_reverses_sum_and_difference_bounds() {
   Variable A(0);
@@ -180,6 +195,9 @@ negative_free_contributor_reverses_sum_and_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_denominator_upper_update_uses_correlated_postcondition() {
   Variable A(0);
@@ -212,6 +230,9 @@ negative_denominator_upper_update_uses_correlated_postcondition() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_denominator_upper_update_without_correlation_relaxes_bound() {
   Variable A(0);
@@ -241,6 +262,9 @@ negative_denominator_upper_update_without_correlation_relaxes_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_denominator_lower_update_uses_opposite_source_halfspace() {
   Variable A(0);
@@ -270,6 +294,9 @@ negative_denominator_lower_update_uses_opposite_source_halfspace() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 positive_free_contributor_lower_preimage_contains_literal_valid_witness() {
   Variable A(0);
@@ -324,6 +351,9 @@ positive_free_contributor_lower_preimage_contains_literal_valid_witness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 permuted_lower_preimage_preserves_fractional_facets() {
   Variable A(0);
@@ -357,6 +387,9 @@ permuted_lower_preimage_preserves_fractional_facets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_free_contributor_lower_preimage_derives_opposite_bounds() {
   Variable A(0);
@@ -388,6 +421,9 @@ negative_free_contributor_lower_preimage_derives_opposite_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_denominator_lower_preimage_preserves_fractional_facets() {
   Variable A(0);
@@ -420,6 +456,9 @@ negative_denominator_lower_preimage_preserves_fractional_facets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 multiple_free_contributors_lower_preimage_forgets_target() {
   Variable A(0);
@@ -449,6 +488,9 @@ multiple_free_contributors_lower_preimage_forgets_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 multiple_free_contributors_upper_preimage_forgets_target() {
   Variable A(0);
@@ -479,6 +521,9 @@ multiple_free_contributors_upper_preimage_forgets_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 overlapping_expression_preimage_preserves_hidden_emptiness() {
   Variable A(0);
@@ -509,6 +554,9 @@ overlapping_expression_preimage_preserves_hidden_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 negative_single_axis_lhs_projects_valid_target() {
   Variable A(0);
@@ -537,6 +585,9 @@ negative_single_axis_lhs_projects_valid_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 three_updated_axes_equality_preimage_keeps_only_untouched_bound() {
   Variable A(0);
@@ -569,6 +620,9 @@ three_updated_axes_equality_preimage_keeps_only_untouched_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 scaled_single_axis_equality_preimage_preserves_other_facets() {
   Variable A(0);
@@ -604,6 +658,9 @@ scaled_single_axis_equality_preimage_preserves_other_facets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 all_updated_axes_equality_preimage_has_universe_hull() {
   Variable A(0);

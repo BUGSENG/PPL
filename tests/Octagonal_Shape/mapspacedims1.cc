@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 empty_mapping_projects_universe_to_zero_dimensions() {
   Partial_Function function;
@@ -44,6 +47,9 @@ empty_mapping_projects_universe_to_zero_dimensions() {
 return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 empty_mapping_projects_empty_to_zero_dimensions() {
   Partial_Function function;
@@ -64,6 +70,9 @@ empty_mapping_projects_empty_to_zero_dimensions() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 permuting_empty_preserves_emptiness_and_codomain_dimension() {
   Partial_Function function;
@@ -86,6 +95,9 @@ permuting_empty_preserves_emptiness_and_codomain_dimension() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 mapping_compacts_a_coordinate_gap_and_preserves_difference_bounds() {
   Variable x(0);
@@ -118,6 +130,9 @@ mapping_compacts_a_coordinate_gap_and_preserves_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 mapping_one_retained_coordinate_keeps_implied_unary_bounds() {
   Variable x(0);
@@ -150,6 +165,9 @@ mapping_one_retained_coordinate_keeps_implied_unary_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 mapping_projects_and_reverses_two_retained_coordinates() {
   Variable x(0);
@@ -187,6 +205,9 @@ mapping_projects_and_reverses_two_retained_coordinates() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 empty_mapping_preserves_zero_dimensional_universe() {
   Partial_Function function;
@@ -207,6 +228,9 @@ empty_mapping_preserves_zero_dimensional_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 permuting_an_inconsistent_cycle_preserves_emptiness() {
   Variable x(0);
@@ -249,6 +273,9 @@ map_matches(const Shape& actual, const Shape& known) {
 }
 
 // Mixed-sign equalities distinguish all four signed relational forms.
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 map_reverse_and_inverse() {
   Variable A(0), B(1), C(2), D(3);
@@ -286,6 +313,9 @@ map_reverse_and_inverse() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 map_asymmetric_four_cycle() {
   Variable A(0), B(1), C(2), D(3);
@@ -319,6 +349,9 @@ map_asymmetric_four_cycle() {
 }
 
 // Eliminating B and D leaves intervals [C-2,3-A] and [E-4,5-C].
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 map_project_two_mediators() {
   Variable A(0), B(1), C(2), D(3), E(4);
@@ -350,6 +383,9 @@ map_project_two_mediators() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 map_pending_signed_cycle() {
   Variable A(0), B(1), C(2);
@@ -372,6 +408,9 @@ map_pending_signed_cycle() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 map_all_removed_and_zero_dimensional() {
   Variable A(0), B(1), C(2);
@@ -403,6 +442,9 @@ map_all_removed_and_zero_dimensional() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 map_cached_identity_then_new_constraint() {
   Variable A(0), B(1), C(2);
@@ -431,6 +473,9 @@ map_cached_identity_then_new_constraint() {
 }
 
 // The removed B must belong to [2-C,5-D], hence D-C <= 3.
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 map_successive_partial_projections() {
   Variable A(0), B(1), C(2), D(3);
@@ -460,6 +505,9 @@ map_successive_partial_projections() {
   return map_matches(shape, known) && map_matches(direct, known);
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 bool
 map_sparse_source_dense_target() {
   Variable A(0), C(2), F(5), B(1);

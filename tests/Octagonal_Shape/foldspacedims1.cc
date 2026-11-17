@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 bool
 folding_universe_reduces_its_dimension() {
   Variable A(0);
@@ -47,6 +50,9 @@ folding_universe_reduces_its_dimension() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 bool
 folding_empty_preserves_emptiness() {
   Variable A(0);
@@ -71,6 +77,9 @@ folding_empty_preserves_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 bool
 folding_no_coordinates_preserves_constraints() {
   Variable A(0);
@@ -99,6 +108,9 @@ folding_no_coordinates_preserves_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 bool
 folding_two_intervals_takes_their_convex_hull() {
   Variable A(0);
@@ -129,6 +141,9 @@ folding_two_intervals_takes_their_convex_hull() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 bool
 folding_two_intervals_into_a_singleton_takes_their_hull() {
   Variable A(0);
@@ -163,6 +178,9 @@ folding_two_intervals_into_a_singleton_takes_their_hull() {
 }
 
 // Test folding dimensions into a lower dimension.
+/*!
+  @verifies PPL-SPEC-001204
+*/
 bool
 folding_identically_constrained_coordinates_preserves_their_relations() {
   Variable A(0);
@@ -198,6 +216,9 @@ folding_identically_constrained_coordinates_preserves_their_relations() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 bool
 folding_fixed_and_relational_coordinates_produces_a_box() {
   Variable A(0);
@@ -236,6 +257,9 @@ folding_fixed_and_relational_coordinates_produces_a_box() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 bool
 folding_an_inconsistent_octagon_preserves_emptiness() {
   Variable A(0);
@@ -266,6 +290,9 @@ folding_an_inconsistent_octagon_preserves_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 bool
 folding_rejects_an_out_of_space_destination() {
   Variable A(0);
@@ -301,6 +328,9 @@ folding_rejects_an_out_of_space_destination() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 bool
 folding_rejects_an_out_of_space_source() {
   Variable A(0);
@@ -336,6 +366,9 @@ folding_rejects_an_out_of_space_source() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 bool
 folding_rejects_a_destination_in_the_source_set() {
   Variable A(0);
@@ -367,6 +400,9 @@ folding_rejects_a_destination_in_the_source_set() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 bool
 folding_an_explicitly_empty_octagon_preserves_its_invariant() {
   Variable A(0);
@@ -393,6 +429,9 @@ folding_an_explicitly_empty_octagon_preserves_its_invariant() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 bool
 folding_an_embedded_empty_octagon_preserves_its_invariant() {
   Variable A(0);
