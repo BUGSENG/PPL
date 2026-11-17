@@ -451,6 +451,9 @@ warm_affine_source(Grid &input, unsigned history) {
 // The expected congruences are obtained by eliminating the OLD coordinate:
 // 2*old_A = 1 mod 4 and d*new_A = a*old_A+b*B+c*C+e.
 // If a is zero, old_A is existentially discarded, leaving one equality.
+/*!
+  @verifies PPL-SPEC-001287
+*/
 bool
 check_rational_lattice_image(int a, int b, int c, int e, int d,
                              bool free_b = false, int period = 3) {

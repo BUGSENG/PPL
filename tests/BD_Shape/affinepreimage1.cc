@@ -426,6 +426,9 @@ negative_offset_preimage_transfers_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+*/
 bool
 fractional_image_preserves_negative_upper_bound() {
   Variable A(0);
@@ -516,6 +519,9 @@ check_unit_preimage(const TBD_Shape& post, Variable var, Variable source,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001112
+*/
 bool
 unit_copy_preimage_transfers_both_relational_orientations() {
   const Variable C(2), D(3);
@@ -549,6 +555,9 @@ unit_copy_preimage_transfers_both_relational_orientations() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001112
+*/
 bool
 unit_copy_preimage_checks_exact_substitution_consistency() {
   const Variable A(0), B(1), C(2);
@@ -607,6 +616,9 @@ unit_copy_preimage_checks_exact_substitution_consistency() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001112
+*/
 bool
 fractional_unit_copy_preimage_rounds_outward() {
   const Variable A(0), B(1), C(2), D(3);
@@ -670,6 +682,9 @@ fractional_unit_copy_preimage_rounds_outward() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001112
+*/
 bool
 unit_copy_preimage_preserves_cache_and_degenerate_states() {
   const Variable A(0), B(1), C(2);
@@ -722,6 +737,9 @@ unit_copy_preimage_preserves_cache_and_degenerate_states() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001112
+*/
 bool
 unit_copy_preimage_recomputes_rounded_closure() {
 #if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
@@ -843,21 +861,33 @@ unit_preimage_literal_interval_history(int alo, int ahi, int blo, int bhi,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001112
+*/
 bool
 copy_preimage_retains_stronger_donor_lower_bound() {
   return unit_preimage_literal_interval_history(-5, 3, -1, 5, false);
 }
 
+/*!
+  @verifies PPL-SPEC-001112
+*/
 bool
 copy_preimage_retains_stronger_donor_upper_bound() {
   return unit_preimage_literal_interval_history(-1, 5, -5, 3, false);
 }
 
+/*!
+  @verifies PPL-SPEC-001112
+*/
 bool
 copy_preimage_equal_intervals_preserve_closed_cache() {
   return unit_preimage_literal_interval_history(-2, 4, -2, 4, false);
 }
 
+/*!
+  @verifies PPL-SPEC-001112
+*/
 bool
 copy_preimage_transfers_relative_lower_and_upper_bounds() {
   return unit_preimage_literal_interval_history(-5, 3, -1, 5, true) &&

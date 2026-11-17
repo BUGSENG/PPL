@@ -718,6 +718,9 @@ oct_matrix_quotient_cut(C_Polyhedron& literal, const Linear_Expression& rhs,
     literal.add_constraint(rhs <= divisor*endpoint);
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 template <typename Shape>
 bool
 oct_matrix_check_cell(unsigned family, unsigned order, bool cached,

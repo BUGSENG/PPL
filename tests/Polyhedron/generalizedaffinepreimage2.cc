@@ -202,6 +202,9 @@ multi_variable_preimages_across_topologies() {
     && multi_variable_preimages<NNC_Polyhedron>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 template <typename PH>
 bool
 negative_nonunit_preimages(bool nnc) {
@@ -234,12 +237,18 @@ negative_nonunit_preimages(bool nnc) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 negative_nonunit_expression_preimages() {
   return negative_nonunit_preimages<C_Polyhedron>(false)
     && negative_nonunit_preimages<NNC_Polyhedron>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 constant_guard_preimages_include_zero_dimensions() {
   const Variable A(0), B(1);
@@ -271,6 +280,9 @@ constant_guard_preimages_include_zero_dimensions() {
                                    Linear_Expression(3), &empty_zero);
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 empty_and_contradictory_expression_preimages() {
   const Variable A(0), B(1), C(2);
@@ -315,6 +327,9 @@ reject_expression_preimage(const PH& post, const Linear_Expression& lhs,
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 reject_expression_preimage_dimension_and_relation_mismatches() {
   const Variable A(0), B(1);
@@ -410,6 +425,9 @@ matrix_rectangle_preimage(int p, int q, int k, unsigned ends,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 overlapping_signed_preimage_matrix() {
   bool ok = true;
@@ -457,6 +475,9 @@ matrix_triangle_preimage(unsigned ends, Relation_Symbol relation, int cache) {
     && NNC_Polyhedron(actual) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 triangular_generator_preimage_attainment() {
   bool ok = true;

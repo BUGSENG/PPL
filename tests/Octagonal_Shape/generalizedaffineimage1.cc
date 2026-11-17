@@ -991,6 +991,9 @@ self_donor_exact_image(const Constraint_System& input, const Variable target,
   return reference;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 template <typename Shape>
 bool
 check_self_donor_image(const Constraint_System& input, const Variable target,
@@ -1398,6 +1401,9 @@ mixed_magnitude_bounded_donor_lower_images_match_literal_octagonal_supports() {
 // an old endpoint independently for each coefficient. A missing selected
 // endpoint means that support is unbounded. The lower image also has the +A
 // output ray, independently of the old value of A.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 rectangular_lower_image_has_exact_supports(dimension_type target_id,
                                          int self_coefficient,

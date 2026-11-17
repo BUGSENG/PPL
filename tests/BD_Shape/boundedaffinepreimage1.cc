@@ -459,6 +459,9 @@ enum Bounded_Window_Case {
   OPPOSITE_SELF_SLOPES
 };
 
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 bounded_window_case(Bounded_Window_Case kind) {
   const Variable B(1);
@@ -582,42 +585,72 @@ bounded_window_case(Bounded_Window_Case kind) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 constant_endpoint_window() {
   return bounded_window_case(CONSTANT_ENDPOINT);
 }
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 constant_disjoint_window() {
   return bounded_window_case(CONSTANT_DISJOINT);
 }
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 shifted_free_donor_window() {
   return bounded_window_case(SHIFTED_DONOR);
 }
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 reflected_free_donor_window() {
   return bounded_window_case(REFLECTED_DONOR);
 }
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 crossing_nonunit_windows() {
   return bounded_window_case(CROSSING_SLOPES);
 }
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 general_donor_strip_window() {
   return bounded_window_case(GENERAL_DONOR_STRIP);
 }
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 bounded_nonunit_donor_window() {
   return bounded_window_case(BOUNDED_NONUNIT_DONOR);
 }
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 two_free_nonunit_donor_windows() {
   return bounded_window_case(TWO_FREE_NONUNIT_DONORS);
 }
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 common_self_slope_window() {
   return bounded_window_case(COMMON_SELF_SLOPE);
 }
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 opposite_self_slope_windows() {
   return bounded_window_case(OPPOSITE_SELF_SLOPES);
@@ -627,6 +660,9 @@ opposite_self_slope_windows() {
 // Check documented rejection contracts before the empty-set shortcuts.
 // The literal oracle is constructed independently and never queries the
 // receiver before the rejected operation, retaining pending empty histories.
+/*!
+  @verifies PPL-SPEC-001114
+*/
 template <typename Operation>
 bool
 preimage_contract_rejection_preserves_receiver(Operation operation,

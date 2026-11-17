@@ -490,6 +490,9 @@ warm_affine_source(Grid &input, unsigned history) {
 // Direct substitution into 2*A=1 mod 4 gives
 // 2*(a*A+b*B+c*C+e) = d mod 4*abs(d).
 // No inverse transformation is used to construct this expected grid.
+/*!
+  @verifies PPL-SPEC-001288
+*/
 bool
 check_rational_lattice_preimage(int a, int b, int c, int e, int d,
                                 bool free_b = false, int period = 3) {

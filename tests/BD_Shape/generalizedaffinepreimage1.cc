@@ -527,6 +527,9 @@ check_noninvertible_preimage(bool post_lower, Relation_Symbol rel,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 noninvertible_triangular_preimages() {
   const Variable z(1), w(2);
@@ -804,6 +807,9 @@ check_destructive_preimage(const Constraint_System& post, Variable target,
   return oracle && enclosure && preserved && invariants;
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 fixed_post_general_preimages() {
   const Variable A(0), B(1), C(2), D(3);
@@ -832,6 +838,9 @@ fixed_post_general_preimages() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 reflected_donor_preimages() {
   const Variable B(1);
@@ -866,6 +875,9 @@ reflected_donor_preimages() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 correlated_post_nonunit_preimages() {
   const Variable A(0), B(1), C(2), D(3);
@@ -940,6 +952,9 @@ fractional_preimage_overwrite_history() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 opposing_post_and_donor_ray_preimages() {
   const Variable A(0), B(1), C(2), D(3);

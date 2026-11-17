@@ -514,6 +514,10 @@ check_translation(const TBD_Shape& input, Variable var,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+*/
 bool
 translation_recomputes_rounded_difference_closure() {
   const bool bounded_integer
@@ -559,6 +563,10 @@ translation_recomputes_rounded_difference_closure() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+*/
 bool
 translation_preserves_finite_bounds_across_integer_overflow() {
   if (!(std::numeric_limits<TBD_Shape::coefficient_type>::is_integer
@@ -606,6 +614,10 @@ translation_preserves_finite_bounds_across_integer_overflow() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+*/
 bool
 fractional_translation_invalidates_old_reduction_safely() {
   const Variable A(0), C(1);
@@ -897,41 +909,65 @@ reflected_axis_history(Reflected_Axis_Model model) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+*/
 bool
 reflected_upper_halfline_has_only_a_finite_target_lower_bound() {
   return reflected_axis_history(REFLECT_UPPER_HALFLINE);
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+*/
 bool
 reflected_lower_halfline_has_only_a_finite_target_upper_bound() {
   return reflected_axis_history(REFLECT_LOWER_HALFLINE);
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+*/
 bool
 reflected_free_donor_removes_every_old_target_bound() {
   return reflected_axis_history(REFLECT_FREE_DONOR);
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+*/
 bool
 reflected_bounded_donor_has_the_literal_difference_hull() {
   return reflected_axis_history(REFLECT_BOUNDED_DONOR);
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+*/
 bool
 self_reflection_reverses_signed_rational_endpoints() {
   return reflected_axis_history(REFLECT_SELF);
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+*/
 bool
 two_self_reflections_restore_the_original_axis_interval() {
   return reflected_axis_history(REFLECT_SELF_TWICE);
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+*/
 bool
 reflected_copy_preserves_the_donor_frame_equality() {
   return reflected_axis_history(REFLECT_LINKED_FRAME);
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+*/
 bool
 reflected_copy_then_self_reflection_restores_the_donor_range() {
   return reflected_axis_history(REFLECT_COPY_THEN_SELF);

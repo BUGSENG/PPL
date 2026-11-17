@@ -991,6 +991,9 @@ overlapping_expression_history() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 template <typename Update>
 bool image_rejection_preserves_state(Update update, const char* method) {
   const Variable x(0), y(1);

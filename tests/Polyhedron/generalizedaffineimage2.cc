@@ -668,6 +668,9 @@ matrix_overlap_image(int r, int s, int k, unsigned ends,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001350
+*/
 bool
 overlapping_signed_image_matrix() {
   bool ok = true;
@@ -686,6 +689,9 @@ overlapping_signed_image_matrix() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001350
+*/
 bool
 generator_first_image_attainment() {
   bool ok = true;
@@ -723,6 +729,9 @@ matrix_disjoint_image(bool ray_input, Relation_Symbol relation, int cache) {
     && NNC_Polyhedron(actual) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001350
+*/
 bool
 disjoint_expression_image_fibers() {
   bool ok = true;
@@ -768,6 +777,9 @@ matrix_constant_image(int k, Relation_Symbol relation, int cache) {
     && NNC_Polyhedron(actual) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001350
+*/
 bool
 constant_image_guard_matrix() {
   bool ok = true;

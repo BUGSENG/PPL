@@ -1001,6 +1001,9 @@ open_expression_preimage_unattained_upper_value() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001022
+*/
 template <typename Update>
 bool preimage_rejection_preserves_state(Update update, const char* method) {
   const Variable x(0), y(1);

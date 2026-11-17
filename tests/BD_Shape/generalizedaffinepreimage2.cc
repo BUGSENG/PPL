@@ -652,6 +652,9 @@ check_negative_lhs_preimage(const TBD_Shape& post,
     && result == exact;
 }
 
+/*!
+  @verifies PPL-SPEC-001116
+*/
 bool
 negative_lhs_self_overlap_reverses_preimage_direction() {
   const Variable A(0), B(1), C(2);
@@ -688,6 +691,9 @@ negative_lhs_self_overlap_reverses_preimage_direction() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001116
+*/
 bool
 negative_lhs_copy_transfers_bounds_and_forgets_target() {
   const Variable A(0), B(1), C(2);
@@ -715,6 +721,9 @@ negative_lhs_copy_transfers_bounds_and_forgets_target() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001116
+*/
 bool
 negative_lhs_preimage_preserves_empty_poststate() {
   const Variable A(0), B(1);
@@ -907,6 +916,10 @@ bd_matrix_check_cell(unsigned family, unsigned order, bool cached,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001116
+*/
 template <typename Shape>
 bool
 bd_matrix_run_matrix(unsigned family) {
@@ -928,46 +941,82 @@ bd_matrix_run_matrix(unsigned family) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001116
+*/
 bool
 bd_matrix_unit_donor_substitution() {
   return bd_matrix_run_matrix<TBD_Shape>(1);
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001116
+*/
 bool
 bd_matrix_reflected_donor_cutoffs() {
   return bd_matrix_run_matrix<TBD_Shape>(2);
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001116
+*/
 bool
 bd_matrix_overlapping_unit_target() {
   return bd_matrix_run_matrix<TBD_Shape>(3);
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001116
+*/
 bool
 bd_matrix_nonunit_target_and_two_donors() {
   return bd_matrix_run_matrix<TBD_Shape>(4);
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001116
+*/
 bool
 bd_matrix_constant_feasible_and_impossible_relations() {
   return bd_matrix_run_matrix<TBD_Shape>(5);
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001116
+*/
 bool
 bd_matrix_one_unbounded_donor() {
   return bd_matrix_run_matrix<TBD_Shape>(6);
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001116
+*/
 bool
 bd_matrix_two_unbounded_donor_directions() {
   return bd_matrix_run_matrix<TBD_Shape>(7);
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001116
+*/
 bool
 bd_matrix_correlated_donor_cache_histories() {
   return bd_matrix_run_matrix<TBD_Shape>(8);
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001116
+*/
 bool
 bd_matrix_successive_overwrite_projection() {
   return bd_matrix_run_matrix<TBD_Shape>(9);

@@ -648,6 +648,9 @@ project_bounded_window(const Constraint_System& post, Variable target,
 // must be enclosed, while the result must retain the independent frame and
 // the native precision controls.  A precision failure is distinct from
 // excluding concrete states; these envelopes accept more precise results.
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 check_bounded_window(const Constraint_System& post, Variable target,
                      const Linear_Expression& lb,
@@ -915,6 +918,9 @@ opposite_self_slope_windows() {
 // Check documented rejection contracts before the empty-set shortcuts.
 // The literal oracle is constructed independently and never queries the
 // receiver before the rejected operation, retaining pending empty histories.
+/*!
+  @verifies PPL-SPEC-001209
+*/
 template <typename Operation>
 bool
 preimage_contract_rejection_preserves_receiver(Operation operation,
