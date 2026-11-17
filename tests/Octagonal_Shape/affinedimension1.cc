@@ -323,6 +323,9 @@ zero_dimensional_universe_has_affine_dimension_zero() {
 }
 
 // Literal generators and a separately proved equality rank are the oracle.
+/*!
+  @verifies PPL-SPEC-001153
+*/
 bool
 check_signed_affine_dimension(const TOctagonal_Shape& source,
                                const C_Polyhedron& literal,

@@ -150,6 +150,9 @@ closed_half_strip_meets_cone_at_origin() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001331
+*/
 template <typename PH>
 bool
 trivial_disjointness_values() {

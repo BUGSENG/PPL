@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Empty.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 empty_grid_is_bounded() {
   Grid gr(7, EMPTY);
@@ -37,6 +40,9 @@ empty_grid_is_bounded() {
 }
 
 // Zero dimension empty.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 zero_dimensional_empty_grid_is_bounded() {
   Grid gr(0, EMPTY);
@@ -49,6 +55,9 @@ zero_dimensional_empty_grid_is_bounded() {
 }
 
 // Zero dimension universe.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 zero_dimensional_universe_is_bounded() {
   Grid gr(0);
@@ -61,6 +70,9 @@ zero_dimensional_universe_is_bounded() {
 }
 
 // Point.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 singleton_boundedness_is_representation_independent() {
   Variable A(0);
@@ -91,6 +103,9 @@ singleton_boundedness_is_representation_independent() {
 }
 
 // Line.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 line_is_unbounded_in_every_representation() {
   Variable A(0);
@@ -124,6 +139,9 @@ line_is_unbounded_in_every_representation() {
 }
 
 // Rectilinear.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 rectilinear_lattice_is_unbounded() {
   Variable A(0);
@@ -158,6 +176,9 @@ rectilinear_lattice_is_unbounded() {
 }
 
 // Rectilinear with lines.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 rectilinear_lattice_with_line_is_unbounded() {
   Variable A(0);
@@ -193,6 +214,9 @@ rectilinear_lattice_with_line_is_unbounded() {
 }
 
 // Skew.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 skew_lattice_is_unbounded() {
   Variable A(0);
@@ -227,6 +251,9 @@ skew_lattice_is_unbounded() {
 }
 
 // Skew with lines.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 skew_lattice_with_line_is_unbounded() {
   Variable A(0);
@@ -263,6 +290,9 @@ skew_lattice_with_line_is_unbounded() {
 }
 
 // Plane.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 embedded_plane_is_unbounded() {
   Variable A(0);
@@ -299,6 +329,9 @@ embedded_plane_is_unbounded() {
 }
 
 // Point in 6D.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 six_dimensional_singleton_is_bounded() {
   Variable A(0);
@@ -337,6 +370,9 @@ six_dimensional_singleton_is_bounded() {
 }
 
 // A single point, duplicated.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 duplicate_points_still_form_bounded_singleton() {
   Variable A(0);
@@ -354,6 +390,9 @@ duplicate_points_still_form_bounded_singleton() {
 }
 
 // A parameter that comes first in the generator system.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 leading_parameter_makes_grid_unbounded() {
   Variable A(0);
@@ -377,6 +416,9 @@ leading_parameter_makes_grid_unbounded() {
 // A=s+km and A=s+1+jm would imply (k-j)m=1, impossible for m>1.
 // Query boundedness first so that it must discover, rather than inherit,
 // the empty result of the pending congruence intersection.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 inconsistent_residues_are_bounded_before_empty_cache_update() {
   const Variable A(0);
@@ -397,6 +439,9 @@ inconsistent_residues_are_bounded_before_empty_cache_update() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 copied_inconsistent_residues_resolve_independently() {
   const Variable A(0), B(1);
@@ -422,6 +467,9 @@ copied_inconsistent_residues_resolve_independently() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 inconsistent_affine_equalities_are_bounded_before_empty_cache_update() {
   const Variable A(0), B(1);
@@ -440,6 +488,9 @@ inconsistent_affine_equalities_are_bounded_before_empty_cache_update() {
 // The intersection e=s (mod m) with e=s (mod 2m) is e=s (mod 2m).
 // It has infinitely many points, even in one dimension; empty and singleton
 // results must not be inferred merely because generators need rebuilding.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 compatible_residue_intersections_remain_unbounded() {
   const Variable A(0), B(1);
@@ -460,6 +511,9 @@ compatible_residue_intersections_remain_unbounded() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 lazy_affine_singletons_are_bounded() {
   for (const dimension_type dimension : {1U, 2U, 4U}) {

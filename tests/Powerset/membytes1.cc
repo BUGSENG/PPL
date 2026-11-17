@@ -144,6 +144,9 @@ public:
     : previous(std::cerr.rdbuf(output.rdbuf())) { }
   ~Powerset_Diagnostic_Capture() { std::cerr.rdbuf(previous); }
 };
+/*!
+  @verifies PPL-SPEC-001432
+*/
 template <typename PH>
 bool powerset_codec_stream_overloads() {
   using IO_Operators::operator<<;
@@ -160,6 +163,9 @@ bool powerset_codec_stream_overloads() {
     && source.total_memory_in_bytes() == sizeof(source) + external
     && source == powerset_codec_literal_fibers<PH>() && source.OK();
 }
+/*!
+  @verifies PPL-SPEC-001432
+*/
 bool powerset_machine_and_diagnostic_streams_preserve_owned_literal_models() {
   return powerset_codec_stream_overloads<C_Polyhedron>()
     && powerset_codec_stream_overloads<NNC_Polyhedron>();

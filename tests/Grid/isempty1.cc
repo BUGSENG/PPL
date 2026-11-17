@@ -367,6 +367,9 @@ bool marked_empty_grid_nonemptiness_checks() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool satisfiable_grid_nonemptiness_checks() {
   const Variable x(0), y(1);
   for (dimension_type dimension : {0u, 1u, 3u}) {

@@ -380,6 +380,9 @@ inconsistent_unary_bounds_have_no_frequency() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001161
+*/
 bool
 check_literal_frequency_query(const TOctagonal_Shape& shape,
                               const C_Polyhedron& literal,

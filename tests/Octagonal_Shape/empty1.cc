@@ -156,6 +156,9 @@ cycle_constraints(int last) {
   return cs;
 }
 
+/*!
+  @verifies PPL-SPEC-001155
+*/
 bool
 check_empty_set(TOctagonal_Shape& oct,
                 const Rational_Reference::Polyhedron& expected,

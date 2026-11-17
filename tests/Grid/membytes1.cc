@@ -59,6 +59,9 @@ minimize(Grid& gr) {
        << endl;
 }
 
+/*!
+  @verifies PPL-SPEC-001263
+*/
 bool
 report_variable_expression_and_congruence_memory_usage() {
   Variable x(0);
@@ -199,6 +202,9 @@ report_variable_expression_and_congruence_memory_usage() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001263
+*/
 bool
 report_grid_determinate_and_powerset_memory_usage() {
   Variable x(0);

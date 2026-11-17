@@ -289,6 +289,9 @@ level_segment_generators(bool reverse = false) {
 }
 
 // Two distinct points have the same rational affine-functional level.
+/*!
+  @verifies PPL-SPEC-001337
+*/
 bool
 rational_segment_common_level() {
   const Variable A(0), B(1);
@@ -302,6 +305,9 @@ rational_segment_common_level() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001337
+*/
 bool
 rational_segment_varying_levels() {
   const Variable A(0), B(1);
@@ -314,6 +320,9 @@ rational_segment_varying_levels() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001337
+*/
 bool
 nnc_open_segment_common_level() {
   const Variable A(0), B(1);
@@ -330,6 +339,9 @@ nnc_open_segment_common_level() {
                             "open segment varying level");
 }
 
+/*!
+  @verifies PPL-SPEC-001337
+*/
 bool
 nnc_endpoint_inclusion_level_history() {
   const Variable A(0), B(1);
@@ -347,6 +359,9 @@ nnc_endpoint_inclusion_level_history() {
                               "included endpoint level");
 }
 
+/*!
+  @verifies PPL-SPEC-001337
+*/
 bool
 oblique_line_level_and_transverse_control() {
   const Variable A(0), B(1), C(2);
@@ -363,6 +378,9 @@ oblique_line_level_and_transverse_control() {
                             "oblique line transverse");
 }
 
+/*!
+  @verifies PPL-SPEC-001337
+*/
 bool
 oblique_ray_level_and_transverse_control() {
   const Variable A(0), B(1), C(2);
@@ -395,6 +413,9 @@ literal_level_triangle() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001337
+*/
 bool
 pending_point_breaks_common_level() {
   const Variable A(0), B(1);
@@ -406,6 +427,9 @@ pending_point_breaks_common_level() {
                               "pending point breaks level");
 }
 
+/*!
+  @verifies PPL-SPEC-001337
+*/
 bool
 pending_cut_recovers_common_level() {
   const Variable A(0), B(1);
@@ -419,6 +443,9 @@ pending_cut_recovers_common_level() {
                               "pending cut recovers level");
 }
 
+/*!
+  @verifies PPL-SPEC-001337
+*/
 bool
 pending_strict_cut_removes_common_level() {
   const Variable A(0), B(1);
@@ -430,6 +457,9 @@ pending_strict_cut_removes_common_level() {
                               "pending strict cut removes level");
 }
 
+/*!
+  @verifies PPL-SPEC-001337
+*/
 bool
 constraint_first_inconsistent_level() {
   const Variable A(0), B(1);
@@ -442,6 +472,9 @@ constraint_first_inconsistent_level() {
                               "constraint-first inconsistent level");
 }
 
+/*!
+  @verifies PPL-SPEC-001337
+*/
 bool
 level_projection_and_embedding_history() {
   const Variable A(0), B(1), C(2), D(3);
@@ -483,6 +516,9 @@ level_projection_and_embedding_history() {
                               "restored zero-coordinate level");
 }
 
+/*!
+  @verifies PPL-SPEC-001337
+*/
 bool
 level_affine_copy_and_cut_history() {
   const Variable A(0), B(1);

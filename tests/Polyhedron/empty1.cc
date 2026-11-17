@@ -236,6 +236,9 @@ bool constructor_constraint_conflict_model(bool strict) {
     && !good.relation_with(point(3*A)).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 bool constructor_constraint_conflicts_are_checked_without_normalizing_input() {
   return constructor_constraint_conflict_model<C_Polyhedron>(false)
     && constructor_constraint_conflict_model<NNC_Polyhedron>(true);
@@ -264,6 +267,9 @@ bool incremental_constraint_conflict_model(bool strict) {
     && !good.relation_with(point(A)).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 bool incremental_constraint_conflicts_are_checked_without_normalizing_input() {
   return incremental_constraint_conflict_model<C_Polyhedron>(false)
     && incremental_constraint_conflict_model<NNC_Polyhedron>(true);
@@ -296,6 +302,9 @@ bool recycled_constraint_conflict_model(bool strict) {
     && !good.relation_with(point(A)).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 bool recycled_rational_constraint_conflicts_preserve_valid_donors() {
   return recycled_constraint_conflict_model<C_Polyhedron>(false)
     && recycled_constraint_conflict_model<NNC_Polyhedron>(true);
@@ -331,6 +340,9 @@ bool deferred_constraint_conflict_owner_model(bool strict) {
     && original.relation_with(point(-7*A)).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 bool deferred_constraint_conflict_copies_and_swaps_keep_independent_owners() {
   return deferred_constraint_conflict_owner_model<C_Polyhedron>(false)
     && deferred_constraint_conflict_owner_model<NNC_Polyhedron>(true);

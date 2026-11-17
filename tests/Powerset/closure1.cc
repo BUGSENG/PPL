@@ -54,6 +54,10 @@ closure_relaxes_strict_powerset_halfspace() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001401
+  @verifies PPL-SPEC-001424
+*/
 template <typename Shape>
 bool
 closures_merge_boundary_disjuncts() {
@@ -93,6 +97,9 @@ closure_reestablishes_reduction_after_boundary_merging() {
     && closures_merge_boundary_disjuncts<Rational_Box>();
 }
 
+/*!
+  @verifies PPL-SPEC-001424
+*/
 template <typename Shape>
 bool
 closed_powerset_retains_values() {

@@ -411,6 +411,9 @@ minimize_empty_or_unbounded_union_preserves_witness() {
 
 // Check both overloads against a hand-derived optimum.  The attainment flag
 // describes the whole union; an attained NNC optimum must have a point witness.
+/*!
+  @verifies PPL-SPEC-001405
+*/
 bool
 check_extremum(const Pointset_Powerset<NNC_Polyhedron>& ps,
                const Linear_Expression& expr, bool maximize,
@@ -454,6 +457,9 @@ check_extremum(const Pointset_Powerset<NNC_Polyhedron>& ps,
 }
 
 // Rational extrema on different disjuncts, with different attainment.
+/*!
+  @verifies PPL-SPEC-001405
+*/
 bool
 extrema_on_distinct_disjuncts_have_distinct_attainment() {
   Variable x(0);
@@ -488,6 +494,9 @@ extrema_on_distinct_disjuncts_have_distinct_attainment() {
 // Equal rational optima, with every combination of endpoint inclusion.
 // An attaining point must be selected whether its disjunct comes before or
 // after a disjunct with an equal but unattained optimum.
+/*!
+  @verifies PPL-SPEC-001405
+*/
 bool
 tied_rational_optima_prefer_attaining_disjunct() {
   Variable x(0);
@@ -519,6 +528,9 @@ tied_rational_optima_prefer_attaining_disjunct() {
 
 // Failed optimization leaves all output parameters untouched, even if an
 // earlier disjunct supplied a finite candidate optimum.
+/*!
+  @verifies PPL-SPEC-001405
+*/
 bool
 check_failure(const Pointset_Powerset<NNC_Polyhedron>& ps,
               const Linear_Expression& expr, bool maximize) {
@@ -541,6 +553,9 @@ check_failure(const Pointset_Powerset<NNC_Polyhedron>& ps,
 }
 
 // Empty unions and unbounded disjuncts in either iteration order.
+/*!
+  @verifies PPL-SPEC-001405
+*/
 bool
 empty_and_unbounded_disjunct_order_does_not_affect_extrema() {
   Variable x(0);
@@ -580,6 +595,9 @@ empty_and_unbounded_disjunct_order_does_not_affect_extrema() {
 
 // Closed disjuncts have attained extrema. Check both overloads and the
 // returned point against the literal rational optimum and actual union.
+/*!
+  @verifies PPL-SPEC-001405
+*/
 bool
 check_closed_extremum(const Pointset_Powerset<C_Polyhedron>& ps,
                       const Linear_Expression& expr, bool maximum,
@@ -608,6 +626,9 @@ check_closed_extremum(const Pointset_Powerset<C_Polyhedron>& ps,
   return value*expected_d == expected_n*g.divisor() && ps.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001405
+*/
 bool
 closed_rational_maximum_order() {
   const Variable A(0), B(1);
@@ -633,6 +654,9 @@ closed_rational_maximum_order() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001405
+*/
 bool
 closed_rational_minimum_order() {
   const Variable A(0), B(1);
@@ -658,6 +682,9 @@ closed_rational_minimum_order() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001405
+*/
 bool
 closed_equal_rational_optima() {
   const Variable A(0), B(1);
@@ -681,6 +708,9 @@ closed_equal_rational_optima() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001405
+*/
 bool
 check_closed_failure(const Pointset_Powerset<C_Polyhedron>& ps,
                      const Linear_Expression& expr, bool maximum) {
@@ -701,6 +731,9 @@ check_closed_failure(const Pointset_Powerset<C_Polyhedron>& ps,
     && g == sentinel && ps.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001405
+*/
 bool
 closed_unbounded_disjunct_orders() {
   const Variable A(0), B(1);

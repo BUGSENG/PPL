@@ -247,6 +247,9 @@ negative_difference_conflict_constrains_even_unmentioned_coordinates() {
 
 // A proper signed binary halfspace restricts each named coordinate when
 // the other is fixed. Unmentioned coordinates remain independent.
+/*!
+  @verifies PPL-SPEC-001155
+*/
 template <typename Raw>
 bool
 binary_coordinate_dependency_history(unsigned history) {
@@ -306,6 +309,9 @@ binary_coordinate_dependency_history(unsigned history) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001155
+*/
 bool binary_dependency_supported_types([[maybe_unused]] unsigned history) {
   bool ok = binary_coordinate_dependency_history<mpq_class>(history)
     && binary_coordinate_dependency_history<mpz_class>(history);

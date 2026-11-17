@@ -331,6 +331,9 @@ witness_value_is(const Linear_Expression& objective, const Generator& g,
 
 // Keep all input bounds exactly representable, so these checks isolate
 // objective evaluation from approximation of the octagon itself.
+/*!
+  @verifies PPL-SPEC-001160
+*/
 bool
 check_large_objective(int other_sign, int value, const Coefficient& scale,
                       const Coefficient& offset, unsigned denominator = 1,
