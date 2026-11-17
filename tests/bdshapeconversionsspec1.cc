@@ -649,6 +649,9 @@ source_storage_independence() {
          C::matches(octagonal, C::projected_hull(2, oct_rows));
 }
 
+/*!
+  @verifies PPL-SPEC-001076
+*/
 template <typename U>
 bool
 octagonal_source_profile() {

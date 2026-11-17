@@ -417,6 +417,11 @@ library_failure_retries(bool direct) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+*/
 bool
 check_live_thread(bool direct) {
   if (!initialized_defaults() || !usable_numerical_state()) {
@@ -431,6 +436,11 @@ check_live_thread(bool direct) {
          irrational_precision() == 96 && usable_numerical_state();
 }
 
+/*!
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+*/
 bool
 attempt_thread_entry(bool direct, long failure, bool& threw) {
   threw = false;
@@ -712,6 +722,11 @@ const int timer_signal = SIGALRM;
 const int timer_kind = ITIMER_REAL;
 #else
 const int timer_signal = SIGPROF;
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000888
+*/
 const int timer_kind = ITIMER_PROF;
 #endif
 
@@ -778,8 +793,18 @@ failed_entry_preserves_caller_signal() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000889
+*/
 volatile std::sig_atomic_t unexpected_expiration;
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000889
+*/
 void
 unexpected_watchdog_expiration() {
   unexpected_expiration = 1;

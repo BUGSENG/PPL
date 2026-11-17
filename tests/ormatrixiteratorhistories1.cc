@@ -141,6 +141,10 @@ mutable_and_const_orders_match_all_live_row_and_endpoint_indices() {
          matches(matrix, initial);
 }
 
+/*!
+  @verifies PPL-SPEC-000782
+  @verifies PPL-SPEC-000785
+*/
 template <typename Cursor>
 bool
 backward_history(const Cursor& begin, const Cursor& end) {
@@ -296,6 +300,9 @@ namespace {
 
 // The capacity helper consumes a bounded 32-bit radicand. Verify its floor
 // characterization using division, so neither square can overflow.
+/*!
+  @verifies PPL-SPEC-000800
+*/
 bool
 capacity_root_matches_integer_floor(dimension_type value) {
   const dimension_type root = Parma_Polyhedra_Library::isqrt(value);

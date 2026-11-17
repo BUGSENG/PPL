@@ -2700,6 +2700,11 @@ has_dictionary(CO_Tree& tree, const Dictionary& expected) {
   return expected.empty() || back == view.cbegin();
 }
 
+/*!
+  @verifies PPL-SPEC-000617
+  @verifies PPL-SPEC-000619
+  @verifies PPL-SPEC-000620
+*/
 bool
 is_dictionary_successor(const CO_Tree::iterator& i, const CO_Tree& tree,
                         const Dictionary& expected, dimension_type key) {
@@ -3169,18 +3174,39 @@ public:
 
   explicit Indexed_Zero_Sequence(dimension_type current = 0)
     : current_(current), zero_(0) { }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   reference operator*() const { return zero_; }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   pointer operator->() const { return &zero_; }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   Indexed_Zero_Sequence& operator++() { ++current_; return *this; }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   Indexed_Zero_Sequence operator++(int) {
     const Indexed_Zero_Sequence result(*this);
     ++(*this);
     return result;
   }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   dimension_type index() const { return current_; }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   bool operator==(const Indexed_Zero_Sequence& other) const {
     return current_ == other.current_;
   }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   bool operator!=(const Indexed_Zero_Sequence& other) const {
     return !(*this == other);
   }

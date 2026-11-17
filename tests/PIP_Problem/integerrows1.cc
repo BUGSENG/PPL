@@ -21,6 +21,11 @@ along with this program; if not, see <https://www.gnu.org/licenses/>. */
 
 namespace {
 #ifdef PPL_GMP_INTEGERS
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001502
+*/
 const Variable q(3);
 #endif
 
@@ -41,16 +46,27 @@ bool negative_floor_has_literal_ceiling_answers() {
 #ifdef PPL_GMP_INTEGERS
 // Broader multirow graphs use GMP. The explicit tiny case above remains the
 // bounded control, without promising broad bounded intermediate ranges.
+/*!
+  @verifies PPL-SPEC-001489
+*/
 enum Family { COPRIME_EQUALITY, PARITY_EQUALITY, COPRIME_OPPOSITES,
               PARITY_OPPOSITES, INTEGER_BAND, STRICT_BAND,
               ZERO_AND_UNIT, FALSE_ZERO };
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001502
+*/
 Variables_Set parameters() {
   Variables_Set result(p);
   result.insert(q);
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 std::vector<Constraint>
 family_rows(Family family) {
   std::vector<Constraint> input{x <= 3, y <= 3, p <= 2, q <= 2};
@@ -183,6 +199,11 @@ roundtrip(const PIP_Problem& source, PIP_Problem& restored) {
   return restored.ascii_load(data) && restored.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001502
+*/
 bool
 check_big(PIP_Problem& problem) {
   const auto before = original_rows(problem);
@@ -228,7 +249,13 @@ bool persistence_and_nonpristine_paths_keep_literal_answers() {
 }
 
 struct Interrupted {};
+/*!
+  @verifies PPL-SPEC-001489
+*/
 long checkpoints = 0;
+/*!
+  @verifies PPL-SPEC-001489
+*/
 long remaining = -1;
 void checkpoint() {
   ++checkpoints;

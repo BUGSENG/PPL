@@ -182,6 +182,9 @@ exact_time_evolution() {
 
 // These paths have exact sum zero. Descending native closure can overflow
 // a positive partial sum, or round it upward before the cancellation.
+/*!
+  @verifies PPL-SPEC-001128
+*/
 template <typename T>
 bool
 cancelling_time_path(const mpq_class& a, const mpq_class& b,
@@ -289,6 +292,9 @@ bounded_time_supports() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001128
+*/
 template <typename T>
 bool
 rounded_time_supports() {
@@ -701,6 +707,9 @@ simultaneous_overflow_and_strict_guards() {
   return true;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001128
+*/
 template <typename T>
 bool
 inexact_native_time() {

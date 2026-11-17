@@ -26,6 +26,10 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 using Domain = Pointset_Powerset<C_Polyhedron>;
+/*!
+  @verifies PPL-SPEC-001595
+  @verifies PPL-SPEC-001596
+*/
 using Iterator = decltype(std::declval<Domain&>().begin());
 using Const_Iterator = decltype(std::declval<const Domain&>().begin());
 

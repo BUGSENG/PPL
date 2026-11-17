@@ -1321,6 +1321,9 @@ rounded_profile_exports_and_relations() {
   return congruence_endpoint_and_cached_bound_relations() && okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename T>
 bool
 combined_graph_case(unsigned n, const std::vector<Linear>& left,
@@ -1334,6 +1337,9 @@ combined_graph_case(unsigned n, const std::vector<Linear>& left,
          matches(x, n, left) && matches(y, n, right);
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename T>
 bool
 combined_graph_profile() {
@@ -1399,6 +1405,9 @@ combined_graph_disjointness() {
 }
 #if defined(PPL_GMP_INTEGERS) &&                                             \
   (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename F>
 bool
 cancellation_disjointness_profile() {
@@ -1511,6 +1520,9 @@ disjointness_workspace_failures() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001069
+*/
 template <typename T>
 bool
 free_generator_pairs_for_type() {

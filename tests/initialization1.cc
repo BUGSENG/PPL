@@ -342,6 +342,11 @@ native_integer_copy_construction() {
          same_native_copy_construction<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+*/
 bool
 coefficient_and_expression_constants() {
   const Variable A(0), B(1), C(2);
@@ -359,6 +364,9 @@ coefficient_and_expression_constants() {
          copy.OK() && zero.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000033
+*/
 bool
 constraint_and_generator_descriptions() {
   const Variable A(0), B(1);
@@ -378,6 +386,10 @@ constraint_and_generator_descriptions() {
          constraints.OK() && vertices.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000033
+*/
 bool
 congruence_and_grid_generator_descriptions() {
   const Variable A(0), B(1), C(2);
@@ -397,6 +409,9 @@ congruence_and_grid_generator_descriptions() {
          congruences.OK() && generators.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000033
+*/
 bool
 strict_points_closure_points_and_rays() {
   const Variable A(0), B(1);
@@ -416,6 +431,9 @@ strict_points_closure_points_and_rays() {
          actual.OK() && expected.OK() && !actual.contains(origin);
 }
 
+/*!
+  @verifies PPL-SPEC-000033
+*/
 bool
 zero_dimensional_constants() {
   const C_Polyhedron closed_empty(0, EMPTY), closed_universe(0, UNIVERSE);
@@ -474,6 +492,10 @@ nested_initializers_preserve_live_models() {
   return model == expected && model.OK() && original.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+*/
 bool
 independent_projection_after_initialization() {
   const Variable A(0), B(1), C(2);
@@ -493,6 +515,10 @@ independent_projection_after_initialization() {
          expected.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+*/
 void
 thread_local_variable_name(std::ostream& stream, const Variable variable) {
   stream << "axis" << variable.id();

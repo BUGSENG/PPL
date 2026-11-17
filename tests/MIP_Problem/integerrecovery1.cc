@@ -25,8 +25,14 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001473
+*/
 enum class State { pending, feasible, optimized, unbounded, infeasible };
 
+/*!
+  @verifies PPL-SPEC-001473
+*/
 MIP_Problem
 source_problem(State state) {
   const Variable x(0), y(1);
@@ -63,6 +69,9 @@ source_problem(State state) {
   return source;
 }
 
+/*!
+  @verifies PPL-SPEC-001473
+*/
 bool
 check_state(State state) {
   const Variables_Set selected(Variable(0), Variable(1));

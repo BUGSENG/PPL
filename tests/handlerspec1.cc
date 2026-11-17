@@ -60,6 +60,11 @@ struct Flag : Prefix, Flag_Base {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000816
+  @verifies PPL-SPEC-000817
+*/
 using Flag_Handler = W::Handler_Flag<Flag_Base, Flag>;
 
 struct Block_Allocation {
@@ -161,9 +166,22 @@ priority_failures_preserve_holder_and_allow_retry() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000818
+  @verifies PPL-SPEC-000819
+*/
 unsigned calls1 = 0, calls2 = 0;
+/*!
+  @verifies PPL-SPEC-000818
+  @verifies PPL-SPEC-000819
+*/
 bool throw_from_callback = false;
 
+/*!
+  @verifies PPL-SPEC-000818
+  @verifies PPL-SPEC-000819
+*/
 void
 callback1() {
   ++calls1;
@@ -172,6 +190,11 @@ callback1() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000818
+  @verifies PPL-SPEC-000819
+*/
 void
 callback2() {
   ++calls2;

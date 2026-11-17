@@ -30,6 +30,10 @@ namespace O = BD_Shape_Filters_Oracle;
 namespace C = O::C;
 namespace V = O::V;
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 template <typename T>
 std::string
 record(const T& value) {
@@ -51,6 +55,10 @@ struct Floating_Environment {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 template <typename T>
 T
 scalar(const mpq_class& q) {
@@ -67,6 +75,10 @@ scalar(const mpq_class& q) {
 template <typename T>
 using I = Interval<T, Floating_Real_Open_Interval_Info>;
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 template <typename T>
 I<T>
 interval(const O::Band& b) {
@@ -81,6 +93,10 @@ interval(const O::Band& b) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 template <typename T>
 Linear_Form<I<T>>
 form(const O::Form& f) {
@@ -94,6 +110,9 @@ form(const O::Form& f) {
   return value;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001133
+*/
 std::vector<O::Form>
 forms(unsigned n) {
   std::vector<O::Form> result{O::zero(n)};
@@ -128,6 +147,10 @@ forms(unsigned n) {
   return result;
 }
 #endif
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 template <typename T>
 bool
 filter_case(unsigned n, const std::vector<V::Linear>& input, const O::Form& l,
@@ -189,6 +212,9 @@ filter_case(unsigned n, const std::vector<V::Linear>& input, const O::Form& l,
   return true;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001133
+*/
 template <typename T>
 bool
 bounded_type() {
@@ -235,6 +261,9 @@ bounded_interval_filters() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001134
+*/
 template <typename T>
 bool
 relation_type() {
@@ -333,6 +362,9 @@ struct Destination {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001136
+*/
 template <typename T>
 bool
 callback_type() {
@@ -409,6 +441,9 @@ generic_coordinate_export() {
          callback_type<int>();
 }
 
+/*!
+  @verifies PPL-SPEC-001135
+*/
 template <typename T>
 bool
 store_type() {
@@ -469,6 +504,9 @@ floating_interval_store() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+*/
 template <typename T>
 bool
 dimensions_type() {
@@ -515,6 +553,9 @@ incompatible_dimensions() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+*/
 template <typename T>
 bool
 sparse_and_rounding_type() {
@@ -572,6 +613,10 @@ sparse_and_inexact_filters() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 template <typename T>
 bool
 empty_choice_type() {
@@ -627,6 +672,10 @@ empty_coefficient_choices() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 template <typename T>
 bool
 exact_dispatch_type() {
@@ -691,6 +740,9 @@ exact_generalized_unit_cuts() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+*/
 template <typename T>
 bool
 right_unbounded_donor_type() {
@@ -722,6 +774,10 @@ right_unbounded_donor() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 template <typename T>
 bool
 native_filter_entry_case(unsigned n, bool empty, bool basic,
@@ -789,6 +845,10 @@ native_filter_entry_case(unsigned n, bool empty, bool basic,
   return O::equal(n, actual, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 template <typename T>
 bool
 native_filter_entries_type() {
@@ -855,6 +915,9 @@ native_filter_entry_conditions() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001134
+*/
 template <typename T>
 bool
 native_unnamed_relations_type() {
@@ -893,6 +956,10 @@ native_unnamed_relation_rejection() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 template <typename T>
 bool
 all_unit_sign_pairs_type() {

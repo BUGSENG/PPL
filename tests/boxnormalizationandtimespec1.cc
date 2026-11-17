@@ -187,6 +187,11 @@ validation_before_mutation() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001038
+  @verifies PPL-SPEC-001039
+  @verifies PPL-SPEC-001040
+*/
 template <typename Boundary, typename Info>
 bool
 native_profile() {
@@ -256,6 +261,11 @@ integral_profiles() {
          native_profile<mpz_class, Integer_Interval_Info>();
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001038
+  @verifies PPL-SPEC-001039
+  @verifies PPL-SPEC-001040
+*/
 template <typename F>
 bool
 floating_profile() {

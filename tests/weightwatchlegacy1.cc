@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000864
+*/
 bool
 delta_equals(unsigned long unscaled, unsigned scale,
              Weightwatch_Traits::Delta expected) {
@@ -38,6 +41,9 @@ delta_equals(unsigned long unscaled, unsigned scale,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000864
+*/
 bool
 delta_is_invalid(unsigned long unscaled, unsigned scale) {
   try {

@@ -220,6 +220,9 @@ reject_negative_watchdog_durations() {
          rejected_duration<true>(LONG_MIN);
 }
 
+/*!
+  @verifies PPL-SPEC-000878
+*/
 template <bool Flag_Handler>
 bool
 failed_allocation(long countdown) {
@@ -255,6 +258,9 @@ handler_allocation_failure_rolls_back() {
          retry<false>(false) && retry<true>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-000878
+*/
 template <bool Flag_Handler>
 bool
 failed_initial_set() {
@@ -284,6 +290,11 @@ initial_timer_set_failure_releases_handler() {
          failed_initial_set<true>();
 }
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000887
+*/
 template <bool Flag_Handler>
 bool
 failed_existing(bool node_allocation, bool expire) {
@@ -350,6 +361,11 @@ second_pending_node_failure_preserves_registered_watchdog() {
          failed_existing<true>(true, false);
 }
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000878
+*/
 template <bool Flag_Handler>
 bool
 failed_earlier_set(bool expire) {
@@ -413,6 +429,11 @@ earlier_deadline_timer_set_failure_rolls_back() {
   return failed_earlier_set<false>(true) && failed_earlier_set<true>(false);
 }
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000884
+*/
 template <bool Flag_Handler>
 bool
 successful_rearm(bool expire) {
@@ -447,6 +468,11 @@ successful_rearm(bool expire) {
          check(Timer::remaining(0), "rearm left an active timer");
 }
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000884
+*/
 template <bool Flag_Handler>
 bool
 equal_deadlines() {
@@ -482,6 +508,10 @@ successful_rearm_preserves_pending_order() {
 // Code review found that timer-call failures during destruction escaped
 // the nonthrowing destructor. The cancellation failure cases reproduce that
 // termination in the pre-repair implementation and check the recovery paths.
+/*!
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000880
+*/
 template <bool Flag_Handler>
 bool
 failed_last_stop(bool replace_before_expiration, long replacement_duration) {
@@ -551,6 +581,10 @@ failed_last_timer_stop_has_safe_fallback() {
          failed_last_stop<true>(true, 20);
 }
 
+/*!
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000880
+*/
 template <bool Flag_Handler>
 bool
 failed_first_cancellation(bool fail_read) {
@@ -608,6 +642,10 @@ failed_first_cancellation_preserves_later_expiration() {
          failed_first_cancellation<true>(false);
 }
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000879
+*/
 template <bool Flag_Handler>
 bool
 cancel_without_timer_change(bool equal_deadline) {
@@ -653,6 +691,10 @@ nonleading_cancellation_does_not_rearm_timer() {
          cancel_without_timer_change<true>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000880
+*/
 template <bool Flag_Handler>
 bool
 chained_cancellation(bool fail_second_read) {
@@ -714,6 +756,10 @@ chained_cancellation_preserves_pending_deadlines() {
          chained_cancellation<true>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000880
+*/
 template <bool Flag_Handler>
 bool
 failed_stop_while_unwinding() {
@@ -755,6 +801,11 @@ timer_stop_failure_during_unwinding_is_contained() {
 // newer span when its queued notification was delivered during cancellation.
 // This precision regression originated in the cancellation repair in commit
 // 47fd944b3.
+/*!
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000884
+*/
 template <bool Flag_Handler>
 bool
 queued_cancellation() {
@@ -803,6 +854,9 @@ queued_expiration_survives_other_cancellation() {
   return queued_cancellation<false>() && queued_cancellation<true>();
 }
 
+/*!
+  @verifies PPL-SPEC-000878
+*/
 bool
 error_message_allocation_is_interceptable(bool& interceptable) {
   bool reported = false;
@@ -824,6 +878,9 @@ error_message_allocation_is_interceptable(bool& interceptable) {
                "error-message allocation capability control failed");
 }
 
+/*!
+  @verifies PPL-SPEC-000878
+*/
 template <bool Flag_Handler>
 bool
 failed_error_allocation() {
@@ -880,6 +937,10 @@ error_reporting_with_allocation_failure_armed_preserves_ownership() {
   return failed_error_allocation<false>() && failed_error_allocation<true>();
 }
 
+/*!
+  @verifies PPL-SPEC-000881
+  @verifies PPL-SPEC-000882
+*/
 template <bool Flag_Handler>
 bool
 preserved_caller_mask() {
@@ -927,6 +988,10 @@ watchdog_transactions_preserve_caller_signal_mask() {
 // Code review found that a notification queued by an earlier physical
 // expiration can be delivered after a successful stop or rearm. Cases20/21
 // reproduce early callback invocation in the pre-repair implementation.
+/*!
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+*/
 template <bool Flag_Handler>
 bool
 stale_notification(bool retime, bool coalesce) {
@@ -1016,6 +1081,10 @@ coalesced_stale_and_current_notification_expires_once() {
          stale_notification<true>(true, true);
 }
 
+/*!
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000884
+*/
 template <bool Flag_Handler>
 bool
 sample_expiration(bool fail_read) {
@@ -1054,6 +1123,11 @@ timer_sample_expiration_is_dispatched_once() {
 // A physical expiration between setitimer success and span publication
 // exposed a longstanding deadline error. The post-success publication
 // overwrite mechanism was introduced in commit 19684e925.
+/*!
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+*/
 template <bool Flag_Handler>
 bool
 publication_expiration() {
@@ -1094,6 +1168,10 @@ expiration_during_timer_publication_is_dispatched_once() {
   return publication_expiration<false>() && publication_expiration<true>();
 }
 
+/*!
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000884
+*/
 template <bool Flag_Handler>
 bool
 construction_failure_with_pending_expiration() {
@@ -1139,6 +1217,10 @@ constructor_failure_preserves_pending_expiration() {
          construction_failure_with_pending_expiration<true>();
 }
 
+/*!
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000882
+*/
 template <bool Flag_Handler>
 bool
 failed_constructor_block() {
@@ -1188,6 +1270,11 @@ constructor_signal_block_failure_rolls_back() {
          failed_constructor_block<true>();
 }
 
+/*!
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000884
+*/
 template <bool Flag_Handler>
 bool
 expiration_before_destructor_block() {
@@ -1222,6 +1309,10 @@ expiration_before_destructor_block_is_safe() {
          expiration_before_destructor_block<true>();
 }
 
+/*!
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000882
+*/
 enum class Fatal_Mask_Failure {
   destructor_block,
   destructor_restore,
@@ -1229,6 +1320,10 @@ enum class Fatal_Mask_Failure {
   unwinding_restore
 };
 
+/*!
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000882
+*/
 template <bool Flag_Handler>
 bool
 fatal_mask_failure(Fatal_Mask_Failure failure) {
@@ -1307,6 +1402,10 @@ fatal_unwinding_mask_restore_failure_calls_terminate() {
 
 // Returning from a signal handler must preserve the interrupted code's
 // errno, including changes made by a legal callback or a successful rearm.
+/*!
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000890
+*/
 template <bool Flag_Handler>
 bool
 dispatch_errno(bool survivor) {
@@ -1389,11 +1488,36 @@ private:
   const bool previous;
 };
 
+/*!
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000886
+*/
 bool abort_flag_handler = false;
+/*!
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000886
+*/
 bool abort_first_due = false;
+/*!
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000886
+*/
 const Flag* volatile* abort_holder = nullptr;
+/*!
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000886
+*/
 const Flag* abort_flag = nullptr;
 
+/*!
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000886
+*/
 void
 dispatch_abort(int) {
   // abort raises this signal synchronously. Only observe the prepared
@@ -1405,6 +1529,11 @@ dispatch_abort(int) {
   _exit(ok ? 78 : 81);
 }
 
+/*!
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000886
+*/
 template <bool Flag_Handler>
 bool
 failed_dispatch_rearm(bool legacy_critical) {
@@ -1466,6 +1595,11 @@ dispatch_rearm_failure_preserves_timer_progress() {
          failed_dispatch_rearm<true>(false);
 }
 
+/*!
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000886
+*/
 template <bool Flag_Handler>
 bool
 legacy_dispatch_rearm() {
@@ -1518,6 +1652,10 @@ const Timer::Malformed_Get malformed_values[] = {
   Timer::Malformed_Get::negative_microseconds,
   Timer::Malformed_Get::large_microseconds};
 
+/*!
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000887
+*/
 bool
 valid_upper_fraction() {
   Caller_Mask mask(Timer::signum);
@@ -1546,6 +1684,10 @@ valid_upper_fraction() {
                "valid snapshot retained an active timer");
 }
 
+/*!
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000887
+*/
 template <bool Flag_Handler>
 bool
 malformed_registration(Timer::Malformed_Get kind) {
@@ -1608,6 +1750,10 @@ malformed_registration_timeval_is_rejected() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000880
+  @verifies PPL-SPEC-000887
+*/
 template <bool Flag_Handler>
 bool
 malformed_cancellation(Timer::Malformed_Get kind) {
@@ -1770,6 +1916,10 @@ chunk_clock_room() {
                "the bounded timer fixture has exhausted its clock range");
 }
 
+/*!
+  @verifies PPL-SPEC-000874
+  @verifies PPL-SPEC-000877
+*/
 template <bool Flag_Handler>
 bool
 chunk_boundary(long duration) {
@@ -1817,6 +1967,10 @@ chunk_boundary(long duration) {
     "the boundary event retained a timer or changed callback context");
 }
 
+/*!
+  @verifies PPL-SPEC-000874
+  @verifies PPL-SPEC-000877
+*/
 template <bool Flag_Handler>
 bool
 huge_pending_duration() {
@@ -1875,12 +2029,20 @@ chunk_boundary_and_huge_durations_remain_representable() {
          huge_pending_duration<false>() && huge_pending_duration<true>();
 }
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+*/
 enum class Chunk_Insertion {
   earlier,
   equal,
   later
 };
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+*/
 template <bool Flag_Handler>
 bool
 chunk_insertion(Chunk_Insertion order) {

@@ -49,6 +49,9 @@ member(const Model& x, const mpq_class& q) {
          (x.hi == 3 || q < x.hi || (q == x.hi && !x.open_hi));
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 unsigned
 mask(const Model& x) {
   unsigned result = 0;
@@ -176,6 +179,9 @@ matches(const Core_Box& x, const Product& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 subset(const Product& x, const Product& y) {
   if (empty(x)) {
@@ -192,6 +198,9 @@ subset(const Product& x, const Product& y) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 disjoint(const Product& x, const Product& y) {
   if (empty(x) || empty(y)) {

@@ -836,6 +836,11 @@ descending_iteration_histories() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001127
+*/
 template <typename T>
 bool
 custom_limits(const Pair& pair, const Rows& supplied) {
@@ -974,6 +979,10 @@ limiting_selection_histories() {
   return custom_limits<mpq_class>(rectangle, {{{-1, -2}, 12, 1}});
 }
 
+/*!
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001125
+*/
 template <typename T>
 bool
 dimensioned_constant_limit_case(const Pair& pair, unsigned stored_dimension,
@@ -1049,6 +1058,10 @@ dimensioned_constant_limit_case(const Pair& pair, unsigned stored_dimension,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001125
+*/
 template <typename T>
 bool
 dimensioned_constant_limits_profile() {

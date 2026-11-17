@@ -179,6 +179,11 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 template <typename F>
 bool
 floating_profile() {
@@ -348,6 +353,11 @@ congruence_equalities_and_constants() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001019
+  @verifies PPL-SPEC-001020
+*/
 std::vector<Linear>
 relational(unsigned n) {
   std::vector<Linear> r;
@@ -874,6 +884,10 @@ struct Inexact_Interval_Policy : Floating_Real_Open_Interval_Info_Policy {
   static constexpr bool check_inexact = true;
 };
 
+/*!
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 using Inexact_Interval_Info =
   Interval_Info_Bitset<unsigned, Inexact_Interval_Policy>;
 
@@ -891,6 +905,10 @@ struct Held_Environment {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 template <typename F>
 bool
 rounded_temporary_profile() {
@@ -1102,6 +1120,10 @@ struct Narrow_Propagation_Policy : Check_Overflow_Policy<T> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 template <typename T>
 bool
 checked_narrow_temporary_profile() {

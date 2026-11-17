@@ -511,6 +511,9 @@ invalid_affine_arguments() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 template <typename T>
 bool
 interval_form_type() {
@@ -1009,6 +1012,9 @@ struct Affine_Choice_Band {
   bool empty;
 };
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 template <typename T, typename Info>
 bool
 interval_choice_product(unsigned which, bool empty_receiver = false) {
@@ -1144,6 +1150,9 @@ interval_choice_product(unsigned which, bool empty_receiver = false) {
   return fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 template <typename T, typename Info>
 bool
 interval_choice_products_type() {

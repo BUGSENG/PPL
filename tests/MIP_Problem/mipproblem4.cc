@@ -52,6 +52,10 @@ embedded_free_dimension_extends_cached_optimizing_point() {
   return ok1 && ok2;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool
 check_copy_metadata(const MIP_Problem& problem,
                     const Constraint_System& constraints,
@@ -75,6 +79,9 @@ check_copy_metadata(const MIP_Problem& problem,
   return actual == problem.constraints_end();
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 check_copy_optimum(const MIP_Problem& problem, int numerator, int denominator,
                    const Generator& witness) {
@@ -1263,6 +1270,11 @@ bool dependent_equalities_clear_rebuild_sparse_history() {
 // is owned by the problem, and a selected 4097-bit coefficient needs at least
 // ceil(4097/CHAR_BIT) bytes outside its fixed-size Constraint object.
 // Vector growth, tableau shape and GMP allocation rounding are unspecified.
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 bool
 frontier_memory_bounds(const MIP_Problem& problem, std::size_t constraints,
                        memory_size_type coefficient_bytes = 0) {
@@ -1288,6 +1300,9 @@ frontier_value(const MIP_Problem& problem, Coefficient_traits::const_reference n
        == MIP_Coefficient_Test::integer(n)*MIP_Coefficient_Test::integer(actual_d);
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 frontier_iterator_values(const MIP_Problem& problem,
                          const std::vector<Constraint>& expected) {
@@ -1337,6 +1352,9 @@ frontier_iterator_values(const MIP_Problem& problem,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 std::vector<Constraint>
 frontier_input_sequence(const MIP_Problem& problem) {
   std::vector<Constraint> sequence;
@@ -1448,7 +1466,15 @@ memory_trivial_and_clear_reuse() {
 }
 
 #ifdef PPL_GMP_INTEGERS
+/*!
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 constexpr unsigned memory_coefficient_exponent = 4096;
+/*!
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 constexpr memory_size_type minimum_coefficient_bytes
   = (memory_coefficient_exponent + 1 + CHAR_BIT - 1) / CHAR_BIT;
 #else
@@ -1741,6 +1767,9 @@ integer_index_payload_is_counted() {
     && problem.total_memory_in_bytes() == sizeof(problem) + after;
 }
 
+/*!
+  @verifies PPL-SPEC-001482
+*/
 bool
 integer_payload_lower_bound(const MIP_Problem& problem) {
   const Variables_Set& integers = problem.integer_space_dimensions();
@@ -1801,8 +1830,18 @@ integer_index_memory_copy_clear_and_swap_history() {
 // vertices are (0,0,0), (L,0,0), (0,L,0), (0,0,L), so a linear objective
 // attains its extrema on this explicit list. Auxiliary equalities embed the
 // same tetrahedron in five dimensions; they introduce no additional choices.
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 using Simplex_Point = std::array<mpq_class, 5>;
 
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 mpq_class
 simplex_read_coefficient(const Coefficient& value) {
   std::ostringstream output;
@@ -1810,6 +1849,11 @@ simplex_read_coefficient(const Coefficient& value) {
   return mpq_class(output.str());
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 bool
 affine_simplex_pricing_matrix(unsigned scenario) {
   const bool padded = (scenario & 1) != 0;

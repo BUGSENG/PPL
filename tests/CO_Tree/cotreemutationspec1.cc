@@ -81,6 +81,10 @@ matches(const CO_Tree& tree, const Map& expected) {
   return i == tree.cend();
 }
 
+/*!
+  @verifies PPL-SPEC-000619
+  @verifies PPL-SPEC-000620
+*/
 bool
 successor(CO_Tree::iterator actual, const CO_Tree& tree, const Map& expected,
           dimension_type removed) {

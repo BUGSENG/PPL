@@ -28,17 +28,28 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001488
+*/
 std::string dump(const PIP_Problem& value) {
   std::ostringstream out;
   value.ascii_dump(out);
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001488
+*/
 std::size_t row_count(const PIP_Problem& value) {
   return static_cast<std::size_t>(std::distance(value.constraints_begin(),
                                                value.constraints_end()));
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001488
+*/
 bool constant_answer(const PIP_Problem& value, const Coefficient& expected) {
   if (value.solve() != OPTIMIZED_PIP_PROBLEM || !value.OK()) return false;
   std::vector<Coefficient> answer;
@@ -177,6 +188,11 @@ bool sized_range_overflow_is_bounded_before_input_access() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+*/
 bool matches_literal_model(const PIP_Problem& value, bool refined) {
   const Variable x(0), y(1), p(2), q(3);
   const Variables_Set params(p, q);

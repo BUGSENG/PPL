@@ -34,6 +34,11 @@ namespace Watchdog_Test_Library = Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000823
+  @verifies PPL-SPEC-000827
+  @verifies PPL-SPEC-000829
+*/
 bool
 check(bool condition, const char* description) {
   if (!condition) {
@@ -53,12 +58,22 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000823
+  @verifies PPL-SPEC-000827
+  @verifies PPL-SPEC-000829
+*/
 void
 time_overflow_abort(int) {
   // This abort is raised synchronously by direct modeled arithmetic.
   _exit(Test_Allocation::countdown == 0 ? 85 : 86);
 }
 
+/*!
+  @verifies PPL-SPEC-000823
+  @verifies PPL-SPEC-000827
+  @verifies PPL-SPEC-000829
+*/
 bool
 fatal_time_overflow(int operation) {
   std::cout.flush();

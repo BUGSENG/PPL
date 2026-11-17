@@ -50,6 +50,10 @@ public:
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-000031
+    @verifies PPL-SPEC-000032
+  */
   bool
   ok() const {
     C_Polyhedron expected(1);
@@ -63,8 +67,16 @@ private:
 };
 
 // Each translation unit's owner must precede its dependent static objects.
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+*/
 const Static_Model static_model;
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+*/
 void
 automatic_variable_name(std::ostream& stream, const Variable variable) {
   stream << "coordinate" << variable.id();

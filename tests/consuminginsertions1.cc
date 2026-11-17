@@ -152,6 +152,10 @@ bool consuming_constraint_topology_and_alignment() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000237
+*/
 template <class System>
 bool system_case(const System& original, Representation representation) {
   System expected(representation);

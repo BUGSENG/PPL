@@ -24,10 +24,25 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001386
+  @verifies PPL-SPEC-001393
+*/
 using Grid_Cover = Pointset_Powerset<Grid>;
+/*!
+  @verifies PPL-SPEC-001393
+*/
 using Box_Cover = Pointset_Powerset<Rational_Box>;
+/*!
+  @verifies PPL-SPEC-001386
+  @verifies PPL-SPEC-001393
+*/
 const Variable A(0), B(1), C(2);
 
+/*!
+  @verifies PPL-SPEC-001386
+  @verifies PPL-SPEC-001393
+*/
 Grid
 residue(int numerator, int scale, int modulus) {
   Grid result(1);
@@ -35,6 +50,10 @@ residue(int numerator, int scale, int modulus) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001386
+  @verifies PPL-SPEC-001393
+*/
 Grid
 one_point(int numerator, int denominator = 1) {
   Grid result(1);
@@ -42,6 +61,10 @@ one_point(int numerator, int denominator = 1) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001386
+  @verifies PPL-SPEC-001393
+*/
 bool
 has_point(const Grid_Cover& cover, int numerator, int denominator = 1) {
   const Grid point = one_point(numerator, denominator);
@@ -53,6 +76,10 @@ has_point(const Grid_Cover& cover, int numerator, int denominator = 1) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001386
+  @verifies PPL-SPEC-001393
+*/
 bool
 one_grid(const Grid_Cover& actual, const Grid& expected) {
   return actual.OK() &&
@@ -60,6 +87,10 @@ one_grid(const Grid_Cover& actual, const Grid& expected) {
          actual.size() == 1 && actual.begin()->pointset() == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001386
+  @verifies PPL-SPEC-001393
+*/
 Grid_Cover
 pair_of(const Grid& first, const Grid& second) {
   Grid_Cover result(first);
@@ -172,6 +203,9 @@ point_rank_growth_and_zero_dimensional_collapse_have_distinct_oracles() {
          one_grid(scalar, Grid(0));
 }
 
+/*!
+  @verifies PPL-SPEC-001393
+*/
 Rational_Box
 box(dimension_type dimension, std::initializer_list<Constraint> constraints) {
   Rational_Box result(dimension);

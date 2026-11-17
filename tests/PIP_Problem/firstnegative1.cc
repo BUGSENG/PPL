@@ -30,6 +30,9 @@ parameters() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 std::vector<Constraint>
 input(Family family, const Coefficient& base) {
   std::vector<Constraint> result
@@ -71,6 +74,10 @@ input(Family family, const Coefficient& base) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+*/
 Constraint
 pending(int stage, const Coefficient& base) {
   return stage == 1 ? p <= q + 3
@@ -159,6 +166,9 @@ check(PIP_Problem& problem, Family family, int stage,
     && (tree != nullptr) == any_feasible;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 template <typename Cutting, typename Pivot>
 PIP_Problem
 problem(Family family, Representation storage, bool reverse,
@@ -214,7 +224,13 @@ incremental_contexts_revisit_deferred_rows() {
 }
 
 struct Interrupted : std::exception {};
+/*!
+  @verifies PPL-SPEC-001489
+*/
 long checkpoints = 0;
+/*!
+  @verifies PPL-SPEC-001489
+*/
 long remaining = -1;
 void checkpoint() {
   ++checkpoints;

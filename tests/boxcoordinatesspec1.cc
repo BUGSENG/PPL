@@ -146,6 +146,10 @@ selected(unsigned mask, unsigned n) {
   return vars;
 }
 
+/*!
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000968
+*/
 Model
 projected(const Model& input, unsigned removed) {
   Model result{{}, input.empty};
@@ -157,6 +161,9 @@ projected(const Model& input, unsigned removed) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000968
+*/
 Axis
 hull(Axis x, const Axis& y) {
   if (x.empty) {

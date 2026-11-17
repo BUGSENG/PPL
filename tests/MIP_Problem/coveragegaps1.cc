@@ -281,6 +281,11 @@ stored_zero_cost_entries_are_skipped_in_both_phases()
 
 // Nonnegativity and x_i + z <= 0 force x_i = z = 0. The remaining
 // coordinate satisfies 0 <= v <= 1, so the literal objective extrema are known.
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 bool
 stalled_model(unsigned n, bool improve, bool reload)
 {

@@ -32,6 +32,9 @@ template <typename Boundary>
 using Floating_Box =
   Box<Interval<Boundary, Floating_Real_Open_Interval_Info>>;
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 template <typename Target, typename Polyhedron_Type>
 bool
 chain(unsigned order, bool upper, bool strict, bool reverse_rows,
@@ -98,6 +101,9 @@ chain(unsigned order, bool upper, bool strict, bool reverse_rows,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 template <typename Target>
 bool
 chains() {

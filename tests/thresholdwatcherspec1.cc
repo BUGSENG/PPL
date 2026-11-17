@@ -400,6 +400,10 @@ notification_and_get_exceptions_preserve_pending_events() {
   return !T::check_function && used == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000857
+*/
 template <unsigned Id, bool Value>
 void
 advancing() {
@@ -407,6 +411,10 @@ advancing() {
   Traits<Id, Value>::current.value = 4;
 }
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000857
+*/
 template <unsigned Id, bool Value>
 bool
 snapshot_case() {

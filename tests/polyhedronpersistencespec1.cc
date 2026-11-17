@@ -24,8 +24,16 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001373
+  @verifies PPL-SPEC-001375
+*/
 const Variable x(0), y(1);
 
+/*!
+  @verifies PPL-SPEC-001373
+  @verifies PPL-SPEC-001375
+*/
 template <typename P>
 std::string
 representation(const P& value) {
@@ -34,6 +42,10 @@ representation(const P& value) {
   return output.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+  @verifies PPL-SPEC-001375
+*/
 bool
 replace_once(std::string& text, const std::string& from,
              const std::string& to) {
@@ -45,6 +57,10 @@ replace_once(std::string& text, const std::string& from,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+  @verifies PPL-SPEC-001375
+*/
 template <typename P>
 bool
 rejects(const std::string& text) {
@@ -242,6 +258,9 @@ pending_nonemptiness() {
   return source.is_empty();
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 bool
 replace_first_row(std::string& text, const char* section,
                   bool negate_divisor) {

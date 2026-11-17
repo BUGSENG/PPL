@@ -28,6 +28,10 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Independent always-slack encoding, including integer-supported strict rows.
+/*!
+  @verifies PPL-SPEC-001669
+  @verifies PPL-SPEC-001671
+*/
 bool reference(const Constraint_System& cs,const Variables_Set& integers) {
   const dimension_type n=cs.space_dimension();const Variable slack(n);MIP_Problem m(n+1);m.add_to_integer_space_dimensions(integers);
   for(const Constraint& c:cs) {

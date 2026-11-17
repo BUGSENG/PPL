@@ -285,6 +285,9 @@ struct Formatter_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001137
+*/
 void
 coordinate_formatter(std::ostream& stream, Variable v) {
   stream << "axis_" << v.id();
@@ -292,6 +295,10 @@ coordinate_formatter(std::ostream& stream, Variable v) {
 
 struct Format_Error {};
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+*/
 void
 throwing_formatter(std::ostream& stream, Variable) {
   stream << "prefix";
@@ -357,6 +364,10 @@ public:
     : remaining_(count), throwing_(throwing) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001137
+    @verifies PPL-SPEC-001138
+  */
   const std::string&
   text() const {
     return text_;
@@ -469,6 +480,9 @@ class Bracketed_Number : public std::num_put<char> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001137
+*/
 template <typename T>
 bool
 lower_bound_output_profile() {
@@ -612,6 +626,10 @@ struct Parsed_Record {
   std::vector<int> mask;
 };
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+*/
 bool
 parse_record(const std::string& text, Parsed_Record& out) {
   std::istringstream in(text);
@@ -1066,6 +1084,9 @@ additional_presentation_and_invariant_states() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001139
+*/
 std::string
 compose_record(const Parsed_Record& value) {
   std::ostringstream out;
@@ -1089,6 +1110,9 @@ compose_record(const Parsed_Record& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001139
+*/
 template <typename T>
 bool
 replacement_record_profile() {
@@ -1126,6 +1150,9 @@ replacement_record_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001139
+*/
 template <typename T>
 bool
 local_record_rejection_profile() {
@@ -1176,6 +1203,9 @@ local_record_rejection_profile() {
   return matches(source, model);
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001139
+*/
 template <typename T>
 bool
 native_replacement_record_profile() {

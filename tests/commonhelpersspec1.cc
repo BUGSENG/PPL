@@ -155,6 +155,9 @@ namespace {
 static_assert(Has_Mutable_Transfer<Slow_Transfer>);
 static_assert(!Has_Const_Transfer<Slow_Transfer>);
 
+/*!
+  @verifies PPL-SPEC-001630
+*/
 template <typename U>
 bool
 bit_type() {

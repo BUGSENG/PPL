@@ -124,9 +124,21 @@ struct Request : Throwable {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000869
+  @verifies PPL-SPEC-000870
+*/
 Request* publish = nullptr;
+/*!
+  @verifies PPL-SPEC-000869
+  @verifies PPL-SPEC-000870
+*/
 bool clear_request = false, fail_hook = false;
 
+/*!
+  @verifies PPL-SPEC-000869
+  @verifies PPL-SPEC-000870
+*/
 void
 checkpoint_hook() {
   event(1);
@@ -557,11 +569,17 @@ equal_weight_order_is_strict() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000866
+*/
 void
 first_equal_deadline() {
   event(11);
 }
 
+/*!
+  @verifies PPL-SPEC-000866
+*/
 void
 second_equal_deadline() {
   event(12);

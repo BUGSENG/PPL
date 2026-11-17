@@ -26,6 +26,10 @@ namespace {
 
 // Build the old/new relation independently; do not use the polyhedron
 // generalized-affine implementation as the oracle.
+/*!
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001210
+*/
 C_Polyhedron
 project(const Constraint_System& source, const Linear_Expression& lhs,
         Relation_Symbol relation, const Linear_Expression& rhs) {
@@ -53,6 +57,10 @@ project(const Constraint_System& source, const Linear_Expression& lhs,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001210
+*/
 Constraint_System
 source(unsigned mode, Representation storage) {
   const Variable x(0), y(1), z(2), w(3);
@@ -68,6 +76,10 @@ source(unsigned mode, Representation storage) {
   return rows;
 }
 
+/*!
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001210
+*/
 template <typename Domain>
 bool
 transfer(const Constraint_System& rows, const Linear_Expression& lhs,

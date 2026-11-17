@@ -22,6 +22,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 literal_value(const MIP_Problem& problem, int numerator, int denominator) {
   if (problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()) return false;
@@ -33,6 +36,9 @@ literal_value(const MIP_Problem& problem, int numerator, int denominator) {
   return actual_d > 0 && actual_n*denominator == numerator*actual_d;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 box_witness(const MIP_Problem& problem, int expected_sum) {
   const Generator& answer = problem.optimizing_point();
@@ -48,6 +54,9 @@ box_witness(const MIP_Problem& problem, int expected_sum) {
   return divisor > 0 && sum == expected_sum*divisor;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 Linear_Expression
 unit_box(Constraint_System& rows, dimension_type dimension) {
   Linear_Expression sum(rows.representation());

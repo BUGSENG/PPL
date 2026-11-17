@@ -36,6 +36,11 @@ namespace {
 // calibration.
 unsigned long long clock_time = 0;
 unsigned long long clock_step = 10;
+/*!
+  @verifies PPL-SPEC-000867
+  @verifies PPL-SPEC-000868
+  @verifies PPL-SPEC-001598
+*/
 unsigned int clock_calls = 0;
 bool wrong_clock = false;
 } // namespace

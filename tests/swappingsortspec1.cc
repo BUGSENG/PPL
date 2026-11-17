@@ -251,6 +251,10 @@ indexed_ownership_exchanges() {
   return integers == std::vector<int>({4, 2, 3, 1});
 }
 
+/*!
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 bool
 paired_permutation(const Tokens& values, const std::vector<unsigned>& payload,
                    const Pairs& original,
@@ -281,6 +285,9 @@ paired_permutation(const Tokens& values, const std::vector<unsigned>& payload,
   return expected == actual;
 }
 
+/*!
+  @verifies PPL-SPEC-000535
+*/
 bool
 sort_case(const std::vector<int>& keys) {
   const std::size_t count = keys.size(), base = 2;
@@ -399,6 +406,9 @@ struct Throwing_Unique {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000536
+*/
 template <typename Unique>
 std::size_t
 run_paired(Tokens& values, std::vector<unsigned>& payload, Counts& counts,

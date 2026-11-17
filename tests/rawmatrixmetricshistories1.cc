@@ -276,9 +276,17 @@ or_matrix_rejects_missing_or_nonnumeric_dimension_tokens() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+*/
 const std::array<int, 12> literal_or_cells = {
   {-2, 5, 1, -7, 2, -3, 4, -5, 6, -7, 8, -9}};
 
+/*!
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+*/
 std::string
 literal_or_dump(std::size_t cells) {
   std::ostringstream text;
@@ -344,6 +352,10 @@ or_matrix_concatenated_dumps_preserve_the_following_frame_token() {
 // comparison, copy, metric or other matrix operation. Use only backends
 // whose public NaN assignment reports a representable result. The mpq backend
 // additionally sets V_UNREPRESENTABLE; do not inspect a failed payload here.
+/*!
+  @verifies PPL-SPEC-000765
+  @verifies PPL-SPEC-000795
+*/
 template <typename Predicate>
 bool
 container_nan_is_rejected_with_expected_diagnostic(Predicate predicate) {
@@ -427,6 +439,9 @@ db_row_checker_rejects_policy_valid_nan_in_each_coefficient() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000765
+*/
 template <typename T>
 bool
 db_matrix_nan_rejection_and_restoration() {
@@ -484,6 +499,9 @@ db_matrix_checker_propagates_nan_rejection_from_every_row() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000795
+*/
 template <typename T>
 bool
 or_matrix_nan_rejection_and_restoration() {
@@ -539,6 +557,10 @@ or_matrix_checker_propagates_nan_rejection_from_every_cell() {
 
 // These are complete bounded machine frames. Each failed load is destroyed;
 // neither payload validity nor any reset guarantee is assumed after failure.
+/*!
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+*/
 template <typename Raw>
 bool
 or_payload_frame(std::size_t position, const char* token, bool accepted,
@@ -587,6 +609,9 @@ or_payload_frame(std::size_t position, const char* token, bool accepted,
   return bool(input >> frame) && frame == "FRAME";
 }
 
+/*!
+  @verifies PPL-SPEC-000792
+*/
 template <typename Raw>
 bool
 or_reject_special_payload_family() {
@@ -635,6 +660,9 @@ or_matrix_rejects_negative_infinity_and_nan_at_every_native_cell() {
   return good;
 }
 
+/*!
+  @verifies PPL-SPEC-000792
+*/
 template <typename Raw>
 bool
 or_reject_fractional_integer_payload_family() {
@@ -657,6 +685,9 @@ or_matrix_rejects_inexact_integral_cell_payloads() {
          or_reject_fractional_integer_payload_family<mpz_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000792
+*/
 template <typename Raw>
 bool
 or_reject_nondyadic_native_payload_family() {

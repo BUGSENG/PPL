@@ -26,6 +26,9 @@ namespace {
 // Keep this large-intermediate regression in GMP builds.
 #ifdef PPL_GMP_INTEGERS
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool roundtrip(PIP_Problem& original, PIP_Problem& restored) {
   std::stringstream machine;
   original.ascii_dump(machine);
@@ -37,6 +40,9 @@ bool roundtrip(PIP_Problem& original, PIP_Problem& restored) {
 // SHA256: c78b35fc72308327bc1248462c033b851af7302a68da9a695daa6c6d96ef30c8
 // The upstream provenance is documented in the existing piplib regression
 // README; no fixture or historical golden answer is modified by this test.
+/*!
+  @verifies PPL-SPEC-001489
+*/
 const long long brisebarre[][5] = {
  {3,0,0,0,-98300}, {-3,0,0,0,98308},
  {432,36,6,1,-14757611}, {-432,-36,-6,-1,14758510},
@@ -53,6 +59,9 @@ const long long brisebarre[][5] = {
  {3,3,6,12,-162072}, {-3,-3,-6,-12,162080}
 };
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 long long ceiling(long long n, long long d) {
   return n/d + (n%d > 0 ? 1 : 0);
 }
@@ -65,6 +74,9 @@ long long ceiling(long long n, long long d) {
 // At y=16407, R11+R22 forces z>=1989; R11 gives w>=218 there.
 // The literal (32767,16407,1989,218) satisfies every original row, proving
 // its lexicographic minimality without a baseline-solver result as an oracle.
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool brisebarre_certificate() {
   const std::array<long long,4> v{{32767,16407,1989,218}};
   for (const auto& row : brisebarre) {

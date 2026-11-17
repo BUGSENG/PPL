@@ -105,6 +105,10 @@ struct Custom_Radix_Format {
   static constexpr int EXPONENT_BIAS = Bias;
 };
 
+/*!
+  @verifies PPL-SPEC-001010
+  @verifies PPL-SPEC-001012
+*/
 mpq_class
 exact_radix_power(unsigned base, int exponent) {
   mpz_class magnitude(1);
@@ -751,6 +755,9 @@ struct Model {
     return !quotient.linearize(b, store, out);
   }
 
+  /*!
+    @verifies PPL-SPEC-001009
+  */
   template <class Owner>
   static bool
   binary_swaps() {
@@ -797,6 +804,9 @@ struct Model {
     return t.live == 0 && t.deleted == 4;
   }
 
+  /*!
+    @verifies PPL-SPEC-001009
+  */
   template <class Owner>
   static bool
   unary_swaps() {
@@ -940,6 +950,11 @@ struct Model {
     return f == saved;
   }
 
+  /*!
+    @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001012
+    @verifies PPL-SPEC-001013
+  */
   template <typename Format>
   static bool
   error_profile(const mpq_class& relative, const mpq_class& absolute) {
@@ -1424,6 +1439,10 @@ struct Model {
     return true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001012
+  */
   static bool
   signed_radius_contains(const I& value, const mpq_class& radius) {
     return value.OK() && finite_contains(value, -radius) &&
@@ -1471,6 +1490,10 @@ struct Model {
     return true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001012
+  */
   template <typename Format>
   static bool
   custom_error_form(const mpq_class& unit, const mpq_class& absolute_radius) {
@@ -1538,6 +1561,10 @@ struct Model {
              mpq_class(1, 49), exact(std::numeric_limits<N>::denorm_min()));
   }
 
+  /*!
+    @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001012
+  */
   template <typename Format>
   static bool
   enclosing_named_error(const mpq_class& unit,

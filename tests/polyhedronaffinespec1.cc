@@ -160,6 +160,10 @@ single(bool backward, bool generalized, bool nnc) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001352
+  @verifies PPL-SPEC-001353
+*/
 template <class P>
 bool
 bounded(bool backward, bool nnc) {
@@ -206,6 +210,10 @@ bounded(bool backward, bool nnc) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001350
+  @verifies PPL-SPEC-001351
+*/
 template <class P>
 bool
 multiple(bool backward, bool nnc) {

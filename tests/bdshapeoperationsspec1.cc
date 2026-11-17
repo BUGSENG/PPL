@@ -111,6 +111,10 @@ descriptors(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001092
+*/
 template <typename T, bool refine>
 bool
 constraint_descriptors() {
@@ -155,6 +159,10 @@ constraint_descriptors() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001091
+  @verifies PPL-SPEC-001093
+*/
 template <typename T, bool refine>
 bool
 congruence_descriptors() {
@@ -436,6 +444,9 @@ coordinate_forgetting() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001096
+*/
 template <typename T>
 bool
 intersections() {
@@ -477,6 +488,9 @@ intersections() {
   return expected.empty && C::matches(actual, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001097
+*/
 template <typename T>
 bool
 upper_bounds() {
@@ -515,6 +529,9 @@ upper_bounds() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 template <typename T>
 bool
 real_exact_unions() {
@@ -556,6 +573,9 @@ real_exact_unions() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001099
+*/
 std::vector<std::vector<Linear>>
 bounded_integral_cases(unsigned n) {
   if (!n) {
@@ -594,6 +614,9 @@ bounded_integral_cases(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001099
+*/
 template <typename T>
 bool
 integer_exact_unions() {
@@ -629,6 +652,9 @@ integer_exact_unions() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001100
+*/
 template <typename T>
 bool
 differences() {
@@ -660,6 +686,9 @@ differences() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+*/
 template <typename T>
 bool
 context_simplifications() {

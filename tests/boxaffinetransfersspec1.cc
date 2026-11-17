@@ -154,6 +154,10 @@ generalized_preimages() {
   return single_family(true, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+*/
 bool
 multi_family(bool backward) {
   for (unsigned n = 0; n <= 2; ++n) {
@@ -208,6 +212,10 @@ multi_preimages() {
   return multi_family(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 bool
 bounded_family(bool backward) {
   for (unsigned n = 1; n <= 2; ++n) {
@@ -581,6 +589,9 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001029
+*/
 inline Axis
 product_of_finite_axes(const Axis& a, const Axis& b) {
   if ((!a.lower_infinite && !a.upper_infinite && a.lower == 0 &&
@@ -622,6 +633,9 @@ product_of_finite_axes(const Axis& a, const Axis& b) {
                  !upper_closed);
 }
 
+/*!
+  @verifies PPL-SPEC-001029
+*/
 inline Axis
 affine_interval_range(const std::vector<Axis>& coefficients,
                       const Product& entry) {
@@ -645,6 +659,9 @@ affine_interval_range(const std::vector<Axis>& coefficients,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001029
+*/
 template <class N>
 bool
 floating_affine_profile() {
@@ -780,7 +797,15 @@ floating_affine_images() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 using Receiver_Interval = Interval<Coefficient, Integer_Interval_Info>;
+/*!
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 using Receiver_Box = Box<Receiver_Interval>;
 
 struct Borrowed_Bound_Case {
@@ -792,6 +817,10 @@ struct Borrowed_Bound_Case {
   Product expected;
 };
 
+/*!
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 bool
 borrowed_bound_cases(const std::vector<Borrowed_Bound_Case>& cases,
                      bool backward) {

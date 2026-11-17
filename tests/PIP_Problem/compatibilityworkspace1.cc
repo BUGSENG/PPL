@@ -20,8 +20,16 @@ FOR A PARTICULAR PURPOSE. See COPYING or <https://www.gnu.org/licenses/>. */
 namespace {
 using PIP_Implementation::Compatibility_Workspace;
 using PIP_Implementation::compatibility_check;
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001491
+*/
 typedef PIP_Tree_Node::Row Row;
 
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001491
+*/
 template <typename T>
 std::string dump(const T& x) {
   std::ostringstream s;
@@ -29,6 +37,10 @@ std::string dump(const T& x) {
   return s.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001491
+*/
 Row row(dimension_type columns, int constant, dimension_type index,
         int coefficient, dimension_type capacity, bool zeroes = false) {
   Row r(columns, capacity);
@@ -40,6 +52,10 @@ Row row(dimension_type columns, int constant, dimension_type index,
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001491
+*/
 Matrix<Row> context(dimension_type columns, dimension_type extra,
                     bool zeroes = false) {
   Matrix<Row> result(0, columns);
@@ -110,8 +126,17 @@ bool restore_reuses_live_coefficient_objects_instead_of_copy_assignment() {
 }
 
 struct Interrupted : std::exception {};
+/*!
+  @verifies PPL-SPEC-001489
+*/
 long checkpoints = 0;
+/*!
+  @verifies PPL-SPEC-001489
+*/
 long remaining = -1;
+/*!
+  @verifies PPL-SPEC-001489
+*/
 void checkpoint() {
   ++checkpoints;
   if (remaining >= 0 && remaining-- == 0) throw Interrupted();
@@ -152,11 +177,29 @@ bool cancellation_at_each_simplex_checkpoint_allows_same_workspace_retry() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 Compatibility_Workspace* nested_workspace = nullptr;
+/*!
+  @verifies PPL-SPEC-001489
+*/
 const Matrix<Row>* nested_context = nullptr;
+/*!
+  @verifies PPL-SPEC-001489
+*/
 const Row* nested_row = nullptr;
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool inside_hook = false;
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool nested_ok = true;
+/*!
+  @verifies PPL-SPEC-001489
+*/
 void nested_checkpoint() {
   if (inside_hook) return;
   inside_hook = true;

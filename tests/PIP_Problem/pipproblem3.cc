@@ -548,6 +548,9 @@ swap_rebinds_distinct_solved_tree_owners() {
 // All PIP variables and parameters are nonnegative. Each model has an
 // independently derived lexicographic solution built from scalar ceilings.
 // No solution-tree shape or particular artificial parameter is prescribed.
+/*!
+  @verifies PPL-SPEC-001489
+*/
 enum class Ceiling_Model {
   SIMPLE_LATER,
   SIMPLE_FIRST,
@@ -559,6 +562,9 @@ enum class Ceiling_Model {
   BOUNDED_COUPLED
 };
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 int
 nonnegative_ceiling(int numerator, int denominator) {
   return numerator <= 0 ? 0 : (numerator + denominator - 1)/denominator;

@@ -1014,6 +1014,10 @@ pip_input_constraint_marker_rejections() {
 
 // Build the expected diagnostic from independently retained input rows and
 // parameter identities, never from the observed problem's own iterators.
+/*!
+  @verifies PPL-SPEC-001493
+  @verifies PPL-SPEC-001494
+*/
 std::string
 pip_literal_human_model(dimension_type dimension,
                         const std::vector<Constraint>& rows,
@@ -1033,6 +1037,10 @@ pip_literal_human_model(dimension_type dimension,
   return s.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001493
+  @verifies PPL-SPEC-001494
+*/
 std::string
 pip_human_model_text(const PIP_Problem& problem) {
   std::ostringstream s;
@@ -1040,6 +1048,10 @@ pip_human_model_text(const PIP_Problem& problem) {
   return s.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001493
+  @verifies PPL-SPEC-001494
+*/
 std::vector<Constraint>
 pip_literal_human_rows(bool big) {
   const Variable X(0), Y(1), P(2), M(3);
@@ -1191,6 +1203,11 @@ bool every_incomplete_solver_dump_prefix(const Problem& original) {
 
 // Public recursive memory queries are coupled to independently known rounding
 // solutions and owned copies. No exact allocator capacities are assumed.
+/*!
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001498
+  @verifies PPL-SPEC-001499
+*/
 bool pip_owned_tree_memory(const PIP_Tree_Node* node, dimension_type& parameters,
                             dimension_type& decisions) {
   if (node == nullptr) return true;
@@ -1218,6 +1235,11 @@ bool pip_owned_tree_memory(const PIP_Tree_Node* node, dimension_type& parameters
   return solution != nullptr && solution->total_memory_in_bytes()
     == sizeof(*solution) + solution->external_memory_in_bytes();
 }
+/*!
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001498
+  @verifies PPL-SPEC-001499
+*/
 bool pip_rounding_memory_model(PIP_Problem& problem, unsigned model,
                                bool require_parameters, bool require_decision) {
   if (!check_serialized_samples(problem, model)) return false;
@@ -1226,6 +1248,11 @@ bool pip_rounding_memory_model(PIP_Problem& problem, unsigned model,
     && (!require_parameters || parameters > 0)
     && (!require_decision || decisions > 0) && problem.OK();
 }
+/*!
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001498
+  @verifies PPL-SPEC-001499
+*/
 PIP_Problem pip_literal_ceiling_memory_model() {
   const Variable X(0), N(1);
   Constraint_System rows; rows.insert(3*X >= N);

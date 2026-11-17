@@ -33,6 +33,11 @@ using B = Rational_Box;
 const Complexity_Class complexities[] = {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY,
                                          POLYNOMIAL_COMPLEXITY};
 
+/*!
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001045
+  @verifies PPL-SPEC-001046
+*/
 template <typename F>
 bool
 rejects(F construct) {
@@ -833,6 +838,9 @@ fresh_optimization_allocation_cleanup() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 NNC_Polyhedron
 allocation_cache_source(unsigned history) {
   const Variable x(0);
@@ -853,6 +861,9 @@ allocation_cache_source(unsigned history) {
   return source;
 }
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 bool
 generator_cache_allocation_frontier(unsigned history) {
   std::vector<Linear> rows =

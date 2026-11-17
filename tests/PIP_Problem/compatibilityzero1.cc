@@ -32,8 +32,14 @@ struct Compatibility_Access : PIP_Tree_Node {
   using PIP_Tree_Node::compatibility_check;
 };
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 typedef PIP_Tree_Node::Row Row;
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 Row
 context_row(const std::array<int, 3>& coefficients, dimension_type capacity,
             bool store_zeroes) {
@@ -100,8 +106,18 @@ stored_and_absent_zero_context_rows_keep_integer_feasibility() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 const Variable x(0), p(1), y(2), q(3), z(4), r(5);
 
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 Variables_Set
 parameters(bool three) {
   Variables_Set result;
@@ -142,6 +158,11 @@ problem(const std::vector<Constraint>& rows, bool three,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 bool
 point(const PIP_Tree_Node* tree, const Coefficient& pv,
       const Coefficient& qv, const Coefficient& rv, bool three,

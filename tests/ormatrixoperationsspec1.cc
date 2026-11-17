@@ -56,6 +56,11 @@ cell(Matrix& m, unsigned i) {
   return *(m.element_begin() + i);
 }
 
+/*!
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+  @verifies PPL-SPEC-000793
+*/
 template <typename Raw>
 bool
 native_value_record() {
@@ -79,6 +84,11 @@ native_value_record() {
   return bool(input >> next) && next == "NEXT";
 }
 
+/*!
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+  @verifies PPL-SPEC-000793
+*/
 template <typename Raw>
 bool
 inexact_input_rejected() {
@@ -596,6 +606,9 @@ tight_storage_accounting_and_coefficient_checks() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000794
+*/
 memory_size_type
 actual_matrix_payload(const Matrix& matrix) {
   memory_size_type result = 0;
@@ -690,6 +703,10 @@ retained_capacity_reports_owned_matrix_storage() {
   return Box_Allocation::live_bytes() == 0 && !Box_Allocation::exhausted;
 }
 
+/*!
+  @verifies PPL-SPEC-000772
+  @verifies PPL-SPEC-000800
+*/
 mpz_class
 dimension_integer(dimension_type value) {
   mpz_class result;
@@ -697,6 +714,9 @@ dimension_integer(dimension_type value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000800
+*/
 dimension_type
 dimension_native(const mpz_class& value) {
   dimension_type result = 0;
@@ -705,6 +725,9 @@ dimension_native(const mpz_class& value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000800
+*/
 bool
 root_matches_exact_integer(const mpz_class& value) {
   const mpz_class maximum =
@@ -754,6 +777,9 @@ full_width_integer_roots_match_exact_squares() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000772
+*/
 template <typename Scalar>
 bool
 supported_matrix_bound_fits_storage() {
@@ -813,6 +839,9 @@ supported_row_bounds_fit_capacity_and_indexing() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000792
+*/
 template <typename Raw>
 bool
 or_matrix_extent_type() {

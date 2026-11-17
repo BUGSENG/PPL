@@ -143,6 +143,10 @@ aliases_zero_dimensions_and_rejections() {
          Grid(0, EMPTY).is_disjoint_from(Grid());
 }
 
+/*!
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 inline bool
 direction(const V::Model& m, const V::Vector& v, bool line) {
   if (m.empty) {

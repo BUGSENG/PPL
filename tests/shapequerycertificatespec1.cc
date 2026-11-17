@@ -45,6 +45,10 @@ struct Cache {
     return values[i * size + j];
   }
 
+  /*!
+    @verifies PPL-SPEC-001068
+    @verifies PPL-SPEC-001158
+  */
   void
   set(dimension_type i, dimension_type j, const T& v) {
     assign_r(values[i * size + j], v, ROUND_NOT_NEEDED);
@@ -120,6 +124,10 @@ finite_octagonal_edges_can_overflow_candidate_arithmetic() {
   return true;
 #endif
 }
+/*!
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001158
+*/
 mpz_class
 integer_value(const Coefficient& value) {
   mpz_class result;
@@ -129,6 +137,11 @@ integer_value(const Coefficient& value) {
 
 // Enumerate a finite superset of the possible lattice levels. The fixtures'
 // finite affine images lie strictly between -32*m and 32*m.
+/*!
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001650
+*/
 Poly_Con_Relation
 interval_oracle(bool empty, bool unbounded, const mpq_class& lower,
                 const mpq_class& upper, const mpz_class& modulus) {
@@ -150,6 +163,9 @@ interval_oracle(bool empty, bool unbounded, const mpq_class& lower,
   return Poly_Con_Relation::is_disjoint();
 }
 
+/*!
+  @verifies PPL-SPEC-001650
+*/
 template <bool Halve>
 bool
 native_interval_oracles() {
@@ -188,6 +204,10 @@ native_interval_classification_matches_lattice_levels() {
   return native_interval_oracles<false>() && native_interval_oracles<true>();
 }
 
+/*!
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001158
+*/
 template <typename Shape>
 bool
 public_congruence_oracles() {

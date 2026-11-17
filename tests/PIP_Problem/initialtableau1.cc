@@ -27,6 +27,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+*/
 Coefficient
 evaluate(const Linear_Expression& expression,
          const std::vector<Coefficient>& values, dimension_type original_dim) {
@@ -42,6 +46,10 @@ evaluate(const Linear_Expression& expression,
 
 // Interpret the public tree using exact mathematical floors, independently
 // of tableau layout, pivots, basis maps and artificial-parameter numbering.
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+*/
 bool
 evaluate_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,
               std::vector<Coefficient>& answer) {
@@ -87,6 +95,10 @@ evaluate_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+*/
 bool
 check(PIP_Problem& problem, const std::vector<Coefficient>& expected,
       bool feasible = true) {

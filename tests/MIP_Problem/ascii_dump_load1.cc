@@ -535,6 +535,9 @@ load_mip_roundtrip(const MIP_Problem& original, MIP_Problem& restored) {
        == original.integer_space_dimensions();
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 loaded_mip_optimum(MIP_Problem& restored, const Generator& expected,
                    int numerator, int denominator = 1) {
@@ -552,6 +555,9 @@ loaded_mip_optimum(MIP_Problem& restored, const Generator& expected,
   return restored.OK() && d > 0 && denominator*n == numerator*d;
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 MIP_Problem
 serialized_mixed_model() {
   const Variable A(0), B(1);
@@ -893,6 +899,9 @@ bool mip_orthant_opposite_objective_directions_attain_literal_zero() {
   return true;
 }
 /*! \brief Builds the interval \f$1/2 \le A \le 5/2\f$. */
+/*!
+  @verifies PPL-SPEC-001481
+*/
 MIP_Problem literal_phase_one_feasible_model() {
   const Variable A(0);
   Constraint_System rows; rows.insert(2*A >= 1); rows.insert(2*A <= 5);

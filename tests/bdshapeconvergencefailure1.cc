@@ -177,6 +177,9 @@ exercise() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001127
+*/
 template <typename T>
 bool
 general_limit_failure_profile(bool correlated) {

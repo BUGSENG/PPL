@@ -624,6 +624,9 @@ redundancy_bitmap_extension_preserves_old_bits() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001102
+*/
 template <typename T>
 bool
 free_embedding_cache_for_type() {

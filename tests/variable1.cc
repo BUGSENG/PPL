@@ -243,10 +243,26 @@ public:
   operator=(const Formatter_Guard&) = delete;
 };
 
+/*!
+  @verifies PPL-SPEC-000017
+  @verifies PPL-SPEC-000018
+*/
 unsigned formatter_calls;
+/*!
+  @verifies PPL-SPEC-000017
+  @verifies PPL-SPEC-000018
+*/
 PPL::dimension_type formatted_identifier;
+/*!
+  @verifies PPL-SPEC-000017
+  @verifies PPL-SPEC-000018
+*/
 std::ostream* formatted_stream;
 
+/*!
+  @verifies PPL-SPEC-000017
+  @verifies PPL-SPEC-000018
+*/
 void
 counting_formatter(std::ostream& output, const PPL::Variable value) {
   ++formatter_calls;
@@ -255,11 +271,19 @@ counting_formatter(std::ostream& output, const PPL::Variable value) {
   output << "custom";
 }
 
+/*!
+  @verifies PPL-SPEC-000017
+  @verifies PPL-SPEC-000018
+*/
 void
 indexed_formatter(std::ostream& output, const PPL::Variable value) {
   output << 'v' << value.id();
 }
 
+/*!
+  @verifies PPL-SPEC-000017
+  @verifies PPL-SPEC-000018
+*/
 void
 changing_formatter(std::ostream& output, const PPL::Variable value) {
   indexed_formatter(output, value);
@@ -268,6 +292,9 @@ changing_formatter(std::ostream& output, const PPL::Variable value) {
 
 struct Formatter_Failure {};
 
+/*!
+  @verifies PPL-SPEC-000018
+*/
 void
 changing_throwing_formatter(std::ostream& output, const PPL::Variable value) {
   indexed_formatter(output, value);
@@ -320,6 +347,9 @@ protected:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000018
+*/
 std::string
 independent_name(PPL::dimension_type id) {
   const char letters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";

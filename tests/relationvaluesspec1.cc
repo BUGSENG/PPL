@@ -242,6 +242,10 @@ public:
     std::cerr.rdbuf(previous);
   }
 
+  /*!
+    @verifies PPL-SPEC-000545
+    @verifies PPL-SPEC-000550
+  */
   std::string
   str() const {
     return captured.str();
@@ -276,6 +280,10 @@ protected:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000545
+  @verifies PPL-SPEC-000550
+*/
 template <typename R>
 bool
 output_paths(const R& value, const std::string& expected) {
@@ -401,6 +409,10 @@ complete_output_paths() {
          output_paths(Poly_Gen_Relation::subsumes(), "SUBSUMES");
 }
 
+/*!
+  @verifies PPL-SPEC-000542
+  @verifies PPL-SPEC-000547
+*/
 template <typename R>
 bool
 ownership(const std::vector<R>& values) {

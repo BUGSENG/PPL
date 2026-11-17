@@ -194,6 +194,9 @@ affine_allocation_cleanup() {
          rational_forms_type<std::int32_t>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 template <typename T>
 bool
 interval_form_type() {

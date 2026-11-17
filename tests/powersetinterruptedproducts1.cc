@@ -24,6 +24,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001383
+  @verifies PPL-SPEC-001423
+*/
 using Cover = Pointset_Powerset<Rational_Box>;
 
 struct Cancellation : Throwable {
@@ -49,6 +53,10 @@ struct Pending_Request {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001383
+  @verifies PPL-SPEC-001423
+*/
 template <typename Operation>
 bool
 dispatched(Cancellation& request, Operation operation) {
@@ -66,6 +74,10 @@ dispatched(Cancellation& request, Operation operation) {
   return caught && request.throws == before + 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001383
+  @verifies PPL-SPEC-001423
+*/
 Rational_Box
 point(int coordinate) {
   Rational_Box result(1);
@@ -73,6 +85,10 @@ point(int coordinate) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001383
+  @verifies PPL-SPEC-001423
+*/
 Rational_Box
 rectangle(int xmin, int xmax, int ymin, int ymax) {
   const Variable A(0), B(1);
@@ -84,6 +100,10 @@ rectangle(int xmin, int xmax, int ymin, int ymax) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001383
+  @verifies PPL-SPEC-001423
+*/
 Cover
 points(const std::vector<int>& values) {
   Cover result(1, EMPTY);
@@ -94,6 +114,9 @@ points(const std::vector<int>& values) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001423
+*/
 Cover
 exact_product(const std::vector<int>& x, const std::vector<int>& y) {
   Cover result(2, EMPTY);
@@ -107,6 +130,9 @@ exact_product(const std::vector<int>& x, const std::vector<int>& y) {
 
 // Inspect the literal singleton union without implicitly completing
 // reduction.
+/*!
+  @verifies PPL-SPEC-001383
+*/
 bool
 same_singletons(const Cover& value,
                 const std::vector<Rational_Box>& expected) {

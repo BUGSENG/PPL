@@ -91,10 +91,26 @@ previous_action() {
          sigismember(&Timer::signal_action.sa_mask, SIGUSR2) == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000882
+*/
 long expected_handler_release_allocations = 0;
+/*!
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000882
+*/
 unsigned release_observations = 0;
+/*!
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000882
+*/
 bool handler_released_under_mask = false;
 
+/*!
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000882
+*/
 void
 observe_handler_release() {
   ++release_observations;
@@ -326,6 +342,10 @@ expired_owner_preserves_reused_node_and_whole_second_timer() {
                "reused-node lifecycle did not restore the preceding action");
 }
 
+/*!
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000889
+*/
 enum class Fatal {
   block,
   stop,
@@ -334,6 +354,10 @@ enum class Fatal {
   restore_mask
 };
 
+/*!
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000889
+*/
 bool
 fatal_finalization(Fatal kind) {
   std::cout.flush();

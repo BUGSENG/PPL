@@ -154,6 +154,10 @@ write_record(int fd, const Record& record) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001470
+*/
 bool
 child(const char* executable, unsigned form, long position, Record& record) {
   int pipefd[2];

@@ -132,6 +132,9 @@ cc76_open_endpoint_changes_and_noncertified_inclusions() {
     && open_certificate.compare(closed_unit) == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001647
+*/
 template <typename Interval>
 bool
 nested_endpoint_cases() {

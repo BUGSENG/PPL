@@ -1082,12 +1082,18 @@ exact_pricing_competing_columns() {
 // A = a, B = (a + 2)/2, -3 <= a <= 2.
 // Coordinate nonnegativity changes the lower endpoint to 0 (A) or -2 (B).
 // Literal endpoints protect the result without prescribing a simplex basis.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 const MIP_Problem::Control_Parameter_Value nonnegative_pricings[] = {
   MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
   MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
   MIP_Problem::PRICING_TEXTBOOK
 };
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 Constraint_System
 nonnegative_segment(const Variable A, const Variable B,
                     bool reverse = false, int scale = 1) {
@@ -1105,6 +1111,9 @@ nonnegative_segment(const Variable A, const Variable B,
   return constraints;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 Linear_Expression
 nonnegative_cost(const Variable A, const Variable B, unsigned kind) {
   switch (kind) {
@@ -1115,6 +1124,9 @@ nonnegative_cost(const Variable A, const Variable B, unsigned kind) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 int
 nonnegative_twice_value(int a, unsigned kind) {
   switch (kind) {
@@ -1125,6 +1137,9 @@ nonnegative_twice_value(int a, unsigned kind) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 Generator
 nonnegative_literal_point(dimension_type dimension,
                           const Variable A, const Variable B,
@@ -1196,6 +1211,9 @@ nonnegative_stage(MIP_Problem& problem, const Constraint_System& constraints,
                                        pricing, label);
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 void
 nonnegative_append(MIP_Problem& problem, Constraint_System& constraints,
                    const Constraint& constraint) {
@@ -1497,11 +1515,17 @@ nonnegative_late_zero_coordinate_equalities() {
 // induction gives x_0 <= 2^(n-1)*u. Equality is attained uniquely when
 // every link and the final upper bound are tight. For positive u,
 // minimizing x_0 has value zero but need not have a unique optimizer.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 dimension_type
 chain_coordinate(dimension_type i, dimension_type dimension, bool reflect) {
   return reflect ? dimension-1-i : i;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 std::vector<Constraint>
 chain_constraints(dimension_type dimension, int upper_numerator,
                   int upper_denominator, bool reverse, bool reflect) {

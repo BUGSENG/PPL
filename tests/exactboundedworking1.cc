@@ -23,6 +23,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001270
+  @verifies PPL-SPEC-001336
+*/
 Coefficient
 large_admitted_coefficient() {
   unsigned bits = 32;
@@ -126,6 +130,9 @@ largest_positive_grid_period_keeps_its_literal_origin() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001336
+*/
 template <typename Polyhedron>
 bool
 literal_singleton_extrema() {

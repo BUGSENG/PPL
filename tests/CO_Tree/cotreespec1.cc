@@ -256,6 +256,11 @@ namespace {
 using Map = std::map<dimension_type, int>;
 const dimension_type largest = std::numeric_limits<dimension_type>::max() - 1;
 const std::array<dimension_type, 5> keys{{0, 3, 7, 11, largest}};
+/*!
+  @verifies PPL-SPEC-000610
+  @verifies PPL-SPEC-000611
+  @verifies PPL-SPEC-000612
+*/
 const std::array<dimension_type, 14> queries{
   {0, 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, largest - 1, largest, largest + 1}};
 
@@ -308,6 +313,11 @@ matches(const CO_Tree& tree, const Map& expected) {
   return tree.external_memory_in_bytes() == arrays + payload;
 }
 
+/*!
+  @verifies PPL-SPEC-000610
+  @verifies PPL-SPEC-000611
+  @verifies PPL-SPEC-000612
+*/
 template <typename Iterator>
 bool
 candidate(Iterator i, Iterator end, const Map& expected, dimension_type key) {
@@ -677,6 +687,9 @@ struct Input_Trace {
   int operation = -1, stop = -1;
 };
 
+/*!
+  @verifies PPL-SPEC-000604
+*/
 using Input_Data = std::vector<std::pair<dimension_type, Coefficient>>;
 
 class Indexed_Input {

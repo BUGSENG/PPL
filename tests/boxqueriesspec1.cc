@@ -75,6 +75,9 @@ coordinate_boundaries() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001031
+*/
 bool
 row_model(const Constraint& c, unsigned n, Linear& result) {
   result = {std::vector<int>(n), 0,
@@ -100,6 +103,9 @@ row_model(const Constraint& c, unsigned n, Linear& result) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001031
+*/
 bool
 universally_true(const Product& input, const Linear& row) {
   const Range range = objective_range(input, row);
@@ -117,6 +123,9 @@ universally_true(const Product& input, const Linear& row) {
                            : (a.lower > 0 || (a.lower == 0 && a.lower_open));
 }
 
+/*!
+  @verifies PPL-SPEC-001031
+*/
 bool
 exact_constraints(const Constraint_System& cs, const Product& input) {
   const unsigned n = PPL_Test::checked_integer_cast<unsigned>(input.axes.size());
@@ -134,6 +143,9 @@ exact_constraints(const Constraint_System& cs, const Product& input) {
   return same(exact_hull(Product{std::vector<Axis>(n), false}, rows), input);
 }
 
+/*!
+  @verifies PPL-SPEC-001031
+*/
 bool
 exact_equalities(const Congruence_System& cgs, const Product& input) {
   const unsigned n = PPL_Test::checked_integer_cast<unsigned>(input.axes.size());

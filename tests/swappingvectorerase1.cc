@@ -25,9 +25,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000588
+*/
 using Literal_Row = std::array<int, 2>;
+/*!
+  @verifies PPL-SPEC-000588
+*/
 using Rows = Swapping_Vector<Dense_Row>;
 
+/*!
+  @verifies PPL-SPEC-000588
+*/
 void
 append(Rows& rows, const Literal_Row& values) {
   Dense_Row row(2);
@@ -36,6 +45,9 @@ append(Rows& rows, const Literal_Row& values) {
   rows.push_back(row);
 }
 
+/*!
+  @verifies PPL-SPEC-000588
+*/
 void
 fill(Rows& rows) {
   append(rows, {{10, -1}});
@@ -43,6 +55,9 @@ fill(Rows& rows) {
   append(rows, {{30, -5}});
 }
 
+/*!
+  @verifies PPL-SPEC-000588
+*/
 bool
 matches(const Dense_Row& row, const Literal_Row& values) {
   return row.OK() && row.size() == values.size() && row[0] == values[0] &&

@@ -27,6 +27,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001135
+*/
 template <typename T>
 std::string
 record(const T& value) {
@@ -48,6 +53,11 @@ struct Environment {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001135
+*/
 template <typename T>
 bool
 native_type() {

@@ -22,8 +22,14 @@ along with this program; if not, see <https://www.gnu.org/licenses/>. */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001491
+*/
 const Variable x(0), p(1), y(2), q(3);
 
+/*!
+  @verifies PPL-SPEC-001491
+*/
 Variables_Set
 parameters() {
   Variables_Set result;
@@ -47,6 +53,9 @@ problem(const std::vector<Constraint>& input, Representation storage,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001491
+*/
 bool
 point(const PIP_Tree_Node* tree, const Coefficient& pv,
       const Coefficient& qv, bool expected_feasible,
@@ -63,6 +72,9 @@ point(const PIP_Tree_Node* tree, const Coefficient& pv,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001491
+*/
 int
 least_x(int pv, int qv) {
   // With y<=3, feasibility requires x>=p-3 and 2*x>=q-3.

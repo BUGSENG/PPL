@@ -39,6 +39,11 @@ struct Saved_Controls {
 
 class Prepared_Parser : public PIP_PipLib_Parser {
 public:
+  /*!
+    @verifies PPL-SPEC-001484
+    @verifies PPL-SPEC-001487
+    @verifies PPL-SPEC-001491
+  */
   void controls(PIP_Problem::Control_Parameter_Value cut,
                  PIP_Problem::Control_Parameter_Value pivot) {
     pip.set_control_parameter(cut);
@@ -46,12 +51,21 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001488
+*/
 std::string problem_dump(const PIP_Problem& problem) {
   std::ostringstream out;
   problem.ascii_dump(out);
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001487
+  @verifies PPL-SPEC-001491
+*/
 bool prepare(PIP_Parser& parser, bool equality_context = false,
              dimension_type big = not_a_dimension()) {
   PIP_Parser::Coeff_Vector rows{
@@ -73,6 +87,11 @@ bool prepare(PIP_Parser& parser, bool equality_context = false,
   // The numeric vectors die here: the problem must own every row copy.
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001487
+  @verifies PPL-SPEC-001491
+*/
 bool literal_answers(const PIP_Problem& problem, bool equality_context) {
   const Variable x(0), y(1), p(2), q(3);
   for (int pv = 0; pv <= 4; ++pv) {
@@ -136,12 +155,23 @@ bool lazy_rows_preserve_parameters_controls_and_owned_mixed_rows() {
          == PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN;
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001488
+*/
 const char dat_input[] =
   "((mixed rows and parameter context) 2 1 3 1 -1 1 "
   "(#[1 0 0 -1] #[-1 1 -1 0] #[1 -1 1 0]) (#[-1 3]))";
+/*!
+  @verifies PPL-SPEC-001484
+*/
 const char pip_input[] =
   "1 3\n1 -1 3\n-1\n2 5\n1 1 0 -1 0\n0 -1 1 0 -1\n";
 
+/*!
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001488
+*/
 bool one_parameter_literal(const PIP_Problem& value) {
   const Variable x(0), y(1), p(2);
   for (int pv = 0; pv <= 4; ++pv) {

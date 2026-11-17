@@ -43,6 +43,10 @@ struct Recording_Pointset {
   unsigned calls = 0;
   int selected = 0;
 
+  /*!
+    @verifies PPL-SPEC-001571
+    @verifies PPL-SPEC-001572
+  */
   void
   first(const Recording_Pointset& y, unsigned* tp) {
     source = &y;
@@ -54,18 +58,27 @@ struct Recording_Pointset {
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-001571
+  */
   void
   second(const Recording_Pointset& y, unsigned* tp) {
     first(y, tp);
     selected = 2;
   }
 
+  /*!
+    @verifies PPL-SPEC-001571
+  */
   void
   failing(const Recording_Pointset& y, unsigned* tp) {
     first(y, tp);
     throw Selected_Failure();
   }
 
+  /*!
+    @verifies PPL-SPEC-001572
+  */
   void
   limited(const Recording_Pointset& y, const Limiter& cs, unsigned* tp) {
     first(y, tp);
@@ -73,6 +86,9 @@ struct Recording_Pointset {
     selected = cs.value;
   }
 
+  /*!
+    @verifies PPL-SPEC-001572
+  */
   void
   limited_failure(const Recording_Pointset& y, const Limiter& cs,
                   unsigned* tp) {

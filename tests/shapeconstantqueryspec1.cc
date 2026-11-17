@@ -27,6 +27,10 @@ namespace {
 
 namespace Q = Implementation::Shape_Congruence_Queries;
 
+/*!
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001158
+*/
 std::vector<mpz_class>
 constants() {
   std::vector<mpz_class> result = {-3, -1, 0, 1, 3};
@@ -45,6 +49,10 @@ constants() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001158
+*/
 template <bool Octagonal>
 bool
 constant_endpoints() {

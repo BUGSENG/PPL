@@ -469,9 +469,24 @@ struct Plane_Row {
   int a, b, c;
 };
 
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 using Plane_Point = std::array<mpq_class, 2>;
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 using Plane_Objective = std::array<int, 3>;
 
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 std::vector<Plane_Row>
 plane_rows(unsigned family, int c) {
   std::vector<Plane_Row> result = {
@@ -526,6 +541,11 @@ plane_rows(unsigned family, int c) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 mpq_class
 plane_ratio(int n, int d) {
   if (d < 0) {
@@ -535,6 +555,11 @@ plane_ratio(int n, int d) {
   return ratio(n, d);
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 bool
 plane_admitted(const std::vector<Plane_Row>& rows, const Plane_Point& p) {
   for (const auto& r : rows) {
@@ -545,12 +570,22 @@ plane_admitted(const std::vector<Plane_Row>& rows, const Plane_Point& p) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 mpq_class
 plane_value(const Plane_Point& p, const Plane_Objective& objective) {
   return objective.at(0) * p.at(0) + objective.at(1) * p.at(1) +
          objective.at(2);
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 Oracle
 plane_oracle(const std::vector<Plane_Row>& rows, unsigned integer_mask,
              const Plane_Objective& objective, Optimization_Mode mode) {
@@ -617,11 +652,21 @@ plane_oracle(const std::vector<Plane_Row>& rows, unsigned integer_mask,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 bool
 plane_coefficient(mpq_class& out, const Coefficient& value) {
   return assign_r(out, value, ROUND_NOT_NEEDED) == V_EQ;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 bool
 check_plane_result(MIP_Problem& problem, const std::vector<Plane_Row>& rows,
                    unsigned integer_mask, const Plane_Objective& objective,
@@ -669,6 +714,11 @@ check_plane_result(MIP_Problem& problem, const std::vector<Plane_Row>& rows,
          n / d == expected.value;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 bool
 bounded_plane_pricing_matrix(unsigned family) {
   const std::array<Plane_Objective, 4> objectives = {

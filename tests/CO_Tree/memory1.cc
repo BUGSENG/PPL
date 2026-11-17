@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000603
+*/
 bool
 is_expected_singleton(const CO_Tree& tree) {
   CO_Tree::const_iterator i = tree.begin();
@@ -205,6 +208,9 @@ public:
   typedef std::ptrdiff_t difference_type;
   typedef const Coefficient* pointer;
   typedef const Coefficient& reference;
+  /*!
+    @verifies PPL-SPEC-000604
+  */
   enum Operation { READ_INDEX, DEREFERENCE, INCREMENT };
 
   Throwing_Iterator(const std::array<Coefficient, 7>& values,

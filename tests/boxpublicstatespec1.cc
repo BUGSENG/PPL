@@ -124,6 +124,10 @@ struct Diagnostic_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001220
+  @verifies PPL-SPEC-001221
+*/
 template <typename I>
 bool
 ordinary_states() {

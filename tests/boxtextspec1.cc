@@ -50,6 +50,11 @@ struct Product {
   bool forced_empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000969
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 const std::array<Product, 8> products{
   {{{}, false},
    {{}, true},
@@ -61,6 +66,11 @@ const std::array<Product, 8> products{
    {{{0, 0, true, false}, {-2, 3, false, false}}, false},
    {{{-2, 3, false, false}, {0, 1, false, false}}, true}}};
 
+/*!
+  @verifies PPL-SPEC-000969
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 empty(const Product& p) {
   if (p.forced_empty) {
@@ -74,6 +84,11 @@ empty(const Product& p) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000969
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 universe(const Product& p) {
   if (empty(p)) {
@@ -87,6 +102,11 @@ universe(const Product& p) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000969
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 template <typename I>
 I
 axis(const Axis& a) {
@@ -102,6 +122,11 @@ axis(const Axis& a) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000969
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 template <typename I>
 Box<I>
 box(const Product& p) {
@@ -119,6 +144,11 @@ box(const Product& p) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000969
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 template <typename I>
 bool
 matches(const Box<I>& value, const Product& p) {
@@ -149,6 +179,9 @@ matches(const Box<I>& value, const Product& p) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000969
+*/
 std::string
 axis_display(const Axis& a) {
   if (a.lo == a.hi) {
@@ -160,6 +193,9 @@ axis_display(const Axis& a) {
          (a.hi == 9 || a.open_hi ? ")" : "]");
 }
 
+/*!
+  @verifies PPL-SPEC-000969
+*/
 std::string
 display(const Product& p, bool custom) {
   if (empty(p)) {
@@ -188,6 +224,9 @@ struct Formatter_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000969
+*/
 void
 custom_formatter(std::ostream& s, Variable v) {
   s << "coord_" << v.id();
@@ -195,6 +234,9 @@ custom_formatter(std::ostream& s, Variable v) {
 
 struct Format_Error {};
 
+/*!
+  @verifies PPL-SPEC-000969
+*/
 void
 throw_formatter(std::ostream& s, Variable) {
   s << "prefix";
@@ -259,6 +301,10 @@ public:
     : remaining_(limit), throwing_(throwing) {
   }
 
+  /*!
+    @verifies PPL-SPEC-000969
+    @verifies PPL-SPEC-000970
+  */
   const std::string&
   text() const {
     return text_;
@@ -382,6 +428,10 @@ presentation_failures() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 template <typename I>
 std::string
 record(const Box<I>& value) {
@@ -390,6 +440,10 @@ record(const Box<I>& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 template <typename I>
 bool
 record_factors(const std::string& text, const Product& p,
@@ -781,6 +835,9 @@ native_memory_accounting() {
   return !Box_Allocation::exhausted && Box_Allocation::live_bytes() == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000972
+*/
 memory_size_type
 rational_owned(const mpq_class& value) {
   return (mpq_numref(value.get_mpq_t())->_mp_alloc +

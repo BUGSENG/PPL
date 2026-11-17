@@ -25,6 +25,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001323
+  @verifies PPL-SPEC-001324
+  @verifies PPL-SPEC-001325
+*/
 const Variable x(0), y(1);
 
 /*! Included points and excluded closure endpoints define the open segment.
@@ -328,6 +333,9 @@ public:
     std::cerr.rdbuf(previous_);
   }
 
+  /*!
+    @verifies PPL-SPEC-001373
+  */
   std::string
   str() const {
     return text_.str();

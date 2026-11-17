@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 #include <iterator>
 #include <sstream>
 namespace {
+/*!
+  @verifies PPL-SPEC-001469
+*/
 template <class Error, class Action>
 bool rejects(Action action) {
   try { action(); } catch (const Error&) { return true; }

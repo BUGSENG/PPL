@@ -22,8 +22,14 @@ site: https://bugseng.com/ppl . */
 #include "boxallocationfixture.hh"
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001412
+*/
 const Variable A(0), B(1);
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template<class S>
 S window(int lower, int upper) {
   S value(2);
@@ -34,6 +40,9 @@ S window(int lower, int upper) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template<class S>
 bool exercise() {
   using Cover = Pointset_Powerset<S>;
@@ -125,6 +134,9 @@ bool interrupted_context_simplification() {
     && exercise<NNC_Polyhedron>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename S>
 bool original_reduced_cardinality() {
   using Cover = Pointset_Powerset<S>;

@@ -146,6 +146,10 @@ static_assert(std::input_iterator<Value_Stream>);
 static_assert(!std::forward_iterator<Value_Stream>);
 static_assert(!std::sized_sentinel_for<Value_Stream, Value_Stream>);
 
+/*!
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001488
+*/
 std::vector<Constraint> model(Representation rep) {
   const Variable x(0), y(1);
   // Nontrivial normalization, strict topology and equality state must survive
@@ -155,18 +159,27 @@ std::vector<Constraint> model(Representation rep) {
           Constraint(Linear_Expression(0) >= 0, rep)};
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 std::string dump(const Constraint& row) {
   std::ostringstream out;
   row.ascii_dump(out);
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 std::string source_dump(const std::vector<Constraint>& rows) {
   std::ostringstream out;
   for (const auto& row : rows) out << row.representation() << dump(row);
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 bool same_rows(const PIP_Problem& value,
                const std::vector<Constraint>& expected) {
   auto actual = value.constraints_begin();
@@ -180,6 +193,10 @@ bool same_rows(const PIP_Problem& value,
   return actual == value.constraints_end() && value.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001488
+*/
 bool literal_answer(const PIP_Problem& value, int x = 2) {
   if (value.solve() != OPTIMIZED_PIP_PROBLEM || !value.OK()) return false;
   std::vector<Coefficient> answer;
@@ -188,6 +205,9 @@ bool literal_answer(const PIP_Problem& value, int x = 2) {
     && answer == std::vector<Coefficient>{x, x+1};
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 template <typename Result>
 bool sized_result_case(Representation rep) {
   auto rows = model(rep);

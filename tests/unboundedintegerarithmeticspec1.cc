@@ -65,6 +65,10 @@ long_division(const mpz_class& numerator, const mpz_class& denominator) {
   return {quotient, remainder};
 }
 
+/*!
+  @verifies PPL-SPEC-000513
+  @verifies PPL-SPEC-000515
+*/
 mpz_class
 rounded_quotient(const mpz_class& numerator, const mpz_class& denominator,
                  Rounding_Dir direction, bool delegated_ceiling) {
@@ -84,6 +88,10 @@ rounded_quotient(const mpz_class& numerator, const mpz_class& denominator,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000513
+  @verifies PPL-SPEC-000515
+*/
 Result
 exactness_status() {
 #ifdef NDEBUG
@@ -93,6 +101,10 @@ exactness_status() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000513
+  @verifies PPL-SPEC-000515
+*/
 Result
 quotient_status(const Division& divided, Rounding_Dir direction,
                 bool delegated_ceiling) {
@@ -110,6 +122,11 @@ quotient_status(const Division& divided, Rounding_Dir direction,
   return round_down(direction) ? V_GE : V_LE;
 }
 
+/*!
+  @verifies PPL-SPEC-000511
+  @verifies PPL-SPEC-000513
+  @verifies PPL-SPEC-000514
+*/
 template <typename Function>
 bool
 binary_cases(const mpz_class& x, const mpz_class& y,
@@ -142,6 +159,11 @@ binary_cases(const mpz_class& x, const mpz_class& y,
   return x == old_x && y == old_y && std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000511
+  @verifies PPL-SPEC-000515
+  @verifies PPL-SPEC-000516
+*/
 template <typename Function>
 bool
 unary_cases(const mpz_class& source, const mpz_class& expected,
@@ -158,6 +180,11 @@ unary_cases(const mpz_class& source, const mpz_class& expected,
          source == old && std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000511
+  @verifies PPL-SPEC-000513
+  @verifies PPL-SPEC-000514
+*/
 Result
 exact_binary(unsigned operation, mpz_class& output, const mpz_class& x,
              const mpz_class& y, Rounding_Dir direction) {
@@ -171,6 +198,11 @@ exact_binary(unsigned operation, mpz_class& output, const mpz_class& x,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000511
+  @verifies PPL-SPEC-000515
+  @verifies PPL-SPEC-000516
+*/
 Result
 exact_unary(unsigned operation, mpz_class& output, const mpz_class& source,
             Rounding_Dir direction) {
@@ -315,6 +347,10 @@ product_accumulation() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000513
+  @verifies PPL-SPEC-000514
+*/
 std::vector<std::array<mpz_class, 2>>
 division_sources() {
   std::vector<std::array<mpz_class, 2>> sources;

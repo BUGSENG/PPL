@@ -508,6 +508,11 @@ widening() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001297
+  @verifies PPL-SPEC-001301
+  @verifies PPL-SPEC-001302
+*/
 void
 append_literal(Congruence_System& out, const Congruence_System& rows,
                unsigned offset, unsigned total) {
@@ -949,6 +954,10 @@ wrapping_controls() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001291
+  @verifies PPL-SPEC-001292
+*/
 void
 add_range(Congruence_System& rows, const Linear_Expression& rhs, F range) {
   if (range.kind == 'E') {

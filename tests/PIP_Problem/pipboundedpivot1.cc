@@ -21,6 +21,10 @@ namespace {
 // lower bounds, lexicographic minimization gives x=0, y=2. Adding x<=0
 // to the equalities is inconsistent. These are integer calculations,
 // independent of pivot choice, tableau denominators and generated cuts.
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001491
+*/
 bool
 check_family(Coefficient_traits::const_reference a, bool equality,
                bool impossible = false) {

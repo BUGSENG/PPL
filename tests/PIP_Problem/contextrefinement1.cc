@@ -82,6 +82,10 @@ admitted(int x, int y, int z, int p, int q) {
          x + z <= q + 3;
 }
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+*/
 Coefficient
 value(const Linear_Expression& expression,
       const std::vector<Coefficient>& parameters) {
@@ -92,6 +96,10 @@ value(const Linear_Expression& expression,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+*/
 bool
 tree_value(const PIP_Tree_Node* node, std::vector<Coefficient> parameters,
            std::array<Coefficient, 3>& answer) {
