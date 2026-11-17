@@ -149,6 +149,9 @@ derive_difference_hull_from_polyhedral_generators() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+*/
 bool
 matches_generator_hull(const Generator_System& gs,
                        const BD_Shape<mpq_class>& expected) {

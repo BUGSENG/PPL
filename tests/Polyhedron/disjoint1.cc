@@ -50,6 +50,9 @@ orthogonal_displaced_segments_are_disjoint() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001331
+*/
 C_Polyhedron
 half_strip(const Generator& p, const Linear_Expression& e) {
   assert(p.is_point());

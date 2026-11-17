@@ -299,6 +299,11 @@ symbolic_variable_substitution() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001009
+*/
 using Opposite = Opposite_Floating_Point_Expression<ITV, Descriptor>;
 
 ITV
@@ -393,6 +398,9 @@ opposite_variable_coefficients() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001003
+*/
 Form
 symbolic_opposite_input() {
   const Variable B(1), C(2);
@@ -405,6 +413,9 @@ symbolic_opposite_input() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001003
+*/
 Box<ITV>
 symbolic_opposite_store() {
   const Variable A(0), B(1), C(2);
@@ -994,6 +1005,10 @@ division_zero_crossing_variable_rejection() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001009
+*/
 template <typename Binary>
 bool
 binary_swap_ownership(const mpq_class& first_value,

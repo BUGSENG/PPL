@@ -79,6 +79,9 @@ redundant_box_bounds_preserve_geometric_equality() {
 
 // Each union below has an elementary literal set oracle. Reduction/warming
 // may change a decomposition, but cannot fill a gap in the represented union.
+/*!
+  @verifies PPL-SPEC-001403
+*/
 template <typename D>
 Pointset_Powerset<D>
 geometric_union(const std::vector<Constraint_System>& pieces) {
@@ -91,6 +94,9 @@ geometric_union(const std::vector<Constraint_System>& pieces) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 Constraint_System
 geometric_rectangle(int lo, int hi, int bottom, int top) {
   const Variable A(0), B(1);
@@ -279,6 +285,9 @@ open_halfplanes_preserve_missing_boundary() {
   return geometric_union_answers(x, y, false, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 Grid
 geometric_lattice_piece(int residue, int modulus, int scale) {
   const Variable A(0), B(1);

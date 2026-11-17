@@ -738,6 +738,9 @@ affine_dimension_growth_does_not_consume_delay_tokens() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 enum Delayed_Widening_Model {
   TOKEN_STABLE_RECTANGLE,
   TOKEN_STABLE_DIAMOND,

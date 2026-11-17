@@ -699,6 +699,10 @@ sign_dispatch_refinement() {
 
 // Compare all unary and binary octagonal support directions using the exact
 // polyhedral optimizer, independently of interval and octagonal arithmetic.
+/*!
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+*/
 bool
 same_octagonal_supports(const Rational_Reference::Polyhedron& exact,
                        const Rational_Reference::Polyhedron& literal) {
@@ -1118,6 +1122,9 @@ struct Unit_Filter_Point {
   int denominator;
 };
 
+/*!
+  @verifies PPL-SPEC-001237
+*/
 Rational_Reference::Polyhedron
 unit_filter_frame() {
   const Variable B(1), E(4);
@@ -1127,6 +1134,9 @@ unit_filter_frame() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001237
+*/
 Rational_Reference::Polyhedron
 unit_filter_rectangle(int a_lower, int a_upper, int d_lower, int d_upper) {
   const Variable A(0), D(3);
@@ -1138,6 +1148,9 @@ unit_filter_rectangle(int a_lower, int a_upper, int d_lower, int d_upper) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001237
+*/
 Rational_Reference::Polyhedron
 unit_filter_literal(std::initializer_list<Unit_Filter_Point> vertices,
                      std::initializer_list<Unit_Filter_Point> rays = {}) {
@@ -1152,6 +1165,9 @@ unit_filter_literal(std::initializer_list<Unit_Filter_Point> vertices,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001237
+*/
 FP_Interval
 unit_filter_dyadic_interval(int lower_twice, int upper_twice) {
   const FP_Interval::boundary_type two
@@ -1165,6 +1181,9 @@ unit_filter_dyadic_interval(int lower_twice, int upper_twice) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001237
+*/
 FP_Linear_Form
 unit_filter_form(Variable axis, int sign, int offset_twice) {
   FP_Linear_Form result(sign*axis);
@@ -1347,7 +1366,17 @@ struct Dispatch_Point {
   mpq_class y;
 };
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001239
+*/
 typedef std::vector<Dispatch_Point> Dispatch_Polygon;
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001239
+*/
 typedef std::vector<Dispatch_Polygon> Dispatch_Pieces;
 
 struct Dispatch_Interval {
@@ -1355,6 +1384,10 @@ struct Dispatch_Interval {
   int upper;
 };
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+*/
 Dispatch_Polygon
 dispatch_clip(const Dispatch_Polygon& polygon, int x_coefficient,
               int y_coefficient, int bound) {
@@ -1381,11 +1414,19 @@ dispatch_clip(const Dispatch_Polygon& polygon, int x_coefficient,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+*/
 Dispatch_Pieces
 dispatch_rectangle() {
   return {{{-3, -2}, {2, -2}, {2, 3}, {-3, 3}}};
 }
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+*/
 Dispatch_Pieces
 dispatch_filter(const Dispatch_Pieces& input, Dispatch_Interval left,
                 Dispatch_Interval right, unsigned left_variable,
@@ -1413,6 +1454,10 @@ dispatch_filter(const Dispatch_Pieces& input, Dispatch_Interval left,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+*/
 Dispatch_Pieces
 dispatch_image(const Dispatch_Pieces& input, unsigned target,
                Dispatch_Interval x_coefficient,
@@ -1439,6 +1484,10 @@ dispatch_image(const Dispatch_Pieces& input, unsigned target,
   return {result};
 }
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+*/
 Rational_Reference::Polyhedron
 dispatch_polyhedron(const Dispatch_Pieces& pieces,
                     const Dispatch_Polygon& rays = Dispatch_Polygon()) {
@@ -1470,6 +1519,10 @@ dispatch_polyhedron(const Dispatch_Pieces& pieces,
   return Rational_Reference::Polyhedron(generators);
 }
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+*/
 FP_Interval
 dispatch_interval(Dispatch_Interval bounds) {
   FP_Interval result(static_cast<FP_Interval::boundary_type>(bounds.lower));
@@ -1477,6 +1530,10 @@ dispatch_interval(Dispatch_Interval bounds) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+*/
 FP_Linear_Form
 dispatch_form(Dispatch_Interval coefficient, unsigned variable,
               Dispatch_Interval constant) {
@@ -1486,6 +1543,11 @@ dispatch_form(Dispatch_Interval coefficient, unsigned variable,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001239
+*/
 mpq_class
 dispatch_fraction(const Coefficient& numerator, const Coefficient& denominator) {
   mpq_class result;

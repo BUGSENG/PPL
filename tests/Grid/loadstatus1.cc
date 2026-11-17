@@ -197,6 +197,10 @@ private_grid_status_checker_matches_every_documented_conjunction() {
   return Grid_Status_Test_Access::exhaustive_conjunctions();
 }
 
+/*!
+  @verifies PPL-SPEC-001262
+  @verifies PPL-SPEC-001264
+*/
 template <typename Domain>
 bool
 replaces_empty_domain_and_zero_dimensional_history() {

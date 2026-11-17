@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 #include "throw_on_allocation.hh"
 using namespace projection_test;
 namespace {
+/*!
+  @verifies PPL-SPEC-001356
+  @verifies PPL-SPEC-001679
+  @verifies PPL-SPEC-001683
+*/
 template<class P>bool allocation_cases(const P& seed,const Variables_Set& vars) {
   const std::string seed_state=dump(seed);
   P expected(seed);expected.remove_space_dimensions(vars);

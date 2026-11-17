@@ -1169,6 +1169,9 @@ fractional_donor_history() {
 
 // Give pre-state coordinates separate names. This reference never invokes
 // either tested abstract-domain transfer or a Polyhedron affine transfer.
+/*!
+  @verifies PPL-SPEC-001113
+*/
 C_Polyhedron
 self_donor_exact_image(const Constraint_System& input, const Variable target,
                        const Relation_Symbol relation,
@@ -1247,6 +1250,9 @@ check_self_donor_image(const Constraint_System& input, const Variable target,
   return literal_ok && sound && frame_ok && preserved && invariants;
 }
 
+/*!
+  @verifies PPL-SPEC-001113
+*/
 Constraint_System
 self_donor_frame(bool bounded_donor) {
   const Variable B(1), D(2), C(3), F(5);
@@ -1261,6 +1267,9 @@ self_donor_frame(bool bounded_donor) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001113
+*/
 Constraint_System
 self_donor_followup_frame() {
   const Variable D(2), C(3), F(5);

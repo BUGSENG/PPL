@@ -666,6 +666,9 @@ matrix_context_meet(PH& actual, const PH& context,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 template <typename PH>
 void
 matrix_context_cache(PH& input, int cache) {

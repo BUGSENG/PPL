@@ -285,6 +285,9 @@ latent_empty_previous_preserves_current_universe() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001367
+*/
 std::string
 contracts_limitedh79extrapolation1_limit_text(const Constraint_System& limits) {
   std::ostringstream text;
@@ -292,6 +295,9 @@ contracts_limitedh79extrapolation1_limit_text(const Constraint_System& limits) {
   return text.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001367
+*/
 template <typename PH>
 PH
 contracts_limitedh79extrapolation1_interval(int lower_n, int upper_n, int denominator = 1) {

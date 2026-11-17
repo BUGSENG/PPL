@@ -28,6 +28,9 @@ namespace {
 
 // Exact rational lower images recover additional donor facets.
 using Octagonal_Coefficient = TOctagonal_Shape::coefficient_type_base;
+/*!
+  @verifies PPL-SPEC-001209
+*/
 constexpr bool exact_rational_arithmetic
   = std::numeric_limits<Octagonal_Coefficient>::is_exact
     && !std::numeric_limits<Octagonal_Coefficient>::is_bounded
@@ -750,6 +753,9 @@ self_reflection_preimage_transfers_unbounded_sum_and_difference_equalities() {
 // Rename the post-state target to an independent highest dimension, add
 // the transition relation, then eliminate that dimension.  This exact
 // oracle uses no affine image or preimage operation.
+/*!
+  @verifies PPL-SPEC-001209
+*/
 C_Polyhedron
 project_destructive_preimage(const Constraint_System& post, Variable target,
                              Relation_Symbol relation,

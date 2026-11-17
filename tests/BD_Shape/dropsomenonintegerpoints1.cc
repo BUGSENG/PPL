@@ -352,6 +352,9 @@ selected_axis_refinement_rounds_only_its_upper_bound() {
 // The contract allows a non-optimal refinement. Independently calculated
 // reference hulls are mandatory lower enclosures; refinement must also remain
 // within its input. Equality with a reference is a precision diagnostic.
+/*!
+  @verifies PPL-SPEC-001130
+*/
 bool
 check_selected_lattice_enclosure(const BD_Shape<mpq_class>& original,
                                  const BD_Shape<mpq_class>& actual,
@@ -366,6 +369,9 @@ check_selected_lattice_enclosure(const BD_Shape<mpq_class>& original,
     && !literal_hull.is_empty();
 }
 
+/*!
+  @verifies PPL-SPEC-001130
+*/
 Variables_Set
 selected_pair(const Variable first, const Variable second) {
   Variables_Set selected;
@@ -374,6 +380,9 @@ selected_pair(const Variable first, const Variable second) {
   return selected;
 }
 
+/*!
+  @verifies PPL-SPEC-001130
+*/
 BD_Shape<mpq_class>
 fractional_pair_frame() {
   const Variable A(0), B(1), C(2);
@@ -389,6 +398,9 @@ fractional_pair_frame() {
   return frame;
 }
 
+/*!
+  @verifies PPL-SPEC-001130
+*/
 BD_Shape<mpq_class>
 literal_pair_hull(const int lower, const int upper, const int offset) {
   const Variable A(0), B(1), C(2);
@@ -629,7 +641,15 @@ selected_pair_via_fractional_intermediate_path() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+*/
 typedef TBD_Shape Configured_Integer_Drop_Shape;
+/*!
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+*/
 typedef BD_Shape<mpq_class> Exact_Integer_Drop_Shape;
 /*! @verifies PPL-SPEC-001130 Checks selected unary integer hull retains the fractional unselected frame. */
 bool

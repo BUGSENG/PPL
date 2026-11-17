@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Check only after the preimage, so querying does not normalize the input cache.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 cached_preimage_matches(const Rational_Box& actual,
                         const Rational_Box& expected) {
@@ -734,6 +737,9 @@ reject_target_axis_outside_space() {
 
 // All new endpoints are dyadic, so each configured interval type represents
 // the independently calculated preimage exactly.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 literal_preimage_result(const TBox& actual, const Rational_Box& expected) {
   print_constraints(actual, "*** bounded preimage ***");

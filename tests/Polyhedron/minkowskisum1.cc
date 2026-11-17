@@ -26,11 +26,17 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001664
+*/
 void check(bool value, const std::string &context) {
   if (!value)
     throw std::runtime_error(context);
 }
 
+/*!
+  @verifies PPL-SPEC-001664
+*/
 template <class P> P reference_sum(P x, const P &y) {
   const dimension_type n = x.space_dimension();
   x.concatenate_assign(y);
@@ -39,6 +45,9 @@ template <class P> P reference_sum(P x, const P &y) {
   x.remove_higher_space_dimensions(n);
   return x;
 }
+/*!
+  @verifies PPL-SPEC-001664
+*/
 template <class P>
 void compare_sum(const P &px, const P &qx, const std::string &tag) {
   P p = px, q = qx, original_q = qx;
@@ -71,6 +80,9 @@ void compare_sum(const P &px, const P &qx, const std::string &tag) {
   check(loaded.ascii_load(in) && loaded == p, tag + " reload");
 }
 
+/*!
+  @verifies PPL-SPEC-001664
+*/
 NNC_Polyhedron interval(int lo, int hi, bool open_lo, bool open_hi) {
   Variable x(0);
   NNC_Polyhedron p(1, UNIVERSE);

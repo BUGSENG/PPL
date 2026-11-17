@@ -305,12 +305,18 @@ recycled_bounds_detect_empty_coordinate() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 template <typename Domain>
 bool
 admission_matches(const Domain& actual, const NNC_Polyhedron& expected) {
   return actual.OK() && NNC_Polyhedron(actual) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 NNC_Polyhedron
 admission_literal_base(dimension_type dim, Degenerate_Element kind) {
   NNC_Polyhedron literal(dim,kind);
@@ -322,6 +328,9 @@ admission_literal_base(dimension_type dim, Degenerate_Element kind) {
   return literal;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 template <typename Domain>
 Domain
 admission_base(dimension_type dim, Degenerate_Element kind) {
@@ -338,8 +347,14 @@ struct Admission_Closed_Rational_Policy
   : public Rational_Real_Open_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
+/*!
+  @verifies PPL-SPEC-001016
+*/
 using Admission_Closed_Rational_Info =
   Interval_Info_Bitset<unsigned int,Admission_Closed_Rational_Policy>;
+/*!
+  @verifies PPL-SPEC-001016
+*/
 using Admission_Closed_Rational_Box =
   Box<Interval<mpq_class,Admission_Closed_Rational_Info>>;
 

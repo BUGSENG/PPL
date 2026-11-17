@@ -243,6 +243,9 @@ default_stop_points_preserve_small_expanding_interval() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+*/
 TBD_Shape
 make_growing_difference_strip(int i, Variable a, Variable b, Variable c) {
   TBD_Shape bds(3);

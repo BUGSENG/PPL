@@ -650,6 +650,9 @@ odd_unary_bounds_tighten_in_opposite_directions() {
 
 // Evaluate literal constraints on a small lattice, rather than using the
 // integer octagonal closure or exact-join algorithm as the reference.
+/*!
+  @verifies PPL-SPEC-001174
+*/
 bool
 lattice_satisfies(const Constraint_System& cs, int a, int b, int c) {
   const std::array<int, 3> point_values = {{a, b, c}};
@@ -665,6 +668,9 @@ lattice_satisfies(const Constraint_System& cs, int a, int b, int c) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 bool
 integer_join_oracle(const Constraint_System& left_cs,
                     const Constraint_System& right_cs,

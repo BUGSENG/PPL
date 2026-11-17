@@ -685,6 +685,10 @@ rational_affine_hyperplane_generator_orientations() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 Grid coupled_rational_query_grid() {
   const Variable A(0),B(1),C(2);Grid result(3,EMPTY);
   result.add_grid_generator(grid_point(6*A+4*B-3*C,12));

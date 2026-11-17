@@ -642,6 +642,9 @@ reject_zero_denominator_for_variable_update() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 Constraint
 multi_lhs_relation(const Linear_Expression& lhs, Relation_Symbol rel,
                    const Linear_Expression& rhs) {

@@ -357,6 +357,10 @@ hawaii_graph_closure_contains_rational_reference() {
 }
 
 // Freeze the actual base-format fixture before exact rational reconstruction.
+/*!
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001066
+*/
 template <typename Base, typename Number>
 void
 fixture_stored_rational(mpq_class& output, const Number& input) {
@@ -371,6 +375,10 @@ fixture_stored_rational(mpq_class& output, const Number& input) {
 
 // Compare stored rows independently of semantic containment. Every newly
 // derived row must preserve the literal concrete polyhedron.
+/*!
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001066
+*/
 C_Polyhedron
 fixture_table_polyhedron(const BD_Shape_Distance_Oracle::Table& table) {
   Constraint_System rows;
@@ -389,6 +397,10 @@ fixture_table_polyhedron(const BD_Shape_Distance_Oracle::Table& table) {
   return C_Polyhedron(rows);
 }
 
+/*!
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001066
+*/
 bool
 fixture_rows_tighten(const BD_Shape_Distance_Oracle::Table& first,
                      const BD_Shape_Distance_Oracle::Table& next,
@@ -754,6 +766,11 @@ rounded_closure_is_sound_across_variable_orders() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001132
+*/
 TBD_Shape closed_ownership_shape(int upper) {
   const Variable A(0), B(1), C(2);
   TBD_Shape result(4);
@@ -765,6 +782,11 @@ TBD_Shape closed_ownership_shape(int upper) {
   }
   return result;
 }
+/*!
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001132
+*/
 C_Polyhedron closed_ownership_literal_segment() {
   const Variable A(0), B(1), C(2), D(3);
   C_Polyhedron result(4, EMPTY);

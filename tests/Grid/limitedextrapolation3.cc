@@ -524,6 +524,9 @@ limited_default_extrapolation_empty_limiting_system_performs_widening() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001310
+*/
 Grid
 literal_widening_lattice(int period_a, int period_b,
                          bool congruence_source, bool reverse) {
@@ -555,6 +558,9 @@ literal_widening_lattice(int period_a, int period_b,
   return Grid(generators);
 }
 
+/*!
+  @verifies PPL-SPEC-001310
+*/
 Grid
 literal_widening_plane(bool keep_a, bool keep_b) {
   const Variable A(0), B(1), C(2);
@@ -567,6 +573,9 @@ literal_widening_plane(bool keep_a, bool keep_b) {
   return grid;
 }
 
+/*!
+  @verifies PPL-SPEC-001310
+*/
 bool
 check_widening_sets(const Grid& actual, const Grid& expected,
                     const Grid& old, const Grid& literal_old) {
@@ -574,6 +583,9 @@ check_widening_sets(const Grid& actual, const Grid& expected,
     && actual.contains(old);
 }
 
+/*!
+  @verifies PPL-SPEC-001310
+*/
 Congruence_System
 literal_widening_limits(bool keep_a, bool keep_b) {
   const Variable A(0), B(1), C(2), D(3);
@@ -589,6 +601,9 @@ literal_widening_limits(bool keep_a, bool keep_b) {
   return limits;
 }
 
+/*!
+  @verifies PPL-SPEC-001310
+*/
 std::string
 literal_widening_limit_text(const Congruence_System& limits) {
   std::ostringstream output;

@@ -463,6 +463,9 @@ nonconvex_context_preserves_original_rectangle() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 using NNC_Powerset = Pointset_Powerset<NNC_Polyhedron>;
 
 /*!
@@ -630,8 +633,14 @@ nnc_two_halfspace_contexts_clip_embedded_triangle() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 using Grid_Powerset = Pointset_Powerset<Grid>;
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 Grid
 residue_grid(dimension_type dimension, Variable var, int residue, int modulus) {
   Grid result(dimension);
@@ -836,6 +845,9 @@ grid_context_rational_residue_scaling() {
 // Their intersections therefore reduce to literal one-dimensional interval
 // intersections.  Use polyhedra for the expected sets, independently of
 // the simplification chosen by either shape domain.
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape, bool sum_frame>
 Shape
 context_affine_frame() {
@@ -850,6 +862,9 @@ context_affine_frame() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape, bool sum_frame>
 Shape
 context_affine_segment(int lower, int upper, int denominator = 1) {
@@ -860,6 +875,9 @@ context_affine_segment(int lower, int upper, int denominator = 1) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <bool sum_frame>
 C_Polyhedron
 literal_context_segment(int lower, int upper, int denominator = 1) {
@@ -1184,6 +1202,9 @@ octagonal_context_refinement_after_closure() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape>
 Shape
 literal_window(int al, int au, int bl, int bu) {

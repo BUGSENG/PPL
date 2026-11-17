@@ -305,6 +305,9 @@ affine_dependency_allows_negative_ranking_coefficients() {
 // For f(x) = mu*x+c, MS returns D: f(x)-f(x') >= 1 and B: f(x) >= 0
 // independently.  Expected spaces below follow by substitution and by the
 // endpoints and unbounded directions of the guard, without another API oracle.
+/*!
+  @verifies PPL-SPEC-001510
+*/
 template <typename PH>
 bool
 check_ms_quasi_spaces(const char* name, const PH& before, const PH& after,
@@ -595,6 +598,9 @@ ms_quasi_strict_two_sided_step() {
            before, after, decreasing, bounded, &ranking);
 }
 
+/*!
+  @verifies PPL-SPEC-001510
+*/
 template <typename PH>
 bool
 check_ms_quasi_empty_transitions() {
@@ -695,6 +701,9 @@ ms_quasi_zero_dimensions() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001510
+*/
 template <typename PH>
 bool
 check_ms_quasi_dimension_error(const PH& before, const PH& after,
@@ -726,6 +735,9 @@ check_ms_quasi_dimension_error(const PH& before, const PH& after,
     && before == saved_before && after == saved_after;
 }
 
+/*!
+  @verifies PPL-SPEC-001510
+*/
 template <typename PH>
 bool
 check_ms_quasi_dimension_errors() {

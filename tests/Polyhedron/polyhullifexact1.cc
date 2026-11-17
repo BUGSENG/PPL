@@ -581,10 +581,16 @@ public:
     : C_Polyhedron(source) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001342
+  */
   bool exact_union_bhz09(const C_Polyhedron& other) {
     return BHZ09_C_poly_hull_assign_if_exact(other);
   }
 
+  /*!
+    @verifies PPL-SPEC-001342
+  */
   bool exact_union_generic_bhz09(const C_Polyhedron& other) {
     return BHZ09_poly_hull_assign_if_exact(other);
   }
@@ -638,6 +644,9 @@ bhz09_exact_union(const C_Polyhedron& left, const C_Polyhedron& right,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 C_Polyhedron
 bhz09_point_2d(int a_numerator, int b_numerator, int denominator = 1) {
   Variable A(0), B(1);
@@ -1389,6 +1398,9 @@ bhz09_generic_closed_zero_and_empty_pairs_follow_union_laws() {
 // from its four vertices, leaving conversion to constraints to the query.
 // Small common denominators keep conversion and invariant checks representable
 // with checked-int8 while retaining a fractional seam and midpoint gap.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 C_Polyhedron
 bhz09_rational_generator_rectangle(int low_a, int high_a, int upper_b,
                                     Representation representation) {

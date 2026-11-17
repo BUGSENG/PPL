@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001346
+*/
 void
 aux_hull_separate_affine_images_of_opposite_half_lines(std::ostream& s, const Variable v) {
   s << char('i' + v.id());

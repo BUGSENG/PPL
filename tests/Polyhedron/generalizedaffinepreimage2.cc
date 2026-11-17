@@ -61,6 +61,9 @@ strict_self_referential_preimage_matches_projection() {
 
 // Build the relation in separate old/new coordinates. No affine image or
 // preimage operation is used by the oracle.
+/*!
+  @verifies PPL-SPEC-001351
+*/
 template <typename Expression>
 Linear_Expression
 shift_expression(const Expression& expression, dimension_type offset) {
@@ -70,6 +73,9 @@ shift_expression(const Expression& expression, dimension_type offset) {
   return shifted;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 void
 add_relation(NNC_Polyhedron& relation, const Linear_Expression& lhs,
              Relation_Symbol symbol, const Linear_Expression& rhs) {
@@ -357,6 +363,9 @@ reject_expression_preimage_dimension_and_relation_mismatches() {
 // Existentially choose a post-state lhs value from its literal interval.
 // The pre-state rhs must exceed the lower endpoint for <=, or lie below
 // the upper endpoint for >=. Equality uses both endpoint conditions.
+/*!
+  @verifies PPL-SPEC-001351
+*/
 void
 matrix_preimage_range(NNC_Polyhedron& expected,
                       const Linear_Expression& rhs, Relation_Symbol relation,
@@ -374,6 +383,9 @@ matrix_preimage_range(NNC_Polyhedron& expected,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 template <typename PH>
 void
 matrix_preimage_cache(PH& input, int cache) {

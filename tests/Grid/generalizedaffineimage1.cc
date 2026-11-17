@@ -589,6 +589,9 @@ expression_image_rejects_oversized_left_side() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001289
+*/
 template <typename Operation>
 bool
 grid_transform_rejection_preserves_input(const Grid& original,

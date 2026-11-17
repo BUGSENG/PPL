@@ -349,6 +349,9 @@ reject_strict_limiting_constraint() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001217
+*/
 bool
 check_limited_result(const TOctagonal_Shape& result,
                      const TOctagonal_Shape& previous,

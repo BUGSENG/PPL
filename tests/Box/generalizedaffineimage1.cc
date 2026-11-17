@@ -709,6 +709,9 @@ check_expression_image(const TBox& initial,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 TBox
 expression_donor_frame() {
   Variable A(0);
@@ -1082,6 +1085,9 @@ bool zero_dimensional_constant_relation_images() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 typedef Box<rt_r_oc> Relational_Image_Box;
 
 struct Image_Range {
@@ -1093,6 +1099,9 @@ struct Image_Range {
   bool upper_open;
 };
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 enum Variable_Image_Model {
   IMAGE_UNBOUNDED_SUPREMUM,
   IMAGE_UNBOUNDED_INFIMUM,
@@ -1104,6 +1113,9 @@ enum Variable_Image_Model {
   IMAGE_LATE_EMPTY_FRAME
 };
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 void
 insert_image_range(Constraint_System& rows, Variable v,
                    const Image_Range& range) {
@@ -1115,6 +1127,9 @@ insert_image_range(Constraint_System& rows, Variable v,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 void
 insert_image_rational_bound(Constraint_System& rows, Variable v,
                             const mpq_class& q, bool lower, bool open) {

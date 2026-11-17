@@ -250,8 +250,14 @@ hull_after_affine_image_ignores_contradictory_operand() {
 
 // The models below concern real rational intervals. They do not silently
 // replace an open bound by an integer cutoff or invoke an FP approximation.
+/*!
+  @verifies PPL-SPEC-000977
+*/
 using Rational_Hull = rt_r_oc;
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 mpq_class
 hull_literal(const char* text) {
   mpq_class value(text);
@@ -259,6 +265,9 @@ hull_literal(const char* text) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 Rational_Hull
 hull_finite(const mpq_class& lower, const mpq_class& upper,
             bool lower_open, bool upper_open) {
@@ -270,6 +279,9 @@ hull_finite(const mpq_class& lower, const mpq_class& upper,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 bool
 hull_matches(const Rational_Hull& actual,
              const mpq_class& lower, const mpq_class& upper,
@@ -291,6 +303,9 @@ hull_matches(const Rational_Hull& actual,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 bool
 hull_pair_check(const mpq_class& xl, const mpq_class& xu, bool xlo, bool xuo,
                 const mpq_class& yl, const mpq_class& yu, bool ylo, bool yuo,
@@ -316,6 +331,9 @@ hull_pair_check(const mpq_class& xl, const mpq_class& xu, bool xlo, bool xuo,
     && hull_matches(y, yl, yu, ylo, yuo);
 }
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 bool
 hull_endpoint_matrix(const char* xl, const char* xu,
                       const char* yl, const char* yu) {
@@ -391,6 +409,9 @@ rational_hull_two_scalar_sources() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 bool
 hull_scalar_interval_check(bool scalar_first) {
   const mpq_class lower(-1), upper(2);
@@ -611,6 +632,9 @@ struct Difference_Interval_Model {
   bool empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 Difference_Interval_Model difference_finite_model(int lower, int upper,
                                                  bool lower_open = false,
                                                  bool upper_open = false) {
@@ -619,6 +643,9 @@ Difference_Interval_Model difference_finite_model(int lower, int upper,
             || (lower == upper && (lower_open || upper_open))};
 }
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 bool difference_model_contains(const Difference_Interval_Model& model,
                                 const mpq_class& value) {
   return !model.empty
@@ -628,6 +655,9 @@ bool difference_model_contains(const Difference_Interval_Model& model,
         || (value == model.upper && !model.upper_open));
 }
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 template <typename ITV>
 ITV difference_model_interval(const Difference_Interval_Model& model) {
   ITV result(model.empty ? EMPTY : UNIVERSE);
@@ -644,6 +674,9 @@ ITV difference_model_interval(const Difference_Interval_Model& model) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 Difference_Interval_Model difference_atom_hull(const Difference_Interval_Model& x,
                                                const Difference_Interval_Model& y) {
   std::vector<mpq_class> cuts;
@@ -695,6 +728,9 @@ Difference_Interval_Model difference_atom_hull(const Difference_Interval_Model& 
   return hull;
 }
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 template <typename ITV>
 bool difference_matches_model(const ITV& result,
                                const Difference_Interval_Model& model) {
@@ -719,6 +755,9 @@ bool difference_matches_model(const ITV& result,
   return result == difference_model_interval<ITV>(model);
 }
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 template <typename ITV>
 bool difference_distinct_source_case(const Difference_Interval_Model& x_model,
                                      const Difference_Interval_Model& y_model,
@@ -813,6 +852,9 @@ bool rational_difference_empty_disjoint_and_covering_records_replace_destination
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 std::array<Difference_Interval_Model, 7> difference_unbounded_models() {
   auto universe = difference_finite_model(0, 0);
   universe.lower_unbounded = universe.upper_unbounded = true;

@@ -25,6 +25,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001119
+*/
 template <typename Value>
 std::string
 record(const Value& value) {
@@ -33,6 +37,10 @@ record(const Value& value) {
   return stream.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001119
+*/
 template <typename T>
 void
 prime_reduction(BD_Shape<T>& value, unsigned cache) {
@@ -53,6 +61,9 @@ prime_reduction(BD_Shape<T>& value, unsigned cache) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001115
+*/
 template <typename T>
 bool
 general_expression_profile() {
@@ -116,6 +127,9 @@ general_expression_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001115
+*/
 template <typename T>
 bool
 optional_general_expression_profile() {
@@ -140,6 +154,9 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 template <typename T>
 bool
 unit_interval_image_profile() {

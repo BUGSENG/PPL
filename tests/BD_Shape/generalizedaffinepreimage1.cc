@@ -736,6 +736,9 @@ noninvertible_free_contributor_preimages() {
 // Rename the post-state target to an independent highest dimension, add
 // the transition relation, then eliminate that dimension.  This exact
 // oracle uses no affine image or preimage operation.
+/*!
+  @verifies PPL-SPEC-001114
+*/
 C_Polyhedron
 project_destructive_preimage(const Constraint_System& post, Variable target,
                              Relation_Symbol relation,

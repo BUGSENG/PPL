@@ -8,8 +8,17 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 #include <type_traits>
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001463
+*/
 using Product = Domain_Product<C_Polyhedron, Grid>::Direct_Product;
+/*!
+  @verifies PPL-SPEC-001463
+*/
 using Poly_Widening = void (Polyhedron::*)(const Polyhedron&, unsigned*);
+/*!
+  @verifies PPL-SPEC-001463
+*/
 using Grid_Widening = void (Grid::*)(const Grid&, unsigned*);
 
 /*! @verifies PPL-SPEC-001463 */
@@ -90,6 +99,9 @@ struct Counting_Reduction {
   void product_reduce(C_Polyhedron&, Grid&) { ++calls; }
 };
 unsigned Counting_Reduction::calls = 0;
+/*!
+  @verifies PPL-SPEC-001463
+*/
 using Counted_Product = Partially_Reduced_Product<C_Polyhedron, Grid,
                                                  Counting_Reduction>;
 

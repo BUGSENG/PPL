@@ -926,6 +926,9 @@ check_literal_extrema_query(const TOctagonal_Shape& shape,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001160
+*/
 Constraint_System
 constant_query_diagonal_rows() {
   const Variable A(0), B(1), C(2);

@@ -502,6 +502,9 @@ grid_identity_avoids_temporary_allocation() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001300
+*/
 Grid
 coupled_four_coordinate_lattice() {
   const Variable A(0), B(1), C(2), D(3);
@@ -513,6 +516,9 @@ coupled_four_coordinate_lattice() {
   return Grid(generators);
 }
 
+/*!
+  @verifies PPL-SPEC-001300
+*/
 typedef std::array<int, 4> Coordinate_Row;
 
 // Each expected row below is written in the OUTPUT coordinates. The table

@@ -274,6 +274,9 @@ affine_post_equality_cancels_preserved_coordinate() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001349
+*/
 template <typename Operation>
 bool
 generalized_rejection_preserves_input(const C_Polyhedron& original,

@@ -599,6 +599,9 @@ multi_variable_strict_image_of_square() {
 
 // This oracle uses the attained/unattained extrema of r*A+s*B on the
 // literal rectangle. It never calls an image or preimage operation.
+/*!
+  @verifies PPL-SPEC-001350
+*/
 void
 matrix_image_range(NNC_Polyhedron& expected,
                    const Linear_Expression& value, Relation_Symbol relation,
@@ -616,6 +619,9 @@ matrix_image_range(NNC_Polyhedron& expected,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001350
+*/
 template <typename PH>
 void
 matrix_image_cache(PH& input, int cache) {

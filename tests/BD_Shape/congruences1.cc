@@ -213,6 +213,9 @@ proper_congruences_do_not_alter_equality_hull() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 Poly_Con_Relation
 empty_graph_query_relation() {
   return Poly_Con_Relation::is_disjoint()
@@ -283,16 +286,28 @@ exact_mip_congruence_queries_match_literal_intervals() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 using Exact_Graph_Number
   = Checked_Number<mpq_class, WRD_Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-001064
+*/
 using Exact_Query_Graph = std::vector<std::vector<Exact_Graph_Number>>;
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 Exact_Query_Graph
 unbounded_query_graph(dimension_type size) {
   return Exact_Query_Graph(size, std::vector<Exact_Graph_Number>(
     size, Exact_Graph_Number(PLUS_INFINITY, ROUND_NOT_NEEDED)));
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 void
 set_query_edge(Exact_Query_Graph& graph, dimension_type from,
                dimension_type to, const mpq_class& bound) {
@@ -301,6 +316,9 @@ set_query_edge(Exact_Query_Graph& graph, dimension_type from,
   graph[from][to] = Exact_Graph_Number(canonical, ROUND_NOT_NEEDED);
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 Poly_Con_Relation
 query_exact_difference_graph(const Exact_Query_Graph& graph) {
   const auto bound = [&](dimension_type from, dimension_type to)

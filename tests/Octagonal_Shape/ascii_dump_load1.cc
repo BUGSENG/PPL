@@ -165,6 +165,10 @@ private_octagonal_status_zero_dimensional_reset_preserves_other_states() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001228
+*/
 const char* my_file = "ascii_dump_load1.dat";
 
 /*!
@@ -531,6 +535,9 @@ roundtrip_signed_fractional_singletons() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001228
+*/
 TOctagonal_Shape
 shape_with_record_status(unsigned state, int coordinate) {
   TOctagonal_Shape value(2, state == 1 ? EMPTY : UNIVERSE);
@@ -627,6 +634,11 @@ octagonal_status_records_reject_each_missing_or_malformed_required_word() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001228
+  @verifies PPL-SPEC-001229
+*/
 std::string
 in_memory_record(const TOctagonal_Shape& value) {
   std::ostringstream output;
@@ -679,6 +691,10 @@ octagonal_records_replace_all_valid_entry_statuses() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001228
+  @verifies PPL-SPEC-001229
+*/
 std::string
 record_with_outer_dimension(const std::string& complete,
                             dimension_type inner, dimension_type outer) {

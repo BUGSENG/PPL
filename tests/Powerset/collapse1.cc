@@ -98,6 +98,9 @@ template <class Base>
 class Limited_Collapse : public Pointset_Powerset<Base> {
 public:
   Limited_Collapse() : Pointset_Powerset<Base>(1, EMPTY) {}
+  /*!
+    @verifies PPL-SPEC-001386
+  */
   void limit(unsigned count) {
     Pointset_Powerset<Base>::collapse(count);
   }

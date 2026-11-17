@@ -467,6 +467,10 @@ admission_matches(const Domain& actual, const NNC_Polyhedron& expected) {
   return actual.OK() && NNC_Polyhedron(actual) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001168
+*/
 NNC_Polyhedron
 admission_literal_base(dimension_type dim, Degenerate_Element kind) {
   NNC_Polyhedron literal(dim,kind);
@@ -478,6 +482,10 @@ admission_literal_base(dimension_type dim, Degenerate_Element kind) {
   return literal;
 }
 
+/*!
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001168
+*/
 template <typename Domain>
 Domain
 admission_base(dimension_type dim, Degenerate_Element kind) {
@@ -645,12 +653,20 @@ octagonal_dimension_guards_check_oversized_constants_and_visible_rows() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001169
+  @verifies PPL-SPEC-001170
+*/
 template <typename Domain>
 bool
 refinement_literal_matches(const Domain& actual, const C_Polyhedron& expected) {
   return actual.OK() && C_Polyhedron(actual) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001169
+  @verifies PPL-SPEC-001170
+*/
 template <typename Domain>
 Domain
 refinement_truth_base(dimension_type dim, Degenerate_Element kind) {
@@ -661,6 +677,10 @@ refinement_truth_base(dimension_type dim, Degenerate_Element kind) {
   return actual;
 }
 
+/*!
+  @verifies PPL-SPEC-001169
+  @verifies PPL-SPEC-001170
+*/
 C_Polyhedron
 refinement_truth_literal(dimension_type dim, Degenerate_Element kind) {
   C_Polyhedron expected(dim, kind);

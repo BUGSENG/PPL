@@ -224,6 +224,10 @@ odd_equality_with_even_coefficients_has_no_integer_point() {
 // Selected fixtures use radius one so conversion and invariant checks fit
 // checked-int8; the interval-history fixture retains its radius-two cube.
 // Strict comparisons are evaluated directly in GMP, without row tightening.
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 enum Integer_Facet_Relation { INTEGER_GT, INTEGER_GE, INTEGER_EQ };
 
 struct Integer_Facet {
@@ -232,6 +236,10 @@ struct Integer_Facet {
   Integer_Facet_Relation relation;
 };
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 satisfies_integer_facets(std::initializer_list<Integer_Facet> facets,
                         const std::array<int, 3>& numerators,
@@ -252,6 +260,10 @@ satisfies_integer_facets(std::initializer_list<Integer_Facet> facets,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 NNC_Polyhedron
 bounded_integer_model(dimension_type dimension,
                       std::initializer_list<Integer_Facet> facets,

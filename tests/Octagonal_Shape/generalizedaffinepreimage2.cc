@@ -665,6 +665,9 @@ difference_lhs_preimage_keeps_only_untouched_bounded_axis() {
 // Polyhedral generator conversion can overflow narrow Coefficients even
 // when every result inequality fits. Check the frame independently with
 // unbounded GMP-rational halfspaces, without materializing result vertices.
+/*!
+  @verifies PPL-SPEC-001209
+*/
 template <typename Shape>
 bool
 oct_matrix_preserves_frame(const Shape& actual,
@@ -679,6 +682,9 @@ oct_matrix_preserves_frame(const Shape& actual,
 // These oracles use an independent post-state coordinate and literal scalar
 // endpoint elimination. General transfers need only contain the exact set;
 // no chosen octagonal/difference hull or solution representation is required.
+/*!
+  @verifies PPL-SPEC-001209
+*/
 template <typename Shape>
 C_Polyhedron oct_matrix_project_relation(const C_Polyhedron& post, Variable target,
                                     Relation_Symbol relation,
@@ -708,6 +714,9 @@ C_Polyhedron oct_matrix_project_relation(const C_Polyhedron& post, Variable targ
   return exact;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 void
 oct_matrix_quotient_cut(C_Polyhedron& literal, const Linear_Expression& rhs,
                     const Linear_Expression& endpoint, int divisor,

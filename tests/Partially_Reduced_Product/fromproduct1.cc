@@ -77,8 +77,17 @@ convert_direct_product_to_constraints_reduced_product() {
   return ok && dp.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001435
+*/
 typedef Domain_Product<TBox, Grid>::Constraints_Product TBox_Grid;
+/*!
+  @verifies PPL-SPEC-001435
+*/
 typedef Domain_Product<Grid, TBox>::Constraints_Product Grid_TBox;
+/*!
+  @verifies PPL-SPEC-001435
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product NNCPoly_Grid;
 
 // Copy constructor.

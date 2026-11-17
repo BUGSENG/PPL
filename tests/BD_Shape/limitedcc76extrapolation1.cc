@@ -664,6 +664,11 @@ test_satisfied_non_fragment_limit() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001127
+*/
 enum Duplicate_Limit_Algorithm {
   DUPLICATE_CC76,
   DUPLICATE_H79,

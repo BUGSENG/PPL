@@ -239,20 +239,35 @@ struct Integer_Fiber_Axis {
   int upper_twice;
   unsigned flags;
 };
+/*!
+  @verifies PPL-SPEC-000959
+*/
 enum Integer_Fiber_Flags {
   FIBER_LOWER_OPEN = 1,
   FIBER_UPPER_OPEN = 2,
   FIBER_LOWER_UNBOUNDED = 4,
   FIBER_UPPER_UNBOUNDED = 8
 };
+/*!
+  @verifies PPL-SPEC-000959
+*/
 using Integer_Fiber_Model = std::array<Integer_Fiber_Axis, 3>;
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 int integer_fiber_floor_half(int value) {
   return value / 2 - (value % 2 < 0 ? 1 : 0);
 }
+/*!
+  @verifies PPL-SPEC-000959
+*/
 int integer_fiber_ceil_half(int value) {
   return -integer_fiber_floor_half(-value);
 }
+/*!
+  @verifies PPL-SPEC-000959
+*/
 Variables_Set integer_fiber_variables(unsigned mask) {
   Variables_Set selected;
   for (dimension_type axis = 0; axis != 3; ++axis)
@@ -261,6 +276,9 @@ Variables_Set integer_fiber_variables(unsigned mask) {
   return selected;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 TBox literal_integer_fiber_box(const Integer_Fiber_Model& model,
                                unsigned integer_axes) {
   TBox result(3);
@@ -294,6 +312,9 @@ TBox literal_integer_fiber_box(const Integer_Fiber_Model& model,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool integer_fiber_sandwich(const Integer_Fiber_Model& model,
                             const TBox& actual, unsigned selected) {
   const TBox original = literal_integer_fiber_box(model, 0);

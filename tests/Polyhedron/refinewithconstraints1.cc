@@ -370,6 +370,9 @@ check_nnc_equality_refinement(C_Polyhedron& ph, NNC_Polyhedron& donor,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001338
+*/
 C_Polyhedron
 rectangle() {
   Variable A(0);

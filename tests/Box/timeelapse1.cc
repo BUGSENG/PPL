@@ -348,6 +348,9 @@ opposing_velocity_history_preserves_unused_coordinates() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001039
+*/
 TBox time_box_literal_frame(bool open_lower,bool open_upper) {
   const Variable A(0),B(1),C(2);TBox result(3);
   result.add_constraint(open_lower ? 2*A>-3 : 2*A>=-3);

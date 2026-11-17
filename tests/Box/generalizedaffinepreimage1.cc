@@ -488,6 +488,10 @@ unbounded_post_upper_direction_matches_polyhedral_preimage() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001026
+*/
 Constraint
 relation(const Linear_Expression& lhs, Relation_Symbol rel,
          const Linear_Expression& rhs) {

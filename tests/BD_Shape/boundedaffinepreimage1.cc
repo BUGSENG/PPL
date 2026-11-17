@@ -380,6 +380,9 @@ integer_coefficients_preserve_valid_fractional_copy_preimage() {
 // Keep the post target distinct from the old target.  Project only the
 // post target after adding both transition inequalities; no affine
 // transformer participates in the exact oracle.
+/*!
+  @verifies PPL-SPEC-001118
+*/
 Rational_Reference::Polyhedron
 project_bounded_window(const Constraint_System& post, Variable target,
                        const Linear_Expression& lb,
@@ -446,6 +449,9 @@ check_bounded_window(const Constraint_System& post, Variable target,
   return oracle && sound && retained && preserved && invariants;
 }
 
+/*!
+  @verifies PPL-SPEC-001118
+*/
 enum Bounded_Window_Case {
   CONSTANT_ENDPOINT,
   CONSTANT_DISJOINT,

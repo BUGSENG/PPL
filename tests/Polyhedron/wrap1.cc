@@ -744,6 +744,9 @@ guarded_wrap_strict_topology() {
 #endif // defined(DERIVED_TEST)
 }
 
+/*!
+  @verifies PPL-SPEC-001363
+*/
 C_Polyhedron
 guarded_wrap_frame(bool sparse = false) {
   const Variable B(1);

@@ -204,6 +204,10 @@ private_bd_status_zero_dimensional_reset_preserves_other_states() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+*/
 const char* my_file = "ascii_dump_load1.dat";
 
 /*! @verifies PPL-SPEC-001139 Checks rejection of a corrupted status word. */

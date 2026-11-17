@@ -25,12 +25,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001360
+*/
 std::string dump_rates(const Generator_System &rates) {
   std::ostringstream out;
   rates.ascii_dump(out);
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001360
+*/
 template <typename P>
 bool same_time_elapse(const P &initial, const Generator_System &rates) {
   P actual(initial);

@@ -186,6 +186,9 @@ reject_preimage_expression_outside_space() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001022
+*/
 TBox literal_box_preimage_frame(int lower,int upper,bool open_lower=false,bool open_upper=false) {
   const Variable A(0),B(1);
   TBox result(3);

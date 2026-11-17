@@ -127,6 +127,9 @@ contradictory_strict_polyhedron_converts_to_empty_box() {
 // soundness against the actual NNC set and its independently given closure;
 // report equality with the literal coordinate hull only as a precision detail.
 // Construct first, before any query can materialize the input's generators.
+/*!
+  @verifies PPL-SPEC-001049
+*/
 template <typename Box_Type>
 bool
 check_strict_simplex_enclosure(const NNC_Polyhedron& source,

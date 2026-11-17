@@ -660,6 +660,9 @@ disjointness_distinguishes_smash_and_constraint_reduction() {
     && sp1.OK() && sp2.OK() && cp1.OK() && cp2.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 template <typename Product>
 bool
 refine_coupled_congruences() {
@@ -688,6 +691,9 @@ both_product_policies_refine_coupled_congruences() {
     && refine_coupled_congruences<CProduct>();
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 template <typename Product>
 bool
 recycle_coupled_congruences(bool redundant) {

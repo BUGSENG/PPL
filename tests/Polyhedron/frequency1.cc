@@ -268,6 +268,9 @@ check_literal_level(const Poly& actual, const Poly& expected,
   return found == unique && value_ok && geometry && valid;
 }
 
+/*!
+  @verifies PPL-SPEC-001337
+*/
 template <typename Poly>
 Poly
 literal_level_segment(bool open_lower = false, bool open_upper = false) {
@@ -279,6 +282,9 @@ literal_level_segment(bool open_lower = false, bool open_upper = false) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001337
+*/
 Generator_System
 level_segment_generators(bool reverse = false) {
   const Variable A(0), B(1);
@@ -402,6 +408,9 @@ oblique_ray_level_and_transverse_control() {
 }
 
 // Adding (1,2) to the two segment endpoints produces this literal triangle.
+/*!
+  @verifies PPL-SPEC-001337
+*/
 template <typename Poly>
 Poly
 literal_level_triangle() {

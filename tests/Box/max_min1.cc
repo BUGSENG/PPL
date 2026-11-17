@@ -29,6 +29,9 @@ namespace {
 
 // Decode a finite native binary value without using the PPL conversions
 // exercised by the optimizer, or narrowing a long double through double.
+/*!
+  @verifies PPL-SPEC-001032
+*/
 template <typename Boundary>
 mpq_class
 represented_value(const Boundary& value) {
@@ -64,6 +67,9 @@ represented_value(const Boundary& value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001032
+*/
 mpq_class
 coefficient_value(const Coefficient& value) {
   mpq_class result;
@@ -71,6 +77,9 @@ coefficient_value(const Coefficient& value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001032
+*/
 bool
 check_attained_witness(const TBox& box, const Linear_Expression& expr,
                        const Generator& g, const mpq_class& expected) {

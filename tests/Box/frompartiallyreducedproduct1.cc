@@ -23,8 +23,17 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001051
+*/
 typedef Domain_Product<C_Polyhedron, Grid>::Direct_Product DProduct;
+/*!
+  @verifies PPL-SPEC-001051
+*/
 typedef Domain_Product<C_Polyhedron, Grid>::Smash_Product SProduct;
+/*!
+  @verifies PPL-SPEC-001051
+*/
 typedef Domain_Product<C_Polyhedron, Grid>::Constraints_Product CProduct;
 
 /*! @verifies PPL-SPEC-001051 */

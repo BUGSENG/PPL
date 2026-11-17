@@ -26,6 +26,9 @@ namespace {
 
 namespace report_constraint_and_expression_memory_after_reduction_fixture {
 
+/*!
+  @verifies PPL-SPEC-001140
+*/
 void
 add_constraint(TBD_Shape& bds, const Constraint& c) {
   const memory_size_type bd_memory_before = bds.total_memory_in_bytes();
@@ -39,6 +42,9 @@ add_constraint(TBD_Shape& bds, const Constraint& c) {
        << endl;
 }
 
+/*!
+  @verifies PPL-SPEC-001140
+*/
 void
 minimize(TBD_Shape& bds) {
   const memory_size_type bd_memory_before = bds.total_memory_in_bytes();

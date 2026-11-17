@@ -451,6 +451,9 @@ adjacent_integer_pieces_fill_difference_cut() {
 
 // The reference union test uses ordinary polyhedra and complements of literal
 // facets. It does not reconstruct the signed graph exact-join criterion.
+/*!
+  @verifies PPL-SPEC-001173
+*/
 bool
 continuous_join_oracle(const Constraint_System& left_cs,
                        const Constraint_System& right_cs,
@@ -885,6 +888,9 @@ join_translated_weighted_gap() {
 // No closure or exact-union algorithm is used to construct the expected set.
 namespace Large_Join_Oracle = Octagonal_Shape_Value_Oracle;
 
+/*!
+  @verifies PPL-SPEC-001173
+*/
 template <typename T>
 Octagonal_Shape<T>
 load_large_join_shape(unsigned dimension,

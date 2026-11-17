@@ -393,6 +393,9 @@ generator_interval_widening_spends_last_token() {
 // receiver may consume its pending generators between insertion and widening.
 // The helper is specialized on the actual C/NNC type, keeping its profiling
 // identity distinct for the two genuine configured programs.
+/*!
+  @verifies PPL-SPEC-001365
+*/
 template <typename Poly>
 bool
 check_pending_growth(const Poly& current, const Poly& previous,

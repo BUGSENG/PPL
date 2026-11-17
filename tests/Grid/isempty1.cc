@@ -325,9 +325,15 @@ public:
   ~Scoped_Check_Diagnostics() { std::cerr.rdbuf(previous_); }
   Scoped_Check_Diagnostics(const Scoped_Check_Diagnostics&) = delete;
   Scoped_Check_Diagnostics& operator=(const Scoped_Check_Diagnostics&) = delete;
+  /*!
+    @verifies PPL-SPEC-001249
+  */
   std::string str() const { return text_.str(); }
 };
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 template <typename Domain>
 bool check_optional_nonemptiness(const Domain& value, bool require_nonempty,
                                   bool expected, const char* explanation) {
@@ -438,6 +444,9 @@ bool grid_check_after_replacement_histories() {
 
 // These calls deliberately precede is_empty(), equality, output helpers and
 // any query that could materialize a dual representation.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 template <typename Domain>
 bool check_deferred_nonemptiness_without_mutation(const Domain& value,
                                                 bool expected,

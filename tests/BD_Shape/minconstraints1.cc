@@ -32,6 +32,9 @@ namespace {
 // Bounded global coefficients use smaller controls, leaving room for the
 // exact-polyhedron oracle's intermediate coefficients. GMP coefficients retain
 // the full native precision and scale boundaries.
+/*!
+  @verifies PPL-SPEC-001064
+*/
 int
 fixture_exponent(int exponent, int spare_bits) {
   if (std::numeric_limits<Coefficient>::is_bounded)
@@ -102,6 +105,9 @@ zero_dimensional_universe_has_no_minimized_constraints() {
   return num_constraints == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 bool
 check_chain_exports(const Constraint_System& input) {
   TBD_Shape bds(3);
@@ -184,6 +190,9 @@ anchored_equality_export_preserves_binary_edge() {
 
 // Use exact polyhedra both for equivalence and for the deletion test: two
 // reductions agreeing with each other would not establish irredundancy.
+/*!
+  @verifies PPL-SPEC-001064
+*/
 bool
 check_native_reduction(TBD_Shape& actual, const C_Polyhedron& expected) {
   const dimension_type dim = actual.space_dimension();
@@ -214,6 +223,9 @@ check_native_reduction(TBD_Shape& actual, const C_Polyhedron& expected) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 bool
 check_native_reduction(dimension_type dim, const Constraint_System& input) {
   TBD_Shape actual(dim);
@@ -223,6 +235,9 @@ check_native_reduction(dimension_type dim, const Constraint_System& input) {
   return check_native_reduction(actual, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 void
 native_chain_constants(Coefficient& large, Coefficient& small) {
   typedef TBD_Shape::coefficient_type N;
@@ -386,6 +401,9 @@ mutation_invalidates_cached_native_reduction() {
 
 
 // Construct the mathematical dyadic independently of native rounding.
+/*!
+  @verifies PPL-SPEC-001064
+*/
 void
 basis_dyadic_scale(int exponent, Coefficient& numerator,
                    Coefficient& denominator) {
@@ -397,6 +415,9 @@ basis_dyadic_scale(int exponent, Coefficient& numerator,
     mul_2exp_assign(numerator, numerator, fixture_exponent(exponent, 6));
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 template <typename Base>
 int
 basis_small_exponent() {
@@ -414,6 +435,9 @@ basis_small_exponent() {
     return -5;
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 Coefficient
 basis_wide_offset(int spare_bits = 5) {
   typedef TBD_Shape::coefficient_type_base Base;
@@ -431,6 +455,9 @@ basis_wide_offset(int spare_bits = 5) {
 
 // In difference coordinates x=B-A and y=C-B, this is the quadrilateral
 // [1,3] x [1,2] cut by x+y<=4, scaled by numerator/denominator.
+/*!
+  @verifies PPL-SPEC-001064
+*/
 C_Polyhedron
 basis_strip_polygon(const Coefficient& numerator,
                     const Coefficient& denominator) {
@@ -444,6 +471,9 @@ basis_strip_polygon(const Coefficient& numerator,
   return expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 Constraint_System
 basis_strip_constraints(const Coefficient& numerator,
                         const Coefficient& denominator) {
@@ -457,6 +487,9 @@ basis_strip_constraints(const Coefficient& numerator,
   return input;
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 bool
 check_basis_strip(const Coefficient& numerator,
                   const Coefficient& denominator) {
@@ -760,6 +793,9 @@ binary64_potential_boundary_preserves_exact_chain_facets() {
 
 // Minimized native rows must preserve the exact set represented by the
 // original equalities and bounds, even when derived unary bounds round.
+/*!
+  @verifies PPL-SPEC-001064
+*/
 template <typename Raw>
 bool
 check_component_representative_export(BD_Shape<Raw>& actual,
@@ -780,6 +816,9 @@ check_component_representative_export(BD_Shape<Raw>& actual,
     && C_Polyhedron(actual.constraints()) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 template <typename Raw>
 bool
 component_representative_history(unsigned history) {
@@ -842,6 +881,9 @@ component_representative_history(unsigned history) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+*/
 bool component_representative_supported_types(unsigned history) {
   bool ok = component_representative_history<mpq_class>(history)
     && component_representative_history<mpz_class>(history);

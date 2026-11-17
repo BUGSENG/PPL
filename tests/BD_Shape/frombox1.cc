@@ -447,6 +447,9 @@ detect_empty_box_before_conversion() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001074
+*/
 template <typename Interval_Type>
 bool open_box_product_closure_model() {
   const Variable A(0), B(1), C(2);
@@ -485,6 +488,9 @@ bool strict_box_products_have_literal_closed_corners() {
     && open_box_product_closure_model<rt_r_oc>();
 }
 
+/*!
+  @verifies PPL-SPEC-001074
+*/
 template <typename Interval_Type>
 bool signed_box_rays_model() {
   const Variable A(0), B(1), C(2);
@@ -515,6 +521,9 @@ bool mixed_box_rays_and_free_axes_keep_signed_integer_bounds() {
     && signed_box_rays_model<rt_r_oc>();
 }
 
+/*!
+  @verifies PPL-SPEC-001074
+*/
 template <typename Interval_Type>
 bool latent_box_empty_conversion_model() {
   const Variable A(0), B(1);
@@ -541,6 +550,9 @@ bool empty_open_touching_box_is_not_replaced_by_its_endpoint() {
     && latent_box_empty_conversion_model<rt_r_oc>();
 }
 
+/*!
+  @verifies PPL-SPEC-001074
+*/
 template <typename Interval_Type>
 bool owned_box_conversion_model() {
   const Variable A(0), B(1), C(2);

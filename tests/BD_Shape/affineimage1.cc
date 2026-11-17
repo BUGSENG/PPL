@@ -29,6 +29,10 @@ namespace {
 // Bounded global coefficients use representable controls, with headroom for
 // the exact-polyhedron oracle. Keep combined scales small in wider bounded
 // builds too; GMP retains the native precision/overflow cases.
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+*/
 int
 fixture_exponent(int exponent, int spare_bits = 5) {
   if (std::numeric_limits<Coefficient>::is_bounded)
@@ -788,6 +792,9 @@ test_multiple_free_contributors() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001111
+*/
 enum Reflected_Axis_Model {
   REFLECT_UPPER_HALFLINE,
   REFLECT_LOWER_HALFLINE,
@@ -799,6 +806,9 @@ enum Reflected_Axis_Model {
   REFLECT_COPY_THEN_SELF
 };
 
+/*!
+  @verifies PPL-SPEC-001111
+*/
 void
 insert_reflected_endpoint(Constraint_System& rows, Variable v,
                           const mpq_class& value, bool lower) {

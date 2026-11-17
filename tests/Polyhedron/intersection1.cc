@@ -88,6 +88,9 @@ intersect_icosahedron_with_column() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001341
+*/
 int
 aux_pyramid_height_slices_have_expected_vertex_counts(const C_Polyhedron& ph) {
   if (ph.is_empty() || ph.space_dimension() == 0)

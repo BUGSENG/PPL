@@ -494,6 +494,9 @@ latent_inconsistent_phase_dimension_history() {
 }
 
 // Independent prefix descriptions, without using either projection algorithm.
+/*!
+  @verifies PPL-SPEC-001299
+*/
 Grid
 prefix_grid(dimension_type dimension, unsigned pattern, Representation rep) {
   Congruence_System cs(rep);

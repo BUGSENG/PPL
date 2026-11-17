@@ -26,6 +26,10 @@ site: https://bugseng.com/ppl . */
 #include <vector>
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001665
+  @verifies PPL-SPEC-001667
+*/
 C_Polyhedron make_box(unsigned n, int lo, int hi) {
   C_Polyhedron p(n);
   for (unsigned i = 0; i < n; ++i) {
@@ -34,11 +38,17 @@ C_Polyhedron make_box(unsigned n, int lo, int hi) {
   }
   return p;
 }
+/*!
+  @verifies PPL-SPEC-001667
+*/
 std::string dump(const C_Polyhedron& p) {
   std::ostringstream out;
   p.ascii_dump(out);
   return out.str();
 }
+/*!
+  @verifies PPL-SPEC-001667
+*/
 C_Polyhedron reload(const C_Polyhedron& p) {
   std::istringstream input(dump(p));
   C_Polyhedron q;
@@ -47,6 +57,9 @@ C_Polyhedron reload(const C_Polyhedron& p) {
 }
 
 // Mathematical coefficient sums in unbounded integers, not configured Coefficient.
+/*!
+  @verifies PPL-SPEC-001667
+*/
 bool saturated(const Constraint& c,const Generator& g) {
   mpz_class v,a,b,d;assign_r(d,g.is_point()?g.divisor():Coefficient_zero(),ROUND_NOT_NEEDED);
   assign_r(b,c.inhomogeneous_term(),ROUND_NOT_NEEDED);v=b*d;
@@ -56,6 +69,9 @@ bool saturated(const Constraint& c,const Generator& g) {
   return v==0;
 }
 // Independent edge test: construct the pair's minimal face and find its dimension.
+/*!
+  @verifies PPL-SPEC-001667
+*/
 C_Polyhedron reference(const C_Polyhedron& p,const C_Polyhedron& q) {
   if(p.is_empty())return q;if(q.is_empty())return p;
   C_Polyhedron h(p);h.upper_bound_assign(q);

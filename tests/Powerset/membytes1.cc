@@ -73,6 +73,9 @@ box_powerset_memory_queries_on_bottom_and_top() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001432
+*/
 template <typename PH>
 Pointset_Powerset<PH> powerset_codec_literal_fibers() {
   const Variable A(0), B(1), C(2);

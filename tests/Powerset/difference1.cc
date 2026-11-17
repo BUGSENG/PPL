@@ -78,6 +78,9 @@ repeated_unit_square_complement_output_smoke() {
 }
 
 // Creating a rectangle.
+/*!
+  @verifies PPL-SPEC-001411
+*/
 C_Polyhedron
 aux_cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union(int lx, int ly, int dx, int dy) {
   Variable x(0);
@@ -150,8 +153,14 @@ cross_minus_squares_has_only_boundary_overlap_and_reconstructs_union() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001411
+*/
 using NNC_Powerset = Pointset_Powerset<NNC_Polyhedron>;
 
+/*!
+  @verifies PPL-SPEC-001411
+*/
 NNC_Polyhedron
 literal_interval(int lower, int upper, int denominator,
                  bool open_lower = false, bool open_upper = false) {

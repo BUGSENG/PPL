@@ -473,6 +473,9 @@ nonempty_open_box_retains_only_coordinate_equality() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001312
+*/
 template <typename Interval>
 bool
 check_box_minimal_forms_match_fixed_axis_hulls() {
@@ -576,6 +579,10 @@ box_minimal_forms_preserve_floating_environment() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001030
+  @verifies PPL-SPEC-001312
+*/
 template <typename Interval>
 bool
 check_canonical_box_endpoints() {
@@ -633,6 +640,10 @@ canonical_box_endpoints_distinguish_singletons() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001030
+  @verifies PPL-SPEC-001312
+*/
 template <typename Interval>
 bool
 check_negative_box_singletons() {
@@ -682,6 +693,9 @@ negative_box_singletons_keep_positive_divisors() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001312
+*/
 template <typename Interval>
 bool
 check_box_lcm_anchors() {

@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001397
+  @verifies PPL-SPEC-001409
+  @verifies PPL-SPEC-001425
+*/
 const Variable x(0), y(1);
 using Set = Pointset_Powerset<NNC_Polyhedron>;
 
@@ -59,6 +64,9 @@ cross_base_values() {
   return hulls.size() == 1 && hulls.is_universe() && closed.size() == 2;
 }
 
+/*!
+  @verifies PPL-SPEC-001397
+*/
 template <class Base>
 bool
 converted_product() {

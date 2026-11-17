@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001370
+*/
 void
 aux_bounded_bhrz_loop_preserves_relational_invariant(std::ostream& s, const Variable v) {
   s << char('i' + v.id());
@@ -154,6 +157,9 @@ bool bounded_bhrz_interval_growth_keeps_lower_bound() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001370
+*/
 std::string
 contracts_boundedbhrz03extrapolation1_limit_text(const Constraint_System& limits) {
   std::ostringstream text;
@@ -161,6 +167,9 @@ contracts_boundedbhrz03extrapolation1_limit_text(const Constraint_System& limits
   return text.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001370
+*/
 template <typename PH>
 PH
 contracts_boundedbhrz03extrapolation1_interval(int lower_n, int upper_n, int denominator = 1) {

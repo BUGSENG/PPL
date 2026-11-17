@@ -688,6 +688,9 @@ explicit_empty_history_preserves_current_difference_halfspace() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 check_limited_result(const TOctagonal_Shape& result,
                      const TOctagonal_Shape& previous,

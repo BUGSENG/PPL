@@ -23,6 +23,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001336
+  @verifies PPL-SPEC-001337
+*/
 template <typename Shape>
 Shape
 bounded_or_empty(bool empty) {
@@ -37,6 +41,10 @@ bounded_or_empty(bool empty) {
   return ph;
 }
 
+/*!
+  @verifies PPL-SPEC-001336
+  @verifies PPL-SPEC-001337
+*/
 template <typename Shape, typename Query>
 bool
 reject_outside_expression(Query query) {
@@ -62,6 +70,10 @@ reject_outside_expression(Query query) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001336
+  @verifies PPL-SPEC-001337
+*/
 template <typename Query>
 bool
 both_topologies_reject(Query query) {

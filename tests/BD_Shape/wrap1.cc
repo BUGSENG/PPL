@@ -241,6 +241,9 @@ check_unrepresentable_machine_bounds(
 
 // Keep every finite input, translation and resulting bound representable.
 // The 8-bit coefficient instance cannot represent an 8-bit wrapping range.
+/*!
+  @verifies PPL-SPEC-001131
+*/
 bool
 new_wrap_range_supported() {
   typedef TBD_Shape::coefficient_type_base T;
@@ -253,6 +256,9 @@ new_wrap_range_supported() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+*/
 bool
 check_wrap_geometry(const C_Polyhedron& initial,
                     const Variables_Set& vars,

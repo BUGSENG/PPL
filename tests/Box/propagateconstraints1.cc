@@ -474,6 +474,9 @@ mixed_system_contradictions() {
 // Eliminate the literal halfspace with GMP rationals, independently of PPL
 // propagation and polyhedral generators. Narrow Coefficients must not limit
 // the arithmetic of this oracle.
+/*!
+  @verifies PPL-SPEC-001020
+*/
 Box_Refinement_Oracle::Product
 literal_projection(const Rational_Box& input, const Constraint_System& cs) {
   using namespace Box_Refinement_Oracle;
@@ -498,6 +501,9 @@ literal_projection(const Rational_Box& input, const Constraint_System& cs) {
   return halfspace_hull(observe(input), rows);
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 Box_Refinement_Oracle::Product
 literal_projection(const Rational_Box& input, const Constraint& c) {
   return literal_projection(input, Constraint_System(c));
@@ -595,6 +601,9 @@ check_guard_projection_propagation(const Rational_Box& input,
 // Exercise the oversized guards when coefficients can encode them; bounded
 // profiles run the same geometric controls with smaller coefficients. Leave
 // room for the fixture's products by eight and neighboring constants.
+/*!
+  @verifies PPL-SPEC-001020
+*/
 Coefficient
 propagation_fixture_power_of_two(unsigned int exponent) {
 #if PPL_COEFFICIENT_BITS != 0
@@ -799,6 +808,9 @@ struct Finite_Integer_Propagation_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
   static constexpr bool store_special = false;
 };
+/*!
+  @verifies PPL-SPEC-001020
+*/
 using Finite_Integer_Propagation_Interval = Interval<int,
   Interval_Info_Bitset<unsigned, Finite_Integer_Propagation_Policy>>;
 
@@ -1717,6 +1729,9 @@ check_long_propagation_chain(const Constraint_System& rows,
 // -(distance) <= x_i <= 1+distance. Constant slopes +/-1 from the
 // anchor attain every endpoint. Reversing coordinates changes iteration
 // dependencies without changing this independent geometric argument.
+/*!
+  @verifies PPL-SPEC-001020
+*/
 void
 make_unit_propagation_chain(dimension_type edges, dimension_type anchor,
                             bool reverse, Constraint_System& rows,

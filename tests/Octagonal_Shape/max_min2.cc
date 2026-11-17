@@ -319,6 +319,9 @@ weighted_fractional_objective_returns_exact_optimal_points() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001160
+*/
 bool
 witness_value_is(const Linear_Expression& objective, const Generator& g,
                  const Coefficient& numerator, const Coefficient& denominator) {
@@ -395,6 +398,9 @@ check_large_objective(int other_sign, int value, const Coefficient& scale,
   return reference_ok && scalar_ok && witness_ok && actual.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001160
+*/
 Coefficient
 large_objective_coefficient() {
   typedef TOctagonal_Shape::coefficient_type Coeff;

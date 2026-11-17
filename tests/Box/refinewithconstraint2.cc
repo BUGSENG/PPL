@@ -39,12 +39,21 @@ struct Unsigned_Integer_Closed_Interval_Info_Policy {
   static constexpr bool check_inexact = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 typedef Interval_Info_Bitset<unsigned int,
                              Unsigned_Integer_Closed_Interval_Info_Policy> Unsigned_Integer_Closed_Interval_Info;
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 typedef Interval<unsigned long long, Unsigned_Integer_Closed_Interval_Info>
 Unsigned_Integer_Closed_Interval;
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 typedef Box<Unsigned_Integer_Closed_Interval> UILL_Box;
 
 /*!
@@ -80,6 +89,9 @@ unsigned_interval_equality_transfers_positive_lower_bound() {
 // These intervals denote real values. Integral boundary storage and the
 // closed-only policy round lower endpoints down and upper endpoints up;
 // they do not impose an integer-point restriction on the represented set.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 Rational_Box
 unsigned_boundary_input(std::initializer_list<Constraint> bounds) {
   Rational_Box input(4);

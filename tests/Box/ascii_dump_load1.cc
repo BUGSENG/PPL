@@ -33,8 +33,15 @@ using std::ios_base;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 const char* my_file = "ascii_dump_load1.dat";
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 find_token(std::istream& f, const char* token, const char* alternative = nullptr) {
   string str;
@@ -280,6 +287,9 @@ fixture_token_search_stops_on_missing_or_truncated_input() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 std::string
 current_box_codec_text(const TBox& box) {
   std::ostringstream output;
@@ -287,6 +297,10 @@ current_box_codec_text(const TBox& box) {
   return output.str();
 }
 
+/*!
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 TBox
 current_box_codec_source() {
   const Variable A(0), B(1);
@@ -298,6 +312,10 @@ current_box_codec_source() {
   return box;
 }
 
+/*!
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 TBox
 current_box_codec_initialized_empty(dimension_type dim) {
   // Start with defined universe intervals; the false constraint makes their

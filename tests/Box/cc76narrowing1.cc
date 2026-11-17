@@ -205,6 +205,9 @@ reject_narrowing_between_different_dimensions() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 typedef Box<rt_r_oc> Stable_Narrowing_Box;
 
 struct Narrowing_Range {
@@ -216,6 +219,9 @@ struct Narrowing_Range {
   bool upper_open;
 };
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 enum Stable_Narrowing_Model {
   NARROW_IDENTICAL_FINITE,
   NARROW_STABLE_LOWER,
@@ -225,6 +231,9 @@ enum Stable_Narrowing_Model {
   NARROW_SELF_ALIAS
 };
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 void
 insert_narrowing_range(Constraint_System& rows, Variable v,
                        const Narrowing_Range& r, int offset) {
@@ -369,6 +378,9 @@ self_aliased_finite_narrowing_is_idempotent() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 typedef Box<rt_r_oc> Complete_Boundary_Box;
 
 struct Complete_Narrowing_Range {
@@ -380,6 +392,9 @@ struct Complete_Narrowing_Range {
   bool upper_open;
 };
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 enum Complete_Narrowing_Model {
   COMPLETE_OPEN_UPPER,
   COMPLETE_OPEN_LOWER,
@@ -390,6 +405,9 @@ enum Complete_Narrowing_Model {
   COMPLETE_SELF_ALIAS
 };
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 void
 insert_complete_narrowing_range(Constraint_System& rows, Variable v,
                                 const Complete_Narrowing_Range& r,

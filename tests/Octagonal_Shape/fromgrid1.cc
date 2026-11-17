@@ -197,6 +197,9 @@ universe_grid_constraint_export_constructs_octagonal_universe() {
 // Integer parameter coefficients do not impose convex bounds: each parameter
 // varies over all of Z, whose closed convex hull is R. Literal invariant
 // directions survive, while nonzero directions become unbounded both ways.
+/*!
+  @verifies PPL-SPEC-001165
+*/
 bool grid_literal_policy_hull(const Grid& source, const TOctagonal_Shape& expected) {
   for (Complexity_Class policy : {POLYNOMIAL_COMPLEXITY,
                                  SIMPLEX_COMPLEXITY, ANY_COMPLEXITY}) {

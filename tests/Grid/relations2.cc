@@ -462,6 +462,9 @@ shifted_congruence_strictly_intersects_integer_grid() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001256
+*/
 Grid coupled_rational_query_grid() {
   const Variable A(0),B(1),C(2);Grid result(3,EMPTY);
   result.add_grid_generator(grid_point(6*A+4*B-3*C,12));
@@ -525,6 +528,9 @@ bool congruence_queries_discover_latent_empty_grids_and_preserve_rejection_input
 namespace {
 
 struct Scalar_Image_Row {
+  /*!
+    @verifies PPL-SPEC-001256
+  */
   enum Kind { POINT, PARAMETER, LINE } kind;
   int a;
   int b;
@@ -540,6 +546,9 @@ struct Scalar_Image_Query {
 
 // Compute the complete affine image from literal rational generators.  This
 // oracle does not use a Grid conversion, minimized representation or query.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 Poly_Con_Relation
 literal_scalar_image_relation(const std::vector<Scalar_Image_Row>& rows,
                               const Scalar_Image_Query& query) {
@@ -683,6 +692,9 @@ check_scalar_image_orders_and_histories(
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001256
+*/
 std::vector<Scalar_Image_Query>
 one_axis_scalar_queries() {
   return {{1, 0, 0, 0}, {1, 0, -1, 0}, {1, 0, 0, 1},

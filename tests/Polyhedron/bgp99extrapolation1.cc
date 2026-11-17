@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001427
+*/
 const C_Polyhedron&
 aux1_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(unsigned n) {
   Variable x(0);
@@ -70,6 +73,9 @@ aux1_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(unsigned n) {
   return p[n];
 }
 
+/*!
+  @verifies PPL-SPEC-001427
+*/
 Pointset_Powerset<C_Polyhedron>
 aux2_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(unsigned n) {
   Pointset_Powerset<C_Polyhedron> s(2, EMPTY);
@@ -115,6 +121,9 @@ aux2_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(unsigned n) {
   return s;
 }
 
+/*!
+  @verifies PPL-SPEC-001427
+*/
 void
 aux3_bgp_extrapolation_fails_to_stabilize_increasing_disjunction(std::ostream& s, const Variable v) {
   s << char('x' + v.id());

@@ -253,6 +253,9 @@ roundtrip_zero_dimensional_universe_direct_product() {
 typedef Domain_Product<NNC_Polyhedron, Grid>::Direct_Product
 Reversed_No_Reduction_Product;
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 literal_product_components(const Grid& grid, const NNC_Polyhedron& polyhedron,
                            const Grid& expected_grid,
@@ -260,6 +263,9 @@ literal_product_components(const Grid& grid, const NNC_Polyhedron& polyhedron,
   return grid == expected_grid && polyhedron == expected_polyhedron;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 literal_product_components(const NNC_Polyhedron& polyhedron, const Grid& grid,
                            const Grid& expected_grid,
@@ -268,6 +274,9 @@ literal_product_components(const NNC_Polyhedron& polyhedron, const Grid& grid,
                                     expected_polyhedron);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 template <typename Product>
 void
 populate_fractional_product(Product& product) {
@@ -278,6 +287,9 @@ populate_fractional_product(Product& product) {
   product.refine_with_constraint(A < 3);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 Grid
 literal_fractional_lattice(bool cut_phase) {
   const Variable A(0), B(1), C(2);
@@ -290,6 +302,9 @@ literal_fractional_lattice(bool cut_phase) {
   return Grid(generators);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 NNC_Polyhedron
 literal_fractional_strip(bool cut_phase) {
   const Variable A(0), B(1);
@@ -300,6 +315,9 @@ literal_fractional_strip(bool cut_phase) {
   return expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 template <typename Product>
 bool
 check_fractional_product(Product& product, bool cut_phase = false) {

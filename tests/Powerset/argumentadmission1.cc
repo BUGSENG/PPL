@@ -85,6 +85,9 @@ dimensions() {
          s.is_empty();
 }
 
+/*!
+  @verifies PPL-SPEC-001396
+*/
 template <class Destination, class Source>
 bool
 empty_conversion_limit() {
@@ -164,6 +167,11 @@ empty_affine_admission() {
          s.is_empty() && s.space_dimension() == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001415
+  @verifies PPL-SPEC-001416
+  @verifies PPL-SPEC-001419
+*/
 template <class Base>
 bool
 strict_admission(bool allowed) {

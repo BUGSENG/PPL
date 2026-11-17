@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 typedef TOctagonal_Shape::coefficient_type_base Native;
 
 // Record calls without accepting implicit conversions from Checked_Number.
@@ -36,6 +39,9 @@ class Captured_Destination {
   dimension_type dimension;
 
 public:
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   enum Rejection {
     NONE,
     UPPER,

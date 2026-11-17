@@ -586,34 +586,58 @@ struct Saturation_Access {
 
 struct Sat_C {
   using type = Bit_Matrix Polyhedron::*;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(Sat_C);
 };
 struct Sat_G {
   using type = Bit_Matrix Polyhedron::*;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(Sat_G);
 };
 struct C_Current {
   using type = bool (Polyhedron::*)() const;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(C_Current);
 };
 struct G_Current {
   using type = bool (Polyhedron::*)() const;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(G_Current);
 };
 struct Set_C_Current {
   using type = void (Polyhedron::*)() const;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(Set_C_Current);
 };
 struct Set_G_Current {
   using type = void (Polyhedron::*)() const;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(Set_G_Current);
 };
 struct Clear_C_Current {
   using type = void (Polyhedron::*)() const;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(Clear_C_Current);
 };
 struct Clear_G_Current {
   using type = void (Polyhedron::*)() const;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(Clear_G_Current);
 };
 template struct Saturation_Access<Sat_C, &Polyhedron::sat_c>;
@@ -627,6 +651,9 @@ template struct Saturation_Access<Clear_C_Current,
 template struct Saturation_Access<Clear_G_Current,
                                   &Polyhedron::clear_sat_g_up_to_date>;
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 template <typename PH>
 void
 constrain_product_factor(PH& shape, bool cross_polytope) {

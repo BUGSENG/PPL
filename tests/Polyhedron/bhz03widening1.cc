@@ -26,6 +26,9 @@ namespace {
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
+/*!
+  @verifies PPL-SPEC-001428
+*/
 const C_Polyhedron&
 aux1_bhz_disjunctive_chain_stabilizes(unsigned n) {
   Variable x(0);
@@ -72,6 +75,9 @@ aux1_bhz_disjunctive_chain_stabilizes(unsigned n) {
   return p[n];
 }
 
+/*!
+  @verifies PPL-SPEC-001428
+*/
 Pointset_Powerset<C_Polyhedron>
 aux2_bhz_disjunctive_chain_stabilizes(unsigned n) {
   Pointset_Powerset<C_Polyhedron> s(2, EMPTY);
@@ -117,6 +123,9 @@ aux2_bhz_disjunctive_chain_stabilizes(unsigned n) {
   return s;
 }
 
+/*!
+  @verifies PPL-SPEC-001428
+*/
 void
 aux3_bhz_disjunctive_chain_stabilizes(std::ostream& s, const Variable v) {
   s << char('x' + v.id());
@@ -266,6 +275,9 @@ bhz_widening_adds_expected_residual_disjunct() {
     && T2.geometrically_covers(T1);
 }
 
+/*!
+  @verifies PPL-SPEC-001428
+*/
 const C_Polyhedron&
 aux1_bhz_alternate_chain_stabilizes(unsigned n) {
   Variable x(0);
@@ -311,6 +323,9 @@ aux1_bhz_alternate_chain_stabilizes(unsigned n) {
   return p[n];
 }
 
+/*!
+  @verifies PPL-SPEC-001428
+*/
 Pointset_Powerset<C_Polyhedron>
 aux2_bhz_alternate_chain_stabilizes(unsigned n) {
   Pointset_Powerset<C_Polyhedron> s(2, EMPTY);
@@ -356,6 +371,9 @@ aux2_bhz_alternate_chain_stabilizes(unsigned n) {
   return s;
 }
 
+/*!
+  @verifies PPL-SPEC-001428
+*/
 void
 aux3_bhz_alternate_chain_stabilizes(std::ostream& s, const Variable v) {
   s << char('x' + v.id());

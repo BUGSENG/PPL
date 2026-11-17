@@ -460,6 +460,9 @@ zero_dimensional_universe_subsumes_empty_tuple_point() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000973
+*/
 Rational_Box
 endpoint_relation_input(std::initializer_list<Constraint> bounds) {
   Rational_Box input(4);

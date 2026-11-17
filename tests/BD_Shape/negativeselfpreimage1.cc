@@ -27,6 +27,9 @@ namespace {
 // Rename only the post target and eliminate it after adding the relation.
 // This oracle uses rational constraint intersection/projection, independently
 // of every BD affine transformer.
+/*!
+  @verifies PPL-SPEC-001112
+*/
 Rational_Reference::Polyhedron
 project_transition(const Constraint_System& post, Variable target,
                    const Linear_Expression& lower,

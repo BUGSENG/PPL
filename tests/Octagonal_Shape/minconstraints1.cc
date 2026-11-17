@@ -149,6 +149,9 @@ zero_dimensional_universe_has_no_minimized_constraints() {
 
 
 #ifdef PPL_GMP_INTEGERS
+/*!
+  @verifies PPL-SPEC-001154
+*/
 using Export_Reference = C_Polyhedron;
 #else
 using Export_Reference = Rational_Reference::Polyhedron;
@@ -156,6 +159,9 @@ using Export_Reference = Rational_Reference::Polyhedron;
 
 // An exact polyhedron reconstructed from the raw matrix export is an
 // independent oracle for the represented set, including rounded insertion.
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 check_equalities(Octagonal_Shape<T>& actual, const C_Polyhedron& expected_native) {
@@ -184,6 +190,9 @@ check_equalities(Octagonal_Shape<T>& actual, const C_Polyhedron& expected_native
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 check_reduction(Octagonal_Shape<T>& actual, const C_Polyhedron& expected_native) {
@@ -211,6 +220,9 @@ check_reduction(Octagonal_Shape<T>& actual, const C_Polyhedron& expected_native)
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 check_exports(Octagonal_Shape<T>& original, const C_Polyhedron& expected_native) {
@@ -230,6 +242,9 @@ check_exports(Octagonal_Shape<T>& original, const C_Polyhedron& expected_native)
     && Export_Reference(reduction_first.constraints()) == expected && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 check_exports(dimension_type dim, const Constraint_System& input) {
@@ -243,6 +258,9 @@ check_exports(dimension_type dim, const Constraint_System& input) {
 // A configured bounded Coefficient must hold the literal oracle and its
 // elementary construction intermediates. This only selects test fixtures;
 // it does not change the numerical abstraction being tested.
+/*!
+  @verifies PPL-SPEC-001154
+*/
 bool coefficient_fixture_fits(unsigned required_power) {
 #if PPL_COEFFICIENT_BITS == 0
   (void) required_power;
@@ -252,6 +270,9 @@ bool coefficient_fixture_fits(unsigned required_power) {
 #endif // PPL_COEFFICIENT_BITS == 0
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 void
 chain_offsets(Coefficient& large, Coefficient& small) {
@@ -271,6 +292,9 @@ chain_offsets(Coefficient& large, Coefficient& small) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 run_signed_equality_chains_export_an_exact_native_basis_for_every_order() {
@@ -296,6 +320,9 @@ run_signed_equality_chains_export_an_exact_native_basis_for_every_order() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 run_fixed_coordinates_and_half_bounds_export_without_rounding_away_equalities() {
@@ -347,6 +374,9 @@ run_fixed_coordinates_and_half_bounds_export_without_rounding_away_equalities() 
   return check_exports<T>(2, odd_box) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 run_zero_and_negative_cycles_export_the_exact_represented_set() {
@@ -385,6 +415,9 @@ run_zero_and_negative_cycles_export_the_exact_represented_set() {
   return check_exports<T>(hidden, represented) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 run_mixed_equalities_and_rounded_inequalities_export_an_irredundant_basis() {
@@ -466,6 +499,9 @@ run_mixed_equalities_and_rounded_inequalities_export_an_irredundant_basis() {
     && check_exports<T>(rounded, represented) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 run_export_caches_remain_correct_after_translation_and_refinement() {
@@ -500,6 +536,9 @@ run_export_caches_remain_correct_after_translation_and_refinement() {
 
 // Reduction also supplies native bounds to these core consumers. Compare
 // represented sets directly, without invoking another octagon query as oracle.
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 check_context_export_consumer(Octagonal_Shape<T> x,
@@ -516,6 +555,9 @@ check_context_export_consumer(Octagonal_Shape<T> x,
     && (result || expected.is_empty());
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 check_widening_export_consumer(Octagonal_Shape<T> x,
@@ -530,6 +572,9 @@ check_widening_export_consumer(Octagonal_Shape<T> x,
     && C_Polyhedron(previous.constraints()) == old;
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 run_native_reduced_bounds_preserve_context_simplification_and_widening_soundness() {
@@ -573,6 +618,9 @@ run_native_reduced_bounds_preserve_context_simplification_and_widening_soundness
 }
 
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 run_finite_intervals_and_free_coordinates_do_not_invent_equalities() {
@@ -635,6 +683,9 @@ run_finite_intervals_and_free_coordinates_do_not_invent_equalities() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 run_half_integer_trapezoid_export_removes_only_implied_bounds() {
@@ -661,6 +712,9 @@ run_half_integer_trapezoid_export_removes_only_implied_bounds() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 run_numeric_group(unsigned group) {
@@ -706,6 +760,9 @@ run_numeric_group(unsigned group) {
 
 // A normal invocation exercises every repaired arithmetic path. Each group
 // runs all types even when an earlier type reports a failed oracle check.
+/*!
+  @verifies PPL-SPEC-001154
+*/
 bool
 run_all_numeric_types(unsigned group) {
   bool ok = run_numeric_group<mpq_class>(group);
@@ -792,6 +849,9 @@ half_integer_trapezoid_export_removes_only_implied_bounds() {
 
 // Type-dependent choices belong to templates: numerical selectors must not
 // give one non-template profiling name incompatible MC/DC decision layouts.
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename Shape>
 Coefficient reconstruction_dyadic_denominator(unsigned power) {
   typedef typename Shape::coefficient_type N;
@@ -803,6 +863,9 @@ Coefficient reconstruction_dyadic_denominator(unsigned power) {
   return q;
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename Shape>
 bool
 reconstruction_check(Shape actual, const C_Polyhedron& literal,
@@ -845,6 +908,9 @@ reconstruction_check(Shape actual, const C_Polyhedron& literal,
 // U=q*sign_a*A-center_a and V=q*sign_b*B-center_b describe a
 // clipped square. Its five vertices are (0,0),(2s,0),(2s,s),
 // (s,2s),(0,2s), independently of any octagonal closure/reduction.
+/*!
+  @verifies PPL-SPEC-001154
+*/
 void
 reconstruction_pentagon(Constraint_System& input, Generator_System& vertices,
                          Variable A, Variable B, Variable C,
@@ -873,6 +939,9 @@ reconstruction_pentagon(Constraint_System& input, Generator_System& vertices,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename Shape>
 bool
 reconstruction_pentagon_case(unsigned family, int offset = 1) {
@@ -1157,6 +1226,9 @@ reconstruction_scaled_duplicate_reverse_insertion() {
   return reconstruction_pentagon_case<TOctagonal_Shape>(10);
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 reduction_large_dyadic_triangle() {
@@ -1239,6 +1311,9 @@ reconstruction_double_large_dyadic_triangle() {
 #endif // PPL_SUPPORTED_DOUBLE
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 check_native_boundary_exports(Octagonal_Shape<T>& actual,
@@ -1255,6 +1330,9 @@ check_native_boundary_exports(Octagonal_Shape<T>& actual,
 // All unary bounds are finite, although the midpoint numerator need not be.
 // This exercises only public histories. The independent hull uses literal
 // vertices, not an octagon conversion or a second affine-dimension algorithm.
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool large_midpoint(bool negative) {
 #if PPL_COEFFICIENT_BITS == 0
@@ -1301,6 +1379,9 @@ bool large_midpoint(bool negative) {
 // exceeds its word, even though the true octagon and all original bounds fit
 // binary64. Closure retains a tighter direct edge, so no stored bound exceeds
 // the word before this sum is attempted.
+/*!
+  @verifies PPL-SPEC-001154
+*/
 bool large_positive_path(bool reversed) {
 #if PPL_COEFFICIENT_BITS == 0 && PPL_SUPPORTED_DOUBLE
   if constexpr (std::numeric_limits<double>::radix == 2
@@ -1341,6 +1422,9 @@ bool large_positive_path(bool reversed) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 bool large_doubled_bound(bool reversed) {
 #if PPL_COEFFICIENT_BITS == 0 && PPL_SUPPORTED_DOUBLE
   if constexpr (std::numeric_limits<double>::radix == 2
@@ -1372,6 +1456,9 @@ bool large_doubled_bound(bool reversed) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 bool large_unary_half_sum(bool reversed) {
 #if PPL_COEFFICIENT_BITS == 0 && PPL_SUPPORTED_DOUBLE
   if constexpr (std::numeric_limits<double>::radix == 2
@@ -1641,6 +1728,9 @@ reduction_unsigned_finite_bound_matches_word_infinity_sentinel() {
 // The stored upper bounds 2H and 6H are finite, but their sum 8H overflows.
 // The earlier small unary self-sum 4H remains finite.
 // The non-box facet w-u<=0 does not connect the A and B components.
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename T>
 bool
 unbounded_wedge_with_overflowing_unary_half_sum() {

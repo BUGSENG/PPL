@@ -44,9 +44,16 @@ struct BD_Shape_Status_Test_Access {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+*/
 const Complexity_Class complexities[] = {
   ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY};
 
+/*!
+  @verifies PPL-SPEC-001074
+*/
 template <typename T>
 std::string
 record(const T& value) {
@@ -55,6 +62,10 @@ record(const T& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+*/
 template <typename T>
 bool
 combined_grid_equalities() {
@@ -292,6 +303,10 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+*/
 template <typename F>
 bool
 floating_box_embeddings() {

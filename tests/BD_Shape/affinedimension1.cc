@@ -27,6 +27,9 @@ namespace {
 // Bounded global coefficients use representable controls, with headroom for
 // the exact-polyhedron oracle. Keep combined scales small in wider bounded
 // builds too; GMP retains the native precision/overflow cases.
+/*!
+  @verifies PPL-SPEC-001063
+*/
 int
 fixture_exponent(int exponent, int spare_bits = 5) {
   if (std::numeric_limits<Coefficient>::is_bounded)
@@ -353,6 +356,9 @@ check_equality_hull(const char* fixture, dimension_type space_dim,
     && state_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001063
+*/
 void
 equality_chain_constants(Coefficient& large, Coefficient& small) {
   typedef TBD_Shape::coefficient_type Coeff;

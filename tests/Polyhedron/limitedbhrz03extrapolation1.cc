@@ -359,6 +359,9 @@ generator_and_constraint_cache_enclosures() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001369
+*/
 std::string
 contracts_limitedbhrz03extrapolation1_limit_text(const Constraint_System& limits) {
   std::ostringstream text;
@@ -366,6 +369,9 @@ contracts_limitedbhrz03extrapolation1_limit_text(const Constraint_System& limits
   return text.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001369
+*/
 template <typename PH>
 PH
 contracts_limitedbhrz03extrapolation1_interval(int lower_n, int upper_n, int denominator = 1) {

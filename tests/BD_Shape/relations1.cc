@@ -467,6 +467,9 @@ zero_dimensional_universe_subsumes_empty_tuple_point() {
 // This oracle concerns the image of a nonempty set under one scalar linear
 // functional: a closed finite interval, a closed ray, or all of R. It does
 // not inspect a DBM or ask another numerical abstraction for a relation.
+/*!
+  @verifies PPL-SPEC-001067
+*/
 Poly_Con_Relation literal_scalar_relation(bool has_lower, int lower,
                                          bool has_upper, int upper,
                                          Relation_Symbol relation, int cut) {

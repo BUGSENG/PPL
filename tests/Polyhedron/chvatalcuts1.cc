@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 #include <vector>
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001666
+*/
 C_Polyhedron make_box(unsigned n, int lo, int hi) {
   C_Polyhedron p(n);
   for (unsigned i = 0; i < n; ++i) {
@@ -34,11 +37,17 @@ C_Polyhedron make_box(unsigned n, int lo, int hi) {
   }
   return p;
 }
+/*!
+  @verifies PPL-SPEC-001666
+*/
 std::string dump(const C_Polyhedron& p) {
   std::ostringstream out;
   p.ascii_dump(out);
   return out.str();
 }
+/*!
+  @verifies PPL-SPEC-001666
+*/
 C_Polyhedron reload(const C_Polyhedron& p) {
   std::istringstream input(dump(p));
   C_Polyhedron q;
@@ -46,13 +55,22 @@ C_Polyhedron reload(const C_Polyhedron& p) {
   return q;
 }
 
+/*!
+  @verifies PPL-SPEC-001666
+*/
 mpz_class integer(Coefficient_traits::const_reference c) {
   mpz_class v; assign_r(v,c,ROUND_NOT_NEEDED);return v;
 }
+/*!
+  @verifies PPL-SPEC-001666
+*/
 Coefficient coefficient(const mpz_class& z) {
   Coefficient c;assign_r(c,z,ROUND_NOT_NEEDED);return c;
 }
 // Unbounded integer arithmetic and an explicit examined-prefix counter.
+/*!
+  @verifies PPL-SPEC-001666
+*/
 C_Polyhedron reference(C_Polyhedron p, dimension_type budget) {
   p.drop_some_non_integer_points();
   if (p.is_empty()) return p;
@@ -83,10 +101,16 @@ C_Polyhedron reference(C_Polyhedron p, dimension_type budget) {
   }
   p.add_constraints(cuts);return p;
 }
+/*!
+  @verifies PPL-SPEC-001666
+*/
 C_Polyhedron triangle() {
   Variable x(0),y(1);C_Polyhedron p(2);
   p.add_constraint(x>=0);p.add_constraint(y>=0);p.add_constraint(x+y<=1);p.add_constraint(-x+y<=0);return p;
 }
+/*!
+  @verifies PPL-SPEC-001666
+*/
 bool compare(const C_Polyhedron& p,dimension_type budget) {
   C_Polyhedron q(p);q.refine_with_chvatal_cuts(budget);
   return q==reference(p,budget)&&p.contains(q)&&q.OK();

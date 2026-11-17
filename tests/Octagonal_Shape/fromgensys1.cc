@@ -263,6 +263,9 @@ axis_lines_keep_the_other_coordinates_fixed() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001162
+*/
 bool
 matches_generator_hull(const Generator_System& gs,
                        const Octagonal_Shape<mpq_class>& expected) {

@@ -60,8 +60,14 @@ simplex_and_generator_conversions_agree_on_rational_hull() {
 
 // Literal rational hulls distinguish exact conversion from conservative
 // complexity-limited conversion without using a second domain as the oracle.
+/*!
+  @verifies PPL-SPEC-001073
+*/
 typedef BD_Shape<mpq_class> Rational_BD_Shape;
 
+/*!
+  @verifies PPL-SPEC-001073
+*/
 bool
 check_constructor_hull(const Polyhedron& source,
                        const Rational_BD_Shape& expected) {
@@ -191,6 +197,9 @@ constructor_nnc_mixed_slice() {
 // Thus even the narrowest stock coefficient type represents every literal
 // bound exactly; the polynomial algorithm is only required to enclose the
 // independently derived hull when the input has non-domain constraints.
+/*!
+  @verifies PPL-SPEC-001073
+*/
 bool literal_policy_hulls(const Polyhedron& source,
                           const TBD_Shape& expected,
                           bool polynomial_is_exact = true) {

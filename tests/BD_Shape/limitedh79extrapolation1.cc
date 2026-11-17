@@ -64,6 +64,9 @@ limiting_constraints_keep_only_satisfied_bounds() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001127
+*/
 bool
 check_limited_h79_result(const TBD_Shape& result,
                          const TBD_Shape& previous,

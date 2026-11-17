@@ -619,6 +619,9 @@ incompatible_fractional_difference_context_preserves_empty_meet() {
 // A universe context makes meet preservation require the exact input set.
 // Exercise distinct public construction/cache histories without querying
 // the receiver's emptiness before simplification.
+/*!
+  @verifies PPL-SPEC-001285
+*/
 Grid
 universe_context_history(dimension_type dim, unsigned history) {
   Grid context(dim, history == 1 ? EMPTY : UNIVERSE);

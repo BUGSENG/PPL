@@ -223,6 +223,9 @@ universe_grid_frequency_cannot_tighten_halfspace() {
   return poly == known_poly && grid == known_grid && shpp.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 check_literal_components(const SHPProduct& product, const Poly& expected_poly,
                          const Grid& expected_grid) {

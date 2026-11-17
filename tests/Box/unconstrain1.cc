@@ -343,6 +343,9 @@ bool unselected_contradictions_survive_real_axis_release() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 TBox cartesian_release_model(unsigned released) {
   const Variable A(0), B(1), C(2);
   TBox literal(3);

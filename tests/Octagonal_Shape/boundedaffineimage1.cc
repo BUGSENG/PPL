@@ -631,6 +631,9 @@ reject_target_axis_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 enum Expected_Result {
   EXACT_IMAGE,
   EXACT_OCTAGONAL_HULL,

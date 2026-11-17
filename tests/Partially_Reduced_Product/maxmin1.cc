@@ -259,6 +259,9 @@ strict_component_endpoints_are_not_attained() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 mpz_class
 reference_integer(Coefficient_traits::const_reference value) {
   mpz_class result;
@@ -559,6 +562,9 @@ empty_grid_polyhedron_histories_preserve_all_extremum_outputs() {
 // the scaled upper bound 52/3 by cross-products needs 156. Negate the
 // interval and objective independently, vary openness and reverse donors.
 // Witness coordinates are checked as unbounded integer fractions.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_large_equal_bounds(const NNC_Polyhedron& interval,
@@ -639,6 +645,9 @@ large_equal_bounds_preserve_attainment_and_witness_selection() {
 // products, including signed minima, full-width products, zero, reducible
 // fractions and close large values. Exercise raw and checked native inputs
 // and GMP under every configured coefficient profile.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename Native>
 bool
 check_bound_comparison_storage() {

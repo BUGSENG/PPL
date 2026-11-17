@@ -36,9 +36,15 @@ namespace {
 #ifdef DERIVED_TEST
 const char* const my_file = "nnc_ascii_dump_load1.dat";
 #else
+/*!
+  @verifies PPL-SPEC-001373
+*/
 const char* const my_file = "ascii_dump_load1.dat";
 #endif // defined(DERIVED_TEST)
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 bool
 find_token(std::istream& input, const char* token) {
   string str;

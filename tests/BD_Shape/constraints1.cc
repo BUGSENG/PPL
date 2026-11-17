@@ -197,12 +197,22 @@ system_refinement_keeps_representable_difference_rows() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001064
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+*/
 template <typename Domain>
 bool
 refinement_literal_matches(const Domain& actual, const C_Polyhedron& expected) {
   return actual.OK() && C_Polyhedron(actual) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+*/
 template <typename Domain>
 Domain
 refinement_truth_base(dimension_type dim, Degenerate_Element kind) {
@@ -213,6 +223,11 @@ refinement_truth_base(dimension_type dim, Degenerate_Element kind) {
   return actual;
 }
 
+/*!
+  @verifies PPL-SPEC-001064
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+*/
 C_Polyhedron
 refinement_truth_literal(dimension_type dim, Degenerate_Element kind) {
   C_Polyhedron expected(dim, kind);

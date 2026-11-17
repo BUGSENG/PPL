@@ -570,6 +570,9 @@ bd_refine_coordinate_against_negated_self() {
 
 // These singleton coefficients and bounds are exactly representable.
 // Cancelling one occurrence of v gives v<=1 or v>=1, which are BD constraints.
+/*!
+  @verifies PPL-SPEC-001133
+*/
 bool
 check_general_unary_refinement(const Variable v, bool lower) {
   FP_BD_Shape input(4);
@@ -617,6 +620,9 @@ general_refine_unary_bounds() {
 
 // Finite integer boxes make these support bounds exactly representable.
 // The reflected cases check the corresponding lower and reversed pair bounds.
+/*!
+  @verifies PPL-SPEC-001133
+*/
 bool
 check_multi_right_refinement(bool constant_left, bool reflected) {
   const Variable A(0);
@@ -716,6 +722,9 @@ constant_left_nonunit_refinement() {
     && left == saved_left && right == saved_right;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+*/
 FP_Interval
 bounded_coefficient(int lower, int upper) {
   FP_Interval result(lower);
@@ -723,6 +732,9 @@ bounded_coefficient(int lower, int upper) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+*/
 bool
 check_sparse_interval_filter(const Rational_Reference::Polyhedron& initial,
                              const FP_Linear_Form& left,
@@ -947,6 +959,9 @@ struct Unit_Filter_Point {
   int denominator;
 };
 
+/*!
+  @verifies PPL-SPEC-001133
+*/
 Rational_Reference::Polyhedron
 unit_filter_frame() {
   const Variable B(1), E(4);
@@ -956,6 +971,9 @@ unit_filter_frame() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+*/
 Rational_Reference::Polyhedron
 unit_filter_rectangle(int a_lower, int a_upper, int d_lower, int d_upper) {
   const Variable A(0), D(3);
@@ -967,6 +985,9 @@ unit_filter_rectangle(int a_lower, int a_upper, int d_lower, int d_upper) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+*/
 Rational_Reference::Polyhedron
 unit_filter_literal(std::initializer_list<Unit_Filter_Point> vertices,
                      std::initializer_list<Unit_Filter_Point> rays = {}) {
@@ -981,6 +1002,9 @@ unit_filter_literal(std::initializer_list<Unit_Filter_Point> vertices,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+*/
 FP_Interval
 unit_filter_dyadic_interval(int lower_twice, int upper_twice) {
   const FP_Interval::boundary_type two
@@ -994,6 +1018,9 @@ unit_filter_dyadic_interval(int lower_twice, int upper_twice) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+*/
 FP_Linear_Form
 unit_filter_form(Variable axis, int sign, int offset_twice) {
   FP_Linear_Form result(sign*axis);
@@ -1001,6 +1028,9 @@ unit_filter_form(Variable axis, int sign, int offset_twice) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+*/
 bool
 check_signed_unit_filter(const Rational_Reference::Polyhedron& domain,
                            const FP_Linear_Form& left,
@@ -1156,7 +1186,15 @@ struct Dispatch_Point {
   mpq_class y;
 };
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 typedef std::vector<Dispatch_Point> Dispatch_Polygon;
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 typedef std::vector<Dispatch_Polygon> Dispatch_Pieces;
 
 struct Dispatch_Interval {
@@ -1164,6 +1202,10 @@ struct Dispatch_Interval {
   int upper;
 };
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 Dispatch_Polygon
 dispatch_clip(const Dispatch_Polygon& polygon, int x_coefficient,
               int y_coefficient, int bound) {
@@ -1190,11 +1232,19 @@ dispatch_clip(const Dispatch_Polygon& polygon, int x_coefficient,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 Dispatch_Pieces
 dispatch_rectangle() {
   return {{{-3, -2}, {2, -2}, {2, 3}, {-3, 3}}};
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 Dispatch_Pieces
 dispatch_filter(const Dispatch_Pieces& input, Dispatch_Interval left,
                 Dispatch_Interval right, unsigned left_variable,
@@ -1222,6 +1272,9 @@ dispatch_filter(const Dispatch_Pieces& input, Dispatch_Interval left,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 Dispatch_Pieces
 dispatch_image(const Dispatch_Pieces& input, unsigned target,
                Dispatch_Interval x_coefficient,
@@ -1248,6 +1301,10 @@ dispatch_image(const Dispatch_Pieces& input, unsigned target,
   return {result};
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 Rational_Reference::Polyhedron
 dispatch_polyhedron(const Dispatch_Pieces& pieces,
                     const Dispatch_Polygon& rays = Dispatch_Polygon()) {
@@ -1279,6 +1336,10 @@ dispatch_polyhedron(const Dispatch_Pieces& pieces,
   return Rational_Reference::Polyhedron(generators);
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 FP_Interval
 dispatch_interval(Dispatch_Interval bounds) {
   FP_Interval result(static_cast<FP_Interval::boundary_type>(bounds.lower));
@@ -1286,6 +1347,10 @@ dispatch_interval(Dispatch_Interval bounds) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 FP_Linear_Form
 dispatch_form(Dispatch_Interval coefficient, unsigned variable,
               Dispatch_Interval constant) {
@@ -1295,6 +1360,9 @@ dispatch_form(Dispatch_Interval coefficient, unsigned variable,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 mpq_class
 dispatch_fraction(const Coefficient& numerator, const Coefficient& denominator) {
   mpq_class result;
@@ -1304,6 +1372,9 @@ dispatch_fraction(const Coefficient& numerator, const Coefficient& denominator) 
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 bool
 dispatch_queries_match_literal_supports(const FP_BD_Shape& shape,
                                        const Dispatch_Pieces& pieces) {
@@ -1348,6 +1419,9 @@ dispatch_queries_match_literal_supports(const FP_BD_Shape& shape,
   return shape.OK() && intervals.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+*/
 bool
 dispatch_check_filter(Dispatch_Interval left_coefficient,
                       Dispatch_Interval right_coefficient,

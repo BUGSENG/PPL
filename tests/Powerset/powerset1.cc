@@ -230,6 +230,11 @@ omega_reduction_removes_bottom_disjunct() {
 
 class Reduction_Check_Powerset : public Powerset<FCAIBVP> {
 public:
+  /*!
+    @verifies PPL-SPEC-001379
+    @verifies PPL-SPEC-001380
+    @verifies PPL-SPEC-001387
+  */
   void claim_omega_reduced() {
     reduced = true;
   }

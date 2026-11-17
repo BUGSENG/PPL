@@ -650,6 +650,9 @@ higher_dimensional_rhs_preimage_preserves_fixed_frame() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001290
+*/
 template <typename Operation>
 bool
 grid_transform_rejection_preserves_input(const Grid& original,
@@ -804,6 +807,9 @@ grid_preimage_handles_noninvertible_and_inequality_relations() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001290
+*/
 Grid
 literal_singleton_modular_preimage(int a, int d, int modulus,
                                   Representation representation) {

@@ -742,6 +742,10 @@ reference_information_and_hull() {
 
 // Decode finite native interval endpoints through exact binary scaling,
 // independently of PPL's checked-conversion and rounding-error helpers.
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000998
+*/
 mpq_class
 exact_boundary_value(FP_Interval::boundary_type value) {
   typedef FP_Interval::boundary_type Boundary;
@@ -773,6 +777,10 @@ exact_boundary_value(FP_Interval::boundary_type value) {
   return negative ? -result : result;
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000998
+*/
 mpq_class
 exact_binary_power(int exponent) {
   mpq_class result(1);
@@ -789,6 +797,10 @@ exact_binary_power(int exponent) {
 // spacing is 2^(e-23), with a minimum subnormal spacing of 2^-149.
 // Integer division in exact rational units produces the two directed
 // rounding neighbors, without using a native cast or PPL's error model.
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000998
+*/
 std::pair<mpq_class, mpq_class>
 binary32_directed_neighbors(const mpq_class& value) {
   if (value == 0) {
@@ -811,6 +823,9 @@ binary32_directed_neighbors(const mpq_class& value) {
                   : std::make_pair(lower, upper);
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+*/
 bool
 constant_contains_neighbors(const FP_Linear_Form& form,
                             const mpq_class& first,
@@ -826,6 +841,9 @@ constant_contains_neighbors(const FP_Linear_Form& form,
     && exact_boundary_value(interval.upper()) >= upper.second;
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+*/
 Concrete_Expression_Type
 signed_integer_type() {
   return Concrete_Expression_Type::bounded_integer(BITS_32,
@@ -910,6 +928,9 @@ integer_cast_reference_without_float_dimensions() {
     && constant_contains_neighbors(result, mpq_class(-5), mpq_class(6));
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+*/
 std::string
 dyadic_decimal(const mpq_class& value) {
   const mpz_class& denominator = value.get_den();
@@ -1114,6 +1135,9 @@ public:
   Test_Oracle delegate;
 };
 
+/*!
+  @verifies PPL-SPEC-000997
+*/
 bool
 division_interval_oracle_case(const FP_Interval& denominator,
                               bool expect_success,

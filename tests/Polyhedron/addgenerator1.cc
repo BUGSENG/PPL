@@ -204,10 +204,16 @@ import_nnc_vertical_ray_after_horizontal_line() {
 // These are public construction histories, not hand-edited status flags.
 // In the pending case, materialize a nonempty generator cache before adding
 // the incompatible rows; the operation under test must discover emptiness.
+/*!
+  @verifies PPL-SPEC-001340
+*/
 enum class Empty_Receiver_History {
   MARKED_EMPTY, UNCONVERTED_CONSTRAINTS, PENDING_CONSTRAINTS
 };
 
+/*!
+  @verifies PPL-SPEC-001340
+*/
 C_Polyhedron
 empty_receiver(Empty_Receiver_History history) {
   const Variable A(0), B(1);
@@ -231,6 +237,9 @@ empty_receiver(Empty_Receiver_History history) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001340
+*/
 C_Polyhedron
 literal_rational_point(int first, int second, int denominator) {
   const Variable A(0), B(1);

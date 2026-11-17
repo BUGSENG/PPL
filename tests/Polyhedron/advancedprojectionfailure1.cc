@@ -95,6 +95,11 @@ public:
     return "projection solve interrupted";
   }
 };
+/*!
+  @verifies PPL-SPEC-001316
+  @verifies PPL-SPEC-001356
+  @verifies PPL-SPEC-001687
+*/
 long checkpoint_visits = 0;
 long until_interrupt = -1;
 void visit_checkpoint() {

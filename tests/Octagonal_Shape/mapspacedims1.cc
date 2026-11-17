@@ -265,6 +265,9 @@ permuting_an_inconsistent_cycle_preserves_emptiness() {
 }
 
 // Compare against a literal constraint system, independently of dimension maps.
+/*!
+  @verifies PPL-SPEC-001202
+*/
 template <typename Shape>
 bool
 map_matches(const Shape& actual, const Shape& known) {

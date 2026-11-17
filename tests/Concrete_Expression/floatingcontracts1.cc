@@ -54,6 +54,11 @@ interval(typename ITV::boundary_type lower,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001012
+  @verifies PPL-SPEC-001013
+  @verifies PPL-SPEC-001594
+*/
 mpq_class
 binary_power(int exponent) {
   mpq_class result(1);
@@ -73,6 +78,10 @@ exact(Boundary value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001013
+  @verifies PPL-SPEC-001594
+*/
 template <typename Format, typename ITV>
 bool
 cached_error() {
@@ -106,6 +115,10 @@ cached_error() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001013
+  @verifies PPL-SPEC-001594
+*/
 template <typename ITV>
 bool
 every_cached_format() {
@@ -183,6 +196,11 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-001007
+*/
 template <typename ITV>
 bool
 encloses_product(const Linear_Form<ITV>& form, typename ITV::boundary_type x,
@@ -203,6 +221,11 @@ encloses_product(const Linear_Form<ITV>& form, typename ITV::boundary_type x,
   return lower <= product && product <= upper;
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-001007
+*/
 template <typename ITV>
 bool
 multiplication_apis() {
@@ -1146,6 +1169,10 @@ division_missing_denominator_interval_recovery() {
                                              true);
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+*/
 bool
 unary_missing_information_recovery(Concrete_Expression_UOP operation) {
   const Concrete_Expression_Type type =
@@ -1248,6 +1275,10 @@ product_interval_policy_enclosures() {
   return every_policy_arithmetic(Binary_Operator<C_Expr>::MUL);
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000998
+*/
 template <typename ITV>
 bool
 policy_cast_enclosures() {

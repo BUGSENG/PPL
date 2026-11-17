@@ -629,6 +629,9 @@ negative_difference_interval_excludes_strict_positive_bound() {
 // This oracle concerns the image of a nonempty set under one scalar linear
 // functional: a closed finite interval, a closed ray, or all of R. It does
 // not inspect a DBM or ask another numerical abstraction for a relation.
+/*!
+  @verifies PPL-SPEC-001157
+*/
 Poly_Con_Relation literal_scalar_relation(bool has_lower, int lower,
                                          bool has_upper, int upper,
                                          Relation_Symbol relation, int cut) {
@@ -652,6 +655,9 @@ Poly_Con_Relation literal_scalar_relation(bool has_lower, int lower,
   if (saturates) result = result && Poly_Con_Relation::saturates();
   return result;
 }
+/*!
+  @verifies PPL-SPEC-001157
+*/
 bool check_literal_scalar_relations(const TOctagonal_Shape& source,
                                     const Linear_Expression& expression,
                                     bool has_lower, int lower,
@@ -735,6 +741,9 @@ bool three_term_functionals_distinguish_two_real_rays_and_free_support() {
 // A zero-dimensional nonempty shape consists of the unique empty tuple.
 // A constant expression is true or false there by its literal integer value;
 // saturation means that value is zero, independently of strictness.
+/*!
+  @verifies PPL-SPEC-001157
+*/
 bool
 constant_relation_matrix(unsigned kind, bool empty) {
   for (dimension_type dim : {dimension_type(0), dimension_type(1),

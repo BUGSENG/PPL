@@ -458,6 +458,9 @@ reject_truncated_nnc_saturation_matrix() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 template <typename Poly>
 std::string
 current_polyhedron_codec_text(const Poly& polyhedron) {
@@ -466,6 +469,9 @@ current_polyhedron_codec_text(const Poly& polyhedron) {
   return output.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 C_Polyhedron
 current_polyhedron_codec_source() {
   const Variable A(0), B(1);
@@ -1238,6 +1244,9 @@ constraint_codec_rejects_a_nonstrict_expression_declared_strict() {
   return !decoded.ascii_load(input);
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 std::string
 generator_codec_with_tags(const Generator& source,
                           const std::string& kind,

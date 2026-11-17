@@ -528,6 +528,9 @@ minimized_affine_lattice_preserves_parallel_halfspace_relations() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001257
+*/
 Grid coupled_rational_query_grid() {
   const Variable A(0),B(1),C(2);Grid result(3,EMPTY);
   result.add_grid_generator(grid_point(6*A+4*B-3*C,12));

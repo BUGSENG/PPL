@@ -263,16 +263,25 @@ context_degenerate_and_contained_cases_preserve_semantics() {
   return check_simplification("empty context", actual, empty, empty) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 NNC_Polyhedron allocation_positive_halfline() {
   NNC_Polyhedron value(1);
   value.add_constraint(Variable(0) > 0);
   return value;
 }
+/*!
+  @verifies PPL-SPEC-001344
+*/
 NNC_Polyhedron allocation_nonpositive_halfline() {
   NNC_Polyhedron value(1);
   value.add_constraint(Variable(0) <= 0);
   return value;
 }
+/*!
+  @verifies PPL-SPEC-001344
+*/
 void allocation_prepare_descriptions(const NNC_Polyhedron& value) {
   (void) value.minimized_constraints();
   (void) value.minimized_generators();

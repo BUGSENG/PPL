@@ -22,13 +22,24 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001403
+  @verifies PPL-SPEC-001411
+  @verifies PPL-SPEC-001430
+*/
 const Variable x(0);
 
+/*!
+  @verifies PPL-SPEC-001430
+*/
 bool
 member(const Grid& g, const Generator& p) {
   return g.relation_with(p).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001430
+*/
 bool
 member(const Pointset_Powerset<Grid>& s, const Generator& p) {
   for (auto& element : s) {

@@ -419,6 +419,9 @@ lazy_time_elapse_operands() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001303
+*/
 Grid rational_time_initial_frame(bool generators) {
   const Variable A(0),B(1),C(2);
   if (generators) {

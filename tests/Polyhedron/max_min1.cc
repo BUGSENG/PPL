@@ -210,6 +210,9 @@ empty_extrema_leave_witness_unchanged() {
 
 // Evaluate the returned point against the literal reference constraints and
 // objective.  All comparisons use integer cross-products of its divisor.
+/*!
+  @verifies PPL-SPEC-001336
+*/
 bool
 literal_extremum_witness(const Generator& g,
                          const C_Polyhedron& expected,

@@ -627,6 +627,9 @@ congruence_widening_detects_empty_target_during_minimization() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001307
+*/
 Grid
 stationary_lattice(bool generators, int a_period = 2, int b_period = 3) {
   const Variable A(0), B(1), C(2);
@@ -644,6 +647,9 @@ stationary_lattice(bool generators, int a_period = 2, int b_period = 3) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001307
+*/
 Grid
 stationary_plane(bool keep_a, bool keep_b) {
   const Variable A(0), B(1), C(2);
