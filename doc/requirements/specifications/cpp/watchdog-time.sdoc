@@ -291,7 +291,7 @@ operations.
 .. code-block:: cpp
 
    bool operator==(const Time& x, const Time& y);
-   bool operator!=(const Time& x, const Time& y);
+   // Inequality uses C++20 rewriting of operator==.
    bool operator<(const Time& x, const Time& y);
    bool operator<=(const Time& x, const Time& y);
    bool operator>(const Time& x, const Time& y);
@@ -301,6 +301,8 @@ RATIONALE: >>>
 Pending event order requires exact duration comparisons across whole-second and microsecond boundaries.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Compare all ordered pairs of independently valued normalized intervals, alternate equal constructions and maximum boundaries with arbitrary-precision integer order.
 <<<
 SOURCE: >>>

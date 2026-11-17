@@ -1007,16 +1007,10 @@ grid_point(const Linear_Expression& e, Representation r);
 
   \relates Grid_Generator
   @satisfies PPL-SPEC-000232
+
+  Inequality expressions negate this comparison through C++20 rewriting.
 */
 bool operator==(const Grid_Generator& x, const Grid_Generator& y);
-
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x is not equivalent to \p y.
-
-  \relates Grid_Generator
-  @satisfies PPL-SPEC-000232
-*/
-bool operator!=(const Grid_Generator& x, const Grid_Generator& y);
 
 
 namespace IO_Operators {

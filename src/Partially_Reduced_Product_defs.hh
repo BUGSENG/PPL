@@ -85,23 +85,11 @@ void swap(Partially_Reduced_Product<D1, D2, R>& x,
   those cases, the value <CODE>false</CODE> is returned.
 
   @satisfies PPL-SPEC-001447
+
+  Inequality expressions negate this comparison through C++20 rewriting.
 */
 template <typename D1, typename D2, typename R>
 bool operator==(const Partially_Reduced_Product<D1, D2, R>& x,
-                const Partially_Reduced_Product<D1, D2, R>& y);
-
-/*! \brief
-  Returns <CODE>true</CODE> if and only if the components of \p x and \p y
-  are not pairwise equal.
-
-  \relates Partially_Reduced_Product
-  Note that \p x and \p y may be dimension-incompatible: in
-  those cases, the value <CODE>true</CODE> is returned.
-
-  @satisfies PPL-SPEC-001447
-*/
-template <typename D1, typename D2, typename R>
-bool operator!=(const Partially_Reduced_Product<D1, D2, R>& x,
                 const Partially_Reduced_Product<D1, D2, R>& y);
 
 } // namespace Parma_Polyhedra_Library

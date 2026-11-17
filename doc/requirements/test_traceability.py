@@ -97,15 +97,21 @@ class TraceabilityGates(unittest.TestCase):
         (xml / "requirements.xml").write_text('''<doxygen><requirement refid="PPL-SPEC-900001">
 <satisfiedby refid="impl"/><verifiedby refid="test"/></requirement></doxygen>''')
         (xml / "index.xml").write_text('<doxygenindex><compound refid="impl"/><compound refid="test"/></doxygenindex>')
-        for owner, role in (("impl", "satisfies"), ("test", "verifies")):
-            (xml / (owner + ".xml")).write_text(
-                '<doxygen><compounddef id="%s"><%s><requirement refid="requirement__p_p_l-_s_p_e_c-900001"/></%s></compounddef></doxygen>'
-                % (owner, role, role))
-        self.assertEqual(check_xml(xml, nodes), 2)
-        path = xml / "test.xml"
-        path.write_text(path.read_text().replace('id="test"', 'id="unrelated"'))
-        with self.assertRaisesRegex(ValueError, "owner mismatch"):
-            check_xml(xml, nodes)
+        for target in ("requirement__p_p_l-_s_p_e_c-900001",
+                       "requirement_PPL-SPEC-900001"):
+            with self.subTest(target=target):
+                for owner, role in (("impl", "satisfies"), ("test", "verifies")):
+                    (xml / (owner + ".xml")).write_text(
+                        '<doxygen><compounddef id="%s"><%s><requirement refid="%s"/></%s></compounddef></doxygen>'
+                        % (owner, role, target, role))
+                self.assertEqual(check_xml(xml, nodes), 2)
+                path = xml / "test.xml"
+                path.write_text(path.read_text().replace('id="test"', 'id="unrelated"'))
+                with self.assertRaisesRegex(ValueError, "owner mismatch"):
+                    check_xml(xml, nodes)
+                path.write_text(path.read_text().replace(target, target.replace("900001", "999999")))
+                with self.assertRaisesRegex(ValueError, "Unknown native forward target"):
+                    check_xml(xml, nodes)
         path = xml / "requirements.xml"
         path.write_text(path.read_text().replace("PPL-SPEC-900001", "PPL-LLR-900001"))
         with self.assertRaisesRegex(ValueError, "Non-specification"):

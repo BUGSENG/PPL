@@ -1007,14 +1007,15 @@ free functions in ``Parma_Polyhedra_Library``:
    int32_t hash_code() const;
    template <typename T>
    bool operator==(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y);
-   template <typename T>
-   bool operator!=(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 Set relations concern represented points and dimension, rather than one
 numerical encoding or cache history.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Use independent rational feasibility to derive both containments and
 intersection emptiness. Compare equal sets with reordered/redundant rows and
 different closure/reduction histories; include signed sums, half-integral and

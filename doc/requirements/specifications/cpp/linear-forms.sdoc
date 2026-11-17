@@ -818,12 +818,14 @@ Public header: ``<ppl.hh>``. Names belong to
 .. code-block:: cpp
 
    template <typename C> bool operator==(const Linear_Form<C>& a, const Linear_Form<C>& b);
-   template <typename C> bool operator!=(const Linear_Form<C>& a, const Linear_Form<C>& b);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 An ambient zero tail does not change an interval-affine coefficient description.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Check both argument orders, equal/unequal constants and internal cells, trailing zero/nonzero/uncertain cells, all-zero dimensions, self-comparison and unchanged dimensions.
 <<<
 SOURCE: >>>

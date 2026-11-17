@@ -85,20 +85,11 @@ void swap(BD_Shape<T>& x, BD_Shape<T>& y);
   \relates BD_Shape
   Note that \p x and \p y may be dimension-incompatible shapes:
   in this case, the value <CODE>false</CODE> is returned.
+
+  Inequality expressions negate this comparison through C++20 rewriting.
 */
 template <typename T>
 bool operator==(const BD_Shape<T>& x, const BD_Shape<T>& y);
-
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x and \p y are not the same
-  BDS.
-
-  \relates BD_Shape
-  Note that \p x and \p y may be dimension-incompatible shapes:
-  in this case, the value <CODE>true</CODE> is returned.
-*/
-template <typename T>
-bool operator!=(const BD_Shape<T>& x, const BD_Shape<T>& y);
 
 /*! \brief
   Computes a directed rectilinear distance of selected bound tables.

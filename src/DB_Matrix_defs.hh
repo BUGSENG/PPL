@@ -217,15 +217,11 @@ public:
 
   @satisfies PPL-SPEC-000758 Compares compatible row-position identity.
   */
+    /*! Inequality expressions negate this comparison through C++20 rewriting.
+    */
     bool operator==(const const_iterator& y) const;
 
-    /*! \brief
-      Returns <CODE>true</CODE> if and only if
-      \p *this and \p y are different.
 
-  @satisfies PPL-SPEC-000758 Negates compatible row-position equality.
-  */
-    bool operator!=(const const_iterator& y) const;
   };
 
   /*! \brief
@@ -401,21 +397,11 @@ void swap(DB_Matrix<T>& x, DB_Matrix<T>& y);
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*!
-  @satisfies PPL-SPEC-000757 Compares dimensions and every coordinate value. */
+  @satisfies PPL-SPEC-000757 Compares dimensions and every coordinate value.
+  Inequality expressions negate this comparison through C++20 rewriting.
+*/
 template <typename T>
 bool operator==(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
-
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x and \p y are different.
-
-  \relates DB_Matrix
-*/
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*!
-  @satisfies PPL-SPEC-000757 Negates coordinatewise matrix equality. */
-template <typename T>
-bool operator!=(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
 
 /*! \if Include_Implementation_Details
   \brief

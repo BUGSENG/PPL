@@ -285,12 +285,14 @@ iterator and memory aliases have their declared source types.
    const_iterator begin() const;
    const_iterator end() const;
    template <typename T> bool operator==(const DB_Row<T>& x, const DB_Row<T>& y);
-   template <typename T> bool operator!=(const DB_Row<T>& x, const DB_Row<T>& y);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 Coordinate access and comparison must describe the logical sequence rather than allocated slack or accidental storage identity.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Compare all valid indexed/iterator positions and pairwise row values, unequal sizes and contents, empty ranges, mixed const views, standard traversal algorithms and the metadata-inclusive maximum allocation formula.
 <<<
 SOURCE: >>>

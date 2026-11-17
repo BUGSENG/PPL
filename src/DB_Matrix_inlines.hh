@@ -114,12 +114,6 @@ DB_Matrix<T>::const_iterator::operator==(const const_iterator& y) const {
 }
 
 template <typename T>
-inline bool
-DB_Matrix<T>::const_iterator::operator!=(const const_iterator& y) const {
-  return !operator==(y);
-}
-
-template <typename T>
 inline typename DB_Matrix<T>::const_iterator
 DB_Matrix<T>::begin() const {
   return const_iterator(rows.begin());
@@ -162,15 +156,6 @@ template <typename T>
 inline dimension_type
 DB_Matrix<T>::num_rows() const {
   return rows.size();
-}
-
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates DB_Matrix */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-template <typename T>
-inline bool
-operator!=(const DB_Matrix<T>& x, const DB_Matrix<T>& y) {
-  return !(x == y);
 }
 
 template <typename T>

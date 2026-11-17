@@ -76,21 +76,11 @@ void swap(Box<ITV>& x, Box<ITV>& y);
   Note that \p x and \p y may be dimension-incompatible boxes:
   in this case, the value <CODE>false</CODE> is returned.
   @satisfies PPL-SPEC-000960
+
+  Inequality expressions negate this comparison through C++20 rewriting.
 */
 template <typename ITV>
 bool operator==(const Box<ITV>& x, const Box<ITV>& y);
-
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x and \p y are not the same
-  box.
-
-  \relates Box
-  Note that \p x and \p y may be dimension-incompatible boxes:
-  in this case, the value <CODE>true</CODE> is returned.
-  @satisfies PPL-SPEC-000960
-*/
-template <typename ITV>
-bool operator!=(const Box<ITV>& x, const Box<ITV>& y);
 
 namespace IO_Operators {
 

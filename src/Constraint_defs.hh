@@ -1083,18 +1083,11 @@ std::ostream& operator<<(std::ostream& s, const Constraint::Type& t);
 
   \relates Constraint
   @satisfies PPL-SPEC-000109
+
+  Inequality expressions negate this comparison through C++20 rewriting.
 */
 bool
 operator==(const Constraint& x, const Constraint& y);
-
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x is not equivalent to \p y.
-
-  \relates Constraint
-  @satisfies PPL-SPEC-000109
-*/
-bool
-operator!=(const Constraint& x, const Constraint& y);
 
 /*! \relates Constraint
   @satisfies PPL-SPEC-000104

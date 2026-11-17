@@ -373,12 +373,14 @@ source-declared types.
    DB_Row<T>& operator[](dimension_type i);
    const DB_Row<T>& operator[](dimension_type i) const;
    template <typename T> bool operator==(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
-   template <typename T> bool operator!=(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 Square array identity is a coordinatewise value property, independent of storage representation.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Check every indexed row/entry address, empty dimensions, unequal dimensions, equal copies and a changed cell at each coordinate against independent arrays.
 <<<
 SOURCE: >>>
@@ -446,12 +448,14 @@ source-declared types.
    const_iterator& operator++();
    const_iterator operator++(int);
    bool operator==(const const_iterator& y) const;
-   bool operator!=(const const_iterator& y) const;
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 Read-only row traversal must expose real const rows, rather than temporary copies or mutable aliases.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Check forward iterator traits, every row address, copied multipass positions, prefix/postfix return identities, default binding/assignment, empty ranges and an explicit adapter over an independent row vector.
 <<<
 SOURCE: >>>

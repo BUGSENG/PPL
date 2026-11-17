@@ -822,6 +822,9 @@ public:
   */
   memory_size_type external_memory_in_bytes() const;
 
+  /*! Inequality expressions negate this comparison through C++20 rewriting.
+      @satisfies PPL-SPEC-000777
+  */
   friend bool operator==<T>(const OR_Matrix<T>& x, const OR_Matrix<T>& y);
 
   /*! \brief
@@ -850,19 +853,6 @@ namespace Parma_Polyhedra_Library {
 */
 template <typename T>
 void swap(OR_Matrix<T>& x, OR_Matrix<T>& y);
-
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x and \p y are different.
-
-  \relates OR_Matrix
-*/
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*!
-  @satisfies PPL-SPEC-000777 Negates exact matrix value equality.
-*/
-template <typename T>
-bool operator!=(const OR_Matrix<T>& x, const OR_Matrix<T>& y);
 
 /*! \if Include_Implementation_Details
   \brief Computes a directed rectilinear distance.

@@ -1107,13 +1107,14 @@ INTERFACE: >>>
 
    template <typename Row>
    bool operator==(const Linear_System<Row>& x, const Linear_System<Row>& y);
-   template <typename Row>
-   bool operator!=(const Linear_System<Row>& x, const Linear_System<Row>& y);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 This equality answers an internal sequence/pending-state question rather than complete container-metadata identity or general domain equivalence.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Check dimensions, row order/count, pending boundaries, equal values across storage/certificates and empty systems with different topology.
 <<<
 SOURCE: >>>

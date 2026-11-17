@@ -436,14 +436,6 @@ refine_fp_interval_abstract_store(
 
 }
 
-/*! \relates Polyhedron
-    @satisfies PPL-SPEC-001331
-*/
-inline bool
-operator!=(const Polyhedron& x, const Polyhedron& y) {
-  return !(x == y);
-}
-
 inline bool
 Polyhedron::strictly_contains(const Polyhedron& y) const {
   const Polyhedron& x = *this;

@@ -403,13 +403,6 @@ DB_Row<T>::total_memory_in_bytes() const {
 
 /*! \relates DB_Row */
 template <typename T>
-inline bool
-operator!=(const DB_Row<T>& x, const DB_Row<T>& y) {
-  return !(x == y);
-}
-
-/*! \relates DB_Row */
-template <typename T>
 inline void
 swap(DB_Row<T>& x, DB_Row<T>& y) {
   x.m_swap(y);

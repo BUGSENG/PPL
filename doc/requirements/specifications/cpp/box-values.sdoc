@@ -634,12 +634,14 @@ Public header: ``<ppl.hh>``; members and free functions in
    bool is_disjoint_from(const Box& y) const;
    int32_t hash_code() const;
    template <typename ITV> bool operator==(const Box<ITV>& x,const Box<ITV>& y);
-   template <typename ITV> bool operator!=(const Box<ITV>& x,const Box<ITV>& y);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 Dimension is part of box identity, while Boolean relation APIs and equality intentionally have different mismatch outcomes.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Compare same-dimension Cartesian inclusion/disjointness independently over empty, point, bounded, open and unbounded factors; check operand order, properness, reflexivity and cached histories. Check all dimension-mismatch outcomes and equal-value hash agreement without requiring collision freedom.
 <<<
 SOURCE: >>>

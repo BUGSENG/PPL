@@ -132,12 +132,6 @@ Bit_Matrix::sorted_contains(const Bit_Row& row) const {
 }
 
 /*! \relates Bit_Matrix */
-inline bool
-operator!=(const Bit_Matrix& x, const Bit_Matrix& y) {
-  return !(x == y);
-}
-
-/*! \relates Bit_Matrix */
 inline void
 swap(Bit_Matrix& x, Bit_Matrix& y) noexcept {
   x.m_swap(y);

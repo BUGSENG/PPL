@@ -477,12 +477,6 @@ operator==(const Generator& x, const Generator& y) {
   return x.is_equivalent_to(y);
 }
 
-/*! \relates Generator */
-inline bool
-operator!=(const Generator& x, const Generator& y) {
-  return !x.is_equivalent_to(y);
-}
-
 inline void
 Generator::ascii_dump(std::ostream& s) const {
   // Export the complete expression before the generator-kind and topology

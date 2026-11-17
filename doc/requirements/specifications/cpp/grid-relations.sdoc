@@ -16,7 +16,7 @@ VISIBILITY: Public
 STATEMENT: >>>
 ``operator==`` shall return true exactly when both ambient dimensions and
 represented sets agree. Different dimensions shall compare unequal, including
-empty grids in different dimensions. ``operator!=`` shall be the logical
+empty grids in different dimensions. Inequality expressions shall be the logical
 negation of equality. Equal-dimensional empty grids shall compare equal,
 including when inconsistency has not previously been detected. Self comparison
 shall have the ordinary reflexive result for every admitted value.
@@ -39,13 +39,15 @@ excerpts in ``Parma_Polyhedra_Library``:
 .. code-block:: cpp
 
    bool operator==(const Grid& left, const Grid& right);
-   bool operator!=(const Grid& left, const Grid& right);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 Set equality includes periodicity and the ambient coordinate space; matching
 affine hulls or matching syntactic rows alone do not establish equality.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Compare independent rational cosets, continuous subspaces, singletons,
 empty/universe and incompatible dimensions. Use literal generator/congruence
 models and alternate construction, normalization and reload histories.

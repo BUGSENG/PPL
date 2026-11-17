@@ -312,19 +312,10 @@ namespace Parma_Polyhedra_Library {
   @satisfies PPL-SPEC-000471 Compares both extents and every corresponding row value.
 
   \endif
+
+  Inequality expressions negate this comparison through C++20 rewriting.
 */
 bool operator==(const Bit_Matrix& x, const Bit_Matrix& y);
-
-/*! \if Include_Implementation_Details
-  \brief
-  Returns <CODE>true</CODE> if and only if \p x and \p y are not equal.
-
-  \relatesalso Bit_Matrix
-  @satisfies PPL-SPEC-000471 Negates complete rectangular equality.
-
-  \endif
-*/
-bool operator!=(const Bit_Matrix& x, const Bit_Matrix& y);
 
 } // namespace Parma_Polyhedra_Library
 

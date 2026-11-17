@@ -619,15 +619,6 @@ operator==(const BD_Shape<T>& x, const BD_Shape<T>& y) {
 }
 
 /*! \relates BD_Shape
-  @satisfies PPL-SPEC-001066
-  */
-template <typename T>
-inline bool
-operator!=(const BD_Shape<T>& x, const BD_Shape<T>& y) {
-  return !(x == y);
-}
-
-/*! \relates BD_Shape
     @satisfies PPL-SPEC-001142
     @satisfies PPL-SPEC-001145
 */

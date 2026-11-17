@@ -103,12 +103,14 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
    bool is_top() const;
    bool is_bottom() const;
    template <typename D> bool operator==(const Powerset<D>&, const Powerset<D>&);
-   template <typename D> bool operator!=(const Powerset<D>&, const Powerset<D>&);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 The Hoare ordering and reduced collection equality differ from geometric equality of unions.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Check permuted, redundant and empty collections, entailment direction and equal unions with different decompositions.
 <<<
 BIBLIOGRAPHY: >>>

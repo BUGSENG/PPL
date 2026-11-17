@@ -109,7 +109,9 @@ def _check_xml(directory, nodes):
     expected = {uid for uid, (kind, record, _) in nodes.items()
                 if kind == "SW_SPEC" and field(record, "STATUS") != "RETIRED"}
     require(seen == expected, "Native/source specification sets differ: " + str(sorted(seen ^ expected)))
-    encoded = {"requirement_" + "".join("_" + c.lower() if c.isupper() else c for c in uid): uid for uid in seen}
+    # CASE_SENSE_NAMES selects literal or escaped requirement IDs in Doxygen XML.
+    encoded = {"requirement_" + uid: uid for uid in seen}
+    encoded.update({"requirement_" + "".join("_" + c.lower() if c.isupper() else c for c in uid): uid for uid in seen})
     forward = set()
     for compound in ET.parse(directory / "index.xml").findall("compound"):
         xml = ET.parse(directory / (compound.get("refid") + ".xml"))

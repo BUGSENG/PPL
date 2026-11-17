@@ -240,14 +240,6 @@ Box<ITV>::expand_space_dimension(const Variable var,
   PPL_ASSERT(OK());
 }
 
-/*!
-  @satisfies PPL-SPEC-000960 */
-template <typename ITV>
-inline bool
-operator!=(const Box<ITV>& x, const Box<ITV>& y) {
-  return !(x == y);
-}
-
 template <typename ITV>
 inline bool
 Box<ITV>::has_lower_bound(const Variable var,

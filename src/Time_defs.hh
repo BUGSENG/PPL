@@ -38,13 +38,6 @@ namespace Watchdog {
 bool operator==(const Time& x, const Time& y);
 
 /*! \brief
-  Returns <CODE>true</CODE> if and only if \p x and \p y are different.
-
-  @satisfies PPL-SPEC-000826 Compares exact normalized interval values.
-*/
-bool operator!=(const Time& x, const Time& y);
-
-/*! \brief
   Returns <CODE>true</CODE> if and only if \p x is shorter than \p y.
 
   @satisfies PPL-SPEC-000826 Compares exact normalized interval values.

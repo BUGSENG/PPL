@@ -1040,16 +1040,10 @@ closure_point(const Linear_Expression& e, Representation r);
 
   \relates Generator
   @satisfies PPL-SPEC-000191
+
+  Inequality expressions negate this comparison through C++20 rewriting.
 */
 bool operator==(const Generator& x, const Generator& y);
-
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x is not equivalent to \p y.
-
-  \relates Generator
-  @satisfies PPL-SPEC-000191
-*/
-bool operator!=(const Generator& x, const Generator& y);
 
 /*! \brief
   Computes the rectilinear (or Manhattan) distance between \p x and \p y.

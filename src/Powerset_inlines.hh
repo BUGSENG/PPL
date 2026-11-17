@@ -160,13 +160,6 @@ Powerset<D>::add_disjunct(const D& d) {
   reduced = false;
 }
 
-/*! \relates Powerset */
-template <typename D>
-inline
-bool operator!=(const Powerset<D>& x, const Powerset<D>& y) {
-  return !(x == y);
-}
-
 template <typename D>
 inline bool
 Powerset<D>::is_top() const {

@@ -888,13 +888,15 @@ functions in ``Parma_Polyhedra_Library``:
    bool is_disjoint_from(const BD_Shape& y) const;
    int32_t hash_code() const;
    template <typename T> bool operator==(const BD_Shape<T>& x,const BD_Shape<T>& y);
-   template <typename T> bool operator!=(const BD_Shape<T>& x,const BD_Shape<T>& y);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 Set relations and hash compatibility must depend on values rather than
 redundant matrix descriptions.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Determine inclusion and disjointness by independent exact rational
 implication/feasibility. Cover equivalent redundant systems, strict inclusion,
 empty/zero dimensions, different dimensions, self relations and equal-value

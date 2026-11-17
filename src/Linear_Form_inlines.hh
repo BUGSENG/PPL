@@ -192,13 +192,6 @@ operator-=(Linear_Form<C>& f, const C& n) {
   return f;
 }
 
-/*! \relates Linear_Form */
-template <typename C>
-inline bool
-operator!=(const Linear_Form<C>& x, const Linear_Form<C>& y) {
-  return !(x == y);
-}
-
 template <typename C>
 inline void
 Linear_Form<C>::m_swap(Linear_Form& y) {

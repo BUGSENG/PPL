@@ -46,6 +46,7 @@ site: https://bugseng.com/ppl . */
 #include "Interval_types.hh"
 #include "Linear_Form_types.hh"
 #include <vector>
+#include <span>
 #include <bit>
 #include <cstdint>
 #include <limits>
@@ -81,9 +82,9 @@ class Packed_Redundancy {
   std::vector<Word> words;
   size_t num_rows = 0;
 
-  static unsigned long count_ones(const Word* row, size_t size) {
+  static unsigned long count_ones(std::span<const Word> row) {
     unsigned long count = 0;
-    for (size_t i = 0; i < size; ++i) {
+    for (size_t i = 0; i < row.size(); ++i) {
       count += std::popcount(row[i]);
     }
     return count;
@@ -91,37 +92,35 @@ class Packed_Redundancy {
 
 public:
   class Const_Row {
-    const Word* words;
-    size_t size;
+    std::span<const Word> words;
   public:
-    Const_Row(const Word* data, size_t n) : words(data), size(n) { }
+    explicit Const_Row(std::span<const Word> data) : words(data) { }
     bool operator[](unsigned long bit) const {
-      PPL_ASSERT(bit / word_bits < size);
+      PPL_ASSERT(bit / word_bits < words.size());
       return (words[bit / word_bits] >> (bit % word_bits)) & 1;
     }
     unsigned long count_ones() const {
-      return Packed_Redundancy::count_ones(words, size);
+      return Packed_Redundancy::count_ones(words);
     }
   };
 
   class Row {
-    Word* words;
-    size_t size;
+    std::span<Word> words;
   public:
-    Row(Word* data, size_t n) : words(data), size(n) { }
+    explicit Row(std::span<Word> data) : words(data) { }
     bool operator[](unsigned long bit) const {
-      return Const_Row(words, size)[bit];
+      return Const_Row(words)[bit];
     }
     void set(unsigned long bit) {
-      PPL_ASSERT(bit / word_bits < size);
+      PPL_ASSERT(bit / word_bits < words.size());
       words[bit / word_bits] |= Word(1) << (bit % word_bits);
     }
     void clear(unsigned long bit) {
-      PPL_ASSERT(bit / word_bits < size);
+      PPL_ASSERT(bit / word_bits < words.size());
       words[bit / word_bits] &= ~(Word(1) << (bit % word_bits));
     }
     unsigned long count_ones() const {
-      return Packed_Redundancy::count_ones(words, size);
+      return Packed_Redundancy::count_ones(words);
     }
   };
 
@@ -141,11 +140,11 @@ public:
 
   Row operator[](size_t row) {
     PPL_ASSERT(row < num_rows);
-    return Row(words.data() + offset(row), row / word_bits + 1);
+    return Row(std::span(words.data() + offset(row), row / word_bits + 1));
   }
   Const_Row operator[](size_t row) const {
     PPL_ASSERT(row < num_rows);
-    return Const_Row(words.data() + offset(row), row / word_bits + 1);
+    return Const_Row(std::span(words.data() + offset(row), row / word_bits + 1));
   }
   void swap(Packed_Redundancy& y) noexcept {
     words.swap(y.words);
@@ -189,19 +188,11 @@ void swap(Octagonal_Shape<T>& x, Octagonal_Shape<T>& y);
   \relates Octagonal_Shape
   Note that \p x and \p y may be dimension-incompatible shapes:
   in this case, the value <CODE>false</CODE> is returned.
+
+  Inequality expressions negate this comparison through C++20 rewriting.
 */
 template <typename T>
 bool operator==(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y);
-
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x and \p y are different shapes.
-
-  \relates Octagonal_Shape
-  Note that \p x and \p y may be dimension-incompatible shapes:
-  in this case, the value <CODE>true</CODE> is returned.
-*/
-template <typename T>
-bool operator!=(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y);
 
 /*! \brief
   Computes a directed rectilinear distance of selected bound tables.

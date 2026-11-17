@@ -366,13 +366,14 @@ Nested aliases retain their source-declared dependent types.
    static dimension_type row_size(dimension_type k);
    template <typename T> bool operator==(const OR_Matrix<T>& x,
                                          const OR_Matrix<T>& y);
-   template <typename T> bool operator!=(const OR_Matrix<T>& x,
-                                         const OR_Matrix<T>& y);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 Physical row shape and exact entry equality must remain observable without depending on the implementation cache or allocation.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Check every row-width pair and endpoint formula, all small dimension pairs, and an independent change at each stored coordinate.
 <<<
 SOURCE: >>>

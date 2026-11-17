@@ -561,21 +561,11 @@ void swap(Matrix<Row>& x, Matrix<Row>& y) noexcept;
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*!
-  @satisfies PPL-SPEC-000373 */
+  @satisfies PPL-SPEC-000373
+  Inequality expressions negate this comparison through C++20 rewriting.
+*/
 template <typename Row>
 bool operator==(const Matrix<Row>& x, const Matrix<Row>& y);
-
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x and \p y are different.
-
-  \relates Matrix
-*/
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*!
-  @satisfies PPL-SPEC-000373 */
-template <typename Row>
-bool operator!=(const Matrix<Row>& x, const Matrix<Row>& y);
 
 } // namespace Parma_Polyhedra_Library
 

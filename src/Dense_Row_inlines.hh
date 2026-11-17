@@ -405,12 +405,6 @@ Dense_Row::total_memory_in_bytes(const dimension_type capacity) const {
   return sizeof(*this) + external_memory_in_bytes(capacity);
 }
 
-/*! \relates Dense_Row */
-inline bool
-operator!=(const Dense_Row& x, const Dense_Row& y) {
-  return !(x == y);
-}
-
 
 inline
 Dense_Row::iterator::iterator()

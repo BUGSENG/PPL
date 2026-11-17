@@ -967,7 +967,8 @@ ppl_@CLASS@_map_space_dimensions
  ppl_dimension_type maps[],
  size_t n) try {
   @CPP_CLASS@& pph = *to_nonconst(ph);
-  const Array_Partial_Function_Wrapper function(maps, n);
+  const Array_Partial_Function_Wrapper function(
+    std::span<const dimension_type>(maps, n));
   pph.map_space_dimensions(function);
   return 0;
 }

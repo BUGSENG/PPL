@@ -558,12 +558,14 @@ Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
 .. code-block:: cpp
 
    bool operator==(const Bit_Matrix& x, const Bit_Matrix& y);
-   bool operator!=(const Bit_Matrix& x, const Bit_Matrix& y);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 Finite bit-set rows alone cannot distinguish different declared rectangular shapes.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Compare equal values reached through different allocation histories, every shape mismatch, individual entry changes and self-comparisons.
 <<<
 SOURCE: >>>

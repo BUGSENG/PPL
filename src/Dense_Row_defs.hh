@@ -831,6 +831,8 @@ public:
   /*! \brief Tests whether owner and coefficient index both match x.
 
     @satisfies PPL-SPEC-000289
+
+    Inequality expressions negate this comparison through C++20 rewriting.
   */
   bool operator==(const iterator& x) const;
   /*! \brief Tests whether owner or coefficient index differs from x.
@@ -930,6 +932,8 @@ public:
   /*! \brief Tests whether owner and coefficient index both match x.
 
     @satisfies PPL-SPEC-000289
+
+    Inequality expressions negate this comparison through C++20 rewriting.
   */
   bool operator==(const const_iterator& x) const;
   /*! \brief Tests whether owner or coefficient index differs from x.
@@ -983,19 +987,10 @@ void iter_swap(std::vector<Dense_Row>::iterator x,
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*!
-  @satisfies PPL-SPEC-000300 */
-bool operator==(const Dense_Row& x, const Dense_Row& y);
-
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x and \p y are different.
-
-  \relates Dense_Row
+  @satisfies PPL-SPEC-000300
+  Inequality expressions negate this comparison through C++20 rewriting.
 */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*!
-  @satisfies PPL-SPEC-000300 */
-bool operator!=(const Dense_Row& x, const Dense_Row& y);
+bool operator==(const Dense_Row& x, const Dense_Row& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Dense_Row */

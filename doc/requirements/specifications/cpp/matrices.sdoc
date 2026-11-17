@@ -628,13 +628,14 @@ INTERFACE: >>>
 
    template <typename Row>
    bool operator==(const Matrix<Row>& x, const Matrix<Row>& y);
-   template <typename Row>
-   bool operator!=(const Matrix<Row>& x, const Matrix<Row>& y);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 Equal empty storage does not imply equal declared matrix shape.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Check unchanged/copy/self equality, altered entries, different zero extents, reserved capacity and explicit sparse zeroes.
 <<<
 SOURCE: >>>

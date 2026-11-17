@@ -555,13 +555,6 @@ Grid::normalize_divisors(Grid_Generator_System& sys) {
   normalize_divisors(sys, divisor);
 }
 
-/*! \relates Grid */
-/*! @satisfies PPL-SPEC-001251 */
-inline bool
-operator!=(const Grid& x, const Grid& y) {
-  return !(x == y);
-}
-
 /*! @satisfies PPL-SPEC-001254 */
 inline bool
 Grid::strictly_contains(const Grid& y) const {

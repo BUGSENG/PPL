@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_ppl_c_implementation_common_defs_hh 1
 
 #define PPL_NO_AUTOMATIC_INITIALIZATION
+#include <span>
 #include "ppl.hh"
 #include "interfaced_polyhedra.hh"
 #include "ppl_c.h"
@@ -76,10 +77,10 @@ bounded_integer_type_representation(enum ppl_enum_Bounded_Integer_Type_Represent
 class Array_Partial_Function_Wrapper {
 public:
   /*! \brief
-    Construct a partial function wrapping the first \p n positions of
-    \p v.
+    Borrows the fixed mapping range \p v. The array must remain live
+    and unchanged while the wrapper and its cached queries are used.
   */
-  Array_Partial_Function_Wrapper(dimension_type* v, size_t n);
+  explicit Array_Partial_Function_Wrapper(std::span<const dimension_type> v);
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if the represented partial
@@ -105,11 +106,8 @@ public:
   bool maps(dimension_type i, dimension_type& j) const;
 
 private:
-  //! Holds the vector implementing the map.
-  dimension_type* vec;
-
-  //! Holds the size of \p vec.
-  size_t vec_size;
+  //! Borrows the read-only array implementing the map.
+  std::span<const dimension_type> vec;
 
   //! Cache for computing the maximum dimension in the codomain.
   mutable dimension_type max_in_codomain_;

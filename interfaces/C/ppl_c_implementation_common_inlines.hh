@@ -161,15 +161,15 @@ bounded_integer_type_overflow(enum ppl_enum_Bounded_Integer_Type_Overflow o) {
 
 inline
 Array_Partial_Function_Wrapper
-::Array_Partial_Function_Wrapper(dimension_type* v, size_t n)
-  : vec(v), vec_size(n), max_in_codomain_(not_a_dimension()), empty(-1) {
+::Array_Partial_Function_Wrapper(std::span<const dimension_type> v)
+  : vec(v), max_in_codomain_(not_a_dimension()), empty(-1) {
 }
 
 inline bool
 Array_Partial_Function_Wrapper::has_empty_codomain() const {
   if (empty < 0) {
     empty = 1;
-    for (const auto& dimension : std::views::reverse(std::span(vec, vec_size)))
+    for (const auto& dimension : std::views::reverse(vec))
       if (dimension != not_a_dimension()) {
         empty = 0;
         break;
@@ -182,7 +182,7 @@ inline dimension_type
 Array_Partial_Function_Wrapper::max_in_codomain() const {
   if (max_in_codomain_ == not_a_dimension()) {
     for (const dimension_type vec_i :
-         std::views::reverse(std::span(vec, vec_size))) {
+         std::views::reverse(vec)) {
       if (vec_i != not_a_dimension()
           && (max_in_codomain_ == not_a_dimension()
               || vec_i > max_in_codomain_))
@@ -195,7 +195,7 @@ Array_Partial_Function_Wrapper::max_in_codomain() const {
 inline bool
 Array_Partial_Function_Wrapper::maps(dimension_type i,
                                      dimension_type& j) const {
-  if (i >= vec_size)
+  if (i >= vec.size())
     return false;
   dimension_type vec_i = vec[i];
   if (vec_i == not_a_dimension())

@@ -675,13 +675,6 @@ Linear_System<Row>
   PPL_ASSERT(OK());
 }
 
-/*! \relates Linear_System */
-template <typename Row>
-inline bool
-operator!=(const Linear_System<Row>& x, const Linear_System<Row>& y) {
-  return !(x == y);
-}
-
 /*! @satisfies PPL-SPEC-000419 */
 template <typename Row>
 inline bool

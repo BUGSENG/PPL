@@ -539,7 +539,7 @@ compare nonequivalent. Tautologies of the same dimension shall be equivalent
 even if their types or constant forms differ; the same shall hold for
 inconsistent constraints. Nontrivial equivalence shall respect relation type,
 positive rescaling of inequalities, and arbitrary nonzero rescaling of
-equalities. ``operator!=`` shall negate semantic equivalence.
+equalities. Inequality expressions shall negate semantic equivalence.
 
 ``is_equal_to(y)`` shall report complete identity of the stored normalized
 descriptor, including internal topology, relation kind, coefficient sequence
@@ -554,12 +554,14 @@ INTERFACE: >>>
    bool Constraint::is_equivalent_to(const Constraint& y) const;
    bool Constraint::is_equal_to(const Constraint& y) const;
    bool operator==(const Constraint& x, const Constraint& y);
-   bool operator!=(const Constraint& x, const Constraint& y);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 Mathematical equivalence and stored identity support different client decisions, especially for strict constraints and constant relations.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Check equivalent positive/negative equality scales, positive inequality scales, different relations and dimensions, cross-representation copies, all tautology/inconsistency forms and public nonstrict constraints obtained through NNC systems. Validate equivalence expectations with independent rational truth conditions, rather than using the query as its own oracle.
 <<<
 SOURCE: >>>

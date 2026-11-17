@@ -356,7 +356,7 @@ set relations. Containment shall include equality; strict containment shall
 exclude it. Empty-set relations shall follow set theory. Incompatible dimensions
 or topologies shall throw ``std::invalid_argument`` for the binary member
 queries; equality shall return false for unequal dimensions or topologies.
-``operator!=`` shall negate equality. Equal values shall have equal hashes;
+Inequality expressions shall negate equality. Equal values shall have equal hashes;
 hash collisions shall not establish equality. Representation history shall not
 affect these results.
 
@@ -378,13 +378,15 @@ by both concrete classes unless a concrete class or free function is shown.
    bool strictly_contains(const Polyhedron&) const;
    bool is_disjoint_from(const Polyhedron&) const;
    bool operator==(const Polyhedron&, const Polyhedron&);
-   bool operator!=(const Polyhedron&, const Polyhedron&);
+   // Inequality uses C++20 rewriting of operator==.
    int32_t hash_code() const;
 <<<
 RATIONALE: >>>
 Comparison is extensional, whereas hashing is only a compatible classification with permitted collisions.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Check strict boundary contacts, equal values with different histories, empty values, dimension/topology mismatch and hash agreement under normalization.
 <<<
 SOURCE: >>>

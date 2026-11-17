@@ -867,14 +867,6 @@ operator==(const Partially_Reduced_Product<D1, D2, R>& x,
 
 /*! \relates Parma_Polyhedra_Library::Partially_Reduced_Product */
 template <typename D1, typename D2, typename R>
-inline bool
-operator!=(const Partially_Reduced_Product<D1, D2, R>& x,
-           const Partially_Reduced_Product<D1, D2, R>& y) {
-  return !(x == y);
-}
-
-/*! \relates Parma_Polyhedra_Library::Partially_Reduced_Product */
-template <typename D1, typename D2, typename R>
 inline std::ostream&
 IO_Operators::operator<<(std::ostream& s,
                          const Partially_Reduced_Product<D1, D2, R>& dp) {

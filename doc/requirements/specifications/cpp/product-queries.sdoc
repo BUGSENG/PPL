@@ -312,13 +312,14 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
    bool strictly_contains(const Partially_Reduced_Product&) const;
    template <typename D1, typename D2, typename R>
    bool operator==(const Partially_Reduced_Product<D1,D2,R>&, const Partially_Reduced_Product<D1,D2,R>&);
-   template <typename D1, typename D2, typename R>
-   bool operator!=(const Partially_Reduced_Product<D1,D2,R>&, const Partially_Reduced_Product<D1,D2,R>&);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 The product representation can carry redundant restrictions distributed differently between components.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Check proper component inclusion, concrete-equal pairs with different components, self-comparison and dimension errors.
 <<<
 SOURCE: >>>

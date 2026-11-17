@@ -917,21 +917,11 @@ namespace Parma_Polyhedra_Library {
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*!
-  @satisfies PPL-SPEC-000422 */
+  @satisfies PPL-SPEC-000422
+  Inequality expressions negate this comparison through C++20 rewriting.
+*/
 template <typename Row>
 bool operator==(const Linear_System<Row>& x, const Linear_System<Row>& y);
-
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x and \p y are different.
-
-  \relates Linear_System
-*/
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-/*!
-  @satisfies PPL-SPEC-000422 */
-template <typename Row>
-bool operator!=(const Linear_System<Row>& x, const Linear_System<Row>& y);
 
 } // namespace Parma_Polyhedra_Library
 

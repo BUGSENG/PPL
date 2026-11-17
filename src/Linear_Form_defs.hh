@@ -285,20 +285,12 @@ operator/=(Linear_Form<C>& f, const C& n);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000934
+
+  Inequality expressions negate this comparison through C++20 rewriting.
 */
 template <typename C>
 bool
 operator==(const Linear_Form<C>& x, const Linear_Form<C>& y);
-
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x and \p y are different.
-
-  \relates Linear_Form
-  @satisfies PPL-SPEC-000934
-*/
-template <typename C>
-bool
-operator!=(const Linear_Form<C>& x, const Linear_Form<C>& y);
 
 namespace IO_Operators {
 

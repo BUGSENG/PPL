@@ -574,15 +574,6 @@ operator==(const OR_Matrix<T>& x, const OR_Matrix<T>& y) {
   return x.space_dim == y.space_dim && x.vec == y.vec;
 }
 
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
-/*! \relates OR_Matrix */
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
-template <typename T>
-inline bool
-operator!=(const OR_Matrix<T>& x, const OR_Matrix<T>& y) {
-  return !(x == y);
-}
-
 template <typename T>
 inline
 OR_Matrix<T>::OR_Matrix(const OR_Matrix& y)

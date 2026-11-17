@@ -84,20 +84,10 @@ void swap(Polyhedron& x, Polyhedron& y);
   polyhedra: in those cases, the value <CODE>false</CODE> is returned.
 
     @satisfies PPL-SPEC-001331
-  */
+
+  Inequality expressions negate this comparison through C++20 rewriting.
+*/
 bool operator==(const Polyhedron& x, const Polyhedron& y);
-
-/*! \brief
-  Returns <CODE>true</CODE> if and only if
-  \p x and \p y are different polyhedra.
-
-  \relates Polyhedron
-  Note that \p x and \p y may be topology- and/or dimension-incompatible
-  polyhedra: in those cases, the value <CODE>true</CODE> is returned.
-
-    @satisfies PPL-SPEC-001331
-  */
-bool operator!=(const Polyhedron& x, const Polyhedron& y);
 
 namespace Interfaces {
 

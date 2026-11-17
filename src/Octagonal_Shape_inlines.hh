@@ -623,15 +623,6 @@ operator==(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y) {
   return x.matrix == y.matrix;
 }
 
-/*! \relates Octagonal_Shape
-    @satisfies PPL-SPEC-001156
-*/
-template <typename T>
-inline bool
-operator!=(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y) {
-  return !(x == y);
-}
-
 template <typename T>
 inline const typename Octagonal_Shape<T>::coefficient_type&
 Octagonal_Shape<T>::matrix_at(const dimension_type i,

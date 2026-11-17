@@ -46,20 +46,12 @@ void swap(Powerset<D>& x, Powerset<D>& y);
 
   \relates Powerset
   @satisfies PPL-SPEC-001381
+
+  Inequality expressions negate this comparison through C++20 rewriting.
 */
 template <typename D>
 bool
 operator==(const Powerset<D>& x, const Powerset<D>& y);
-
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x and \p y are not equivalent.
-
-  \relates Powerset
-  @satisfies PPL-SPEC-001381
-*/
-template <typename D>
-bool
-operator!=(const Powerset<D>& x, const Powerset<D>& y);
 
 namespace IO_Operators {
 

@@ -131,12 +131,6 @@ operator==(const Time& x, const Time& y) {
 }
 
 inline bool
-operator!=(const Time& x, const Time& y) {
-  assert(x.OK() && y.OK());
-  return !(x == y);
-}
-
-inline bool
 operator<(const Time& x, const Time& y) {
   assert(x.OK() && y.OK());
   return (x.seconds() < y.seconds())

@@ -1232,7 +1232,7 @@ INTERFACE: >>>
 .. code-block:: cpp
 
    bool operator==(const Dense_Row& x, const Dense_Row& y);
-   bool operator!=(const Dense_Row& x, const Dense_Row& y);
+   // Inequality uses C++20 rewriting of operator==.
    bool operator==(const Dense_Row& x, const Sparse_Row& y);
    bool operator!=(const Dense_Row& x, const Sparse_Row& y);
    bool operator==(const Sparse_Row& x, const Dense_Row& y);
@@ -1244,6 +1244,8 @@ RATIONALE: >>>
 Raw vector equality includes its extent while excluding representation details.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Check all storage pairings, explicit zeroes, changed entries, extra zero extent, differing dense capacities, self comparison and empty rows.
 <<<
 SOURCE: >>>

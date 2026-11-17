@@ -336,12 +336,6 @@ operator==(const Grid_Generator& x, const Grid_Generator& y) {
 }
 
 /*! \relates Grid_Generator */
-inline bool
-operator!=(const Grid_Generator& x, const Grid_Generator& y) {
-  return !(x == y);
-}
-
-/*! \relates Grid_Generator */
 inline Grid_Generator
 grid_line(const Linear_Expression& e, const Representation r) {
   return Grid_Generator::grid_line(e, r);

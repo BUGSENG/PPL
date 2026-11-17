@@ -642,7 +642,7 @@ Point and closure-point comparisons shall use exact rational coordinates and
 keep their kinds distinct. Ray directions shall compare equivalent exactly
 for positive proportionality; line directions shall admit either nonzero
 proportionality sign. Different dimensions or kinds shall compare unequal.
-``operator!=`` shall negate equivalence.
+Inequality expressions shall negate equivalence.
 
 ``is_equal_to`` shall compare the complete stored normalized descriptor,
 including topology and fields, independently of dense/sparse storage. Positive
@@ -656,12 +656,14 @@ INTERFACE: >>>
    bool Generator::is_equivalent_to(const Generator& y) const;
    bool Generator::is_equal_to(const Generator& y) const;
    bool operator==(const Generator& x, const Generator& y);
-   bool operator!=(const Generator& x, const Generator& y);
+   // Inequality uses C++20 rewriting of operator==.
 <<<
 RATIONALE: >>>
 Normalizing numerators without their divisor can change point coordinates, and positive versus signed proportionality distinguishes rays from lines.
 <<<
 VERIFICATION_CRITERIA: >>>
+Check Boolean inequality expressions in both operand orders through C++20
+equality rewriting, retaining the stated equality and mismatch behavior.
 Compare exact rational points with common/different scales, same/opposite ray and line directions, kind differences and trailing dimensions. Include equivalent/different included points and directions promoted through NNC generator systems, preserving divisor information.
 <<<
 SOURCE: >>>

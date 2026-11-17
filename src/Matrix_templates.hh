@@ -235,13 +235,6 @@ operator==(const Matrix<Row>& x, const Matrix<Row>& y) {
   return true;
 }
 
-/*! \relates Parma_Polyhedra_Library::Matrix */
-template <typename Row>
-bool
-operator!=(const Matrix<Row>& x, const Matrix<Row>& y) {
-  return !(x == y);
-}
-
 } // namespace Parma_Polyhedra_Library
 
 #endif // !defined(PPL_MATRIX_TEMPLATES_HH)

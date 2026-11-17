@@ -495,15 +495,13 @@ void iter_swap(typename std::vector<DB_Row<T> >::iterator x,
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! \relates DB_Row */
 /*!
-  @satisfies PPL-SPEC-000655 Compares constructed logical sequences by size and pairwise values. */
+  @satisfies PPL-SPEC-000655 Compares constructed logical sequences by size and pairwise values.
+  Inequality expressions negate this comparison through C++20 rewriting.
+*/
 template <typename T>
 bool operator==(const DB_Row<T>& x, const DB_Row<T>& y);
 
-/*! \relates DB_Row */
-/*!
-  @satisfies PPL-SPEC-000655 Negates constructed-row value equality. */
-template <typename T>
-bool operator!=(const DB_Row<T>& x, const DB_Row<T>& y);
+
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //@}
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)

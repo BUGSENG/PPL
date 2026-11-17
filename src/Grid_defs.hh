@@ -74,18 +74,11 @@ void swap(Grid& x, Grid& y) noexcept;
   \relates Grid
   Note that \p x and \p y may be dimension-incompatible grids: in
   those cases, the value <CODE>false</CODE> is returned.
+
+  Inequality expressions negate this comparison through C++20 rewriting.
+  @satisfies PPL-SPEC-001251
 */
 bool operator==(const Grid& x, const Grid& y);
-
-/*! \brief
-  Returns <CODE>true</CODE> if and only if \p x and \p y are different
-  grids.
-
-  \relates Grid
-  Note that \p x and \p y may be dimension-incompatible grids: in
-  those cases, the value <CODE>true</CODE> is returned.
-*/
-bool operator!=(const Grid& x, const Grid& y);
 
 } // namespace Parma_Polyhedra_Library
 
