@@ -33,6 +33,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Smash_Product SProduct;
 namespace {
 
 // Product(dims, type); == and !=
+/*!
+  @verifies PPL-SPEC-001438
+*/
 bool
 incompatible_residues_make_smash_product_empty() {
   Variable A(0);
@@ -59,6 +62,9 @@ incompatible_residues_make_smash_product_empty() {
 }
 
 // operator=
+/*!
+  @verifies PPL-SPEC-001435
+*/
 bool
 assignment_preserves_latent_empty_smash_product() {
   Variable A(0);
@@ -84,6 +90,9 @@ assignment_preserves_latent_empty_smash_product() {
 }
 
 // ok(), not reduced.
+/*!
+  @verifies PPL-SPEC-001465
+*/
 bool
 unreduced_empty_smash_product_passes_invariant_check() {
   Variable A(0);
@@ -134,6 +143,9 @@ descriptor_queries_propagate_smash_product_emptiness() {
 }
 
 // Building from inequality constraints()
+/*!
+  @verifies PPL-SPEC-001436
+*/
 bool
 construct_smash_product_from_inequality_system() {
   Variable A(0);
@@ -157,6 +169,9 @@ construct_smash_product_from_inequality_system() {
 }
 
 // Building from equality congruences()
+/*!
+  @verifies PPL-SPEC-001436
+*/
 bool
 construct_smash_product_from_equality_congruences() {
   Variable A(0);
@@ -208,6 +223,9 @@ refine_smash_product_with_coupled_congruence_system() {
 }
 
 // is_bounded().
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 empty_smash_product_is_bounded() {
   Variable A(0);
@@ -230,6 +248,9 @@ empty_smash_product_is_bounded() {
 }
 
 // space_dimension()
+/*!
+  @verifies PPL-SPEC-001434
+*/
 bool
 smash_product_reports_ambient_dimension() {
   Variable A(0);
@@ -249,6 +270,9 @@ smash_product_reports_ambient_dimension() {
 }
 
 // affine_dimension()
+/*!
+  @verifies PPL-SPEC-001434
+*/
 bool
 smash_product_affine_dimension_tracks_equalities() {
   Variable A(0);
@@ -277,6 +301,9 @@ smash_product_affine_dimension_tracks_equalities() {
 }
 
 // contains()
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_product_contains_and_strictly_contains_refinements() {
   Variable A(0);

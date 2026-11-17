@@ -309,24 +309,36 @@ disjointness_mutation_history() {
   return !left.is_disjoint_from(right);
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_disjointness_matches_interval_contact_and_residue_compatibility() {
   return disjointness_matrix<Poly_Grid_Smash>()
     && disjointness_matrix<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_disjointness_matches_interval_contact_and_residue_compatibility() {
   return disjointness_matrix<Poly_Grid_Constraints>()
     && disjointness_matrix<Grid_Poly_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_disjointness_survives_cached_mutations_without_claiming_exactness() {
   return disjointness_mutation_history<Poly_Grid_Smash>()
     && disjointness_mutation_history<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_disjointness_survives_cached_mutations_without_claiming_exactness() {
   return disjointness_mutation_history<Poly_Grid_Constraints>()

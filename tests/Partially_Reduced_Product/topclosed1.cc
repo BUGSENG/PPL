@@ -198,12 +198,18 @@ closedness_mutation_history() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_closedness_covers_independent_open_box_and_polyhedron_components() {
   return closedness_component_matrix<Poly_Box_Smash, false, false>()
     && closedness_component_matrix<Box_Poly_Smash, true, false>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_closedness_matches_open_and_closed_literal_facets() {
   return closedness_component_matrix<Poly_Box_Constraints, false, true>()
@@ -303,12 +309,18 @@ nonfixedpoint_constraint_sharing_histories() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001465
+*/
 bool
 constraints_product_accepts_nonfixedpoint_polyhedron_box_sharing() {
   return nonfixedpoint_constraint_sharing_histories
     <Poly_Box_Constraints, false>();
 }
 
+/*!
+  @verifies PPL-SPEC-001465
+*/
 bool
 constraints_product_accepts_nonfixedpoint_box_polyhedron_sharing() {
   return nonfixedpoint_constraint_sharing_histories
@@ -338,6 +350,9 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001465
+*/
 bool
 product_invariant_rejects_individually_valid_components_of_different_dimensions() {
   Product_Dimension_Probe<Poly_Box_Constraints> poly_box;

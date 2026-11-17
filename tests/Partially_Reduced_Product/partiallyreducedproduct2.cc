@@ -35,6 +35,9 @@ namespace {
 // The following cases exercise the Smash_Product domains.
 
 // space_dimension()
+/*!
+  @verifies PPL-SPEC-001434
+*/
 bool
 smash_product_reports_ambient_dimension() {
   Variable A(0);
@@ -56,6 +59,9 @@ smash_product_reports_ambient_dimension() {
 // The following cases exercise the Constraints_Product domain.
 
 // space_dimension()
+/*!
+  @verifies PPL-SPEC-001434
+*/
 bool
 constraints_product_reports_ambient_dimension() {
   Variable A(0);
@@ -77,6 +83,9 @@ constraints_product_reports_ambient_dimension() {
 }
 
 // affine_dimension()
+/*!
+  @verifies PPL-SPEC-001434
+*/
 bool
 constraints_product_affine_dimension_tracks_equalities() {
   Variable A(0);
@@ -105,6 +114,9 @@ constraints_product_affine_dimension_tracks_equalities() {
 }
 
 // contains()
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 constraints_product_contains_and_strictly_contains_refinements() {
   Variable A(0);

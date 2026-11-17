@@ -192,24 +192,36 @@ discreteness_mutation_history() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_discreteness_distinguishes_lattice_rank_and_polyhedral_points() {
   return discreteness_rank_matrix<Poly_Grid_Smash, false>()
     && discreteness_rank_matrix<Grid_Poly_Smash, false>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_discreteness_exchanges_only_equalities_needed_for_rank() {
   return discreteness_rank_matrix<Poly_Grid_Constraints, true>()
     && discreteness_rank_matrix<Grid_Poly_Constraints, true>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_discreteness_survives_cached_rank_changes_and_value_transfers() {
   return discreteness_mutation_history<Poly_Grid_Smash>()
     && discreteness_mutation_history<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_discreteness_survives_cached_rank_changes_and_value_transfers() {
   return discreteness_mutation_history<Poly_Grid_Constraints>()

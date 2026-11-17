@@ -34,6 +34,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product CProduct;
 namespace {
 
 // relation_with a generator
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 product_generator_relation_distinguishes_nonmember_point() {
   Variable A(0);
@@ -78,6 +81,9 @@ product_generator_relation_distinguishes_nonmember_point() {
 }
 
 // Empty smash product; relation_with a constraint.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 empty_smash_product_has_vacuous_constraint_relations() {
   Variable A(0);
@@ -104,6 +110,9 @@ empty_smash_product_has_vacuous_constraint_relations() {
 }
 
 // Empty constraints product; relation_with a constraint.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 empty_constraints_product_has_vacuous_constraint_relations() {
   Variable A(0);
@@ -130,6 +139,9 @@ empty_constraints_product_has_vacuous_constraint_relations() {
 }
 
 // Non-empty smash product; relation_with a constraint.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 nonempty_smash_product_classifies_relational_constraints() {
   Variable A(0);
@@ -165,6 +177,9 @@ nonempty_smash_product_classifies_relational_constraints() {
 }
 
 // A non-empty constraints product; relation_with a constraint.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 nonempty_constraints_product_classifies_relational_constraints() {
   Variable A(0);
@@ -201,6 +216,9 @@ nonempty_constraints_product_classifies_relational_constraints() {
 }
 
 // Non-empty smash product; relation_with a congruence.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 nonempty_smash_product_classifies_congruences() {
   Variable A(0);
@@ -243,6 +261,9 @@ nonempty_smash_product_classifies_congruences() {
 }
 
 // A non-empty constraints product; relation_with a congruence.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 nonempty_constraints_product_classifies_congruences() {
   Variable A(0);
@@ -286,6 +307,9 @@ nonempty_constraints_product_classifies_congruences() {
 }
 
 // Smash product; bounds_from_above() and bounds_from_below() when bounded.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_product_bounds_fixed_linear_form() {
   Variable A(0);
@@ -308,6 +332,9 @@ smash_product_bounds_fixed_linear_form() {
 
 // Constraints product; bounds_from_above() and bounds_from_below()
 // when bounded.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
   constraints_product_bounds_fixed_linear_form() {
   Variable A(0);
@@ -330,6 +357,9 @@ bool
 
 // Smash product; bounds_from_above() and bounds_from_below()
 // when not bounded.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_product_free_coordinate_leaves_form_unbounded() {
   Variable A(0);
@@ -353,6 +383,9 @@ smash_product_free_coordinate_leaves_form_unbounded() {
 
 // Constraints product; bounds_from_above() and bounds_from_below()
 // when it is not bounded.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_product_has_no_upper_or_lower_bound_for_difference_form() {
   Variable A(0);
@@ -375,6 +408,9 @@ smash_product_has_no_upper_or_lower_bound_for_difference_form() {
 }
 
 // Smash product; maximize() and minimize() when bounded.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 smash_product_extrema_follow_coupled_equality() {
   Variable A(0);
@@ -415,6 +451,9 @@ smash_product_extrema_follow_coupled_equality() {
 }
 
 // Constraints product; maximize() and minimize() when bounded.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 constraints_product_extrema_detect_later_incompatible_residue() {
   Variable A(0);
@@ -468,6 +507,9 @@ constraints_product_extrema_detect_later_incompatible_residue() {
 
 // Smash and constraints product; maximize() and minimize()
 // when not bounded.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 both_product_policies_reject_unbounded_objective() {
   Variable A(0);

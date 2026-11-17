@@ -39,6 +39,9 @@ namespace {
 
 // Constraints_Reduction with non-strict constraints and
 // equality found. Positive coefficients.
+/*!
+  @verifies PPL-SPEC-001439
+*/
 bool
 constraint_reduction_shares_positive_rational_equality() {
   Variable A(0);
@@ -70,6 +73,9 @@ constraint_reduction_shares_positive_rational_equality() {
 
 // Constraints_Reduction with non-strict constraints and
 // equality found. Negative coefficients.
+/*!
+  @verifies PPL-SPEC-001439
+*/
 bool
 constraint_reduction_shares_negative_rational_equality() {
   Variable A(0);
@@ -102,6 +108,9 @@ constraint_reduction_shares_negative_rational_equality() {
 
 // Constraints_Reduction with strict lower bound and an equality
 // is found.
+/*!
+  @verifies PPL-SPEC-001439
+*/
 bool
 constraint_reduction_detects_inconsistent_strict_lower_bound() {
   Variable A(0);
@@ -132,6 +141,9 @@ constraint_reduction_detects_inconsistent_strict_lower_bound() {
 
 // Constraints_Reduction with strict upper bound and an equality
 // is found.
+/*!
+  @verifies PPL-SPEC-001439
+*/
 bool
 constraint_reduction_with_strict_upper_bound() {
   Variable A(0);
@@ -164,6 +176,9 @@ constraint_reduction_with_strict_upper_bound() {
 }
 
 // Constraints_Reduction where emptiness is found.
+/*!
+  @verifies PPL-SPEC-001439
+*/
 bool
 constraint_reduction_detects_interval_grid_incompatibility() {
   Variable A(0);
@@ -194,6 +209,9 @@ constraint_reduction_detects_interval_grid_incompatibility() {
 }
 
 // Constraints_Reduction where emptiness is found.
+/*!
+  @verifies PPL-SPEC-001439
+*/
 bool
 constraint_reduction_detects_fixed_coordinate_grid_incompatibility() {
   Variable A(0);
@@ -225,6 +243,9 @@ constraint_reduction_detects_fixed_coordinate_grid_incompatibility() {
 
 // Constraints_Reduction that calls constraints()
 // and hence reduce().
+/*!
+  @verifies PPL-SPEC-001439
+*/
 bool
 constraint_query_triggers_constraints_product_reduction() {
   Variable A(0);
@@ -264,6 +285,9 @@ constraint_query_triggers_constraints_product_reduction() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001439
+*/
 bool
 relational_constraints_reduce_coupled_product_components() {
   Variable A(0);
@@ -299,6 +323,9 @@ relational_constraints_reduce_coupled_product_components() {
 }
 
 // space_dimension()
+/*!
+  @verifies PPL-SPEC-001439
+*/
 bool
 constraint_reduction_preserves_ambient_dimension() {
   Variable A(0);

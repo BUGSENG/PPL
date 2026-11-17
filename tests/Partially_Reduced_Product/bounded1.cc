@@ -155,24 +155,36 @@ boundedness_mutation_history() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_boundedness_matches_literal_geometry_in_both_orders() {
   return boundedness_geometry_matrix<Poly_Grid_Smash>()
     && boundedness_geometry_matrix<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_boundedness_matches_literal_geometry_in_both_orders() {
   return boundedness_geometry_matrix<Poly_Grid_Constraints>()
     && boundedness_geometry_matrix<Grid_Poly_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_boundedness_survives_cached_mutations_and_value_transfers() {
   return boundedness_mutation_history<Poly_Grid_Smash>()
     && boundedness_mutation_history<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_boundedness_survives_cached_mutations_and_value_transfers() {
   return boundedness_mutation_history<Poly_Grid_Constraints>()

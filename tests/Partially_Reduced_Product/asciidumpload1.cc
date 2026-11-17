@@ -365,11 +365,17 @@ fractional_product_roundtrip() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 fractional_lattice_strip_roundtrip() {
   return fractional_product_roundtrip<No_Reduction_Product>();
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 reversed_fractional_lattice_strip_roundtrip() {
   return fractional_product_roundtrip<Reversed_No_Reduction_Product>();
@@ -447,6 +453,9 @@ reject_product_at(const string& valid, string::size_type pos,
   return !rejected.ascii_load(in);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 product_header_marker_rejections() {
   string valid;
@@ -461,6 +470,9 @@ product_header_marker_rejections() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 product_reduction_flag_rejections() {
   string valid;
@@ -495,12 +507,18 @@ product_component_marker_rejections(unsigned component) {
   return reject_product_at<Product>(valid, pos, end - pos, "unexpected_token");
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 product_first_component_load_rejections() {
   return product_component_marker_rejections<No_Reduction_Product>(1)
     && product_component_marker_rejections<Reversed_No_Reduction_Product>(1);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 product_second_component_load_rejections() {
   return product_component_marker_rejections<No_Reduction_Product>(2)

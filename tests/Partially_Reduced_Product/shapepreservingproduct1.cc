@@ -34,6 +34,9 @@ namespace {
 
 // Shape_Preserving_Reduction with non-strict constraints and
 // equality found. Positive coefficients.
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 shape_preserving_reduction_finds_unique_positive_residue() {
   Variable A(0);
@@ -62,6 +65,9 @@ shape_preserving_reduction_finds_unique_positive_residue() {
 
 // Shape_Preserving_Reduction with non-strict constraints and
 // constraints tightened. Negative coefficients.
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 shape_preserving_reduction_tightens_negative_rational_bounds() {
   Variable A(0);
@@ -89,6 +95,9 @@ shape_preserving_reduction_tightens_negative_rational_bounds() {
 }
 
 // Shape_Preserving_Reduction with strict bounds.
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 shape_preserving_reduction_tightens_strict_interval() {
   Variable A(0);
@@ -117,6 +126,9 @@ shape_preserving_reduction_tightens_strict_interval() {
 
 // Shape_Preserving_Reduction where an equality is found, not found
 // by the congruences reduction.
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 shape_preserving_reduction_finds_relational_equality() {
   Variable A(0);
@@ -148,6 +160,9 @@ shape_preserving_reduction_finds_relational_equality() {
 // ..., -5/2, -1, 1/2, 2, 7/2, ... (BagnaraDHMZ05TR, Section 2.3).
 // Inside (-2, 3) the extreme points are -1 and 2.  Shape-preserving
 // reduction tightens the interval to those bounds and retains the grid.
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 shape_preserving_reduction_uses_extreme_grid_hyperplanes() {
   Variable A(0);
@@ -178,6 +193,9 @@ shape_preserving_reduction_uses_extreme_grid_hyperplanes() {
 
 // Both components are nonempty, but no even integer lies strictly
 // between 0 and 2.  Congruence reduction must empty both components.
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 shape_preserving_reduction_propagates_empty_intersection() {
   Variable A(0);
@@ -201,6 +219,9 @@ shape_preserving_reduction_propagates_empty_intersection() {
 
 // A nonconstant expression has no discrete frequency in the universe
 // grid.  It cannot tighten this halfspace, so both components stay as is.
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 universe_grid_frequency_cannot_tighten_halfspace() {
   Variable A(0);
@@ -243,6 +264,9 @@ check_literal_components(const SHPProduct& product, const Poly& expected_poly,
 
 // Only the sum has a discrete frequency: S = A+B = 1/2 + (3/2)Z.
 // The strict strip -4/3 < S < 10/3 retains the levels -1, 1/2 and 2.
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 correlated_rational_strip() {
   Variable A(0);
@@ -262,6 +286,9 @@ correlated_rational_strip() {
 
 // T = 3A-2B is 1 modulo 4.  Neither A nor B is bounded individually;
 // the two oblique facets retain exactly the levels T = 1 and T = 5.
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 oblique_signed_facets() {
   Variable A(0);
@@ -283,6 +310,9 @@ oblique_signed_facets() {
 // A is odd and B is a multiple of 3, so A+B has unit frequency.
 // The strip 1/2 < A+B < 3/2 forces A+B = 1, although the two separate
 // grid congruences have unbounded ranges in the original polyhedron.
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 derived_sum_equality() {
   Variable A(0);
@@ -306,6 +336,9 @@ derived_sum_equality() {
 // S has period 4/3 and bounds [-5/6,1/2]; T=A-B has period 2/3
 // and bounds [-1/3,1/3].  Neither coordinate
 // bound is used as a substitute for these two literal facet directions.
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 two_rational_facet_directions() {
   Variable A(0);
@@ -331,6 +364,9 @@ two_rational_facet_directions() {
 
 // S=2A-B has levels 1/4+(3/2)Z, so S>-1 tightens to S>=1/4.
 // B has no discrete frequency and its strict cutoff must stay intact.
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 one_sided_frequency_with_free_coordinate() {
   Variable A(0);
@@ -355,6 +391,9 @@ one_sided_frequency_with_free_coordinate() {
 // A := A-B+1 changes the sum S=A+B into T=A+2B=S+1.  After an
 // earlier reduction, the new strip 1/2<T<5/2 selects only T=3/2.
 // This equality must reach both components; a saved copy keeps S.
+/*!
+  @verifies PPL-SPEC-001441
+*/
 bool
 affine_update_and_single_level_history() {
   Variable A(0);

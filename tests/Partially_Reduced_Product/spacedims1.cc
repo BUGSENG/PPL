@@ -250,6 +250,9 @@ fold_product_coordinate_bounds_and_congruences() {
 }
 
 // max_space_dimension().
+/*!
+  @verifies PPL-SPEC-001434
+*/
 bool
 product_dimension_capacity_is_bounded_by_components() {
   dimension_type msd1 = NNC_Polyhedron::max_space_dimension();
@@ -268,6 +271,9 @@ product_dimension_capacity_is_bounded_by_components() {
 }
 
 // Attempt to construct a product with too many dimensions.
+/*!
+  @verifies PPL-SPEC-001434
+*/
 bool
 product_construction_rejects_dimension_capacity_overflow() {
   try {

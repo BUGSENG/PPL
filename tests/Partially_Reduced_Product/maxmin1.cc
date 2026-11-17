@@ -326,6 +326,9 @@ check_band(const NNC_Polyhedron& band, bool attained, int scale = 1) {
     && check_extremum(prp, -scale*(A+B), true, -scale, 2, attained, band);
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 tighter_polyhedron_bounds_override_looser_box_bounds() {
   Variable A(0);
@@ -364,6 +367,9 @@ check_interval(const NNC_Polyhedron& interval,
 
 // A closed component and an NNC component give equal numerical bounds.
 // An open endpoint excludes attainment, whichever component comes first.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 equal_numerical_bounds_preserve_open_endpoint_nonattainment() {
   Variable A(0);
@@ -402,6 +408,9 @@ check_no_extrema(const P& prp) {
 }
 
 // Both empty and unbounded inputs leave every output argument untouched.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 failed_extrema_leave_all_output_arguments_untouched() {
   typedef Domain_Product<Rational_Box, NNC_Polyhedron>
@@ -440,6 +449,9 @@ check_component_bound() {
     && !even.relation_with(g).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 componentwise_grid_polyhedron_bound_can_exceed_intersection_optimum() {
   typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product Poly_Grid;
@@ -501,6 +513,9 @@ check_affine_line_extrema_table() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 box_polyhedron_affine_line_extrema_use_the_bounded_component() {
   typedef Domain_Product<Rational_Box, NNC_Polyhedron>
@@ -511,6 +526,9 @@ box_polyhedron_affine_line_extrema_use_the_bounded_component() {
     && check_affine_line_extrema_table<Poly_Box>();
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 grid_polyhedron_affine_line_extrema_preserve_rational_constants() {
   typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product Grid_Poly;
@@ -550,6 +568,9 @@ check_empty_product_extrema_histories() {
     && contradictory_congruences.OK() && replaced.OK() && copied.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 empty_grid_polyhedron_histories_preserve_all_extremum_outputs() {
   typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product Grid_Poly;

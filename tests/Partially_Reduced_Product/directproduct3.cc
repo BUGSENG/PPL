@@ -36,6 +36,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product Product;
 namespace {
 
 // space_dimension()
+/*!
+  @verifies PPL-SPEC-001434
+*/
 bool
 direct_product_reports_ambient_dimension() {
   Variable A(0);
@@ -101,6 +104,9 @@ direct_product_affine_dimension_tracks_component_equalities() {
 }
 
 // contains()
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 direct_product_containment_combines_bounds_and_periods() {
   Variable A(0);
@@ -133,6 +139,9 @@ direct_product_containment_combines_bounds_and_periods() {
 }
 
 // strictly_contains()
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 direct_product_strict_containment_distinguishes_equality() {
   Variable A(0);

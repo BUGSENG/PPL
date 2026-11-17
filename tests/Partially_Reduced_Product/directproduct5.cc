@@ -67,6 +67,9 @@ refine_direct_product_with_coordinate_bound_and_equality() {
 }
 
 // refine_with_constraints
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 refine_direct_product_with_relational_upper_bound() {
   Variable A(0);
@@ -269,6 +272,9 @@ refine_direct_product_with_period_and_difference_equality() {
 }
 
 // relation_with a generator
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 universe_direct_product_subsumes_generator() {
   Variable A(0);
@@ -287,6 +293,9 @@ universe_direct_product_subsumes_generator() {
 }
 
 // relation_with a constraint
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 universe_direct_product_constraint_relation_is_conservative() {
   Variable A(0);
@@ -305,6 +314,9 @@ universe_direct_product_constraint_relation_is_conservative() {
 }
 
 // Empty product; relation_with a constraint.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 incompatible_component_equalities_constraint_relations() {
   Variable A(0);
@@ -330,6 +342,9 @@ incompatible_component_equalities_constraint_relations() {
 }
 
 // A product in 3D; relation_with a constraint.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 three_dimensional_direct_product_constraint_relations() {
   Variable A(0);
@@ -420,6 +435,9 @@ strict_component_constraint_intersections_remain_conservative() {
 }
 
 // relation_with a congruence
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 universe_direct_product_congruence_relation_is_conservative() {
   Variable A(0);
@@ -440,6 +458,9 @@ universe_direct_product_congruence_relation_is_conservative() {
 }
 
 // Empty product; relation_with a congruence.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 incompatible_component_equalities_congruence_relations() {
   Variable A(0);
@@ -462,6 +483,9 @@ incompatible_component_equalities_congruence_relations() {
 }
 
 // A product in 3D; relation_with a congruence.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 three_dimensional_direct_product_congruence_relations() {
   Variable A(0);

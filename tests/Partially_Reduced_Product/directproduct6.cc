@@ -35,6 +35,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product Product;
 namespace {
 
 // Empty.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 direct_product_empty_product_bounds_constant_expression() {
   Product dp(7, EMPTY);
@@ -49,6 +52,9 @@ direct_product_empty_product_bounds_constant_expression() {
 }
 
 // Zero dimension empty.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 direct_product_zero_dimensional_empty_product_bounds_constant_expression() {
   Product dp(0, EMPTY);
@@ -63,6 +69,9 @@ direct_product_zero_dimensional_empty_product_bounds_constant_expression() {
 }
 
 // Zero dimension universe.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 direct_product_zero_dimensional_universe_bounds_constant_expression() {
   Product dp(0);
@@ -77,6 +86,9 @@ direct_product_zero_dimensional_universe_bounds_constant_expression() {
 }
 
 // Point.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 direct_product_rational_singleton_product_bounds_linear_form() {
   Variable A(0);
@@ -97,6 +109,9 @@ direct_product_rational_singleton_product_bounds_linear_form() {
 }
 
 // only one component is bounded.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 direct_product_one_bounded_component_bounds_shared_linear_form() {
   Variable A(0);
@@ -118,6 +133,9 @@ direct_product_one_bounded_component_bounds_shared_linear_form() {
 }
 
 // Line and neither component is bounded.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 direct_product_line_product_leaves_varying_linear_form_unbounded() {
   Variable A(0);
@@ -138,6 +156,9 @@ direct_product_line_product_leaves_varying_linear_form_unbounded() {
 }
 
 // Empty. maximize() and minimize()
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 direct_product_empty_product_has_no_extrema() {
   Product dp(7, EMPTY);
@@ -155,6 +176,9 @@ direct_product_empty_product_has_no_extrema() {
 }
 
 // Zero dimension empty.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 direct_product_zero_dimensional_empty_product_has_no_extrema() {
   Product dp(0, EMPTY);
@@ -174,6 +198,9 @@ direct_product_zero_dimensional_empty_product_has_no_extrema() {
 }
 
 // Zero dimension universe.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 direct_product_zero_dimensional_universe_has_constant_extrema() {
   Product dp(0);
@@ -192,6 +219,9 @@ direct_product_zero_dimensional_universe_has_constant_extrema() {
 }
 
 // Point.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 direct_product_rational_singleton_product_has_exact_extrema_and_witnesses() {
   Variable A(0);
@@ -232,6 +262,9 @@ direct_product_rational_singleton_product_has_exact_extrema_and_witnesses() {
 }
 
 // only one component is bounded.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 direct_product_componentwise_extrema_select_tighter_available_component() {
   Variable A(0);
@@ -270,6 +303,9 @@ direct_product_componentwise_extrema_select_tighter_available_component() {
 }
 
 // Line and neither component is bounded.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 direct_product_line_product_has_no_finite_extrema() {
   Variable A(0);
@@ -301,6 +337,9 @@ direct_product_line_product_has_no_finite_extrema() {
 }
 
 // only one component is strictly bounded.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 direct_product_componentwise_extrema_of_strict_difference_interval() {
   Variable A(0);
@@ -466,6 +505,9 @@ typedef Domain_Product<Grid, TBox>::Direct_Product Grid_TBox;
 typedef Domain_Product<NNC_Polyhedron, Grid>::Direct_Product NNCPoly_Grid;
 
 // TBox_Grid(nnc_polyhedron, POLYNOMIAL_COMPLEXITY).
+/*!
+  @verifies PPL-SPEC-001437
+*/
 bool
 direct_product_polynomial_polyhedron_conversion_matches_box_grid_product() {
   Variable x(0);
@@ -498,6 +540,9 @@ direct_product_polynomial_polyhedron_conversion_matches_box_grid_product() {
 }
 
 // Copy constructor.
+/*!
+  @verifies PPL-SPEC-001435
+*/
 bool
 direct_product_complexity_limited_copy_preserves_polyhedron_grid_product() {
   Variable A(0);
@@ -525,6 +570,9 @@ direct_product_complexity_limited_copy_preserves_polyhedron_grid_product() {
 }
 
 // Constructing an NNCPoly_Grid from a TBox_Grid.
+/*!
+  @verifies PPL-SPEC-001437
+*/
 bool
 direct_product_convert_box_grid_product_to_polyhedron_grid_product() {
   Variable A(0);
@@ -555,6 +603,9 @@ direct_product_convert_box_grid_product_to_polyhedron_grid_product() {
 }
 
 // Constructing an NNCPoly_Grid from a Grid_TBox.
+/*!
+  @verifies PPL-SPEC-001437
+*/
 bool
 direct_product_convert_reversed_grid_box_product_to_polyhedron_grid_product() {
   Variable A(0);
@@ -585,6 +636,9 @@ direct_product_convert_reversed_grid_box_product_to_polyhedron_grid_product() {
 }
 
 // Attempt to construct a product with too many dimensions.
+/*!
+  @verifies PPL-SPEC-001434
+*/
 bool
 direct_product_rejects_dimension_capacity_overflow() {
   try {

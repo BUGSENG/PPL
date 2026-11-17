@@ -245,24 +245,36 @@ containment_mutation_history() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_containment_and_strictness_match_interval_and_divisibility_oracles() {
   return containment_matrix<Poly_Grid_Smash>()
     && containment_matrix<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 constraints_containment_and_strictness_match_interval_and_divisibility_oracles() {
   return containment_matrix<Poly_Grid_Constraints>()
     && containment_matrix<Grid_Poly_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_containment_survives_unconstraining_and_cached_value_transfers() {
   return containment_mutation_history<Poly_Grid_Smash>()
     && containment_mutation_history<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 constraints_containment_survives_unconstraining_and_cached_value_transfers() {
   return containment_mutation_history<Poly_Grid_Constraints>()
@@ -395,61 +407,97 @@ equality_survives_caching_transfers_and_dimension_changes() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 direct_polyhedron_grid_equality_matches_independent_interval_and_coset_models() {
   return componentwise_equality_geometry_and_lattice_matrix<Poly_Grid_Direct>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 direct_polyhedron_grid_equality_survives_cache_and_value_histories() {
   return equality_survives_caching_transfers_and_dimension_changes<Poly_Grid_Direct>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 direct_grid_polyhedron_equality_matches_independent_interval_and_coset_models() {
   return componentwise_equality_geometry_and_lattice_matrix<Grid_Poly_Direct>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 direct_grid_polyhedron_equality_survives_cache_and_value_histories() {
   return equality_survives_caching_transfers_and_dimension_changes<Grid_Poly_Direct>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_polyhedron_grid_equality_matches_independent_interval_and_coset_models() {
   return componentwise_equality_geometry_and_lattice_matrix<Poly_Grid_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_polyhedron_grid_equality_survives_cache_and_value_histories() {
   return equality_survives_caching_transfers_and_dimension_changes<Poly_Grid_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_grid_polyhedron_equality_matches_independent_interval_and_coset_models() {
   return componentwise_equality_geometry_and_lattice_matrix<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_grid_polyhedron_equality_survives_cache_and_value_histories() {
   return equality_survives_caching_transfers_and_dimension_changes<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 constraints_polyhedron_grid_equality_matches_independent_interval_and_coset_models() {
   return componentwise_equality_geometry_and_lattice_matrix<Poly_Grid_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 constraints_polyhedron_grid_equality_survives_cache_and_value_histories() {
   return equality_survives_caching_transfers_and_dimension_changes<Poly_Grid_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 constraints_grid_polyhedron_equality_matches_independent_interval_and_coset_models() {
   return componentwise_equality_geometry_and_lattice_matrix<Grid_Poly_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 constraints_grid_polyhedron_equality_survives_cache_and_value_histories() {
   return equality_survives_caching_transfers_and_dimension_changes<Grid_Poly_Constraints>();
