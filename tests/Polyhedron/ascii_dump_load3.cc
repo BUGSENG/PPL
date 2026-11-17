@@ -788,7 +788,10 @@ std::string public_system_codec_text(const System& system) {
 }
 
 /*!
- * @verifies PPL-SPEC-001373
+ * @verifies PPL-SPEC-000119
+ * @verifies PPL-SPEC-000160
+ * @verifies PPL-SPEC-000200
+ * @verifies PPL-SPEC-000240
  */
 template <typename System>
 bool public_system_codec_roundtrip_owns_rows() {
@@ -813,7 +816,10 @@ bool public_system_codec_roundtrip_owns_rows() {
 }
 
 /*!
- * @verifies PPL-SPEC-001373
+ * @verifies PPL-SPEC-000119
+ * @verifies PPL-SPEC-000160
+ * @verifies PPL-SPEC-000200
+ * @verifies PPL-SPEC-000240
  */
 template <typename System>
 bool public_system_codec_consecutive_records_replace_rows() {
@@ -876,7 +882,10 @@ bool public_system_codec_header_matches(
 }
 
 /*!
- * @verifies PPL-SPEC-001373
+ * @verifies PPL-SPEC-000119
+ * @verifies PPL-SPEC-000160
+ * @verifies PPL-SPEC-000200
+ * @verifies PPL-SPEC-000240
  */
 template <typename System>
 bool public_system_codec_fragment_is_rejected(const std::string& text) {
