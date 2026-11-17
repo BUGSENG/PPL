@@ -46,6 +46,10 @@ public:
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-000504
+    @verifies PPL-SPEC-000505
+  */
   bool
   valid() const {
     return held;
@@ -58,10 +62,18 @@ private:
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 const std::array<Rounding_Dir, 4> bound_directions{
   {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
    ROUND_UP | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename F>
 mpq_class
 exact_native(F source) {
@@ -97,18 +109,30 @@ exact_native(F source) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename Number, typename Raw>
 void
 put(Number& output, Raw source) {
   Native_Checked_To_Wrapper<Number>::raw_value(output) = source;
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename Number>
 auto
 stored(const Number& source) {
   return Native_Checked_From_Wrapper<Number>::raw_value(source);
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename Number, typename Raw>
 bool
 preserved(const Number& source, Raw entry) {
@@ -120,11 +144,19 @@ preserved(const Number& source, Raw entry) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 bool
 inexact_information_available() {
   return fpu_check_inexact() != -1;
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename F>
 bool
 above(const F value, const mpq_class& source) {
@@ -132,6 +164,10 @@ above(const F value, const mpq_class& source) {
                            : exact_native(value) > source;
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename F>
 bool
 below(const F value, const mpq_class& source) {
@@ -139,6 +175,10 @@ below(const F value, const mpq_class& source) {
                            : exact_native(value) < source;
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename F>
 bool
 rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
@@ -197,6 +237,10 @@ rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
   return parity.get_den() == 1 && parity.get_num() % 2 == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 Result
 status_for(Rounding_Dir direction, bool exact, bool uniform_exact,
            bool inexact_available) {
@@ -219,6 +263,10 @@ status_for(Rounding_Dir direction, bool exact, bool uniform_exact,
   return round_down(direction) ? V_GE : round_up(direction) ? V_LE : V_LGE;
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename F>
 std::vector<unsigned>
 exponents() {
@@ -236,6 +284,10 @@ exponents() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename F>
 std::vector<F>
 values(unsigned exponent) {
@@ -258,6 +310,10 @@ values(unsigned exponent) {
           std::numeric_limits<F>::lowest()};
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 mpq_class
 dyadic_oracle(const mpq_class& source, unsigned exponent,
               unsigned operation) {
@@ -274,6 +330,10 @@ dyadic_oracle(const mpq_class& source, unsigned exponent,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename To, typename From>
 Result
 dyadic(unsigned operation, To& output, const From& source, unsigned exponent,
@@ -290,6 +350,10 @@ dyadic(unsigned operation, To& output, const From& source, unsigned exponent,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename F>
 bool
 zero_sign(F source, const mpq_class& exact, unsigned operation,
@@ -304,6 +368,10 @@ zero_sign(F source, const mpq_class& exact, unsigned operation,
          (!round_up(direction) && hardware == FE_DOWNWARD);
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename Number, typename F>
 bool
 dyadic_result(const Number& output, F entry, const mpq_class& exact,
@@ -318,6 +386,10 @@ dyadic_result(const Number& output, F entry, const mpq_class& exact,
          result_representable(status) && std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename To, typename From, typename F>
 bool
 dyadic_forms(F entry, unsigned exponent, unsigned operation,
@@ -371,6 +443,10 @@ dyadic_forms(F entry, unsigned exponent, unsigned operation,
   return preserved(source, entry) && std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename F, typename Function>
 bool
 both_forms(Function function) {
@@ -379,6 +455,10 @@ both_forms(Function function) {
          operator()<Checked_Number<F, Check_Overflow_Policy<F>>>();
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename F, typename Function>
 bool
 all_forms(Function function) {
@@ -389,6 +469,10 @@ all_forms(Function function) {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename F>
 bool
 finite_operations(unsigned begin, unsigned end) {
@@ -431,6 +515,10 @@ finite_operations(unsigned begin, unsigned end) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename F>
 bool
 range_operations() {
@@ -481,6 +569,10 @@ range_operations() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename Function>
 bool
 all_formats(Function function) {
@@ -502,6 +594,10 @@ all_formats(Function function) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 template <typename Function>
 bool
 all_modes(Function function) {

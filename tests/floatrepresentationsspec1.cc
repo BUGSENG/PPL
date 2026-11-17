@@ -59,6 +59,9 @@ packed(const F& value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001584
+*/
 template <typename F>
 bool
 metadata(unsigned exponent, unsigned fraction, int bias,
@@ -70,6 +73,9 @@ metadata(unsigned exponent, unsigned fraction, int bias,
          F::floating_point_format == format;
 }
 
+/*!
+  @verifies PPL-SPEC-001584
+*/
 template <typename F>
 bool
 word_order() {
@@ -169,6 +175,9 @@ every_binary16_encoding_has_exact_classification_and_sign() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001589
+*/
 template <typename F>
 bool
 builds() {
@@ -211,6 +220,11 @@ field_assembly_overwrites_zero_and_word_spanning_significands() {
          builds<float_intel_double_extended>();
 }
 
+/*!
+  @verifies PPL-SPEC-001585
+  @verifies PPL-SPEC-001587
+  @verifies PPL-SPEC-001588
+*/
 template <typename F>
 bool
 maximum() {
@@ -251,6 +265,10 @@ maximum_finite_fields_and_infinity_neighbors() {
          maximum<float_intel_double_extended>();
 }
 
+/*!
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-001589
+*/
 template <typename T>
 bool
 subnormal_bounds() {

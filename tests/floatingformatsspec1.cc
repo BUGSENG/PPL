@@ -34,6 +34,9 @@ struct Model {
   bool hexadecimal;
 };
 
+/*!
+  @verifies PPL-SPEC-001014
+*/
 const std::array<Model, 7> models = {
   {{IEEE754_HALF, -24, 15, 11, false},
    {IEEE754_SINGLE, -149, 127, 24, false},
@@ -43,11 +46,17 @@ const std::array<Model, 7> models = {
    {IBM_SINGLE, -260, 251, 6, true},
    {IBM_DOUBLE, -260, 251, 14, true}}};
 
+/*!
+  @verifies PPL-SPEC-001014
+*/
 int
 floor_four(int value) {
   return value >= 0 ? value / 4 : -((-value + 3) / 4);
 }
 
+/*!
+  @verifies PPL-SPEC-001014
+*/
 int
 quantum(const Model& m, int binade) {
   if (m.hexadecimal) {
@@ -59,6 +68,9 @@ quantum(const Model& m, int binade) {
 
 // Positive finite values in each binary binade occupy exactly a dyadic grid.
 // Sign symmetry and the shared real zero complete the finite value sets.
+/*!
+  @verifies PPL-SPEC-001014
+*/
 bool
 source_values_fit(const Model& target, const Model& source) {
   if (source.minimum_binade < target.minimum_binade ||

@@ -47,6 +47,11 @@ public:
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-000501
+    @verifies PPL-SPEC-000502
+    @verifies PPL-SPEC-000503
+  */
   bool
   valid() const {
     return held;
@@ -70,16 +75,26 @@ private:
   unsigned previous;
 };
 
+/*!
+  @verifies PPL-SPEC-000501
+  @verifies PPL-SPEC-000502
+*/
 const std::array<Rounding_Dir, 4> bound_directions{
   {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
    ROUND_UP | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000502
+*/
 const std::array<Rounding_Dir, 8> directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
    ROUND_IGNORE | ROUND_STRICT_RELATION,
    ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000502
+*/
 mpq_class
 fraction(const mpz_class& numerator, const mpz_class& denominator) {
   mpq_class value;
@@ -89,6 +104,9 @@ fraction(const mpz_class& numerator, const mpz_class& denominator) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000502
+*/
 bool
 canonical(const mpq_class& value) {
   if (value.get_den() <= 0) {
@@ -106,6 +124,9 @@ canonical(const mpq_class& value) {
   return a == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000502
+*/
 mpz_class
 floor_root(const mpq_class& value) {
   const long bits =
@@ -126,6 +147,9 @@ floor_root(const mpq_class& value) {
   return low;
 }
 
+/*!
+  @verifies PPL-SPEC-000502
+*/
 mpq_class
 root_bound(const mpq_class& value, unsigned precision, bool upward) {
   if (value == 0) {
@@ -144,6 +168,9 @@ root_bound(const mpq_class& value, unsigned precision, bool upward) {
   return above_one ? fraction(index, scale) : fraction(scale, index);
 }
 
+/*!
+  @verifies PPL-SPEC-000502
+*/
 bool
 valid_root_relation(const mpq_class& source, const mpq_class& output,
                     Result result) {
@@ -155,6 +182,9 @@ valid_root_relation(const mpq_class& source, const mpq_class& output,
          (static_cast<unsigned>(result_relation(result)) & actual) != 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000502
+*/
 bool
 rational_roots_precision(unsigned precision) {
   set_irrational_precision(precision);
@@ -316,6 +346,9 @@ precision_selection() {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000501
+*/
 template <typename F>
 mpq_class
 exact_native(F source) {
@@ -351,18 +384,27 @@ exact_native(F source) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000501
+*/
 template <typename Number, typename Raw>
 void
 put(Number& output, Raw source) {
   Native_Checked_To_Wrapper<Number>::raw_value(output) = source;
 }
 
+/*!
+  @verifies PPL-SPEC-000501
+*/
 template <typename Number>
 auto
 stored(const Number& source) {
   return Native_Checked_From_Wrapper<Number>::raw_value(source);
 }
 
+/*!
+  @verifies PPL-SPEC-000501
+*/
 template <typename Number, typename Raw>
 bool
 preserved(const Number& source, Raw entry) {
@@ -374,11 +416,17 @@ preserved(const Number& source, Raw entry) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000501
+*/
 bool
 inexact_information_available() {
   return fpu_check_inexact() != -1;
 }
 
+/*!
+  @verifies PPL-SPEC-000501
+*/
 Result
 status_for(Rounding_Dir direction, bool exact, bool uniform_exact,
            bool inexact_available) {
@@ -401,6 +449,9 @@ status_for(Rounding_Dir direction, bool exact, bool uniform_exact,
   return round_down(direction) ? V_GE : round_up(direction) ? V_LE : V_LGE;
 }
 
+/*!
+  @verifies PPL-SPEC-000501
+*/
 template <typename F>
 bool
 root_value(F output, F source, Rounding_Dir direction, int hardware) {
@@ -441,6 +492,9 @@ root_value(F output, F source, Rounding_Dir direction, int hardware) {
   return parity.get_den() == 1 && parity.get_num() % 2 == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000501
+*/
 template <typename F>
 std::vector<F>
 native_sources() {
@@ -464,6 +518,9 @@ native_sources() {
           std::numeric_limits<F>::max()};
 }
 
+/*!
+  @verifies PPL-SPEC-000501
+*/
 template <typename To, typename From, typename F>
 bool
 native_root(F value, Rounding_Dir direction) {
@@ -509,6 +566,9 @@ native_root(F value, Rounding_Dir direction) {
   return preserved(source, value) && std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000501
+*/
 template <typename F, typename Function>
 bool
 both_forms(Function function) {
@@ -517,6 +577,9 @@ both_forms(Function function) {
          operator()<Checked_Number<F, Check_Overflow_Policy<F>>>();
 }
 
+/*!
+  @verifies PPL-SPEC-000501
+*/
 template <typename F>
 bool
 native_type() {
@@ -544,6 +607,9 @@ native_type() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000501
+*/
 template <typename F>
 bool
 repeated_native_root_type() {
@@ -647,6 +713,9 @@ struct Test {
   bool (*function)();
 };
 
+/*!
+  @verifies PPL-SPEC-000502
+*/
 bool
 rational_root_request_profile(bool exactness) {
   const Precision_Guard precision_saved;

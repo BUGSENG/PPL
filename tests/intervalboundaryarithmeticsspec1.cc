@@ -36,8 +36,18 @@ namespace {
 
 using namespace Interval_Boundary_Update_Oracle;
 using M = Info<true, true, false>;
+/*!
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 using ME = Info<true, true, true>;
 using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+*/
 using Small = Checked_Number<signed char, Check_Overflow_Policy<signed char>>;
 
 enum Operation {
@@ -216,6 +226,11 @@ finite_exact_and_rounded_candidates() {
          finite_profile<Q, M>();
 }
 
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+*/
 template <typename T, typename I>
 bool
 infinity_profile() {

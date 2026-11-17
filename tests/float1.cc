@@ -50,6 +50,9 @@ struct Quad_Case {
 };
 
 // Positive encodings; each case also runs with the sign bit set.
+/*!
+  @verifies PPL-SPEC-001585
+*/
 const Quad_Case quad_cases[] = {
   {UINT64_C(0), UINT64_C(0), false, 0, 1},
   {UINT64_C(0x7fff000000000000), UINT64_C(0), false, 1, 0},
@@ -62,6 +65,11 @@ const Quad_Case quad_cases[] = {
   {UINT64_C(0x7fff000000000001), UINT64_C(1), true, 0, 0},
   {UINT64_C(0x7fff800000000000), UINT64_C(1), true, 0, 0}};
 
+/*!
+  @verifies PPL-SPEC-001585
+  @verifies PPL-SPEC-001586
+  @verifies PPL-SPEC-001588
+*/
 float_ieee754_quad
 quad_encoding(const Quad_Case& input, bool negative) {
   float_ieee754_quad value;
@@ -71,6 +79,9 @@ quad_encoding(const Quad_Case& input, bool negative) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001585
+*/
 bool
 check_quad(const float_ieee754_quad& value, bool nan, int infinity,
            int zero) {

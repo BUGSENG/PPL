@@ -27,6 +27,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 //! Converts a finite binary value exactly, without PPL conversion helpers.
+/*!
+  @verifies PPL-SPEC-001661
+*/
 template <typename F>
 mpq_class
 binary_value(const F value) {
@@ -61,6 +64,9 @@ binary_value(const F value) {
 }
 
 //! Admits only integers whose selected floating representation is exact.
+/*!
+  @verifies PPL-SPEC-001661
+*/
 template <typename F>
 bool
 representable(const mpz_class& integer) {
@@ -71,6 +77,9 @@ representable(const mpz_class& integer) {
 }
 
 //! Checks every evaluated integer in an independent Euclidean recurrence.
+/*!
+  @verifies PPL-SPEC-001661
+*/
 template <typename F>
 bool
 admitted_recurrence(const mpz_class& first, const mpz_class& second) {
@@ -107,6 +116,9 @@ admitted_recurrence(const mpz_class& first, const mpz_class& second) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001661
+*/
 const std::array<Rounding_Dir, 8> requests = {{
   ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
   ROUND_DOWN | ROUND_STRICT_RELATION,
@@ -116,6 +128,9 @@ const std::array<Rounding_Dir, 8> requests = {{
 }};
 
 //! Checks an exact gcd and identity, without selecting a unique coefficient pair.
+/*!
+  @verifies PPL-SPEC-001661
+*/
 template <typename F, typename Policy>
 bool
 check_pair(const mpz_class& first, const mpz_class& second) {
@@ -159,6 +174,9 @@ check_pair(const mpz_class& first, const mpz_class& second) {
 }
 
 //! Exercises small values and a quotient just below an integer boundary.
+/*!
+  @verifies PPL-SPEC-001661
+*/
 template <typename F, typename Policy>
 bool
 floating_matrix() {
@@ -192,6 +210,9 @@ floating_matrix() {
 }
 
 //! Runs both checked-policy variants for each supported floating storage.
+/*!
+  @verifies PPL-SPEC-001661
+*/
 template <typename... F>
 bool
 all_floating_matrices() {

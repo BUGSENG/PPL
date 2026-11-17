@@ -204,7 +204,15 @@ struct Extended_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000708
+  @verifies PPL-SPEC-000711
+*/
 using Extended_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000708
+  @verifies PPL-SPEC-000711
+*/
 using Extended_Interval =
   Interval<Extended_Number,
            Interval_Info_Bitset<unsigned, Extended_Info_Policy>>;
@@ -348,6 +356,10 @@ ignored_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000708
+  @verifies PPL-SPEC-000720
+*/
 template <typename I, bool upper, typename C>
 bool
 ordinary_ignored_descriptor(const C& ignored) {

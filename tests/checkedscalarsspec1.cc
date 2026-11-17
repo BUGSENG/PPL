@@ -659,6 +659,9 @@ placement_exact_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 bool
 placement_owned_value(const T& literal) {
@@ -751,6 +754,9 @@ placement_fractional_pair() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001197
+*/
 template <typename From>
 bool
 placement_fractional_source() {

@@ -36,16 +36,30 @@ struct Model {
   bool open_lo, open_hi, empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000719
+  @verifies PPL-SPEC-000720
+*/
 const std::array<mpq_class, 11> samples{{-3, -2, mpq_class(-3, 2), -1,
                                          mpq_class(-1, 2), 0, mpq_class(1, 2),
                                          1, mpq_class(3, 2), 2, 3}};
 
+/*!
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000719
+  @verifies PPL-SPEC-000720
+*/
 bool
 member(const Model& x, const mpq_class& q) {
   return !x.empty && (x.lo == -3 || q > x.lo || (q == x.lo && !x.open_lo)) &&
          (x.hi == 3 || q < x.hi || (q == x.hi && !x.open_hi));
 }
 
+/*!
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000719
+*/
 unsigned
 mask(const Model& x) {
   unsigned result = 0;
@@ -57,6 +71,10 @@ mask(const Model& x) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000719
+*/
 Model
 hull(unsigned bits) {
   if (!bits) {
@@ -74,6 +92,10 @@ hull(unsigned bits) {
   return {lo, hi, first % 2 == 0, last % 2 == 0, false};
 }
 
+/*!
+  @verifies PPL-SPEC-000719
+  @verifies PPL-SPEC-000720
+*/
 std::vector<Model>
 models() {
   std::vector<Model> result{{0, 0, false, false, true}};
@@ -95,6 +117,10 @@ models() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000719
+  @verifies PPL-SPEC-000720
+*/
 Rational_Interval
 interval(const Model& model) {
   Rational_Interval value(model.empty ? EMPTY : UNIVERSE);
@@ -111,6 +137,11 @@ interval(const Model& model) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000719
+  @verifies PPL-SPEC-000720
+*/
 bool
 matches(const Rational_Interval& value, const Model& model) {
   if (!value.OK() || value.is_empty() != model.empty) {
@@ -139,10 +170,18 @@ matches(const Rational_Interval& value, const Model& model) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000719
+*/
 constexpr std::array<Relation_Symbol, 6> relations{
   {LESS_THAN, LESS_OR_EQUAL, GREATER_THAN, GREATER_OR_EQUAL, EQUAL,
    NOT_EQUAL}};
 
+/*!
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000719
+*/
 bool
 relation_holds(unsigned r, const mpq_class& a, int cutoff) {
   switch (r) {
@@ -162,6 +201,10 @@ relation_holds(unsigned r, const mpq_class& a, int cutoff) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000719
+*/
 Model
 predicate_hull(unsigned relation, int cutoff) {
   unsigned bits = 0;
@@ -268,6 +311,11 @@ constraint_construction() {
          owned.value() == cutoff;
 }
 
+/*!
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000719
+  @verifies PPL-SPEC-000720
+*/
 bool
 integer_bounds(const Integer_Interval& value, long lower, long upper) {
   return value.OK() && !value.is_empty() &&
@@ -449,6 +497,10 @@ struct Payload_Policy : Checked_Number_Transparent_Policy<int32_t> {
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_IGNORE;
 };
 
+/*!
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000706
+*/
 template <typename I>
 bool
 payload_bounds(const I& value, int lower, int upper) {
@@ -464,6 +516,10 @@ struct Payload_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = !std::numeric_limits<B>::has_infinity;
 };
 
+/*!
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000706
+*/
 template <typename B>
 bool
 inactive_payload_type() {

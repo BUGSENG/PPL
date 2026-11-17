@@ -582,6 +582,11 @@ mixed_storage_forms() {
          check.template operator()<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000832
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000840
+*/
 template <typename Number>
 bool
 strict_native_quotient_number() {
@@ -621,6 +626,11 @@ strict_native_quotient_number() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000832
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000840
+*/
 template <typename Number>
 bool
 strict_native_power_and_root_number() {
@@ -709,6 +719,11 @@ strict_native_power_and_root_number() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000832
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000840
+*/
 template <typename Function>
 bool
 strict_all_native_forms(Function function) {

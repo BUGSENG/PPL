@@ -44,6 +44,9 @@ struct Copy_Policy : Check_Overflow_Policy<T> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000850
+*/
 template <typename T, typename Policy>
 bool
 initialize(Checked_Number<T, Policy>& value, int kind) {
@@ -97,6 +100,9 @@ initialize(Checked_Number<T, Policy>& value, int kind) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000850
+*/
 template <typename T, typename Policy>
 bool
 special_matches(const Checked_Number<T, Policy>& value, int kind) {
@@ -139,6 +145,9 @@ special_matches(const Checked_Number<T, Policy>& value, int kind) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000850
+*/
 template <typename T, bool Infinity, bool Nan>
 bool
 configuration() {
@@ -212,6 +221,9 @@ configuration() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000850
+*/
 template <typename T>
 bool
 scalar_type() {
@@ -261,6 +273,9 @@ struct No_Handler_Policy : Check_Overflow_Policy<T> {
   static constexpr bool has_infinity = true, has_nan = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000850
+*/
 template <typename T>
 bool
 no_handler_type() {

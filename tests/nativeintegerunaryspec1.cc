@@ -33,6 +33,10 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 enum class Operation {
   Floor,
   Ceiling,
@@ -57,6 +61,10 @@ struct Number_Info {
   using Type = I;
   static constexpr bool overflow = true, infinity = false, nan = false;
 
+  /*!
+    @verifies PPL-SPEC-000835
+    @verifies PPL-SPEC-000836
+  */
   static I&
   value(I& number) {
     return number;
@@ -75,6 +83,10 @@ struct Number_Info<Checked_Number<I, Policy>> {
   static constexpr bool infinity = Policy::has_infinity,
                         nan = Policy::has_nan;
 
+  /*!
+    @verifies PPL-SPEC-000835
+    @verifies PPL-SPEC-000836
+  */
   static I&
   value(Checked_Number<I, Policy>& number) {
     return number.raw_value();
@@ -86,6 +98,10 @@ struct Number_Info<Checked_Number<I, Policy>> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename I>
 mpz_class
 integer(I source) {
@@ -103,6 +119,10 @@ integer(I source) {
   return negative ? mpz_class(-value) : value;
 }
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename Number>
 const std::pair<mpz_class, mpz_class>&
 bounds() {
@@ -122,6 +142,10 @@ bounds() {
   return endpoints;
 }
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename I>
 bool
 equals_integer(I actual, const mpz_class& expected) {
@@ -137,6 +161,10 @@ equals_integer(I actual, const mpz_class& expected) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename Number>
 std::vector<typename Number_Info<Number>::Type>
 corpus() {
@@ -171,6 +199,10 @@ corpus() {
   return values;
 }
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 constexpr Rounding_Dir
 strict(Rounding_Dir direction) {
   return static_cast<Rounding_Dir>(
@@ -178,12 +210,20 @@ strict(Rounding_Dir direction) {
     static_cast<unsigned>(ROUND_STRICT_RELATION));
 }
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 const std::array<Rounding_Dir, 8> exact_requests = {
   ROUND_DOWN,           ROUND_UP,
   ROUND_IGNORE,         ROUND_NOT_NEEDED,
   strict(ROUND_DOWN),   strict(ROUND_UP),
   strict(ROUND_IGNORE), strict(ROUND_NOT_NEEDED)};
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename To, typename From>
 Result
 apply(Operation operation, To& to, const From& from, Rounding_Dir direction) {
@@ -202,6 +242,10 @@ apply(Operation operation, To& to, const From& from, Rounding_Dir direction) {
   throw std::logic_error("unknown unary operation");
 }
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 mpz_class
 oracle(Operation operation, const mpz_class& from) {
   if (operation == Operation::Negate) {
@@ -213,6 +257,10 @@ oracle(Operation operation, const mpz_class& from) {
   return from;
 }
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename Number>
 bool
 matches(Number& output, Result result, const mpz_class& expected,
@@ -247,6 +295,10 @@ matches(Number& output, Result result, const mpz_class& expected,
   return Info::value(output) == 7;
 }
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename Number>
 bool
 value_case(Operation operation, typename Number_Info<Number>::Type literal,
@@ -276,6 +328,10 @@ value_case(Operation operation, typename Number_Info<Number>::Type literal,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename Number>
 bool
 unary_number(bool rounding) {
@@ -299,6 +355,10 @@ unary_number(bool rounding) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename I, typename Function>
 bool
 storage_forms(Function function) {
@@ -317,6 +377,10 @@ storage_forms(Function function) {
          operator()<Checked_Number<I, Unary_Policy<I, true, true>>>();
 }
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename Function>
 bool
 integer_types(Function function) {
@@ -352,6 +416,10 @@ integer_negation_and_absolute() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename I, bool Infinity, bool Nan>
 bool
 cross_configuration() {

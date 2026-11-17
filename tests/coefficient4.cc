@@ -54,6 +54,10 @@ using Raw = typename std::remove_reference<
   decltype(std::declval<Coefficient&>().raw_value())>::type;
 #endif
 
+/*!
+  @verifies PPL-SPEC-000055
+  @verifies PPL-SPEC-000057
+*/
 mpz_class
 exact_integer(const Coefficient& value) {
 #ifdef PPL_GMP_INTEGERS
@@ -63,11 +67,19 @@ exact_integer(const Coefficient& value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000051
+*/
 int
 sign_of(int value) {
   return (value > 0) - (value < 0);
 }
 
+/*!
+  @verifies PPL-SPEC-000054
+  @verifies PPL-SPEC-000055
+  @verifies PPL-SPEC-000058
+*/
 int
 small_gcd(int a, int b) {
   if (a < 0) {
@@ -508,6 +520,9 @@ product_accumulation() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000057
+*/
 bool
 root_is_floor(const Coefficient& source) {
   Coefficient root;

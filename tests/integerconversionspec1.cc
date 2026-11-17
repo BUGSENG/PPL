@@ -35,16 +35,27 @@ namespace {
 template <typename T>
 using Checked_Integer = Checked_Number<T, Check_Overflow_Policy<T>>;
 
+/*!
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000162
+*/
 const std::array<Rounding_Dir, 8> directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
    ROUND_IGNORE | ROUND_STRICT_RELATION,
    ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000165
+*/
 const std::array<Rounding_Dir, 6> range_directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_DOWN | ROUND_STRICT_RELATION,
    ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000163
+  @verifies PPL-SPEC-000166
+*/
 const std::array<Rounding_Dir, 4> bound_directions{
   {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
    ROUND_UP | ROUND_STRICT_RELATION}};
@@ -73,6 +84,11 @@ fits(const mpz_class& value) {
   return value >= lower_bound<T>() && value <= upper_bound<T>();
 }
 
+/*!
+  @verifies PPL-SPEC-000163
+  @verifies PPL-SPEC-000164
+  @verifies PPL-SPEC-000166
+*/
 mpq_class
 fraction(const mpz_class& numerator, const mpz_class& denominator) {
   mpq_class value;
@@ -82,6 +98,9 @@ fraction(const mpz_class& numerator, const mpz_class& denominator) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000161
+*/
 template <typename T, typename From>
 bool
 exact_integral_pair() {
@@ -132,6 +151,9 @@ exact_integral_pair() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000161
+*/
 template <typename T>
 bool
 all_integral_sources() {
@@ -166,6 +188,9 @@ native_and_checked_integral_values() {
          all_integral_sources<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000162
+*/
 template <typename T>
 bool
 unbounded_integer_type() {
@@ -210,11 +235,20 @@ unbounded_integer_values() {
          unbounded_integer_type<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000163
+  @verifies PPL-SPEC-000164
+  @verifies PPL-SPEC-000166
+*/
 mpz_class
 truncated(const mpq_class& value) {
   return mpz_class(value.get_num() / value.get_den());
 }
 
+/*!
+  @verifies PPL-SPEC-000163
+  @verifies PPL-SPEC-000166
+*/
 mpz_class
 rounded_bound(const mpq_class& value, bool upward) {
   mpz_class quotient(truncated(value));
@@ -227,11 +261,18 @@ rounded_bound(const mpq_class& value, bool upward) {
   return quotient;
 }
 
+/*!
+  @verifies PPL-SPEC-000163
+  @verifies PPL-SPEC-000166
+*/
 Result
 bound_relation(const mpq_class& value, bool upward) {
   return value.get_den() == 1 ? V_EQ : upward ? V_LT : V_GT;
 }
 
+/*!
+  @verifies PPL-SPEC-000163
+*/
 template <typename T>
 bool
 rational_bounds_type() {
@@ -289,6 +330,9 @@ directed_rational_values() {
          rational_bounds_type<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000164
+*/
 template <typename T>
 bool
 lazy_rational_type() {
@@ -340,6 +384,10 @@ lazy_rational_values() {
          lazy_rational_type<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000165
+  @verifies PPL-SPEC-000166
+*/
 Result
 range_result(bool below, Rounding_Dir direction) {
   const unsigned base = static_cast<unsigned>(direction) & 7U;
@@ -349,6 +397,9 @@ range_result(bool below, Rounding_Dir direction) {
   return base == 0 ? V_GT_SUP : V_LT_PLUS_INFINITY | V_UNREPRESENTABLE;
 }
 
+/*!
+  @verifies PPL-SPEC-000165
+*/
 template <typename T, typename From>
 bool
 checked_outside_value(const From& source, const mpz_class& value) {
@@ -380,6 +431,9 @@ checked_outside_value(const From& source, const mpz_class& value) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000165
+*/
 template <typename T, typename From>
 bool
 native_range_pair() {
@@ -398,6 +452,9 @@ native_range_pair() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000165
+*/
 template <typename T>
 bool
 all_range_sources() {
@@ -436,6 +493,9 @@ checked_integral_range_outcomes() {
          all_range_sources<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000166
+*/
 template <typename T>
 bool
 rational_range_type() {
@@ -513,6 +573,9 @@ checked_rational_range_outcomes() {
          rational_range_type<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000164
+*/
 template <typename T>
 bool
 strict_rational_type() {

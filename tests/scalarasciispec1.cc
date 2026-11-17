@@ -73,6 +73,9 @@ stored(const Number& source) {
   return Native_Checked_From_Wrapper<Number>::raw_value(source);
 }
 
+/*!
+  @verifies PPL-SPEC-000571
+*/
 template <typename Number, typename T>
 bool
 exact_round_trip(const T& literal) {
@@ -90,6 +93,9 @@ exact_round_trip(const T& literal) {
   return stored(destination) == literal;
 }
 
+/*!
+  @verifies PPL-SPEC-000571
+*/
 template <typename I>
 bool
 integral_type() {
@@ -140,6 +146,9 @@ exact_record_values() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000571
+*/
 template <typename Number, typename T>
 bool
 decimal_format(const T& literal, const char* expected) {
@@ -201,6 +210,11 @@ exact_formats_and_framing() {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+  @verifies PPL-SPEC-000574
+*/
 template <typename Number>
 std::string
 byte_token(const Number& value, bool uppercase = false) {
@@ -215,6 +229,10 @@ byte_token(const Number& value, bool uppercase = false) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+*/
 template <typename Number, typename F>
 bool
 floating_record_value(F literal) {
@@ -270,6 +288,10 @@ floating_record_value(F literal) {
          Ascii_Policy<F>::calls == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+*/
 template <typename F>
 bool
 floating_type() {
@@ -324,6 +346,10 @@ floating_records() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000573
+  @verifies PPL-SPEC-000574
+*/
 template <typename F>
 bool
 malformed_floating_type() {
@@ -437,6 +463,11 @@ protected:
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+  @verifies PPL-SPEC-000574
+*/
 template <typename Number, typename F>
 bool
 floating_stream_type(F literal) {
@@ -545,6 +576,9 @@ floating_stream_failures() {
 
 #endif
 
+/*!
+  @verifies PPL-SPEC-000574
+*/
 template <typename Number, typename T>
 bool
 exact_input_failures(const T& expected, const char* recovery) {
@@ -688,6 +722,10 @@ stream_failures() {
          checked.raw_value() == 17;
 }
 
+/*!
+  @verifies PPL-SPEC-000571
+  @verifies PPL-SPEC-000574
+*/
 template <typename C>
 std::string
 character_decimal(C value) {
@@ -698,6 +736,9 @@ character_decimal(C value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000571
+*/
 template <typename C>
 bool
 character_numeric_frames_type() {
@@ -738,6 +779,10 @@ raw_character_numeric_frames() {
          character_numeric_frames_type<unsigned char>();
 }
 
+/*!
+  @verifies PPL-SPEC-000571
+  @verifies PPL-SPEC-000574
+*/
 template <typename C>
 bool
 character_input_failures_type() {

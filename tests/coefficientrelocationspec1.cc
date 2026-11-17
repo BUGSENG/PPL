@@ -48,6 +48,9 @@ struct Storage {
   operator=(const Storage&) = delete;
 };
 
+/*!
+  @verifies PPL-SPEC-001640
+*/
 void
 construct(Coefficient* p, long value) {
   std::construct_at(p);
@@ -59,6 +62,9 @@ construct(Coefficient* p, long value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-001640
+*/
 Coefficient
 expected(long value) {
   Coefficient x;

@@ -41,6 +41,9 @@ struct Neighbor_Case {
   T successor;
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename T, typename Boundary, bool Open>
 bool
 complement_case(const Neighbor_Case<T>& entry, bool left, bool alias) {
@@ -81,6 +84,9 @@ complement_case(const Neighbor_Case<T>& entry, bool left, bool alias) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename T, bool Open>
 bool
 complement_cases_for_type() {
@@ -129,6 +135,9 @@ struct Rounding_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <bool Open>
 bool
 complements_in_each_rounding_mode() {

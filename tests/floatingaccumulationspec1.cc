@@ -47,6 +47,11 @@ public:
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-000521
+    @verifies PPL-SPEC-000522
+    @verifies PPL-SPEC-000523
+  */
   bool
   valid() const {
     return held;
@@ -59,6 +64,11 @@ private:
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F>
 mpq_class
 exact_native(F source) {
@@ -96,12 +106,22 @@ exact_native(F source) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename Number, typename Raw>
 void
 put(Number& output, Raw source) {
   Native_Checked_To_Wrapper<Number>::raw_value(output) = source;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename Number>
 auto
 stored(const Number& source) {
@@ -112,6 +132,11 @@ stored(const Number& source) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename Number, typename Raw>
 bool
 preserved(const Number& source, Raw entry) {
@@ -123,11 +148,21 @@ preserved(const Number& source, Raw entry) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 bool
 inexact_information_available() {
   return fpu_check_inexact() != -1;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F>
 bool
 above(const F value, const mpq_class& source) {
@@ -135,6 +170,11 @@ above(const F value, const mpq_class& source) {
                            : exact_native(value) > source;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F>
 bool
 below(const F value, const mpq_class& source) {
@@ -142,6 +182,11 @@ below(const F value, const mpq_class& source) {
                            : exact_native(value) < source;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F>
 bool
 rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
@@ -206,6 +251,11 @@ struct Triple {
   F right;
 };
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F>
 bool
 fused_path() {
@@ -227,12 +277,22 @@ fused_path() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F>
 bool
 same_entry(F x, F y) {
   return x == y && std::signbit(x) == std::signbit(y);
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename To, typename Left, typename Right>
 Result
 accumulate(unsigned operation, To& to, const Left& left, const Right& right,
@@ -241,6 +301,11 @@ accumulate(unsigned operation, To& to, const Left& left, const Right& right,
                         : sub_mul_assign_r(to, left, right, direction);
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F>
 mpq_class
 exact_expression(const Triple<F>& source, unsigned operation) {
@@ -251,6 +316,11 @@ exact_expression(const Triple<F>& source, unsigned operation) {
            : mpq_class(exact_native(source.accumulator) - product);
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F>
 bool
 zero_sign(const Triple<F>& source, const mpq_class& exact, unsigned operation,
@@ -282,6 +352,9 @@ struct Model_Value {
   bool infinite;
 };
 
+/*!
+  @verifies PPL-SPEC-000523
+*/
 mpq_class
 model_power(int exponent) {
   if (exponent >= 0) {
@@ -290,6 +363,9 @@ model_power(int exponent) {
   return mpq_class(1, mpz_class(1) << -exponent);
 }
 
+/*!
+  @verifies PPL-SPEC-000523
+*/
 Model_Value
 model_round(const mpq_class& exact, Model_Format format, int mode,
             bool zero_negative) {
@@ -336,6 +412,9 @@ model_round(const mpq_class& exact, Model_Format format, int mode,
   return {negative ? mpq_class(-rounded) : rounded, negative, false};
 }
 
+/*!
+  @verifies PPL-SPEC-000523
+*/
 Model_Value
 model_store(const Model_Value& value, Model_Format format, int mode) {
   return value.infinite
@@ -343,6 +422,9 @@ model_store(const Model_Value& value, Model_Format format, int mode) {
            : model_round(value.value, format, mode, value.negative);
 }
 
+/*!
+  @verifies PPL-SPEC-000523
+*/
 Model_Value
 model_staged(const mpq_class& accumulator, bool accumulator_negative,
              const mpq_class& product, bool product_negative,
@@ -383,6 +465,11 @@ model_matches(F value, const Model_Value& expected) {
          (value != F(0) || std::signbit(value) == expected.negative);
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F>
 bool
 configured_excess_precision_value([[maybe_unused]] F value,
@@ -470,6 +557,11 @@ configured_evaluation_model_regressions() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F>
 bool
 correct_value(F value, const Triple<F>& source, unsigned operation,
@@ -522,6 +614,11 @@ correct_value(F value, const Triple<F>& source, unsigned operation,
                                            direction, hardware);
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename Number, typename F>
 bool
 accumulation_result(const Number& output, const Triple<F>& source,
@@ -549,6 +646,11 @@ accumulation_result(const Number& output, const Triple<F>& source,
          std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename To, typename Left, typename Right, typename F>
 bool
 accumulation_forms(const Triple<F>& source, unsigned operation,
@@ -641,6 +743,11 @@ accumulation_forms(const Triple<F>& source, unsigned operation,
          std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F, typename Function>
 bool
 both_forms(Function function) {
@@ -649,6 +756,11 @@ both_forms(Function function) {
          operator()<Checked_Number<F, Check_Overflow_Policy<F>>>();
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F, typename Function>
 bool
 all_forms(Function function) {
@@ -661,6 +773,11 @@ all_forms(Function function) {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F>
 bool
 finite_accumulations(unsigned operation) {
@@ -720,6 +837,11 @@ finite_accumulations(unsigned operation) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename Function>
 bool
 all_formats(Function function) {
@@ -741,6 +863,11 @@ all_formats(Function function) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename Function>
 bool
 all_modes(Function function) {
@@ -781,6 +908,11 @@ product_subtraction() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename To, typename Left, typename Right, typename F>
 bool
 classified_overflow_accumulation(unsigned operation, bool negative,

@@ -47,6 +47,9 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001638
+*/
 const int rounding_modes[] = {
 #ifdef PPL_FPU_TONEAREST
   PPL_FPU_TONEAREST,
@@ -221,8 +224,14 @@ public:
       fesetenv(&original);
   }
 
+  /*!
+    @verifies PPL-SPEC-001638
+  */
   bool valid() const { return held; }
 
+  /*!
+    @verifies PPL-SPEC-001638
+  */
   bool restore() {
     if (!saved)
       return false;

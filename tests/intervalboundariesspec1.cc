@@ -256,6 +256,10 @@ domain_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001080
+*/
 template <typename T>
 bool
 finite_native_signs() {
@@ -357,6 +361,9 @@ extended_value_and_cut_ordering() {
          ordering_profiles<Q, E, mpq_class, M>();
 }
 
+/*!
+  @verifies PPL-SPEC-001079
+*/
 template <typename I>
 bool
 metadata_setters() {

@@ -198,11 +198,26 @@ struct Arithmetic_Cell {
   int finite;
 };
 
+/*!
+  @verifies PPL-SPEC-001660
+*/
 constexpr int FINITE_CELL = 0;
+/*!
+  @verifies PPL-SPEC-001660
+*/
 constexpr int MINUS_INFINITY_CELL = -1;
+/*!
+  @verifies PPL-SPEC-001660
+*/
 constexpr int PLUS_INFINITY_CELL = 1;
+/*!
+  @verifies PPL-SPEC-001660
+*/
 constexpr int NAN_CELL = 2;
 
+/*!
+  @verifies PPL-SPEC-001660
+*/
 const Arithmetic_Cell ARITHMETIC_CELLS[] = {
   {FINITE_CELL, -3},       {FINITE_CELL, -1}, {FINITE_CELL, 0},
   {FINITE_CELL, 2},        {FINITE_CELL, 5},  {MINUS_INFINITY_CELL, 0},
@@ -211,6 +226,9 @@ const Arithmetic_Cell ARITHMETIC_CELLS[] = {
 template <typename Raw, typename Policy = Debug_WRD_Extended_Number_Policy>
 using Matrix_Number = Checked_Number<Raw, Policy>;
 
+/*!
+  @verifies PPL-SPEC-001660
+*/
 template <typename Raw, typename Policy>
 bool
 assign_cell(Matrix_Number<Raw, Policy>& value, Arithmetic_Cell cell) {
@@ -230,6 +248,9 @@ assign_cell(Matrix_Number<Raw, Policy>& value, Arithmetic_Cell cell) {
                                                         : VC_PLUS_INFINITY);
 }
 
+/*!
+  @verifies PPL-SPEC-001660
+*/
 template <typename Raw>
 mpq_class
 exact_matrix_payload(const Raw& value) {
@@ -267,6 +288,9 @@ exact_matrix_payload(const Raw& value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001660
+*/
 template <typename Raw, typename Policy>
 bool
 cell_is_preserved(const Matrix_Number<Raw, Policy>& value,
@@ -385,6 +409,9 @@ apply_binary_arithmetic(unsigned operation, Number& output, const Number& x,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001660
+*/
 template <typename Raw, typename Policy>
 bool
 arithmetic_result_matches(const Matrix_Number<Raw, Policy>& output,
@@ -564,6 +591,9 @@ checked_remainder_finite_and_special_policy_matrix() {
 // Infinity extends the magnitude divisibility lattice by a greatest element:
 // gcd(infinity,a)=abs(a), lcm(infinity,a)=infinity, including a=0. These
 // existing conventions do not extend a finite Bezout identity to infinity.
+/*!
+  @verifies PPL-SPEC-001660
+*/
 Arithmetic_Model
 number_theory_model(bool least_multiple, Arithmetic_Cell x,
                     Arithmetic_Cell y) {
@@ -592,6 +622,9 @@ number_theory_model(bool least_multiple, Arithmetic_Cell x,
     V_EQ};
 }
 
+/*!
+  @verifies PPL-SPEC-001660
+*/
 template <typename Raw, typename Policy>
 bool
 checked_number_theory_matrix(bool least_multiple) {
@@ -633,6 +666,9 @@ checked_number_theory_matrix(bool least_multiple) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001660
+*/
 template <typename Policy>
 bool
 supported_number_theory_matrix(bool least_multiple) {

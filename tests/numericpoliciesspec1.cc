@@ -43,12 +43,19 @@ no_defaults() {
   } && !requires { Policy::ROUND_DEFAULT_OUTPUT; };
 }
 
+/*!
+  @verifies PPL-SPEC-000551
+*/
 template <typename Policy>
 constexpr bool
 has_output_default() {
   return requires { Policy::ROUND_DEFAULT_OUTPUT; };
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+*/
 template <typename Policy>
 constexpr bool
 native_defaults() {
@@ -59,6 +66,11 @@ native_defaults() {
          Policy::ROUND_DEFAULT_OUTPUT == ROUND_NATIVE;
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+  @verifies PPL-SPEC-000554
+*/
 template <typename Policy>
 constexpr bool
 no_invalid_operation_checks() {
@@ -68,6 +80,11 @@ no_invalid_operation_checks() {
          !Policy::check_sqrt_neg;
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+  @verifies PPL-SPEC-000554
+*/
 enum class Exception {
   None,
   Domain,
@@ -83,6 +100,11 @@ struct Outcome {
   Exception category;
 };
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+  @verifies PPL-SPEC-000554
+*/
 const Outcome outcomes[] = {
   {V_EMPTY, false, false, Exception::Domain},
   {V_EQ, false, false, Exception::Logic},
@@ -112,6 +134,11 @@ const Outcome outcomes[] = {
   {V_UNKNOWN_POS_OVERFLOW, true, false, Exception::Overflow},
 };
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+  @verifies PPL-SPEC-000554
+*/
 template <typename Policy>
 Exception
 handled(Result value) {
@@ -129,6 +156,10 @@ handled(Result value) {
   return Exception::None;
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+*/
 template <typename T>
 bool
 transparent_type() {
@@ -149,6 +180,10 @@ transparent_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+*/
 template <typename T>
 bool
 overflow_traits() {
@@ -165,6 +200,10 @@ overflow_traits() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+*/
 template <typename T>
 bool
 overflow_type() {
@@ -182,6 +221,10 @@ overflow_type() {
   return copy.raw_value() == T(7);
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+*/
 template <typename Function>
 bool
 scalar_types(Function function) {
@@ -280,6 +323,9 @@ overflow_policy() {
            (V_GT_MINUS_INFINITY | V_UNREPRESENTABLE);
 }
 
+/*!
+  @verifies PPL-SPEC-000554
+*/
 template <typename Policy>
 constexpr bool
 extended_members() {

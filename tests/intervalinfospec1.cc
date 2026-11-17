@@ -88,6 +88,11 @@ keys_and_bound_directions() {
          NI::Property::default_value && !NI::Property::unsupported_value;
 }
 
+/*!
+  @verifies PPL-SPEC-000662
+  @verifies PPL-SPEC-000665
+  @verifies PPL-SPEC-000666
+*/
 template <typename T>
 bool
 word_matches(T value, const std::vector<bool>& expected) {
@@ -99,6 +104,9 @@ word_matches(T value, const std::vector<bool>& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000662
+*/
 template <typename T>
 bool
 word_operations() {
@@ -221,6 +229,10 @@ null_and_shared_open_views() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000665
+  @verifies PPL-SPEC-000666
+*/
 template <unsigned mask, unsigned prefix>
 bool
 metadata_policy() {
@@ -337,6 +349,10 @@ metadata_policy() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000665
+  @verifies PPL-SPEC-000666
+*/
 template <unsigned mask>
 bool
 all_policies() {
@@ -359,6 +375,11 @@ independent_metadata_flags() {
   return all_policies<15>();
 }
 
+/*!
+  @verifies PPL-SPEC-000662
+  @verifies PPL-SPEC-000665
+  @verifies PPL-SPEC-000666
+*/
 template <typename T>
 bool
 highest_metadata_layout() {

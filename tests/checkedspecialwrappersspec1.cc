@@ -46,6 +46,10 @@ struct Recording_Policy : Check_Overflow_Policy<T> {
   static inline Result last = V_EMPTY;
   static inline bool throwing = false;
 
+  /*!
+    @verifies PPL-SPEC-000551
+    @verifies PPL-SPEC-000848
+  */
   static void
   reset(bool should_throw = false) {
     calls = 0;
@@ -73,6 +77,9 @@ struct Assignment_Policy : Recording_Policy<T, Infinity, Nan> {
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_UP;
 };
 
+/*!
+  @verifies PPL-SPEC-000848
+*/
 constexpr Rounding_Dir
 strict(Rounding_Dir direction) {
   return static_cast<Rounding_Dir>(
@@ -80,12 +87,18 @@ strict(Rounding_Dir direction) {
     static_cast<unsigned>(ROUND_STRICT_RELATION));
 }
 
+/*!
+  @verifies PPL-SPEC-000848
+*/
 const std::array<Rounding_Dir, 8> directions = {
   ROUND_DOWN,           ROUND_UP,
   ROUND_IGNORE,         ROUND_NOT_NEEDED,
   strict(ROUND_DOWN),   strict(ROUND_UP),
   strict(ROUND_IGNORE), strict(ROUND_NOT_NEEDED)};
 
+/*!
+  @verifies PPL-SPEC-000848
+*/
 template <typename T, bool Infinity, bool Nan, typename Special>
 bool
 result_matches(Result result, Rounding_Dir direction) {
@@ -116,6 +129,9 @@ result_matches(Result result, Rounding_Dir direction) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000848
+*/
 template <typename T, bool Infinity, bool Nan, typename Policy,
           typename Special>
 bool
@@ -169,6 +185,9 @@ payload_matches(Checked_Number<T, Policy>& output, Rounding_Dir direction) {
   return output.raw_value() == 7;
 }
 
+/*!
+  @verifies PPL-SPEC-000848
+*/
 template <typename T, bool Infinity, bool Nan, typename Special>
 bool
 marker_case(const Special& marker) {
@@ -250,6 +269,9 @@ marker_case(const Special& marker) {
   return Special::vclass == marker.vclass;
 }
 
+/*!
+  @verifies PPL-SPEC-000848
+*/
 template <typename T, bool Infinity, bool Nan>
 bool
 infinity_configuration() {
@@ -257,12 +279,18 @@ infinity_configuration() {
          marker_case<T, Infinity, Nan>(PLUS_INFINITY);
 }
 
+/*!
+  @verifies PPL-SPEC-000848
+*/
 template <typename T, bool Infinity, bool Nan>
 bool
 nan_configuration() {
   return marker_case<T, Infinity, Nan>(NOT_A_NUMBER);
 }
 
+/*!
+  @verifies PPL-SPEC-000848
+*/
 template <typename T>
 bool
 all_configurations() {
@@ -341,6 +369,9 @@ struct Remainder_Finite_Policy : Checked_Number_Transparent_Policy<T> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001654
+*/
 template <typename T>
 T remainder_entry(int numerator) {
   if constexpr (std::is_same_v<T, mpq_class>) {
@@ -354,6 +385,9 @@ T remainder_entry(int numerator) {
   else return T(numerator);
 }
 
+/*!
+  @verifies PPL-SPEC-001654
+*/
 template <typename T>
 bool infinite_divisor_family() {
   using F = Checked_Number<T, Remainder_Finite_Policy<T>>;
@@ -438,6 +472,9 @@ bool mixed_policy_infinite_divisor_remainders() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001654
+*/
 template <typename T>
 bool finite_extrema_remainders() {
   using F = Checked_Number<T, Remainder_Finite_Policy<T>>;
@@ -467,6 +504,9 @@ struct Remainder_Diagnostic_Policy : Recording_Policy<T, true, true> {
   static constexpr bool check_inf_mod = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000551
+*/
 template <typename T>
 bool remainder_diagnostics_without_dispatch() {
   using Policy = Remainder_Diagnostic_Policy<T>;

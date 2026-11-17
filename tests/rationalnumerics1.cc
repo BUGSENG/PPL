@@ -73,6 +73,9 @@ matches(const mpq_class& value, const mpz_class& numerator,
          value.get_num() * denominator == numerator * value.get_den();
 }
 
+/*!
+  @verifies PPL-SPEC-000091
+*/
 template <typename T>
 bool
 integer_assignment_type() {
@@ -133,6 +136,9 @@ exact_assignments() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-000092
+*/
 template <typename Float>
 bool
 floating_type_assignments() {
@@ -234,6 +240,11 @@ finite_floating_assignments() {
 
 #endif
 
+/*!
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000097
+*/
 using Binary_Operation = Result (*)(mpq_class&, const mpq_class&,
                                     const mpq_class&, Rounding_Dir);
 
@@ -308,6 +319,9 @@ binary_arithmetic() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000094
+*/
 using Unary_Operation = Result (*)(mpq_class&, const mpq_class&,
                                    Rounding_Dir);
 
@@ -406,6 +420,9 @@ quotients_and_remainders() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000096
+*/
 using Dyadic_Operation = Result (*)(mpq_class&, const mpq_class&,
                                     unsigned int, Rounding_Dir);
 
@@ -523,6 +540,9 @@ product_accumulation() {
          output == -huge && canonical_components(output);
 }
 
+/*!
+  @verifies PPL-SPEC-000098
+*/
 mpz_class
 exact_coefficient(const Coefficient& value) {
 #ifdef PPL_GMP_INTEGERS

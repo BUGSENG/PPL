@@ -602,6 +602,10 @@ gmp_operators() {
   return storage_type<mpz_class>() && storage_type<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000906
+*/
 template <typename I>
 bool
 range_type() {
@@ -832,6 +836,9 @@ postfix_snapshot_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001195
+*/
 template <typename I>
 bool
 postfix_range_type() {
@@ -858,6 +865,9 @@ postfix_range_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001195
+*/
 template <typename T>
 bool
 postfix_exact_storage_type() {

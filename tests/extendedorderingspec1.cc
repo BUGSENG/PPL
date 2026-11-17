@@ -32,6 +32,9 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 enum Kind {
   MINUS_INF,
   NEGATIVE,
@@ -64,6 +67,9 @@ struct Scalar<Checked_Number<R, P>> {
   static constexpr bool checked = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 template <typename T>
 typename Scalar<T>::Raw&
 storage(T& x) {
@@ -74,6 +80,9 @@ storage(T& x) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 template <typename T>
 bool
 admits(Kind kind) {
@@ -91,6 +100,9 @@ admits(Kind kind) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 template <typename T>
 void
 seed(T& x, Kind kind) {
@@ -118,6 +130,9 @@ seed(T& x, Kind kind) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 template <typename T>
 auto
 bytes(T& x, Kind kind) {
@@ -177,11 +192,17 @@ x87_snapshots_preserve_value_bits_and_ignore_padding() {
        // && defined(__i386__)
 }
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 int
 sign(int value) {
   return (value > 0) - (value < 0);
 }
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 template <typename X, typename Y>
 bool
 query(X& x, Kind a, Y& y, Kind b) {
@@ -217,6 +238,9 @@ query(X& x, Kind a, Y& y, Kind b) {
          std::fegetround() == mode;
 }
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 template <typename X, typename Y>
 bool
 pair() {
@@ -239,6 +263,9 @@ pair() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 template <typename T>
 bool
 self_and_sign() {
@@ -264,6 +291,9 @@ self_and_sign() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 template <typename R>
 bool
 native_type() {
@@ -324,6 +354,9 @@ gmp_ordering() {
          self_and_sign<Q>();
 }
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 template <typename F>
 bool
 floating_type() {

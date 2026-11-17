@@ -38,12 +38,21 @@ struct Extended_Point_Number_Policy
   static constexpr bool has_nan = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000724
+*/
 using Extended_Boundary =
   Checked_Number<mpq_class, Extended_Point_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000724
+*/
 using Extended_Interval =
   Interval<Extended_Boundary,
            Interval_Info_Bitset<unsigned, Extended_Point_Info_Policy>>;
 
+/*!
+  @verifies PPL-SPEC-000724
+*/
 Extended_Interval
 infinity_point(int sign) {
   Extended_Interval result(EMPTY);
@@ -55,12 +64,18 @@ infinity_point(int sign) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000724
+*/
 bool
 is_infinity_point(const Extended_Interval& value, int sign) {
   return value.OK() && !value.is_empty() && value.is_singleton() &&
          infinity_sign(value) == sign && !value.contains(mpq_class(0));
 }
 
+/*!
+  @verifies PPL-SPEC-000724
+*/
 bool
 scalar_literals_have_the_expected_point(int sign) {
   const std::array<const char*, 3> positive = {{"inf", "+inf", "+INF"}};

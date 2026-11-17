@@ -797,6 +797,9 @@ floating_functions() {
   return passed;
 }
 
+/*!
+  @verifies PPL-SPEC-000908
+*/
 template <typename I>
 bool
 checked_exact_range_type() {

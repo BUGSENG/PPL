@@ -50,6 +50,10 @@ struct Number_Info {
   static constexpr bool checked = false;
   static constexpr bool overflow = true, infinity = false, nan = false;
 
+  /*!
+    @verifies PPL-SPEC-000846
+    @verifies PPL-SPEC-000847
+  */
   static I&
   value(I& number) {
     return number;
@@ -69,6 +73,10 @@ struct Number_Info<Checked_Number<I, Policy>> {
   static constexpr bool infinity = Policy::has_infinity,
                         nan = Policy::has_nan;
 
+  /*!
+    @verifies PPL-SPEC-000846
+    @verifies PPL-SPEC-000847
+  */
   static I&
   value(Checked_Number<I, Policy>& number) {
     return number.raw_value();
@@ -137,6 +145,10 @@ struct Expected {
   int sign;
 };
 
+/*!
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 template <typename Number>
 bool
 queries(const Number& source, Expected expected,
@@ -179,6 +191,10 @@ queries(const Number& source, Expected expected,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 template <typename Number>
 bool
 native_payload(typename Number_Info<Number>::Type value) {
@@ -212,6 +228,10 @@ native_payload(typename Number_Info<Number>::Type value) {
   return queries(source, expected) && Info::value(source) == value;
 }
 
+/*!
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 template <typename Number>
 bool
 native_number() {
@@ -243,6 +263,10 @@ native_number() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 template <typename Number>
 bool
 unbounded_queries(Number& source, Expected expected) {
@@ -272,6 +296,10 @@ unbounded_queries(Number& source, Expected expected) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 template <typename Number>
 bool
 unbounded_number() {
@@ -324,6 +352,10 @@ unbounded_number() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 template <typename I, typename Function>
 bool
 storage_forms(Function function) {
@@ -342,6 +374,9 @@ storage_forms(Function function) {
            Checked_Number<I, Classification_Policy<I, true, true>>>();
 }
 
+/*!
+  @verifies PPL-SPEC-000846
+*/
 template <typename Function>
 bool
 integer_types(Function function) {
@@ -369,6 +404,9 @@ native_classification() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000847
+*/
 template <typename T>
 bool
 unbounded_type() {

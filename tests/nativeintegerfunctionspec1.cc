@@ -443,6 +443,10 @@ storage_forms(Function function) {
          operator()<Checked_Number<I, Function_Policy<I, true, true>>>();
 }
 
+/*!
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename Function>
 bool
 integer_types(Function function) {
@@ -479,6 +483,10 @@ native_gcd_and_lcm() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename To, typename X, typename Y, typename I>
 bool
 cross_case(Operation operation, I x, I y, Rounding_Dir direction) {
@@ -501,6 +509,10 @@ cross_case(Operation operation, I x, I y, Rounding_Dir direction) {
          matches(operation, output, result, expected, direction);
 }
 
+/*!
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename I, bool Infinity, bool Nan>
 bool
 cross_configuration() {

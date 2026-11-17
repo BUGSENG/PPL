@@ -44,6 +44,10 @@ const std::array<Rounding_Dir, 8> directions{
    ROUND_IGNORE | ROUND_STRICT_RELATION,
    ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000529
+*/
 template <typename F>
 mpq_class
 exact_native(F source) {
@@ -91,6 +95,9 @@ stored(const Number& source) {
   return Native_Checked_From_Wrapper<Number>::raw_value(source);
 }
 
+/*!
+  @verifies PPL-SPEC-000529
+*/
 template <typename Number, typename Raw>
 bool
 preserved(const Number& source, Raw entry) {
@@ -102,6 +109,9 @@ preserved(const Number& source, Raw entry) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000528
+*/
 template <typename F>
 bool
 above(const F value, const mpq_class& source) {
@@ -109,6 +119,9 @@ above(const F value, const mpq_class& source) {
                            : exact_native(value) > source;
 }
 
+/*!
+  @verifies PPL-SPEC-000528
+*/
 template <typename F>
 bool
 below(const F value, const mpq_class& source) {
@@ -116,6 +129,9 @@ below(const F value, const mpq_class& source) {
                            : exact_native(value) < source;
 }
 
+/*!
+  @verifies PPL-SPEC-000528
+*/
 template <typename F>
 bool
 rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
@@ -173,6 +189,10 @@ rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
   return parity.get_den() == 1 && parity.get_num() % 2 == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+*/
 bool
 canonical(const mpq_class& source) {
   mpz_class gcd;
@@ -539,6 +559,10 @@ syntax_and_stream_failures() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000529
+*/
 template <typename Number>
 bool
 integer_input_type() {
@@ -579,6 +603,10 @@ integer_input_type() {
          stored(value) == 4 && tail(exact) == "!";
 }
 
+/*!
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000529
+*/
 template <typename Function>
 bool
 all_integer_types(Function function) {
@@ -636,6 +664,9 @@ integral_destinations() {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000528
+*/
 template <typename Number, typename F>
 bool
 floating_input_type() {
@@ -708,6 +739,9 @@ floating_destinations() {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000529
+*/
 std::string
 decimal_oracle(const mpq_class& source) {
   mpz_class numerator(source.get_num() < 0 ? -source.get_num()
@@ -732,6 +766,9 @@ decimal_oracle(const mpq_class& source) {
   return text;
 }
 
+/*!
+  @verifies PPL-SPEC-000529
+*/
 template <typename Number, typename F>
 bool
 floating_output_type() {

@@ -24,9 +24,15 @@ site: https://bugseng.com/ppl . */
 #if PPL_CAN_CONTROL_FPU
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000126
+*/
 const auto platform_up =
   static_cast<Parma_Polyhedra_Library::fpu_rounding_direction_type>(
     PPL_FPU_UPWARD);
+/*!
+  @verifies PPL-SPEC-000126
+*/
 const auto platform_down =
   static_cast<Parma_Polyhedra_Library::fpu_rounding_direction_type>(
     PPL_FPU_DOWNWARD);
@@ -86,11 +92,18 @@ const Outcome outcomes[] = {
   {V_UNKNOWN_NEG_OVERFLOW, VC_NAN, VR_EMPTY, 0, 2},
   {V_UNKNOWN_POS_OVERFLOW, VC_NAN, VR_EMPTY, 0, 2}};
 
+/*!
+  @verifies PPL-SPEC-000121
+  @verifies PPL-SPEC-000122
+*/
 constexpr unsigned
 bits(Result value) {
   return static_cast<unsigned>(value);
 }
 
+/*!
+  @verifies PPL-SPEC-000124
+*/
 constexpr unsigned
 bits(Rounding_Dir value) {
   return static_cast<unsigned>(value);
@@ -206,6 +219,10 @@ struct Direction {
   bool down, up, ignore, unnecessary;
 };
 
+/*!
+  @verifies PPL-SPEC-000124
+  @verifies PPL-SPEC-000127
+*/
 const Direction base_directions[] = {
   {ROUND_DOWN, true, false, false, false},
   {ROUND_UP, false, true, false, false},
@@ -417,6 +434,9 @@ contradictory_exactness_diagnostics() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000128
+*/
 unsigned
 exception_category(Result value) {
   try {

@@ -153,6 +153,11 @@ struct Closed_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+  @verifies PPL-SPEC-000705
+*/
 using Closed =
   Interval<mpq_class, Interval_Info_Bitset<unsigned, Closed_Policy>>;
 
@@ -252,12 +257,20 @@ struct Exact_Set {
   bool open_lo, open_hi, empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000704
+*/
 bool
 included(const Exact_Set& set, const mpq_class& x) {
   return !set.empty && (x > set.lo || (x == set.lo && !set.open_lo)) &&
          (x < set.hi || (x == set.hi && !set.open_hi));
 }
 
+/*!
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+  @verifies PPL-SPEC-000705
+*/
 std::vector<Exact_Set>
 finite_sets() {
   std::vector<Exact_Set> result{{0, 0, false, false, true}};
@@ -273,6 +286,11 @@ finite_sets() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+  @verifies PPL-SPEC-000705
+*/
 Rational_Interval
 interval(const Exact_Set& set) {
   return set.empty ? Rational_Interval(EMPTY)
@@ -335,6 +353,10 @@ struct Extended_Policy : Native_Closed_Policy {
   static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+*/
 template <typename F>
 bool
 extended_infinity_shapes() {
@@ -683,6 +705,9 @@ struct Carrier_Nonempty_Policy : Carrier_Open_Policy {
   static constexpr bool may_be_empty = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000703
+*/
 template <typename I>
 bool
 universe_query_keeps_record(const I& value, bool expected) {
@@ -693,6 +718,9 @@ universe_query_keeps_record(const I& value, bool expected) {
   return result == expected && before.str() == after.str();
 }
 
+/*!
+  @verifies PPL-SPEC-000703
+*/
 template <typename B, typename Policy>
 bool
 finite_carrier_extent_membership() {
@@ -720,6 +748,9 @@ finite_carrier_extent_membership() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-000703
+*/
 template <typename F>
 bool
 floating_carrier_extent_membership() {

@@ -27,6 +27,11 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 //! A mathematical source value, independent of any storage sentinel.
+/*!
+  @verifies PPL-SPEC-000909
+  @verifies PPL-SPEC-001661
+  @verifies PPL-SPEC-001662
+*/
 enum class Value_Kind { FINITE, MINUS_INF, PLUS_INF, NAN_VALUE };
 
 //! One finite integer or an explicitly selected special source value.
@@ -35,6 +40,10 @@ struct Cell {
   int finite;
 };
 
+/*!
+  @verifies PPL-SPEC-001661
+  @verifies PPL-SPEC-001662
+*/
 constexpr std::array<Cell, 8> cells = {{
   {Value_Kind::FINITE, -7}, {Value_Kind::FINITE, -1},
   {Value_Kind::FINITE, 0}, {Value_Kind::FINITE, 1},
@@ -42,6 +51,10 @@ constexpr std::array<Cell, 8> cells = {{
   {Value_Kind::PLUS_INF, 0}, {Value_Kind::NAN_VALUE, 0}
 }};
 
+/*!
+  @verifies PPL-SPEC-001661
+  @verifies PPL-SPEC-001662
+*/
 const std::array<Rounding_Dir, 8> requests = {{
   ROUND_DOWN, ROUND_UP, ROUND_IGNORE,
   ROUND_DOWN | ROUND_STRICT_RELATION,
@@ -51,6 +64,11 @@ const std::array<Rounding_Dir, 8> requests = {{
 }};
 
 //! Constructs a cell through checked assignment, without raw sentinel access.
+/*!
+  @verifies PPL-SPEC-000909
+  @verifies PPL-SPEC-001661
+  @verifies PPL-SPEC-001662
+*/
 template <typename Raw, typename Policy>
 bool
 set_cell(Checked_Number<Raw, Policy>& output, const Cell cell) {
@@ -68,6 +86,11 @@ set_cell(Checked_Number<Raw, Policy>& output, const Cell cell) {
 }
 
 //! Checks a source without asking native arithmetic to interpret a special.
+/*!
+  @verifies PPL-SPEC-000909
+  @verifies PPL-SPEC-001661
+  @verifies PPL-SPEC-001662
+*/
 template <typename Raw, typename Policy>
 bool
 matches(const Checked_Number<Raw, Policy>& value, const Cell cell) {
@@ -85,6 +108,10 @@ matches(const Checked_Number<Raw, Policy>& value, const Cell cell) {
 }
 
 //! Copies a finite, small integral output into independent exact storage.
+/*!
+  @verifies PPL-SPEC-001661
+  @verifies PPL-SPEC-001662
+*/
 template <typename Raw, typename Policy>
 mpz_class
 exact_output(const Checked_Number<Raw, Policy>& value) {
@@ -97,6 +124,10 @@ exact_output(const Checked_Number<Raw, Policy>& value) {
 }
 
 //! Checks identities or rejection across values, requests and shared sources.
+/*!
+  @verifies PPL-SPEC-001661
+  @verifies PPL-SPEC-001662
+*/
 template <typename Raw, typename Policy>
 bool
 bezout_matrix() {
@@ -181,6 +212,10 @@ bezout_matrix() {
 }
 
 //! Runs both policy variants for each selected storage type.
+/*!
+  @verifies PPL-SPEC-001661
+  @verifies PPL-SPEC-001662
+*/
 template <typename... Raw>
 bool
 all_bezout_matrices() {

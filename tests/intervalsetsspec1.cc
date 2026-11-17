@@ -30,6 +30,11 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+*/
 constexpr unsigned all_cells = (1U << 11) - 1;
 
 struct Model {
@@ -192,11 +197,20 @@ struct Extended_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000711
+*/
 using Extended_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000711
+*/
 using Extended_Interval =
   Interval<Extended_Number,
            Interval_Info_Bitset<unsigned, Extended_Info_Policy>>;
 
+/*!
+  @verifies PPL-SPEC-000711
+*/
 bool
 included_bounds(const Extended_Interval& value, int lower, int upper) {
   return value.OK() && !value.is_empty() && !value.lower_is_open() &&
@@ -260,6 +274,11 @@ included_infinity_assignment() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+*/
 bool
 set_matrix(unsigned operation) {
   const auto values = models();

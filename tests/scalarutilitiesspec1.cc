@@ -41,6 +41,11 @@ template <typename N>
 struct Number_Info {
   using Raw = N;
 
+  /*!
+    @verifies PPL-SPEC-000913
+    @verifies PPL-SPEC-000914
+    @verifies PPL-SPEC-000915
+  */
   static Raw&
   raw(N& n) {
     return n;
@@ -56,6 +61,11 @@ template <typename T, typename Policy>
 struct Number_Info<Checked_Number<T, Policy>> {
   using Raw = T;
 
+  /*!
+    @verifies PPL-SPEC-000913
+    @verifies PPL-SPEC-000914
+    @verifies PPL-SPEC-000915
+  */
   static T&
   raw(Checked_Number<T, Policy>& n) {
     return n.raw_value();
@@ -67,6 +77,11 @@ struct Number_Info<Checked_Number<T, Policy>> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000913
+  @verifies PPL-SPEC-000914
+  @verifies PPL-SPEC-000915
+*/
 template <typename I>
 mpz_class
 integer(I value) {
@@ -84,6 +99,11 @@ integer(I value) {
   return negative ? mpz_class(-answer) : answer;
 }
 
+/*!
+  @verifies PPL-SPEC-000913
+  @verifies PPL-SPEC-000914
+  @verifies PPL-SPEC-000915
+*/
 template <typename R>
 mpq_class
 rational(const R& value) {
@@ -124,6 +144,11 @@ rational(const R& value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000913
+  @verifies PPL-SPEC-000914
+  @verifies PPL-SPEC-000915
+*/
 template <typename R>
 bool
 same_representation(const R& x, const R& y) {
@@ -139,6 +164,11 @@ same_representation(const R& x, const R& y) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000913
+  @verifies PPL-SPEC-000914
+  @verifies PPL-SPEC-000915
+*/
 template <typename R>
 std::vector<R>
 corpus() {
@@ -200,6 +230,11 @@ corpus() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000913
+  @verifies PPL-SPEC-000914
+  @verifies PPL-SPEC-000915
+*/
 template <typename N>
 bool
 selection_type() {
@@ -244,6 +279,11 @@ selection_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000913
+  @verifies PPL-SPEC-000914
+  @verifies PPL-SPEC-000915
+*/
 template <typename N>
 bool
 predicates_type() {
@@ -277,6 +317,11 @@ predicates_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000913
+  @verifies PPL-SPEC-000914
+  @verifies PPL-SPEC-000915
+*/
 template <typename R>
 bool
 unchecked_predicate_forms() {
@@ -299,6 +344,11 @@ unchecked_predicate_forms() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000913
+  @verifies PPL-SPEC-000914
+  @verifies PPL-SPEC-000915
+*/
 template <typename I>
 bool
 mask_type() {
@@ -323,6 +373,11 @@ mask_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000913
+  @verifies PPL-SPEC-000914
+  @verifies PPL-SPEC-000915
+*/
 template <typename I>
 bool
 integer_type() {
@@ -375,6 +430,10 @@ raw_floating_selection() {
          selection_type<long double>();
 }
 
+/*!
+  @verifies PPL-SPEC-000913
+  @verifies PPL-SPEC-000914
+*/
 template <typename F>
 bool
 floating_type() {
@@ -415,6 +474,9 @@ extended_masks() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000914
+*/
 template <typename N>
 bool
 finite_inverse_entry_type() {
@@ -453,6 +515,9 @@ finite_inverse_entry_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000914
+*/
 template <typename I>
 bool
 inverse_endpoint_type() {
@@ -489,6 +554,9 @@ struct Inverse_Special_Policy : Check_Overflow_Policy<int> {
   static constexpr bool has_infinity = Infinity, has_nan = Nan;
 };
 
+/*!
+  @verifies PPL-SPEC-000914
+*/
 template <bool Infinity, bool Nan>
 bool
 inverse_special_type() {

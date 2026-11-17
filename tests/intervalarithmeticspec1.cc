@@ -114,6 +114,11 @@ struct Image {
   bool open_lo, open_hi, empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+*/
 Image
 image(const Model& x) {
   return {x.lo, x.hi, x.open_lo, x.open_hi, x.empty};
@@ -193,6 +198,11 @@ binary_image(unsigned op, const Image& x, const Image& y) {
   return out;
 }
 
+/*!
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+*/
 void
 apply(unsigned op, Rational_Interval& target, const Rational_Interval& x,
       const Rational_Interval& y) {
