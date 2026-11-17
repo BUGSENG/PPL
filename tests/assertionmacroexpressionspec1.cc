@@ -33,7 +33,12 @@ struct Diagnostic_Call {};
   @verifies PPL-SPEC-001590
   @verifies PPL-SPEC-001592
 */
-unsigned expressions = 0, calls = 0;
+unsigned expressions = 0;
+/*!
+  @verifies PPL-SPEC-001590
+  @verifies PPL-SPEC-001592
+*/
+unsigned calls = 0;
 /*!
   @verifies PPL-SPEC-001590
   @verifies PPL-SPEC-001592

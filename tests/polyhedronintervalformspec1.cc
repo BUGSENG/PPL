@@ -62,7 +62,13 @@ using F = Linear_Form<I>;
   @verifies PPL-SPEC-001377
   @verifies PPL-SPEC-001378
 */
-const Variable x(0), y(1);
+const Variable x(0);
+/*!
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001377
+  @verifies PPL-SPEC-001378
+*/
+const Variable y(1);
 
 /*!
   @verifies PPL-SPEC-001376

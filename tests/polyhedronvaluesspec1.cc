@@ -30,7 +30,13 @@ namespace {
   @verifies PPL-SPEC-001324
   @verifies PPL-SPEC-001325
 */
-const Variable x(0), y(1);
+const Variable x(0);
+/*!
+  @verifies PPL-SPEC-001323
+  @verifies PPL-SPEC-001324
+  @verifies PPL-SPEC-001325
+*/
+const Variable y(1);
 
 /*! Included points and excluded closure endpoints define the open segment.
  * @verifies PPL-SPEC-001316

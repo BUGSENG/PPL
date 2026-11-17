@@ -133,7 +133,12 @@ Request* publish = nullptr;
   @verifies PPL-SPEC-000869
   @verifies PPL-SPEC-000870
 */
-bool clear_request = false, fail_hook = false;
+bool clear_request = false;
+/*!
+  @verifies PPL-SPEC-000869
+  @verifies PPL-SPEC-000870
+*/
+bool fail_hook = false;
 
 /*!
   @verifies PPL-SPEC-000869

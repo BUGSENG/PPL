@@ -171,7 +171,13 @@ priority_failures_preserve_holder_and_allow_retry() {
   @verifies PPL-SPEC-000818
   @verifies PPL-SPEC-000819
 */
-unsigned calls1 = 0, calls2 = 0;
+unsigned calls1 = 0;
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000818
+  @verifies PPL-SPEC-000819
+*/
+unsigned calls2 = 0;
 /*!
   @verifies PPL-SPEC-000818
   @verifies PPL-SPEC-000819

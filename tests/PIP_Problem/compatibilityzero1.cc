@@ -111,7 +111,37 @@ stored_and_absent_zero_context_rows_keep_integer_feasibility() {
   @verifies PPL-SPEC-001490
   @verifies PPL-SPEC-001491
 */
-const Variable x(0), p(1), y(2), q(3), z(4), r(5);
+const Variable x(0);
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
+const Variable p(1);
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
+const Variable y(2);
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
+const Variable q(3);
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
+const Variable z(4);
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
+const Variable r(5);
 
 /*!
   @verifies PPL-SPEC-001489

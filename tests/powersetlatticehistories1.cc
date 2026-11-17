@@ -37,7 +37,17 @@ using Box_Cover = Pointset_Powerset<Rational_Box>;
   @verifies PPL-SPEC-001386
   @verifies PPL-SPEC-001393
 */
-const Variable A(0), B(1), C(2);
+const Variable A(0);
+/*!
+  @verifies PPL-SPEC-001386
+  @verifies PPL-SPEC-001393
+*/
+const Variable B(1);
+/*!
+  @verifies PPL-SPEC-001386
+  @verifies PPL-SPEC-001393
+*/
+const Variable C(2);
 
 /*!
   @verifies PPL-SPEC-001386

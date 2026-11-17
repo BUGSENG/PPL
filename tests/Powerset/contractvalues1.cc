@@ -28,7 +28,13 @@ namespace {
   @verifies PPL-SPEC-001409
   @verifies PPL-SPEC-001425
 */
-const Variable x(0), y(1);
+const Variable x(0);
+/*!
+  @verifies PPL-SPEC-001397
+  @verifies PPL-SPEC-001409
+  @verifies PPL-SPEC-001425
+*/
+const Variable y(1);
 using Set = Pointset_Powerset<NNC_Polyhedron>;
 
 NNC_Polyhedron

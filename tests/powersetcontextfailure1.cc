@@ -25,7 +25,11 @@ namespace {
 /*!
   @verifies PPL-SPEC-001412
 */
-const Variable A(0), B(1);
+const Variable A(0);
+/*!
+  @verifies PPL-SPEC-001412
+*/
+const Variable B(1);
 
 /*!
   @verifies PPL-SPEC-001412
