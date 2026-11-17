@@ -22,6 +22,10 @@ fraction width and bias shall respectively be :math:`(5,10,15)`,
 :math:`(15,63,16383)`. The Intel format shall store its integer bit explicitly;
 the IEEE normal formats shall use an implicit leading one.
 
+The metadata members shall be immutable constant expressions with inline
+definitions. Taking their addresses in independent translation units shall
+refer to the same objects.
+
 ``EXPONENT_MAX`` shall equal the bias, ``EXPONENT_MIN`` shall be one minus
 the bias, and ``EXPONENT_MIN_DENORM`` shall be ``EXPONENT_MIN`` minus the
 fraction width. The smallest positive subnormal shall consequently be
@@ -65,6 +69,7 @@ retain subnormal scales even when the host has no matching native type.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check literal metadata for all five descriptors without native arithmetic.
+Check address-taking and object identity across independent translation units.
 Check unsigned field widths, configured low/high word order and each
 smallest-subnormal exponent against independently stated format constants.
 Check the single-word masks and exhaust all binary16 words against an
@@ -72,7 +77,8 @@ independent arithmetic extraction of their five exponent bits.
 <<<
 SOURCE: >>>
 ``src/Float_defs.hh``; ``src/Float_inlines.hh``;
-``tests/float1.cc``; ``tests/floatrepresentationsspec1.cc``.
+``tests/float1.cc``; ``tests/floatrepresentationsspec1.cc``;
+``tests/constantaddresses1.cc``; ``tests/constantaddresses_aux.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -134,7 +140,8 @@ canonical NaNs of each wider format; verify source-field preservation.
 <<<
 SOURCE: >>>
 ``src/Float_defs.hh``; ``src/Float_inlines.hh``;
-``tests/float1.cc``; ``tests/floatrepresentationsspec1.cc``.
+``tests/float1.cc``; ``tests/floatrepresentationsspec1.cc``;
+``tests/constantaddresses1.cc``; ``tests/constantaddresses_aux.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -183,7 +190,8 @@ unsigned fields after one and two negations.
 <<<
 SOURCE: >>>
 ``src/Float_defs.hh``; ``src/Float_inlines.hh``;
-``tests/float1.cc``; ``tests/floatrepresentationsspec1.cc``.
+``tests/float1.cc``; ``tests/floatrepresentationsspec1.cc``;
+``tests/constantaddresses1.cc``; ``tests/constantaddresses_aux.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -242,7 +250,8 @@ all admissible paired magnitudes, with literal field oracles.
 <<<
 SOURCE: >>>
 ``src/Float_defs.hh``; ``src/Float_inlines.hh``;
-``tests/float1.cc``; ``tests/floatrepresentationsspec1.cc``.
+``tests/float1.cc``; ``tests/floatrepresentationsspec1.cc``;
+``tests/constantaddresses1.cc``; ``tests/constantaddresses_aux.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -291,7 +300,8 @@ to the corresponding infinity.
 <<<
 SOURCE: >>>
 ``src/Float_defs.hh``; ``src/Float_inlines.hh``;
-``tests/float1.cc``; ``tests/floatrepresentationsspec1.cc``.
+``tests/float1.cc``; ``tests/floatrepresentationsspec1.cc``;
+``tests/constantaddresses1.cc``; ``tests/constantaddresses_aux.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -357,7 +367,8 @@ sides of zero and at the first-subnormal boundary.
 <<<
 SOURCE: >>>
 ``src/Float_defs.hh``; ``src/Float_inlines.hh``;
-``tests/float1.cc``; ``tests/floatrepresentationsspec1.cc``.
+``tests/float1.cc``; ``tests/floatrepresentationsspec1.cc``;
+``tests/constantaddresses1.cc``; ``tests/constantaddresses_aux.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -52,8 +52,7 @@ Bit_Matrix::Bit_Matrix(const Bit_Matrix& y)
 }
 
 inline
-Bit_Matrix::~Bit_Matrix() {
-}
+Bit_Matrix::~Bit_Matrix() = default;
 
 inline void
 Bit_Matrix::remove_trailing_rows(const dimension_type n) {

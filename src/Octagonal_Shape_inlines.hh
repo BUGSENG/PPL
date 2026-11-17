@@ -463,8 +463,7 @@ Octagonal_Shape<T>::operator=(const Octagonal_Shape& y) {
 */
 template <typename T>
 inline
-Octagonal_Shape<T>::~Octagonal_Shape() {
-}
+Octagonal_Shape<T>::~Octagonal_Shape() = default;
 
 /*!
     @satisfies PPL-SPEC-001150

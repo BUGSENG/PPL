@@ -30,7 +30,7 @@ namespace Parma_Polyhedra_Library {
 template <typename FP_Interval_Type, typename FP_Format>
 inline
 Floating_Point_Expression<FP_Interval_Type, FP_Format>
-::~Floating_Point_Expression() {}
+::~Floating_Point_Expression() = default;
 
 template <typename FP_Interval_Type, typename FP_Format>
 inline bool

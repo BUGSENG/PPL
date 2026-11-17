@@ -60,8 +60,7 @@ Linear_Expression_Impl<Row>
 /*! @satisfies PPL-SPEC-001623 */
 template <typename Row>
 inline
-Linear_Expression_Impl<Row>::~Linear_Expression_Impl() {
-}
+Linear_Expression_Impl<Row>::~Linear_Expression_Impl() = default;
 
 /*! @satisfies PPL-SPEC-001623 */
 template <typename Row>

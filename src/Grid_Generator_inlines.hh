@@ -147,8 +147,7 @@ Grid_Generator::Grid_Generator(const Grid_Generator& g,
 }
 
 inline
-Grid_Generator::~Grid_Generator() {
-}
+Grid_Generator::~Grid_Generator() = default;
 
 inline Grid_Generator::expr_type
 Grid_Generator::expression() const & {

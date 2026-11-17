@@ -26,8 +26,7 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
-c_streambuf::~c_streambuf() {
-}
+c_streambuf::~c_streambuf() = default;
 
 c_streambuf::int_type
 c_streambuf::uflow() {

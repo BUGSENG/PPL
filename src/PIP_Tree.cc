@@ -1450,8 +1450,7 @@ PIP_Tree_Node::PIP_Tree_Node(const PIP_Tree_Node& y)
     artificial_parameters(y.artificial_parameters) {
 }
 
-PIP_Tree_Node::~PIP_Tree_Node() {
-}
+PIP_Tree_Node::~PIP_Tree_Node() = default;
 
 PIP_Tree_Node::Artificial_Parameter
 ::Artificial_Parameter(const Linear_Expression& expr,
@@ -1606,8 +1605,7 @@ PIP_Solution_Node::PIP_Solution_Node(const PIP_Solution_Node& y,
     solution_valid(y.solution_valid) {
 }
 
-PIP_Solution_Node::~PIP_Solution_Node() {
-}
+PIP_Solution_Node::~PIP_Solution_Node() = default;
 
 PIP_Decision_Node::PIP_Decision_Node(const PIP_Problem* owner,
                                      PIP_Tree_Node* fcp,

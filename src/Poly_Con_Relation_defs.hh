@@ -98,16 +98,16 @@ private:
 
   //! \name Bit-masks for the individual assertions
   //@{
-  static const flags_t NOTHING             = 0U;
-  static const flags_t IS_DISJOINT         = 1U << 0;
-  static const flags_t STRICTLY_INTERSECTS = 1U << 1;
-  static const flags_t IS_INCLUDED         = 1U << 2;
+  static constexpr flags_t NOTHING             = 0U;
+  static constexpr flags_t IS_DISJOINT         = 1U << 0;
+  static constexpr flags_t STRICTLY_INTERSECTS = 1U << 1;
+  static constexpr flags_t IS_INCLUDED         = 1U << 2;
   // -E> deliberate B.NOMAGICC 1 This named mask selects the relation bit.
-  static const flags_t SATURATES           = 1U << 3;
+  static constexpr flags_t SATURATES           = 1U << 3;
   //@} // Bit-masks for the individual assertions
 
   //! All assertions together.
-  static const flags_t EVERYTHING
+  static constexpr flags_t EVERYTHING
   = IS_DISJOINT
   | STRICTLY_INTERSECTS
   | IS_INCLUDED

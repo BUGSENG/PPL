@@ -44,7 +44,7 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 
    class Linear_Expression;
    enum Representation { DENSE, SPARSE };
-   static const Representation Linear_Expression::default_representation;
+   static constexpr Representation Linear_Expression::default_representation = SPARSE;
    static const Linear_Expression& Linear_Expression::zero();
 <<<
 RATIONALE: >>>

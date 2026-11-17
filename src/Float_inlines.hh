@@ -654,7 +654,7 @@ is_less_precise_than(const Floating_Point_Format f1,
   // The format identifiers are consecutive, from IEEE754_HALF to IBM_DOUBLE.
   // Number of consecutive format identifiers through IBM_DOUBLE.
   constexpr unsigned int format_count = static_cast<unsigned int>(IBM_DOUBLE) + 1U;
-  static const bool finite_difference[format_count][format_count] = {
+  static constexpr bool finite_difference[format_count][format_count] = {
     {false, true, true, true, true, true, true},
     {false, false, true, true, true, true, true},
     {false, false, false, true, true, false, true},

@@ -2379,8 +2379,8 @@ private:
 #endif
   void add_generators_consume(Generator_System& gs);
 
-  static const Representation default_con_sys_repr = DENSE;
-  static const Representation default_gen_sys_repr = DENSE;
+  static constexpr Representation default_con_sys_repr = DENSE;
+  static constexpr Representation default_gen_sys_repr = DENSE;
 
   //! Constraint representation of the pointset, updated by const queries.
   mutable Constraint_System con_sys;

@@ -71,8 +71,7 @@ Constraint_System::Constraint_System(const Topology topol,
 }
 
 inline
-Constraint_System::~Constraint_System() {
-}
+Constraint_System::~Constraint_System() = default;
 
 inline Constraint_System&
 Constraint_System::operator=(const Constraint_System& y) & {
@@ -133,8 +132,7 @@ Constraint_System_const_iterator::Constraint_System_const_iterator(const Constra
 }
 
 inline
-Constraint_System_const_iterator::~Constraint_System_const_iterator() {
-}
+Constraint_System_const_iterator::~Constraint_System_const_iterator() = default;
 
 inline Constraint_System_const_iterator&
 Constraint_System_const_iterator::operator=(const Constraint_System_const_iterator& y) & {

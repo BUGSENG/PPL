@@ -252,16 +252,16 @@ private:
   //! \name Bitmasks for the individual assertions
   //@{
   // -E> deliberate B.NOMAGICC :GRID_FLAGS Each named mask selects a defined status bit.
-  static const flags_t ZERO_DIM_UNIV    = 0U;
-  static const flags_t EMPTY            = 1U << 0;
-  static const flags_t C_UP_TO_DATE     = 1U << 1;
-  static const flags_t G_UP_TO_DATE     = 1U << 2;
-  static const flags_t C_MINIMIZED      = 1U << 3;
-  static const flags_t G_MINIMIZED      = 1U << 4;
-  static const flags_t SAT_C_UP_TO_DATE = 1U << 5;
-  static const flags_t SAT_G_UP_TO_DATE = 1U << 6;
-  static const flags_t CS_PENDING       = 1U << 7;
-  static const flags_t GS_PENDING       = 1U << 8; // -E> L:GRID_FLAGS
+  static constexpr flags_t ZERO_DIM_UNIV    = 0U;
+  static constexpr flags_t EMPTY            = 1U << 0;
+  static constexpr flags_t C_UP_TO_DATE     = 1U << 1;
+  static constexpr flags_t G_UP_TO_DATE     = 1U << 2;
+  static constexpr flags_t C_MINIMIZED      = 1U << 3;
+  static constexpr flags_t G_MINIMIZED      = 1U << 4;
+  static constexpr flags_t SAT_C_UP_TO_DATE = 1U << 5;
+  static constexpr flags_t SAT_G_UP_TO_DATE = 1U << 6;
+  static constexpr flags_t CS_PENDING       = 1U << 7;
+  static constexpr flags_t GS_PENDING       = 1U << 8; // -E> L:GRID_FLAGS
   //@} // Bitmasks for the individual assertions
 
   //! This holds the current bitset.

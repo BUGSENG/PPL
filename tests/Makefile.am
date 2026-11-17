@@ -1178,6 +1178,12 @@ boxrefinementspec1_SOURCES = boxrefinementspec1.cc boxrefinementoracle.hh \
   boxallocationfixture.hh
 boxrefinementspec1_LDADD = $(float1_LDADD)
 
+TESTS += constantaddresses1
+check_PROGRAMS += constantaddresses1
+constantaddresses1_SOURCES = constantaddresses1.cc constantaddresses_aux.cc \
+  constantaddresses.hh
+constantaddresses1_LDADD = $(fpu1_LDADD)
+
 TESTS += ownedexpressionspec1 floatingformatsspec1 ownedexpressionthreads1
 check_PROGRAMS += ownedexpressionspec1 floatingformatsspec1 ownedexpressionthreads1
 ownedexpressionspec1_SOURCES = ownedexpressionspec1.cc

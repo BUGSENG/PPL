@@ -41,7 +41,7 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 
    class Generator;
    enum Generator::Type { LINE, RAY, POINT, CLOSURE_POINT };
-   static const Representation Generator::default_representation;
+   static constexpr Representation Generator::default_representation = SPARSE;
 <<<
 RATIONALE: >>>
 Point inclusion, closure and directional reachability have different geometric meanings even when their coordinate coefficients coincide.
@@ -902,7 +902,7 @@ INTERFACE: >>>
 .. code-block:: cpp
 
    class Generator_System;
-   static const Representation Generator_System::default_representation;
+   static constexpr Representation Generator_System::default_representation = SPARSE;
    Generator_System(Representation r = default_representation);
    explicit Generator_System(const Generator& g, Representation r = default_representation);
    static const Generator_System& Generator_System::zero_dim_univ();

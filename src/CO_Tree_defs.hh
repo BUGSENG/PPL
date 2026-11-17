@@ -1602,14 +1602,14 @@ private:
 
     This must be greater than or equal to 50 and lower than 100.
   */
-  static const dimension_type max_density_percent = 91;
+  static constexpr dimension_type max_density_percent = 91;
 
   /*! \brief
     The minimum density of used nodes.
 
     Must be strictly lower than the half of max_density_percent.
   */
-  static const dimension_type min_density_percent = 38;
+  static constexpr dimension_type min_density_percent = 38;
 
   /*! \brief
     The minimum density at the leaves' depth.
@@ -1620,14 +1620,14 @@ private:
     (measured against ppl_lpsol on 24 August 2010), because it forces trees to
     be more balanced, increasing the cost of rebalancing.
   */
-  static const dimension_type min_leaf_density_percent = 1;
+  static constexpr dimension_type min_leaf_density_percent = 1;
 
   /*! \brief
     An index used as a marker for unused nodes in the tree.
 
     This must not be used as a key.
   */
-  static const dimension_type unused_index = C_Integer<dimension_type>::max;
+  static constexpr dimension_type unused_index = C_Integer<dimension_type>::max;
 
   /*! \brief
     The %iterator returned by end().

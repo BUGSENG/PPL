@@ -42,7 +42,7 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 .. code-block:: cpp
 
    class Congruence;
-   static const Representation Congruence::default_representation;
+   static constexpr Representation Congruence::default_representation = SPARSE;
    bool Congruence::is_equality() const;
    bool Congruence::is_proper_congruence() const;
    bool Congruence::is_tautological() const;
@@ -985,7 +985,7 @@ INTERFACE: >>>
 .. code-block:: cpp
 
    class Congruence_System;
-   static const Representation Congruence_System::default_representation;
+   static constexpr Representation Congruence_System::default_representation = SPARSE;
    explicit Congruence_System(Representation r = default_representation);
    explicit Congruence_System(dimension_type d, Representation r = default_representation);
    explicit Congruence_System(const Congruence& cg, Representation r = default_representation);

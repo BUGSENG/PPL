@@ -231,8 +231,7 @@ Generator::Generator(const Generator& g,
 }
 
 inline
-Generator::~Generator() {
-}
+Generator::~Generator() = default;
 
 inline Generator&
 Generator::operator=(const Generator& g) & {

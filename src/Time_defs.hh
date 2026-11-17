@@ -181,10 +181,10 @@ public:
 
 private:
   //! Number of microseconds in a second.
-  static const long USECS_PER_SEC = 1000000L;
+  static constexpr long USECS_PER_SEC = 1000000L;
 
   //! Number of centiseconds in a second.
-  static const long CSECS_PER_SEC = 100L;
+  static constexpr long CSECS_PER_SEC = 100L;
 
   //! Number of seconds.
   long secs;

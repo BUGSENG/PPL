@@ -93,8 +93,7 @@ Congruence::shift_space_dimensions(const Variable v, const dimension_type n) {
 }
 
 inline
-Congruence::~Congruence() {
-}
+Congruence::~Congruence() = default;
 
 inline
 Congruence::Congruence(Linear_Expression& le,

@@ -41,7 +41,7 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 
    class Constraint;
    enum Constraint::Type { EQUALITY, NONSTRICT_INEQUALITY, STRICT_INEQUALITY };
-   static const Representation Constraint::default_representation;
+   static constexpr Representation Constraint::default_representation = SPARSE;
 <<<
 RATIONALE: >>>
 Constraint meaning concerns the admitted valuations, rather than a particular coefficient scale or hidden strictness column.
@@ -858,7 +858,7 @@ INTERFACE: >>>
 .. code-block:: cpp
 
    class Constraint_System;
-   static const Representation Constraint_System::default_representation;
+   static constexpr Representation Constraint_System::default_representation = SPARSE;
    explicit Constraint_System(Representation r = default_representation);
    explicit Constraint_System(const Constraint& c,
                               Representation r = default_representation);

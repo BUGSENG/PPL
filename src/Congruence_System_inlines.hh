@@ -130,8 +130,7 @@ Congruence_System::Congruence_System(const dimension_type d,
 }
 
 inline
-Congruence_System::~Congruence_System() {
-}
+Congruence_System::~Congruence_System() = default;
 
 inline Congruence_System&
 Congruence_System::operator=(const Congruence_System& y) & {
@@ -192,8 +191,7 @@ Congruence_System::const_iterator::const_iterator(const const_iterator& y)
 }
 
 inline
-Congruence_System::const_iterator::~const_iterator() {
-}
+Congruence_System::const_iterator::~const_iterator() = default;
 
 inline Congruence_System::const_iterator&
 Congruence_System::const_iterator::operator=(const const_iterator& y) & {

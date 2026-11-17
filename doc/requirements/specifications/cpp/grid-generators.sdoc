@@ -40,7 +40,7 @@ Public header: ``<ppl.hh>``; names belong to ``Parma_Polyhedra_Library``.
 
    class Grid_Generator;
    enum Grid_Generator::Type { LINE, PARAMETER, POINT };
-   static const Representation Grid_Generator::default_representation;
+   static constexpr Representation Grid_Generator::default_representation = SPARSE;
 <<<
 RATIONALE: >>>
 A parameter is a sized displacement vector rather than a scale-free direction. Its exact value is separate from the integer span it contributes to a grid.
@@ -926,7 +926,7 @@ INTERFACE: >>>
 .. code-block:: cpp
 
    class Grid_Generator_System;
-   static const Representation Grid_Generator_System::default_representation;
+   static constexpr Representation Grid_Generator_System::default_representation = SPARSE;
    explicit Grid_Generator_System(Representation r = default_representation);
    explicit Grid_Generator_System(dimension_type dim, Representation r = default_representation);
    explicit Grid_Generator_System(const Grid_Generator& g, Representation r = default_representation);

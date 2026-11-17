@@ -40,8 +40,7 @@ Pending_List<Traits>::Pending_List()
 
 template <typename Traits>
 inline
-Pending_List<Traits>::~Pending_List() {
-}
+Pending_List<Traits>::~Pending_List() = default;
 
 template <typename Traits>
 inline typename Pending_List<Traits>::iterator

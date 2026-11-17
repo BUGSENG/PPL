@@ -40,8 +40,7 @@ Grid_Certificate::Grid_Certificate(const Grid_Certificate& y)
 }
 
 inline
-Grid_Certificate::~Grid_Certificate() {
-}
+Grid_Certificate::~Grid_Certificate() = default;
 
 inline bool
 Grid_Certificate::is_stabilizing(const Grid& gr) const {

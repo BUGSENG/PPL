@@ -447,8 +447,7 @@ BD_Shape<T>::operator=(const BD_Shape& y) {
 
 template <typename T>
 inline
-BD_Shape<T>::~BD_Shape() {
-}
+BD_Shape<T>::~BD_Shape() = default;
 
 template <typename T>
 inline void

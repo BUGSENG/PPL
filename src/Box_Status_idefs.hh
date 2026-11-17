@@ -174,10 +174,10 @@ private:
 
   //! \name Bit-masks for the individual assertions.
   //@{
-  static const flags_t NONE             = 0U;
-  static const flags_t EMPTY_UP_TO_DATE = 1U << 0;
-  static const flags_t EMPTY            = 1U << 1;
-  static const flags_t UNIVERSE         = 1U << 2;
+  static constexpr flags_t NONE             = 0U;
+  static constexpr flags_t EMPTY_UP_TO_DATE = 1U << 0;
+  static constexpr flags_t EMPTY            = 1U << 1;
+  static constexpr flags_t UNIVERSE         = 1U << 2;
   //@}
 
   //! This holds the current bitset.

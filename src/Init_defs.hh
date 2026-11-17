@@ -149,7 +149,7 @@ private:
     The default is chosen to have a precision greater than most
     precise IEC 559 floating point (112 bits of mantissa).
   */
-  static const unsigned DEFAULT_IRRATIONAL_PRECISION = 128U;
+  static constexpr unsigned DEFAULT_IRRATIONAL_PRECISION = 128U;
 
   static PPL_TLS fpu_rounding_direction_type old_rounding_direction;
 

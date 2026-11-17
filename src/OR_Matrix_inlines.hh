@@ -111,8 +111,7 @@ OR_Matrix<T>::Pseudo_Row<U>::operator=(const Pseudo_Row& y) {
 template <typename T>
 template <typename U>
 inline
-OR_Matrix<T>::Pseudo_Row<U>::~Pseudo_Row() {
-}
+OR_Matrix<T>::Pseudo_Row<U>::~Pseudo_Row() = default;
 
 template <typename T>
 template <typename U>
@@ -524,8 +523,7 @@ OR_Matrix<T>::OR_Matrix(const dimension_type num_dimensions)
 
 template <typename T>
 inline
-OR_Matrix<T>::~OR_Matrix() {
-}
+OR_Matrix<T>::~OR_Matrix() = default;
 
 template <typename T>
 inline typename OR_Matrix<T>::row_reference_type

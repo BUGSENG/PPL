@@ -143,8 +143,7 @@ Powerset<D>::Powerset(const D& d)
 
 template <typename D>
 inline
-Powerset<D>::~Powerset() {
-}
+Powerset<D>::~Powerset() = default;
 
 template <typename D>
 inline void

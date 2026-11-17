@@ -98,12 +98,12 @@ private:
 
   //! \name Bit-masks for the individual assertions
   //@{
-  static const flags_t NOTHING  = 0U;
-  static const flags_t SUBSUMES = 1U << 0;
+  static constexpr flags_t NOTHING  = 0U;
+  static constexpr flags_t SUBSUMES = 1U << 0;
   //@} // Bit-masks for the individual assertions
 
   //! All assertions together.
-  static const flags_t EVERYTHING
+  static constexpr flags_t EVERYTHING
   = SUBSUMES;
 
   //! This holds the current bitset.

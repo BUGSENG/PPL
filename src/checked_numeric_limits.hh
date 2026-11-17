@@ -73,8 +73,8 @@ using namespace Parma_Polyhedra_Library;
     typedef Checked_Number<PPL_U(T), Policy> Type;                      \
                                                                         \
   public:                                                               \
-    static const bool has_infinity = Policy::has_infinity;              \
-    static const bool has_quiet_NaN =  Policy::has_nan;                 \
+    static constexpr bool has_infinity = Policy::has_infinity;              \
+    static constexpr bool has_quiet_NaN =  Policy::has_nan;                 \
                                                                         \
     static Type min() {                                                 \
       Type v;                                                           \
@@ -176,8 +176,8 @@ private:
   typedef Checked_Number<mpz_class, Policy> Type;
 
 public:
-  static const bool has_infinity = Policy::has_infinity;
-  static const bool has_quiet_NaN =  Policy::has_nan;
+  static constexpr bool has_infinity = Policy::has_infinity;
+  static constexpr bool has_quiet_NaN =  Policy::has_nan;
 
   /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
   static Type min() { return Type(); }
@@ -219,8 +219,8 @@ private:
   typedef Checked_Number<mpq_class, Policy> Type;
 
 public:
-  static const bool has_infinity = Policy::has_infinity;
-  static const bool has_quiet_NaN =  Policy::has_nan;
+  static constexpr bool has_infinity = Policy::has_infinity;
+  static constexpr bool has_quiet_NaN =  Policy::has_nan;
 
   /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
   static Type min() { return Type(); }

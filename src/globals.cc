@@ -26,8 +26,7 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
-Throwable::~Throwable() {
-}
+Throwable::~Throwable() = default;
 
 PPL_TLS abandon_type abandon_expensive_computations(nullptr);
 

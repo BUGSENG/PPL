@@ -135,8 +135,7 @@ DB_Matrix<T>::DB_Matrix()
 
 template <typename T>
 inline
-DB_Matrix<T>::~DB_Matrix() {
-}
+DB_Matrix<T>::~DB_Matrix() = default;
 
 template <typename T>
 inline DB_Row<T>&

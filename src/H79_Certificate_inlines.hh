@@ -39,8 +39,7 @@ H79_Certificate::H79_Certificate(const H79_Certificate& y)
 }
 
 inline
-H79_Certificate::~H79_Certificate() {
-}
+H79_Certificate::~H79_Certificate() = default;
 
 inline bool
 H79_Certificate::Compare::operator()(const H79_Certificate& x,

@@ -62,37 +62,37 @@ struct float_ieee754_half {
   //! Entire unsigned sign, exponent and fraction encoding.
   uint16_t word;
   //! Mask selecting the single stored sign bit.
-  static const uint16_t SGN_MASK = 0x8000U;
+  static constexpr uint16_t SGN_MASK = 0x8000U;
   //! Mask selecting only the stored exponent field.
-  static const uint16_t EXP_MASK = 0x7c00U;
+  static constexpr uint16_t EXP_MASK = 0x7c00U;
   //! Unsigned encoding of the largest positive finite value.
-  static const uint16_t WRD_MAX = 0x7bffU;
+  static constexpr uint16_t WRD_MAX = 0x7bffU;
   //! Raw encoding of positive infinity.
-  static const uint16_t POS_INF = 0x7c00U;
+  static constexpr uint16_t POS_INF = 0x7c00U;
   //! Raw encoding of negative infinity.
-  static const uint16_t NEG_INF = 0xfc00U;
+  static constexpr uint16_t NEG_INF = 0xfc00U;
   //! Raw encoding of positive zero.
-  static const uint16_t POS_ZERO = 0x0000U;
+  static constexpr uint16_t POS_ZERO = 0x0000U;
   //! Raw encoding of negative zero.
-  static const uint16_t NEG_ZERO = 0x8000U;
+  static constexpr uint16_t NEG_ZERO = 0x8000U;
   //! Radix of this binary representation.
-  static const unsigned int BASE = 2;
+  static constexpr unsigned int BASE = 2;
   //! Width of the stored exponent field.
-  static const unsigned int EXPONENT_BITS = 5;
+  static constexpr unsigned int EXPONENT_BITS = 5;
   //! Number of fraction bits, excluding the leading integer bit.
-  static const unsigned int MANTISSA_BITS = 10;
+  static constexpr unsigned int MANTISSA_BITS = 10;
   //! Greatest unbiased exponent for a finite normal value.
-  static const int EXPONENT_MAX
+  static constexpr int EXPONENT_MAX
     = static_cast<int>((1U << (EXPONENT_BITS - 1U)) - 1U);
   //! Bias added to an unbiased exponent before storage.
-  static const int EXPONENT_BIAS = EXPONENT_MAX;
+  static constexpr int EXPONENT_BIAS = EXPONENT_MAX;
   //! Least unbiased exponent for a normal value.
-  static const int EXPONENT_MIN = -EXPONENT_MAX + 1;
+  static constexpr int EXPONENT_MIN = -EXPONENT_MAX + 1;
   //! Exponent of the smallest positive subnormal value.
-  static const int EXPONENT_MIN_DENORM = EXPONENT_MIN
+  static constexpr int EXPONENT_MIN_DENORM = EXPONENT_MIN
                                         - static_cast<int>(MANTISSA_BITS);
   //! Format identifier associated with this descriptor.
-  static const Floating_Point_Format floating_point_format = IEEE754_HALF;
+  static constexpr Floating_Point_Format floating_point_format = IEEE754_HALF;
   //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
   int inf_sign() const;
   //! Tests whether the initialized encoding represents a NaN.
@@ -168,37 +168,37 @@ struct float_ieee754_single {
   //! Entire unsigned sign, exponent and fraction encoding.
   uint32_t word;
   //! Mask selecting the single stored sign bit.
-  static const uint32_t SGN_MASK = 0x80000000U;
+  static constexpr uint32_t SGN_MASK = 0x80000000U;
   //! Mask selecting only the stored exponent field.
-  static const uint32_t EXP_MASK = 0x7f800000U;
+  static constexpr uint32_t EXP_MASK = 0x7f800000U;
   //! Unsigned encoding of the largest positive finite value.
-  static const uint32_t WRD_MAX = 0x7f7fffffU;
+  static constexpr uint32_t WRD_MAX = 0x7f7fffffU;
   //! Raw encoding of positive infinity.
-  static const uint32_t POS_INF = 0x7f800000U;
+  static constexpr uint32_t POS_INF = 0x7f800000U;
   //! Raw encoding of negative infinity.
-  static const uint32_t NEG_INF = 0xff800000U;
+  static constexpr uint32_t NEG_INF = 0xff800000U;
   //! Raw encoding of positive zero.
-  static const uint32_t POS_ZERO = 0x00000000U;
+  static constexpr uint32_t POS_ZERO = 0x00000000U;
   //! Raw encoding of negative zero.
-  static const uint32_t NEG_ZERO = 0x80000000U;
+  static constexpr uint32_t NEG_ZERO = 0x80000000U;
   //! Radix of this binary representation.
-  static const unsigned int BASE = 2;
+  static constexpr unsigned int BASE = 2;
   //! Width of the stored exponent field.
-  static const unsigned int EXPONENT_BITS = 8;
+  static constexpr unsigned int EXPONENT_BITS = 8;
   //! Number of fraction bits, excluding the leading integer bit.
-  static const unsigned int MANTISSA_BITS = 23;
+  static constexpr unsigned int MANTISSA_BITS = 23;
   //! Greatest unbiased exponent for a finite normal value.
-  static const int EXPONENT_MAX
+  static constexpr int EXPONENT_MAX
     = static_cast<int>((1U << (EXPONENT_BITS - 1U)) - 1U);
   //! Bias added to an unbiased exponent before storage.
-  static const int EXPONENT_BIAS = EXPONENT_MAX;
+  static constexpr int EXPONENT_BIAS = EXPONENT_MAX;
   //! Least unbiased exponent for a normal value.
-  static const int EXPONENT_MIN = -EXPONENT_MAX + 1;
+  static constexpr int EXPONENT_MIN = -EXPONENT_MAX + 1;
   //! Exponent of the smallest positive subnormal value.
-  static const int EXPONENT_MIN_DENORM = EXPONENT_MIN
+  static constexpr int EXPONENT_MIN_DENORM = EXPONENT_MIN
                                         - static_cast<int>(MANTISSA_BITS);
   //! Format identifier associated with this descriptor.
-  static const Floating_Point_Format floating_point_format = IEEE754_SINGLE;
+  static constexpr Floating_Point_Format floating_point_format = IEEE754_SINGLE;
   //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
   int inf_sign() const;
   //! Tests whether the initialized encoding represents a NaN.
@@ -288,41 +288,41 @@ struct float_ieee754_double {
   uint32_t msp;
 #endif
   //! Mask selecting the sign bit in the high word.
-  static const uint32_t MSP_SGN_MASK = 0x80000000U;
+  static constexpr uint32_t MSP_SGN_MASK = 0x80000000U;
   //! High word of the positive-infinity encoding.
-  static const uint32_t MSP_POS_INF = 0x7ff00000U;
+  static constexpr uint32_t MSP_POS_INF = 0x7ff00000U;
   //! High word of the negative-infinity encoding.
-  static const uint32_t MSP_NEG_INF = 0xfff00000U;
+  static constexpr uint32_t MSP_NEG_INF = 0xfff00000U;
   //! High word of the positive-zero encoding.
-  static const uint32_t MSP_POS_ZERO = 0x00000000U;
+  static constexpr uint32_t MSP_POS_ZERO = 0x00000000U;
   //! High word of the negative-zero encoding.
-  static const uint32_t MSP_NEG_ZERO = 0x80000000U;
+  static constexpr uint32_t MSP_NEG_ZERO = 0x80000000U;
   //! Low word of a canonical infinity encoding.
-  static const uint32_t LSP_INF = 0;
+  static constexpr uint32_t LSP_INF = 0;
   //! Low word of either signed-zero encoding.
-  static const uint32_t LSP_ZERO = 0;
+  static constexpr uint32_t LSP_ZERO = 0;
   //! High word of the largest positive finite encoding.
-  static const uint32_t MSP_MAX = 0x7fefffffU;
+  static constexpr uint32_t MSP_MAX = 0x7fefffffU;
   //! Low word of the largest finite encoding and the carry boundary.
-  static const uint32_t LSP_MAX = 0xffffffffU;
+  static constexpr uint32_t LSP_MAX = 0xffffffffU;
   //! Radix of this binary representation.
-  static const unsigned int BASE = 2;
+  static constexpr unsigned int BASE = 2;
   //! Width of the stored exponent field.
-  static const unsigned int EXPONENT_BITS = 11;
+  static constexpr unsigned int EXPONENT_BITS = 11;
   //! Number of fraction bits, excluding the leading integer bit.
-  static const unsigned int MANTISSA_BITS = 52;
+  static constexpr unsigned int MANTISSA_BITS = 52;
   //! Greatest unbiased exponent for a finite normal value.
-  static const int EXPONENT_MAX
+  static constexpr int EXPONENT_MAX
     = static_cast<int>((1U << (EXPONENT_BITS - 1U)) - 1U);
   //! Bias added to an unbiased exponent before storage.
-  static const int EXPONENT_BIAS = EXPONENT_MAX;
+  static constexpr int EXPONENT_BIAS = EXPONENT_MAX;
   //! Least unbiased exponent for a normal value.
-  static const int EXPONENT_MIN = -EXPONENT_MAX + 1;
+  static constexpr int EXPONENT_MIN = -EXPONENT_MAX + 1;
   //! Exponent of the smallest positive subnormal value.
-  static const int EXPONENT_MIN_DENORM = EXPONENT_MIN
+  static constexpr int EXPONENT_MIN_DENORM = EXPONENT_MIN
                                         - static_cast<int>(MANTISSA_BITS);
   //! Format identifier associated with this descriptor.
-  static const Floating_Point_Format floating_point_format = IEEE754_DOUBLE;
+  static constexpr Floating_Point_Format floating_point_format = IEEE754_DOUBLE;
   //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
   int inf_sign() const;
   //! Tests whether the initialized encoding represents a NaN.
@@ -384,11 +384,11 @@ struct float_ieee754_double {
   Numerical metadata for analyzing IBM short hexadecimal floating point.
 */
 struct float_ibm_single {
-  static const unsigned int BASE = 16;
-  static const unsigned int EXPONENT_BITS = 7;
-  static const unsigned int MANTISSA_BITS = 24;
-  static const int EXPONENT_BIAS = 64;
-  static const Floating_Point_Format floating_point_format = IBM_SINGLE;
+  static constexpr unsigned int BASE = 16;
+  static constexpr unsigned int EXPONENT_BITS = 7;
+  static constexpr unsigned int MANTISSA_BITS = 24;
+  static constexpr int EXPONENT_BIAS = 64;
+  static constexpr Floating_Point_Format floating_point_format = IBM_SINGLE;
 };
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -399,10 +399,10 @@ struct float_ibm_single {
   Numerical metadata for analyzing IBM long hexadecimal floating point.
 */
 struct float_ibm_double {
-  static const unsigned int BASE = 16;
-  static const unsigned int EXPONENT_BITS = 7;
-  static const unsigned int MANTISSA_BITS = 56;
-  static const int EXPONENT_BIAS = 64;
+  static constexpr unsigned int BASE = 16;
+  static constexpr unsigned int EXPONENT_BITS = 7;
+  static constexpr unsigned int MANTISSA_BITS = 56;
+  static constexpr int EXPONENT_BIAS = 64;
 };
 
 /*! \if Include_Implementation_Details
@@ -436,43 +436,43 @@ struct float_intel_double_extended {
   uint32_t msp;
 #endif
   //! Mask selecting the sign bit in the high word.
-  static const uint32_t MSP_SGN_MASK = 0x00008000U;
+  static constexpr uint32_t MSP_SGN_MASK = 0x00008000U;
   //! High word of the positive-infinity encoding.
-  static const uint32_t MSP_POS_INF = 0x00007fffU;
+  static constexpr uint32_t MSP_POS_INF = 0x00007fffU;
   //! High word of the negative-infinity encoding.
-  static const uint32_t MSP_NEG_INF = 0x0000ffffU;
+  static constexpr uint32_t MSP_NEG_INF = 0x0000ffffU;
   //! High word of the positive-zero encoding.
-  static const uint32_t MSP_POS_ZERO = 0x00000000U;
+  static constexpr uint32_t MSP_POS_ZERO = 0x00000000U;
   //! High word of the negative-zero encoding.
-  static const uint32_t MSP_NEG_ZERO = 0x00008000U;
+  static constexpr uint32_t MSP_NEG_ZERO = 0x00008000U;
   //! Low word of a canonical infinity encoding.
-  static const uint64_t LSP_INF = static_cast<uint64_t>(0x8000000000000000ULL);
+  static constexpr uint64_t LSP_INF = static_cast<uint64_t>(0x8000000000000000ULL);
   //! Low word of either signed-zero encoding.
-  static const uint64_t LSP_ZERO = 0;
+  static constexpr uint64_t LSP_ZERO = 0;
   //! High word of the largest positive finite encoding.
-  static const uint32_t MSP_MAX = 0x00007ffeU;
+  static constexpr uint32_t MSP_MAX = 0x00007ffeU;
   //! Largest subnormal significand, with the explicit integer bit clear.
-  static const uint64_t LSP_DMAX = static_cast<uint64_t>(0x7fffffffffffffffULL);
+  static constexpr uint64_t LSP_DMAX = static_cast<uint64_t>(0x7fffffffffffffffULL);
   //! Largest normal significand, with the explicit integer bit set.
-  static const uint64_t LSP_NMAX = static_cast<uint64_t>(0xffffffffffffffffULL);
+  static constexpr uint64_t LSP_NMAX = static_cast<uint64_t>(0xffffffffffffffffULL);
   //! Radix of this binary representation.
-  static const unsigned int BASE = 2;
+  static constexpr unsigned int BASE = 2;
   //! Width of the stored exponent field.
-  static const unsigned int EXPONENT_BITS = 15;
+  static constexpr unsigned int EXPONENT_BITS = 15;
   //! Number of fraction bits, excluding the leading integer bit.
-  static const unsigned int MANTISSA_BITS = 63;
+  static constexpr unsigned int MANTISSA_BITS = 63;
   //! Greatest unbiased exponent for a finite normal value.
-  static const int EXPONENT_MAX
+  static constexpr int EXPONENT_MAX
     = static_cast<int>((1U << (EXPONENT_BITS - 1U)) - 1U);
   //! Bias added to an unbiased exponent before storage.
-  static const int EXPONENT_BIAS = EXPONENT_MAX;
+  static constexpr int EXPONENT_BIAS = EXPONENT_MAX;
   //! Least unbiased exponent for a normal value.
-  static const int EXPONENT_MIN = -EXPONENT_MAX + 1;
+  static constexpr int EXPONENT_MIN = -EXPONENT_MAX + 1;
   //! Exponent of the smallest positive subnormal value.
-  static const int EXPONENT_MIN_DENORM = EXPONENT_MIN
+  static constexpr int EXPONENT_MIN_DENORM = EXPONENT_MIN
                                         - static_cast<int>(MANTISSA_BITS);
   //! Format identifier associated with this descriptor.
-  static const Floating_Point_Format floating_point_format =
+  static constexpr Floating_Point_Format floating_point_format =
                                      INTEL_DOUBLE_EXTENDED;
   //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
   int inf_sign() const;
@@ -556,41 +556,41 @@ struct float_ieee754_quad {
   uint64_t msp;
 #endif
   //! Mask selecting the sign bit in the high word.
-  static const uint64_t MSP_SGN_MASK = static_cast<uint64_t>(0x8000000000000000ULL);
+  static constexpr uint64_t MSP_SGN_MASK = static_cast<uint64_t>(0x8000000000000000ULL);
   //! High word of the positive-infinity encoding.
-  static const uint64_t MSP_POS_INF = static_cast<uint64_t>(0x7fff000000000000ULL);
+  static constexpr uint64_t MSP_POS_INF = static_cast<uint64_t>(0x7fff000000000000ULL);
   //! High word of the negative-infinity encoding.
-  static const uint64_t MSP_NEG_INF = static_cast<uint64_t>(0xffff000000000000ULL);
+  static constexpr uint64_t MSP_NEG_INF = static_cast<uint64_t>(0xffff000000000000ULL);
   //! High word of the positive-zero encoding.
-  static const uint64_t MSP_POS_ZERO = static_cast<uint64_t>(0x0000000000000000ULL);
+  static constexpr uint64_t MSP_POS_ZERO = static_cast<uint64_t>(0x0000000000000000ULL);
   //! High word of the negative-zero encoding.
-  static const uint64_t MSP_NEG_ZERO = static_cast<uint64_t>(0x8000000000000000ULL);
+  static constexpr uint64_t MSP_NEG_ZERO = static_cast<uint64_t>(0x8000000000000000ULL);
   //! Low word of a canonical infinity encoding.
-  static const uint64_t LSP_INF = 0;
+  static constexpr uint64_t LSP_INF = 0;
   //! Low word of either signed-zero encoding.
-  static const uint64_t LSP_ZERO = 0;
+  static constexpr uint64_t LSP_ZERO = 0;
   //! High word of the largest positive finite encoding.
-  static const uint64_t MSP_MAX = static_cast<uint64_t>(0x7ffeffffffffffffULL);
+  static constexpr uint64_t MSP_MAX = static_cast<uint64_t>(0x7ffeffffffffffffULL);
   //! Low word of the largest finite encoding and the carry boundary.
-  static const uint64_t LSP_MAX = static_cast<uint64_t>(0xffffffffffffffffULL);
+  static constexpr uint64_t LSP_MAX = static_cast<uint64_t>(0xffffffffffffffffULL);
   //! Radix of this binary representation.
-  static const unsigned int BASE = 2;
+  static constexpr unsigned int BASE = 2;
   //! Width of the stored exponent field.
-  static const unsigned int EXPONENT_BITS = 15;
+  static constexpr unsigned int EXPONENT_BITS = 15;
   //! Number of fraction bits, excluding the leading integer bit.
-  static const unsigned int MANTISSA_BITS = 112;
+  static constexpr unsigned int MANTISSA_BITS = 112;
   //! Greatest unbiased exponent for a finite normal value.
-  static const int EXPONENT_MAX
+  static constexpr int EXPONENT_MAX
     = static_cast<int>((1U << (EXPONENT_BITS - 1U)) - 1U);
   //! Bias added to an unbiased exponent before storage.
-  static const int EXPONENT_BIAS = EXPONENT_MAX;
+  static constexpr int EXPONENT_BIAS = EXPONENT_MAX;
   //! Least unbiased exponent for a normal value.
-  static const int EXPONENT_MIN = -EXPONENT_MAX + 1;
+  static constexpr int EXPONENT_MIN = -EXPONENT_MAX + 1;
   //! Exponent of the smallest positive subnormal value.
-  static const int EXPONENT_MIN_DENORM = EXPONENT_MIN
+  static constexpr int EXPONENT_MIN_DENORM = EXPONENT_MIN
                                         - static_cast<int>(MANTISSA_BITS);
   //! Format identifier associated with this descriptor.
-  static const Floating_Point_Format floating_point_format = IEEE754_QUAD;
+  static constexpr Floating_Point_Format floating_point_format = IEEE754_QUAD;
   //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
   int inf_sign() const;
   //! Tests whether the initialized encoding represents a NaN.
@@ -861,9 +861,9 @@ namespace Implementation {
 // retains its historical radix powers, including custom decimal formats.
 template <typename Format>
 struct Floating_Point_Error_Parameters {
-  static const int ABSOLUTE_EXPONENT
+  static constexpr int ABSOLUTE_EXPONENT
     = 1 - Format::EXPONENT_BIAS - static_cast<int>(Format::MANTISSA_BITS);
-  static const int RELATIVE_EXPONENT
+  static constexpr int RELATIVE_EXPONENT
     = -static_cast<int>(Format::MANTISSA_BITS);
 };
 
@@ -875,15 +875,15 @@ struct Floating_Point_Error_Parameters {
 template <>
 struct Floating_Point_Error_Parameters<float_ibm_single> {
   // -E> deliberate B.NOMAGICC :IBM_SINGLE_EXPONENTS Hexadecimal exponent-model constants.
-  static const int ABSOLUTE_EXPONENT = -65;
-  static const int RELATIVE_EXPONENT = -5; // -E> L:IBM_SINGLE_EXPONENTS
+  static constexpr int ABSOLUTE_EXPONENT = -65;
+  static constexpr int RELATIVE_EXPONENT = -5; // -E> L:IBM_SINGLE_EXPONENTS
 };
 
 template <>
 struct Floating_Point_Error_Parameters<float_ibm_double> {
   // -E> deliberate B.NOMAGICC :IBM_DOUBLE_EXPONENTS Hexadecimal exponent-model constants.
-  static const int ABSOLUTE_EXPONENT = -65;
-  static const int RELATIVE_EXPONENT = -13; // -E> L:IBM_DOUBLE_EXPONENTS
+  static constexpr int ABSOLUTE_EXPONENT = -65;
+  static constexpr int RELATIVE_EXPONENT = -13; // -E> L:IBM_DOUBLE_EXPONENTS
 };
 
 } // namespace Implementation

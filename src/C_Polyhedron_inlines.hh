@@ -38,8 +38,7 @@ C_Polyhedron::C_Polyhedron(Generator_System&& gs)
 }
 
 inline
-C_Polyhedron::~C_Polyhedron() {
-}
+C_Polyhedron::~C_Polyhedron() = default;
 
 inline
 C_Polyhedron::C_Polyhedron(const dimension_type num_dimensions,

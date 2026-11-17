@@ -643,17 +643,17 @@ std::string float_mpq_to_string(mpq_class& q);
 /*!
   @satisfies PPL-SPEC-000844 Identifies a typed numerical special-value class. */
 struct Minus_Infinity {
-  static const Result_Class vclass = VC_MINUS_INFINITY;
+  static constexpr Result_Class vclass = VC_MINUS_INFINITY;
 };
 /*!
   @satisfies PPL-SPEC-000844 Identifies a typed numerical special-value class. */
 struct Plus_Infinity {
-  static const Result_Class vclass = VC_PLUS_INFINITY;
+  static constexpr Result_Class vclass = VC_PLUS_INFINITY;
 };
 /*!
   @satisfies PPL-SPEC-000844 Identifies a typed numerical special-value class. */
 struct Not_A_Number {
-  static const Result_Class vclass = VC_NAN;
+  static constexpr Result_Class vclass = VC_NAN;
 };
 
 /*!
@@ -740,31 +740,31 @@ struct Checked_Number_Transparent_Policy {
     For constructors, by default use the same rounding used by
     underlying type.
   */
-  static const Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_NATIVE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_NATIVE;
 
   /*! \brief
     For overloaded operators (operator+(), operator-(), ...), by
     default use the same rounding used by the underlying type.
   */
-  static const Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_NATIVE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_NATIVE;
 
   /*! \brief
     For input functions, by default use the same rounding used by
     the underlying type.
   */
-  static const Rounding_Dir ROUND_DEFAULT_INPUT = ROUND_NATIVE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_INPUT = ROUND_NATIVE;
 
   /*! \brief
     For output functions, by default use the same rounding used by
     the underlying type.
   */
-  static const Rounding_Dir ROUND_DEFAULT_OUTPUT = ROUND_NATIVE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_OUTPUT = ROUND_NATIVE;
 
   /*! \brief
     For all other functions, by default use the same rounding used by
     the underlying type.
   */
-  static const Rounding_Dir ROUND_DEFAULT_FUNCTION = ROUND_NATIVE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_FUNCTION = ROUND_NATIVE;
 
   /*! \brief
     Handles \p r: called by all constructors, operators and functions that

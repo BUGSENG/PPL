@@ -47,9 +47,9 @@ struct Property {
   //! Type used for a property answer or setter value.
   typedef bool Value;
   //! A setter without an explicit value establishes the property.
-  static const Value default_value = true;
+  static constexpr Value default_value = true;
   //! An unsupported property query reports false.
-  static const Value unsupported_value = false;
+  static constexpr Value unsupported_value = false;
   //! Constructs a key retaining the named property type.
   constexpr Property(const Type t)
     : type(t) {

@@ -109,7 +109,7 @@ public:
 
   typedef Congruence row_type;
 
-  static const Representation default_representation = SPARSE;
+  static constexpr Representation default_representation = SPARSE;
 
   /*! \brief
     Default constructor: builds an empty system of congruences.

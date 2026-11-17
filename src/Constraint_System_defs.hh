@@ -149,7 +149,7 @@ class Parma_Polyhedra_Library::Constraint_System {
 public:
   typedef Constraint row_type;
 
-  static const Representation default_representation = SPARSE;
+  static constexpr Representation default_representation = SPARSE;
 
   /*! \brief
     Default constructor: builds an empty system of constraints.

@@ -299,8 +299,7 @@ DB_Row<T>::DB_Row(const DB_Row& y,
 
 template <typename T>
 inline
-DB_Row<T>::~DB_Row() {
-}
+DB_Row<T>::~DB_Row() = default;
 
 template <typename T>
 inline void

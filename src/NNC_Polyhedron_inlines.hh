@@ -37,8 +37,7 @@ NNC_Polyhedron::NNC_Polyhedron(Generator_System&& gs)
 }
 
 inline
-NNC_Polyhedron::~NNC_Polyhedron() {
-}
+NNC_Polyhedron::~NNC_Polyhedron() = default;
 
 inline
 NNC_Polyhedron::NNC_Polyhedron(dimension_type num_dimensions,

@@ -104,8 +104,7 @@ Grid_Generator_System::Grid_Generator_System(const Grid_Generator& g,
 }
 
 inline
-Grid_Generator_System::~Grid_Generator_System() {
-}
+Grid_Generator_System::~Grid_Generator_System() = default;
 
 inline Grid_Generator_System&
 Grid_Generator_System::operator=(const Grid_Generator_System& y) & {
@@ -180,8 +179,7 @@ Grid_Generator_System::const_iterator::const_iterator(const const_iterator& y)
 }
 
 inline
-Grid_Generator_System::const_iterator::~const_iterator() {
-}
+Grid_Generator_System::const_iterator::~const_iterator() = default;
 
 inline Grid_Generator_System::const_iterator&
 Grid_Generator_System::const_iterator::operator=(const const_iterator& y) & {

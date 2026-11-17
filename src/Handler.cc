@@ -27,8 +27,7 @@ site: https://bugseng.com/ppl . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
-PPL::Implementation::Watchdog::Handler::~Handler() {
-}
+PPL::Implementation::Watchdog::Handler::~Handler() = default;
 
 void
 PPL::Implementation::Watchdog::Handler_Function::act() const {

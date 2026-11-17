@@ -63,8 +63,7 @@ Linear_Form<C>::operator=(const Linear_Form& f) {
 
 template <typename C>
 inline
-Linear_Form<C>::~Linear_Form() {
-}
+Linear_Form<C>::~Linear_Form() = default;
 
 template <typename C>
 inline dimension_type

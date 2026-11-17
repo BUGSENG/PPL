@@ -45,8 +45,8 @@ struct Property {
     CARDINALITY_IS_
   };
   typedef bool Value;
-  static const Value default_value = true;
-  static const Value unsupported_value = false;
+  static constexpr Value default_value = true;
+  static constexpr Value unsupported_value = false;
   constexpr Property(Type t)
     : type(t) {
   }

@@ -74,31 +74,31 @@ struct Bounded_Integer_Coefficient_Policy {
     For constructors, by default use the same rounding used by
     underlying type.
   */
-  static const Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_NATIVE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_NATIVE;
 
   /*! \brief
     For overloaded operators (operator+(), operator-(), ...), by
     default use the same rounding used by the underlying type.
   */
-  static const Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_NATIVE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_NATIVE;
 
   /*! \brief
     For input functions, by default use the same rounding used by
     the underlying type.
   */
-  static const Rounding_Dir ROUND_DEFAULT_INPUT = ROUND_NATIVE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_INPUT = ROUND_NATIVE;
 
   /*! \brief
     For output functions, by default use the same rounding used by
     the underlying type.
   */
-  static const Rounding_Dir ROUND_DEFAULT_OUTPUT = ROUND_NATIVE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_OUTPUT = ROUND_NATIVE;
 
   /*! \brief
     For all other functions, by default use the same rounding used by
     the underlying type.
   */
-  static const Rounding_Dir ROUND_DEFAULT_FUNCTION = ROUND_NATIVE;
+  static constexpr Rounding_Dir ROUND_DEFAULT_FUNCTION = ROUND_NATIVE;
 
   /*! \brief
     Handles \p r: called by all constructors, operators and functions that

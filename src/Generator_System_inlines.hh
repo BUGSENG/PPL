@@ -66,8 +66,7 @@ Generator_System::Generator_System(const Topology topol,
 }
 
 inline
-Generator_System::~Generator_System() {
-}
+Generator_System::~Generator_System() = default;
 
 inline Generator_System&
 Generator_System::operator=(const Generator_System& y) & {
@@ -293,8 +292,7 @@ Generator_System_const_iterator::Generator_System_const_iterator(const Generator
 }
 
 inline
-Generator_System_const_iterator::~Generator_System_const_iterator() {
-}
+Generator_System_const_iterator::~Generator_System_const_iterator() = default;
 
 inline
 Generator_System_const_iterator&

@@ -166,8 +166,7 @@ Partially_Reduced_Product<D1, D2, R>
 
 template <typename D1, typename D2, typename R>
 inline
-Partially_Reduced_Product<D1, D2, R>::~Partially_Reduced_Product() {
-}
+Partially_Reduced_Product<D1, D2, R>::~Partially_Reduced_Product() = default;
 
 template <typename D1, typename D2, typename R>
 inline memory_size_type
@@ -891,8 +890,7 @@ void No_Reduction<D1, D2>::product_reduce(D1&, D2&) {
 
 template <typename D1, typename D2>
 inline
-No_Reduction<D1, D2>::~No_Reduction() {
-}
+No_Reduction<D1, D2>::~No_Reduction() = default;
 
 template <typename D1, typename D2>
 inline
@@ -901,8 +899,7 @@ Smash_Reduction<D1, D2>::Smash_Reduction() {
 
 template <typename D1, typename D2>
 inline
-Smash_Reduction<D1, D2>::~Smash_Reduction() {
-}
+Smash_Reduction<D1, D2>::~Smash_Reduction() = default;
 
 template <typename D1, typename D2>
 inline
@@ -911,8 +908,7 @@ Constraints_Reduction<D1, D2>::Constraints_Reduction() {
 
 template <typename D1, typename D2>
 inline
-Constraints_Reduction<D1, D2>::~Constraints_Reduction() {
-}
+Constraints_Reduction<D1, D2>::~Constraints_Reduction() = default;
 
 template <typename D1, typename D2>
 inline
@@ -921,8 +917,7 @@ Congruences_Reduction<D1, D2>::Congruences_Reduction() {
 
 template <typename D1, typename D2>
 inline
-Congruences_Reduction<D1, D2>::~Congruences_Reduction() {
-}
+Congruences_Reduction<D1, D2>::~Congruences_Reduction() = default;
 
 template <typename D1, typename D2>
 inline
@@ -931,8 +926,7 @@ Shape_Preserving_Reduction<D1, D2>::Shape_Preserving_Reduction() {
 
 template <typename D1, typename D2>
 inline
-Shape_Preserving_Reduction<D1, D2>::~Shape_Preserving_Reduction() {
-}
+Shape_Preserving_Reduction<D1, D2>::~Shape_Preserving_Reduction() = default;
 
 /*! \relates Partially_Reduced_Product */
 template <typename D1, typename D2, typename R>

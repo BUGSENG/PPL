@@ -42,8 +42,7 @@ BHRZ03_Certificate::BHRZ03_Certificate(const BHRZ03_Certificate& y)
 }
 
 inline
-BHRZ03_Certificate::~BHRZ03_Certificate() {
-}
+BHRZ03_Certificate::~BHRZ03_Certificate() = default;
 
 inline bool
 BHRZ03_Certificate::is_stabilizing(const Polyhedron& ph) const {

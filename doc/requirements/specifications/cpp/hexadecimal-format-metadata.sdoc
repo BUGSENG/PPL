@@ -37,17 +37,17 @@ Public header: ``<ppl.hh>``; implementation names in
 .. code-block:: cpp
 
    struct float_ibm_single {
-     static const unsigned int BASE = 16;
-     static const unsigned int EXPONENT_BITS = 7;
-     static const unsigned int MANTISSA_BITS = 24;
-     static const int EXPONENT_BIAS = 64;
-     static const Floating_Point_Format floating_point_format = IBM_SINGLE;
+     static constexpr unsigned int BASE = 16;
+     static constexpr unsigned int EXPONENT_BITS = 7;
+     static constexpr unsigned int MANTISSA_BITS = 24;
+     static constexpr int EXPONENT_BIAS = 64;
+     static constexpr Floating_Point_Format floating_point_format = IBM_SINGLE;
    };
    struct float_ibm_double {
-     static const unsigned int BASE = 16;
-     static const unsigned int EXPONENT_BITS = 7;
-     static const unsigned int MANTISSA_BITS = 56;
-     static const int EXPONENT_BIAS = 64;
+     static constexpr unsigned int BASE = 16;
+     static constexpr unsigned int EXPONENT_BITS = 7;
+     static constexpr unsigned int MANTISSA_BITS = 56;
+     static constexpr int EXPONENT_BIAS = 64;
    };
 <<<
 RATIONALE: >>>

@@ -92,8 +92,7 @@ Polyhedron::widening_assign(const Polyhedron& y, unsigned* tp) {
 }
 
 inline
-Polyhedron::~Polyhedron() {
-}
+Polyhedron::~Polyhedron() = default;
 
 inline void
 Polyhedron::m_swap(Polyhedron& y) {

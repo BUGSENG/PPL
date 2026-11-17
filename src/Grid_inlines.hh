@@ -238,8 +238,7 @@ Grid::Grid(const Octagonal_Shape<U>& os, Complexity_Class)
 
 /*! @satisfies PPL-SPEC-001243 */
 inline
-Grid::~Grid() {
-}
+Grid::~Grid() = default;
 
 /*! @satisfies PPL-SPEC-001248 */
 inline dimension_type

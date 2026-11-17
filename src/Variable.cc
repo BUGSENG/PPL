@@ -38,7 +38,7 @@ PPL::Variable::default_output_function(std::ostream& s, const Variable v) {
   // Cycle through the coordinate letters and append the alphabet-block index
   // only after the first block, retaining the compact default naming convention.
   const dimension_type variable_id = v.id();
-  static const char var_name_letters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  static constexpr char var_name_letters[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const dimension_type num_letters = sizeof(var_name_letters) - 1;
   s << var_name_letters[variable_id % num_letters];
   if (const dimension_type i = variable_id / num_letters; i != 0) {

@@ -228,8 +228,7 @@ Constraint::Constraint(const Constraint& c, const dimension_type space_dim,
 }
 
 inline
-Constraint::~Constraint() {
-}
+Constraint::~Constraint() = default;
 
 inline Constraint&
 Constraint::operator=(const Constraint& c) & {

@@ -40,8 +40,7 @@ PIP_Solution_Node::Tableau::Tableau(const Tableau& y)
 
 /*! @satisfies PPL-SPEC-001499 */
 inline
-PIP_Solution_Node::Tableau::~Tableau() {
-}
+PIP_Solution_Node::Tableau::~Tableau() = default;
 
 /*! @satisfies PPL-SPEC-001489 */
 inline Coefficient_traits::const_reference

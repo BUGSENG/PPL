@@ -71,20 +71,20 @@ typedef uint64_t uint_fast64_t;
 
 template <typename Policy, typename Type>
 struct Extended_Int {
-  static const Type plus_infinity = C_Integer<Type>::max;
-  static const Type minus_infinity = ((C_Integer<Type>::min >= 0)
+  static constexpr Type plus_infinity = C_Integer<Type>::max;
+  static constexpr Type minus_infinity = ((C_Integer<Type>::min >= 0)
                                       ? (C_Integer<Type>::max - 1)
                                       : C_Integer<Type>::min);
-  static const Type not_a_number
+  static constexpr Type not_a_number
   = ((C_Integer<Type>::min >= 0)
      ? (C_Integer<Type>::max - 2 * (Policy::has_infinity ? 1 : 0))
      : (C_Integer<Type>::min + (Policy::has_infinity ? 1 : 0)));
-  static const Type min
+  static constexpr Type min
   = (C_Integer<Type>::min
      + ((C_Integer<Type>::min >= 0)
         ? 0
         : ((Policy::has_infinity ? 1 : 0) + (Policy::has_nan ? 1 : 0))));
-  static const Type max
+  static constexpr Type max
   = (C_Integer<Type>::max
      - ((C_Integer<Type>::min >= 0)
         ? (2 * (Policy::has_infinity ? 1 : 0) + (Policy::has_nan ? 1 : 0))
