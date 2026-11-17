@@ -557,6 +557,9 @@ check_simplification(const char* label, C_Polyhedron& actual,
     && enlargement_ok && count_ok && return_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 generator_halfspace_context_detects_inconsistent_equalities() {
   const Variable A(0), B(1);
@@ -578,6 +581,9 @@ generator_halfspace_context_detects_inconsistent_equalities() {
                               context, empty) && context_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 context_removes_shared_explicit_equality() {
   const Variable A(0), B(1);
@@ -597,6 +603,9 @@ context_removes_shared_explicit_equality() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 context_removes_dependent_masked_equalities() {
   const Variable A(0), B(1), C(2);
@@ -670,6 +679,9 @@ matrix_context_cache(PH& input, int cache) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 template <typename PH>
 bool
 matrix_interval_context(int sign, int shift, int lower, int upper,
@@ -699,6 +711,9 @@ matrix_interval_context(int sign, int shift, int lower, int upper,
   return matrix_context_meet(receiver, context, expected, "dyadic interval context");
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 dyadic_crossing_interval_context_matrix() {
   bool ok = true;
@@ -718,6 +733,9 @@ dyadic_crossing_interval_context_matrix() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 template <typename PH>
 bool
 matrix_polygon_context(int sx, int sy, int shift, unsigned open) {
@@ -745,6 +763,9 @@ matrix_polygon_context(int sx, int sy, int shift, unsigned open) {
   return matrix_context_meet(receiver, context, expected, "reflected polygon context");
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 reflected_dyadic_polygon_contexts() {
   bool ok = true;
@@ -758,6 +779,9 @@ reflected_dyadic_polygon_contexts() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 template <typename PH>
 bool
 matrix_equality_context(int sum, int difference, unsigned open) {
@@ -794,6 +818,9 @@ matrix_equality_context(int sum, int difference, unsigned open) {
   return matrix_context_meet(receiver, context, expected, "rational equality slice");
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 rational_equality_slice_contexts() {
   bool ok = true;
@@ -806,6 +833,9 @@ rational_equality_slice_contexts() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 scaled_redundant_context_facets() {
   const Variable A(0), B(1);
@@ -848,6 +878,9 @@ scaled_redundant_context_facets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 free_coordinate_context_histories() {
   const Variable A(0), B(1), C(2), D(3);
@@ -880,6 +913,9 @@ free_coordinate_context_histories() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 pending_context_update_histories() {
   const Variable A(0), B(1);
@@ -909,6 +945,9 @@ pending_context_update_histories() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 nnc_generator_equality_saturation_contexts() {
   const Variable A(0), B(1), C(2);
@@ -941,6 +980,9 @@ nnc_generator_equality_saturation_contexts() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 nnc_strict_feasible_prefix_contexts() {
   const Variable A(0), B(1), C(2);

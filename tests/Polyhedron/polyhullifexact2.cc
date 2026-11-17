@@ -516,6 +516,9 @@ check_exact_join(const NNC_Polyhedron& left, const NNC_Polyhedron& right,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 exact_affine_boundary_line() {
   const Variable A(0), B(1);
@@ -537,6 +540,9 @@ exact_affine_boundary_line() {
     && check_exact_join(boundary, interior, true, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 partial_affine_boundary_ray() {
   const Variable A(0), B(1);
@@ -558,6 +564,9 @@ partial_affine_boundary_ray() {
     && check_exact_join(boundary, interior, false, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 parallel_affine_lines_have_nonconvex_union() {
   const Variable A(0), B(1);
@@ -580,6 +589,9 @@ parallel_affine_lines_have_nonconvex_union() {
     && check_exact_join(second, first, false, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 opposite_oblique_halfspaces_cover_universe() {
   const Variable A(0), B(1);
@@ -599,6 +611,9 @@ opposite_oblique_halfspaces_cover_universe() {
     && check_exact_join(negative, positive, true, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 punctured_affine_line_and_endpoint_repair() {
   const Variable A(0), B(1);
@@ -625,6 +640,9 @@ punctured_affine_line_and_endpoint_repair() {
     && check_exact_join(right, left, true, expected) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 adjacent_sheared_slabs_with_shared_open_edges() {
   const Variable A(0), B(1);

@@ -335,6 +335,9 @@ weaker_context_removes_only_shared_fixed_coordinate() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+*/
 bool
 context_simplification_handles_containment_and_empty_pairs() {
   const Variable A(0);
@@ -355,6 +358,9 @@ context_simplification_handles_containment_and_empty_pairs() {
     && check_context_simplification(empty, empty);
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+*/
 bool
 self_alias_and_zero_dimensional_contexts_preserve_meet() {
   for (dimension_type dim = 0; dim != 2; ++dim) {
@@ -372,6 +378,9 @@ self_alias_and_zero_dimensional_contexts_preserve_meet() {
     && check_context_simplification(universe, universe);
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+*/
 bool
 empty_input_finds_unary_or_difference_separator() {
   const Variable A(0);
@@ -439,6 +448,9 @@ finite_extrema_limit_representable_empty_input_separators() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+*/
 template <typename Raw>
 bool
 bd_precision_boundary_empty_input_separators_preserve_exact_meet_for() {
@@ -509,6 +521,9 @@ unsigned_bounds_cannot_represent_negative_separator() {
   return !result && x.is_empty() && x.OK() && context == saved_context;
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+*/
 bool
 universe_context_retains_both_equality_directions() {
   // With the universe as context, the exact intersection is the input:
@@ -530,6 +545,9 @@ universe_context_retains_both_equality_directions() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+*/
 bool
 independent_equality_classes_process_implied_directions() {
   const Variable A(0);
@@ -582,6 +600,9 @@ dimension_mismatch_preserves_both_operands() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001101
+*/
 bool
 large_equality_chains_preserve_exact_context_intersection() {
   typedef TBD_Shape::coefficient_type N;
@@ -617,6 +638,9 @@ large_equality_chains_preserve_exact_context_intersection() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+*/
 bool
 nonleader_fractional_bound_survives_context_equality() {
   typedef TBD_Shape::coefficient_type N;
@@ -644,6 +668,9 @@ nonleader_fractional_bound_survives_context_equality() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+*/
 bool
 projected_hidden_empty_input_is_detected_in_both_operand_orders() {
   typedef TBD_Shape::coefficient_type N;

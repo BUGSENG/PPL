@@ -130,6 +130,9 @@ pending_generator_quadrant_strictly_intersects_equality() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 bool
 line_and_halfstrip_strictly_intersect_periodic_layers() {
   Variable A(0);
@@ -158,6 +161,9 @@ line_and_halfstrip_strictly_intersect_periodic_layers() {
   return rel1 == known_result && rel2 == known_result;
 }
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 bool
 singleton_saturates_integral_congruence() {
   Variable A(0);
@@ -177,6 +183,9 @@ singleton_saturates_integral_congruence() {
   return rel == known_result;
 }
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 bool
 bounded_interval_is_disjoint_from_shifted_layers() {
   Variable A(0);
@@ -199,6 +208,9 @@ bounded_interval_is_disjoint_from_shifted_layers() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 bool
 rational_fixed_coordinate_misses_periodic_layers() {
   Variable A(0);
@@ -240,6 +252,9 @@ check_congruence_relation(PH& ph, const Congruence& cg,
   return first == expected && second == expected && ph == before && ph.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 template <typename PH>
 bool
 check_incompatible_congruence(PH& ph) {
@@ -254,6 +269,9 @@ check_incompatible_congruence(PH& ph) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 template <typename PH>
 bool
 check_rational_singleton(int numerator, unsigned denominator,
@@ -274,6 +292,9 @@ check_rational_singleton(int numerator, unsigned denominator,
                                  Poly_Con_Relation::is_disjoint());
 }
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 bool
 normalized_singletons_preserve_congruence_coefficients() {
   // Equality normalization may reverse the sign and remove common factors.
@@ -300,6 +321,9 @@ normalized_singletons_preserve_congruence_coefficients() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 bool
 large_negative_cancellation_preserves_layer_shift() {
   // Preserve the originally observed large, negative shifted cancellation.
@@ -322,6 +346,9 @@ large_negative_cancellation_preserves_layer_shift() {
                                  Poly_Con_Relation::is_disjoint());
 }
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 bool
 rational_interval_endpoint_layer_contacts() {
   // The congruence layers are A=1/2+2*k. The interval [-5/2,-3/2]
@@ -355,6 +382,9 @@ rational_interval_endpoint_layer_contacts() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 bool
 open_interval_endpoints_control_layer_intersection() {
   // Opening the only congruence-layer endpoint removes the intersection.
@@ -380,6 +410,9 @@ open_interval_endpoints_control_layer_intersection() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 bool
 rational_generator_projection_preserves_layer_contacts() {
   // Exercise normalized divisor signs in a generator representation:
@@ -404,6 +437,9 @@ rational_generator_projection_preserves_layer_contacts() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 bool
 unbounded_projection_meets_layers_while_fixed_projection_misses() {
   // Unbounded projection meets infinitely many layers, whereas a free
@@ -427,6 +463,9 @@ unbounded_projection_meets_layers_while_fixed_projection_misses() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 bool
 scalar_congruence_truth_and_zero_modulus_relations() {
   const Congruence true_cg = (Linear_Expression(0) %= 0) / 2;
@@ -494,6 +533,9 @@ scalar_congruence_truth_and_zero_modulus_relations() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001334
+*/
 bool
 retained_boundary_point_witnesses_congruence_intersection() {
   // Select an off-layer point before the endpoint on the layer. Merely

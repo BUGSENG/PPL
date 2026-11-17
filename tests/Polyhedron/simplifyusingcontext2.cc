@@ -102,6 +102,9 @@ check_simplification(const char* label, NNC_Polyhedron& actual,
     && enlargement_ok && count_ok && return_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 empty_input_remains_disjoint_under_varied_nnc_contexts() {
   const Variable A(0);
@@ -121,6 +124,9 @@ empty_input_remains_disjoint_under_varied_nnc_contexts() {
                               universe, empty) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 jointly_inconsistent_bounds_under_open_simplex() {
   const Variable A(0), B(1);
@@ -141,6 +147,9 @@ jointly_inconsistent_bounds_under_open_simplex() {
                              context, NNC_Polyhedron(2, EMPTY));
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 excluded_touching_boundary_preserves_empty_context_meet() {
   const Variable A(0), B(1);
@@ -162,6 +171,9 @@ excluded_touching_boundary_preserves_empty_context_meet() {
                              NNC_Polyhedron(2, EMPTY));
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 open_halfspace_and_strip_contexts_exclude_closure_only_contacts() {
   const Variable A(0), B(1);
@@ -188,6 +200,9 @@ open_halfspace_and_strip_contexts_exclude_closure_only_contacts() {
                               strip, empty) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 context_preserves_masked_equalities_and_strict_boundaries() {
   const Variable A(0), B(1);
@@ -210,6 +225,9 @@ context_preserves_masked_equalities_and_strict_boundaries() {
                               equality, positive, equal_meet) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 strict_self_context_preserves_meet() {
   const Variable A(0), B(1);
@@ -221,6 +239,9 @@ strict_self_context_preserves_meet() {
   return check_simplification("strict self-context", actual, actual, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
 bool
 context_degenerate_and_contained_cases_preserve_semantics() {
   const Variable A(0);

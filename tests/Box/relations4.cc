@@ -501,6 +501,9 @@ literal_residue_meets_interval(int lower, int upper,
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000974
+*/
 bool
 check_literal_box_congruence_relation(const TBox& box,
                                       const Rational_Reference::Polyhedron& literal,

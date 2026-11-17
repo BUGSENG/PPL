@@ -460,6 +460,9 @@ bounded_difference_region_excludes_external_lattice_layer() {
 
 // The bounds and expected relations below are exact. Use only linear
 // optimization on the reference polyhedron, not its congruence query.
+/*!
+  @verifies PPL-SPEC-001068
+*/
 bool
 check_congruence_interval(int lower, int upper, unsigned denominator,
                           int scale, int residue, unsigned modulus,
@@ -578,6 +581,9 @@ congruence_relations_handle_degenerate_and_dimension_cases() {
 
 // Cached bounds may be weaker than the exact image of the represented set.
 // The polyhedron oracle uses linear optimization only.
+/*!
+  @verifies PPL-SPEC-001068
+*/
 bool
 check_cached_congruence(const Constraint_System& cs,
                         const Linear_Expression& expression,
@@ -655,6 +661,9 @@ large_difference_chains_use_exact_congruence_values() {
 // Check a hand-derived one-dimensional image using exact linear optimization.
 // This also covers empty images and missing lower or upper bounds, without
 // using the polyhedron's proper-congruence classification as an oracle.
+/*!
+  @verifies PPL-SPEC-001068
+*/
 bool
 check_congruence_projection(const char* label, const Constraint_System& cs,
                             const Linear_Expression& expression,

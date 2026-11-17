@@ -531,6 +531,9 @@ zero_dimensional_universe_context_preserves_universe() {
 // A simplification need not have a unique representation.  Test its
 // public meet-preservation and weakening properties against a literal
 // intersection, rather than prescribing the constraints it must retain.
+/*!
+  @verifies PPL-SPEC-001285
+*/
 bool
 check_contextual_intersection(const Grid& input, const Grid& context,
                               const Grid& expected) {
@@ -636,6 +639,9 @@ universe_context_history(dimension_type dim, unsigned history) {
   return context;
 }
 
+/*!
+  @verifies PPL-SPEC-001285
+*/
 bool
 check_empty_receiver_simplification(Grid actual, const Grid& context,
                                     bool context_is_universe,

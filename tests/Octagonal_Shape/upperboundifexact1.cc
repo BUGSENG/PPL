@@ -486,6 +486,9 @@ continuous_join_oracle(const Constraint_System& left_cs,
   return exact == !missing_point;
 }
 
+/*!
+  @verifies PPL-SPEC-001173
+*/
 bool
 check_continuous_join(const char* label, const Constraint_System& left_cs,
                       const Constraint_System& right_cs,
@@ -694,6 +697,9 @@ weighted_cover_second_upper_unary() {
 // Expected decisions come from the literal cover proofs and midpoint witnesses
 // below. Compare the resulting sets independently of the graph representation,
 // and check both operand orders without modifying either donor.
+/*!
+  @verifies PPL-SPEC-001173
+*/
 bool
 check_literal_join(const char* label, const Constraint_System& left_cs,
                    const Constraint_System& right_cs,
@@ -928,6 +934,9 @@ load_large_join_shape(unsigned dimension,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001173
+*/
 template <typename T>
 bool
 check_large_literal_join(const char* label, unsigned dimension,
@@ -958,6 +967,9 @@ check_large_literal_join(const char* label, unsigned dimension,
 // Each literal is an exactly represented input bound. Opposite
 // operand points have a midpoint outside both sets, so their union is
 // nonconvex independently of the implementation's closure and join.
+/*!
+  @verifies PPL-SPEC-001173
+*/
 template <typename T>
 bool
 join_bound_overflow_for(bool capped) {
@@ -1005,6 +1017,9 @@ join_bound_overflow_for(bool capped) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001173
+*/
 bool
 join_bound_overflow(bool capped) {
   bool ok = true;
@@ -1058,6 +1073,9 @@ join_finite_rhs_overflow() {
   return join_bound_overflow(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001173
+*/
 template <typename T>
 bool
 join_finite_rounding_gap_for() {
@@ -1124,6 +1142,9 @@ join_finite_rounding_gap() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001173
+*/
 template <typename T>
 bool
 join_large_difference_cover_for(bool overflow) {
@@ -1166,6 +1187,9 @@ join_large_difference_cover_for(bool overflow) {
     && a+b == c+d && Large_Join_Oracle::empty(3, omitted);
 }
 
+/*!
+  @verifies PPL-SPEC-001173
+*/
 bool
 join_large_difference_cover(bool overflow) {
   bool ok = true;
