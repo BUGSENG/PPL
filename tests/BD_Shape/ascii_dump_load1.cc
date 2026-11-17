@@ -493,6 +493,9 @@ legacy_float_reduction_mask_preserves_essential_equality() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001139
+*/
 template <typename T>
 bool
 check_legacy_empty_cache(const char* dump, const Rational_Reference::Polyhedron& input) {
@@ -733,6 +736,10 @@ bd_status_records_reject_each_missing_or_malformed_required_word() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+*/
 template <typename Bound>
 bool
 bd_records_reject_unsupported_matrix_extents_type() {

@@ -34,6 +34,9 @@ using std::ios_base;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 roundtrip_solved_continuous_problem() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -60,6 +63,9 @@ roundtrip_solved_continuous_problem() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 reject_corrupted_mip_space_dimension_header() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -126,6 +132,9 @@ reject_corrupted_optimization_mode() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 roundtrip_solved_infeasible_problem() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -194,6 +203,9 @@ reject_corrupted_tableau_basis() {
 }
 
 // Unfeasible problem, not solved.
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 roundtrip_unsolved_infeasible_problem() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -222,6 +234,9 @@ roundtrip_unsolved_infeasible_problem() {
 }
 
 // Unbounded problem, not solved.
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 roundtrip_unsolved_unbounded_problem() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -251,6 +266,9 @@ roundtrip_unsolved_unbounded_problem() {
 }
 
 // Problem with optimum, not solved.
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 roundtrip_unsolved_bounded_optimum() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -282,6 +300,9 @@ roundtrip_unsolved_bounded_optimum() {
 }
 
 // Unfeasible problem, solved.
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 roundtrip_cached_infeasible_result() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -312,6 +333,9 @@ roundtrip_cached_infeasible_result() {
 }
 
 // Unbounded problem, solved.
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 roundtrip_cached_unbounded_result() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -342,6 +366,9 @@ roundtrip_cached_unbounded_result() {
 }
 
 // Problem with optimum, solved.
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 roundtrip_cached_optimizing_point() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -373,6 +400,9 @@ roundtrip_cached_optimizing_point() {
 }
 
 // Problem with optimum and integer variables, solved.
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 roundtrip_solved_mixed_integer_optimum() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -403,6 +433,9 @@ roundtrip_solved_mixed_integer_optimum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 pricing_roundtrip(MIP_Problem::Control_Parameter_Value pricing,
                   bool solved) {
@@ -453,21 +486,33 @@ pricing_roundtrip(MIP_Problem::Control_Parameter_Value pricing,
     && restored.get_control_parameter(MIP_Problem::PRICING) == pricing;
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 exact_pricing_pending_roundtrip() {
   return pricing_roundtrip(MIP_Problem::PRICING_STEEPEST_EDGE_EXACT, false);
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 exact_pricing_solved_roundtrip() {
   return pricing_roundtrip(MIP_Problem::PRICING_STEEPEST_EDGE_EXACT, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 textbook_pricing_pending_roundtrip() {
   return pricing_roundtrip(MIP_Problem::PRICING_TEXTBOOK, false);
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 textbook_pricing_solved_roundtrip() {
   return pricing_roundtrip(MIP_Problem::PRICING_TEXTBOOK, true);
@@ -475,6 +520,9 @@ textbook_pricing_solved_roundtrip() {
 
 // Check the loaded model against exact mathematical answers, including states
 // whose cached feasible point predates a constraint or integrality change.
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 load_mip_roundtrip(const MIP_Problem& original, MIP_Problem& restored) {
   std::ostringstream out;
@@ -517,6 +565,9 @@ serialized_mixed_model() {
   return problem;
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 mixed_integer_fractional_optimum_roundtrip() {
   const Variable A(0), B(1);
@@ -534,6 +585,9 @@ mixed_integer_fractional_optimum_roundtrip() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 pending_cut_after_mixed_optimum_roundtrip() {
   const Variable A(0), B(1);
@@ -547,6 +601,9 @@ pending_cut_after_mixed_optimum_roundtrip() {
     && loaded_mip_optimum(restored, point(2*A + 0*B), 6);
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 pending_integrality_and_objective_roundtrip() {
   const Variable A(0);
@@ -564,6 +621,9 @@ pending_integrality_and_objective_roundtrip() {
     && loaded_mip_optimum(restored, point(A), 2);
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 pending_dimension_and_integer_cut_roundtrip() {
   const Variable A(0), B(1);
@@ -584,6 +644,9 @@ pending_dimension_and_integer_cut_roundtrip() {
     && loaded_mip_optimum(restored, point(2*A + B), 5);
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 integer_parity_infeasibility_roundtrip() {
   const Variable A(0), B(1);
@@ -603,6 +666,9 @@ integer_parity_infeasibility_roundtrip() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 integer_unbounded_ray_roundtrip() {
   const Variable A(0), B(1);
@@ -639,6 +705,9 @@ integer_unbounded_ray_roundtrip() {
 
 // Each rejection owns a fresh destination.  The load contract does not
 // promise a valid or unchanged destination after failure; it is not inspected.
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 reject_mip_token(const string& valid, const char* token,
                  bool following_value = false) {
@@ -664,6 +733,9 @@ reject_mip_token(const string& valid, const char* token,
   return !rejected.ascii_load(in);
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 mixed_serialization_control(string& valid) {
   const Variable A(0), B(1);
@@ -678,6 +750,9 @@ mixed_serialization_control(string& valid) {
     && loaded_mip_optimum(restored, point(4*A + B, 2), 13, 2);
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 mip_header_tag_rejections() {
   string valid;
@@ -695,6 +770,9 @@ mip_header_tag_rejections() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 mip_numeric_field_rejections() {
   string valid;
@@ -711,6 +789,9 @@ mip_numeric_field_rejections() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 mip_state_enum_rejections() {
   string valid;
@@ -724,6 +805,9 @@ mip_state_enum_rejections() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 mip_working_state_tag_rejections() {
   string valid;
@@ -740,6 +824,9 @@ mip_working_state_tag_rejections() {
 
 // A shorter token prefix models a genuinely interrupted dump, not invented
 // bookkeeping. Failed destinations are only destroyed, never inspected.
+/*!
+  @verifies PPL-SPEC-001481
+*/
 template <typename Problem>
 bool every_incomplete_solver_dump_prefix(const Problem& original) {
   std::ostringstream dump;
@@ -811,6 +898,9 @@ MIP_Problem literal_phase_one_feasible_model() {
   Constraint_System rows; rows.insert(2*A >= 1); rows.insert(2*A <= 5);
   return MIP_Problem(1, rows.begin(), rows.end(), A, MINIMIZATION);
 }
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool authentic_phase_one_snapshot(const MIP_Problem& original,
                                   MIP_Problem& restored) {
   std::ostringstream dump; original.ascii_dump(dump);
@@ -856,6 +946,9 @@ bool mip_satisfiable_snapshot_copies_keep_independent_pending_cut_histories() {
     && loaded_mip_optimum(independent, point(A, 2), 1, 2)
     && loaded_mip_optimum(original, point(A, 2), 1, 2);
 }
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool mip_incomplete_fresh_zero_dimensional_dump_prefixes_are_rejected() {
   const MIP_Problem fresh;
   return every_incomplete_solver_dump_prefix(fresh);
@@ -868,6 +961,9 @@ bool mip_incomplete_phase_one_satisfiable_dump_prefixes_are_rejected() {
   return authentic_phase_one_snapshot(source, restored)
     && every_incomplete_solver_dump_prefix(source);
 }
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool mip_incomplete_optimized_integer_dump_prefixes_are_rejected() {
   const Variable A(0);
   Constraint_System rows; rows.insert(A >= 0); rows.insert(2*A <= 5);
@@ -876,6 +972,9 @@ bool mip_incomplete_optimized_integer_dump_prefixes_are_rejected() {
   return loaded_mip_optimum(source, point(2*A), 2)
     && every_incomplete_solver_dump_prefix(source);
 }
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool mip_incomplete_unbounded_dump_prefixes_are_rejected() {
   const Variable A(0);
   Constraint_System rows; rows.insert(A >= 0);
@@ -887,6 +986,9 @@ bool mip_incomplete_unbounded_dump_prefixes_are_rejected() {
 // A closing token follows a valid numeric count. Corrupting only that
 // delimiter exercises a different contract from corrupting the count.
 // Each failed destination is destroyed without inspecting its partial state.
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 reject_mip_delimiter_at(const string& valid, string::size_type position,
                         const char* expected) {
@@ -906,6 +1008,9 @@ reject_mip_delimiter_at(const string& valid, string::size_type position,
   return !rejected.ascii_load(changed_input);
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 mip_counted_sections_reject_wrong_closing_tokens() {
   string valid;
@@ -924,6 +1029,9 @@ mip_counted_sections_reject_wrong_closing_tokens() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 bool
 mip_mapping_rows_reject_each_wrong_second_arrow() {
   string valid;

@@ -36,6 +36,9 @@ using std::ios_base;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 cleared_problem_roundtrip_has_no_constraints() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -65,6 +68,9 @@ cleared_problem_roundtrip_has_no_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 trivial_solved_problem_roundtrip_has_no_constraints() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -90,6 +96,9 @@ trivial_solved_problem_roundtrip_has_no_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 roundtrip_unsolved_inconsistent_constraints() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -120,6 +129,9 @@ roundtrip_unsolved_inconsistent_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 roundtrip_solved_single_lower_bound() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -147,6 +159,9 @@ roundtrip_solved_single_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 roundtrip_solved_inconsistent_constraints() {
   const char* my_file = "ascii_dump_load1.dat";
@@ -188,6 +203,9 @@ print_default_pip_problem() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 solved_parameterized_problem_roundtrip_and_memory_queries() {
   Variable X1(0);
@@ -228,6 +246,9 @@ solved_parameterized_problem_roundtrip_and_memory_queries() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 artificial_parameter_roundtrip_preserves_ratio() {
   typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
@@ -249,6 +270,9 @@ artificial_parameter_roundtrip_preserves_ratio() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 roundtrip_piecewise_solution_tree() {
   Variable i(0);
@@ -285,6 +309,9 @@ roundtrip_piecewise_solution_tree() {
 
 // Exercise failed extraction and an unexpected token separately: both are
 // malformed input, but they take different paths through the token checks.
+/*!
+  @verifies PPL-SPEC-001494
+*/
 template <typename T>
 bool
 check_ascii_token_errors(const string& valid, const char* token,
@@ -313,6 +340,9 @@ check_ascii_token_errors(const string& valid, const char* token,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 reject_malformed_artificial_parameter_tokens() {
   typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
@@ -337,6 +367,9 @@ reject_malformed_artificial_parameter_tokens() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 reject_malformed_solution_tree_and_tableau_tokens() {
   Variable i(0);
@@ -387,6 +420,9 @@ reject_malformed_solution_tree_and_tableau_tokens() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 propagate_solution_constraint_load_rejection() {
   PIP_Problem pip(1);
@@ -739,6 +775,9 @@ check_serialized_samples(PIP_Problem& problem, unsigned model) {
   return problem.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 load_pip_roundtrip(const PIP_Problem& original, PIP_Problem& restored) {
   std::ostringstream out;
@@ -756,6 +795,9 @@ load_pip_roundtrip(const PIP_Problem& original, PIP_Problem& restored) {
        == original.get_control_parameter(PIP_Problem::PIVOT_ROW_STRATEGY);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 pending_parametric_ceiling_roundtrip() {
   const Variable x(0), n(1);
@@ -768,6 +810,9 @@ pending_parametric_ceiling_roundtrip() {
     && check_serialized_samples(restored, 0);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 materialized_two_ceilings_roundtrip() {
   const Variable x(0), y(1), n(2);
@@ -784,6 +829,9 @@ materialized_two_ceilings_roundtrip() {
     && check_serialized_samples(restored, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 parametric_difference_decision_roundtrip() {
   const Variable x(0), n(1), m(2);
@@ -799,6 +847,9 @@ parametric_difference_decision_roundtrip() {
     && check_serialized_samples(restored, 2);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 parametric_parity_bottom_roundtrip() {
   const Variable x(0), n(1);
@@ -813,6 +864,9 @@ parametric_parity_bottom_roundtrip() {
     && check_serialized_samples(restored, 3);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 pending_parametric_cut_roundtrip() {
   const Variable x(0), n(1);
@@ -849,6 +903,9 @@ renumbered_artificial_parameter_roundtrip() {
     && check_serialized_samples(restored, 5);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 ceiling_serialization_control(string& valid) {
   const Variable x(0), n(1);
@@ -865,6 +922,9 @@ ceiling_serialization_control(string& valid) {
     && check_serialized_samples(restored, 0);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 reject_pip_field_value(const string& valid, const char* field) {
   string::size_type pos = valid.find(field);
@@ -880,6 +940,9 @@ reject_pip_field_value(const string& valid, const char* field) {
   return check_ascii_token_errors<PIP_Problem>(valid, token.c_str(), pos);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 pip_problem_header_tag_rejections() {
   string valid;
@@ -897,6 +960,9 @@ pip_problem_header_tag_rejections() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 pip_problem_numeric_field_rejections() {
   string valid;
@@ -911,6 +977,9 @@ pip_problem_numeric_field_rejections() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 pip_problem_enum_and_kind_rejections() {
   string valid;
@@ -924,6 +993,9 @@ pip_problem_enum_and_kind_rejections() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 pip_input_constraint_marker_rejections() {
   string valid;
@@ -1042,6 +1114,9 @@ pip_diagnostics_preserve_the_input_model_after_optimization() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 pip_diagnostics_owned_copy_swap_and_machine_roundtrip_histories() {
   const auto ordinary_rows = pip_literal_human_rows(false);
@@ -1082,6 +1157,9 @@ pip_diagnostics_owned_copy_swap_and_machine_roundtrip_histories() {
 
 // A shorter token prefix models a genuinely interrupted dump, not invented
 // bookkeeping. Failed destinations are only destroyed, never inspected.
+/*!
+  @verifies PPL-SPEC-001494
+*/
 template <typename Problem>
 bool every_incomplete_solver_dump_prefix(const Problem& original) {
   std::ostringstream dump;
@@ -1153,6 +1231,9 @@ PIP_Problem pip_literal_ceiling_memory_model() {
   Constraint_System rows; rows.insert(3*X >= N);
   return PIP_Problem(2, rows.begin(), rows.end(), Variables_Set(N));
 }
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool pip_ceiling_solution_queries_owned_artificial_parameter_memory() {
   const Variable X(0), N(1), defined_artificial(2), undefined_artificial(3);
   const Variables_Set parameters(N);
@@ -1206,6 +1287,9 @@ bool pip_piecewise_difference_tree_memory_preserves_both_parameter_regions() {
   return pip_rounding_memory_model(copy, 2, false, true)
     && pip_rounding_memory_model(problem, 2, false, true);
 }
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool pip_parity_bottom_regions_and_owned_floor_terms_survive_memory_queries() {
   const Variable X(0), N(1);
   Constraint_System rows; rows.insert(2*X == N);
@@ -1215,10 +1299,16 @@ bool pip_parity_bottom_regions_and_owned_floor_terms_survive_memory_queries() {
   return load_pip_roundtrip(problem, restored)
     && pip_rounding_memory_model(restored, 3, true, false);
 }
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool pip_incomplete_fresh_zero_dimensional_dump_prefixes_are_rejected() {
   const PIP_Problem fresh;
   return every_incomplete_solver_dump_prefix(fresh);
 }
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool pip_incomplete_constant_solution_dump_prefixes_are_rejected() {
   const Variable X(0), N(1);
   Constraint_System rows; rows.insert(X >= 2); rows.insert(N <= 3);
@@ -1235,11 +1325,17 @@ bool pip_incomplete_constant_solution_dump_prefixes_are_rejected() {
   }
   return every_incomplete_solver_dump_prefix(problem);
 }
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool pip_incomplete_ceiling_solution_dump_prefixes_are_rejected() {
   auto problem = pip_literal_ceiling_memory_model();
   return pip_rounding_memory_model(problem, 0, true, false)
     && every_incomplete_solver_dump_prefix(problem);
 }
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool pip_incomplete_piecewise_decision_dump_prefixes_are_rejected() {
   const Variable X(0), N(1), M(2);
   Constraint_System rows; rows.insert(X >= N-M);
@@ -1267,6 +1363,9 @@ struct Pip_Serialization_Abandon_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 interrupted_pip_dump(PIP_Problem& problem, PIP_Problem& restored,
                      const char* required_sign) {
@@ -1299,6 +1398,9 @@ interrupted_pip_dump(PIP_Problem& problem, PIP_Problem& restored,
   return again.str() == machine;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 interrupted_negative_ceiling_rows_roundtrip_before_resumption() {
   auto original = pip_literal_ceiling_memory_model();
@@ -1308,6 +1410,9 @@ interrupted_negative_ceiling_rows_roundtrip_before_resumption() {
     && check_serialized_samples(original, 0);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 interrupted_mixed_parameter_rows_roundtrip_before_branching() {
   const Variable X(0), N(1), M(2);
@@ -1320,6 +1425,9 @@ interrupted_mixed_parameter_rows_roundtrip_before_branching() {
     && check_serialized_samples(original, 2);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 interrupted_equality_rows_retain_integral_parity_regions() {
   const Variable X(0), N(1);
@@ -1332,6 +1440,9 @@ interrupted_equality_rows_retain_integral_parity_regions() {
     && check_serialized_samples(original, 3);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 interrupted_two_variable_ceilings_retain_both_optima() {
   const Variable X(0), Y(1), N(2);
@@ -1345,6 +1456,9 @@ interrupted_two_variable_ceilings_retain_both_optima() {
     && check_serialized_samples(original, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 interrupted_pending_cut_retains_a_materialized_rounding_tree() {
   const Variable X(0);
@@ -1358,6 +1472,9 @@ interrupted_pending_cut_retains_a_materialized_rounding_tree() {
     && check_serialized_samples(original, 4);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 interrupted_mixed_tree_owned_copy_outlives_the_original() {
   const Variable X(0), N(1), M(2);
@@ -1379,6 +1496,9 @@ interrupted_mixed_tree_owned_copy_outlives_the_original() {
 // UNKNOWN is the documented default of the sign cache. Replacing a computed
 // sign by UNKNOWN forgets cached information, without changing the tableau,
 // input constraints, solution, ownership or mathematical problem.
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 pip_dump_with_unknown_sign_cache(const PIP_Problem& problem,
                                  std::string& changed) {
@@ -1438,6 +1558,9 @@ pip_dump_with_unknown_sign_cache(const PIP_Problem& problem,
   return restored == original && problem.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 pip_unknown_cache_roundtrip(const PIP_Problem& original,
                             PIP_Problem& restored) {
@@ -1455,6 +1578,9 @@ pip_unknown_cache_roundtrip(const PIP_Problem& original,
   return output.str() == changed;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 unknown_sign_cache_roundtrip_resumes_single_ceiling() {
   auto original = pip_literal_ceiling_memory_model();
@@ -1465,6 +1591,9 @@ unknown_sign_cache_roundtrip_resumes_single_ceiling() {
     && check_serialized_samples(original, 0);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 unknown_sign_cache_roundtrip_resumes_mixed_difference() {
   const Variable X(0), N(1), M(2);
@@ -1478,6 +1607,9 @@ unknown_sign_cache_roundtrip_resumes_mixed_difference() {
     && check_serialized_samples(original, 2);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 unknown_sign_cache_roundtrip_resumes_equality_parity() {
   const Variable X(0), N(1);
@@ -1491,6 +1623,9 @@ unknown_sign_cache_roundtrip_resumes_equality_parity() {
     && check_serialized_samples(original, 3);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 unknown_sign_cache_roundtrip_resumes_independent_ceilings() {
   const Variable X(0), Y(1), N(2);
@@ -1505,6 +1640,9 @@ unknown_sign_cache_roundtrip_resumes_independent_ceilings() {
     && check_serialized_samples(original, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 unknown_sign_cache_roundtrip_preserves_pending_lower_cut() {
   const Variable X(0);
@@ -1519,6 +1657,9 @@ unknown_sign_cache_roundtrip_preserves_pending_lower_cut() {
     && check_serialized_samples(original, 4);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 unknown_sign_cache_owned_copy_survives_donor_destruction() {
   const Variable X(0), N(1), M(2);
@@ -1538,6 +1679,9 @@ unknown_sign_cache_owned_copy_survives_donor_destruction() {
     && check_serialized_samples(copy, 2);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 pip_nested_false_decision_dump(std::string& machine,
                                std::string::size_type& child) {
@@ -1588,6 +1732,9 @@ pip_nested_false_decision_dump(std::string& machine,
     && matches_literal_hinges(restored);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 reject_nested_false_decision_with_corrupt_base_marker() {
   std::string machine;
@@ -1604,6 +1751,9 @@ reject_nested_false_decision_with_corrupt_base_marker() {
   return !rejected.ascii_load(input);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 reject_truncation_inside_nested_false_decision_base() {
   std::string machine;
@@ -1615,6 +1765,9 @@ reject_truncation_inside_nested_false_decision_base() {
   return !rejected.ascii_load(input);
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 bool
 pip_constraint_count_rejects_an_unexpected_closing_token() {
   string ceiling;
