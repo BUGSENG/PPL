@@ -39,6 +39,9 @@ struct Three_Field_Format {
   static const unsigned MANTISSA_BITS = Format::MANTISSA_BITS;
 };
 
+/*!
+  @verifies PPL-SPEC-001012
+*/
 struct Decimal_Format {
   static const unsigned BASE = 10;
   static const int EXPONENT_BIAS = 1;

@@ -26,6 +26,9 @@ namespace {
 struct Closed_Integer_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
+/*!
+  @verifies PPL-SPEC-001049
+*/
 using Integer_Box = Box<Interval<int,
   Interval_Info_Bitset<unsigned, Closed_Integer_Policy>>>;
 template <typename Boundary>

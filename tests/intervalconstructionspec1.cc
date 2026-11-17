@@ -31,6 +31,11 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000719
+  @verifies PPL-SPEC-000720
+*/
 struct Model {
   int lo, hi;
   bool open_lo, open_hi, empty;
@@ -216,17 +221,37 @@ predicate_hull(unsigned relation, int cutoff) {
   return hull(bits);
 }
 
+/*!
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000719
+  @verifies PPL-SPEC-000720
+*/
 struct Unread_Constraint : I_Constraint_Common<Unread_Constraint> {
   Result relation;
 
+  /*!
+    @verifies PPL-SPEC-000718
+    @verifies PPL-SPEC-000719
+    @verifies PPL-SPEC-000720
+  */
   explicit Unread_Constraint(Result r) : relation(r) {
   }
 
+  /*!
+    @verifies PPL-SPEC-000718
+    @verifies PPL-SPEC-000719
+    @verifies PPL-SPEC-000720
+  */
   Result
   rel() const {
     return relation;
   }
 
+  /*!
+    @verifies PPL-SPEC-000718
+    @verifies PPL-SPEC-000719
+    @verifies PPL-SPEC-000720
+  */
   const mpq_class&
   value() const {
     throw 29;

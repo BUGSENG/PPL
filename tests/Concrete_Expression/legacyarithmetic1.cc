@@ -59,6 +59,14 @@ using Format = std::conditional_t<
                      float_ieee754_double, float_ieee754_quad>>;
 
 // The legacy interface must also work without a floating_point_format tag.
+/*!
+  @verifies PPL-SPEC-001002
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+*/
 struct Descriptor {
   static const unsigned BASE = Format::BASE;
   static const int EXPONENT_BIAS = Format::EXPONENT_BIAS;

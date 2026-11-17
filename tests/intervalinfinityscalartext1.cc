@@ -32,6 +32,9 @@ struct Extended_Point_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000724
+*/
 struct Extended_Point_Number_Policy
   : Checked_Number_Transparent_Policy<mpq_class> {
   static constexpr bool has_infinity = true;

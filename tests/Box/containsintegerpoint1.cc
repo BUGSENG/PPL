@@ -234,6 +234,9 @@ strict_integer_halfline_contains_larger_integer_points() {
 
 // Endpoints are exact dyadics n/2 in every stock interval policy.  The
 // independent integer oracle uses only ordinary small-integer division.
+/*!
+  @verifies PPL-SPEC-000959
+*/
 struct Integer_Fiber_Axis {
   int lower_twice;
   int upper_twice;

@@ -622,6 +622,9 @@ rational_hull_large_bounds_and_owned_memory() {
 // and open cells. Membership in each operand is constant on each cell.
 // This oracle forms the interval hull of retained atoms, independently of
 // the implementation's lower/upper containment branch partition.
+/*!
+  @verifies PPL-SPEC-000977
+*/
 struct Difference_Interval_Model {
   mpq_class lower;
   mpq_class upper;

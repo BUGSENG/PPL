@@ -67,6 +67,9 @@ using ME = Info<true, true, true>;
 */
 using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
 
+/*!
+  @verifies PPL-SPEC-001082
+*/
 struct Relation_Row {
   Result input;
   bool strict;

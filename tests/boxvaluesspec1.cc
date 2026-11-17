@@ -34,6 +34,9 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 struct Model {
   int lo, hi;
   bool open_lo, open_hi, empty;
@@ -157,6 +160,9 @@ matches(const Rational_Interval& value, const Model& model) {
 */
 using Core_Box = Box<Rational_Interval>;
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 struct Product {
   std::vector<Model> axes;
   bool forced_empty = false;

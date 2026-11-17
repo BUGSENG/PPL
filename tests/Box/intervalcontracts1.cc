@@ -38,22 +38,37 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Closed_Rational_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Native_Closed_Policy : Closed_Rational_Policy {
   static constexpr bool store_special = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Native_Open_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Extended_Open_Policy : Native_Open_Policy {
   static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Extended_Integer_Number_Policy
   : Checked_Number_Transparent_Policy<signed char> {
   static constexpr bool has_infinity = true;
@@ -61,6 +76,9 @@ struct Extended_Integer_Number_Policy
   static constexpr bool check_overflow = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Extended_Integer_Info_Policy : Native_Closed_Policy {
   static constexpr bool may_contain_infinity = true;
 };
@@ -877,6 +895,9 @@ interval_unbounded_quantifiers() {
 
 // Private generic-policy checks. Native infinity payloads are used only with
 // store_special=false and a destination policy explicitly admitting infinity.
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Private_Extended_Closed_Policy : Native_Closed_Policy {
   [[maybe_unused]] static constexpr bool may_contain_infinity = true;
 };
@@ -4088,6 +4109,10 @@ direct_closed_interval_closure_preserves_bounds() {
 
 // The same point-admitting rational policy used by the infinity arithmetic
 // tests: ordinary exact assignment is supported as well as special values.
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000713
+*/
 struct Exact_Extended_Number_Policy
   : Checked_Number_Transparent_Policy<mpq_class> {
   static constexpr bool has_infinity = true;
@@ -4122,6 +4147,9 @@ using Exact_Extended_Interval =
 // endpoints there is a nonempty open cell. Thus nine atoms (five endpoints
 // and four cells) exactly describe every set below, including both infinity
 // points. Boolean set operations are independent of interval implementation.
+/*!
+  @verifies PPL-SPEC-000711
+*/
 struct Endpoint_Model {
   unsigned lo;
   unsigned hi;

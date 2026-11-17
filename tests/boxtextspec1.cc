@@ -58,11 +58,18 @@ using Native_Box = Box<Native_Interval>;
 */
 using Core_Box = Box<Rational_Interval>;
 
+/*!
+  @verifies PPL-SPEC-000969
+*/
 struct Axis {
   int lo, hi;
   bool open_lo, open_hi;
 };
 
+/*!
+  @verifies PPL-SPEC-000969
+  @verifies PPL-SPEC-000971
+*/
 struct Product {
   std::vector<Axis> axes;
   bool forced_empty;
@@ -234,6 +241,9 @@ display(const Product& p, bool custom) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000969
+*/
 struct Formatter_Guard {
   Variable::output_function_type* old = Variable::get_output_function();
 
@@ -250,6 +260,9 @@ custom_formatter(std::ostream& s, Variable v) {
   s << "coord_" << v.id();
 }
 
+/*!
+  @verifies PPL-SPEC-000969
+*/
 struct Format_Error {};
 
 /*!
@@ -261,9 +274,15 @@ throw_formatter(std::ostream& s, Variable) {
   throw Format_Error();
 }
 
+/*!
+  @verifies PPL-SPEC-000969
+*/
 struct Cerr_Guard {
   std::streambuf* old;
 
+  /*!
+    @verifies PPL-SPEC-000969
+  */
   explicit Cerr_Guard(std::streambuf* p) : old(std::cerr.rdbuf(p)) {
   }
 
@@ -272,8 +291,17 @@ struct Cerr_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000969
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 struct Stream_Error {};
 
+/*!
+  @verifies PPL-SPEC-000969
+  @verifies PPL-SPEC-000970
+*/
 class Limited_Output : public std::streambuf {
   std::string text_;
   std::size_t remaining_;
@@ -315,6 +343,10 @@ class Limited_Output : public std::streambuf {
 public:
   unsigned sync_calls = 0;
 
+  /*!
+    @verifies PPL-SPEC-000969
+    @verifies PPL-SPEC-000970
+  */
   Limited_Output(std::size_t limit, bool throwing)
     : remaining_(limit), throwing_(throwing) {
   }
@@ -329,6 +361,9 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 class Throw_Input : public std::streambuf {
   int_type
   underflow() override {

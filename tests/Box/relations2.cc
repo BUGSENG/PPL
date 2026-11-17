@@ -436,6 +436,10 @@ strict_relation_checks_nonfirst_coordinate() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000975
+*/
 struct Literal_Generator_Case {
   Generator generator;
   bool subsumed;

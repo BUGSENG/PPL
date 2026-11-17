@@ -1116,6 +1116,9 @@ generalized_strict_filters() {
 
 // Literal active-plane vertices/rays carry exact rational witnesses. No
 // abstraction result or library optimizer is used to construct this oracle.
+/*!
+  @verifies PPL-SPEC-001237
+*/
 struct Unit_Filter_Point {
   int a;
   int d;
@@ -1361,6 +1364,10 @@ generalized_disequality_has_the_literal_closed_segment_hull() {
 
 // The oracle clips rational polygons directly; it does not refine another
 // numerical abstraction or ask a library optimizer to construct expected data.
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001239
+*/
 struct Dispatch_Point {
   mpq_class x;
   mpq_class y;
@@ -1379,6 +1386,10 @@ typedef std::vector<Dispatch_Point> Dispatch_Polygon;
 */
 typedef std::vector<Dispatch_Polygon> Dispatch_Pieces;
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+*/
 struct Dispatch_Interval {
   int lower;
   int upper;

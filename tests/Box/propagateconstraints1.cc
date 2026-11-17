@@ -1052,6 +1052,9 @@ integer_unknown_positive_product_overflow() {
 
 // Metadata distinguishes infinity from both finite endpoints of the native
 // integer range. These boxes still represent real points, not a lattice.
+/*!
+  @verifies PPL-SPEC-001020
+*/
 struct Closed_Native_Integer_Propagation_Policy
   : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;

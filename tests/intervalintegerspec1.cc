@@ -202,6 +202,9 @@ unbounded_and_integral_intervals() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-000710
+*/
 struct Native_Open_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
 };
@@ -243,10 +246,18 @@ floating_integer_hulls() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+*/
 struct Extended_Info_Policy : Native_Open_Policy {
   static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+*/
 struct Extended_Scalar_Policy : Extended_Number_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_IGNORE;
@@ -424,11 +435,17 @@ infinity_only_singletons_have_no_integer_point() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000710
+*/
 struct Inactive_Integer_Policy : Checked_Number_Transparent_Policy<int32_t> {
   static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_IGNORE;
 };
 
+/*!
+  @verifies PPL-SPEC-000710
+*/
 template <typename B>
 struct Normalize_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = !std::numeric_limits<B>::has_infinity;

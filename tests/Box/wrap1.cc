@@ -218,6 +218,9 @@ byte_residue(int value, Bounded_Integer_Type_Representation representation) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001043
+*/
 struct Integer_Hull {
   bool empty = true;
   int lower = 0;

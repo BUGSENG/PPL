@@ -64,6 +64,9 @@ info_record(const I& info) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001079
+*/
 template <typename T, typename I>
 struct Boundary {
   NB::Boundary_Type side;

@@ -161,18 +161,33 @@ cutoff_relations() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000684
+*/
 struct Copy_Error {};
 
+/*!
+  @verifies PPL-SPEC-000684
+*/
 struct Copy_Value {
   int value = 0;
   static bool throw_assignment;
   Copy_Value() = default;
 
+  /*!
+    @verifies PPL-SPEC-000684
+  */
   explicit Copy_Value(int v) : value(v) {
   }
 
+  /*!
+    @verifies PPL-SPEC-000684
+  */
   Copy_Value(const Copy_Value&) = default;
 
+  /*!
+    @verifies PPL-SPEC-000684
+  */
   Copy_Value&
   operator=(const Copy_Value& other) {
     if (throw_assignment) {

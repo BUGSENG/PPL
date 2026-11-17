@@ -31,6 +31,11 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000721
+  @verifies PPL-SPEC-000722
+  @verifies PPL-SPEC-000723
+*/
 struct Model {
   int lo, hi;
   bool open_lo, open_hi, empty;

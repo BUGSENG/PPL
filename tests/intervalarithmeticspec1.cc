@@ -29,6 +29,10 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000733
+*/
 struct Model {
   int lo, hi;
   bool open_lo, open_hi, empty;
@@ -143,6 +147,11 @@ matches(const Rational_Interval& value, const Model& model) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 struct Image {
   mpq_class lo, hi;
   bool open_lo, open_hi, empty;

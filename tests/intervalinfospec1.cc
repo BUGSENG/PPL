@@ -39,6 +39,10 @@ namespace NI = Parma_Polyhedra_Library::Interval_NS;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000667
+  @verifies PPL-SPEC-000668
+*/
 template <unsigned mask, unsigned prefix = 2>
 struct Policy {
   static constexpr bool may_be_empty = (mask & 1U) != 0;
@@ -51,13 +55,25 @@ struct Policy {
   static constexpr int next_bit = prefix;
 };
 
+/*!
+  @verifies PPL-SPEC-000667
+  @verifies PPL-SPEC-000668
+*/
 template <typename T, typename P>
 struct Info : Interval_Info_Bitset<T, P> {
+  /*!
+    @verifies PPL-SPEC-000667
+    @verifies PPL-SPEC-000668
+  */
   T
   word() const {
     return this->bitset;
   }
 
+  /*!
+    @verifies PPL-SPEC-000667
+    @verifies PPL-SPEC-000668
+  */
   void
   word(T value) {
     this->bitset = value;
@@ -583,8 +599,14 @@ interval_info_flags_are_independent_and_clearable() {
          !info.get_interval_property(CARDINALITY_1);
 }
 
+/*!
+  @verifies PPL-SPEC-000668
+*/
 struct Buffer_Error {};
 
+/*!
+  @verifies PPL-SPEC-000668
+*/
 class Reject_Output : public std::streambuf {
   std::streamsize
   xsputn(const char*, std::streamsize) override {
@@ -597,6 +619,9 @@ class Reject_Output : public std::streambuf {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000668
+*/
 class Throw_Input : public std::streambuf {
   int_type
   underflow() override {

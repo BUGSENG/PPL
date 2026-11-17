@@ -31,6 +31,9 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 struct Model {
   int lo, hi;
   bool open_lo, open_hi, empty;
@@ -425,6 +428,9 @@ struct Extended_Open_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false, may_contain_infinity = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 template <typename F>
 struct Extended_Model {
   F lo, hi;
@@ -618,10 +624,16 @@ extended_quantifiers() {
   return true;
 }
 #endif
+/*!
+  @verifies PPL-SPEC-000716
+*/
 struct Shared_Refinement_Info : Rational_Interval_Info {
   Shared_Refinement_Info() = default;
   static inline unsigned copies = 0;
 
+  /*!
+    @verifies PPL-SPEC-000716
+  */
   Shared_Refinement_Info(const Shared_Refinement_Info& x)
     : Rational_Interval_Info(x) {
     ++copies;
@@ -651,7 +663,13 @@ struct Refinement_Padding {
   int value = 23;
 };
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 struct Derived_Refinement : Refinement_Padding, Tracked_Interval {
+  /*!
+    @verifies PPL-SPEC-000716
+  */
   Derived_Refinement() : Tracked_Interval(UNIVERSE) {
   }
 };
@@ -661,11 +679,17 @@ f_OK(const Derived_Refinement& value) {
   return static_cast<const Tracked_Interval&>(value).OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 template <typename B>
 struct Shared_Info_Refinement : Interval<B, Shared_Refinement_Info> {
   using Base = Interval<B, Shared_Refinement_Info>;
   Shared_Refinement_Info& external;
 
+  /*!
+    @verifies PPL-SPEC-000716
+  */
   explicit Shared_Info_Refinement(Shared_Refinement_Info& info)
     : Base(UNIVERSE), external(info) {
   }
@@ -678,13 +702,22 @@ f_OK(const Shared_Info_Refinement<B>& value) {
     .OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 template <typename B>
 const Shared_Refinement_Info&
 f_info(const Shared_Info_Refinement<B>& value) {
   return value.external;
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 struct Prvalue_Info_Refinement : Tracked_Interval {
+  /*!
+    @verifies PPL-SPEC-000716
+  */
   Prvalue_Info_Refinement() : Tracked_Interval(UNIVERSE) {
   }
 };
@@ -694,6 +727,9 @@ f_OK(const Prvalue_Info_Refinement& value) {
   return static_cast<const Tracked_Interval&>(value).OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 Shared_Refinement_Info
 f_info(const Prvalue_Info_Refinement& value) {
   return value.info();

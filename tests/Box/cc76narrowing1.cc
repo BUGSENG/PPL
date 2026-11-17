@@ -210,6 +210,9 @@ namespace {
 */
 typedef Box<rt_r_oc> Stable_Narrowing_Box;
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 struct Narrowing_Range {
   int lower;
   int upper;
@@ -383,6 +386,9 @@ namespace {
 */
 typedef Box<rt_r_oc> Complete_Boundary_Box;
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 struct Complete_Narrowing_Range {
   int lower;
   int upper;

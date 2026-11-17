@@ -28,12 +28,18 @@ site: https://bugseng.com/ppl . */
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <bool Store_Open>
 struct Complement_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = Store_Open;
   static constexpr bool store_special = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename T>
 struct Neighbor_Case {
   T cut;
@@ -126,6 +132,9 @@ complement_cases_for_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Rounding_Guard {
   int saved = std::fegetround();
   ~Rounding_Guard() {

@@ -1090,6 +1090,9 @@ namespace {
 */
 typedef Box<rt_r_oc> Relational_Image_Box;
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 struct Image_Range {
   int lower;
   int upper;

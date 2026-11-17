@@ -623,9 +623,15 @@ integral_endpoint_profiles() {
                 observe(preimage));
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001029
+*/
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001029
+  */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
@@ -854,6 +860,10 @@ using Receiver_Interval = Interval<Coefficient, Integer_Interval_Info>;
 */
 using Receiver_Box = Box<Receiver_Interval>;
 
+/*!
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 struct Borrowed_Bound_Case {
   Product entry;
   unsigned donor;

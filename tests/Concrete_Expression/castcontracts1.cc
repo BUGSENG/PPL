@@ -176,9 +176,15 @@ integer_type() {
     BITS_128, SIGNED_2_COMPLEMENT, OVERFLOW_IMPOSSIBLE);
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+*/
 template <typename I>
 class Cast_Oracle final : public FP_Oracle<C_Expr, I> {
 public:
+  /*!
+    @verifies PPL-SPEC-000998
+  */
   explicit Cast_Oracle(const I& value)
     : integer_value(value), floating_value(value) {
   }
@@ -633,6 +639,9 @@ cast_refusal_and_output_aliasing() {
 
 // The integer oracle owns the whole integer subtree, including its overflow
 // and language semantics. No native bounded-coefficient arithmetic is used.
+/*!
+  @verifies PPL-SPEC-000993
+*/
 class Integer_Tree_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
 public:
   const Concrete_Expression<C_Expr>* expected = nullptr;

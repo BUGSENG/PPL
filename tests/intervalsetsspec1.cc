@@ -37,6 +37,10 @@ namespace {
 */
 constexpr unsigned all_cells = (1U << 11) - 1;
 
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000713
+*/
 struct Model {
   int lo, hi;
   bool open_lo, open_hi, empty;
@@ -234,6 +238,9 @@ assignment_values() {
          integral.contains(mpq_class(1, 3));
 }
 
+/*!
+  @verifies PPL-SPEC-000711
+*/
 struct Extended_Number_Policy : Checked_Number_Transparent_Policy<mpq_class> {
   static constexpr bool has_infinity = true;
   static constexpr bool has_nan = true;

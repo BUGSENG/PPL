@@ -30,10 +30,34 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 class Test_Oracle final : public FP_Oracle<C_Expr,FP_Interval> {
 public:
+  /*!
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   Test_Oracle() : int_store(0) {}
 
+  /*!
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000999
+  */
   Test_Oracle(FP_Interval_Abstract_Store init) : int_store(init) {}
 
   bool get_interval(dimension_type dim, FP_Interval& result) const override {
@@ -697,8 +721,16 @@ narrowing_adjacent_binary32_enclosure() {
     && result.inhomogeneous_term().is_bounded();
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 class Selective_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
 public:
+  /*!
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   Selective_Oracle() : delegate(FP_Interval_Abstract_Store(2)) {
     delegate.int_store.set_interval(Variable(0), FP_Interval(-2));
     delegate.int_store.set_interval(Variable(1), FP_Interval(3));
@@ -1006,6 +1038,9 @@ signed_dyadic_narrowing_neighbors() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+*/
 class Cast_Failure_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
 public:
   bool get_interval(dimension_type dim, FP_Interval& result) const override {
@@ -1117,8 +1152,14 @@ nested_cast_of_stored_affine_history() {
 
 // A reference can have bounded symbolic coefficients while its oracle value
 // is unbounded.  This exercises division's intervalized denominator check.
+/*!
+  @verifies PPL-SPEC-000997
+*/
 class Division_Interval_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
 public:
+  /*!
+    @verifies PPL-SPEC-000997
+  */
   explicit Division_Interval_Oracle(const FP_Interval& denominator)
     : denominator_value(denominator) {
   }

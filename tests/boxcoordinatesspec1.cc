@@ -29,6 +29,10 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000968
+*/
 struct Axis {
   int lower, upper;
   bool lower_open, upper_open, lower_infinite, upper_infinite, empty;
@@ -75,6 +79,16 @@ const Axis alphabet[] = {full,
                          {-1, 0, false, true, false, true, false},
                          {-2, 1, false, true, false, false, false}};
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 struct Model {
   std::vector<Axis> factors;
   bool empty;
@@ -503,11 +517,17 @@ projection_cache_and_argument_boundaries() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000966
+*/
 struct Mapping {
   std::vector<int> image;
   mutable unsigned phase = 0, calls = 0;
   mutable bool valid = true;
 
+  /*!
+    @verifies PPL-SPEC-000966
+  */
   bool
   has_empty_codomain() const {
     valid &= phase == 0;
@@ -518,6 +538,9 @@ struct Mapping {
     });
   }
 
+  /*!
+    @verifies PPL-SPEC-000966
+  */
   dimension_type
   max_in_codomain() const {
     valid &= phase == 1;
@@ -526,6 +549,9 @@ struct Mapping {
     return *std::max_element(image.begin(), image.end());
   }
 
+  /*!
+    @verifies PPL-SPEC-000966
+  */
   bool
   maps(dimension_type i, dimension_type& j) const {
     valid &= phase == 2 && i < image.size();

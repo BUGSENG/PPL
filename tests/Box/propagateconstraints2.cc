@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 struct Edge {
   unsigned int from;
   unsigned int to;
@@ -331,6 +334,9 @@ perturbate(unsigned long a) {
   return q;
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 template <typename T>
 void
 propagate_edges(Box<T>& box, const Edge* edges, unsigned n) {

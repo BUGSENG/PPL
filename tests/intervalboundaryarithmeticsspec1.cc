@@ -48,6 +48,9 @@ using M = Info<true, true, false>;
   @verifies PPL-SPEC-001089
 */
 using ME = Info<true, true, true>;
+/*!
+  @verifies PPL-SPEC-001089
+*/
 using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
 /*!
   @verifies PPL-SPEC-001086

@@ -36,19 +36,31 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 // Existing narrow friendship provides safely owned diagnostic fixtures.
+/*!
+  @verifies PPL-SPEC-001220
+*/
 struct Box_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001220
+  */
   template <typename I>
   static unsigned
   flags(const Box<I>& value) {
     return value.status.flags;
   }
 
+  /*!
+    @verifies PPL-SPEC-001220
+  */
   template <typename I>
   static I&
   factor(Box<I>& value, dimension_type i) {
     return value.seq[i];
   }
 
+  /*!
+    @verifies PPL-SPEC-001220
+  */
   template <typename I>
   static const void*
   data(const Box<I>& value) {
@@ -112,10 +124,16 @@ struct Callback_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001220
+*/
 struct Diagnostic_Guard {
   std::ostringstream output;
   std::streambuf* previous;
 
+  /*!
+    @verifies PPL-SPEC-001220
+  */
   Diagnostic_Guard() : previous(std::cerr.rdbuf(output.rdbuf())) {
   }
 
