@@ -216,12 +216,20 @@ constraints_closedness_matches_open_and_closed_literal_facets() {
     && closedness_component_matrix<Box_Poly_Constraints, true, true>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001461
+*/
 bool
 smash_closedness_survives_closure_and_cached_value_transfers() {
   return closedness_mutation_history<Poly_Box_Smash>()
     && closedness_mutation_history<Box_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001461
+*/
 bool
 constraints_closedness_survives_closure_and_cached_value_transfers() {
   return closedness_mutation_history<Poly_Box_Constraints>()

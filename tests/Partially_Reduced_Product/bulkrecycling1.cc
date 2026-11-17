@@ -74,6 +74,9 @@ contains_literal_point(const P& product, int a, int b, int denominator = 1) {
     .implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 copied_constraint_batches_determine_a_rational_singleton() {
   const Variable A(0), B(1);
@@ -96,6 +99,9 @@ copied_constraint_batches_determine_a_rational_singleton() {
          !contains_literal_point(first, 1, 2, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 copied_congruence_equalities_determine_a_rational_singleton() {
   const Variable A(0), B(1);
@@ -116,6 +122,9 @@ copied_congruence_equalities_determine_a_rational_singleton() {
          !contains_literal_point(second, -4, 6, 10);
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 first_constraint_recycler_receives_a_closed_segment() {
   const Variable A(0), B(1);
@@ -137,6 +146,9 @@ first_constraint_recycler_receives_a_closed_segment() {
          !contains_literal_point(product, 3, 3);
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 second_constraint_recycler_receives_an_unbounded_ray() {
   const Variable A(0), B(1);
@@ -160,6 +172,9 @@ second_constraint_recycler_receives_an_unbounded_ray() {
          !contains_literal_point(product, -1, 100);
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 nonrecycling_constraint_components_receive_the_same_rectangle() {
   const Variable A(0), B(1);
@@ -181,6 +196,9 @@ nonrecycling_constraint_components_receive_the_same_rectangle() {
          !contains_literal_point(product, 4, 2);
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 first_congruence_recycler_preserves_a_bounded_odd_lattice() {
   const Variable A(0), B(1);
@@ -216,6 +234,9 @@ first_congruence_recycler_preserves_a_bounded_odd_lattice() {
   return !contains_literal_point(product, 1, 2, 2);
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 second_congruence_recycler_preserves_two_independent_residues() {
   const Variable A(0), B(1);
@@ -257,6 +278,9 @@ second_congruence_recycler_preserves_two_independent_residues() {
   return !contains_literal_point(product, 1, 4, 2);
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 nonrecycling_congruence_components_receive_a_rational_point() {
   const Variable A(0), B(1);
@@ -288,6 +312,9 @@ nonrecycling_congruence_components_receive_a_rational_point() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 single_congruence_update_preserves_the_exact_affine_cylinder() {
   const Variable A(0), B(1), C(2);

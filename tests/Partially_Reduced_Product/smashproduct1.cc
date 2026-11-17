@@ -195,6 +195,9 @@ construct_smash_product_from_equality_congruences() {
 }
 
 // refine_with_congruences
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 refine_smash_product_with_coupled_congruence_system() {
   Variable A(0);
@@ -359,6 +362,9 @@ smash_product_contains_and_strictly_contains_refinements() {
 }
 
 // intersection_assign()
+/*!
+  @verifies PPL-SPEC-001449
+*/
 bool
 smash_product_intersection_combines_bounds_and_periods() {
   Variable A(0);
@@ -402,6 +408,9 @@ smash_product_intersection_combines_bounds_and_periods() {
 }
 
 // upper_bound_assign(sp2)
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 smash_product_join_combines_fixed_points() {
   Variable A(0);
@@ -438,6 +447,9 @@ smash_product_join_combines_fixed_points() {
 }
 
 // upper_bound_assign_if_exact()
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 exact_smash_product_join_propagates_empty_grid_component() {
   Variable A(0);
@@ -503,6 +515,9 @@ exact_smash_product_join_propagates_empty_grid_component() {
 }
 
 // difference_assign(sp2)
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 smash_product_difference_of_fixed_coordinate_states() {
   Variable A(0);
@@ -541,6 +556,9 @@ smash_product_difference_of_fixed_coordinate_states() {
 }
 
 // time_elapse_assign(y)
+/*!
+  @verifies PPL-SPEC-001461
+*/
 bool
 smash_product_time_elapse_preserves_remaining_lower_bound() {
   Variable A(0);
@@ -620,6 +638,9 @@ smash_product_topological_closure_closes_boundary() {
 }
 
 // widening_assign
+/*!
+  @verifies PPL-SPEC-001463
+*/
 bool
 smash_product_widening_preserves_stable_period() {
   Variable A(0);

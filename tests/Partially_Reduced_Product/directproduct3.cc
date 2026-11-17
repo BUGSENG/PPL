@@ -174,6 +174,9 @@ direct_product_strict_containment_distinguishes_equality() {
 }
 
 // intersection_assign()
+/*!
+  @verifies PPL-SPEC-001449
+*/
 bool
 direct_product_intersection_combines_component_refinements() {
   Variable A(0);
@@ -232,6 +235,9 @@ direct_product_intersection_combines_component_refinements() {
 }
 
 // upper_bound_assign(dp2)
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 direct_product_join_combines_coordinate_bound_and_period() {
   Variable A(0);
@@ -262,6 +268,9 @@ direct_product_join_combines_coordinate_bound_and_period() {
 }
 
 // upper_bound_assign_if_exact()
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 exact_direct_product_join_preserves_shared_coordinate_equality() {
   Variable A(0);
@@ -320,6 +329,9 @@ direct_product_difference_keeps_both_exclusion_branches() {
 }
 
 // add_space_dimensions_and_embed()
+/*!
+  @verifies PPL-SPEC-001459
+*/
 bool
 embed_direct_product_dimensions_as_free_coordinates() {
   Variable A(0);
@@ -344,6 +356,9 @@ embed_direct_product_dimensions_as_free_coordinates() {
 }
 
 // add_space_dimensions_and_project()
+/*!
+  @verifies PPL-SPEC-001459
+*/
 bool
 project_new_direct_product_dimensions_to_zero() {
   Variable A(0);
@@ -370,6 +385,9 @@ project_new_direct_product_dimensions_to_zero() {
 }
 
 // concatenate_assign()
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 concatenate_direct_product_coordinate_frames() {
   Variable A(0);
@@ -404,6 +422,9 @@ concatenate_direct_product_coordinate_frames() {
 }
 
 // remove_space_dimensions()
+/*!
+  @verifies PPL-SPEC-001459
+*/
 bool
 remove_selected_direct_product_coordinates() {
   Variable A(0);
@@ -434,6 +455,9 @@ remove_selected_direct_product_coordinates() {
 }
 
 // remove_higher_space_dimensions()
+/*!
+  @verifies PPL-SPEC-001459
+*/
 bool
 remove_higher_direct_product_coordinates() {
   Variable A(0);
@@ -460,6 +484,9 @@ remove_higher_direct_product_coordinates() {
 }
 
 // map_space_dimensions()
+/*!
+  @verifies PPL-SPEC-001459
+*/
 bool
 map_direct_product_coordinates_preserves_coupled_period() {
   Variable A(0);
@@ -488,6 +515,9 @@ map_direct_product_coordinates_preserves_coupled_period() {
 }
 
 // expand_space_dimension()
+/*!
+  @verifies PPL-SPEC-001459
+*/
 bool
   expand_direct_product_coordinate_constraints() {
   Variable A(0);
@@ -516,6 +546,9 @@ bool
 }
 
 // fold_space_dimensions()
+/*!
+  @verifies PPL-SPEC-001459
+*/
 bool
 fold_direct_product_coordinate_bounds_and_periods() {
   Variable A(0);
@@ -550,6 +583,9 @@ fold_direct_product_coordinate_bounds_and_periods() {
 }
 
 // time_elapse_assign(y)
+/*!
+  @verifies PPL-SPEC-001461
+*/
 bool
 direct_product_time_elapse_preserves_remaining_lower_bound() {
   Variable A(0);
@@ -591,6 +627,9 @@ direct_product_time_elapse_preserves_remaining_lower_bound() {
 }
 
 // topological_closure_assign
+/*!
+  @verifies PPL-SPEC-001461
+*/
 bool
 direct_product_closure_closes_strict_polyhedral_bounds() {
   Variable A(0);
@@ -622,6 +661,9 @@ direct_product_closure_closes_strict_polyhedral_bounds() {
 }
 
 // widening_assign
+/*!
+  @verifies PPL-SPEC-001463
+*/
 bool
 direct_product_widening_keeps_stable_coordinate_period() {
   Variable A(0);

@@ -412,6 +412,9 @@ componentwise_extrema_of_strict_difference_interval() {
 
 #if !defined(Box_Class) || !Box_Class
 // Non-empty product. bounded_affine_image/3
+/*!
+  @verifies PPL-SPEC-001456
+*/
 bool
 bounded_affine_image_preserves_product_frame() {
   Variable A(0);
@@ -445,6 +448,9 @@ bounded_affine_image_preserves_product_frame() {
 }
 
 // Empty product component. bounded_affine_image/3
+/*!
+  @verifies PPL-SPEC-001456
+*/
 bool
 bounded_affine_image_preserves_empty_product_component() {
   Variable A(0);
@@ -472,6 +478,9 @@ bounded_affine_image_preserves_empty_product_component() {
 }
 
 // Non-empty product. bounded_affine_preimage/3
+/*!
+  @verifies PPL-SPEC-001457
+*/
 bool
 bounded_affine_preimage_preserves_product_frame() {
   Variable A(0);
@@ -505,6 +514,9 @@ bounded_affine_preimage_preserves_product_frame() {
 }
 
 // Empty product. bounded_affine_preimage/3
+/*!
+  @verifies PPL-SPEC-001457
+*/
 bool
 bounded_affine_preimage_preserves_empty_product() {
   Variable A(0);

@@ -170,6 +170,9 @@ constraints_product_contains_and_strictly_contains_refinements() {
 }
 
 // intersection_assign()
+/*!
+  @verifies PPL-SPEC-001449
+*/
 bool
 constraints_product_intersection_combines_bounds_and_periods() {
   Variable A(0);
@@ -214,6 +217,9 @@ constraints_product_intersection_combines_bounds_and_periods() {
 }
 
 // upper_bound_assign(cp2)
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 constraints_product_join_combines_fixed_points() {
   Variable A(0);
@@ -252,6 +258,9 @@ constraints_product_join_combines_fixed_points() {
 }
 
 // upper_bound_assign_if_exact()
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 exact_constraints_product_join_respects_reduction() {
   Variable A(0);
@@ -314,6 +323,9 @@ exact_constraints_product_join_respects_reduction() {
 }
 
 // difference_assign(cp2)
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 constraints_product_difference_of_fixed_coordinate_states() {
   Variable A(0);
@@ -352,6 +364,9 @@ constraints_product_difference_of_fixed_coordinate_states() {
 }
 
 // time_elapse_assign(y)
+/*!
+  @verifies PPL-SPEC-001461
+*/
 bool
 constraints_product_time_elapse_preserves_remaining_lower_bound() {
   Variable A(0);
@@ -392,6 +407,9 @@ constraints_product_time_elapse_preserves_remaining_lower_bound() {
 }
 
 // topological_closure_assign
+/*!
+  @verifies PPL-SPEC-001461
+*/
 bool
 constraints_product_topological_closure_closes_boundary() {
   Variable A(0);
@@ -426,6 +444,9 @@ constraints_product_topological_closure_closes_boundary() {
 }
 
 // widening_assign
+/*!
+  @verifies PPL-SPEC-001463
+*/
 bool
 constraints_product_widening_preserves_stable_period() {
   Variable A(0);
@@ -475,6 +496,9 @@ constraints_product_widening_preserves_stable_period() {
 
 // time_elapse_assign(y) where the initial products are not reduced
 // and only one component of the second product is empty.
+/*!
+  @verifies PPL-SPEC-001461
+*/
 bool
 time_elapse_reduces_empty_rate_component_before_operation() {
   Variable A(0);
@@ -503,6 +527,9 @@ time_elapse_reduces_empty_rate_component_before_operation() {
 
 // time_elapse_assign(y) where the initial products are not reduced
 // and the second product has non-intersecting single point components.
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 time_elapse_handles_disjoint_point_rate_components() {
   Variable A(0);

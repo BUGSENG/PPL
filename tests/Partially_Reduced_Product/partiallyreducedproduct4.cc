@@ -36,6 +36,9 @@ namespace {
 // remove_higher_dimensions()
 // The initial product is empty with 1 space dimension
 // and this dimension is removed.
+/*!
+  @verifies PPL-SPEC-001459
+*/
 bool
 remove_last_dimension_from_empty_reduced_products() {
   Variable A(0);
@@ -84,6 +87,9 @@ remove_last_dimension_from_empty_reduced_products() {
 
 // upper_bound_assign(cp2)
 // The first product is empty and the second a single point in 1D
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 join_empty_products_with_singleton_preserves_invariants() {
   Variable A(0);
@@ -124,6 +130,9 @@ join_empty_products_with_singleton_preserves_invariants() {
 }
 
 // refine_with_constraints() and refine_with_congruences()
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 individual_constraint_and_congruence_refinements_match_literal_product() {
   Variable A(0);
@@ -178,6 +187,9 @@ individual_constraint_and_congruence_refinements_match_literal_product() {
 }
 
 // refine_with_constraints() and refine_with_congruences()
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 system_constraint_and_congruence_refinements_match_literal_product() {
   Variable A(0);

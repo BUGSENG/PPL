@@ -280,6 +280,9 @@ diamond_join_state(const char* label) {
     && second == saved_second;
 }
 
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 diamond_join_reduction_state() {
   typedef Domain_Product<C_Polyhedron, Rational_Box> Forward;
@@ -363,6 +366,9 @@ checkerboard_join_state(const char* label, bool exact) {
     && second == saved_second;
 }
 
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 checkerboard_join_reduction_state() {
   typedef Domain_Product<C_Polyhedron, Grid>::Congruences_Product Forward;
@@ -426,6 +432,9 @@ inexact_join_preservation(const char* label, bool disconnected_poly) {
     && join_component<Grid, !Reverse>(first) == first_grid;
 }
 
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 inexact_join_preserves_inputs() {
   typedef Domain_Product<C_Polyhedron, Grid>::Direct_Product Forward;
@@ -477,6 +486,9 @@ componentwise_exact_join_meaning(const char* label) {
     && second == saved_second && first.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 componentwise_exact_join() {
   typedef Domain_Product<C_Polyhedron, Grid>::Direct_Product Forward;

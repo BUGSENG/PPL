@@ -185,6 +185,9 @@ map_product_coordinates_preserves_coupled_period() {
 }
 
 // expand_space_dimension()
+/*!
+  @verifies PPL-SPEC-001459
+*/
 bool
   expand_product_coordinate_bounds_and_congruences() {
   Variable A(0);
@@ -322,6 +325,9 @@ Product literal_cylinder_product(bool release_a, bool release_b, bool release_c)
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001459
+*/
 bool product_cylindrification_releases_equalities_with_literal_remaining_bounds() {
   const Product input = literal_separated_product();
   for (dimension_type axis : {dimension_type(0), dimension_type(1)}) {
@@ -332,6 +338,9 @@ bool product_cylindrification_releases_equalities_with_literal_remaining_bounds(
   }
   return input == literal_separated_product() && input.OK();
 }
+/*!
+  @verifies PPL-SPEC-001459
+*/
 bool product_multi_axis_cylinders_keep_independent_modular_factors() {
   const Variable A(0), B(1), C(2);
   Product input = literal_separated_product();
@@ -342,6 +351,9 @@ bool product_multi_axis_cylinders_keep_independent_modular_factors() {
   input.unconstrain(C);
   return input == Product(4, UNIVERSE) && !input.constrains(C) && input.OK();
 }
+/*!
+  @verifies PPL-SPEC-001459
+*/
 bool product_partial_reordering_maps_bounded_and_discrete_factors() {
   const Variable A(0), B(1);
   const Product input = literal_separated_product();
@@ -355,6 +367,9 @@ bool product_partial_reordering_maps_bounded_and_discrete_factors() {
   return mapped.space_dimension() == 2 && mapped == expected
     && input == literal_separated_product() && mapped.OK() && expected.OK();
 }
+/*!
+  @verifies PPL-SPEC-001459
+*/
 bool product_empty_universe_and_identity_projection_histories() {
   for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
     Product input(4, kind);

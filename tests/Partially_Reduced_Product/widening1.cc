@@ -131,6 +131,9 @@ box_threshold_reduction(const char* label) {
     && previous == saved_previous;
 }
 
+/*!
+  @verifies PPL-SPEC-001463
+*/
 bool
 box_threshold_reduction_state() {
   typedef Domain_Product<NNC_Polyhedron, Rational_Box>::Constraints_Product
@@ -221,6 +224,9 @@ grid_box_reduction_steps(const char* label) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001463
+*/
 bool
 grid_box_lazy_reduction() {
   typedef Domain_Product<Grid, Rational_Box> Forward;
@@ -304,6 +310,9 @@ grid_box_history_steps(const char* label) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001463
+*/
 bool
 grid_box_widening_history() {
   typedef Domain_Product<Grid, Rational_Box> Forward;
@@ -407,6 +416,9 @@ strip_box_reduction_steps(const char* label) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001463
+*/
 bool
 strip_box_lazy_reduction() {
   typedef Domain_Product<C_Polyhedron, Rational_Box>::Constraints_Product

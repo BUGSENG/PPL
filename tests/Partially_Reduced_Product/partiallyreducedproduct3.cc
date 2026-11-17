@@ -555,6 +555,9 @@ both_product_policies_reject_unbounded_objective() {
 }
 
 // Smash product; bounded_affine_image/3
+/*!
+  @verifies PPL-SPEC-001456
+*/
 bool
 smash_product_bounded_affine_image_preserves_sum_bound() {
   Variable A(0);
@@ -586,6 +589,9 @@ smash_product_bounded_affine_image_preserves_sum_bound() {
 }
 
 // Constraints product; bounded_affine_image/3.
+/*!
+  @verifies PPL-SPEC-001456
+*/
 bool
 constraints_product_bounded_affine_image_preserves_sum_bound() {
   Variable A(0);
@@ -619,6 +625,9 @@ constraints_product_bounded_affine_image_preserves_sum_bound() {
 }
 
 // Smash product; bounded_affine_preimage/3.
+/*!
+  @verifies PPL-SPEC-001457
+*/
 bool
 smash_product_bounded_affine_preimage_preserves_frame() {
   Variable A(0);
@@ -652,6 +661,9 @@ smash_product_bounded_affine_preimage_preserves_frame() {
 }
 
 // Constraints product; bounded_affine_preimage/3.
+/*!
+  @verifies PPL-SPEC-001457
+*/
 bool
 constraints_product_bounded_affine_preimage_preserves_frame() {
   Variable A(0);
@@ -687,6 +699,9 @@ constraints_product_bounded_affine_preimage_preserves_frame() {
 }
 
 // concatenate_assign()
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 smash_concatenation_propagates_unreduced_empty_operand() {
   Variable A(0);
@@ -721,6 +736,9 @@ smash_concatenation_propagates_unreduced_empty_operand() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 constraints_concatenation_handles_unreduced_operand() {
   Variable A(0);

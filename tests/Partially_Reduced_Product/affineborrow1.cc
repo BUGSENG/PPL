@@ -54,11 +54,27 @@ borrowed_denominators() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001452
+  @verifies PPL-SPEC-001453
+  @verifies PPL-SPEC-001454
+  @verifies PPL-SPEC-001455
+  @verifies PPL-SPEC-001456
+  @verifies PPL-SPEC-001457
+*/
 bool
 closed_borrowing() {
   return borrowed_denominators<C_Polyhedron>();
 }
 
+/*!
+  @verifies PPL-SPEC-001452
+  @verifies PPL-SPEC-001453
+  @verifies PPL-SPEC-001454
+  @verifies PPL-SPEC-001455
+  @verifies PPL-SPEC-001456
+  @verifies PPL-SPEC-001457
+*/
 bool
 nnc_borrowing() {
   return borrowed_denominators<NNC_Polyhedron>();

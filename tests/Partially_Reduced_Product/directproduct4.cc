@@ -32,6 +32,9 @@ typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product Product;
 namespace {
 
 // affine_image()
+/*!
+  @verifies PPL-SPEC-001452
+*/
 bool
 affine_image_updates_direct_product_bounds_and_periods() {
   Variable A(0);
@@ -60,6 +63,9 @@ affine_image_updates_direct_product_bounds_and_periods() {
 }
 
 // affine_preimage()
+/*!
+  @verifies PPL-SPEC-001453
+*/
 bool
 affine_preimage_updates_direct_product_coupling() {
   Variable A(0);
@@ -83,6 +89,9 @@ affine_preimage_updates_direct_product_coupling() {
 }
 
 // generalized_affine_image(v, EQUAL, e)
+/*!
+  @verifies PPL-SPEC-001454
+*/
 bool
 generalized_coordinate_image_preserves_difference_lower_bound() {
   Variable A(0);
@@ -113,6 +122,9 @@ generalized_coordinate_image_preserves_difference_lower_bound() {
 }
 
 // generalized_affine_image(v, EQUAL, e, d)
+/*!
+  @verifies PPL-SPEC-001454
+*/
 bool
 rational_generalized_coordinate_image_preserves_lower_bound() {
   Variable A(0);
@@ -140,6 +152,9 @@ rational_generalized_coordinate_image_preserves_lower_bound() {
 }
 
 // generalized_affine_preimage(v, GREATER_OR_EQUAL, e)
+/*!
+  @verifies PPL-SPEC-001453
+*/
 bool
 inequality_coordinate_preimage_tightens_upper_bound() {
   Variable A(0);
@@ -167,6 +182,9 @@ inequality_coordinate_preimage_tightens_upper_bound() {
 }
 
 // generalized_affine_preimage(v, EQUAL, e, d),
+/*!
+  @verifies PPL-SPEC-001453
+*/
 bool
 rational_equality_coordinate_preimage_preserves_integrality() {
   Variable A(0);
@@ -192,6 +210,9 @@ rational_equality_coordinate_preimage_preserves_integrality() {
 }
 
 // generalized_affine_image(lhs, relsym, rhs)
+/*!
+  @verifies PPL-SPEC-001458
+*/
 bool
 inequality_expression_image_preserves_sum_lower_bound() {
   Variable A(0);
@@ -220,6 +241,9 @@ inequality_expression_image_preserves_sum_lower_bound() {
 
 // generalized_affine_image(lhs, EQUAL, rhs),
 // refine_with_congruences(cgs)
+/*!
+  @verifies PPL-SPEC-001458
+*/
 bool
 equality_expression_image_preserves_coupled_congruence() {
   Variable A(0);
@@ -247,6 +271,9 @@ equality_expression_image_preserves_coupled_congruence() {
 }
 
 // generalized_affine_preimage(lhs, relsym, rhs), refine_with_constraints(cs)
+/*!
+  @verifies PPL-SPEC-001458
+*/
 bool
 inequality_expression_preimage_updates_relational_bounds() {
   Variable A(0);
@@ -277,6 +304,9 @@ inequality_expression_preimage_updates_relational_bounds() {
 }
 
 // generalized_affine_preimage(lhs, EQUAL, rhs)
+/*!
+  @verifies PPL-SPEC-001458
+*/
 bool
 equality_expression_preimage_preserves_componentwise_contract() {
   Variable A(0);
