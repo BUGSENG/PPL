@@ -273,6 +273,9 @@ contradictory_bounds_have_no_frequency() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001071
+*/
 bool
 check_literal_frequency_query(const TBD_Shape& shape,
                               const C_Polyhedron& literal,

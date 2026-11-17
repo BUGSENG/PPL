@@ -37,6 +37,9 @@ fixture_exponent(int exponent, int spare_bits = 5) {
   return exponent;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 optimize_positive_scaled_coordinate_with_negative_offset() {
   Variable A(0);
@@ -76,6 +79,9 @@ optimize_positive_scaled_coordinate_with_negative_offset() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 optimize_negative_scaled_coordinate_with_negative_offset() {
   Variable A(0);
@@ -115,6 +121,9 @@ optimize_negative_scaled_coordinate_with_negative_offset() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 optimize_negative_scaled_coordinate_with_positive_offset() {
   Variable A(0);
@@ -154,6 +163,9 @@ optimize_negative_scaled_coordinate_with_positive_offset() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 optimize_positive_scaled_coordinate_with_positive_offset() {
   Variable A(0);
@@ -192,6 +204,9 @@ optimize_positive_scaled_coordinate_with_positive_offset() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 constant_objective_on_universe_has_attained_extrema() {
   Variable A(0);
@@ -228,6 +243,9 @@ constant_objective_on_universe_has_attained_extrema() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 nonnegative_halfline_has_attained_minimum_only() {
   Variable A(0);
@@ -262,6 +280,9 @@ nonnegative_halfline_has_attained_minimum_only() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 nonpositive_halfline_has_attained_maximum_only() {
   Variable A(0);
@@ -297,6 +318,9 @@ nonpositive_halfline_has_attained_maximum_only() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 positive_rational_objective_reduces_extrema_denominators() {
   Variable A(0);
@@ -334,6 +358,9 @@ positive_rational_objective_reduces_extrema_denominators() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 negative_rational_objective_uses_opposite_endpoints() {
   Variable A(0);
@@ -371,6 +398,9 @@ negative_rational_objective_uses_opposite_endpoints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 weighted_fractional_objective_returns_feasible_optimal_points() {
   Variable A(0);
@@ -437,6 +467,9 @@ weighted_fractional_objective_returns_feasible_optimal_points() {
 
 // Use exactly representable point coordinates to isolate objective arithmetic.
 // The denominator divides scale, so the expected objective value is integral.
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 check_large_objective(bool difference, int value, const Coefficient& scale,
                       const Coefficient& offset, unsigned denominator = 1) {
@@ -498,6 +531,9 @@ large_objective_coefficient() {
   return k+1;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 large_objective_coefficients_preserve_sign_and_cancellation() {
   const Coefficient k = large_objective_coefficient();
@@ -514,6 +550,9 @@ large_objective_coefficients_preserve_sign_and_cancellation() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 large_objective_constants_are_converted_exactly() {
   const Coefficient k = large_objective_coefficient();
@@ -525,6 +564,9 @@ large_objective_constants_are_converted_exactly() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 fractional_coordinate_denominator_cancels_large_objective_coefficient() {
   typedef TBD_Shape::coefficient_type Coeff;

@@ -52,6 +52,9 @@ minimize(TBD_Shape& bds) {
 
 } // namespace report_constraint_and_expression_memory_after_reduction_fixture
 
+/*!
+  @verifies PPL-SPEC-001140
+*/
 bool
 report_constraint_and_expression_memory_after_reduction() {
   using namespace report_constraint_and_expression_memory_after_reduction_fixture;
@@ -167,6 +170,9 @@ report_constraint_and_expression_memory_after_reduction() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001140
+*/
 bool report_wrapped_shape_and_powerset_memory() {
   Variable x(0);
   Variable y(1);

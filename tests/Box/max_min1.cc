@@ -101,6 +101,9 @@ check_attained_witness(const TBox& box, const Linear_Expression& expr,
     && box.relation_with(g).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001032
+*/
 bool
 check_optimum(const TBox& box, const Linear_Expression& expr, bool maximize,
               const mpq_class& expected, bool expected_included) {
@@ -134,6 +137,9 @@ check_optimum(const TBox& box, const Linear_Expression& expr, bool maximize,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001032
+*/
 bool
 check_scaled_coordinate(const TBox& box, int scale, int offset) {
   const Variable A(0);
@@ -897,6 +903,9 @@ optimization_witness_assigns_feasible_values_to_unused_coordinates() {
 // extrema occur at vertices; midpoints also detect attainment on faces whose
 // inactive coordinates have open endpoints. This avoids the optimizer's
 // coefficient-sign selection rule in the expected-result calculation.
+/*!
+  @verifies PPL-SPEC-001032
+*/
 bool
 check_finite_grid(const TBox& box, const Linear_Expression& expr) {
   const dimension_type dimension = box.space_dimension();
@@ -1015,6 +1024,9 @@ constant_objectives_over_open_and_unbounded_coordinates() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001032
+*/
 bool
 check_failure_sentinels(const TBox& box, const Linear_Expression& expr) {
   const Generator sentinel = point(7*Variable(0) - 5*Variable(1), 3);

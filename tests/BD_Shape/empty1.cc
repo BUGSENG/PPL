@@ -214,6 +214,9 @@ large_cycle_bounds_remain_feasible() {
 
 // Compare the Boolean query before asking an exact domain any questions.
 // In particular, do not let reduction discover emptiness on its behalf.
+/*!
+  @verifies PPL-SPEC-001065
+*/
 bool
 check_feasibility(TBD_Shape& actual, const C_Polyhedron& expected) {
   const bool empty = actual.is_empty();

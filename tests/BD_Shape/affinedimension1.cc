@@ -310,6 +310,9 @@ zero_dimensional_universe_has_zero_affine_dimension() {
   return affine_dim == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-001063
+*/
 bool
 check_equality_hull(const char* fixture, dimension_type space_dim,
                     const Constraint_System& original,

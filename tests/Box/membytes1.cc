@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000972
+*/
 bool
 report_refined_box_memory() {
   Variable x(0);

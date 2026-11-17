@@ -777,6 +777,9 @@ optimize_reversed_difference_with_negative_constant() {
 
 // Literal value and set oracles for both overloads and both directions.
 // Failed empty/unbounded queries promise to leave these outputs untouched.
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 check_literal_extrema_query(const TBD_Shape& shape,
                             const C_Polyhedron& literal,

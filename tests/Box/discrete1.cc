@@ -376,6 +376,9 @@ bool sequential_selected_axes_preserve_original_joint_integer_fibers() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool integer_drop_empty_zero_dimensional_and_universe_identities() {
   for (dimension_type dimension : {0U, 1U, 3U}) {
     TBox empty(dimension, EMPTY), universe(dimension);

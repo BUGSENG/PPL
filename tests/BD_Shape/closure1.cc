@@ -772,6 +772,10 @@ C_Polyhedron closed_ownership_literal_segment() {
   result.add_generator(line(D));
   return result;
 }
+/*!
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001132
+*/
 bool bd_recycled_equalities_outlive_donors_in_closed_segment() {
   TBD_Shape result = closed_ownership_shape(2);
   // Every represented halfspace is non-strict; its finite intersection is
@@ -782,6 +786,10 @@ bool bd_recycled_equalities_outlive_donors_in_closed_segment() {
   return C_Polyhedron(result.constraints()) == closed_ownership_literal_segment()
     && result == owned && result.hash_code() == owned.hash_code() && result.OK();
 }
+/*!
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001132
+*/
 bool bd_recycled_contradiction_and_assignment_keep_closed_empty_states() {
   const Variable A(0), B(1);
   TBD_Shape result = closed_ownership_shape(2);
@@ -799,6 +807,10 @@ bool bd_recycled_contradiction_and_assignment_keep_closed_empty_states() {
     && C_Polyhedron(result.constraints()) == closed_ownership_literal_segment()
     && empty.OK() && result.OK();
 }
+/*!
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001132
+*/
 bool bd_recycling_capabilities_and_degenerate_closure_lifetimes() {
   if (TBD_Shape::can_recycle_constraint_systems() || TBD_Shape::can_recycle_congruence_systems()) return false;
   for (dimension_type dim : {dimension_type(0), dimension_type(3)})
