@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 copy_axis_overwrites_previous_target_bounds() {
   Variable A(0);
@@ -47,6 +50,9 @@ copy_axis_overwrites_previous_target_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 translate_axis_updates_unary_bounds() {
   Variable A(0);
@@ -71,6 +77,9 @@ translate_axis_updates_unary_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 assign_constant_fixes_target_axis() {
   Variable A(0);
@@ -95,6 +104,9 @@ assign_constant_fixes_target_axis() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 identity_assignment_preserves_constraints() {
   Variable A(0);
@@ -117,6 +129,9 @@ identity_assignment_preserves_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 scaled_self_translation_reduces_denominator() {
   Variable A(0);
@@ -141,6 +156,9 @@ scaled_self_translation_reduces_denominator() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 scaled_copy_reduces_denominator() {
   Variable A(0);
@@ -165,6 +183,9 @@ scaled_copy_reduces_denominator() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 scaled_offset_copy_reduces_denominator() {
   Variable A(0);
@@ -189,6 +210,9 @@ scaled_offset_copy_reduces_denominator() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 negative_denominator_combination_encloses_extrema() {
   Variable A(0);
@@ -217,6 +241,9 @@ negative_denominator_combination_encloses_extrema() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 mixed_sign_three_axis_image_keeps_finite_upper_bound() {
   Variable A(0);
@@ -244,6 +271,9 @@ mixed_sign_three_axis_image_keeps_finite_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 negative_denominator_image_keeps_one_sided_bound() {
   Variable A(0);
@@ -276,6 +306,9 @@ negative_denominator_image_keeps_one_sided_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 unbounded_expression_operand_frees_target() {
   Variable A(0);
@@ -300,6 +333,9 @@ unbounded_expression_operand_frees_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 reject_translation_with_zero_denominator() {
   Variable A(0);
@@ -328,6 +364,9 @@ reject_translation_with_zero_denominator() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 reject_target_axis_outside_space() {
   Variable A(0);
@@ -352,6 +391,9 @@ reject_target_axis_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 reject_expression_axis_outside_space() {
   Variable A(0);
@@ -378,6 +420,9 @@ reject_expression_axis_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 bool
 reject_scaled_image_with_zero_denominator() {
   Variable A(0);

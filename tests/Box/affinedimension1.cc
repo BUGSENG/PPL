@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000956
+*/
 bool
 upper_bounded_coordinates_preserve_full_affine_dimension() {
   Variable x(0);
@@ -47,6 +50,9 @@ upper_bounded_coordinates_preserve_full_affine_dimension() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000956
+*/
 bool
 free_axes_and_one_sided_bounds_preserve_full_rank() {
   Variable A(0);
@@ -74,6 +80,9 @@ free_axes_and_one_sided_bounds_preserve_full_rank() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000956
+*/
 bool
 fixed_coordinate_reduces_affine_dimension() {
   Variable A(0);
@@ -101,6 +110,9 @@ fixed_coordinate_reduces_affine_dimension() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000956
+*/
 bool
 opposing_bounds_fix_one_coordinate() {
   Variable A(0);
@@ -125,6 +137,9 @@ opposing_bounds_fix_one_coordinate() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000956
+*/
 bool
 empty_box_has_zero_affine_dimension() {
   TBox box(2, EMPTY);
@@ -143,6 +158,9 @@ empty_box_has_zero_affine_dimension() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000956
+*/
 bool
 universe_has_full_affine_dimension() {
   TBox box(2);
@@ -161,6 +179,9 @@ universe_has_full_affine_dimension() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000956
+*/
 bool
 fully_fixed_coordinates_have_zero_affine_dimension() {
   Variable A(0);
@@ -190,6 +211,9 @@ fully_fixed_coordinates_have_zero_affine_dimension() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000956
+*/
 bool
 two_fixed_axes_leave_three_affine_dimensions() {
   Variable A(0);
@@ -216,6 +240,9 @@ two_fixed_axes_leave_three_affine_dimensions() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000956
+*/
 bool
 two_dimensional_singleton_has_zero_affine_dimension() {
   Variable A(0);
@@ -239,6 +266,9 @@ two_dimensional_singleton_has_zero_affine_dimension() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000956
+*/
 bool
 high_dimensional_empty_box_has_zero_affine_dimension() {
   Variable A(0);
@@ -260,6 +290,9 @@ high_dimensional_empty_box_has_zero_affine_dimension() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000956
+*/
 bool
 zero_dimensional_universe_has_zero_affine_dimension() {
   TBox box(0, UNIVERSE);

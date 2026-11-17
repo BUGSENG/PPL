@@ -34,6 +34,9 @@ cached_preimage_matches(const Rational_Box& actual,
 
 // The public reduction leaves the target interval empty. Query only a copy:
 // the original is still passed directly from its producer to the preimage.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 latent_empty_target_preimage_nonzero_updates() {
   const Variable A(0), B(1);
@@ -53,6 +56,9 @@ latent_empty_target_preimage_nonzero_updates() {
 }
 
 // A constant interval cannot create predecessors of an empty postcondition.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 latent_empty_target_preimage_constant_updates() {
   const Variable A(0), B(1);
@@ -73,6 +79,9 @@ latent_empty_target_preimage_constant_updates() {
 }
 
 // The empty interval can belong to an unchanged coordinate instead of A.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 latent_empty_frame_preimage_preserves_bottom() {
   const Variable A(0), B(1), C(2);
@@ -100,6 +109,9 @@ latent_empty_frame_preimage_preserves_bottom() {
 }
 
 // Both construction and a public emptiness query can certify an empty input.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 certified_empty_bounded_preimages() {
   const Variable A(0), B(1);
@@ -129,6 +141,9 @@ certified_empty_bounded_preimages() {
 
 // [A-2,A+2] meets [1,2] exactly for -1<=A<=4. A constant [-1,2]
 // intersects the output for every old A. The other coordinates are unchanged.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 certified_nonempty_bounded_preimages() {
   const Variable A(0), B(1), C(2);
@@ -163,6 +178,9 @@ certified_nonempty_bounded_preimages() {
 
 // The reduction changes [1/2,7/2] to [1,3] and invalidates its certificate.
 // [A-1,A+1] meets [1,3] iff 0<=A<=4; constant [1,2] allows every old A.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 uncertified_nonempty_bounded_preimages() {
   const Variable A(0), B(1), C(2);
@@ -198,6 +216,9 @@ uncertified_nonempty_bounded_preimages() {
 }
 
 // Affine image variable is neither expression, denominator 1.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 other_axis_update_interval_matches_polyhedral_preimage() {
   Variable x(0);
@@ -230,6 +251,9 @@ other_axis_update_interval_matches_polyhedral_preimage() {
 // The upper update endpoint can meet B' >= -2 only if 4*A - 2*C <= 3.
 // With C <= 1 this yields A <= 5/4. B, D and E remain unrestricted, since
 // a sufficiently small old B makes the lower endpoint at most -2.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 negative_denominator_endpoint_derives_fractional_axis_bound() {
   Variable A(0);
@@ -267,6 +291,9 @@ negative_denominator_endpoint_derives_fractional_axis_bound() {
 
 // Affine preimage variable is in lb_expr but not ub_expr, negative
 // denominator.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 negative_denominator_fixed_target_matches_polyhedral_preimage() {
   Variable A(0);
@@ -300,6 +327,9 @@ negative_denominator_fixed_target_matches_polyhedral_preimage() {
 
 // Affine preimage variable is in ub_expr but not lb_expr, positive
 // denominator and negative coefficient for the transformed variable.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 negative_self_lower_endpoint_matches_polyhedral_preimage() {
   Variable A(0);
@@ -332,6 +362,9 @@ negative_self_lower_endpoint_matches_polyhedral_preimage() {
 
 // Affine preimage variable is in ub_expr but not lb_expr, negative
 // denominator and negative coefficient for the transformed variable.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 negative_denominator_self_interval_matches_polyhedral_preimage() {
   Variable A(0);
@@ -361,6 +394,9 @@ negative_denominator_self_interval_matches_polyhedral_preimage() {
 // Affine preimage variable is in both expressions, the ub_expr and
 // lb_expr are bounded by the box, and negative coefficient for the
 // transformed variable.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 two_negative_self_endpoints_match_polyhedral_preimage() {
   Variable x(0);
@@ -393,6 +429,9 @@ two_negative_self_endpoints_match_polyhedral_preimage() {
 
 // Affine preimage variable is in both expressions, the ub_expr and
 // lb_expr are bounded by the box, negative denominator.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 negative_denominator_sum_preimage_matches_polyhedral_oracle() {
   Variable x(0);
@@ -423,6 +462,9 @@ negative_denominator_sum_preimage_matches_polyhedral_oracle() {
 
 // Affine preimage variable is in both expressions, the ub_expr and
 // lb_expr are bounded by the box, lower bound is open.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 open_postcondition_with_two_self_endpoints_matches_oracle() {
   Variable x(0);
@@ -484,6 +526,9 @@ inverted_translated_endpoints_match_negative_denominator_oracle() {
 // a maximum value (which is open) but the lb_expr has no minimum
 // Negative coefficient for the transformed variable and negative
 // denominator.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 negative_self_endpoints_preserve_strict_postcondition() {
   Variable x(0);
@@ -513,6 +558,9 @@ negative_self_endpoints_preserve_strict_postcondition() {
 // Affine preimage variable is in both expressions, the ub_expr has a
 // maximum value but the lb_expr has no minimum. Box is closed
 // and the affine preimage has a denominator > 1.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 scaled_other_axis_copy_matches_polyhedral_preimage() {
   Variable x(0);
@@ -542,6 +590,9 @@ scaled_other_axis_copy_matches_polyhedral_preimage() {
 // Affine preimage variable is in both expressions, the ub_expr has a
 // maximum value but the lb_expr has no minimum. Box is not closed
 // and the affine preimage has a denominator > 1.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 unequal_self_slopes_preserve_open_fractional_preimage() {
   Variable x(0);
@@ -569,6 +620,9 @@ unequal_self_slopes_preserve_open_fractional_preimage() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 reject_upper_expression_outside_space() {
   Variable x(0);
@@ -594,6 +648,9 @@ reject_upper_expression_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 reject_lower_expression_outside_space() {
   Variable x(0);
@@ -619,6 +676,9 @@ reject_lower_expression_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 reject_zero_denominator() {
   Variable x(0);
@@ -644,6 +704,9 @@ reject_zero_denominator() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 reject_target_axis_outside_space() {
   Variable x(0);
@@ -679,6 +742,9 @@ literal_preimage_result(const TBox& actual, const Rational_Box& expected) {
 }
 
 // [A+1,A+3] meets (2,+infinity) precisely when A+3 > 2.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 open_lower_halfline_translation() {
   const Variable A(0), B(1);
@@ -695,6 +761,9 @@ open_lower_halfline_translation() {
 }
 
 // [-2*A+1,-2*A+3] meets [2,+infinity) iff A <= 1/2.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 closed_lower_halfline_reflection() {
   const Variable A(0), B(1);
@@ -711,6 +780,9 @@ closed_lower_halfline_reflection() {
 }
 
 // [A-1,A+1] meets (-infinity,3/2) precisely when A < 5/2.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 open_upper_halfline_scaled_translation() {
   const Variable A(0), B(1);
@@ -728,6 +800,9 @@ open_upper_halfline_scaled_translation() {
 
 // The negative denominator gives [A+2,A+4], which meets
 // (-infinity,1/2] precisely when A <= -3/2.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 closed_upper_halfline_negative_denominator() {
   const Variable A(0), B(1);
@@ -744,6 +819,9 @@ closed_upper_halfline_negative_denominator() {
 }
 
 // With an unrestricted output coordinate, feasibility is just A-2 <= -A+2.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 unbounded_output_ordered_bounds() {
   const Variable A(0), B(1);
@@ -759,6 +837,9 @@ unbounded_output_ordered_bounds() {
 }
 
 // For denominator -1, the lower endpoint exceeds the upper one for every A.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 unbounded_output_reversed_negative_bounds() {
   const Variable A(0), B(1);
@@ -772,6 +853,9 @@ unbounded_output_reversed_negative_bounds() {
 
 // A' = A+B, A' >= 0 and 0 <= B < 1 admit precisely A > -1.
 // Equality A=-1 would require the excluded supremum B=1.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 closed_output_excluded_rhs_supremum() {
   const Variable A(0), B(1);
@@ -789,6 +873,9 @@ closed_output_excluded_rhs_supremum() {
 
 // A' = A+B, A' <= 0 and -1 < B <= 0 admit precisely A < 1.
 // Equality A=1 would require the excluded infimum B=-1.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 closed_output_excluded_rhs_infimum() {
   const Variable A(0), B(1);
@@ -806,6 +893,9 @@ closed_output_excluded_rhs_infimum() {
 
 // A scalar update is independent of the old value of A.  Constants outside
 // the output interval have no predecessor, while B and C are frame variables.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 constant_preimage_rejects_disjoint_scalar_values() {
   const Variable A(0), B(1), C(2);
@@ -826,6 +916,9 @@ constant_preimage_rejects_disjoint_scalar_values() {
 }
 
 // Every old A is allowed when an included scalar successor lies in [1,2].
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 constant_preimage_forgets_target_and_preserves_frame() {
   const Variable A(0), B(1), C(2);
@@ -849,6 +942,9 @@ constant_preimage_forgets_target_and_preserves_frame() {
 }
 
 // Endpoints excluded by (1,3) cannot be used as scalar successors; 2 can.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 constant_preimage_respects_open_scalar_endpoints() {
   const Variable A(0), B(1), C(2);
@@ -874,6 +970,9 @@ constant_preimage_respects_open_scalar_endpoints() {
 }
 
 // A'=B transfers the output interval of A to B and forgets the old A.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 constant_target_coefficient_transfers_closed_or_open_interval() {
   const Variable A(0), B(1), C(2);
@@ -898,6 +997,9 @@ constant_target_coefficient_transfers_closed_or_open_interval() {
 }
 
 // [B-1,B+1] meets [1,2] iff 0<=B<=3; with (1,2), both are strict.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 constant_target_coefficient_intersects_a_frame_dependent_interval() {
   const Variable A(0), B(1), C(2);
@@ -923,6 +1025,9 @@ constant_target_coefficient_intersects_a_frame_dependent_interval() {
 
 // [A,B] meets [1,2] iff B>=1, A<=2 and A<=B.  Its box hull has
 // A<=2 and 1<=B<=4; strict output endpoints make those first two strict.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 zero_upper_target_coefficient_and_nonzero_lower_coefficient() {
   const Variable A(0), B(1), C(2);
@@ -949,6 +1054,9 @@ zero_upper_target_coefficient_and_nonzero_lower_coefficient() {
 
 // [B,A] meets [1,2] iff A>=1, B<=2 and B<=A.  Its box hull has
 // A>=1 and 0<=B<=2, with strict first and last bounds for output (1,2).
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 zero_lower_target_coefficient_and_nonzero_upper_coefficient() {
   const Variable A(0), B(1), C(2);
@@ -976,6 +1084,9 @@ zero_lower_target_coefficient_and_nonzero_upper_coefficient() {
 // For A'=B+C, B,C in [0,4], and output [1,2], the exact box hull is
 // B,C in [0,2].  Opening the output endpoints excludes their upper bounds;
 // each zero lower endpoint remains attainable using the other coordinate.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 constant_target_coefficient_refines_two_frame_coordinates() {
   const Variable A(0), B(1), C(2), D(3);
@@ -1004,6 +1115,9 @@ constant_target_coefficient_refines_two_frame_coordinates() {
 }
 
 // With no output bound, only the update's ordering B<=-B restricts the frame.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 constant_preimage_of_unbounded_output_keeps_ordering() {
   const Variable A(0), B(1), C(2);
@@ -1024,6 +1138,9 @@ constant_preimage_of_unbounded_output_keeps_ordering() {
 }
 
 // An empty postcondition has no predecessors, including for a scalar update.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 constant_preimage_preserves_empty_input() {
   const Variable A(0);
@@ -1034,6 +1151,9 @@ constant_preimage_preserves_empty_input() {
 
 // A scalar on a closed halfline boundary is feasible; the same boundary
 // is excluded when that sole finite output endpoint is open.
+/*!
+  @verifies PPL-SPEC-001028
+*/
 bool
 constant_preimage_respects_one_sided_open_endpoints() {
   const Variable A(0), B(1), C(2);

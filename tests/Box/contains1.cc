@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 contradictory_box_does_not_contain_universe() {
   Variable x(0);
@@ -49,6 +52,9 @@ contradictory_box_does_not_contain_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 zero_dimensional_universe_contains_empty_box() {
   TBox box1;
@@ -67,6 +73,9 @@ zero_dimensional_universe_contains_empty_box() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 empty_box_contains_empty_box() {
   TBox box1(0, EMPTY);
@@ -85,6 +94,9 @@ empty_box_contains_empty_box() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 reject_containment_between_different_dimensions() {
   Variable x(0);
@@ -107,6 +119,9 @@ reject_containment_between_different_dimensions() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 identical_coordinate_bounds_contain_each_other() {
   Variable A(0);
@@ -136,6 +151,9 @@ identical_coordinate_bounds_contain_each_other() {
   return contained;
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 unbounded_axis_contains_fixed_axis() {
   Variable A(0);
@@ -164,6 +182,9 @@ unbounded_axis_contains_fixed_axis() {
 
 // Each bound is dyadic, so the same geometric witnesses apply to exact
 // rational and all supported native floating-point interval incarnations.
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 strict_containment_coordinate_witnesses() {
   const Variable x(0), y(1);
@@ -207,6 +228,9 @@ strict_containment_coordinate_witnesses() {
     && outer.OK() && inner.OK() && incomparable.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 strict_containment_equal_closures() {
   const Variable x(0);
@@ -246,6 +270,9 @@ strict_containment_equal_closures() {
     && closed.OK() && open.OK() && left_closed.OK() && right_closed.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 strict_containment_opposing_open_faces() {
   const Variable x(0), y(1);

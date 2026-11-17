@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000967
+*/
 bool
 expand_universe_with_unconstrained_axis() {
   Variable A(0);
@@ -42,6 +45,9 @@ expand_universe_with_unconstrained_axis() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000967
+*/
 bool
 expand_empty_shape_preserves_emptiness() {
   //  Variable A(0);
@@ -62,6 +68,9 @@ expand_empty_shape_preserves_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000967
+*/
 bool
 zero_expansion_preserves_constraints() {
   Variable A(0);
@@ -87,6 +96,9 @@ zero_expansion_preserves_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000967
+*/
 bool
 expand_empty_shape_with_recorded_constraints() {
   Variable A(0);
@@ -109,6 +121,9 @@ expand_empty_shape_with_recorded_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000967
+*/
 bool
 duplicate_nonnegative_axis_constraints() {
   Variable A(0);
@@ -133,6 +148,9 @@ duplicate_nonnegative_axis_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000967
+*/
 bool
 duplicate_axis_into_two_new_coordinates() {
   Variable A(0);
@@ -159,6 +177,9 @@ duplicate_axis_into_two_new_coordinates() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000967
+*/
 bool
 expand_bounded_and_fixed_axes_successively() {
   Variable A(0);
@@ -193,6 +214,9 @@ expand_bounded_and_fixed_axes_successively() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000967
+*/
 bool
 expand_empty_bounded_axis() {
   Variable A(0);

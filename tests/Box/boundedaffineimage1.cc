@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Affine image variable is neither expression, denominator 1.
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 equal_bounds_copy_axis() {
   Variable x(0);
@@ -50,6 +53,9 @@ equal_bounds_copy_axis() {
 
 // Affine image variable is in neither ub_expr nor lb_expr, negative
 // denominator.
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 negative_denominator_free_contributors_forget_target() {
   Variable A(0);
@@ -78,6 +84,9 @@ negative_denominator_free_contributors_forget_target() {
 }
 
 // Affine image variable is in lb_expr but not ub_expr, negative denominator.
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 negative_denominator_unbounded_self_endpoint_forgets_target() {
   Variable A(0);
@@ -107,6 +116,9 @@ negative_denominator_unbounded_self_endpoint_forgets_target() {
 }
 
 // Affine image variable is in ub_expr but not lb_expr, positive denominator.
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 positive_denominator_unbounded_endpoints_forget_target() {
   Variable A(0);
@@ -134,6 +146,9 @@ positive_denominator_unbounded_endpoints_forget_target() {
 }
 
 // Affine image variable is in ub_expr but not lb_expr, negative denominator.
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 negative_denominator_self_bound_retains_lower_endpoint() {
   Variable A(0);
@@ -165,6 +180,9 @@ negative_denominator_self_bound_retains_lower_endpoint() {
 
 // Affine image variable is in both expressions, the ub_expr and
 // lb_expr are bounded by the box.
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 equal_negative_self_bounds_enclose_coordinate_extrema() {
   Variable x(0);
@@ -196,6 +214,9 @@ equal_negative_self_bounds_enclose_coordinate_extrema() {
 
 // Affine image variable is in both expressions, the ub_expr and
 // lb_expr are bounded by the box, negative denominator.
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 negative_denominator_equal_bounds_reverse_extrema() {
   Variable x(0);
@@ -232,6 +253,9 @@ negative_denominator_equal_bounds_reverse_extrema() {
 
 // Affine image variable is in both expressions, the ub_expr and
 // lb_expr are bounded by the box, lower is open.
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 strict_old_lower_bound_opens_image_upper_endpoint() {
   Variable x(0);
@@ -318,6 +342,9 @@ strict_fractional_translation_preserves_open_endpoint() {
 // Affine image variable is in both expressions, the ub_expr has a
 // maximum value but the lb_expr has no minimum. Box is closed
 // and the affine image has a denominator > 1.
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 scaled_equal_bounds_copy_closed_halfline() {
   Variable x(0);
@@ -345,6 +372,9 @@ scaled_equal_bounds_copy_closed_halfline() {
 // Affine image variable is in both expressions, the ub_expr has a
 // maximum value but the lb_expr has no minimum. Box is not closed
 // and the affine image has a denominator > 1.
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 scaled_equal_bounds_translate_open_halfline() {
   Variable x(0);
@@ -370,6 +400,9 @@ scaled_equal_bounds_translate_open_halfline() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 reject_upper_expression_outside_space() {
   Variable x(0);
@@ -395,6 +428,9 @@ reject_upper_expression_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 reject_lower_expression_outside_space() {
   Variable x(0);
@@ -420,6 +456,9 @@ reject_lower_expression_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 reject_zero_denominator() {
   Variable x(0);
@@ -445,6 +484,9 @@ reject_zero_denominator() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 reject_target_axis_outside_space() {
   Variable x(0);
@@ -469,6 +511,9 @@ reject_target_axis_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 scaling_unconstrained_axis_preserves_universe() {
   Variable x(0);
@@ -493,6 +538,9 @@ scaling_unconstrained_axis_preserves_universe() {
 
 // Construct the relation in a distinct pre/post space; neither the oracle
 // nor its exact coordinate hull calls Box::bounded_affine_image.
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 check_literal_tail_image(const Rational_Box& input,
                          const Linear_Expression& lower,
@@ -536,6 +584,9 @@ check_literal_tail_image(const Rational_Box& input,
   return oracle && geometry && invariants;
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 lower_bounded_closed_window() {
   const Variable A(0);
@@ -557,6 +608,9 @@ lower_bounded_closed_window() {
                                   "closed lower-bounded window");
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 lower_bounded_open_window() {
   const Variable A(0);
@@ -578,6 +632,9 @@ lower_bounded_open_window() {
                                   "open lower-bounded window");
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 negative_denominator_closed_tail() {
   const Variable A(0);
@@ -599,6 +656,9 @@ negative_denominator_closed_tail() {
                                   "negative denominator closed tail");
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 negative_denominator_open_tail() {
   const Variable A(0);
@@ -621,6 +681,9 @@ negative_denominator_open_tail() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 negative_denominator_window_witness() {
   const Variable A(0);
@@ -666,6 +729,9 @@ negative_denominator_window_witness() {
     && actual.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 closed_finite_denominator_windows() {
   const Variable A(0);
@@ -696,6 +762,9 @@ closed_finite_denominator_windows() {
   return positive_ok && negative_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 open_finite_denominator_windows() {
   const Variable A(0);
@@ -726,6 +795,9 @@ open_finite_denominator_windows() {
   return positive_ok && negative_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 maximum_only_denominator_windows() {
   const Variable A(0);
@@ -753,6 +825,9 @@ maximum_only_denominator_windows() {
   return positive_ok && negative_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 minimum_only_open_denominator_windows() {
   const Variable A(0);
@@ -780,6 +855,9 @@ minimum_only_open_denominator_windows() {
   return positive_ok && negative_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+*/
 bool
 fully_unbounded_denominator_windows() {
   const Variable A(0);

@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 upper_bounded_coordinates_are_not_discrete() {
   Variable x(0);
@@ -41,6 +44,9 @@ upper_bounded_coordinates_are_not_discrete() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 one_unfixed_coordinate_prevents_discreteness() {
   Variable A(0);
@@ -65,6 +71,9 @@ one_unfixed_coordinate_prevents_discreteness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 zero_dimensional_universe_is_discrete() {
   TBox box(0);
@@ -76,6 +85,9 @@ zero_dimensional_universe_is_discrete() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 opposing_coordinate_bounds_force_singleton() {
   Variable A(0);
@@ -94,6 +106,9 @@ opposing_coordinate_bounds_force_singleton() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 empty_box_is_discrete() {
   TBox box(2, EMPTY);
@@ -105,6 +120,9 @@ empty_box_is_discrete() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 positive_dimensional_universe_is_not_discrete() {
   TBox box(2);
@@ -116,6 +134,9 @@ positive_dimensional_universe_is_not_discrete() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 free_axes_prevent_discreteness() {
   Variable A(0);
@@ -133,6 +154,9 @@ free_axes_prevent_discreteness() {
   return !ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 partially_fixed_box_is_not_discrete() {
   Variable A(0);
@@ -152,6 +176,9 @@ partially_fixed_box_is_not_discrete() {
   return !ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 fully_fixed_box_is_discrete() {
   Variable A(0);
@@ -168,6 +195,9 @@ fully_fixed_box_is_discrete() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 inconsistent_coordinate_is_discrete() {
   Variable A(0);

@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000963
+*/
 bool
 concatenate_disjoint_coordinate_blocks() {
   // Variable x1(0);
@@ -59,6 +62,9 @@ concatenate_disjoint_coordinate_blocks() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000963
+*/
 bool
 empty_zero_dimensional_left_operand_absorbs_product() {
   Variable x(0);
@@ -83,6 +89,9 @@ empty_zero_dimensional_left_operand_absorbs_product() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000963
+*/
 bool
 zero_dimensional_universe_preserves_left_operand() {
   Variable x(0);
@@ -114,6 +123,9 @@ zero_dimensional_universe_preserves_left_operand() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000963
+*/
 bool
 concatenate_orthant_and_bounded_rectangle() {
   Variable A(0);
@@ -154,6 +166,9 @@ concatenate_orthant_and_bounded_rectangle() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000963
+*/
 bool
 empty_zero_dimensional_right_operand_absorbs_product() {
   Variable x(0);
@@ -184,6 +199,9 @@ empty_zero_dimensional_right_operand_absorbs_product() {
    When executing box1.concatenate_assign(box2),
    the assertion `box1.OK()' fails.
 */
+/*!
+  @verifies PPL-SPEC-000963
+*/
 bool
 concatenating_contradictory_box_preserves_empty_invariant() {
   Variable x(0);
@@ -212,6 +230,9 @@ concatenating_contradictory_box_preserves_empty_invariant() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000963
+*/
 bool cartesian_concatenation_renames_open_bounds_and_fractional_coordinates() {
   const Variable A(0), B(1), C(2), D(3);
   TBox left(2), right(2), literal(4);
@@ -234,6 +255,9 @@ bool cartesian_concatenation_renames_open_bounds_and_fractional_coordinates() {
     && !left.relation_with(point(-3*A+B-4*C, 2)).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-000963
+*/
 bool concatenation_detects_deferred_empty_factors_after_coordinate_extension() {
   const Variable A(0), B(1);
   for (bool empty_right : {false, true}) {
@@ -269,6 +293,9 @@ bool concatenation_detects_deferred_empty_factors_after_coordinate_extension() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000963
+*/
 bool zero_dimensional_factors_obey_literal_cartesian_product_identities() {
   const Variable A(0), B(1);
   TBox model(2);
@@ -290,6 +317,9 @@ bool zero_dimensional_factors_obey_literal_cartesian_product_identities() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000963
+*/
 bool concatenated_values_own_coordinates_after_donor_replacement_and_swap() {
   const Variable A(0), B(1), C(2);
   TBox value(0), saved(0);

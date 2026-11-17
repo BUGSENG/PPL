@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000966
+*/
 bool
 empty_mapping_projects_universe_to_zero_dimensions() {
   Partial_Function function;
@@ -44,6 +47,9 @@ empty_mapping_projects_universe_to_zero_dimensions() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000966
+*/
 bool
 empty_mapping_preserves_emptiness() {
   Partial_Function function;
@@ -64,6 +70,9 @@ empty_mapping_preserves_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000966
+*/
 bool
 permutation_mapping_resizes_empty_shape() {
   Partial_Function function;
@@ -86,6 +95,9 @@ permutation_mapping_resizes_empty_shape() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000966
+*/
 bool
 retain_and_compact_selected_axes() {
   Variable x(0);
@@ -118,6 +130,9 @@ retain_and_compact_selected_axes() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000966
+*/
 bool
 project_onto_last_axis() {
   Variable x(0);
@@ -147,6 +162,9 @@ project_onto_last_axis() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000966
+*/
 bool
 project_and_reorder_remaining_axes() {
   Variable x(0);
@@ -177,6 +195,9 @@ project_and_reorder_remaining_axes() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000966
+*/
 bool
 swap_bounded_coordinates() {
   Variable x(0);
@@ -206,6 +227,9 @@ swap_bounded_coordinates() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000966
+*/
 bool
 reorder_fixed_and_nonnegative_coordinates() {
   Variable A(0);
@@ -242,6 +266,9 @@ reorder_fixed_and_nonnegative_coordinates() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000966
+*/
 bool
 ignore_unused_mapping_entries_in_zero_dimensions() {
   Partial_Function function;

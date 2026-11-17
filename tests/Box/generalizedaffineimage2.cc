@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 strict_lower_update_uses_source_minimum() {
   Variable A(0);
@@ -52,6 +55,9 @@ strict_lower_update_uses_source_minimum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 equality_update_matches_affine_translation() {
   Variable A(0);
@@ -77,6 +83,9 @@ equality_update_matches_affine_translation() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 strict_relational_update_preserves_empty_input() {
   Variable A(0);
@@ -98,6 +107,9 @@ strict_relational_update_preserves_empty_input() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 strict_self_lower_update_forgets_unbounded_minimum() {
   Variable x(0);
@@ -123,6 +135,9 @@ strict_self_lower_update_forgets_unbounded_minimum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 negative_denominator_strict_lower_update_uses_source_maximum() {
   Variable x(0);
@@ -150,6 +165,9 @@ negative_denominator_strict_lower_update_uses_source_maximum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 constant_strict_upper_update_opens_endpoint() {
   Variable A(0);
@@ -176,6 +194,9 @@ constant_strict_upper_update_opens_endpoint() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 constant_strict_lower_update_opens_endpoint() {
   Variable A(0);
@@ -204,6 +225,9 @@ constant_strict_lower_update_opens_endpoint() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 strict_self_expression_update_matches_polyhedral_oracle() {
   Variable A(0);
@@ -235,6 +259,9 @@ strict_self_expression_update_matches_polyhedral_oracle() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 negative_lhs_strict_update_matches_polyhedral_lower_bound() {
   Variable A(0);
@@ -268,6 +295,9 @@ negative_lhs_strict_update_matches_polyhedral_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 other_axis_strict_upper_update_matches_polyhedron() {
   Variable A(0);
@@ -300,6 +330,9 @@ other_axis_strict_upper_update_matches_polyhedron() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 scaled_lhs_strict_lower_update_reads_old_rhs() {
   Variable A(0);
@@ -328,6 +361,9 @@ scaled_lhs_strict_lower_update_reads_old_rhs() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 multivariate_strict_lhs_has_universe_box_hull() {
   Variable A(0);
@@ -357,6 +393,9 @@ multivariate_strict_lhs_has_universe_box_hull() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 constant_strict_lower_guard_matches_polyhedral_projection() {
   Variable A(0);
@@ -388,6 +427,9 @@ constant_strict_lower_guard_matches_polyhedral_projection() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 constant_strict_upper_guard_matches_polyhedral_projection() {
   Variable A(0);
@@ -419,6 +461,9 @@ constant_strict_upper_guard_matches_polyhedral_projection() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 strict_multivariate_update_preserves_hidden_emptiness() {
   Variable A(0);
@@ -451,6 +496,9 @@ strict_multivariate_update_preserves_hidden_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
   negative_scaled_strict_lhs_matches_polyhedral_extrema() {
   Variable A(0);
@@ -480,6 +528,9 @@ bool
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 false_strict_constant_guard_makes_image_empty() {
   Variable A(0);
@@ -507,6 +558,9 @@ false_strict_constant_guard_makes_image_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
   reject_equality_rhs_axis_outside_space() {
   Variable A(0);
@@ -532,6 +586,9 @@ bool
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 reject_strict_expression_lhs_outside_space() {
   Variable A(0);
@@ -557,6 +614,9 @@ reject_strict_expression_lhs_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 reject_zero_denominator_for_variable_update() {
   Variable A(0);
@@ -599,6 +659,9 @@ multi_lhs_relation(const Linear_Expression& lhs, Relation_Symbol rel,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 check_multi_lhs_image(const TBox& input, const Linear_Expression& lhs,
                       Relation_Symbol rel, const Linear_Expression& rhs,
@@ -634,6 +697,9 @@ check_multi_lhs_image(const TBox& input, const Linear_Expression& lhs,
     && NNC_Polyhedron(actual) == NNC_Polyhedron(expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 three_updated_axes_with_zero_sum_have_universe_coordinate_hull() {
   const Variable A(0), B(1), C(2);
@@ -654,6 +720,9 @@ three_updated_axes_with_zero_sum_have_universe_coordinate_hull() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 sparse_multi_axis_update_preserves_untouched_coordinates() {
   const Variable A(0), B(1), C(2), D(3), E(4), F(5), G(6), H(7);
@@ -692,6 +761,9 @@ sparse_multi_axis_update_preserves_untouched_coordinates() {
 
 // The literal hulls below follow directly from 2*s*A'+1 rel 2*B.
 // The existing doubled-state helper supplies a separate NNC projection oracle.
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 open_expression_image_positive_equality() {
   const Variable A(0), B(1), C(2);
@@ -717,6 +789,9 @@ open_expression_image_positive_equality() {
   return input == saved && input.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 open_expression_image_negative_equality() {
   const Variable A(0), B(1), C(2);
@@ -742,6 +817,9 @@ open_expression_image_negative_equality() {
   return input == saved && input.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 open_expression_image_unattained_supremum() {
   const Variable A(0), B(1), C(2);
@@ -770,6 +848,9 @@ open_expression_image_unattained_supremum() {
   return input == saved && input.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 open_expression_image_unattained_infimum() {
   const Variable A(0), B(1), C(2);

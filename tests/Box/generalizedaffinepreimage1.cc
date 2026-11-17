@@ -27,6 +27,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 compatible_constant_lower_update_forgets_target() {
   Variable A(0);
@@ -56,6 +59,9 @@ compatible_constant_lower_update_forgets_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 incompatible_constant_upper_update_has_empty_preimage() {
   Variable A(0);
@@ -83,6 +89,9 @@ incompatible_constant_upper_update_has_empty_preimage() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 negative_self_upper_update_reverses_post_lower_bound() {
   Variable A(0);
@@ -110,6 +119,9 @@ negative_self_upper_update_reverses_post_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 positive_self_upper_update_translates_post_lower_bound() {
   Variable A(0);
@@ -137,6 +149,9 @@ positive_self_upper_update_translates_post_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 double_self_upper_update_halves_post_lower_bound() {
   Variable A(0);
@@ -216,6 +231,9 @@ fixed_positive_contributor_shifts_negative_self_preimage() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 fixed_negative_contributor_shifts_negative_self_preimage() {
   Variable A(0);
@@ -243,6 +261,9 @@ fixed_negative_contributor_shifts_negative_self_preimage() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 positive_other_contributor_matches_polyhedral_preimage() {
   Variable A(0);
@@ -272,6 +293,9 @@ positive_other_contributor_matches_polyhedral_preimage() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 negative_other_contributor_matches_polyhedral_preimage() {
   // If the Coefficient type is not wide enough, do nothing.
@@ -336,6 +360,9 @@ negative_denominator_unbounded_contributor_matches_oracle() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 negative_denominator_bounded_contributor_matches_oracle() {
   Variable A(0);
@@ -366,6 +393,9 @@ negative_denominator_bounded_contributor_matches_oracle() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 negative_denominator_lower_update_uses_upper_post_endpoint() {
   Variable A(0);
@@ -395,6 +425,9 @@ negative_denominator_lower_update_uses_upper_post_endpoint() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 negative_denominator_lower_update_with_negative_other_slope() {
   Variable A(0);
@@ -475,6 +508,9 @@ relation(const Linear_Expression& lhs, Relation_Symbol rel,
 // These cases have no updated variable in expr.  Keep its post-state
 // coordinate while adding the relation, then project it away and leave
 // the fresh old-state coordinate unconstrained.
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 check_preimage(const TBox& input, Variable var, Relation_Symbol rel,
                const Linear_Expression& expr, int denominator,
@@ -505,6 +541,9 @@ check_preimage(const TBox& input, Variable var, Relation_Symbol rel,
   return exact == expected && result == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 strictness_and_denominator_signs_select_correct_preimage_endpoint() {
   const Variable A(0), B(1), C(2);
@@ -553,6 +592,9 @@ strictness_and_denominator_signs_select_correct_preimage_endpoint() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 unbounded_relevant_post_endpoint_leaves_source_unrestricted() {
   const Variable A(0), B(1), C(2);
@@ -583,6 +625,9 @@ unbounded_relevant_post_endpoint_leaves_source_unrestricted() {
     && check_preimage(empty, A, GREATER_OR_EQUAL, B - 3, -1, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool
 constant_rhs_preimage_distinguishes_strict_and_nonstrict_relations() {
   const Variable B(1);
@@ -606,6 +651,9 @@ constant_rhs_preimage_distinguishes_strict_and_nonstrict_relations() {
 // post-state, and fresh coordinates represent the pre-state.  Only variables
 // absent from lhs must agree in the two states.  Project away the post-state
 // without using either generalized affine transformer as an oracle.
+/*!
+  @verifies PPL-SPEC-001026
+*/
 bool
 check_expression_preimage(const TBox& input, const Linear_Expression& lhs,
                           Relation_Symbol rel, const Linear_Expression& rhs,
@@ -636,6 +684,9 @@ check_expression_preimage(const TBox& input, const Linear_Expression& lhs,
     && Rational_Reference::Polyhedron(actual) == Rational_Reference::Polyhedron(expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001026
+*/
 bool
 rhs_independent_of_updated_axes_forgets_all_old_targets() {
   const Variable A(0), B(1), C(2), D(3);
@@ -675,6 +726,9 @@ rhs_independent_of_updated_axes_forgets_all_old_targets() {
                                    Linear_Expression(D), multiple_expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001026
+*/
 bool
 partially_overlapping_rhs_filters_old_contributor() {
   const Variable A(0), B(1), C(2), D(3);
@@ -701,6 +755,9 @@ partially_overlapping_rhs_filters_old_contributor() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001026
+*/
 bool
 difference_equality_preimage_has_universe_updated_coordinate_hull() {
   const Variable A(0), B(1), C(2);
@@ -724,6 +781,9 @@ difference_equality_preimage_has_universe_updated_coordinate_hull() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001026
+*/
 bool
 constant_update_contradiction_survives_target_projection() {
   const Variable A(0), B(1);
@@ -754,6 +814,9 @@ constant_update_contradiction_survives_target_projection() {
                                  Linear_Expression(1), Rational_Box(0, EMPTY));
 }
 
+/*!
+  @verifies PPL-SPEC-001026
+*/
 bool
 constant_lhs_preimage_is_ordinary_filtering() {
   const Variable A(0), B(1);
@@ -780,6 +843,9 @@ constant_lhs_preimage_is_ordinary_filtering() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001026
+*/
 bool
 invalid_expression_preimages_preserve_input_and_diagnostic() {
   const Variable A(0), B(1);
@@ -814,6 +880,9 @@ invalid_expression_preimages_preserve_input_and_diagnostic() {
 
 // Independently eliminate the post-state A' in 2*s*A'+1 rel 2*B.
 // Old A is unrestricted; unchanged B retains its frame and the resulting cut.
+/*!
+  @verifies PPL-SPEC-001026
+*/
 bool
 open_expression_preimage_positive_equality() {
   const Variable A(0), B(1), C(2);
@@ -838,6 +907,9 @@ open_expression_preimage_positive_equality() {
   return input == saved && input.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001026
+*/
 bool
 open_expression_preimage_negative_equality() {
   const Variable A(0), B(1), C(2);
@@ -862,6 +934,9 @@ open_expression_preimage_negative_equality() {
   return input == saved && input.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001026
+*/
 bool
 open_expression_preimage_unattained_lower_value() {
   const Variable A(0), B(1), C(2);
@@ -892,6 +967,9 @@ open_expression_preimage_unattained_lower_value() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001026
+*/
 bool
 open_expression_preimage_unattained_upper_value() {
   const Variable A(0), B(1), C(2);
@@ -950,6 +1028,9 @@ bool preimage_rejection_preserves_state(Update update, const char* method) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001024
+*/
 bool variable_preimage_rejects_invalid_updates_without_mutation() {
   const Variable x(0), outside(2);
   const char* const method = "generalized_affine_preimage";
@@ -963,6 +1044,9 @@ bool variable_preimage_rejects_invalid_updates_without_mutation() {
       [&](TBox& b) { b.generalized_affine_preimage(x, NOT_EQUAL, x); }, method);
 }
 
+/*!
+  @verifies PPL-SPEC-001026
+*/
 bool zero_dimensional_constant_relation_preimages() {
   for (int rhs : {1, 2, 3}) {
     for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,

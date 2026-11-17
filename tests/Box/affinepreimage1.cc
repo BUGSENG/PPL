@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001022
+*/
 bool
 copy_preimage_projects_old_target_axis() {
   Variable x(0);
@@ -46,6 +49,9 @@ copy_preimage_projects_old_target_axis() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001022
+*/
 bool
 offset_copy_preimage_preserves_source_halfspace() {
   Variable A(0);
@@ -69,6 +75,9 @@ offset_copy_preimage_preserves_source_halfspace() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001022
+*/
 bool
 self_translation_preimage_shifts_lower_bound() {
   Variable A(0);
@@ -93,6 +102,9 @@ self_translation_preimage_shifts_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001022
+*/
 bool
 constant_preimage_forgets_valid_target_bound() {
   Variable A(0);
@@ -116,6 +128,9 @@ constant_preimage_forgets_valid_target_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001022
+*/
 bool
 reject_preimage_with_zero_denominator() {
   Variable x(0);
@@ -140,6 +155,9 @@ reject_preimage_with_zero_denominator() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001022
+*/
 bool
 reject_preimage_expression_outside_space() {
   Variable x(0);
@@ -175,6 +193,9 @@ TBox literal_box_preimage_frame(int lower,int upper,bool open_lower=false,bool o
   result.add_constraint(open_upper ? A<upper : A<=upper);
   result.add_constraint(B==3);return result;
 }
+/*!
+  @verifies PPL-SPEC-001022
+*/
 bool noninvertible_scaled_assignments_release_the_old_axis_and_keep_other_axes() {
   const Variable A(0),B(1);
   for (int scale : {2,3,-2,-3}) {
@@ -185,6 +206,9 @@ bool noninvertible_scaled_assignments_release_the_old_axis_and_keep_other_axes()
   }
   return true;
 }
+/*!
+  @verifies PPL-SPEC-001022
+*/
 bool constant_assignment_preimages_respect_each_open_endpoint() {
   const Variable A(0),B(1);
   for (bool open_lower : {false,true}) for (bool open_upper : {false,true})
@@ -198,6 +222,9 @@ bool constant_assignment_preimages_respect_each_open_endpoint() {
     }
   return true;
 }
+/*!
+  @verifies PPL-SPEC-001022
+*/
 bool disjoint_nonunit_assignment_ranges_produce_literal_empty_preimages() {
   const Variable A(0),B(1);
   for (int scale : {2,3,-2,-3}) for (int value : {-2,4}) {
@@ -207,6 +234,9 @@ bool disjoint_nonunit_assignment_ranges_produce_literal_empty_preimages() {
   }
   return true;
 }
+/*!
+  @verifies PPL-SPEC-001022
+*/
 bool invertible_signed_preimages_reverse_only_the_appropriate_endpoint_openness() {
   const Variable A(0),B(1);
   for (bool open_lower : {false,true}) for (bool open_upper : {false,true})
@@ -220,6 +250,9 @@ bool invertible_signed_preimages_reverse_only_the_appropriate_endpoint_openness(
     }
   return true;
 }
+/*!
+  @verifies PPL-SPEC-001022
+*/
 bool box_preimage_rejections_precede_empty_shortcuts_and_allow_identity_followups() {
   const Variable A(0);
   for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE})
