@@ -43,6 +43,17 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000021
+  @verifies PPL-SPEC-000022
+  @verifies PPL-SPEC-000023
+  @verifies PPL-SPEC-000024
+  @verifies PPL-SPEC-000025
+  @verifies PPL-SPEC-000026
+  @verifies PPL-SPEC-000027
+  @verifies PPL-SPEC-000028
+  @verifies PPL-SPEC-000030
+*/
 bool
 matches(const Variables_Set& set,
         const std::vector<dimension_type>& expected) {
@@ -389,6 +400,12 @@ indexed_formatter(std::ostream& stream, Variable variable) {
 
 struct Formatter_Error {};
 
+/*!
+  @verifies PPL-SPEC-000024
+  @verifies PPL-SPEC-000026
+  @verifies PPL-SPEC-000027
+  @verifies PPL-SPEC-000028
+*/
 void
 throwing_formatter(std::ostream&, Variable) {
   throw Formatter_Error();

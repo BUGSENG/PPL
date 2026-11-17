@@ -33,8 +33,26 @@ namespace PPL = Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000871
+  @verifies PPL-SPEC-000872
+  @verifies PPL-SPEC-000873
+  @verifies PPL-SPEC-000874
+  @verifies PPL-SPEC-000875
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000881
+*/
 volatile std::sig_atomic_t callbacks = 0;
 
+/*!
+  @verifies PPL-SPEC-000871
+  @verifies PPL-SPEC-000872
+  @verifies PPL-SPEC-000873
+  @verifies PPL-SPEC-000874
+  @verifies PPL-SPEC-000875
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000881
+*/
 void
 callback() {
   callbacks = 1;

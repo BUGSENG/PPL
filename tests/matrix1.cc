@@ -635,6 +635,16 @@ dense_matrix_column_removal_reuses_owned_coefficients() {
   return no_rows.num_rows() == 0 && no_rows.num_columns() == 0 && no_rows.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000462
+  @verifies PPL-SPEC-000463
+  @verifies PPL-SPEC-000465
+  @verifies PPL-SPEC-000466
+  @verifies PPL-SPEC-000468
+  @verifies PPL-SPEC-000470
+  @verifies PPL-SPEC-000471
+  @verifies PPL-SPEC-000472
+*/
 const std::array<unsigned long, 4> matrix_bit_positions
   = {{0, GMP_NUMB_BITS - 1, GMP_NUMB_BITS, 2 * GMP_NUMB_BITS + 7}};
 
@@ -795,6 +805,13 @@ bool bit_matrix_ascii_round_trip_replaces_old_bits() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000462
+  @verifies PPL-SPEC-000463
+  @verifies PPL-SPEC-000466
+  @verifies PPL-SPEC-000468
+  @verifies PPL-SPEC-000471
+*/
 bool
 bit_matrix_has_pattern(const Bit_Matrix& matrix, dimension_type nrows,
                        dimension_type ncols) {
@@ -815,6 +832,14 @@ bit_matrix_has_pattern(const Bit_Matrix& matrix, dimension_type nrows,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000462
+  @verifies PPL-SPEC-000463
+  @verifies PPL-SPEC-000466
+  @verifies PPL-SPEC-000468
+  @verifies PPL-SPEC-000471
+  @verifies PPL-SPEC-000472
+*/
 void
 fill_bit_matrix_pattern(Bit_Matrix& matrix) {
   for (dimension_type i = 0; i != matrix.num_rows(); ++i) {

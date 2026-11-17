@@ -48,6 +48,20 @@ struct Array {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000361
+  @verifies PPL-SPEC-000362
+  @verifies PPL-SPEC-000363
+  @verifies PPL-SPEC-000364
+  @verifies PPL-SPEC-000365
+  @verifies PPL-SPEC-000369
+  @verifies PPL-SPEC-000370
+  @verifies PPL-SPEC-000371
+  @verifies PPL-SPEC-000372
+  @verifies PPL-SPEC-000373
+  @verifies PPL-SPEC-000374
+  @verifies PPL-SPEC-000375
+*/
 Array
 literal_array(dimension_type rows, dimension_type columns) {
   Array result(rows, columns);
@@ -60,6 +74,20 @@ literal_array(dimension_type rows, dimension_type columns) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000361
+  @verifies PPL-SPEC-000362
+  @verifies PPL-SPEC-000363
+  @verifies PPL-SPEC-000364
+  @verifies PPL-SPEC-000365
+  @verifies PPL-SPEC-000369
+  @verifies PPL-SPEC-000370
+  @verifies PPL-SPEC-000371
+  @verifies PPL-SPEC-000372
+  @verifies PPL-SPEC-000373
+  @verifies PPL-SPEC-000374
+  @verifies PPL-SPEC-000375
+*/
 template <typename Row>
 Matrix<Row>
 matrix_from(const Array& values) {

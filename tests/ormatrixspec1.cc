@@ -77,6 +77,17 @@ matches(const Matrix& m, const Array& a) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000771
+  @verifies PPL-SPEC-000772
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000775
+  @verifies PPL-SPEC-000777
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000788
+  @verifies PPL-SPEC-000789
+  @verifies PPL-SPEC-000790
+*/
 bool
 infinite(const Matrix& m, dimension_type first = 0) {
   for (dimension_type r = first; r < m.num_rows(); ++r) {
@@ -295,6 +306,14 @@ row_values_flat_addresses_and_owner_swap() {
   return matches(empty, a) && other.element_begin() == other.element_end();
 }
 
+/*!
+  @verifies PPL-SPEC-000780
+  @verifies PPL-SPEC-000781
+  @verifies PPL-SPEC-000782
+  @verifies PPL-SPEC-000783
+  @verifies PPL-SPEC-000784
+  @verifies PPL-SPEC-000785
+*/
 template <typename Cursor>
 bool
 live_cursor_values(const Cursor& cursor, const Array& a, long index) {
@@ -310,6 +329,14 @@ live_cursor_values(const Cursor& cursor, const Array& a, long index) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000780
+  @verifies PPL-SPEC-000781
+  @verifies PPL-SPEC-000782
+  @verifies PPL-SPEC-000783
+  @verifies PPL-SPEC-000784
+  @verifies PPL-SPEC-000785
+*/
 template <typename Cursor>
 bool
 cursor_pairs(const Cursor& begin, const Cursor& end, const Array& a) {
@@ -612,6 +639,13 @@ public:
     --alive;
   }
 
+  /*!
+    @verifies PPL-SPEC-000772
+    @verifies PPL-SPEC-000773
+    @verifies PPL-SPEC-000775
+    @verifies PPL-SPEC-000776
+    @verifies PPL-SPEC-000790
+  */
   friend Result
   assign_r(Tracked& to, const Plus_Infinity& infinity, Rounding_Dir dir) {
     tick(initializations);
@@ -624,8 +658,26 @@ int Tracked::alive = 0;
 int Tracked::initializations = -1;
 int Tracked::copies = -1;
 int Tracked::assignments = -1;
+/*!
+  @verifies PPL-SPEC-000772
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000775
+  @verifies PPL-SPEC-000776
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000789
+  @verifies PPL-SPEC-000790
+*/
 using Tracked_Matrix = OR_Matrix<Tracked>;
 
+/*!
+  @verifies PPL-SPEC-000772
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000775
+  @verifies PPL-SPEC-000776
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000789
+  @verifies PPL-SPEC-000790
+*/
 void
 fill_tracked(Tracked_Matrix& m, int value) {
   for (auto i = m.element_begin(), end = m.element_end(); i != end; ++i) {
@@ -634,6 +686,15 @@ fill_tracked(Tracked_Matrix& m, int value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000772
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000775
+  @verifies PPL-SPEC-000776
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000789
+  @verifies PPL-SPEC-000790
+*/
 bool
 tracked_values(const Tracked_Matrix& m, dimension_type n, int value) {
   if (!m.OK() || m.space_dimension() != n) {

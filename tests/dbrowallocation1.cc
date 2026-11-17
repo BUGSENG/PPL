@@ -29,6 +29,12 @@ namespace {
 template <typename Number>
 using Row_Impl = typename DB_Row_Impl_Handler<Number>::Impl;
 
+/*!
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+  @verifies PPL-SPEC-000660
+*/
 template <typename Number>
 size_t
 storage_bytes(dimension_type capacity) {

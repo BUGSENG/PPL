@@ -25,7 +25,33 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000778
+  @verifies PPL-SPEC-000779
+  @verifies PPL-SPEC-000781
+  @verifies PPL-SPEC-000782
+  @verifies PPL-SPEC-000783
+  @verifies PPL-SPEC-000784
+  @verifies PPL-SPEC-000785
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000788
+  @verifies PPL-SPEC-000789
+*/
 using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000778
+  @verifies PPL-SPEC-000779
+  @verifies PPL-SPEC-000781
+  @verifies PPL-SPEC-000782
+  @verifies PPL-SPEC-000783
+  @verifies PPL-SPEC-000784
+  @verifies PPL-SPEC-000785
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000788
+  @verifies PPL-SPEC-000789
+*/
 using Matrix = OR_Matrix<Number>;
 template <typename Offset>
 concept Has_Unsigned_Row_Displacement = requires(Matrix::row_iterator i,
@@ -42,8 +68,44 @@ static_assert(!Has_Unsigned_Row_Displacement<int>);
 static_assert(!Has_Unsigned_Row_Displacement<double>);
 static_assert(!Has_Unsigned_Row_Displacement<void*>);
 
+/*!
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000778
+  @verifies PPL-SPEC-000779
+  @verifies PPL-SPEC-000781
+  @verifies PPL-SPEC-000782
+  @verifies PPL-SPEC-000783
+  @verifies PPL-SPEC-000784
+  @verifies PPL-SPEC-000785
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000788
+*/
 using Table = std::array<std::array<int, 6>, 6>;
+/*!
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000778
+  @verifies PPL-SPEC-000779
+  @verifies PPL-SPEC-000781
+  @verifies PPL-SPEC-000782
+  @verifies PPL-SPEC-000783
+  @verifies PPL-SPEC-000784
+  @verifies PPL-SPEC-000785
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000788
+*/
 const std::array<dimension_type, 6> widths = {{2, 2, 4, 4, 6, 6}};
+/*!
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000778
+  @verifies PPL-SPEC-000779
+  @verifies PPL-SPEC-000781
+  @verifies PPL-SPEC-000782
+  @verifies PPL-SPEC-000783
+  @verifies PPL-SPEC-000784
+  @verifies PPL-SPEC-000785
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000788
+*/
 const Table initial = {{{{2, -3, 0, 0, 0, 0}},
                         {{5, -7, 0, 0, 0, 0}},
                         {{11, -13, 17, -19, 0, 0}},
@@ -51,6 +113,18 @@ const Table initial = {{{{2, -3, 0, 0, 0, 0}},
                         {{41, -43, 47, -53, 59, -61}},
                         {{67, -71, 73, -79, 83, -89}}}};
 
+/*!
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000778
+  @verifies PPL-SPEC-000779
+  @verifies PPL-SPEC-000781
+  @verifies PPL-SPEC-000782
+  @verifies PPL-SPEC-000783
+  @verifies PPL-SPEC-000784
+  @verifies PPL-SPEC-000785
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000788
+*/
 void
 fill(Matrix& matrix, const Table& expected) {
   for (dimension_type row = 0; row < matrix.num_rows(); ++row) {
@@ -61,6 +135,18 @@ fill(Matrix& matrix, const Table& expected) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000778
+  @verifies PPL-SPEC-000779
+  @verifies PPL-SPEC-000781
+  @verifies PPL-SPEC-000782
+  @verifies PPL-SPEC-000783
+  @verifies PPL-SPEC-000784
+  @verifies PPL-SPEC-000785
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000788
+*/
 bool
 matches(const Matrix& matrix, const Table& expected) {
   if (!matrix.OK() || matrix.space_dimension() != 3 ||
@@ -78,6 +164,18 @@ matches(const Matrix& matrix, const Table& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000778
+  @verifies PPL-SPEC-000779
+  @verifies PPL-SPEC-000781
+  @verifies PPL-SPEC-000782
+  @verifies PPL-SPEC-000783
+  @verifies PPL-SPEC-000784
+  @verifies PPL-SPEC-000785
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000788
+*/
 template <typename Cursor>
 bool
 matches_cursor(const Cursor& cursor, dimension_type row_number,
@@ -101,6 +199,12 @@ matches_cursor(const Cursor& cursor, dimension_type row_number,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000781
+  @verifies PPL-SPEC-000783
+  @verifies PPL-SPEC-000784
+  @verifies PPL-SPEC-000785
+*/
 template <typename Cursor>
 bool
 order_laws(const Cursor& begin) {
@@ -226,12 +330,24 @@ returned_mutable_cursor_writes_its_old_row_without_retargeting_other_caches() {
   return matches(matrix, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000785
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000788
+*/
 bool
 has_no_rows(const Matrix& matrix) {
   return matrix.OK() && matrix.space_dimension() == 0 &&
          matrix.num_rows() == 0 && matrix.row_begin() == matrix.row_end();
 }
 
+/*!
+  @verifies PPL-SPEC-000773
+  @verifies PPL-SPEC-000785
+  @verifies PPL-SPEC-000787
+  @verifies PPL-SPEC-000788
+*/
 bool
 new_rows_are_infinite(const Matrix& matrix, dimension_type first_row) {
   for (dimension_type row = first_row; row < matrix.num_rows(); ++row) {

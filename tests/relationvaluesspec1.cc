@@ -109,10 +109,28 @@ print_generator_relation_subsumption() {
   return s.str() == "SUBSUMES";
 }
 
+/*!
+  @verifies PPL-SPEC-000541
+  @verifies PPL-SPEC-000542
+  @verifies PPL-SPEC-000543
+  @verifies PPL-SPEC-000544
+  @verifies PPL-SPEC-000545
+  @verifies PPL-SPEC-000547
+  @verifies PPL-SPEC-000550
+*/
 const std::array<Poly_Con_Relation, 4> constraint_atoms = {
   {Poly_Con_Relation::is_disjoint(), Poly_Con_Relation::strictly_intersects(),
    Poly_Con_Relation::is_included(), Poly_Con_Relation::saturates()}};
 
+/*!
+  @verifies PPL-SPEC-000541
+  @verifies PPL-SPEC-000542
+  @verifies PPL-SPEC-000543
+  @verifies PPL-SPEC-000544
+  @verifies PPL-SPEC-000545
+  @verifies PPL-SPEC-000547
+  @verifies PPL-SPEC-000550
+*/
 Poly_Con_Relation
 constraint_assertions(unsigned subset) {
   Poly_Con_Relation result = Poly_Con_Relation::nothing();

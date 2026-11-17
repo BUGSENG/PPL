@@ -40,6 +40,13 @@ using Integer_Number = Checked_Number<mpz_class, Extended_Number_Policy>;
 */
 using Integer_Row = DB_Row<Integer_Number>;
 
+/*!
+  @verifies PPL-SPEC-000651
+  @verifies PPL-SPEC-000653
+  @verifies PPL-SPEC-000654
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+*/
 template <typename Number>
 bool
 matches(const DB_Row<Number>& row, const std::vector<int>& values) {
@@ -55,6 +62,13 @@ matches(const DB_Row<Number>& row, const std::vector<int>& values) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000651
+  @verifies PPL-SPEC-000653
+  @verifies PPL-SPEC-000654
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+*/
 template <typename Number>
 void
 fill(DB_Row<Number>& row, std::initializer_list<int> values) {

@@ -56,6 +56,16 @@ static_assert(std::is_nothrow_constructible_v<
 static_assert(std::is_nothrow_constructible_v<
                 Grid_Generator, Grid_Generator&, const Container_Transfer_Tag&>);
 
+/*!
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000145
+  @verifies PPL-SPEC-000185
+  @verifies PPL-SPEC-000225
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000587
+  @verifies PPL-SPEC-000592
+*/
 template <class T>
 std::string encoding(const T& value) {
   std::ostringstream out;
@@ -63,6 +73,15 @@ std::string encoding(const T& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000145
+  @verifies PPL-SPEC-000185
+  @verifies PPL-SPEC-000225
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000587
+  @verifies PPL-SPEC-000592
+*/
 template <class Row>
 bool transfer_row(const Row& original) {
   Row donor(original);

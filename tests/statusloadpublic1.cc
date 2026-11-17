@@ -25,6 +25,16 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001228
+  @verifies PPL-SPEC-001262
+  @verifies PPL-SPEC-001373
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001621
+*/
 template <typename Domain>
 bool
 round_trip(const Domain& source) {
@@ -38,6 +48,16 @@ round_trip(const Domain& source) {
          target.OK() && (input >> tail) && tail == "TAIL";
 }
 
+/*!
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001228
+  @verifies PPL-SPEC-001262
+  @verifies PPL-SPEC-001373
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001621
+*/
 template <typename Domain>
 bool
 valid_records() {
@@ -53,6 +73,16 @@ valid_records() {
   return round_trip(constrained);
 }
 
+/*!
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001228
+  @verifies PPL-SPEC-001262
+  @verifies PPL-SPEC-001373
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001621
+*/
 bool
 replace_field(std::string& record, const std::string& keyword,
               bool positive) {
@@ -69,6 +99,16 @@ replace_field(std::string& record, const std::string& keyword,
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001228
+  @verifies PPL-SPEC-001262
+  @verifies PPL-SPEC-001373
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001621
+*/
 template <typename Domain>
 bool
 rejects_conflicting_zero_markers() {
@@ -91,6 +131,16 @@ rejects_conflicting_zero_markers() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001228
+  @verifies PPL-SPEC-001262
+  @verifies PPL-SPEC-001373
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001621
+*/
 template <typename Domain>
 bool
 rejects_inconsistent_flag_words() {

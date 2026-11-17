@@ -60,13 +60,69 @@ extern PPL_TLS int (*volatile ppl_check_function_p)();
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 void* (*original_allocate)(std::size_t);
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 void* (*original_reallocate)(void*, std::size_t, std::size_t);
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 void (*original_free)(void*, std::size_t);
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 std::size_t gmp_blocks;
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 std::size_t gmp_bytes;
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 unsigned long gmp_allocation_calls;
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 void*
 counted_allocate(std::size_t bytes) {
   void* const result = original_allocate(bytes);
@@ -78,6 +134,14 @@ counted_allocate(std::size_t bytes) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 void*
 counted_reallocate(void* address, std::size_t old_bytes,
                    std::size_t new_bytes) {
@@ -94,6 +158,14 @@ counted_reallocate(void* address, std::size_t old_bytes,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 void
 counted_free(void* address, std::size_t bytes) {
   if (address != nullptr) {
@@ -103,6 +175,14 @@ counted_free(void* address, std::size_t bytes) {
   original_free(address, bytes);
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 bool
 gmp_observer_installed() {
   void* (*allocate)(std::size_t);
@@ -154,16 +234,42 @@ struct Storage {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+*/
 void
 preceding_formatter(std::ostream& stream, const Variable variable) {
   stream << "previous" << variable.id();
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 void
 active_formatter(std::ostream& stream, const Variable variable) {
   stream << "active" << variable.id();
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+*/
 void
 prepare_preceding_state() {
   Variable::set_output_function(preceding_formatter);
@@ -173,6 +279,14 @@ prepare_preceding_state() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 bool
 preceding_state_restored() {
   return Variable::get_output_function() == preceding_formatter &&
@@ -183,6 +297,14 @@ preceding_state_restored() {
     ;
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000889
+*/
 bool
 preceding_rounding_restored() {
 #if PPL_CAN_CONTROL_FPU
@@ -192,6 +314,13 @@ preceding_rounding_restored() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+*/
 bool
 coefficient_stage_unpublished() {
 #ifdef PPL_GMP_INTEGERS
@@ -205,6 +334,15 @@ coefficient_stage_unpublished() {
 struct sigaction old_alarm_action;
 struct sigaction old_profile_action;
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+*/
 void
 preceding_signal_handler(int) {
 }
@@ -226,6 +364,15 @@ install_signal_handlers() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+*/
 bool
 signal_handlers_restored() {
   for (const int signal : {SIGALRM, SIGPROF}) {
@@ -263,6 +410,14 @@ restore_original_signal_handlers() {
 }
 #endif
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 bool
 initialized_defaults() {
   return Variable::get_output_function() ==
@@ -274,6 +429,14 @@ initialized_defaults() {
     ;
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 bool
 usable_numerical_state() {
   // Only call this after initialized_defaults(): a failed retry must not
@@ -310,6 +473,14 @@ usable_numerical_state() {
          bounded.contains(expected) && !bounded.is_universe();
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 bool
 check_live_owner(bool direct) {
   if (!initialized_defaults() || !usable_numerical_state()) {
@@ -331,6 +502,14 @@ check_live_owner(bool direct) {
          irrational_precision() == 96 && usable_numerical_state();
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+*/
 bool
 attempt_library_entry(bool direct, long failure, bool& threw) {
   threw = false;
@@ -721,6 +900,12 @@ native_thread_rounding_failures() {
 const int timer_signal = SIGALRM;
 const int timer_kind = ITIMER_REAL;
 #else
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+*/
 const int timer_signal = SIGPROF;
 /*!
   @verifies PPL-SPEC-000031
@@ -730,6 +915,12 @@ const int timer_signal = SIGPROF;
 const int timer_kind = ITIMER_PROF;
 #endif
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+*/
 bool
 pending_timer_signal(bool expected) {
   sigset_t pending;

@@ -41,8 +41,20 @@ namespace PPL = Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000871
+  @verifies PPL-SPEC-000872
+  @verifies PPL-SPEC-000873
+  @verifies PPL-SPEC-000874
+*/
 unsigned calls = 0;
 
+/*!
+  @verifies PPL-SPEC-000871
+  @verifies PPL-SPEC-000872
+  @verifies PPL-SPEC-000873
+  @verifies PPL-SPEC-000874
+*/
 void
 callback() {
   ++calls;

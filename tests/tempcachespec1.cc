@@ -94,6 +94,20 @@ namespace {
 
 template <class T>
 using Item = PPL::Temp_Item<T>;
+/*!
+  @verifies PPL-SPEC-000891
+  @verifies PPL-SPEC-000892
+  @verifies PPL-SPEC-000893
+  @verifies PPL-SPEC-000894
+  @verifies PPL-SPEC-000895
+  @verifies PPL-SPEC-000896
+  @verifies PPL-SPEC-000897
+  @verifies PPL-SPEC-000898
+  @verifies PPL-SPEC-000899
+  @verifies PPL-SPEC-000900
+  @verifies PPL-SPEC-000901
+  @verifies PPL-SPEC-000902
+*/
 using Block = Cache_Allocation::Failure;
 
 /*! @verifies PPL-SPEC-000891
@@ -404,6 +418,12 @@ declaration_macros_keep_reference_types_and_scope_ownership() {
   return Slow::constructed == 2 && Slow::destroyed == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000893
+  @verifies PPL-SPEC-000897
+  @verifies PPL-SPEC-000898
+  @verifies PPL-SPEC-000901
+*/
 template <unsigned Id>
 bool
 failure_case(bool holder, long budget, bool fail_element) {

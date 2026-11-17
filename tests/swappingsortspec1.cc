@@ -62,9 +62,27 @@ swap(Token& left, Token& right) noexcept {
   left.owner.swap(right.owner);
 }
 
+/*!
+  @verifies PPL-SPEC-000533
+  @verifies PPL-SPEC-000534
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 using Tokens = std::vector<Token>;
+/*!
+  @verifies PPL-SPEC-000533
+  @verifies PPL-SPEC-000534
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 using Pairs = std::vector<std::pair<int, unsigned>>;
 
+/*!
+  @verifies PPL-SPEC-000533
+  @verifies PPL-SPEC-000534
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 Pairs
 snapshot(const Tokens& values) {
   Pairs result;
@@ -74,6 +92,12 @@ snapshot(const Tokens& values) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000533
+  @verifies PPL-SPEC-000534
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 std::vector<const void*>
 owners(const Tokens& values) {
   std::vector<const void*> result;
@@ -83,6 +107,12 @@ owners(const Tokens& values) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000533
+  @verifies PPL-SPEC-000534
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 void
 fill(Tokens& values, unsigned seed = 0, unsigned classes = 7) {
   for (unsigned i = 0; i < values.size(); ++i) {

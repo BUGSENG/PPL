@@ -644,6 +644,12 @@ signed_exponent_digits_and_delimiters() {
     && exact_high_base_input("26^^p+tail", 25, 1, "+tail");
 }
 
+/*!
+  @verifies PPL-SPEC-000571
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+  @verifies PPL-SPEC-000574
+*/
 template <typename T>
 bool
 bidirectional_stream_ascii_round_trip(const T& expected) {

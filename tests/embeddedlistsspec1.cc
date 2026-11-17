@@ -68,9 +68,32 @@ unsigned Node::alive = 0;
 unsigned Node::destroyed = 0;
 unsigned Node::checked = 0;
 int Node::failing_value = -1;
+/*!
+  @verifies PPL-SPEC-000645
+  @verifies PPL-SPEC-000646
+  @verifies PPL-SPEC-000647
+  @verifies PPL-SPEC-000648
+  @verifies PPL-SPEC-000649
+  @verifies PPL-SPEC-000650
+*/
 using List = I::EList<Node>;
+/*!
+  @verifies PPL-SPEC-000642
+  @verifies PPL-SPEC-000643
+  @verifies PPL-SPEC-000644
+  @verifies PPL-SPEC-000645
+  @verifies PPL-SPEC-000648
+*/
 using Position = I::EList_Iterator<Node>;
 
+/*!
+  @verifies PPL-SPEC-000645
+  @verifies PPL-SPEC-000646
+  @verifies PPL-SPEC-000647
+  @verifies PPL-SPEC-000648
+  @verifies PPL-SPEC-000649
+  @verifies PPL-SPEC-000650
+*/
 bool
 order(const List& list, const std::vector<Node*>& expected) {
   auto current = list.begin();

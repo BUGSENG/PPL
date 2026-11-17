@@ -43,7 +43,23 @@ struct Cell {
   operator=(const Cell&) = delete;
 };
 
+/*!
+  @verifies PPL-SPEC-000631
+  @verifies PPL-SPEC-000632
+  @verifies PPL-SPEC-000633
+  @verifies PPL-SPEC-000634
+  @verifies PPL-SPEC-000635
+  @verifies PPL-SPEC-000636
+*/
 using Mutable = Impl::Ptr_Iterator<Cell*>;
+/*!
+  @verifies PPL-SPEC-000631
+  @verifies PPL-SPEC-000632
+  @verifies PPL-SPEC-000633
+  @verifies PPL-SPEC-000634
+  @verifies PPL-SPEC-000635
+  @verifies PPL-SPEC-000636
+*/
 using Constant = Impl::Ptr_Iterator<const Cell*>;
 static_assert(std::is_same<Mutable::iterator_category,
                            std::random_access_iterator_tag>::value);
@@ -299,7 +315,21 @@ struct Node : Impl::Doubly_Linked_Object {
   operator=(const Node&) = delete;
 };
 
+/*!
+  @verifies PPL-SPEC-000637
+  @verifies PPL-SPEC-000638
+  @verifies PPL-SPEC-000639
+  @verifies PPL-SPEC-000640
+  @verifies PPL-SPEC-000641
+*/
 using Linked = Impl::EList_Iterator<Node>;
+/*!
+  @verifies PPL-SPEC-000637
+  @verifies PPL-SPEC-000638
+  @verifies PPL-SPEC-000639
+  @verifies PPL-SPEC-000640
+  @verifies PPL-SPEC-000641
+*/
 using Const_Linked = Impl::EList_Iterator<const Node>;
 static_assert(std::is_constructible_v<Const_Linked,
                                     const Impl::Doubly_Linked_Object*>);

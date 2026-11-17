@@ -59,6 +59,13 @@ matches(const Row& row, const Values& values) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+  @verifies PPL-SPEC-000286
+  @verifies PPL-SPEC-000287
+  @verifies PPL-SPEC-000288
+*/
 Values
 prefix(const Values& values, std::size_t size) {
   Values result(size, 0);

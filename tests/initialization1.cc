@@ -45,12 +45,48 @@ namespace {
 // This process installs one forwarding allocator family before any GMP or
 // PPL value exists, and keeps it installed through all finalization
 // lifetimes.
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+*/
 void* (*original_allocate)(std::size_t);
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+*/
 void* (*original_reallocate)(void*, std::size_t, std::size_t);
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+*/
 void (*original_free)(void*, std::size_t);
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+*/
 unsigned long allocation_calls;
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+*/
 bool allocation_counting_armed;
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+*/
 void*
 counted_allocate(std::size_t bytes) {
   if (allocation_counting_armed) {
@@ -59,6 +95,12 @@ counted_allocate(std::size_t bytes) {
   return original_allocate(bytes);
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+*/
 void*
 counted_reallocate(void* address, std::size_t old_bytes,
                    std::size_t new_bytes) {
@@ -76,6 +118,12 @@ install_gmp_allocation_counter() {
                           original_free);
 }
 
+/*!
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+*/
 bool
 gmp_allocation_counter_is_installed() {
   void* (*allocate)(std::size_t);

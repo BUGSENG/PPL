@@ -44,6 +44,17 @@ struct Array {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000461
+  @verifies PPL-SPEC-000462
+  @verifies PPL-SPEC-000463
+  @verifies PPL-SPEC-000465
+  @verifies PPL-SPEC-000466
+  @verifies PPL-SPEC-000467
+  @verifies PPL-SPEC-000471
+  @verifies PPL-SPEC-000472
+  @verifies PPL-SPEC-000473
+*/
 Array
 pattern(dimension_type r, dimension_type c, unsigned salt = 0) {
   Array result(r, c);
@@ -55,6 +66,19 @@ pattern(dimension_type r, dimension_type c, unsigned salt = 0) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000461
+  @verifies PPL-SPEC-000462
+  @verifies PPL-SPEC-000463
+  @verifies PPL-SPEC-000465
+  @verifies PPL-SPEC-000466
+  @verifies PPL-SPEC-000467
+  @verifies PPL-SPEC-000468
+  @verifies PPL-SPEC-000469
+  @verifies PPL-SPEC-000471
+  @verifies PPL-SPEC-000472
+  @verifies PPL-SPEC-000473
+*/
 Bit_Matrix
 matrix_from(const Array& expected) {
   Bit_Matrix result(expected.rows.size(), expected.columns);
@@ -377,9 +401,21 @@ row_less(const std::vector<bool>& x, const std::vector<bool>& y) {
   return std::lexicographical_compare(x.begin(), x.end(), y.begin(), y.end());
 }
 
+/*!
+  @verifies PPL-SPEC-000468
+  @verifies PPL-SPEC-000469
+  @verifies PPL-SPEC-000470
+  @verifies PPL-SPEC-000473
+*/
 const std::array<unsigned long, 5> positions{
   {0, 1, GMP_NUMB_BITS - 1, GMP_NUMB_BITS + 2, 2 * GMP_NUMB_BITS + 5}};
 
+/*!
+  @verifies PPL-SPEC-000468
+  @verifies PPL-SPEC-000469
+  @verifies PPL-SPEC-000470
+  @verifies PPL-SPEC-000473
+*/
 std::vector<bool>
 mask_row(unsigned mask, dimension_type width) {
   std::vector<bool> result(width, false);

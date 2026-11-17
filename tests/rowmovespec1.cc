@@ -82,8 +82,24 @@ static_assert(!std::is_nothrow_move_assignable_v<Bit_Row>);
 static_assert(std::is_copy_constructible_v<Sparse_Row>);
 static_assert(std::is_copy_assignable_v<Sparse_Row>);
 
+/*!
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+  @verifies PPL-SPEC-000290
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000592
+  @verifies PPL-SPEC-000609
+*/
 using Values = std::vector<int>;
 
+/*!
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+  @verifies PPL-SPEC-000290
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000592
+  @verifies PPL-SPEC-000609
+*/
 template <class Row>
 Row make_row(const Values& values) {
   Row row(values.size(), values.size() + 7);
@@ -94,6 +110,14 @@ Row make_row(const Values& values) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+  @verifies PPL-SPEC-000290
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000592
+  @verifies PPL-SPEC-000609
+*/
 template <class Row>
 bool matches(const Row& row, const Values& values) {
   if (!row.OK() || row.size() != values.size()) return false;

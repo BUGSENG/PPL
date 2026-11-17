@@ -25,14 +25,32 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001382
+  @verifies PPL-SPEC-001595
+  @verifies PPL-SPEC-001596
+  @verifies PPL-SPEC-001597
+*/
 using Domain = Pointset_Powerset<C_Polyhedron>;
 /*!
   @verifies PPL-SPEC-001595
   @verifies PPL-SPEC-001596
 */
 using Iterator = decltype(std::declval<Domain&>().begin());
+/*!
+  @verifies PPL-SPEC-001382
+  @verifies PPL-SPEC-001595
+  @verifies PPL-SPEC-001596
+  @verifies PPL-SPEC-001597
+*/
 using Const_Iterator = decltype(std::declval<const Domain&>().begin());
 
+/*!
+  @verifies PPL-SPEC-001382
+  @verifies PPL-SPEC-001595
+  @verifies PPL-SPEC-001596
+  @verifies PPL-SPEC-001597
+*/
 Domain
 values() {
   Domain result(1, EMPTY);
@@ -44,6 +62,12 @@ values() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001382
+  @verifies PPL-SPEC-001595
+  @verifies PPL-SPEC-001596
+  @verifies PPL-SPEC-001597
+*/
 template <typename Position>
 bool
 has_value(Position pos, int n) {

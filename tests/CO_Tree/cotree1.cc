@@ -55,6 +55,16 @@ struct CO_Tree_Test_Access {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000602
+  @verifies PPL-SPEC-000603
+  @verifies PPL-SPEC-000604
+  @verifies PPL-SPEC-000605
+  @verifies PPL-SPEC-000609
+  @verifies PPL-SPEC-000617
+  @verifies PPL-SPEC-000619
+  @verifies PPL-SPEC-000620
+*/
 bool
 has_empty_iterators(CO_Tree& tree) {
   const CO_Tree& const_tree = tree;
@@ -2809,6 +2819,14 @@ dictionary_key_shift_history() {
     && has_dictionary(tree, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-000610
+  @verifies PPL-SPEC-000611
+  @verifies PPL-SPEC-000612
+  @verifies PPL-SPEC-000621
+  @verifies PPL-SPEC-000622
+  @verifies PPL-SPEC-000623
+*/
 bool
 is_adjacent_key(dimension_type actual, const Dictionary& expected,
                 dimension_type key) {

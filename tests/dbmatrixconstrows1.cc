@@ -25,9 +25,39 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000752
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000756
+  @verifies PPL-SPEC-000757
+  @verifies PPL-SPEC-000758
+  @verifies PPL-SPEC-000759
+  @verifies PPL-SPEC-000760
+*/
 const int infinity_marker = 7777;
+/*!
+  @verifies PPL-SPEC-000752
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000756
+  @verifies PPL-SPEC-000757
+  @verifies PPL-SPEC-000758
+  @verifies PPL-SPEC-000759
+  @verifies PPL-SPEC-000760
+*/
 using Literal_Matrix = std::vector<std::vector<int>>;
 
+/*!
+  @verifies PPL-SPEC-000752
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000756
+  @verifies PPL-SPEC-000757
+  @verifies PPL-SPEC-000758
+  @verifies PPL-SPEC-000759
+  @verifies PPL-SPEC-000760
+*/
 template <typename Number>
 void
 fill(DB_Matrix<Number>& matrix, const Literal_Matrix& model) {
@@ -42,6 +72,16 @@ fill(DB_Matrix<Number>& matrix, const Literal_Matrix& model) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000752
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000756
+  @verifies PPL-SPEC-000757
+  @verifies PPL-SPEC-000758
+  @verifies PPL-SPEC-000759
+  @verifies PPL-SPEC-000760
+*/
 template <typename Number>
 bool
 matches_const_rows(const DB_Matrix<Number>& matrix,
@@ -187,6 +227,13 @@ growth_preserves_old_cells_and_initializes_new_cells() {
          grown_rows<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000756
+  @verifies PPL-SPEC-000758
+  @verifies PPL-SPEC-000760
+*/
 template <typename T>
 bool
 copied_swapped_and_refilled_rows() {

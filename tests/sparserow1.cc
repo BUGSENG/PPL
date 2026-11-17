@@ -604,6 +604,14 @@ construct_larger_dense_row_from_sparse_source() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000290
+  @verifies PPL-SPEC-000291
+  @verifies PPL-SPEC-000294
+  @verifies PPL-SPEC-000295
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000302
+*/
 template <typename Row>
 bool
 check_row_values(const Row& row, const std::vector<Coefficient>& expected) {
@@ -753,6 +761,12 @@ mixed_dense_sparse_combination_with_common_first_entry() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000290
+  @verifies PPL-SPEC-000295
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000302
+*/
 Sparse_Row
 literal_sparse_row(const std::vector<Coefficient>& values) {
   Sparse_Row row(values.size());

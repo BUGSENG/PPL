@@ -120,6 +120,19 @@ make_watchdog(long csecs, const Flag* volatile& holder, Flag& flag) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000880
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000887
+  @verifies PPL-SPEC-000890
+*/
 template <bool Flag_Handler>
 void
 make_optional_watchdog(std::optional<Watchdog>& watchdog, long csecs,
@@ -131,6 +144,18 @@ make_optional_watchdog(std::optional<Watchdog>& watchdog, long csecs,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000874
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000880
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000887
+*/
 template <bool Flag_Handler>
 bool
 retry(bool expire) {
@@ -152,6 +177,16 @@ retry(bool expire) {
                "retry did not expire or cancel as requested");
 }
 
+/*!
+  @verifies PPL-SPEC-000874
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000880
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000887
+*/
 bool
 warm_up() {
   return retry<false>(true);
@@ -179,6 +214,12 @@ calibrate_virtual_handler_allocation_accounting() {
   return check(ok, "handler allocation accounting did not calibrate");
 }
 
+/*!
+  @verifies PPL-SPEC-000872
+  @verifies PPL-SPEC-000873
+  @verifies PPL-SPEC-000874
+  @verifies PPL-SPEC-000878
+*/
 template <bool Flag_Handler>
 bool
 rejected_duration(long csecs) {
@@ -1647,6 +1688,14 @@ legacy_dispatch_rearm_uses_correct_callback() {
          failed_dispatch_rearm<true>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000880
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000887
+  @verifies PPL-SPEC-000890
+*/
 const Timer::Malformed_Get malformed_values[] = {
   Timer::Malformed_Get::negative_seconds,
   Timer::Malformed_Get::negative_microseconds,
@@ -1803,6 +1852,12 @@ malformed_cancellation_timeval_is_contained() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000887
+  @verifies PPL-SPEC-000890
+*/
 template <bool Flag_Handler>
 bool
 malformed_expiration(Timer::Malformed_Get kind, bool survivor) {
@@ -1850,6 +1905,12 @@ malformed_expiration(Timer::Malformed_Get kind, bool survivor) {
          check(Timer::remaining(0), "malformed expiration retained a timer");
 }
 
+/*!
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000887
+  @verifies PPL-SPEC-000890
+*/
 template <bool Flag_Handler>
 bool
 unavailable_stale_snapshot() {
@@ -1907,8 +1968,24 @@ malformed_expiration_snapshots_are_contained() {
 // Long logical deadlines are reached through bounded physical checkpoints.
 // Advance only a few one-day arms, keeping the model's centisecond clock
 // representable even when long has 32 bits. Never fire LONG_MAX itself.
+/*!
+  @verifies PPL-SPEC-000874
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000890
+*/
 const long timer_chunk = 86400L * 100;
 
+/*!
+  @verifies PPL-SPEC-000874
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000890
+*/
 bool
 chunk_clock_room() {
   return check(Timer::now >= 0 &&
@@ -2135,6 +2212,12 @@ insert_earlier_equal_and_later_chunked_deadlines() {
          chunk_insertion<true>(Chunk_Insertion::later);
 }
 
+/*!
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000890
+*/
 template <bool Flag_Handler>
 bool
 retained_chunk(bool fail_read) {
@@ -2180,6 +2263,12 @@ retained_chunk(bool fail_read) {
     "checkpoint cancellation lost a successor or invoked a cancelled event");
 }
 
+/*!
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000890
+*/
 template <bool Flag_Handler>
 bool
 masked_chunk(bool coalesce) {
@@ -2257,6 +2346,12 @@ masked_chunk(bool coalesce) {
     "masked chunk delivery lost its successor or callback context");
 }
 
+/*!
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000890
+*/
 template <bool Flag_Handler>
 bool
 deferred_chunk() {

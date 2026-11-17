@@ -34,6 +34,12 @@ struct Observed_Policy : Check_Overflow_Policy<T> {
   static void handle_result(Result) { ++calls; }
 };
 
+/*!
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-001636
+*/
 template <typename T, typename Policy, int Value>
 bool
 constant_assignment(Rounding_Dir dir) {
@@ -64,6 +70,12 @@ constant_assignment(Rounding_Dir dir) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-001636
+*/
 template <typename T>
 bool
 constants(Rounding_Dir dir) {

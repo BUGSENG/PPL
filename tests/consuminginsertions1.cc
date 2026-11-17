@@ -41,6 +41,12 @@ static_assert(!Tag_Insertion<Congruence_System, Congruence_System>);
 static_assert(!Tag_Insertion<Grid_Generator_System, Grid_Generator>);
 static_assert(!Tag_Insertion<Grid_Generator_System, Grid_Generator_System>);
 
+/*!
+  @verifies PPL-SPEC-000116
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000197
+  @verifies PPL-SPEC-000237
+*/
 template <class Value>
 std::string fingerprint(const Value& value) {
   std::ostringstream out;
@@ -48,6 +54,12 @@ std::string fingerprint(const Value& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-000116
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000197
+  @verifies PPL-SPEC-000237
+*/
 template <class System, class Row>
 bool row_case(const Row& original, Representation representation) {
   System expected(representation);

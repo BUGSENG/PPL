@@ -29,21 +29,64 @@ using Watchdog_Test_Library::Watchdog;
 volatile std::sig_atomic_t previous_calls = 0, watchdog_calls = 0,
                            replacement_calls = 0;
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000881
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+  @verifies PPL-SPEC-000890
+*/
 void
 preceding_handler(int) {
   previous_calls = 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000881
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000889
+  @verifies PPL-SPEC-000890
+*/
 void
 watchdog_handler() {
   watchdog_calls = 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000890
+*/
 void
 replacement_handler() {
   replacement_calls = 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000881
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+  @verifies PPL-SPEC-000890
+*/
 bool
 check(bool value, const char* description) {
   if (!value) {
@@ -52,6 +95,18 @@ check(bool value, const char* description) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000881
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+  @verifies PPL-SPEC-000890
+*/
 void
 prepare(bool blocked) {
   Timer::before_restore_mask = nullptr;
@@ -83,6 +138,17 @@ prepare(bool blocked) {
   replacement_calls = 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000881
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+  @verifies PPL-SPEC-000890
+*/
 bool
 previous_action() {
   return Timer::handler == preceding_handler &&

@@ -358,9 +358,27 @@ matrix_text_rejects_missing_dimension_and_allows_fresh_recovery() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000761
+  @verifies PPL-SPEC-000762
+*/
 using Text_DB_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000761
+  @verifies PPL-SPEC-000762
+*/
 using Text_DB_Matrix = DB_Matrix<Text_DB_Number>;
 
+/*!
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000761
+  @verifies PPL-SPEC-000762
+*/
 bool
 matches_literal_rational_db(const Text_DB_Matrix& matrix) {
   // These are literal scalar expectations, not a second matrix conversion.

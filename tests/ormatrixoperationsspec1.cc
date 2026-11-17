@@ -29,7 +29,29 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+  @verifies PPL-SPEC-000793
+  @verifies PPL-SPEC-000794
+  @verifies PPL-SPEC-000795
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+  @verifies PPL-SPEC-000793
+  @verifies PPL-SPEC-000794
+  @verifies PPL-SPEC-000795
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 using Matrix = OR_Matrix<Number>;
 
 struct Diagnostic_Capture {
@@ -51,6 +73,17 @@ struct Rejecting_Buffer : std::streambuf {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+  @verifies PPL-SPEC-000793
+  @verifies PPL-SPEC-000794
+  @verifies PPL-SPEC-000795
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 Number&
 cell(Matrix& m, unsigned i) {
   return *(m.element_begin() + i);
@@ -284,6 +317,12 @@ complete_payload_rejections_and_owned_reload() {
          cell(survivor, 3) == mpq_class(11, 13);
 }
 
+/*!
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 bool
 distance(unsigned metric, Number& result, const Matrix& x, const Matrix& y,
          Rounding_Dir direction, Number& a, Number& b, Number& c) {
@@ -426,6 +465,12 @@ all_physical_metric_coordinates_aliases_and_boundaries() {
          result == 2;
 }
 
+/*!
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 template <typename Raw>
 bool
 native_workspace() {

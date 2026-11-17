@@ -33,6 +33,16 @@ static_assert(!Z_Box_Interval_Info_Policy::check_empty_result &&
               !Floating_Point_Box_Interval_Info_Policy::check_empty_result &&
               !Native_Integer_Box_Interval_Info_Policy::check_empty_result);
 
+/*!
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000951
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000977
+*/
 template <typename Interval>
 bool
 encloses(const Interval& interval, const mpq_class& point) {
@@ -56,6 +66,16 @@ encloses(const Interval& interval, const mpq_class& point) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000951
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000977
+*/
 template <typename Box_Type>
 bool
 check_alias(const char* name, bool open, bool special) {

@@ -37,6 +37,14 @@ void exercise_dense_capacity_copy(const Dense_Row&, dimension_type);
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000281
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+  @verifies PPL-SPEC-000286
+  @verifies PPL-SPEC-000296
+  @verifies PPL-SPEC-000301
+*/
 Coefficient
 coefficient(int value) {
   Coefficient result = value;
@@ -47,6 +55,16 @@ coefficient(int value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000281
+  @verifies PPL-SPEC-000282
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+  @verifies PPL-SPEC-000286
+  @verifies PPL-SPEC-000296
+  @verifies PPL-SPEC-000301
+  @verifies PPL-SPEC-000303
+*/
 template <typename Row>
 bool
 has_values(const Row& row, const std::vector<Coefficient>& expected) {
@@ -59,6 +77,14 @@ has_values(const Row& row, const std::vector<Coefficient>& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000281
+  @verifies PPL-SPEC-000282
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+  @verifies PPL-SPEC-000286
+  @verifies PPL-SPEC-000296
+*/
 bool
 has_capacity(const Dense_Row& row, dimension_type expected) {
   memory_size_type coefficient_memory = 0;
