@@ -67,7 +67,7 @@ inline constexpr Property CARDINALITY_IS(Property::CARDINALITY_IS_);
   \endif
 */
 template <typename T>
-inline void
+constexpr void
 reset_bits(T& bits) {
   bits = 0;
 }
@@ -81,7 +81,7 @@ reset_bits(T& bits) {
   \endif
 */
 template <typename T>
-inline void
+constexpr void
 reset_bit(T& bits, unsigned int bit) {
   bits &= ~(static_cast<T>(1) << bit);
 }
@@ -95,7 +95,7 @@ reset_bit(T& bits, unsigned int bit) {
   \endif
 */
 template <typename T>
-inline void
+constexpr void
 set_bit(T& bits, unsigned int bit, bool value) {
   if (value) {
     bits |= static_cast<T>(1) << bit;
@@ -114,7 +114,7 @@ set_bit(T& bits, unsigned int bit, bool value) {
   \endif
 */
 template <typename T>
-inline bool
+constexpr bool
 get_bit(const T& bits, unsigned int bit) {
   return (bits & (static_cast<T>(1) << bit)) != 0;
 }
@@ -128,7 +128,7 @@ get_bit(const T& bits, unsigned int bit) {
   \endif
 */
 template <typename T>
-inline void
+constexpr void
 set_bits(T& bits, unsigned int start, unsigned int len, T value) {
   bits &= ~(((static_cast<T>(1) << len) - 1) << start);
   bits |= value << start;
@@ -143,7 +143,7 @@ set_bits(T& bits, unsigned int start, unsigned int len, T value) {
   \endif
 */
 template <typename T>
-inline T
+constexpr T
 get_bits(T& bits, unsigned int start, unsigned int len) {
   return (bits >> start) & ((static_cast<T>(1) << len) - 1);
 }
@@ -185,14 +185,14 @@ public:
 
     @satisfies PPL-SPEC-000663
   */
-  void clear() {
+  constexpr void clear() {
   }
   /*! \brief
     Boundary clearing retains no property state.
 
     @satisfies PPL-SPEC-000663
   */
-  void clear_boundary_properties(Boundary_Type) {
+  constexpr void clear_boundary_properties(Boundary_Type) {
   }
 
   /*! \brief
@@ -201,7 +201,8 @@ public:
     @satisfies PPL-SPEC-000663
   */
   template <typename Property>
-  void set_boundary_property(Boundary_Type, const Property&, typename Property::Value = Property::default_value) {
+  constexpr void set_boundary_property(Boundary_Type, const Property&,
+                                       typename Property::Value = Property::default_value) {
   }
   /*! \brief
     Returns the queried property's unsupported value.
@@ -209,7 +210,8 @@ public:
     @satisfies PPL-SPEC-000663
   */
   template <typename Property>
-  typename Property::Value get_boundary_property(Boundary_Type, const Property&) const {
+  constexpr typename Property::Value
+  get_boundary_property(Boundary_Type, const Property&) const {
     return Property::unsupported_value;
   }
   /*! \brief
@@ -218,7 +220,8 @@ public:
     @satisfies PPL-SPEC-000663
   */
   template <typename Property>
-  void set_interval_property(const Property&, typename Property::Value = Property::default_value) {
+  constexpr void set_interval_property(const Property&,
+                                       typename Property::Value = Property::default_value) {
   }
   /*! \brief
     Returns the queried property's unsupported value.
@@ -226,7 +229,8 @@ public:
     @satisfies PPL-SPEC-000663
   */
   template <typename Property>
-  typename Property::Value get_interval_property(const Property&) const {
+  constexpr typename Property::Value
+  get_interval_property(const Property&) const {
     return Property::unsupported_value;
   }
 
@@ -235,7 +239,7 @@ public:
 
     @satisfies PPL-SPEC-000663
   */
-  void m_swap(Interval_Info_Null& y);
+  constexpr void m_swap(Interval_Info_Null& y);
 
   /*! \brief
     Emits no bytes for null metadata.
@@ -269,7 +273,7 @@ public:
 
     @satisfies PPL-SPEC-000664
   */
-  Interval_Info_Null_Open(bool o)
+  constexpr Interval_Info_Null_Open(bool o)
     : open(o) {
   }
   /*! \brief
@@ -278,8 +282,8 @@ public:
 
     @satisfies PPL-SPEC-000664
   */
-  bool get_boundary_property(Boundary_Type,
-                             const Boundary_NS::Property& p) const {
+  constexpr bool get_boundary_property(Boundary_Type,
+                                       const Boundary_NS::Property& p) const {
     if (p.type == Boundary_NS::Property::OPEN_) {
       return open;
     }
@@ -354,7 +358,7 @@ public:
 
     @satisfies PPL-SPEC-000665
   */
-  Interval_Info_Bitset()
+  constexpr Interval_Info_Bitset()
     : bitset() {
     // Boundary/property setters read-modify-write this bitset. Even a dirty
     // temporary needs an initialized word before its first partial update;
@@ -366,7 +370,7 @@ public:
 
     @satisfies PPL-SPEC-000665
   */
-  void clear() {
+  constexpr void clear() {
     reset_bits(bitset);
   }
   /*! \brief
@@ -375,7 +379,7 @@ public:
 
     @satisfies PPL-SPEC-000666
   */
-  void clear_boundary_properties(Boundary_Type t) {
+  constexpr void clear_boundary_properties(Boundary_Type t) {
     set_boundary_property(t, SPECIAL, false);
     set_boundary_property(t, OPEN, false);
   }
@@ -385,9 +389,9 @@ public:
 
     @satisfies PPL-SPEC-000666
   */
-  void set_boundary_property(Boundary_Type t,
-                             const Boundary_NS::Property& p,
-                             bool value = true) {
+  constexpr void set_boundary_property(Boundary_Type t,
+                                       const Boundary_NS::Property& p,
+                                       bool value = true) {
     switch (p.type) {
     case Boundary_NS::Property::SPECIAL_:
       if (store_special) {
@@ -418,7 +422,8 @@ public:
 
     @satisfies PPL-SPEC-000666
   */
-  bool get_boundary_property(Boundary_Type t, const Boundary_NS::Property& p) const {
+  constexpr bool
+  get_boundary_property(Boundary_Type t, const Boundary_NS::Property& p) const {
     switch (p.type) {
     case Boundary_NS::Property::SPECIAL_:
       if (!store_special) {
@@ -451,7 +456,8 @@ public:
 
     @satisfies PPL-SPEC-000666
   */
-  void set_interval_property(const Interval_NS::Property& p, bool value = true) {
+  constexpr void set_interval_property(const Interval_NS::Property& p,
+                                                 bool value = true) {
     switch (p.type) {
     case Interval_NS::Property::CARDINALITY_0_:
       if (cache_empty) {
@@ -477,7 +483,7 @@ public:
 
     @satisfies PPL-SPEC-000666
   */
-  bool get_interval_property(Interval_NS::Property p) const {
+  constexpr bool get_interval_property(Interval_NS::Property p) const {
     switch (p.type) {
     case Interval_NS::Property::CARDINALITY_0_:
       return cache_empty && get_bit(bitset, cardinality_0_bit);
@@ -496,7 +502,7 @@ public:
 
     @satisfies PPL-SPEC-000667
   */
-  void m_swap(Interval_Info_Bitset& y);
+  constexpr void m_swap(Interval_Info_Bitset& y);
 
   /*! \brief
     Writes the complete word in hexadecimal and restores formatting flags on

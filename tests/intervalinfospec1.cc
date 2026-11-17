@@ -65,7 +65,7 @@ struct Info : Interval_Info_Bitset<T, P> {
     @verifies PPL-SPEC-000667
     @verifies PPL-SPEC-000668
   */
-  T
+  constexpr T
   word() const {
     return this->bitset;
   }
@@ -74,7 +74,7 @@ struct Info : Interval_Info_Bitset<T, P> {
     @verifies PPL-SPEC-000667
     @verifies PPL-SPEC-000668
   */
-  void
+  constexpr void
   word(T value) {
     this->bitset = value;
   }
@@ -82,7 +82,7 @@ struct Info : Interval_Info_Bitset<T, P> {
 
 /*! @verifies PPL-SPEC-000661 Checks named keys, side encodings and
  * strict-direction selection without FPU setup. */
-bool
+constexpr bool
 keys_and_bound_directions() {
   static_assert(std::is_same<NB::Property::Value, bool>::value);
   static_assert(std::is_same<NI::Property::Value, bool>::value);
@@ -177,6 +177,38 @@ word_operations() {
   }
   return true;
 }
+
+/*! @verifies PPL-SPEC-000662 Checks compile-time updates at all word widths,
+    including the highest bit and zero-length fields.
+*/
+template <typename T>
+constexpr bool
+constant_flag_words() {
+  constexpr unsigned width = std::numeric_limits<T>::digits;
+  T word = 0;
+  for (unsigned bit = 0; bit != width; ++bit) {
+    NI::set_bit(word, bit, true);
+    if (!NI::get_bit(word, bit)) return false;
+  }
+  if (word != std::numeric_limits<T>::max()) return false;
+  for (unsigned bit = 0; bit != width; ++bit) {
+    NI::reset_bit(word, bit);
+    if (NI::get_bit(word, bit)) return false;
+  }
+  NI::set_bits(word, width - 3, 3, T(5));
+  if (NI::get_bits(word, width - 3, 3) != T(5) ||
+      word != T(T(5) << (width - 3))) return false;
+  const T saved = word;
+  NI::set_bits(word, width - 1, 0, T(0));
+  if (NI::get_bits(word, width - 1, 0) != 0 || word != saved) return false;
+  NI::reset_bits(word);
+  return word == 0;
+}
+
+static_assert(keys_and_bound_directions());
+static_assert(constant_flag_words<unsigned char>());
+static_assert(constant_flag_words<unsigned>());
+static_assert(constant_flag_words<unsigned long long>());
 
 /*! @verifies PPL-SPEC-000662 Checks independent Boolean-array single/field
  * oracles across complete word widths. */
@@ -380,6 +412,64 @@ all_policies() {
   }
   return true;
 }
+
+/*! @verifies PPL-SPEC-000663 Checks constant null metadata operations.
+    @verifies PPL-SPEC-000664 Checks constant shared-open properties.
+    @verifies PPL-SPEC-000665 Checks cleared constant construction.
+    @verifies PPL-SPEC-000666 Checks supported and unsupported constant flags.
+    @verifies PPL-SPEC-000667 Checks constant copying and complete-word swaps.
+*/
+template <unsigned mask>
+constexpr bool
+constant_metadata() {
+  using P = Policy<mask>;
+  using I = Info<unsigned, P>;
+  I first, second;
+  if (first.word() != 0) return false;
+  first.word(3U); // Reserved prefix bits must survive property changes.
+  first.set_boundary_property(NB::LOWER, NB::SPECIAL);
+  first.set_boundary_property(NB::UPPER, NB::OPEN);
+  first.set_interval_property(NI::CARDINALITY_0);
+  first.set_interval_property(NI::CARDINALITY_1);
+  first.set_interval_property(NI::CARDINALITY_IS);
+  if (first.get_boundary_property(NB::LOWER, NB::SPECIAL) != P::store_special ||
+      first.get_boundary_property(NB::UPPER, NB::OPEN) != P::store_open ||
+      first.get_interval_property(NI::CARDINALITY_0) != P::cache_empty ||
+      first.get_interval_property(NI::CARDINALITY_1) != P::cache_singleton ||
+      first.get_interval_property(NI::CARDINALITY_IS) !=
+        (P::cache_empty || P::cache_singleton)) return false;
+  const I copy(first);
+  const unsigned saved = copy.word();
+  first.m_swap(second);
+  if (first.word() != 0 || second.word() != copy.word()) return false;
+  swap(first, second);
+  swap(first, first);
+  first.clear_boundary_properties(NB::LOWER);
+  first.clear_boundary_properties(NB::UPPER);
+  if (first.get_boundary_property(NB::LOWER, NB::SPECIAL) ||
+      first.get_boundary_property(NB::UPPER, NB::OPEN) ||
+      (first.word() & 3U) != 3U) return false;
+  first.clear();
+  if (first.word() != 0 || copy.word() != saved || second.word() != 0)
+    return false;
+  Interval_Info_Null<P> empty, other;
+  empty.set_boundary_property(NB::LOWER, NB::OPEN);
+  empty.set_interval_property(NI::CARDINALITY_0);
+  empty.clear_boundary_properties(NB::LOWER);
+  empty.clear();
+  empty.m_swap(other);
+  swap(empty, other);
+  if (empty.get_boundary_property(NB::LOWER, NB::OPEN) ||
+      empty.get_interval_property(NI::CARDINALITY_0)) return false;
+  const Interval_Info_Null_Open<P> open(true), closed(false);
+  if (!open.get_boundary_property(NB::LOWER, NB::OPEN) ||
+      closed.get_boundary_property(NB::UPPER, NB::OPEN) ||
+      open.get_boundary_property(NB::LOWER, NB::SPECIAL)) return false;
+  if constexpr (mask != 0) return constant_metadata<mask - 1>();
+  return true;
+}
+
+static_assert(constant_metadata<15>());
 
 /*! @verifies PPL-SPEC-000665 Checks initialized placement storage, policy
    layout and complete clearing.

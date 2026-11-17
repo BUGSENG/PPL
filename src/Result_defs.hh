@@ -174,17 +174,17 @@ enum Result : int {
 /*! \ingroup PPL_CXX_interface
   @satisfies PPL-SPEC-000122 Composes or extracts independent numerical-result fields.
 */
-Result operator&(Result x, Result y);
+constexpr Result operator&(Result x, Result y);
 
 /*! \ingroup PPL_CXX_interface
   @satisfies PPL-SPEC-000122 Composes or extracts independent numerical-result fields.
 */
-Result operator|(Result x, Result y);
+constexpr Result operator|(Result x, Result y);
 
 /*! \ingroup PPL_CXX_interface
   @satisfies PPL-SPEC-000122 Composes or extracts independent numerical-result fields.
 */
-Result operator-(Result x, Result y);
+constexpr Result operator-(Result x, Result y);
 
 /*! \ingroup PPL_CXX_interface
   \brief
@@ -192,19 +192,19 @@ Result operator-(Result x, Result y);
   unrepresentable minus/plus infinity or nan).
   @satisfies PPL-SPEC-000122 Composes or extracts independent numerical-result fields.
 */
-Result_Class result_class(Result r);
+constexpr Result_Class result_class(Result r);
 
 /*! \ingroup PPL_CXX_interface
   \brief
   Extracts the relation part of \p r.
   @satisfies PPL-SPEC-000122 Composes or extracts independent numerical-result fields.
 */
-Result_Relation result_relation(Result r);
+constexpr Result_Relation result_relation(Result r);
 
 /*! \ingroup PPL_CXX_interface
   @satisfies PPL-SPEC-000122 Composes or extracts independent numerical-result fields.
 */
-Result result_relation_class(Result r);
+constexpr Result result_relation_class(Result r);
 
 //@} // Functions Inspecting and/or Combining Result Values
 

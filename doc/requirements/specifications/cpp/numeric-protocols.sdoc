@@ -129,18 +129,21 @@ when other fields are added or removed. Extracting fields or composing bits
 shall not turn an otherwise unsupported code combination into a supported
 arithmetic result. These pure operations shall require no initialized library
 state.
+
+For constant-evaluable inputs, these operations shall support constant
+evaluation under the same stated preconditions.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; declarations in PPL:
 
 .. code-block:: cpp
 
-   Result operator&(Result x, Result y);
-   Result operator|(Result x, Result y);
-   Result operator-(Result x, Result y);
-   Result_Class result_class(Result r);
-   Result_Relation result_relation(Result r);
-   Result result_relation_class(Result r);
+   constexpr Result operator&(Result x, Result y);
+   constexpr Result operator|(Result x, Result y);
+   constexpr Result operator-(Result x, Result y);
+   constexpr Result_Class result_class(Result r);
+   constexpr Result_Relation result_relation(Result r);
+   constexpr Result result_relation_class(Result r);
 
 <<<
 RATIONALE: >>>
@@ -148,6 +151,8 @@ Bit composition and field extraction must preserve their separate meanings. Flag
 <<<
 VERIFICATION_CRITERIA: >>>
 Exhaustively combine the named results and flags, compare operations with unsigned bit-set oracles and preserve input values. Enumerate every class/relation combination with and without storage/overflow flags; verify exact return types and that diagnostic payloads are removed from extracted fields.
+Check the constant-expression operations with translation-time assertions in
+addition to the runtime contract tests.
 <<<
 SOURCE: >>>
 ``src/Result_defs.hh`` and ``src/Result_inlines.hh``; ``tests/numericprotocols1.cc``;
@@ -189,14 +194,17 @@ separately. Class-based infinity classification shall retain its sign when
 without promising a normal class, exactness or the absence of an arithmetic
 failure. Both queries shall preserve the supplied code and require no
 initialized library state.
+
+For constant-evaluable inputs, these operations shall support constant
+evaluation under the same stated preconditions.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; inline interfaces in PPL:
 
 .. code-block:: cpp
 
-   int result_overflow(Result r);
-   bool result_representable(Result r);
+   constexpr int result_overflow(Result r);
+   constexpr bool result_representable(Result r);
 
 <<<
 RATIONALE: >>>
@@ -204,6 +212,8 @@ Overflow-sign and storage-representability queries answer specific questions abo
 <<<
 VERIFICATION_CRITERIA: >>>
 Check literal expected signs for every named result, including both finite overflow markers, exact and inexact infinities and NaN-class intermediate overflow. Add and remove unrepresentability for each class and verify the boolean annotation independently. Exercise every switch case and normal-class default.
+Check the constant-expression operations with translation-time assertions in
+addition to the runtime contract tests.
 <<<
 SOURCE: >>>
 ``src/Result_inlines.hh``; ``tests/numericprotocols1.cc``.
@@ -249,6 +259,9 @@ or ``ROUND_NOT_NEEDED``. ``round_strict_relation`` shall return true exactly
 when the strict-relation bit is present. These operations shall preserve the
 arguments, require no initialized library state and leave the hardware
 rounding state unchanged.
+
+For constant-evaluable inputs, these operations shall support constant
+evaluation under the same stated preconditions.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; PPL declarations:
@@ -263,17 +276,17 @@ Public header: ``<ppl.hh>``; PPL declarations:
      ROUND_STRICT_RELATION = 8U,
      ROUND_CHECK = ROUND_DIRECT | ROUND_STRICT_RELATION
    };
-   Rounding_Dir operator&(Rounding_Dir x, Rounding_Dir y);
-   Rounding_Dir operator|(Rounding_Dir x, Rounding_Dir y);
-   Rounding_Dir round_dir(Rounding_Dir dir);
-   bool round_down(Rounding_Dir dir);
-   bool round_up(Rounding_Dir dir);
-   bool round_ignore(Rounding_Dir dir);
-   bool round_not_needed(Rounding_Dir dir);
-   bool round_not_requested(Rounding_Dir dir);
-   bool round_direct(Rounding_Dir dir);
-   bool round_inverse(Rounding_Dir dir);
-   bool round_strict_relation(Rounding_Dir dir);
+   constexpr Rounding_Dir operator&(Rounding_Dir x, Rounding_Dir y);
+   constexpr Rounding_Dir operator|(Rounding_Dir x, Rounding_Dir y);
+   constexpr Rounding_Dir round_dir(Rounding_Dir dir);
+   constexpr bool round_down(Rounding_Dir dir);
+   constexpr bool round_up(Rounding_Dir dir);
+   constexpr bool round_ignore(Rounding_Dir dir);
+   constexpr bool round_not_needed(Rounding_Dir dir);
+   constexpr bool round_not_requested(Rounding_Dir dir);
+   constexpr bool round_direct(Rounding_Dir dir);
+   constexpr bool round_inverse(Rounding_Dir dir);
+   constexpr bool round_strict_relation(Rounding_Dir dir);
 
 <<<
 RATIONALE: >>>
@@ -281,6 +294,8 @@ Rounding requests are numerical preconditions and intent, rather than instructio
 <<<
 VERIFICATION_CRITERIA: >>>
 Exhaust all four supported base directions with and without the strict flag. Check every predicate against a literal truth table, bitwise composition and exact return types; test both short-circuit conditions of round_not_requested. Preserve the hardware state across pure enum operations.
+Check the constant-expression operations with translation-time assertions in
+addition to the runtime contract tests.
 <<<
 SOURCE: >>>
 ``src/Rounding_Dir_defs.hh`` and ``src/Rounding_Dir_inlines.hh``; ``tests/numericprotocols1.cc``;
@@ -323,13 +338,16 @@ The base ``ROUND_NOT_NEEDED`` shall not be an admitted input to this
 operation. The function shall preserve its argument and shall not inspect
 or change hardware rounding state. It shall require no initialized library
 state.
+
+For constant-evaluable inputs, these operations shall support constant
+evaluation under the same stated preconditions.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; declaration in PPL:
 
 .. code-block:: cpp
 
-   Rounding_Dir inverse(Rounding_Dir dir);
+   constexpr Rounding_Dir inverse(Rounding_Dir dir);
 
 <<<
 RATIONALE: >>>
@@ -337,6 +355,8 @@ Inverting a bound exchanges its safe direction while preserving requested precis
 <<<
 VERIFICATION_CRITERIA: >>>
 Check the six admitted values against literal inverse answers, strict-flag preservation, the involution identity and unchanged hardware rounding. Keep invalid direction values and ROUND_NOT_NEEDED outside successful-use tests.
+Check the constant-expression operations with translation-time assertions in
+addition to the runtime contract tests.
 <<<
 SOURCE: >>>
 ``src/Rounding_Dir_defs.hh`` and ``src/Rounding_Dir_inlines.hh``; ``tests/numericprotocols1.cc``.
@@ -375,13 +395,16 @@ library state.
 
 No callable definition shall be promised when ``PPL_CAN_CONTROL_FPU`` is
 zero. In that configuration, callers shall not invoke this mapping.
+
+For constant-evaluable inputs, these operations shall support constant
+evaluation under the same stated preconditions.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; configured PPL interface:
 
 .. code-block:: cpp
 
-   fpu_rounding_direction_type round_fpu_dir(Rounding_Dir dir);
+   constexpr fpu_rounding_direction_type round_fpu_dir(Rounding_Dir dir);
 
 The implementation shall be available under the configuration condition
 stated above.
@@ -391,6 +414,8 @@ The abstract rounding request and the platform control-word encoding have separa
 <<<
 VERIFICATION_CRITERIA: >>>
 When FPU control is configured, compare both bound directions with independently captured platform constants, with and without the strict flag, and verify that the current hardware state is preserved. Compile a no-control configuration without invoking the unavailable definition.
+Check the constant-expression operations with translation-time assertions in
+addition to the runtime contract tests.
 <<<
 SOURCE: >>>
 ``src/Rounding_Dir_defs.hh`` and ``src/Rounding_Dir_inlines.hh``; ``tests/numericprotocols1.cc``.

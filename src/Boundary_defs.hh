@@ -100,7 +100,7 @@ enum Boundary_Type : int {
 
   \endif
 */
-inline Rounding_Dir
+constexpr Rounding_Dir
 round_dir_check(const Boundary_Type t, const bool check = false) {
   if (check) {
     return static_cast<Rounding_Dir>(t) | ROUND_STRICT_RELATION;

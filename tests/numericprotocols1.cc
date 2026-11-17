@@ -27,13 +27,13 @@ namespace {
 /*!
   @verifies PPL-SPEC-000126
 */
-const auto platform_up =
+constexpr auto platform_up =
   static_cast<Parma_Polyhedra_Library::fpu_rounding_direction_type>(
     PPL_FPU_UPWARD);
 /*!
   @verifies PPL-SPEC-000126
 */
-const auto platform_down =
+constexpr auto platform_down =
   static_cast<Parma_Polyhedra_Library::fpu_rounding_direction_type>(
     PPL_FPU_DOWNWARD);
 } // namespace
@@ -78,7 +78,7 @@ struct Outcome {
   @verifies PPL-SPEC-000127
   @verifies PPL-SPEC-000128
 */
-const Outcome outcomes[] = {
+constexpr Outcome outcomes[] = {
   {V_EMPTY, VC_NORMAL, VR_EMPTY, 0, 0},
   {V_EQ, VC_NORMAL, VR_EQ, 0, 1},
   {V_LT, VC_NORMAL, VR_LT, 0, 1},
@@ -125,7 +125,7 @@ bits(Rounding_Dir value) {
 
 /*! @verifies PPL-SPEC-000121 Checks literal code-field meanings,
     disjoint masks, relation unions and distinct diagnostic payloads. */
-bool
+constexpr bool
 result_codes() {
   static_assert(VC_NORMAL == 0 && VC_MINUS_INFINITY == 16 &&
                 VC_PLUS_INFINITY == 32 && VC_NAN == 48 && VC_MASK == 48);
@@ -158,7 +158,7 @@ result_codes() {
 /*! @verifies PPL-SPEC-000122 Checks bit-set composition, flag clearing,
     exact extraction return types, every class/relation combination and flags.
  */
-bool
+constexpr bool
 result_bits_and_fields() {
   static_assert(
     std::is_same<decltype(result_class(V_EQ)), Result_Class>::value);
@@ -204,7 +204,7 @@ result_bits_and_fields() {
 
 /*! @verifies PPL-SPEC-000123 Checks the literal overflow-sign table,
     independent storage flags and annotated infinity class preservation. */
-bool
+constexpr bool
 overflow_and_representability() {
   for (const Outcome& item : outcomes) {
     if (result_overflow(item.value) != item.overflow ||
@@ -241,7 +241,7 @@ struct Direction {
   @verifies PPL-SPEC-000124
   @verifies PPL-SPEC-000127
 */
-const Direction base_directions[] = {
+constexpr Direction base_directions[] = {
   {ROUND_DOWN, true, false, false, false},
   {ROUND_UP, false, true, false, false},
   {ROUND_IGNORE, false, false, true, false},
@@ -332,6 +332,54 @@ platform_rounding_encodings() {
          round_fpu_dir(ROUND_DOWN | ROUND_STRICT_RELATION) == platform_down &&
          fpu_get_rounding_direction() == saved;
 }
+#endif
+
+// These assertions exercise the public utility interface during translation.
+static_assert(result_codes());
+static_assert(result_bits_and_fields());
+static_assert(overflow_and_representability());
+
+/*! @verifies PPL-SPEC-000124 Checks every admitted constant request.
+    @verifies PPL-SPEC-000125 Checks constant inversion and strict flags.
+*/
+constexpr bool
+constant_rounding_requests() {
+  for (const Direction& item : base_directions) {
+    for (bool strict : {false, true}) {
+      const auto request = strict ? item.value | ROUND_STRICT_RELATION
+                                  : item.value;
+      if (round_dir(request) != item.value ||
+          round_down(request) != item.down || round_up(request) != item.up ||
+          round_ignore(request) != item.ignore ||
+          round_not_needed(request) != item.unnecessary ||
+          round_not_requested(request) != (item.ignore || item.unnecessary) ||
+          round_direct(request) != item.up ||
+          round_inverse(request) != item.down ||
+          round_strict_relation(request) != strict ||
+          (request & ROUND_DIR_MASK) != item.value) {
+        return false;
+      }
+      if (!item.unnecessary) {
+        const auto reversed = inverse(request);
+        if (inverse(reversed) != request ||
+            round_up(reversed) != item.down ||
+            round_down(reversed) != item.up ||
+            round_ignore(reversed) != item.ignore ||
+            round_strict_relation(reversed) != strict) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+static_assert(constant_rounding_requests());
+#if PPL_CAN_CONTROL_FPU
+static_assert(round_fpu_dir(ROUND_UP) == platform_up);
+static_assert(round_fpu_dir(ROUND_DOWN) == platform_down);
+static_assert(round_fpu_dir(ROUND_CHECK) == platform_up);
+static_assert(round_fpu_dir(ROUND_DOWN | ROUND_STRICT_RELATION) == platform_down);
 #endif
 
 /*! @verifies PPL-SPEC-000127 Checks exact-request translation in both

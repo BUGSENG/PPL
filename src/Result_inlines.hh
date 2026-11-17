@@ -27,42 +27,42 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 /*! \ingroup PPL_CXX_interface */
-inline Result
+constexpr Result
 operator&(Result x, Result y) {
   const unsigned res = static_cast<unsigned>(x) & static_cast<unsigned>(y);
   return static_cast<Result>(res);
 }
 
 /*! \ingroup PPL_CXX_interface */
-inline Result
+constexpr Result
 operator|(Result x, Result y) {
   const unsigned res = static_cast<unsigned>(x) | static_cast<unsigned>(y);
   return static_cast<Result>(res);
 }
 
 /*! \ingroup PPL_CXX_interface */
-inline Result
+constexpr Result
 operator-(Result x, Result y) {
   const unsigned res = static_cast<unsigned>(x) & ~static_cast<unsigned>(y);
   return static_cast<Result>(res);
 }
 
 /*! \ingroup PPL_CXX_interface */
-inline Result_Class
+constexpr Result_Class
 result_class(Result r) {
   const Result rc = r & static_cast<Result>(VC_MASK);
   return static_cast<Result_Class>(rc);
 }
 
 /*! \ingroup PPL_CXX_interface */
-inline Result_Relation
+constexpr Result_Relation
 result_relation(Result r) {
   const Result rc = r & static_cast<Result>(VR_MASK);
   return static_cast<Result_Relation>(rc);
 }
 
 /*! \ingroup PPL_CXX_interface */
-inline Result
+constexpr Result
 result_relation_class(Result r) {
   return r & (static_cast<Result>(VR_MASK) | static_cast<Result>(VC_MASK));
 }
@@ -76,7 +76,7 @@ result_relation_class(Result r) {
 
   @satisfies PPL-SPEC-000123
 */
-inline int
+constexpr int
 result_overflow(Result r) {
   switch (result_class(r)) {
   case VC_NORMAL:
@@ -101,7 +101,7 @@ result_overflow(Result r) {
 
 /*!
   @satisfies PPL-SPEC-000123 Queries the unrepresentable-storage annotation. */
-inline bool
+constexpr bool
 result_representable(Result r) {
   return (r & V_UNREPRESENTABLE) != V_UNREPRESENTABLE;
 }

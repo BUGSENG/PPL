@@ -27,7 +27,7 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 template <typename Policy>
-inline void
+constexpr void
 Interval_Info_Null<Policy>::m_swap(Interval_Info_Null<Policy>&) {
 }
 
@@ -69,7 +69,7 @@ Interval_Info_Null_Open<Policy>::ascii_load(std::istream& s) {
 }
 
 template <typename T, typename Policy>
-inline void
+constexpr void
 Interval_Info_Bitset<T, Policy>::m_swap(Interval_Info_Bitset<T, Policy>& y) {
   using std::swap;
   swap(bitset, y.bitset);
@@ -101,7 +101,7 @@ Interval_Info_Bitset<T, Policy>::ascii_load(std::istream& s) {
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000663 Swaps stateless null metadata owners. */
 template <typename Policy>
-inline void
+constexpr void
 swap(Interval_Info_Null<Policy>& x, Interval_Info_Null<Policy>& y) {
   x.m_swap(y);
 }
@@ -111,7 +111,7 @@ swap(Interval_Info_Null<Policy>& x, Interval_Info_Null<Policy>& y) {
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 /*! @satisfies PPL-SPEC-000667 Swaps complete metadata words through the owning members. */
 template <typename T, typename Policy>
-inline void
+constexpr void
 swap(Interval_Info_Bitset<T, Policy>& x, Interval_Info_Bitset<T, Policy>& y) {
   x.m_swap(y);
 }

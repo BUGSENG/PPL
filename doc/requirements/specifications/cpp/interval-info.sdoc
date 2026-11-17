@@ -35,6 +35,9 @@ claims. Calls shall use live objects and named boundary sides; property keys sha
 meet the selected metadata type's interface. Access shall be synchronized
 against mutation. Metadata storage alone shall require no library or
 thread initialization, coefficient constants or FPU setup.
+
+For constant-evaluable inputs and property/policy definitions, these operations
+shall support constant evaluation under the same stated preconditions.
 <<<
 INTERFACE: >>>
 Internal headers: ``Boundary_defs.hh`` and ``Interval_Info_defs.hh``. Names
@@ -46,7 +49,7 @@ Unqualified member signatures apply to the metadata type described above.
    namespace Boundary_NS {
      struct Property;
      enum Boundary_Type { LOWER = ROUND_DOWN, UPPER = ROUND_UP };
-     Rounding_Dir round_dir_check(Boundary_Type side, bool check = false);
+     constexpr Rounding_Dir round_dir_check(Boundary_Type side, bool check = false);
    }
    namespace Interval_NS { struct Property; }
 <<<
@@ -55,6 +58,8 @@ Endpoint status and cached knowledge are separate state; their storage must not 
 <<<
 VERIFICATION_CRITERIA: >>>
 Check literal side encodings, both strict-direction choices, property types/defaults and supported/unsupported query meanings without initialization or FPU control.
+Check the constant-expression operations with translation-time assertions in
+addition to the runtime contract tests.
 <<<
 SOURCE: >>>
 ``src/Boundary_defs.hh``; ``src/Interval_Info_defs.hh``;
@@ -96,6 +101,9 @@ return those digits as a right-aligned ``T`` value without modifying the
 word. A zero-length field shall have value zero and perform no update.
 The operations shall have defined shifts under these preconditions and
 shall require no numerical initialization.
+
+For constant-evaluable inputs and property/policy definitions, these operations
+shall support constant evaluation under the same stated preconditions.
 <<<
 INTERFACE: >>>
 Internal headers: ``Boundary_defs.hh`` and ``Interval_Info_defs.hh``. Names
@@ -105,14 +113,14 @@ Unqualified member signatures apply to the metadata type described above.
 .. code-block:: cpp
 
    namespace Interval_NS {
-     template <typename T> void reset_bits(T& bits);
-     template <typename T> void reset_bit(T& bits, unsigned int bit);
-     template <typename T> void set_bit(T& bits, unsigned int bit, bool value);
-     template <typename T> bool get_bit(const T& bits, unsigned int bit);
+     template <typename T> constexpr void reset_bits(T& bits);
+     template <typename T> constexpr void reset_bit(T& bits, unsigned int bit);
+     template <typename T> constexpr void set_bit(T& bits, unsigned int bit, bool value);
+     template <typename T> constexpr bool get_bit(const T& bits, unsigned int bit);
      template <typename T>
-     void set_bits(T& bits, unsigned int start, unsigned int len, T value);
+     constexpr void set_bits(T& bits, unsigned int start, unsigned int len, T value);
      template <typename T>
-     T get_bits(T& bits, unsigned int start, unsigned int len);
+     constexpr T get_bits(T& bits, unsigned int start, unsigned int len);
    }
 <<<
 RATIONALE: >>>
@@ -120,6 +128,8 @@ Independent flag updates require explicit shift and field-fit conditions, partic
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare complete words against independent Boolean arrays for zero/all/mixed patterns, every valid single position and all fields in small words; include largest positions in wider words and zero-length fields.
+Check the constant-expression operations with translation-time assertions in
+addition to the runtime contract tests.
 <<<
 SOURCE: >>>
 ``src/Boundary_defs.hh``; ``src/Interval_Info_defs.hh``;
@@ -159,6 +169,9 @@ value interface. ``clear_boundary_properties`` shall have no effect.
 Null-owner borrowing and initialization rules shall follow
 [LINK: PPL-SPEC-000661]; text operations shall follow
 [LINK: PPL-SPEC-000668].
+
+For constant-evaluable inputs and property/policy definitions, these operations
+shall support constant evaluation under the same stated preconditions.
 <<<
 INTERFACE: >>>
 Internal headers: ``Boundary_defs.hh`` and ``Interval_Info_defs.hh``. Names
@@ -168,27 +181,29 @@ Unqualified member signatures apply to the metadata type described above.
 .. code-block:: cpp
 
    template <typename Policy> class Interval_Info_Null;
-   Interval_Info_Null();
-   void clear();
-   void clear_boundary_properties(Boundary_Type side);
+   constexpr Interval_Info_Null();
+   constexpr void clear();
+   constexpr void clear_boundary_properties(Boundary_Type side);
    template <typename P>
-   void set_boundary_property(Boundary_Type side, const P& p,
+   constexpr void set_boundary_property(Boundary_Type side, const P& p,
                               typename P::Value v = P::default_value);
    template <typename P>
-   typename P::Value get_boundary_property(Boundary_Type side, const P& p) const;
+   constexpr typename P::Value get_boundary_property(Boundary_Type side, const P& p) const;
    template <typename P>
-   void set_interval_property(const P& p, typename P::Value v = P::default_value);
+   constexpr void set_interval_property(const P& p, typename P::Value v = P::default_value);
    template <typename P>
-   typename P::Value get_interval_property(const P& p) const;
-   void m_swap(Interval_Info_Null& y);
+   constexpr typename P::Value get_interval_property(const P& p) const;
+   constexpr void m_swap(Interval_Info_Null& y);
    template <typename P>
-   void swap(Interval_Info_Null<P>& x, Interval_Info_Null<P>& y);
+   constexpr void swap(Interval_Info_Null<P>& x, Interval_Info_Null<P>& y);
 <<<
 RATIONALE: >>>
 Policies without property storage need a consistent unsupported answer rather than accidentally retaining endpoint or cache flags.
 <<<
 VERIFICATION_CRITERIA: >>>
 Cross policy Boolean values, all standard property keys and a custom non-Boolean property type; verify unchanged unsupported answers after setters, clear, copies and member/free/self swaps.
+Check the constant-expression operations with translation-time assertions in
+addition to the runtime contract tests.
 <<<
 SOURCE: >>>
 ``src/Boundary_defs.hh``; ``src/Interval_Info_defs.hh``;
@@ -228,6 +243,9 @@ not provide independently mutable lower/upper openness flags. Its own
 ASCII loading shall replace the shared Boolean as specified in
 [LINK: PPL-SPEC-000668]. Other prerequisites shall follow
 [LINK: PPL-SPEC-000661].
+
+For constant-evaluable inputs and property/policy definitions, these operations
+shall support constant evaluation under the same stated preconditions.
 <<<
 INTERFACE: >>>
 Internal headers: ``Boundary_defs.hh`` and ``Interval_Info_defs.hh``. Names
@@ -237,8 +255,8 @@ Unqualified member signatures apply to the metadata type described above.
 .. code-block:: cpp
 
    template <typename Policy> class Interval_Info_Null_Open;
-   Interval_Info_Null_Open(bool open);
-   bool get_boundary_property(Boundary_Type side,
+   constexpr Interval_Info_Null_Open(bool open);
+   constexpr bool get_boundary_property(Boundary_Type side,
                               const Boundary_NS::Property& p) const;
 <<<
 RATIONALE: >>>
@@ -246,6 +264,8 @@ A shared openness view supplies one openness choice for an input boundary withou
 <<<
 VERIFICATION_CRITERIA: >>>
 Check both constructor values on both sides, unsupported special/cache properties, independent copies and assignments, and inherited base operations preserving the derived flag.
+Check the constant-expression operations with translation-time assertions in
+addition to the runtime contract tests.
 <<<
 SOURCE: >>>
 ``src/Boundary_defs.hh``; ``src/Interval_Info_defs.hh``;
@@ -292,6 +312,9 @@ including policy-reserved prefix bits. The interval owner shall manage the
 meaning of any reserved prefix fields and ensure coherence of cached
 claims. Other validity and initialization conditions shall follow
 [LINK: PPL-SPEC-000661].
+
+For constant-evaluable inputs and property/policy definitions, these operations
+shall support constant evaluation under the same stated preconditions.
 <<<
 INTERFACE: >>>
 Internal headers: ``Boundary_defs.hh`` and ``Interval_Info_defs.hh``. Names
@@ -301,14 +324,16 @@ Unqualified member signatures apply to the metadata type described above.
 .. code-block:: cpp
 
    template <typename T, typename Policy> class Interval_Info_Bitset;
-   Interval_Info_Bitset();
-   void clear();
+   constexpr Interval_Info_Bitset();
+   constexpr void clear();
 <<<
 RATIONALE: >>>
 Construction must initialize the complete word before any partial read-modify-write flag update, and optional properties must not overlap.
 <<<
 VERIFICATION_CRITERIA: >>>
 Exercise every store/cache Boolean combination with multiple prefix lengths, check layout offsets independently, poison placement storage before construction, and verify all supported flags and reserved bits initially clear.
+Check the constant-expression operations with translation-time assertions in
+addition to the runtime contract tests.
 <<<
 SOURCE: >>>
 ``src/Boundary_defs.hh``; ``src/Interval_Info_defs.hh``;
@@ -350,6 +375,9 @@ bit shall be preserved. No setter shall infer relations among empty,
 singleton, known-status or endpoint flags; their consistent interpretation
 shall remain the interval owner's obligation. Other prerequisites shall
 follow [LINK: PPL-SPEC-000661] and [LINK: PPL-SPEC-000665].
+
+For constant-evaluable inputs and property/policy definitions, these operations
+shall support constant evaluation under the same stated preconditions.
 <<<
 INTERFACE: >>>
 Internal headers: ``Boundary_defs.hh`` and ``Interval_Info_defs.hh``. Names
@@ -358,19 +386,21 @@ Unqualified member signatures apply to the metadata type described above.
 
 .. code-block:: cpp
 
-   void clear_boundary_properties(Boundary_Type side);
-   void set_boundary_property(Boundary_Type side,
+   constexpr void clear_boundary_properties(Boundary_Type side);
+   constexpr void set_boundary_property(Boundary_Type side,
                               const Boundary_NS::Property& p, bool v = true);
-   bool get_boundary_property(Boundary_Type side,
+   constexpr bool get_boundary_property(Boundary_Type side,
                               const Boundary_NS::Property& p) const;
-   void set_interval_property(const Interval_NS::Property& p, bool v = true);
-   bool get_interval_property(Interval_NS::Property p) const;
+   constexpr void set_interval_property(const Interval_NS::Property& p, bool v = true);
+   constexpr bool get_interval_property(Interval_NS::Property p) const;
 <<<
 RATIONALE: >>>
 Endpoint mutation and cache ownership must remain explicit so no partial update corrupts another stored property or extension field.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare complete property vectors with an independent Boolean model through every setter/query and side-clear transition, including unsupported policy combinations and preserved prefix bits.
+Check the constant-expression operations with translation-time assertions in
+addition to the runtime contract tests.
 <<<
 SOURCE: >>>
 ``src/Boundary_defs.hh``; ``src/Interval_Info_defs.hh``;
@@ -404,6 +434,9 @@ target. Later mutation or destruction of either owner shall not change the
 other's stored word. ``m_swap`` and free ``swap`` shall exchange both
 complete words, admit self-swapping and preserve every bit. Other valid-use
 conditions shall follow [LINK: PPL-SPEC-000665].
+
+For constant-evaluable inputs and property/policy definitions, these operations
+shall support constant evaluation under the same stated preconditions.
 <<<
 INTERFACE: >>>
 Internal headers: ``Boundary_defs.hh`` and ``Interval_Info_defs.hh``. Names
@@ -412,17 +445,19 @@ Unqualified member signatures apply to the metadata type described above.
 
 .. code-block:: cpp
 
-   Interval_Info_Bitset(const Interval_Info_Bitset& y);
+   constexpr Interval_Info_Bitset(const Interval_Info_Bitset& y);
    Interval_Info_Bitset& operator=(const Interval_Info_Bitset& y);
-   void m_swap(Interval_Info_Bitset& y);
+   constexpr void m_swap(Interval_Info_Bitset& y);
    template <typename T, typename P>
-   void swap(Interval_Info_Bitset<T, P>& x, Interval_Info_Bitset<T, P>& y);
+   constexpr void swap(Interval_Info_Bitset<T, P>& x, Interval_Info_Bitset<T, P>& y);
 <<<
 RATIONALE: >>>
 Copy and exchange of interval metadata must retain extension fields as well as the currently configured standard flags.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check independent copies, assignments, source destruction and every swap form on words containing both standard and reserved fields, including self operations.
+Check the constant-expression operations with translation-time assertions in
+addition to the runtime contract tests.
 <<<
 SOURCE: >>>
 ``src/Boundary_defs.hh``; ``src/Interval_Info_defs.hh``;
