@@ -673,6 +673,11 @@ enum Duplicate_Limit_Algorithm {
 // Every equality is satisfied by the whole current shape. Repeating it must
 // be harmless even after both of its directions have already been selected.
 // The independent growing coordinate widens and is cut back to the limit 9.
+/*!
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001127
+*/
 bool
 duplicate_limit_history(Duplicate_Limit_Algorithm algorithm, bool binary) {
   const Variable A(0), B(1), C(2);

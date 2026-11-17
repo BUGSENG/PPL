@@ -712,6 +712,9 @@ limited_dispatched_grid_dimension_guards_precede_degenerate_state_shortcuts() {
 // Both grids denote the empty set, so the widening inclusion precondition
 // holds. Only the current one is explicitly marked empty: do not query the
 // contradictory old equalities before dispatching the public operation.
+/*!
+  @verifies PPL-SPEC-001310
+*/
 bool
 check_marked_empty_current_with_latent_empty_previous(unsigned operation) {
   const Variable A(0), B(1);
@@ -773,6 +776,9 @@ limited_dispatched_extrapolation_handles_marked_and_latent_bottom() {
 
 // The two different contradictions both denote bottom, so previous <= current.
 // No set query may materialize either emptiness before the operation.
+/*!
+  @verifies PPL-SPEC-001310
+*/
 bool
 check_both_latent_bottom_limited_updates(bool generators) {
   const Variable A(0), B(1);

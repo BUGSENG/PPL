@@ -930,6 +930,10 @@ check_combined_facets(const bool strict, const bool embedded,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001365
+  @verifies PPL-SPEC-001366
+*/
 bool
 combined_facet_widening_across_topologies_and_representations() {
   bool ok = true;
@@ -988,6 +992,10 @@ check_singleton_facets(const bool strict, const bool from_generators) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001365
+  @verifies PPL-SPEC-001366
+*/
 bool
 singleton_facet_widening_across_topologies() {
   bool ok = true;

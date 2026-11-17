@@ -181,6 +181,9 @@ zero_dimension_nonempty_limit_identity() {
     && empty_current.OK() && previous.OK() && empty_previous.OK() && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001369
+*/
 bool
 closed_selected_and_rejected_limits() {
   const Variable A(0), B(1);
@@ -208,6 +211,9 @@ closed_selected_and_rejected_limits() {
     && !endpoint.is_empty() && current.contains(endpoint);
 }
 
+/*!
+  @verifies PPL-SPEC-001369
+*/
 bool
 strict_selected_and_rejected_limits() {
   const Variable A(0), B(1);
@@ -239,6 +245,9 @@ strict_selected_and_rejected_limits() {
     && !excluded_zero.is_empty() && current.is_disjoint_from(excluded_zero);
 }
 
+/*!
+  @verifies PPL-SPEC-001369
+*/
 bool
 unbounded_dyadic_frame_limits() {
   const Variable A(0), B(1), C(2);
@@ -266,6 +275,9 @@ unbounded_dyadic_frame_limits() {
     && !beyond_cut.is_empty() && current.contains(beyond_cut);
 }
 
+/*!
+  @verifies PPL-SPEC-001369
+*/
 bool
 tokens_preserve_state_then_apply_limits() {
   const Variable A(0), B(1);
@@ -302,6 +314,9 @@ tokens_preserve_state_then_apply_limits() {
     && tokens == 0 && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001369
+*/
 bool
 generator_and_constraint_cache_enclosures() {
   const Variable A(0), B(1), C(2);

@@ -211,6 +211,9 @@ reject_narrowing_between_different_dimensions() {
 
 // Literal facets below follow from exact directional support bounds. This check uses public polyhedral set operations, not native matrices.
 // Every call proves the documented current-subset-of-reference precondition.
+/*!
+  @verifies PPL-SPEC-001124
+*/
 template <typename Shape>
 bool
 check_literal_narrowing(Shape& current, const Shape& reference,

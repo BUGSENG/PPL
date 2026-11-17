@@ -61,6 +61,9 @@ C_Polyhedron reference(const C_Polyhedron& p, const C_Polyhedron& q) {
   }
   return C_Polyhedron(keep);
 }
+/*!
+  @verifies PPL-SPEC-001665
+*/
 bool compare(const C_Polyhedron& p, const C_Polyhedron& q) {
   const C_Polyhedron old_q(q);
   C_Polyhedron result(p), expected = reference(p, q);

@@ -242,6 +242,9 @@ insert_narrowing_range(Constraint_System& rows, Variable v,
 // previous endpoints are restored where current has finite endpoints;
 // infinity in previous leaves the stronger current endpoint unchanged.
 // The open-endpoint model uses matching current and previous openness.
+/*!
+  @verifies PPL-SPEC-001037
+*/
 bool
 stable_narrowing_history(Stable_Narrowing_Model model) {
   for (unsigned axis : {0U, 1U, 2U}) {
@@ -403,6 +406,9 @@ insert_complete_narrowing_range(Constraint_System& rows, Variable v,
 
 // Literal endpoint tables specify the previous finite boundaries, including
 // openness. Only a previous infinite endpoint retains the current endpoint.
+/*!
+  @verifies PPL-SPEC-001037
+*/
 bool
 complete_narrowing_history(Complete_Narrowing_Model model) {
   unsigned calls = 0;

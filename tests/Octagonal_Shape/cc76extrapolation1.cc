@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001214
+*/
 bool
 extrapolation_keeps_difference_bound_and_default_stop_point() {
   Variable x(0);
@@ -56,6 +59,9 @@ extrapolation_keeps_difference_bound_and_default_stop_point() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+*/
 bool
 default_stop_point_preserves_nonnegative_sum_bound() {
   Variable A(0);
@@ -89,6 +95,9 @@ default_stop_point_preserves_nonnegative_sum_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+*/
 bool
 extrapolation_drops_growing_axis_and_preserves_implied_sum() {
   Variable A(0);
@@ -134,6 +143,9 @@ extrapolation_drops_growing_axis_and_preserves_implied_sum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+*/
 bool
 zero_dimensional_extrapolation_ignores_empty_history() {
   TOctagonal_Shape oct1(0);
@@ -153,6 +165,9 @@ zero_dimensional_extrapolation_ignores_empty_history() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+*/
 bool
 extrapolation_of_empty_octagons_is_empty() {
   TOctagonal_Shape oct1(2, EMPTY);
@@ -172,6 +187,9 @@ extrapolation_of_empty_octagons_is_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+*/
 bool
 hidden_empty_history_preserves_current_strip() {
   Variable A(0);
@@ -202,6 +220,9 @@ hidden_empty_history_preserves_current_strip() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+*/
 bool
 expanding_bound_beyond_stop_points_is_dropped() {
   Variable A(0);
@@ -229,6 +250,9 @@ expanding_bound_beyond_stop_points_is_dropped() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+*/
 bool
 default_stop_point_relaxes_lower_bound_and_keeps_difference() {
   Variable B(1);
@@ -259,6 +283,9 @@ default_stop_point_relaxes_lower_bound_and_keeps_difference() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001215
+*/
 bool
 explicit_stop_points_preserve_selected_upper_bound() {
   typedef TOctagonal_Shape::coefficient_type_base ctb;
@@ -298,6 +325,9 @@ explicit_stop_points_preserve_selected_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+*/
 bool
 reject_extrapolation_between_different_dimensions() {
   TOctagonal_Shape oc1(5);
@@ -320,6 +350,9 @@ reject_extrapolation_between_different_dimensions() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+*/
 bool
 delay_token_preserves_expanding_lower_bound() {
   Variable A(0);
@@ -359,6 +392,9 @@ delay_token_preserves_expanding_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+*/
 bool
 exhausted_tokens_keep_default_stop_point() {
   Variable x(0);
@@ -400,6 +436,9 @@ exhausted_tokens_keep_default_stop_point() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+*/
 bool
 affine_dimension_growth_preserves_tokens_and_triangle() {
   Variable x(0);
@@ -443,6 +482,9 @@ affine_dimension_growth_preserves_tokens_and_triangle() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+*/
 bool
 delay_token_retains_growing_axis_upper_bound() {
   Variable A(0);

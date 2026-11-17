@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 narrowing_two_positive_dimensional_empty_octagons() {
   TOctagonal_Shape oc1(3, EMPTY);
@@ -42,6 +45,9 @@ narrowing_two_positive_dimensional_empty_octagons() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 narrowing_zero_dimensional_empty_with_universe() {
   TOctagonal_Shape oc1(0, EMPTY);
@@ -63,6 +69,9 @@ narrowing_zero_dimensional_empty_with_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 narrowing_positive_dimensional_universes() {
   TOctagonal_Shape oc1(2);
@@ -82,6 +91,9 @@ narrowing_positive_dimensional_universes() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 narrowing_two_zero_dimensional_empty_octagons() {
   TOctagonal_Shape oc1(0, EMPTY);
@@ -101,6 +113,9 @@ narrowing_two_zero_dimensional_empty_octagons() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 narrowing_zero_dimensional_universes() {
   TOctagonal_Shape oc1(0);
@@ -120,6 +135,9 @@ narrowing_zero_dimensional_universes() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 narrowing_retains_fixed_axis_and_updates_sum_bounds() {
   Variable A(0);
@@ -152,6 +170,9 @@ narrowing_retains_fixed_axis_and_updates_sum_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 narrowing_replaces_finite_difference_endpoints() {
   Variable x(0);
@@ -189,6 +210,9 @@ narrowing_replaces_finite_difference_endpoints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 reject_narrowing_between_different_dimensions() {
   Variable y(1);
@@ -215,6 +239,9 @@ reject_narrowing_between_different_dimensions() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 narrowing_preserves_hidden_empty_receiver() {
   Variable x(0);
@@ -248,6 +275,9 @@ narrowing_preserves_hidden_empty_receiver() {
 
 // Literal facets below follow from exact directional support bounds. This check uses public polyhedral set operations, not native matrices.
 // Every call proves the documented current-subset-of-reference precondition.
+/*!
+  @verifies PPL-SPEC-001218
+*/
 template <typename Shape>
 bool
 check_literal_narrowing(Shape& current, const Shape& reference,
@@ -282,6 +312,9 @@ check_literal_narrowing(Shape& current, const Shape& reference,
              .implies(Poly_Gen_Relation::subsumes()));
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 stable_signed_pentagon_with_free_coordinate() {
   const Variable A(0), B(1), C(2);
@@ -316,6 +349,9 @@ stable_signed_pentagon_with_free_coordinate() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 retained_lower_faces_signed_difference_caps() {
   const Variable A(0), B(1);
@@ -349,6 +385,9 @@ retained_lower_faces_signed_difference_caps() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 opposite_diagonal_fiber_becomes_triangle() {
   const Variable A(0), B(1);
@@ -379,6 +418,9 @@ opposite_diagonal_fiber_becomes_triangle() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 rotated_strip_retains_coordinate_hull() {
   const Variable A(0), B(1);
@@ -412,6 +454,9 @@ rotated_strip_retains_coordinate_hull() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 reflected_equality_class_retains_signed_frame() {
   const Variable A(0), B(1), C(2);
@@ -449,6 +494,9 @@ reflected_equality_class_retains_signed_frame() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 bool
 staged_sum_and_difference_closure_history() {
   const Variable A(0), B(1);

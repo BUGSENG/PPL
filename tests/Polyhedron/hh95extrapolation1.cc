@@ -81,6 +81,9 @@ C_Polyhedron reference(const C_Polyhedron& p,const C_Polyhedron& q) {
     }
   if(!rays.empty())h.add_generators(rays);return h;
 }
+/*!
+  @verifies PPL-SPEC-001667
+*/
 bool compare(const C_Polyhedron& p,const C_Polyhedron& q) {
   const C_Polyhedron source(q);C_Polyhedron result(p);result.HH95_extrapolation_assign(q);
   return result==reference(p,q)&&result.contains(p)&&result.contains(q)&&q==source&&result.OK();
