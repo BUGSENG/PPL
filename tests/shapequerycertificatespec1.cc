@@ -28,18 +28,31 @@ namespace {
 
 namespace Q = Implementation::Shape_Congruence_Queries;
 
+/*!
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001650
+*/
 template <typename T>
 struct Cache {
   using Number = Checked_Number<T, WRD_Extended_Number_Policy>;
   dimension_type size;
   std::vector<Number> values;
 
+  /*!
+    @verifies PPL-SPEC-001068
+    @verifies PPL-SPEC-001158
+  */
   explicit Cache(dimension_type n) : size(n), values(n * n) {
     for (auto& x : values) {
       assign_r(x, PLUS_INFINITY, ROUND_IGNORE);
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-001068
+    @verifies PPL-SPEC-001158
+  */
   const Number&
   operator()(dimension_type i, dimension_type j) const {
     return values[i * size + j];

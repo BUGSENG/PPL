@@ -44,6 +44,9 @@ enum Kind {
   NAN_VALUE
 };
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 template <typename R, bool Infinity = true, bool Nan = true>
 struct No_Handler : Check_Overflow_Policy<R> {
   static constexpr bool convertible = false, has_infinity = Infinity,
@@ -53,6 +56,9 @@ struct No_Handler : Check_Overflow_Policy<R> {
 template <typename R>
 using Extended = Checked_Number<R, No_Handler<R>>;
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 template <typename T>
 struct Scalar {
   using Raw = T;
@@ -60,6 +66,9 @@ struct Scalar {
   static constexpr bool checked = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000920
+*/
 template <typename R, typename P>
 struct Scalar<Checked_Number<R, P>> {
   using Raw = R;

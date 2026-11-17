@@ -30,8 +30,14 @@ namespace {
 
 namespace I = Parma_Polyhedra_Library::Implementation;
 
+/*!
+  @verifies PPL-SPEC-000650
+*/
 struct Hook_Failure {};
 
+/*!
+  @verifies PPL-SPEC-000650
+*/
 struct alignas(64) Node : I::Doubly_Linked_Object {
   static unsigned alive;
   static unsigned destroyed;
@@ -40,6 +46,9 @@ struct alignas(64) Node : I::Doubly_Linked_Object {
   int value;
   bool valid;
 
+  /*!
+    @verifies PPL-SPEC-000650
+  */
   explicit Node(int v)
     : I::Doubly_Linked_Object(this, this), value(v), valid(true) {
     ++alive;
@@ -50,6 +59,9 @@ struct alignas(64) Node : I::Doubly_Linked_Object {
     ++destroyed;
   }
 
+  /*!
+    @verifies PPL-SPEC-000650
+  */
   bool
   OK() const {
     ++checked;

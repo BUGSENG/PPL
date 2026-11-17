@@ -36,8 +36,18 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000501
+  @verifies PPL-SPEC-000502
+  @verifies PPL-SPEC-000503
+*/
 class Environment_Guard {
 public:
+  /*!
+    @verifies PPL-SPEC-000501
+    @verifies PPL-SPEC-000502
+    @verifies PPL-SPEC-000503
+  */
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
@@ -62,8 +72,16 @@ private:
   bool held;
 };
 
+/*!
+  @verifies PPL-SPEC-000502
+  @verifies PPL-SPEC-000503
+*/
 class Precision_Guard {
 public:
+  /*!
+    @verifies PPL-SPEC-000502
+    @verifies PPL-SPEC-000503
+  */
   Precision_Guard() : previous(irrational_precision()) {
   }
 

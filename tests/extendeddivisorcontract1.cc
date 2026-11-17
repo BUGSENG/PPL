@@ -35,6 +35,9 @@ namespace {
 enum class Value_Kind { FINITE, MINUS_INF, PLUS_INF, NAN_VALUE };
 
 //! One finite integer or an explicitly selected special source value.
+/*!
+  @verifies PPL-SPEC-001662
+*/
 struct Cell {
   Value_Kind kind;
   int finite;

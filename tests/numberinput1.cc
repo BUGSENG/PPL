@@ -32,6 +32,11 @@ namespace {
 
 using namespace Checked;
 
+/*!
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+  @verifies PPL-SPEC-000529
+*/
 struct Test_Extended_Number_Policy {
   static constexpr bool check_overflow = true;
   [[maybe_unused]] static constexpr bool check_inf_add_inf = false;
@@ -1015,6 +1020,9 @@ exact_integer_tokens_preserve_boundaries() {
 
 // Stream defaults are part of the public policy: these tests choose ROUND_UP
 // explicitly, rather than adding defaults to the library's extended policy.
+/*!
+  @verifies PPL-SPEC-000530
+*/
 struct Literal_Stream_Input_Policy : Extended_Number_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_INPUT = ROUND_UP;
 };
@@ -1129,11 +1137,17 @@ within_limit_high_radix_exponents_cancel() {
 
 // A streambuf is allowed to provide no putback area. This source advances
 // normally but refuses unget; it does not set stream flags itself.
+/*!
+  @verifies PPL-SPEC-000526
+*/
 class Forward_Only_Number_Buffer : public std::streambuf {
   const std::string text_;
   std::string::size_type next_ = 0;
   unsigned putback_calls_ = 0;
 public:
+  /*!
+    @verifies PPL-SPEC-000526
+  */
   explicit Forward_Only_Number_Buffer(const char* text) : text_(text) {}
   /*!
     @verifies PPL-SPEC-000526
@@ -1213,6 +1227,9 @@ forward_only_numeric_input_respects_the_stream_exception_mask() {
     && putback_refusal_rejects_and_recovers("7e2;tail", true);
 }
 
+/*!
+  @verifies PPL-SPEC-000526
+*/
 struct Exception_Token {
   const char *text;
   mpq_class expected;

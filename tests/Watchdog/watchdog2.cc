@@ -29,6 +29,10 @@ namespace Timer = PPL_Test_Timer;
 
 using Watchdog_Test_Library::Watchdog;
 
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000878
+*/
 struct Flag {
   int
   priority() const {
@@ -43,6 +47,10 @@ long existing_time = -1;
 bool callback_context = true;
 bool clobber_callback_errno = false;
 
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000878
+*/
 void
 new_interrupt() {
   callback_context &= Timer::in_handler && Timer::blocked(Timer::signum);
@@ -61,6 +69,10 @@ existing_interrupt() {
   existing_interrupts = existing_interrupts + 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000878
+*/
 bool
 check(bool condition, const char* description) {
   if (!condition) {
@@ -99,8 +111,14 @@ private:
   bool active = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000878
+*/
 class Fail_Allocation {
 public:
+  /*!
+    @verifies PPL-SPEC-000878
+  */
   explicit Fail_Allocation(long successful_allocations) {
     Test_Allocation::countdown = successful_allocations;
   }
@@ -110,6 +128,9 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000878
+*/
 template <bool Flag_Handler>
 Watchdog
 make_watchdog(long csecs, const Flag* volatile& holder, Flag& flag) {

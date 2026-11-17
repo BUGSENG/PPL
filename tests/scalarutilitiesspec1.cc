@@ -32,11 +32,17 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000914
+*/
 template <typename T, bool Checked = true>
 struct No_Handler_Policy : Check_Overflow_Policy<T> {
   static constexpr bool convertible = false, check_overflow = Checked;
 };
 
+/*!
+  @verifies PPL-SPEC-000914
+*/
 template <typename N>
 struct Number_Info {
   using Raw = N;
@@ -57,6 +63,9 @@ struct Number_Info {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000914
+*/
 template <typename T, typename Policy>
 struct Number_Info<Checked_Number<T, Policy>> {
   using Raw = T;
@@ -549,6 +558,9 @@ bounded_inverse_endpoints() {
          inverse_endpoint_type<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000914
+*/
 template <bool Infinity, bool Nan>
 struct Inverse_Special_Policy : Check_Overflow_Policy<int> {
   static constexpr bool has_infinity = Infinity, has_nan = Nan;

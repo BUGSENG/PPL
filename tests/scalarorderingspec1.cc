@@ -33,6 +33,9 @@ namespace PPL = Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000575
+*/
 template <typename T>
 struct Observed_Policy : Check_Overflow_Policy<T> {
   inline static unsigned calls = 0;

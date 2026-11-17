@@ -371,6 +371,9 @@ struct Exact_Checked_Interval_Policy : Rational_Interval_Info_Policy {
   static const bool check_inexact = true;
 };
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 using Exact_Checked_Interval_Info =
   Interval_Info_Bitset<unsigned, Exact_Checked_Interval_Policy>;
 
@@ -549,6 +552,9 @@ struct Nonempty_Wrap_Policy : Rational_Interval_Info_Policy {
   static constexpr bool may_be_empty = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 using Nonempty_Wrap_Info =
   Interval_Info_Bitset<unsigned, Nonempty_Wrap_Policy>;
 /*!
@@ -610,7 +616,13 @@ struct Wrapping_Prefix {
   unsigned marker = 71;
 };
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 struct Derived_Wrapping_Interval : Wrapping_Prefix, Rational_Interval {
+  /*!
+    @verifies PPL-SPEC-001042
+  */
   explicit Derived_Wrapping_Interval(int value) : Rational_Interval(value) {
   }
 

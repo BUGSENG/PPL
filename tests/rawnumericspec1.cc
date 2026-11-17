@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001636
+*/
 template <typename T>
 struct Raw_Storage {
   alignas(T) std::byte bytes[sizeof(T)];

@@ -32,8 +32,22 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000021
+  @verifies PPL-SPEC-000022
+  @verifies PPL-SPEC-000023
+  @verifies PPL-SPEC-000025
+  @verifies PPL-SPEC-000028
+*/
 class Allocation_Failure {
 public:
+  /*!
+    @verifies PPL-SPEC-000021
+    @verifies PPL-SPEC-000022
+    @verifies PPL-SPEC-000023
+    @verifies PPL-SPEC-000025
+    @verifies PPL-SPEC-000028
+  */
   explicit Allocation_Failure(long allocation) {
     Test_Allocation::countdown = allocation;
   }
@@ -375,10 +389,16 @@ validity_checks_raw_indices_without_constructing_variables() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000026
+*/
 class Output_Function {
   Variable::output_function_type* saved;
 
 public:
+  /*!
+    @verifies PPL-SPEC-000026
+  */
   explicit Output_Function(Variable::output_function_type* formatter)
     : saved(Variable::get_output_function()) {
     Variable::set_output_function(formatter);
@@ -411,6 +431,9 @@ throwing_formatter(std::ostream&, Variable) {
   throw Formatter_Error();
 }
 
+/*!
+  @verifies PPL-SPEC-000026
+*/
 class Counting_Buffer : public std::stringbuf {
 public:
   unsigned flushes = 0;

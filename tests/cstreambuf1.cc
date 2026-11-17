@@ -36,10 +36,22 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001573
+  @verifies PPL-SPEC-001574
+  @verifies PPL-SPEC-001575
+  @verifies PPL-SPEC-001576
+*/
 using Character_Traits = std::char_traits<char>;
 
+/*!
+  @verifies PPL-SPEC-001573
+*/
 class Literal_Read_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001573
+  */
   explicit Literal_Read_Buffer(const std::string& input)
     : input_(input), position_(0) {
   }
@@ -356,8 +368,14 @@ zero_request_preserves_putback_history() {
          zero_request_preserves_putback_history<Literal_Read_Buffer>();
 }
 
+/*!
+  @verifies PPL-SPEC-001574
+*/
 class Literal_Write_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   explicit Literal_Write_Buffer(std::size_t quota)
     : quota_(quota), sync_result_(0), sync_calls_(0) {
   }
@@ -577,11 +595,17 @@ using Literal_File = std::unique_ptr<std::FILE, int (*)(std::FILE*)>;
 
 // Own a named file independently of source paths, including prefix-mapped
 // __FILE__ values. Atomic directory creation separates concurrent test runs.
+/*!
+  @verifies PPL-SPEC-001576
+*/
 class Readonly_File_Path {
   std::filesystem::path directory_;
   std::filesystem::path file_;
 
 public:
+  /*!
+    @verifies PPL-SPEC-001576
+  */
   Readonly_File_Path() {
     for (unsigned attempt = 0; attempt != 128; ++attempt) {
       auto directory = std::filesystem::path("ppl-cstreambuf1-"
@@ -635,8 +659,16 @@ make_literal_file(const char* bytes, std::size_t count) {
   return file;
 }
 
+/*!
+  @verifies PPL-SPEC-001575
+  @verifies PPL-SPEC-001576
+*/
 class File_Stream_Buffer : public stdiobuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001575
+    @verifies PPL-SPEC-001576
+  */
   explicit File_Stream_Buffer(std::FILE* file) : stdiobuf(file) {
   }
 
@@ -761,8 +793,14 @@ stdio_numeric_parsers_preserve_trailing_input() {
          interval_input.get() == Character_Traits::to_int_type('Z');
 }
 
+/*!
+  @verifies PPL-SPEC-001573
+*/
 class Initially_Refusing_Read_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001573
+  */
   Initially_Refusing_Read_Buffer() : refusal_pending_(true), position_(0) {
   }
 
@@ -789,8 +827,14 @@ private:
   std::size_t position_;
 };
 
+/*!
+  @verifies PPL-SPEC-001574
+*/
 class Initially_Refusing_Write_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   Initially_Refusing_Write_Buffer() : refusal_pending_(true) {
   }
 
@@ -842,8 +886,14 @@ zero_callback_bulk_write_stops_without_consuming_later_bytes() {
          buffer.output() == "Z";
 }
 
+/*!
+  @verifies PPL-SPEC-001573
+*/
 class Finite_Chunk_Read_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001573
+  */
   Finite_Chunk_Read_Buffer(const std::string& input, std::size_t chunk)
     : input_(input), position_(0), chunk_(chunk) {
   }
@@ -865,8 +915,14 @@ private:
   std::size_t chunk_;
 };
 
+/*!
+  @verifies PPL-SPEC-001574
+*/
 class Finite_Chunk_Write_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   Finite_Chunk_Write_Buffer(std::size_t capacity, std::size_t chunk)
     : capacity_(capacity), chunk_(chunk) {
   }
@@ -1096,10 +1152,22 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001573
+  @verifies PPL-SPEC-001574
+*/
 struct Atomic_Callback_Failure {};
 
+/*!
+  @verifies PPL-SPEC-001573
+  @verifies PPL-SPEC-001574
+*/
 class Stateful_Duplex_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001573
+    @verifies PPL-SPEC-001574
+  */
   explicit Stateful_Duplex_Buffer(const std::string& input)
     : input_(input), position_(0), read_quota_(input.size()),
       write_quota_(std::numeric_limits<std::size_t>::max()),

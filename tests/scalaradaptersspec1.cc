@@ -30,10 +30,19 @@ site: https://bugseng.com/ppl . */
 
 namespace Throwing_Assignment {
 
+/*!
+  @verifies PPL-SPEC-001643
+*/
 struct Destination {};
 
+/*!
+  @verifies PPL-SPEC-001643
+*/
 struct Source {};
 
+/*!
+  @verifies PPL-SPEC-001643
+*/
 static Result
 assign_r(Destination&, const Source&, Rounding_Dir) {
   throw std::domain_error("conversion fixture");
@@ -42,6 +51,9 @@ assign_r(Destination&, const Source&, Rounding_Dir) {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001642
+*/
 struct Nonempty_Policy : Rational_Interval_Info_Policy {
   static constexpr bool may_be_empty = false;
 };

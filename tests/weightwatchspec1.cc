@@ -33,12 +33,28 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000866
+  @verifies PPL-SPEC-000867
+*/
 using Traits = Parma_Polyhedra_Library::Weightwatch_Traits;
+/*!
+  @verifies PPL-SPEC-000866
+  @verifies PPL-SPEC-000867
+*/
 using Weight = Traits::Threshold;
+/*!
+  @verifies PPL-SPEC-000866
+  @verifies PPL-SPEC-000867
+*/
 using Delta = Traits::Delta;
 const unsigned bits = std::numeric_limits<Weight>::digits;
 const Weight maximum = std::numeric_limits<Weight>::max();
 
+/*!
+  @verifies PPL-SPEC-000866
+  @verifies PPL-SPEC-000867
+*/
 mpz_class
 integer(Weight n) {
   mpz_class value;
@@ -46,12 +62,19 @@ integer(Weight n) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000866
+*/
 mpz_class
 modulus() {
   mpz_class n = 1;
   return n << bits;
 }
 
+/*!
+  @verifies PPL-SPEC-000866
+  @verifies PPL-SPEC-000867
+*/
 Weight
 native_modulo(mpz_class value) {
   value %= modulus();
@@ -64,11 +87,19 @@ native_modulo(mpz_class value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000866
+  @verifies PPL-SPEC-000867
+*/
 struct State {
   Weight old_weight = Traits::weight;
   void (*old_hook)() = Traits::check_function;
   const Throwable* old_request = abandon_expensive_computations;
 
+  /*!
+    @verifies PPL-SPEC-000866
+    @verifies PPL-SPEC-000867
+  */
   State() {
     Traits::weight = 0;
     Traits::check_function = nullptr;
@@ -85,6 +116,9 @@ struct State {
 std::array<unsigned, 64> events{};
 unsigned used = 0;
 
+/*!
+  @verifies PPL-SPEC-000866
+*/
 void
 event(unsigned n) {
   if (used < events.size()) {
@@ -92,6 +126,9 @@ event(unsigned n) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000867
+*/
 void
 notification() {
   event(1);

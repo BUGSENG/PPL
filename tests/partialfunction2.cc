@@ -268,10 +268,16 @@ partial_function_copy_assignment_returns_its_target() {
          empty_copy.max_in_codomain() == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 class Variable_Formatter_Guard {
   Variable::output_function_type* saved;
 
 public:
+  /*!
+    @verifies PPL-SPEC-000008
+  */
   Variable_Formatter_Guard() : saved(Variable::get_output_function()) {
   }
 
@@ -301,6 +307,9 @@ changing_variable_formatter(std::ostream& output, const Variable) {
   Variable::set_output_function(indexed_variable_formatter);
 }
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 struct Formatter_Failure {};
 
 /*!
@@ -321,6 +330,9 @@ change_to_throwing_variable_formatter(std::ostream& output,
   Variable::set_output_function(throwing_variable_formatter);
 }
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 class Flush_Counting_Buffer : public std::stringbuf {
 public:
   unsigned flush_count = 0;
@@ -403,6 +415,9 @@ partial_function_print_honors_stream_formatting() {
          (output.flags() & std::ios_base::basefield) == std::ios_base::hex;
 }
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 class Rejecting_Output_Buffer : public std::streambuf {};
 
 /*!

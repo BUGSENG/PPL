@@ -38,15 +38,24 @@ struct Prefix {
   long padding = 17;
 };
 
+/*!
+  @verifies PPL-SPEC-000815
+*/
 struct Flag_Base {
   unsigned marker = 29;
 };
 
+/*!
+  @verifies PPL-SPEC-000815
+*/
 struct Flag : Prefix, Flag_Base {
   int level;
   mutable unsigned queries = 0;
   bool fail = false;
 
+  /*!
+    @verifies PPL-SPEC-000815
+  */
   explicit Flag(int n) : level(n) {
   }
 
@@ -246,11 +255,17 @@ function_binding_copy_and_exception_dispatch() {
   return calls1 == 4 && calls2 == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000815
+*/
 class Owned_Handler : public W::Handler {
   unsigned& calls;
   unsigned& destroyed;
 
 public:
+  /*!
+    @verifies PPL-SPEC-000815
+  */
   Owned_Handler(unsigned& c, unsigned& d) : calls(c), destroyed(d) {
   }
 

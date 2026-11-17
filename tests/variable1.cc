@@ -227,10 +227,18 @@ variable_validity_and_memory_are_value_independent() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000017
+  @verifies PPL-SPEC-000018
+*/
 class Formatter_Guard {
   PPL::Variable::output_function_type* saved;
 
 public:
+  /*!
+    @verifies PPL-SPEC-000017
+    @verifies PPL-SPEC-000018
+  */
   Formatter_Guard() : saved(PPL::Variable::get_output_function()) {
   }
 
@@ -290,6 +298,9 @@ changing_formatter(std::ostream& output, const PPL::Variable value) {
   PPL::Variable::set_output_function(counting_formatter);
 }
 
+/*!
+  @verifies PPL-SPEC-000018
+*/
 struct Formatter_Failure {};
 
 /*!
@@ -335,6 +346,9 @@ variable_formatter_pointer_round_trips_without_calls() {
          PPL::Variable::default_output_function;
 }
 
+/*!
+  @verifies PPL-SPEC-000018
+*/
 class Counting_Buffer : public std::stringbuf {
 public:
   unsigned flushes = 0;
@@ -396,6 +410,9 @@ variable_default_names_follow_alphabet_and_quotient() {
   return output.str() == independent_name(largest) && value.id() == largest;
 }
 
+/*!
+  @verifies PPL-SPEC-000018
+*/
 class Grouped_Numbers : public std::numpunct<char> {
 protected:
   char
@@ -472,6 +489,9 @@ variable_insertion_dispatches_once_and_keeps_callback_changes() {
          value.id() == 26;
 }
 
+/*!
+  @verifies PPL-SPEC-000018
+*/
 class Rejecting_Buffer : public std::streambuf {};
 
 /*! \brief Checks stream and callback failures with retained partial effects.

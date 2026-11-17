@@ -38,6 +38,10 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000571
+  @verifies PPL-SPEC-000574
+*/
 template <typename T>
 struct Ascii_Policy : Check_Overflow_Policy<T> {
   static constexpr Rounding_Dir ROUND_DEFAULT_INPUT =
@@ -46,6 +50,10 @@ struct Ascii_Policy : Check_Overflow_Policy<T> {
   inline static unsigned calls = 0;
   inline static bool reject = false;
 
+  /*!
+    @verifies PPL-SPEC-000571
+    @verifies PPL-SPEC-000574
+  */
   static void
   handle_result(Result) {
     ++calls;
@@ -445,6 +453,9 @@ malformed_floating_records() {
 
 #endif
 
+/*!
+  @verifies PPL-SPEC-000574
+*/
 class Reject_Output : public std::streambuf {
 protected:
   std::streamsize
@@ -458,6 +469,9 @@ protected:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000574
+*/
 class Throw_Output : public std::streambuf {
 protected:
   std::streamsize
@@ -471,6 +485,9 @@ protected:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000574
+*/
 class Throw_Input : public std::streambuf {
 protected:
   int_type

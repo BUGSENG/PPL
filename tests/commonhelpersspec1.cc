@@ -35,11 +35,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001633
+  @verifies PPL-SPEC-001708
+*/
 struct Member_Transfer {
   int value;
   unsigned calls = 0;
   bool reject = false;
 
+  /*!
+    @verifies PPL-SPEC-001633
+  */
   void
   assign_or_swap(Member_Transfer& from) {
     ++calls;
@@ -50,21 +57,33 @@ struct Member_Transfer {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001633
+*/
 struct Slow_Transfer {
   int value;
   inline static unsigned calls = 0;
 };
 
+/*!
+  @verifies PPL-SPEC-001633
+*/
 void
 swap(Slow_Transfer& to, Slow_Transfer& from) {
   ++Slow_Transfer::calls;
   std::swap(to.value, from.value);
 }
 
+/*!
+  @verifies PPL-SPEC-001633
+*/
 struct Invariant {
   bool answer;
   mutable unsigned calls = 0;
 
+  /*!
+    @verifies PPL-SPEC-001633
+  */
   bool
   OK() const {
     ++calls;

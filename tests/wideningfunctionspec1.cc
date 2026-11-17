@@ -24,9 +24,19 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001571
+  @verifies PPL-SPEC-001572
+*/
 struct Selected_Failure {};
 
+/*!
+  @verifies PPL-SPEC-001572
+*/
 struct Limiter {
+  /*!
+    @verifies PPL-SPEC-001572
+  */
   explicit Limiter(int value) : value(value) {
   }
 
@@ -34,7 +44,15 @@ struct Limiter {
   int value;
 };
 
+/*!
+  @verifies PPL-SPEC-001571
+  @verifies PPL-SPEC-001572
+*/
 struct Recording_Pointset {
+  /*!
+    @verifies PPL-SPEC-001571
+    @verifies PPL-SPEC-001572
+  */
   Recording_Pointset() = default;
   Recording_Pointset(const Recording_Pointset&) = delete;
   const Recording_Pointset* source = nullptr;

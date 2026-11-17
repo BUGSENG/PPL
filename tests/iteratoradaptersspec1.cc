@@ -304,9 +304,15 @@ underlying_pointer_failures_and_lifetime() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000640
+*/
 struct Node : Impl::Doubly_Linked_Object {
   int value;
 
+  /*!
+    @verifies PPL-SPEC-000640
+  */
   explicit Node(int v) : Impl::Doubly_Linked_Object(this, this), value(v) {
   }
 

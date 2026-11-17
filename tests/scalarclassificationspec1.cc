@@ -33,6 +33,10 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 template <typename I, bool Infinity, bool Nan>
 struct Classification_Policy : Check_Overflow_Policy<I> {
   static constexpr bool has_infinity = Infinity;
@@ -44,6 +48,10 @@ struct Classification_Policy : Check_Overflow_Policy<I> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 template <typename I>
 struct Number_Info {
   using Type = I;
@@ -65,6 +73,10 @@ struct Number_Info {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 template <typename I, typename Policy>
 struct Number_Info<Checked_Number<I, Policy>> {
   using Type = I;
@@ -139,6 +151,10 @@ equals_integer(I actual, const mpz_class& expected) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 struct Expected {
   bool nan;
   int infinity;

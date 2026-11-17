@@ -34,6 +34,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001593
+*/
 struct Marker {};
 
 /*!
@@ -239,6 +242,9 @@ assertion_evaluation_and_heavy_scope_are_balanced() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-001593
+*/
 struct Recording_Value {
   static unsigned live;
   static unsigned queries;
@@ -247,10 +253,16 @@ struct Recording_Value {
   bool query_throws = false;
   mutable unsigned cache = 0;
 
+  /*!
+    @verifies PPL-SPEC-001593
+  */
   explicit Recording_Value(int v) : value(v) {
     ++live;
   }
 
+  /*!
+    @verifies PPL-SPEC-001593
+  */
   Recording_Value(const Recording_Value& x)
     : value(x.value), copy_throws(x.copy_throws),
       query_throws(x.query_throws), cache(x.cache) {
@@ -264,6 +276,9 @@ struct Recording_Value {
     --live;
   }
 
+  /*!
+    @verifies PPL-SPEC-001593
+  */
   bool
   contains(const Recording_Value& y) const {
     ++queries;

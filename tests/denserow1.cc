@@ -33,6 +33,9 @@ site: https://bugseng.com/ppl . */
 #include <set>
 
 // Keep the capacity-copy allocation observable across translation units.
+/*!
+  @verifies PPL-SPEC-000284
+*/
 void exercise_dense_capacity_copy(const Dense_Row&, dimension_type);
 
 namespace {
