@@ -298,6 +298,9 @@ rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
   return parity.get_den() == 1 && parity.get_num() % 2 == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+*/
 template <typename F>
 struct Pair {
   F left;

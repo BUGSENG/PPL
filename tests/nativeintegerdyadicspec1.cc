@@ -48,6 +48,9 @@ enum class Operation {
   Nonnegative
 };
 
+/*!
+  @verifies PPL-SPEC-000839
+*/
 template <typename I, bool Infinity, bool Nan>
 struct Dyadic_Policy : Check_Overflow_Policy<I> {
   static constexpr bool has_infinity = Infinity;
@@ -59,6 +62,9 @@ struct Dyadic_Policy : Check_Overflow_Policy<I> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000839
+*/
 template <typename I>
 struct Number_Info {
   using Type = I;
@@ -80,6 +86,9 @@ struct Number_Info {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000839
+*/
 template <typename I, typename Policy>
 struct Number_Info<Checked_Number<I, Policy>> {
   using Type = I;
@@ -266,6 +275,9 @@ apply(Operation operation, To& to, const From& from, unsigned exponent,
   throw std::logic_error("unknown dyadic operation");
 }
 
+/*!
+  @verifies PPL-SPEC-000839
+*/
 struct Expected {
   mpz_class value;
   bool divisible;

@@ -345,11 +345,17 @@ exact_tokens() {
   return tail(sequential) == "!";
 }
 
+/*!
+  @verifies PPL-SPEC-000526
+*/
 class Reject_Putback_Input : public std::streambuf {
   std::string text;
   std::size_t position = 0;
 
 public:
+  /*!
+    @verifies PPL-SPEC-000526
+  */
   explicit Reject_Putback_Input(std::string source) : text(source) {
   }
 
@@ -375,11 +381,17 @@ protected:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000526
+*/
 class Throw_Input : public std::streambuf {
   std::string text;
   std::size_t position = 0;
 
 public:
+  /*!
+    @verifies PPL-SPEC-000526
+  */
   explicit Throw_Input(std::string prefix) : text(prefix) {
   }
 
@@ -855,6 +867,9 @@ floating_output_type() {
 
 #endif
 
+/*!
+  @verifies PPL-SPEC-000529
+*/
 class Reject_Output : public std::streambuf {
   std::streamsize
   xsputn(const char*, std::streamsize) override {
@@ -867,6 +882,9 @@ class Reject_Output : public std::streambuf {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000529
+*/
 class Throw_Output : public std::streambuf {
   std::streamsize
   xsputn(const char*, std::streamsize) override {
@@ -972,12 +990,18 @@ mathematical_output() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000530
+*/
 template <typename T>
 struct Observed_Policy : Check_Overflow_Policy<T> {
   static constexpr Rounding_Dir ROUND_DEFAULT_INPUT = ROUND_UP;
   static inline std::vector<Result> results;
   static inline bool reject = false;
 
+  /*!
+    @verifies PPL-SPEC-000530
+  */
   static void
   handle_result(Result result) {
     results.push_back(result);
@@ -987,9 +1011,15 @@ struct Observed_Policy : Check_Overflow_Policy<T> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000530
+*/
 struct Output_Only_Policy : Check_Overflow_Policy<int> {
   static inline std::vector<Result> results;
 
+  /*!
+    @verifies PPL-SPEC-000530
+  */
   static void
   handle_result(Result result) {
     results.push_back(result);

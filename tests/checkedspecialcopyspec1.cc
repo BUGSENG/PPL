@@ -34,6 +34,9 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000850
+*/
 template <typename T, bool Infinity, bool Nan>
 struct Copy_Policy : Check_Overflow_Policy<T> {
   static constexpr bool has_infinity = Infinity, has_nan = Nan;
@@ -268,6 +271,9 @@ floating_copies() {
   return passed;
 }
 
+/*!
+  @verifies PPL-SPEC-000850
+*/
 template <typename T>
 struct No_Handler_Policy : Check_Overflow_Policy<T> {
   static constexpr bool has_infinity = true, has_nan = true;

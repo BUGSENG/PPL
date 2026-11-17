@@ -33,6 +33,11 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000578
+  @verifies PPL-SPEC-000579
+*/
 template <typename T, bool Infinity, bool Nan>
 struct Limit_Policy : Check_Overflow_Policy<T> {
   static constexpr bool has_infinity = Infinity;

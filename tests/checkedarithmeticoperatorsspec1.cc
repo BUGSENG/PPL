@@ -63,7 +63,13 @@ const std::array<Operation, 5> operations = {
   Operation::Add, Operation::Subtract, Operation::Multiply, Operation::Divide,
   Operation::Remainder};
 
+/*!
+  @verifies PPL-SPEC-001195
+*/
 struct Handler_Error : std::runtime_error {
+  /*!
+    @verifies PPL-SPEC-001195
+  */
   Handler_Error() : std::runtime_error("arithmetic handler rejected result") {
   }
 };
@@ -73,18 +79,27 @@ struct No_Handler_Policy : Check_Overflow_Policy<T> {
   static constexpr bool convertible = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001195
+*/
 template <typename T, Rounding_Dir Direction>
 struct Operator_Policy : No_Handler_Policy<T> {
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = strict(Direction);
   static inline std::vector<Result> results;
   static inline unsigned throw_at = 0;
 
+  /*!
+    @verifies PPL-SPEC-001195
+  */
   static void
   reset(unsigned failing_call = 0) {
     results.clear();
     throw_at = failing_call;
   }
 
+  /*!
+    @verifies PPL-SPEC-001195
+  */
   static void
   handle_result(Result result) {
     results.push_back(result);
@@ -799,6 +814,9 @@ floating_operators() {
   return passed;
 }
 
+/*!
+  @verifies PPL-SPEC-001195
+*/
 template <typename T, Rounding_Dir Direction>
 bool
 postfix_snapshot_type() {

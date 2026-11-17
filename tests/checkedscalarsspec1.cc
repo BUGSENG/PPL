@@ -689,17 +689,26 @@ placement_exact_result(Result result, Rounding_Dir direction) {
            : result == V_EQ;
 }
 
+/*!
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 struct Placement_Policy : Extended_Number_Policy {
   static void handle_result(Result) = delete;
 };
 
+/*!
+  @verifies PPL-SPEC-001197
+*/
 template <typename Number>
 class Placement_Slot {
   alignas(Number) unsigned char storage_[sizeof(Number)];
   bool live_ = false;
 
 public:
+  /*!
+    @verifies PPL-SPEC-001197
+  */
   Placement_Slot() = default;
   Placement_Slot(const Placement_Slot&) = delete;
   Placement_Slot&
@@ -711,11 +720,17 @@ public:
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-001197
+  */
   Number&
   storage() {
     return *reinterpret_cast<Number*>(storage_);
   }
 
+  /*!
+    @verifies PPL-SPEC-001197
+  */
   Number&
   value() {
     return *std::launder(reinterpret_cast<Number*>(storage_));
@@ -970,6 +985,9 @@ placement_special_type(const Marker& marker, Result_Class kind) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001197
+*/
 struct Placement_No_Special_Policy : Check_Overflow_Policy<int> {
   static void handle_result(Result) = delete;
 };

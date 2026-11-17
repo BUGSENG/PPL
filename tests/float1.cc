@@ -41,6 +41,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001585
+*/
 struct Quad_Case {
   uint64_t high;
   uint64_t low;

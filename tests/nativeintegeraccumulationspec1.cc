@@ -41,6 +41,9 @@ enum class Operation {
   SubtractProduct
 };
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename I, bool Infinity, bool Nan>
 struct Arithmetic_Policy : Check_Overflow_Policy<I> {
   static constexpr bool has_infinity = Infinity;
@@ -52,6 +55,9 @@ struct Arithmetic_Policy : Check_Overflow_Policy<I> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename I>
 struct Number_Info {
   using Type = I;
@@ -71,6 +77,9 @@ struct Number_Info {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename I, typename Policy>
 struct Number_Info<Checked_Number<I, Policy>> {
   using Type = I;

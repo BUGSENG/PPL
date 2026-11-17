@@ -26,6 +26,9 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000506
+*/
 template <typename T, bool Add, bool Sub, bool Mul_Zero = true>
 struct Arithmetic_Policy : public Check_Overflow_Policy<T> {
   static const bool check_inf_add_inf = Add;
@@ -482,6 +485,9 @@ integer_divisions() {
 // GMP-backed checked numbers handle infinities outside native FP arithmetic.
 // Every finite oracle below is a literal rational; error results are checked
 // without inspecting the payload of a failed operation.
+/*!
+  @verifies PPL-SPEC-000502
+*/
 struct Extended_Arithmetic_Policy : Extended_Number_Policy {
   static constexpr bool check_inf_add_inf = true;
   static constexpr bool check_inf_sub_inf = true;
@@ -1669,8 +1675,14 @@ extended_integer_bezout_nan_operands() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000502
+*/
 class Scoped_Irrational_Precision {
 public:
+  /*!
+    @verifies PPL-SPEC-000502
+  */
   explicit Scoped_Irrational_Precision(unsigned precision)
     : saved(irrational_precision()) {
     set_irrational_precision(precision);

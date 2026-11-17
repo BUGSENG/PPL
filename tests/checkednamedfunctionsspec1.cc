@@ -41,12 +41,21 @@ strict(Rounding_Dir direction) {
     static_cast<unsigned>(ROUND_STRICT_RELATION));
 }
 
+/*!
+  @verifies PPL-SPEC-000908
+*/
 struct Handler_Error : std::runtime_error {
+  /*!
+    @verifies PPL-SPEC-000908
+  */
   Handler_Error()
     : std::runtime_error("named function handler rejected result") {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000908
+*/
 template <typename T>
 struct Recording_Policy : Check_Overflow_Policy<T> {
   static constexpr bool convertible = false;
@@ -54,6 +63,9 @@ struct Recording_Policy : Check_Overflow_Policy<T> {
   static inline bool throwing = false, observed = true;
   static inline std::function<bool()> observe;
 
+  /*!
+    @verifies PPL-SPEC-000908
+  */
   static void
   reset(bool should_throw = false) {
     results.clear();
@@ -62,6 +74,9 @@ struct Recording_Policy : Check_Overflow_Policy<T> {
     observe = {};
   }
 
+  /*!
+    @verifies PPL-SPEC-000908
+  */
   static void
   handle_result(Result result) {
     results.push_back(result);

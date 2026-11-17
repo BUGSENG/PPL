@@ -44,6 +44,12 @@ const std::array<Rounding_Dir, 8> directions{
    ROUND_IGNORE | ROUND_STRICT_RELATION,
    ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000513
+  @verifies PPL-SPEC-000514
+  @verifies PPL-SPEC-000515
+  @verifies PPL-SPEC-000516
+*/
 struct Division {
   mpz_class quotient;
   mpz_class remainder;

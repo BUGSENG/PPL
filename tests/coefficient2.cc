@@ -39,8 +39,14 @@ namespace {
 
 // These tests own only the coefficient constant stage. They do not create
 // a library Init object or depend on the automatic test-library initializer.
+/*!
+  @verifies PPL-SPEC-000047
+*/
 class Coefficient_Constants {
 public:
+  /*!
+    @verifies PPL-SPEC-000047
+  */
   Coefficient_Constants() {
     Coefficient_constants_initialize();
   }

@@ -36,8 +36,14 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000523
+*/
 class Environment_Guard {
 public:
+  /*!
+    @verifies PPL-SPEC-000523
+  */
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
@@ -244,6 +250,9 @@ rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
   return parity.get_den() == 1 && parity.get_num() % 2 == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000523
+*/
 template <typename F>
 struct Triple {
   F accumulator;
@@ -340,12 +349,18 @@ zero_sign(const Triple<F>& source, const mpq_class& exact, unsigned operation,
 
 // Exact dyadic oracle for native accumulation evaluation and storage formats.
 // All calculations here use GMP rationals and integers, never native FMA.
+/*!
+  @verifies PPL-SPEC-000523
+*/
 struct Model_Format {
   int precision;
   int minimum_exponent;
   int maximum_exponent;
 };
 
+/*!
+  @verifies PPL-SPEC-000523
+*/
 struct Model_Value {
   mpq_class value;
   bool negative;

@@ -27,6 +27,9 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001014
+*/
 struct Model {
   Floating_Point_Format id;
   int minimum_binade, maximum_binade;

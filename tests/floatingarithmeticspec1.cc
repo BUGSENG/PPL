@@ -34,8 +34,14 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000484
+*/
 class Environment_Guard {
 public:
+  /*!
+    @verifies PPL-SPEC-000484
+  */
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
@@ -45,6 +51,9 @@ public:
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-000484
+  */
   bool
   valid() const {
     return held;

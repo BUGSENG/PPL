@@ -29,6 +29,9 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001639
+*/
 template <typename T>
 struct Recording : Check_Overflow_Policy<T> {
   inline static unsigned calls = 0;

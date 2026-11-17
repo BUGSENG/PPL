@@ -193,6 +193,9 @@ malformed_special_radix_and_exponent_prefixes_reject_then_recover() {
 
 // Each value is initialized through checked assignment, including the
 // policy's supported infinities and NaN. No raw sentinel is manufactured.
+/*!
+  @verifies PPL-SPEC-001660
+*/
 struct Arithmetic_Cell {
   int kind;
   int finite;
@@ -313,6 +316,9 @@ cell_sign(Arithmetic_Cell cell) {
                                   : cell.kind;
 }
 
+/*!
+  @verifies PPL-SPEC-001660
+*/
 struct Arithmetic_Model {
   int kind;
   mpq_class finite;

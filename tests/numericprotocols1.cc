@@ -56,6 +56,13 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000121
+  @verifies PPL-SPEC-000122
+  @verifies PPL-SPEC-000123
+  @verifies PPL-SPEC-000127
+  @verifies PPL-SPEC-000128
+*/
 struct Outcome {
   Result value;
   Result_Class value_class;
@@ -221,6 +228,10 @@ overflow_and_representability() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000124
+  @verifies PPL-SPEC-000127
+*/
 struct Direction {
   Rounding_Dir value;
   bool down, up, ignore, unnecessary;

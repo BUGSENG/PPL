@@ -38,8 +38,22 @@ namespace {
 template <typename T>
 using Checked_Integer = Checked_Number<T, Check_Overflow_Policy<T>>;
 
+/*!
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000263
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+  @verifies PPL-SPEC-001196
+*/
 class Rounding_State {
 public:
+  /*!
+    @verifies PPL-SPEC-000262
+    @verifies PPL-SPEC-000263
+    @verifies PPL-SPEC-000264
+    @verifies PPL-SPEC-000265
+    @verifies PPL-SPEC-001196
+  */
   Rounding_State() : previous(std::fegetround()) {
   }
 
@@ -625,6 +639,9 @@ strict_floating_truncation_and_construction() {
 #endif
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+/*!
+  @verifies PPL-SPEC-001196
+*/
 struct Placement_No_Handler_Policy
   : Checked_Number_Transparent_Policy<mpz_class> {
   static void handle_result(Result) = delete;

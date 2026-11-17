@@ -227,8 +227,14 @@ floating_type_assignments() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000092
+*/
 class Rounding_State {
 public:
+  /*!
+    @verifies PPL-SPEC-000092
+  */
   Rounding_State() : previous(std::fegetround()) {
   }
 

@@ -31,11 +31,20 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 struct Factory_Error : std::runtime_error {
+  /*!
+    @verifies PPL-SPEC-000916
+  */
   Factory_Error() : std::runtime_error("factory result rejected") {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 template <typename T, bool Infinity, bool Nan, Rounding_Dir Direction>
 struct Factory_Policy : Check_Overflow_Policy<T> {
   static constexpr bool has_infinity = Infinity, has_nan = Nan,
@@ -55,6 +64,9 @@ struct Factory_Policy : Check_Overflow_Policy<T> {
     throwing = fail;
   }
 
+  /*!
+    @verifies PPL-SPEC-000916
+  */
   static void
   handle_result(Result result) {
     ++calls;
@@ -172,6 +184,9 @@ factory() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 template <typename T, bool Infinity, bool Nan, Rounding_Dir Direction,
           typename Special>
 bool
@@ -299,6 +314,9 @@ floating_factories() {
   return passed;
 }
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 struct Reject_Nan_Policy : Extended_Number_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
 };

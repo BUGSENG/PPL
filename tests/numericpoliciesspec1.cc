@@ -99,6 +99,9 @@ enum class Exception {
   Other
 };
 
+/*!
+  @verifies PPL-SPEC-000554
+*/
 struct Outcome {
   Result value;
   bool nan_class;
@@ -390,11 +393,17 @@ bounded_coefficient_policy() {
 }
 #endif
 
+/*!
+  @verifies PPL-SPEC-000551
+*/
 struct Handler_Only_Policy : Check_Overflow_Policy<int> {
   inline static unsigned calls = 0;
   inline static Result last = V_EMPTY;
   inline static bool reject = false;
 
+  /*!
+    @verifies PPL-SPEC-000551
+  */
   static void
   handle_result(Result value) {
     ++calls;
@@ -405,6 +414,9 @@ struct Handler_Only_Policy : Check_Overflow_Policy<int> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000551
+*/
 struct Observed_Policy : Handler_Only_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_UP;
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_DOWN;
@@ -412,6 +424,9 @@ struct Observed_Policy : Handler_Only_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_INPUT = ROUND_DOWN;
 };
 
+/*!
+  @verifies PPL-SPEC-000551
+*/
 struct Rational_Input_Policy {
   static constexpr bool has_nan = false;
   static constexpr bool has_infinity = false;

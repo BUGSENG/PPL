@@ -35,17 +35,26 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T>
 struct No_Handler : Check_Overflow_Policy<T> {
   static constexpr bool convertible = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T>
 struct No_Handler_Extended : Check_Overflow_Policy<T> {
   static constexpr bool convertible = false, has_infinity = true,
                         has_nan = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T>
 struct Scalar {
   using Raw = T;
@@ -53,6 +62,9 @@ struct Scalar {
   static constexpr bool checked = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T, typename P>
 struct Scalar<Checked_Number<T, P>> {
   using Raw = T;

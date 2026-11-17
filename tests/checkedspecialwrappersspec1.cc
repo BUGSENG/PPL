@@ -34,11 +34,23 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000551
+  @verifies PPL-SPEC-000848
+*/
 struct Marker_Error : std::runtime_error {
+  /*!
+    @verifies PPL-SPEC-000551
+    @verifies PPL-SPEC-000848
+  */
   Marker_Error() : std::runtime_error("marker handler rejected result") {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000551
+  @verifies PPL-SPEC-000848
+*/
 template <typename T, bool Infinity, bool Nan>
 struct Recording_Policy : Check_Overflow_Policy<T> {
   static constexpr bool has_infinity = Infinity, has_nan = Nan;
@@ -57,6 +69,10 @@ struct Recording_Policy : Check_Overflow_Policy<T> {
     throwing = should_throw;
   }
 
+  /*!
+    @verifies PPL-SPEC-000551
+    @verifies PPL-SPEC-000848
+  */
   static void
   handle_result(Result result) {
     ++calls;
@@ -67,11 +83,17 @@ struct Recording_Policy : Check_Overflow_Policy<T> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000848
+*/
 template <typename T, bool Infinity, bool Nan>
 struct Constructor_Policy : Recording_Policy<T, Infinity, Nan> {
   static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_DOWN;
 };
 
+/*!
+  @verifies PPL-SPEC-000848
+*/
 template <typename T, bool Infinity, bool Nan>
 struct Assignment_Policy : Recording_Policy<T, Infinity, Nan> {
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_UP;
@@ -358,11 +380,17 @@ struct Test {
 };
 
 
+/*!
+  @verifies PPL-SPEC-001654
+*/
 template <typename T>
 struct Remainder_Finite_Policy : Checked_Number_Transparent_Policy<T> {
   static constexpr bool has_infinity = false;
   static constexpr bool has_nan = false;
   static inline unsigned calls = 0;
+  /*!
+    @verifies PPL-SPEC-001654
+  */
   static void handle_result(Result r) {
     ++calls;
     if (r != V_EQ) throw std::runtime_error("inexact extended remainder");
@@ -499,6 +527,9 @@ bool finite_native_extrema_with_infinite_divisors() {
     && finite_extrema_remainders<long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000551
+*/
 template <typename T>
 struct Remainder_Diagnostic_Policy : Recording_Policy<T, true, true> {
   static constexpr bool check_inf_mod = true;
