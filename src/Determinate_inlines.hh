@@ -154,13 +154,13 @@ Determinate<PSET>::mutate() {
 
 template <typename PSET>
 inline const PSET&
-Determinate<PSET>::pointset() const {
+Determinate<PSET>::pointset() const & {
   return prep->pset;
 }
 
 template <typename PSET>
 inline PSET&
-Determinate<PSET>::pointset() {
+Determinate<PSET>::pointset() & {
   mutate();
   return prep->pset;
 }

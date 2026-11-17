@@ -605,7 +605,9 @@ Bidirectional traversal and const conversion shall follow ``CO_Tree`` iterator
 contracts. A referenced ``end()``/``cend()`` sentinel shall belong to its live
 row and remain updated by mutations, while copied iterator values shall obey
 operation-specific invalidation. Swapping rows shall not transfer ownership
-of a cached reference to an end sentinel. No sentinel shall be dereferenced.
+of a cached reference to an end sentinel. Cached end references shall be
+available only from lvalue rows; mutable and const temporary owners shall be
+rejected. No sentinel shall be dereferenced.
 <<<
 INTERFACE: >>>
 The Sparse_Row stored-entry factories have the following signatures:
@@ -622,11 +624,14 @@ The Sparse_Row stored-entry factories have the following signatures:
    typedef CO_Tree::iterator Sparse_Row::iterator;
    typedef CO_Tree::const_iterator Sparse_Row::const_iterator;
    Sparse_Row::iterator Sparse_Row::begin();
-   const Sparse_Row::iterator& Sparse_Row::end();
+   const Sparse_Row::iterator& Sparse_Row::end() &;
+   const Sparse_Row::iterator& Sparse_Row::end() && = delete;
    Sparse_Row::const_iterator Sparse_Row::begin() const;
-   const Sparse_Row::const_iterator& Sparse_Row::end() const;
+   const Sparse_Row::const_iterator& Sparse_Row::end() const &;
+   const Sparse_Row::const_iterator& Sparse_Row::end() const && = delete;
    Sparse_Row::const_iterator Sparse_Row::cbegin() const;
-   const Sparse_Row::const_iterator& Sparse_Row::cend() const;
+   const Sparse_Row::const_iterator& Sparse_Row::cend() const &;
+   const Sparse_Row::const_iterator& Sparse_Row::cend() const && = delete;
 <<<
 RATIONALE: >>>
 Stored support differs from the logical vector and can change while a row-owned end sentinel remains observable.
@@ -637,7 +642,7 @@ owners. Exercise stored zeroes, constant-cursor updates, reverse traversal,
 view copies, logical resizing and swaps; verify counts without conflating
 logical width or filtering stored zeroes.
 
-Check implicit/explicit zero distinction, increasing keys, copied positions, reverse traversal and cached end references after insertion, reset, clear and row swaps.
+Check implicit/explicit zero distinction, increasing keys, copied positions, reverse traversal and cached end references after insertion, reset, clear and row swaps. Reject cached end-reference access from mutable and const temporary rows.
 <<<
 SOURCE: >>>
 ``tests/rowmovespec1.cc``;

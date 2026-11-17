@@ -32,6 +32,13 @@ initialized facilities shall cease to be used, and every required owned-object
 cleanup shall finish, before those facilities are finalized. A later initialized
 lifetime shall not revive objects or views from an earlier lifetime.
 
+The owner counter, saved-rounding storage, automatic-owner pointers and
+irrational-precision storage shall be statically zero-initialized. The optional
+rounding-verifier function pointers shall be statically initialized to their
+designated probes. Their definitions shall enforce constant initialization with
+``constinit``. Runtime owner and thread setup shall establish the numerical
+state specified by this protocol.
+
 Explicit ``Init`` guards shall be used only within this ownership protocol.
 The number of simultaneously live owners shall remain representable by
 ``unsigned int``. Callers shall not copy, move or assign ``Init`` or

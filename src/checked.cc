@@ -36,7 +36,7 @@ namespace Checked {
 /*!
   @satisfies PPL-SPEC-000503 Stores the configured shared or per-thread
     rational precision parameter. */
-PPL_TLS unsigned irrational_precision;
+PPL_TLS constinit unsigned irrational_precision;
 
 struct number_struct {
   unsigned int base{};

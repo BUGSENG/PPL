@@ -783,7 +783,10 @@ public:
     callers must restrict traversal to their admitted coefficient range.
     This implementation-only accessor preserves the row invariant.
   */
-  const Row& row_data() const;
+  const Row& row_data() const &;
+
+  //! Row borrows require a live lvalue expression owner.
+  const Row& row_data() const && = delete;
 
   // NOTE: This method is public, but it is not exposed in
   // Linear_Expression, so that it can be used internally in the PPL,

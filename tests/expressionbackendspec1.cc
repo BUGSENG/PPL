@@ -28,8 +28,15 @@ site: https://bugseng.com/ppl . */
 #include <set>
 #include <sstream>
 #include <vector>
+#include <type_traits>
+#include <utility>
 
 namespace {
+
+template <typename T>
+concept Has_Row_Data = requires(T&& value) {
+  std::forward<T>(value).row_data();
+};
 
 using Terms = std::vector<int>;
 const Terms samples[] = {{0},
@@ -264,6 +271,13 @@ all_elimination() {
 template <typename Row>
 bool
 raw_queries() {
+  using Expression = Linear_Expression_Impl<Row>;
+  static_assert(Has_Row_Data<Expression&>);
+  static_assert(Has_Row_Data<const Expression&>);
+  static_assert(!Has_Row_Data<Expression>);
+  static_assert(!Has_Row_Data<const Expression>);
+  static_assert(std::is_same_v<decltype(std::declval<Expression&>().row_data()),
+                               const Row&>);
   for (const Terms& a : samples) {
     auto x = make_expression<Row>(a);
     const Linear_Expression_Interface& view = x;
