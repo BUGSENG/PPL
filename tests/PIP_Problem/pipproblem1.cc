@@ -81,6 +81,9 @@ node_owned_borrows_require_lvalues() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 solve_coupled_parameter_equality_problem() {
   Variable X1(0);
@@ -272,6 +275,9 @@ solution_tree_matches_piecewise_lexicographic_oracle() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 solve_parameterized_coupled_equality() {
   Variable i(0);
@@ -298,6 +304,9 @@ solve_parameterized_coupled_equality() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 copy_solved_tree_owns_independent_nodes() {
   Variable i(0);
@@ -334,6 +343,9 @@ copy_solved_tree_owns_independent_nodes() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 parameter_context_lower_bound_simplifies_solution() {
   Variable i(0);
@@ -361,6 +373,9 @@ parameter_context_lower_bound_simplifies_solution() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 add_odd_equality_with_even_coefficients_is_infeasible() {
   Variable i(0);
@@ -415,6 +430,9 @@ incremental_constraint_addition_reoptimizes_tree() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 max_column_strategy_solves_then_clear_resets_problem() {
   Variable i(0);
@@ -529,6 +547,9 @@ zero_dimensional_problem_has_trivial_solution() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 parameter_only_problem_has_trivial_solution() {
   // Trivial PIP problem, but with 4 parameters.
@@ -544,6 +565,9 @@ parameter_only_problem_has_trivial_solution() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 variable_only_problem_has_trivial_solution() {
   // Trivial PIP problem with 4 variables.
@@ -577,6 +601,9 @@ free_variables_and_parameters_have_trivial_solution() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 scalar_tautology_preserves_trivial_solution() {
   PIP_Problem pip;
@@ -592,6 +619,9 @@ scalar_tautology_preserves_trivial_solution() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 scalar_contradiction_has_no_solution() {
   PIP_Problem pip;
@@ -604,6 +634,9 @@ scalar_contradiction_has_no_solution() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 inconsistent_parameter_interval_has_no_solution() {
   PIP_Problem pip;
@@ -619,6 +652,9 @@ inconsistent_parameter_interval_has_no_solution() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 inconsistent_parameter_equalities_have_no_solution() {
   PIP_Problem pip;
@@ -636,6 +672,9 @@ inconsistent_parameter_equalities_have_no_solution() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 incremental_parameter_bound_makes_problem_infeasible() {
   // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but incrementally adding a parameter constraint
@@ -667,6 +706,9 @@ incremental_parameter_bound_makes_problem_infeasible() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 incremental_lower_parameter_bound_simplifies_tree() {
   // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but incrementally adding a parameter constraint
@@ -703,6 +745,9 @@ incremental_lower_parameter_bound_simplifies_tree() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 incremental_upper_parameter_bound_simplifies_tree() {
   // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but incrementally adding a parameter constraint
@@ -739,6 +784,9 @@ incremental_upper_parameter_bound_simplifies_tree() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 incremental_combined_parameter_bounds_make_infeasible() {
   // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but incrementally adding two parameter constraints
@@ -771,6 +819,9 @@ incremental_combined_parameter_bounds_make_infeasible() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 incremental_parameter_cut_removes_decision_level() {
   // Same problem as solution_tree_matches_piecewise_lexicographic_oracle, but incrementally adding a parameter constraint
@@ -837,6 +888,9 @@ big_parameter_supports_negative_lexicographic_minimum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 substituted_variables_support_lexicographic_maximum() {
   // Lexicographical maximization, using variable substitution.
@@ -863,6 +917,9 @@ substituted_variables_support_lexicographic_maximum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 solution_node_preserves_two_context_constraints() {
   // Problem generating a solution node with two context constraints.
@@ -948,6 +1005,9 @@ evaluate_pip_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 check_pivot_strategies(bool reverse) {
   const Variable x(0), y(1), p(2), q(3);
@@ -1035,11 +1095,17 @@ pivot_strategies_agree_for_original_constraint_order() {
   return check_pivot_strategies(false);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 pivot_strategies_agree_for_reversed_constraint_order() {
   return check_pivot_strategies(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 check_sparse_pivot_rows(int offset, int parameter_min) {
   const Variable w(0), x(1), y(2), p(3), q(4);
@@ -1125,16 +1191,25 @@ check_sparse_pivot_rows(int offset, int parameter_min) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 sparse_pivot_row_comparison_with_left_trailing_zero() {
   return check_sparse_pivot_rows(1, 0);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 sparse_pivot_row_comparison_with_right_trailing_zero() {
   return check_sparse_pivot_rows(0, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 bounded_two_parameter_model_matches_lexicographic_enumeration() {
   const Variable x(0), y(1), p(2), q(3);
@@ -1205,6 +1280,9 @@ bounded_two_parameter_model_matches_lexicographic_enumeration() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 template <typename Predicate>
 bool
 check_bounded_pivot_model(const std::array<Constraint, 3>& inequalities,
@@ -1282,6 +1360,9 @@ check_bounded_pivot_model(const std::array<Constraint, 3>& inequalities,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 proportional_pivot_rows_handle_integer_rounding() {
   const Variable x(0), y(1), p(3), q(4);
@@ -1294,6 +1375,9 @@ proportional_pivot_rows_handle_integer_rounding() {
     }, 14);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 independent_pivot_columns_compare_parameter_bounds() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1305,6 +1389,9 @@ independent_pivot_columns_compare_parameter_bounds() {
     }, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 overlapping_pivot_columns_compare_implicit_zero() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1317,6 +1404,9 @@ overlapping_pivot_columns_compare_implicit_zero() {
     }, 10);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 nonbasic_row_comparisons_preserve_shared_column() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1329,6 +1419,9 @@ nonbasic_row_comparisons_preserve_shared_column() {
     }, 16);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 cancelled_parameter_coefficient_compares_with_sparse_zero() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1341,6 +1434,9 @@ cancelled_parameter_coefficient_compares_with_sparse_zero() {
     }, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 reconstructed_pivot_row_has_equal_ratios() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1355,6 +1451,9 @@ reconstructed_pivot_row_has_equal_ratios() {
     }, 6);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 reconstructed_pivot_row_has_distinct_ratios() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1368,6 +1467,9 @@ reconstructed_pivot_row_has_distinct_ratios() {
     }, 6);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 reconstructed_pivot_row_has_one_nonzero_competing_entry() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1382,6 +1484,9 @@ reconstructed_pivot_row_has_one_nonzero_competing_entry() {
     }, 8);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 nonunit_pivot_preserves_rescaled_parameter_coefficients() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1692,6 +1797,9 @@ owned_decision_clone_borrows_mutable_branches() {
 // simplex bound x+y+z<=6 makes the lexical enumeration complete (84 tuples).
 // Each parameter pair in [0,5]^2 is checked for all three cutting strategies,
 // both pivot priorities and three insertion orders; no tree layout is assumed.
+/*!
+  @verifies PPL-SPEC-001489
+*/
 template <typename Predicate>
 bool
 check_bounded_integer_model_strategies(
@@ -1775,6 +1883,9 @@ check_bounded_integer_model_strategies(
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 bounded_pip_mixed_signed_rows() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1786,6 +1897,9 @@ bounded_pip_mixed_signed_rows() {
     }, 36);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 bounded_pip_coupled_exact_residues() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1797,6 +1911,9 @@ bounded_pip_coupled_exact_residues() {
     }, 15);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 bounded_pip_opposing_nonunit_pivots() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1809,6 +1926,9 @@ bounded_pip_opposing_nonunit_pivots() {
     }, 36);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 bounded_pip_redundant_mixed_support_rows() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1820,6 +1940,9 @@ bounded_pip_redundant_mixed_support_rows() {
     }, 36);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 bounded_pip_parameter_only_infeasibility() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1831,6 +1954,9 @@ bounded_pip_parameter_only_infeasibility() {
     }, 10, 3);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 bounded_pip_chained_signed_equalities() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1846,6 +1972,9 @@ bounded_pip_chained_signed_equalities() {
 // tree is queried only inside its initial context; other parameter assignments
 // are checked through a separate fixed public problem.  Enumerating x+y<=6
 // is complete, so the expected lexical answer is independent of PIP's pivots.
+/*!
+  @verifies PPL-SPEC-001489
+*/
 template <typename Context, typename Model>
 bool
 check_strict_parameter_model(const std::vector<Constraint>& context,
@@ -1926,6 +2055,9 @@ check_strict_parameter_model(const std::vector<Constraint>& context,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 strict_parameter_positive_difference() {
   const Variable x(0), y(1), p(2), q(3);
@@ -1936,6 +2068,9 @@ strict_parameter_positive_difference() {
     10);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 strict_parameter_negative_difference() {
   const Variable x(0), y(1), p(2), q(3);
@@ -1946,6 +2081,9 @@ strict_parameter_negative_difference() {
     10);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 strict_parameter_positive_sum() {
   const Variable x(0), y(1), p(2), q(3);
@@ -1956,6 +2094,9 @@ strict_parameter_positive_sum() {
     21);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 strict_parameter_conjunctive_positive_axes() {
   const Variable x(0), y(1), p(2), q(3);
@@ -1966,6 +2107,9 @@ strict_parameter_conjunctive_positive_axes() {
     13);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 strict_parameter_shifted_integer_cell() {
   const Variable x(0), y(1), p(2), q(3);
@@ -1976,6 +2120,9 @@ strict_parameter_shifted_integer_cell() {
     15);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 strict_parameter_negative_sum_upper_cut() {
   const Variable x(0), y(1), p(2), q(3);
@@ -1986,6 +2133,9 @@ strict_parameter_negative_sum_upper_cut() {
     15);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 strict_parameter_opposed_context_is_infeasible() {
   const Variable x(0), y(1), p(2), q(3);
@@ -1995,6 +2145,9 @@ strict_parameter_opposed_context_is_infeasible() {
     [](int, int, int, int) { return true; }, 0);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 strict_parameter_false_constant_is_infeasible() {
   const Variable x(0), y(1), p(2);
@@ -2006,6 +2159,9 @@ strict_parameter_false_constant_is_infeasible() {
 
 // y=0 gives max(0,2-p)<=x<=3-2*p. The exact feasible integer
 // parameter fiber is {0,1}, with lexicographic solution (2-p,0).
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 restored_false_context_keeps_lexical_solution() {
   const Variable x(0), y(1), p(2);

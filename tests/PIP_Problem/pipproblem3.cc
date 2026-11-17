@@ -30,6 +30,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 append_parameters_after_solving_variable_problem() {
   Variable i(0);
@@ -70,6 +73,9 @@ append_parameters_after_solving_variable_problem() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 append_alternating_variable_parameter_pairs() {
   // NOTE_ changing the order of insertion of variables.
@@ -111,6 +117,9 @@ append_alternating_variable_parameter_pairs() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 extend_solved_problem_with_additional_bounded_variable() {
   Variable i(0);
@@ -155,6 +164,9 @@ extend_solved_problem_with_additional_bounded_variable() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 inconsistent_variable_equalities_are_unsatisfiable() {
   Variable A(0);
@@ -552,6 +564,9 @@ nonnegative_ceiling(int numerator, int denominator) {
   return numerator <= 0 ? 0 : (numerator + denominator - 1)/denominator;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 check_parametric_ceiling_model(Ceiling_Model model) {
   const bool third = model == Ceiling_Model::TRIANGULAR_THIRD;
@@ -675,41 +690,65 @@ check_parametric_ceiling_model(Ceiling_Model model) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 parametric_ceiling_simpler_support_later() {
   return check_parametric_ceiling_model(Ceiling_Model::SIMPLE_LATER);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 parametric_ceiling_simpler_support_first() {
   return check_parametric_ceiling_model(Ceiling_Model::SIMPLE_FIRST);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 parametric_ceiling_equal_support_different_depths() {
   return check_parametric_ceiling_model(Ceiling_Model::EQUAL_SUPPORT_DEPTH);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 parametric_ceiling_shared_residue_parameters() {
   return check_parametric_ceiling_model(Ceiling_Model::SHARED_RESIDUE);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 parametric_ceiling_coupled_second_variable() {
   return check_parametric_ceiling_model(Ceiling_Model::COUPLED_SECOND);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 parametric_ceiling_triangular_three_variables() {
   return check_parametric_ceiling_model(Ceiling_Model::TRIANGULAR_THIRD);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 parametric_ceiling_equality_residue_guards() {
   return check_parametric_ceiling_model(Ceiling_Model::EQUALITY_RESIDUES);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 parametric_ceiling_bounded_coupled_guards() {
   return check_parametric_ceiling_model(Ceiling_Model::BOUNDED_COUPLED);
@@ -1322,6 +1361,9 @@ bounded_redundant_signed_equalities() {
 // All variables and parameters are nonnegative integers. The only active
 // row is 2*A = rhs: odd rhs is impossible, while even rhs fixes A=rhs/2.
 // Every other ordinary variable is unused and therefore has minimum zero.
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 check_fixed_parity_problem(PIP_Problem& problem, int rhs) {
   const bool expected_feasible = rhs % 2 == 0;
@@ -1365,6 +1407,9 @@ check_fixed_parity_problem(PIP_Problem& problem, int rhs) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 cached_odd_and_even_parity_queries_preserve_solved_status() {
   const Variable A(0);
@@ -1382,6 +1427,9 @@ cached_odd_and_even_parity_queries_preserve_solved_status() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 unused_appended_dimensions_preserve_odd_parity_infeasibility() {
   const Variable A(0);
@@ -1415,6 +1463,9 @@ unused_appended_dimensions_preserve_odd_parity_infeasibility() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 fresh_unused_parameter_promotion_preserves_odd_parity_infeasibility() {
   const Variable A(0), B(1), C(2);
@@ -1440,6 +1491,9 @@ fresh_unused_parameter_promotion_preserves_odd_parity_infeasibility() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 additional_compatible_rows_cannot_revive_odd_parity_problems() {
   const Variable A(0);
@@ -1464,6 +1518,9 @@ additional_compatible_rows_cannot_revive_odd_parity_problems() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 copied_assigned_and_swapped_infeasibility_is_independent_of_clear() {
   const Variable A(0), B(1);

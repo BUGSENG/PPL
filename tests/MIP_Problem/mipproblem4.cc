@@ -88,6 +88,9 @@ check_copy_optimum(const MIP_Problem& problem, int numerator, int denominator,
 }
 
 // The increasing objective reaches 17/2 at 5/2 before independent bounds.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 copy_pending_continuous() {
   const Variable A(0);
@@ -122,6 +125,9 @@ copy_pending_continuous() {
 }
 
 // The integer optimum is 7 at 2; source destruction leaves the copy owning it.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 copy_solved_integer() {
   const Variable A(0);
@@ -153,6 +159,10 @@ copy_solved_integer() {
 }
 
 // Contradictory bounds stay infeasible after the named source is destroyed.
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool
 copy_infeasible_continuous() {
   const Variable A(0);
@@ -176,6 +186,9 @@ copy_infeasible_continuous() {
 }
 
 // Invalid or repeated integer declarations preserve the literal cached optimum.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 integer_dimensions_preserve_solved_problem() {
   const Variable A(0);
@@ -219,6 +232,10 @@ integer_dimensions_preserve_solved_problem() {
 }
 
 // Adding integral variables or unconstrained dimensions cannot undo A>=1,A<=0.
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool
 integer_dimensions_preserve_infeasibility() {
   const Variable A(0);
@@ -250,6 +267,10 @@ integer_dimensions_preserve_infeasibility() {
 }
 
 // Fixing the integral coordinate leaves the literal ray (1, t), t >= 0.
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool
 unbounded_integral_anchor() {
   const Variable A(0);
@@ -271,6 +292,9 @@ unbounded_integral_anchor() {
 }
 
 // Bounding the same slab by B <= 3 gives the unique optimum (1, 3).
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 bounded_fractional_anchor() {
   const Variable A(0);
@@ -298,6 +322,10 @@ bounded_fractional_anchor() {
 }
 
 // An unbounded real relaxation does not make the equation 2*A == 1 integral.
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool
 infeasible_unbounded_relaxation() {
   const Variable A(0);
@@ -314,6 +342,9 @@ infeasible_unbounded_relaxation() {
 }
 
 // Compare a literal optimum using distinct outputs and a geometric point oracle.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 check_branch_optimum(const MIP_Problem& mip, int expected_numerator,
                      int expected_denominator, const Generator& expected) {
@@ -334,6 +365,9 @@ check_branch_optimum(const MIP_Problem& mip, int expected_numerator,
 }
 
 // For A in {0,1,2}, 3*A+B <= 7/2+3*A/2; the maximum is 13/2.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 mixed_rational_pricing() {
   const Variable A(0);
@@ -359,6 +393,9 @@ mixed_rational_pricing() {
 }
 
 // Negating the integral coordinate gives a minimum -13/2 at (-2,1/2).
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 negative_mixed_minimization() {
   const Variable A(0);
@@ -373,6 +410,9 @@ negative_mixed_minimization() {
 }
 
 // A=0..2 and B=0..1 give objective maxima 3,5,9,11,13,17 respectively.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 two_integer_branch_levels() {
   const Variable A(0);
@@ -392,6 +432,10 @@ two_integer_branch_levels() {
 }
 
 // The real segment A+B=1/2 has no point with both coordinates integral.
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool
 integer_coupled_equality_infeasible() {
   const Variable A(0);
@@ -409,6 +453,9 @@ integer_coupled_equality_infeasible() {
 }
 
 // Reusing the same mixed feasible set changes the selected vertex and value.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 mixed_objective_and_mode_history() {
   const Variable A(0);
@@ -431,6 +478,10 @@ mixed_objective_and_mode_history() {
 }
 
 // Tightening bounds and then declaring B integral changes 13/2,5,9/2 to4.
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool
 mixed_incremental_bounds_and_integrality() {
   const Variable A(0);
@@ -454,6 +505,9 @@ mixed_incremental_bounds_and_integrality() {
 }
 
 // The copied mixed optimum survives owner destruction and independent changes.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 copy_solved_mixed_rational() {
   const Variable A(0);
@@ -483,6 +537,9 @@ copy_solved_mixed_rational() {
 }
 
 // Swapping two named problems transfers bounded and unbounded cached states.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 mixed_bounded_unbounded_swap() {
   const Variable A(0);
@@ -517,6 +574,10 @@ mixed_bounded_unbounded_swap() {
 // The integer coordinate is sign, so (sign, t), t >= 0 is an unbounded
 // feasible ray for maximizing B or minimizing -B. Reflect the slab so both
 // recursive sides can discover an integer feasible unbounded child.
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool
 unbounded_fractional_anchor() {
   const Variable A(0);
@@ -553,6 +614,9 @@ unbounded_fractional_anchor() {
 
 
 // New embedded coordinates have independent maxima B=1 and C=2/3, then C=0.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 mixed_dimension_extension() {
   const Variable A(0);
@@ -582,6 +646,9 @@ mixed_dimension_extension() {
 
 
 // A cached real optimum 3/2 is pending when A is then declared integral.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 pending_existing_integer_objective() {
   const Variable A(0);
@@ -714,6 +781,10 @@ int dependent_expected_twice(const Dependent_MIP_Model& m,
 // Check an actual witness using integer dot products against the stored public
 // constraints, then the literal expected value.  A tied optimum may use any
 // feasible point; no basis, pivot sequence or canonical point is prescribed.
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_check(const MIP_Problem& mip, const Dependent_MIP_Model& m,
                       Dependent_MIP_Objective o, Optimization_Mode mode) {
   if (m.dimension != mip.space_dimension()
@@ -773,6 +844,10 @@ bool dependent_check(const MIP_Problem& mip, const Dependent_MIP_Model& m,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_fresh_controls(const Dependent_MIP_Model& m,
                                Dependent_MIP_Objective o,
                                Optimization_Mode mode, int scale = 1) {
@@ -791,6 +866,10 @@ bool dependent_fresh_controls(const Dependent_MIP_Model& m,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_vertex_extrema() {
   const Dependent_MIP_Model model;
   const Dependent_MIP_Objective objectives[] = {
@@ -838,6 +917,10 @@ bool dependent_equalities_translated_coordinates() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_scaled_rows() {
   const Dependent_MIP_Model model;
   for (const int scale : {1,-1,2,-3}) {
@@ -847,6 +930,10 @@ bool dependent_equalities_scaled_rows() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_row_order() {
   const unsigned orders[][3] = {{0,1,2}, {0,2,1}, {1,0,2},
                                 {1,2,0}, {2,0,1}, {2,1,0}};
@@ -863,6 +950,10 @@ bool dependent_equalities_row_order() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_redundant_affine_rows() {
   const Dependent_MIP_Model model;
   for (unsigned first_row = 3; first_row != 6; ++first_row) {
@@ -878,6 +969,10 @@ bool dependent_equalities_redundant_affine_rows() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_integer_controls(unsigned mask) {
   Dependent_MIP_Model model;
   model.integer_mask = mask;
@@ -892,18 +987,34 @@ bool dependent_integer_controls(unsigned mask) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_integer_first_coordinate() {
   return dependent_integer_controls(1);
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_integer_second_coordinate() {
   return dependent_integer_controls(2);
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_all_integer_coordinates() {
   return dependent_integer_controls(15);
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool pending_equalities_after_bounded_solve() {
   const Dependent_MIP_Model model;
   const Dependent_MIP_Objective objective = {1,-2,0,0,0};
@@ -919,6 +1030,10 @@ bool pending_equalities_after_bounded_solve() {
   return dependent_check(mip, model, {0,0,1,-1,0}, MINIMIZATION);
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool pending_dependent_row_after_two_equalities() {
   const Dependent_MIP_Model model;
   MIP_Problem mip(4);
@@ -932,6 +1047,10 @@ bool pending_dependent_row_after_two_equalities() {
   return dependent_check(mip, model, {0,0,1,-1,2}, MINIMIZATION);
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_pricing_after_cached_solution() {
   const Dependent_MIP_Model model;
   MIP_Problem mip(4);
@@ -953,6 +1072,10 @@ bool dependent_equalities_pricing_after_cached_solution() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_objective_and_mode_history() {
   const Dependent_MIP_Model model;
   MIP_Problem mip(4);
@@ -970,6 +1093,10 @@ bool dependent_equalities_objective_and_mode_history() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_tighten_u_history() {
   Dependent_MIP_Model model;
   const Dependent_MIP_Objective objective = {1,-2,0,0,0};
@@ -987,6 +1114,10 @@ bool dependent_equalities_tighten_u_history() {
   return dependent_check(mip, model, {0,0,1,-1,0}, MINIMIZATION);
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_tighten_v_history() {
   Dependent_MIP_Model model;
   const Dependent_MIP_Objective objective = {1,-2,0,0,0};
@@ -1004,6 +1135,10 @@ bool dependent_equalities_tighten_v_history() {
   return dependent_check(mip, model, {0,0,1,-1,0}, MINIMIZATION);
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_late_integrality() {
   Dependent_MIP_Model model;
   const Dependent_MIP_Objective objective = {1,-2,0,0,0};
@@ -1020,6 +1155,10 @@ bool dependent_equalities_late_integrality() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_copy_pending_rows() {
   const Dependent_MIP_Model model;
   const Dependent_MIP_Objective objective = {1,-2,0,0,0};
@@ -1039,6 +1178,10 @@ bool dependent_equalities_copy_pending_rows() {
     && dependent_check(source, model, objective, MAXIMIZATION);
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_copy_solved_divergence() {
   const Dependent_MIP_Model model;
   const Dependent_MIP_Objective objective = {0,0,1,-1,0};
@@ -1056,6 +1199,10 @@ bool dependent_equalities_copy_solved_divergence() {
     && dependent_check(source, model, objective, MAXIMIZATION);
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_infeasible_cached_history() {
   const Dependent_MIP_Model model;
   MIP_Problem mip(4);
@@ -1075,6 +1222,10 @@ bool dependent_equalities_infeasible_cached_history() {
     && !mip.is_satisfiable();
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool dependent_equalities_clear_rebuild_sparse_history() {
   const Dependent_MIP_Model model;
   MIP_Problem mip(4);
@@ -1226,6 +1377,9 @@ constraint_iterator_random_access_pending() {
     && frontier_memory_bounds(problem, inputs.size());
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 constraint_iterator_copy_and_pending_solve() {
   const Variable A(0), B(1);
@@ -1260,6 +1414,9 @@ constraint_iterator_copy_and_pending_solve() {
     && frontier_value(copy, Coefficient(5), Coefficient(1));
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 memory_trivial_and_clear_reuse() {
   MIP_Problem problem;
@@ -1361,6 +1518,9 @@ memory_rational_solve_and_pending_bound() {
     && frontier_memory_bounds(problem, 3);
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 memory_branch_and_bound_copy_history() {
   const Variable A(0), B(1);
@@ -1393,6 +1553,9 @@ memory_branch_and_bound_copy_history() {
     && frontier_memory_bounds(copy, 5);
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 memory_infeasible_and_unbounded_states() {
   const Variable A(0);
@@ -1426,6 +1589,9 @@ memory_infeasible_and_unbounded_states() {
     && copy.solve() == UNFEASIBLE_MIP_PROBLEM;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 namespace_swap_pending_and_solved_metadata() {
   const Variable A(0), B(1);
@@ -1473,6 +1639,9 @@ namespace_swap_pending_and_solved_metadata() {
     && frontier_memory_bounds(pending, 2);
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 ostream_problem_metadata_and_const_observation() {
   const Variable A(0);
@@ -1789,6 +1958,9 @@ bool rational_reflections_keep_auxiliary_equalities_and_extrema() { return affin
 bool sparse_rational_reflections_keep_all_pricing_extrema() { return affine_simplex_pricing_matrix(7); }
 
 #ifdef PPL_GMP_INTEGERS
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 large_basis_value(const MIP_Problem& problem, const mpq_class& expected) {
   if (problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()) {
