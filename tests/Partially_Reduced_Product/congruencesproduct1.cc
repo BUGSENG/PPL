@@ -34,6 +34,9 @@ namespace {
 
 // Check the documented reduction result against independent domain
 // elements, without reducing another product to obtain the oracle.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 check_components(const CGProduct& cgp,
                  const Poly& known_poly, const Grid& known_grid) {
@@ -447,6 +450,9 @@ one_sided_interval_retains_infinite_grid_hyperplanes() {
 // Two affine congruences have a common plane exactly when a residue in
 // [0,lcm(m,n)) satisfies both. The interval below spans several full
 // periods, so it cannot make a consistent residue class empty or unique.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 check_affine_congruence_compatibility_table(bool sheared) {
   const Variable A(0), B(1);

@@ -27,6 +27,9 @@ using BD_Type = BD_Shape<mpq_class>;
 template <typename D1, typename D2>
 using Product = typename Domain_Product<D1, D2>::Direct_Product;
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 C_Polyhedron
 literal_point(int a, int b, int denominator) {
   const Variable A(0), B(1);
@@ -35,6 +38,9 @@ literal_point(int a, int b, int denominator) {
   return C_Polyhedron(generators);
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 C_Polyhedron
 literal_segment(int a0, int b0, int a1, int b1) {
   const Variable A(0), B(1);
@@ -44,6 +50,9 @@ literal_segment(int a0, int b0, int a1, int b1) {
   return C_Polyhedron(generators);
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 C_Polyhedron
 literal_rectangle(int low_a, int high_a, int low_b, int high_b) {
   const Variable A(0), B(1);
@@ -55,6 +64,9 @@ literal_rectangle(int low_a, int high_a, int low_b, int high_b) {
   return C_Polyhedron(generators);
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 template <typename D1, typename D2, typename Reduction>
 bool
 both_components_match(
@@ -66,6 +78,9 @@ both_components_match(
          product.domain1() == first && product.domain2() == second;
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 template <typename P>
 bool
 contains_literal_point(const P& product, int a, int b, int denominator = 1) {

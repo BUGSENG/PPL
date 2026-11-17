@@ -106,6 +106,9 @@ typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product
 typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product
   Grid_Poly_Constraints;
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P, bool Share_Constraints>
 bool
 discreteness_rank_matrix() {
@@ -156,6 +159,9 @@ discreteness_rank_matrix() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P>
 bool
 discreteness_mutation_history() {

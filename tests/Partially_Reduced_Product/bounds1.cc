@@ -544,8 +544,19 @@ bounded_affine_preimage_preserves_empty_product() {
 }
 #endif
 
+/*!
+  @verifies PPL-SPEC-001437
+*/
 typedef Domain_Product<TBox, Grid>::Direct_Product TBox_Grid;
+/*!
+  @verifies PPL-SPEC-001437
+*/
 typedef Domain_Product<Grid, TBox>::Direct_Product Grid_TBox;
+/*!
+  @verifies PPL-SPEC-001434
+  @verifies PPL-SPEC-001435
+  @verifies PPL-SPEC-001437
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Direct_Product NNCPoly_Grid;
 
 // TBox_Grid(nnc_polyhedron, POLYNOMIAL_COMPLEXITY).

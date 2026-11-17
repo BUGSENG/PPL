@@ -345,6 +345,9 @@ check_fractional_product(Product& product, bool cut_phase = false) {
     && product.relation_with(ray(A + B + 0*C)) == outside;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 template <typename Product>
 bool
 fractional_product_roundtrip() {
@@ -421,6 +424,9 @@ incompatible_lattice_component_roundtrip() {
     && restored.domain2() == literal_fractional_strip(false);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 template <typename Product>
 bool
 product_serialization_control(string& valid) {
@@ -434,6 +440,9 @@ product_serialization_control(string& valid) {
   return restored.ascii_load(in) && check_fractional_product(restored);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 template <typename Product>
 bool
 reject_product_at(const string& valid, string::size_type pos,
@@ -489,6 +498,9 @@ product_reduction_flag_rejections() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 template <typename Product>
 bool
 product_component_marker_rejections(unsigned component) {

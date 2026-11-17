@@ -184,6 +184,9 @@ struct Interval_Model {
   bool upper_open;
 };
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 const std::array<Interval_Model, 8> intervals = {{
   {false, 0, false, false, 0, false},
   {true, -2, false, true, 2, false},
@@ -201,6 +204,9 @@ struct Product_Model {
   int modulus;
 };
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 Product_Model
 product_model(unsigned index) {
   const Product_Model result = {index / 6, int(index % 2),
@@ -208,6 +214,9 @@ product_model(unsigned index) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P>
 P
 build_model(const Product_Model& model) {
@@ -226,6 +235,9 @@ build_model(const Product_Model& model) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 intervals_are_disjoint(const Interval_Model& left, const Interval_Model& right) {
   return (left.upper_bounded && right.lower_bounded
@@ -238,6 +250,9 @@ intervals_are_disjoint(const Interval_Model& left, const Interval_Model& right) 
                 && (right.upper_open || left.lower_open))));
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P>
 bool
 disjointness_matrix() {
@@ -268,6 +283,9 @@ disjointness_matrix() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P>
 bool
 disjointness_mutation_history() {

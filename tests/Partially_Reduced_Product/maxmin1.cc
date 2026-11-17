@@ -272,6 +272,9 @@ reference_integer(Coefficient_traits::const_reference value) {
 // Check both overloads against a hand-derived bound.  The witness need not
 // have a particular representation, but must attain the objective in the
 // supplied exact polyhedron (or its closure for an unattained bound).
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_extremum(const P& prp, const Linear_Expression& expr, bool maximize,
@@ -312,6 +315,9 @@ check_extremum(const P& prp, const Linear_Expression& expr, bool maximize,
     == reference_integer(expected_n)*reference_integer(g.divisor());
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_band(const NNC_Polyhedron& band, bool attained, int scale = 1) {
@@ -355,6 +361,9 @@ tighter_polyhedron_bounds_override_looser_box_bounds() {
     && check_band<Poly_Box>(band, false, 13);
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_interval(const NNC_Polyhedron& interval,
@@ -391,6 +400,9 @@ equal_numerical_bounds_preserve_open_endpoint_nonattainment() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_no_extrema(const P& prp) {
@@ -426,6 +438,9 @@ failed_extrema_leave_all_output_arguments_untouched() {
 // The componentwise result need not optimize their intersection: the
 // polyhedron [0,3] has supremum 3, while the even grid is unbounded.
 // Their intersection is {0,2}, so the reported witness is not in the grid.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_component_bound() {
@@ -465,6 +480,9 @@ componentwise_grid_polyhedron_bound_can_exceed_intersection_optimum() {
 // On the line d*e=n, however, k*e+c is the attained constant (k*n+c*d)/d.
 // This separates the box component's missing bound from the polyhedron's
 // exact bound, and also checks rational constants supplied by the grid.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_affine_line_extrema_table() {
@@ -537,6 +555,9 @@ grid_polyhedron_affine_line_extrema_preserve_rational_constants() {
     && check_affine_line_extrema_table<Poly_Grid>();
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_empty_product_extrema_histories() {

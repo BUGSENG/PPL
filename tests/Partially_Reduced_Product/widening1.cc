@@ -81,6 +81,9 @@ product_widening_preserves_stable_coordinate_period() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001463
+*/
 template <typename Domain, bool Second, typename Product_Type>
 const Domain&
 component(const Product_Type& p) {
@@ -94,6 +97,9 @@ component(const Product_Type& p) {
 
 // H79 widening drops the growing upper bound, whereas CC76 widening
 // retains its next threshold.  Reduction must share that threshold.
+/*!
+  @verifies PPL-SPEC-001463
+*/
 template <typename Product_Type, bool Reverse>
 bool
 box_threshold_reduction(const char* label) {
@@ -147,6 +153,9 @@ box_threshold_reduction_state() {
   return forward && reverse;
 }
 
+/*!
+  @verifies PPL-SPEC-001463
+*/
 Rational_Box
 bounded_box(int a_cap, int b_cap) {
   const Variable A(0);
@@ -162,6 +171,9 @@ bounded_box(int a_cap, int b_cap) {
   return box;
 }
 
+/*!
+  @verifies PPL-SPEC-001463
+*/
 template <typename Product_Type>
 Product_Type
 bounded_product(int a_cap, int b_cap) {
@@ -177,6 +189,9 @@ bounded_product(int a_cap, int b_cap) {
 // Each bounded step discards one growing box endpoint.  The fixed grid
 // equality then transfers the retained endpoint to the other variable.
 // This checks lazy reduction and state preservation, not convergence.
+/*!
+  @verifies PPL-SPEC-001463
+*/
 template <typename Product_Type, bool Reverse>
 bool
 grid_box_reduction_steps(const char* label) {
@@ -255,6 +270,9 @@ grid_box_lazy_reduction() {
 
 // Retain the widening history without sharing information between its
 // components.  Join each finite input with that history before widening.
+/*!
+  @verifies PPL-SPEC-001463
+*/
 template <typename Product_Type, bool Reverse>
 bool
 grid_box_history_steps(const char* label) {
@@ -334,6 +352,9 @@ grid_box_widening_history() {
 
 // The diagonal strip transfers the retained box endpoint to its other
 // variable.  Check the resulting lazy reduction over bounded steps.
+/*!
+  @verifies PPL-SPEC-001463
+*/
 C_Polyhedron
 strip_polyhedron() {
   const Variable A(0);
@@ -346,6 +367,9 @@ strip_polyhedron() {
   return poly;
 }
 
+/*!
+  @verifies PPL-SPEC-001463
+*/
 Rational_Box
 strip_box(int a_cap, int b_cap) {
   const Variable A(0);
@@ -358,6 +382,9 @@ strip_box(int a_cap, int b_cap) {
   return box;
 }
 
+/*!
+  @verifies PPL-SPEC-001463
+*/
 template <typename Product_Type, bool Reverse>
 bool
 strip_box_reduction_steps(const char* label) {

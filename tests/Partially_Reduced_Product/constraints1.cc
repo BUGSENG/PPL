@@ -98,6 +98,9 @@ extract_minimized_constraints_after_product_reduction() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 Product literal_separated_product() {
   const Variable A(0), B(1), C(2);
   Product result(4);

@@ -81,6 +81,9 @@ nnc_polyhedron_conversion_preserves_strict_halfline() {
   return ok && dp.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001437
+*/
 typedef Domain_Product<TBox, Grid>::Constraints_Product TBox_Grid;
 
 // TBox_Grid(nnc_polyhedron, POLYNOMIAL_COMPLEXITY).

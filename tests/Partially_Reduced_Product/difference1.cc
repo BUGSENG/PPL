@@ -163,6 +163,9 @@ namespace {
 typedef Domain_Product<DOMAIN1x, DOMAIN2x> Difference_Product_Family;
 typedef Domain_Product<DOMAIN2x, DOMAIN1x> Reverse_Difference_Product_Family;
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 warm_difference_operands(P &left, P &right, unsigned history) {
@@ -194,6 +197,9 @@ warm_difference_operands(P &left, P &right, unsigned history) {
 // A point belongs to the product precisely when BOTH component generators
 // subsume it. Do not use the product's componentwise containment order as
 // the only membership oracle.
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 both_components_keep_point(const P &product, const Generator &value) {
@@ -203,6 +209,9 @@ both_components_keep_point(const P &product, const Generator &value) {
            Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 singleton_outside_odd_grid_survives() {
@@ -282,6 +291,9 @@ shape_preserving_products_keep_singletons_outside_odd_grids() {
            Reverse_Difference_Product_Family::Shape_Preserving_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 independent_halfspace_and_residue_exclusions_survive() {
@@ -332,6 +344,9 @@ all_other_product_policies_keep_both_exclusion_branches() {
             Reverse_Difference_Product_Family::Constraints_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 disjoint_parity_inputs_are_preserved() {
@@ -386,6 +401,9 @@ all_product_policies_preserve_disjoint_even_and_odd_inputs() {
             Reverse_Difference_Product_Family::Shape_Preserving_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 empty_and_zero_dimensional_differences_match_set_algebra() {
@@ -446,6 +464,9 @@ empty_operands_and_zero_dimensional_units_keep_their_set_meaning() {
             Reverse_Difference_Product_Family::Shape_Preserving_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 self_alias_difference_is_empty() {
@@ -492,6 +513,9 @@ self_alias_difference_is_empty_for_every_product_policy() {
             Reverse_Difference_Product_Family::Shape_Preserving_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 incompatible_difference_rejects_without_changing_membership() {
@@ -556,6 +580,9 @@ closed_polyhedron_products_keep_singletons_outside_odd_grids() {
            Domain_Product<Grid, C_Polyhedron>::Constraints_Product>();
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 bounded_even_difference_keeps_points_from_both_alternatives() {
@@ -593,6 +620,9 @@ bounded_mixed_complements_keep_every_required_survivor() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename Product>
 bool
 half_integer_survives_subtraction_of_all_integers() {

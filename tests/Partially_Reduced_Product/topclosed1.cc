@@ -96,6 +96,9 @@ componentwise_closedness_can_miss_closed_intersection() {
 
 // These are existing open rational interval and numerical domain types.
 // Both component orders matter: Grid alone is always topologically closed.
+/*!
+  @verifies PPL-SPEC-001465
+*/
 typedef Box<Test::rt_r_oc> Open_Box;
 typedef Domain_Product<NNC_Polyhedron, Open_Box>::Smash_Product
   Poly_Box_Smash;
@@ -106,6 +109,9 @@ typedef Domain_Product<NNC_Polyhedron, Open_Box>::Constraints_Product
 typedef Domain_Product<Open_Box, NNC_Polyhedron>::Constraints_Product
   Box_Poly_Constraints;
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P, bool Box_First, bool Share_Constraints>
 bool
 closedness_component_matrix() {
@@ -169,6 +175,10 @@ closedness_component_matrix() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001461
+*/
 template <typename P>
 bool
 closedness_mutation_history() {
@@ -236,6 +246,9 @@ constraints_closedness_survives_closure_and_cached_value_transfers() {
     && closedness_mutation_history<Box_Poly_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001465
+*/
 bool
 literal_triangle_components(const Open_Box& box, const NNC_Polyhedron& poly,
                             const Open_Box& projection,
@@ -246,6 +259,9 @@ literal_triangle_components(const Open_Box& box, const NNC_Polyhedron& poly,
     && box.OK() && poly.OK() && box.contains(projection) && poly == triangle;
 }
 
+/*!
+  @verifies PPL-SPEC-001465
+*/
 template <typename P, bool Box_First>
 bool
 check_nonfixedpoint_triangle(P& value, const Open_Box& projection,
@@ -268,6 +284,9 @@ check_nonfixedpoint_triangle(P& value, const Open_Box& projection,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001465
+*/
 template <typename P, bool Box_First>
 bool
 nonfixedpoint_constraint_sharing_histories() {

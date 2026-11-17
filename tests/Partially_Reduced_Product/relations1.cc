@@ -327,6 +327,9 @@ strict_component_congruence_intersections_remain_conservative() {
 }
 
 // The literal component relations distinguish the two rejection sources.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 check_generator_certificate(const Product& product, const Generator& generator,
                             const Poly_Gen_Relation& grid_relation,
@@ -343,6 +346,9 @@ check_generator_certificate(const Product& product, const Generator& generator,
     && actual == expected && product.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 check_constraint_certificate(const Product& product,
                              const Constraint& constraint,
@@ -360,6 +366,9 @@ check_constraint_certificate(const Product& product,
     && actual == expected && product.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 check_congruence_certificate(const Product& product,
                             const Congruence& congruence,

@@ -67,6 +67,9 @@ concatenation_reindexes_product_bounds_and_congruences() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 enum class Factor_Geometry {
   RESIDUE_INTERVAL,
   AFFINE_LINE,
@@ -78,6 +81,9 @@ enum class Factor_Geometry {
   EMPTY_SET
 };
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 dimension_type
 factor_dimension(Factor_Geometry g) {
   return g == Factor_Geometry::ZERO          ? 0
@@ -85,6 +91,9 @@ factor_dimension(Factor_Geometry g) {
                                              : 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 template <typename P>
 void
 add_literal_factor(P& p, Factor_Geometry g, dimension_type offset) {
@@ -119,6 +128,9 @@ add_literal_factor(P& p, Factor_Geometry g, dimension_type offset) {
 }
 
 // Coordinates are num/2; these scalar predicates do not query a domain.
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 literal_factor_point(Factor_Geometry g, const std::vector<int>& nums,
                      dimension_type offset) {
@@ -143,6 +155,9 @@ literal_factor_point(Factor_Geometry g, const std::vector<int>& nums,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 template <typename P>
 bool
 cartesian_factor_history(Factor_Geometry a, Factor_Geometry b,
@@ -189,6 +204,9 @@ cartesian_factor_history(Factor_Geometry a, Factor_Geometry b,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 cartesian_family(Factor_Geometry a, Factor_Geometry b, bool alias = false) {
   return cartesian_factor_history<Product>(a, b, alias) &&

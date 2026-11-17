@@ -298,6 +298,9 @@ product_construction_rejects_dimension_capacity_overflow() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001459
+*/
 Product literal_separated_product() {
   const Variable A(0), B(1), C(2);
   Product result(4);
@@ -307,6 +310,9 @@ Product literal_separated_product() {
   result.refine_with_congruence((C %= 1) / 2);
   return result;
 }
+/*!
+  @verifies PPL-SPEC-001459
+*/
 Product literal_cylinder_product(bool release_a, bool release_b, bool release_c) {
   const Variable A(0), B(1), C(2);
   Product result(4);

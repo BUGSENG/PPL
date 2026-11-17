@@ -61,6 +61,9 @@ typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product
 
 // Every row has a literal geometric oracle.  Proper congruences constrain
 // spacing, not magnitude; a free coordinate makes a nonempty set unbounded.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P>
 bool
 boundedness_geometry_matrix() {
@@ -116,6 +119,9 @@ boundedness_geometry_matrix() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P>
 bool
 boundedness_mutation_history() {

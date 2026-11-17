@@ -118,6 +118,9 @@ struct Interval_Model {
   bool upper_open;
 };
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 const std::array<Interval_Model, 8> intervals = {{
   {false, 0, false, false, 0, false},
   {true, -2, false, true, 2, false},
@@ -135,6 +138,9 @@ struct Product_Model {
   int modulus;
 };
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 Product_Model
 product_model(unsigned index) {
   const Product_Model result = {index / 6, int(index % 2),
@@ -142,6 +148,9 @@ product_model(unsigned index) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 template <typename P>
 P
 build_model(const Product_Model& model) {
@@ -160,6 +169,9 @@ build_model(const Product_Model& model) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 interval_contains(const Interval_Model& outer, const Interval_Model& inner) {
   const bool lower = !outer.lower_bounded
@@ -175,6 +187,9 @@ interval_contains(const Interval_Model& outer, const Interval_Model& inner) {
   return lower && upper;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 model_contains(const Product_Model& outer, const Product_Model& inner) {
   // r2 + m2 Z is included in r1 + m1 Z exactly when m1 divides both
@@ -185,6 +200,9 @@ model_contains(const Product_Model& outer, const Product_Model& inner) {
     && (inner.residue - outer.residue) % outer.modulus == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 template <typename P>
 bool
 containment_matrix() {
@@ -209,6 +227,9 @@ containment_matrix() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 template <typename P>
 bool
 containment_mutation_history() {
@@ -291,17 +312,26 @@ struct Equality_Lattice {
   int scale;
 };
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 const std::array<Equality_Lattice, 8> equality_lattices = {{
   {0, 2, 1}, {1, 2, 1}, {0, 3, 1}, {1, 3, 1},
   {2, 4, 1}, {-2, 4, 1}, {7, 3, 1}, {1, 3, 2}
 }};
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 int
 canonical_residue(const Equality_Lattice& lattice) {
   const int residue = lattice.residue % lattice.period;
   return residue < 0 ? residue + lattice.period : residue;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 template <typename P>
 P
 equality_model(unsigned geometry, unsigned lattice_index) {
@@ -330,6 +360,9 @@ equality_model(unsigned geometry, unsigned lattice_index) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 template <typename P>
 bool
 componentwise_equality_geometry_and_lattice_matrix() {
@@ -360,6 +393,9 @@ componentwise_equality_geometry_and_lattice_matrix() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 template <typename P>
 bool
 equality_survives_caching_transfers_and_dimension_changes() {
