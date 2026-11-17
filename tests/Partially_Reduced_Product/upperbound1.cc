@@ -114,12 +114,12 @@ exact_product_join_preserves_shared_coordinate_equality() {
   prp2.refine_with_constraint(B == 0);
   prp2.refine_with_constraint(A == 8);
 
-  prp1.upper_bound_assign_if_exact(prp2);
+  const bool exact = prp1.upper_bound_assign_if_exact(prp2);
 
   Product known_prp(3);
   known_prp.refine_with_constraint(B == 0);
 
-  bool ok = (prp1 == known_prp);
+  bool ok = exact && (prp1 == known_prp);
 
   print_congruences(prp1, "*** prp1 congruences ***");
   print_constraints(prp1, "*** prp1 constraints ***");

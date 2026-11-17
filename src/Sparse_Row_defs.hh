@@ -368,7 +368,10 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
-  const iterator& end();
+  const iterator& end() &;
+
+  //! Cached sentinel references require a live lvalue owner.
+  const iterator& end() && = delete;
 
   /*! \brief
     Equivalent to <CODE>cbegin()</CODE>.
@@ -378,7 +381,10 @@ public:
   const_iterator begin() const;
 
   //! Equivalent to <CODE>cend()</CODE>.
-  const const_iterator& end() const;
+  const const_iterator& end() const &;
+
+  //! Cached sentinel references require a live lvalue owner.
+  const const_iterator& end() const && = delete;
 
   /*! \brief
     Returns an %iterator that points at the first element.
@@ -399,7 +405,10 @@ public:
 
     This method takes \f$O(1)\f$ time.
   */
-  const const_iterator& cend() const;
+  const const_iterator& cend() const &;
+
+  //! Cached sentinel references require a live lvalue owner.
+  const const_iterator& cend() const && = delete;
 
   /*! \brief
     Returns the size() of the largest possible Sparse_Row.

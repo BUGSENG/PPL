@@ -141,7 +141,12 @@ constructed_capacity_contract(Make_Number make_number) {
     Allocation<Number> allocation(capacity);
     Row_Impl<Number>& row = allocation.construct();
     const size_t raw_bytes = storage_bytes<Number>(capacity);
-    if (row.size() != 0 || row.total_memory_in_bytes(capacity) != raw_bytes) {
+    memory_size_type initial_bytes = raw_bytes;
+#if !PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
+    // The preconstructed first coefficient can already own GMP payload.
+    initial_bytes += external_memory_in_bytes(Number());
+#endif
+    if (row.size() != 0 || row.total_memory_in_bytes(capacity) != initial_bytes) {
       return false;
     }
     row.expand_within_capacity(capacity);

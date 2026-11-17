@@ -22,8 +22,15 @@ site: https://bugseng.com/ppl . */
 #include <functional>
 #include <stdexcept>
 #include <vector>
+#include <type_traits>
+#include <utility>
 
 namespace {
+
+template <typename T>
+concept Has_Pointset = requires(T&& value) {
+  std::forward<T>(value).pointset();
+};
 
 /*!
   @verifies PPL-SPEC-001380
@@ -83,6 +90,14 @@ literal_segment(int lower, int upper) {
  */
 bool
 shared_and_independent_equality_survive_detaching_mutations() {
+  static_assert(Has_Pointset<Wrapped&>);
+  static_assert(Has_Pointset<const Wrapped&>);
+  static_assert(!Has_Pointset<Wrapped>);
+  static_assert(!Has_Pointset<const Wrapped>);
+  static_assert(std::is_same_v<decltype(std::declval<Wrapped&>().pointset()),
+                               C_Polyhedron&>);
+  static_assert(std::is_same_v<decltype(std::declval<const Wrapped&>().pointset()),
+                               const C_Polyhedron&>);
   const Variable A(0);
   Wrapped original(interval(-2, 3));
   Wrapped shared(original);

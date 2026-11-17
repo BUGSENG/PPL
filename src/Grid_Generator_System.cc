@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 #include "Variables_Set_defs.hh"
 #include "assertions.hh"
 #include <iostream>
+#include <utility>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -55,7 +56,7 @@ PPL::Grid_Generator_System::insert(Grid_Generator_System& gs, Recycle_Input) {
 void
 PPL::Grid_Generator_System::insert(const Grid_Generator& g) {
   Grid_Generator tmp(g, representation());
-  insert(tmp, Recycle_Input());
+  insert(std::move(tmp));
 }
 
 void

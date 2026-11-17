@@ -26,6 +26,7 @@ site: https://bugseng.com/ppl . */
 #include "Grid_Generator_System_defs.hh"
 #include "Grid_Generator_System_inlines.hh"
 #include <algorithm>
+#include <utility>
 
 namespace Parma_Polyhedra_Library {
 
@@ -324,6 +325,111 @@ Grid::add_congruences(const Congruence_System& cgs) {
   clear_generators_up_to_date();
   PPL_ASSERT(OK());
 }
+
+/*! @satisfies PPL-SPEC-001276 */
+inline void
+Grid::add_congruences(Congruence_System&& cgs) {
+  // Refine by the source congruences, handling empty and zero-dimensional values
+  // before updating the receiver's cached congruence description.
+  // Space dimension compatibility check.
+  if (space_dim < cgs.space_dimension()) {
+    throw_dimension_incompatible("add_congruences(cgs)", "cgs", cgs);
+  }
+  if (marked_empty() || cgs.has_no_rows()) {
+    return;
+  }
+  if (space_dim == 0) {
+    if (cgs.begin() != cgs.end()) {
+      set_empty();
+    }
+    return;
+  }
+  if (!congruences_are_up_to_date()) {
+    update_congruences();
+  }
+#if defined(__APPLE__)
+  // Darwin's consuming system insertion uses the legacy recycling path.
+  // Convert directly into the receiver when that path would first convert
+  // the disposable source to a different representation.
+  if (cgs.representation() != con_sys.representation()) {
+    con_sys.insert(static_cast<const Congruence_System&>(cgs));
+  }
+  else
+#endif
+  {
+    con_sys.insert(std::move(cgs));
+  }
+  clear_congruences_minimized();
+  clear_generators_up_to_date();
+  PPL_ASSERT(OK());
+}
+
+/*! @satisfies PPL-SPEC-001272 */
+inline void
+Grid::add_grid_generators(Grid_Generator_System&& gs) {
+  if (gs.has_no_rows()) {
+    if (space_dim < gs.space_dimension()) {
+      throw_dimension_incompatible("add_grid_generators(gs)", "gs", gs);
+    }
+    return;
+  }
+  // An empty receiver can take over the whole input system. Otherwise,
+  // preserve the copy path when the receiver needs a different representation.
+  if (gs.representation() != gen_sys.representation()
+      && space_dim != 0 && !marked_empty()) {
+    add_grid_generators(static_cast<const Grid_Generator_System&>(gs));
+    return;
+  }
+#if defined(__APPLE__)
+  add_recycled_grid_generators(gs);
+#else
+  add_grid_generators_consume(gs);
+#endif
+}
+
+#if !defined(__APPLE__)
+/*! @satisfies PPL-SPEC-001272 */
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((noinline, visibility("hidden")))
+#endif
+inline void
+Grid::add_grid_generators_consume(Grid_Generator_System& gs) {
+  // The public overload has already handled physically empty inputs and
+  // conversions for which copying directly into the receiver is cheaper.
+  if (space_dim < gs.space_dimension()) {
+    throw_dimension_incompatible("add_grid_generators(gs)", "gs", gs);
+  }
+  PPL_ASSERT(!gs.has_no_rows());
+  if (space_dim == 0) {
+    if (marked_empty()) {
+      set_zero_dim_univ();
+    }
+    else {
+      PPL_ASSERT(gs.has_points());
+    }
+    PPL_ASSERT(OK(true));
+    return;
+  }
+  if (!marked_empty()
+      && (generators_are_up_to_date() || update_generators())) {
+    normalize_divisors(gs, gen_sys);
+    gen_sys.insert(std::move(gs));
+    clear_congruences_up_to_date();
+    clear_generators_minimized();
+    PPL_ASSERT(OK(true));
+    return;
+  }
+  if (!gs.has_points()) {
+    throw_invalid_generators("add_grid_generators(gs)", "gs");
+  }
+  gs.set_space_dimension(space_dim);
+  gen_sys.m_swap(gs);
+  normalize_divisors(gen_sys);
+  set_generators_up_to_date();
+  clear_empty();
+  PPL_ASSERT(OK());
+}
+#endif
 
 inline void
 Grid::refine_with_congruence(const Congruence& cg) {

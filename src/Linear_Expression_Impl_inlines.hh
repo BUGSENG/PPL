@@ -29,7 +29,7 @@ namespace Parma_Polyhedra_Library {
 
 template <typename Row>
 inline const Row&
-Linear_Expression_Impl<Row>::row_data() const {
+Linear_Expression_Impl<Row>::row_data() const & {
   return row;
 }
 

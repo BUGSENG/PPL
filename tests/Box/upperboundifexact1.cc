@@ -364,7 +364,7 @@ bool separated_and_overlapping_open_unbounded_tails_have_literal_union_decisions
 bool exact_box_union_rejections_precede_empty_shortcuts_and_allow_recovery() {
   for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {
     TBox actual(dim,kind);const TBox before(actual),wrong(dim+1,EMPTY);
-    bool caught=false;try { actual.upper_bound_assign_if_exact(wrong); }
+    bool caught=false;try { (void)actual.upper_bound_assign_if_exact(wrong); }
     catch (const std::invalid_argument&) { caught=true; }
     if (!caught || actual!=before || wrong!=TBox(dim+1,EMPTY))return false;
     const TBox empty(dim,EMPTY);

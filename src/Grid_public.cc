@@ -475,7 +475,7 @@ PPL::Grid::Grid(Constraint_System& cs, Recycle_Input)
       Congruence cg(c.expr, Coefficient_zero(), Recycle_Input());
       // An NNC equality has a hidden, zero epsilon coefficient.
       cg.set_space_dimension(space_dim);
-      cgs.insert(cg, Recycle_Input());
+      cgs.insert(std::move(cg));
     }
     else {
       throw_invalid_constraint("Grid(cs)", "cs");
@@ -1979,7 +1979,7 @@ PPL::Grid::unconstrain(const Variable var) {
   }
   PPL_ASSERT(generators_are_up_to_date());
   Grid_Generator l = grid_line(var);
-  gen_sys.insert(l, Recycle_Input());
+  gen_sys.insert(std::move(l));
   // With the added generator, congruences are out of date.
   clear_congruences_up_to_date();
   clear_generators_minimized();
@@ -2012,7 +2012,7 @@ PPL::Grid::unconstrain(const Variables_Set& vars) {
   // generators are automatically adjusted.
   for (const dimension_type variable_id : std::as_const(vars)) {
     Grid_Generator l = grid_line(Variable(variable_id));
-    gen_sys.insert(l, Recycle_Input());
+    gen_sys.insert(std::move(l));
   }
   // Constraints are no longer up-to-date.
   clear_generators_minimized();

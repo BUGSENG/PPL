@@ -1211,6 +1211,16 @@ dense_growth_amortizes_repeated_expansion() {
 
 
 template <typename T>
+concept Has_Cached_End = requires(T&& row) {
+  std::forward<T>(row).end();
+};
+
+template <typename T>
+concept Has_Cached_Cend = requires(T&& row) {
+  std::forward<T>(row).cend();
+};
+
+template <typename T>
 concept Has_Stored_Entries = requires(T&& row) {
   std::forward<T>(row).stored_entries();
 };
@@ -1221,6 +1231,18 @@ concept Has_Stored_Entries = requires(T&& row) {
 */
 bool
 stored_entry_views_follow_the_live_row() {
+  static_assert(Has_Cached_End<Sparse_Row&>);
+  static_assert(Has_Cached_End<const Sparse_Row&>);
+  static_assert(!Has_Cached_End<Sparse_Row>);
+  static_assert(!Has_Cached_End<const Sparse_Row>);
+  static_assert(Has_Cached_Cend<Sparse_Row&>);
+  static_assert(Has_Cached_Cend<const Sparse_Row&>);
+  static_assert(!Has_Cached_Cend<Sparse_Row>);
+  static_assert(!Has_Cached_Cend<const Sparse_Row>);
+  static_assert(std::is_same_v<decltype(std::declval<Sparse_Row&>().end()),
+                               const Sparse_Row::iterator&>);
+  static_assert(std::is_same_v<decltype(std::declval<const Sparse_Row&>().cend()),
+                               const Sparse_Row::const_iterator&>);
   using View = decltype(std::declval<Sparse_Row&>().stored_entries());
   using Read_Only = decltype(std::declval<const Sparse_Row&>().stored_entries());
   static_assert(std::ranges::view<View>);

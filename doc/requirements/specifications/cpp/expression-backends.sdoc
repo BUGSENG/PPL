@@ -40,6 +40,11 @@ A const access shall borrow its coefficient according to the selected traits;
 reads beyond the homogeneous dimension through ``coefficient(v)`` shall return
 zero. Mutations shall invalidate borrowed positions according to their storage.
 
+The internal ``row_data()`` accessor shall borrow the complete read-only row
+only from a live lvalue expression. Mutable and const temporary expression
+owners shall be rejected. A row borrow shall not outlive its owner or a
+mutation that invalidates the underlying coefficient storage.
+
 ``coefficient_is_owned(n)`` shall identify a reference to a stored coefficient
 in assertion builds when coefficient arguments use reference traits, without
 changing the expression. With value traits or assertions disabled it shall
@@ -54,6 +59,8 @@ Names belong to ``Parma_Polyhedra_Library``. Backend member excerpts apply to
 
    template <typename Row> class Linear_Expression_Impl;
    static dimension_type max_space_dimension();
+   const Row& row_data() const &;
+   const Row& row_data() const && = delete;
    Representation representation() const;
    dimension_type space_dimension() const;
    void set_space_dimension(dimension_type);
@@ -72,7 +79,7 @@ RATIONALE: >>>
 Raw coefficient indices and variable identifiers have different meanings. Internal callers supply the validated dimensions and storage assumptions used by the public interface.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check both concrete backends, constant-slot mapping, zero reads beyond the dimension, coordinate transformations and trait-dependent borrowing. Inspect interface dispatch and scalar guards; compare public and backend effects on admitted inputs.
+Check both concrete backends, constant-slot mapping, zero reads beyond the dimension, coordinate transformations and trait-dependent borrowing. Inspect interface dispatch and scalar guards; compare public and backend effects on admitted inputs. Admit read-only row borrows from mutable and const lvalues of both backend types, and reject temporary owners.
 <<<
 SOURCE: >>>
 ``src/Linear_Expression_Impl_defs.hh``;

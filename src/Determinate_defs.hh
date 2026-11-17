@@ -153,7 +153,10 @@ public:
 
     @satisfies PPL-SPEC-001388
   */
-  const PSET& pointset() const;
+  const PSET& pointset() const &;
+
+  //! Pointset borrows require a live lvalue wrapper.
+  const PSET& pointset() const && = delete;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this embeds the universe
@@ -248,7 +251,10 @@ public:
 
     @satisfies PPL-SPEC-001388
   */
-  PSET& pointset();
+  PSET& pointset() &;
+
+  //! Pointset borrows require a live lvalue wrapper.
+  PSET& pointset() && = delete;
 
 /*! \if Include_Implementation_Details
   \brief Gives this adapter a representation unshared with other owners.

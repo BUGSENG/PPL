@@ -294,12 +294,12 @@ exact_direct_product_join_preserves_shared_coordinate_equality() {
   dp2.refine_with_constraint(B == 0);
   dp2.refine_with_constraint(A == 8);
 
-  dp1.upper_bound_assign_if_exact(dp2);
+  const bool exact = dp1.upper_bound_assign_if_exact(dp2);
 
   Product known_dp(3);
   known_dp.refine_with_constraint(B == 0);
 
-  bool ok = (dp1 == known_dp);
+  bool ok = exact && (dp1 == known_dp);
 
   print_congruences(dp1, "*** dp1 congruences ***");
   print_constraints(dp1, "*** dp1 constraints ***");

@@ -170,6 +170,7 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
+``add_congruences(std::move(cgs))`` and
 ``add_recycled_congruences(cgs)`` shall produce the same mathematical grid and
 dimension-rejection behavior as [LINK: PPL-SPEC-001275]. The source shall be a
 separate writable system without receiver-owned storage. Its storage may be
@@ -191,6 +192,7 @@ Member declarations of ``Grid``.
 
 .. code-block:: cpp
 
+   void add_congruences(Congruence_System&& cgs);
    void add_recycled_congruences(Congruence_System& cgs);
 <<<
 RATIONALE: >>>
@@ -209,7 +211,8 @@ SOURCE: >>>
 ``src/Grid_defs.hh``; ``src/Grid_inlines.hh``; ``src/Grid_public.cc``;
 ``src/Grid_nonpublic.cc``; ``tests/Grid/addcongruences1.cc``;
 ``tests/gridrefinementspec1.cc``; ``tests/gridoperationsfailure1.cc``;
-``tests/gridedgespec1.cc``.
+``tests/gridedgespec1.cc``;
+``tests/gridconsuminginsertions1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

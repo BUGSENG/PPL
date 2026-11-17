@@ -140,7 +140,7 @@ Sparse_Row::begin() {
 }
 
 inline const Sparse_Row::iterator&
-Sparse_Row::end() {
+Sparse_Row::end() & {
   return tree.end();
 }
 
@@ -150,7 +150,7 @@ Sparse_Row::begin() const {
 }
 
 inline const Sparse_Row::const_iterator&
-Sparse_Row::end() const {
+Sparse_Row::end() const & {
   return tree.cend();
 }
 
@@ -160,7 +160,7 @@ Sparse_Row::cbegin() const {
 }
 
 inline const Sparse_Row::const_iterator&
-Sparse_Row::cend() const {
+Sparse_Row::cend() const & {
   return tree.cend();
 }
 

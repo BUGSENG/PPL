@@ -251,10 +251,12 @@ public:
 
     @satisfies PPL-SPEC-001342
   */
+  [[nodiscard("check whether the requested update succeeded")]]
   bool poly_hull_assign_if_exact(const NNC_Polyhedron& y);
 
   //! Same as poly_hull_assign_if_exact(y).
   //! @satisfies PPL-SPEC-001342
+  [[nodiscard("check whether the requested update succeeded")]]
   bool upper_bound_assign_if_exact(const NNC_Polyhedron& y);
 
   /*! \brief

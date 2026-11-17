@@ -158,7 +158,7 @@ reject_typed_hull_dimension_mismatch() {
       const Shape saved_donor(donor);
       bool caught = false;
       try {
-        receiver.poly_hull_assign_if_exact(donor);
+        (void)receiver.poly_hull_assign_if_exact(donor);
       } catch (const std::invalid_argument&) {
         caught = true;
       } catch (...) {

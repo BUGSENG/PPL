@@ -1388,6 +1388,7 @@ public:
 
     @satisfies PPL-SPEC-001450
   */
+  [[nodiscard("check whether the requested update succeeded")]]
   bool upper_bound_assign_if_exact(const Partially_Reduced_Product& y);
 
   /*! \brief

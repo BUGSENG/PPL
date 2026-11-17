@@ -165,6 +165,127 @@ test_grid(void) {
   OK(ppl_delete_Grid(even));
   OK(ppl_delete_Grid(empty));
 }
+
+static ppl_Grid_Generator_t
+grid_generator(long x, long y, enum ppl_enum_Grid_Generator_Type type,
+               long denominator) {
+  ppl_Grid_Generator_t result;
+  ppl_Linear_Expression_t expr = expression(x, y, 0);
+  ppl_Coefficient_t divisor;
+  mpz_t value;
+  mpz_init_set_si(value, denominator);
+  OK(ppl_new_Coefficient_from_mpz_t(&divisor, value));
+  OK(ppl_new_Grid_Generator(&result, expr, type, divisor));
+  OK(ppl_delete_Coefficient(divisor));
+  OK(ppl_delete_Linear_Expression(expr));
+  mpz_clear(value);
+  return result;
+}
+
+static void
+warm_grid(ppl_Grid_t grid, unsigned cache) {
+  if (cache == 1) {
+    ppl_const_Congruence_System_t borrowed;
+    OK(ppl_Grid_get_minimized_congruences(grid, &borrowed));
+  }
+  else if (cache == 2) {
+    ppl_const_Grid_Generator_System_t borrowed;
+    OK(ppl_Grid_get_minimized_grid_generators(grid, &borrowed));
+  }
+}
+
+/*! @verifies PPL-SPEC-001557 */
+static void
+test_grid_recycled_batches(void) {
+  unsigned empty, cache;
+  ppl_Grid_Generator_t origin, third, half, sixth, vertical;
+  ppl_Grid_Generator_System_t seed;
+  test_name = "Grid recycled batches";
+  origin = grid_generator(0, 0, PPL_GRID_GENERATOR_TYPE_POINT, 1);
+  third = grid_generator(1, 0, PPL_GRID_GENERATOR_TYPE_PARAMETER, 3);
+  half = grid_generator(1, 0, PPL_GRID_GENERATOR_TYPE_PARAMETER, 2);
+  sixth = grid_generator(1, 0, PPL_GRID_GENERATOR_TYPE_PARAMETER, 6);
+  vertical = grid_generator(0, 1, PPL_GRID_GENERATOR_TYPE_LINE, 1);
+  OK(ppl_new_Grid_Generator_System_from_Grid_Generator(&seed, origin));
+  OK(ppl_Grid_Generator_System_insert_Grid_Generator(seed, third));
+  OK(ppl_Grid_Generator_System_insert_Grid_Generator(seed, vertical));
+  for (empty = 0; empty != 2; ++empty) {
+    for (cache = 0; cache != 3; ++cache) {
+      ppl_Grid_t target, expected;
+      ppl_Congruence_System_t cgs;
+      ppl_Grid_Generator_System_t gs;
+      OK(ppl_new_Grid_from_space_dimension(&target, 2, empty));
+      OK(ppl_new_Grid_from_space_dimension(&expected, 2, empty));
+      OK(ppl_Grid_add_congruence(expected, even_x));
+      warm_grid(target, cache);
+      OK(ppl_new_Congruence_System_from_Congruence(&cgs, even_x));
+      OK(ppl_Grid_add_recycled_congruences(target, cgs));
+      OK(ppl_delete_Congruence_System(cgs));
+      CHECK(ppl_Grid_equals_Grid(target, expected) > 0);
+      OK(ppl_new_Congruence_System(&cgs));
+      OK(ppl_Grid_add_recycled_congruences(target, cgs));
+      OK(ppl_delete_Congruence_System(cgs));
+      CHECK(ppl_Grid_equals_Grid(target, expected) > 0);
+      CHECK(ppl_Grid_OK(target) > 0);
+      OK(ppl_delete_Grid(target));
+      OK(ppl_delete_Grid(expected));
+
+      if (empty)
+        OK(ppl_new_Grid_from_space_dimension(&target, 2, 1));
+      else
+        OK(ppl_new_Grid_from_Grid_Generator_System(&target, seed));
+      warm_grid(target, cache);
+      OK(ppl_new_Grid_Generator_System_from_Grid_Generator(&gs, origin));
+      OK(ppl_Grid_Generator_System_insert_Grid_Generator(gs,
+                                                      empty ? half : sixth));
+      OK(ppl_Grid_Generator_System_insert_Grid_Generator(gs, vertical));
+      OK(ppl_new_Grid_from_Grid_Generator_System(&expected, gs));
+      OK(ppl_delete_Grid_Generator_System(gs));
+      OK(ppl_new_Grid_Generator_System_from_Grid_Generator(&gs, origin));
+      OK(ppl_Grid_Generator_System_insert_Grid_Generator(gs, half));
+      OK(ppl_Grid_Generator_System_insert_Grid_Generator(gs, vertical));
+      OK(ppl_Grid_add_recycled_grid_generators(target, gs));
+      OK(ppl_delete_Grid_Generator_System(gs));
+      CHECK(ppl_Grid_equals_Grid(target, expected) > 0);
+      OK(ppl_new_Grid_Generator_System(&gs));
+      OK(ppl_Grid_add_recycled_grid_generators(target, gs));
+      OK(ppl_delete_Grid_Generator_System(gs));
+      CHECK(ppl_Grid_equals_Grid(target, expected) > 0);
+      CHECK(ppl_Grid_OK(target) > 0);
+      OK(ppl_delete_Grid(expected));
+      OK(ppl_delete_Grid(target));
+    }
+  }
+  {
+    ppl_Grid_t target, saved;
+    ppl_Congruence_System_t cgs;
+    ppl_Grid_Generator_System_t gs;
+    OK(ppl_new_Grid_from_space_dimension(&target, 1, 0));
+    OK(ppl_new_Grid_from_Grid(&saved, target));
+    OK(ppl_new_Congruence_System_from_Congruence(&cgs, even_x));
+    INVALID(ppl_Grid_add_recycled_congruences(target, cgs));
+    OK(ppl_delete_Congruence_System(cgs));
+    OK(ppl_new_Grid_Generator_System_from_Grid_Generator(&gs, origin));
+    INVALID(ppl_Grid_add_recycled_grid_generators(target, gs));
+    OK(ppl_delete_Grid_Generator_System(gs));
+    CHECK(ppl_Grid_equals_Grid(target, saved) > 0);
+    OK(ppl_delete_Grid(target));
+    OK(ppl_delete_Grid(saved));
+    OK(ppl_new_Grid_from_space_dimension(&target, 2, 1));
+    OK(ppl_new_Grid_Generator_System_from_Grid_Generator(&gs, vertical));
+    INVALID(ppl_Grid_add_recycled_grid_generators(target, gs));
+    OK(ppl_delete_Grid_Generator_System(gs));
+    CHECK(ppl_Grid_is_empty(target) > 0);
+    OK(ppl_delete_Grid(target));
+  }
+  OK(ppl_delete_Grid_Generator_System(seed));
+  OK(ppl_delete_Grid_Generator(vertical));
+  OK(ppl_delete_Grid_Generator(sixth));
+  OK(ppl_delete_Grid_Generator(half));
+  OK(ppl_delete_Grid_Generator(third));
+  OK(ppl_delete_Grid_Generator(origin));
+}
+
 #endif
 
 #ifdef PPL_TEST_Rational_Box
@@ -701,6 +822,7 @@ main(void) {
 
 #ifdef PPL_TEST_Grid
   test_grid();
+  test_grid_recycled_batches();
 #endif
 #ifdef PPL_TEST_Rational_Box
   test_rational_box();

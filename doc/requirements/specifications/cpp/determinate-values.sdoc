@@ -19,7 +19,9 @@ shall embed the corresponding base-domain value. Copying may share its
 representation, but subsequent mutation through either adapter shall preserve
 the other value. Assignment shall support self-assignment and return its
 receiver. Exchange shall swap the embedded values. ``pointset() const`` shall
-return a borrowed const view. Mutable ``pointset()`` and ``mutate()`` shall
+return a borrowed const view. Both ``pointset()`` overloads shall require an
+lvalue wrapper; mutable and const temporary wrappers shall be rejected.
+Mutable ``pointset()`` and ``mutate()`` shall
 first detach shared storage. A retained mutable reference shall not be used
 across subsequent copying or other operations that can share or replace its
 representation. Destruction shall release the representation when its last
@@ -41,8 +43,10 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
    explicit Determinate(const Congruence_System&);
    Determinate(const Determinate&); ~Determinate();
    Determinate& operator=(const Determinate&);
-   const PSET& pointset() const;
-   PSET& pointset();
+   const PSET& pointset() const &;
+   const PSET& pointset() const && = delete;
+   PSET& pointset() &;
+   PSET& pointset() && = delete;
    void mutate(); void m_swap(Determinate&);
    template <typename PSET> void swap(Determinate<PSET>&, Determinate<PSET>&);
 <<<
@@ -50,7 +54,7 @@ RATIONALE: >>>
 Copy-on-write is an ownership mechanism, so value independence must survive every exposed mutation path.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check pointset/system construction, const sharing, detach, self-assignment/exchange and lifetime after an owner is destroyed.
+Check pointset/system construction, const sharing, detach, self-assignment/exchange and lifetime after an owner is destroyed. Admit mutable and const lvalue pointset borrows with unchanged reference types; reject mutable and const temporary wrappers.
 <<<
 SOURCE: >>>
 ``src/Determinate_defs.hh``; ``src/Determinate_inlines.hh``; ``src/Determinate_types.hh``; ``tests/Powerset/powerset1.cc``; ``tests/determinatehistories1.cc``.

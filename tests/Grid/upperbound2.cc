@@ -315,7 +315,7 @@ exact_grid_join_rejects_dimension_mismatch() {
   gr2.add_constraint(C == 0);
 
   try {
-    gr1.upper_bound_assign_if_exact(gr2);
+    (void)gr1.upper_bound_assign_if_exact(gr2);
   }
   catch (const std::invalid_argument& e) {
     nout << "invalid_argument: " << e.what() << endl;

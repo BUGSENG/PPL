@@ -1018,6 +1018,23 @@ public:
   */
   void add_congruences(const Congruence_System& cgs);
 
+  /*! \brief
+    Adds the congruences in \p cgs, permitting storage transfer.
+
+    Pass <CODE>std::move(cgs)</CODE> to consume a named system.
+    Geometry and input rejection agree with the preserving overload.
+    The source must not alias receiver-owned storage. After successful or
+    exceptional return, only safe destruction of the source is guaranteed.
+
+    \param cgs
+    The writable system whose storage may be recycled.
+
+    \exception std::invalid_argument
+    Thrown if the source dimension exceeds the receiver dimension.
+    @satisfies PPL-SPEC-001276
+  */
+  void add_congruences(Congruence_System&& cgs);
+
   //! Adds the congruences in \p cgs to *this.
   /*!
     \param cgs
@@ -1142,6 +1159,23 @@ public:
   void add_grid_generators(const Grid_Generator_System& gs);
 
   /*! \brief
+    Adds the grid generators in \p gs, permitting storage transfer.
+
+    Pass <CODE>std::move(gs)</CODE> to consume a named system.
+    Geometry and input rejection agree with the preserving overload.
+    The source must not alias receiver-owned storage. After successful or
+    exceptional return, only safe destruction of the source is guaranteed.
+
+    \param gs
+    The writable system whose storage may be recycled.
+
+    \exception std::invalid_argument
+    Thrown for the dimension or generator errors of the preserving overload.
+    @satisfies PPL-SPEC-001272
+  */
+  void add_grid_generators(Grid_Generator_System&& gs);
+
+  /*! \brief
     Adds the generators in \p gs to the system of generators of \p
     *this.
 
@@ -1213,6 +1247,7 @@ public:
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001283
   */
+  [[nodiscard("check whether the requested update succeeded")]]
   bool upper_bound_assign_if_exact(const Grid& y);
 
   /*! \brief
@@ -2086,6 +2121,11 @@ public:
   //@} // Miscellaneous Member Functions
 
 private:
+
+#if !defined(__APPLE__)
+  // Keep prepared row transfers separate from the empty-input fast return.
+  void add_grid_generators_consume(Grid_Generator_System& gs);
+#endif
 
   // Back the consuming overloads with the existing recycling implementations.
   // Retain their entry points for clients built against the current ABI.

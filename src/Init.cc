@@ -80,9 +80,9 @@ private:
 
 } // namespace
 
-PPL::Init::counter_type PPL::Init::count;
+constinit PPL::Init::counter_type PPL::Init::count;
 
-PPL_TLS PPL::fpu_rounding_direction_type
+PPL_TLS constinit PPL::fpu_rounding_direction_type
 PPL::Thread_Init::old_rounding_direction;
 
 #if PPL_CAN_CONTROL_FPU \
@@ -151,8 +151,8 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
-PPL_TLS int (* volatile ppl_check_function_p)() = ppl_check_function;
-PPL_TLS int (* volatile ppl_setround_function_p)(int) = ppl_setround_function;
+PPL_TLS constinit int (* volatile ppl_check_function_p)() = ppl_check_function;
+PPL_TLS constinit int (* volatile ppl_setround_function_p)(int) = ppl_setround_function;
 
 } // namespace Implementation
 
@@ -211,10 +211,10 @@ namespace Implementation {
 
 namespace {
 
-static Parma_Polyhedra_Library::Init*
+static constinit Parma_Polyhedra_Library::Init*
 Parma_Polyhedra_Library_initializer_p;
 
-static PPL_TLS Parma_Polyhedra_Library::Thread_Init*
+static PPL_TLS constinit Parma_Polyhedra_Library::Thread_Init*
 Parma_Polyhedra_Library_thread_initializer_p;
 
 } // namespace
