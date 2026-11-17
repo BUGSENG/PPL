@@ -1,4 +1,4 @@
-/* Compiler checks for allocating results, without executing discarded calls.
+/* Compiler checks for owning and fallible results, without executing calls.
    Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 
 This file is part of the Parma Polyhedra Library (PPL).
@@ -85,5 +85,61 @@ check_owning_results(PIP_Tree_Node& node,
   PPL_DISCARD(sparse, Sparse_Expression, lower_bound(Variable(0)));
 #else
 #error Invalid nodiscard diagnostic case
+#endif
+}
+
+using Product = Partially_Reduced_Product<
+  C_Polyhedron, Grid, No_Reduction<C_Polyhedron, Grid>>;
+
+[[maybe_unused]] static void
+check_exact_update_results(Rational_Box& box, Grid& grid,
+                           BD_Shape<mpz_class>& bd,
+                           Octagonal_Shape<mpz_class>& octagon,
+                           C_Polyhedron& closed, NNC_Polyhedron& nnc,
+                           Product& product,
+                           Pointset_Powerset<C_Polyhedron>& disjunction) {
+#ifndef PPL_NODISCARD_EXACT_CASE
+  const bool accepted[] = {
+    box.upper_bound_assign_if_exact(box),
+    grid.upper_bound_assign_if_exact(grid),
+    bd.upper_bound_assign_if_exact(bd),
+    bd.integer_upper_bound_assign_if_exact(bd),
+    octagon.upper_bound_assign_if_exact(octagon),
+    octagon.integer_upper_bound_assign_if_exact(octagon),
+    closed.poly_hull_assign_if_exact(closed),
+    closed.upper_bound_assign_if_exact(closed),
+    nnc.poly_hull_assign_if_exact(nnc),
+    nnc.upper_bound_assign_if_exact(nnc),
+    product.upper_bound_assign_if_exact(product)
+  };
+  (void)accepted;
+  // Exception/ownership-only tests may explicitly discard an outcome.
+  (void)box.upper_bound_assign_if_exact(box);
+  // A powerset join always succeeds, so its result need not be checked.
+  disjunction.upper_bound_assign_if_exact(disjunction);
+#elif PPL_NODISCARD_EXACT_CASE == 0
+  box.upper_bound_assign_if_exact(box);
+#elif PPL_NODISCARD_EXACT_CASE == 1
+  grid.upper_bound_assign_if_exact(grid);
+#elif PPL_NODISCARD_EXACT_CASE == 2
+  bd.upper_bound_assign_if_exact(bd);
+#elif PPL_NODISCARD_EXACT_CASE == 3
+  bd.integer_upper_bound_assign_if_exact(bd);
+#elif PPL_NODISCARD_EXACT_CASE == 4
+  octagon.upper_bound_assign_if_exact(octagon);
+#elif PPL_NODISCARD_EXACT_CASE == 5
+  octagon.integer_upper_bound_assign_if_exact(octagon);
+#elif PPL_NODISCARD_EXACT_CASE == 6
+  closed.poly_hull_assign_if_exact(closed);
+#elif PPL_NODISCARD_EXACT_CASE == 7
+  closed.upper_bound_assign_if_exact(closed);
+#elif PPL_NODISCARD_EXACT_CASE == 8
+  nnc.poly_hull_assign_if_exact(nnc);
+#elif PPL_NODISCARD_EXACT_CASE == 9
+  nnc.upper_bound_assign_if_exact(nnc);
+#elif PPL_NODISCARD_EXACT_CASE == 10
+  product.upper_bound_assign_if_exact(product);
+#else
+#error Invalid exact-update diagnostic case
 #endif
 }

@@ -1497,6 +1497,7 @@ public:
 
     Implementation is based on Theorem 6.3 of \ref BHZ09b "[BHZ09b]".
   */
+  [[nodiscard("check whether the requested update succeeded")]]
   bool upper_bound_assign_if_exact(const Octagonal_Shape& y);
 
   /*! \brief
@@ -1520,6 +1521,7 @@ public:
 
     Implementation is based on Theorem 6.8 of \ref BHZ09b "[BHZ09b]".
   */
+  [[nodiscard("check whether the requested update succeeded")]]
   bool integer_upper_bound_assign_if_exact(const Octagonal_Shape& y);
 
   /*! \brief

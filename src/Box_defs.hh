@@ -1173,6 +1173,7 @@ public:
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-000978
   */
+  [[nodiscard("check whether the requested update succeeded")]]
   bool upper_bound_assign_if_exact(const Box& y);
 
   /*! \brief

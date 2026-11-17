@@ -847,7 +847,7 @@ join_dimension_error_preserves_sets() {
           TBD_Shape left(left_dim, left_kind), right(right_dim, right_kind);
           const TBD_Shape saved_left(left), saved_right(right);
           bool caught = false;
-          try { left.upper_bound_assign_if_exact(right); }
+          try { (void)left.upper_bound_assign_if_exact(right); }
           catch (const std::invalid_argument&) { caught = true; }
           if (!caught || left.space_dimension() != left_dim
               || right.space_dimension() != right_dim

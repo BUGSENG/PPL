@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check ownership diagnostics through base classes and concrete overrides."""
+"""Check diagnostics for owning results and fallible exact updates."""
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # Part of the Parma Polyhedra Library (PPL).
 # Distributed under the GNU Affero General Public License, version 3 only.
@@ -86,7 +86,16 @@ def main():
                 print(rejected.stdout, file=sys.stderr)
                 return 1
         print("All 15 discarded owning results rejected:", mode)
-    print("Retained results and borrowed views accepted")
+    for case in range(11):
+        rejected = compile_source(args.source,
+                                  "-DPPL_NODISCARD_EXACT_CASE=" + str(case))
+        if (rejected.returncode == 0 or "unused-result" not in rejected.stdout
+                or "check whether the requested update succeeded" not in rejected.stdout):
+            print("Missing exact-update diagnostic for case", case, file=sys.stderr)
+            print(rejected.stdout, file=sys.stderr)
+            return 1
+    print("All 11 discarded exact-update results rejected")
+    print("Retained results, explicit discards and borrowed views accepted")
     return 0
 
 

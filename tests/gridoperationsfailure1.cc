@@ -276,7 +276,7 @@ operation(unsigned form, bool observe, long position) {
           receiver.upper_bound_assign(previous);
           break;
         case 11:
-          receiver.upper_bound_assign_if_exact(previous);
+          (void)receiver.upper_bound_assign_if_exact(previous);
           break;
         case 12:
           receiver.difference_assign(previous);

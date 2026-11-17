@@ -1247,6 +1247,7 @@ public:
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001283
   */
+  [[nodiscard("check whether the requested update succeeded")]]
   bool upper_bound_assign_if_exact(const Grid& y);
 
   /*! \brief

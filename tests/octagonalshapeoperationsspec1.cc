@@ -657,10 +657,10 @@ dimension_validation() {
             actual.upper_bound_assign(source);
             break;
           case 2:
-            actual.upper_bound_assign_if_exact(source);
+            (void)actual.upper_bound_assign_if_exact(source);
             break;
           case 3:
-            actual.integer_upper_bound_assign_if_exact(source);
+            (void)actual.integer_upper_bound_assign_if_exact(source);
             break;
           case 4:
             actual.difference_assign(source);
@@ -852,7 +852,8 @@ source_lifetime() {
         result.upper_bound_assign(source);
         break;
       case EXACT_JOIN:
-        result.upper_bound_assign_if_exact(source);
+        // Either outcome is valid here: this checks independent ownership.
+        (void)result.upper_bound_assign_if_exact(source);
         break;
       case DIFFERENCE:
         result.difference_assign(source);
@@ -1034,10 +1035,10 @@ dimension_residual_probe() {
               actual.upper_bound_assign(source);
               break;
             case 2:
-              actual.upper_bound_assign_if_exact(source);
+              (void)actual.upper_bound_assign_if_exact(source);
               break;
             case 3:
-              actual.integer_upper_bound_assign_if_exact(source);
+              (void)actual.integer_upper_bound_assign_if_exact(source);
               break;
             case 4:
               actual.difference_assign(source);

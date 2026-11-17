@@ -1488,6 +1488,7 @@ public:
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001098
   */
+  [[nodiscard("check whether the requested update succeeded")]]
   bool upper_bound_assign_if_exact(const BD_Shape& y);
 
   /*! \brief
@@ -1511,6 +1512,7 @@ public:
     may still update internal representations of either argument.
     @satisfies PPL-SPEC-001099
   */
+  [[nodiscard("check whether the requested update succeeded")]]
   bool integer_upper_bound_assign_if_exact(const BD_Shape& y);
 
   /*! \brief
