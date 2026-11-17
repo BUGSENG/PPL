@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 constants_and_empty_shapes_are_bounded_in_requested_directions() {
   Variable A(0);
@@ -39,6 +42,9 @@ constants_and_empty_shapes_are_bounded_in_requested_directions() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 nonnegative_sum_is_only_lower_bounded() {
   Variable A(0);
@@ -55,6 +61,9 @@ nonnegative_sum_is_only_lower_bounded() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 nonpositive_difference_is_only_upper_bounded() {
   Variable A(0);
@@ -72,6 +81,9 @@ nonpositive_difference_is_only_upper_bounded() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 unary_and_difference_sum_is_upper_bounded() {
   Variable A(0);
@@ -90,6 +102,9 @@ unary_and_difference_sum_is_upper_bounded() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 weighted_difference_sum_is_upper_bounded() {
   Variable A(0);
@@ -111,6 +126,9 @@ weighted_difference_sum_is_upper_bounded() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 weighted_difference_sum_is_lower_bounded() {
   Variable A(0);
@@ -132,6 +150,9 @@ weighted_difference_sum_is_lower_bounded() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 inconsistent_difference_bounds_make_every_expression_bounded() {
   Variable A(0);
@@ -154,6 +175,9 @@ inconsistent_difference_bounds_make_every_expression_bounded() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 constant_expression_is_bounded_both_ways() {
   Variable A(0);
@@ -175,6 +199,9 @@ constant_expression_is_bounded_both_ways() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 reject_lower_bound_query_for_out_of_space_expression() {
   Variable x(0);
@@ -200,6 +227,9 @@ reject_lower_bound_query_for_out_of_space_expression() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 reject_upper_bound_query_for_out_of_space_expression() {
   Variable x(0);
@@ -225,6 +255,9 @@ reject_upper_bound_query_for_out_of_space_expression() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 universe_difference_is_unbounded_both_ways() {
   Variable A(0);
@@ -239,6 +272,9 @@ universe_difference_is_unbounded_both_ways() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001070
+*/
 bool
 universe_sum_is_unbounded_both_ways() {
   Variable A(0);

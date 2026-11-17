@@ -115,6 +115,9 @@ wrapped_value_guard_tightens_residue_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+*/
 template <typename PSET>
 bool
 check_collective_wrap(dimension_type dim, unsigned threshold,
@@ -180,6 +183,9 @@ collective_wrap_has_required_native_range() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+*/
 bool
 collective_wrap_threshold() {
   typedef TBD_Shape PSET;
@@ -197,6 +203,9 @@ collective_wrap_threshold() {
 // (unsigned) or 128 (signed), even when its native input bounds are small.
 // Check that precise outcome with valid fixtures rather than overflowing
 // while constructing the original machine-boundary examples.
+/*!
+  @verifies PPL-SPEC-001131
+*/
 template <typename Shape>
 bool
 check_unrepresentable_machine_bounds(
@@ -604,6 +613,9 @@ single_range_fallback_projection() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+*/
 template <typename Shape>
 bool
 sparse_wrap_guards_wait_for_their_nonzero_coordinates(bool individually) {
@@ -643,6 +655,9 @@ sparse_wrap_guards_wait_for_their_nonzero_coordinates(bool individually) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+*/
 bool
 individual_wrap_respects_sparse_and_padded_guard_dependencies() {
   return sparse_wrap_guards_wait_for_their_nonzero_coordinates<
@@ -653,6 +668,9 @@ individual_wrap_respects_sparse_and_padded_guard_dependencies() {
     C_Polyhedron>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+*/
 bool
 collective_wrap_respects_the_same_sparse_guard_dependencies() {
   return sparse_wrap_guards_wait_for_their_nonzero_coordinates<
@@ -780,6 +798,9 @@ below_threshold_retains_all_necessary_collective_leaves() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+*/
 template <typename Shape>
 bool
 check_empty_wrapping_histories(bool empty_variables) {
@@ -804,6 +825,9 @@ check_empty_wrapping_histories(bool empty_variables) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+*/
 bool
 empty_variable_wrapping_without_a_guard_preserves_each_domain() {
   bool ok = check_empty_wrapping_histories<BD_Shape<mpq_class>>(true);
@@ -812,6 +836,9 @@ empty_variable_wrapping_without_a_guard_preserves_each_domain() {
   return check_empty_wrapping_histories<NNC_Polyhedron>(true) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+*/
 bool
 empty_pointsets_remain_empty_under_each_overflow_policy() {
   bool ok = check_empty_wrapping_histories<BD_Shape<mpq_class>>(false);
@@ -820,6 +847,9 @@ empty_pointsets_remain_empty_under_each_overflow_policy() {
   return check_empty_wrapping_histories<NNC_Polyhedron>(false) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+*/
 template <typename Shape>
 bool
 check_impossible_overflow_cuts_only_crossed_machine_bounds() {
@@ -855,6 +885,9 @@ check_impossible_overflow_cuts_only_crossed_machine_bounds() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+*/
 bool
 impossible_overflow_intersects_exactly_the_crossed_machine_bounds() {
 #if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
@@ -878,6 +911,9 @@ impossible_overflow_intersects_exactly_the_crossed_machine_bounds() {
 }
 
 #ifdef PPL_GMP_INTEGERS
+/*!
+  @verifies PPL-SPEC-001131
+*/
 template <typename Shape>
 bool
 check_wrapping_count_overflow_falls_back_to_machine_ranges(bool collective) {
@@ -928,6 +964,9 @@ check_wrapping_count_overflow_falls_back_to_machine_ranges(bool collective) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+*/
 bool
 unrepresentable_quadrant_count_uses_full_machine_range() {
   bool ok = check_wrapping_count_overflow_falls_back_to_machine_ranges<
@@ -940,6 +979,9 @@ unrepresentable_quadrant_count_uses_full_machine_range() {
     NNC_Polyhedron>(false) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+*/
 bool
 collective_quadrant_product_overflow_uses_full_machine_ranges() {
   bool ok = check_wrapping_count_overflow_falls_back_to_machine_ranges<

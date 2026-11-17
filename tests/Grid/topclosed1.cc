@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Empty.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 empty_grid_is_topologically_closed() {
   Grid gr(7, EMPTY);
@@ -37,6 +40,9 @@ empty_grid_is_topologically_closed() {
 
 // Zero dimension empty.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 zero_dimensional_empty_grid_is_topologically_closed() {
   Grid gr(0, EMPTY);
@@ -50,6 +56,9 @@ zero_dimensional_empty_grid_is_topologically_closed() {
 
 // Zero dimension universe.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 zero_dimensional_universe_is_topologically_closed() {
   Grid gr(0);
@@ -63,6 +72,9 @@ zero_dimensional_universe_is_topologically_closed() {
 
 // Point.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 singleton_is_topologically_closed_in_each_representation() {
   Variable A(0);
@@ -94,6 +106,9 @@ singleton_is_topologically_closed_in_each_representation() {
 
 // Line.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 affine_line_is_topologically_closed() {
   Variable A(0);
@@ -127,6 +142,9 @@ affine_line_is_topologically_closed() {
 }
 
 // Rectilinear.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 rectilinear_lattice_is_topologically_closed() {
   Variable A(0);
@@ -161,6 +179,9 @@ rectilinear_lattice_is_topologically_closed() {
 }
 
 // Rectilinear with lines.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 rectilinear_lattice_with_line_is_topologically_closed() {
   Variable A(0);
@@ -196,6 +217,9 @@ rectilinear_lattice_with_line_is_topologically_closed() {
 }
 
 // Skew.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 skew_lattice_is_topologically_closed() {
   Variable A(0);
@@ -230,6 +254,9 @@ skew_lattice_is_topologically_closed() {
 }
 
 // Skew with lines.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 skew_lattice_with_line_is_topologically_closed() {
   Variable A(0);
@@ -267,6 +294,9 @@ skew_lattice_with_line_is_topologically_closed() {
 }
 
 // Plane.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 embedded_plane_is_topologically_closed() {
   Variable A(0);
@@ -303,6 +333,9 @@ embedded_plane_is_topologically_closed() {
 }
 
 // Empty.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 latent_empty_grid_is_topologically_closed() {
   Variable A(0);

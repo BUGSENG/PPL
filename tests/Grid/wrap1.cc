@@ -417,6 +417,9 @@ undefined_overflow_preserves_in_range_fixed_coordinate() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 bool
 coprime_period_and_wrap_modulus_generate_integrality() {
   Variable x(0);

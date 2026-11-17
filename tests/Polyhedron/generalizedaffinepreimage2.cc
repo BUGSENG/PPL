@@ -131,6 +131,9 @@ check_expression_preimage(const PH& post, const Linear_Expression& lhs,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 template <typename PH>
 bool
 multi_variable_preimages(bool nnc) {
@@ -190,6 +193,9 @@ multi_variable_preimages(bool nnc) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 multi_variable_preimages_across_topologies() {
   return multi_variable_preimages<C_Polyhedron>(false)

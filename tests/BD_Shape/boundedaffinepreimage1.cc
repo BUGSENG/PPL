@@ -694,6 +694,9 @@ preimage_contract_rejection_preserves_receiver(Operation operation,
 }
 
 
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 bounded_preimage_zero_denominator_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(
@@ -703,6 +706,9 @@ bounded_preimage_zero_denominator_preserves_receiver() {
     });
 }
 
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 bounded_preimage_invalid_target_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(
@@ -712,6 +718,9 @@ bounded_preimage_invalid_target_preserves_receiver() {
     });
 }
 
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 bounded_preimage_oversized_lower_expression_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(
@@ -723,6 +732,9 @@ bounded_preimage_oversized_lower_expression_preserves_receiver() {
     }, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001118
+*/
 bool
 bounded_preimage_oversized_upper_expression_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(

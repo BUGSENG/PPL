@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Empty.
+/*!
+  @verifies PPL-SPEC-001248
+*/
 bool
 empty_grid_has_zero_affine_dimension() {
   Grid gr(7, EMPTY);
@@ -36,6 +39,9 @@ empty_grid_has_zero_affine_dimension() {
 }
 
 // Zero dimension empty.
+/*!
+  @verifies PPL-SPEC-001248
+*/
 bool
 zero_dimensional_empty_has_zero_affine_dimension() {
   Grid gr(0, EMPTY);
@@ -48,6 +54,9 @@ zero_dimensional_empty_has_zero_affine_dimension() {
 }
 
 // Zero dimension universe.
+/*!
+  @verifies PPL-SPEC-001248
+*/
 bool
 zero_dimensional_universe_has_zero_affine_dimension() {
   Grid gr(0);
@@ -60,6 +69,9 @@ zero_dimensional_universe_has_zero_affine_dimension() {
 }
 
 // Point.
+/*!
+  @verifies PPL-SPEC-001248
+*/
 bool
 singleton_affine_dimension_is_representation_independent() {
   Variable A(0);
@@ -90,6 +102,9 @@ singleton_affine_dimension_is_representation_independent() {
 }
 
 // Line.
+/*!
+  @verifies PPL-SPEC-001248
+*/
 bool
 line_affine_dimension_is_representation_independent() {
   Variable A(0);
@@ -124,6 +139,9 @@ line_affine_dimension_is_representation_independent() {
 }
 
 // Rectilinear.
+/*!
+  @verifies PPL-SPEC-001248
+*/
 bool
 rectilinear_lattice_affine_dimension_is_representation_independent() {
   Variable A(0);
@@ -159,6 +177,9 @@ rectilinear_lattice_affine_dimension_is_representation_independent() {
 }
 
 // Rectilinear with lines.
+/*!
+  @verifies PPL-SPEC-001248
+*/
 bool
 rectilinear_lattice_with_line_has_two_affine_dimensions() {
   Variable A(0);
@@ -195,6 +216,9 @@ rectilinear_lattice_with_line_has_two_affine_dimensions() {
 }
 
 // Skew.
+/*!
+  @verifies PPL-SPEC-001248
+*/
 bool
 skew_lattice_has_full_affine_dimension() {
   Variable A(0);
@@ -231,6 +255,9 @@ skew_lattice_has_full_affine_dimension() {
 }
 
 // Skew with lines.
+/*!
+  @verifies PPL-SPEC-001248
+*/
 bool
 skew_lattice_with_line_has_full_affine_dimension() {
   Variable A(0);
@@ -269,6 +296,9 @@ skew_lattice_with_line_has_full_affine_dimension() {
 }
 
 // Plane.
+/*!
+  @verifies PPL-SPEC-001248
+*/
 bool
 embedded_plane_has_two_affine_dimensions() {
   Variable A(0);

@@ -1047,6 +1047,9 @@ preimage_contract_rejection_preserves_receiver(Operation operation,
 }
 
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 generalized_preimage_zero_denominator_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(
@@ -1056,6 +1059,9 @@ generalized_preimage_zero_denominator_preserves_receiver() {
     });
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 generalized_preimage_invalid_target_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(
@@ -1076,6 +1082,9 @@ generalized_preimage_oversized_expression_preserves_receiver() {
     }, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 generalized_preimage_unsupported_relations_preserve_receiver() {
   for (Relation_Symbol relation : {LESS_THAN, GREATER_THAN, NOT_EQUAL}) {
