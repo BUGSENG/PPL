@@ -40,6 +40,12 @@ strict(Rounding_Dir direction) {
     static_cast<unsigned>(ROUND_STRICT_RELATION));
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 enum class Operation {
   Add,
   Subtract,
@@ -47,6 +53,12 @@ enum class Operation {
   Divide,
   Remainder
 };
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 const std::array<Operation, 5> operations = {
   Operation::Add, Operation::Subtract, Operation::Multiply, Operation::Divide,
   Operation::Remainder};
@@ -92,6 +104,12 @@ template <typename T>
 constexpr bool integral_storage =
   std::is_integral_v<T> || std::is_same_v<T, mpz_class>;
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename T>
 bool
 equal_small(const T& value, const mpq_class& expected) {
@@ -107,6 +125,13 @@ equal_small(const T& value, const mpq_class& expected) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+  @verifies PPL-SPEC-001195
+*/
 template <typename T>
 bool
 result_matches(Result actual, Result exact, Rounding_Dir direction) {
@@ -119,6 +144,12 @@ result_matches(Result actual, Result exact, Rounding_Dir direction) {
   return actual == exact;
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename T>
 std::pair<mpq_class, Result>
 expected(Operation op, const mpq_class& x, const mpq_class& y,
@@ -164,6 +195,12 @@ expected(Operation op, const mpq_class& x, const mpq_class& y,
   return {value, relation};
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename N, typename Y>
 N&
 compound(Operation op, N& x, const Y& y) {
@@ -182,6 +219,12 @@ compound(Operation op, N& x, const Y& y) {
   throw std::logic_error("unknown compound operation");
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename N>
 N
 binary(Operation op, const N& x, const N& y) {
@@ -205,6 +248,12 @@ binary(Operation op, const N& x, const N& y) {
   throw std::logic_error("unknown binary operation");
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename N, typename S>
 N
 mixed_binary(Operation op, const N& x, const S& y, bool native_left) {
@@ -566,6 +615,12 @@ unary_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename T>
 bool
 storage_type() {
@@ -674,6 +729,12 @@ range_outcomes() {
          range_type<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename F>
 bool
 floating_direction_type() {

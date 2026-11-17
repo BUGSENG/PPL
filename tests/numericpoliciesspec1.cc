@@ -33,6 +33,12 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000551
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+  @verifies PPL-SPEC-000554
+*/
 template <typename Policy>
 constexpr bool
 no_defaults() {

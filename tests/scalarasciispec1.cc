@@ -55,18 +55,36 @@ struct Ascii_Policy : Check_Overflow_Policy<T> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000571
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+  @verifies PPL-SPEC-000574
+*/
 template <typename T>
 void
 put(T& destination, const T& value) {
   destination = value;
 }
 
+/*!
+  @verifies PPL-SPEC-000571
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+  @verifies PPL-SPEC-000574
+*/
 template <typename T, typename Policy>
 void
 put(Checked_Number<T, Policy>& destination, const T& value) {
   destination.raw_value() = value;
 }
 
+/*!
+  @verifies PPL-SPEC-000571
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+  @verifies PPL-SPEC-000574
+*/
 template <typename Number>
 const auto&
 stored(const Number& source) {

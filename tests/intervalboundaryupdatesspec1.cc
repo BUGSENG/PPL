@@ -39,6 +39,12 @@ namespace NB = Parma_Polyhedra_Library::Boundary_NS;
 namespace {
 
 using namespace Interval_Boundary_Update_Oracle;
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 using M = Info<true, true, false>;
 /*!
   @verifies PPL-SPEC-001082
@@ -46,6 +52,12 @@ using M = Info<true, true, false>;
   @verifies PPL-SPEC-001084
 */
 using C = Info<true, false, false>;
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 using E = Info<false, true, true>;
 using ME = Info<true, true, true>;
 /*!

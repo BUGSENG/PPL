@@ -59,16 +59,46 @@ private:
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 const std::array<Rounding_Dir, 8> directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
    ROUND_IGNORE | ROUND_STRICT_RELATION,
    ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 const std::array<Rounding_Dir, 4> bound_directions{
   {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
    ROUND_UP | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename F>
 mpq_class
 exact_native(F source) {
@@ -104,24 +134,64 @@ exact_native(F source) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename I>
 mpz_class
 exact_integer(I value) {
   return mpz_class(std::to_string(value));
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename Number, typename Raw>
 void
 put(Number& output, Raw source) {
   Native_Checked_To_Wrapper<Number>::raw_value(output) = source;
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename Number>
 auto
 stored(const Number& source) {
   return Native_Checked_From_Wrapper<Number>::raw_value(source);
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename Number, typename Raw>
 bool
 preserved(const Number& source, Raw entry) {
@@ -133,11 +203,31 @@ preserved(const Number& source, Raw entry) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 bool
 inexact_information_available() {
   return fpu_check_inexact() != -1;
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename F>
 bool
 above(const F value, const mpq_class& source) {
@@ -145,6 +235,16 @@ above(const F value, const mpq_class& source) {
                            : exact_native(value) > source;
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename F>
 bool
 below(const F value, const mpq_class& source) {
@@ -152,6 +252,16 @@ below(const F value, const mpq_class& source) {
                            : exact_native(value) < source;
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename F>
 bool
 rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
@@ -210,6 +320,16 @@ rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
   return parity.get_den() == 1 && parity.get_num() % 2 == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 Result
 status_for(Rounding_Dir direction, bool exact, bool uniform_exact,
            bool inexact_available) {
@@ -232,6 +352,16 @@ status_for(Rounding_Dir direction, bool exact, bool uniform_exact,
   return round_down(direction) ? V_GE : round_up(direction) ? V_LE : V_LGE;
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename To, typename From, typename To_Raw, typename From_Raw>
 bool
 conversion(From_Raw entry, const mpq_class& exact, Rounding_Dir direction,
@@ -261,6 +391,16 @@ conversion(From_Raw entry, const mpq_class& exact, Rounding_Dir direction,
   return preserved(source, entry);
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename Raw, typename Function>
 bool
 both_forms(Function function) {
@@ -269,6 +409,16 @@ both_forms(Function function) {
          operator()<Checked_Number<Raw, Check_Overflow_Policy<Raw>>>();
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename To_Raw, typename From_Raw, typename Function>
 bool
 all_forms(Function function) {
@@ -279,6 +429,16 @@ all_forms(Function function) {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename I>
 I
 native_integer(const mpz_class& source) {
@@ -289,6 +449,16 @@ native_integer(const mpz_class& source) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename F, typename I>
 std::vector<I>
 integer_values() {
@@ -318,6 +488,16 @@ integer_values() {
   return values;
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename F, typename I>
 bool
 integer_bounds_pair() {
@@ -342,6 +522,16 @@ integer_bounds_pair() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename F, typename I>
 bool
 integer_lazy_pair() {
@@ -371,6 +561,16 @@ integer_lazy_pair() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename F, typename Function>
 bool
 all_integer_sources(Function function) {
@@ -387,6 +587,16 @@ all_integer_sources(Function function) {
          function.template operator()<F, unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename F>
 std::vector<F>
 floating_values() {
@@ -411,6 +621,16 @@ floating_values() {
           std::numeric_limits<F>::lowest()};
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename To_F, typename From_F>
 std::vector<From_F>
 narrowing_values() {
@@ -445,6 +665,16 @@ narrowing_values() {
           -maximum};
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename To_F, typename From_F>
 bool
 exact_floating_pair() {
@@ -497,6 +727,16 @@ exact_floating_pair() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename To_F, typename From_F>
 bool
 narrowing_bounds_pair() {
@@ -521,6 +761,16 @@ narrowing_bounds_pair() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename To_F, typename From_F>
 bool
 narrowing_lazy_pair() {
@@ -547,6 +797,16 @@ narrowing_lazy_pair() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename To_F, typename From_F>
 bool
 range_pair() {
@@ -591,6 +851,16 @@ range_pair() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename Function>
 bool
 all_formats(Function function) {
@@ -612,6 +882,14 @@ all_formats(Function function) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename Function>
 bool
 all_floating_pairs(Function function) {
@@ -622,6 +900,13 @@ all_floating_pairs(Function function) {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename Function>
 bool
 all_modes(Function function) {
@@ -759,6 +1044,16 @@ strict_no_rounding_native_format_relations() {
          std::fegetround() == FE_UPWARD;
 }
 
+/*!
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename F, typename Source>
 bool
 adjacent_extended_conversion(const Source& source, bool negative) {

@@ -42,16 +42,36 @@ struct Model {
   bool open_lo, open_hi, empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+*/
 const std::array<mpq_class, 11> samples{{-3, -2, mpq_class(-3, 2), -1,
                                          mpq_class(-1, 2), 0, mpq_class(1, 2),
                                          1, mpq_class(3, 2), 2, 3}};
 
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+*/
 bool
 member(const Model& x, const mpq_class& q) {
   return !x.empty && (x.lo == -3 || q > x.lo || (q == x.lo && !x.open_lo)) &&
          (x.hi == 3 || q < x.hi || (q == x.hi && !x.open_hi));
 }
 
+/*!
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+*/
 unsigned
 mask(const Model& x) {
   unsigned result = 0;
@@ -63,6 +83,12 @@ mask(const Model& x) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+*/
 Model
 hull(unsigned bits) {
   if (!bits) {
@@ -80,6 +106,13 @@ hull(unsigned bits) {
   return {lo, hi, first % 2 == 0, last % 2 == 0, false};
 }
 
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+*/
 std::vector<Model>
 models() {
   std::vector<Model> result{{0, 0, false, false, true}};
@@ -101,6 +134,13 @@ models() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+*/
 Rational_Interval
 interval(const Model& model) {
   Rational_Interval value(model.empty ? EMPTY : UNIVERSE);
@@ -117,6 +157,13 @@ interval(const Model& model) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+*/
 bool
 matches(const Rational_Interval& value, const Model& model) {
   if (!value.OK() || value.is_empty() != model.empty) {

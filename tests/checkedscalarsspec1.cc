@@ -57,6 +57,14 @@ struct Observed_Policy : Check_Overflow_Policy<T> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 bool
 same_value(const T& first, const T& second) {
@@ -71,6 +79,14 @@ same_value(const T& first, const T& second) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename Function>
 bool
 scalar_types(Function function) {
@@ -107,6 +123,14 @@ scalar_types(Function function) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename T, typename Policy>
 bool
 copying_value(const T& literal) {
@@ -145,6 +169,14 @@ copying_value(const T& literal) {
   return same_value(assigned.raw_value(), literal);
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 bool
 copying_type() {
@@ -199,6 +231,14 @@ owned_values() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 T
 fractional_value(unsigned numerator, unsigned denominator) {
@@ -209,6 +249,14 @@ fractional_value(unsigned numerator, unsigned denominator) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename To, typename From>
 bool
 exact_source_forms() {
@@ -236,6 +284,14 @@ exact_source_forms() {
          checked_source.raw_value() == From(7);
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 bool
 converting_type() {
@@ -355,6 +411,14 @@ converting_values() {
   return result && restored;
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 bool
 references_type() {
@@ -419,6 +483,14 @@ storage_references() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename T, typename Policy>
 bool
 swap_values(const T& first, const T& second) {
@@ -450,6 +522,14 @@ swap_values(const T& first, const T& second) {
   return same_value(right.raw_value(), second);
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 bool
 swapping_type() {
@@ -496,6 +576,14 @@ value_swaps() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 bool
 memory_value(const T& literal) {
@@ -526,6 +614,14 @@ memory_value(const T& literal) {
            sizeof(T) + external_memory_in_bytes(other);
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 bool
 memory_type() {
@@ -561,6 +657,14 @@ memory_queries() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 inline Rounding_Dir
 placement_strict(Rounding_Dir direction) {
   return static_cast<Rounding_Dir>(
@@ -568,6 +672,14 @@ placement_strict(Rounding_Dir direction) {
     static_cast<unsigned>(ROUND_STRICT_RELATION));
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 inline bool
 placement_exact_result(Result result, Rounding_Dir direction) {
   return direction == ROUND_NOT_NEEDED
@@ -609,6 +721,14 @@ public:
     return *std::launder(reinterpret_cast<Number*>(storage_));
   }
 
+  /*!
+    @verifies PPL-SPEC-000556
+    @verifies PPL-SPEC-000557
+    @verifies PPL-SPEC-000558
+    @verifies PPL-SPEC-000559
+    @verifies PPL-SPEC-000560
+    @verifies PPL-SPEC-001197
+  */
   template <typename From>
   Result
   initialize(const From& source, Rounding_Dir dir, bool explicit_types) {
@@ -620,6 +740,14 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 bool
 placement_exact_type() {
@@ -709,6 +837,14 @@ free_construction_owns_complete_checked_values() {
   return placement_owned_value(huge) && placement_owned_value(fraction);
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename To, typename From>
 bool
 placement_fractional_pair() {
@@ -801,6 +937,14 @@ free_construction_preserves_checked_conversion_results() {
   return std::fegetround() == FE_UPWARD;
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename T, typename Marker>
 bool
 placement_special_type(const Marker& marker, Result_Class kind) {
@@ -859,6 +1003,14 @@ free_special_construction_respects_result_payload_admission() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 bool
 placement_raw_type() {

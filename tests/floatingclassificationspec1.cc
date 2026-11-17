@@ -62,6 +62,12 @@ struct Cell {
   int special;
 };
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename F>
 std::vector<Cell<F>>
 cells() {
@@ -92,6 +98,12 @@ cells() {
           {std::copysign(nan, F(-1)), 2}};
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename Number, typename F>
 bool
 preserved(const Number& source, F entry) {
@@ -100,6 +112,12 @@ preserved(const Number& source, F entry) {
          std::signbit(value) == std::signbit(entry);
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename Number, typename F>
 bool
 predicates_number(const Cell<F>& cell) {
@@ -113,6 +131,12 @@ predicates_number(const Cell<F>& cell) {
          preserved(source, cell.value) && std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename F>
 bool
 predicates_type() {
@@ -129,6 +153,12 @@ predicates_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename F>
 Result
 classification_answer(const Cell<F>& cell, bool nan, bool inf, bool sign) {
@@ -147,6 +177,12 @@ classification_answer(const Cell<F>& cell, bool nan, bool inf, bool sign) {
   return cell.value < 0 ? V_LT : cell.value > 0 ? V_GT : V_EQ;
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename F, typename Policy>
 bool
 classification_policy() {
@@ -171,6 +207,12 @@ classification_policy() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename F>
 bool
 classification_type() {
@@ -179,6 +221,12 @@ classification_type() {
          classification_policy<F, Extended_Number_Policy>();
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename F>
 bool
 integral_oracle(F source) {
@@ -201,6 +249,12 @@ integral_oracle(F source) {
   return power >= 0 || significand % (mpz_class(1) << -power) == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename Number, typename F>
 bool
 integrality_number(const Cell<F>& cell, bool expected) {
@@ -211,6 +265,12 @@ integrality_number(const Cell<F>& cell, bool expected) {
          std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename F>
 bool
 integrality_type() {
@@ -231,6 +291,12 @@ integrality_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename Number, typename F, typename Special>
 bool
 special_marker(const Special& marker, Result expected) {
@@ -269,6 +335,12 @@ special_marker(const Special& marker, Result expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename Number, typename F>
 bool
 special_number() {
@@ -280,6 +352,12 @@ special_number() {
          special_marker<Number, F>(nan, V_NAN);
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename F>
 bool
 special_type() {
@@ -290,6 +368,12 @@ special_type() {
          special_number<Checked_Number<F, Extended_Number_Policy>, F>();
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename Function>
 bool
 all_formats(Function function) {
@@ -311,6 +395,12 @@ all_formats(Function function) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename Function>
 bool
 all_modes(Function function) {

@@ -35,6 +35,12 @@ namespace NB = Parma_Polyhedra_Library::Boundary_NS;
 namespace {
 
 using namespace Interval_Boundary_Update_Oracle;
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 using M = Info<true, true, false>;
 /*!
   @verifies PPL-SPEC-001087
@@ -50,6 +56,12 @@ using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
 */
 using Small = Checked_Number<signed char, Check_Overflow_Policy<signed char>>;
 
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 enum Operation {
   Add,
   Subtract,
@@ -59,11 +71,23 @@ enum Operation {
   Divide_Zero
 };
 
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 inline bool
 excluded(const Cut& cut) {
   return cut.rank != 0;
 }
 
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 inline Cut
 finite_candidate(const Cut& a, const Cut& b, Operation op,
                  NB::Boundary_Type side) {
@@ -97,6 +121,12 @@ finite_candidate(const Cut& a, const Cut& b, Operation op,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 template <typename T, typename I>
 Result
 evaluate(Operation op, NB::Boundary_Type side, T& output, I& info,
@@ -125,6 +155,12 @@ evaluate(Operation op, NB::Boundary_Type side, T& output, I& info,
   return V_NAN;
 }
 
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 template <typename T, typename I>
 bool
 exact_candidate(const Cut& cut, NB::Boundary_Type side) {
@@ -150,6 +186,12 @@ exact_candidate(const Cut& cut, NB::Boundary_Type side) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 template <typename T, typename I>
 bool
 finite_profile() {
@@ -505,6 +547,12 @@ checked_range_crossings() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 inline mpq_class
 residue(const mpq_class& value, unsigned exponent, bool centered) {
   const mpz_class modulus = mpz_class(1) << exponent;
@@ -519,6 +567,12 @@ residue(const mpq_class& value, unsigned exponent, bool centered) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 template <typename T, typename I>
 bool
 residue_profile() {
@@ -597,6 +651,12 @@ unbounded_modular_fallback() {
   return true;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 template <typename F>
 bool
 inexact_floating_candidates() {
@@ -649,6 +709,12 @@ inexact_floating_candidates() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 template <typename F>
 bool
 floating_profile() {
@@ -701,6 +767,12 @@ template <bool Open, bool Strict>
 using Arithmetic_Test_Info =
   Interval_Info_Bitset<unsigned, Arithmetic_Test_Policy<Open, Strict>>;
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 template <typename F>
 bool
 strict_arithmetic_type() {

@@ -28,6 +28,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001585
+  @verifies PPL-SPEC-001587
+  @verifies PPL-SPEC-001588
+  @verifies PPL-SPEC-001589
+*/
 template <typename U>
 mpz_class
 unsigned_integer(U value) {
@@ -36,6 +42,12 @@ unsigned_integer(U value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001585
+  @verifies PPL-SPEC-001587
+  @verifies PPL-SPEC-001588
+  @verifies PPL-SPEC-001589
+*/
 template <typename F>
 void
 poison(F& value) {
@@ -47,6 +59,12 @@ poison(F& value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001585
+  @verifies PPL-SPEC-001587
+  @verifies PPL-SPEC-001588
+  @verifies PPL-SPEC-001589
+*/
 template <typename F>
 mpz_class
 packed(const F& value) {

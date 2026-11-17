@@ -71,6 +71,13 @@ const std::array<Rounding_Dir, 4> bound_directions{
   {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
    ROUND_UP | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000263
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+  @verifies PPL-SPEC-001196
+*/
 mpq_class
 fraction(const mpz_class& numerator, const mpz_class& denominator) {
   mpq_class value;
@@ -80,6 +87,13 @@ fraction(const mpz_class& numerator, const mpz_class& denominator) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000263
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+  @verifies PPL-SPEC-001196
+*/
 mpz_class
 truncated(const mpq_class& source) {
   return mpz_class(source.get_num() / source.get_den());

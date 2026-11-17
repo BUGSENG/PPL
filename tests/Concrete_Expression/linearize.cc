@@ -77,9 +77,30 @@ static_assert(!std::is_destructible<FP_Oracle<C_Expr, FP_Interval>>::value,
               "Oracle ownership must remain with the concrete implementation.");
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000992
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 Concrete_Expression_Type FP_Type =
   Concrete_Expression_Type::floating_point(ANALYZED_FP_FORMAT);
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 typedef Integer_Interval Int_Interval;
 
 // Tests division by zero.

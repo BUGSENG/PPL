@@ -33,6 +33,12 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 enum class Operation {
   Gcd,
   Lcm,
@@ -84,6 +90,12 @@ struct Number_Info<Checked_Number<I, Policy>> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename I>
 mpz_class
 integer(I source) {
@@ -101,6 +113,12 @@ integer(I source) {
   return negative ? mpz_class(-value) : value;
 }
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename Number>
 const std::pair<mpz_class, mpz_class>&
 bounds() {
@@ -120,6 +138,12 @@ bounds() {
   return endpoints;
 }
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename I>
 bool
 equals_integer(I actual, const mpz_class& expected) {
@@ -135,6 +159,12 @@ equals_integer(I actual, const mpz_class& expected) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename Number>
 std::vector<typename Number_Info<Number>::Type>
 corpus() {
@@ -169,6 +199,12 @@ corpus() {
   return values;
 }
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 constexpr Rounding_Dir
 strict(Rounding_Dir direction) {
   return static_cast<Rounding_Dir>(
@@ -176,18 +212,36 @@ strict(Rounding_Dir direction) {
     static_cast<unsigned>(ROUND_STRICT_RELATION));
 }
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 const std::array<Rounding_Dir, 8> exact_requests = {
   ROUND_DOWN,           ROUND_UP,
   ROUND_IGNORE,         ROUND_NOT_NEEDED,
   strict(ROUND_DOWN),   strict(ROUND_UP),
   strict(ROUND_IGNORE), strict(ROUND_NOT_NEEDED)};
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 const std::array<Rounding_Dir, 8> root_requests = {
   ROUND_DOWN,           ROUND_UP,
   strict(ROUND_DOWN),   strict(ROUND_UP),
   ROUND_IGNORE,         ROUND_NOT_NEEDED,
   strict(ROUND_IGNORE), strict(ROUND_NOT_NEEDED)};
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename To, typename X, typename Y>
 Result
 apply(Operation operation, To& to, const X& x, const Y& y,
@@ -209,6 +263,12 @@ struct Expected {
   int relation;
 };
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 Expected
 oracle(Operation operation, const mpz_class& x, const mpz_class& y,
        Rounding_Dir direction) {
@@ -230,6 +290,12 @@ oracle(Operation operation, const mpz_class& x, const mpz_class& y,
   return {result, exact, exact ? 0 : round_up(direction) ? -1 : 1};
 }
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename Number>
 bool
 matches(Operation operation, Number& output, Result result,
@@ -286,6 +352,12 @@ matches(Operation operation, Number& output, Result result,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename Number>
 bool
 value_case(Operation operation, typename Number_Info<Number>::Type x,
@@ -325,6 +397,12 @@ value_case(Operation operation, typename Number_Info<Number>::Type x,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename I>
 I
 from_nonnegative(const mpz_class& value) {
@@ -338,6 +416,12 @@ from_nonnegative(const mpz_class& value) {
   return static_cast<I>(bits);
 }
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename Number>
 std::vector<typename Number_Info<Number>::Type>
 root_corpus() {
@@ -376,6 +460,12 @@ root_corpus() {
   return values;
 }
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename Number>
 bool
 root_number() {
@@ -391,6 +481,12 @@ root_number() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename I>
 bool
 least_common_multiple_pair(I x, I y) {
@@ -406,6 +502,12 @@ least_common_multiple_pair(I x, I y) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename Number>
 bool
 number_theory_number() {
@@ -425,6 +527,12 @@ number_theory_number() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename I, typename Function>
 bool
 storage_forms(Function function) {
@@ -593,6 +701,12 @@ struct Test {
   bool (*function)();
 };
 
+/*!
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename Number>
 bool
 plain_character_product_type() {

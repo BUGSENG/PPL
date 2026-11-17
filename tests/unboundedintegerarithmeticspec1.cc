@@ -31,6 +31,13 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000511
+  @verifies PPL-SPEC-000512
+  @verifies PPL-SPEC-000514
+  @verifies PPL-SPEC-000515
+  @verifies PPL-SPEC-000516
+*/
 const std::array<Rounding_Dir, 8> directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
@@ -42,6 +49,12 @@ struct Division {
   mpz_class remainder;
 };
 
+/*!
+  @verifies PPL-SPEC-000513
+  @verifies PPL-SPEC-000514
+  @verifies PPL-SPEC-000515
+  @verifies PPL-SPEC-000516
+*/
 Division
 long_division(const mpz_class& numerator, const mpz_class& denominator) {
   const mpz_class divisor(denominator < 0 ? -denominator : denominator);

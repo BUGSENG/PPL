@@ -51,20 +51,44 @@ private:
   int previous;
 };
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 const std::array<Rounding_Dir, 4> bound_directions{
   {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
    ROUND_UP | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 const std::array<Rounding_Dir, 6> range_directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_DOWN | ROUND_STRICT_RELATION,
    ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename T>
 mpz_class
 exact_integer(T value) {
   return mpz_class(std::to_string(value));
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename From>
 mpq_class
 exact_native(From source) {
@@ -100,6 +124,12 @@ exact_native(From source) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename T>
 bool
 fits(const mpz_class& value) {
@@ -107,6 +137,12 @@ fits(const mpz_class& value) {
          value <= exact_integer(std::numeric_limits<T>::max());
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 mpz_class
 rounded_integer(const mpq_class& value, Rounding_Dir direction) {
   mpz_class result(value.get_num() / value.get_den());
@@ -120,6 +156,12 @@ rounded_integer(const mpq_class& value, Rounding_Dir direction) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename T, typename From>
 bool
 conversion(const From source, Rounding_Dir direction, Result expected_status,
@@ -147,6 +189,12 @@ conversion(const From source, Rounding_Dir direction, Result expected_status,
   return std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename T, typename From>
 From
 upper_integral_anchor() {
@@ -157,6 +205,12 @@ upper_integral_anchor() {
            : std::nextafter(power, From(0));
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename T, typename From>
 From
 lower_integral_anchor() {
@@ -165,6 +219,12 @@ lower_integral_anchor() {
            : From(0);
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename T, typename From>
 bool
 exact_type_pair() {
@@ -190,6 +250,12 @@ exact_type_pair() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename T, typename From>
 bool
 directed_type_pair() {
@@ -231,6 +297,12 @@ directed_type_pair() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename T, typename From>
 bool
 lazy_type_pair() {
@@ -269,6 +341,12 @@ lazy_type_pair() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename T, typename From>
 bool
 range_type_pair() {
@@ -302,6 +380,12 @@ range_type_pair() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename From, typename Operation>
 bool
 all_destinations(Operation operation) {
@@ -318,6 +402,12 @@ all_destinations(Operation operation) {
          operation.template operator()<unsigned long long, From>();
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename Operation>
 bool
 all_source_types(Operation operation) {
@@ -409,6 +499,12 @@ range_values() {
          std::fegetround() == FE_UPWARD;
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename T, typename F>
 bool
 strict_lazy_floating_integral_type() {
@@ -452,6 +548,12 @@ strict_lazy_native_integral_relations() {
          std::fegetround() == FE_UPWARD;
 }
 
+/*!
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 template <typename T, typename F>
 bool
 adjacent_requested_integral_type() {

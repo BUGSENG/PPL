@@ -34,12 +34,31 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000091
+  @verifies PPL-SPEC-000092
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000094
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000096
+  @verifies PPL-SPEC-000097
+*/
 const std::array<Rounding_Dir, 8> directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
    ROUND_IGNORE | ROUND_STRICT_RELATION,
    ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000091
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000094
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000096
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000098
+  @verifies PPL-SPEC-000099
+*/
 mpq_class
 fraction(const mpz_class& numerator, const mpz_class& denominator) {
   mpq_class value;
@@ -49,6 +68,15 @@ fraction(const mpz_class& numerator, const mpz_class& denominator) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000091
+  @verifies PPL-SPEC-000092
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000094
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000096
+  @verifies PPL-SPEC-000097
+*/
 bool
 canonical_components(const mpq_class& value) {
   if (value.get_den() <= 0) {
@@ -66,6 +94,14 @@ canonical_components(const mpq_class& value) {
   return a == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000091
+  @verifies PPL-SPEC-000092
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000094
+  @verifies PPL-SPEC-000096
+  @verifies PPL-SPEC-000097
+*/
 bool
 matches(const mpq_class& value, const mpz_class& numerator,
         const mpz_class& denominator) {

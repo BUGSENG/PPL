@@ -22,6 +22,13 @@ namespace {
   @verifies PPL-SPEC-001659
 */
 using Boundary = FP_Interval::boundary_type;
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-001658
+  @verifies PPL-SPEC-001659
+*/
 using Form = FP_Linear_Form;
 /*!
   @verifies PPL-SPEC-000991
@@ -30,6 +37,12 @@ using Form = FP_Linear_Form;
 */
 using Store = FP_Linear_Form_Abstract_Store;
 
+/*!
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-001658
+  @verifies PPL-SPEC-001659
+*/
 const std::array<Floating_Point_Format, 7> formats = {{
   IEEE754_HALF, IEEE754_SINGLE, IEEE754_DOUBLE, IEEE754_QUAD,
   INTEL_DOUBLE_EXTENDED, IBM_SINGLE, IBM_DOUBLE

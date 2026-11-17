@@ -38,6 +38,13 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000529
+*/
 const std::array<Rounding_Dir, 8> directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
@@ -83,12 +90,24 @@ exact_native(F source) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000529
+  @verifies PPL-SPEC-000530
+*/
 template <typename Number, typename Raw>
 void
 put(Number& output, Raw source) {
   Native_Checked_To_Wrapper<Number>::raw_value(output) = source;
 }
 
+/*!
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000529
+  @verifies PPL-SPEC-000530
+*/
 template <typename Number>
 auto
 stored(const Number& source) {
@@ -201,6 +220,14 @@ canonical(const mpq_class& source) {
   return source.get_den() > 0 && gcd == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000529
+  @verifies PPL-SPEC-000530
+*/
 std::string
 tail(std::istream& stream) {
   stream.clear();

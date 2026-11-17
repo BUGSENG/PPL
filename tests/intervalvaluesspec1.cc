@@ -165,6 +165,16 @@ struct Native_Closed_Policy : Closed_Policy {
   static constexpr bool store_special = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000702
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+  @verifies PPL-SPEC-000705
+  @verifies PPL-SPEC-000706
+  @verifies PPL-SPEC-000707
+  @verifies PPL-SPEC-000708
+*/
 template <typename I>
 I
 bounded(int lower, int upper, bool lower_open = false,
@@ -527,6 +537,15 @@ swap_and_memory() {
          left.upper() == mpq_class(large, 3);
 }
 
+/*!
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000702
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+  @verifies PPL-SPEC-000705
+  @verifies PPL-SPEC-000706
+  @verifies PPL-SPEC-000707
+*/
 template <typename B>
 bool
 native_values() {
@@ -664,6 +683,12 @@ struct Nonempty_Policy : Closed_Policy {
   static constexpr bool may_be_empty = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000702
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+  @verifies PPL-SPEC-000707
+*/
 using Nonempty =
   Interval<mpq_class, Interval_Info_Bitset<unsigned, Nonempty_Policy>>;
 

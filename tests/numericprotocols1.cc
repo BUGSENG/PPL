@@ -64,6 +64,13 @@ struct Outcome {
   unsigned exception_category;
 };
 
+/*!
+  @verifies PPL-SPEC-000121
+  @verifies PPL-SPEC-000122
+  @verifies PPL-SPEC-000123
+  @verifies PPL-SPEC-000127
+  @verifies PPL-SPEC-000128
+*/
 const Outcome outcomes[] = {
   {V_EMPTY, VC_NORMAL, VR_EMPTY, 0, 0},
   {V_EQ, VC_NORMAL, VR_EQ, 0, 1},

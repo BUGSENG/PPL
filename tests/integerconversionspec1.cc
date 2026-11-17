@@ -60,24 +60,55 @@ const std::array<Rounding_Dir, 4> bound_directions{
   {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
    ROUND_UP | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000163
+  @verifies PPL-SPEC-000164
+  @verifies PPL-SPEC-000165
+  @verifies PPL-SPEC-000166
+*/
 template <typename T>
 mpz_class
 exact(T value) {
   return mpz_class(std::to_string(value));
 }
 
+/*!
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000163
+  @verifies PPL-SPEC-000164
+  @verifies PPL-SPEC-000165
+  @verifies PPL-SPEC-000166
+*/
 template <typename T>
 mpz_class
 lower_bound() {
   return exact(std::numeric_limits<T>::min());
 }
 
+/*!
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000163
+  @verifies PPL-SPEC-000164
+  @verifies PPL-SPEC-000165
+  @verifies PPL-SPEC-000166
+*/
 template <typename T>
 mpz_class
 upper_bound() {
   return exact(std::numeric_limits<T>::max());
 }
 
+/*!
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000163
+  @verifies PPL-SPEC-000164
+  @verifies PPL-SPEC-000166
+*/
 template <typename T>
 bool
 fits(const mpz_class& value) {

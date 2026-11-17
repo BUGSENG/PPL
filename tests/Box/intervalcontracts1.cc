@@ -119,6 +119,12 @@ struct Lazy_Interval : Rational_Interval {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000721
+  @verifies PPL-SPEC-000723
+  @verifies PPL-SPEC-000727
+  @verifies PPL-SPEC-000728
+*/
 template <typename ITV>
 ITV
 bounded(int lo, int hi, bool open_lo = false, bool open_hi = false) {
@@ -1292,6 +1298,12 @@ finite_quotient_across_zero() {
   return extended_interval_arithmetic(13);
 }
 
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 using Metric_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
 
 // Set a known irrational precision, restoring the caller's setting on exit.
@@ -1307,6 +1319,12 @@ struct Metric_Precision_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 Rational_Box
 metric_box(dimension_type dim,
            std::initializer_list<Constraint> constraints) {
@@ -1320,6 +1338,12 @@ metric_box(dimension_type dim,
 // Exercise the result-type, explicit intermediate-type and supplied-temporary
 // overloads. All three consume the same independently specified endpoint
 // norm.
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 bool
 invoke_box_metric(unsigned metric, unsigned form, Metric_Number& result,
                   const Rational_Box& x, const Rational_Box& y,
@@ -1361,6 +1385,12 @@ invoke_box_metric(unsigned metric, unsigned form, Metric_Number& result,
 // contribute zero; unequal infinities contribute infinity. The literal finite
 // endpoint differences have norms sum(|d|), sqrt(sum(d*d)), and max(|d|).
 // For the Euclidean norm, its square is an independent exact rational oracle.
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 bool
 check_box_metric(const Rational_Box& x, const Rational_Box& y, bool defined,
                  bool infinite, const mpq_class& l1,
@@ -3323,6 +3353,12 @@ constraint_owned_cross_type_assignment() {
   return original == -5 && owned.rel() == V_LT;
 }
 
+/*!
+  @verifies PPL-SPEC-000724
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000727
+  @verifies PPL-SPEC-000728
+*/
 bool
 parsed_interval_matches(const Rational_Interval& value, const mpq_class& lo,
                         const mpq_class& hi, bool open_lo = false,
@@ -4058,8 +4094,26 @@ struct Exact_Extended_Number_Policy
   static constexpr bool has_nan = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 using Exact_Extended_Number =
   Checked_Number<mpq_class, Exact_Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 using Exact_Extended_Interval =
   Interval<Exact_Extended_Number,
            Interval_Info_Bitset<unsigned, Extended_Open_Policy>>;
@@ -4076,6 +4130,14 @@ struct Endpoint_Model {
   bool empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 unsigned
 endpoint_mask(const Endpoint_Model& x) {
   unsigned mask = 0;
@@ -4091,6 +4153,14 @@ endpoint_mask(const Endpoint_Model& x) {
   return mask;
 }
 
+/*!
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 Endpoint_Model
 endpoint_hull(unsigned mask) {
   if (mask == 0) {
@@ -4107,6 +4177,15 @@ endpoint_hull(unsigned mask) {
   return {first / 2, (last + 1) / 2, first % 2 != 0, last % 2 != 0, false};
 }
 
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 bool
 matches_endpoint_model(const Exact_Extended_Interval& x,
                        const Endpoint_Model& expected) {
@@ -4133,6 +4212,14 @@ matches_endpoint_model(const Exact_Extended_Interval& x,
          (upper_sign != 0 || x.upper().raw_value() == finite[expected.hi]);
 }
 
+/*!
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 Exact_Extended_Interval
 endpoint_interval(const Endpoint_Model& x) {
   Exact_Extended_Interval result(x.empty ? EMPTY : UNIVERSE);
@@ -4163,6 +4250,14 @@ endpoint_interval(const Endpoint_Model& x) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 std::vector<Endpoint_Model>
 endpoint_models() {
   std::vector<Endpoint_Model> result{{0, 0, false, false, true}};
