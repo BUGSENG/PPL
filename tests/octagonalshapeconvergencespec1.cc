@@ -92,6 +92,11 @@ cc76(unsigned n, const Halfspaces& current, const Halfspaces& previous,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001219
+*/
 Halfspaces
 semantic(unsigned n, const Halfspaces& current, const Halfspaces& previous) {
   if (O::empty(n, previous) || O::affine_dimension(n, previous) == 0 ||
@@ -117,6 +122,9 @@ semantic(unsigned n, const Halfspaces& current, const Halfspaces& previous) {
   return kept;
 }
 
+/*!
+  @verifies PPL-SPEC-001218
+*/
 Halfspaces
 narrow(unsigned n, const Halfspaces& current, const Halfspaces& previous) {
   if (n == 0 || O::empty(n, current)) {
@@ -136,6 +144,10 @@ narrow(unsigned n, const Halfspaces& current, const Halfspaces& previous) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001219
+*/
 Halfspaces
 joined(Halfspaces first, const Halfspaces& second) {
   first.insert(first.end(), second.begin(), second.end());

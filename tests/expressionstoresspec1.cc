@@ -29,11 +29,36 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000988
+  @verifies PPL-SPEC-000989
+  @verifies PPL-SPEC-000990
+*/
 using Interval = Rational_Interval;
+/*!
+  @verifies PPL-SPEC-000988
+  @verifies PPL-SPEC-000989
+  @verifies PPL-SPEC-000990
+*/
 using Form = Linear_Form<Interval>;
+/*!
+  @verifies PPL-SPEC-000988
+  @verifies PPL-SPEC-000989
+  @verifies PPL-SPEC-000990
+*/
 using Store = std::map<dimension_type, Form>;
+/*!
+  @verifies PPL-SPEC-000988
+  @verifies PPL-SPEC-000989
+  @verifies PPL-SPEC-000990
+*/
 using Values = std::array<mpq_class, 5>;
 
+/*!
+  @verifies PPL-SPEC-000988
+  @verifies PPL-SPEC-000989
+  @verifies PPL-SPEC-000990
+*/
 Form
 form(const Values& v, unsigned dimension = 4) {
   Form out{Interval(v[0])};
@@ -45,6 +70,11 @@ form(const Values& v, unsigned dimension = 4) {
   return out;
 }
 
+/*!
+  @verifies PPL-SPEC-000988
+  @verifies PPL-SPEC-000989
+  @verifies PPL-SPEC-000990
+*/
 bool
 matches(const Form& value, const Values& expected) {
   if (!value.OK() || value.inhomogeneous_term() != Interval(expected[0])) {
@@ -58,6 +88,11 @@ matches(const Form& value, const Values& expected) {
   return value.coefficient(Variable(21)) == Interval(0);
 }
 
+/*!
+  @verifies PPL-SPEC-000988
+  @verifies PPL-SPEC-000989
+  @verifies PPL-SPEC-000990
+*/
 bool
 matches(const Store& actual,
         const std::map<dimension_type, Values>& expected) {
@@ -73,8 +108,23 @@ matches(const Store& actual,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000988
+  @verifies PPL-SPEC-000989
+  @verifies PPL-SPEC-000990
+*/
 const Values independent = {{3, 0, 0, mpq_class(2, 3), 0}};
+/*!
+  @verifies PPL-SPEC-000988
+  @verifies PPL-SPEC-000989
+  @verifies PPL-SPEC-000990
+*/
 const Values dependent = {{-7, 0, mpq_class(-5, 2), 0, 0}};
+/*!
+  @verifies PPL-SPEC-000988
+  @verifies PPL-SPEC-000989
+  @verifies PPL-SPEC-000990
+*/
 const Values constant = {{11, 0, 0, 0, 0}};
 
 /*! @verifies PPL-SPEC-000988 Checks only syntactically nonzero coefficients

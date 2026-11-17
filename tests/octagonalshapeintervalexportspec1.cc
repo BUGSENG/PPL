@@ -43,6 +43,9 @@ struct Octagonal_Shape_Status_Test_Access {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 using Q = mpq_class;
 
 struct Endpoint {
@@ -132,6 +135,9 @@ public:
   restrict_upper(dimension_type, const Other&) = delete;
 };
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 template <typename T>
 std::string
 record(const Octagonal_Shape<T>& source) {
@@ -140,12 +146,18 @@ record(const Octagonal_Shape<T>& source) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 bool
 endpoint(const Endpoint& actual, std::optional<Q> lower,
          std::optional<Q> upper) {
   return actual.lower == lower && actual.upper == upper;
 }
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 template <typename T>
 bool
 unsigned_profile() {
@@ -195,6 +207,9 @@ unsigned_negative_lower_bounds() {
          unsigned_profile<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 template <typename T>
 bool
 exact_small_hull() {
@@ -240,6 +255,9 @@ correlated_sources_and_destination_intersections() {
          exact_small_hull<std::int32_t>() && exact_small_hull<std::int64_t>();
 }
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 template <typename T>
 bool
 odd_halves() {
@@ -362,6 +380,9 @@ dimensions_empty_universe_and_callback_failures() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 template <typename T>
 bool
 native_halving_boundary() {
@@ -409,6 +430,9 @@ supported_native_floating_boundaries() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 template <typename T>
 bool
 protocol_boundaries() {

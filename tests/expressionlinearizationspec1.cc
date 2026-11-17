@@ -38,6 +38,10 @@ using Base = Concrete_Expression<Target>;
 using Binary = Binary_Operator<Target>;
 using Unary = Unary_Operator<Target>;
 using Cast = Cast_Operator<Target>;
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000998
+*/
 using Integer = Integer_Constant<Target>;
 using Constant = Floating_Point_Constant<Target>;
 using Reference = Approximable_Reference<Target>;
@@ -179,6 +183,11 @@ struct Model {
     return out;
   }
 
+  /*!
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000992
+    @verifies PPL-SPEC-000998
+  */
   static bool
   contains(const I& i, const mpq_class& q) {
     return !i.is_empty() && (!i.is_bounded() || (exact(i.lower()) <= q &&

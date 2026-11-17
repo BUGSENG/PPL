@@ -67,6 +67,9 @@ public:
     Impl::operator delete(storage_, capacity_);
   }
 
+  /*!
+    @verifies PPL-SPEC-000660
+  */
   void*
   storage() const {
     return storage_;
@@ -81,6 +84,9 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000660
+*/
 template <typename Number>
 bool
 raw_capacity_contract() {
@@ -111,6 +117,11 @@ raw_capacity_contract() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+*/
 template <typename Number, typename Make_Number>
 bool
 constructed_capacity_contract(Make_Number make_number) {
@@ -187,8 +198,23 @@ constructed_capacity_contract(Make_Number make_number) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+*/
 using Rational_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+*/
 using Integer_Number = Checked_Number<mpz_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+*/
 using Native_Number = Checked_Number<long long, Extended_Number_Policy>;
 
 /*! @verifies PPL-SPEC-000660 Checks raw backing allocation spans and

@@ -1026,6 +1026,9 @@ stored_identity_retains_the_grid_kind() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000233
+*/
 std::string numeric_reload_record(Representation storage, long constant,
                                   const std::vector<int>& coefficients) {
   Linear_Expression expression(storage);

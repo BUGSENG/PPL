@@ -30,6 +30,10 @@ namespace {
 
 using Coordinates = std::vector<int>;
 const Representation representations[] = {DENSE, SPARSE};
+/*!
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000232
+*/
 const Grid_Generator::Type kinds[] = {
   Grid_Generator::LINE, Grid_Generator::PARAMETER, Grid_Generator::POINT};
 
@@ -42,6 +46,11 @@ integer_value(Coefficient_traits::const_reference value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000232
+  @verifies PPL-SPEC-000234
+*/
 Linear_Expression
 expression(const Coordinates& coordinates, int constant = 0,
            Representation r = SPARSE) {
@@ -54,6 +63,11 @@ expression(const Coordinates& coordinates, int constant = 0,
   return e;
 }
 
+/*!
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000232
+  @verifies PPL-SPEC-000234
+*/
 Grid_Generator
 generator(Grid_Generator::Type kind, const Coordinates& coordinates,
           int divisor = 1, Representation r = SPARSE, int constant = 0) {

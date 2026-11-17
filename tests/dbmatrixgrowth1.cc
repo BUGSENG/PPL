@@ -29,6 +29,11 @@ namespace {
 
 using Parma_Polyhedra_Library::Implementation::Test_DB_Row::Throwing_Number;
 
+/*!
+  @verifies PPL-SPEC-000751
+  @verifies PPL-SPEC-000752
+  @verifies PPL-SPEC-000759
+*/
 template <typename T>
 bool
 repeated_growth() {
@@ -76,6 +81,11 @@ growth_values() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000759
+  @verifies PPL-SPEC-000760
+  @verifies PPL-SPEC-000766
+*/
 bool
 allocation_failures(const dimension_type old_size,
                     const dimension_type new_size, const bool reserve_rows,

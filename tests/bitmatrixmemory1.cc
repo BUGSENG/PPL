@@ -30,8 +30,14 @@ struct Allocation {
   std::size_t bytes;
 };
 
+/*!
+  @verifies PPL-SPEC-000473
+*/
 Allocation allocations[16] = {};
 bool recording = false;
+/*!
+  @verifies PPL-SPEC-000473
+*/
 bool recorder_exhausted = false;
 
 struct Recording_Guard {
@@ -67,6 +73,9 @@ forget(void* p) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000473
+*/
 std::size_t
 active_payload() {
   std::size_t total = 0;
@@ -102,6 +111,9 @@ namespace {
 
 using namespace Parma_Polyhedra_Library;
 
+/*!
+  @verifies PPL-SPEC-000473
+*/
 bool
 check_memory(const Bit_Matrix& matrix, const char* label,
              std::size_t vector_payload = active_payload()) {

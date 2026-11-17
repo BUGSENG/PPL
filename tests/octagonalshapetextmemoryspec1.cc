@@ -191,6 +191,10 @@ struct Cerr_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001234
+*/
 void
 coordinate_formatter(std::ostream& stream, const Variable value) {
   stream << "axis_" << value.id();
@@ -198,6 +202,10 @@ coordinate_formatter(std::ostream& stream, const Variable value) {
 
 struct Format_Error {};
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001234
+*/
 void
 throwing_formatter(std::ostream& stream, const Variable) {
   stream << "prefix";
@@ -493,6 +501,9 @@ unsigned_upper_forms() {
          record(value) == before;
 }
 
+/*!
+  @verifies PPL-SPEC-001234
+*/
 template <typename T>
 bool
 unsigned_lower_profile() {
@@ -978,6 +989,9 @@ legacy_closed_records_recover_emptiness() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001229
+*/
 template <typename T>
 bool
 invariant_allocation_profile() {
@@ -1129,6 +1143,9 @@ native_halving_values(bool dense) {
   return values;
 }
 
+/*!
+  @verifies PPL-SPEC-001234
+*/
 template <typename T>
 bool
 native_halving_profile() {

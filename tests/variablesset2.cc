@@ -168,6 +168,10 @@ variable_set_space_dimension_tracks_largest_index() {
   return v_set.space_dimension() == Variable::max_space_dimension();
 }
 
+/*!
+  @verifies PPL-SPEC-000021
+  @verifies PPL-SPEC-000029
+*/
 memory_size_type
 variable_index_payload_lower_bound(dimension_type count) {
   // Distinct owned indices need this payload, allowing the entire object to
@@ -286,6 +290,10 @@ variable_ordered_set_deduplicates_and_retains_extremes() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000027
+  @verifies PPL-SPEC-000028
+*/
 std::string
 literal_variables_frame(const std::vector<unsigned>& indices,
                         const std::string& whitespace = " ") {
@@ -295,6 +303,10 @@ literal_variables_frame(const std::vector<unsigned>& indices,
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-000027
+  @verifies PPL-SPEC-000028
+*/
 bool
 literal_variables_payload(const Variables_Set& result,
                           const std::vector<unsigned>& indices) {
@@ -308,6 +320,10 @@ literal_variables_payload(const Variables_Set& result,
     && result.space_dimension() == (indices.empty() ? 0 : indices.back()+1);
 }
 
+/*!
+  @verifies PPL-SPEC-000027
+  @verifies PPL-SPEC-000028
+*/
 bool
 valid_variables_frame(const std::vector<unsigned>& indices,
                       const std::string& whitespace) {

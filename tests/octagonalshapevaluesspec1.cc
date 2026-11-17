@@ -1274,6 +1274,9 @@ additional_profile_queries() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001156
+*/
 template <typename T>
 bool
 combined_graph_case(unsigned n, const std::vector<Linear>& left,
@@ -1289,6 +1292,9 @@ combined_graph_case(unsigned n, const std::vector<Linear>& left,
          O::matches(y, n, original(n, right));
 }
 
+/*!
+  @verifies PPL-SPEC-001156
+*/
 template <typename T>
 bool
 combined_graph_profile() {
@@ -1363,6 +1369,9 @@ combined_graph_disjointness() {
 }
 #if defined(PPL_GMP_INTEGERS) &&                                             \
   (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+/*!
+  @verifies PPL-SPEC-001156
+*/
 template <typename F>
 bool
 cancellation_disjointness_profile() {
@@ -1476,6 +1485,10 @@ disjointness_workspace_failures() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 boundedness_case(Octagonal_Shape<T> value, const Halfspaces& expected,
@@ -1494,6 +1507,10 @@ boundedness_case(Octagonal_Shape<T> value, const Halfspaces& expected,
          O::matches(value, n, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 boundedness_graph_profile(const Coefficient& high, const Coefficient& low) {
@@ -1562,6 +1579,10 @@ boundedness_graph_profile(const Coefficient& high, const Coefficient& low) {
   return boundedness_case(box, box_expected, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 boundedness_integer_profile() {
@@ -1617,6 +1638,9 @@ boundedness_from_finite_constraint_graphs() {
     && okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 boundedness_native_profile() {

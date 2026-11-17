@@ -68,6 +68,9 @@ failure(int line) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+*/
 template <typename T>
 bool
 finite_value(const typename Octagonal_Shape<T>::coefficient_type& value) {
@@ -75,6 +78,9 @@ finite_value(const typename Octagonal_Shape<T>::coefficient_type& value) {
          !is_not_a_number(value);
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+*/
 template <typename T>
 bool
 exhaustive_average() {
@@ -127,6 +133,9 @@ complete_finite_eight_bit_averages() {
          exhaustive_average<std::uint8_t>();
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+*/
 template <typename T>
 bool
 endpoint_average() {
@@ -181,6 +190,9 @@ struct Has_Checked_Integer_Specials<
       Checked::is_nan_function_struct<Debug_WRD_Extended_Number_Policy, T>))>>
   : std::true_type {};
 
+/*!
+  @verifies PPL-SPEC-001146
+*/
 template <typename T>
 bool
 configured_endpoint_average() {

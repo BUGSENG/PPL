@@ -25,8 +25,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000298
+  @verifies PPL-SPEC-000302
+*/
 using Values = std::vector<long>;
 
+/*!
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000298
+  @verifies PPL-SPEC-000302
+*/
 template <typename Row>
 Row
 row_from(const Values& values, unsigned zero_pattern) {
@@ -41,6 +51,11 @@ row_from(const Values& values, unsigned zero_pattern) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000298
+  @verifies PPL-SPEC-000302
+*/
 template <typename Row>
 bool
 matches(const Row& row, const Values& expected) {
@@ -152,6 +167,9 @@ iterator_owner_and_position_identity() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 template <typename Row>
 bool
 callback_histories() {

@@ -27,6 +27,9 @@ namespace {
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
+/*!
+  @verifies PPL-SPEC-000938
+*/
 template <typename C>
 C
 closed_interval(int lower, int upper) {
@@ -35,6 +38,9 @@ closed_interval(int lower, int upper) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000938
+*/
 template <typename C>
 bool
 has_text(const Linear_Form<C>& form, const char* literal) {
@@ -52,6 +58,9 @@ has_text(const Linear_Form<C>& form, const char* literal) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000938
+*/
 template <typename C>
 bool
 output_case(unsigned int which) {
@@ -151,6 +160,9 @@ output_case(unsigned int which) {
          has_text(other, "2*A + B + C + 3") && other.space_dimension() == 3;
 }
 
+/*!
+  @verifies PPL-SPEC-000938
+*/
 bool
 all_supported_coefficients(unsigned int which) {
   bool ok = output_case<rt_r_oc>(which);

@@ -955,6 +955,9 @@ constraint_output_and_storage_queries() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000109
+*/
 Constraint
 comparison_topology(Constraint row, bool nnc, Representation storage) {
   row.set_representation(storage);
@@ -967,6 +970,9 @@ comparison_topology(Constraint row, bool nnc, Representation storage) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-000109
+*/
 bool
 constraint_comparison_pair(const Constraint& left, const Constraint& right,
                            bool expected) {
@@ -1073,6 +1079,9 @@ constraint_equivalence_ignores_zero_epsilon() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000111
+*/
 std::string
 constraint_record_expression(Representation storage, const Terms& terms) {
   std::ostringstream out;
@@ -1247,6 +1256,10 @@ copied_system_rows_preserve_geometry_and_sources() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000116
+  @verifies PPL-SPEC-001338
+*/
 template <typename Shape>
 bool
 pending_closed_row_copy_for_shape() {

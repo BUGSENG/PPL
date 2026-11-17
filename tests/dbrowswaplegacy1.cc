@@ -44,6 +44,10 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000654
+  @verifies PPL-SPEC-000660
+*/
 bool
 swap_without_coefficient_copies_or_allocations(DB_Row<Throwing_Number>& x,
                                                DB_Row<Throwing_Number>& y) {

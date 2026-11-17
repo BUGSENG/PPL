@@ -284,11 +284,17 @@ public:
   operator=(const Variable_Formatter_Guard&) = delete;
 };
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 void
 indexed_variable_formatter(std::ostream& output, const Variable variable) {
   output << 'v' << variable.id();
 }
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 void
 changing_variable_formatter(std::ostream& output, const Variable) {
   output << "first";
@@ -297,11 +303,17 @@ changing_variable_formatter(std::ostream& output, const Variable) {
 
 struct Formatter_Failure {};
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 void
 throwing_variable_formatter(std::ostream&, const Variable) {
   throw Formatter_Failure();
 }
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 void
 change_to_throwing_variable_formatter(std::ostream& output,
                                       const Variable variable) {
@@ -393,6 +405,11 @@ partial_function_print_honors_stream_formatting() {
 
 class Rejecting_Output_Buffer : public std::streambuf {};
 
+/*!
+  @verifies PPL-SPEC-000008
+  @verifies PPL-SPEC-000009
+  @verifies PPL-SPEC-000010
+*/
 bool
 is_print_test_map(const Partial_Function& f) {
   if (f.has_empty_codomain() || f.max_in_codomain() != 2) {
@@ -410,6 +427,10 @@ is_print_test_map(const Partial_Function& f) {
   return !f.maps(not_a_dimension(), image) && image == 99;
 }
 
+/*!
+  @verifies PPL-SPEC-000009
+  @verifies PPL-SPEC-000010
+*/
 bool
 is_empty_partial_function(const Partial_Function& f) {
   if (!f.has_empty_codomain()) {

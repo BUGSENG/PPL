@@ -1015,6 +1015,9 @@ equality_conversion_with_explicit_modulus() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000151
+*/
 bool
 congruence_fields_unchanged(const Congruence& value,
                             const Congruence& saved) {
@@ -1032,6 +1035,9 @@ congruence_fields_unchanged(const Congruence& value,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000151
+*/
 bool
 congruence_comparison_pair(const Congruence& left, const Congruence& right,
                            bool expected) {

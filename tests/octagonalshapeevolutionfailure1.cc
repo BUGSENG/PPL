@@ -222,6 +222,9 @@ allocation_failure_histories() {
   return exercise<mpq_class>() && exercise<std::int32_t>();
 }
 
+/*!
+  @verifies PPL-SPEC-001226
+*/
 template <typename T>
 bool
 topology_profile() {

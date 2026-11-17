@@ -27,6 +27,10 @@ site: https://bugseng.com/ppl . */
 namespace {
 namespace G = Generator_Construction_Fixture;
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 template<class Shape>
 long allocation_count(unsigned n, const Generator_System* gs) {
   std::optional<Shape> value;
@@ -45,6 +49,10 @@ long allocation_count(unsigned n, const Generator_System* gs) {
     ? -1 : count;
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 template<class Shape>
 bool allocation_cases() {
   for (unsigned n : {63u, 64u, 65u}) {

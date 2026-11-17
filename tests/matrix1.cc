@@ -337,6 +337,9 @@ append_sparse_matrix_row_copy() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000370
+*/
 Coefficient
 relocation_value(const unsigned k) {
   Coefficient value = 0;
@@ -351,6 +354,9 @@ relocation_value(const unsigned k) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000370
+*/
 const void*
 coefficient_limbs(const Coefficient& value) {
 #if PPL_COEFFICIENT_BITS == 0
@@ -361,6 +367,9 @@ coefficient_limbs(const Coefficient& value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000370
+*/
 bool
 dense_row_matches(const Dense_Row& row,
                   const std::vector<Coefficient>& values,
@@ -629,6 +638,11 @@ dense_matrix_column_removal_reuses_owned_coefficients() {
 const std::array<unsigned long, 4> matrix_bit_positions
   = {{0, GMP_NUMB_BITS - 1, GMP_NUMB_BITS, 2 * GMP_NUMB_BITS + 7}};
 
+/*!
+  @verifies PPL-SPEC-000465
+  @verifies PPL-SPEC-000466
+  @verifies PPL-SPEC-000470
+*/
 Bit_Row matrix_bit_mask(unsigned mask) {
   Bit_Row row;
   for (unsigned i = 0; i != matrix_bit_positions.size(); ++i)
@@ -922,18 +936,28 @@ bit_matrix_zero_column_sort_and_rebuild() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000368
+*/
 dimension_type
 independent_capacity(const Dense_Row& row) {
   return static_cast<dimension_type>
     (row.external_memory_in_bytes() / sizeof(Coefficient)) + 11;
 }
 
+/*!
+  @verifies PPL-SPEC-000368
+*/
 dimension_type
 independent_capacity(const Sparse_Row& row) {
   // Sparse_Row ignores the capacity argument and owns its own tree storage.
   return row.size() + 11;
 }
 
+/*!
+  @verifies PPL-SPEC-000367
+  @verifies PPL-SPEC-000368
+*/
 template <typename Row>
 void
 prepare_append(Matrix<Row>& matrix, bool spare) {
@@ -947,6 +971,9 @@ prepare_append(Matrix<Row>& matrix, bool spare) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000368
+*/
 template <typename Row>
 bool
 external_recycled_rows() {
@@ -1022,6 +1049,9 @@ matrix_recycles_external_sparse_rows() {
   return external_recycled_rows<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-000367
+*/
 template <typename Row>
 bool
 copied_self_rows() {

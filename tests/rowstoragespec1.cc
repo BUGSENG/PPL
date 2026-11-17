@@ -66,6 +66,11 @@ prefix(const Values& values, std::size_t size) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000298
+  @verifies PPL-SPEC-000299
+*/
 Values
 combination(const Values& left, const Values& right, long c1, long c2,
             std::size_t start, std::size_t end) {
@@ -640,6 +645,9 @@ struct Copy_Negated {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 template <typename Row>
 bool
 callback_vectors() {
@@ -690,6 +698,10 @@ callback_combinations_match_vectors() {
   return callback_vectors<Dense_Row>() && callback_vectors<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-000298
+  @verifies PPL-SPEC-000299
+*/
 template <typename Left, typename Right>
 bool
 linear_combination_vectors() {

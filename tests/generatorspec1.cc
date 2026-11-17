@@ -1226,6 +1226,9 @@ generator_dimension_shrink_preserves_valid_systems() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000191
+*/
 Generator
 promoted_comparison_generator(const Generator& source) {
   Generator_System carrier(source.representation());
@@ -1241,6 +1244,9 @@ promoted_comparison_generator(const Generator& source) {
   throw std::logic_error("Missing promoted comparison generator.");
 }
 
+/*!
+  @verifies PPL-SPEC-000191
+*/
 bool
 generator_comparison_pair(const Generator& left, const Generator& right,
                           bool expected) {
@@ -1319,6 +1325,9 @@ generator_equivalence_retains_public_divisors() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000192
+*/
 std::string numeric_reload_record(Representation storage, long constant,
                                   const std::vector<int>& coefficients) {
   Linear_Expression expression(storage);

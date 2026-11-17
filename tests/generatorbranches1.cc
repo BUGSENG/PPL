@@ -27,6 +27,11 @@ namespace {
 
 using Coordinates = std::vector<int>;
 const Representation representations[] = {DENSE, SPARSE};
+/*!
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000188
+  @verifies PPL-SPEC-000189
+*/
 const Generator::Type kinds[] = {Generator::LINE, Generator::RAY,
                                  Generator::POINT, Generator::CLOSURE_POINT};
 

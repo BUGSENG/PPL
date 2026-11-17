@@ -180,6 +180,9 @@ write_record(int fd, const Record& record) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001160
+*/
 bool
 child(const char* executable, unsigned family, unsigned form, bool warm,
       long position, Record& record) {

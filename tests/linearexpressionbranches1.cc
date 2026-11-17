@@ -72,6 +72,10 @@ matches(const Linear_Expression& value, const Terms& expected,
   return actual == required;
 }
 
+/*!
+  @verifies PPL-SPEC-000078
+  @verifies PPL-SPEC-000079
+*/
 Terms
 combination(const Terms& left, int left_factor, const Terms& right,
             int right_factor) {
@@ -162,6 +166,9 @@ one_sided_replacements_retain_dimensions() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000072
+*/
 template <typename View>
 bool
 copies_of_borrowed_view(const View& view, const Terms& terms,

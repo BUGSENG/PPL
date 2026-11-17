@@ -144,6 +144,9 @@ rejection_preserves_output_and_every_workspace() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001583
+*/
 Generator
 nnc(const Generator& source) {
   Generator_System system(source.representation());
@@ -159,6 +162,9 @@ nnc(const Generator& source) {
   throw std::logic_error("Missing promoted generator.");
 }
 
+/*!
+  @verifies PPL-SPEC-001583
+*/
 bool
 ordered(const Generator& x, const Generator& y, int expected) {
   const Generator saved_x(x), saved_y(y);

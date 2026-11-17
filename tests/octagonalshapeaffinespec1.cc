@@ -1051,6 +1051,9 @@ self_affine_identity_and_reflection() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 template <typename T>
 bool
 unsigned_self_profile() {
@@ -1148,6 +1151,9 @@ unsigned_self_translations() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 template <typename T>
 bool
 exact_or_native_self_profile() {
@@ -1173,6 +1179,9 @@ exact_or_native_self_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 template <typename T>
 bool
 wide_exact_self_profile() {

@@ -73,6 +73,11 @@ make(unsigned n, const std::vector<Linear>& rows, unsigned cache) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 template <typename T>
 std::string
 record(const T& value) {

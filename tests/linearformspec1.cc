@@ -141,6 +141,11 @@ sample_row(unsigned seed) {
 }
 
 // At fixed rational valuations, coefficient choices remain independent.
+/*!
+  @verifies PPL-SPEC-000921
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+*/
 bool
 contains_all_corner_values(const Form& actual, const Row& expected,
                            unsigned dimension) {

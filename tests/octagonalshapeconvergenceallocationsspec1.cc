@@ -27,18 +27,38 @@ namespace {
 
 namespace O = Octagonal_Shape_Value_Oracle;
 namespace V = BD_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001216
+*/
 using B = Octagonal_Shape<mpq_class>;
 
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001216
+*/
 B
 shape(unsigned n, const std::vector<V::Linear>& system) {
   return B(V::constraints(n, system));
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001216
+*/
 auto
 rows(unsigned n, const std::vector<V::Linear>& system) {
   return V::halfspaces(n, system);
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001216
+*/
 bool
 matches(const B& value, unsigned n, const O::Halfspaces& expected) {
   return O::matches(value, n, expected);

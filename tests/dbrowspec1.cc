@@ -27,6 +27,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000654
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000660
+*/
 using Native = Checked_Number<signed char, Extended_Number_Policy>;
 using Integer = Checked_Number<mpz_class, Extended_Number_Policy>;
 using Rational = Checked_Number<mpq_class, Extended_Number_Policy>;
@@ -45,6 +50,11 @@ literals(const DB_Row<Number>& row, const std::vector<int>& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000653
+  @verifies PPL-SPEC-000655
+*/
 template <typename Number>
 bool
 dimensions_and_copy() {

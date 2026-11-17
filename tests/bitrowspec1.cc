@@ -204,6 +204,9 @@ point_and_range_updates() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000445
+*/
 Set
 binary_model(const Set& left, const Set& right, unsigned operation) {
   Set result;
@@ -220,6 +223,9 @@ binary_model(const Set& left, const Set& right, unsigned operation) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000445
+*/
 void
 apply(Bit_Row& target, const Bit_Row& left, const Bit_Row& right,
       unsigned operation) {
@@ -307,6 +313,10 @@ traversal_queries() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000447
+  @verifies PPL-SPEC-000448
+*/
 int
 order_model(const Set& left, const Set& right) {
   for (unsigned long bit : positions) {

@@ -132,6 +132,10 @@ oracle_controls() {
            M::conjunction<mpq_class>(2, {{{1, 1}, -1, 0}})) == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001169
+*/
 template <class T, bool refine>
 bool
 constraint_cases() {
@@ -168,6 +172,10 @@ constraint_cases() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001170
+*/
 template <class T, bool refine>
 bool
 congruence_cases() {
@@ -527,6 +535,9 @@ integer_pair(const std::vector<Linear>& left,
          M::matches(actual, returned ? hull : entry);
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 template <class T>
 bool
 integer_join_cases() {

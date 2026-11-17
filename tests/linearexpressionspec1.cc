@@ -91,6 +91,11 @@ matches(const Linear_Expression& actual, const Terms& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000077
+  @verifies PPL-SPEC-000078
+  @verifies PPL-SPEC-000079
+*/
 Terms
 combine(const Terms& left, int left_factor, const Terms& right,
         int right_factor) {

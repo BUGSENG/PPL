@@ -606,6 +606,9 @@ low_mask_extension_adds_one_exact_boundary_bit() {
          low_mask_adjacent_boundary_model<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000444
+*/
 template <typename UInt>
 bool
 low_mask_bit_row_model() {

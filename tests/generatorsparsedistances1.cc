@@ -207,6 +207,10 @@ sparse_norms_preserve_bounds_workspaces_and_fpu_state() {
          ;
 }
 
+/*!
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename T>
 bool
 check_aliases() {

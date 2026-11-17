@@ -170,6 +170,9 @@ exact_time_evolution() {
          time_profiles<std::int64_t>();
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 template <typename T>
 bool
 half_integral_time_profile() {
@@ -197,6 +200,9 @@ half_integral_time_supports() {
 
 // A unary anchor followed by three difference edges has exact support zero
 // for the first coordinate, despite an out-of-range or rounded partial sum.
+/*!
+  @verifies PPL-SPEC-001222
+*/
 template <typename T>
 bool
 cancelling_time_path(const mpq_class& a, const mpq_class& b,
@@ -363,6 +369,10 @@ unbounded_integer_restrictions() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 template <typename T>
 bool
 half_integral_profile() {
@@ -518,6 +528,9 @@ wide_wrapping() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 bool
 unbounded_wrapping_profile() {
@@ -623,6 +636,11 @@ exact_topological_identity() {
          topology_profiles<std::int64_t>();
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 bool
 invalid_profile() {
@@ -722,6 +740,9 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 template <typename T>
 bool
 rounded_time_supports() {
@@ -784,6 +805,10 @@ inexact_time_supports() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 template <typename T>
 bool
 one_sided_integer_profile() {
@@ -838,6 +863,9 @@ one_sided_integer_fibers() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 bool
 additional_wrapping_profile() {
@@ -909,6 +937,9 @@ additional_wrapping_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 bool
 short_guard_wrapping_profile() {
@@ -942,6 +973,9 @@ short_guard_wrapping_profile() {
                      OVERFLOW_WRAPS, guard_rows);
 }
 
+/*!
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 bool
 collective_counter_profile() {
@@ -982,6 +1016,9 @@ collective_counter_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 bool
 wide_quadrant_extent_profile() {
@@ -1012,6 +1049,9 @@ wide_quadrant_extent_profile() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 bool
 wrapping_branch_profile() {
@@ -1107,6 +1147,9 @@ simultaneous_overflow_and_strict_guards() {
   return true;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001222
+*/
 template <typename T>
 bool
 inexact_native_time() {

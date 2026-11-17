@@ -133,6 +133,10 @@ bool independent_row_owners_and_borrowed_appends() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000587
+  @verifies PPL-SPEC-000592
+*/
 template <class Row>
 bool allocation_boundaries(const Row& original) {
   Swapping_Vector<Row> rows;
@@ -224,6 +228,11 @@ bool expression_owner_restoration() {
   }
   return true;
 }
+/*!
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000237
+  @verifies PPL-SPEC-000592
+*/
 template <class System>
 bool failed_system_insertion(const System& input, const System& initial) {
   System expected(initial);

@@ -104,6 +104,10 @@ matches(const Bit_Matrix& actual, const Array& expected) {
          vector_bytes % sizeof(Bit_Row) == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000465
+  @verifies PPL-SPEC-000466
+*/
 void
 resize(Array& value, dimension_type r, dimension_type c) {
   value.rows.resize(r);
@@ -113,6 +117,9 @@ resize(Array& value, dimension_type r, dimension_type c) {
   value.columns = c;
 }
 
+/*!
+  @verifies PPL-SPEC-000467
+*/
 Array
 transpose(const Array& value) {
   Array result(value.columns, value.rows.size());
@@ -124,6 +131,9 @@ transpose(const Array& value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000472
+*/
 std::string
 ascii(const Array& value) {
   std::ostringstream output;
@@ -357,6 +367,11 @@ transposition_and_aliases() {
 
 // Compare Boolean sequences from coordinate zero upward, independently of
 // the bit-row comparison implementation or an integer encoding of the set.
+/*!
+  @verifies PPL-SPEC-000468
+  @verifies PPL-SPEC-000469
+  @verifies PPL-SPEC-000473
+*/
 bool
 row_less(const std::vector<bool>& x, const std::vector<bool>& y) {
   return std::lexicographical_compare(x.begin(), x.end(), y.begin(), y.end());

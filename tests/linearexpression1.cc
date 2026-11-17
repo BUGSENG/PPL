@@ -33,6 +33,9 @@ namespace {
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
+/*!
+  @verifies PPL-SPEC-000077
+*/
 bool
 same_affine_value_and_dimension(const Linear_Expression& x,
                                 const Linear_Expression& y) {
@@ -787,6 +790,10 @@ expression_impl_row(std::initializer_list<int> coefficients) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001625
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 bool
 expression_impl_has_row(const Linear_Expression_Impl<Row>& expression,
@@ -801,6 +808,9 @@ expression_impl_has_row(const Linear_Expression_Impl<Row>& expression,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 bool
 expression_export_has_row(const Row& row,
@@ -815,6 +825,9 @@ expression_export_has_row(const Row& row,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001624
+*/
 template <typename Row>
 bool
 internal_zero_ranges() {
@@ -846,6 +859,9 @@ expression_internal_zero_ranges() {
   return internal_zero_ranges<Dense_Row>() && internal_zero_ranges<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001624
+*/
 template <typename Row>
 bool
 internal_constant_ranges() {
@@ -872,6 +888,9 @@ expression_internal_constant_ranges() {
     && internal_constant_ranges<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001624
+*/
 template <typename Row>
 bool
 internal_except_support_masks() {
@@ -907,6 +926,9 @@ expression_internal_except_support_masks() {
     && internal_except_support_masks<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001624
+*/
 template <typename Row>
 bool
 internal_except_constant_boundary() {
@@ -932,6 +954,9 @@ expression_internal_except_constant_boundary() {
     && internal_except_constant_boundary<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001624
+*/
 template <typename Row>
 bool
 internal_range_gcd() {
@@ -956,6 +981,9 @@ expression_internal_range_gcd() {
   return internal_range_gcd<Dense_Row>() && internal_range_gcd<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001625
+*/
 template <typename Row>
 bool
 internal_range_scaling_history() {
@@ -984,6 +1012,9 @@ expression_internal_range_scaling_history() {
     && internal_range_scaling_history<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-000567
+*/
 template <typename Left_Row, typename Right_Row>
 bool
 internal_dot_product_ranges() {
@@ -1019,6 +1050,9 @@ expression_internal_dot_product_ranges() {
     && internal_dot_product_ranges<Sparse_Row, Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-000567
+*/
 template <typename Left_Row, typename Right_Row>
 bool
 internal_disjoint_dot_support() {
@@ -1050,6 +1084,9 @@ expression_internal_disjoint_dot_support() {
     && internal_disjoint_dot_support<Sparse_Row, Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 bool
 internal_exported_row_ownership() {
@@ -1080,6 +1117,9 @@ expression_internal_exported_row_ownership() {
     && internal_exported_row_ownership<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 bool
 internal_exported_row_dimensions() {
@@ -1117,6 +1157,9 @@ expression_internal_exported_row_dimensions() {
 
 using Expression_Iterator = Linear_Expression_Interface::const_iterator_interface;
 
+/*!
+  @verifies PPL-SPEC-001627
+*/
 template <typename Row>
 bool
 internal_reverse_iterators() {
@@ -1142,6 +1185,9 @@ expression_internal_reverse_iterators() {
     && internal_reverse_iterators<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001627
+*/
 template <typename Row>
 bool
 internal_iterator_lower_bounds_and_clones() {

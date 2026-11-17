@@ -76,6 +76,11 @@ matches(const Linear_System<Row>& system, const Labels& expected,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000416
+  @verifies PPL-SPEC-000420
+*/
 template <typename Row>
 Labels
 ordered(Labels labels, Representation r) {
@@ -98,6 +103,10 @@ system_from(const Labels& input, dimension_type boundary, Representation r) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000416
+*/
 template <typename Row>
 bool
 recycled_insertion_states() {
@@ -161,6 +170,9 @@ recycled_empty_and_sorted_donors() {
          recycled_insertion_states<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000420
+*/
 template <typename Row>
 bool
 pending_compaction_states() {
@@ -208,6 +220,10 @@ pending_duplicate_tail_histories() {
          pending_compaction_states<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000422
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 bool
 ascii_and_equality_states() {
@@ -310,6 +326,9 @@ collapsed_direction_removal_with_pending_rows() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000411
+*/
 template <typename Row>
 bool
 copied_processed_sequences() {

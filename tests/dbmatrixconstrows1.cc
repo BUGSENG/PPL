@@ -93,6 +93,10 @@ matches_const_rows(const DB_Matrix<Number>& matrix,
   return cursor == matrix.end();
 }
 
+/*!
+  @verifies PPL-SPEC-000752
+  @verifies PPL-SPEC-000758
+*/
 template <typename T>
 bool
 empty_and_singleton() {
@@ -121,6 +125,10 @@ empty_and_singleton_ranges() {
          empty_and_singleton<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000757
+  @verifies PPL-SPEC-000758
+*/
 template <typename T>
 bool
 ordered_rows() {
@@ -141,6 +149,10 @@ const_rows_are_multipass_and_preserve_cell_order() {
          ordered_rows<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000758
+  @verifies PPL-SPEC-000759
+*/
 template <typename T>
 bool
 grown_rows() {

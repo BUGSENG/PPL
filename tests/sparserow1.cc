@@ -619,6 +619,9 @@ check_row_values(const Row& row, const std::vector<Coefficient>& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000295
+*/
 bool
 check_sparse_values(const Sparse_Row& row,
                     const std::vector<Coefficient>& expected) {

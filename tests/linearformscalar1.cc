@@ -58,10 +58,26 @@ borrowed_constant_survives_independent_result() {
          source.inhomogeneous_term().lower() == 7;
 }
 
+/*!
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 using Scalar_Cell = std::array<mpq_class, 2>;
+/*!
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 using Scalar_Row = std::array<Scalar_Cell, 4>;
+/*!
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 using Scalar_Form = Linear_Form<rt_r_oc>;
 
+/*!
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 rt_r_oc
 scalar_interval(const Scalar_Cell& cell) {
   rt_r_oc result(cell[0]);
@@ -69,6 +85,10 @@ scalar_interval(const Scalar_Cell& cell) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 Scalar_Form
 scalar_form(const Scalar_Row& row) {
   Scalar_Form result(scalar_interval(row[0]));
@@ -80,6 +100,10 @@ scalar_form(const Scalar_Row& row) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 bool
 scalar_matches(const rt_r_oc& actual, const Scalar_Cell& expected) {
   return actual.OK() && !actual.is_empty() && actual.is_bounded() &&
@@ -87,6 +111,10 @@ scalar_matches(const rt_r_oc& actual, const Scalar_Cell& expected) {
          actual.lower() == expected[0] && actual.upper() == expected[1];
 }
 
+/*!
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 bool
 scalar_matches(const Scalar_Form& actual, const Scalar_Row& expected) {
   if (!actual.OK() || actual.space_dimension() != 3 ||
@@ -101,6 +129,10 @@ scalar_matches(const Scalar_Form& actual, const Scalar_Row& expected) {
   return scalar_matches(actual.coefficient(Variable(3)), Scalar_Cell{{0, 0}});
 }
 
+/*!
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 Scalar_Cell
 scalar_image(const Scalar_Cell& coefficient, const Scalar_Cell& scalar,
              bool divide) {
@@ -120,6 +152,10 @@ scalar_image(const Scalar_Cell& coefficient, const Scalar_Cell& scalar,
            *std::max_element(corners.begin(), corners.end())}};
 }
 
+/*!
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 bool
 borrowed_scalar_image(const Scalar_Cell& scalar, unsigned borrowed,
                       bool divide) {

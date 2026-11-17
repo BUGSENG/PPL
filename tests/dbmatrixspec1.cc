@@ -297,6 +297,11 @@ square_dimension_histories_match_independent_arrays() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000761
+  @verifies PPL-SPEC-000762
+  @verifies PPL-SPEC-000763
+*/
 template <typename Raw>
 bool
 native_value_record() {
@@ -320,6 +325,11 @@ native_value_record() {
   return bool(input >> following) && following == "NEXT";
 }
 
+/*!
+  @verifies PPL-SPEC-000761
+  @verifies PPL-SPEC-000762
+  @verifies PPL-SPEC-000763
+*/
 template <typename Raw>
 bool
 inexact_input_rejected() {
@@ -750,6 +760,9 @@ storage_accounting_and_diagnostic_domains() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000762
+*/
 template <typename Raw>
 bool
 db_matrix_extent_type() {

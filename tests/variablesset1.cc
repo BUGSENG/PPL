@@ -378,6 +378,10 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000026
+  @verifies PPL-SPEC-000027
+*/
 void
 indexed_formatter(std::ostream& stream, Variable variable) {
   stream << '[' << variable.id() << ']';
