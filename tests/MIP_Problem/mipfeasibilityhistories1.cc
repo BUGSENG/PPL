@@ -26,10 +26,25 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001470
+  @verifies PPL-SPEC-001472
+  @verifies PPL-SPEC-001474
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001478
+  @verifies PPL-SPEC-001479
+*/
 const MIP_Problem::Control_Parameter_Value pricings[] = {
   MIP_Problem::PRICING_TEXTBOOK, MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
   MIP_Problem::PRICING_STEEPEST_EDGE_EXACT};
 
+/*!
+  @verifies PPL-SPEC-001470
+  @verifies PPL-SPEC-001472
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001478
+*/
 bool
 literal_pair(const MIP_Problem& problem, Variable a, Variable b, int a_value,
              int b_value) {
@@ -39,6 +54,16 @@ literal_pair(const MIP_Problem& problem, Variable a, Variable b, int a_value,
          p.coefficient(b) == b_value * p.divisor();
 }
 
+/*!
+  @verifies PPL-SPEC-001470
+  @verifies PPL-SPEC-001472
+  @verifies PPL-SPEC-001474
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001478
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001482
+*/
 bool
 literal_optimum(const MIP_Problem& problem, int expected) {
   if (problem.solve() != OPTIMIZED_MIP_PROBLEM || !problem.OK()) {

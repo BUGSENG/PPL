@@ -34,8 +34,38 @@ struct Axis {
   bool lower_open, upper_open, lower_infinite, upper_infinite, empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 const Axis full{0, 0, true, true, true, true, false};
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 const Axis zero{0, 0, false, false, false, false, false};
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 const Axis alphabet[] = {full,
                          zero,
                          {-2, 1, false, false, false, false, false},
@@ -50,6 +80,16 @@ struct Model {
   bool empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 Rational_Interval
 interval(const Axis& a) {
   Rational_Interval x(a.empty ? EMPTY : UNIVERSE);
@@ -66,6 +106,16 @@ interval(const Axis& a) {
   return x;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 Rational_Box
 box(const Model& m) {
   if (m.factors.empty()) {
@@ -87,6 +137,16 @@ box(const Model& m) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 bool
 matches(const Rational_Box& x, const Model& m) {
   if (!x.OK() || x.space_dimension() != m.factors.size() ||
@@ -115,6 +175,16 @@ matches(const Rational_Box& x, const Model& m) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 std::vector<Model>
 cases(unsigned maximum) {
   std::vector<Model> result{{{}, false}, {{}, true}};
@@ -135,6 +205,16 @@ cases(unsigned maximum) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 Variables_Set
 selected(unsigned mask, unsigned n) {
   Variables_Set vars;
@@ -666,6 +746,14 @@ closed_profile_coordinate_history() {
   return empty.space_dimension() == 0 && empty.is_empty();
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 template <typename Exception, typename Operation>
 bool
 rejects(Rational_Box x, Operation operation) {

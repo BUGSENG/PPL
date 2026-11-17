@@ -27,9 +27,29 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 using namespace Box_Affine_Oracle;
+/*!
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 const std::array<Relation_Symbol, 5> relations = {
   {LESS_THAN, LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL, GREATER_THAN}};
 
+/*!
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 bool
 valid_result(const Rational_Box& actual, const Product& expected,
              bool least) {
@@ -40,6 +60,16 @@ valid_result(const Rational_Box& actual, const Product& expected,
   return subset(expected, value) && (!least || same(expected, value));
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 bool
 retained_frame(const Rational_Box& actual, const Product& entry,
                const std::vector<bool>& changed, bool exact) {
@@ -59,6 +89,12 @@ retained_frame(const Rational_Box& actual, const Product& entry,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+*/
 bool
 single_family(bool backward, bool generalized) {
   for (unsigned n = 1; n <= 2; ++n) {
@@ -438,6 +474,16 @@ nonadjacent_support_and_successive_cuts() {
   return record(left) == saved_left && record(right) == saved_right;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 template <class Operation>
 bool
 rejects_unchanged(const Product& entry, const Operation& operation) {

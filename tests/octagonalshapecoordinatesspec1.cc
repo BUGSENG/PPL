@@ -33,6 +33,16 @@ namespace C = BD_Shape_Conversion_Oracle;
 using M::Set;
 using C::Linear;
 
+/*!
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001201
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 std::vector<std::vector<Linear>>
 entries(unsigned n) {
   std::vector<std::vector<Linear>> result{{}, {{std::vector<int>(n), -1, 1}}};
@@ -61,6 +71,16 @@ entries(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001201
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 template <typename T>
 Octagonal_Shape<T>
 make(unsigned n, const std::vector<Linear>& rows, unsigned cache) {
@@ -86,6 +106,13 @@ record(const T& value) {
   return text.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 std::vector<unsigned>
 retained(unsigned n, unsigned removed) {
   std::vector<unsigned> order;
@@ -97,6 +124,13 @@ retained(unsigned n, unsigned removed) {
   return order;
 }
 
+/*!
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 Variables_Set
 selection(unsigned n, unsigned mask) {
   Variables_Set vars;

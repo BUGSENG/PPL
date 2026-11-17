@@ -625,6 +625,12 @@ artificial_parameter_load_preserves_valid_reducible_ratio() {
 
 // Evaluate only the documented public solution-tree representation.  The
 // answers below come from direct bounded integer enumeration, not the tree.
+/*!
+  @verifies PPL-SPEC-001486
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001498
+  @verifies PPL-SPEC-001499
+*/
 bool
 serialized_expression_value(const Linear_Expression& expression,
                             const std::vector<Coefficient>& values,
@@ -645,6 +651,12 @@ serialized_expression_value(const Linear_Expression& expression,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001486
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001498
+  @verifies PPL-SPEC-001499
+*/
 bool
 serialized_tree_values(const PIP_Tree_Node* node,
                        std::vector<Coefficient> values,
@@ -702,6 +714,12 @@ serialized_tree_values(const PIP_Tree_Node* node,
 
 // All sampled parameters are in [0,8].  Every feasible least solution below
 // is at most 8 in each coordinate, so [0,12]^2 is a complete oracle search.
+/*!
+  @verifies PPL-SPEC-001486
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001498
+  @verifies PPL-SPEC-001499
+*/
 bool
 enumerated_serialized_answer(unsigned model, int n, int m,
                              std::vector<Coefficient>& answer) {
@@ -728,6 +746,12 @@ enumerated_serialized_answer(unsigned model, int n, int m,
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001486
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001498
+  @verifies PPL-SPEC-001499
+*/
 bool
 check_serialized_samples(PIP_Problem& problem, unsigned model) {
   if (!problem.OK() || problem.solve() != OPTIMIZED_PIP_PROBLEM)

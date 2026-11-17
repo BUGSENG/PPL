@@ -24,6 +24,14 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001492
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 Coefficient
 evaluate(const Linear_Expression& expression,
          const std::vector<Coefficient>& values) {
@@ -35,6 +43,14 @@ evaluate(const Linear_Expression& expression,
 }
 
 // Interpret integer floors and guards independently of tableau operations.
+/*!
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001492
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 bool
 answer(const PIP_Tree_Node* node, std::vector<Coefficient> values,
        Coefficient& result) {

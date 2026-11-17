@@ -62,6 +62,12 @@ namespace {
 namespace V = Octagonal_Shape_Value_Oracle;
 using Access = Parma_Polyhedra_Library::Octagonal_Shape_Status_Test_Access;
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001231
+*/
 bool
 failure(int line) {
   nout << "saturating normalization check at line " << line << '\n';
@@ -220,6 +226,12 @@ wider_finite_endpoint_averages() {
     ;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001231
+*/
 template <typename T>
 bool
 half_sum_normalization(int lower, int step) {
@@ -262,6 +274,12 @@ finite_half_sums_keep_normalized_sources_valid() {
     ;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001231
+*/
 template <typename T>
 bool
 saturating_nonfixed_cache(int lower, int link) {

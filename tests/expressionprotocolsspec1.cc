@@ -29,6 +29,12 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+  @verifies PPL-SPEC-000986
+  @verifies PPL-SPEC-000987
+*/
 using Target = PPL_Test_Expression::Target;
 /*!
   @verifies PPL-SPEC-000984

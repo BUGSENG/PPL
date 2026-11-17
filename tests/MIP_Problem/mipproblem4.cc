@@ -690,11 +690,23 @@ struct Dependent_MIP_Objective {
   int x, y, z, w, constant;
 };
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 Linear_Expression dependent_coordinate(const Dependent_MIP_Model& m,
                                         unsigned i) {
   return Linear_Expression(m.sign[i]*(Variable(m.index[i])-m.shift[i]));
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 Linear_Expression dependent_objective(const Dependent_MIP_Model& m,
                                        Dependent_MIP_Objective o) {
   return o.x*dependent_coordinate(m, 0)+o.y*dependent_coordinate(m, 1)
@@ -702,6 +714,12 @@ Linear_Expression dependent_objective(const Dependent_MIP_Model& m,
     +o.constant;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 void dependent_set_objective(MIP_Problem& mip, const Dependent_MIP_Model& m,
                              Dependent_MIP_Objective o,
                              Optimization_Mode mode) {
@@ -709,6 +727,12 @@ void dependent_set_objective(MIP_Problem& mip, const Dependent_MIP_Model& m,
   mip.set_optimization_mode(mode);
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 void dependent_add_bounds(MIP_Problem& mip, const Dependent_MIP_Model& m) {
   const auto x = dependent_coordinate(m, 0);
   const auto y = dependent_coordinate(m, 1);
@@ -718,6 +742,12 @@ void dependent_add_bounds(MIP_Problem& mip, const Dependent_MIP_Model& m) {
   mip.add_constraint(x-y <= m.v_upper);
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 void dependent_add_row(MIP_Problem& mip, const Dependent_MIP_Model& m,
                        unsigned row, int scale = 1) {
   const auto x = dependent_coordinate(m, 0);
@@ -734,6 +764,12 @@ void dependent_add_row(MIP_Problem& mip, const Dependent_MIP_Model& m,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 void dependent_add_integers(MIP_Problem& mip,
                             const Dependent_MIP_Model& m) {
   Variables_Set variables;
@@ -743,6 +779,12 @@ void dependent_add_integers(MIP_Problem& mip,
   mip.add_to_integer_space_dimensions(variables);
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 void dependent_build(MIP_Problem& mip, const Dependent_MIP_Model& m,
                       int scale = 1) {
   dependent_add_bounds(mip, m);
@@ -753,6 +795,12 @@ void dependent_build(MIP_Problem& mip, const Dependent_MIP_Model& m,
 
 // This numerical oracle evaluates only the literal rectangle corners or the
 // five endpoints of its coordinate-integer slices.  It uses no solver/domain.
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 int dependent_expected_twice(const Dependent_MIP_Model& m,
                               Dependent_MIP_Objective o,
                               Optimization_Mode mode) {
@@ -1290,6 +1338,14 @@ frontier_memory_bounds(const MIP_Problem& problem, std::size_t constraints,
     && problem.total_memory_in_bytes() == total;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 bool
 frontier_value(const MIP_Problem& problem, Coefficient_traits::const_reference n,
                Coefficient_traits::const_reference d) {

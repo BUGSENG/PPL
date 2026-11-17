@@ -33,6 +33,12 @@ using Noempty_Info =
   Interval_Info_Bitset<unsigned int,
                        Floating_Real_Closed_Interval_Info_Policy>;
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 template <typename T>
 std::string
 record(const T& value) {
@@ -56,6 +62,12 @@ struct Environment {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 template <typename T, typename Info>
 bool
 frontier(unsigned operation) {
@@ -163,6 +175,12 @@ frontier(unsigned operation) {
   return completed && fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
 }
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 template <unsigned Operation>
 bool
 native_profiles() {

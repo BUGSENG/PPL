@@ -24,10 +24,38 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 using namespace Polyhedron_Affine_Oracle;
+/*!
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001347
+  @verifies PPL-SPEC-001348
+  @verifies PPL-SPEC-001349
+  @verifies PPL-SPEC-001350
+  @verifies PPL-SPEC-001351
+  @verifies PPL-SPEC-001352
+  @verifies PPL-SPEC-001353
+*/
 unsigned long checks = 0;
+/*!
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001347
+  @verifies PPL-SPEC-001348
+  @verifies PPL-SPEC-001349
+  @verifies PPL-SPEC-001350
+  @verifies PPL-SPEC-001351
+*/
 const Relation_Symbol relations[] = {EQUAL, LESS_OR_EQUAL, GREATER_OR_EQUAL,
                                      LESS_THAN, GREATER_THAN};
 
+/*!
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001347
+  @verifies PPL-SPEC-001348
+  @verifies PPL-SPEC-001349
+  @verifies PPL-SPEC-001350
+  @verifies PPL-SPEC-001351
+  @verifies PPL-SPEC-001352
+  @verifies PPL-SPEC-001353
+*/
 std::vector<Product>
 affine_models(unsigned n) {
   // Small full-dimensional inputs leave room for affine and NNC epsilon
@@ -104,6 +132,12 @@ oracle_controls() {
     && !matches(C_Polyhedron(0, EMPTY), 0, {});
 }
 
+/*!
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001347
+  @verifies PPL-SPEC-001348
+  @verifies PPL-SPEC-001349
+*/
 template <class P>
 bool
 single(bool backward, bool generalized, bool nnc) {

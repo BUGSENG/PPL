@@ -62,16 +62,47 @@ interval(const Cell& values) {
   return out;
 }
 
+/*!
+  @verifies PPL-SPEC-000921
+  @verifies PPL-SPEC-000923
+  @verifies PPL-SPEC-000924
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000930
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 Cell
 add(const Cell& a, const Cell& b) {
   return {{a[0] + b[0], a[1] + b[1]}};
 }
 
+/*!
+  @verifies PPL-SPEC-000921
+  @verifies PPL-SPEC-000923
+  @verifies PPL-SPEC-000924
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000930
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 Cell
 subtract(const Cell& a, const Cell& b) {
   return {{a[0] - b[1], a[1] - b[0]}};
 }
 
+/*!
+  @verifies PPL-SPEC-000921
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 Cell
 multiply(const Cell& a, const Cell& b) {
   const std::array<mpq_class, 4> products = {
@@ -80,6 +111,13 @@ multiply(const Cell& a, const Cell& b) {
            *std::max_element(products.begin(), products.end())}};
 }
 
+/*!
+  @verifies PPL-SPEC-000921
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 Cell
 divide(const Cell& a, const Cell& b) {
   const std::array<mpq_class, 4> quotients = {
@@ -811,7 +849,25 @@ rational_intervalize_preserves_exact_corners_and_refusal() {
 }
 
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  @verifies PPL-SPEC-000921
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000940
+  @verifies PPL-SPEC-000941
+*/
 using Native_Interval = Interval<double, Floating_Real_Open_Interval_Info>;
+/*!
+  @verifies PPL-SPEC-000921
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000940
+  @verifies PPL-SPEC-000941
+*/
 using Native_Form = Linear_Form<Native_Interval>;
 struct Oracle_Target;
 
@@ -859,6 +915,15 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000921
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000940
+  @verifies PPL-SPEC-000941
+*/
 Native_Interval
 native_interval(const Cell& c) {
   Native_Interval out(c[0]);
@@ -866,6 +931,15 @@ native_interval(const Cell& c) {
   return out;
 }
 
+/*!
+  @verifies PPL-SPEC-000921
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000940
+  @verifies PPL-SPEC-000941
+*/
 Native_Form
 native_form(const Row& row, unsigned dimension) {
   Native_Form f(native_interval(row[0]));
@@ -877,6 +951,15 @@ native_form(const Row& row, unsigned dimension) {
   return f;
 }
 
+/*!
+  @verifies PPL-SPEC-000921
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000940
+  @verifies PPL-SPEC-000941
+*/
 bool
 encloses(const Native_Interval& actual, const Cell& expected) {
   return actual.OK() && !actual.is_empty() && actual.is_bounded() &&

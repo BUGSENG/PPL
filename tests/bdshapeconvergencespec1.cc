@@ -35,6 +35,16 @@ namespace C = BD_Shape_Conversion_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 using C::Hull;
 using C::Linear;
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 using Rows = std::vector<Linear>;
 
 struct Pair {
@@ -42,6 +52,16 @@ struct Pair {
   Rows previous, current;
 };
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 std::vector<Pair>
 pairs() {
   return {
@@ -81,6 +101,16 @@ pairs() {
       {{0, 0, -1}, 7, 1}}}};
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 Rows
 limits(unsigned n) {
   if (n == 0) {
@@ -107,6 +137,16 @@ limits(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 template <typename T>
 BD_Shape<T>
 shape(unsigned n, Rows rows, unsigned history = 0) {
@@ -124,6 +164,16 @@ shape(unsigned n, Rows rows, unsigned history = 0) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 template <typename T>
 void
 apply(unsigned operation, BD_Shape<T>& value, const BD_Shape<T>& previous,
@@ -161,6 +211,16 @@ apply(unsigned operation, BD_Shape<T>& value, const BD_Shape<T>& previous,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 template <typename T>
 std::optional<Hull>
 base_model(unsigned operation, const Hull& current, const Hull& previous,
@@ -183,6 +243,16 @@ base_model(unsigned operation, const Hull& current, const Hull& previous,
   return W::standard(current, previous);
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 template <typename T>
 bool
 check(const Pair& pair, unsigned operation, unsigned history,
@@ -385,6 +455,16 @@ polyhedral_standard_transitions() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 std::vector<Pair>
 face_pairs() {
   return {
@@ -412,6 +492,16 @@ face_pairs() {
           {{0, 0, 1}, 0, 1}, {{0, 0, -1}, 2, 1}, {{-1, 0, 1}, 1, 1}}}};
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 template <typename T>
 bool
 face_profile() {
@@ -451,6 +541,16 @@ standard_widening_faces() {
     && face_profile<std::int64_t>();
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 template <typename T>
 bool
 limited_exact_projection_profile() {
@@ -649,6 +749,16 @@ transition_oracle_controls() {
          O::equivalent(W::narrowing(previous, {1, false, {}}), previous);
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 template <typename T>
 bool
 compact_profile() {
@@ -693,6 +803,16 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 template <typename F>
 bool
 native_scalar_limits() {
@@ -726,6 +846,16 @@ native_scalar_limits() {
                     O::conjunction<F>(1, {{{1}, 4, 1}, {{-1}, 4, 1}}));
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 template <typename F>
 bool
 floating_profile() {

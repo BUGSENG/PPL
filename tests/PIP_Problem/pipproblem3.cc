@@ -187,6 +187,13 @@ inconsistent_variable_equalities_are_unsatisfiable() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001485
+  @verifies PPL-SPEC-001487
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001498
+  @verifies PPL-SPEC-001499
+*/
 bool
 check_history_values(PIP_Problem& problem,
                      std::initializer_list<int> input,

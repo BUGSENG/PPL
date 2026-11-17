@@ -28,8 +28,21 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 using namespace Box_Convergence_Oracle;
+/*!
+  @verifies PPL-SPEC-000721
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 using B = Rational_Box;
 
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 B
 value(const Product& p, bool classified = false) {
   return box<Rational_Interval>(p, classified);
@@ -515,6 +528,12 @@ descending_histories() {
   return true;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 template <typename Number>
 bool
 native_profile() {

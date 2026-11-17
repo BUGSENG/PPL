@@ -46,6 +46,19 @@ using namespace Parma_Polyhedra_Library;
 namespace {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001010
+  @verifies PPL-SPEC-001011
+  @verifies PPL-SPEC-001012
+  @verifies PPL-SPEC-001013
+*/
 mpq_class
 pow2(int exponent) {
   mpq_class q(1);
@@ -58,6 +71,15 @@ pow2(int exponent) {
 }
 
 // Exact rational binary32 rounding, nearest with an even tie significand.
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+*/
 mpq_class
 binary32(const mpq_class& x) {
   if (x == 0) {
@@ -337,6 +359,15 @@ struct Model {
     throw Child_Construction_Failure();
   }
 
+  /*!
+    @verifies PPL-SPEC-001000
+    @verifies PPL-SPEC-001003
+    @verifies PPL-SPEC-001004
+    @verifies PPL-SPEC-001005
+    @verifies PPL-SPEC-001006
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+  */
   template <class Owner>
   static bool
   owning_binary_construction() {
@@ -393,6 +424,15 @@ struct Model {
     return true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001000
+    @verifies PPL-SPEC-001003
+    @verifies PPL-SPEC-001004
+    @verifies PPL-SPEC-001005
+    @verifies PPL-SPEC-001006
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+  */
   template <class Owner>
   static bool
   owning_unary_construction() {
@@ -419,6 +459,15 @@ struct Model {
     return t.live == 0 && t.deleted == 1 && t.used == 1 && t.order[0] == 1;
   }
 
+  /*!
+    @verifies PPL-SPEC-001000
+    @verifies PPL-SPEC-001003
+    @verifies PPL-SPEC-001004
+    @verifies PPL-SPEC-001005
+    @verifies PPL-SPEC-001006
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+  */
   template <class Owner>
   static bool
   binary_lifetime() {

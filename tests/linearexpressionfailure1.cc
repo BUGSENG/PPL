@@ -28,13 +28,55 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 void* (*original_allocate)(std::size_t);
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 void* (*original_reallocate)(void*, std::size_t, std::size_t);
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 void (*original_free)(void*, std::size_t);
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 std::size_t gmp_blocks;
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 std::size_t gmp_bytes;
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 unsigned long gmp_allocation_calls;
 
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 void*
 counted_allocate(std::size_t bytes) {
   void* const result = original_allocate(bytes);
@@ -46,6 +88,12 @@ counted_allocate(std::size_t bytes) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 void*
 counted_reallocate(void* address, std::size_t old_bytes,
                    std::size_t new_bytes) {
@@ -62,6 +110,12 @@ counted_reallocate(void* address, std::size_t old_bytes,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 void
 counted_free(void* address, std::size_t bytes) {
   if (address != nullptr) {
@@ -71,6 +125,12 @@ counted_free(void* address, std::size_t bytes) {
   original_free(address, bytes);
 }
 
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 bool
 gmp_observer_installed() {
   void* (*allocate)(std::size_t);
@@ -133,6 +193,12 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 Linear_Expression
 source_value(Representation representation) {
   Linear_Expression value(Coefficient(7), representation);
@@ -143,6 +209,12 @@ source_value(Representation representation) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 bool
 matches_source(const Linear_Expression& value,
                Representation representation) {
@@ -160,6 +232,12 @@ matches_source(const Linear_Expression& value,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 Linear_Expression
 old_target(Representation representation) {
   Linear_Expression value(Coefficient(-3), representation);
@@ -168,6 +246,12 @@ old_target(Representation representation) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 bool
 matches_old_target(const Linear_Expression& value,
                    Representation representation) {
@@ -178,12 +262,24 @@ matches_old_target(const Linear_Expression& value,
          value.coefficient(Variable(2)) == 0 && value.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 enum class Operation {
   Construct,
   Assign,
   Convert
 };
 
+/*!
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 bool
 failure_positions(Operation operation, Representation source_representation,
                   Representation destination_representation) {

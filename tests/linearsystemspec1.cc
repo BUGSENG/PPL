@@ -146,6 +146,19 @@ system_from(const Labels& input, dimension_type boundary, Representation r,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000401
+  @verifies PPL-SPEC-000402
+  @verifies PPL-SPEC-000403
+  @verifies PPL-SPEC-000404
+  @verifies PPL-SPEC-000405
+  @verifies PPL-SPEC-000409
+  @verifies PPL-SPEC-000410
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000422
+  @verifies PPL-SPEC-000423
+  @verifies PPL-SPEC-000424
+*/
 template <typename Row>
 std::vector<Topology>
 topologies() {
@@ -156,6 +169,13 @@ topologies() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000401
+  @verifies PPL-SPEC-000402
+  @verifies PPL-SPEC-000403
+  @verifies PPL-SPEC-000404
+  @verifies PPL-SPEC-000405
+*/
 template <typename Row>
 bool
 construction_copy_states() {
@@ -720,6 +740,12 @@ normalization_and_order_certificates() {
          normalization_states<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+  @verifies PPL-SPEC-000421
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 Labels
 ordered(Labels input) {
@@ -915,6 +941,12 @@ equality_ascii_metadata_and_clear() {
          reload_and_equality_states<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000401
+  @verifies PPL-SPEC-000403
+  @verifies PPL-SPEC-000404
+  @verifies PPL-SPEC-000424
+*/
 template <typename Row>
 bool
 accounting_and_failure_states() {

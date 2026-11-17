@@ -25,6 +25,12 @@ namespace {
 
 const Variable x(0), y(1);
 
+/*!
+  @verifies PPL-SPEC-001289
+  @verifies PPL-SPEC-001290
+  @verifies PPL-SPEC-001291
+  @verifies PPL-SPEC-001292
+*/
 Grid
 initial(unsigned history) {
   if (history == 0) {
@@ -38,6 +44,12 @@ initial(unsigned history) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001289
+  @verifies PPL-SPEC-001290
+  @verifies PPL-SPEC-001291
+  @verifies PPL-SPEC-001292
+*/
 std::string
 record(const Grid& value) {
   std::ostringstream out;
@@ -45,6 +57,12 @@ record(const Grid& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001289
+  @verifies PPL-SPEC-001290
+  @verifies PPL-SPEC-001291
+  @verifies PPL-SPEC-001292
+*/
 void
 apply(Grid& value, unsigned operation, Relation_Symbol relation,
       const Coefficient& modulus) {

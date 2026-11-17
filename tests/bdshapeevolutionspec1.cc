@@ -31,6 +31,13 @@ namespace O = BD_Shape_Operation_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 using C::Hull;
 using C::Linear;
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 using Rows = std::vector<Linear>;
 
 struct Model {
@@ -52,6 +59,13 @@ struct Rounding_Scope {
 };
 #endif
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 std::vector<Model>
 models() {
   return {{0, {}},
@@ -74,6 +88,13 @@ models() {
           {2, {{{1, 0}, -1, 1}, {{-1, 0}, 0, 1}}}};
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 template <typename T>
 BD_Shape<T>
 shape(const Model& m, unsigned history = 0) {
@@ -92,6 +113,13 @@ shape(const Model& m, unsigned history = 0) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 template <typename T>
 bool
 time_case(const Model& states, const Model& rates, unsigned history,
@@ -126,6 +154,13 @@ independent_time_models() {
   return O::equivalent(E::time(x, y), E::homogenized_time(x, y));
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 template <typename T>
 bool
 time_profiles() {
@@ -328,6 +363,13 @@ inexact_time_supports() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 std::vector<unsigned>
 all(unsigned n) {
   std::vector<unsigned> r;
@@ -337,6 +379,13 @@ all(unsigned n) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 Variables_Set
 variables(const std::vector<unsigned>& indices) {
   Variables_Set r;
@@ -346,6 +395,13 @@ variables(const std::vector<unsigned>& indices) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 template <typename T>
 bool
 integer_case(const Model& m, const std::vector<unsigned>& selected,
@@ -364,6 +420,13 @@ integer_case(const Model& m, const std::vector<unsigned>& selected,
                                 selected);
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 template <typename T>
 bool
 integer_profiles() {
@@ -424,6 +487,13 @@ unbounded_integer_restrictions() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 bool
 machine_arithmetic(Bounded_Integer_Type_Width width) {
   return !std::numeric_limits<Coefficient>::is_bounded ||
@@ -431,6 +501,13 @@ machine_arithmetic(Bounded_Integer_Type_Width width) {
            unsigned(std::numeric_limits<Coefficient>::digits);
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 template <typename T>
 bool
 wrap_case(const Model& m, const std::vector<unsigned>& selected,
@@ -453,6 +530,13 @@ wrap_case(const Model& m, const std::vector<unsigned>& selected,
                      repr, overflow, V::halfspaces(m.n, guard));
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 template <typename T>
 bool
 wrapping_profiles() {
@@ -536,6 +620,13 @@ wide_wrapping() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 template <typename T>
 bool
 topology_profiles() {
@@ -638,6 +729,13 @@ invalid_inputs_and_empty_selection() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001129
+  @verifies PPL-SPEC-001130
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001132
+*/
 template <typename T>
 bool
 native_profile() {

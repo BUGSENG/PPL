@@ -31,8 +31,22 @@ namespace {
 // Public expression views use bare coefficient slot zero for the constant.
 // These oracles operate on literal small integer vectors, independently of
 // the adapted expression's query implementation and storage representation.
+/*!
+  @verifies PPL-SPEC-001566
+  @verifies PPL-SPEC-001567
+  @verifies PPL-SPEC-001568
+  @verifies PPL-SPEC-001569
+  @verifies PPL-SPEC-001570
+*/
 using Adapter_Literal_Row = std::vector<int>;
 
+/*!
+  @verifies PPL-SPEC-001566
+  @verifies PPL-SPEC-001567
+  @verifies PPL-SPEC-001568
+  @verifies PPL-SPEC-001569
+  @verifies PPL-SPEC-001570
+*/
 Linear_Expression
 adapter_literal_expression(const Adapter_Literal_Row& row,
                            Representation rep) {
@@ -44,6 +58,13 @@ adapter_literal_expression(const Adapter_Literal_Row& row,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001566
+  @verifies PPL-SPEC-001567
+  @verifies PPL-SPEC-001568
+  @verifies PPL-SPEC-001569
+  @verifies PPL-SPEC-001570
+*/
 int
 adapter_literal_gcd(int a, int b) {
   if (a < 0) {
@@ -60,6 +81,13 @@ adapter_literal_gcd(int a, int b) {
   return a;
 }
 
+/*!
+  @verifies PPL-SPEC-001566
+  @verifies PPL-SPEC-001567
+  @verifies PPL-SPEC-001568
+  @verifies PPL-SPEC-001569
+  @verifies PPL-SPEC-001570
+*/
 template <typename Adapter>
 bool
 adapter_matches_literal_queries(const Adapter& view,
@@ -144,6 +172,13 @@ adapter_matches_literal_queries(const Adapter& view,
          view.all_zeroes(nonzeros) == homogeneous_zero;
 }
 
+/*!
+  @verifies PPL-SPEC-001566
+  @verifies PPL-SPEC-001567
+  @verifies PPL-SPEC-001568
+  @verifies PPL-SPEC-001569
+  @verifies PPL-SPEC-001570
+*/
 template <typename Adapter>
 bool
 adapter_exports_literal_copies(const Adapter& view,
@@ -168,6 +203,12 @@ adapter_exports_literal_copies(const Adapter& view,
   return view.inhomogeneous_term() == row.at(0);
 }
 
+/*!
+  @verifies PPL-SPEC-001567
+  @verifies PPL-SPEC-001568
+  @verifies PPL-SPEC-001569
+  @verifies PPL-SPEC-001570
+*/
 template <typename Adapter>
 bool
 adapter_matches_literal_comparisons(const Adapter& view,
@@ -481,6 +522,12 @@ ADAPTER_LITERAL_GROUPS(sparse, SPARSE)
 #undef ADAPTER_LITERAL_GROUPS
 
 // Enumerate ordered support independently of the adapter's iterators.
+/*!
+  @verifies PPL-SPEC-001566
+  @verifies PPL-SPEC-001567
+  @verifies PPL-SPEC-001569
+  @verifies PPL-SPEC-001570
+*/
 template <typename View>
 bool
 literal_iteration(const View& view, const Adapter_Literal_Row& row) {

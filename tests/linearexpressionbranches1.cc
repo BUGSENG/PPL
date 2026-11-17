@@ -26,9 +26,33 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000076
+  @verifies PPL-SPEC-000078
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-000080
+  @verifies PPL-SPEC-000083
+*/
 using Terms = std::vector<int>;
+/*!
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000076
+  @verifies PPL-SPEC-000078
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-000080
+  @verifies PPL-SPEC-000083
+*/
 const Representation representations[] = {DENSE, SPARSE};
 
+/*!
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000076
+  @verifies PPL-SPEC-000078
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-000080
+  @verifies PPL-SPEC-000083
+*/
 Linear_Expression
 expression(const Terms& terms, Representation representation) {
   Linear_Expression result(representation);
@@ -40,6 +64,14 @@ expression(const Terms& terms, Representation representation) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000076
+  @verifies PPL-SPEC-000078
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-000080
+  @verifies PPL-SPEC-000083
+*/
 mpz_class
 integer_value(Coefficient_traits::const_reference value) {
 #ifdef PPL_GMP_INTEGERS
@@ -49,6 +81,14 @@ integer_value(Coefficient_traits::const_reference value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000076
+  @verifies PPL-SPEC-000078
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-000080
+  @verifies PPL-SPEC-000083
+*/
 bool
 matches(const Linear_Expression& value, const Terms& expected,
         Representation representation) {

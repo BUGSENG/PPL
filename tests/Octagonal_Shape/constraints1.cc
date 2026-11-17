@@ -461,6 +461,12 @@ all_signed_octagonal_rows_round_trip_and_match_polyhedra() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001154
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001168
+*/
 template <typename Domain>
 bool
 admission_matches(const Domain& actual, const NNC_Polyhedron& expected) {

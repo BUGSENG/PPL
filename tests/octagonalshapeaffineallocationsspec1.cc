@@ -32,6 +32,16 @@ namespace Q = Octagonal_Shape_Value_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 using O::Linear;
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 std::string
 record(const T& x) {
@@ -40,6 +50,16 @@ record(const T& x) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 void
 apply(unsigned operation, Octagonal_Shape<T>& value,
@@ -83,6 +103,16 @@ apply(unsigned operation, Octagonal_Shape<T>& value,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 bool
 rational_forms_type() {

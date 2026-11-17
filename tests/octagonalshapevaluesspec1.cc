@@ -34,6 +34,13 @@ using B = Octagonal_Shape<mpq_class>;
 using C::record;
 using O::Halfspaces;
 using O::Linear;
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001148
+  @verifies PPL-SPEC-001149
+  @verifies PPL-SPEC-001150
+  @verifies PPL-SPEC-001151
+*/
 const Complexity_Class complexities[] = {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY,
                                          POLYNOMIAL_COMPLEXITY};
 
@@ -69,6 +76,20 @@ equality_rows(const Congruence_System& system, unsigned dimension,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001148
+  @verifies PPL-SPEC-001149
+  @verifies PPL-SPEC-001150
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001159
+  @verifies PPL-SPEC-001160
+  @verifies PPL-SPEC-001161
+*/
 bool
 preserved(const B& source, unsigned n, const Halfspaces& before) {
   return O::matches(source, n, before);
@@ -762,6 +783,16 @@ dimension_rejection() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001149
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001153
+  @verifies PPL-SPEC-001154
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001160
+  @verifies PPL-SPEC-001161
+*/
 template <class T>
 bool
 integral_profile() {
@@ -872,6 +903,19 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001149
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001153
+  @verifies PPL-SPEC-001154
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001159
+  @verifies PPL-SPEC-001160
+  @verifies PPL-SPEC-001161
+*/
 template <class F>
 bool
 native_profile() {

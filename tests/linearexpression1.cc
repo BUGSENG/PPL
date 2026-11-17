@@ -779,6 +779,13 @@ expression_variable_accumulation_and_growth() {
 
 // Implementation coefficient indices include the constant in slot zero.
 // All expected ranges below were tabulated from the literal coefficient rows.
+/*!
+  @verifies PPL-SPEC-000567
+  @verifies PPL-SPEC-001624
+  @verifies PPL-SPEC-001625
+  @verifies PPL-SPEC-001627
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 Linear_Expression_Impl<Row>
 expression_impl_row(std::initializer_list<int> coefficients) {

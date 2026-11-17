@@ -32,10 +32,46 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001147
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001152
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+*/
 std::size_t large_requests = 0;
 std::size_t largest_request = 0;
+/*!
+  @verifies PPL-SPEC-001147
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001152
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+*/
 const std::size_t setup_allocation_limit = std::size_t(8) << 20;
+/*!
+  @verifies PPL-SPEC-001147
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001152
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+*/
 const std::size_t negative_allocation_limit = std::size_t(1) << 20;
+/*!
+  @verifies PPL-SPEC-001147
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001152
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+*/
 std::size_t allocation_limit = setup_allocation_limit;
 } // namespace
 
@@ -124,6 +160,13 @@ protected:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001152
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+*/
 template <typename T>
 Record
 record(const T& value) {
@@ -136,6 +179,15 @@ record(const T& value) {
   return buffer.value;
 }
 
+/*!
+  @verifies PPL-SPEC-001147
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001152
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+*/
 template <typename Action>
 bool
 rejects_before_allocation(Action action) {
@@ -303,6 +355,16 @@ box_rejections() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001149
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001152
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 template <typename T, typename Source>
 bool
 preserves_point_source(const Source& source) {
@@ -369,6 +431,13 @@ valid_conversions() {
          preserves_point_source<T>(closed) && preserves_point_source<T>(nnc);
 }
 
+/*!
+  @verifies PPL-SPEC-001149
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 template <typename Source>
 bool
 preserves_degenerate_source(const Source& source, dimension_type n,

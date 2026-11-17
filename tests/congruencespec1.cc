@@ -94,6 +94,16 @@ satisfied(const Congruence& cg, const Point& point) {
   return value.get_den() == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000153
+  @verifies PPL-SPEC-000154
+  @verifies PPL-SPEC-000155
+  @verifies PPL-SPEC-000156
+  @verifies PPL-SPEC-000157
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000159
+  @verifies PPL-SPEC-000160
+*/
 bool
 satisfied(const Congruence_System& cgs, const Point& point) {
   for (auto& element : cgs) {
@@ -132,6 +142,20 @@ matches_fields(const Congruence& actual, const Terms& terms, int modulus) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000141
+  @verifies PPL-SPEC-000142
+  @verifies PPL-SPEC-000143
+  @verifies PPL-SPEC-000144
+  @verifies PPL-SPEC-000147
+  @verifies PPL-SPEC-000148
+  @verifies PPL-SPEC-000149
+  @verifies PPL-SPEC-000150
+  @verifies PPL-SPEC-000151
+  @verifies PPL-SPEC-000156
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000159
+*/
 bool
 matches_truth(const Congruence& actual, const Terms& terms, int modulus) {
   if (actual.space_dimension() + 1 != terms.size() || !actual.OK()) {
@@ -527,6 +551,16 @@ rational_affine_preimages() {
   return matches_fields(borrowed, Terms{5, 0}, 9);
 }
 
+/*!
+  @verifies PPL-SPEC-000153
+  @verifies PPL-SPEC-000154
+  @verifies PPL-SPEC-000155
+  @verifies PPL-SPEC-000156
+  @verifies PPL-SPEC-000157
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000159
+  @verifies PPL-SPEC-000160
+*/
 Congruence_System
 sample_system(Representation r) {
   const Variable x(0), z(2);
@@ -536,6 +570,16 @@ sample_system(Representation r) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000153
+  @verifies PPL-SPEC-000154
+  @verifies PPL-SPEC-000155
+  @verifies PPL-SPEC-000156
+  @verifies PPL-SPEC-000157
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000159
+  @verifies PPL-SPEC-000160
+*/
 bool
 system_matches(const Congruence_System& cgs, dimension_type dimension) {
   if (cgs.space_dimension() != dimension || !cgs.OK()) {

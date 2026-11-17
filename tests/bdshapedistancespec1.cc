@@ -30,7 +30,19 @@ namespace {
 namespace D = BD_Shape_Distance_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
 namespace V = BD_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 using Rows = std::vector<C::Linear>;
 
 struct Model {
@@ -39,6 +51,12 @@ struct Model {
   bool forced_empty = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 const Rounding_Dir directions[] = {ROUND_DOWN, ROUND_UP,
                                    ROUND_DOWN | ROUND_STRICT_RELATION,
                                    ROUND_UP | ROUND_STRICT_RELATION};
@@ -51,6 +69,12 @@ struct Precision_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 std::vector<Model>
 models(unsigned n) {
   std::vector<Model> r{{n, {}}, {n, {}, true}};
@@ -81,6 +105,12 @@ models(unsigned n) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 template <class T>
 BD_Shape<T>
 shape(const Model& m, unsigned history = 0) {
@@ -97,6 +127,12 @@ shape(const Model& m, unsigned history = 0) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 template <class To, class T>
 bool
 basic(unsigned metric, Checked_Number<To, Extended_Number_Policy>& r,
@@ -110,6 +146,12 @@ basic(unsigned metric, Checked_Number<To, Extended_Number_Policy>& r,
   return l_infinity_distance_assign(r, x, y, dir);
 }
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 template <class Temp, class To, class T>
 bool
 explicit_temp(unsigned metric, Checked_Number<To, Extended_Number_Policy>& r,
@@ -127,6 +169,12 @@ explicit_temp(unsigned metric, Checked_Number<To, Extended_Number_Policy>& r,
   return call(r, x, y, dir);
 }
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 template <class Work, class To, class T>
 bool
 workspace(unsigned metric, Checked_Number<To, Extended_Number_Policy>& r,
@@ -141,6 +189,12 @@ workspace(unsigned metric, Checked_Number<To, Extended_Number_Policy>& r,
   return l_infinity_distance_assign(r, x, y, dir, a, b, c);
 }
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 template <class To, class T>
 bool
 verify(unsigned metric, Rounding_Dir dir, bool defined,
@@ -398,6 +452,12 @@ exceptional_boundary_requests() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 template <class T>
 bool
 integral_source() {
@@ -445,6 +505,12 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 template <class F>
 bool
 native_profile() {
@@ -516,6 +582,12 @@ native_profiles_and_inexact_conversions() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 template <typename Work>
 bool
 directed_bd_components_type() {

@@ -32,6 +32,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001057
+  @verifies PPL-SPEC-001061
+  @verifies PPL-SPEC-001062
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001102
+  @verifies PPL-SPEC-001103
+  @verifies PPL-SPEC-001104
+  @verifies PPL-SPEC-001107
+*/
 std::size_t large_requests = 0;
 std::size_t largest_request = 0;
 const std::size_t allocation_limit = std::size_t(1) << 20;
@@ -88,6 +100,12 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001061
+  @verifies PPL-SPEC-001062
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+*/
 template <typename T>
 std::string
 record(const T& value) {
@@ -96,6 +114,18 @@ record(const T& value) {
   return s.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001057
+  @verifies PPL-SPEC-001061
+  @verifies PPL-SPEC-001062
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001102
+  @verifies PPL-SPEC-001103
+  @verifies PPL-SPEC-001104
+  @verifies PPL-SPEC-001107
+*/
 template <typename Action>
 bool
 rejects_before_allocation(Action action) {
@@ -228,6 +258,16 @@ grid_rejections() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001059
+  @verifies PPL-SPEC-001061
+  @verifies PPL-SPEC-001062
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 template <typename T, typename Source>
 bool
 preserves_point_source(const Source& source) {

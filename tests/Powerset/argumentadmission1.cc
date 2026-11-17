@@ -318,6 +318,15 @@ empty_relation() {
            Poly_Con_Relation::strictly_intersects());
 }
 
+/*!
+  @verifies PPL-SPEC-001413
+  @verifies PPL-SPEC-001414
+  @verifies PPL-SPEC-001415
+  @verifies PPL-SPEC-001416
+  @verifies PPL-SPEC-001417
+  @verifies PPL-SPEC-001418
+  @verifies PPL-SPEC-001419
+*/
 template <class Base, class Operation>
 bool
 independent_empty_affine_arguments(Operation operation) {
@@ -337,6 +346,15 @@ independent_empty_affine_arguments(Operation operation) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001413
+  @verifies PPL-SPEC-001414
+  @verifies PPL-SPEC-001415
+  @verifies PPL-SPEC-001416
+  @verifies PPL-SPEC-001417
+  @verifies PPL-SPEC-001418
+  @verifies PPL-SPEC-001419
+*/
 template <class Base, class Operation>
 bool
 independent_empty_bounded_arguments(Operation operation) {

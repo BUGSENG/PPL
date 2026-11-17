@@ -27,6 +27,13 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename To, typename Work>
 bool
 distance(unsigned norm, Checked_Number<To, Extended_Number_Policy>& result,
@@ -41,6 +48,13 @@ distance(unsigned norm, Checked_Number<To, Extended_Number_Policy>& result,
   return l_infinity_distance_assign(result, x, y, dir, a, b, c);
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename T>
 mpq_class
 rational(const T& value) {
@@ -49,6 +63,13 @@ rational(const T& value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename T>
 bool
 same_value(const T& a, const T& b) {
@@ -59,6 +80,13 @@ same_value(const T& a, const T& b) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 std::array<mpq_class, 3>
 exact_norms(const Generator& x, const Generator& y) {
   std::array<mpq_class, 3> result = {0, 0, 0};
@@ -77,6 +105,13 @@ exact_norms(const Generator& x, const Generator& y) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename T>
 bool
 directed_bound(const T& value, unsigned norm, Rounding_Dir dir,
@@ -104,6 +139,13 @@ struct Observation {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename W, typename To>
 Observation<W, To>
 observe(unsigned norm, const Generator& x, const Generator& y, Rounding_Dir dir) {
@@ -116,6 +158,13 @@ observe(unsigned norm, const Generator& x, const Generator& y, Rounding_Dir dir)
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename W, typename To>
 bool
 same_observation(const Observation<W, To>& a, const Observation<W, To>& b) {
@@ -126,6 +175,13 @@ same_observation(const Observation<W, To>& a, const Observation<W, To>& b) {
          && same_value(a.c.raw_value(), b.c.raw_value());
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 std::pair<Generator, Generator>
 points(dimension_type dimension, unsigned pattern, Representation xr,
        Representation yr) {
@@ -157,6 +213,13 @@ points(dimension_type dimension, unsigned pattern, Representation xr,
   return {point(x, pattern == 9 ? 3 : 2, xr), closure_point(y, 3, yr)};
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename W, typename To>
 bool
 check_storage_pairs() {

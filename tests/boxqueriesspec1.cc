@@ -487,6 +487,12 @@ allocation_failure_recovery() {
   return true;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001030
+  @verifies PPL-SPEC-001031
+  @verifies PPL-SPEC-001032
+  @verifies PPL-SPEC-001033
+*/
 bool
 coefficient_components_fit(const mpq_class& value) {
 #if PPL_COEFFICIENT_BITS == 0
@@ -502,6 +508,12 @@ coefficient_components_fit(const mpq_class& value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-001030
+  @verifies PPL-SPEC-001031
+  @verifies PPL-SPEC-001032
+  @verifies PPL-SPEC-001033
+*/
 template <typename B>
 bool
 singleton_exports(const B& value, const mpq_class& expected) {
@@ -559,6 +571,12 @@ singleton_exports(const B& value, const mpq_class& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001030
+  @verifies PPL-SPEC-001031
+  @verifies PPL-SPEC-001032
+  @verifies PPL-SPEC-001033
+*/
 template <typename F>
 bool
 native_query_type() {

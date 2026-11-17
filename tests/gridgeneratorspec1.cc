@@ -30,9 +30,34 @@ namespace {
 
 using Coordinates = std::vector<int>;
 const Representation representations[] = {DENSE, SPARSE};
+/*!
+  @verifies PPL-SPEC-000225
+  @verifies PPL-SPEC-000226
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000228
+  @verifies PPL-SPEC-000229
+  @verifies PPL-SPEC-000232
+  @verifies PPL-SPEC-000233
+  @verifies PPL-SPEC-000234
+  @verifies PPL-SPEC-000239
+  @verifies PPL-SPEC-000240
+*/
 const Grid_Generator::Type kinds[] = {
   Grid_Generator::LINE, Grid_Generator::PARAMETER, Grid_Generator::POINT};
 
+/*!
+  @verifies PPL-SPEC-000221
+  @verifies PPL-SPEC-000222
+  @verifies PPL-SPEC-000223
+  @verifies PPL-SPEC-000224
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000228
+  @verifies PPL-SPEC-000230
+  @verifies PPL-SPEC-000231
+  @verifies PPL-SPEC-000232
+  @verifies PPL-SPEC-000233
+  @verifies PPL-SPEC-000240
+*/
 mpz_class
 integer_value(Coefficient_traits::const_reference value) {
 #ifdef PPL_GMP_INTEGERS
@@ -54,6 +79,20 @@ expression(const Coordinates& coordinates, int constant = 0,
   return e;
 }
 
+/*!
+  @verifies PPL-SPEC-000225
+  @verifies PPL-SPEC-000226
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000228
+  @verifies PPL-SPEC-000229
+  @verifies PPL-SPEC-000230
+  @verifies PPL-SPEC-000231
+  @verifies PPL-SPEC-000232
+  @verifies PPL-SPEC-000233
+  @verifies PPL-SPEC-000234
+  @verifies PPL-SPEC-000239
+  @verifies PPL-SPEC-000240
+*/
 Grid_Generator
 generator(Grid_Generator::Type kind, const Coordinates& coordinates,
           int divisor = 1, Representation r = SPARSE, int constant = 0) {
@@ -69,6 +108,19 @@ generator(Grid_Generator::Type kind, const Coordinates& coordinates,
   throw std::logic_error("Invalid test generator kind.");
 }
 
+/*!
+  @verifies PPL-SPEC-000221
+  @verifies PPL-SPEC-000222
+  @verifies PPL-SPEC-000223
+  @verifies PPL-SPEC-000224
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000228
+  @verifies PPL-SPEC-000230
+  @verifies PPL-SPEC-000231
+  @verifies PPL-SPEC-000232
+  @verifies PPL-SPEC-000233
+  @verifies PPL-SPEC-000240
+*/
 bool
 matches_geometry(const Grid_Generator& actual, Grid_Generator::Type kind,
                  const Coordinates& expected, int divisor = 1) {
@@ -114,6 +166,15 @@ matches_geometry(const Grid_Generator& actual, Grid_Generator::Type kind,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000225
+  @verifies PPL-SPEC-000226
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000229
+  @verifies PPL-SPEC-000232
+  @verifies PPL-SPEC-000233
+  @verifies PPL-SPEC-000240
+*/
 bool
 same_fields(const Grid_Generator& a, const Grid_Generator& b) {
   if (a.type() != b.type() || a.space_dimension() != b.space_dimension()) {
@@ -430,6 +491,16 @@ grid_generator_divisors_scaling_and_equivalence() {
          line.is_equivalent_to(grid_line(-Variable(0)));
 }
 
+/*!
+  @verifies PPL-SPEC-000233
+  @verifies PPL-SPEC-000234
+  @verifies PPL-SPEC-000235
+  @verifies PPL-SPEC-000236
+  @verifies PPL-SPEC-000237
+  @verifies PPL-SPEC-000238
+  @verifies PPL-SPEC-000239
+  @verifies PPL-SPEC-000240
+*/
 Grid_Generator_System
 periodic_system(Representation r) {
   const Variable x(0);
@@ -439,6 +510,14 @@ periodic_system(Representation r) {
   return gs;
 }
 
+/*!
+  @verifies PPL-SPEC-000233
+  @verifies PPL-SPEC-000235
+  @verifies PPL-SPEC-000236
+  @verifies PPL-SPEC-000237
+  @verifies PPL-SPEC-000238
+  @verifies PPL-SPEC-000240
+*/
 bool
 periodic_membership(const Grid_Generator_System& gs) {
   const Grid grid(gs);

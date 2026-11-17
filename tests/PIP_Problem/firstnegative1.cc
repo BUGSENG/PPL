@@ -20,8 +20,20 @@ namespace {
 
 // Interleave parameters and unknowns to exercise parameter ranks as well.
 const Variable x(0), p(1), y(2), q(3);
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 enum Family { STRICT_NEGATIVE, NONPOSITIVE, ZERO_FACE, FLOORS, EQUALITY };
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 Variables_Set
 parameters() {
   Variables_Set result;
@@ -84,6 +96,12 @@ pending(int stage, const Coefficient& base) {
     : stage == 2 ? p + q >= 2*base + 3 : p == q + 2;
 }
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 bool
 in_context(Family family, int stage, int pv, int qv) {
   return pv >= qv + (family == STRICT_NEGATIVE ? 1 : 0)
@@ -94,6 +112,12 @@ in_context(Family family, int stage, int pv, int qv) {
 
 // These scalar predicates do not evaluate PPL expressions or constraints.
 // Bounds x<=6 and y<=12 make lexicographic enumeration complete.
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 bool
 admitted(Family family, int xv, int yv, int pv, int qv) {
   switch (family) {
@@ -112,6 +136,12 @@ admitted(Family family, int xv, int yv, int pv, int qv) {
   throw std::logic_error("unknown oracle family");
 }
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 bool
 has_artificial_parameter(const PIP_Tree_Node* tree) {
   if (tree == nullptr) return false;
@@ -122,6 +152,12 @@ has_artificial_parameter(const PIP_Tree_Node* tree) {
         || has_artificial_parameter(decision->child_node(false)));
 }
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 bool
 check(PIP_Problem& problem, Family family, int stage,
       const Coefficient& base, bool* artificial = nullptr) {

@@ -49,6 +49,19 @@ integer_value(Coefficient_traits::const_reference value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000101
+  @verifies PPL-SPEC-000102
+  @verifies PPL-SPEC-000103
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000105
+  @verifies PPL-SPEC-000106
+  @verifies PPL-SPEC-000107
+  @verifies PPL-SPEC-000108
+  @verifies PPL-SPEC-000109
+  @verifies PPL-SPEC-000111
+  @verifies PPL-SPEC-000119
+*/
 Linear_Expression
 expression(const Terms& terms, Representation representation = SPARSE) {
   Linear_Expression e(representation);
@@ -60,6 +73,19 @@ expression(const Terms& terms, Representation representation = SPARSE) {
   return e;
 }
 
+/*!
+  @verifies PPL-SPEC-000101
+  @verifies PPL-SPEC-000102
+  @verifies PPL-SPEC-000103
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000105
+  @verifies PPL-SPEC-000106
+  @verifies PPL-SPEC-000107
+  @verifies PPL-SPEC-000108
+  @verifies PPL-SPEC-000109
+  @verifies PPL-SPEC-000111
+  @verifies PPL-SPEC-000119
+*/
 Constraint
 relation(const Linear_Expression& left, Relation kind,
          const Linear_Expression& right) {
@@ -115,6 +141,17 @@ satisfied(const Constraint& c, const Point& point) {
                                     : result >= 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000110
+  @verifies PPL-SPEC-000111
+  @verifies PPL-SPEC-000114
+  @verifies PPL-SPEC-000115
+  @verifies PPL-SPEC-000116
+  @verifies PPL-SPEC-000117
+  @verifies PPL-SPEC-000118
+  @verifies PPL-SPEC-000119
+  @verifies PPL-SPEC-000120
+*/
 bool
 satisfied(const Constraint_System& cs, const Point& point) {
   for (auto& element : cs) {
@@ -176,6 +213,13 @@ matches(const Constraint& c, const Terms& terms, Relation kind) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000105
+  @verifies PPL-SPEC-000107
+  @verifies PPL-SPEC-000111
+  @verifies PPL-SPEC-000119
+*/
 bool
 same_public_coefficients(const Constraint& a, const Constraint& b) {
   if (a.space_dimension() != b.space_dimension() || a.type() != b.type() ||
@@ -536,6 +580,15 @@ congruence_equality_conversion() {
   return equality.is_equality() && !proper.is_equality();
 }
 
+/*!
+  @verifies PPL-SPEC-000111
+  @verifies PPL-SPEC-000114
+  @verifies PPL-SPEC-000115
+  @verifies PPL-SPEC-000116
+  @verifies PPL-SPEC-000117
+  @verifies PPL-SPEC-000118
+  @verifies PPL-SPEC-000119
+*/
 bool
 system_matches(const Constraint_System& cs, dimension_type dimension) {
   if (cs.space_dimension() != dimension || !cs.OK()) {
@@ -551,6 +604,12 @@ system_matches(const Constraint_System& cs, dimension_type dimension) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000111
+  @verifies PPL-SPEC-000115
+  @verifies PPL-SPEC-000118
+  @verifies PPL-SPEC-000119
+*/
 Constraint_System
 sample_system(Representation representation) {
   const Variable x(0), z(2);

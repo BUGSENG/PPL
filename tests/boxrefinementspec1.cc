@@ -681,6 +681,13 @@ controlled_passes() {
   return unchanged.is_empty() && record(cs) == saved;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001017
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001019
+  @verifies PPL-SPEC-001020
+*/
 template <typename Operation>
 bool
 reject_unchanged(Rational_Box value, Operation operation) {

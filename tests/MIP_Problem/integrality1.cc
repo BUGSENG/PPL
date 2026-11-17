@@ -27,6 +27,13 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001478
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001651
+*/
 mpz_class
 integer(const Coefficient& value) {
   mpz_class result;

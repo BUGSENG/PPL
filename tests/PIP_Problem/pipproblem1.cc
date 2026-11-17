@@ -945,6 +945,12 @@ solution_node_preserves_two_context_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001491
+  @verifies PPL-SPEC-001499
+  @verifies PPL-SPEC-001504
+*/
 Coefficient
 evaluate_pip_expression(const Linear_Expression& expression,
                         const std::vector<Coefficient>& values) {

@@ -31,6 +31,13 @@ namespace O = Octagonal_Shape_Value_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 using C::Hull;
 using C::Linear;
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 using Rows = std::vector<Linear>;
 
 struct Model {
@@ -38,6 +45,13 @@ struct Model {
   Rows rows;
 };
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 std::vector<Model>
 models() {
   return {{0, {}},
@@ -60,6 +74,13 @@ models() {
           {2, {{{1, 0}, -1, 1}, {{-1, 0}, 0, 1}}}};
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 template <typename T>
 Octagonal_Shape<T>
 shape(const Model& m, unsigned history = 0) {
@@ -78,6 +99,13 @@ shape(const Model& m, unsigned history = 0) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 template <typename T>
 bool
 time_case(const Model& states, const Model& rates, unsigned history,
@@ -112,6 +140,13 @@ independent_time_models() {
   return E::equivalent(E::time(x, y), E::homogenized_time(x, y));
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 template <typename T>
 bool
 time_profiles() {
@@ -273,6 +308,13 @@ bounded_time_supports() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 std::vector<unsigned>
 all(unsigned n) {
   std::vector<unsigned> r;
@@ -282,6 +324,13 @@ all(unsigned n) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 Variables_Set
 variables(const std::vector<unsigned>& indices) {
   Variables_Set r;
@@ -291,6 +340,13 @@ variables(const std::vector<unsigned>& indices) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 template <typename T>
 bool
 integer_case(const Model& m, const std::vector<unsigned>& selected,
@@ -308,6 +364,13 @@ integer_case(const Model& m, const std::vector<unsigned>& selected,
          E::integer_restriction(entry, O::observe(value).rows, selected);
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 template <typename T>
 bool
 integer_profiles() {
@@ -416,6 +479,13 @@ half_integral_integer_profiles() {
          half_integral_profile<std::int64_t>();
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 bool
 machine_arithmetic(Bounded_Integer_Type_Width width) {
   return !std::numeric_limits<Coefficient>::is_bounded ||
@@ -423,6 +493,13 @@ machine_arithmetic(Bounded_Integer_Type_Width width) {
            unsigned(std::numeric_limits<Coefficient>::digits);
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 template <typename T>
 bool
 wrap_case(const Model& m, const std::vector<unsigned>& selected,
@@ -445,6 +522,13 @@ wrap_case(const Model& m, const std::vector<unsigned>& selected,
                      overflow, V::halfspaces(m.n, guard));
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 template <typename T>
 bool
 wrapping_profiles() {
@@ -597,6 +681,13 @@ unbounded_wrapping_profiles() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 template <typename T>
 bool
 topology_profiles() {
@@ -758,6 +849,13 @@ rounded_time_supports() {
   return fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+  @verifies PPL-SPEC-001226
+*/
 template <typename T>
 bool
 native_profile() {

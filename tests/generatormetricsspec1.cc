@@ -24,8 +24,20 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+*/
 using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+*/
 template <typename Work>
 bool
 distance(unsigned metric, Q& result, const Generator& x, const Generator& y,
@@ -39,6 +51,12 @@ distance(unsigned metric, Q& result, const Generator& x, const Generator& y,
   return l_infinity_distance_assign(result, x, y, dir, a, b, c);
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+*/
 bool
 bound(const Q& result, unsigned metric, Rounding_Dir dir) {
   const mpq_class value = result.raw_value();

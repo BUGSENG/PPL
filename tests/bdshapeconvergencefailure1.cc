@@ -31,6 +31,16 @@ namespace O = BD_Shape_Operation_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 template <typename T>
 void
 apply(unsigned operation, BD_Shape<T>& value, const BD_Shape<T>& source,
@@ -68,6 +78,16 @@ apply(unsigned operation, BD_Shape<T>& value, const BD_Shape<T>& source,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001121
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001125
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 template <typename T>
 bool
 exercise() {

@@ -37,6 +37,12 @@ struct Case {
   unsigned threshold = 16;
 };
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 void
 apply(const Case& c, Octagonal_Shape<T>& value,
@@ -59,6 +65,12 @@ apply(const Case& c, Octagonal_Shape<T>& value,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 bool
 exercise() {

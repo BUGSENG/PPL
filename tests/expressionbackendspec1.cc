@@ -31,7 +31,23 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001622
+  @verifies PPL-SPEC-001623
+  @verifies PPL-SPEC-001624
+  @verifies PPL-SPEC-001625
+  @verifies PPL-SPEC-001626
+  @verifies PPL-SPEC-001627
+  @verifies PPL-SPEC-001628
+*/
 using Terms = std::vector<int>;
+/*!
+  @verifies PPL-SPEC-001622
+  @verifies PPL-SPEC-001623
+  @verifies PPL-SPEC-001624
+  @verifies PPL-SPEC-001625
+  @verifies PPL-SPEC-001626
+*/
 const Terms samples[] = {{0},
                          {3},
                          {-4},
@@ -47,6 +63,15 @@ const Terms samples[] = {{0},
                          {2, -3, 0, 0},
                          {0, 0, -2, 0}};
 
+/*!
+  @verifies PPL-SPEC-001622
+  @verifies PPL-SPEC-001623
+  @verifies PPL-SPEC-001624
+  @verifies PPL-SPEC-001625
+  @verifies PPL-SPEC-001626
+  @verifies PPL-SPEC-001627
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 Linear_Expression_Impl<Row>
 make_expression(const Terms& terms) {
@@ -57,6 +82,15 @@ make_expression(const Terms& terms) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001622
+  @verifies PPL-SPEC-001623
+  @verifies PPL-SPEC-001624
+  @verifies PPL-SPEC-001625
+  @verifies PPL-SPEC-001626
+  @verifies PPL-SPEC-001627
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 bool
 matches(const Linear_Expression_Impl<Row>& value, const Terms& terms) {

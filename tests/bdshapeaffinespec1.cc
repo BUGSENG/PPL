@@ -33,6 +33,17 @@ namespace C = BD_Shape_Conversion_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 using O::Linear;
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+  @verifies PPL-SPEC-001119
+*/
 template <typename T>
 std::string
 record(const T& value) {
@@ -49,6 +60,17 @@ struct Case {
   Relation_Symbol relation;
 };
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+  @verifies PPL-SPEC-001119
+*/
 std::vector<Linear>
 transition(const Case& c) {
   if (c.operation < 4) {
@@ -62,11 +84,33 @@ transition(const Case& c) {
                              c.denominator);
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+  @verifies PPL-SPEC-001119
+*/
 bool
 backward(unsigned operation) {
   return operation == 1 || operation == 3 || operation == 5 || operation == 7;
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+  @verifies PPL-SPEC-001119
+*/
 bool
 exact_class(const Case& c) {
   if (c.operation > 3 || (c.operation >= 2 && c.relation != EQUAL)) {
@@ -83,6 +127,17 @@ exact_class(const Case& c) {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+  @verifies PPL-SPEC-001119
+*/
 template <typename T>
 void
 apply(const Case& c, BD_Shape<T>& value, const Linear_Expression& e,
@@ -117,6 +172,16 @@ apply(const Case& c, BD_Shape<T>& value, const Linear_Expression& e,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+*/
 std::vector<Case>
 cases(unsigned operation, bool complete) {
   std::vector<Case> result;
@@ -165,6 +230,17 @@ cases(unsigned operation, bool complete) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+  @verifies PPL-SPEC-001119
+*/
 void
 describe(const Case& c, unsigned cache) {
   std::cerr << "operation=" << c.operation << " n=" << c.n
@@ -186,6 +262,17 @@ describe(const Case& c, unsigned cache) {
   show(c.high);
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+  @verifies PPL-SPEC-001119
+*/
 template <typename T>
 bool
 run_case(const Case& c, unsigned cache) {
@@ -268,6 +355,16 @@ rational_forms_type(bool complete) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+*/
 template <typename T>
 bool
 cache_and_frame_type() {
@@ -670,6 +767,17 @@ interval_affine_images() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+  @verifies PPL-SPEC-001119
+*/
 bool
 distinct_unbounded_refine_paths() {
   for (unsigned donors = 0; donors < 3; ++donors) {
@@ -730,6 +838,17 @@ distinct_unbounded_refine_paths() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+  @verifies PPL-SPEC-001119
+*/
 template <typename T>
 bool
 cached_and_infinite_paths_type() {
@@ -817,6 +936,17 @@ cached_and_infinite_paths_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+  @verifies PPL-SPEC-001119
+*/
 bool
 three_coordinate_copy_paths() {
   const std::vector<Linear> rows{{{1, 0, 0}, 0, 1}, {{-1, 0, 0}, 3, 1},
@@ -841,6 +971,17 @@ three_coordinate_copy_paths() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+  @verifies PPL-SPEC-001119
+*/
 template <typename T>
 bool
 reduced_native_form_paths_type() {

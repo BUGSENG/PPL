@@ -38,6 +38,20 @@ namespace {
 
 using Form = Linear_Form<rt_r_oc>;
 
+/*!
+  @verifies PPL-SPEC-000921
+  @verifies PPL-SPEC-000922
+  @verifies PPL-SPEC-000923
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000926
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+*/
 rt_r_oc
 interval(const char* lower, const char* upper) {
   rt_r_oc result{mpq_class(lower)};
@@ -53,6 +67,20 @@ has_endpoints(const rt_r_oc& value, const char* lower, const char* upper) {
          value.upper() == mpq_class(upper);
 }
 
+/*!
+  @verifies PPL-SPEC-000922
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000926
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+  @verifies PPL-SPEC-000937
+  @verifies PPL-SPEC-000938
+*/
 Form
 sized_zero(dimension_type dimension) {
   Linear_Expression zero;
@@ -563,8 +591,31 @@ struct Literal_Form_Bounds {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000924
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+  @verifies PPL-SPEC-000940
+*/
 using Literal_Form_Row = std::array<Literal_Form_Bounds, 4>;
 
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+  @verifies PPL-SPEC-000938
+*/
 rt_r_oc
 rational_form_interval(const Literal_Form_Bounds& b) {
   rt_r_oc result(b.lower);
@@ -572,6 +623,16 @@ rational_form_interval(const Literal_Form_Bounds& b) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+*/
 Form
 literal_rational_form(const Literal_Form_Row& row) {
   Form result = sized_zero(3);
@@ -584,6 +645,17 @@ literal_rational_form(const Literal_Form_Row& row) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000924
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+*/
 bool
 matches_literal_row(const Form& form, const Literal_Form_Row& row) {
   if (!form.OK() || form.space_dimension() != 3) {
@@ -621,6 +693,17 @@ literal_endpoint_product(const Literal_Form_Bounds& a,
                              *std::max_element(values.begin(), values.end()));
 }
 
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+  @verifies PPL-SPEC-000940
+*/
 Literal_Form_Row
 literal_form_coefficients() {
   return {{Literal_Form_Bounds("-3/2", "1/2"),

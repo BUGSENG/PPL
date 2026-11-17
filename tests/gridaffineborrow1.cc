@@ -28,6 +28,16 @@ namespace {
 
 using namespace Parma_Polyhedra_Library;
 
+/*!
+  @verifies PPL-SPEC-001287
+  @verifies PPL-SPEC-001288
+  @verifies PPL-SPEC-001289
+  @verifies PPL-SPEC-001290
+  @verifies PPL-SPEC-001291
+  @verifies PPL-SPEC-001292
+  @verifies PPL-SPEC-001293
+  @verifies PPL-SPEC-001294
+*/
 void
 operation(Grid& g, const Coefficient& scalar, unsigned op) {
   const Variable x(0), y(1);

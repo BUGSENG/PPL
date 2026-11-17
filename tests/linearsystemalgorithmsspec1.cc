@@ -29,10 +29,38 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000429
+  @verifies PPL-SPEC-001649
+*/
 using Q = mpq_class;
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000429
+  @verifies PPL-SPEC-001649
+*/
 using Vector = std::vector<Q>;
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000429
+  @verifies PPL-SPEC-001649
+*/
 using Matrix = std::vector<Vector>;
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000429
+  @verifies PPL-SPEC-001649
+*/
 Q
 rational(const Coefficient& value) {
   std::ostringstream text;
@@ -42,6 +70,12 @@ rational(const Coefficient& value) {
 
 // This oracle pivots from the first column, independently of the PPL's
 // right-to-left integral elimination and row-normalization algorithm.
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-001649
+*/
 Matrix
 rref(Matrix rows) {
   if (rows.empty()) {
@@ -118,6 +152,13 @@ positive_scale_normalized(Vector row) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000429
+  @verifies PPL-SPEC-001649
+*/
 template <typename Row>
 Vector
 stored_vector(const Row& row) {
@@ -131,6 +172,12 @@ stored_vector(const Row& row) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000429
+  @verifies PPL-SPEC-001649
+*/
 template <typename Row>
 Matrix
 leading_vectors(const Linear_System<Row>& system, dimension_type count) {

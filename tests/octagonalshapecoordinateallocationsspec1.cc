@@ -27,6 +27,16 @@ namespace {
 
 namespace M = Octagonal_Shape_Coordinate_Oracle;
 namespace O = Octagonal_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001201
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 using Shape = Octagonal_Shape<mpq_class>;
 
 struct Mapping {
@@ -50,6 +60,16 @@ struct Mapping {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001201
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 void
 apply(unsigned operation, Shape& value, const Variables_Set& removed,
       const Mapping& mapping) {
@@ -84,6 +104,16 @@ apply(unsigned operation, Shape& value, const Variables_Set& removed,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001201
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 M::Hull
 expected(unsigned operation, const M::Set& entry) {
   if (operation == 6) {

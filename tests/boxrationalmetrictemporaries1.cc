@@ -23,6 +23,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 using Metric_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
 
 class Precision_Guard {
@@ -42,6 +48,12 @@ private:
 // These overloads permit caller-supplied temporaries. Raw mpq_class
 // temporaries have the same type as the Rational_Box endpoints, so the
 // computation can borrow the endpoints while retaining separate workspaces.
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 bool
 metric(unsigned norm, Metric_Number& result, const Rational_Box& x,
        const Rational_Box& y, Rounding_Dir dir, mpq_class& running,
@@ -61,6 +73,12 @@ metric(unsigned norm, Metric_Number& result, const Rational_Box& x,
 // Box metrics compare the vectors of numerical lower and upper endpoints.
 // The expected norms below come from literal endpoint differences; they
 // are not derived by another library distance computation.
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 bool
 finite_metrics(const Rational_Box& x, const Rational_Box& y,
                const mpq_class& l1, const mpq_class& l2,

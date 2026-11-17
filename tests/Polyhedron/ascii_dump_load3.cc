@@ -798,6 +798,12 @@ struct Public_System_Codec_Model<Grid_Generator_System> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000119
+  @verifies PPL-SPEC-000160
+  @verifies PPL-SPEC-000200
+  @verifies PPL-SPEC-000240
+*/
 template <typename System>
 std::string public_system_codec_text(const System& system) {
   std::ostringstream output;
@@ -871,6 +877,12 @@ struct Public_System_Codec_Token {
   std::string value;
 };
 
+/*!
+  @verifies PPL-SPEC-000119
+  @verifies PPL-SPEC-000160
+  @verifies PPL-SPEC-000200
+  @verifies PPL-SPEC-000240
+*/
 std::vector<Public_System_Codec_Token>
 public_system_codec_tokens(const std::string& text) {
   std::vector<Public_System_Codec_Token> tokens;
@@ -890,6 +902,12 @@ public_system_codec_tokens(const std::string& text) {
   return tokens;
 }
 
+/*!
+  @verifies PPL-SPEC-000119
+  @verifies PPL-SPEC-000160
+  @verifies PPL-SPEC-000200
+  @verifies PPL-SPEC-000240
+*/
 bool public_system_codec_header_matches(
   const std::vector<Public_System_Codec_Token>& tokens, bool linear) {
   if (linear)

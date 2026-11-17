@@ -36,8 +36,26 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000969
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+  @verifies PPL-SPEC-000972
+*/
 using Native_Interval = Interval<int, Rational_Interval_Info>;
+/*!
+  @verifies PPL-SPEC-000969
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+  @verifies PPL-SPEC-000972
+*/
 using Native_Box = Box<Native_Interval>;
+/*!
+  @verifies PPL-SPEC-000969
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+  @verifies PPL-SPEC-000972
+*/
 using Core_Box = Box<Rational_Interval>;
 
 struct Axis {

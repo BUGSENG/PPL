@@ -30,8 +30,25 @@ namespace C = BD_Shape_Conversion_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 using C::Hull;
 using C::Linear;
+/*!
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001091
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+  @verifies PPL-SPEC-001094
+  @verifies PPL-SPEC-001095
+*/
 using B = BD_Shape<mpq_class>;
 
+/*!
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001091
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+  @verifies PPL-SPEC-001094
+  @verifies PPL-SPEC-001095
+  @verifies PPL-SPEC-001097
+*/
 template <typename X>
 std::string
 record(const X& value) {
@@ -40,6 +57,19 @@ record(const X& value) {
   return stream.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001091
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+  @verifies PPL-SPEC-001094
+  @verifies PPL-SPEC-001095
+  @verifies PPL-SPEC-001096
+  @verifies PPL-SPEC-001097
+  @verifies PPL-SPEC-001098
+  @verifies PPL-SPEC-001100
+  @verifies PPL-SPEC-001101
+*/
 std::vector<std::vector<Linear>>
 entries(unsigned n) {
   std::vector<std::vector<Linear>> result{{}, {{std::vector<int>(n), -1, 1}}};
@@ -78,6 +108,12 @@ entries(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001091
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+*/
 std::vector<Linear>
 descriptors(unsigned n) {
   std::vector<Linear> result;
@@ -856,6 +892,20 @@ mathematical_oracle_controls() {
          O::minimum_constraint_count({2, false, {}}) == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001091
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+  @verifies PPL-SPEC-001094
+  @verifies PPL-SPEC-001095
+  @verifies PPL-SPEC-001096
+  @verifies PPL-SPEC-001097
+  @verifies PPL-SPEC-001098
+  @verifies PPL-SPEC-001099
+  @verifies PPL-SPEC-001100
+  @verifies PPL-SPEC-001101
+*/
 template <typename T>
 bool
 normalized_profile() {
@@ -914,6 +964,20 @@ normalized_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001091
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+  @verifies PPL-SPEC-001094
+  @verifies PPL-SPEC-001095
+  @verifies PPL-SPEC-001096
+  @verifies PPL-SPEC-001097
+  @verifies PPL-SPEC-001098
+  @verifies PPL-SPEC-001099
+  @verifies PPL-SPEC-001100
+  @verifies PPL-SPEC-001101
+*/
 std::vector<std::pair<std::vector<Linear>, std::vector<Linear>>>
 numerical_pairs() {
   return {
@@ -927,6 +991,20 @@ numerical_pairs() {
      {{{1, 0}, 0, 1}, {{-1, 0}, 1, 1}, {{2, -2}, 1, 0}}}};
 }
 
+/*!
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001091
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+  @verifies PPL-SPEC-001094
+  @verifies PPL-SPEC-001095
+  @verifies PPL-SPEC-001096
+  @verifies PPL-SPEC-001097
+  @verifies PPL-SPEC-001098
+  @verifies PPL-SPEC-001099
+  @verifies PPL-SPEC-001100
+  @verifies PPL-SPEC-001101
+*/
 template <typename T>
 bool
 numerical_binary_profile() {
@@ -1074,6 +1152,19 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001091
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+  @verifies PPL-SPEC-001094
+  @verifies PPL-SPEC-001095
+  @verifies PPL-SPEC-001096
+  @verifies PPL-SPEC-001097
+  @verifies PPL-SPEC-001098
+  @verifies PPL-SPEC-001100
+  @verifies PPL-SPEC-001101
+*/
 template <typename F>
 bool
 floating_profile() {

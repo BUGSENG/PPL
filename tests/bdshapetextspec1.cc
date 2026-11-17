@@ -214,6 +214,13 @@ namespace C = BD_Shape_Conversion_Oracle;
 namespace F = BD_Shape_Filters_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 using Access = Parma_Polyhedra_Library::BD_Shape_Status_Test_Access;
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 using Rows = std::vector<C::Linear>;
 
 struct Model {
@@ -222,6 +229,12 @@ struct Model {
   bool forced_empty = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 const std::vector<Model>&
 models() {
   static const std::vector<Model> result{
@@ -237,6 +250,13 @@ models() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 C::Halfspaces
 expected(const Model& m) {
   auto rows = V::halfspaces(m.n, m.rows);
@@ -246,6 +266,13 @@ expected(const Model& m) {
   return rows;
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 template <typename T>
 BD_Shape<T>
 shape(const Model& m, unsigned history = 0) {
@@ -262,6 +289,13 @@ shape(const Model& m, unsigned history = 0) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 template <typename T>
 bool
 matches(const BD_Shape<T>& value, const Model& m) {
@@ -269,6 +303,13 @@ matches(const BD_Shape<T>& value, const Model& m) {
          F::equal(m.n, F::observe(value), expected(m));
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 template <typename T>
 std::string
 record(const BD_Shape<T>& value) {
@@ -708,6 +749,12 @@ record_framing() {
   return loaded.ascii_load(input) && matches(loaded, interval);
 }
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 template <typename T>
 bool
 roundtrips() {
@@ -862,6 +909,12 @@ loader_allocation_failure() {
   return !Box_Allocation::exhausted && Box_Allocation::live_bytes() == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 template <typename T>
 bool
 memory_profile() {
@@ -1001,6 +1054,12 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 template <typename T>
 bool
 native_profile() {

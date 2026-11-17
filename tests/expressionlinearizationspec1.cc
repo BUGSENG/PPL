@@ -33,21 +33,100 @@ using namespace Parma_Polyhedra_Library;
 namespace {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000992
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 using Target = PPL_Test_Expression::Target;
 using Base = Concrete_Expression<Target>;
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+*/
 using Binary = Binary_Operator<Target>;
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+*/
 using Unary = Unary_Operator<Target>;
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+*/
 using Cast = Cast_Operator<Target>;
 /*!
   @verifies PPL-SPEC-000991
   @verifies PPL-SPEC-000998
 */
 using Integer = Integer_Constant<Target>;
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000992
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+*/
 using Constant = Floating_Point_Constant<Target>;
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 using Reference = Approximable_Reference<Target>;
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000992
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 const auto single = Concrete_Expression_Type::floating_point(IEEE754_SINGLE);
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+*/
 const auto wide = Concrete_Expression_Type::floating_point(IEEE754_QUAD);
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000992
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+*/
 mpq_class
 pow2(int exponent) {
   mpq_class out(1);
@@ -61,6 +140,14 @@ pow2(int exponent) {
 
 // Quantize a finite rational to binary32, nearest with ties to an even
 // significand.
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000992
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+*/
 mpq_class
 binary32(const mpq_class& input) {
   if (input == 0) {

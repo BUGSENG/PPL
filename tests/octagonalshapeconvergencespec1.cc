@@ -34,10 +34,25 @@ namespace V = BD_Shape_Value_Oracle;
 using C::Halfspace;
 using C::Halfspaces;
 using C::Linear;
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001216
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001218
+  @verifies PPL-SPEC-001219
+*/
 using B = Octagonal_Shape<mpq_class>;
 
 // The model eliminates real variables over rationals; it does not invoke a
 // PPL geometric operation to predict another PPL geometric operation.
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001218
+  @verifies PPL-SPEC-001219
+*/
 std::vector<std::vector<int>>
 forms(unsigned n) {
   auto result = O::normals(n);
@@ -53,6 +68,13 @@ forms(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001218
+  @verifies PPL-SPEC-001219
+*/
 std::optional<mpq_class>
 support(unsigned n, const Halfspaces& rows, const std::vector<int>& a) {
   const auto range =
@@ -65,6 +87,12 @@ support(unsigned n, const Halfspaces& rows, const std::vector<int>& a) {
            : std::optional<mpq_class>(range.axis.upper);
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001219
+*/
 Halfspaces
 cc76(unsigned n, const Halfspaces& current, const Halfspaces& previous,
      const std::vector<mpq_class>& stops) {
@@ -154,21 +182,53 @@ joined(Halfspaces first, const Halfspaces& second) {
   return first;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001216
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001218
+  @verifies PPL-SPEC-001219
+*/
 Halfspaces
 rows(unsigned n, const std::vector<Linear>& system) {
   return V::halfspaces(n, system);
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001216
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001218
+  @verifies PPL-SPEC-001219
+*/
 B
 shape(unsigned n, const std::vector<Linear>& system) {
   return B(V::constraints(n, system));
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001216
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001218
+  @verifies PPL-SPEC-001219
+*/
 bool
 matches(const B& actual, unsigned n, const Halfspaces& expected) {
   return O::matches(actual, n, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001216
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001218
+  @verifies PPL-SPEC-001219
+*/
 const std::vector<mpq_class> default_stops{-2, -1, 0, 1, 2};
 
 /*! @verifies PPL-SPEC-001214
@@ -574,6 +634,14 @@ repeated_limits_all_profiles() {
   return limiting_rows_profiles(false);
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001216
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001218
+  @verifies PPL-SPEC-001219
+*/
 template <typename T>
 void
 apply(unsigned method, Octagonal_Shape<T>& current,
@@ -736,6 +804,14 @@ invalid_arguments_all_profiles() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001216
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001218
+  @verifies PPL-SPEC-001219
+*/
 template <typename T>
 bool
 profile() {

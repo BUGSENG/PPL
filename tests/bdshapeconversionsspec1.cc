@@ -35,10 +35,31 @@ using C::PARAMETER;
 using C::POINT;
 using C::RAY;
 using C::Vector;
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 using B = BD_Shape<mpq_class>;
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 const Complexity_Class complexities[] = {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY,
                                          POLYNOMIAL_COMPLEXITY};
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 template <typename T>
 std::string
 record(const T& value) {
@@ -47,6 +68,13 @@ record(const T& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 std::vector<std::vector<Vector>>
 generated(unsigned n) {
   std::vector<std::vector<Vector>> result{{}, {{POINT, {}}}};
@@ -79,6 +107,13 @@ generated(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 std::vector<std::vector<Linear>>
 polyhedra(unsigned n) {
   std::vector<std::vector<Linear>> result{{}, {{std::vector<int>(n), -1, 1}}};
@@ -112,6 +147,13 @@ polyhedra(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 template <typename T>
 bool
 check_generators() {
@@ -132,6 +174,13 @@ check_generators() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 template <typename T>
 bool
 check_polyhedra() {
@@ -170,6 +219,13 @@ check_polyhedra() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 template <typename T>
 bool
 check_boxes() {
@@ -214,6 +270,13 @@ check_boxes() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 std::vector<std::vector<Vector>>
 lattices(unsigned n) {
   std::vector<std::vector<Vector>> result{{}, {{POINT, {}}}};
@@ -239,6 +302,13 @@ lattices(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 template <typename T>
 bool
 check_grids() {
@@ -271,6 +341,13 @@ check_grids() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 std::vector<std::vector<Linear>>
 octagons(unsigned n) {
   std::vector<std::vector<Linear>> result{{}, {{std::vector<int>(n), -1, 1}}};
@@ -301,6 +378,13 @@ octagons(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 template <typename T>
 bool
 check_octagons() {
@@ -421,6 +505,13 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 template <typename F>
 bool
 floating_profile() {
@@ -705,6 +796,13 @@ different_octagonal_source_profiles() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001076
+*/
 template <typename Construct>
 bool
 construction_cleanup(Construct construct) {

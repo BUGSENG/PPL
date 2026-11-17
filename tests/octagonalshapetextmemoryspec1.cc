@@ -262,6 +262,13 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001228
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 template <typename T>
 std::string
 record(const Octagonal_Shape<T>& value) {
@@ -270,6 +277,12 @@ record(const Octagonal_Shape<T>& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 bool
 rational(const std::string& text, mpq_class& value) {
   const auto dot = text.find('.');
@@ -292,6 +305,12 @@ rational(const std::string& text, mpq_class& value) {
 }
 
 // This parser reads mathematical relations, not the reloadable matrix format.
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 bool
 printed_constraint(C_Polyhedron& parsed, const std::string& text) {
   std::istringstream words(text);
@@ -342,6 +361,12 @@ printed_constraint(C_Polyhedron& parsed, const std::string& text) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 bool
 printed_means(const std::string& text, const C_Polyhedron& expected) {
   if (text == "false") {
@@ -365,6 +390,12 @@ printed_means(const std::string& text, const C_Polyhedron& expected) {
   return parsed == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 template <typename T>
 bool
 literal(unsigned dimension, const Constraint_System& constraints,
@@ -393,6 +424,12 @@ literal(unsigned dimension, const Constraint_System& constraints,
          printed_means(closed.str(), geometry) && value.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 Constraint_System
 conjunction(std::initializer_list<Constraint> constraints) {
   Constraint_System result;
@@ -402,6 +439,12 @@ conjunction(std::initializer_list<Constraint> constraints) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 template <typename T>
 bool
 ordinary_literals() {
@@ -603,6 +646,12 @@ framing_and_callbacks() {
   return caught && partial.str() == "prefix" && record(value) == before;
 }
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 template <typename T>
 bool
 numeric_output_failures() {
@@ -738,6 +787,12 @@ numeric_stream_state() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 template <typename T>
 bool
 memory_profile() {
@@ -1066,6 +1121,12 @@ struct Rounding_Scope {
 
 // Extract the exact dyadic independently of the checked conversion and
 // halving.
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 template <typename T>
 mpq_class
 native_rational(T value) {
@@ -1095,6 +1156,12 @@ native_rational(T value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 template <typename T>
 bool
 native_representable(const mpq_class& value) {
@@ -1112,6 +1179,12 @@ native_representable(const mpq_class& value) {
            static_cast<unsigned>(std::numeric_limits<T>::digits);
 }
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 template <typename T>
 std::vector<T>
 native_halving_values(bool dense) {
@@ -1198,6 +1271,12 @@ native_halving_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 template <typename T>
 bool
 unary_boundary_profile() {
@@ -1232,6 +1311,12 @@ unary_boundary_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001234
+  @verifies PPL-SPEC-001235
+*/
 template <typename T>
 bool
 native_profile() {

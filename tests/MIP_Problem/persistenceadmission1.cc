@@ -26,6 +26,15 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001470
+  @verifies PPL-SPEC-001472
+  @verifies PPL-SPEC-001474
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 template <class T>
 std::string
 dump(const T& value) {
@@ -57,6 +66,15 @@ replace_token(std::string text, const std::string& key,
   } while (true);
 }
 
+/*!
+  @verifies PPL-SPEC-001470
+  @verifies PPL-SPEC-001472
+  @verifies PPL-SPEC-001474
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 MIP_Problem
 problem(unsigned state) {
   const Variable x(0), y(1);
@@ -88,6 +106,15 @@ problem(unsigned state) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001470
+  @verifies PPL-SPEC-001472
+  @verifies PPL-SPEC-001474
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 bool
 same_answer(MIP_Problem& value, MIP_Problem& expected) {
   const auto result = value.solve();

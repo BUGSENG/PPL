@@ -31,10 +31,30 @@ namespace F = BD_Shape_Filters_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
 namespace Q = Octagonal_Shape_Value_Oracle;
 namespace V = BD_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 using Noempty_Info =
   Interval_Info_Bitset<unsigned int,
                        Floating_Real_Closed_Interval_Info_Policy>;
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 template <typename T>
 std::string
 record(const T& value) {
@@ -58,6 +78,16 @@ struct Environment {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 template <typename T>
 T
 scalar(const mpq_class& q) {
@@ -71,6 +101,16 @@ scalar(const mpq_class& q) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 template <typename T, typename Info>
 Interval<T, Info>
 interval(const F::Band& band) {
@@ -96,6 +136,16 @@ interval(const F::Band& band) {
 
 // Record construction preserves independent factors, including a zero suffix
 // or a single empty factor that ordinary interval arithmetic would propagate.
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 template <typename T, typename Info>
 Linear_Form<Interval<T, Info>>
 form(const F::Form& model) {
@@ -113,12 +163,32 @@ form(const F::Form& model) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 template <typename T, typename Info, typename Action>
 bool
 profiles(Action action) {
   return action.template operator()<T, Info>();
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 template <typename Action>
 bool
 native_profiles(Action action) {
@@ -183,6 +253,16 @@ image(unsigned n, const C::Halfspaces& entry, unsigned target,
   return C::parallel_tighten(joined);
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 template <typename I>
 C::Halfspaces
 box_rows(const Box<I>& value) {
@@ -210,6 +290,16 @@ box_rows(const Box<I>& value) {
   return rows;
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 template <typename T, typename Info>
 bool
 affine_case(unsigned n, const std::vector<V::Linear>& input,
@@ -348,6 +438,16 @@ independent_interval_images() {
   return native_profiles(Affine_Cases());
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 template <typename T, typename Info>
 bool
 guard_case(unsigned n, const std::vector<V::Linear>& input,

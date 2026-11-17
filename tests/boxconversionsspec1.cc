@@ -29,7 +29,27 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 using namespace Box_Conversion_Oracle;
+/*!
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001045
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+  @verifies PPL-SPEC-001051
+*/
 using B = Rational_Box;
+/*!
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001045
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+  @verifies PPL-SPEC-001051
+*/
 const Complexity_Class complexities[] = {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY,
                                          POLYNOMIAL_COMPLEXITY};
 
@@ -535,6 +555,15 @@ product_component_enclosures() {
   return true;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001045
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 template <typename F>
 bool
 native_profile() {
@@ -591,6 +620,16 @@ native_outward_profiles() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001045
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+  @verifies PPL-SPEC-001051
+*/
 template <typename Construct>
 bool
 construction_cleanup(Construct construct) {
