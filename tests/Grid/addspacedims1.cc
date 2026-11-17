@@ -754,6 +754,10 @@ dimension_literal_rows(const std::vector<Dimension_Row>& rows,
 // The oracle applies the literal rational map to each row numerator. A point
 // contributes the affine constant, a parameter or real line does not. New
 // embedded coordinates are independent real lines; projected ones stay zero.
+/*!
+  @verifies PPL-SPEC-001295
+  @verifies PPL-SPEC-001296
+*/
 bool
 grid_dimension_history(unsigned model, unsigned extension, bool preimage) {
   const Variable A(0), B(1);

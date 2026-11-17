@@ -47,6 +47,9 @@ Unsigned_Integer_Closed_Interval;
 
 typedef Box<Unsigned_Integer_Closed_Interval> UILL_Box;
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_interval_equality_transfers_positive_lower_bound() {
   Variable A(0);
@@ -86,6 +89,9 @@ unsigned_boundary_input(std::initializer_list<Constraint> bounds) {
   return input;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 check_unsigned_boundary_refinement(const Rational_Box& input,
                                    const Constraint& refinement,
@@ -142,6 +148,9 @@ check_unsigned_boundary_refinement(const Rational_Box& input,
 }
 
 // The real upper endpoint 7/2 rounds outward to 4.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_upper_rounding() {
   const Variable A(0);
@@ -155,6 +164,9 @@ unsigned_upper_rounding() {
 }
 
 // The real lower endpoint 7/2 rounds outward to 3.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_lower_rounding() {
   const Variable A(0);
@@ -168,6 +180,9 @@ unsigned_lower_rounding() {
 }
 
 // The nonintegral real singleton 7/2 is enclosed by [3,4].
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_equality_rounding() {
   const Variable A(0);
@@ -182,6 +197,9 @@ unsigned_equality_rounding() {
 }
 
 // A closed-only real interval includes its strict upper endpoint approximation.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_strict_upper_boundary() {
   const Variable A(0);
@@ -195,6 +213,9 @@ unsigned_strict_upper_boundary() {
 }
 
 // A closed-only real interval includes its strict lower endpoint approximation.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_strict_lower_boundary() {
   const Variable A(0);
@@ -208,6 +229,9 @@ unsigned_strict_lower_boundary() {
 }
 
 // The smallest B value 2 fixes the sharp upper bound A<=5.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_positive_sum_upper() {
   const Variable A(0), B(1);
@@ -221,6 +245,9 @@ unsigned_positive_sum_upper() {
 }
 
 // The largest B value 4 fixes the sharp lower bound A>=3.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_positive_sum_lower() {
   const Variable A(0), B(1);
@@ -234,6 +261,9 @@ unsigned_positive_sum_lower() {
 }
 
 // The lower donor endpoint produces A>=5 without changing B.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_difference_lower() {
   const Variable A(0), B(1);
@@ -247,6 +277,9 @@ unsigned_difference_lower() {
 }
 
 // The upper donor endpoint produces A<=7 without changing B.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_difference_upper() {
   const Variable A(0), B(1);
@@ -260,6 +293,9 @@ unsigned_difference_upper() {
 }
 
 // The exact A range [9/2,6] has the closed integral enclosure [4,6].
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_mixed_equality_rounding() {
   const Variable A(0), B(1), C(2);
@@ -274,6 +310,9 @@ unsigned_mixed_equality_rounding() {
 }
 
 // The negative target coefficient gives C=(A+B)/2 in [1,5].
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_negative_target_equality() {
   const Variable A(0), B(1), C(2);
@@ -288,6 +327,9 @@ unsigned_negative_target_equality() {
 }
 
 // A becomes bounded above; the negative lower bound on B requires -infinity in this policy.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_unbounded_lower_donor() {
   const Variable A(0), B(1);
@@ -301,6 +343,9 @@ unsigned_unbounded_lower_donor() {
 }
 
 // The finite lower donor and the upper target bound propagate in opposite directions.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_unbounded_upper_donor() {
   const Variable A(0), B(1);
@@ -315,6 +360,9 @@ unsigned_unbounded_upper_donor() {
 }
 
 // Both equality directions turn the upper-unbounded donor into B in [2,9].
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_unbounded_equality_donor() {
   const Variable A(0), B(1);
@@ -329,6 +377,9 @@ unsigned_unbounded_equality_donor() {
 }
 
 // The two disjoint ordered intervals admit no real witness for A>=B.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_incompatible_refinement() {
   const Variable A(0), B(1);
@@ -341,6 +392,9 @@ unsigned_incompatible_refinement() {
 }
 
 // The exact upper endpoint 19/3 rounds outward to 7; B and C are unchanged.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_sparse_upper_rounding() {
   const Variable A(0), B(1), C(2);
@@ -354,6 +408,9 @@ unsigned_sparse_upper_rounding() {
 }
 
 // The exact lower endpoint 5/3 rounds outward to 1; B and C are unchanged.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_sparse_lower_rounding() {
   const Variable A(0), B(1), C(2);
@@ -367,6 +424,9 @@ unsigned_sparse_lower_rounding() {
 }
 
 // Both initially upper-unbounded coordinates become the closed interval [0,8].
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_unbounded_sum_equality() {
   const Variable A(0), B(1);
@@ -381,6 +441,9 @@ unsigned_unbounded_sum_equality() {
 }
 
 // The sparse equality encloses A in [3,7], leaving the missing B coordinate free.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_sparse_equality_gap() {
   const Variable A(0), C(2);
@@ -396,6 +459,9 @@ unsigned_sparse_equality_gap() {
 
 // The first box refinement forgets the equality correlation. The second
 // filter therefore acts on [0,6]x[0,6], not on the original diagonal segment.
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 unsigned_sequential_box_filters() {
   const Variable A(0), B(1), C(2);

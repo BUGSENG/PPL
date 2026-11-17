@@ -294,6 +294,9 @@ concatenation_preserves_distinct_unary_and_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001181
+*/
 template <class Shape>
 bool empty_product_profile() {
   for (const auto dimensions : {std::pair<unsigned, unsigned>{0, 1}, {1, 1},
@@ -335,6 +338,9 @@ bool empty_product_profile() {
          right.OK() && right == saved_right;
 }
 
+/*!
+  @verifies PPL-SPEC-001181
+*/
 template <class Shape>
 bool independent_product_profile() {
   Shape left(2, UNIVERSE), right(1, UNIVERSE);
@@ -380,6 +386,9 @@ bool independent_product_profile() {
          saved_right.OK() && right == saved_right;
 }
 
+/*!
+  @verifies PPL-SPEC-001181
+*/
 template <bool Empty> bool product_profiles() {
   const auto check = []<class Shape>() {
     if constexpr (Empty)
@@ -408,6 +417,9 @@ template <bool Empty> bool product_profiles() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001181
+*/
 template <bool Empty> bool product_environment() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
   const int incoming = std::fegetround();

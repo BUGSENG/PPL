@@ -537,6 +537,9 @@ dimension_rejection_preserves_operands() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001100
+*/
 template <typename T>
 bool defining_basis_and_difference_fixed_points() {
   using Shape = BD_Shape<T>;

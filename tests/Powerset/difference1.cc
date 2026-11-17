@@ -164,6 +164,9 @@ literal_interval(int lower, int upper, int denominator,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001411
+*/
 bool
 check_nnc_difference(const NNC_Powerset& source, const NNC_Powerset& cuts,
                      const NNC_Powerset& expected) {
@@ -179,6 +182,9 @@ check_nnc_difference(const NNC_Powerset& source, const NNC_Powerset& cuts,
     && cuts.geometrically_equals(saved_cuts) && actual.OK() && cuts.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001411
+*/
 bool
 open_rational_cut_keeps_both_cut_endpoints() {
   const NNC_Powerset source(literal_interval(1, 7, 3));
@@ -189,6 +195,9 @@ open_rational_cut_keeps_both_cut_endpoints() {
   return check_nnc_difference(source, cuts, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001411
+*/
 bool
 closed_rational_cut_removes_both_cut_endpoints() {
   const NNC_Powerset source(literal_interval(1, 7, 3));
@@ -199,6 +208,9 @@ closed_rational_cut_removes_both_cut_endpoints() {
   return check_nnc_difference(source, cuts, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001411
+*/
 bool
 successive_overlapping_cuts_have_literal_residues() {
   const NNC_Powerset source(literal_interval(0, 5, 1));
@@ -211,6 +223,9 @@ successive_overlapping_cuts_have_literal_residues() {
   return check_nnc_difference(source, cuts, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001411
+*/
 bool
 affine_hyperplane_cut_yields_two_strict_halfspaces() {
   const Variable A(0), B(1);
@@ -227,6 +242,9 @@ affine_hyperplane_cut_yields_two_strict_halfspaces() {
   return check_nnc_difference(source, cuts, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001411
+*/
 bool
 triangle_corner_cut_distinguishes_strictness() {
   const Variable A(0), B(1);
@@ -286,6 +304,9 @@ closed_versus_nnc_removed_rectangle_edge() {
                             NNC_Powerset(nnc_expected));
 }
 
+/*!
+  @verifies PPL-SPEC-001411
+*/
 bool
 two_affine_segments_minus_common_open_strip() {
   const Variable A(0), B(1);
@@ -314,6 +335,9 @@ two_affine_segments_minus_common_open_strip() {
 
 // Removing the union of the coordinate axes from the plane leaves the
 // four open quadrants. This requires successive equality partitions.
+/*!
+  @verifies PPL-SPEC-001411
+*/
 bool
 two_equality_cuts_leave_four_strict_quadrants() {
   const Variable A(0), B(1);
@@ -337,6 +361,9 @@ two_equality_cuts_leave_four_strict_quadrants() {
 
 // A=B=C has codimension two. The first nonzero element of (A-B,B-C)
 // gives a disjoint literal partition of its complement in three dimensions.
+/*!
+  @verifies PPL-SPEC-001411
+*/
 bool
 diagonal_line_cut_has_literal_codimension_two_complement() {
   const Variable A(0), B(1), C(2);
@@ -359,6 +386,9 @@ diagonal_line_cut_has_literal_codimension_two_complement() {
 // A closed vertical band removes its edges; an open horizontal band keeps
 // its edges. The four rational corner rectangles therefore have mixed
 // endpoint strictness, independent of the order of the cuts.
+/*!
+  @verifies PPL-SPEC-001411
+*/
 bool
 mixed_open_and_closed_strips_leave_four_literal_corner_rectangles() {
   const Variable A(0), B(1);
@@ -391,6 +421,9 @@ mixed_open_and_closed_strips_leave_four_literal_corner_rectangles() {
 // Each axis minus their common origin consists of two open rays. Unlike
 // deleting an ambient hyperplane, this operation preserves affine dimension
 // one in every resulting disjunct while removing the zero-dimensional join.
+/*!
+  @verifies PPL-SPEC-001411
+*/
 bool
 crossed_lines_minus_their_common_point_leave_four_open_rays() {
   const Variable A(0), B(1);

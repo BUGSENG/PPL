@@ -638,6 +638,9 @@ stored_scalar_tautologies_preserve_zero_dimensional_kind() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001338
+*/
 bool
 zero_dimensional_refinement_ignores_stored_tautological_rows() {
   return stored_scalar_tautologies_preserve_zero_dimensional_kind<C_Polyhedron>()

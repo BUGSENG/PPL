@@ -314,6 +314,9 @@ bool check_product(const char* label, PH& left, const PH& right,
   return first && descriptions;
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_pending_constraints() {
   const Variable A(0), B(1), C(2);
@@ -338,6 +341,9 @@ product_pending_constraints() {
   return check_product("pending constraints product", left, right, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_pending_generators() {
   const Variable A(0), B(1), C(2);
@@ -363,6 +369,9 @@ product_pending_generators() {
   return check_product("pending generators product", left, right, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_mixed_cached_descriptions() {
   const Variable A(0), B(1), C(2);
@@ -400,6 +409,9 @@ product_mixed_cached_descriptions() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_open_endpoints() {
   const Variable A(0), B(1), C(2);
@@ -442,6 +454,9 @@ product_open_endpoints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_closure_face_with_free_line() {
   const Variable A(0), B(1), C(2), D(3);
@@ -471,6 +486,9 @@ product_closure_face_with_free_line() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_sequential_blocks() {
   const Variable A(0), B(1), C(2), D(3);
@@ -507,6 +525,9 @@ product_sequential_blocks() {
   return left == projected && left.OK() && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_saturation_word_boundaries() {
   bool ok = true;
@@ -630,6 +651,9 @@ constrain_product_factor(PH& shape, bool cross_polytope) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 template <typename PH>
 bool
 saturation_orientation_product_oracles() {

@@ -92,6 +92,9 @@ add_nnc_bounds_to_larger_closed_space() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001338
+*/
 template <typename Poly>
 bool
 constraint_copy_histories() {

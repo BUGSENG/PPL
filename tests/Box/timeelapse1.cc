@@ -199,6 +199,9 @@ reject_dimension_incompatible_rate_box() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001039
+*/
 template <typename Box_Type>
 bool
 check_finite_velocity_hull(Box_Type& state, const Box_Type& velocity,

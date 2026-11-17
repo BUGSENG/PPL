@@ -518,6 +518,9 @@ typedef std::array<int, 4> Coordinate_Row;
 // Each expected row below is written in the OUTPUT coordinates. The table
 // is a literal image of the four source rows, not a call to a domain mapping
 // operation. Zero parameter/line images are omitted mathematically.
+/*!
+  @verifies PPL-SPEC-001300
+*/
 bool
 check_literal_coordinate_mapping(
   const Coordinate_Row &mapping, unsigned output_dimension,

@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Universe Box, zero dimensions and trivial congruence.
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 tautological_constant_congruence_preserves_zero_dimensional_universe() {
   Congruence cg(Linear_Expression(0) %= 1);
@@ -40,6 +43,9 @@ tautological_constant_congruence_preserves_zero_dimensional_universe() {
 }
 
 // Universe Box, 4 dimensions and refine with a proper congruence
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 proper_relational_congruence_does_not_bound_coordinates() {
   Variable A(0);
@@ -61,6 +67,9 @@ proper_relational_congruence_does_not_bound_coordinates() {
 }
 
 // Universe Box in 3D and refine with an equality congruence.
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 equality_congruence_fixes_coordinate() {
   Variable A(0);
@@ -83,6 +92,9 @@ equality_congruence_fixes_coordinate() {
 }
 
 // Box in 1D and refine with an inconsistent proper congruence.
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 inconsistent_constant_modulus_makes_box_empty() {
   Variable A(0);
@@ -102,6 +114,9 @@ inconsistent_constant_modulus_makes_box_empty() {
 }
 
 // refine_with_congruence()
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 nonnegative_weighted_equality_forces_origin() {
   Variable A(0);
@@ -136,6 +151,9 @@ nonnegative_weighted_equality_forces_origin() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 reject_relational_congruence_outside_space() {
   Variable x(0);
@@ -160,6 +178,9 @@ reject_relational_congruence_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 reject_equality_congruence_outside_space() {
   Variable y(1);

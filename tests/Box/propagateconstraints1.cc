@@ -278,6 +278,9 @@ constant_constraint_propagation() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 template <typename Box_Type>
 bool
 bounded_propagation_history(const char* policy) {
@@ -379,6 +382,9 @@ bounded_constraint_propagation() {
   return canonical && configured;
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 template <typename Box_Type>
 bool
 mixed_contradiction_propagation(const char* policy) {
@@ -500,6 +506,9 @@ literal_projection(const Rational_Box& input, const Constraint& c) {
 // The literal intersection and its coordinate projections are independent of
 // interval propagation. Only the small dyadic controls require exact output;
 // native arithmetic guard controls require soundness inside the original box.
+/*!
+  @verifies PPL-SPEC-001020
+*/
 template <typename Box_Type>
 bool
 check_projection_propagation(const Rational_Box& input,
@@ -551,6 +560,9 @@ check_projection_propagation(const Rational_Box& input,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 bool
 check_exact_projection_propagation(const Rational_Box& input,
                                    const Constraint& c,
@@ -564,6 +576,9 @@ check_exact_projection_propagation(const Rational_Box& input,
   return rational && configured;
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 bool
 check_guard_projection_propagation(const Rational_Box& input,
                                    const Constraint& c,
@@ -787,6 +802,9 @@ struct Finite_Integer_Propagation_Policy : Rational_Interval_Info_Policy {
 using Finite_Integer_Propagation_Interval = Interval<int,
   Interval_Info_Bitset<unsigned, Finite_Integer_Propagation_Policy>>;
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 template <typename ITV>
 bool
 native_finite_product_overflow(unsigned model) {
@@ -857,6 +875,9 @@ native_finite_product_overflow(unsigned model) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 bool
 all_native_finite_product_overflow(unsigned model) {
   bool ok = true;
@@ -899,6 +920,9 @@ native_negative_pivots_product_overflow() {
   return all_native_finite_product_overflow(3);
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 bool
 integer_finite_product_overflow(unsigned model) {
 #if PPL_COEFFICIENT_BITS == 0
@@ -928,6 +952,9 @@ integer_negative_diagonal_product_overflow() {
   return integer_finite_product_overflow(2);
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 bool
 integer_unknown_product_overflow(bool positive) {
 #if PPL_COEFFICIENT_BITS == 0
@@ -1018,6 +1045,9 @@ struct Closed_Native_Integer_Propagation_Policy
   static constexpr bool store_open = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 template <typename Boundary>
 bool
 check_integer_guard_projection(const Rational_Box& input,
@@ -1041,6 +1071,9 @@ check_integer_guard_projection(const Rational_Box& input,
     input, row, projection, exact_output, label) && endpoint_oracle;
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 bool
 native_integer_boundary_guard(unsigned model) {
 #if PPL_COEFFICIENT_BITS == 0
@@ -1246,6 +1279,9 @@ unsigned_negative_constant_beyond_temporary_range() {
 // Small-exponent diagnostics isolate coefficient-conversion rounding from
 // overflow. The exact rational projection is independent of propagation;
 // configured floating bounds need only remain a sound enclosure.
+/*!
+  @verifies PPL-SPEC-001020
+*/
 template <typename Box_Type>
 bool
 check_finite_rounding_propagation(const Rational_Box& input,
@@ -1301,6 +1337,9 @@ check_finite_rounding_propagation(const Rational_Box& input,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 bool
 check_finite_rounding_pair(const Rational_Box& input, const Constraint& c,
                           const Rational_Box& projection, const char* label) {
@@ -1374,6 +1413,9 @@ finite_negative_coefficient_positive_donor() {
 // These finite sign controls require soundness, not an optimal propagated
 // box. The literal coordinate hull and GMP elimination are independent
 // oracles; the donor and unused-coordinate frame must remain unchanged.
+/*!
+  @verifies PPL-SPEC-001020
+*/
 template <typename Box_Type>
 bool
 check_finite_sign_zero_propagation(const Rational_Box& input,
@@ -1437,6 +1479,9 @@ check_finite_sign_zero_propagation(const Rational_Box& input,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 bool
 check_finite_sign_zero_pair(const Rational_Box& input, const Constraint& c,
                             const Rational_Box& projection,
@@ -1448,6 +1493,9 @@ check_finite_sign_zero_pair(const Rational_Box& input, const Constraint& c,
   return rational && configured;
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 bool
 check_finite_signed_numerator(int target_sign, int numerator_sign,
                               const char* label) {
@@ -1590,6 +1638,9 @@ finite_open_zero_donor_endpoint_limits() {
 // pass may leave a wider interval: its required contract is enclosure. Every
 // dependency path has at most 24 edges, so 26 passes suffice for these systems.
 // Exact rational arithmetic avoids making a claim about native rounding here.
+/*!
+  @verifies PPL-SPEC-001020
+*/
 bool
 check_long_constraint_propagation(const Constraint_System& rows,
                                   const Rational_Box& input,
@@ -1632,6 +1683,9 @@ check_long_constraint_propagation(const Constraint_System& rows,
   return ok && invariants;
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+*/
 bool
 check_long_propagation_chain(const Constraint_System& rows,
                              const Rational_Box& input,
@@ -1968,6 +2022,9 @@ long_chain_cached_and_pending_constructor() {
 
 // All donor endpoints are valid unsigned boundaries. The propagation
 // temporary is signed long long and cannot represent the high lower bound.
+/*!
+  @verifies PPL-SPEC-001020
+*/
 bool
 unsigned_lower_donor_projection(unsigned model) {
 #if PPL_COEFFICIENT_BITS == 0
@@ -2048,6 +2105,9 @@ unsigned_negative_pivot_reads_a_high_lower_donor_first() {
 // the segment (0,0,0)--(0,1/H,-1).  The C pivot has an earlier negative
 // coefficient whose upper donor is positive, unlike a two-term equality.
 // Its coefficient conversion can overflow before the product is formed.
+/*!
+  @verifies PPL-SPEC-001020
+*/
 template <typename Box_Type>
 bool three_term_oversized_negative_donor(bool exact_output) {
 #if PPL_COEFFICIENT_BITS == 0

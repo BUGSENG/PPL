@@ -340,6 +340,9 @@ aux_intersection_empty_and_self_alias_combinations(C_Polyhedron& ph1,
   return ph1 == known_result;
 }
 
+/*!
+  @verifies PPL-SPEC-001341
+*/
 bool
 intersection_empty_and_self_alias_combinations() {
   Variable x(0);
