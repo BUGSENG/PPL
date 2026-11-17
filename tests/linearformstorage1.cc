@@ -36,8 +36,32 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000924
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+  @verifies PPL-SPEC-000937
+  @verifies PPL-SPEC-000938
+*/
 using Form = Linear_Form<rt_r_oc>;
 
+/*!
+  @verifies PPL-SPEC-000921
+  @verifies PPL-SPEC-000922
+  @verifies PPL-SPEC-000923
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000926
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+*/
 rt_r_oc
 interval(const char* lower, const char* upper) {
   rt_r_oc result{mpq_class(lower)};
@@ -45,6 +69,12 @@ interval(const char* lower, const char* upper) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000935
+  @verifies PPL-SPEC-000937
+*/
 bool
 has_endpoints(const rt_r_oc& value, const char* lower, const char* upper) {
   return value.OK() && !value.is_empty() && value.is_bounded() &&
@@ -53,6 +83,20 @@ has_endpoints(const rt_r_oc& value, const char* lower, const char* upper) {
          value.upper() == mpq_class(upper);
 }
 
+/*!
+  @verifies PPL-SPEC-000922
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000926
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+  @verifies PPL-SPEC-000937
+  @verifies PPL-SPEC-000938
+*/
 Form
 sized_zero(dimension_type dimension) {
   Linear_Expression zero;
@@ -383,6 +427,9 @@ linear_form_stream_extent_and_failed_input_reuse() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000937
+*/
 template <typename Interval_Type>
 bool
 linear_form_serialization_type_control() {
@@ -442,8 +489,14 @@ struct Extended_Serialized_Interval_Policy
   static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000937
+*/
 using Extended_Serialized_Info =
   Interval_Info_Bitset<unsigned int, Extended_Serialized_Interval_Policy>;
+/*!
+  @verifies PPL-SPEC-000937
+*/
 using Extended_Serialized_Interval =
   Interval<double, Extended_Serialized_Info>;
 #endif
@@ -486,6 +539,11 @@ integer_linear_form_inactive_bound_serialization() {
              No_Serialized_Cardinality_Cache_Info>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-000923
+  @verifies PPL-SPEC-000926
+  @verifies PPL-SPEC-000930
+*/
 template <typename Type>
 bool
 reject_out_of_range_linear_form_dimensions() {
@@ -535,22 +593,64 @@ linear_form_out_of_range_dimension() {
          reject_out_of_range_linear_form_dimensions<Integer_Interval>();
 }
 
+/*!
+  @verifies PPL-SPEC-000924
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000938
+*/
 struct Literal_Form_Bounds {
   mpq_class lower, upper;
 
+  /*!
+    @verifies PPL-SPEC-000924
+    @verifies PPL-SPEC-000925
+    @verifies PPL-SPEC-000931
+    @verifies PPL-SPEC-000932
+    @verifies PPL-SPEC-000933
+    @verifies PPL-SPEC-000938
+  */
   Literal_Form_Bounds(const char* l = "0", const char* u = "0")
     : lower(l), upper(u) {
     lower.canonicalize();
     upper.canonicalize();
   }
 
+  /*!
+    @verifies PPL-SPEC-000931
+  */
   Literal_Form_Bounds(const mpq_class& l, const mpq_class& u)
     : lower(l), upper(u) {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000924
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+  @verifies PPL-SPEC-000940
+*/
 using Literal_Form_Row = std::array<Literal_Form_Bounds, 4>;
 
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+  @verifies PPL-SPEC-000938
+*/
 rt_r_oc
 rational_form_interval(const Literal_Form_Bounds& b) {
   rt_r_oc result(b.lower);
@@ -558,6 +658,16 @@ rational_form_interval(const Literal_Form_Bounds& b) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+*/
 Form
 literal_rational_form(const Literal_Form_Row& row) {
   Form result = sized_zero(3);
@@ -570,6 +680,17 @@ literal_rational_form(const Literal_Form_Row& row) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000924
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+*/
 bool
 matches_literal_row(const Form& form, const Literal_Form_Row& row) {
   if (!form.OK() || form.space_dimension() != 3) {
@@ -588,6 +709,10 @@ matches_literal_row(const Form& form, const Literal_Form_Row& row) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+*/
 Literal_Form_Bounds
 literal_endpoint_product(const Literal_Form_Bounds& a,
                          const Literal_Form_Bounds& b, bool divide = false) {
@@ -603,6 +728,17 @@ literal_endpoint_product(const Literal_Form_Bounds& a,
                              *std::max_element(values.begin(), values.end()));
 }
 
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000927
+  @verifies PPL-SPEC-000928
+  @verifies PPL-SPEC-000929
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+  @verifies PPL-SPEC-000940
+*/
 Literal_Form_Row
 literal_form_coefficients() {
   return {{Literal_Form_Bounds("-3/2", "1/2"),
@@ -729,6 +865,9 @@ rational_form_unary_reflection_endpoint_models() {
          matches_literal_row(source, row);
 }
 
+/*!
+  @verifies PPL-SPEC-000937
+*/
 template <typename Interval_Type>
 bool
 malformed_form_header_then_complete_recovery(const std::string& malformed) {
@@ -809,10 +948,22 @@ linear_form_zero_and_unit_human_composition() {
 }
 
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000940
+*/
 using Native_Form_Interval =
   Interval<double, Floating_Real_Open_Interval_Info>;
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000940
+*/
 using Native_Form = Linear_Form<Native_Form_Interval>;
 
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000940
+*/
 Native_Form_Interval
 native_form_interval(const Literal_Form_Bounds& b) {
   Native_Form_Interval result(b.lower.get_d());
@@ -862,6 +1013,10 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000940
+*/
 Native_Form
 native_literal_form(const Literal_Form_Row& row, unsigned dimensions) {
   Linear_Expression zero;
@@ -878,6 +1033,10 @@ native_literal_form(const Literal_Form_Row& row, unsigned dimensions) {
 
 // Coefficients, coordinates and the constant vary independently. Enumerate
 // their endpoint corners (at most128) with exact rationals.
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000940
+*/
 Literal_Form_Bounds
 native_form_corner_range(
   const Literal_Form_Row& row,
@@ -905,6 +1064,10 @@ native_form_corner_range(
   return Literal_Form_Bounds(lower, upper);
 }
 
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000940
+*/
 bool
 native_form_matches_range(const Native_Form_Interval& value,
                           const Literal_Form_Bounds& expected) {
@@ -914,6 +1077,10 @@ native_form_matches_range(const Native_Form_Interval& value,
          mpq_class(value.upper()) == expected.upper;
 }
 
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000940
+*/
 bool
 native_form_model(unsigned mode) {
   Literal_Form_Row row = literal_form_coefficients();
@@ -1028,6 +1195,10 @@ linear_form_affine_human_composition() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000931
+*/
 Literal_Form_Row
 operator_scalar_expected(const Literal_Form_Row& source,
                          const Literal_Form_Bounds& scalar) {
@@ -1038,6 +1209,9 @@ operator_scalar_expected(const Literal_Form_Row& source,
   return expected;
 }
 
+/*!
+  @verifies PPL-SPEC-000931
+*/
 std::array<Literal_Form_Bounds, 7>
 operator_scalar_cells() {
   return {{Literal_Form_Bounds("0", "0"), Literal_Form_Bounds("2", "2"),
@@ -1086,6 +1260,9 @@ rational_form_scalar_update_returns_original_object() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000931
+*/
 rt_r_oc
 operator_open_interval(bool lower_open, bool upper_open, const char* lower,
                        const char* upper) {
@@ -1099,6 +1276,9 @@ operator_open_interval(bool lower_open, bool upper_open, const char* lower,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000931
+*/
 bool
 operator_open_scalar_update() {
   for (unsigned flags = 0; flags != 16; ++flags) {
@@ -1197,6 +1377,9 @@ rational_form_scalar_update_preserves_signed_coefficient_cells() {
   return matches_literal_row(source, row);
 }
 
+/*!
+  @verifies PPL-SPEC-000935
+*/
 Form
 operator_dimensional_source(dimension_type dimension, int constant) {
   Linear_Expression expression(constant);
@@ -1207,6 +1390,9 @@ operator_dimensional_source(dimension_type dimension, int constant) {
   return Form(expression);
 }
 
+/*!
+  @verifies PPL-SPEC-000935
+*/
 bool
 operator_dimensional_matches(const Form& actual, dimension_type dimension,
                              int constant) {
@@ -1306,6 +1492,10 @@ rational_form_scalar_and_source_donors_remain_independent() {
                                        row, Literal_Form_Bounds("2", "2")));
 }
 
+/*!
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000935
+*/
 Integer_Interval
 operator_integer_cell(int lower, int upper) {
   Integer_Interval result(lower);
@@ -1313,6 +1503,10 @@ operator_integer_cell(int lower, int upper) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000935
+*/
 bool
 operator_integer_matches(const Linear_Form<Integer_Interval>& actual,
                          int lower, int upper) {
@@ -1329,6 +1523,10 @@ operator_integer_matches(const Linear_Form<Integer_Interval>& actual,
          actual.coefficient(Variable(2)).upper() == 2;
 }
 
+/*!
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000935
+*/
 Linear_Form<Integer_Interval>
 operator_integer_source() {
   Linear_Form<Integer_Interval> source(Variable(0));
@@ -1411,6 +1609,10 @@ linear_form_documented_interval_composition() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000924
+  @verifies PPL-SPEC-000926
+*/
 template <typename Interval_Type>
 bool
 reject_sparse_expression_above_form_dimension_limit() {

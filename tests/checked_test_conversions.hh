@@ -29,6 +29,16 @@ site: https://bugseng.com/ppl . */
 namespace PPL_Test {
 
 // An oracle must reject an unrepresentable input instead of truncating it.
+/*!
+  @verifies PPL-SPEC-000081
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000968
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001240
+*/
 template <typename To, typename From>
 constexpr To checked_integer_cast(From value) {
   if (!std::in_range<To>(value)) {
@@ -37,6 +47,9 @@ constexpr To checked_integer_cast(From value) {
   return static_cast<To>(value);
 }
 
+/*!
+  @verifies PPL-SPEC-000721
+*/
 inline int checked_int(const mpz_class& value) {
   if (!value.fits_sint_p()) {
     throw std::range_error("Test oracle GMP value does not fit int.");

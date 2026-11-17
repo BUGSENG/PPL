@@ -27,14 +27,28 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000003
+  @verifies PPL-SPEC-000007
+  @verifies PPL-SPEC-000009
+  @verifies PPL-SPEC-000010
+*/
 struct Mapping {
   dimension_type source;
   dimension_type image;
 };
 
 // Injection surrounds the operation, never the independent observations.
+/*!
+  @verifies PPL-SPEC-000007
+  @verifies PPL-SPEC-000009
+*/
 class Allocation_Failure {
 public:
+  /*!
+    @verifies PPL-SPEC-000007
+    @verifies PPL-SPEC-000009
+  */
   explicit Allocation_Failure(long allocation) {
     Test_Allocation::countdown = allocation;
   }
@@ -44,6 +58,9 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000007
+*/
 template <std::size_t N>
 void
 populate(Partial_Function& map, const std::array<Mapping, N>& expected) {
@@ -52,6 +69,10 @@ populate(Partial_Function& map, const std::array<Mapping, N>& expected) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000007
+  @verifies PPL-SPEC-000009
+*/
 template <std::size_t N>
 bool
 matches(const Partial_Function& map, const std::array<Mapping, N>& expected,
@@ -98,6 +119,9 @@ matches(const Partial_Function& map, const std::array<Mapping, N>& expected,
   return !map.maps(not_a_dimension(), output) && output == 71;
 }
 
+/*!
+  @verifies PPL-SPEC-000007
+*/
 template <std::size_t N>
 dimension_type
 last_source(const std::array<Mapping, N>& pairs) {
@@ -110,6 +134,9 @@ last_source(const std::array<Mapping, N>& pairs) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000003
+*/
 template <std::size_t N>
 bool
 insertion_failures_preserve_and_retry(const std::array<Mapping, N>& before,
@@ -312,6 +339,9 @@ failed_copy_assignment_preserves_both_maps() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000009
+*/
 template <std::size_t N>
 bool
 move_construction_allocation_checks(const std::array<Mapping, N>& expected,
@@ -373,6 +403,9 @@ move_construction_allocates_only_for_empty_storage() {
          move_construction_allocation_checks(sparse, empty_allocations);
 }
 
+/*!
+  @verifies PPL-SPEC-000010
+*/
 template <std::size_t N, std::size_t M>
 bool
 move_assignment_allocation_checks(const std::array<Mapping, N>& expected,

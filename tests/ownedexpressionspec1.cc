@@ -46,6 +46,19 @@ using namespace Parma_Polyhedra_Library;
 namespace {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001010
+  @verifies PPL-SPEC-001011
+  @verifies PPL-SPEC-001012
+  @verifies PPL-SPEC-001013
+*/
 mpq_class
 pow2(int exponent) {
   mpq_class q(1);
@@ -58,6 +71,15 @@ pow2(int exponent) {
 }
 
 // Exact rational binary32 rounding, nearest with an even tie significand.
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+*/
 mpq_class
 binary32(const mpq_class& x) {
   if (x == 0) {
@@ -105,6 +127,10 @@ struct Custom_Radix_Format {
   static constexpr int EXPONENT_BIAS = Bias;
 };
 
+/*!
+  @verifies PPL-SPEC-001010
+  @verifies PPL-SPEC-001012
+*/
 mpq_class
 exact_radix_power(unsigned base, int exponent) {
   mpz_class magnitude(1);
@@ -125,6 +151,11 @@ exact_radix_power(unsigned base, int exponent) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001009
+*/
 struct Trace {
   std::array<unsigned, 64> order{};
   unsigned used = 0, live = 0, deleted = 0;
@@ -136,12 +167,23 @@ struct Trace {
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-001008
+    @verifies PPL-SPEC-001009
+  */
   void
   reset() {
     used = 0;
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001009
+  @verifies PPL-SPEC-001010
+  @verifies PPL-SPEC-001015
+*/
 template <typename N>
 struct Model {
   using I = Interval<N, Interval_Info_Bitset<unsigned int, Native_Policy>>;
@@ -164,6 +206,11 @@ struct Model {
   using Quotient =
     Division_Floating_Point_Expression<I, float_ieee754_single>;
 
+  /*!
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+    @verifies PPL-SPEC-001009
+  */
   class Leaf final : public B {
   public:
     F value;
@@ -194,6 +241,9 @@ struct Model {
     }
   };
 
+  /*!
+    @verifies PPL-SPEC-001010
+  */
   static mpq_class
   exact(N x) {
     mpq_class q;
@@ -201,6 +251,13 @@ struct Model {
     return q;
   }
 
+  /*!
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+    @verifies PPL-SPEC-001009
+    @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001015
+  */
   static I
   interval(N lower, N upper) {
     I out(lower);
@@ -208,6 +265,9 @@ struct Model {
     return out;
   }
 
+  /*!
+    @verifies PPL-SPEC-001015
+  */
   static F
   affine(unsigned id, int coefficient, int constant) {
     F f{Variable(id)};
@@ -216,12 +276,19 @@ struct Model {
     return f;
   }
 
+  /*!
+    @verifies PPL-SPEC-001007
+  */
   static bool
   finite_contains(const I& i, const mpq_class& q) {
     return !i.is_empty() && i.is_bounded() && exact(i.lower()) <= q &&
            q <= exact(i.upper());
   }
 
+  /*!
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+  */
   static bool
   encloses(const F& f, const std::array<mpq_class, 3>& point,
            const mpq_class& expected) {
@@ -240,6 +307,10 @@ struct Model {
     return lower <= expected && expected <= upper;
   }
 
+  /*!
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+  */
   static bool
   error_present(const F& f) {
     const I& c = f.inhomogeneous_term();
@@ -247,6 +318,11 @@ struct Model {
            pow2(-149) <= exact(c.upper());
   }
 
+  /*!
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+    @verifies PPL-SPEC-001009
+  */
   static Box_Type
   box() {
     Box_Type b(3);
@@ -333,6 +409,15 @@ struct Model {
     throw Child_Construction_Failure();
   }
 
+  /*!
+    @verifies PPL-SPEC-001000
+    @verifies PPL-SPEC-001003
+    @verifies PPL-SPEC-001004
+    @verifies PPL-SPEC-001005
+    @verifies PPL-SPEC-001006
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+  */
   template <class Owner>
   static bool
   owning_binary_construction() {
@@ -389,6 +474,15 @@ struct Model {
     return true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001000
+    @verifies PPL-SPEC-001003
+    @verifies PPL-SPEC-001004
+    @verifies PPL-SPEC-001005
+    @verifies PPL-SPEC-001006
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+  */
   template <class Owner>
   static bool
   owning_unary_construction() {
@@ -415,6 +509,15 @@ struct Model {
     return t.live == 0 && t.deleted == 1 && t.used == 1 && t.order[0] == 1;
   }
 
+  /*!
+    @verifies PPL-SPEC-001000
+    @verifies PPL-SPEC-001003
+    @verifies PPL-SPEC-001004
+    @verifies PPL-SPEC-001005
+    @verifies PPL-SPEC-001006
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+  */
   template <class Owner>
   static bool
   binary_lifetime() {
@@ -751,6 +854,9 @@ struct Model {
     return !quotient.linearize(b, store, out);
   }
 
+  /*!
+    @verifies PPL-SPEC-001009
+  */
   template <class Owner>
   static bool
   binary_swaps() {
@@ -797,6 +903,9 @@ struct Model {
     return t.live == 0 && t.deleted == 4;
   }
 
+  /*!
+    @verifies PPL-SPEC-001009
+  */
   template <class Owner>
   static bool
   unary_swaps() {
@@ -940,6 +1049,11 @@ struct Model {
     return f == saved;
   }
 
+  /*!
+    @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001012
+    @verifies PPL-SPEC-001013
+  */
   template <typename Format>
   static bool
   error_profile(const mpq_class& relative, const mpq_class& absolute) {
@@ -1424,6 +1538,10 @@ struct Model {
     return true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001012
+  */
   static bool
   signed_radius_contains(const I& value, const mpq_class& radius) {
     return value.OK() && finite_contains(value, -radius) &&
@@ -1471,6 +1589,10 @@ struct Model {
     return true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001012
+  */
   template <typename Format>
   static bool
   custom_error_form(const mpq_class& unit, const mpq_class& absolute_radius) {
@@ -1538,6 +1660,10 @@ struct Model {
              mpq_class(1, 49), exact(std::numeric_limits<N>::denorm_min()));
   }
 
+  /*!
+    @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001012
+  */
   template <typename Format>
   static bool
   enclosing_named_error(const mpq_class& unit,

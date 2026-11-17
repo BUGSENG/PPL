@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 #if PPL_USE_SPARSE_MATRIX
+/*!
+  @verifies PPL-SPEC-001480
+*/
 using Pricing_Row = Sparse_Row;
 #else
 using Pricing_Row = Dense_Row;
@@ -32,26 +35,59 @@ using Pricing_Row = Dense_Row;
 
 template <class Tag, typename Tag::type Member>
 struct Pricing_Access {
+  /*!
+    @verifies PPL-SPEC-001480
+  */
   friend typename Tag::type member(Tag) { return Member; }
 };
+/*!
+  @verifies PPL-SPEC-001480
+*/
 struct Tableau {
   using type = Matrix<Pricing_Row> MIP_Problem::*;
+  /*!
+    @verifies PPL-SPEC-001480
+  */
   friend type member(Tableau);
 };
+/*!
+  @verifies PPL-SPEC-001480
+*/
 struct Cost {
   using type = Pricing_Row MIP_Problem::*;
+  /*!
+    @verifies PPL-SPEC-001480
+  */
   friend type member(Cost);
 };
+/*!
+  @verifies PPL-SPEC-001480
+*/
 struct Basis {
   using type = std::vector<dimension_type> MIP_Problem::*;
+  /*!
+    @verifies PPL-SPEC-001480
+  */
   friend type member(Basis);
 };
+/*!
+  @verifies PPL-SPEC-001480
+*/
 struct Choose {
   using type = dimension_type (MIP_Problem::*)() const;
+  /*!
+    @verifies PPL-SPEC-001480
+  */
   friend type member(Choose);
 };
+/*!
+  @verifies PPL-SPEC-001480
+*/
 struct Choose_Float {
   using type = dimension_type (MIP_Problem::*)() const;
+  /*!
+    @verifies PPL-SPEC-001480
+  */
   friend type member(Choose_Float);
 };
 template struct Pricing_Access<Tableau, &MIP_Problem::tableau>;
@@ -62,6 +98,9 @@ template struct Pricing_Access<Choose,
 template struct Pricing_Access<Choose_Float,
                                &MIP_Problem::steepest_edge_float_entering_index>;
 
+/*!
+  @verifies PPL-SPEC-001480
+*/
 Coefficient
 coefficient(const mpz_class& value) {
   Coefficient result;
@@ -69,6 +108,9 @@ coefficient(const mpz_class& value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001480
+*/
 mpz_class
 integer(const Coefficient& value) {
   mpz_class result;
@@ -78,6 +120,9 @@ integer(const Coefficient& value) {
 
 // Floating test inputs have well-separated scores, or exact ties. The oracle
 // compares rational squared scores, so no numerical tolerance is needed.
+/*!
+  @verifies PPL-SPEC-001480
+*/
 bool
 floating_case(const std::vector<mpz_class>& costs,
               const std::vector<std::vector<mpz_class>>& entries,
@@ -257,6 +302,9 @@ unambiguous_columns_do_not_need_pricing_arithmetic() {
 // Populate just the tableau, basis and cost read by the pricing query.  The
 // oracle sums rational squared ratios directly, without a common basis LCM,
 // leading-bit bounds, pruning, or the implementation's cross products.
+/*!
+  @verifies PPL-SPEC-001480
+*/
 bool
 matches_rational_scores(unsigned bits, unsigned pattern, unsigned rows) {
   constexpr dimension_type candidates[] = {1, 3, 17, 33, 65};

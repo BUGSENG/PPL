@@ -210,6 +210,9 @@ empty_extrema_leave_witness_unchanged() {
 
 // Evaluate the returned point against the literal reference constraints and
 // objective.  All comparisons use integer cross-products of its divisor.
+/*!
+  @verifies PPL-SPEC-001336
+*/
 bool
 literal_extremum_witness(const Generator& g,
                          const C_Polyhedron& expected,
@@ -284,6 +287,9 @@ check_first_extremum(const C_Polyhedron& source,
   return value_ok && emptiness && geometry && valid;
 }
 
+/*!
+  @verifies PPL-SPEC-001336
+*/
 bool
 constraint_only_first_extrema() {
   const Variable A(0);
@@ -314,6 +320,9 @@ constraint_only_first_extrema() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001336
+*/
 bool
 cached_pending_triangle_extrema() {
   const Variable A(0);
@@ -348,6 +357,9 @@ cached_pending_triangle_extrema() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001336
+*/
 bool
 strict_pending_segment_extrema() {
   const Variable A(0);
@@ -395,6 +407,9 @@ strict_pending_segment_extrema() {
     && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001336
+*/
 bool
 pending_generator_recession_extrema() {
   const Variable A(0);

@@ -33,11 +33,17 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 enum class Operation {
   AddProduct,
   SubtractProduct
 };
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename I, bool Infinity, bool Nan>
 struct Arithmetic_Policy : Check_Overflow_Policy<I> {
   static constexpr bool has_infinity = Infinity;
@@ -49,11 +55,17 @@ struct Arithmetic_Policy : Check_Overflow_Policy<I> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename I>
 struct Number_Info {
   using Type = I;
   static constexpr bool overflow = true, infinity = false, nan = false;
 
+  /*!
+    @verifies PPL-SPEC-000842
+  */
   static I&
   value(I& number) {
     return number;
@@ -65,6 +77,9 @@ struct Number_Info {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename I, typename Policy>
 struct Number_Info<Checked_Number<I, Policy>> {
   using Type = I;
@@ -72,6 +87,9 @@ struct Number_Info<Checked_Number<I, Policy>> {
   static constexpr bool infinity = Policy::has_infinity,
                         nan = Policy::has_nan;
 
+  /*!
+    @verifies PPL-SPEC-000842
+  */
   static I&
   value(Checked_Number<I, Policy>& number) {
     return number.raw_value();
@@ -83,6 +101,9 @@ struct Number_Info<Checked_Number<I, Policy>> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename I>
 mpz_class
 integer(I source) {
@@ -100,6 +121,9 @@ integer(I source) {
   return negative ? mpz_class(-value) : value;
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename Number>
 const std::pair<mpz_class, mpz_class>&
 bounds() {
@@ -119,6 +143,9 @@ bounds() {
   return endpoints;
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename I>
 bool
 equals_integer(I actual, const mpz_class& expected) {
@@ -134,6 +161,9 @@ equals_integer(I actual, const mpz_class& expected) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename Number>
 std::vector<typename Number_Info<Number>::Type>
 corpus() {
@@ -171,6 +201,9 @@ corpus() {
   return values;
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 constexpr Rounding_Dir
 strict(Rounding_Dir direction) {
   return static_cast<Rounding_Dir>(
@@ -178,12 +211,18 @@ strict(Rounding_Dir direction) {
     static_cast<unsigned>(ROUND_STRICT_RELATION));
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 const std::array<Rounding_Dir, 8> exact_requests = {
   ROUND_DOWN,           ROUND_UP,
   ROUND_IGNORE,         ROUND_NOT_NEEDED,
   strict(ROUND_DOWN),   strict(ROUND_UP),
   strict(ROUND_IGNORE), strict(ROUND_NOT_NEEDED)};
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename To, typename X, typename Y>
 Result
 apply(Operation operation, To& to, const X& x, const Y& y,
@@ -193,6 +232,9 @@ apply(Operation operation, To& to, const X& x, const Y& y,
            : sub_mul_assign_r(to, x, y, direction);
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename Number>
 bool
 finite_range(const mpz_class& value) {
@@ -200,6 +242,9 @@ finite_range(const mpz_class& value) {
   return value >= lower && value <= upper;
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename I>
 bool
 multiplication_pair(I x, I y) {
@@ -212,6 +257,9 @@ multiplication_pair(I x, I y) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename Number>
 bool
 answer(Number& output, Result result, const mpz_class& product,
@@ -261,6 +309,9 @@ answer(Number& output, Result result, const mpz_class& product,
   return Info::value(output) == I(7);
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename Number>
 bool
 value_case(Operation operation, typename Number_Info<Number>::Type d,
@@ -323,6 +374,9 @@ value_case(Operation operation, typename Number_Info<Number>::Type d,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename Number>
 bool
 exact_number() {
@@ -359,6 +413,9 @@ exact_number() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename Number>
 bool
 intermediate_number() {
@@ -406,6 +463,9 @@ intermediate_number() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename To, typename X, typename Y, typename I>
 bool
 mixed_case(Operation operation, I d, I a, I b) {
@@ -438,6 +498,9 @@ mixed_case(Operation operation, I d, I a, I b) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename I, bool Infinity, bool Nan>
 bool
 cross_configuration() {
@@ -482,6 +545,9 @@ cross_configuration() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename I, typename Function>
 bool
 storage_forms(Function function) {
@@ -500,6 +566,9 @@ storage_forms(Function function) {
          operator()<Checked_Number<I, Arithmetic_Policy<I, true, true>>>();
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename Function>
 bool
 integer_types(Function function) {
@@ -563,6 +632,9 @@ struct Test {
   bool (*function)();
 };
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename Number>
 bool
 cancellation_boundary_type() {
@@ -620,6 +692,9 @@ cancellation_boundary_type() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename I, bool Infinity, bool Nan>
 bool
 mixed_negative_product_destination() {
@@ -641,6 +716,9 @@ mixed_negative_product_destination() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+*/
 template <typename I>
 bool
 mixed_negative_product_type() {

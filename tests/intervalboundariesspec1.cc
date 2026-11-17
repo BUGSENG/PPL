@@ -49,6 +49,13 @@ using Info = Interval_Info_Bitset<unsigned, Policy<Special, Open, Extended>>;
 template <bool Extended>
 using Null_Info = Interval_Info_Null<Policy<false, false, Extended>>;
 
+/*!
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001078
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001080
+  @verifies PPL-SPEC-001081
+*/
 template <typename I>
 std::string
 info_record(const I& info) {
@@ -57,6 +64,9 @@ info_record(const I& info) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001079
+*/
 template <typename T, typename I>
 struct Boundary {
   NB::Boundary_Type side;
@@ -66,6 +76,13 @@ struct Boundary {
   bool special = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001078
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001080
+  @verifies PPL-SPEC-001081
+*/
 template <typename T, typename I>
 Boundary<T, I>
 boundary(NB::Boundary_Type side, int finite, int infinity, bool open) {
@@ -96,6 +113,13 @@ boundary(NB::Boundary_Type side, int finite, int infinity, bool open) {
   return b;
 }
 
+/*!
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001078
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001080
+  @verifies PPL-SPEC-001081
+*/
 template <typename T, typename I>
 std::vector<Boundary<T, I>>
 boundaries() {
@@ -131,6 +155,13 @@ boundaries() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001078
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001080
+  @verifies PPL-SPEC-001081
+*/
 template <typename T, typename I>
 bool
 classify_profile() {
@@ -201,6 +232,13 @@ metadata_classification_and_sign() {
                           Info<false, true, true>>();
 }
 
+/*!
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001078
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001080
+  @verifies PPL-SPEC-001081
+*/
 template <typename T, typename I>
 bool
 domain_profile() {
@@ -256,6 +294,10 @@ domain_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001080
+*/
 template <typename T>
 bool
 finite_native_signs() {
@@ -301,6 +343,13 @@ finite_and_infinite_domain_extrema() {
                         Info<false, true, true>>();
 }
 
+/*!
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001078
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001080
+  @verifies PPL-SPEC-001081
+*/
 template <typename A, typename IA, typename B, typename IB>
 bool
 ordering_profiles() {
@@ -357,6 +406,9 @@ extended_value_and_cut_ordering() {
          ordering_profiles<Q, E, mpq_class, M>();
 }
 
+/*!
+  @verifies PPL-SPEC-001079
+*/
 template <typename I>
 bool
 metadata_setters() {
@@ -423,6 +475,13 @@ metadata_setters() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001078
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001080
+  @verifies PPL-SPEC-001081
+*/
 template <typename T, typename I>
 bool
 normal_setters() {
@@ -531,6 +590,13 @@ unbounded_and_signed_setters() {
                         Info<false, true, true>>();
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001078
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001080
+  @verifies PPL-SPEC-001081
+*/
 template <typename F>
 bool
 floating_profile() {

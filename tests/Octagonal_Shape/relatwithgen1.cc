@@ -535,6 +535,9 @@ nonzero_singleton_does_not_subsume_origin() {
 // Exact mathematical support and recession tests for relational octagons.
 // Point/closure-point coordinates are rational. Rays need n*d <= 0;
 // lines need n*d == 0 for every defining inequality n*x <= c.
+/*!
+  @verifies PPL-SPEC-001159
+*/
 bool
 check_relational_generator(const Constraint_System& cs,
                            const Generator& g, bool subsumed,
@@ -634,6 +637,9 @@ sum_strip_generators() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001159
+*/
 bool literal_generator_relation(const TOctagonal_Shape& source,
                                  const Generator& generator, bool included) {
   const Generator saved(generator);

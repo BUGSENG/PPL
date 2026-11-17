@@ -176,12 +176,20 @@ reject_equality_system_dimension() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001091
+*/
 template <typename Domain>
 bool
 admission_matches(const Domain& actual, const NNC_Polyhedron& expected) {
   return actual.OK() && NNC_Polyhedron(actual) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001091
+*/
 NNC_Polyhedron
 admission_literal_base(dimension_type dim, Degenerate_Element kind) {
   NNC_Polyhedron literal(dim,kind);
@@ -193,6 +201,10 @@ admission_literal_base(dimension_type dim, Degenerate_Element kind) {
   return literal;
 }
 
+/*!
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001091
+*/
 template <typename Domain>
 Domain
 admission_base(dimension_type dim, Degenerate_Element kind) {

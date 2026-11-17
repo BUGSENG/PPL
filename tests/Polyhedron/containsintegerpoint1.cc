@@ -224,14 +224,25 @@ odd_equality_with_even_coefficients_has_no_integer_point() {
 // Selected fixtures use radius one so conversion and invariant checks fit
 // checked-int8; the interval-history fixture retains its radius-two cube.
 // Strict comparisons are evaluated directly in GMP, without row tightening.
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 enum Integer_Facet_Relation { INTEGER_GT, INTEGER_GE, INTEGER_EQ };
 
+/*!
+  @verifies PPL-SPEC-001330
+*/
 struct Integer_Facet {
   std::array<int, 3> coefficients;
   int rhs;
   Integer_Facet_Relation relation;
 };
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 satisfies_integer_facets(std::initializer_list<Integer_Facet> facets,
                         const std::array<int, 3>& numerators,
@@ -252,6 +263,10 @@ satisfies_integer_facets(std::initializer_list<Integer_Facet> facets,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 NNC_Polyhedron
 bounded_integer_model(dimension_type dimension,
                       std::initializer_list<Integer_Facet> facets,
@@ -331,6 +346,10 @@ check_bounded_integer_model(const NNC_Polyhedron& ph,
 
 
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 strict_positive_nonunit_sum_gap() {
   // F=A+2B is integral on Z^2; 1/2<F<1 has no integral level.
@@ -341,6 +360,10 @@ strict_positive_nonunit_sum_gap() {
   return check_bounded_integer_model(ph, 2, facets, 0, {{3, 0, 0}}, 4);
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 strict_negative_nonunit_sum_gap() {
   // Sign reflection gives -1<F<-1/2, with witness (-3/4,0).
@@ -351,6 +374,10 @@ strict_negative_nonunit_sum_gap() {
   return check_bounded_integer_model(ph, 2, facets, 0, {{-3, 0, 0}}, 4, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 strict_negative_cutoff_integer_boundary() {
   // -1/2<F<=0 admits exactly (-2,1),(0,0),(2,-1) in the cube.
@@ -361,6 +388,10 @@ strict_negative_cutoff_integer_boundary() {
   return check_bounded_integer_model(ph, 2, facets, 3, {{-1, 0, 0}}, 4);
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 strict_divisible_cutoff_excludes_boundary() {
   // F=A-B: the open strip 0<F<1 loses both integer boundary levels.
@@ -378,6 +409,10 @@ strict_divisible_cutoff_excludes_boundary() {
                                   {{1, 0, 0}}, 2);
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 strict_coprime_oblique_equality_feasible() {
   // F=A+2B must be 1; A-B=1 then gives the unique integer (1,0).
@@ -389,6 +424,10 @@ strict_coprime_oblique_equality_feasible() {
   return check_bounded_integer_model(ph, 2, facets, 1, {{5, -1, 0}}, 6, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 strict_coprime_oblique_equality_infeasible() {
   // F=1 and 2A-B=1 imply 5B=1, excluding all integer pairs.
@@ -400,6 +439,10 @@ strict_coprime_oblique_equality_infeasible() {
   return check_bounded_integer_model(ph, 2, facets, 0, {{8, 1, 0}}, 15, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 strict_three_coordinate_lattice_slice() {
   // F=A-B+C=0 gives 2A+B=1; only (A,B,C)=(0,1,1) fits the cube.
@@ -412,6 +455,10 @@ strict_three_coordinate_lattice_slice() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 strict_rational_generator_and_cut_history() {
   const Variable A(0);
@@ -459,6 +506,9 @@ check_closed_integer_oracle(const C_Polyhedron& ph,
 
 // Small unit-square fixtures retain every signed GCD/remainder case while
 // keeping conversion, invariant and MIP-oracle intermediates within int8.
+/*!
+  @verifies PPL-SPEC-001330
+*/
 bool
 nonstrict_signed_gcd_strips() {
   const Variable A(0), B(1);
@@ -495,6 +545,9 @@ nonstrict_signed_gcd_strips() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001330
+*/
 bool
 signed_gcd_equalities_and_pending_cuts() {
   const Variable A(0), B(1);
@@ -560,6 +613,10 @@ check_unbounded_integer_geometry(const PH& generated,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 fractional_anchor_signed_rays() {
   const Variable A(0), B(1);
@@ -579,6 +636,10 @@ fractional_anchor_signed_rays() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 fractional_transverse_ray_obstruction() {
   const Variable A(0), B(1);
@@ -598,6 +659,10 @@ fractional_transverse_ray_obstruction() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 coprime_skew_line_integer_witness() {
   const Variable A(0), B(1);
@@ -628,6 +693,10 @@ coprime_skew_line_integer_witness() {
                                        true, point(A + 2*B));
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 skew_line_integer_offset_obstruction() {
   const Variable A(0), B(1);
@@ -642,6 +711,10 @@ skew_line_integer_offset_obstruction() {
                                            false, point(A, 2));
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 fractional_anchor_two_axis_rays() {
   const Variable A(0), B(1);
@@ -676,6 +749,10 @@ fractional_anchor_two_axis_rays() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 fractional_anchor_coupled_rays() {
   const Variable A(0), B(1);
@@ -692,6 +769,10 @@ fractional_anchor_coupled_rays() {
                                            true, point(A));
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 free_coordinate_preserves_diophantine_feasibility() {
   const Variable A(0), B(1), C(2);
@@ -747,6 +828,10 @@ open_ray_integer_witness_and_pending_cut() {
          .implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 open_transverse_strip_with_line() {
   const Variable A(0), B(1);
@@ -798,6 +883,10 @@ check_zero_dimensional_integer_membership() {
     && universe.space_dimension() == 0 && universe.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 zero_dimensional_integer_membership() {
   return check_zero_dimensional_integer_membership<C_Polyhedron>()
@@ -821,6 +910,9 @@ check_marked_empty_integer_membership() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001330
+*/
 bool
 marked_empty_integer_membership() {
   return check_marked_empty_integer_membership<C_Polyhedron>()
@@ -890,6 +982,10 @@ check_cached_integer_boundary_cut_pair() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 cached_integer_boundary_cut_pair() {
   return check_cached_integer_boundary_cut_pair<C_Polyhedron>()
@@ -917,6 +1013,10 @@ check_integer_query_recovery_by_generators() {
     && ph.relation_with(point(A)).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 integer_query_recovery_by_generators() {
   return check_integer_query_recovery_by_generators<C_Polyhedron>()
@@ -966,6 +1066,10 @@ check_fractional_singleton_integer_query() {
     && !saved.contains_integer_point() && saved.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001330
+*/
 bool
 fractional_singleton_integer_query() {
   return check_fractional_singleton_integer_query<C_Polyhedron>()

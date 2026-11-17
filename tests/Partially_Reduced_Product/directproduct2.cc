@@ -27,11 +27,17 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 typedef NNC_Polyhedron Poly;
 typedef Poly DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product Product;
 
 namespace {
 
 // is_empty() where both domain objects have points.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 nonempty_components_give_nonempty_direct_product() {
   Variable A(0);
@@ -51,6 +57,9 @@ nonempty_components_give_nonempty_direct_product() {
 }
 
 // is_empty() where one domain object is empty.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 empty_grid_component_makes_direct_product_empty() {
   Variable A(0);
@@ -69,6 +78,9 @@ empty_grid_component_makes_direct_product_empty() {
 }
 
 // is_empty() where both domain objects are empty.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 both_empty_components_make_direct_product_empty() {
   Variable A(0);
@@ -86,6 +98,9 @@ both_empty_components_make_direct_product_empty() {
 }
 
 // is_universe() where both domain objects are empty.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 empty_direct_product_is_not_universe() {
   Product dp(3, EMPTY);
@@ -99,6 +114,9 @@ empty_direct_product_is_not_universe() {
 }
 
 // is_universe() where one domain object is universe.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 one_universe_component_does_not_make_universe_product() {
   Variable A(0);
@@ -116,6 +134,9 @@ one_universe_component_does_not_make_universe_product() {
 }
 
 // is_universe() where both domain objects are universe.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 universe_components_make_universe_direct_product() {
   Product dp(3);
@@ -130,6 +151,9 @@ universe_components_make_universe_direct_product() {
 
 // is_topologically_closed() where the NNC Polyhedron is topologically
 // open.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 direct_product_closedness_tracks_polyhedron_boundary() {
   Variable A(0);
@@ -148,6 +172,9 @@ direct_product_closedness_tracks_polyhedron_boundary() {
 
 // is_topologically_closed() where the Polyhedron is topologically
 // closed.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 closed_polyhedron_component_gives_closed_direct_product() {
   Variable A(0);
@@ -166,6 +193,9 @@ closed_polyhedron_component_gives_closed_direct_product() {
 
 // is_topologically_closed() where the Polyhedron is topologically
 // open and the intersection is closed.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 componentwise_closedness_uses_selected_boundary_precision() {
   Variable A(0);
@@ -183,6 +213,9 @@ componentwise_closedness_uses_selected_boundary_precision() {
 }
 
 // is_disjoint_from(dp), due to the Polyhedra.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 disjoint_polyhedron_components_imply_product_disjointness() {
   Variable B(1);
@@ -202,6 +235,9 @@ disjoint_polyhedron_components_imply_product_disjointness() {
 }
 
 // is_disjoint_from(dp), due to the Grids.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 disjoint_grid_components_imply_product_disjointness() {
   Variable A(0);
@@ -223,6 +259,9 @@ disjoint_grid_components_imply_product_disjointness() {
 }
 
 // is_disjoint_from(dp), due to either.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 either_component_can_establish_product_disjointness() {
   Variable A(0);
@@ -245,6 +284,9 @@ either_component_can_establish_product_disjointness() {
 }
 
 // is_disjoint_from(dp), due to both.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 intersecting_components_do_not_establish_product_disjointness() {
   Variable A(0);
@@ -269,6 +311,9 @@ intersecting_components_do_not_establish_product_disjointness() {
 // is_disjoint_from(dp), due to the intersection of the entire direct
 // products (i.e. the dp1 and dp2 polyhedron components intersect, as
 // do the grid components).
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 relational_disjointness_depends_on_component_precision() {
   Variable A(0);
@@ -302,6 +347,9 @@ relational_disjointness_depends_on_component_precision() {
 }
 
 // is_discrete(), due to grid.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 discrete_grid_component_makes_direct_product_discrete() {
   Variable A(0);
@@ -323,6 +371,9 @@ discrete_grid_component_makes_direct_product_discrete() {
 }
 
 // is_discrete(), due to polyhedron.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 singleton_polyhedron_component_makes_direct_product_discrete() {
   Variable A(0);
@@ -343,6 +394,9 @@ singleton_polyhedron_component_makes_direct_product_discrete() {
 
 // is_discrete() is false, as the components are not discrete
 // although the intersection is discrete..
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 componentwise_discreteness_can_miss_discrete_intersection() {
   Variable A(0);
@@ -362,6 +416,9 @@ componentwise_discreteness_can_miss_discrete_intersection() {
 }
 
 // is_bounded(), due to polyhedron.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 bounded_polyhedron_component_bounds_direct_product() {
   Variable A(0);
@@ -383,6 +440,9 @@ bounded_polyhedron_component_bounds_direct_product() {
 }
 
 // is_bounded(), due to grid.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 singleton_grid_component_bounds_direct_product() {
   Variable A(0);

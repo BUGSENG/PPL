@@ -26,6 +26,7 @@ site: https://bugseng.com/ppl . */
 #include <climits>
 #include <cassert>
 #include <bit>
+#include <type_traits>
 
 // Select each operation independently in the consuming compiler. Defining
 // PPL_DISABLE_INTEGER_OVERFLOW_BUILTINS exercises the original arithmetic.
@@ -102,14 +103,9 @@ PPL_CC_FLUSH(const T& x) {
 #endif
 
 #if PPL_SUPPRESS_UNINITIALIZED_WARNINGS
-template <typename T>
-struct Suppress_Uninitialized_Warnings_Type {
-  typedef T synonym;
-};
-
 #define PPL_UNINITIALIZED(type, name)                                   \
   PPL_U(type) PPL_U(name)                                               \
-  = Suppress_Uninitialized_Warnings_Type<PPL_U(type)>::synonym()
+  = std::type_identity_t<PPL_U(type)>()
 #else
 #define PPL_UNINITIALIZED(type, name)           \
   PPL_U(type) name

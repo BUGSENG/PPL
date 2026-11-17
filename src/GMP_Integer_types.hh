@@ -34,6 +34,7 @@ typedef mpz_class GMP_Integer;
 //! Coefficient traits specialization for unbounded integers.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000041 */
 template <>
 struct Coefficient_traits_template<GMP_Integer> {
   //! The type used for references to const unbounded integers.

@@ -172,6 +172,9 @@ equality_constraints_construct_grid_disjunct() {
 }
 
 // Construct powerset of products from a 0-dim inconsistent constraint system.
+  /*!
+    @verifies PPL-SPEC-001394
+  */
   typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product CProduct;
 /*!
  * @verifies PPL-SPEC-001394

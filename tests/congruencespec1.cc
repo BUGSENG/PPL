@@ -28,10 +28,23 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000144
+  @verifies PPL-SPEC-000151
+  @verifies PPL-SPEC-000152
+  @verifies PPL-SPEC-000153
+  @verifies PPL-SPEC-000157
+*/
 using Terms = std::vector<int>;
+/*!
+  @verifies PPL-SPEC-000152
+*/
 using Point = std::vector<mpq_class>;
 const Representation representations[] = {DENSE, SPARSE};
 
+/*!
+  @verifies PPL-SPEC-000144
+*/
 mpz_class
 integer_value(Coefficient_traits::const_reference value) {
 #ifdef PPL_GMP_INTEGERS
@@ -41,6 +54,10 @@ integer_value(Coefficient_traits::const_reference value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000144
+  @verifies PPL-SPEC-000152
+*/
 Linear_Expression
 expression(const Terms& terms, Representation r = SPARSE) {
   Linear_Expression e(r);
@@ -52,6 +69,12 @@ expression(const Terms& terms, Representation r = SPARSE) {
   return e;
 }
 
+/*!
+  @verifies PPL-SPEC-000151
+  @verifies PPL-SPEC-000152
+  @verifies PPL-SPEC-000153
+  @verifies PPL-SPEC-000157
+*/
 Congruence
 congruence(const Terms& terms, int modulus, Representation r = SPARSE) {
   Congruence result =
@@ -60,6 +83,10 @@ congruence(const Terms& terms, int modulus, Representation r = SPARSE) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000151
+  @verifies PPL-SPEC-000152
+*/
 bool
 truth(mpq_class value, int modulus) {
   if (modulus == 0) {
@@ -70,6 +97,9 @@ truth(mpq_class value, int modulus) {
   return value.get_den() == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000152
+*/
 mpq_class
 evaluate(const Terms& terms, const Point& point) {
   mpq_class value(terms[0]);
@@ -79,6 +109,9 @@ evaluate(const Terms& terms, const Point& point) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000152
+*/
 bool
 satisfied(const Congruence& cg, const Point& point) {
   mpq_class value(integer_value(cg.inhomogeneous_term()));
@@ -94,6 +127,16 @@ satisfied(const Congruence& cg, const Point& point) {
   return value.get_den() == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000153
+  @verifies PPL-SPEC-000154
+  @verifies PPL-SPEC-000155
+  @verifies PPL-SPEC-000156
+  @verifies PPL-SPEC-000157
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000159
+  @verifies PPL-SPEC-000160
+*/
 bool
 satisfied(const Congruence_System& cgs, const Point& point) {
   for (auto& element : cgs) {
@@ -104,6 +147,9 @@ satisfied(const Congruence_System& cgs, const Point& point) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000152
+*/
 Point
 sample(dimension_type dimension, unsigned number) {
   const mpq_class values[] = {mpq_class(-2), mpq_class(-1, 2),
@@ -117,6 +163,11 @@ sample(dimension_type dimension, unsigned number) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000144
+  @verifies PPL-SPEC-000152
+  @verifies PPL-SPEC-000153
+*/
 bool
 matches_fields(const Congruence& actual, const Terms& terms, int modulus) {
   if (actual.space_dimension() + 1 != terms.size() ||
@@ -132,6 +183,20 @@ matches_fields(const Congruence& actual, const Terms& terms, int modulus) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000141
+  @verifies PPL-SPEC-000142
+  @verifies PPL-SPEC-000143
+  @verifies PPL-SPEC-000144
+  @verifies PPL-SPEC-000147
+  @verifies PPL-SPEC-000148
+  @verifies PPL-SPEC-000149
+  @verifies PPL-SPEC-000150
+  @verifies PPL-SPEC-000151
+  @verifies PPL-SPEC-000156
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000159
+*/
 bool
 matches_truth(const Congruence& actual, const Terms& terms, int modulus) {
   if (actual.space_dimension() + 1 != terms.size() || !actual.OK()) {
@@ -527,6 +592,16 @@ rational_affine_preimages() {
   return matches_fields(borrowed, Terms{5, 0}, 9);
 }
 
+/*!
+  @verifies PPL-SPEC-000153
+  @verifies PPL-SPEC-000154
+  @verifies PPL-SPEC-000155
+  @verifies PPL-SPEC-000156
+  @verifies PPL-SPEC-000157
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000159
+  @verifies PPL-SPEC-000160
+*/
 Congruence_System
 sample_system(Representation r) {
   const Variable x(0), z(2);
@@ -536,6 +611,16 @@ sample_system(Representation r) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000153
+  @verifies PPL-SPEC-000154
+  @verifies PPL-SPEC-000155
+  @verifies PPL-SPEC-000156
+  @verifies PPL-SPEC-000157
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000159
+  @verifies PPL-SPEC-000160
+*/
 bool
 system_matches(const Congruence_System& cgs, dimension_type dimension) {
   if (cgs.space_dimension() != dimension || !cgs.OK()) {
@@ -1015,6 +1100,9 @@ equality_conversion_with_explicit_modulus() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000151
+*/
 bool
 congruence_fields_unchanged(const Congruence& value,
                             const Congruence& saved) {
@@ -1032,6 +1120,9 @@ congruence_fields_unchanged(const Congruence& value,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000151
+*/
 bool
 congruence_comparison_pair(const Congruence& left, const Congruence& right,
                            bool expected) {

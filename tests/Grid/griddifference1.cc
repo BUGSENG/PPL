@@ -367,6 +367,9 @@ grid_difference_rejects_dimension_mismatch() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001284
+*/
 bool
 grid_difference_matches(const Grid& source, const Grid& cut,
                         const Grid& expected) {
@@ -391,6 +394,9 @@ grid_difference_matches(const Grid& source, const Grid& cut,
     && source.OK() && cut.OK() && expected.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001284
+*/
 Grid
 rational_affine_lattice() {
   const Variable A(0), B(1);

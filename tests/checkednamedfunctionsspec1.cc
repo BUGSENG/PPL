@@ -41,12 +41,21 @@ strict(Rounding_Dir direction) {
     static_cast<unsigned>(ROUND_STRICT_RELATION));
 }
 
+/*!
+  @verifies PPL-SPEC-000908
+*/
 struct Handler_Error : std::runtime_error {
+  /*!
+    @verifies PPL-SPEC-000908
+  */
   Handler_Error()
     : std::runtime_error("named function handler rejected result") {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000908
+*/
 template <typename T>
 struct Recording_Policy : Check_Overflow_Policy<T> {
   static constexpr bool convertible = false;
@@ -54,6 +63,9 @@ struct Recording_Policy : Check_Overflow_Policy<T> {
   static inline bool throwing = false, observed = true;
   static inline std::function<bool()> observe;
 
+  /*!
+    @verifies PPL-SPEC-000908
+  */
   static void
   reset(bool should_throw = false) {
     results.clear();
@@ -62,6 +74,9 @@ struct Recording_Policy : Check_Overflow_Policy<T> {
     observe = {};
   }
 
+  /*!
+    @verifies PPL-SPEC-000908
+  */
   static void
   handle_result(Result result) {
     results.push_back(result);
@@ -83,6 +98,14 @@ template <typename T>
 constexpr bool integral_storage =
   std::is_integral_v<T> || std::is_same_v<T, mpz_class>;
 
+/*!
+  @verifies PPL-SPEC-000907
+  @verifies PPL-SPEC-000908
+  @verifies PPL-SPEC-000909
+  @verifies PPL-SPEC-000910
+  @verifies PPL-SPEC-000911
+  @verifies PPL-SPEC-000912
+*/
 template <typename T>
 bool
 equal_small(const T& value, const mpq_class& expected) {
@@ -98,6 +121,14 @@ equal_small(const T& value, const mpq_class& expected) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000907
+  @verifies PPL-SPEC-000908
+  @verifies PPL-SPEC-000909
+  @verifies PPL-SPEC-000910
+  @verifies PPL-SPEC-000911
+  @verifies PPL-SPEC-000912
+*/
 template <typename T>
 T
 source_value(bool negative = false) {
@@ -110,11 +141,27 @@ source_value(bool negative = false) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000907
+  @verifies PPL-SPEC-000908
+  @verifies PPL-SPEC-000909
+  @verifies PPL-SPEC-000910
+  @verifies PPL-SPEC-000911
+  @verifies PPL-SPEC-000912
+*/
 bool
 exact_status(Result result) {
   return result == V_EQ;
 }
 
+/*!
+  @verifies PPL-SPEC-000907
+  @verifies PPL-SPEC-000908
+  @verifies PPL-SPEC-000909
+  @verifies PPL-SPEC-000910
+  @verifies PPL-SPEC-000911
+  @verifies PPL-SPEC-000912
+*/
 template <typename T>
 bool
 arithmetic_status(Result actual, Result exact, Rounding_Dir direction) {
@@ -127,6 +174,14 @@ arithmetic_status(Result actual, Result exact, Rounding_Dir direction) {
   return actual == exact;
 }
 
+/*!
+  @verifies PPL-SPEC-000907
+  @verifies PPL-SPEC-000908
+  @verifies PPL-SPEC-000909
+  @verifies PPL-SPEC-000910
+  @verifies PPL-SPEC-000911
+  @verifies PPL-SPEC-000912
+*/
 enum class Transform {
   Floor,
   Ceiling,
@@ -134,10 +189,26 @@ enum class Transform {
   Negate,
   Absolute
 };
+/*!
+  @verifies PPL-SPEC-000907
+  @verifies PPL-SPEC-000908
+  @verifies PPL-SPEC-000909
+  @verifies PPL-SPEC-000910
+  @verifies PPL-SPEC-000911
+  @verifies PPL-SPEC-000912
+*/
 const std::array<Transform, 5> transforms = {
   Transform::Floor, Transform::Ceiling, Transform::Truncate,
   Transform::Negate, Transform::Absolute};
 
+/*!
+  @verifies PPL-SPEC-000907
+  @verifies PPL-SPEC-000908
+  @verifies PPL-SPEC-000909
+  @verifies PPL-SPEC-000910
+  @verifies PPL-SPEC-000911
+  @verifies PPL-SPEC-000912
+*/
 template <typename N>
 void
 transform(Transform op, N& x, const N& y, bool in_place) {
@@ -273,6 +344,14 @@ unary_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000907
+  @verifies PPL-SPEC-000908
+  @verifies PPL-SPEC-000909
+  @verifies PPL-SPEC-000910
+  @verifies PPL-SPEC-000911
+  @verifies PPL-SPEC-000912
+*/
 template <typename T>
 bool
 exact_division_type() {
@@ -726,6 +805,14 @@ unary_range_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000907
+  @verifies PPL-SPEC-000908
+  @verifies PPL-SPEC-000909
+  @verifies PPL-SPEC-000910
+  @verifies PPL-SPEC-000911
+  @verifies PPL-SPEC-000912
+*/
 template <typename T>
 bool
 scalar_type() {
@@ -797,6 +884,9 @@ floating_functions() {
   return passed;
 }
 
+/*!
+  @verifies PPL-SPEC-000908
+*/
 template <typename I>
 bool
 checked_exact_range_type() {

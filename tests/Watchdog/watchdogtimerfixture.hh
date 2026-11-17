@@ -79,6 +79,10 @@ inline bool clobber_action_errno = false;
 inline long allocations_at_failure = 0;
 inline void (*before_restore_mask)() = nullptr;
 
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000878
+*/
 inline long
 allocations() {
   // Replacement allocation functions can be called from deleting
@@ -228,6 +232,9 @@ action(int signal_number, const struct sigaction* next,
   return 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000878
+*/
 inline bool
 remaining(long csecs) {
   return value.it_value.tv_sec == csecs / 100 &&

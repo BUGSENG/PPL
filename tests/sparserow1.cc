@@ -604,6 +604,14 @@ construct_larger_dense_row_from_sparse_source() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000290
+  @verifies PPL-SPEC-000291
+  @verifies PPL-SPEC-000294
+  @verifies PPL-SPEC-000295
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000302
+*/
 template <typename Row>
 bool
 check_row_values(const Row& row, const std::vector<Coefficient>& expected) {
@@ -619,6 +627,9 @@ check_row_values(const Row& row, const std::vector<Coefficient>& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000295
+*/
 bool
 check_sparse_values(const Sparse_Row& row,
                     const std::vector<Coefficient>& expected) {
@@ -750,6 +761,12 @@ mixed_dense_sparse_combination_with_common_first_entry() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000290
+  @verifies PPL-SPEC-000295
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000302
+*/
 Sparse_Row
 literal_sparse_row(const std::vector<Coefficient>& values) {
   Sparse_Row row(values.size());
@@ -1438,17 +1455,32 @@ sparse_cached_end_references_follow_only_their_live_owner() {
     && check_row_values(copied, {0, 5, 0, -7, 0, 0, 11, 0});
 }
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Sparse_Storage_Product {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void operator()(Coefficient& x,
                   Coefficient_traits::const_reference y) const {
     x *= y;
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Sparse_Storage_Zero {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void operator()(Coefficient& x) const {
     x = 0;
   }
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void operator()(Coefficient& x,
                   Coefficient_traits::const_reference) const {
     x = 0;

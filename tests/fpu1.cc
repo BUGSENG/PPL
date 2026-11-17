@@ -47,6 +47,9 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001638
+*/
 const int rounding_modes[] = {
 #ifdef PPL_FPU_TONEAREST
   PPL_FPU_TONEAREST,
@@ -58,8 +61,14 @@ const int rounding_modes[] = {
 #endif
 };
 
+/*!
+  @verifies PPL-SPEC-001638
+*/
 class Rounding_Guard {
 public:
+  /*!
+    @verifies PPL-SPEC-001638
+  */
   Rounding_Guard()
     : original(fpu_get_rounding_direction()) {
   }
@@ -206,8 +215,14 @@ nested_rounding_changes_restore_both_saved_directions() {
 
 // Every status test runs with traps disabled and restores the complete
 // environment, including original exception flags, enables and rounding.
+/*!
+  @verifies PPL-SPEC-001638
+*/
 class Exception_Guard {
 public:
+  /*!
+    @verifies PPL-SPEC-001638
+  */
   Exception_Guard()
     : saved(fegetenv(&original) == 0), held(false) {
     if (saved) {
@@ -221,8 +236,14 @@ public:
       fesetenv(&original);
   }
 
+  /*!
+    @verifies PPL-SPEC-001638
+  */
   bool valid() const { return held; }
 
+  /*!
+    @verifies PPL-SPEC-001638
+  */
   bool restore() {
     if (!saved)
       return false;

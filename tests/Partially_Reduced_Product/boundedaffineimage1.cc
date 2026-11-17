@@ -25,11 +25,19 @@ site: https://bugseng.com/ppl . */
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001456
+  @verifies PPL-SPEC-001457
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
 
 // Empty.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 empty_product_bounds_constant_expression() {
   Product prp(7, EMPTY);
@@ -44,6 +52,9 @@ empty_product_bounds_constant_expression() {
 }
 
 // Zero dimension empty.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 zero_dimensional_empty_product_bounds_constant_expression() {
   Product prp(0, EMPTY);
@@ -58,6 +69,9 @@ zero_dimensional_empty_product_bounds_constant_expression() {
 }
 
 // Zero dimension universe.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 zero_dimensional_universe_bounds_constant_expression() {
   Product prp(0);
@@ -72,6 +86,9 @@ zero_dimensional_universe_bounds_constant_expression() {
 }
 
 // Point.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 rational_singleton_product_bounds_linear_form() {
   Variable A(0);
@@ -92,6 +109,9 @@ rational_singleton_product_bounds_linear_form() {
 }
 
 // only one component is bounded.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 one_bounded_component_bounds_shared_linear_form() {
   Variable A(0);
@@ -113,6 +133,9 @@ one_bounded_component_bounds_shared_linear_form() {
 }
 
 // Line and neither component is bounded.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 line_product_leaves_varying_linear_form_unbounded() {
   Variable A(0);

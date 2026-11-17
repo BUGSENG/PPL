@@ -36,6 +36,12 @@ struct Element_Failure {};
 
 // Count actual owned payloads, including those acquired before a constructor
 // body throws and before Owned::live can be incremented.
+/*!
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000586
+  @verifies PPL-SPEC-000587
+  @verifies PPL-SPEC-000592
+*/
 long live_payloads = 0;
 
 int*
@@ -55,6 +61,20 @@ struct Payload_Delete {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000581
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000583
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000586
+  @verifies PPL-SPEC-000587
+  @verifies PPL-SPEC-000588
+  @verifies PPL-SPEC-000589
+  @verifies PPL-SPEC-000590
+  @verifies PPL-SPEC-000591
+  @verifies PPL-SPEC-000592
+*/
 using Payload = std::unique_ptr<int, Payload_Delete>;
 
 struct Owned {
@@ -215,8 +235,34 @@ bool nonthrowing_move_reservation_and_copy_only_fallback() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000581
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000583
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000586
+  @verifies PPL-SPEC-000587
+  @verifies PPL-SPEC-000588
+  @verifies PPL-SPEC-000589
+  @verifies PPL-SPEC-000590
+  @verifies PPL-SPEC-000591
+  @verifies PPL-SPEC-000592
+*/
 using Rows = Swapping_Vector<Owned>;
 
+/*!
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000583
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000586
+  @verifies PPL-SPEC-000587
+  @verifies PPL-SPEC-000588
+  @verifies PPL-SPEC-000589
+  @verifies PPL-SPEC-000590
+  @verifies PPL-SPEC-000591
+  @verifies PPL-SPEC-000592
+*/
 std::vector<int>
 values(const Rows& rows) {
   std::vector<int> result;
@@ -226,6 +272,18 @@ values(const Rows& rows) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000583
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000586
+  @verifies PPL-SPEC-000587
+  @verifies PPL-SPEC-000588
+  @verifies PPL-SPEC-000589
+  @verifies PPL-SPEC-000590
+  @verifies PPL-SPEC-000591
+  @verifies PPL-SPEC-000592
+*/
 std::vector<const void*>
 owners(const Rows& rows) {
   std::vector<const void*> result;
@@ -235,6 +293,20 @@ owners(const Rows& rows) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000581
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000583
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000586
+  @verifies PPL-SPEC-000587
+  @verifies PPL-SPEC-000588
+  @verifies PPL-SPEC-000589
+  @verifies PPL-SPEC-000590
+  @verifies PPL-SPEC-000591
+  @verifies PPL-SPEC-000592
+*/
 void
 fill(Rows& rows) {
   for (dimension_type i = 0; i < rows.size(); ++i) {
@@ -242,6 +314,20 @@ fill(Rows& rows) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000581
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000583
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000586
+  @verifies PPL-SPEC-000587
+  @verifies PPL-SPEC-000588
+  @verifies PPL-SPEC-000589
+  @verifies PPL-SPEC-000590
+  @verifies PPL-SPEC-000591
+  @verifies PPL-SPEC-000592
+*/
 bool
 matches(const Rows& rows, const std::vector<int>& expected) {
   if (rows.size() != expected.size() || rows.empty() != expected.empty() ||

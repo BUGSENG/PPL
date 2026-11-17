@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
+/*!
+  @verifies PPL-SPEC-001428
+*/
 typedef Pointset_Powerset<Grid> GSet;
 
 namespace {

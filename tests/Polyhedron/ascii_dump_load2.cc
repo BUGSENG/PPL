@@ -35,6 +35,9 @@ namespace {
 #ifdef DERIVED_TEST
 const char* const my_file = "nnc_ascii_dump_load2.dat";
 #else
+/*!
+  @verifies PPL-SPEC-001373
+*/
 const char* const my_file = "ascii_dump_load2.dat";
 #endif // defined(DERIVED_TEST)
 

@@ -28,6 +28,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001480
+  @verifies PPL-SPEC-001481
+*/
 const auto prices = std::array{MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
                                MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
                                MIP_Problem::PRICING_TEXTBOOK};
@@ -38,6 +44,13 @@ using Row = Sparse_Row;
 using Row = Dense_Row;
 #endif
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+  @verifies PPL-SPEC-001481
+*/
 bool
 literal(MIP_Problem& p, int expected)
 {
@@ -93,6 +106,13 @@ zero_basis_is_rejected_before_reuse()
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+  @verifies PPL-SPEC-001481
+*/
 bool
 roundtrip(MIP_Problem& p)
 {
@@ -192,6 +212,12 @@ explicit_zero_rows_survive_reload_and_artificial_cleanup()
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+  @verifies PPL-SPEC-001481
+*/
 bool
 retain_zeroes_at_basis_positions(MIP_Problem& p)
 {
@@ -281,6 +307,11 @@ stored_zero_cost_entries_are_skipped_in_both_phases()
 
 // Nonnegativity and x_i + z <= 0 force x_i = z = 0. The remaining
 // coordinate satisfies 0 <= v <= 1, so the literal objective extrema are known.
+/*!
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001480
+*/
 bool
 stalled_model(unsigned n, bool improve, bool reload)
 {

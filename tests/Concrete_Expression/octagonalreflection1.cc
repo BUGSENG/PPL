@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001236
+*/
 template <typename Domain>
 void
 add_reflection_input(Domain& input, dimension_type target,

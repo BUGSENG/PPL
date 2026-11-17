@@ -299,6 +299,9 @@ weaker_context_removes_only_shared_fixed_coordinate() {
 // Compare the original and simplified meets exactly, without prescribing
 // the simplification heuristic.  Keep raw copies before constructing the
 // oracle, since converting a box can update its cached emptiness state.
+/*!
+  @verifies PPL-SPEC-000980
+*/
 bool
 check_context(const TBox& input, const TBox& context,
               const Rational_Box* expected = nullptr, bool alias = false) {
@@ -401,6 +404,9 @@ empty_input_expands_to_maximal_disjoint_halfline() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-000980
+*/
 bool context_result_has_the_literal_meet(const TBox& source,const TBox& context,
                                          const NNC_Polyhedron& literal) {
   TBox actual(source);const TBox saved_context(context);

@@ -45,6 +45,10 @@ static_assert(Has_Nonempty_Transfer<Generator>);
 static_assert(Has_Nonempty_Transfer<Grid_Generator>);
 static_assert(!Has_Nonempty_Transfer<Throwing_Transfer_Row>);
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000592
+*/
 template <class T>
 std::string
 encoding(const T &x)
@@ -73,6 +77,10 @@ sample<Grid_Generator>()
   return grid_point(Variable(0) + 2 * Variable(1), 3);
 }
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000592
+*/
 template <class Row>
 bool
 prepared_transfers()
@@ -150,6 +158,10 @@ bulk_transfer_storage_identity_and_allocation_bound()
          && prepared_transfers<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000592
+*/
 template <class Row>
 bool
 copied_sequences()
@@ -227,6 +239,10 @@ preserving_aliases_and_partial_failure()
          && copied_sequences<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000592
+*/
 template <class Row>
 bool
 recycled_preparation_failures()
@@ -299,6 +315,9 @@ recycled_failures_preserve_target_rows_and_release_storage()
          && recycled_preparation_failures<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-001340
+*/
 template <class Poly>
 bool
 polyhedron_batches(bool nnc)
@@ -342,6 +361,9 @@ polyhedron_batch_matches_individual_generators()
   return polyhedron_batches<C_Polyhedron>(false)
          && polyhedron_batches<NNC_Polyhedron>(true);
 }
+/*!
+  @verifies PPL-SPEC-001338
+*/
 template <class Poly>
 bool
 polyhedron_constraint_batches(bool nnc)
@@ -400,6 +422,10 @@ polyhedron_batch_matches_individual_constraints()
   }
   return true;
 }
+/*!
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 template <class Poly>
 bool
 empty_rvalue_inputs()

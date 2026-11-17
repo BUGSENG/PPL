@@ -38,15 +38,24 @@ struct Prefix {
   long padding = 17;
 };
 
+/*!
+  @verifies PPL-SPEC-000815
+*/
 struct Flag_Base {
   unsigned marker = 29;
 };
 
+/*!
+  @verifies PPL-SPEC-000815
+*/
 struct Flag : Prefix, Flag_Base {
   int level;
   mutable unsigned queries = 0;
   bool fail = false;
 
+  /*!
+    @verifies PPL-SPEC-000815
+  */
   explicit Flag(int n) : level(n) {
   }
 
@@ -60,6 +69,11 @@ struct Flag : Prefix, Flag_Base {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000816
+  @verifies PPL-SPEC-000817
+*/
 using Flag_Handler = W::Handler_Flag<Flag_Base, Flag>;
 
 struct Block_Allocation {
@@ -161,9 +175,28 @@ priority_failures_preserve_holder_and_allow_retry() {
   return true;
 }
 
-unsigned calls1 = 0, calls2 = 0;
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000818
+  @verifies PPL-SPEC-000819
+*/
+unsigned calls1 = 0;
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000818
+  @verifies PPL-SPEC-000819
+*/
+unsigned calls2 = 0;
+/*!
+  @verifies PPL-SPEC-000818
+  @verifies PPL-SPEC-000819
+*/
 bool throw_from_callback = false;
 
+/*!
+  @verifies PPL-SPEC-000818
+  @verifies PPL-SPEC-000819
+*/
 void
 callback1() {
   ++calls1;
@@ -172,6 +205,11 @@ callback1() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000818
+  @verifies PPL-SPEC-000819
+*/
 void
 callback2() {
   ++calls2;
@@ -217,11 +255,17 @@ function_binding_copy_and_exception_dispatch() {
   return calls1 == 4 && calls2 == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000815
+*/
 class Owned_Handler : public W::Handler {
   unsigned& calls;
   unsigned& destroyed;
 
 public:
+  /*!
+    @verifies PPL-SPEC-000815
+  */
   Owned_Handler(unsigned& c, unsigned& d) : calls(c), destroyed(d) {
   }
 

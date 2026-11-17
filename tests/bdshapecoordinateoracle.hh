@@ -33,11 +33,26 @@ using C::Halfspaces;
 using C::Hull;
 using V::Linear;
 
+/*!
+  @verifies PPL-SPEC-001102
+  @verifies PPL-SPEC-001103
+  @verifies PPL-SPEC-001105
+  @verifies PPL-SPEC-001107
+*/
 struct Set {
   unsigned dimension;
   Halfspaces rows;
 };
 
+/*!
+  @verifies PPL-SPEC-001102
+  @verifies PPL-SPEC-001103
+  @verifies PPL-SPEC-001104
+  @verifies PPL-SPEC-001105
+  @verifies PPL-SPEC-001106
+  @verifies PPL-SPEC-001107
+  @verifies PPL-SPEC-001108
+*/
 inline Set
 model(unsigned n, const std::vector<Linear>& rows) {
   return {n, V::halfspaces(n, rows)};
@@ -61,6 +76,10 @@ same(const Set& a, const Set& b) {
          C::subset(a.dimension, b.rows, a.rows);
 }
 
+/*!
+  @verifies PPL-SPEC-001102
+  @verifies PPL-SPEC-001103
+*/
 inline Set
 lift(Set x, unsigned count, bool zeros) {
   const unsigned old = x.dimension;
@@ -80,6 +99,9 @@ lift(Set x, unsigned count, bool zeros) {
   return x;
 }
 
+/*!
+  @verifies PPL-SPEC-001104
+*/
 inline Set
 product(const Set& a, const Set& b) {
   Set result = lift(a, b.dimension, false);
@@ -93,6 +115,10 @@ product(const Set& a, const Set& b) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001105
+  @verifies PPL-SPEC-001106
+*/
 inline Set
 project(const Set& x, const std::vector<unsigned>& order) {
   Halfspaces rows = x.rows;
@@ -112,6 +138,9 @@ project(const Set& x, const std::vector<unsigned>& order) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001107
+*/
 inline Set
 expanded(const Set& x, unsigned variable, unsigned replicas,
          bool common = false) {
@@ -175,6 +204,9 @@ union_hull(unsigned n, const std::vector<Set>& alternatives) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001108
+*/
 inline Hull
 folded(const Set& x, const std::vector<unsigned>& removed,
        unsigned destination) {
@@ -194,6 +226,9 @@ folded(const Set& x, const std::vector<unsigned>& removed,
   return union_hull(static_cast<unsigned>(order.size()), alternatives);
 }
 
+/*!
+  @verifies PPL-SPEC-001107
+*/
 inline bool
 member(const Set& x, const std::vector<mpq_class>& point) {
   if (point.size() != x.dimension) {
@@ -211,6 +246,15 @@ member(const Set& x, const std::vector<mpq_class>& point) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001102
+  @verifies PPL-SPEC-001103
+  @verifies PPL-SPEC-001104
+  @verifies PPL-SPEC-001105
+  @verifies PPL-SPEC-001106
+  @verifies PPL-SPEC-001107
+  @verifies PPL-SPEC-001108
+*/
 inline std::vector<std::vector<Linear>>
 systems(unsigned n) {
   auto result = V::systems(n);

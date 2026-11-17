@@ -29,6 +29,9 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001639
+*/
 template <typename T>
 struct Recording : Check_Overflow_Policy<T> {
   inline static unsigned calls = 0;
@@ -39,6 +42,9 @@ struct Recording : Check_Overflow_Policy<T> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001639
+*/
 template <typename T>
 bool
 check_native() {
@@ -69,6 +75,10 @@ check_native() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000850
+  @verifies PPL-SPEC-001639
+*/
 bool
 unchanged_non_native() {
   using Z = Checked_Number<mpz_class, Extended_Number_Policy>;

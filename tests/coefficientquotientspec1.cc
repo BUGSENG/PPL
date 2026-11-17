@@ -35,17 +35,26 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T>
 struct No_Handler : Check_Overflow_Policy<T> {
   static constexpr bool convertible = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T>
 struct No_Handler_Extended : Check_Overflow_Policy<T> {
   static constexpr bool convertible = false, has_infinity = true,
                         has_nan = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T>
 struct Scalar {
   using Raw = T;
@@ -53,6 +62,9 @@ struct Scalar {
   static constexpr bool checked = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T, typename P>
 struct Scalar<Checked_Number<T, P>> {
   using Raw = T;
@@ -60,6 +72,9 @@ struct Scalar<Checked_Number<T, P>> {
   static constexpr bool checked = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T>
 typename Scalar<T>::Raw&
 storage(T& value) {
@@ -70,6 +85,9 @@ storage(T& value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 mpq_class
 fraction(const mpz_class& x, const mpz_class& y) {
   mpq_class q;
@@ -79,6 +97,9 @@ fraction(const mpz_class& x, const mpz_class& y) {
   return q;
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 mpz_class
 ceiling(const mpq_class& q) {
   mpz_class result, remainder;
@@ -90,6 +111,9 @@ ceiling(const mpq_class& q) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 Coefficient
 coefficient(const mpz_class& v) {
   Coefficient result;
@@ -102,6 +126,9 @@ coefficient(const mpz_class& v) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 mpz_class
 exact_coefficient(const Coefficient& v) {
 #ifdef PPL_GMP_INTEGERS
@@ -111,6 +138,9 @@ exact_coefficient(const Coefficient& v) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 std::vector<mpz_class>
 values() {
   std::vector<mpz_class> v{-101, -64, -19, -9, -7, -3, -1, 0,
@@ -137,12 +167,18 @@ values() {
   return v;
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename R>
 mpz_class
 integer_value(R value) {
   return mpz_class(std::to_string(value));
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T>
 std::pair<mpz_class, mpz_class>
 bounds() {
@@ -161,6 +197,9 @@ bounds() {
   return {lo, hi};
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename F>
 mpq_class
 exact_float(F x) {
@@ -194,6 +233,9 @@ exact_float(F x) {
   return fraction(n, d);
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T>
 bool
 result_matches(T& to, const mpq_class& q) {
@@ -237,6 +279,9 @@ result_matches(T& to, const mpq_class& q) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T>
 bool
 scalar_case(const mpz_class& a, const mpz_class& b) {
@@ -260,6 +305,9 @@ scalar_case(const mpz_class& a, const mpz_class& b) {
   return storage(output) == 19;
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T>
 bool
 scalar_type() {
@@ -310,6 +358,9 @@ scalar_type() {
          exact_coefficient(shared) == 7;
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T>
 bool
 integer_type() {
@@ -367,6 +418,9 @@ floating_destinations() {
   return passed;
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 bool
 coefficient_fits(const mpz_class& value) {
 #ifdef PPL_GMP_INTEGERS
@@ -381,6 +435,9 @@ coefficient_fits(const mpz_class& value) {
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename F>
 std::vector<mpq_class>
 subnormal_quotients() {
@@ -415,6 +472,9 @@ subnormal_quotients() {
   return values;
 }
 
+/*!
+  @verifies PPL-SPEC-000918
+*/
 template <typename T>
 bool
 subnormal_quotient_type() {

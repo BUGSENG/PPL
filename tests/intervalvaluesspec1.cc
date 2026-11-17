@@ -153,6 +153,11 @@ struct Closed_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+  @verifies PPL-SPEC-000705
+*/
 using Closed =
   Interval<mpq_class, Interval_Info_Bitset<unsigned, Closed_Policy>>;
 
@@ -160,6 +165,16 @@ struct Native_Closed_Policy : Closed_Policy {
   static constexpr bool store_special = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000702
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+  @verifies PPL-SPEC-000705
+  @verifies PPL-SPEC-000706
+  @verifies PPL-SPEC-000707
+  @verifies PPL-SPEC-000708
+*/
 template <typename I>
 I
 bounded(int lower, int upper, bool lower_open = false,
@@ -247,17 +262,30 @@ endpoint_references_and_constraints() {
          value.is_singleton();
 }
 
+/*!
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+  @verifies PPL-SPEC-000705
+*/
 struct Exact_Set {
   int lo, hi;
   bool open_lo, open_hi, empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000704
+*/
 bool
 included(const Exact_Set& set, const mpq_class& x) {
   return !set.empty && (x > set.lo || (x == set.lo && !set.open_lo)) &&
          (x < set.hi || (x == set.hi && !set.open_hi));
 }
 
+/*!
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+  @verifies PPL-SPEC-000705
+*/
 std::vector<Exact_Set>
 finite_sets() {
   std::vector<Exact_Set> result{{0, 0, false, false, true}};
@@ -273,6 +301,11 @@ finite_sets() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+  @verifies PPL-SPEC-000705
+*/
 Rational_Interval
 interval(const Exact_Set& set) {
   return set.empty ? Rational_Interval(EMPTY)
@@ -330,11 +363,18 @@ classifications() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-000703
+*/
 struct Extended_Policy : Native_Closed_Policy {
   static constexpr bool store_open = true;
   static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+*/
 template <typename F>
 bool
 extended_infinity_shapes() {
@@ -505,6 +545,15 @@ swap_and_memory() {
          left.upper() == mpq_class(large, 3);
 }
 
+/*!
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000702
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+  @verifies PPL-SPEC-000705
+  @verifies PPL-SPEC-000706
+  @verifies PPL-SPEC-000707
+*/
 template <typename B>
 bool
 native_values() {
@@ -642,6 +691,12 @@ struct Nonempty_Policy : Closed_Policy {
   static constexpr bool may_be_empty = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000702
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000704
+  @verifies PPL-SPEC-000707
+*/
 using Nonempty =
   Interval<mpq_class, Interval_Info_Bitset<unsigned, Nonempty_Policy>>;
 
@@ -675,14 +730,23 @@ open_upper_view_and_nonempty_policy() {
          inner.is_disjoint_from(3) && outer != inner && outer == outer;
 }
 
+/*!
+  @verifies PPL-SPEC-000703
+*/
 struct Carrier_Open_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000703
+*/
 struct Carrier_Nonempty_Policy : Carrier_Open_Policy {
   static constexpr bool may_be_empty = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000703
+*/
 template <typename I>
 bool
 universe_query_keeps_record(const I& value, bool expected) {
@@ -693,6 +757,9 @@ universe_query_keeps_record(const I& value, bool expected) {
   return result == expected && before.str() == after.str();
 }
 
+/*!
+  @verifies PPL-SPEC-000703
+*/
 template <typename B, typename Policy>
 bool
 finite_carrier_extent_membership() {
@@ -720,6 +787,9 @@ finite_carrier_extent_membership() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-000703
+*/
 template <typename F>
 bool
 floating_carrier_extent_membership() {

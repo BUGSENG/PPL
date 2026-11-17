@@ -81,7 +81,11 @@ public:
     return compare(CC76_Certificate(box));
   }
 
-  //! Orders larger remaining levels first for the BHZ03 multiset ordering.
+  /*!
+    \brief Orders larger remaining levels first for the BHZ03 multiset ordering.
+
+    @satisfies PPL-SPEC-001647
+  */
   struct Compare {
     /*! @satisfies PPL-SPEC-001647 */
     bool operator()(const CC76_Certificate& x,

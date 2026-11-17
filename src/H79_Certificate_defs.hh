@@ -125,6 +125,7 @@ public:
     \ingroup PPL_CXX_interface
     This binary predicate defines a total ordering on H79 certificates
     which is used when storing information about sets of polyhedra.
+    @satisfies PPL-SPEC-001371
   */
   struct Compare {
     /*! \brief

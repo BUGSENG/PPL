@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001451
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -160,9 +163,18 @@ product_difference_preserves_disjoint_even_and_odd_classes() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x> Difference_Product_Family;
+/*!
+  @verifies PPL-SPEC-001451
+*/
 typedef Domain_Product<DOMAIN2x, DOMAIN1x> Reverse_Difference_Product_Family;
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 warm_difference_operands(P &left, P &right, unsigned history) {
@@ -194,6 +206,9 @@ warm_difference_operands(P &left, P &right, unsigned history) {
 // A point belongs to the product precisely when BOTH component generators
 // subsume it. Do not use the product's componentwise containment order as
 // the only membership oracle.
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 both_components_keep_point(const P &product, const Generator &value) {
@@ -203,6 +218,9 @@ both_components_keep_point(const P &product, const Generator &value) {
            Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 singleton_outside_odd_grid_survives() {
@@ -227,6 +245,9 @@ singleton_outside_odd_grid_survives() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 unreduced_products_keep_singletons_outside_odd_grids() {
   return (singleton_outside_odd_grid_survives<
@@ -235,6 +256,9 @@ unreduced_products_keep_singletons_outside_odd_grids() {
            Reverse_Difference_Product_Family::Direct_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 smash_products_keep_singletons_outside_odd_grids() {
   return (singleton_outside_odd_grid_survives<
@@ -243,6 +267,9 @@ smash_products_keep_singletons_outside_odd_grids() {
            Reverse_Difference_Product_Family::Smash_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 constraint_products_keep_singletons_outside_odd_grids() {
   return (singleton_outside_odd_grid_survives<
@@ -251,6 +278,9 @@ constraint_products_keep_singletons_outside_odd_grids() {
            Reverse_Difference_Product_Family::Constraints_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 congruence_products_keep_singletons_outside_odd_grids() {
   return (singleton_outside_odd_grid_survives<
@@ -259,6 +289,9 @@ congruence_products_keep_singletons_outside_odd_grids() {
            Reverse_Difference_Product_Family::Congruences_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 shape_preserving_products_keep_singletons_outside_odd_grids() {
   return (singleton_outside_odd_grid_survives<
@@ -267,6 +300,9 @@ shape_preserving_products_keep_singletons_outside_odd_grids() {
            Reverse_Difference_Product_Family::Shape_Preserving_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 independent_halfspace_and_residue_exclusions_survive() {
@@ -292,6 +328,9 @@ independent_halfspace_and_residue_exclusions_survive() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 all_other_product_policies_keep_both_exclusion_branches() {
   return (independent_halfspace_and_residue_exclusions_survive<
@@ -314,6 +353,9 @@ all_other_product_policies_keep_both_exclusion_branches() {
             Reverse_Difference_Product_Family::Constraints_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 disjoint_parity_inputs_are_preserved() {
@@ -341,6 +383,9 @@ disjoint_parity_inputs_are_preserved() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 all_product_policies_preserve_disjoint_even_and_odd_inputs() {
   return (disjoint_parity_inputs_are_preserved<
@@ -365,6 +410,9 @@ all_product_policies_preserve_disjoint_even_and_odd_inputs() {
             Reverse_Difference_Product_Family::Shape_Preserving_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 empty_and_zero_dimensional_differences_match_set_algebra() {
@@ -398,6 +446,9 @@ empty_and_zero_dimensional_differences_match_set_algebra() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 empty_operands_and_zero_dimensional_units_keep_their_set_meaning() {
   return (empty_and_zero_dimensional_differences_match_set_algebra<
@@ -422,6 +473,9 @@ empty_operands_and_zero_dimensional_units_keep_their_set_meaning() {
             Reverse_Difference_Product_Family::Shape_Preserving_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 self_alias_difference_is_empty() {
@@ -441,6 +495,9 @@ self_alias_difference_is_empty() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 self_alias_difference_is_empty_for_every_product_policy() {
   return (self_alias_difference_is_empty<
@@ -465,6 +522,9 @@ self_alias_difference_is_empty_for_every_product_policy() {
             Reverse_Difference_Product_Family::Shape_Preserving_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 incompatible_difference_rejects_without_changing_membership() {
@@ -487,6 +547,9 @@ incompatible_difference_rejects_without_changing_membership() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 dimension_mismatch_still_rejects_empty_and_nonempty_subtrahends() {
   return (incompatible_difference_rejects_without_changing_membership<
@@ -511,6 +574,9 @@ dimension_mismatch_still_rejects_empty_and_nonempty_subtrahends() {
             Reverse_Difference_Product_Family::Shape_Preserving_Product>());
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 closed_polyhedron_products_keep_singletons_outside_odd_grids() {
   return singleton_outside_odd_grid_survives<
@@ -523,6 +589,9 @@ closed_polyhedron_products_keep_singletons_outside_odd_grids() {
            Domain_Product<Grid, C_Polyhedron>::Constraints_Product>();
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename P>
 bool
 bounded_even_difference_keeps_points_from_both_alternatives() {
@@ -544,6 +613,9 @@ bounded_even_difference_keeps_points_from_both_alternatives() {
   return input.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 bounded_mixed_complements_keep_every_required_survivor() {
   return (bounded_even_difference_keeps_points_from_both_alternatives<
@@ -557,6 +629,9 @@ bounded_mixed_complements_keep_every_required_survivor() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 template <typename Product>
 bool
 half_integer_survives_subtraction_of_all_integers() {
@@ -577,6 +652,9 @@ half_integer_survives_subtraction_of_all_integers() {
     && left.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 direct_products_preserve_a_nonintegral_singleton() {
   const bool polyhedron_first
@@ -588,6 +666,9 @@ direct_products_preserve_a_nonintegral_singleton() {
   return polyhedron_first && grid_first;
 }
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 constraint_products_preserve_a_nonintegral_singleton() {
   const bool polyhedron_first

@@ -37,7 +37,9 @@ typedef size_t memory_size_type;
 inline constexpr unsigned default_wrap_complexity_threshold = 16U;
 
 //! Kinds of degenerate abstract elements.
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-000711
+*/
 enum Degenerate_Element {
   //! The universe element, i.e., the whole vector space.
   UNIVERSE,
@@ -48,6 +50,7 @@ enum Degenerate_Element {
 //! Relation symbols.
 /*! \ingroup PPL_CXX_interface */
 // This must be kept in sync with Result
+/*! @satisfies PPL-SPEC-001113 @satisfies PPL-SPEC-000716 @satisfies PPL-SPEC-000717 @satisfies PPL-SPEC-000683 */
 enum Relation_Symbol : int {
   //! \hideinitializer Equal to.
   EQUAL = 1U,
@@ -64,7 +67,9 @@ enum Relation_Symbol : int {
 };
 
 //! Complexity pseudo-classes.
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-001163
+*/
 enum Complexity_Class {
   //! Worst-case polynomial complexity.
   POLYNOMIAL_COMPLEXITY,
@@ -75,7 +80,9 @@ enum Complexity_Class {
 };
 
 //! Possible optimization modes.
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+  @satisfies PPL-SPEC-001469
+*/
 enum Optimization_Mode {
   //! Minimization is requested.
   MINIMIZATION,
@@ -175,6 +182,7 @@ enum Bounded_Integer_Type_Overflow : int {
   Possible representations of coefficient sequences (i.e. linear expressions
   and more complex objects containing linear expressions, e.g. Constraints,
   Generators, etc.).
+  @satisfies PPL-SPEC-001634
 */
 enum Representation {
   /*! \brief
@@ -202,6 +210,7 @@ enum Representation {
   The parameters of each format are defined by a specific struct
   in file Float_defs.hh.  See the section on \ref floating_point
   "Analysis of floating point computations" for more information.
+  @satisfies PPL-SPEC-000982
 */
 enum Floating_Point_Format : int {
   //! IEEE 754 half precision, 16 bits (5 exponent, 10 mantissa).

@@ -31,6 +31,15 @@ namespace BD_Shape_Value_Oracle {
 
 using namespace Box_Refinement_Oracle;
 
+/*!
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001108
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 struct Range {
   bool empty = false;
   Axis axis;
@@ -46,6 +55,13 @@ constraints(unsigned n, const std::vector<Linear>& rows) {
   return cs;
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 inline std::vector<Halfspace>
 halfspaces(unsigned n, const std::vector<Linear>& rows) {
   std::vector<Halfspace> hs;
@@ -67,6 +83,9 @@ halfspaces(unsigned n, const std::vector<Linear>& rows) {
   return hs;
 }
 
+/*!
+  @verifies PPL-SPEC-001056
+*/
 inline Range
 range(unsigned n, const std::vector<Linear>& rows, const Linear& objective) {
   std::vector<Halfspace> hs = halfspaces(n + 1, rows);
@@ -111,6 +130,11 @@ range(unsigned n, const std::vector<Linear>& rows, const Linear& objective) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001066
+  @verifies PPL-SPEC-001119
+*/
 inline bool
 feasible(unsigned n, const std::vector<Linear>& rows) {
   return !range(n, rows, {std::vector<int>(n), 0, 1}).empty;
@@ -131,6 +155,9 @@ implies(unsigned n, const std::vector<Linear>& source, const Linear& row) {
           (r.axis.lower == 0 && (row.relation == 1 || r.axis.lower_open)));
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 inline bool
 subset(unsigned n, const std::vector<Linear>& source,
        const std::vector<Linear>& target) {
@@ -142,12 +169,20 @@ subset(unsigned n, const std::vector<Linear>& source,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001066
+*/
 inline bool
 same(unsigned n, const std::vector<Linear>& left,
      const std::vector<Linear>& right) {
   return subset(n, left, right) && subset(n, right, left);
 }
 
+/*!
+  @verifies PPL-SPEC-001056
+*/
 inline bool
 member(const std::vector<Linear>& rows, const std::vector<mpq_class>& point) {
   for (const Linear& row : rows) {
@@ -161,6 +196,10 @@ member(const std::vector<Linear>& rows, const std::vector<mpq_class>& point) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001065
+*/
 inline std::vector<Linear>
 integral_abstraction(const std::vector<Linear>& rows,
                      bool integer_points = false) {
@@ -198,6 +237,10 @@ integral_abstraction(const std::vector<Linear>& rows,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001108
+  @verifies PPL-SPEC-001128
+*/
 inline unsigned
 rank(std::vector<std::vector<mpq_class>> matrix, unsigned n) {
   unsigned result = 0;
@@ -227,6 +270,10 @@ rank(std::vector<std::vector<mpq_class>> matrix, unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001065
+*/
 inline unsigned
 affine_dimension(unsigned n, const std::vector<Linear>& rows) {
   if (!feasible(n, rows)) {
@@ -252,6 +299,10 @@ affine_dimension(unsigned n, const std::vector<Linear>& rows) {
   return n - rank(equalities, n);
 }
 
+/*!
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001065
+*/
 inline bool
 bounded(unsigned n, const std::vector<Linear>& rows) {
   if (!feasible(n, rows)) {
@@ -268,6 +319,9 @@ bounded(unsigned n, const std::vector<Linear>& rows) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001065
+*/
 inline bool
 constrains(unsigned n, const std::vector<Linear>& rows, unsigned variable) {
   if (!feasible(n, rows)) {
@@ -289,6 +343,9 @@ scalar_product(const Range& range) {
           range.empty};
 }
 
+/*!
+  @verifies PPL-SPEC-001067
+*/
 inline Poly_Con_Relation
 constraint_relation(unsigned n, const std::vector<Linear>& rows,
                     const Linear& descriptor) {
@@ -296,6 +353,9 @@ constraint_relation(unsigned n, const std::vector<Linear>& rows,
     scalar_product(range(n, rows, descriptor)), {1}, 0, descriptor.relation);
 }
 
+/*!
+  @verifies PPL-SPEC-001068
+*/
 inline Poly_Con_Relation
 congruence_relation(unsigned n, const std::vector<Linear>& rows,
                     const Linear& descriptor, unsigned modulus) {
@@ -303,6 +363,9 @@ congruence_relation(unsigned n, const std::vector<Linear>& rows,
     scalar_product(range(n, rows, descriptor)), {1}, 0, modulus);
 }
 
+/*!
+  @verifies PPL-SPEC-001069
+*/
 inline bool
 subsumes(unsigned n, const std::vector<Linear>& rows,
          const std::vector<int>& coordinates, unsigned divisor,
@@ -333,6 +396,13 @@ subsumes(unsigned n, const std::vector<Linear>& rows,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001066
+  @verifies PPL-SPEC-001067
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001069
+*/
 inline std::vector<std::vector<Linear>>
 systems(unsigned n) {
   std::vector<std::vector<Linear>> result{{}, {{std::vector<int>(n), -1, 1}}};
@@ -373,6 +443,10 @@ systems(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001067
+  @verifies PPL-SPEC-001068
+*/
 inline std::vector<Linear>
 objectives(unsigned n) {
   std::vector<Linear> result{{std::vector<int>(n), 0, 1},

@@ -23,10 +23,22 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 using Metric_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
 using Rational_BD_Shape = BD_Shape<mpq_class>;
 using Rational_Octagonal_Shape = Octagonal_Shape<mpq_class>;
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 enum class Expected_Distance {
   zero,
   plus_infinity,
@@ -35,6 +47,12 @@ enum class Expected_Distance {
 
 // The explicit intermediate-type overload needs all three template arguments
 // here: specifying mpq_class alone would also match the result-type overload.
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 template <typename Shape>
 bool
 invoke_metric(unsigned metric, unsigned form, Metric_Number& result,
@@ -73,6 +91,12 @@ invoke_metric(unsigned metric, unsigned form, Metric_Number& result,
                                     temporary1, temporary2);
 }
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 template <typename Shape>
 bool
 check_case(unsigned metric, const Shape& x, const Shape& y,
@@ -116,6 +140,12 @@ check_case(unsigned metric, const Shape& x, const Shape& y,
   return observations == 12;
 }
 
+/*!
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 template <typename Shape>
 bool
 metric_boundaries(unsigned metric) {

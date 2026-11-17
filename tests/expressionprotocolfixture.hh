@@ -155,6 +155,9 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000986
+*/
 template <>
 class Integer_Constant<PPL_Test_Expression::Target>
   : public Concrete_Expression<PPL_Test_Expression::Target>,
@@ -171,6 +174,9 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000986
+*/
 template <>
 class Floating_Point_Constant<PPL_Test_Expression::Target>
   : public Concrete_Expression<PPL_Test_Expression::Target>,
@@ -188,6 +194,9 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000987
+*/
 template <>
 class Approximable_Reference<PPL_Test_Expression::Target>
   : public Concrete_Expression<PPL_Test_Expression::Target>,
@@ -199,6 +208,9 @@ public:
 
   std::set<dimension_type> dimensions;
 
+  /*!
+    @verifies PPL-SPEC-000987
+  */
   Approximable_Reference(Concrete_Expression_Type type,
                          std::set<dimension_type> values)
     : Concrete_Expression(type, KIND), dimensions(std::move(values)) {

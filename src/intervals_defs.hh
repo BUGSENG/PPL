@@ -130,6 +130,7 @@ struct Use_By_Ref;
   @satisfies PPL-SPEC-000682 Selects cutoff ownership through the corresponding copy/reference criterion. */
 struct Use_Slow_Copy {};
 
+/*! @satisfies PPL-SPEC-000682 */
 template <typename T>
 struct Use_By_Ref<Use_Slow_Copy, T>
   : public std::bool_constant<Slow_Copy<T>::value> {};
@@ -139,6 +140,7 @@ struct Use_By_Ref<Use_Slow_Copy, T>
   @satisfies PPL-SPEC-000682 Selects cutoff ownership through the corresponding copy/reference criterion. */
 struct By_Value {};
 
+/*! @satisfies PPL-SPEC-000682 */
 template <typename T>
 struct Use_By_Ref<By_Value, T> : public std::false_type {};
 
@@ -147,6 +149,7 @@ struct Use_By_Ref<By_Value, T> : public std::false_type {};
   @satisfies PPL-SPEC-000682 Selects cutoff ownership through the corresponding copy/reference criterion. */
 struct By_Ref {};
 
+/*! @satisfies PPL-SPEC-000682 */
 template <typename T>
 struct Use_By_Ref<By_Ref, T> : public std::true_type {};
 

@@ -214,6 +214,9 @@ sum_equality_round_trips_through_refined_congruences() {
 
 // A congruence system describes the affine hull, rather than any bounded
 // parameter interval inside it. Literal generators independently define both.
+/*!
+  @verifies PPL-SPEC-001154
+*/
 bool
 check_signed_affine_congruences(const TOctagonal_Shape& source,
                                  const C_Polyhedron& literal,
@@ -362,6 +365,10 @@ queried_class_then_fixed_congruences() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001148
+  @verifies PPL-SPEC-001168
+*/
 TOctagonal_Shape closed_ownership_shape(int upper) {
   const Variable A(0), B(1), C(2);
   TOctagonal_Shape result(4);
@@ -373,6 +380,10 @@ TOctagonal_Shape closed_ownership_shape(int upper) {
   }
   return result;
 }
+/*!
+  @verifies PPL-SPEC-001148
+  @verifies PPL-SPEC-001168
+*/
 C_Polyhedron closed_ownership_literal_segment() {
   const Variable A(0), B(1), C(2), D(3);
   C_Polyhedron result(4, EMPTY);

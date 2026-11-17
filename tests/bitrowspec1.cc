@@ -32,10 +32,48 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000441
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000443
+  @verifies PPL-SPEC-000444
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000446
+  @verifies PPL-SPEC-000447
+  @verifies PPL-SPEC-000448
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+  @verifies PPL-SPEC-001648
+*/
 using Set = std::set<unsigned long>;
+/*!
+  @verifies PPL-SPEC-000441
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000443
+  @verifies PPL-SPEC-000444
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000446
+  @verifies PPL-SPEC-000447
+  @verifies PPL-SPEC-000448
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+  @verifies PPL-SPEC-001648
+*/
 const std::array<unsigned long, 5> positions{
   {0, 1, GMP_NUMB_BITS - 1, GMP_NUMB_BITS + 1, 3 * GMP_NUMB_BITS + 7}};
 
+/*!
+  @verifies PPL-SPEC-000441
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000443
+  @verifies PPL-SPEC-000444
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000446
+  @verifies PPL-SPEC-000447
+  @verifies PPL-SPEC-000448
+  @verifies PPL-SPEC-000450
+  @verifies PPL-SPEC-001648
+*/
 Set
 model(unsigned mask) {
   Set result;
@@ -47,6 +85,19 @@ model(unsigned mask) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000441
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000443
+  @verifies PPL-SPEC-000444
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000446
+  @verifies PPL-SPEC-000447
+  @verifies PPL-SPEC-000448
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+  @verifies PPL-SPEC-001648
+*/
 Bit_Row
 row_from(const Set& values) {
   Bit_Row result;
@@ -56,6 +107,17 @@ row_from(const Set& values) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000441
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000443
+  @verifies PPL-SPEC-000444
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000446
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+  @verifies PPL-SPEC-001648
+*/
 bool
 matches(const Bit_Row& row, const Set& expected) {
   if (!row.OK() || row.empty() != expected.empty() ||
@@ -204,6 +266,9 @@ point_and_range_updates() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000445
+*/
 Set
 binary_model(const Set& left, const Set& right, unsigned operation) {
   Set result;
@@ -220,6 +285,9 @@ binary_model(const Set& left, const Set& right, unsigned operation) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000445
+*/
 void
 apply(Bit_Row& target, const Bit_Row& left, const Bit_Row& right,
       unsigned operation) {
@@ -307,6 +375,10 @@ traversal_queries() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000447
+  @verifies PPL-SPEC-000448
+*/
 int
 order_model(const Set& left, const Set& right) {
   for (unsigned long bit : positions) {

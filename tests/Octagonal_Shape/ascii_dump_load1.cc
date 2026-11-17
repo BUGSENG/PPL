@@ -165,8 +165,16 @@ private_octagonal_status_zero_dimensional_reset_preserves_other_states() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001228
+*/
 const char* my_file = "ascii_dump_load1.dat";
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001228
+*/
 bool
 roundtrip_difference_octagon_dump() {
 
@@ -197,6 +205,9 @@ roundtrip_difference_octagon_dump() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001228
+*/
 bool
 reject_corrupted_dump_header() {
 
@@ -223,6 +234,9 @@ reject_corrupted_dump_header() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001228
+*/
 bool
 reject_corrupted_empty_status_token() {
 
@@ -257,6 +271,9 @@ reject_corrupted_empty_status_token() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001228
+*/
 bool
 reject_corrupted_zero_dimension_status_token() {
 
@@ -291,6 +308,9 @@ reject_corrupted_zero_dimension_status_token() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001228
+*/
 bool
 reject_corrupted_strong_closure_token() {
 
@@ -325,6 +345,9 @@ reject_corrupted_strong_closure_token() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001228
+*/
 bool
 reject_malformed_infinite_matrix_entry() {
 
@@ -359,6 +382,9 @@ reject_malformed_infinite_matrix_entry() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001228
+*/
 bool
 reject_extra_matrix_payload_after_infinity() {
 
@@ -396,6 +422,10 @@ reject_extra_matrix_payload_after_infinity() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001228
+*/
 bool
 roundtrip_zero_dimensional_empty_octagon() {
 
@@ -418,6 +448,9 @@ roundtrip_zero_dimensional_empty_octagon() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001228
+*/
 bool
 reject_malformed_space_dimension_token() {
 
@@ -453,6 +486,10 @@ reject_malformed_space_dimension_token() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001228
+*/
 bool
 roundtrip_signed_fractional_singletons() {
   typedef TOctagonal_Shape::coefficient_type N;
@@ -498,6 +535,9 @@ roundtrip_signed_fractional_singletons() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001228
+*/
 TOctagonal_Shape
 shape_with_record_status(unsigned state, int coordinate) {
   TOctagonal_Shape value(2, state == 1 ? EMPTY : UNIVERSE);
@@ -594,6 +634,11 @@ octagonal_status_records_reject_each_missing_or_malformed_required_word() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001228
+  @verifies PPL-SPEC-001229
+*/
 std::string
 in_memory_record(const TOctagonal_Shape& value) {
   std::ostringstream output;
@@ -646,6 +691,10 @@ octagonal_records_replace_all_valid_entry_statuses() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001228
+  @verifies PPL-SPEC-001229
+*/
 std::string
 record_with_outer_dimension(const std::string& complete,
                             dimension_type inner, dimension_type outer) {
@@ -850,6 +899,10 @@ octagonal_records_reject_unsupported_dimensions() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001227
+  @verifies PPL-SPEC-001228
+*/
 template <typename Bound>
 bool
 octagonal_records_reject_unsupported_matrix_extents_type() {

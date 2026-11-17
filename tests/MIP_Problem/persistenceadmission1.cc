@@ -26,6 +26,15 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001470
+  @verifies PPL-SPEC-001472
+  @verifies PPL-SPEC-001474
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 template <class T>
 std::string
 dump(const T& value) {
@@ -34,6 +43,10 @@ dump(const T& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 std::string
 replace_token(std::string text, const std::string& key,
               const std::string& value, unsigned skip = 0) {
@@ -53,6 +66,15 @@ replace_token(std::string text, const std::string& key,
   } while (true);
 }
 
+/*!
+  @verifies PPL-SPEC-001470
+  @verifies PPL-SPEC-001472
+  @verifies PPL-SPEC-001474
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 MIP_Problem
 problem(unsigned state) {
   const Variable x(0), y(1);
@@ -84,6 +106,15 @@ problem(unsigned state) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001470
+  @verifies PPL-SPEC-001472
+  @verifies PPL-SPEC-001474
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 bool
 same_answer(MIP_Problem& value, MIP_Problem& expected) {
   const auto result = value.solve();
@@ -246,6 +277,10 @@ initialized_mip_rejects_a_nonpoint_cached_generator() {
   return !rejected.ascii_load(input);
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 std::string
 replace_section(std::string text, const std::string& first,
                 const std::string& last, const std::string& value) {
@@ -263,11 +298,19 @@ replace_section(std::string text, const std::string& first,
 }
 
 #if PPL_USE_SPARSE_MATRIX
+/*!
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 using Solver_Row = Sparse_Row;
 #else
 using Solver_Row = Dense_Row;
 #endif
 
+/*!
+  @verifies PPL-SPEC-001481
+  @verifies PPL-SPEC-001482
+*/
 bool
 read_tableau_and_basis(const std::string& text, Matrix<Solver_Row>& matrix,
                        std::vector<dimension_type>& basis) {
@@ -486,6 +529,9 @@ equality_tableaux_allow_searches_past_the_last_stored_entry() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
 std::string
 loaded_index_record(const std::string& original,
                     const std::vector<dimension_type>& indices) {

@@ -46,6 +46,7 @@ site: https://bugseng.com/ppl . */
   and \f$b\f$ is the integer for the inhomogeneous term.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001622 @satisfies PPL-SPEC-001627 */
 class Parma_Polyhedra_Library::Linear_Expression_Interface {
 public:
   virtual ~Linear_Expression_Interface();
@@ -59,6 +60,7 @@ public:
   //! coefficients that are nonzero.
   /*!
     These iterators are invalidated by operations that modify the expression.
+    @satisfies PPL-SPEC-001627
   */
   class const_iterator_interface {
   public:

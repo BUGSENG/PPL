@@ -27,6 +27,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -98,6 +101,9 @@ extract_minimized_constraints_after_product_reduction() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 Product literal_separated_product() {
   const Variable A(0), B(1), C(2);
   Product result(4);
@@ -108,12 +114,18 @@ Product literal_separated_product() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool product_constraint_queries_separate_interval_discrete_and_free_axes() {
   const Product input = literal_separated_product(), saved(input);
   return input.constrains(Variable(0)) && input.constrains(Variable(1))
     && input.constrains(Variable(2)) && !input.constrains(Variable(3))
     && input == saved && input.OK();
 }
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool product_queries_follow_single_and_multi_axis_release() {
   Product input = literal_separated_product();
   input.unconstrain(Variable(2));
@@ -124,6 +136,9 @@ bool product_queries_follow_single_and_multi_axis_release() {
     if (input.constrains(Variable(i))) return false;
   return input == Product(4, UNIVERSE) && input.OK();
 }
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool product_queries_distinguish_constant_equalities_and_finite_lattices() {
   const Variable A(0), B(1), C(2);
   Product input(4);
@@ -137,6 +152,9 @@ bool product_queries_distinguish_constant_equalities_and_finite_lattices() {
   return !input.constrains(A) && input.constrains(B) && !input.constrains(C)
     && input.OK();
 }
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool product_free_axis_queries_survive_reduction_copy_and_intersection() {
   const Variable A(0), C(2), D(3);
   const Product original = literal_separated_product();

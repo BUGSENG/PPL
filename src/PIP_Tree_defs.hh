@@ -698,7 +698,12 @@ private:
   */
   bool check_mapping_invariants() const;
 
-  //! The type for parametric simplex tableau.
+  /*!
+    \brief The type for parametric simplex tableau.
+
+    @satisfies PPL-SPEC-001503
+    @satisfies PPL-SPEC-001499
+  */
   struct Tableau {
     //! The matrix of simplex coefficients.
     Matrix<Row> s;
@@ -918,7 +923,12 @@ private:
   */
   dimension_type big_dimension;
 
-  //! The possible values for the sign of a parametric linear expression.
+  /*!
+    \brief The possible values for the sign of a parametric linear expression.
+
+    @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001504
+  */
   enum Row_Sign {
     //! Not computed yet (default).
     UNKNOWN,
@@ -962,7 +972,11 @@ protected:
   */
   PIP_Solution_Node(const PIP_Solution_Node& y);
 
-  //! A tag type to select the alternative copy constructor.
+  /*!
+    \brief A tag type to select the alternative copy constructor.
+
+    @satisfies PPL-SPEC-001499
+  */
   struct No_Constraints {};
 
   /*! \brief

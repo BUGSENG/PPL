@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 // grid1.cc also tests add_grid_generator.
 
 // One dimension.
+/*!
+  @verifies PPL-SPEC-001273
+*/
 static bool
 first_negative_point_creates_singleton() {
   Variable A(0);
@@ -46,6 +49,9 @@ first_negative_point_creates_singleton() {
 }
 
 // Two dimensions.
+/*!
+  @verifies PPL-SPEC-001273
+*/
 static bool
 first_diagonal_point_creates_singleton() {
   Variable A(0);
@@ -69,6 +75,9 @@ first_diagonal_point_creates_singleton() {
 
 // Add many generators to grid of two dimensions.
 
+/*!
+  @verifies PPL-SPEC-001273
+*/
 static bool
 point_joins_and_line_leave_one_integral_coordinate() {
   Variable A(0);
@@ -95,6 +104,9 @@ point_joins_and_line_leave_one_integral_coordinate() {
 }
 
 // Add generators where one has a divisor.
+/*!
+  @verifies PPL-SPEC-001273
+*/
 static bool
 rational_point_and_line_create_shifted_affine_line() {
   Variable A(0);
@@ -122,6 +134,9 @@ rational_point_and_line_create_shifted_affine_line() {
 }
 
 // Add generators to a grid of a higher space dimension.
+/*!
+  @verifies PPL-SPEC-001273
+*/
 static bool
 lower_dimensional_generators_zero_extend_missing_coordinates() {
   Variable A(0);
@@ -150,6 +165,9 @@ lower_dimensional_generators_zero_extend_missing_coordinates() {
 }
 
 // Add a generator to a universe grid.
+/*!
+  @verifies PPL-SPEC-001273
+*/
 static bool
 adding_point_preserves_universe() {
   Variable A(0);
@@ -174,6 +192,9 @@ adding_point_preserves_universe() {
 }
 
 // adding a generator with a divisor to a grid of many generators.
+/*!
+  @verifies PPL-SPEC-001273
+*/
 static bool
 rational_parameter_updates_minimized_point_lattice() {
   Variable A(0);
@@ -203,6 +224,9 @@ rational_parameter_updates_minimized_point_lattice() {
 }
 
 // Space dimension exception.
+/*!
+  @verifies PPL-SPEC-001273
+*/
 static bool
 reject_generator_beyond_grid_dimension() {
   Variable A(0);
@@ -223,6 +247,9 @@ reject_generator_beyond_grid_dimension() {
 }
 
 // Zero dimensions empty.
+/*!
+  @verifies PPL-SPEC-001273
+*/
 static bool
 first_point_fills_zero_dimensional_empty_grid() {
   Grid gr(0, EMPTY);
@@ -241,6 +268,9 @@ first_point_fills_zero_dimensional_empty_grid() {
 }
 
 // Zero dimension universe.
+/*!
+  @verifies PPL-SPEC-001273
+*/
 static bool
 adding_point_preserves_zero_dimensional_universe() {
   Grid gr(0);
@@ -259,6 +289,9 @@ adding_point_preserves_zero_dimensional_universe() {
 }
 
 // Space dimension exception.
+/*!
+  @verifies PPL-SPEC-001273
+*/
 static bool
 reject_line_without_point_in_empty_grid() {
   Variable A(0);
@@ -278,6 +311,9 @@ reject_line_without_point_in_empty_grid() {
 }
 
 // Try add parameter to empty grid.
+/*!
+  @verifies PPL-SPEC-001273
+*/
 static bool
 reject_parameter_without_point_in_empty_grid() {
   Grid gr(2, EMPTY);
@@ -295,6 +331,9 @@ reject_parameter_without_point_in_empty_grid() {
 }
 
 // Try add parameter to zero dimension empty grid.
+/*!
+  @verifies PPL-SPEC-001273
+*/
 static bool
 reject_parameter_without_zero_dimensional_point() {
   Grid gr(0, EMPTY);

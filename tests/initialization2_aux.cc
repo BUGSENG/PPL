@@ -26,6 +26,9 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000031
+*/
 class Auxiliary_Static_Model {
 public:
   Auxiliary_Static_Model() : model_(1) {
@@ -42,6 +45,9 @@ public:
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-000031
+  */
   bool
   ok() const {
     C_Polyhedron expected(1);

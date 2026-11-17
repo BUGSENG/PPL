@@ -50,6 +50,9 @@ orthogonal_displaced_segments_are_disjoint() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001331
+*/
 C_Polyhedron
 half_strip(const Generator& p, const Linear_Expression& e) {
   assert(p.is_point());
@@ -150,6 +153,9 @@ closed_half_strip_meets_cone_at_origin() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001331
+*/
 template <typename PH>
 bool
 trivial_disjointness_values() {

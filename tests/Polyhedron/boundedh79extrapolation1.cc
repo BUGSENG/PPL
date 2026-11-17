@@ -74,6 +74,9 @@ bounded_h79_extrapolation_retains_selected_bounds() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001368
+*/
 std::string
 contracts_boundedh79extrapolation1_limit_text(const Constraint_System& limits) {
   std::ostringstream text;
@@ -81,6 +84,9 @@ contracts_boundedh79extrapolation1_limit_text(const Constraint_System& limits) {
   return text.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001368
+*/
 template <typename PH>
 PH
 contracts_boundedh79extrapolation1_interval(int lower_n, int upper_n, int denominator = 1) {

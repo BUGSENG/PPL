@@ -185,6 +185,7 @@ public:
     Binary predicate defining the total ordering on variables.
 
     \ingroup PPL_CXX_interface
+    @satisfies PPL-SPEC-000014
   */
   struct Compare {
     /*! \brief

@@ -287,6 +287,9 @@ ignore_unused_mapping_entries_in_zero_dimensions() {
 }
 
 // Compare against a literal constraint system, independently of dimension maps.
+/*!
+  @verifies PPL-SPEC-001106
+*/
 template <typename Shape>
 bool
 map_matches(const Shape& actual, const Shape& known) {

@@ -34,6 +34,12 @@ struct Observed_Policy : Check_Overflow_Policy<T> {
   static void handle_result(Result) { ++calls; }
 };
 
+/*!
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-001636
+*/
 template <typename T, typename Policy, int Value>
 bool
 constant_assignment(Rounding_Dir dir) {
@@ -64,6 +70,12 @@ constant_assignment(Rounding_Dir dir) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-001636
+*/
 template <typename T>
 bool
 constants(Rounding_Dir dir) {
@@ -118,12 +130,20 @@ class Environment_Guard {
 public:
   Environment_Guard() : valid_(std::feholdexcept(&saved_) == 0) {}
   ~Environment_Guard() { if (valid_) { std::fesetenv(&saved_); } }
+  /*!
+    @verifies PPL-SPEC-000341
+    @verifies PPL-SPEC-000342
+  */
   bool valid() const { return valid_; }
 private:
   std::fenv_t saved_;
   bool valid_;
 };
 
+/*!
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+*/
 template <typename F>
 bool
 floating_constants(Rounding_Dir dir, int mode) {
@@ -139,6 +159,10 @@ floating_constants(Rounding_Dir dir, int mode) {
                             | FE_DIVBYZERO) == 0);
 }
 
+/*!
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+*/
 bool
 all_floating_formats(Rounding_Dir dir, int mode) {
 #if PPL_SUPPORTED_FLOAT

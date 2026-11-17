@@ -37,6 +37,12 @@ struct Case {
   unsigned threshold = 16;
 };
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 void
 apply(const Case& c, Octagonal_Shape<T>& value,
@@ -59,6 +65,12 @@ apply(const Case& c, Octagonal_Shape<T>& value,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 bool
 exercise() {
@@ -222,6 +234,9 @@ allocation_failure_histories() {
   return exercise<mpq_class>() && exercise<std::int32_t>();
 }
 
+/*!
+  @verifies PPL-SPEC-001226
+*/
 template <typename T>
 bool
 topology_profile() {

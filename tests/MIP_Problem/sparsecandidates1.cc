@@ -25,6 +25,10 @@ namespace {
 
 using namespace Parma_Polyhedra_Library::Implementation::MIP_Branching_Tests;
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001652
+*/
 void
 add_scoring_rows(MIP_Problem& problem, Representation representation) {
   const dimension_type dimension = problem.space_dimension();

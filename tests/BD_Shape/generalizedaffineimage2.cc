@@ -578,6 +578,9 @@ check_expression_image(const TBD_Shape& input,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001115
+*/
 bool
 negative_lhs_coefficient_reverses_difference_relation() {
   const Variable w(0);
@@ -614,6 +617,9 @@ negative_lhs_coefficient_reverses_difference_relation() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001115
+*/
 bool
 two_updated_axes_keep_only_new_difference_relation() {
   const Variable x(0);
@@ -659,6 +665,9 @@ two_updated_axes_keep_only_new_difference_relation() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001115
+*/
 bool
 overlapping_rhs_reads_old_updated_coordinates() {
   const Variable x(0);
@@ -701,6 +710,9 @@ overlapping_rhs_reads_old_updated_coordinates() {
                                 expected, &envelope);
 }
 
+/*!
+  @verifies PPL-SPEC-001115
+*/
 bool
 constant_lhs_guard_preserves_old_correlations() {
   const Variable w(0);
@@ -734,6 +746,9 @@ constant_lhs_guard_preserves_old_correlations() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001115
+*/
 bool
 expression_image_handles_zero_dimensions_and_empty_input() {
   const TBD_Shape universe(0);

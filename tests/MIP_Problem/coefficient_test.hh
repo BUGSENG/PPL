@@ -31,6 +31,9 @@ namespace MIP_Coefficient_Test {
     GMP coefficients are borrowed and must remain alive during use. Bounded
     coefficients produce an independent \c mpz_class before any arithmetic.
 */
+/*!
+  @verifies PPL-SPEC-001479
+*/
 inline decltype(auto)
 integer(Parma_Polyhedra_Library::Coefficient_traits::const_reference value) {
 #ifdef PPL_GMP_INTEGERS

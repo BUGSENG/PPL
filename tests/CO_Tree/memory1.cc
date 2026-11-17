@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000603
+*/
 bool
 is_expected_singleton(const CO_Tree& tree) {
   CO_Tree::const_iterator i = tree.begin();
@@ -196,8 +199,14 @@ resize_allocation_failures_preserve_values_and_limb_ownership() {
 
 
 // These iterator operations may throw without relying on GMP allocation hooks.
+/*!
+  @verifies PPL-SPEC-000604
+*/
 struct Iterator_Failure {};
 
+/*!
+  @verifies PPL-SPEC-000604
+*/
 class Throwing_Iterator {
 public:
   typedef std::input_iterator_tag iterator_category;
@@ -205,19 +214,31 @@ public:
   typedef std::ptrdiff_t difference_type;
   typedef const Coefficient* pointer;
   typedef const Coefficient& reference;
+  /*!
+    @verifies PPL-SPEC-000604
+  */
   enum Operation { READ_INDEX, DEREFERENCE, INCREMENT };
 
+  /*!
+    @verifies PPL-SPEC-000604
+  */
   Throwing_Iterator(const std::array<Coefficient, 7>& values,
                     Operation operation,
                     dimension_type failure)
     : values_(&values), position_(0), operation_(operation), failure_(failure) {
   }
 
+  /*!
+    @verifies PPL-SPEC-000604
+  */
   dimension_type index() const {
     fail(READ_INDEX);
     return 2*position_ + 1;
   }
 
+  /*!
+    @verifies PPL-SPEC-000604
+  */
   reference operator*() const {
     fail(DEREFERENCE);
     return values_->at(position_);
@@ -229,6 +250,9 @@ public:
     return &operator*();
   }
 
+  /*!
+    @verifies PPL-SPEC-000604
+  */
   Throwing_Iterator& operator++() {
     fail(INCREMENT);
     ++position_;

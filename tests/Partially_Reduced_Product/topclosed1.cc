@@ -27,6 +27,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -96,16 +99,36 @@ componentwise_closedness_can_miss_closed_intersection() {
 
 // These are existing open rational interval and numerical domain types.
 // Both component orders matter: Grid alone is always topologically closed.
+/*!
+  @verifies PPL-SPEC-001465
+*/
 typedef Box<Test::rt_r_oc> Open_Box;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<NNC_Polyhedron, Open_Box>::Smash_Product
   Poly_Box_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<Open_Box, NNC_Polyhedron>::Smash_Product
   Box_Poly_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001465
+*/
 typedef Domain_Product<NNC_Polyhedron, Open_Box>::Constraints_Product
   Poly_Box_Constraints;
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001465
+*/
 typedef Domain_Product<Open_Box, NNC_Polyhedron>::Constraints_Product
   Box_Poly_Constraints;
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P, bool Box_First, bool Share_Constraints>
 bool
 closedness_component_matrix() {
@@ -169,6 +192,10 @@ closedness_component_matrix() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001461
+*/
 template <typename P>
 bool
 closedness_mutation_history() {
@@ -198,30 +225,47 @@ closedness_mutation_history() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_closedness_covers_independent_open_box_and_polyhedron_components() {
   return closedness_component_matrix<Poly_Box_Smash, false, false>()
     && closedness_component_matrix<Box_Poly_Smash, true, false>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_closedness_matches_open_and_closed_literal_facets() {
   return closedness_component_matrix<Poly_Box_Constraints, false, true>()
     && closedness_component_matrix<Box_Poly_Constraints, true, true>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001461
+*/
 bool
 smash_closedness_survives_closure_and_cached_value_transfers() {
   return closedness_mutation_history<Poly_Box_Smash>()
     && closedness_mutation_history<Box_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001461
+*/
 bool
 constraints_closedness_survives_closure_and_cached_value_transfers() {
   return closedness_mutation_history<Poly_Box_Constraints>()
     && closedness_mutation_history<Box_Poly_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001465
+*/
 bool
 literal_triangle_components(const Open_Box& box, const NNC_Polyhedron& poly,
                             const Open_Box& projection,
@@ -232,6 +276,9 @@ literal_triangle_components(const Open_Box& box, const NNC_Polyhedron& poly,
     && box.OK() && poly.OK() && box.contains(projection) && poly == triangle;
 }
 
+/*!
+  @verifies PPL-SPEC-001465
+*/
 template <typename P, bool Box_First>
 bool
 check_nonfixedpoint_triangle(P& value, const Open_Box& projection,
@@ -254,6 +301,9 @@ check_nonfixedpoint_triangle(P& value, const Open_Box& projection,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001465
+*/
 template <typename P, bool Box_First>
 bool
 nonfixedpoint_constraint_sharing_histories() {
@@ -303,12 +353,18 @@ nonfixedpoint_constraint_sharing_histories() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001465
+*/
 bool
 constraints_product_accepts_nonfixedpoint_polyhedron_box_sharing() {
   return nonfixedpoint_constraint_sharing_histories
     <Poly_Box_Constraints, false>();
 }
 
+/*!
+  @verifies PPL-SPEC-001465
+*/
 bool
 constraints_product_accepts_nonfixedpoint_box_polyhedron_sharing() {
   return nonfixedpoint_constraint_sharing_histories
@@ -318,14 +374,23 @@ constraints_product_accepts_nonfixedpoint_box_polyhedron_sharing() {
 // A diagnostic checker must reject structurally inconsistent components.
 // Fault injection is confined to this derived test fixture; after injection
 // only OK() and independent component observations are performed.
+/*!
+  @verifies PPL-SPEC-001465
+*/
 template <typename Base>
 class Product_Dimension_Probe : public Base {
 public:
+  /*!
+    @verifies PPL-SPEC-001465
+  */
   Product_Dimension_Probe() : Base(1) {
     // This public operation runs on a valid pair and clears its reduced flag.
     this->refine_with_constraint(Variable(0) >= 0);
   }
 
+  /*!
+    @verifies PPL-SPEC-001465
+  */
   bool rejects_component_dimension_mismatch() {
     this->d1.add_space_dimensions_and_embed(1);
     const bool components = this->d1.space_dimension() == 2
@@ -338,6 +403,9 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001465
+*/
 bool
 product_invariant_rejects_individually_valid_components_of_different_dimensions() {
   Product_Dimension_Probe<Poly_Box_Constraints> poly_box;

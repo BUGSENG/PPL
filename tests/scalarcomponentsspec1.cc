@@ -34,17 +34,26 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000919
+*/
 template <typename R>
 struct No_Handler : Check_Overflow_Policy<R> {
   static constexpr bool convertible = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000919
+*/
 template <typename T>
 struct Scalar {
   using Raw = T;
   static constexpr bool checked = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000919
+*/
 template <typename R, typename P>
 struct Scalar<Checked_Number<R, P>> {
   using Raw = R;
@@ -61,6 +70,9 @@ storage(T& value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000919
+*/
 template <typename T>
 const typename Scalar<T>::Raw&
 storage(const T& value) {
@@ -71,6 +83,9 @@ storage(const T& value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000919
+*/
 mpq_class
 fraction(const mpz_class& n, const mpz_class& d) {
   mpq_class q;
@@ -80,6 +95,9 @@ fraction(const mpz_class& n, const mpz_class& d) {
   return q;
 }
 
+/*!
+  @verifies PPL-SPEC-000919
+*/
 template <typename R>
 mpq_class
 exact(const R& v) {
@@ -118,6 +136,9 @@ exact(const R& v) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000919
+*/
 Coefficient
 coefficient(long value) {
   Coefficient result;
@@ -130,6 +151,9 @@ coefficient(long value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000919
+*/
 mpz_class
 exact_coefficient(const Coefficient& value) {
 #ifdef PPL_GMP_INTEGERS
@@ -139,6 +163,9 @@ exact_coefficient(const Coefficient& value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000919
+*/
 bool
 fits(const mpz_class& value) {
 #ifdef PPL_GMP_INTEGERS
@@ -152,6 +179,9 @@ fits(const mpz_class& value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000919
+*/
 template <typename T>
 bool
 source_case(const T& source) {
@@ -208,6 +238,9 @@ source_case(const T& source) {
          gcd == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000919
+*/
 template <typename R>
 bool
 native_type() {
@@ -236,6 +269,9 @@ integral_sources() {
          native_type<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000919
+*/
 template <typename F>
 bool
 floating_type() {

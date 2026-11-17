@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Empty.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 empty_grid_contains_no_integer_point() {
   Grid gr(7, EMPTY);
@@ -37,6 +40,9 @@ empty_grid_contains_no_integer_point() {
 }
 
 // Zero dimension empty.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 zero_dimensional_empty_contains_no_integer_point() {
 
@@ -50,6 +56,9 @@ zero_dimensional_empty_contains_no_integer_point() {
 }
 
 // Zero dimension universe.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 zero_dimensional_universe_contains_integer_point() {
   Grid gr(0);
@@ -62,6 +71,9 @@ zero_dimensional_universe_contains_integer_point() {
 }
 
 // Point.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 integral_singleton_feasibility_is_representation_independent() {
   Variable A(0);
@@ -94,6 +106,9 @@ integral_singleton_feasibility_is_representation_independent() {
 }
 
 // Line.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 rational_offset_line_has_no_integer_point() {
   Variable A(0);
@@ -135,6 +150,9 @@ rational_offset_line_has_no_integer_point() {
 }
 
 // Rectilinear.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 rational_rectilinear_lattice_has_no_integer_point() {
   Variable A(0);
@@ -169,6 +187,9 @@ rational_rectilinear_lattice_has_no_integer_point() {
 }
 
 // Rectilinear with lines.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 rectilinear_lattice_with_line_contains_integer_point() {
   Variable A(0);
@@ -204,6 +225,9 @@ rectilinear_lattice_with_line_contains_integer_point() {
 }
 
 // Skew.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 skew_lattice_contains_integer_point() {
   Variable A(0);
@@ -238,6 +262,9 @@ skew_lattice_contains_integer_point() {
 }
 
 // Empty.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 inconsistent_equalities_exclude_integer_points() {
   Variable A(0);
@@ -253,6 +280,9 @@ inconsistent_equalities_exclude_integer_points() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 integer_feasibility_query_preserves_grid() {
   Variable A(0);
@@ -273,6 +303,9 @@ integer_feasibility_query_preserves_grid() {
 }
 
 // Integer feasibility is a Diophantine condition, not point-coordinate rounding.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 scalar_integer_feasibility_obeys_diophantine_residues() {
   Variable A(0);
@@ -298,6 +331,9 @@ scalar_integer_feasibility_obeys_diophantine_residues() {
 }
 
 // Compatible coprime residues have the integer witness (2,1).
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 coprime_shared_parameter_residues_admit_integer_witness() {
   Variable A(0);
@@ -320,6 +356,9 @@ coprime_shared_parameter_residues_admit_integer_witness() {
 }
 
 // Each coordinate attains integers, but A-B=1/2 excludes an integer tuple.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 incompatible_coordinate_parities_exclude_integer_tuple() {
   Variable A(0);
@@ -341,6 +380,9 @@ incompatible_coordinate_parities_exclude_integer_tuple() {
 }
 
 // Free continuous support can supply integrality, but not change a fixed sum.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 continuous_support_preserves_fixed_sum_integrality_obstruction() {
   Variable A(0);
@@ -368,6 +410,9 @@ continuous_support_preserves_fixed_sum_integrality_obstruction() {
 }
 
 // New congruences after cached generators distinguish half, odd, and no points.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 pending_congruences_distinguish_half_odd_and_empty_lattices() {
   Variable A(0);
@@ -401,6 +446,9 @@ pending_congruences_distinguish_half_odd_and_empty_lattices() {
 }
 
 // On a rational line, gcd(3,2)=1 makes 3*A-2*B integral sufficient.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 rational_line_integer_feasibility_uses_coprime_normal() {
   Variable A(0);

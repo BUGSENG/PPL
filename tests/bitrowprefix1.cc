@@ -137,9 +137,27 @@ queries_near_maximum_position() {
          row.next(limb) == 2 * limb && row.next(2 * limb) == ULONG_MAX;
 }
 
+/*!
+  @verifies PPL-SPEC-000443
+  @verifies PPL-SPEC-000444
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000446
+  @verifies PPL-SPEC-000447
+  @verifies PPL-SPEC-000448
+  @verifies PPL-SPEC-000449
+*/
 const std::array<unsigned long, 4> positions = {
   {0, GMP_NUMB_BITS - 1, GMP_NUMB_BITS, 2 * GMP_NUMB_BITS + 7}};
 
+/*!
+  @verifies PPL-SPEC-000443
+  @verifies PPL-SPEC-000444
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000446
+  @verifies PPL-SPEC-000447
+  @verifies PPL-SPEC-000448
+  @verifies PPL-SPEC-000449
+*/
 Bit_Row
 make_mask(unsigned mask) {
   Bit_Row row;
@@ -606,6 +624,9 @@ low_mask_extension_adds_one_exact_boundary_bit() {
          low_mask_adjacent_boundary_model<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000444
+*/
 template <typename UInt>
 bool
 low_mask_bit_row_model() {

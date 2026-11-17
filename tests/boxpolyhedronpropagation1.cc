@@ -26,12 +26,18 @@ namespace {
 struct Closed_Integer_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
+/*!
+  @verifies PPL-SPEC-001049
+*/
 using Integer_Box = Box<Interval<int,
   Interval_Info_Bitset<unsigned, Closed_Integer_Policy>>>;
 template <typename Boundary>
 using Floating_Box =
   Box<Interval<Boundary, Floating_Real_Open_Interval_Info>>;
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 template <typename Target, typename Polyhedron_Type>
 bool
 chain(unsigned order, bool upper, bool strict, bool reverse_rows,
@@ -98,6 +104,9 @@ chain(unsigned order, bool upper, bool strict, bool reverse_rows,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 template <typename Target>
 bool
 chains() {

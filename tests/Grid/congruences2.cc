@@ -25,11 +25,21 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001258
+*/
 class Test_Congruence_System : public Congruence_System {
 public:
   Test_Congruence_System() : Congruence_System() {}
   Test_Congruence_System(Congruence_System cgs) : Congruence_System(cgs) {}
+  /*!
+    @verifies PPL-SPEC-001258
+  */
   Test_Congruence_System(Congruence cg) : Congruence_System(cg) {}
+  /*!
+    @verifies PPL-SPEC-001258
+    @verifies PPL-SPEC-001259
+  */
   bool
   satisfies_all_congruences(const Grid_Generator& g) const {
     return Congruence_System::satisfies_all_congruences(g);
@@ -321,6 +331,10 @@ clear_empty_congruence_system_resets_dimension() {
 
 // Evaluate the defining rational equations directly, independently of the
 // configured-integer scalar-product implementation.
+/*!
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 mpz_class
 reference_integer(Coefficient_traits::const_reference value) {
   mpz_class result;
@@ -328,6 +342,10 @@ reference_integer(Coefficient_traits::const_reference value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 bool
 reference_satisfaction(const Congruence_System& rows,
                         const Grid_Generator& generator) {

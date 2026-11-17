@@ -32,6 +32,7 @@ site: https://bugseng.com/ppl . */
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Adapters' base type (for template meta-programming).
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000072 */
 class Parma_Polyhedra_Library::Expression_Adapter_Base {
 };
 

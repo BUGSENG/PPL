@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 constrained_shape_is_not_universe() {
   Variable x(0);
@@ -39,6 +42,9 @@ constrained_shape_is_not_universe() {
   return !universe;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 unconstrained_positive_dimension_is_universe() {
   TBox box(4);
@@ -51,6 +57,9 @@ unconstrained_positive_dimension_is_universe() {
   return universe;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 unconstrained_zero_dimension_is_universe() {
   TBox box(0);
@@ -63,6 +72,9 @@ unconstrained_zero_dimension_is_universe() {
   return universe;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 empty_shape_is_not_universe() {
   TBox box(20, EMPTY);

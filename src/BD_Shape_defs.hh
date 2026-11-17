@@ -366,6 +366,9 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
 
 // This class contains some helper functions that need to be friends of
 // Linear_Expression.
+/*!
+  @satisfies PPL-SPEC-001061
+*/
 class BD_Shape_Helpers {
 public:
   #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -2812,7 +2815,11 @@ private:
   */
   dimension_type compute_affine_hull(Congruence_System* cgs) const;
 
-  //! Transient exact affine-hull information for rounded coefficient types.
+  /*!
+    \brief Transient exact affine-hull information for rounded coefficient types.
+
+    @satisfies PPL-SPEC-001063
+  */
   struct Affine_Hull_Analysis {
     std::vector<N> potential;
     std::vector<mpq_class> exact_potential;

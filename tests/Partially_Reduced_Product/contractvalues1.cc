@@ -23,8 +23,24 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001433
+  @verifies PPL-SPEC-001438
+  @verifies PPL-SPEC-001439
+  @verifies PPL-SPEC-001440
+  @verifies PPL-SPEC-001441
+  @verifies PPL-SPEC-001442
+  @verifies PPL-SPEC-001464
+*/
 const Variable x(0);
 
+/*!
+  @verifies PPL-SPEC-001433
+  @verifies PPL-SPEC-001438
+  @verifies PPL-SPEC-001439
+  @verifies PPL-SPEC-001440
+  @verifies PPL-SPEC-001441
+*/
 bool
 member(const Grid& g, const NNC_Polyhedron& p, int numerator,
        int denominator) {
@@ -33,6 +49,13 @@ member(const Grid& g, const NNC_Polyhedron& p, int numerator,
          p.relation_with(a).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001433
+  @verifies PPL-SPEC-001438
+  @verifies PPL-SPEC-001439
+  @verifies PPL-SPEC-001440
+  @verifies PPL-SPEC-001441
+*/
 template <template <class, class> class Policy>
 bool
 check_policy() {

@@ -26,6 +26,11 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct Octagonal_Shape_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001164
+    @verifies PPL-SPEC-001165
+    @verifies PPL-SPEC-001166
+  */
   template <typename T>
   static bool
   closure_is_stable(Octagonal_Shape<T>& value) {
@@ -41,12 +46,18 @@ struct Octagonal_Shape_Status_Test_Access {
 };
 
 struct BD_Shape_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001166
+  */
   template <typename T>
   static bool
   is_cold(const BD_Shape<T>& source) {
     return !source.marked_empty() && !source.marked_shortest_path_closed();
   }
 
+  /*!
+    @verifies PPL-SPEC-001166
+  */
   template <typename T, typename Action>
   static bool
   preserves_representation(const BD_Shape<T>& source, const Action& action) {
@@ -63,9 +74,17 @@ struct BD_Shape_Status_Test_Access {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 const Complexity_Class complexities[] = {
   ANY_COMPLEXITY, POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY};
 
+/*!
+  @verifies PPL-SPEC-001164
+*/
 template <typename T>
 std::string
 record(const T& value) {
@@ -74,6 +93,10 @@ record(const T& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 template <typename T>
 bool
 combined_grid_supports() {
@@ -199,6 +222,11 @@ full_affine_lattices_and_degenerate_grids() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 Octagonal_Shape<mpz_class>
 rounded_tenths_enclosure() {
   const Variable x(0), y(1);
@@ -211,6 +239,9 @@ rounded_tenths_enclosure() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001164
+*/
 Rational_Box
 tenths_box() {
   const Variable x(0), y(1);
@@ -457,6 +488,10 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 template <typename F>
 bool
 exact_potential_for_separated_unit_pairs() {
@@ -491,6 +526,10 @@ exact_potential_for_separated_unit_pairs() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 template <typename F>
 bool
 rounded_bd_frame_and_supports() {

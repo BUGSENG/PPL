@@ -31,9 +31,15 @@ static_assert(std::is_trivially_move_constructible_v<Coefficient>);
 static_assert(std::is_trivially_destructible_v<Coefficient>);
 static_assert(!std::is_trivially_copy_constructible_v<Coefficient>);
 #endif
+/*!
+  @verifies PPL-SPEC-001640
+*/
 struct Storage {
   Coefficient* data;
 
+  /*!
+    @verifies PPL-SPEC-001640
+  */
   explicit Storage(std::size_t count)
     : data(static_cast<Coefficient*>(
         ::operator new(count * sizeof(Coefficient)))) {
@@ -48,6 +54,9 @@ struct Storage {
   operator=(const Storage&) = delete;
 };
 
+/*!
+  @verifies PPL-SPEC-001640
+*/
 void
 construct(Coefficient* p, long value) {
   std::construct_at(p);
@@ -59,6 +68,9 @@ construct(Coefficient* p, long value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-001640
+*/
 Coefficient
 expected(long value) {
   Coefficient x;

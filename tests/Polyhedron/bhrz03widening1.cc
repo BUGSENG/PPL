@@ -310,6 +310,9 @@ widening_with_horizontal_line_retains_remaining_orthant() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 const Generator_System&
 aux1_widening_five_dimensional_chain_stabilizes() {
   Variable A(0);
@@ -332,6 +335,9 @@ aux1_widening_five_dimensional_chain_stabilizes() {
   return gs;
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 C_Polyhedron
 aux2_widening_five_dimensional_chain_stabilizes(unsigned n) {
   Variable A(0);
@@ -930,6 +936,10 @@ check_combined_facets(const bool strict, const bool embedded,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001365
+  @verifies PPL-SPEC-001366
+*/
 bool
 combined_facet_widening_across_topologies_and_representations() {
   bool ok = true;
@@ -988,6 +998,10 @@ check_singleton_facets(const bool strict, const bool from_generators) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001365
+  @verifies PPL-SPEC-001366
+*/
 bool
 singleton_facet_widening_across_topologies() {
   bool ok = true;

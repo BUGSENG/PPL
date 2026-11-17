@@ -129,6 +129,9 @@ check_first_boundedness(C_Polyhedron& actual, const C_Polyhedron& expected,
   return bounded == expected_bounded && emptiness && geometry && valid;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 bool
 constraint_only_first_boundedness() {
   const Variable A(0);
@@ -157,6 +160,9 @@ constraint_only_first_boundedness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 bool
 cached_generators_pending_boundedness() {
   const Variable A(0);
@@ -192,6 +198,9 @@ cached_generators_pending_boundedness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 bool
 strict_face_first_boundedness() {
   const Variable A(0);
@@ -224,6 +233,9 @@ strict_face_first_boundedness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 bool
 pending_recession_clipping_boundedness() {
   const Variable A(0);

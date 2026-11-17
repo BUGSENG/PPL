@@ -104,6 +104,9 @@ widening_nnc_three_dimensional_rays_keeps_open_coordinate() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 Generator_System
 aux1_widening_rotating_planar_chain_stabilizes_at_universe(const Coefficient& half_side) {
   // Square.
@@ -117,6 +120,9 @@ aux1_widening_rotating_planar_chain_stabilizes_at_universe(const Coefficient& ha
   return gs;
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 Generator_System
 aux2_widening_rotating_planar_chain_stabilizes_at_universe(const Coefficient& half_diagonal) {
   // Rhombus.
@@ -130,6 +136,9 @@ aux2_widening_rotating_planar_chain_stabilizes_at_universe(const Coefficient& ha
   return gs;
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 C_Polyhedron
 aux3_widening_rotating_planar_chain_stabilizes_at_universe(unsigned n) {
 
@@ -204,6 +213,9 @@ widening_rotating_planar_chain_stabilizes_at_universe() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 Generator_System
 aux1_widening_alternate_rotating_chain_stabilizes_at_universe() {
   Variable A(0);
@@ -216,6 +228,9 @@ aux1_widening_alternate_rotating_chain_stabilizes_at_universe() {
   return new_gs;
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 Generator
 aux2_widening_alternate_rotating_chain_stabilizes_at_universe(const Generator& p1, const Generator& p2, unsigned magic_number) {
   // Splitting segment.
@@ -234,6 +249,9 @@ aux2_widening_alternate_rotating_chain_stabilizes_at_universe(const Generator& p
   return point((magic_number+1)*expr1, magic_number*2*d1*d2);
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 Generator_System
 aux3_widening_alternate_rotating_chain_stabilizes_at_universe(const Generator_System& gs, unsigned magic_number) {
   // Double generators.
@@ -256,6 +274,9 @@ aux3_widening_alternate_rotating_chain_stabilizes_at_universe(const Generator_Sy
   return new_gs;
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 C_Polyhedron
 aux4_widening_alternate_rotating_chain_stabilizes_at_universe(unsigned n) {
 
@@ -332,6 +353,9 @@ widening_alternate_rotating_chain_stabilizes_at_universe() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 Generator_System
 aux1_widening_spatial_chain_retains_coordinate_order() {
   Variable A(0);
@@ -346,6 +370,9 @@ aux1_widening_spatial_chain_retains_coordinate_order() {
   return new_gs;
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 Generator
 aux2_widening_spatial_chain_retains_coordinate_order(const Generator& r1, const Generator& r2, unsigned magic_number) {
   // Splitting facet.
@@ -362,6 +389,9 @@ aux2_widening_spatial_chain_retains_coordinate_order(const Generator& r1, const 
   return ray(expr1);
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 Generator_System
 aux3_widening_spatial_chain_retains_coordinate_order(const Generator_System& gs, unsigned magic_number) {
   // Double generators.
@@ -384,6 +414,9 @@ aux3_widening_spatial_chain_retains_coordinate_order(const Generator_System& gs,
   return new_gs;
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 C_Polyhedron
 aux4_widening_spatial_chain_retains_coordinate_order(unsigned n) {
   unsigned needed_facets = n + 4;
@@ -672,11 +705,17 @@ widening_lost_boundary_point_adds_downward_ray() {
 // affine dimension, lineality dimension, facets/equalities, point generators,
 // rays with respectively zero and one null coordinate. No private fields
 // are inspected or changed.
+/*!
+  @verifies PPL-SPEC-001372
+*/
 struct Certificate_Literal_Case {
   C_Polyhedron polyhedron;
   std::array<dimension_type, 6> components;
 };
 
+/*!
+  @verifies PPL-SPEC-001372
+*/
 std::vector<Certificate_Literal_Case>
 certificate_literal_cases() {
   const Variable A(0), B(1);

@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 negative_self_upper_update_uses_old_singleton() {
   Variable x(0);
@@ -53,6 +56,9 @@ negative_self_upper_update_uses_old_singleton() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 negative_self_lower_update_uses_old_maximum() {
   Variable x(0);
@@ -80,6 +86,9 @@ negative_self_lower_update_uses_old_maximum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 fractional_self_upper_update_uses_scaled_endpoint() {
   Variable A(0);
@@ -105,6 +114,9 @@ fractional_self_upper_update_uses_scaled_endpoint() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 self_lower_translation_drops_upper_bound() {
   Variable A(0);
@@ -130,6 +142,9 @@ self_lower_translation_drops_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 fractional_self_translation_preserves_sum_lower_bound() {
   Variable A(0);
@@ -157,6 +172,9 @@ fractional_self_translation_preserves_sum_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 fractional_self_upper_update_keeps_untouched_sum_class() {
   Variable A(0);
@@ -186,6 +204,9 @@ fractional_self_upper_update_keeps_untouched_sum_class() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 scaled_self_equality_matches_affine_image() {
   Variable A(0);
@@ -212,6 +233,9 @@ scaled_self_equality_matches_affine_image() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 negative_self_fractional_lower_update_keeps_unaffected_sum() {
   Variable A(0);
@@ -240,6 +264,9 @@ negative_self_fractional_lower_update_keeps_unaffected_sum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 negative_denominator_unbounded_expression_forgets_target() {
   Variable A(0);
@@ -267,6 +294,9 @@ negative_denominator_unbounded_expression_forgets_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 multivariate_equality_matches_affine_image() {
   Variable A(0);
@@ -293,6 +323,9 @@ multivariate_equality_matches_affine_image() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 reject_relational_image_zero_denominator() {
   Variable x(0);
@@ -323,6 +356,9 @@ reject_relational_image_zero_denominator() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 reject_variable_image_strict_less_relation() {
   Variable x(0);
@@ -347,6 +383,9 @@ reject_variable_image_strict_less_relation() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 reject_variable_image_strict_greater_relation() {
   Variable x(0);
@@ -371,6 +410,9 @@ reject_variable_image_strict_greater_relation() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 reject_variable_image_rhs_outside_space() {
   Variable x(0);
@@ -397,6 +439,9 @@ reject_variable_image_rhs_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 reject_variable_image_target_outside_space() {
   Variable x(0);
@@ -423,6 +468,9 @@ reject_variable_image_target_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 reject_expression_image_rhs_outside_space() {
   Variable A(0);
@@ -449,6 +497,9 @@ reject_expression_image_rhs_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 reject_expression_image_lhs_outside_space() {
   Variable A(0);
@@ -475,6 +526,9 @@ reject_expression_image_lhs_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 reject_expression_image_strict_greater_relation() {
   Variable x(0);
@@ -500,6 +554,9 @@ reject_expression_image_strict_greater_relation() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 negative_denominator_other_axis_lower_update_creates_sum() {
   Variable A(0);
@@ -534,6 +591,9 @@ negative_denominator_other_axis_lower_update_creates_sum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 positive_other_axis_lower_update_creates_difference() {
   Variable A(0);
@@ -571,6 +631,9 @@ positive_other_axis_lower_update_creates_difference() {
 // Compare with the old/new-state relation, without using a polyhedral
 // affine transformer.  Copy first: extracting input constraints must not
 // close the representation on which the tested operation will run.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 check_reflected_image(const TOctagonal_Shape& input, const Variable var,
                       const Relation_Symbol rel, const int numerator,
@@ -620,6 +683,9 @@ check_reflected_image(const TOctagonal_Shape& input, const Variable var,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 self_reflection_preserves_unbounded_equality_chain() {
   const std::array<dimension_type, 3> targets = {{0, 1, 2}};
@@ -657,6 +723,9 @@ self_reflection_preserves_unbounded_equality_chain() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 reflected_update_requires_opposite_one_sided_source_bound() {
   const Variable v(0);
@@ -697,6 +766,9 @@ reflected_update_requires_opposite_one_sided_source_bound() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 bounded_self_reflection_reverses_update_direction() {
   const Variable v(0);
@@ -726,6 +798,9 @@ bounded_self_reflection_reverses_update_direction() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 fractional_self_reflection_rounds_sum_bound_outward() {
   const Variable v(0);
@@ -782,6 +857,9 @@ fractional_self_reflection_rounds_sum_bound_outward() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 large_reflection_offset_keeps_representable_sum_bound() {
   const Variable v(0);

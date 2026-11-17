@@ -735,6 +735,9 @@ pr_space_rejection_preserves_output_split() {
 
 // Complete coefficient-space oracle for a rational guarded translation.
 // Direction -1: x>=b, x'=x-step. Direction +1: x<=b, x'=x+step.
+/*!
+  @verifies PPL-SPEC-001513
+*/
 template <typename PSET>
 bool
 ranking_guarded_ray_coefficients_for(int direction) {
@@ -908,6 +911,9 @@ pr_optional_step_has_no_ranking() {
 
 // An empty transition relation has no ranking obligations. Every affine
 // coefficient tuple is allowed, including the constant at dimension zero.
+/*!
+  @verifies PPL-SPEC-001513
+*/
 template <typename PSET>
 bool
 pr_empty_relation_space_for(bool latent) {

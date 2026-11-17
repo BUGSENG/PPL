@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 sum_assignment_uses_both_lower_halfspaces() {
   Variable A(0);
@@ -52,6 +55,9 @@ sum_assignment_uses_both_lower_halfspaces() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 sum_assignment_uses_opposite_one_sided_bounds() {
   Variable A(0);
@@ -80,6 +86,9 @@ sum_assignment_uses_opposite_one_sided_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 self_negation_reverses_unary_lower_bound() {
   Variable A(0);
@@ -108,6 +117,9 @@ self_negation_reverses_unary_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 self_negation_exchanges_sum_and_difference_facets() {
   Variable A(0);
@@ -139,6 +151,9 @@ self_negation_exchanges_sum_and_difference_facets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 mixed_self_reflection_preserves_bounded_difference_interval() {
   Variable A(0);
@@ -176,6 +191,9 @@ mixed_self_reflection_preserves_bounded_difference_interval() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 negative_average_derives_fractional_sum_bounds() {
   Variable A(0);
@@ -212,6 +230,9 @@ negative_average_derives_fractional_sum_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 negative_half_copy_derives_sum_interval() {
   Variable A(0);
@@ -241,6 +262,9 @@ negative_half_copy_derives_sum_interval() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 positive_half_copy_derives_fractional_difference_bounds() {
   Variable A(0);
@@ -270,6 +294,9 @@ positive_half_copy_derives_fractional_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 negative_denominator_half_copy_derives_sum_bounds() {
   Variable A(0);
@@ -299,6 +326,9 @@ negative_denominator_half_copy_derives_sum_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 double_negated_half_copy_derives_difference_bounds() {
   Variable A(0);
@@ -327,6 +357,9 @@ double_negated_half_copy_derives_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 opposite_sign_expression_uses_nonpositive_source_halfspace() {
   Variable A(0);
@@ -358,6 +391,9 @@ opposite_sign_expression_uses_nonpositive_source_halfspace() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 opposite_sign_expression_uses_nonnegative_source_halfspace() {
   Variable A(0);
@@ -389,6 +425,9 @@ opposite_sign_expression_uses_nonnegative_source_halfspace() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 unbounded_sum_forgets_target_but_preserves_projection() {
   Variable A(0);
@@ -414,6 +453,9 @@ unbounded_sum_forgets_target_but_preserves_projection() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 one_sided_sum_assignment_derives_difference_bounds() {
   Variable A(0);
@@ -443,6 +485,9 @@ one_sided_sum_assignment_derives_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 negative_denominator_sum_derives_sum_bounds() {
   Variable A(0);
@@ -473,6 +518,9 @@ negative_denominator_sum_derives_sum_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 reversed_one_sided_sum_assignment_derives_difference_bounds() {
   Variable A(0);
@@ -501,6 +549,9 @@ reversed_one_sided_sum_assignment_derives_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 negative_denominator_reversed_sum_derives_sum_bounds() {
   Variable A(0);

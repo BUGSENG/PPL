@@ -25,6 +25,12 @@ site: https://bugseng.com/ppl . */
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001446
+  @verifies PPL-SPEC-001456
+  @verifies PPL-SPEC-001457
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -158,6 +164,9 @@ line_product_leaves_varying_linear_form_unbounded() {
 }
 
 // Empty. maximize() and minimize()
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 empty_product_has_no_extrema() {
   Product prp(7, EMPTY);
@@ -175,6 +184,9 @@ empty_product_has_no_extrema() {
 }
 
 // Zero dimension empty.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 zero_dimensional_empty_product_has_no_extrema() {
   Product prp(0, EMPTY);
@@ -194,6 +206,9 @@ zero_dimensional_empty_product_has_no_extrema() {
 }
 
 // Zero dimension universe.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 zero_dimensional_universe_has_constant_extrema() {
   Product prp(0);
@@ -212,6 +227,9 @@ zero_dimensional_universe_has_constant_extrema() {
 }
 
 // Point.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 rational_singleton_product_has_exact_extrema_and_witnesses() {
   Variable A(0);
@@ -253,6 +271,9 @@ rational_singleton_product_has_exact_extrema_and_witnesses() {
 }
 
 // only one component is bounded.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 componentwise_extrema_select_tighter_available_component() {
   Variable A(0);
@@ -300,6 +321,9 @@ componentwise_extrema_select_tighter_available_component() {
 }
 
 // Line and neither component is bounded.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 line_product_has_no_finite_extrema() {
   Variable A(0);
@@ -331,6 +355,9 @@ line_product_has_no_finite_extrema() {
 }
 
 // only one component is strictly bounded.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 componentwise_extrema_of_strict_difference_interval() {
   Variable A(0);
@@ -391,6 +418,9 @@ componentwise_extrema_of_strict_difference_interval() {
 
 #if !defined(Box_Class) || !Box_Class
 // Non-empty product. bounded_affine_image/3
+/*!
+  @verifies PPL-SPEC-001456
+*/
 bool
 bounded_affine_image_preserves_product_frame() {
   Variable A(0);
@@ -424,6 +454,9 @@ bounded_affine_image_preserves_product_frame() {
 }
 
 // Empty product component. bounded_affine_image/3
+/*!
+  @verifies PPL-SPEC-001456
+*/
 bool
 bounded_affine_image_preserves_empty_product_component() {
   Variable A(0);
@@ -451,6 +484,9 @@ bounded_affine_image_preserves_empty_product_component() {
 }
 
 // Non-empty product. bounded_affine_preimage/3
+/*!
+  @verifies PPL-SPEC-001457
+*/
 bool
 bounded_affine_preimage_preserves_product_frame() {
   Variable A(0);
@@ -484,6 +520,9 @@ bounded_affine_preimage_preserves_product_frame() {
 }
 
 // Empty product. bounded_affine_preimage/3
+/*!
+  @verifies PPL-SPEC-001457
+*/
 bool
 bounded_affine_preimage_preserves_empty_product() {
   Variable A(0);
@@ -511,11 +550,25 @@ bounded_affine_preimage_preserves_empty_product() {
 }
 #endif
 
+/*!
+  @verifies PPL-SPEC-001437
+*/
 typedef Domain_Product<TBox, Grid>::Direct_Product TBox_Grid;
+/*!
+  @verifies PPL-SPEC-001437
+*/
 typedef Domain_Product<Grid, TBox>::Direct_Product Grid_TBox;
+/*!
+  @verifies PPL-SPEC-001434
+  @verifies PPL-SPEC-001435
+  @verifies PPL-SPEC-001437
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Direct_Product NNCPoly_Grid;
 
 // TBox_Grid(nnc_polyhedron, POLYNOMIAL_COMPLEXITY).
+/*!
+  @verifies PPL-SPEC-001437
+*/
 bool
 polynomial_polyhedron_conversion_matches_box_grid_product() {
   Variable x(0);
@@ -548,6 +601,9 @@ polynomial_polyhedron_conversion_matches_box_grid_product() {
 }
 
 // Copy constructor.
+/*!
+  @verifies PPL-SPEC-001435
+*/
 bool
 complexity_limited_copy_preserves_polyhedron_grid_product() {
   Variable A(0);
@@ -575,6 +631,9 @@ complexity_limited_copy_preserves_polyhedron_grid_product() {
 }
 
 // Constructing an NNCPoly_Grid from a TBox_Grid.
+/*!
+  @verifies PPL-SPEC-001437
+*/
 bool
 convert_box_grid_product_to_polyhedron_grid_product() {
   Variable A(0);
@@ -605,6 +664,9 @@ convert_box_grid_product_to_polyhedron_grid_product() {
 }
 
 // Constructing an NNCPoly_Grid from a Grid_TBox.
+/*!
+  @verifies PPL-SPEC-001437
+*/
 bool
 convert_reversed_grid_box_product_to_polyhedron_grid_product() {
   Variable A(0);
@@ -639,6 +701,9 @@ convert_reversed_grid_box_product_to_polyhedron_grid_product() {
 }
 
 // max_space_dimension().
+/*!
+  @verifies PPL-SPEC-001434
+*/
 bool
 product_dimension_capacity_does_not_exceed_components() {
   dimension_type msd1 = NNC_Polyhedron::max_space_dimension();
@@ -657,6 +722,9 @@ product_dimension_capacity_does_not_exceed_components() {
 }
 
 // Attempt to construct a product with too many dimensions.
+/*!
+  @verifies PPL-SPEC-001434
+*/
 bool
 reject_product_construction_beyond_dimension_capacity() {
   try {
@@ -707,6 +775,9 @@ bool directional_bounds_match_literal_half_lines() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool directional_bounds_cover_both_component_orders_and_reductions() {
   return directional_bounds_match_literal_half_lines<
       Domain_Product<Grid, NNC_Polyhedron>::Direct_Product>()

@@ -10,9 +10,33 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001594
+*/
 using ITV = FP_Interval;
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001594
+*/
 using Form = Linear_Form<ITV>;
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001594
+*/
 mpq_class
 power16(int exponent) {
   mpq_class result(1);
@@ -24,6 +48,14 @@ power16(int exponent) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001594
+*/
 mpq_class
 exact(ITV::boundary_type value) {
   mpq_class result;
@@ -36,6 +68,14 @@ exact(ITV::boundary_type value) {
 // on exponent underflow with the interruption disabled (mask bit zero).
 // IBM HLASM's normalized ranges and
 // z/Architecture Principles of Operation specify these characteristics.
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001594
+*/
 mpq_class
 hfp_round(const mpq_class& value, unsigned digits) {
   const bool negative = value < 0;
@@ -94,6 +134,14 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001594
+*/
 bool
 encloses(const Form& form, const mpq_class& x, const mpq_class& y,
          const mpq_class& expected) {
@@ -113,6 +161,14 @@ encloses(const Form& form, const mpq_class& x, const mpq_class& y,
   return lower <= expected && expected <= upper;
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001594
+*/
 template <typename Format>
 bool
 check(bool divide, const mpq_class& x, const mpq_class& y, unsigned digits,
@@ -156,6 +212,14 @@ check(bool divide, const mpq_class& x, const mpq_class& y, unsigned digits,
   return success && encloses(result, x, y, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001594
+*/
 template <typename Format>
 bool
 arithmetic(unsigned digits, bool concrete) {

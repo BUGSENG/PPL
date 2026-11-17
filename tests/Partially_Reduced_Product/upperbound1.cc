@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001450
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -191,6 +194,9 @@ exact_product_join_handles_reduced_empty_components() {
   return cons_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001450
+*/
 template <typename Domain, bool Second, typename Product_Type>
 const Domain&
 join_component(const Product_Type& p) {
@@ -202,6 +208,9 @@ join_component(const Product_Type& p) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001450
+*/
 C_Polyhedron
 join_diamond(int center) {
   const Variable A(0);
@@ -214,6 +223,9 @@ join_diamond(int center) {
   return p;
 }
 
+/*!
+  @verifies PPL-SPEC-001450
+*/
 C_Polyhedron
 join_hexagon() {
   const Variable A(0);
@@ -228,6 +240,9 @@ join_hexagon() {
   return p;
 }
 
+/*!
+  @verifies PPL-SPEC-001450
+*/
 Rational_Box
 join_hull_box(int b_bound) {
   const Variable A(0);
@@ -242,6 +257,9 @@ join_hull_box(int b_bound) {
 
 // Diagonal facets leave the input boxes unconstrained.  Their hexagonal
 // hull has new unary facets, which reduction must share with the box.
+/*!
+  @verifies PPL-SPEC-001450
+*/
 template <typename Product_Type, bool Reverse>
 bool
 diamond_join_state(const char* label) {
@@ -280,6 +298,9 @@ diamond_join_state(const char* label) {
     && second == saved_second;
 }
 
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 diamond_join_reduction_state() {
   typedef Domain_Product<C_Polyhedron, Rational_Box> Forward;
@@ -302,6 +323,9 @@ diamond_join_reduction_state() {
 
 // The union of the even/even and odd/odd lattices is the checkerboard
 // lattice.  Its new mixed congruence fixes A+B to zero inside this strip.
+/*!
+  @verifies PPL-SPEC-001450
+*/
 template <typename Product_Type, bool Reverse>
 bool
 checkerboard_join_state(const char* label, bool exact) {
@@ -363,6 +387,9 @@ checkerboard_join_state(const char* label, bool exact) {
     && second == saved_second;
 }
 
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 checkerboard_join_reduction_state() {
   typedef Domain_Product<C_Polyhedron, Grid>::Congruences_Product Forward;
@@ -384,6 +411,9 @@ checkerboard_join_reduction_state() {
 
 // Exercise failure in either component: separated polyhedral intervals,
 // or two lattice cosets whose union is not itself a grid.
+/*!
+  @verifies PPL-SPEC-001450
+*/
 template <typename Product_Type, bool Reverse>
 bool
 inexact_join_preservation(const char* label, bool disconnected_poly) {
@@ -426,6 +456,9 @@ inexact_join_preservation(const char* label, bool disconnected_poly) {
     && join_component<Grid, !Reverse>(first) == first_grid;
 }
 
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 inexact_join_preserves_inputs() {
   typedef Domain_Product<C_Polyhedron, Grid>::Direct_Product Forward;
@@ -443,6 +476,9 @@ inexact_join_preserves_inputs() {
 
 // Each component union is exact, but their intersection gains point 2:
 // ([0,1] intersect 2Z) union ([1,2] intersect (1+2Z)) contains only 0,1.
+/*!
+  @verifies PPL-SPEC-001450
+*/
 template <typename Product_Type, bool Reverse>
 bool
 componentwise_exact_join_meaning(const char* label) {
@@ -477,6 +513,9 @@ componentwise_exact_join_meaning(const char* label) {
     && second == saved_second && first.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 componentwise_exact_join() {
   typedef Domain_Product<C_Polyhedron, Grid>::Direct_Product Forward;

@@ -38,8 +38,22 @@ namespace {
 template <typename T>
 using Checked_Integer = Checked_Number<T, Check_Overflow_Policy<T>>;
 
+/*!
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000263
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+  @verifies PPL-SPEC-001196
+*/
 class Rounding_State {
 public:
+  /*!
+    @verifies PPL-SPEC-000262
+    @verifies PPL-SPEC-000263
+    @verifies PPL-SPEC-000264
+    @verifies PPL-SPEC-000265
+    @verifies PPL-SPEC-001196
+  */
   Rounding_State() : previous(std::fegetround()) {
   }
 
@@ -53,16 +67,31 @@ private:
   int previous;
 };
 
+/*!
+  @verifies PPL-SPEC-000261
+  @verifies PPL-SPEC-001196
+*/
 const std::array<Rounding_Dir, 8> directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
    ROUND_IGNORE | ROUND_STRICT_RELATION,
    ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000264
+*/
 const std::array<Rounding_Dir, 4> bound_directions{
   {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
    ROUND_UP | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000263
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+  @verifies PPL-SPEC-001196
+*/
 mpq_class
 fraction(const mpz_class& numerator, const mpz_class& denominator) {
   mpq_class value;
@@ -72,11 +101,23 @@ fraction(const mpz_class& numerator, const mpz_class& denominator) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000263
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+  @verifies PPL-SPEC-001196
+*/
 mpz_class
 truncated(const mpq_class& source) {
   return mpz_class(source.get_num() / source.get_den());
 }
 
+/*!
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-001196
+*/
 mpz_class
 bound(const mpq_class& source, bool upward) {
   mpz_class quotient(truncated(source));
@@ -89,6 +130,10 @@ bound(const mpq_class& source, bool upward) {
   return quotient;
 }
 
+/*!
+  @verifies PPL-SPEC-000263
+  @verifies PPL-SPEC-000265
+*/
 Result
 exactness_status() {
 #ifdef NDEBUG
@@ -98,6 +143,9 @@ exactness_status() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000261
+*/
 template <typename From>
 bool
 native_integer_type() {
@@ -165,6 +213,10 @@ exact_integer_values() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000263
+*/
 std::vector<mpq_class>
 rational_sources() {
   const mpz_class huge((mpz_class(1) << 4097) + 17);
@@ -183,6 +235,9 @@ rational_sources() {
           fraction(mpz_class(-1), mpz_class(huge))};
 }
 
+/*!
+  @verifies PPL-SPEC-000262
+*/
 bool
 rational_bound_source(const mpq_class& source) {
   const mpq_class entry(source);
@@ -265,6 +320,11 @@ lazy_rational_values() {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+  @verifies PPL-SPEC-001196
+*/
 template <typename From>
 mpq_class
 exact_native(From source) {
@@ -294,6 +354,11 @@ exact_native(From source) {
   return fraction(significand, mpz_class(mpz_class(1) << -power));
 }
 
+/*!
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+  @verifies PPL-SPEC-001196
+*/
 template <typename From>
 std::vector<From>
 floating_sources() {
@@ -321,6 +386,9 @@ floating_sources() {
           std::numeric_limits<From>::lowest()};
 }
 
+/*!
+  @verifies PPL-SPEC-000264
+*/
 template <typename From>
 bool
 floating_bounds_type() {
@@ -358,6 +426,9 @@ floating_bounds_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000265
+*/
 template <typename From>
 bool
 floating_lazy_type() {
@@ -480,6 +551,10 @@ struct Strict_Construction_Policy : Check_Overflow_Policy<mpz_class> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000265
+  @verifies PPL-SPEC-000557
+*/
 template <typename F>
 bool
 strict_floating_mpz_type() {
@@ -564,11 +639,17 @@ strict_floating_truncation_and_construction() {
 #endif
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+/*!
+  @verifies PPL-SPEC-001196
+*/
 struct Placement_No_Handler_Policy
   : Checked_Number_Transparent_Policy<mpz_class> {
   static void handle_result(Result) = delete;
 };
 
+/*!
+  @verifies PPL-SPEC-001196
+*/
 template <typename F>
 bool
 placement_mpz_type() {

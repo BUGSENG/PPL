@@ -242,6 +242,9 @@ inconsistent_unary_polyhedral_bounds_convert_to_empty_octagon() {
 // Thus even the narrowest stock coefficient type represents every literal
 // bound exactly; the polynomial algorithm is only required to enclose the
 // independently derived hull when the input has non-domain constraints.
+/*!
+  @verifies PPL-SPEC-001163
+*/
 bool literal_policy_hulls(const Polyhedron& source,
                           const TOctagonal_Shape& expected,
                           bool polynomial_is_exact = true) {

@@ -61,6 +61,19 @@ forget(void* p) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000794
+  @verifies PPL-SPEC-000971
+  @verifies PPL-SPEC-000972
+  @verifies PPL-SPEC-001066
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001136
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001226
+  @verifies PPL-SPEC-001229
+*/
 inline std::size_t
 live_bytes() {
   std::size_t result = 0;
@@ -72,7 +85,35 @@ live_bytes() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000794
+  @verifies PPL-SPEC-000971
+  @verifies PPL-SPEC-000972
+  @verifies PPL-SPEC-001066
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001136
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001226
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001263
+*/
 struct Observe {
+  /*!
+    @verifies PPL-SPEC-000794
+    @verifies PPL-SPEC-000971
+    @verifies PPL-SPEC-000972
+    @verifies PPL-SPEC-001066
+    @verifies PPL-SPEC-001073
+    @verifies PPL-SPEC-001136
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001155
+    @verifies PPL-SPEC-001156
+    @verifies PPL-SPEC-001226
+    @verifies PPL-SPEC-001229
+    @verifies PPL-SPEC-001263
+  */
   Observe() {
     enabled = true;
   }

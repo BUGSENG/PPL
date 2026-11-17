@@ -30,7 +30,23 @@ site: https://bugseng.com/ppl . */
 namespace BD_Shape_Conversion_Oracle {
 
 using namespace Box_Refinement_Oracle;
+/*!
+  @verifies PPL-SPEC-001108
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 using Range = BD_Shape_Value_Oracle::Range;
+/*!
+  @verifies PPL-SPEC-001108
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 using Halfspaces = std::vector<Halfspace>;
 
 struct Hull {
@@ -39,6 +55,11 @@ struct Hull {
   Halfspaces bounds;
 };
 
+/*!
+  @verifies PPL-SPEC-001154
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001206
+*/
 inline mpz_class
 integer(Coefficient_traits::const_reference value) {
   mpz_class z;
@@ -46,6 +67,12 @@ integer(Coefficient_traits::const_reference value) {
   return z;
 }
 
+/*!
+  @verifies PPL-SPEC-001108
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 inline std::vector<std::vector<int>>
 normals(unsigned n) {
   std::vector<std::vector<int>> result;
@@ -69,6 +96,15 @@ normals(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001108
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 inline Halfspaces
 parallel_tighten(const Halfspaces& source) {
   std::map<std::vector<mpq_class>, std::pair<mpq_class, bool>> rows;
@@ -101,6 +137,15 @@ parallel_tighten(const Halfspaces& source) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001108
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 inline Range
 project(unsigned n, Halfspaces hs, const std::vector<mpq_class>& objective) {
   for (auto& h : hs) {
@@ -145,6 +190,18 @@ project(unsigned n, Halfspaces hs, const std::vector<mpq_class>& objective) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+  @verifies PPL-SPEC-001104
+  @verifies PPL-SPEC-001107
+  @verifies PPL-SPEC-001108
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001135
+  @verifies PPL-SPEC-001225
+*/
 inline Halfspaces
 observe(const Constraint_System& cs) {
   Halfspaces result;
@@ -167,6 +224,19 @@ observe(const Constraint_System& cs) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+  @verifies PPL-SPEC-001104
+  @verifies PPL-SPEC-001107
+  @verifies PPL-SPEC-001108
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 inline bool
 subset(unsigned n, const Halfspaces& source, const Halfspaces& target) {
   for (const Halfspace& h : target) {
@@ -182,6 +252,13 @@ subset(unsigned n, const Halfspaces& source, const Halfspaces& target) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+  @verifies PPL-SPEC-001108
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 inline Halfspaces
 denotation(const Hull& h) {
   return h.empty
@@ -189,6 +266,13 @@ denotation(const Hull& h) {
            : h.bounds;
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 inline Hull
 projected_hull(unsigned n, const Halfspaces& source) {
   Hull result{n, project(n, source, std::vector<mpq_class>(n)).empty, {}};
@@ -205,11 +289,21 @@ projected_hull(unsigned n, const Halfspaces& source) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001076
+*/
 inline Hull
 projected_hull(unsigned n, const std::vector<Linear>& rows) {
   return projected_hull(n, BD_Shape_Value_Oracle::halfspaces(n, rows));
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 inline mpq_class
 power_of_two(int exponent) {
   mpz_class z = 1;
@@ -220,6 +314,12 @@ power_of_two(int exponent) {
 // Native integral WRD storage reserves max for +infinity; signed min and
 // min+1 denote -infinity and NaN.  Unsigned storage reserves its top three
 // values instead.  The mathematical test model admits only finite results.
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 mpz_class
 finite_integer_minimum() {
@@ -236,6 +336,12 @@ finite_integer_minimum() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 mpz_class
 finite_integer_maximum() {
@@ -258,6 +364,14 @@ finite_integer_maximum() {
 // The binade model below admits zero and normal finite binary magnitudes.
 // Subnormal magnitudes and overflow are rejected explicitly: this oracle
 // does not silently use an unbounded-exponent grid for native arithmetic.
+/*!
+  @verifies PPL-SPEC-001100
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 mpq_class
 upper_bound(const mpq_class& value) {
@@ -309,6 +423,11 @@ upper_bound(const mpq_class& value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001100
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001128
+*/
 template <typename T>
 Hull
 converted(Hull h) {
@@ -321,6 +440,18 @@ converted(Hull h) {
 // Constraint exports encode each primitive bound n/d with integer
 // coefficients d and n.  Their exact ratios must fit the configured
 // Coefficient profile independently of the matrix's boundary type.
+/*!
+  @verifies PPL-SPEC-001096
+  @verifies PPL-SPEC-001097
+  @verifies PPL-SPEC-001098
+  @verifies PPL-SPEC-001100
+  @verifies PPL-SPEC-001101
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001222
+*/
 inline bool
 constraint_coefficients_fit(const Hull& h) {
   if constexpr (!std::numeric_limits<Coefficient>::is_bounded) {
@@ -349,6 +480,10 @@ constraint_coefficients_fit(const Hull& h) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001108
+  @verifies PPL-SPEC-001128
+*/
 inline unsigned
 affine_dimension(const Hull& h) {
   if (h.empty) {
@@ -379,6 +514,10 @@ matches(const BD_Shape<T>& value, const Hull& expected) {
          subset(expected.dimension, wanted, actual);
 }
 
+/*!
+  @verifies PPL-SPEC-001073
+  @verifies PPL-SPEC-001131
+*/
 template <typename T>
 bool
 encloses(const BD_Shape<T>& value, const Hull& source) {
@@ -387,6 +526,10 @@ encloses(const BD_Shape<T>& value, const Hull& source) {
                 observe(value.constraints()));
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 enum Kind {
   POINT,
   CLOSURE,
@@ -395,6 +538,10 @@ enum Kind {
   PARAMETER
 };
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 struct Vector {
   Kind kind;
   std::vector<int> coordinates;
@@ -406,6 +553,10 @@ expression(const Vector& v) {
   return Box_Refinement_Oracle::expression({v.coordinates, 0, 0});
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 inline Generator_System
 generators(unsigned n, const std::vector<Vector>& vectors) {
   Generator_System result;

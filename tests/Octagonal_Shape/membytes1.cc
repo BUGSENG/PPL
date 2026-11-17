@@ -26,6 +26,9 @@ namespace {
 
 namespace display_memory_queries_during_constraint_insertion_and_export_namespace {
 
+/*!
+  @verifies PPL-SPEC-001235
+*/
 static void
 add_constraint(TOctagonal_Shape& oct, const Constraint& c) {
   const memory_size_type oct_memory_before = oct.total_memory_in_bytes();
@@ -41,6 +44,9 @@ add_constraint(TOctagonal_Shape& oct, const Constraint& c) {
 
 } // namespace display_memory_queries_during_constraint_insertion_and_export_namespace
 
+/*!
+  @verifies PPL-SPEC-001235
+*/
 bool
 display_memory_queries_during_constraint_insertion_and_export() {
   using namespace display_memory_queries_during_constraint_insertion_and_export_namespace;
@@ -158,6 +164,9 @@ display_memory_queries_during_constraint_insertion_and_export() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001235
+*/
 bool display_memory_queries_for_determinate_and_powerset_wrappers() {
   Variable x(0);
   Variable y(1);

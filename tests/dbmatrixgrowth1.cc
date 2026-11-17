@@ -29,6 +29,11 @@ namespace {
 
 using Parma_Polyhedra_Library::Implementation::Test_DB_Row::Throwing_Number;
 
+/*!
+  @verifies PPL-SPEC-000751
+  @verifies PPL-SPEC-000752
+  @verifies PPL-SPEC-000759
+*/
 template <typename T>
 bool
 repeated_growth() {
@@ -76,6 +81,11 @@ growth_values() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000759
+  @verifies PPL-SPEC-000760
+  @verifies PPL-SPEC-000766
+*/
 bool
 allocation_failures(const dimension_type old_size,
                     const dimension_type new_size, const bool reserve_rows,
@@ -348,9 +358,27 @@ matrix_text_rejects_missing_dimension_and_allows_fresh_recovery() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000761
+  @verifies PPL-SPEC-000762
+*/
 using Text_DB_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000761
+  @verifies PPL-SPEC-000762
+*/
 using Text_DB_Matrix = DB_Matrix<Text_DB_Number>;
 
+/*!
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000761
+  @verifies PPL-SPEC-000762
+*/
 bool
 matches_literal_rational_db(const Text_DB_Matrix& matrix) {
   // These are literal scalar expectations, not a second matrix conversion.

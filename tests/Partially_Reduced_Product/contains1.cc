@@ -28,6 +28,9 @@ site: https://bugseng.com/ppl . */
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -102,13 +105,28 @@ strict_product_containment_distinguishes_equal_components() {
   return ok1 && ok2 && ok3;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Smash_Product Poly_Grid_Smash;
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Smash_Product Grid_Poly_Smash;
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product
   Poly_Grid_Constraints;
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product
   Grid_Poly_Constraints;
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 struct Interval_Model {
   bool lower_bounded;
   int lower;
@@ -118,6 +136,9 @@ struct Interval_Model {
   bool upper_open;
 };
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 const std::array<Interval_Model, 8> intervals = {{
   {false, 0, false, false, 0, false},
   {true, -2, false, true, 2, false},
@@ -129,12 +150,18 @@ const std::array<Interval_Model, 8> intervals = {{
   {true, -3, false, true, 0, false}
 }};
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 struct Product_Model {
   unsigned interval;
   int residue;
   int modulus;
 };
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 Product_Model
 product_model(unsigned index) {
   const Product_Model result = {index / 6, int(index % 2),
@@ -142,6 +169,9 @@ product_model(unsigned index) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 template <typename P>
 P
 build_model(const Product_Model& model) {
@@ -160,6 +190,9 @@ build_model(const Product_Model& model) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 interval_contains(const Interval_Model& outer, const Interval_Model& inner) {
   const bool lower = !outer.lower_bounded
@@ -175,6 +208,9 @@ interval_contains(const Interval_Model& outer, const Interval_Model& inner) {
   return lower && upper;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 model_contains(const Product_Model& outer, const Product_Model& inner) {
   // r2 + m2 Z is included in r1 + m1 Z exactly when m1 divides both
@@ -185,6 +221,9 @@ model_contains(const Product_Model& outer, const Product_Model& inner) {
     && (inner.residue - outer.residue) % outer.modulus == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 template <typename P>
 bool
 containment_matrix() {
@@ -209,6 +248,9 @@ containment_matrix() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 template <typename P>
 bool
 containment_mutation_history() {
@@ -245,24 +287,36 @@ containment_mutation_history() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_containment_and_strictness_match_interval_and_divisibility_oracles() {
   return containment_matrix<Poly_Grid_Smash>()
     && containment_matrix<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 constraints_containment_and_strictness_match_interval_and_divisibility_oracles() {
   return containment_matrix<Poly_Grid_Constraints>()
     && containment_matrix<Grid_Poly_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_containment_survives_unconstraining_and_cached_value_transfers() {
   return containment_mutation_history<Poly_Grid_Smash>()
     && containment_mutation_history<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 constraints_containment_survives_unconstraining_and_cached_value_transfers() {
   return containment_mutation_history<Poly_Grid_Constraints>()
@@ -270,26 +324,44 @@ constraints_containment_survives_unconstraining_and_cached_value_transfers() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Direct_Product Poly_Grid_Direct;
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Direct_Product Grid_Poly_Direct;
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 struct Equality_Lattice {
   int residue;
   int period;
   int scale;
 };
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 const std::array<Equality_Lattice, 8> equality_lattices = {{
   {0, 2, 1}, {1, 2, 1}, {0, 3, 1}, {1, 3, 1},
   {2, 4, 1}, {-2, 4, 1}, {7, 3, 1}, {1, 3, 2}
 }};
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 int
 canonical_residue(const Equality_Lattice& lattice) {
   const int residue = lattice.residue % lattice.period;
   return residue < 0 ? residue + lattice.period : residue;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 template <typename P>
 P
 equality_model(unsigned geometry, unsigned lattice_index) {
@@ -318,6 +390,9 @@ equality_model(unsigned geometry, unsigned lattice_index) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 template <typename P>
 bool
 componentwise_equality_geometry_and_lattice_matrix() {
@@ -348,6 +423,9 @@ componentwise_equality_geometry_and_lattice_matrix() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 template <typename P>
 bool
 equality_survives_caching_transfers_and_dimension_changes() {
@@ -395,61 +473,97 @@ equality_survives_caching_transfers_and_dimension_changes() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 direct_polyhedron_grid_equality_matches_independent_interval_and_coset_models() {
   return componentwise_equality_geometry_and_lattice_matrix<Poly_Grid_Direct>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 direct_polyhedron_grid_equality_survives_cache_and_value_histories() {
   return equality_survives_caching_transfers_and_dimension_changes<Poly_Grid_Direct>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 direct_grid_polyhedron_equality_matches_independent_interval_and_coset_models() {
   return componentwise_equality_geometry_and_lattice_matrix<Grid_Poly_Direct>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 direct_grid_polyhedron_equality_survives_cache_and_value_histories() {
   return equality_survives_caching_transfers_and_dimension_changes<Grid_Poly_Direct>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_polyhedron_grid_equality_matches_independent_interval_and_coset_models() {
   return componentwise_equality_geometry_and_lattice_matrix<Poly_Grid_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_polyhedron_grid_equality_survives_cache_and_value_histories() {
   return equality_survives_caching_transfers_and_dimension_changes<Poly_Grid_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_grid_polyhedron_equality_matches_independent_interval_and_coset_models() {
   return componentwise_equality_geometry_and_lattice_matrix<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_grid_polyhedron_equality_survives_cache_and_value_histories() {
   return equality_survives_caching_transfers_and_dimension_changes<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 constraints_polyhedron_grid_equality_matches_independent_interval_and_coset_models() {
   return componentwise_equality_geometry_and_lattice_matrix<Poly_Grid_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 constraints_polyhedron_grid_equality_survives_cache_and_value_histories() {
   return equality_survives_caching_transfers_and_dimension_changes<Poly_Grid_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 constraints_grid_polyhedron_equality_matches_independent_interval_and_coset_models() {
   return componentwise_equality_geometry_and_lattice_matrix<Grid_Poly_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 constraints_grid_polyhedron_equality_survives_cache_and_value_histories() {
   return equality_survives_caching_transfers_and_dimension_changes<Grid_Poly_Constraints>();

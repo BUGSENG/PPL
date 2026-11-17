@@ -38,12 +38,23 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000529
+*/
 const std::array<Rounding_Dir, 8> directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
    ROUND_IGNORE | ROUND_STRICT_RELATION,
    ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000529
+*/
 template <typename F>
 mpq_class
 exact_native(F source) {
@@ -79,18 +90,33 @@ exact_native(F source) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000529
+  @verifies PPL-SPEC-000530
+*/
 template <typename Number, typename Raw>
 void
 put(Number& output, Raw source) {
   Native_Checked_To_Wrapper<Number>::raw_value(output) = source;
 }
 
+/*!
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000529
+  @verifies PPL-SPEC-000530
+*/
 template <typename Number>
 auto
 stored(const Number& source) {
   return Native_Checked_From_Wrapper<Number>::raw_value(source);
 }
 
+/*!
+  @verifies PPL-SPEC-000529
+*/
 template <typename Number, typename Raw>
 bool
 preserved(const Number& source, Raw entry) {
@@ -102,6 +128,9 @@ preserved(const Number& source, Raw entry) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000528
+*/
 template <typename F>
 bool
 above(const F value, const mpq_class& source) {
@@ -109,6 +138,9 @@ above(const F value, const mpq_class& source) {
                            : exact_native(value) > source;
 }
 
+/*!
+  @verifies PPL-SPEC-000528
+*/
 template <typename F>
 bool
 below(const F value, const mpq_class& source) {
@@ -116,6 +148,9 @@ below(const F value, const mpq_class& source) {
                            : exact_native(value) < source;
 }
 
+/*!
+  @verifies PPL-SPEC-000528
+*/
 template <typename F>
 bool
 rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
@@ -173,6 +208,10 @@ rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
   return parity.get_den() == 1 && parity.get_num() % 2 == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+*/
 bool
 canonical(const mpq_class& source) {
   mpz_class gcd;
@@ -181,6 +220,14 @@ canonical(const mpq_class& source) {
   return source.get_den() > 0 && gcd == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000529
+  @verifies PPL-SPEC-000530
+*/
 std::string
 tail(std::istream& stream) {
   stream.clear();
@@ -298,11 +345,17 @@ exact_tokens() {
   return tail(sequential) == "!";
 }
 
+/*!
+  @verifies PPL-SPEC-000526
+*/
 class Reject_Putback_Input : public std::streambuf {
   std::string text;
   std::size_t position = 0;
 
 public:
+  /*!
+    @verifies PPL-SPEC-000526
+  */
   explicit Reject_Putback_Input(std::string source) : text(source) {
   }
 
@@ -328,11 +381,17 @@ protected:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000526
+*/
 class Throw_Input : public std::streambuf {
   std::string text;
   std::size_t position = 0;
 
 public:
+  /*!
+    @verifies PPL-SPEC-000526
+  */
   explicit Throw_Input(std::string prefix) : text(prefix) {
   }
 
@@ -539,6 +598,10 @@ syntax_and_stream_failures() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000529
+*/
 template <typename Number>
 bool
 integer_input_type() {
@@ -579,6 +642,10 @@ integer_input_type() {
          stored(value) == 4 && tail(exact) == "!";
 }
 
+/*!
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000529
+*/
 template <typename Function>
 bool
 all_integer_types(Function function) {
@@ -636,6 +703,9 @@ integral_destinations() {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000528
+*/
 template <typename Number, typename F>
 bool
 floating_input_type() {
@@ -708,6 +778,9 @@ floating_destinations() {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000529
+*/
 std::string
 decimal_oracle(const mpq_class& source) {
   mpz_class numerator(source.get_num() < 0 ? -source.get_num()
@@ -732,6 +805,9 @@ decimal_oracle(const mpq_class& source) {
   return text;
 }
 
+/*!
+  @verifies PPL-SPEC-000529
+*/
 template <typename Number, typename F>
 bool
 floating_output_type() {
@@ -791,6 +867,9 @@ floating_output_type() {
 
 #endif
 
+/*!
+  @verifies PPL-SPEC-000529
+*/
 class Reject_Output : public std::streambuf {
   std::streamsize
   xsputn(const char*, std::streamsize) override {
@@ -803,6 +882,9 @@ class Reject_Output : public std::streambuf {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000529
+*/
 class Throw_Output : public std::streambuf {
   std::streamsize
   xsputn(const char*, std::streamsize) override {
@@ -908,12 +990,18 @@ mathematical_output() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000530
+*/
 template <typename T>
 struct Observed_Policy : Check_Overflow_Policy<T> {
   static constexpr Rounding_Dir ROUND_DEFAULT_INPUT = ROUND_UP;
   static inline std::vector<Result> results;
   static inline bool reject = false;
 
+  /*!
+    @verifies PPL-SPEC-000530
+  */
   static void
   handle_result(Result result) {
     results.push_back(result);
@@ -923,9 +1011,15 @@ struct Observed_Policy : Check_Overflow_Policy<T> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000530
+*/
 struct Output_Only_Policy : Check_Overflow_Policy<int> {
   static inline std::vector<Result> results;
 
+  /*!
+    @verifies PPL-SPEC-000530
+  */
   static void
   handle_result(Result result) {
     results.push_back(result);

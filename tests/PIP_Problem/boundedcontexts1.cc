@@ -28,6 +28,13 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001466
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001496
+*/
 enum class Model {
   CAPACITATED_COVER,
   PRECEDENCE,
@@ -40,6 +47,13 @@ enum class Model {
   STRICT_CONTEXT
 };
 
+/*!
+  @verifies PPL-SPEC-001466
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001496
+*/
 bool
 in_context(Model model, int p, int q) {
   if (p < 0 || p > 6 || q < 0 || q > 6) {
@@ -60,6 +74,13 @@ in_context(Model model, int p, int q) {
 // The scalar feasibility predicate does not evaluate a PPL row or solution.
 // Explicit input bounds make 0..6 exhaustive for both parameters and
 // unknowns.
+/*!
+  @verifies PPL-SPEC-001466
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001496
+*/
 bool
 admitted(Model model, int x, int y, int z, int p, int q) {
   if (x + y + z > 10) {
@@ -90,6 +111,13 @@ admitted(Model model, int x, int y, int z, int p, int q) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001466
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001496
+*/
 Constraint_System
 rows(Model model) {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -152,6 +180,15 @@ rows(Model model) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001466
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 Coefficient
 evaluate(const Linear_Expression& expression,
          const std::vector<Coefficient>& values) {
@@ -169,6 +206,15 @@ evaluate(const Linear_Expression& expression,
 // This follows the documented public tree contract. Artificial parameters
 // are floors over exact integers, including negative numerators. No bounded
 // native conversion is needed to evaluate expressions or compare answers.
+/*!
+  @verifies PPL-SPEC-001466
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 bool
 evaluate_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,
               std::array<Coefficient, 3>& answer) {
@@ -217,6 +263,13 @@ evaluate_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001466
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001496
+*/
 bool
 check_solution(PIP_Problem& problem, Model model) {
   const Variable p(3), q(4);
@@ -277,6 +330,13 @@ check_solution(PIP_Problem& problem, Model model) {
   return feasible_pairs == expected_count && problem.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001466
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001496
+*/
 bool
 check_model(Model model) {
   const Variable p(3), q(4);

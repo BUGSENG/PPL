@@ -36,6 +36,10 @@ using C::Halfspace;
 using C::Halfspaces;
 using Pieces = std::vector<Halfspaces>;
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 struct Band {
   mpq_class lower, upper;
   bool open_lower = false, open_upper = false;
@@ -47,16 +51,28 @@ empty(const Band& b) {
          (b.lower == b.upper && (b.open_lower || b.open_upper));
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 struct Form {
   Band constant;
   std::vector<Band> coefficients;
 };
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 inline Band
 point(int value) {
   return {value, value};
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 inline Form
 zero(unsigned n) {
   return {point(0), std::vector<Band>(n, point(0))};
@@ -108,6 +124,10 @@ comparison(const Form& left, const Form& right, const std::vector<int>& sign,
   return h;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 inline Pieces
 guard(unsigned n, const Halfspaces& input, const Form& left,
       const Form& right, Relation_Symbol relation) {
@@ -156,6 +176,10 @@ guard(unsigned n, const Halfspaces& input, const Form& left,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 inline bool
 contains(unsigned n, const Halfspaces& actual, const Pieces& pieces) {
   for (const auto& piece : pieces) {
@@ -166,11 +190,22 @@ contains(unsigned n, const Halfspaces& actual, const Pieces& pieces) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001135
+  @verifies PPL-SPEC-001136
+  @verifies PPL-SPEC-001139
+*/
 inline bool
 equal(unsigned n, const Halfspaces& a, const Halfspaces& b) {
   return C::subset(n, a, b) && C::subset(n, b, a);
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+*/
 inline std::optional<Halfspace>
 exact_unit_cut(unsigned n, const Form& left, const Form& right) {
   if (empty(left) || empty(right) || left.constant.open_lower ||
@@ -215,6 +250,9 @@ exact_unit_cut(unsigned n, const Form& left, const Form& right) {
   return Halfspace{a, right.constant.upper - left.constant.lower, false};
 }
 
+/*!
+  @verifies PPL-SPEC-001135
+*/
 inline C::Hull
 cartesian_hull(unsigned n, const Halfspaces& rows) {
   C::Hull result{n, false, {}};
@@ -243,6 +281,13 @@ cartesian_hull(unsigned n, const Halfspaces& rows) {
 }
 
 // Decode the producer's numeric tokens without the PPL input routines.
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001135
+  @verifies PPL-SPEC-001136
+  @verifies PPL-SPEC-001139
+*/
 inline mpq_class
 decimal(const std::string& text) {
   const auto slash = text.find('/');
@@ -275,6 +320,13 @@ decimal(const std::string& text) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001135
+  @verifies PPL-SPEC-001136
+  @verifies PPL-SPEC-001139
+*/
 template <typename T>
 Halfspaces
 observe(const BD_Shape<T>& value) {

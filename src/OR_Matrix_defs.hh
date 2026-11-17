@@ -129,6 +129,7 @@ private:
     unmoved coefficients and a column within the physical row width.
     Constness of the view object preserves the coefficient type: only
     a const coefficient type makes its subscripts read-only.
+    @satisfies PPL-SPEC-000778 @satisfies PPL-SPEC-000779
   */
   template <typename U>
   class Pseudo_Row {
@@ -256,6 +257,7 @@ private:
     assessment. In particular, std::reverse_iterator is unsupported: its
     dereference returns a reference to the cache in a local cursor that has
     already been destroyed, so even immediate copying by the caller is unsafe.
+    @satisfies PPL-SPEC-000780 @satisfies PPL-SPEC-000781
   */
   template <typename U>
   class any_row_iterator {

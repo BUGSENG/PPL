@@ -114,6 +114,9 @@ empty_stop_point_range_drops_unstable_endpoint() {
 
 // All coordinates used below are integral or dyadic, hence exactly
 // representable in each normal real interval instance.
+/*!
+  @verifies PPL-SPEC-001035
+*/
 template <typename Box_Type>
 bool
 check_token_result(const Box_Type& actual, const Rational_Box& expected,

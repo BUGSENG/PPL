@@ -38,7 +38,23 @@ concept Has_Row_Data = requires(T&& value) {
   std::forward<T>(value).row_data();
 };
 
+/*!
+  @verifies PPL-SPEC-001622
+  @verifies PPL-SPEC-001623
+  @verifies PPL-SPEC-001624
+  @verifies PPL-SPEC-001625
+  @verifies PPL-SPEC-001626
+  @verifies PPL-SPEC-001627
+  @verifies PPL-SPEC-001628
+*/
 using Terms = std::vector<int>;
+/*!
+  @verifies PPL-SPEC-001622
+  @verifies PPL-SPEC-001623
+  @verifies PPL-SPEC-001624
+  @verifies PPL-SPEC-001625
+  @verifies PPL-SPEC-001626
+*/
 const Terms samples[] = {{0},
                          {3},
                          {-4},
@@ -54,6 +70,15 @@ const Terms samples[] = {{0},
                          {2, -3, 0, 0},
                          {0, 0, -2, 0}};
 
+/*!
+  @verifies PPL-SPEC-001622
+  @verifies PPL-SPEC-001623
+  @verifies PPL-SPEC-001624
+  @verifies PPL-SPEC-001625
+  @verifies PPL-SPEC-001626
+  @verifies PPL-SPEC-001627
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 Linear_Expression_Impl<Row>
 make_expression(const Terms& terms) {
@@ -64,6 +89,15 @@ make_expression(const Terms& terms) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001622
+  @verifies PPL-SPEC-001623
+  @verifies PPL-SPEC-001624
+  @verifies PPL-SPEC-001625
+  @verifies PPL-SPEC-001626
+  @verifies PPL-SPEC-001627
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 bool
 matches(const Linear_Expression_Impl<Row>& value, const Terms& terms) {
@@ -78,6 +112,9 @@ matches(const Linear_Expression_Impl<Row>& value, const Terms& terms) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001625
+*/
 Terms
 combined(Terms left, const Terms& right, int a, int b, std::size_t first,
          std::size_t last) {
@@ -87,6 +124,9 @@ combined(Terms left, const Terms& right, int a, int b, std::size_t first,
   return left;
 }
 
+/*!
+  @verifies PPL-SPEC-001626
+*/
 int
 comparison(const Terms& left, const Terms& right) {
   for (std::size_t i = 1; i < std::max(left.size(), right.size()); ++i) {
@@ -99,6 +139,9 @@ comparison(const Terms& left, const Terms& right) {
   return left[0] == right[0] ? 0 : (left[0] < right[0] ? -1 : 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001625
+*/
 template <typename Left, typename Right>
 bool
 range_combinations() {
@@ -153,6 +196,9 @@ all_range_combinations() {
          range_combinations<Sparse_Row, Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001626
+*/
 template <typename Left, typename Right>
 bool
 equality_and_common_support() {
@@ -224,6 +270,9 @@ all_equality_and_common_support() {
          equality_and_common_support<Sparse_Row, Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001625
+*/
 template <typename Left, typename Right>
 bool
 elimination() {
@@ -268,6 +317,10 @@ all_elimination() {
          elimination<Sparse_Row, Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001622
+  @verifies PPL-SPEC-001624
+*/
 template <typename Row>
 bool
 raw_queries() {
@@ -366,6 +419,9 @@ all_raw_queries() {
   return raw_queries<Dense_Row>() && raw_queries<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001623
+*/
 template <typename Left, typename Right>
 bool
 owned_construction() {
@@ -421,6 +477,9 @@ all_owned_construction() {
          owned_construction<Sparse_Row, Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001627
+*/
 template <typename Row>
 bool
 iterator_allocation_failures() {
@@ -471,6 +530,9 @@ all_iterator_allocation_failures() {
          iterator_allocation_failures<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001628
+*/
 struct Backend_Formatter {
   Variable::output_function_type* saved = Variable::get_output_function();
 
@@ -479,6 +541,9 @@ struct Backend_Formatter {
     stream << "v" << variable.id();
   }
 
+  /*!
+    @verifies PPL-SPEC-001628
+  */
   Backend_Formatter() {
     Variable::set_output_function(output);
   }
@@ -488,6 +553,9 @@ struct Backend_Formatter {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 bool
 raw_stream_insertion() {

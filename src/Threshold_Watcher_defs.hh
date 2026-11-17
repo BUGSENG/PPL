@@ -106,6 +106,10 @@ private:
   Threshold_Watcher(const Threshold_Watcher&) = delete;
   Threshold_Watcher& operator=(const Threshold_Watcher&) = delete;
 
+  /*!
+    @satisfies PPL-SPEC-000855
+    @satisfies PPL-SPEC-000862
+  */
   struct Initialize {
     //! The ordered queue of pending thresholds.
     TW_Pending_List pending;

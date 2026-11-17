@@ -31,6 +31,7 @@ namespace Parma_Polyhedra_Library {
   domains.
  */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001641 */
 struct WRD_Extended_Number_Policy {
   //! Check for overflowed result.
   static constexpr bool check_overflow = true;
@@ -95,6 +96,7 @@ struct WRD_Extended_Number_Policy {
   domains.
  */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001641 */
 struct Debug_WRD_Extended_Number_Policy {
   //! Check for overflowed result.
   static constexpr bool check_overflow = true;

@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 inverted_constant_update_interval_is_empty() {
   Variable A(0);
@@ -51,6 +54,9 @@ inverted_constant_update_interval_is_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 constant_update_interval_replaces_target_bounds() {
   Variable A(0);
@@ -82,6 +88,9 @@ constant_update_interval_replaces_target_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 negative_denominator_preserves_inverted_interval_emptiness() {
   Variable A(0);
@@ -109,6 +118,9 @@ negative_denominator_preserves_inverted_interval_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 negative_denominator_reverses_constant_endpoints() {
   Variable A(0);
@@ -140,6 +152,9 @@ negative_denominator_reverses_constant_endpoints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 self_upper_endpoint_preserves_difference_upper_bound() {
   Variable A(0);
@@ -172,6 +187,9 @@ self_upper_endpoint_preserves_difference_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 inconsistent_negative_self_upper_endpoint_is_empty() {
   Variable A(0);
@@ -199,6 +217,9 @@ inconsistent_negative_self_upper_endpoint_is_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 bounded_image_matches_intersection_of_relational_images() {
   Variable A(0);
@@ -232,6 +253,9 @@ bounded_image_matches_intersection_of_relational_images() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 negative_denominator_other_axis_endpoint_derives_sum_bound() {
   Variable A(0);
@@ -264,6 +288,9 @@ negative_denominator_other_axis_endpoint_derives_sum_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 multivariate_self_upper_endpoint_bounds_difference() {
   Variable A(0);
@@ -296,6 +323,9 @@ multivariate_self_upper_endpoint_bounds_difference() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 negative_denominator_multivariate_endpoint_bounds_sum() {
   Variable A(0);
@@ -329,6 +359,9 @@ negative_denominator_multivariate_endpoint_bounds_sum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 equal_multivariate_endpoints_enclose_affine_image() {
   Variable A(0);
@@ -363,6 +396,9 @@ equal_multivariate_endpoints_enclose_affine_image() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 self_lower_endpoint_and_constant_upper_refine_untouched_axes() {
   Variable A(0);
@@ -407,6 +443,9 @@ self_lower_endpoint_and_constant_upper_refine_untouched_axes() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 other_axis_lower_endpoint_preserves_sum_geometry() {
   Variable A(0);
@@ -451,6 +490,9 @@ other_axis_lower_endpoint_preserves_sum_geometry() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 equal_identity_bounds_preserve_octagon() {
   Variable A(0);
@@ -478,6 +520,9 @@ equal_identity_bounds_preserve_octagon() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 reject_upper_expression_outside_space() {
   Variable x(0);
@@ -503,6 +548,9 @@ reject_upper_expression_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 reject_lower_expression_outside_space() {
   Variable x(0);
@@ -528,6 +576,9 @@ reject_lower_expression_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 reject_zero_denominator() {
   Variable x(0);
@@ -553,6 +604,9 @@ reject_zero_denominator() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 reject_target_axis_outside_space() {
   Variable x(0);
@@ -577,6 +631,9 @@ reject_target_axis_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 enum Expected_Result {
   EXACT_IMAGE,
   EXACT_OCTAGONAL_HULL,
@@ -586,6 +643,9 @@ enum Expected_Result {
 // Build the concrete image from the old/new-state relation, independently
 // of the affine transformers.  Only the target needs a fresh coordinate:
 // the other coordinates have the same value before and after the update.
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 check_bounded_image(const TOctagonal_Shape& input, const Variable var,
                     const Linear_Expression& lb,
@@ -641,6 +701,9 @@ check_bounded_image(const TOctagonal_Shape& input, const Variable var,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 signed_other_axis_band_preserves_untouched_correlations() {
   // Overwriting v forgets v = w + 1, while preserving the correlation
@@ -677,6 +740,9 @@ signed_other_axis_band_preserves_untouched_correlations() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 self_referential_band_uses_old_target_offset() {
   const Variable v(0);
@@ -706,6 +772,9 @@ self_referential_band_uses_old_target_offset() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 correlated_multivariate_bounds_respect_interval_precision_floor() {
   const Variable p(0);
@@ -736,6 +805,9 @@ correlated_multivariate_bounds_respect_interval_precision_floor() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 single_free_contributor_preserves_sum_or_difference_band() {
   // One unbounded contributor can still give an octagonal difference or
@@ -771,6 +843,9 @@ single_free_contributor_preserves_sum_or_difference_band() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 unrepresentable_free_slopes_forget_only_target_bounds() {
   const Variable v(0);
@@ -798,6 +873,9 @@ unrepresentable_free_slopes_forget_only_target_bounds() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 unbounded_cancellation_preserves_untouched_equalities() {
   const Variable a(0);
@@ -820,6 +898,9 @@ unbounded_cancellation_preserves_untouched_equalities() {
                              Linear_Expression(8), 1, expected, ENCLOSURE);
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 bounded_image_preserves_empty_input() {
   // A dimension-valid relation cannot add states to an empty input.
@@ -832,6 +913,9 @@ bounded_image_preserves_empty_input() {
                              -2*(a - b + 3), -2, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001212
+*/
 bool
 reflected_self_band_uses_unbounded_old_equalities() {
   const Variable w(0);

@@ -287,7 +287,12 @@ void swap(Grid_Generator& x, Grid_Generator& y) noexcept;
 class Parma_Polyhedra_Library::Grid_Generator {
 public:
 
-  //! The possible kinds of Grid_Generator objects.
+  /*!
+    \brief The possible kinds of Grid_Generator objects.
+
+    @satisfies PPL-SPEC-000221
+    @satisfies PPL-SPEC-000229
+  */
   enum Kind : int {
     //! A grid line, represented with the equality-row encoding.
     LINE_OR_EQUALITY = 0,
@@ -528,7 +533,10 @@ public:
   */
   void shift_space_dimensions(Variable v, dimension_type n);
 
-  //! The generator type.
+  /*! \brief The generator type.
+
+    @satisfies PPL-SPEC-000221
+  */
   enum Type {
     /*! The generator is a grid line. */
     LINE,

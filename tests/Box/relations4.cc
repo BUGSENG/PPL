@@ -485,6 +485,9 @@ zero_dimensional_empty_box_has_all_congruence_flags() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000974
+*/
 bool
 literal_residue_meets_interval(int lower, int upper,
                                bool lower_open, bool upper_open,
@@ -501,6 +504,9 @@ literal_residue_meets_interval(int lower, int upper,
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000974
+*/
 bool
 check_literal_box_congruence_relation(const TBox& box,
                                       const Rational_Reference::Polyhedron& literal,
@@ -698,6 +704,9 @@ box_residue_queries_follow_release_projection_and_empty_assignment() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000974
+*/
 bool
 literal_residue_meets_doubled_interval(int lower_twice, int upper_twice,
                                       bool lower_open, bool upper_open,

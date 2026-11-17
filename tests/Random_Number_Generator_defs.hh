@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+/*!
+  @verifies PPL-SPEC-000423
+*/
 class Random_Number_Generator {
 public:
   Random_Number_Generator();

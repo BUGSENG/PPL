@@ -865,13 +865,23 @@ private:
 
   Representation representation_;
 
-  //! Ordering predicate (used when implementing the sort algorithm).
+  /*!
+    \brief Ordering predicate (used when implementing the sort algorithm).
+
+    @satisfies PPL-SPEC-000419
+    @satisfies PPL-SPEC-000420
+  */
   struct Row_Less_Than {
     //! Tests strict row order through compare(x, y), independently of geometry.
     bool operator()(const Row& x, const Row& y) const;
   };
 
-  //! Comparison predicate (used when implementing the unique algorithm).
+  /*!
+    \brief Comparison predicate (used when implementing the unique algorithm).
+
+    @satisfies PPL-SPEC-000419
+    @satisfies PPL-SPEC-000420
+  */
   struct Unique_Compare {
     Unique_Compare(const Swapping_Vector<Row>& cont,
                    dimension_type base = dimension_type{0});

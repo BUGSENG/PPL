@@ -31,6 +31,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 refine_system_with_halfline_and_fixed_coordinate() {
   Variable A(0);
@@ -57,6 +60,9 @@ refine_system_with_halfline_and_fixed_coordinate() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 reject_relational_constraint_outside_space() {
   Variable x(0);
@@ -81,6 +87,9 @@ reject_relational_constraint_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 reject_inequality_system_outside_space() {
   Variable x(0);
@@ -106,6 +115,9 @@ reject_inequality_system_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 reject_unary_constraint_outside_space() {
   Variable y(1);
@@ -128,6 +140,9 @@ reject_unary_constraint_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 reject_equality_system_outside_space() {
   Variable x(0);
@@ -153,6 +168,9 @@ reject_equality_system_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 opposing_system_bounds_fix_coordinate() {
   Variable A(0);
@@ -178,6 +196,9 @@ opposing_system_bounds_fix_coordinate() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 large_flow_equality_system_detects_contradiction() {
   Variable A(0);

@@ -30,8 +30,25 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+*/
 using Coordinates = std::vector<int>;
 const Representation representations[] = {DENSE, SPARSE};
+/*!
+  @verifies PPL-SPEC-000185
+  @verifies PPL-SPEC-000186
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000188
+  @verifies PPL-SPEC-000189
+  @verifies PPL-SPEC-000190
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+  @verifies PPL-SPEC-000193
+  @verifies PPL-SPEC-000194
+  @verifies PPL-SPEC-000200
+*/
 const Generator::Type kinds[] = {Generator::LINE, Generator::RAY,
                                  Generator::POINT, Generator::CLOSURE_POINT};
 
@@ -56,6 +73,19 @@ expression(const Coordinates& coordinates, int constant = 0,
   return e;
 }
 
+/*!
+  @verifies PPL-SPEC-000185
+  @verifies PPL-SPEC-000186
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000188
+  @verifies PPL-SPEC-000189
+  @verifies PPL-SPEC-000190
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+  @verifies PPL-SPEC-000193
+  @verifies PPL-SPEC-000194
+  @verifies PPL-SPEC-000200
+*/
 Generator
 generator(Generator::Type kind, const Coordinates& coordinates,
           int divisor = 1, Representation r = SPARSE, int constant = 0) {
@@ -73,6 +103,10 @@ generator(Generator::Type kind, const Coordinates& coordinates,
   throw std::logic_error("Invalid test generator kind.");
 }
 
+/*!
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+*/
 bool
 matches_geometry(const Generator& actual, Generator::Type kind,
                  const Coordinates& expected, int divisor = 1) {
@@ -118,6 +152,13 @@ matches_geometry(const Generator& actual, Generator::Type kind,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000185
+  @verifies PPL-SPEC-000186
+  @verifies PPL-SPEC-000190
+  @verifies PPL-SPEC-000192
+  @verifies PPL-SPEC-000200
+*/
 bool
 same_fields(const Generator& a, const Generator& b) {
   if (a.type() != b.type() || a.space_dimension() != b.space_dimension()) {
@@ -436,6 +477,15 @@ generator_equivalence_and_identity() {
   return !included.is_equivalent_to(closure);
 }
 
+/*!
+  @verifies PPL-SPEC-000192
+  @verifies PPL-SPEC-000195
+  @verifies PPL-SPEC-000196
+  @verifies PPL-SPEC-000197
+  @verifies PPL-SPEC-000198
+  @verifies PPL-SPEC-000199
+  @verifies PPL-SPEC-000200
+*/
 bool
 interval_membership(const Generator_System& gs, bool open,
                     bool lower_bounded_only = false) {
@@ -455,6 +505,17 @@ interval_membership(const Generator_System& gs, bool open,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000192
+  @verifies PPL-SPEC-000193
+  @verifies PPL-SPEC-000194
+  @verifies PPL-SPEC-000195
+  @verifies PPL-SPEC-000196
+  @verifies PPL-SPEC-000197
+  @verifies PPL-SPEC-000198
+  @verifies PPL-SPEC-000199
+  @verifies PPL-SPEC-000200
+*/
 Generator_System
 open_segment(Representation r) {
   const Variable x(0);
@@ -876,10 +937,31 @@ private:
 #endif
 };
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 using Generator_Metric_Number =
   Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 using Generator_Metric_Coordinates = std::vector<mpq_class>;
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename Work>
 bool
 supplied_generator_metric(unsigned metric, Generator_Metric_Number& result,
@@ -898,6 +980,13 @@ supplied_generator_metric(unsigned metric, Generator_Metric_Number& result,
                                     second);
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename Raw>
 bool
 generator_metric(unsigned metric, unsigned form,
@@ -932,6 +1021,13 @@ generator_metric(unsigned metric, unsigned form,
   return l_infinity_distance_assign(result, x, y, direction);
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 bool
 generator_metric_geometry(const Generator& value,
                           const Generator_Metric_Coordinates& model) {
@@ -955,6 +1051,13 @@ generator_metric_geometry(const Generator& value,
 }
 
 // Compare L2 through exact squared inequalities, without an approximate root.
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 bool
 generator_metric_bound(unsigned metric, const Generator_Metric_Number& result,
                        const Generator_Metric_Coordinates& x,
@@ -993,6 +1096,13 @@ generator_metric_bound(unsigned metric, const Generator_Metric_Number& result,
          (round_down(direction) ? value <= exact : value >= exact);
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename Raw>
 bool
 generator_metric_pair(const Generator& x, const Generator& y,
@@ -1029,6 +1139,13 @@ generator_metric_pair(const Generator& x, const Generator& y,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename Raw>
 bool
 generator_sparse_metric_catalog() {
@@ -1063,6 +1180,13 @@ generator_sparse_metric_catalog() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename Raw>
 bool
 generator_metric_catalog() {
@@ -1115,6 +1239,13 @@ generator_metric_catalog() {
   return generator_sparse_metric_catalog<Raw>();
 }
 
+/*!
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+  @verifies PPL-SPEC-001653
+*/
 template <typename Float>
 bool
 native_generator_metric_catalog() {
@@ -1226,6 +1357,9 @@ generator_dimension_shrink_preserves_valid_systems() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000191
+*/
 Generator
 promoted_comparison_generator(const Generator& source) {
   Generator_System carrier(source.representation());
@@ -1241,6 +1375,9 @@ promoted_comparison_generator(const Generator& source) {
   throw std::logic_error("Missing promoted comparison generator.");
 }
 
+/*!
+  @verifies PPL-SPEC-000191
+*/
 bool
 generator_comparison_pair(const Generator& left, const Generator& right,
                           bool expected) {
@@ -1319,6 +1456,9 @@ generator_equivalence_retains_public_divisors() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000192
+*/
 std::string numeric_reload_record(Representation storage, long constant,
                                   const std::vector<int>& coefficients) {
   Linear_Expression expression(storage);

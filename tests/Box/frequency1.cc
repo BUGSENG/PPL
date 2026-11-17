@@ -224,6 +224,9 @@ contradictory_bounds_have_no_frequency() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001033
+*/
 bool
 check_box_literal_frequency(const TBox& box, const C_Polyhedron& literal,
                            const Linear_Expression& expression,

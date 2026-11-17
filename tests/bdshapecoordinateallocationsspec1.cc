@@ -28,6 +28,16 @@ namespace {
 namespace O = BD_Shape_Coordinate_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
 namespace V = BD_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001102
+  @verifies PPL-SPEC-001103
+  @verifies PPL-SPEC-001104
+  @verifies PPL-SPEC-001105
+  @verifies PPL-SPEC-001106
+  @verifies PPL-SPEC-001107
+  @verifies PPL-SPEC-001108
+  @verifies PPL-SPEC-001655
+*/
 using B = BD_Shape<mpq_class>;
 
 struct Map {
@@ -51,6 +61,15 @@ struct Map {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001102
+  @verifies PPL-SPEC-001103
+  @verifies PPL-SPEC-001104
+  @verifies PPL-SPEC-001105
+  @verifies PPL-SPEC-001106
+  @verifies PPL-SPEC-001107
+  @verifies PPL-SPEC-001108
+*/
 bool
 operation(unsigned which, B& value, const B& other,
           const Variables_Set& removed, const Map& map) {

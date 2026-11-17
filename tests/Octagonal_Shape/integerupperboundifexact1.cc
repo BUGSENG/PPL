@@ -650,6 +650,9 @@ odd_unary_bounds_tighten_in_opposite_directions() {
 
 // Evaluate literal constraints on a small lattice, rather than using the
 // integer octagonal closure or exact-join algorithm as the reference.
+/*!
+  @verifies PPL-SPEC-001174
+*/
 bool
 lattice_satisfies(const Constraint_System& cs, int a, int b, int c) {
   const std::array<int, 3> point_values = {{a, b, c}};
@@ -665,6 +668,9 @@ lattice_satisfies(const Constraint_System& cs, int a, int b, int c) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 bool
 integer_join_oracle(const Constraint_System& left_cs,
                     const Constraint_System& right_cs,
@@ -718,6 +724,9 @@ integer_join_oracle(const Constraint_System& left_cs,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 bool
 check_integer_join(const char* label, const Constraint_System& left_cs,
                    const Constraint_System& right_cs,
@@ -853,6 +862,9 @@ integer_join_binary_pigeonhole_cover() {
 // The literal integer generators certify that each rational frame is the
 // convex hull of its integer points. The complement of the two cuts is tested
 // with ordinary NNC polyhedra, independently of the integer join criterion.
+/*!
+  @verifies PPL-SPEC-001174
+*/
 bool
 check_weighted_integer_cover(const char* label,
                              const Constraint_System& hull_cs,

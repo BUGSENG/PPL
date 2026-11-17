@@ -39,6 +39,9 @@ namespace O = Octagonal_Shape_Value_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
 using B = Octagonal_Shape<mpq_class>;
 
+/*!
+  @verifies PPL-SPEC-001160
+*/
 struct Record {
   long sites;
   bool completed, valid, injected;
@@ -180,6 +183,9 @@ write_record(int fd, const Record& record) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001160
+*/
 bool
 child(const char* executable, unsigned family, unsigned form, bool warm,
       long position, Record& record) {

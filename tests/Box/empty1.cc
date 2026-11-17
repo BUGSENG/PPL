@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 contradictory_integer_coordinate_is_empty() {
   Variable x(0);
@@ -55,6 +58,9 @@ contradictory_integer_coordinate_is_empty() {
 
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 contradictory_rational_coordinate_is_empty() {
   Variable x(0);
@@ -88,6 +94,9 @@ contradictory_rational_coordinate_is_empty() {
   return empty1 && !empty2;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 detect_empty_coordinate_among_many_bounds() {
   Variable x1(0);
@@ -139,6 +148,9 @@ detect_empty_coordinate_among_many_bounds() {
   return empty1 && !empty2;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 fixed_and_one_sided_coordinates_are_nonempty() {
   Variable A(0);
@@ -161,6 +173,9 @@ fixed_and_one_sided_coordinates_are_nonempty() {
   return !empty;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 large_scaled_coordinate_bounds_remain_feasible() {
   Variable x1(0);
@@ -193,6 +208,9 @@ large_scaled_coordinate_bounds_remain_feasible() {
   return !empty;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 strict_endpoint_excludes_singleton() {
   Variable x(0);

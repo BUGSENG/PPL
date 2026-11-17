@@ -25,7 +25,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-const Variable x(0), y(1);
+/*!
+  @verifies PPL-SPEC-001323
+  @verifies PPL-SPEC-001324
+  @verifies PPL-SPEC-001325
+*/
+const Variable x(0);
+/*!
+  @verifies PPL-SPEC-001323
+  @verifies PPL-SPEC-001324
+  @verifies PPL-SPEC-001325
+*/
+const Variable y(1);
 
 /*! Included points and excluded closure endpoints define the open segment.
  * @verifies PPL-SPEC-001316
@@ -316,11 +327,17 @@ default_widening_selects_h79() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 class Capture_Standard_Error {
   std::ostringstream text_;
   std::streambuf* previous_;
 
 public:
+  /*!
+    @verifies PPL-SPEC-001373
+  */
   Capture_Standard_Error() : previous_(std::cerr.rdbuf(text_.rdbuf())) {
   }
 
@@ -328,6 +345,9 @@ public:
     std::cerr.rdbuf(previous_);
   }
 
+  /*!
+    @verifies PPL-SPEC-001373
+  */
   std::string
   str() const {
     return text_.str();

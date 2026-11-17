@@ -27,9 +27,29 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 using namespace Box_Affine_Oracle;
+/*!
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 const std::array<Relation_Symbol, 5> relations = {
   {LESS_THAN, LESS_OR_EQUAL, EQUAL, GREATER_OR_EQUAL, GREATER_THAN}};
 
+/*!
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 bool
 valid_result(const Rational_Box& actual, const Product& expected,
              bool least) {
@@ -40,6 +60,16 @@ valid_result(const Rational_Box& actual, const Product& expected,
   return subset(expected, value) && (!least || same(expected, value));
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 bool
 retained_frame(const Rational_Box& actual, const Product& entry,
                const std::vector<bool>& changed, bool exact) {
@@ -59,6 +89,12 @@ retained_frame(const Rational_Box& actual, const Product& entry,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+*/
 bool
 single_family(bool backward, bool generalized) {
   for (unsigned n = 1; n <= 2; ++n) {
@@ -154,6 +190,10 @@ generalized_preimages() {
   return single_family(true, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+*/
 bool
 multi_family(bool backward) {
   for (unsigned n = 0; n <= 2; ++n) {
@@ -208,6 +248,10 @@ multi_preimages() {
   return multi_family(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 bool
 bounded_family(bool backward) {
   for (unsigned n = 1; n <= 2; ++n) {
@@ -430,6 +474,16 @@ nonadjacent_support_and_successive_cuts() {
   return record(left) == saved_left && record(right) == saved_right;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 template <class Operation>
 bool
 rejects_unchanged(const Product& entry, const Operation& operation) {
@@ -569,9 +623,15 @@ integral_endpoint_profiles() {
                 observe(preimage));
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001029
+*/
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001029
+  */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
@@ -581,6 +641,9 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001029
+*/
 inline Axis
 product_of_finite_axes(const Axis& a, const Axis& b) {
   if ((!a.lower_infinite && !a.upper_infinite && a.lower == 0 &&
@@ -622,6 +685,9 @@ product_of_finite_axes(const Axis& a, const Axis& b) {
                  !upper_closed);
 }
 
+/*!
+  @verifies PPL-SPEC-001029
+*/
 inline Axis
 affine_interval_range(const std::vector<Axis>& coefficients,
                       const Product& entry) {
@@ -645,6 +711,9 @@ affine_interval_range(const std::vector<Axis>& coefficients,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001029
+*/
 template <class N>
 bool
 floating_affine_profile() {
@@ -780,9 +849,21 @@ floating_affine_images() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 using Receiver_Interval = Interval<Coefficient, Integer_Interval_Info>;
+/*!
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 using Receiver_Box = Box<Receiver_Interval>;
 
+/*!
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 struct Borrowed_Bound_Case {
   Product entry;
   unsigned donor;
@@ -792,6 +873,10 @@ struct Borrowed_Bound_Case {
   Product expected;
 };
 
+/*!
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 bool
 borrowed_bound_cases(const std::vector<Borrowed_Bound_Case>& cases,
                      bool backward) {

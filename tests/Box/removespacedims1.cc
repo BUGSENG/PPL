@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000964
+*/
 bool
 remove_all_constrained_axes_leaves_universe() {
   // Variable x1(0);
@@ -54,6 +57,9 @@ remove_all_constrained_axes_leaves_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000964
+*/
 bool
 remove_every_axis_of_nonempty_shape() {
   Variable x1(0);
@@ -96,6 +102,9 @@ remove_every_axis_of_nonempty_shape() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000964
+*/
 bool
 removing_contradictory_axes_preserves_emptiness() {
   Variable x1(0);
@@ -127,6 +136,9 @@ removing_contradictory_axes_preserves_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000965
+*/
 bool
 remove_higher_axes_down_to_zero_dimensions() {
   Variable x1(0);
@@ -149,6 +161,9 @@ remove_higher_axes_down_to_zero_dimensions() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000965
+*/
 bool
 remove_higher_axes_preserves_hidden_emptiness() {
   Variable x1(0);
@@ -174,6 +189,9 @@ remove_higher_axes_preserves_hidden_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000965
+*/
 bool
 remove_suffix_preserves_prefix_constraints() {
   Variable x1(0);
@@ -200,6 +218,9 @@ remove_suffix_preserves_prefix_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000965
+*/
 bool
 removing_empty_suffix_is_identity() {
   Variable x1(0);
@@ -222,6 +243,9 @@ removing_empty_suffix_is_identity() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000965
+*/
 bool
 reject_suffix_start_beyond_space_dimension() {
   TBox box(5);
@@ -241,6 +265,9 @@ reject_suffix_start_beyond_space_dimension() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000964
+*/
 bool
 reject_stale_axis_after_previous_projection() {
   Variable x(0);
@@ -275,6 +302,9 @@ reject_stale_axis_after_previous_projection() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000965
+*/
 bool
 remove_suffix_after_constraint_minimization() {
   Variable x1(0);
@@ -304,6 +334,9 @@ remove_suffix_after_constraint_minimization() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000964
+*/
 bool
 remove_explicit_suffix_set_after_minimization() {
   Variable x1(0);
@@ -337,6 +370,9 @@ remove_explicit_suffix_set_after_minimization() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000964
+*/
 bool
 removing_no_dimensions_preserves_empty_and_nonempty_boxes() {
   const Variables_Set none;

@@ -85,6 +85,7 @@ void thread_finalize_aux();
   the library.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000031 */
 class Parma_Polyhedra_Library::Init {
 public:
   /*! \brief Acquires a library initialization owner.
@@ -120,6 +121,7 @@ private:
 //! Class for thread initialization and finalization.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000033 */
 class Parma_Polyhedra_Library::Thread_Init {
 public:
   /*! \brief Establishes a PPL thread lifetime and its default state.

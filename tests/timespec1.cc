@@ -33,18 +33,62 @@ namespace W = Parma_Polyhedra_Library::Implementation::Watchdog;
 namespace {
 
 using W::Time;
+/*!
+  @verifies PPL-SPEC-000821
+  @verifies PPL-SPEC-000822
+  @verifies PPL-SPEC-000823
+  @verifies PPL-SPEC-000824
+  @verifies PPL-SPEC-000825
+  @verifies PPL-SPEC-000826
+  @verifies PPL-SPEC-000827
+  @verifies PPL-SPEC-000828
+  @verifies PPL-SPEC-000829
+*/
 const mpz_class unit(1000000);
 
+/*!
+  @verifies PPL-SPEC-000821
+  @verifies PPL-SPEC-000822
+  @verifies PPL-SPEC-000823
+  @verifies PPL-SPEC-000824
+  @verifies PPL-SPEC-000825
+  @verifies PPL-SPEC-000826
+  @verifies PPL-SPEC-000827
+  @verifies PPL-SPEC-000828
+  @verifies PPL-SPEC-000829
+*/
 mpz_class
 exact(const Time& value) {
   return mpz_class(value.seconds()) * unit + value.microseconds();
 }
 
+/*!
+  @verifies PPL-SPEC-000821
+  @verifies PPL-SPEC-000822
+  @verifies PPL-SPEC-000823
+  @verifies PPL-SPEC-000824
+  @verifies PPL-SPEC-000825
+  @verifies PPL-SPEC-000826
+  @verifies PPL-SPEC-000827
+  @verifies PPL-SPEC-000828
+  @verifies PPL-SPEC-000829
+*/
 mpz_class
 maximum() {
   return mpz_class(LONG_MAX) * unit + 999999;
 }
 
+/*!
+  @verifies PPL-SPEC-000821
+  @verifies PPL-SPEC-000822
+  @verifies PPL-SPEC-000823
+  @verifies PPL-SPEC-000824
+  @verifies PPL-SPEC-000825
+  @verifies PPL-SPEC-000826
+  @verifies PPL-SPEC-000827
+  @verifies PPL-SPEC-000828
+  @verifies PPL-SPEC-000829
+*/
 bool
 matches(const Time& value, const mpz_class& expected) {
   return value.OK() && value.seconds() >= 0 && value.microseconds() >= 0 &&
@@ -63,6 +107,14 @@ struct Block_Allocation {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000824
+  @verifies PPL-SPEC-000825
+  @verifies PPL-SPEC-000826
+  @verifies PPL-SPEC-000827
+  @verifies PPL-SPEC-000828
+  @verifies PPL-SPEC-000829
+*/
 std::vector<Time>
 samples() {
   std::vector<Time> result;

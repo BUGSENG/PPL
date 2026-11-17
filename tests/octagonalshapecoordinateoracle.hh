@@ -39,6 +39,10 @@ struct Set {
   Halfspaces rows;
 };
 
+/*!
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+*/
 inline Set
 lift(Set x, unsigned count, bool zeros) {
   const unsigned old = x.dimension;
@@ -60,6 +64,11 @@ lift(Set x, unsigned count, bool zeros) {
 
 // Eliminate absent coordinates by rational Fourier--Motzkin elimination,
 // then relabel the remaining columns. No bound-matrix closure is reproduced.
+/*!
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001201
+  @verifies PPL-SPEC-001202
+*/
 inline Set
 project(const Set& x, const std::vector<unsigned>& order) {
   Halfspaces rows = x.rows;
@@ -80,6 +89,9 @@ project(const Set& x, const std::vector<unsigned>& order) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001205
+*/
 inline Set
 forget(const Set& x, const std::vector<unsigned>& retained) {
   const auto projection = project(x, retained);
@@ -95,6 +107,9 @@ forget(const Set& x, const std::vector<unsigned>& retained) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 inline Set
 expanded(const Set& x, unsigned variable, unsigned count) {
   Set result = lift(x, count, false);
@@ -147,6 +162,9 @@ union_hull(unsigned n, const std::vector<Set>& alternatives) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 inline Hull
 folded(const Set& x, const std::vector<unsigned>& removed,
        unsigned destination) {
@@ -165,6 +183,9 @@ folded(const Set& x, const std::vector<unsigned>& removed,
   return union_hull(static_cast<unsigned>(order.size()), alternatives);
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 template <typename T>
 Set
 model(unsigned n, const std::vector<Linear>& rows) {
@@ -172,6 +193,9 @@ model(unsigned n, const std::vector<Linear>& rows) {
   return {n, O::denotation(value)};
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 template <typename T>
 bool
 matches(const Octagonal_Shape<T>& value, const Set& expected,

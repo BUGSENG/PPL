@@ -101,6 +101,10 @@ direct_construction_and_partial_cleanup()
   return Direct_Element::live == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000403
+  @verifies PPL-SPEC-000592
+*/
 template <class T>
 std::string
 encoding(const T &value)
@@ -130,6 +134,9 @@ sample<Grid_Generator>()
   return grid_point(Variable(0) + 2 * Variable(1), 3);
 }
 
+/*!
+  @verifies PPL-SPEC-000403
+*/
 template <class Row>
 bool
 values_and_metadata()
@@ -206,6 +213,10 @@ system_values_and_copy_policies()
          && values_and_metadata<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000403
+  @verifies PPL-SPEC-000592
+*/
 template <class Row>
 bool
 failed_conversions()

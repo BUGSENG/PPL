@@ -56,12 +56,24 @@ private:
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 const std::array<Rounding_Dir, 8> directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
    ROUND_IGNORE | ROUND_STRICT_RELATION,
    ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename F>
 mpq_class
 exact_native(F source) {
@@ -97,6 +109,12 @@ exact_native(F source) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename F>
 std::vector<F>
 values() {
@@ -125,18 +143,36 @@ values() {
           std::numeric_limits<F>::lowest()};
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename Number, typename F>
 void
 put(Number& output, F source) {
   Native_Checked_To_Wrapper<Number>::raw_value(output) = source;
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename Number>
 auto
 stored(const Number& source) {
   return Native_Checked_From_Wrapper<Number>::raw_value(source);
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename Number, typename F>
 bool
 preserved(const Number& source, F entry) {
@@ -144,6 +180,12 @@ preserved(const Number& source, F entry) {
          std::signbit(stored(source)) == std::signbit(entry);
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 mpq_class
 unary_oracle(const mpq_class& source, unsigned operation) {
   if (operation == 3) {
@@ -162,6 +204,12 @@ unary_oracle(const mpq_class& source, unsigned operation) {
   return mpq_class(integer);
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename To, typename From>
 Result
 unary(unsigned operation, To& output, const From& source,
@@ -180,6 +228,12 @@ unary(unsigned operation, To& output, const From& source,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename Number, typename F>
 bool
 unary_result(const Number& output, const mpq_class& expected, F entry,
@@ -196,6 +250,12 @@ unary_result(const Number& output, const mpq_class& expected, F entry,
   return std::signbit(stored(output)) == expected_sign;
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename To, typename From, typename F>
 bool
 unary_pair(unsigned first_operation, unsigned end_operation) {
@@ -252,6 +312,12 @@ unary_pair(unsigned first_operation, unsigned end_operation) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename F, typename Function>
 bool
 all_types(Function function) {
@@ -264,6 +330,12 @@ all_types(Function function) {
            .template operator()<Checked_Number<F, Extended_Number_Policy>>();
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename F, typename Function>
 bool
 all_pairs(Function function) {
@@ -274,6 +346,12 @@ all_pairs(Function function) {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename F, unsigned Begin, unsigned End>
 bool
 unary_type() {
@@ -282,6 +360,12 @@ unary_type() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename F>
 bool
 sign_type() {
@@ -301,6 +385,12 @@ sign_type() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename Left, typename Right>
 bool
 ordering(const Left& left, const Right& right, int expected) {
@@ -329,6 +419,12 @@ ordering(const Left& left, const Right& right, int expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename Left, typename Right, typename F>
 bool
 ordering_pair() {
@@ -365,6 +461,12 @@ ordering_pair() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename F>
 bool
 ordering_type() {
@@ -373,6 +475,12 @@ ordering_type() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename Function>
 bool
 all_formats(Function function) {
@@ -394,6 +502,12 @@ all_formats(Function function) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 template <typename Function>
 bool
 all_modes(Function function) {

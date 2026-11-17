@@ -30,6 +30,9 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct Octagonal_Shape_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001229
+  */
   template <typename T>
   static bool
   rejects_violated_native_coherence() {
@@ -60,14 +63,26 @@ struct Octagonal_Shape_Status_Test_Access {
 namespace {
 
 namespace V = Octagonal_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001229
+*/
 using Access = Parma_Polyhedra_Library::Octagonal_Shape_Status_Test_Access;
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001231
+*/
 bool
 failure(int line) {
   nout << "saturating normalization check at line " << line << '\n';
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+*/
 template <typename T>
 bool
 finite_value(const typename Octagonal_Shape<T>::coefficient_type& value) {
@@ -75,6 +90,9 @@ finite_value(const typename Octagonal_Shape<T>::coefficient_type& value) {
          !is_not_a_number(value);
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+*/
 template <typename T>
 bool
 exhaustive_average() {
@@ -127,6 +145,9 @@ complete_finite_eight_bit_averages() {
          exhaustive_average<std::uint8_t>();
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+*/
 template <typename T>
 bool
 endpoint_average() {
@@ -160,6 +181,9 @@ endpoint_average() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+*/
 template <typename T, typename = void>
 struct Has_Checked_Integer_Specials : std::false_type {};
 
@@ -181,6 +205,9 @@ struct Has_Checked_Integer_Specials<
       Checked::is_nan_function_struct<Debug_WRD_Extended_Number_Policy, T>))>>
   : std::true_type {};
 
+/*!
+  @verifies PPL-SPEC-001146
+*/
 template <typename T>
 bool
 configured_endpoint_average() {
@@ -208,6 +235,12 @@ wider_finite_endpoint_averages() {
     ;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001231
+*/
 template <typename T>
 bool
 half_sum_normalization(int lower, int step) {
@@ -250,6 +283,12 @@ finite_half_sums_keep_normalized_sources_valid() {
     ;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001229
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001231
+*/
 template <typename T>
 bool
 saturating_nonfixed_cache(int lower, int link) {

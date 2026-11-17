@@ -575,21 +575,36 @@ latent_empty_exact_unions() {
 // and its generic topology dispatcher. The direct closed entry uses nonempty,
 // equal positive-dimensional operands; the generic entry handles empty and
 // zero-dimensional closed operands as well.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 class Closed_BHZ09_Test_Adapter : public C_Polyhedron {
 public:
+  /*!
+    @verifies PPL-SPEC-001342
+  */
   explicit Closed_BHZ09_Test_Adapter(const C_Polyhedron& source)
     : C_Polyhedron(source) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001342
+  */
   bool exact_union_bhz09(const C_Polyhedron& other) {
     return BHZ09_C_poly_hull_assign_if_exact(other);
   }
 
+  /*!
+    @verifies PPL-SPEC-001342
+  */
   bool exact_union_generic_bhz09(const C_Polyhedron& other) {
     return BHZ09_poly_hull_assign_if_exact(other);
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_closed_direction(const C_Polyhedron& left,
                        const C_Polyhedron& right,
@@ -620,6 +635,9 @@ bhz09_closed_direction(const C_Polyhedron& left,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_exact_union(const C_Polyhedron& left, const C_Polyhedron& right,
                   const C_Polyhedron& literal_union) {
@@ -632,6 +650,9 @@ bhz09_exact_union(const C_Polyhedron& left, const C_Polyhedron& right,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 C_Polyhedron
 bhz09_point_2d(int a_numerator, int b_numerator, int denominator = 1) {
   Variable A(0), B(1);
@@ -640,6 +661,9 @@ bhz09_point_2d(int a_numerator, int b_numerator, int denominator = 1) {
   return singleton;
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_nonconvex_union(const C_Polyhedron& left, const C_Polyhedron& right,
                       const C_Polyhedron& first,
@@ -657,6 +681,9 @@ bhz09_nonconvex_union(const C_Polyhedron& left, const C_Polyhedron& right,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_reject_history(Closed_BHZ09_Test_Adapter& receiver,
                      const C_Polyhedron& separated,
@@ -677,6 +704,9 @@ bhz09_reject_history(Closed_BHZ09_Test_Adapter& receiver,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_join_then_reject(const C_Polyhedron& left, const C_Polyhedron& right,
                        const C_Polyhedron& literal_union,
@@ -717,6 +747,9 @@ bhz09_join_then_reject(const C_Polyhedron& left, const C_Polyhedron& right,
 }
 
 // The shared endpoint fills the A interval [0,2], with the same B interval.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_adjacent_closed_rectangles() {
   Variable A(0), B(1);
@@ -739,6 +772,9 @@ bhz09_adjacent_closed_rectangles() {
 }
 
 // The overlapping A intervals have no gap, so their union is a rectangle.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_overlapping_closed_rectangles() {
   Variable A(0), B(1);
@@ -761,6 +797,9 @@ bhz09_overlapping_closed_rectangles() {
 }
 
 // The inner rectangle is included in the unit square, in either order.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_strict_rectangle_inclusion() {
   Variable A(0), B(1);
@@ -784,6 +823,9 @@ bhz09_strict_rectangle_inclusion() {
 
 // The segment B=0, -1/2<=A<=1/2 is included in the square. Reversing
 // operands grows the affine dimension from one to two.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_full_rectangle_and_interior_segment() {
   Variable A(0), B(1);
@@ -808,6 +850,9 @@ bhz09_full_rectangle_and_interior_segment() {
 // X=(3,0)+cone((0,1),(1,2)); Y=cone((-1,1),(1,1)). The X rays belong to
 // recession(Y), but neither Y extreme ray belongs to recession(X). The two
 // apices have a midpoint outside both sets.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_asymmetric_recession_cone_inclusion() {
   Variable A(0), B(1);
@@ -824,6 +869,9 @@ bhz09_asymmetric_recession_cone_inclusion() {
 }
 
 // The midpoint B=3/2 lies above the square and below the segment B=2.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_full_rectangle_and_external_segment() {
   Variable A(0), B(1);
@@ -844,6 +892,9 @@ bhz09_full_rectangle_and_external_segment() {
 }
 
 // The gap 1<A<2 is outside both segments in the affine line B=0.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_collinear_segment_gap() {
   Variable A(0), B(1);
@@ -864,6 +915,9 @@ bhz09_collinear_segment_gap() {
 }
 
 // The shared endpoint fills the interval; the affine dimension stays one.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_collinear_segments_meeting_at_endpoint() {
   Variable A(0), B(1);
@@ -886,6 +940,9 @@ bhz09_collinear_segments_meeting_at_endpoint() {
 }
 
 // The midpoint A=1 is on neither line, despite a shared B recession line.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_parallel_affine_lines() {
   Variable A(0), B(1);
@@ -902,6 +959,9 @@ bhz09_parallel_affine_lines() {
 }
 
 // The midpoint (1,1) is on neither coordinate axis.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_crossing_affine_lines() {
   Variable A(0), B(1);
@@ -918,6 +978,9 @@ bhz09_crossing_affine_lines() {
 }
 
 // The two signs of A cover the whole affine line B=0.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_opposed_half_lines_complete_line() {
   Variable A(0), B(1);
@@ -936,6 +999,9 @@ bhz09_opposed_half_lines_complete_line() {
 }
 
 // Overlapping B intervals cover the strip; the unbounded A line is retained.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_overlapping_unbounded_strips() {
   Variable A(0), B(1);
@@ -952,6 +1018,9 @@ bhz09_overlapping_unbounded_strips() {
 }
 
 // A common A recession line does not fill the missing interval 1<B<2.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_unbounded_strip_gap() {
   Variable A(0), B(1);
@@ -968,6 +1037,9 @@ bhz09_unbounded_strip_gap() {
 }
 
 // The alternatives A<=0 and A>=0 cover the whole plane.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_opposed_halfspaces_complete_plane() {
   Variable A(0), B(1);
@@ -980,6 +1052,9 @@ bhz09_opposed_halfspaces_complete_plane() {
 }
 
 // The strip -1<A<1 is absent from both halfspaces.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_separated_halfspaces() {
   Variable A(0), B(1);
@@ -995,6 +1070,9 @@ bhz09_separated_halfspaces() {
 
 // For each B>=0, the two signs of A cover a horizontal line. The shared apex
 // and vertical ray do not duplicate the horizontal extreme rays.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_adjacent_quadrants_complete_halfplane() {
   Variable A(0), B(1);
@@ -1010,6 +1088,9 @@ bhz09_adjacent_quadrants_complete_halfplane() {
 }
 
 // The midpoint (1,-1) is in neither quadrant.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_opposite_quadrants_are_not_convex() {
   Variable A(0), B(1);
@@ -1026,6 +1107,9 @@ bhz09_opposite_quadrants_are_not_convex() {
 }
 
 // The alternatives A+B<=1 and A+B>=1 partition the closed unit square.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_triangles_partition_closed_square() {
   Variable A(0), B(1);
@@ -1050,6 +1134,9 @@ bhz09_triangles_partition_closed_square() {
 }
 
 // The midpoint (3/2,3/2) is in the missing corner of this L-shaped union.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_l_shaped_rectangular_union() {
   Variable A(0), B(1);
@@ -1071,6 +1158,9 @@ bhz09_l_shaped_rectangular_union() {
 
 // Cutting the sum at one partitions the tetrahedron with vertices 0, 2A, 2B
 // and 2C.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_simplex_and_frustum_partition_tetrahedron() {
   Variable A(0), B(1), C(2);
@@ -1095,6 +1185,9 @@ bhz09_simplex_and_frustum_partition_tetrahedron() {
 }
 
 // The A cut at one partitions a prism with a common B recession line.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_adjacent_prisms_with_free_line() {
   Variable A(0), B(1), C(2);
@@ -1121,6 +1214,9 @@ bhz09_adjacent_prisms_with_free_line() {
 // An adjacent-rectangle union gives [0,2]x[0,1]. A later rectangle
 // [4,5]x[0,1] leaves midpoint (3,1/2) outside both sets. Direct, copied and
 // observed receiver histories must preserve the same result.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_exact_then_inexact_union_history() {
   Variable A(0), B(1);
@@ -1189,6 +1285,9 @@ bhz09_generic_closed_pair(const C_Polyhedron& left,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_generic_closed_adjacent_rational_segments_are_exact() {
   const Variable A(0), B(1);
@@ -1206,6 +1305,9 @@ bhz09_generic_closed_adjacent_rational_segments_are_exact() {
   return bhz09_generic_closed_pair(left, right, true, hull);
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_generic_closed_crossing_rays_are_inexact() {
   const Variable A(0), B(1);
@@ -1222,6 +1324,9 @@ bhz09_generic_closed_crossing_rays_are_inexact() {
     && bhz09_generic_closed_pair(left, right, false, hull);
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_generic_closed_lower_rank_inclusion_is_exact() {
   const Variable A(0), B(1);
@@ -1261,6 +1366,9 @@ bhz09_generic_closed_self_union_is_idempotent() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_generic_closed_zero_and_empty_pairs_follow_union_laws() {
   const Variable A(0), B(1);
@@ -1296,6 +1404,9 @@ bhz09_generic_closed_zero_and_empty_pairs_follow_union_laws() {
 // from its four vertices, leaving conversion to constraints to the query.
 // Small common denominators keep conversion and invariant checks representable
 // with checked-int8 while retaining a fractional seam and midpoint gap.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 C_Polyhedron
 bhz09_rational_generator_rectangle(int low_a, int high_a, int upper_b,
                                     Representation representation) {
@@ -1308,6 +1419,9 @@ bhz09_rational_generator_rectangle(int low_a, int high_a, int upper_b,
   return C_Polyhedron(gs);
 }
 
+/*!
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_generator_built_rectangles_have_an_exact_rational_union() {
   const Variable A(0), B(1);

@@ -31,21 +31,36 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 struct Model {
   int lo, hi;
   bool open_lo, open_hi, empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 const std::array<mpq_class, 11> samples{{-3, -2, mpq_class(-3, 2), -1,
                                          mpq_class(-1, 2), 0, mpq_class(1, 2),
                                          1, mpq_class(3, 2), 2, 3}};
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 bool
 member(const Model& x, const mpq_class& q) {
   return !x.empty && (x.lo == -3 || q > x.lo || (q == x.lo && !x.open_lo)) &&
          (x.hi == 3 || q < x.hi || (q == x.hi && !x.open_hi));
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 unsigned
 mask(const Model& x) {
   unsigned result = 0;
@@ -57,6 +72,10 @@ mask(const Model& x) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 Model
 hull(unsigned bits) {
   if (!bits) {
@@ -74,6 +93,10 @@ hull(unsigned bits) {
   return {lo, hi, first % 2 == 0, last % 2 == 0, false};
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 std::vector<Model>
 models() {
   std::vector<Model> result{{0, 0, false, false, true}};
@@ -95,6 +118,10 @@ models() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 Rational_Interval
 interval(const Model& model) {
   Rational_Interval value(model.empty ? EMPTY : UNIVERSE);
@@ -111,6 +138,10 @@ interval(const Model& model) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 bool
 matches(const Rational_Interval& value, const Model& model) {
   if (!value.OK() || value.is_empty() != model.empty) {
@@ -139,10 +170,18 @@ matches(const Rational_Interval& value, const Model& model) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 constexpr std::array<Relation_Symbol, 6> relations{
   {LESS_THAN, LESS_OR_EQUAL, GREATER_THAN, GREATER_OR_EQUAL, EQUAL,
    NOT_EQUAL}};
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 bool
 satisfies(const Model& witness, const mpq_class& a, unsigned relation,
           bool universal) {
@@ -188,6 +227,10 @@ satisfies(const Model& witness, const mpq_class& a, unsigned relation,
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 Model
 refined(const Model& original, const Model& witness, unsigned relation,
         bool universal) {
@@ -201,6 +244,10 @@ refined(const Model& original, const Model& witness, unsigned relation,
   return hull(bits);
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 bool
 quantifier_matrix(bool universal) {
   const auto values = models();
@@ -284,6 +331,10 @@ struct Native_Closed_Policy : Rational_Interval_Info_Policy {
 using Native_Closed =
   Interval<int, Interval_Info_Bitset<unsigned, Native_Closed_Policy>>;
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 template <typename I>
 bool
 inexact_integer_cutoffs() {
@@ -377,12 +428,19 @@ struct Extended_Open_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false, may_contain_infinity = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 template <typename F>
 struct Extended_Model {
   F lo, hi;
   bool open_lo, open_hi, empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 template <typename F>
 bool
 ext_member(const Extended_Model<F>& m, F a) {
@@ -390,6 +448,10 @@ ext_member(const Extended_Model<F>& m, F a) {
          (a < m.hi || (a == m.hi && !m.open_hi));
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 template <typename F>
 bool
 ext_predicate(const Extended_Model<F>& m, F a, unsigned r, bool universal) {
@@ -435,6 +497,10 @@ template <typename F>
 using Extended_Interval =
   Interval<F, Interval_Info_Bitset<unsigned, Extended_Open_Policy>>;
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 template <typename F>
 Extended_Interval<F>
 ext_interval(const Extended_Model<F>& m) {
@@ -448,6 +514,10 @@ ext_interval(const Extended_Model<F>& m) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 template <typename F>
 bool
 extended_quantifier_matrix() {
@@ -554,10 +624,16 @@ extended_quantifiers() {
   return true;
 }
 #endif
+/*!
+  @verifies PPL-SPEC-000716
+*/
 struct Shared_Refinement_Info : Rational_Interval_Info {
   Shared_Refinement_Info() = default;
   static inline unsigned copies = 0;
 
+  /*!
+    @verifies PPL-SPEC-000716
+  */
   Shared_Refinement_Info(const Shared_Refinement_Info& x)
     : Rational_Interval_Info(x) {
     ++copies;
@@ -577,6 +653,9 @@ struct Shared_Refinement_Info : Rational_Interval_Info {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 using Tracked_Interval = Interval<mpq_class, Shared_Refinement_Info>;
 
 struct Refinement_Padding {
@@ -584,7 +663,13 @@ struct Refinement_Padding {
   int value = 23;
 };
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 struct Derived_Refinement : Refinement_Padding, Tracked_Interval {
+  /*!
+    @verifies PPL-SPEC-000716
+  */
   Derived_Refinement() : Tracked_Interval(UNIVERSE) {
   }
 };
@@ -594,11 +679,17 @@ f_OK(const Derived_Refinement& value) {
   return static_cast<const Tracked_Interval&>(value).OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 template <typename B>
 struct Shared_Info_Refinement : Interval<B, Shared_Refinement_Info> {
   using Base = Interval<B, Shared_Refinement_Info>;
   Shared_Refinement_Info& external;
 
+  /*!
+    @verifies PPL-SPEC-000716
+  */
   explicit Shared_Info_Refinement(Shared_Refinement_Info& info)
     : Base(UNIVERSE), external(info) {
   }
@@ -611,13 +702,22 @@ f_OK(const Shared_Info_Refinement<B>& value) {
     .OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 template <typename B>
 const Shared_Refinement_Info&
 f_info(const Shared_Info_Refinement<B>& value) {
   return value.external;
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 struct Prvalue_Info_Refinement : Tracked_Interval {
+  /*!
+    @verifies PPL-SPEC-000716
+  */
   Prvalue_Info_Refinement() : Tracked_Interval(UNIVERSE) {
   }
 };
@@ -627,11 +727,17 @@ f_OK(const Prvalue_Info_Refinement& value) {
   return static_cast<const Tracked_Interval&>(value).OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 Shared_Refinement_Info
 f_info(const Prvalue_Info_Refinement& value) {
   return value.info();
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+*/
 template <typename To, typename From>
 bool
 shared_metadata_finite_refinement(Relation_Symbol relation, bool shared) {
@@ -660,6 +766,9 @@ shared_metadata_finite_refinement(Relation_Symbol relation, bool shared) {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-000716
+*/
 template <typename F>
 bool
 extended_strict_self_refinement() {

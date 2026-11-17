@@ -323,6 +323,9 @@ zero_dimensional_universe_has_affine_dimension_zero() {
 }
 
 // Literal generators and a separately proved equality rank are the oracle.
+/*!
+  @verifies PPL-SPEC-001153
+*/
 bool
 check_signed_affine_dimension(const TOctagonal_Shape& source,
                                const C_Polyhedron& literal,
@@ -501,6 +504,9 @@ check_binary128_affine_histories(const Octagonal_Shape<T>& source,
     && copied.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001153
+*/
 enum Binary128_Affine_Geometry {
   SIGNED_QUARTER_RECTANGLES,
   THIN_SIGNED_INTERVALS,
@@ -508,6 +514,9 @@ enum Binary128_Affine_Geometry {
   QUARTER_CANDIDATE_RANGE_BOUNDARY
 };
 
+/*!
+  @verifies PPL-SPEC-001153
+*/
 template <typename T>
 bool
 binary128_affine_geometry(Binary128_Affine_Geometry geometry) {

@@ -29,11 +29,17 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000917
+*/
 template <typename T>
 struct No_Handler_Policy : Check_Overflow_Policy<T> {
   static constexpr bool convertible = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000917
+*/
 template <typename T, bool Related>
 bool
 trait_case() {
@@ -43,6 +49,9 @@ trait_case() {
   return FPU_Related<T>::value == Related;
 }
 
+/*!
+  @verifies PPL-SPEC-000917
+*/
 template <typename T>
 bool
 unrelated_case() {
@@ -71,6 +80,9 @@ unrelated_case() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000917
+*/
 template <typename T>
 bool
 integral_case() {
@@ -94,6 +106,9 @@ unrelated_types() {
          unrelated_case<const volatile long double>();
 }
 
+/*!
+  @verifies PPL-SPEC-000917
+*/
 template <typename T>
 bool
 related_case() {

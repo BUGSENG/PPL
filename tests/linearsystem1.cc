@@ -97,15 +97,24 @@ randomized_linear_system_serialization_roundtrip() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000419
+*/
 struct Sort_Cancelled : public Throwable {
   void throw_me() const override {
     throw *this;
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000419
+*/
 struct Restore_Abandon_Flag {
   const Throwable* saved;
 
+  /*!
+    @verifies PPL-SPEC-000419
+  */
   Restore_Abandon_Flag()
     : saved(abandon_expensive_computations) {
     abandon_expensive_computations = nullptr;
@@ -116,6 +125,9 @@ struct Restore_Abandon_Flag {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000419
+*/
 bool
 check_sort_cancellation(unsigned num_rows, unsigned cancel_at,
                         bool initially_cancelled) {
@@ -201,20 +213,35 @@ sort_cancellation_preserves_rows() {
 template <typename Row>
 struct Labelled_Row;
 
+/*!
+  @verifies PPL-SPEC-000412
+*/
 template <>
 struct Labelled_Row<Constraint> {
+  /*!
+    @verifies PPL-SPEC-000412
+  */
   static Constraint make(const dimension_type label) {
     return Variable(0) >= Coefficient(label);
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000412
+*/
 template <>
 struct Labelled_Row<Generator> {
+  /*!
+    @verifies PPL-SPEC-000412
+  */
   static Generator make(const dimension_type label) {
     return point(Coefficient(label)*Variable(0));
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000412
+*/
 template <typename Row>
 bool
 check_range_removal(const Representation representation,
@@ -299,6 +326,9 @@ check_range_removal(const Representation representation,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000412
+*/
 template <typename Row>
 bool
 uniform_status_range_removals(const bool pending) {
@@ -369,6 +399,9 @@ generator_processed_range_removals() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000412
+*/
 template <typename Row>
 bool
 single_removal_preserves_row_classes(const Representation representation,
@@ -420,6 +453,9 @@ single_removal_preserves_row_classes(const Representation representation,
     && actual.first_pending_row() == expected_boundary;
 }
 
+/*!
+  @verifies PPL-SPEC-000412
+*/
 template <typename Row>
 bool
 single_row_removal_matrix() {

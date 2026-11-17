@@ -37,7 +37,10 @@ namespace Boundary_NS {
   \endif
 */
 struct Property {
-  //! Identifies the independent special-value and openness properties.
+  /*! \brief Identifies the independent special-value and openness properties.
+
+    @satisfies PPL-SPEC-000661
+  */
   enum Type {
     //! The selected side represents its natural infinity.
     SPECIAL_,

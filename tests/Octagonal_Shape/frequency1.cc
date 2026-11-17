@@ -380,6 +380,9 @@ inconsistent_unary_bounds_have_no_frequency() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001161
+*/
 bool
 check_literal_frequency_query(const TOctagonal_Shape& shape,
                               const C_Polyhedron& literal,
@@ -398,6 +401,9 @@ check_literal_frequency_query(const TOctagonal_Shape& shape,
   return shape.OK() && C_Polyhedron(shape) == literal;
 }
 
+/*!
+  @verifies PPL-SPEC-001161
+*/
 Constraint_System
 constant_frequency_diagonal_rows() {
   const Variable A(0), B(1), C(2);

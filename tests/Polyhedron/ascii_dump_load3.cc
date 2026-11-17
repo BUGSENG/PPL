@@ -458,6 +458,9 @@ reject_truncated_nnc_saturation_matrix() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 template <typename Poly>
 std::string
 current_polyhedron_codec_text(const Poly& polyhedron) {
@@ -466,6 +469,9 @@ current_polyhedron_codec_text(const Poly& polyhedron) {
   return output.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 C_Polyhedron
 current_polyhedron_codec_source() {
   const Variable A(0), B(1);
@@ -515,12 +521,18 @@ polyhedron_codec_fresh_roundtrips() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 bool
 polyhedron_codec_roundtrips_both_topologies_and_ambient_dimensions() {
   return polyhedron_codec_fresh_roundtrips<C_Polyhedron>()
     && polyhedron_codec_fresh_roundtrips<NNC_Polyhedron>();
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 bool
 polyhedron_codec_rejects_truncated_outer_sections_and_payloads() {
   const std::string text =
@@ -536,6 +548,9 @@ polyhedron_codec_rejects_truncated_outer_sections_and_payloads() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 bool
 polyhedron_codec_rejects_unknown_section_and_cache_tokens() {
   const std::string text =
@@ -592,6 +607,9 @@ polyhedron_codec_record_history() {
   return bool(input >> trailer) && trailer == "END_OF_RECORDS";
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 bool
 polyhedron_codec_replaces_nonempty_domains_and_leaves_the_next_record() {
   return polyhedron_codec_record_history<C_Polyhedron>()
@@ -780,6 +798,12 @@ struct Public_System_Codec_Model<Grid_Generator_System> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000119
+  @verifies PPL-SPEC-000160
+  @verifies PPL-SPEC-000200
+  @verifies PPL-SPEC-000240
+*/
 template <typename System>
 std::string public_system_codec_text(const System& system) {
   std::ostringstream output;
@@ -788,7 +812,10 @@ std::string public_system_codec_text(const System& system) {
 }
 
 /*!
- * @verifies PPL-SPEC-001373
+ * @verifies PPL-SPEC-000119
+ * @verifies PPL-SPEC-000160
+ * @verifies PPL-SPEC-000200
+ * @verifies PPL-SPEC-000240
  */
 template <typename System>
 bool public_system_codec_roundtrip_owns_rows() {
@@ -813,7 +840,10 @@ bool public_system_codec_roundtrip_owns_rows() {
 }
 
 /*!
- * @verifies PPL-SPEC-001373
+ * @verifies PPL-SPEC-000119
+ * @verifies PPL-SPEC-000160
+ * @verifies PPL-SPEC-000200
+ * @verifies PPL-SPEC-000240
  */
 template <typename System>
 bool public_system_codec_consecutive_records_replace_rows() {
@@ -847,6 +877,12 @@ struct Public_System_Codec_Token {
   std::string value;
 };
 
+/*!
+  @verifies PPL-SPEC-000119
+  @verifies PPL-SPEC-000160
+  @verifies PPL-SPEC-000200
+  @verifies PPL-SPEC-000240
+*/
 std::vector<Public_System_Codec_Token>
 public_system_codec_tokens(const std::string& text) {
   std::vector<Public_System_Codec_Token> tokens;
@@ -866,6 +902,12 @@ public_system_codec_tokens(const std::string& text) {
   return tokens;
 }
 
+/*!
+  @verifies PPL-SPEC-000119
+  @verifies PPL-SPEC-000160
+  @verifies PPL-SPEC-000200
+  @verifies PPL-SPEC-000240
+*/
 bool public_system_codec_header_matches(
   const std::vector<Public_System_Codec_Token>& tokens, bool linear) {
   if (linear)
@@ -876,7 +918,10 @@ bool public_system_codec_header_matches(
 }
 
 /*!
- * @verifies PPL-SPEC-001373
+ * @verifies PPL-SPEC-000119
+ * @verifies PPL-SPEC-000160
+ * @verifies PPL-SPEC-000200
+ * @verifies PPL-SPEC-000240
  */
 template <typename System>
 bool public_system_codec_fragment_is_rejected(const std::string& text) {
@@ -886,6 +931,12 @@ bool public_system_codec_fragment_is_rejected(const std::string& text) {
   return !fresh.ascii_load(input);
 }
 
+/*!
+  @verifies PPL-SPEC-000119
+  @verifies PPL-SPEC-000160
+  @verifies PPL-SPEC-000200
+  @verifies PPL-SPEC-000240
+*/
 template <typename System>
 bool public_system_codec_rejects_lexical_headers(bool linear) {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -909,6 +960,12 @@ bool public_system_codec_rejects_lexical_headers(bool linear) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000119
+  @verifies PPL-SPEC-000160
+  @verifies PPL-SPEC-000200
+  @verifies PPL-SPEC-000240
+*/
 template <typename System>
 bool public_system_codec_rejects_mandatory_prefixes(bool linear) {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -934,55 +991,106 @@ bool public_system_codec_rejects_mandatory_prefixes(bool linear) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000119
+*/
 bool constraint_system_codec_owns_literal_affine_rows() {
   return public_system_codec_roundtrip_owns_rows<Constraint_System>();
 }
+/*!
+  @verifies PPL-SPEC-000200
+*/
 bool generator_system_codec_owns_literal_point_recession_rows() {
   return public_system_codec_roundtrip_owns_rows<Generator_System>();
 }
+/*!
+  @verifies PPL-SPEC-000160
+*/
 bool congruence_system_codec_owns_literal_odd_diagonal_rows() {
   return public_system_codec_roundtrip_owns_rows<Congruence_System>();
 }
+/*!
+  @verifies PPL-SPEC-000240
+*/
 bool grid_generator_system_codec_owns_literal_rational_period_rows() {
   return public_system_codec_roundtrip_owns_rows<Grid_Generator_System>();
 }
+/*!
+  @verifies PPL-SPEC-000119
+*/
 bool constraint_system_codec_consumes_consecutive_records() {
   return public_system_codec_consecutive_records_replace_rows<Constraint_System>();
 }
+/*!
+  @verifies PPL-SPEC-000200
+*/
 bool generator_system_codec_consumes_consecutive_records() {
   return public_system_codec_consecutive_records_replace_rows<Generator_System>();
 }
+/*!
+  @verifies PPL-SPEC-000160
+*/
 bool congruence_system_codec_consumes_consecutive_records() {
   return public_system_codec_consecutive_records_replace_rows<Congruence_System>();
 }
+/*!
+  @verifies PPL-SPEC-000240
+*/
 bool grid_generator_system_codec_consumes_consecutive_records() {
   return public_system_codec_consecutive_records_replace_rows<Grid_Generator_System>();
 }
+/*!
+  @verifies PPL-SPEC-000119
+*/
 bool constraint_system_codec_rejects_invalid_header_tokens() {
   return public_system_codec_rejects_lexical_headers<Constraint_System>(true);
 }
+/*!
+  @verifies PPL-SPEC-000200
+*/
 bool generator_system_codec_rejects_invalid_header_tokens() {
   return public_system_codec_rejects_lexical_headers<Generator_System>(true);
 }
+/*!
+  @verifies PPL-SPEC-000160
+*/
 bool congruence_system_codec_rejects_invalid_header_tokens() {
   return public_system_codec_rejects_lexical_headers<Congruence_System>(false);
 }
+/*!
+  @verifies PPL-SPEC-000240
+*/
 bool grid_generator_system_codec_rejects_invalid_header_tokens() {
   return public_system_codec_rejects_lexical_headers<Grid_Generator_System>(true);
 }
+/*!
+  @verifies PPL-SPEC-000119
+*/
 bool constraint_system_codec_rejects_incomplete_mandatory_records() {
   return public_system_codec_rejects_mandatory_prefixes<Constraint_System>(true);
 }
+/*!
+  @verifies PPL-SPEC-000200
+*/
 bool generator_system_codec_rejects_incomplete_mandatory_records() {
   return public_system_codec_rejects_mandatory_prefixes<Generator_System>(true);
 }
+/*!
+  @verifies PPL-SPEC-000160
+*/
 bool congruence_system_codec_rejects_incomplete_mandatory_records() {
   return public_system_codec_rejects_mandatory_prefixes<Congruence_System>(false);
 }
+/*!
+  @verifies PPL-SPEC-000240
+*/
 bool grid_generator_system_codec_rejects_incomplete_mandatory_records() {
   return public_system_codec_rejects_mandatory_prefixes<Grid_Generator_System>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 bool
 polyhedron_codec_rejects_each_incomplete_status_field() {
   const std::string text =
@@ -1154,6 +1262,9 @@ constraint_codec_rejects_a_nonstrict_expression_declared_strict() {
   return !decoded.ascii_load(input);
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 std::string
 generator_codec_with_tags(const Generator& source,
                           const std::string& kind,

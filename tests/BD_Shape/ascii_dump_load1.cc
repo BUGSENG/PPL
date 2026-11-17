@@ -36,7 +36,13 @@ using std::ios_base;
 
 namespace Parma_Polyhedra_Library {
 
+/*!
+  @verifies PPL-SPEC-001141
+*/
 struct BD_Shape_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001141
+  */
   template <typename Shape>
   static bool exhaustive_invariants() {
     typedef typename Shape::Status Status;
@@ -86,6 +92,9 @@ struct BD_Shape_Status_Test_Access {
     return accepted == 4;
   }
 
+  /*!
+    @verifies PPL-SPEC-001141
+  */
   template <typename Shape>
   static bool conjunctions() {
     typedef typename Shape::Status Status;
@@ -133,6 +142,9 @@ struct BD_Shape_Status_Test_Access {
     return true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001141
+  */
   template <typename Shape>
   static bool reset_zero_dimensional_universe() {
     typedef typename Shape::Status Status;
@@ -204,6 +216,10 @@ private_bd_status_zero_dimensional_reset_preserves_other_states() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+*/
 const char* my_file = "ascii_dump_load1.dat";
 
 /*! @verifies PPL-SPEC-001139 Checks rejection of a corrupted status word. */
@@ -493,6 +509,9 @@ legacy_float_reduction_mask_preserves_essential_equality() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001139
+*/
 template <typename T>
 bool
 check_legacy_empty_cache(const char* dump, const Rational_Reference::Polyhedron& input) {
@@ -733,6 +752,10 @@ bd_status_records_reject_each_missing_or_malformed_required_word() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+*/
 template <typename Bound>
 bool
 bd_records_reject_unsupported_matrix_extents_type() {

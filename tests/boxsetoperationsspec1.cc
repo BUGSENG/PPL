@@ -33,6 +33,11 @@ namespace {
 using namespace Box_Set_Oracle;
 using IBox = Box<Integer_Interval>;
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+*/
 Linear_Expression
 expression(const std::vector<int>& a, int constant) {
   Linear_Expression e(constant);
@@ -45,6 +50,10 @@ expression(const std::vector<int>& a, int constant) {
   return e;
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+*/
 std::vector<std::vector<int>>
 coefficients(unsigned dimension) {
   if (dimension == 0) {
@@ -187,6 +196,9 @@ large_affine_ranges() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000975
+*/
 bool
 subsumes_point(const Product& m, const std::vector<mpq_class>& point,
                bool closure) {
@@ -206,6 +218,9 @@ subsumes_point(const Product& m, const std::vector<mpq_class>& point,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000975
+*/
 bool
 subsumes_direction(const Product& m, const std::vector<int>& direction,
                    bool full_line) {

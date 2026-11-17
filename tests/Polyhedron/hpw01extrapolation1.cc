@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 #include <vector>
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001665
+*/
 C_Polyhedron make_box(unsigned n, int lo, int hi) {
   C_Polyhedron p(n);
   for (unsigned i = 0; i < n; ++i) {
@@ -34,11 +37,17 @@ C_Polyhedron make_box(unsigned n, int lo, int hi) {
   }
   return p;
 }
+/*!
+  @verifies PPL-SPEC-001665
+*/
 std::string dump(const C_Polyhedron& p) {
   std::ostringstream out;
   p.ascii_dump(out);
   return out.str();
 }
+/*!
+  @verifies PPL-SPEC-001665
+*/
 C_Polyhedron reload(const C_Polyhedron& p) {
   std::istringstream input(dump(p));
   C_Polyhedron q;
@@ -47,6 +56,9 @@ C_Polyhedron reload(const C_Polyhedron& p) {
 }
 
 // Independent boundary-intersection definition, using only public operations.
+/*!
+  @verifies PPL-SPEC-001665
+*/
 C_Polyhedron reference(const C_Polyhedron& p, const C_Polyhedron& q) {
   if (p.is_empty()) return q;
   if (q.is_empty()) return p;
@@ -61,6 +73,9 @@ C_Polyhedron reference(const C_Polyhedron& p, const C_Polyhedron& q) {
   }
   return C_Polyhedron(keep);
 }
+/*!
+  @verifies PPL-SPEC-001665
+*/
 bool compare(const C_Polyhedron& p, const C_Polyhedron& q) {
   const C_Polyhedron old_q(q);
   C_Polyhedron result(p), expected = reference(p, q);

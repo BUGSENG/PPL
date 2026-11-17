@@ -366,6 +366,11 @@ canceled_coefficients_preserve_declared_space_dimension() {
 
 
 
+/*!
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000940
+  @verifies PPL-SPEC-000941
+*/
 FP_Interval
 bounded_coefficient(FP_Interval::boundary_type lower,
                     FP_Interval::boundary_type upper) {
@@ -374,6 +379,11 @@ bounded_coefficient(FP_Interval::boundary_type lower,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000940
+  @verifies PPL-SPEC-000941
+*/
 bool
 literal_coefficient(const FP_Interval& actual,
                     FP_Interval::boundary_type lower,
@@ -385,6 +395,9 @@ literal_coefficient(const FP_Interval& actual,
 
 // The largest coefficient magnitude is 3 and the constant magnitude is 4.
 // These powers are literal relative-error units for the named FP formats.
+/*!
+  @verifies PPL-SPEC-000941
+*/
 bool
 format_error_bounds(Floating_Point_Format format, int exponent) {
   using Boundary = FP_Interval::boundary_type;
@@ -424,10 +437,16 @@ extended_relative_error_bounds() {
   return format_error_bounds(INTEL_DOUBLE_EXTENDED, -63);
 }
 
+/*!
+  @verifies PPL-SPEC-000940
+*/
 class Affine_Interval_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
 public:
   Box<FP_Interval> intervals;
   std::set<dimension_type> unavailable;
+  /*!
+    @verifies PPL-SPEC-000940
+  */
   explicit Affine_Interval_Oracle(dimension_type dimension)
     : intervals(dimension) {}
   bool get_interval(dimension_type dimension, FP_Interval& result)

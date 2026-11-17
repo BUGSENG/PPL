@@ -27,6 +27,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 lower_update_transfers_offset_difference() {
   Variable A(0);
@@ -55,6 +58,9 @@ lower_update_transfers_offset_difference() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 equality_update_matches_affine_translation() {
   Variable A(0);
@@ -80,6 +86,9 @@ equality_update_matches_affine_translation() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 relational_update_preserves_explicit_empty_input() {
   Variable A(0);
@@ -101,6 +110,9 @@ relational_update_preserves_explicit_empty_input() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 self_lower_update_preserves_projected_other_axis_interval() {
   Variable x(0);
@@ -129,6 +141,9 @@ self_lower_update_preserves_projected_other_axis_interval() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 other_axis_lower_update_preserves_source_interval() {
   Variable x(0);
@@ -156,6 +171,9 @@ other_axis_lower_update_preserves_source_interval() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 constant_update_preserves_hidden_emptiness() {
   Variable x(0);
@@ -180,6 +198,9 @@ constant_update_preserves_hidden_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 constant_equality_update_preserves_empty_input() {
   Variable x(0);
@@ -200,6 +221,9 @@ constant_equality_update_preserves_empty_input() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 constant_upper_update_replaces_target_halfspace() {
   Variable A(0);
@@ -225,6 +249,9 @@ constant_upper_update_replaces_target_halfspace() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 constant_equality_update_matches_affine_assignment() {
   Variable A(0);
@@ -248,6 +275,9 @@ constant_equality_update_matches_affine_assignment() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 constant_lower_update_forgets_old_sum_equality() {
   Variable A(0);
@@ -273,6 +303,9 @@ constant_lower_update_forgets_old_sum_equality() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 self_upper_translation_preserves_sum_relations() {
   Variable A(0);
@@ -302,6 +335,9 @@ self_upper_translation_preserves_sum_relations() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 self_equality_translation_matches_affine_image() {
   Variable A(0);
@@ -328,6 +364,9 @@ self_equality_translation_matches_affine_image() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 self_lower_translation_preserves_difference_bound() {
   Variable A(0);
@@ -356,6 +395,9 @@ self_lower_translation_preserves_difference_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 other_axis_upper_update_retains_difference_bound() {
   Variable A(0);
@@ -384,6 +426,9 @@ other_axis_upper_update_retains_difference_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 other_axis_equality_update_matches_affine_copy() {
   Variable A(0);
@@ -410,6 +455,9 @@ other_axis_equality_update_matches_affine_copy() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 self_upper_translation_removes_old_lower_endpoint() {
   Variable A(0);
@@ -444,6 +492,9 @@ self_upper_translation_removes_old_lower_endpoint() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 negative_denominator_copy_upper_update_creates_sum_bound() {
   Variable A(0);
@@ -478,6 +529,9 @@ negative_denominator_copy_upper_update_creates_sum_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 negative_denominator_first_axis_copy_creates_sum_bound() {
   Variable A(0);
@@ -512,6 +566,9 @@ negative_denominator_first_axis_copy_creates_sum_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 positive_copy_lower_update_creates_difference_bound() {
   Variable A(0);
@@ -546,6 +603,9 @@ positive_copy_lower_update_creates_difference_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 negative_denominator_first_axis_copy_creates_sum_lower_bound() {
   Variable A(0);
@@ -583,6 +643,9 @@ negative_denominator_first_axis_copy_creates_sum_lower_bound() {
 
 // These images overwrite only the target. Literal bounds are derived from
 // the independent donor intervals; the polyhedral control checks soundness.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 check_donor_image(const Constraint_System& input,
                   const Variable target, const Relation_Symbol relation,
@@ -632,6 +695,9 @@ check_donor_image(const Constraint_System& input,
 }
 
 // A free donor leaves only the bounded residual A-C in [-3,7].
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 free_positive_donor() {
   const Variable A(0), B(1), C(2), D(3);
@@ -660,6 +726,9 @@ free_positive_donor() {
 }
 
 // Reflection leaves A+C in [-3,7], which only the octagonal domain retains.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 free_negative_donor() {
   const Variable A(0), B(1), C(2), D(3);
@@ -688,6 +757,9 @@ free_negative_donor() {
 }
 
 // The later target has residual D-A=-2C+3 in [-1,5], for either denominator sign.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 reverse_scaled_donor() {
   const Variable A(0), B(1), C(2), D(3);
@@ -720,6 +792,9 @@ reverse_scaled_donor() {
 }
 
 // With C>=0, A-C is bounded and the lower A-B endpoint is -1.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 lower_ray_donor() {
   const Variable A(0), B(1), C(2), D(3);
@@ -766,6 +841,9 @@ lower_ray_donor() {
 }
 
 // With C<=4, the upper A-B endpoint is 8; no lower target bound is inferred.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 upper_ray_donor() {
   const Variable A(0), B(1), C(2), D(3);
@@ -797,6 +875,9 @@ upper_ray_donor() {
 }
 
 // Two independent free donors make every unary or binary target form unbounded.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 two_free_donors() {
   const Variable A(0), B(1), C(2), D(3);
@@ -819,6 +900,9 @@ two_free_donors() {
 }
 
 // A=2C+B+1 still gives no finite A+/-C bound when C is free.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 nonunit_free_donor() {
   const Variable A(0), B(1), C(2), D(3);
@@ -841,6 +925,9 @@ nonunit_free_donor() {
 }
 
 // A=C-1/2 is followed by C=A+1, overwriting the old C and its rounded relation.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 fractional_donor_history() {
   const Variable A(0), B(1), C(2), D(3);
@@ -873,6 +960,9 @@ fractional_donor_history() {
 
 // Give pre-state coordinates separate names. This reference never invokes
 // either tested abstract-domain transfer or a Polyhedron affine transfer.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 Rational_Reference::Polyhedron
 self_donor_exact_image(const Constraint_System& input, const Variable target,
                        const Relation_Symbol relation,
@@ -904,6 +994,9 @@ self_donor_exact_image(const Constraint_System& input, const Variable target,
   return reference;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 template <typename Shape>
 bool
 check_self_donor_image(const Constraint_System& input, const Variable target,
@@ -950,6 +1043,9 @@ check_self_donor_image(const Constraint_System& input, const Variable target,
   return literal_ok && sound && frame_ok && preserved && invariants;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 Constraint_System
 self_donor_frame(bool bounded_donor) {
   const Variable B(1), D(2), C(3), F(5);
@@ -964,6 +1060,9 @@ self_donor_frame(bool bounded_donor) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 Constraint_System
 self_donor_followup_frame() {
   const Variable D(2), C(3), F(5);
@@ -978,6 +1077,9 @@ self_donor_followup_frame() {
 
 // Models 0/1 have a free old target, 2..5 have an escaping ray, 6 uses
 // coefficient 3/2, 7 uses a correlated residual, and 8/9 chain a second image.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 self_donor_model(unsigned model) {
   const Variable B(1), C(3);
@@ -1044,18 +1146,51 @@ self_donor_model(unsigned model) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool self_free_positive_multiplier() { return self_donor_model(0); }
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool self_free_negative_multiplier() { return self_donor_model(1); }
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool self_lower_positive_escape() { return self_donor_model(2); }
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool self_upper_positive_escape() { return self_donor_model(3); }
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool self_lower_negative_escape() { return self_donor_model(4); }
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool self_upper_negative_escape() { return self_donor_model(5); }
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool self_fractional_signed_denominators() { return self_donor_model(6); }
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool self_correlated_unbounded_residual() { return self_donor_model(7); }
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool self_image_then_donor_copy() { return self_donor_model(8); }
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool self_image_then_reflected_donor_cut() { return self_donor_model(9); }
 
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 template <typename Raw>
 bool
 bounded_donor_support_matrix(unsigned kind, Relation_Symbol relation) {
@@ -1155,6 +1290,9 @@ bounded_donor_support_matrix(unsigned kind, Relation_Symbol relation) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool bounded_donor_supported_types(unsigned kind, bool equality) {
   const Relation_Symbol relation = equality ? EQUAL : LESS_OR_EQUAL;
   bool ok = bounded_donor_support_matrix<mpq_class>(kind, relation)
@@ -1171,61 +1309,97 @@ bool bounded_donor_supported_types(unsigned kind, bool equality) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 unit_bounded_donor_upper_images_match_literal_octagonal_supports() {
   return bounded_donor_supported_types(0, false);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 subunit_bounded_donor_upper_images_match_literal_octagonal_supports() {
   return bounded_donor_supported_types(1, false);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 superunit_bounded_donor_upper_images_match_literal_octagonal_supports() {
   return bounded_donor_supported_types(2, false);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 mixed_magnitude_bounded_donor_upper_images_match_literal_octagonal_supports() {
   return bounded_donor_supported_types(3, false);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 unit_bounded_donor_affine_images_match_literal_octagonal_supports() {
   return bounded_donor_supported_types(0, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 subunit_bounded_donor_affine_images_match_literal_octagonal_supports() {
   return bounded_donor_supported_types(1, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 superunit_bounded_donor_affine_images_match_literal_octagonal_supports() {
   return bounded_donor_supported_types(2, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 mixed_magnitude_bounded_donor_affine_images_match_literal_octagonal_supports() {
   return bounded_donor_supported_types(3, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 unit_bounded_donor_lower_images_match_literal_octagonal_supports() {
   return bounded_donor_support_matrix<mpq_class>(0, GREATER_OR_EQUAL);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 subunit_bounded_donor_lower_images_match_literal_octagonal_supports() {
   return bounded_donor_support_matrix<mpq_class>(1, GREATER_OR_EQUAL);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 superunit_bounded_donor_lower_images_match_literal_octagonal_supports() {
   return bounded_donor_support_matrix<mpq_class>(2, GREATER_OR_EQUAL);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 mixed_magnitude_bounded_donor_lower_images_match_literal_octagonal_supports() {
   return bounded_donor_support_matrix<mpq_class>(3, GREATER_OR_EQUAL);
@@ -1236,6 +1410,9 @@ mixed_magnitude_bounded_donor_lower_images_match_literal_octagonal_supports() {
 // an old endpoint independently for each coefficient. A missing selected
 // endpoint means that support is unbounded. The lower image also has the +A
 // output ray, independently of the old value of A.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 rectangular_lower_image_has_exact_supports(dimension_type target_id,
                                          int self_coefficient,
@@ -1329,6 +1506,9 @@ rectangular_lower_image_has_exact_supports(dimension_type target_id,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 rectangular_lower_image_matrix(bool ray, int orientation) {
   for (dimension_type target_id : {dimension_type(0), dimension_type(1),
@@ -1353,22 +1533,37 @@ rectangular_lower_image_matrix(bool ray, int orientation) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool lower_ray_lower_images_preserve_finite_binary_supports() {
   return rectangular_lower_image_matrix(true, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool upper_ray_lower_images_preserve_finite_binary_supports() {
   return rectangular_lower_image_matrix(true, -1);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool positive_self_lower_images_preserve_bounded_old_coordinate_supports() {
   return rectangular_lower_image_matrix(false, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool negative_self_lower_images_preserve_bounded_old_coordinate_supports() {
   return rectangular_lower_image_matrix(false, -1);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 template <typename Raw>
 bool
 nonrational_lower_images_retain_donor_zero_deductions() {
@@ -1395,6 +1590,9 @@ nonrational_lower_images_retain_donor_zero_deductions() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool nonrational_lower_images_preserve_prior_donor_zero_precision() {
   bool ok = nonrational_lower_images_retain_donor_zero_deductions<mpz_class>();
 #if PPL_SUPPORTED_FLOAT
@@ -1414,6 +1612,9 @@ bool nonrational_lower_images_preserve_prior_donor_zero_precision() {
 // scalar. Bounded Coefficient configurations cannot represent their inputs.
 // The oracle consists only of unchanged donor cuts and a rational post-state
 // inequality; it never invokes an affine transfer on a reference domain.
+/*!
+  @verifies PPL-SPEC-001208
+*/
 template <typename Raw>
 bool
 check_denominator_image(const char* type_name, dimension_type target_id,
@@ -1469,6 +1670,9 @@ check_denominator_image(const char* type_name, dimension_type target_id,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 template <typename Raw>
 bool
 finite_denominator_matrix(const char* type_name, unsigned precision) {
@@ -1518,6 +1722,9 @@ finite_denominator_matrix(const char* type_name, unsigned precision) {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001208
+*/
 template <typename Raw>
 bool
 overflow_denominator_matrix(const char* type_name) {
@@ -1558,6 +1765,9 @@ overflow_denominator_matrix(const char* type_name) {
 
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 template <typename Raw>
 bool
 signed_integral_denominator_matrix(const char* type_name) {
@@ -1592,6 +1802,9 @@ signed_integral_denominator_matrix(const char* type_name) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 template <typename Raw>
 bool
 unbounded_donor_denominator_matrix(const char* type_name, unsigned precision) {
@@ -1660,6 +1873,9 @@ unbounded_donor_denominator_matrix(const char* type_name, unsigned precision) {
 }
 
 #if PPL_SUPPORTED_FLOAT
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 float_denominator_rounding_preserves_exact_image_endpoints() {
   return finite_denominator_matrix<float>("float",
@@ -1669,6 +1885,9 @@ float_denominator_rounding_preserves_exact_image_endpoints() {
 #endif // PPL_SUPPORTED_FLOAT
 
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 double_denominator_rounding_preserves_exact_image_endpoints() {
   return finite_denominator_matrix<double>("double",
@@ -1676,6 +1895,9 @@ double_denominator_rounding_preserves_exact_image_endpoints() {
     && overflow_denominator_matrix<double>("double");
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 small_positive_fraction_below_one_keeps_its_rational_endpoint() {
   Coefficient numerator(1);
@@ -1686,6 +1908,9 @@ small_positive_fraction_below_one_keeps_its_rational_endpoint() {
 #endif // PPL_SUPPORTED_DOUBLE
 
 #if PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 long_double_denominator_rounding_preserves_exact_image_endpoints() {
   return finite_denominator_matrix<long double>("long double",
@@ -1694,26 +1919,41 @@ long_double_denominator_rounding_preserves_exact_image_endpoints() {
 }
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 exact_rational_denominators_retain_their_required_endpoints() {
   return finite_denominator_matrix<mpq_class>("mpq_class", 53);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 exact_integer_denominators_retain_their_required_endpoints() {
   return finite_denominator_matrix<mpz_class>("mpz_class", 53);
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 narrow_signed_denominators_round_within_their_finite_range() {
   return signed_integral_denominator_matrix<signed char>("signed char");
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 wide_signed_denominators_round_within_their_finite_range() {
   return signed_integral_denominator_matrix<long long>("long long");
 }
 
+/*!
+  @verifies PPL-SPEC-001208
+*/
 bool
 one_free_donor_retains_relations_from_finite_and_self_residuals() {
   bool ok = unbounded_donor_denominator_matrix<mpq_class>("mpq_class", 53)

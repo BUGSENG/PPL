@@ -517,6 +517,9 @@ bool latent_empty_and_signed_affine_expansion_histories_keep_literal_dimensions(
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001358
+*/
 template <typename PH>
 bool
 literal_replication_cases() {

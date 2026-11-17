@@ -527,6 +527,9 @@ check_noninvertible_preimage(bool post_lower, Relation_Symbol rel,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 noninvertible_triangular_preimages() {
   const Variable z(1), w(2);
@@ -733,6 +736,9 @@ noninvertible_free_contributor_preimages() {
 // Rename the post-state target to an independent highest dimension, add
 // the transition relation, then eliminate that dimension.  This exact
 // oracle uses no affine image or preimage operation.
+/*!
+  @verifies PPL-SPEC-001114
+*/
 C_Polyhedron
 project_destructive_preimage(const Constraint_System& post, Variable target,
                              Relation_Symbol relation,
@@ -804,6 +810,9 @@ check_destructive_preimage(const Constraint_System& post, Variable target,
   return oracle && enclosure && preserved && invariants;
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 fixed_post_general_preimages() {
   const Variable A(0), B(1), C(2), D(3);
@@ -832,6 +841,9 @@ fixed_post_general_preimages() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 reflected_donor_preimages() {
   const Variable B(1);
@@ -866,6 +878,9 @@ reflected_donor_preimages() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 correlated_post_nonunit_preimages() {
   const Variable A(0), B(1), C(2), D(3);
@@ -940,6 +955,9 @@ fractional_preimage_overwrite_history() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 opposing_post_and_donor_ray_preimages() {
   const Variable A(0), B(1), C(2), D(3);
@@ -1047,6 +1065,9 @@ preimage_contract_rejection_preserves_receiver(Operation operation,
 }
 
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 generalized_preimage_zero_denominator_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(
@@ -1056,6 +1077,9 @@ generalized_preimage_zero_denominator_preserves_receiver() {
     });
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 generalized_preimage_invalid_target_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(
@@ -1076,6 +1100,9 @@ generalized_preimage_oversized_expression_preserves_receiver() {
     }, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001114
+*/
 bool
 generalized_preimage_unsupported_relations_preserve_receiver() {
   for (Relation_Symbol relation : {LESS_THAN, GREATER_THAN, NOT_EQUAL}) {

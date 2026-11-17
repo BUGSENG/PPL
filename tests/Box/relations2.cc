@@ -436,6 +436,10 @@ strict_relation_checks_nonfirst_coordinate() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000975
+*/
 struct Literal_Generator_Case {
   Generator generator;
   bool subsumed;
@@ -448,6 +452,9 @@ struct Literal_Generator_Case {
 
 // Literal answers are checked independently in the exact NNC polyhedron.
 // Full-dimensional generators keep omitted-coordinate behavior a separate test.
+/*!
+  @verifies PPL-SPEC-000975
+*/
 bool
 check_literal_generator_cases(const TBox& box, const NNC_Polyhedron& exact,
                               std::initializer_list<Literal_Generator_Case> cases) {
@@ -471,6 +478,9 @@ check_literal_generator_cases(const TBox& box, const NNC_Polyhedron& exact,
   return ok && box.OK() && exact.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000975
+*/
 bool
 check_literal_generator_box(dimension_type dim,
                             std::initializer_list<Constraint> bounds,

@@ -35,6 +35,9 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001469
+*/
 template <class Exception, class Action>
 bool
 rejects(Action action) {
@@ -46,6 +49,9 @@ rejects(Action action) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001469
+*/
 template <class Range>
 Range
 range(std::initializer_list<Constraint> cs) {
@@ -60,6 +66,9 @@ range(std::initializer_list<Constraint> cs) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-001469
+*/
 template <class Range, bool Const>
 bool
 profile() {

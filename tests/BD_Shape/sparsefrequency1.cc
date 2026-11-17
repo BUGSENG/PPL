@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001071
+*/
 bool
 check_frequency(const TBD_Shape& shape, const Linear_Expression& expression,
                 bool constant, const mpq_class& value) {

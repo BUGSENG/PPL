@@ -20,8 +20,20 @@ namespace {
 
 // Interleave parameters and unknowns to exercise parameter ranks as well.
 const Variable x(0), p(1), y(2), q(3);
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 enum Family { STRICT_NEGATIVE, NONPOSITIVE, ZERO_FACE, FLOORS, EQUALITY };
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 Variables_Set
 parameters() {
   Variables_Set result;
@@ -30,6 +42,9 @@ parameters() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 std::vector<Constraint>
 input(Family family, const Coefficient& base) {
   std::vector<Constraint> result
@@ -71,12 +86,22 @@ input(Family family, const Coefficient& base) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+*/
 Constraint
 pending(int stage, const Coefficient& base) {
   return stage == 1 ? p <= q + 3
     : stage == 2 ? p + q >= 2*base + 3 : p == q + 2;
 }
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 bool
 in_context(Family family, int stage, int pv, int qv) {
   return pv >= qv + (family == STRICT_NEGATIVE ? 1 : 0)
@@ -87,6 +112,12 @@ in_context(Family family, int stage, int pv, int qv) {
 
 // These scalar predicates do not evaluate PPL expressions or constraints.
 // Bounds x<=6 and y<=12 make lexicographic enumeration complete.
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 bool
 admitted(Family family, int xv, int yv, int pv, int qv) {
   switch (family) {
@@ -105,6 +136,12 @@ admitted(Family family, int xv, int yv, int pv, int qv) {
   throw std::logic_error("unknown oracle family");
 }
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 bool
 has_artificial_parameter(const PIP_Tree_Node* tree) {
   if (tree == nullptr) return false;
@@ -115,6 +152,12 @@ has_artificial_parameter(const PIP_Tree_Node* tree) {
         || has_artificial_parameter(decision->child_node(false)));
 }
 
+/*!
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001491
+*/
 bool
 check(PIP_Problem& problem, Family family, int stage,
       const Coefficient& base, bool* artificial = nullptr) {
@@ -159,6 +202,9 @@ check(PIP_Problem& problem, Family family, int stage,
     && (tree != nullptr) == any_feasible;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 template <typename Cutting, typename Pivot>
 PIP_Problem
 problem(Family family, Representation storage, bool reverse,
@@ -213,15 +259,30 @@ incremental_contexts_revisit_deferred_rows() {
     });
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 struct Interrupted : std::exception {};
+/*!
+  @verifies PPL-SPEC-001489
+*/
 long checkpoints = 0;
+/*!
+  @verifies PPL-SPEC-001489
+*/
 long remaining = -1;
 void checkpoint() {
   ++checkpoints;
   if (remaining >= 0 && remaining-- == 0) throw Interrupted();
 }
+/*!
+  @verifies PPL-SPEC-001489
+*/
 struct Hook {
   void (*saved)();
+  /*!
+    @verifies PPL-SPEC-001489
+  */
   Hook() : saved(Weightwatch_Traits::check_function) {
     Weightwatch_Traits::check_function = checkpoint;
   }

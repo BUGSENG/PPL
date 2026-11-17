@@ -32,6 +32,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000076
+  @verifies PPL-SPEC-000077
+  @verifies PPL-SPEC-000078
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-000080
+  @verifies PPL-SPEC-000081
+  @verifies PPL-SPEC-000082
+  @verifies PPL-SPEC-000083
+  @verifies PPL-SPEC-000084
+  @verifies PPL-SPEC-000085
+*/
 using Terms = std::vector<int>;
 const Representation representations[] = {DENSE, SPARSE};
 
@@ -44,6 +56,18 @@ integer_value(Coefficient_traits::const_reference value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000076
+  @verifies PPL-SPEC-000077
+  @verifies PPL-SPEC-000078
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-000080
+  @verifies PPL-SPEC-000081
+  @verifies PPL-SPEC-000082
+  @verifies PPL-SPEC-000083
+  @verifies PPL-SPEC-000084
+  @verifies PPL-SPEC-000085
+*/
 Linear_Expression
 expression(const Terms& terms, Representation representation) {
   Linear_Expression result(representation);
@@ -64,6 +88,18 @@ valuation(dimension_type coordinate, unsigned point) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000076
+  @verifies PPL-SPEC-000077
+  @verifies PPL-SPEC-000078
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-000080
+  @verifies PPL-SPEC-000081
+  @verifies PPL-SPEC-000082
+  @verifies PPL-SPEC-000083
+  @verifies PPL-SPEC-000084
+  @verifies PPL-SPEC-000085
+*/
 bool
 matches(const Linear_Expression& actual, const Terms& expected) {
   if (actual.space_dimension() + 1 != expected.size() || !actual.OK() ||
@@ -91,6 +127,11 @@ matches(const Linear_Expression& actual, const Terms& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000077
+  @verifies PPL-SPEC-000078
+  @verifies PPL-SPEC-000079
+*/
 Terms
 combine(const Terms& left, int left_factor, const Terms& right,
         int right_factor) {
@@ -667,8 +708,16 @@ coordinate_transformations() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000083
+  @verifies PPL-SPEC-000084
+*/
 class Error_Output {
 public:
+  /*!
+    @verifies PPL-SPEC-000083
+    @verifies PPL-SPEC-000084
+  */
   explicit Error_Output(std::ostream& sink)
     : saved(std::cerr.rdbuf(sink.rdbuf())) {
   }
@@ -765,8 +814,14 @@ indexed_formatter(std::ostream& stream, Variable variable) {
   stream << 'v' << variable.id();
 }
 
+/*!
+  @verifies PPL-SPEC-000084
+*/
 class Coordinate_Formatter {
 public:
+  /*!
+    @verifies PPL-SPEC-000084
+  */
   Coordinate_Formatter() : saved(Variable::get_output_function()) {
     Variable::set_output_function(indexed_formatter);
   }
@@ -887,7 +942,13 @@ zero_target_factor_filters_dense_zeros() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000081
+*/
 struct Count_Coefficients {
+  /*!
+    @verifies PPL-SPEC-000081
+  */
   template <typename View>
   unsigned operator()(View coefficients) const {
     unsigned count = 0;

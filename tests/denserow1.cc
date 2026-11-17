@@ -33,10 +33,21 @@ site: https://bugseng.com/ppl . */
 #include <set>
 
 // Keep the capacity-copy allocation observable across translation units.
+/*!
+  @verifies PPL-SPEC-000284
+*/
 void exercise_dense_capacity_copy(const Dense_Row&, dimension_type);
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000281
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+  @verifies PPL-SPEC-000286
+  @verifies PPL-SPEC-000296
+  @verifies PPL-SPEC-000301
+*/
 Coefficient
 coefficient(int value) {
   Coefficient result = value;
@@ -47,6 +58,16 @@ coefficient(int value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000281
+  @verifies PPL-SPEC-000282
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+  @verifies PPL-SPEC-000286
+  @verifies PPL-SPEC-000296
+  @verifies PPL-SPEC-000301
+  @verifies PPL-SPEC-000303
+*/
 template <typename Row>
 bool
 has_values(const Row& row, const std::vector<Coefficient>& expected) {
@@ -59,6 +80,14 @@ has_values(const Row& row, const std::vector<Coefficient>& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000281
+  @verifies PPL-SPEC-000282
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+  @verifies PPL-SPEC-000286
+  @verifies PPL-SPEC-000296
+*/
 bool
 has_capacity(const Dense_Row& row, dimension_type expected) {
   memory_size_type coefficient_memory = 0;
@@ -173,6 +202,9 @@ sparse_to_dense_allocation_failure_preserves_rows() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000286
+*/
 bool
 check_resize(dimension_type old_size, dimension_type old_capacity,
              dimension_type new_size, dimension_type new_capacity) {
@@ -224,6 +256,9 @@ check_resize(dimension_type old_size, dimension_type old_capacity,
   return has_values(row, expected) && has_capacity(row, new_capacity);
 }
 
+/*!
+  @verifies PPL-SPEC-000286
+*/
 bool
 test_resizes(bool same_capacity) {
   const std::array<dimension_type, 5> old_capacities = {{0, 1, 2, 4, 8}};
@@ -865,6 +900,9 @@ const std::array<Row_Combination_Case, 6> row_combination_cases = {{
   {2, -3, {{4, -21, -15, 10, 12}}}
 }};
 
+/*!
+  @verifies PPL-SPEC-000284
+*/
 std::vector<Coefficient>
 scaled_literal_row(const std::array<int, 5>& values) {
   std::vector<Coefficient> result;
@@ -873,6 +911,9 @@ scaled_literal_row(const std::array<int, 5>& values) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000284
+*/
 template <typename Row>
 void
 set_literal_row(Row& row, const std::vector<Coefficient>& values) {

@@ -31,11 +31,20 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 struct Factory_Error : std::runtime_error {
+  /*!
+    @verifies PPL-SPEC-000916
+  */
   Factory_Error() : std::runtime_error("factory result rejected") {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 template <typename T, bool Infinity, bool Nan, Rounding_Dir Direction>
 struct Factory_Policy : Check_Overflow_Policy<T> {
   static constexpr bool has_infinity = Infinity, has_nan = Nan,
@@ -45,6 +54,9 @@ struct Factory_Policy : Check_Overflow_Policy<T> {
   static inline Result last = V_EMPTY;
   static inline bool throwing = false;
 
+  /*!
+    @verifies PPL-SPEC-000916
+  */
   static void
   reset(bool fail = false) {
     calls = 0;
@@ -52,6 +64,9 @@ struct Factory_Policy : Check_Overflow_Policy<T> {
     throwing = fail;
   }
 
+  /*!
+    @verifies PPL-SPEC-000916
+  */
   static void
   handle_result(Result result) {
     ++calls;
@@ -62,6 +77,9 @@ struct Factory_Policy : Check_Overflow_Policy<T> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 template <typename T, bool Infinity, bool Nan, typename Special>
 bool
 result_matches(Result result, Rounding_Dir direction) {
@@ -92,6 +110,9 @@ result_matches(Result result, Rounding_Dir direction) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 template <typename T, bool Infinity, bool Nan, typename Policy,
           typename Special>
 bool
@@ -145,6 +166,9 @@ payload_matches(Checked_Number<T, Policy>& output, Rounding_Dir direction) {
   return output.raw_value() == 7;
 }
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 template <typename N, typename Special>
 N
 factory() {
@@ -160,6 +184,9 @@ factory() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 template <typename T, bool Infinity, bool Nan, Rounding_Dir Direction,
           typename Special>
 bool
@@ -203,6 +230,9 @@ factory_case() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 template <typename T, bool Infinity, bool Nan>
 bool
 infinity_configuration() {
@@ -212,6 +242,9 @@ infinity_configuration() {
          factory_case<T, Infinity, Nan, ROUND_DOWN, Minus_Infinity>();
 }
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 template <typename T, bool Infinity, bool Nan>
 bool
 nan_configuration() {
@@ -219,6 +252,9 @@ nan_configuration() {
          factory_case<T, Infinity, Nan, ROUND_DOWN, Not_A_Number>();
 }
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 template <typename T>
 bool
 scalar_type() {
@@ -278,6 +314,9 @@ floating_factories() {
   return passed;
 }
 
+/*!
+  @verifies PPL-SPEC-000916
+*/
 struct Reject_Nan_Policy : Extended_Number_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
 };

@@ -268,10 +268,16 @@ partial_function_copy_assignment_returns_its_target() {
          empty_copy.max_in_codomain() == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 class Variable_Formatter_Guard {
   Variable::output_function_type* saved;
 
 public:
+  /*!
+    @verifies PPL-SPEC-000008
+  */
   Variable_Formatter_Guard() : saved(Variable::get_output_function()) {
   }
 
@@ -284,24 +290,39 @@ public:
   operator=(const Variable_Formatter_Guard&) = delete;
 };
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 void
 indexed_variable_formatter(std::ostream& output, const Variable variable) {
   output << 'v' << variable.id();
 }
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 void
 changing_variable_formatter(std::ostream& output, const Variable) {
   output << "first";
   Variable::set_output_function(indexed_variable_formatter);
 }
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 struct Formatter_Failure {};
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 void
 throwing_variable_formatter(std::ostream&, const Variable) {
   throw Formatter_Failure();
 }
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 void
 change_to_throwing_variable_formatter(std::ostream& output,
                                       const Variable variable) {
@@ -309,6 +330,9 @@ change_to_throwing_variable_formatter(std::ostream& output,
   Variable::set_output_function(throwing_variable_formatter);
 }
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 class Flush_Counting_Buffer : public std::stringbuf {
 public:
   unsigned flush_count = 0;
@@ -391,8 +415,16 @@ partial_function_print_honors_stream_formatting() {
          (output.flags() & std::ios_base::basefield) == std::ios_base::hex;
 }
 
+/*!
+  @verifies PPL-SPEC-000008
+*/
 class Rejecting_Output_Buffer : public std::streambuf {};
 
+/*!
+  @verifies PPL-SPEC-000008
+  @verifies PPL-SPEC-000009
+  @verifies PPL-SPEC-000010
+*/
 bool
 is_print_test_map(const Partial_Function& f) {
   if (f.has_empty_codomain() || f.max_in_codomain() != 2) {
@@ -410,6 +442,10 @@ is_print_test_map(const Partial_Function& f) {
   return !f.maps(not_a_dimension(), image) && image == 99;
 }
 
+/*!
+  @verifies PPL-SPEC-000009
+  @verifies PPL-SPEC-000010
+*/
 bool
 is_empty_partial_function(const Partial_Function& f) {
   if (!f.has_empty_codomain()) {

@@ -33,6 +33,11 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000578
+  @verifies PPL-SPEC-000579
+*/
 template <typename T, bool Infinity, bool Nan>
 struct Limit_Policy : Check_Overflow_Policy<T> {
   static constexpr bool has_infinity = Infinity;
@@ -50,12 +55,21 @@ stored(const T& source) {
   return source;
 }
 
+/*!
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000578
+  @verifies PPL-SPEC-000579
+*/
 template <typename T, typename Policy>
 const T&
 stored(const Checked_Number<T, Policy>& source) {
   return source.raw_value();
 }
 
+/*!
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-001709
+*/
 template <typename I>
 mpz_class
 integer_value(I source) {
@@ -73,6 +87,7 @@ integer_value(I source) {
   return negative ? mpz_class(-value) : value;
 }
 
+/*! @verifies PPL-SPEC-001709 Checks native range boundaries against exact integer bounds. */
 template <typename T, long long Value>
 bool
 integer_fit_case() {
@@ -83,6 +98,7 @@ integer_fit_case() {
   return Fit<T, Value>::value == expected;
 }
 
+/*! @verifies PPL-SPEC-001709 Checks native range boundaries against exact integer bounds. */
 template <typename T>
 bool
 integer_fit_type() {
@@ -110,6 +126,7 @@ integer_fit_type() {
 }
 
 // GMP bounds provide an oracle independent of the native range predicate.
+/*! @verifies PPL-SPEC-001709 Checks native range boundaries against exact integer bounds. */
 bool
 integer_fit_boundaries() {
   return integer_fit_type<char>()
@@ -125,6 +142,10 @@ integer_fit_boundaries() {
     && integer_fit_type<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000578
+*/
 template <typename Limits, typename Native>
 bool
 format_fields() {
@@ -142,6 +163,9 @@ format_fields() {
          Limits::max_exponent10 == Native::max_exponent10;
 }
 
+/*!
+  @verifies PPL-SPEC-000577
+*/
 template <typename I, bool Infinity, bool Nan>
 bool
 integer_configuration() {
@@ -215,6 +239,9 @@ integer_configuration() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000577
+*/
 template <typename I>
 bool
 integer_type() {
@@ -238,12 +265,18 @@ integer_limits() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-000578
+*/
 template <typename F>
 bool
 same_finite(F actual, F expected) {
   return actual == expected && std::signbit(actual) == std::signbit(expected);
 }
 
+/*!
+  @verifies PPL-SPEC-000578
+*/
 template <typename F>
 bool
 signaling_kind(const volatile F& value, bool expected) {
@@ -258,6 +291,9 @@ signaling_kind(const volatile F& value, bool expected) {
   return std::fesetenv(&environment) == 0 && actual == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-000578
+*/
 template <typename F, typename Policy>
 bool
 floating_configuration() {
@@ -314,6 +350,9 @@ floating_configuration() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000578
+*/
 template <typename F>
 bool
 floating_type() {
@@ -342,6 +381,9 @@ floating_limits() {
 }
 #endif
 
+/*!
+  @verifies PPL-SPEC-000579
+*/
 template <typename T, bool Infinity, bool Nan>
 bool
 unbounded_configuration() {
@@ -394,6 +436,9 @@ unbounded_configuration() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000579
+*/
 template <typename T>
 bool
 unbounded_type() {
@@ -410,6 +455,11 @@ unbounded_limits() {
   return unbounded_type<mpz_class>() && unbounded_type<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000578
+  @verifies PPL-SPEC-000579
+*/
 template <typename Number>
 constexpr bool
 six_checked_factory_types() {
@@ -422,6 +472,9 @@ six_checked_factory_types() {
          std::is_same_v<decltype(L::denorm_min()), Number>;
 }
 
+/*!
+  @verifies PPL-SPEC-000577
+*/
 template <typename I, bool Infinity, bool Nan>
 bool
 typed_integer_factory_configuration() {
@@ -448,6 +501,9 @@ typed_integer_factory_configuration() {
   return epsilon.raw_value() == I(0) && independent.raw_value() == I(7);
 }
 
+/*!
+  @verifies PPL-SPEC-000577
+*/
 template <typename I>
 bool
 typed_integer_factory_type() {
@@ -475,6 +531,9 @@ typed_integer_factories() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-000578
+*/
 template <typename F, typename Policy>
 constexpr bool
 nine_checked_factory_types() {
@@ -486,6 +545,9 @@ nine_checked_factory_types() {
          std::is_same_v<decltype(L::signaling_NaN()), N>;
 }
 
+/*!
+  @verifies PPL-SPEC-000578
+*/
 template <typename F>
 bool
 typed_floating_factory_type() {
@@ -550,6 +612,9 @@ typed_floating_factories() {
 }
 #endif
 
+/*!
+  @verifies PPL-SPEC-000579
+*/
 template <typename T, bool Infinity, bool Nan>
 bool
 typed_unbounded_factory_configuration() {
@@ -575,6 +640,9 @@ typed_unbounded_factory_configuration() {
   return values[0].raw_value() == 0 && copy.raw_value() != 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000579
+*/
 template <typename T>
 bool
 typed_unbounded_factory_type() {

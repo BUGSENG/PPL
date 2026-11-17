@@ -39,6 +39,9 @@ empty_congruence_system_constructs_universe() {
 }
 
 // Box constructed from non-empty congruences and refine_with_congruences()
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 unbounded_relational_equalities_do_not_bound_coordinates() {
   Variable A(0);
@@ -63,6 +66,9 @@ unbounded_relational_equalities_do_not_bound_coordinates() {
 }
 
 // Box constructed from non-empty congruences
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 proper_congruences_leave_equality_fixed_axis_unchanged() {
   Variable A(0);
@@ -88,6 +94,9 @@ proper_congruences_leave_equality_fixed_axis_unchanged() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 inconsistent_constant_congruence_system_is_empty() {
   Variable A(0);
@@ -108,6 +117,9 @@ inconsistent_constant_congruence_system_is_empty() {
 }
 
 // Box constructed from non-empty congruences; congruences().
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 refined_equality_hull_roundtrips_through_congruences() {
   Variable A(0);
@@ -137,6 +149,9 @@ refined_equality_hull_roundtrips_through_congruences() {
 }
 
 // Box constructed from non-empty congruences.
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 relational_equality_conflicts_with_fixed_coordinates() {
   Variable A(0);
@@ -162,6 +177,9 @@ relational_equality_conflicts_with_fixed_coordinates() {
 }
 
 // refine_with_congruence()
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 successive_unbounded_equalities_preserve_coordinate_universe() {
   Variable A(0);
@@ -183,6 +201,9 @@ successive_unbounded_equalities_preserve_coordinate_universe() {
 }
 
 // Non-empty box; congruences().
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 proper_residues_do_not_change_exported_equality_hull() {
   Variable A(0);
@@ -211,6 +232,9 @@ proper_residues_do_not_change_exported_equality_hull() {
 }
 
 // Non-empty Box; minimized_congruences().
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 minimized_refined_congruences_retain_two_fixed_axes() {
   Variable A(0);
@@ -238,6 +262,9 @@ minimized_refined_congruences_retain_two_fixed_axes() {
 }
 
 // Empty Box; minimized_congruences().
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 minimized_refined_congruences_preserve_emptiness() {
   Variable A(0);
@@ -294,6 +321,9 @@ zero_dimensional_empty_equality_hull_roundtrips() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 reject_relational_congruence_outside_space() {
   Variable x(0);
@@ -318,6 +348,9 @@ reject_relational_congruence_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 reject_congruence_system_outside_space() {
   Variable x(0);
@@ -343,6 +376,9 @@ reject_congruence_system_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001019
+*/
 bool
 reject_equality_congruence_outside_space() {
   Variable y(1);

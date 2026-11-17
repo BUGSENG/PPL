@@ -270,6 +270,9 @@ subtracting_sum_strip_tightens_closed_sum_bound() {
 
 // These literal bounds are exactly representable in every fixture instance.
 // Do not use the integral check_result overload, which permits precision loss.
+/*!
+  @verifies PPL-SPEC-001175
+*/
 bool
 check_exact_result(const TOctagonal_Shape& computed, const Octagonal_Shape<mpq_class>& expected) {
   return computed.space_dimension() == expected.space_dimension()
@@ -554,6 +557,9 @@ dimension_rejection_preserves_operands() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001175
+*/
 template <typename T>
 bool defining_basis_and_difference_fixed_points() {
   using Shape = Octagonal_Shape<T>;

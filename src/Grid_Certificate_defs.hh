@@ -114,6 +114,7 @@ public:
 
     This binary predicate defines a total ordering on Grid certificates
     which is used when storing information about sets of grids.
+    @satisfies PPL-SPEC-001311
   */
   struct Compare {
     /*! \brief

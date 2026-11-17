@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 default_stop_point_and_limit_bound_both_axes() {
   Variable x(0);
@@ -62,6 +65,9 @@ default_stop_point_and_limit_bound_both_axes() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 zero_dimensional_limited_extrapolation_is_identity() {
   TOctagonal_Shape oct1(0);
@@ -86,6 +92,9 @@ zero_dimensional_limited_extrapolation_is_identity() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 affine_dimension_growth_preserves_fixed_axis() {
   Variable A(0);
@@ -120,6 +129,9 @@ affine_dimension_growth_preserves_fixed_axis() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 unsatisfied_limits_do_not_restore_unstable_bound() {
   Variable A(0);
@@ -153,6 +165,9 @@ unsatisfied_limits_do_not_restore_unstable_bound() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 satisfied_unary_limit_caps_expanding_axis() {
   Variable A(0);
@@ -188,6 +203,9 @@ satisfied_unary_limit_caps_expanding_axis() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 unsatisfied_sum_limit_is_ignored() {
   Variable A(0);
@@ -223,6 +241,9 @@ unsatisfied_sum_limit_is_ignored() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 satisfied_difference_limit_bounds_expanding_axis() {
   Variable A(0);
@@ -259,6 +280,9 @@ satisfied_difference_limit_bounds_expanding_axis() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 limited_extrapolation_of_hidden_empty_octagons_is_empty() {
   Variable A(0);
@@ -295,6 +319,9 @@ limited_extrapolation_of_hidden_empty_octagons_is_empty() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 empty_previous_shape_ignores_limits() {
   Variable A(0);
@@ -332,6 +359,9 @@ empty_previous_shape_ignores_limits() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 equality_limit_preserves_stable_difference_class() {
   Variable A(0);
@@ -373,6 +403,9 @@ equality_limit_preserves_stable_difference_class() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 empty_history_ignores_non_octagonal_limit() {
   Variable A(0);
@@ -410,6 +443,9 @@ empty_history_ignores_non_octagonal_limit() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 explicit_limit_does_not_revive_hidden_empty_receiver() {
   Variable A(0);
@@ -443,6 +479,9 @@ explicit_limit_does_not_revive_hidden_empty_receiver() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 hidden_empty_history_preserves_all_current_bounds() {
   Variable A(0);
@@ -481,6 +520,9 @@ hidden_empty_history_preserves_all_current_bounds() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 reject_limited_extrapolation_between_different_dimensions() {
   Variable y(1);
@@ -508,6 +550,9 @@ reject_limited_extrapolation_between_different_dimensions() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 reject_limiting_constraint_outside_space() {
   Variable x(0);
@@ -544,6 +589,9 @@ reject_limiting_constraint_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 reject_strict_limiting_constraint() {
   Variable x(0);
@@ -579,6 +627,9 @@ reject_strict_limiting_constraint() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 explicit_empty_octagons_ignore_sum_limit() {
   Variable A(0);
@@ -605,6 +656,9 @@ explicit_empty_octagons_ignore_sum_limit() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 explicit_empty_history_preserves_current_difference_halfspace() {
   Variable A(0);
@@ -634,6 +688,9 @@ explicit_empty_history_preserves_current_difference_halfspace() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 check_limited_result(const TOctagonal_Shape& result,
                      const TOctagonal_Shape& previous,
@@ -649,6 +706,9 @@ check_limited_result(const TOctagonal_Shape& result,
     && result.contains(current);
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 test_redundant_fractional_interval_limits() {
   Variable A(0);
@@ -675,6 +735,9 @@ test_redundant_fractional_interval_limits() {
   return check_limited_result(current, previous, before, known_result);
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 test_fractional_limits_with_stable_equality() {
   Variable A(0);
@@ -708,6 +771,9 @@ test_fractional_limits_with_stable_equality() {
   return check_limited_result(current, previous, before, known_result);
 }
 
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 test_mixed_representable_limits() {
   Variable A(0);
@@ -747,6 +813,9 @@ test_mixed_representable_limits() {
 
 // The current rectangle satisfies this supplied limit, but its unequal
 // coefficients are outside the octagonal fragment.
+/*!
+  @verifies PPL-SPEC-001219
+*/
 bool
 test_satisfied_non_fragment_limit() {
   const Variable A(0), B(1);

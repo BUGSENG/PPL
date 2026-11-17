@@ -33,12 +33,19 @@ site: https://bugseng.com/ppl . */
 
 namespace Interval_Boundary_Oracle {
 
+/*!
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001089
+*/
 struct Cut {
   int infinity = 0;
   mpq_class value = 0;
   int rank = 0;
 };
 
+/*!
+  @verifies PPL-SPEC-001089
+*/
 inline int
 compare(const Cut& a, const Cut& b) {
   if (a.infinity != b.infinity) {
@@ -58,6 +65,9 @@ value_sign(const Cut& a) {
   return a.value < 0 ? -1 : a.value > 0 ? 1 : 0;
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+*/
 inline std::string
 scalar_record(const mpq_class& x) {
   return x.get_num().get_str() + "/" + x.get_den().get_str();
@@ -98,6 +108,9 @@ scalar_record(const T& x) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+*/
 template <typename T, typename Policy>
 std::string
 scalar_record(const Parma_Polyhedra_Library::Checked_Number<T, Policy>& x) {

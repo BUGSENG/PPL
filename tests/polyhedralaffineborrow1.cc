@@ -23,6 +23,14 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001347
+  @verifies PPL-SPEC-001348
+  @verifies PPL-SPEC-001349
+  @verifies PPL-SPEC-001352
+  @verifies PPL-SPEC-001353
+*/
 void
 operation(Polyhedron& p, const Coefficient& d, int op) {
   const Variable x(0), y(1);
@@ -48,6 +56,14 @@ operation(Polyhedron& p, const Coefficient& d, int op) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001347
+  @verifies PPL-SPEC-001348
+  @verifies PPL-SPEC-001349
+  @verifies PPL-SPEC-001352
+  @verifies PPL-SPEC-001353
+*/
 template <class P>
 int
 test(int op, int owner, int history, int fixture) {
@@ -120,6 +136,12 @@ test(int op, int owner, int history, int fixture) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001347
+  @verifies PPL-SPEC-001352
+  @verifies PPL-SPEC-001353
+*/
 template <class P>
 Coefficient_traits::const_reference
 minimal_scalar(const P& value, int op) {
@@ -135,6 +157,12 @@ minimal_scalar(const P& value, int op) {
   return value.generators().begin()->divisor();
 }
 
+/*!
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001347
+  @verifies PPL-SPEC-001352
+  @verifies PPL-SPEC-001353
+*/
 template <class P>
 int
 minimal_test(int op) {

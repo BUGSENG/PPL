@@ -33,6 +33,12 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000551
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+  @verifies PPL-SPEC-000554
+*/
 template <typename Policy>
 constexpr bool
 no_defaults() {
@@ -43,12 +49,19 @@ no_defaults() {
   } && !requires { Policy::ROUND_DEFAULT_OUTPUT; };
 }
 
+/*!
+  @verifies PPL-SPEC-000551
+*/
 template <typename Policy>
 constexpr bool
 has_output_default() {
   return requires { Policy::ROUND_DEFAULT_OUTPUT; };
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+*/
 template <typename Policy>
 constexpr bool
 native_defaults() {
@@ -59,6 +72,11 @@ native_defaults() {
          Policy::ROUND_DEFAULT_OUTPUT == ROUND_NATIVE;
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+  @verifies PPL-SPEC-000554
+*/
 template <typename Policy>
 constexpr bool
 no_invalid_operation_checks() {
@@ -68,6 +86,11 @@ no_invalid_operation_checks() {
          !Policy::check_sqrt_neg;
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+  @verifies PPL-SPEC-000554
+*/
 enum class Exception {
   None,
   Domain,
@@ -76,6 +99,9 @@ enum class Exception {
   Other
 };
 
+/*!
+  @verifies PPL-SPEC-000554
+*/
 struct Outcome {
   Result value;
   bool nan_class;
@@ -83,6 +109,11 @@ struct Outcome {
   Exception category;
 };
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+  @verifies PPL-SPEC-000554
+*/
 const Outcome outcomes[] = {
   {V_EMPTY, false, false, Exception::Domain},
   {V_EQ, false, false, Exception::Logic},
@@ -112,6 +143,11 @@ const Outcome outcomes[] = {
   {V_UNKNOWN_POS_OVERFLOW, true, false, Exception::Overflow},
 };
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+  @verifies PPL-SPEC-000554
+*/
 template <typename Policy>
 Exception
 handled(Result value) {
@@ -129,6 +165,10 @@ handled(Result value) {
   return Exception::None;
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+*/
 template <typename T>
 bool
 transparent_type() {
@@ -149,6 +189,10 @@ transparent_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+*/
 template <typename T>
 bool
 overflow_traits() {
@@ -165,6 +209,10 @@ overflow_traits() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+*/
 template <typename T>
 bool
 overflow_type() {
@@ -182,6 +230,10 @@ overflow_type() {
   return copy.raw_value() == T(7);
 }
 
+/*!
+  @verifies PPL-SPEC-000552
+  @verifies PPL-SPEC-000553
+*/
 template <typename Function>
 bool
 scalar_types(Function function) {
@@ -280,6 +332,9 @@ overflow_policy() {
            (V_GT_MINUS_INFINITY | V_UNREPRESENTABLE);
 }
 
+/*!
+  @verifies PPL-SPEC-000554
+*/
 template <typename Policy>
 constexpr bool
 extended_members() {
@@ -338,11 +393,17 @@ bounded_coefficient_policy() {
 }
 #endif
 
+/*!
+  @verifies PPL-SPEC-000551
+*/
 struct Handler_Only_Policy : Check_Overflow_Policy<int> {
   inline static unsigned calls = 0;
   inline static Result last = V_EMPTY;
   inline static bool reject = false;
 
+  /*!
+    @verifies PPL-SPEC-000551
+  */
   static void
   handle_result(Result value) {
     ++calls;
@@ -353,6 +414,9 @@ struct Handler_Only_Policy : Check_Overflow_Policy<int> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000551
+*/
 struct Observed_Policy : Handler_Only_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_UP;
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_DOWN;
@@ -360,6 +424,9 @@ struct Observed_Policy : Handler_Only_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_INPUT = ROUND_DOWN;
 };
 
+/*!
+  @verifies PPL-SPEC-000551
+*/
 struct Rational_Input_Policy {
   static constexpr bool has_nan = false;
   static constexpr bool has_infinity = false;

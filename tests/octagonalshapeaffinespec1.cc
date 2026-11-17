@@ -36,6 +36,16 @@ namespace Q = Octagonal_Shape_Value_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 using O::Linear;
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 std::string
 record(const T& value) {
@@ -52,6 +62,16 @@ struct Case {
   Relation_Symbol relation;
 };
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 std::vector<Linear>
 transition(const Case& c) {
   if (c.operation < 4) {
@@ -65,11 +85,31 @@ transition(const Case& c) {
                              c.denominator);
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 bool
 backward(unsigned operation) {
   return operation == 1 || operation == 3 || operation == 5 || operation == 7;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 bool
 exact_class(const Case& c) {
   if (c.operation > 3 || (c.operation >= 2 && c.relation != EQUAL)) {
@@ -92,6 +132,16 @@ exact_class(const Case& c) {
   return !backward(c.operation) || (count == 1 && source == c.target);
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 void
 apply(const Case& c, Octagonal_Shape<T>& value, const Linear_Expression& e,
@@ -126,6 +176,16 @@ apply(const Case& c, Octagonal_Shape<T>& value, const Linear_Expression& e,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 std::vector<Case>
 cases(unsigned operation, bool complete) {
   std::vector<Case> result;
@@ -174,6 +234,16 @@ cases(unsigned operation, bool complete) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 void
 describe(const Case& c, unsigned cache) {
   std::cerr << "operation=" << c.operation << " n=" << c.n
@@ -195,6 +265,16 @@ describe(const Case& c, unsigned cache) {
   show(c.high);
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 bool
 run_case(const Case& c, unsigned cache) {
@@ -277,6 +357,16 @@ rational_forms_type(bool complete) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 bool
 cache_and_frame_type() {
@@ -767,12 +857,32 @@ unbounded_affine_paths_all_profiles() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 bool
 coefficient_bits(unsigned bits) {
   return !std::numeric_limits<Coefficient>::is_bounded ||
          unsigned(std::numeric_limits<Coefficient>::digits) >= bits;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 Coefficient
 coefficient_power(unsigned exponent) {
   Coefficient value = 1;
@@ -780,6 +890,14 @@ coefficient_power(unsigned exponent) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+*/
 template <typename T>
 bool
 closed_cache(const Octagonal_Shape<T>& value) {
@@ -800,6 +918,14 @@ closed_cache(const Octagonal_Shape<T>& value) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+*/
 template <typename T>
 bool
 raw_point(const Octagonal_Shape<T>& value,
@@ -809,6 +935,14 @@ raw_point(const Octagonal_Shape<T>& value,
          Q::member(observed.rows, point);
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+*/
 template <typename T>
 void
 self_affine(Octagonal_Shape<T>& value, unsigned operation,
@@ -840,6 +974,14 @@ self_affine(Octagonal_Shape<T>& value, unsigned operation,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+*/
 template <typename F>
 bool
 signed_integer_profiles(F exercise) {
@@ -854,6 +996,14 @@ signed_integer_profiles(F exercise) {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+*/
 template <typename T>
 bool
 point_self_translation() {
@@ -901,6 +1051,14 @@ signed_bounded_point_overflow() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+*/
 template <typename T>
 bool
 recover_unary_bound() {
@@ -954,6 +1112,14 @@ signed_bounded_hidden_positive() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+*/
 template <typename T>
 bool
 finite_negative_translation() {
@@ -1007,6 +1173,14 @@ signed_bounded_hidden_negative() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+*/
 template <typename T>
 bool
 identity_reflection_profile() {
@@ -1051,6 +1225,9 @@ self_affine_identity_and_reflection() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 template <typename T>
 bool
 unsigned_self_profile() {
@@ -1148,6 +1325,9 @@ unsigned_self_translations() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 template <typename T>
 bool
 exact_or_native_self_profile() {
@@ -1173,6 +1353,9 @@ exact_or_native_self_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 template <typename T>
 bool
 wide_exact_self_profile() {
@@ -1222,6 +1405,13 @@ unaffected_self_translations() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 bool
 bounded_transfer_result(const Octagonal_Shape<T>& value,
@@ -1232,6 +1422,13 @@ bounded_transfer_result(const Octagonal_Shape<T>& value,
          (!exact || actual == expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 void
 bound_image(Octagonal_Shape<T>& value, unsigned operation,
@@ -1256,6 +1453,13 @@ bound_image(Octagonal_Shape<T>& value, unsigned operation,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 bool
 coefficient_image_group(unsigned group) {
@@ -1331,6 +1535,13 @@ coefficient_image_group(unsigned group) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 bool
 coefficient_cache_profile() {
@@ -1390,6 +1601,13 @@ coefficient_cache_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 bool
 coefficient_preimage_profile(unsigned precision) {
@@ -1473,6 +1691,13 @@ coefficient_preimage_profile(unsigned precision) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 bool
 overflowing_preimage_profile() {
@@ -1557,6 +1782,13 @@ overflowing_preimage_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 bool
 coefficient_bound_profile() {
@@ -1625,6 +1857,13 @@ native_coefficient_and_denominator_bounds() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 bool
 unsigned_coefficient_profile() {

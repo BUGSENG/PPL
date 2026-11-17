@@ -576,6 +576,9 @@ congruence_queries_describe_the_affine_hull() {
   return source == saved && source.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001328
+*/
 template <typename Poly>
 bool
 equality_system_insertion_owns_transferred_rows_vectors() {
@@ -625,6 +628,9 @@ equality_system_insertion_owns_transferred_rows() {
     && equality_system_insertion_owns_transferred_rows_vectors<NNC_Polyhedron>();
 }
 
+/*!
+  @verifies PPL-SPEC-001328
+*/
 template <typename Poly>
 bool
 equality_prefix_then_proper_congruence_rejection_vectors() {
@@ -659,6 +665,9 @@ equality_prefix_then_proper_congruence_rejection_preserves_inputs() {
     && equality_prefix_then_proper_congruence_rejection_vectors<NNC_Polyhedron>();
 }
 
+/*!
+  @verifies PPL-SPEC-001328
+*/
 template <typename Poly>
 bool
 inconsistent_proper_congruence_after_equality_empties_receiver_vectors() {

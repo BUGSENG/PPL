@@ -30,10 +30,19 @@ site: https://bugseng.com/ppl . */
 
 namespace Throwing_Assignment {
 
+/*!
+  @verifies PPL-SPEC-001643
+*/
 struct Destination {};
 
+/*!
+  @verifies PPL-SPEC-001643
+*/
 struct Source {};
 
+/*!
+  @verifies PPL-SPEC-001643
+*/
 static Result
 assign_r(Destination&, const Source&, Rounding_Dir) {
   throw std::domain_error("conversion fixture");
@@ -42,10 +51,16 @@ assign_r(Destination&, const Source&, Rounding_Dir) {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001642
+*/
 struct Nonempty_Policy : Rational_Interval_Info_Policy {
   static constexpr bool may_be_empty = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001641
+*/
 template <typename P>
 constexpr bool
 no_defaults() {
@@ -57,6 +72,9 @@ no_defaults() {
          !requires { P::ROUND_DEFAULT_OUTPUT; };
 }
 
+/*!
+  @verifies PPL-SPEC-001641
+*/
 template <typename P, bool debug>
 constexpr bool
 policy_flags() {
@@ -70,6 +88,10 @@ policy_flags() {
          bool(P::check_inf_mod) == debug &&
          bool(P::check_sqrt_neg) == debug && no_defaults<P>();
 }
+/*!
+  @verifies PPL-SPEC-001641
+  @verifies PPL-SPEC-001643
+*/
 enum class Failure {
   none,
   domain,
@@ -78,6 +100,10 @@ enum class Failure {
   other
 };
 
+/*!
+  @verifies PPL-SPEC-001641
+  @verifies PPL-SPEC-001643
+*/
 template <typename F>
 Failure
 outcome(const F& f) {
@@ -315,6 +341,9 @@ dimension_validation_and_limits() {
   return max_space_dimension() == minimum && max_space_dimension() == minimum;
 }
 
+/*!
+  @verifies PPL-SPEC-001630
+*/
 template <typename T>
 bool
 bit_positions() {

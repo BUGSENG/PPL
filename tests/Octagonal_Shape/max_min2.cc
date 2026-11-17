@@ -319,6 +319,9 @@ weighted_fractional_objective_returns_exact_optimal_points() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001160
+*/
 bool
 witness_value_is(const Linear_Expression& objective, const Generator& g,
                  const Coefficient& numerator, const Coefficient& denominator) {
@@ -331,6 +334,9 @@ witness_value_is(const Linear_Expression& objective, const Generator& g,
 
 // Keep all input bounds exactly representable, so these checks isolate
 // objective evaluation from approximation of the octagon itself.
+/*!
+  @verifies PPL-SPEC-001160
+*/
 bool
 check_large_objective(int other_sign, int value, const Coefficient& scale,
                       const Coefficient& offset, unsigned denominator = 1,
@@ -392,6 +398,9 @@ check_large_objective(int other_sign, int value, const Coefficient& scale,
   return reference_ok && scalar_ok && witness_ok && actual.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001160
+*/
 Coefficient
 large_objective_coefficient() {
   typedef TOctagonal_Shape::coefficient_type Coeff;

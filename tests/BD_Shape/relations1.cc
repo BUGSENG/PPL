@@ -467,6 +467,9 @@ zero_dimensional_universe_subsumes_empty_tuple_point() {
 // This oracle concerns the image of a nonempty set under one scalar linear
 // functional: a closed finite interval, a closed ray, or all of R. It does
 // not inspect a DBM or ask another numerical abstraction for a relation.
+/*!
+  @verifies PPL-SPEC-001067
+*/
 Poly_Con_Relation literal_scalar_relation(bool has_lower, int lower,
                                          bool has_upper, int upper,
                                          Relation_Symbol relation, int cut) {
@@ -490,6 +493,9 @@ Poly_Con_Relation literal_scalar_relation(bool has_lower, int lower,
   if (saturates) result = result && Poly_Con_Relation::saturates();
   return result;
 }
+/*!
+  @verifies PPL-SPEC-001067
+*/
 bool check_literal_scalar_relations(const TBD_Shape& source,
                                     const Linear_Expression& expression,
                                     bool has_lower, int lower,
@@ -504,6 +510,9 @@ bool check_literal_scalar_relations(const TBD_Shape& source,
     }
   return source.OK() && source == saved;
 }
+/*!
+  @verifies PPL-SPEC-001067
+*/
 bool positive_dimensional_constant_constraints_obey_vacuous_and_literal_truth() {
   const Variable A(0), B(1), D(3);
   TBD_Shape universe(4), slice(4), empty(4, EMPTY);
@@ -524,6 +533,9 @@ bool positive_dimensional_constant_constraints_obey_vacuous_and_literal_truth() 
   }
   return universe.is_universe() && !slice.is_empty() && empty.is_empty();
 }
+/*!
+  @verifies PPL-SPEC-001067
+*/
 bool finite_binary_strips_distinguish_strict_boundary_disjointness() {
   const Variable A(0), B(1), D(3);
   TBD_Shape source(4);
@@ -533,6 +545,9 @@ bool finite_binary_strips_distinguish_strict_boundary_disjointness() {
   // exactly at an endpoint exclude that face rather than its hyperplane.
   return check_literal_scalar_relations(source, A - B, true, -2, true, 3);
 }
+/*!
+  @verifies PPL-SPEC-001067
+*/
 bool three_term_functional_has_literal_box_vertex_extrema() {
   const Variable A(0), B(1), C(2);
   TBD_Shape source(4);
@@ -543,6 +558,9 @@ bool three_term_functional_has_literal_box_vertex_extrema() {
   return check_literal_scalar_relations(source, 2*A + 3*B - C,
                                          true, -3, true, 12);
 }
+/*!
+  @verifies PPL-SPEC-001067
+*/
 bool three_term_functionals_distinguish_two_real_rays_and_free_support() {
   const Variable A(0), B(1), C(2);
   TBD_Shape lower_ray(4), upper_ray(4), all(4);
@@ -561,6 +579,9 @@ bool three_term_functionals_distinguish_two_real_rays_and_free_support() {
 // A zero-dimensional nonempty shape consists of the unique empty tuple.
 // A constant expression is true or false there by its literal integer value;
 // saturation means that value is zero, independently of strictness.
+/*!
+  @verifies PPL-SPEC-001067
+*/
 bool
 constant_relation_matrix(unsigned kind, bool empty) {
   for (dimension_type dim : {dimension_type(0), dimension_type(1),

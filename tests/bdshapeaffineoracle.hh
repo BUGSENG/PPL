@@ -76,6 +76,9 @@ variable_relation(unsigned n, unsigned k, const Linear& e, int denominator,
   return compare(a, -e.b, denominator < 0 ? reverse(rel) : rel);
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 inline Halfspaces
 transfer(unsigned n, const Halfspaces& entry,
          const std::vector<Linear>& relation, bool backward) {
@@ -101,12 +104,18 @@ transfer(unsigned n, const Halfspaces& entry,
   return C::parallel_tighten(joined);
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 inline Halfspaces
 transfer(unsigned n, const std::vector<Linear>& entry,
          const std::vector<Linear>& relation, bool backward) {
   return transfer(n, V::halfspaces(n, entry), relation, backward);
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 inline std::vector<Linear>
 single_relation(unsigned n, unsigned k, const Linear& e, int d,
                 Relation_Symbol rel) {
@@ -153,6 +162,9 @@ modified(unsigned n, unsigned operation, unsigned k, const Linear& lhs) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 inline Halfspaces
 preserved(unsigned n, const std::vector<Linear>& entry,
           const std::vector<bool>& changed) {
@@ -204,6 +216,10 @@ member(const Halfspaces& rows, const std::vector<mpq_class>& point) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 inline std::vector<std::vector<Linear>>
 inputs(unsigned n) {
   if (n == 0) {

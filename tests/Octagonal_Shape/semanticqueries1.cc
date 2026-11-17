@@ -28,13 +28,27 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 using Point = std::vector<mpq_class>;
+/*!
+  @verifies PPL-SPEC-001157
+*/
 using Points = std::vector<Point>;
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001160
+*/
 struct Upward_Rounding {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001157
+    @verifies PPL-SPEC-001160
+  */
   Upward_Rounding()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
@@ -45,6 +59,9 @@ struct Upward_Rounding {
 };
 #endif
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 mpq_class
 exact(Coefficient_traits::const_reference value) {
   mpq_class result;
@@ -52,6 +69,9 @@ exact(Coefficient_traits::const_reference value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 mpq_class
 half(int value) {
   mpq_class result(value);
@@ -59,6 +79,9 @@ half(int value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 mpq_class
 evaluate(const Constraint& row, const Point& point) {
   mpq_class result = exact(row.inhomogeneous_term());
@@ -71,6 +94,9 @@ evaluate(const Constraint& row, const Point& point) {
 // A linear form on a rectangle attains both extrema at vertices; convexity
 // supplies every intermediate value. This oracle uses no shape cache, path
 // computation, target arithmetic or implementation endpoint classifier.
+/*!
+  @verifies PPL-SPEC-001157
+*/
 Poly_Con_Relation
 corner_relation(const Constraint& row, const Points& corners) {
   mpq_class minimum = evaluate(row, corners.front());
@@ -101,6 +127,9 @@ corner_relation(const Constraint& row, const Points& corners) {
   return Poly_Con_Relation::strictly_intersects();
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 template <typename T>
 bool
 matches_corners(const Octagonal_Shape<T>& shape, const Constraint& row,
@@ -119,6 +148,9 @@ matches_corners(const Octagonal_Shape<T>& shape, const Constraint& row,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 template <typename T>
 bool
 exact_unary_upper_boundary(const Octagonal_Shape<T>& shape,
@@ -135,6 +167,9 @@ exact_unary_upper_boundary(const Octagonal_Shape<T>& shape,
            Poly_Con_Relation::strictly_intersects();
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 template <typename T>
 bool
 unary_image_crosses_zero(const Octagonal_Shape<T>& shape) {
@@ -148,6 +183,9 @@ unary_image_crosses_zero(const Octagonal_Shape<T>& shape) {
   return shape.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 bool
 bounded_hidden_unary_lower_endpoint() {
   const Variable x(0), y(1), z(2);
@@ -170,6 +208,9 @@ bounded_hidden_unary_lower_endpoint() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 template <typename T>
 bool
 first_arm_graph_relaxations(Coefficient_traits::const_reference h,
@@ -216,6 +257,9 @@ first_arm_graph_relaxations(Coefficient_traits::const_reference h,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 template <typename T>
 bool
 one_unary_constraint_masks() {
@@ -254,6 +298,9 @@ one_unary_constraint_masks() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 template <typename T>
 bool
 half_integral_unbounded_endpoints() {
@@ -295,6 +342,9 @@ half_integral_unbounded_endpoints() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 template <typename T>
 bool
 half_rectangles() {
@@ -353,6 +403,9 @@ exact_relations_on_half_integral_rectangles() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 template <typename T>
 bool
 half_singletons() {
@@ -384,6 +437,9 @@ half_integral_singletons_preserve_saturation() {
          half_singletons<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 template <typename T>
 bool
 one_sided_half_sum_relations(Coefficient_traits::const_reference h) {
@@ -498,6 +554,9 @@ bounded_cache_overflow_keeps_finite_bounds() {
          upper.OK() && lower.OK() && chain.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001160
+*/
 template <typename T>
 bool
 exact_cached_bound_cases() {
@@ -529,6 +588,9 @@ exact_unbounded_caches_keep_bound_decisions() {
 }
 
 #if PPL_COEFFICIENT_BITS == 0
+/*!
+  @verifies PPL-SPEC-001160
+*/
 template <typename T>
 bool
 overflowing_floating_bound() {
@@ -588,6 +650,9 @@ floating_cache_overflow_keeps_finite_bounds() {
 }
 
 #if PPL_COEFFICIENT_BITS == 0
+/*!
+  @verifies PPL-SPEC-001157
+*/
 template <typename T>
 bool
 floating_singleton() {
@@ -638,6 +703,9 @@ floating_singletons_have_exact_relations() {
 }
 
 #if PPL_COEFFICIENT_BITS == 0
+/*!
+  @verifies PPL-SPEC-001157
+*/
 template <typename T>
 bool
 floating_half_sum_rectangles() {
@@ -720,6 +788,9 @@ floating_half_sums_preserve_exact_constraint_relations() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 template <typename T>
 bool
 general_cube_queries() {
@@ -857,6 +928,9 @@ reachability_stops_and_reuses_buffers() {
          !reached[1] && !reached[3];
 }
 
+/*!
+  @verifies PPL-SPEC-001158
+*/
 template <typename T>
 bool
 proper_congruences() {

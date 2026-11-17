@@ -275,6 +275,9 @@ affine_image_rejects_oversized_target_variable() {
 }
 
 // Based on an example in a paper by Muller-Olm and Seidl in SAS 2005
+/*!
+  @verifies PPL-SPEC-001287
+*/
 bool
 procedure_iteration_matches_muller_olm_seidl_lattice() {
   Variable A(0);
@@ -320,6 +323,9 @@ procedure_iteration_matches_muller_olm_seidl_lattice() {
 }
 
 // Example from Muller-Olm and Seidl SAS 2005 paper
+/*!
+  @verifies PPL-SPEC-001287
+*/
 bool
 affine_iteration_matches_join_of_generator_states() {
 
@@ -359,6 +365,9 @@ affine_iteration_matches_join_of_generator_states() {
 }
 
 // Example from Muller-Olm and Seidl ESOP 2005 paper
+/*!
+  @verifies PPL-SPEC-001287
+*/
 bool
 large_period_affine_iteration_matches_generator_join() {
 

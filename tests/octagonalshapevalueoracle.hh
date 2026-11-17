@@ -40,6 +40,11 @@ using V::constraints;
 using V::expression;
 using V::q;
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001159
+  @verifies PPL-SPEC-001222
+*/
 inline std::vector<std::vector<int>>
 normals(unsigned n) {
   std::vector<std::vector<int>> result;
@@ -65,6 +70,15 @@ normals(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 inline mpq_class
 decimal(std::string token) {
   if (token.find('/') != std::string::npos) {
@@ -93,12 +107,30 @@ decimal(std::string token) {
   return q;
 }
 
+/*!
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 struct Observation {
   unsigned dimension = 0;
   bool marked_empty = false;
   Halfspaces rows;
 };
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001160
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 template <class T>
 Observation
 observe(const Octagonal_Shape<T>& value) {
@@ -141,6 +173,9 @@ observe(const Octagonal_Shape<T>& value) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+*/
 inline Range
 range(unsigned n, const Halfspaces& rows, const Linear& objective) {
   std::vector<mpq_class> a(n);
@@ -157,16 +192,34 @@ range(unsigned n, const Halfspaces& rows, const Linear& objective) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 inline bool
 empty(unsigned n, const Halfspaces& rows) {
   return C::project(n, rows, std::vector<mpq_class>(n)).empty;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 inline bool
 same(unsigned n, const Halfspaces& a, const Halfspaces& b) {
   return C::subset(n, a, b) && C::subset(n, b, a);
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+*/
 inline unsigned
 affine_dimension(unsigned n, const Halfspaces& rows) {
   if (empty(n, rows)) {
@@ -184,6 +237,12 @@ affine_dimension(unsigned n, const Halfspaces& rows) {
   return n - V::rank(equations, n);
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001206
+*/
 inline bool
 member(const Halfspaces& rows, const std::vector<mpq_class>& point) {
   for (const auto& h : rows) {
@@ -198,6 +257,10 @@ member(const Halfspaces& rows, const std::vector<mpq_class>& point) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001174
+*/
 inline bool
 bounded(unsigned n, const Halfspaces& rows) {
   if (empty(n, rows)) {
@@ -214,6 +277,9 @@ bounded(unsigned n, const Halfspaces& rows) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001155
+*/
 inline bool
 constrains(unsigned n, const Halfspaces& rows, unsigned v) {
   if (empty(n, rows)) {
@@ -235,12 +301,18 @@ scalar(const Range& range) {
           range.empty};
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 inline Poly_Con_Relation
 constraint_relation(unsigned n, const Halfspaces& rows, const Linear& c) {
   return Box_Set_Oracle::constraint_relation(scalar(range(n, rows, c)), {1},
                                              0, c.relation);
 }
 
+/*!
+  @verifies PPL-SPEC-001158
+*/
 inline Poly_Con_Relation
 congruence_relation(unsigned n, const Halfspaces& rows, const Linear& c,
                     unsigned modulus) {
@@ -248,6 +320,9 @@ congruence_relation(unsigned n, const Halfspaces& rows, const Linear& c,
                                              0, modulus);
 }
 
+/*!
+  @verifies PPL-SPEC-001159
+*/
 inline bool
 subsumes(unsigned n, const Halfspaces& rows,
          const std::vector<int>& coordinates, unsigned divisor,
@@ -275,6 +350,9 @@ subsumes(unsigned n, const Halfspaces& rows,
 }
 
 // This oracle is complete only when supplied a finite integer search box.
+/*!
+  @verifies PPL-SPEC-001155
+*/
 inline bool
 integer_point(unsigned n, const Halfspaces& rows, int lower = -4,
               int upper = 4) {
@@ -296,6 +374,11 @@ integer_point(unsigned n, const Halfspaces& rows, int lower = -4,
 
 // Exhaust the independently projected integer coordinate box for bounded
 // models.
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+*/
 inline bool
 bounded_integer_point(unsigned n, const Halfspaces& rows) {
   if (empty(n, rows)) {
@@ -340,6 +423,10 @@ bounded_integer_point(unsigned n, const Halfspaces& rows) {
   return visit(visit, 0);
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 template <class T>
 Halfspaces
 primitive_normalization(unsigned n, const std::vector<Linear>& rows) {
@@ -368,6 +455,14 @@ primitive_normalization(unsigned n, const std::vector<Linear>& rows) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001159
+*/
 inline std::vector<std::vector<Linear>>
 systems(unsigned n) {
   std::vector<std::vector<Linear>> r{{}, {{std::vector<int>(n), -1, 1}}};
@@ -414,6 +509,10 @@ systems(unsigned n) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+*/
 inline std::vector<Linear>
 objectives(unsigned n) {
   std::vector<Linear> r{{std::vector<int>(n), 0, 1},
@@ -443,6 +542,14 @@ coefficients_fit(const Halfspaces& rows, unsigned n) {
   return C::constraint_coefficients_fit(C::Hull{n, false, rows});
 }
 
+/*!
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001159
+  @verifies PPL-SPEC-001160
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 template <class T>
 bool
 matches(const Octagonal_Shape<T>& actual, unsigned n,

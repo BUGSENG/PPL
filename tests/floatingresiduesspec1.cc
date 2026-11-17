@@ -73,6 +73,12 @@ struct Floating_Control_State {
   unsigned mxcsr;
 };
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 Floating_Control_State
 floating_control_state() {
   Floating_Control_State result{std::fegetround(), 0, 0};
@@ -89,6 +95,12 @@ floating_control_state() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 same_control(const Floating_Control_State& before) {
   const Floating_Control_State after(floating_control_state());
@@ -96,6 +108,12 @@ same_control(const Floating_Control_State& before) {
          before.mxcsr == after.mxcsr;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename F>
 mpq_class
 exact_native(F source) {
@@ -131,18 +149,36 @@ exact_native(F source) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename Number, typename Raw>
 void
 put(Number& output, Raw source) {
   Native_Checked_To_Wrapper<Number>::raw_value(output) = source;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename Number>
 auto
 stored(const Number& source) {
   return Native_Checked_From_Wrapper<Number>::raw_value(source);
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename Number, typename Raw>
 bool
 preserved(const Number& source, Raw entry) {
@@ -154,11 +190,23 @@ preserved(const Number& source, Raw entry) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 inexact_information_available() {
   return fpu_check_inexact() != -1;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename F>
 bool
 above(const F value, const mpq_class& source) {
@@ -166,6 +214,12 @@ above(const F value, const mpq_class& source) {
                            : exact_native(value) > source;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename F>
 bool
 below(const F value, const mpq_class& source) {
@@ -173,6 +227,12 @@ below(const F value, const mpq_class& source) {
                            : exact_native(value) < source;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename F>
 bool
 rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
@@ -238,18 +298,33 @@ rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
   return parity.get_den() == 1 && parity.get_num() % 2 == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+*/
 template <typename F>
 struct Pair {
   F left;
   F right;
 };
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 const std::array<Rounding_Dir, 8> directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
    ROUND_IGNORE | ROUND_STRICT_RELATION,
    ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 mpz_class
 truncated(const mpq_class& value) {
   mpz_class magnitude(value.get_num() < 0 ? -value.get_num()
@@ -258,6 +333,12 @@ truncated(const mpq_class& value) {
   return value < 0 ? -magnitude : magnitude;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 mpq_class
 binary_oracle(const mpq_class& left, const mpq_class& right,
               unsigned operation) {
@@ -266,6 +347,12 @@ binary_oracle(const mpq_class& left, const mpq_class& right,
                         : mpq_class(left - quotient * right);
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename To, typename Left, typename Right>
 Result
 binary(unsigned operation, To& output, const Left& left, const Right& right,
@@ -274,6 +361,12 @@ binary(unsigned operation, To& output, const Left& left, const Right& right,
                         : rem_assign_r(output, left, right, direction);
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename F>
 bool
 integer_representable(const mpq_class& integer) {
@@ -291,6 +384,12 @@ integer_representable(const mpq_class& integer) {
            static_cast<unsigned>(std::numeric_limits<F>::digits);
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename Number, typename F>
 bool
 binary_result(const Number& output, const mpq_class& exact,
@@ -323,6 +422,12 @@ binary_result(const Number& output, const mpq_class& exact,
          std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename To, typename Left, typename Right, typename F>
 bool
 binary_forms(const Pair<F>& source_values, unsigned operation,
@@ -426,6 +531,12 @@ binary_forms(const Pair<F>& source_values, unsigned operation,
          std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename F, typename Function>
 bool
 both_forms(Function function) {
@@ -434,6 +545,12 @@ both_forms(Function function) {
          operator()<Checked_Number<F, Check_Overflow_Policy<F>>>();
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename F, typename Function>
 bool
 all_forms(Function function) {
@@ -446,6 +563,12 @@ all_forms(Function function) {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename F>
 std::vector<Pair<F>>
 quotient_sources() {
@@ -481,6 +604,12 @@ quotient_sources() {
           {F(1), Floating_Test_Oracle::neighbor(F(1), F(0))}};
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename F>
 bool
 finite_binary(unsigned operation) {
@@ -519,6 +648,12 @@ finite_binary(unsigned operation) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 mpq_class
 residue_oracle(const mpq_class& value, unsigned exponent,
                unsigned operation) {
@@ -537,6 +672,12 @@ residue_oracle(const mpq_class& value, unsigned exponent,
   return residue;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 Result
 residue_status(Rounding_Dir direction, bool exact, bool adjusted,
                bool information) {
@@ -552,6 +693,12 @@ residue_status(Rounding_Dir direction, bool exact, bool adjusted,
   return round_down(direction) ? V_GE : round_up(direction) ? V_LE : V_LGE;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename To, typename From>
 Result
 residue(unsigned operation, To& output, const From& source, unsigned exponent,
@@ -561,6 +708,12 @@ residue(unsigned operation, To& output, const From& source, unsigned exponent,
            : umod_2exp_assign_r(output, source, exponent, direction);
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename Number, typename F>
 bool
 residue_result(const Number& output, F entry, const mpq_class& exact,
@@ -587,6 +740,12 @@ residue_result(const Number& output, F entry, const mpq_class& exact,
                                adjusted, information));
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename To, typename From, typename F>
 bool
 residue_forms(F entry, unsigned exponent, unsigned operation,
@@ -640,6 +799,12 @@ residue_forms(F entry, unsigned exponent, unsigned operation,
   return preserved(source, entry) && same_control(control);
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename F>
 std::vector<unsigned>
 exponents() {
@@ -657,6 +822,12 @@ exponents() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename F>
 bool
 finite_residues(unsigned operation) {
@@ -729,6 +900,12 @@ finite_residues(unsigned operation) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename Function>
 bool
 all_formats(Function function) {
@@ -750,6 +927,12 @@ all_formats(Function function) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename Function>
 bool
 all_modes(Function function) {

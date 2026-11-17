@@ -36,6 +36,10 @@ struct Case {
   int coefficient_upper;
 };
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 const Case cases[] = {
   {true, 1, false, 0, -2, -1}, {false, 0, true, -1, 1, 2},
   {true, 1, false, 0, -2, 0},  {false, 0, true, -1, 0, 2},
@@ -49,6 +53,10 @@ const Case cases[] = {
 // Fixing each coefficient corner leaves a scalar linear objective. Its sign
 // chooses the maximizing variable endpoint; zero gives zero even without a
 // finite variable bound. All calculations here are small exact integers.
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 bool
 exact_product_supremum(const Case& c, int& supremum) {
   bool first = true;
@@ -73,6 +81,10 @@ exact_product_supremum(const Case& c, int& supremum) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 template <typename Value>
 std::string
 record(const Value& value) {
@@ -81,10 +93,18 @@ record(const Value& value) {
   return stream.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 class Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
 public:
+  /*!
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+  */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
@@ -94,6 +114,10 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 template <typename T>
 bool
 product_endpoint_profile(bool refine) {

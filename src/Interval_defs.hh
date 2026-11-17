@@ -33,6 +33,10 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+/*!
+  @satisfies PPL-SPEC-001018
+  @satisfies PPL-SPEC-001020
+*/
 enum Ternary { T_YES, T_NO, T_MAYBE };
 
 /*! \brief Returns conservative logical flags for two endpoint outcomes.
@@ -50,16 +54,19 @@ combine(Result, Result) {
   return I_ANY;
 }
 
+/*! @satisfies PPL-SPEC-000701 */
 struct Interval_Base {
 };
 
 using namespace Boundary_NS;
 using namespace Interval_NS;
 
+/*! @satisfies PPL-SPEC-000701 */
 template <typename T, typename Enable = void>
 struct Is_Singleton : public Is_Native_Or_Checked<T> {};
 
 // Retain implicit const-reference conversions, including user-defined ones.
+/*! @satisfies PPL-SPEC-000701 */
 template <typename T>
 struct Is_Interval
   : public std::is_convertible<const T&, const Interval_Base&> {};

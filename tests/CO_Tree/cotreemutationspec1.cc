@@ -30,6 +30,9 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct CO_Tree_Test_Access {
+  /*!
+    @verifies PPL-SPEC-000621
+  */
   static bool
   valid(const CO_Tree& tree) {
     return tree.OK();
@@ -39,12 +42,61 @@ struct CO_Tree_Test_Access {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000616
+  @verifies PPL-SPEC-000617
+  @verifies PPL-SPEC-000618
+  @verifies PPL-SPEC-000619
+  @verifies PPL-SPEC-000620
+  @verifies PPL-SPEC-000621
+  @verifies PPL-SPEC-000622
+  @verifies PPL-SPEC-000623
+  @verifies PPL-SPEC-000624
+*/
 using Map = std::map<dimension_type, int>;
+/*!
+  @verifies PPL-SPEC-000616
+  @verifies PPL-SPEC-000617
+  @verifies PPL-SPEC-000618
+  @verifies PPL-SPEC-000619
+  @verifies PPL-SPEC-000620
+  @verifies PPL-SPEC-000621
+  @verifies PPL-SPEC-000622
+  @verifies PPL-SPEC-000623
+*/
 const dimension_type largest = std::numeric_limits<dimension_type>::max() - 1;
+/*!
+  @verifies PPL-SPEC-000616
+  @verifies PPL-SPEC-000617
+  @verifies PPL-SPEC-000618
+  @verifies PPL-SPEC-000619
+  @verifies PPL-SPEC-000620
+  @verifies PPL-SPEC-000621
+  @verifies PPL-SPEC-000622
+  @verifies PPL-SPEC-000623
+*/
 const std::array<dimension_type, 5> keys{{0, 3, 7, 11, largest}};
+/*!
+  @verifies PPL-SPEC-000616
+  @verifies PPL-SPEC-000617
+  @verifies PPL-SPEC-000618
+  @verifies PPL-SPEC-000619
+  @verifies PPL-SPEC-000620
+  @verifies PPL-SPEC-000621
+*/
 const std::array<dimension_type, 13> queries{
   {0, 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, largest - 1, largest}};
 
+/*!
+  @verifies PPL-SPEC-000616
+  @verifies PPL-SPEC-000617
+  @verifies PPL-SPEC-000618
+  @verifies PPL-SPEC-000619
+  @verifies PPL-SPEC-000620
+  @verifies PPL-SPEC-000621
+  @verifies PPL-SPEC-000622
+  @verifies PPL-SPEC-000623
+*/
 Map
 model(unsigned mask) {
   Map result;
@@ -56,6 +108,17 @@ model(unsigned mask) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000616
+  @verifies PPL-SPEC-000617
+  @verifies PPL-SPEC-000618
+  @verifies PPL-SPEC-000619
+  @verifies PPL-SPEC-000620
+  @verifies PPL-SPEC-000621
+  @verifies PPL-SPEC-000622
+  @verifies PPL-SPEC-000623
+  @verifies PPL-SPEC-000624
+*/
 CO_Tree
 tree_from(const Map& expected) {
   CO_Tree tree;
@@ -65,6 +128,17 @@ tree_from(const Map& expected) {
   return tree;
 }
 
+/*!
+  @verifies PPL-SPEC-000616
+  @verifies PPL-SPEC-000617
+  @verifies PPL-SPEC-000618
+  @verifies PPL-SPEC-000619
+  @verifies PPL-SPEC-000620
+  @verifies PPL-SPEC-000621
+  @verifies PPL-SPEC-000622
+  @verifies PPL-SPEC-000623
+  @verifies PPL-SPEC-000624
+*/
 bool
 matches(const CO_Tree& tree, const Map& expected) {
   if (!CO_Tree_Test_Access::valid(tree) || tree.size() != expected.size() ||
@@ -81,6 +155,10 @@ matches(const CO_Tree& tree, const Map& expected) {
   return i == tree.cend();
 }
 
+/*!
+  @verifies PPL-SPEC-000619
+  @verifies PPL-SPEC-000620
+*/
 bool
 successor(CO_Tree::iterator actual, const CO_Tree& tree, const Map& expected,
           dimension_type removed) {
@@ -92,6 +170,13 @@ successor(CO_Tree::iterator actual, const CO_Tree& tree, const Map& expected,
          actual.index() == next->first && *actual == next->second;
 }
 
+/*!
+  @verifies PPL-SPEC-000616
+  @verifies PPL-SPEC-000617
+  @verifies PPL-SPEC-000618
+  @verifies PPL-SPEC-000622
+  @verifies PPL-SPEC-000623
+*/
 std::vector<CO_Tree::iterator>
 hints(CO_Tree& tree) {
   std::vector<CO_Tree::iterator> result;

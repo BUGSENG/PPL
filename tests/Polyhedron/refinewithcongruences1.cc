@@ -353,6 +353,9 @@ inconsistent_scalar_equality_congruence_empties_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001339
+*/
 template <typename Poly>
 bool
 equality_system_refinement_owns_transferred_rows_vectors() {
@@ -404,6 +407,9 @@ equality_system_refinement_owns_transferred_rows() {
     && equality_system_refinement_owns_transferred_rows_vectors<NNC_Polyhedron>();
 }
 
+/*!
+  @verifies PPL-SPEC-001339
+*/
 template <typename Poly>
 bool
 unused_source_dimension_refinement_rejection_preserves_inputs_vectors() {

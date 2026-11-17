@@ -32,6 +32,9 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct Octagonal_Shape_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   template <typename T>
   static void
   tiny_unaries(Octagonal_Shape<T>& value, const T& tiny) {
@@ -43,12 +46,21 @@ struct Octagonal_Shape_Status_Test_Access {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 using Q = mpq_class;
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 struct Endpoint {
   std::optional<Q> lower, upper;
 };
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 template <typename T>
 class Destination {
 public:
@@ -67,20 +79,32 @@ public:
   unsigned throw_at = 0;
   bool allocation_exception = false;
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   explicit Destination(dimension_type n) : intervals(n) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   dimension_type
   space_dimension() const {
     return intervals.size();
   }
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   void
   set_empty() {
     empty = true;
     ++empty_notifications;
   }
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   bool restrict(dimension_type i, const T& native, bool lower) {
     if (i >= intervals.size()) {
       throw std::logic_error("Bad coordinate");
@@ -114,11 +138,17 @@ public:
     return !empty;
   }
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   bool
   restrict_lower(dimension_type i, const T& b) {
     return restrict(i, b, true);
   }
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   bool
   restrict_upper(dimension_type i, const T& b) {
     return restrict(i, b, false);
@@ -132,6 +162,9 @@ public:
   restrict_upper(dimension_type, const Other&) = delete;
 };
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 template <typename T>
 std::string
 record(const Octagonal_Shape<T>& source) {
@@ -140,12 +173,18 @@ record(const Octagonal_Shape<T>& source) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 bool
 endpoint(const Endpoint& actual, std::optional<Q> lower,
          std::optional<Q> upper) {
   return actual.lower == lower && actual.upper == upper;
 }
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 template <typename T>
 bool
 unsigned_profile() {
@@ -195,6 +234,9 @@ unsigned_negative_lower_bounds() {
          unsigned_profile<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 template <typename T>
 bool
 exact_small_hull() {
@@ -240,6 +282,9 @@ correlated_sources_and_destination_intersections() {
          exact_small_hull<std::int32_t>() && exact_small_hull<std::int64_t>();
 }
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 template <typename T>
 bool
 odd_halves() {
@@ -362,6 +407,9 @@ dimensions_empty_universe_and_callback_failures() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 template <typename T>
 bool
 native_halving_boundary() {
@@ -409,6 +457,9 @@ supported_native_floating_boundaries() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001240
+*/
 template <typename T>
 bool
 protocol_boundaries() {

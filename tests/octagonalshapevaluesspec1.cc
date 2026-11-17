@@ -30,13 +30,37 @@ namespace {
 namespace O = Octagonal_Shape_Value_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
 namespace V = BD_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001159
+  @verifies PPL-SPEC-001160
+*/
 using B = Octagonal_Shape<mpq_class>;
 using C::record;
 using O::Halfspaces;
 using O::Linear;
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001148
+  @verifies PPL-SPEC-001149
+  @verifies PPL-SPEC-001150
+  @verifies PPL-SPEC-001151
+*/
 const Complexity_Class complexities[] = {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY,
                                          POLYNOMIAL_COMPLEXITY};
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001159
+*/
 Halfspaces
 original(unsigned n, const std::vector<Linear>& rows) {
   return V::halfspaces(n, rows);
@@ -69,6 +93,20 @@ equality_rows(const Congruence_System& system, unsigned dimension,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001148
+  @verifies PPL-SPEC-001149
+  @verifies PPL-SPEC-001150
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001159
+  @verifies PPL-SPEC-001160
+  @verifies PPL-SPEC-001161
+*/
 bool
 preserved(const B& source, unsigned n, const Halfspaces& before) {
   return O::matches(source, n, before);
@@ -762,6 +800,16 @@ dimension_rejection() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001149
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001153
+  @verifies PPL-SPEC-001154
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001160
+  @verifies PPL-SPEC-001161
+*/
 template <class T>
 bool
 integral_profile() {
@@ -863,6 +911,9 @@ integral_profiles() {
          integral_profile<std::int8_t>();
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001156
+*/
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved =
     fpu_save_rounding_direction(round_fpu_dir(ROUND_UP));
@@ -872,6 +923,19 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001149
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001153
+  @verifies PPL-SPEC-001154
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001159
+  @verifies PPL-SPEC-001160
+  @verifies PPL-SPEC-001161
+*/
 template <class F>
 bool
 native_profile() {
@@ -1274,6 +1338,9 @@ additional_profile_queries() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001156
+*/
 template <typename T>
 bool
 combined_graph_case(unsigned n, const std::vector<Linear>& left,
@@ -1289,6 +1356,9 @@ combined_graph_case(unsigned n, const std::vector<Linear>& left,
          O::matches(y, n, original(n, right));
 }
 
+/*!
+  @verifies PPL-SPEC-001156
+*/
 template <typename T>
 bool
 combined_graph_profile() {
@@ -1363,6 +1433,9 @@ combined_graph_disjointness() {
 }
 #if defined(PPL_GMP_INTEGERS) &&                                             \
   (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+/*!
+  @verifies PPL-SPEC-001156
+*/
 template <typename F>
 bool
 cancellation_disjointness_profile() {
@@ -1476,6 +1549,10 @@ disjointness_workspace_failures() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 boundedness_case(Octagonal_Shape<T> value, const Halfspaces& expected,
@@ -1494,6 +1571,10 @@ boundedness_case(Octagonal_Shape<T> value, const Halfspaces& expected,
          O::matches(value, n, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 boundedness_graph_profile(const Coefficient& high, const Coefficient& low) {
@@ -1562,6 +1643,10 @@ boundedness_graph_profile(const Coefficient& high, const Coefficient& low) {
   return boundedness_case(box, box_expected, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 boundedness_integer_profile() {
@@ -1617,6 +1702,9 @@ boundedness_from_finite_constraint_graphs() {
     && okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 boundedness_native_profile() {

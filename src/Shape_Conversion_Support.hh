@@ -85,6 +85,8 @@ struct Lossless_BD_Embedding {
 
   Only the base point coordinates are copied to exact rationals. No target
   rounding or configured-Coefficient sum/difference is performed here.
+  @satisfies PPL-SPEC-001075
+  @satisfies PPL-SPEC-001165
 */
 class Grid_Affine_Support {
   const Grid_Generator_System& generators;
@@ -185,6 +187,8 @@ public:
   is allocated only if a finite endpoint is encountered. Coordinate
   dimension denotes the zero anchor; signs are +1 or -1. Openness does not
   change these closed support suprema.
+  @satisfies PPL-SPEC-001074
+  @satisfies PPL-SPEC-001164
 */
 template <typename Interval>
 class Box_Support {

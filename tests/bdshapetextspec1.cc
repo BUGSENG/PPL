@@ -42,6 +42,9 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct BD_Shape_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001138
+  */
   template <typename T>
   static bool
   dump_preserves(const BD_Shape<T>& value, std::string& text) {
@@ -55,6 +58,9 @@ struct BD_Shape_Status_Test_Access {
            value.status.flags == flags;
   }
 
+  /*!
+    @verifies PPL-SPEC-001138
+  */
   template <typename T>
   static std::array<bool, 4>
   status_bits(const BD_Shape<T>& value) {
@@ -106,6 +112,9 @@ struct BD_Shape_Status_Test_Access {
     return bytes;
   }
 
+  /*!
+    @verifies PPL-SPEC-001141
+  */
   template <typename T>
   static bool
   invariant_negatives() {
@@ -164,6 +173,9 @@ struct BD_Shape_Status_Test_Access {
     return rejected && value.OK();
   }
 
+  /*!
+    @verifies PPL-SPEC-001141
+  */
   static bool
   exact_cache_negatives() {
     const Variable a(0), b(1);
@@ -213,15 +225,37 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace C = BD_Shape_Conversion_Oracle;
 namespace F = BD_Shape_Filters_Oracle;
 namespace V = BD_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001141
+*/
 using Access = Parma_Polyhedra_Library::BD_Shape_Status_Test_Access;
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 using Rows = std::vector<C::Linear>;
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+*/
 struct Model {
   unsigned n;
   Rows rows;
   bool forced_empty = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 const std::vector<Model>&
 models() {
   static const std::vector<Model> result{
@@ -237,6 +271,13 @@ models() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 C::Halfspaces
 expected(const Model& m) {
   auto rows = V::halfspaces(m.n, m.rows);
@@ -246,6 +287,13 @@ expected(const Model& m) {
   return rows;
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 template <typename T>
 BD_Shape<T>
 shape(const Model& m, unsigned history = 0) {
@@ -262,6 +310,13 @@ shape(const Model& m, unsigned history = 0) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 template <typename T>
 bool
 matches(const BD_Shape<T>& value, const Model& m) {
@@ -269,6 +324,13 @@ matches(const BD_Shape<T>& value, const Model& m) {
          F::equal(m.n, F::observe(value), expected(m));
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 template <typename T>
 std::string
 record(const BD_Shape<T>& value) {
@@ -277,6 +339,9 @@ record(const BD_Shape<T>& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+*/
 struct Formatter_Guard {
   Variable::output_function_type* saved = Variable::get_output_function();
 
@@ -285,6 +350,9 @@ struct Formatter_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001137
+*/
 void
 coordinate_formatter(std::ostream& stream, Variable v) {
   stream << "axis_" << v.id();
@@ -292,15 +360,29 @@ coordinate_formatter(std::ostream& stream, Variable v) {
 
 struct Format_Error {};
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+*/
 void
 throwing_formatter(std::ostream& stream, Variable) {
   stream << "prefix";
   throw Format_Error();
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001141
+*/
 struct Cerr_Guard {
   std::streambuf* saved;
 
+  /*!
+    @verifies PPL-SPEC-001137
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001141
+  */
   explicit Cerr_Guard(std::streambuf* buffer)
     : saved(std::cerr.rdbuf(buffer)) {
   }
@@ -310,8 +392,14 @@ struct Cerr_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001139
+*/
 struct Stream_Error {};
 
+/*!
+  @verifies PPL-SPEC-001137
+*/
 class Limited_Output : public std::streambuf {
   std::size_t remaining_;
   bool throwing_;
@@ -353,16 +441,26 @@ class Limited_Output : public std::streambuf {
 public:
   unsigned sync_calls = 0;
 
+  /*!
+    @verifies PPL-SPEC-001137
+  */
   Limited_Output(std::size_t count, bool throwing)
     : remaining_(count), throwing_(throwing) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001137
+    @verifies PPL-SPEC-001138
+  */
   const std::string&
   text() const {
     return text_;
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001139
+*/
 class Throw_Input : public std::streambuf {
   int_type
   underflow() override {
@@ -431,6 +529,9 @@ readable_literals() {
   return hex.str() == "A >= 0xa, A <= 0xf" && hex.flags() == flags;
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+*/
 class Bracketed_Number : public std::num_put<char> {
   iter_type
   do_put(iter_type out, std::ios_base& stream, char fill,
@@ -469,6 +570,9 @@ class Bracketed_Number : public std::num_put<char> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001137
+*/
 template <typename T>
 bool
 lower_bound_output_profile() {
@@ -604,6 +708,10 @@ output_failures_and_wrappers() {
   return caught && partial.str() == "prefix" && matches(value, model);
 }
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+*/
 struct Parsed_Record {
   std::array<std::string, 4> status;
   unsigned matrix_size;
@@ -612,6 +720,10 @@ struct Parsed_Record {
   std::vector<int> mask;
 };
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+*/
 bool
 parse_record(const std::string& text, Parsed_Record& out) {
   std::istringstream in(text);
@@ -690,6 +802,12 @@ record_framing() {
   return loaded.ascii_load(input) && matches(loaded, interval);
 }
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 template <typename T>
 bool
 roundtrips() {
@@ -844,6 +962,12 @@ loader_allocation_failure() {
   return !Box_Allocation::exhausted && Box_Allocation::live_bytes() == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 template <typename T>
 bool
 memory_profile() {
@@ -971,9 +1095,15 @@ owned_invariant_checks() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001139
+*/
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001139
+  */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
@@ -983,6 +1113,12 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001140
+  @verifies PPL-SPEC-001141
+*/
 template <typename T>
 bool
 native_profile() {
@@ -1066,6 +1202,9 @@ additional_presentation_and_invariant_states() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001139
+*/
 std::string
 compose_record(const Parsed_Record& value) {
   std::ostringstream out;
@@ -1089,6 +1228,9 @@ compose_record(const Parsed_Record& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001139
+*/
 template <typename T>
 bool
 replacement_record_profile() {
@@ -1126,6 +1268,9 @@ replacement_record_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001139
+*/
 template <typename T>
 bool
 local_record_rejection_profile() {
@@ -1176,6 +1321,9 @@ local_record_rejection_profile() {
   return matches(source, model);
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001139
+*/
 template <typename T>
 bool
 native_replacement_record_profile() {

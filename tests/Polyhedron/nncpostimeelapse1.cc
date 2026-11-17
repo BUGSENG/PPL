@@ -654,6 +654,9 @@ closed_positive_time_elapse_boundaries() {
 // The scalar oracle uses only endpoint order and the sign of the velocity.
 // For t>0 a nonzero positive rate makes the lower endpoint strict unless
 // zero is an admitted velocity; allowing t=0 retains the original endpoint.
+/*!
+  @verifies PPL-SPEC-001361
+*/
 struct Elapse_Interval {
   int lower;
   int upper;
@@ -662,6 +665,9 @@ struct Elapse_Interval {
   bool upper_open;
 };
 
+/*!
+  @verifies PPL-SPEC-001361
+*/
 void
 add_elapse_interval(NNC_Polyhedron& p, const Elapse_Interval& i) {
   const Variable A(0);
@@ -671,6 +677,9 @@ add_elapse_interval(NNC_Polyhedron& p, const Elapse_Interval& i) {
                                : i.denominator*A <= i.upper);
 }
 
+/*!
+  @verifies PPL-SPEC-001361
+*/
 bool
 restore_elapse_history(NNC_Polyhedron& p, unsigned history) {
   if (history == 1) {
@@ -870,6 +879,9 @@ bool zero_dimensional_elapse_matches_all_empty_universe_pairs() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001361
+*/
 NNC_Polyhedron
 elapse_empty_history(unsigned history) {
   const Variable A(0);

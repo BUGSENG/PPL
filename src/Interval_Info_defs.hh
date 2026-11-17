@@ -39,6 +39,7 @@ namespace Interval_NS {
   \endif
 */
 struct Property {
+  /*! @satisfies PPL-SPEC-000666 */
   enum Type {
     CARDINALITY_0_,
     CARDINALITY_1_,

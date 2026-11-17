@@ -39,6 +39,10 @@ namespace NI = Parma_Polyhedra_Library::Interval_NS;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000667
+  @verifies PPL-SPEC-000668
+*/
 template <unsigned mask, unsigned prefix = 2>
 struct Policy {
   static constexpr bool may_be_empty = (mask & 1U) != 0;
@@ -51,13 +55,25 @@ struct Policy {
   static constexpr int next_bit = prefix;
 };
 
+/*!
+  @verifies PPL-SPEC-000667
+  @verifies PPL-SPEC-000668
+*/
 template <typename T, typename P>
 struct Info : Interval_Info_Bitset<T, P> {
+  /*!
+    @verifies PPL-SPEC-000667
+    @verifies PPL-SPEC-000668
+  */
   T
   word() const {
     return this->bitset;
   }
 
+  /*!
+    @verifies PPL-SPEC-000667
+    @verifies PPL-SPEC-000668
+  */
   void
   word(T value) {
     this->bitset = value;
@@ -88,6 +104,11 @@ keys_and_bound_directions() {
          NI::Property::default_value && !NI::Property::unsupported_value;
 }
 
+/*!
+  @verifies PPL-SPEC-000662
+  @verifies PPL-SPEC-000665
+  @verifies PPL-SPEC-000666
+*/
 template <typename T>
 bool
 word_matches(T value, const std::vector<bool>& expected) {
@@ -99,6 +120,9 @@ word_matches(T value, const std::vector<bool>& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000662
+*/
 template <typename T>
 bool
 word_operations() {
@@ -221,6 +245,10 @@ null_and_shared_open_views() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000665
+  @verifies PPL-SPEC-000666
+*/
 template <unsigned mask, unsigned prefix>
 bool
 metadata_policy() {
@@ -337,6 +365,10 @@ metadata_policy() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000665
+  @verifies PPL-SPEC-000666
+*/
 template <unsigned mask>
 bool
 all_policies() {
@@ -359,6 +391,11 @@ independent_metadata_flags() {
   return all_policies<15>();
 }
 
+/*!
+  @verifies PPL-SPEC-000662
+  @verifies PPL-SPEC-000665
+  @verifies PPL-SPEC-000666
+*/
 template <typename T>
 bool
 highest_metadata_layout() {
@@ -562,8 +599,14 @@ interval_info_flags_are_independent_and_clearable() {
          !info.get_interval_property(CARDINALITY_1);
 }
 
+/*!
+  @verifies PPL-SPEC-000668
+*/
 struct Buffer_Error {};
 
+/*!
+  @verifies PPL-SPEC-000668
+*/
 class Reject_Output : public std::streambuf {
   std::streamsize
   xsputn(const char*, std::streamsize) override {
@@ -576,6 +619,9 @@ class Reject_Output : public std::streambuf {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000668
+*/
 class Throw_Input : public std::streambuf {
   int_type
   underflow() override {

@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 different_dimensions_are_unequal() {
   Variable x(0);
@@ -45,6 +48,9 @@ different_dimensions_are_unequal() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 empty_zero_dimensional_box_differs_from_universe() {
   TBox box1(0, EMPTY);
@@ -59,6 +65,9 @@ empty_zero_dimensional_box_differs_from_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 zero_dimensional_universe_differs_from_empty_box() {
   TBox box1(0);
@@ -73,6 +82,9 @@ zero_dimensional_universe_differs_from_empty_box() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 redundant_bounds_preserve_equality() {
   Variable A(0);
@@ -96,6 +108,9 @@ redundant_bounds_preserve_equality() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 contradictions_in_different_coordinates_are_equal() {
   Variable A(0);

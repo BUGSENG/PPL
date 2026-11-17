@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 unary_halfspace_is_unbounded() {
   Variable x(0);
@@ -36,6 +39,9 @@ unary_halfspace_is_unbounded() {
   return !box.is_bounded();
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 square_is_bounded() {
   Variable x(0);
@@ -53,6 +59,9 @@ square_is_bounded() {
   return box.is_bounded();
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 zero_dimensional_universe_is_bounded() {
   // This is a universal, zero-dimensional box.
@@ -63,6 +72,9 @@ zero_dimensional_universe_is_bounded() {
   return box.is_bounded();
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 inconsistent_zero_dimensional_shape_is_bounded() {
   // This is an empty, zero-dimensional box.
@@ -74,6 +86,9 @@ inconsistent_zero_dimensional_shape_is_bounded() {
   return box.is_bounded();
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 empty_shape_is_bounded() {
   // This is an empty box.

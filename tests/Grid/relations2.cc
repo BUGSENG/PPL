@@ -28,6 +28,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // A proper congruence and a disjoint point.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 point_is_disjoint_from_wrong_congruence_residue() {
   Variable A(0);
@@ -44,6 +47,9 @@ point_is_disjoint_from_wrong_congruence_residue() {
 }
 
 // A proper congruence and an included grid.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 periodic_parameter_grid_is_included_in_coarser_congruence() {
   Variable A(0);
@@ -60,6 +66,9 @@ periodic_parameter_grid_is_included_in_coarser_congruence() {
 }
 
 // A proper congruence and an intersected grid.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 coprime_lattice_period_strictly_intersects_congruence() {
   Variable A(0);
@@ -78,6 +87,9 @@ coprime_lattice_period_strictly_intersects_congruence() {
 }
 
 // A line and equalities.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 affine_line_relations_distinguish_equalities() {
   Variable A(0);
@@ -98,6 +110,9 @@ affine_line_relations_distinguish_equalities() {
 }
 
 // Inclusion of a point grid.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 integral_point_is_included_in_integrality_congruence() {
   Variable A(0);
@@ -115,6 +130,9 @@ integral_point_is_included_in_integrality_congruence() {
 
 // Empty grid.
 
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 empty_grid_has_vacuous_congruence_relations() {
   Variable B(1);
@@ -168,6 +186,9 @@ zero_dimensional_universe_classifies_constant_congruences() {
 }
 
 // A congruence and a disjoint grid.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 normal_equality_is_disjoint_from_generator_lattice() {
   Variable A(0);
@@ -186,6 +207,9 @@ normal_equality_is_disjoint_from_generator_lattice() {
 }
 
 // A congruence and a disjoint grid.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 universe_strictly_intersects_proper_congruence() {
   Variable A(0);
@@ -202,6 +226,9 @@ universe_strictly_intersects_proper_congruence() {
 }
 
 // Point with a divisor that is greater than zero.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 rational_singleton_classifies_exact_congruence_boundaries() {
   Variable A(0);
@@ -223,6 +250,9 @@ rational_singleton_classifies_exact_congruence_boundaries() {
 }
 
 // Grid with a divisor that is greater than zero: separate spaces.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 rational_parameter_grid_misses_incompatible_equality() {
   Variable A(0);
@@ -239,6 +269,9 @@ rational_parameter_grid_misses_incompatible_equality() {
 }
 
 // Grid with a divisor that is greater than zero: inclusion.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 rational_parameter_grid_satisfies_coarser_integrality() {
   Variable A(0);
@@ -256,6 +289,9 @@ rational_parameter_grid_satisfies_coarser_integrality() {
 }
 
 // Grid with a divisor that is greater than zero: strict intersection.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 rational_parameter_grid_strictly_intersects_finer_integrality() {
   Variable A(0);
@@ -273,6 +309,9 @@ rational_parameter_grid_strictly_intersects_finer_integrality() {
 }
 
 // Space dimension exception.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 congruence_relation_rejects_dimension_mismatch() {
   Variable A(0);
@@ -294,6 +333,9 @@ congruence_relation_rejects_dimension_mismatch() {
 }
 
 // Empty grid, where updating finds the grid empty.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 equality_update_discovers_empty_grid_before_congruence_relation() {
   Variable A(0);
@@ -314,6 +356,9 @@ equality_update_discovers_empty_grid_before_congruence_relation() {
 }
 
 // Generators that require the relation_with(cg) GCD calculation.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 generator_gcd_detects_disjoint_odd_and_modulus_four_lattices() {
   Variable A(0);
@@ -332,6 +377,9 @@ generator_gcd_detects_disjoint_odd_and_modulus_four_lattices() {
 
 // Strict intersection, where generators require the relation_with(cg)
 // GCD calculation.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 point_difference_gcd_detects_strict_modular_intersection() {
   Variable A(0);
@@ -350,6 +398,9 @@ point_difference_gcd_detects_strict_modular_intersection() {
 
 // Strict intersection, where generators require the relation_with(cg)
 // GCD calculation, with a parameter.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 parameter_gcd_detects_strict_modular_intersection() {
   Variable A(0);
@@ -367,6 +418,9 @@ parameter_gcd_detects_strict_modular_intersection() {
 }
 
 // generators are not up-to-date and the grid is empty.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 pending_congruences_discover_empty_grid_before_relation() {
   Variable A(0);
@@ -386,6 +440,9 @@ pending_congruences_discover_empty_grid_before_relation() {
 }
 
 // Grid strictly intersects where the inhomogeneous term is non-zero.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 shifted_congruence_strictly_intersects_integer_grid() {
   Variable A(0);
@@ -405,6 +462,9 @@ shifted_congruence_strictly_intersects_integer_grid() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001256
+*/
 Grid coupled_rational_query_grid() {
   const Variable A(0),B(1),C(2);Grid result(3,EMPTY);
   result.add_grid_generator(grid_point(6*A+4*B-3*C,12));
@@ -467,13 +527,22 @@ bool congruence_queries_discover_latent_empty_grids_and_preserve_rejection_input
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001256
+*/
 struct Scalar_Image_Row {
+  /*!
+    @verifies PPL-SPEC-001256
+  */
   enum Kind { POINT, PARAMETER, LINE } kind;
   int a;
   int b;
   int divisor;
 };
 
+/*!
+  @verifies PPL-SPEC-001256
+*/
 struct Scalar_Image_Query {
   int a;
   int b;
@@ -483,6 +552,9 @@ struct Scalar_Image_Query {
 
 // Compute the complete affine image from literal rational generators.  This
 // oracle does not use a Grid conversion, minimized representation or query.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 Poly_Con_Relation
 literal_scalar_image_relation(const std::vector<Scalar_Image_Row>& rows,
                               const Scalar_Image_Query& query) {
@@ -547,6 +619,9 @@ literal_scalar_image_relation(const std::vector<Scalar_Image_Row>& rows,
     : Poly_Con_Relation::is_disjoint();
 }
 
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 check_scalar_image_orders_and_histories(
     const std::vector<Scalar_Image_Row>& rows,
@@ -623,6 +698,9 @@ check_scalar_image_orders_and_histories(
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001256
+*/
 std::vector<Scalar_Image_Query>
 one_axis_scalar_queries() {
   return {{1, 0, 0, 0}, {1, 0, -1, 0}, {1, 0, 0, 1},
@@ -724,6 +802,9 @@ orthogonal_real_lines_preserve_discrete_rational_residue_questions() {
      {Scalar_Image_Row::POINT, 1, 0, 2}}, one_axis_scalar_queries());
 }
 
+/*!
+  @verifies PPL-SPEC-001256
+*/
 bool
 coupled_rational_generators_classify_normal_and_transverse_queries() {
   return check_scalar_image_orders_and_histories(

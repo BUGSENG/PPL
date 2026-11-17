@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 successive_relational_refinements_derive_strict_fractional_bounds() {
   Variable A(0);
@@ -69,6 +72,9 @@ successive_relational_refinements_derive_strict_fractional_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 relational_lower_bound_uses_other_axis_minimum() {
   Variable A(0);
@@ -95,6 +101,9 @@ relational_lower_bound_uses_other_axis_minimum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 equality_refinement_fixes_coordinate() {
   Variable A(0);
@@ -120,6 +129,9 @@ equality_refinement_fixes_coordinate() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 inconsistent_constant_constraint_makes_box_empty() {
   Variable A(0);
@@ -142,6 +154,9 @@ inconsistent_constant_constraint_makes_box_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 rational_equality_boundaries() {
   const Variable A(0);
@@ -212,6 +227,9 @@ rational_equality_boundaries() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 rational_strict_mixed_sign_propagation() {
   const Variable A(0);
@@ -289,6 +307,9 @@ rational_strict_mixed_sign_propagation() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool
 negative_equality_coefficient_with_zero_upper_endpoint(bool open_upper) {
   const Variable A(0), B(1), C(2);
@@ -332,10 +353,16 @@ negative_equality_coefficient_with_zero_upper_endpoint(bool open_upper) {
     && numerator == 10*denominator && attained;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool negative_equality_uses_closed_zero_upper_endpoint() {
   return negative_equality_coefficient_with_zero_upper_endpoint(false);
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+*/
 bool negative_equality_retains_open_zero_upper_endpoint() {
   return negative_equality_coefficient_with_zero_upper_endpoint(true);
 }

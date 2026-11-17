@@ -48,20 +48,48 @@ private:
   int previous;
 };
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 const std::array<Rounding_Dir, 8> directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
    ROUND_IGNORE | ROUND_STRICT_RELATION,
    ROUND_NOT_NEEDED | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 const std::array<Rounding_Dir, 4> bound_directions{
   {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
    ROUND_UP | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 const std::array<Rounding_Dir, 6> range_directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_DOWN | ROUND_STRICT_RELATION,
    ROUND_UP | ROUND_STRICT_RELATION, ROUND_IGNORE | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 mpq_class
 fraction(const mpz_class& numerator, const mpz_class& denominator) {
   mpq_class value;
@@ -71,6 +99,13 @@ fraction(const mpz_class& numerator, const mpz_class& denominator) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename T>
 mpq_class
 exact_native(T source) {
@@ -100,6 +135,13 @@ exact_native(T source) {
   return fraction(significand, mpz_class(mpz_class(1) << -power));
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename T, typename From>
 bool
 finite_case(const From& source, T expected, Result status,
@@ -112,6 +154,13 @@ finite_case(const From& source, T expected, Result status,
          std::fegetround() == state;
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename T>
 bool
 exact_source(const mpq_class& source, T expected) {
@@ -130,6 +179,13 @@ exact_source(const mpq_class& source, T expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename T>
 bool
 exact_type() {
@@ -158,6 +214,13 @@ exact_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename T>
 bool
 between(T lower, T upper) {
@@ -195,6 +258,13 @@ between(T lower, T upper) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename T>
 bool
 normal_bounds_type() {
@@ -214,6 +284,13 @@ normal_bounds_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename T>
 bool
 subnormal_bounds_type() {
@@ -227,6 +304,13 @@ subnormal_bounds_type() {
          between(subnormal_last, normal) && between(-normal, -subnormal_last);
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename T, typename From>
 bool
 range_source(const From& source, bool negative) {
@@ -260,6 +344,13 @@ range_source(const From& source, bool negative) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename T>
 bool
 large_range_type() {
@@ -290,6 +381,13 @@ large_range_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename T>
 bool
 inward_endpoints_type() {
@@ -338,6 +436,13 @@ inward_endpoints_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename Operation>
 bool
 in_hardware_modes(Operation operation) {
@@ -449,6 +554,13 @@ range_outcomes() {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename F>
 std::vector<mpq_class>
 interior_rationals() {
@@ -479,6 +591,13 @@ interior_rationals() {
   return values;
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename F, typename To, typename From>
 bool
 rational_neighbor_case(const mpq_class& entry, Rounding_Dir direction) {
@@ -515,6 +634,13 @@ rational_neighbor_case(const mpq_class& entry, Rounding_Dir direction) {
          Native_Checked_From_Wrapper<From>::raw_value(source) == entry;
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename F, typename To, typename From>
 bool
 rational_neighbor_forms() {
@@ -560,6 +686,13 @@ rational_neighbor_forms() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename F>
 bool
 rational_neighbor_type() {

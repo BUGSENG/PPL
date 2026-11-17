@@ -30,10 +30,34 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 class Test_Oracle final : public FP_Oracle<C_Expr,FP_Interval> {
 public:
+  /*!
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   Test_Oracle() : int_store(0) {}
 
+  /*!
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000999
+  */
   Test_Oracle(FP_Interval_Abstract_Store init) : int_store(init) {}
 
   bool get_interval(dimension_type dim, FP_Interval& result) const override {
@@ -77,9 +101,30 @@ static_assert(!std::is_destructible<FP_Oracle<C_Expr, FP_Interval>>::value,
               "Oracle ownership must remain with the concrete implementation.");
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000992
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 Concrete_Expression_Type FP_Type =
   Concrete_Expression_Type::floating_point(ANALYZED_FP_FORMAT);
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 typedef Integer_Interval Int_Interval;
 
 // Tests division by zero.
@@ -676,8 +721,16 @@ narrowing_adjacent_binary32_enclosure() {
     && result.inhomogeneous_term().is_bounded();
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 class Selective_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
 public:
+  /*!
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   Selective_Oracle() : delegate(FP_Interval_Abstract_Store(2)) {
     delegate.int_store.set_interval(Variable(0), FP_Interval(-2));
     delegate.int_store.set_interval(Variable(1), FP_Interval(3));
@@ -742,6 +795,10 @@ reference_information_and_hull() {
 
 // Decode finite native interval endpoints through exact binary scaling,
 // independently of PPL's checked-conversion and rounding-error helpers.
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000998
+*/
 mpq_class
 exact_boundary_value(FP_Interval::boundary_type value) {
   typedef FP_Interval::boundary_type Boundary;
@@ -773,6 +830,10 @@ exact_boundary_value(FP_Interval::boundary_type value) {
   return negative ? -result : result;
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000998
+*/
 mpq_class
 exact_binary_power(int exponent) {
   mpq_class result(1);
@@ -789,6 +850,10 @@ exact_binary_power(int exponent) {
 // spacing is 2^(e-23), with a minimum subnormal spacing of 2^-149.
 // Integer division in exact rational units produces the two directed
 // rounding neighbors, without using a native cast or PPL's error model.
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000998
+*/
 std::pair<mpq_class, mpq_class>
 binary32_directed_neighbors(const mpq_class& value) {
   if (value == 0) {
@@ -811,6 +876,9 @@ binary32_directed_neighbors(const mpq_class& value) {
                   : std::make_pair(lower, upper);
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+*/
 bool
 constant_contains_neighbors(const FP_Linear_Form& form,
                             const mpq_class& first,
@@ -826,6 +894,9 @@ constant_contains_neighbors(const FP_Linear_Form& form,
     && exact_boundary_value(interval.upper()) >= upper.second;
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+*/
 Concrete_Expression_Type
 signed_integer_type() {
   return Concrete_Expression_Type::bounded_integer(BITS_32,
@@ -910,6 +981,9 @@ integer_cast_reference_without_float_dimensions() {
     && constant_contains_neighbors(result, mpq_class(-5), mpq_class(6));
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+*/
 std::string
 dyadic_decimal(const mpq_class& value) {
   const mpz_class& denominator = value.get_den();
@@ -964,6 +1038,9 @@ signed_dyadic_narrowing_neighbors() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+*/
 class Cast_Failure_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
 public:
   bool get_interval(dimension_type dim, FP_Interval& result) const override {
@@ -1075,8 +1152,14 @@ nested_cast_of_stored_affine_history() {
 
 // A reference can have bounded symbolic coefficients while its oracle value
 // is unbounded.  This exercises division's intervalized denominator check.
+/*!
+  @verifies PPL-SPEC-000997
+*/
 class Division_Interval_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
 public:
+  /*!
+    @verifies PPL-SPEC-000997
+  */
   explicit Division_Interval_Oracle(const FP_Interval& denominator)
     : denominator_value(denominator) {
   }
@@ -1114,6 +1197,9 @@ public:
   Test_Oracle delegate;
 };
 
+/*!
+  @verifies PPL-SPEC-000997
+*/
 bool
 division_interval_oracle_case(const FP_Interval& denominator,
                               bool expect_success,

@@ -39,6 +39,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 detect_constrained_axes_after_refinement() {
   Variable A(0);
@@ -87,6 +90,9 @@ detect_constrained_axes_after_refinement() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 empty_box_constrains_every_axis() {
   Variable A(0);
@@ -104,6 +110,9 @@ empty_box_constrains_every_axis() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 reject_axis_outside_zero_dimensional_box() {
   Variable A(0);
@@ -124,6 +133,9 @@ reject_axis_outside_zero_dimensional_box() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 redundant_unary_bounds_constrain_only_their_axis() {
   Variable A(0);
@@ -141,6 +153,9 @@ redundant_unary_bounds_constrain_only_their_axis() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 unconstraining_fixed_axis_removes_its_constraint() {
   Variable A(0);
@@ -159,6 +174,9 @@ unconstraining_fixed_axis_removes_its_constraint() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 contradictory_coordinate_constrains_every_axis() {
   Variable A(0);

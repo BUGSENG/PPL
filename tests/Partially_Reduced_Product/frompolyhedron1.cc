@@ -27,6 +27,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001437
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -81,9 +84,15 @@ nnc_polyhedron_conversion_preserves_strict_halfline() {
   return ok && dp.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001437
+*/
 typedef Domain_Product<TBox, Grid>::Constraints_Product TBox_Grid;
 
 // TBox_Grid(nnc_polyhedron, POLYNOMIAL_COMPLEXITY).
+/*!
+  @verifies PPL-SPEC-001437
+*/
 bool
 polynomial_polyhedron_conversion_matches_box_grid_components() {
   Variable x(0);

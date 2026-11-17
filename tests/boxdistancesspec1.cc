@@ -26,7 +26,19 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 using namespace Box_Distance_Oracle;
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 const Rounding_Dir directions[] = {ROUND_DOWN, ROUND_UP,
                                    ROUND_DOWN | ROUND_STRICT_RELATION,
                                    ROUND_UP | ROUND_STRICT_RELATION};
@@ -39,6 +51,12 @@ struct Precision_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 template <typename T, typename I>
 bool
 default_distance(unsigned metric,
@@ -54,6 +72,12 @@ default_distance(unsigned metric,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 template <typename Temp, typename T, typename I>
 bool
 explicit_distance(unsigned metric,
@@ -76,6 +100,12 @@ explicit_distance(unsigned metric,
   return call(r, x, y, dir);
 }
 
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 template <typename Work, typename T, typename I>
 bool
 workspace_distance(unsigned metric,
@@ -265,6 +295,12 @@ exact_geometric_distinctions_and_precision() {
          five.raw_value() == 5;
 }
 
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 template <typename T, typename Info>
 bool
 integral_source_profile() {
@@ -329,6 +365,12 @@ integral_profiles_and_results() {
   return true;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 template <typename F>
 bool
 floating_profile() {
@@ -430,6 +472,12 @@ floating_profiles_and_inexact_conversions() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 template <typename Work>
 bool
 directed_box_components_type() {

@@ -61,6 +61,9 @@ strict_self_referential_preimage_matches_projection() {
 
 // Build the relation in separate old/new coordinates. No affine image or
 // preimage operation is used by the oracle.
+/*!
+  @verifies PPL-SPEC-001351
+*/
 template <typename Expression>
 Linear_Expression
 shift_expression(const Expression& expression, dimension_type offset) {
@@ -70,6 +73,9 @@ shift_expression(const Expression& expression, dimension_type offset) {
   return shifted;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 void
 add_relation(NNC_Polyhedron& relation, const Linear_Expression& lhs,
              Relation_Symbol symbol, const Linear_Expression& rhs) {
@@ -131,6 +137,9 @@ check_expression_preimage(const PH& post, const Linear_Expression& lhs,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 template <typename PH>
 bool
 multi_variable_preimages(bool nnc) {
@@ -190,12 +199,18 @@ multi_variable_preimages(bool nnc) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 multi_variable_preimages_across_topologies() {
   return multi_variable_preimages<C_Polyhedron>(false)
     && multi_variable_preimages<NNC_Polyhedron>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 template <typename PH>
 bool
 negative_nonunit_preimages(bool nnc) {
@@ -228,12 +243,18 @@ negative_nonunit_preimages(bool nnc) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 negative_nonunit_expression_preimages() {
   return negative_nonunit_preimages<C_Polyhedron>(false)
     && negative_nonunit_preimages<NNC_Polyhedron>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 constant_guard_preimages_include_zero_dimensions() {
   const Variable A(0), B(1);
@@ -265,6 +286,9 @@ constant_guard_preimages_include_zero_dimensions() {
                                    Linear_Expression(3), &empty_zero);
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 empty_and_contradictory_expression_preimages() {
   const Variable A(0), B(1), C(2);
@@ -309,6 +333,9 @@ reject_expression_preimage(const PH& post, const Linear_Expression& lhs,
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 reject_expression_preimage_dimension_and_relation_mismatches() {
   const Variable A(0), B(1);
@@ -336,6 +363,9 @@ reject_expression_preimage_dimension_and_relation_mismatches() {
 // Existentially choose a post-state lhs value from its literal interval.
 // The pre-state rhs must exceed the lower endpoint for <=, or lie below
 // the upper endpoint for >=. Equality uses both endpoint conditions.
+/*!
+  @verifies PPL-SPEC-001351
+*/
 void
 matrix_preimage_range(NNC_Polyhedron& expected,
                       const Linear_Expression& rhs, Relation_Symbol relation,
@@ -353,6 +383,9 @@ matrix_preimage_range(NNC_Polyhedron& expected,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 template <typename PH>
 void
 matrix_preimage_cache(PH& input, int cache) {
@@ -404,6 +437,9 @@ matrix_rectangle_preimage(int p, int q, int k, unsigned ends,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 overlapping_signed_preimage_matrix() {
   bool ok = true;
@@ -451,6 +487,9 @@ matrix_triangle_preimage(unsigned ends, Relation_Symbol relation, int cache) {
     && NNC_Polyhedron(actual) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001351
+*/
 bool
 triangular_generator_preimage_attainment() {
   bool ok = true;

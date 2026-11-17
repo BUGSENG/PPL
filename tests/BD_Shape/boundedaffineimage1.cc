@@ -536,6 +536,9 @@ check_bounded_image(const TBD_Shape& input, const Variable var,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001117
+*/
 bool
 self_referential_upper_bound_uses_old_target() {
   const Variable v(0), w(1), z(2);
@@ -584,6 +587,9 @@ self_referential_upper_bound_uses_old_target() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001117
+*/
 bool
 single_free_contributor_preserves_only_representable_slopes() {
   const Variable v(0), w(1), z(2);
@@ -620,6 +626,9 @@ single_free_contributor_preserves_only_representable_slopes() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001117
+*/
 bool
 multiple_free_contributors_preserve_finite_lower_bound() {
   const Variable v(0), w(1), y(2), z(3);

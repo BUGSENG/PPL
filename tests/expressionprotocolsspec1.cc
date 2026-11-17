@@ -29,16 +29,60 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+  @verifies PPL-SPEC-000986
+  @verifies PPL-SPEC-000987
+*/
 using Target = PPL_Test_Expression::Target;
+/*!
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+*/
 using Base = Concrete_Expression<Target>;
+/*!
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+*/
 using Binary = Binary_Operator<Target>;
+/*!
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+*/
 using Unary = Unary_Operator<Target>;
+/*!
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+*/
 using Cast = Cast_Operator<Target>;
+/*!
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+  @verifies PPL-SPEC-000986
+*/
 using Integer = Integer_Constant<Target>;
+/*!
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+  @verifies PPL-SPEC-000986
+*/
 using Constant = Floating_Point_Constant<Target>;
+/*!
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+  @verifies PPL-SPEC-000987
+*/
 using Reference = Approximable_Reference<Target>;
+/*!
+  @verifies PPL-SPEC-000981
+*/
 const std::array<Bounded_Integer_Type_Width, 5> widths = {
   {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}};
+/*!
+  @verifies PPL-SPEC-000982
+  @verifies PPL-SPEC-000983
+*/
 const std::array<Floating_Point_Format, 7> formats = {
   {IEEE754_HALF, IEEE754_SINGLE, IEEE754_DOUBLE, IEEE754_QUAD,
    INTEL_DOUBLE_EXTENDED, IBM_SINGLE, IBM_DOUBLE}};
@@ -124,6 +168,10 @@ metadata_copies_assignment_and_diagnostics() {
             .OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+*/
 template <typename Derived>
 bool
 correct_kind_and_cast_identity(Derived& node) {
@@ -203,6 +251,10 @@ target_adapters_preserve_children_types_and_node_identity() {
          f.value.contains(mpq_class(3, 7));
 }
 
+/*!
+  @verifies PPL-SPEC-000986
+  @verifies PPL-SPEC-000987
+*/
 class Oracle final : public FP_Oracle<Target, Rational_Interval> {
 public:
   std::map<dimension_type, Rational_Interval> coordinates;

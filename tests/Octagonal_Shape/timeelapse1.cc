@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 bool
 empty_state_or_rate_octagon_makes_time_elapse_empty() {
   TOctagonal_Shape oc1(2, EMPTY);
@@ -58,6 +61,9 @@ empty_state_or_rate_octagon_makes_time_elapse_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 bool
 positive_rates_remove_initial_triangle_sum_bound() {
   Variable x(0);
@@ -90,6 +96,9 @@ positive_rates_remove_initial_triangle_sum_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 bool
 free_rate_axis_removes_old_axis_bounds() {
   Variable x(0);
@@ -120,6 +129,9 @@ free_rate_axis_removes_old_axis_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 bool
 positive_rate_cone_expands_vertical_ray_to_quadrant() {
   Variable x(0);
@@ -148,6 +160,9 @@ positive_rate_cone_expands_vertical_ray_to_quadrant() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 bool
 rates_of_both_signs_remove_upper_bounds() {
   Variable x(0);
@@ -176,6 +191,9 @@ rates_of_both_signs_remove_upper_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 bool
 contradictory_state_stays_empty_under_time_elapse() {
   Variable x(0);
@@ -211,6 +229,9 @@ contradictory_state_stays_empty_under_time_elapse() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 bool
 nonnegative_rates_preserve_stable_difference_bounds() {
   Variable x(0);
@@ -251,6 +272,9 @@ nonnegative_rates_preserve_stable_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 bool
 contradictory_rate_shape_makes_time_elapse_empty() {
   Variable x(0);
@@ -287,6 +311,9 @@ contradictory_rate_shape_makes_time_elapse_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 bool
 incompatible_rate_constraints_forget_all_finite_facets() {
   Variable A(0);
@@ -325,6 +352,9 @@ incompatible_rate_constraints_forget_all_finite_facets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 bool
 reject_dimension_incompatible_rate_octagon() {
   Variable x(0);

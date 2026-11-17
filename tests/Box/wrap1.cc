@@ -203,6 +203,9 @@ out_of_range_fractional_singleton_distinguishes_overflow_policies() {
 // Compute the least closed interval containing the integer images using
 // only ordinary integer arithmetic. Negative C++ remainders are normalized
 // to 0..255 before translating the upper half into signed residues.
+/*!
+  @verifies PPL-SPEC-001043
+*/
 int
 byte_residue(int value, Bounded_Integer_Type_Representation representation) {
   int result = value % 256;
@@ -215,11 +218,17 @@ byte_residue(int value, Bounded_Integer_Type_Representation representation) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001043
+*/
 struct Integer_Hull {
   bool empty = true;
   int lower = 0;
   int upper = 0;
 
+  /*!
+    @verifies PPL-SPEC-001043
+  */
   void insert(int value) {
     if (empty) {
       lower = upper = value;
@@ -232,6 +241,9 @@ struct Integer_Hull {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001043
+*/
 Integer_Hull
 integer_image_hull(int lower, int upper,
                    Bounded_Integer_Type_Representation representation,
@@ -261,6 +273,9 @@ integer_image_hull(int lower, int upper,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001043
+*/
 TBox
 literal_interval_box(dimension_type dimension, Variable variable,
                      const Integer_Hull& hull) {

@@ -108,6 +108,9 @@ difference_objective_attains_triangle_extrema() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001160
+*/
 bool
 three_axis_weighted_objective_uses_sum_facets() {
   Variable x1(0);
@@ -149,6 +152,9 @@ three_axis_weighted_objective_uses_sum_facets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001160
+*/
 bool
 difference_with_constant_attains_coupled_polytope_extrema() {
   Variable x1(0);
@@ -717,6 +723,9 @@ negative_rational_objective_uses_opposite_endpoints() {
 
 
 // Compare both overloads without assuming which feasible point is returned.
+/*!
+  @verifies PPL-SPEC-001160
+*/
 bool
 check_constant_optimum(const TOctagonal_Shape& shape,
                        const Linear_Expression& objective,
@@ -794,6 +803,9 @@ constant_objectives_return_feasible_witnesses_in_all_dimensions() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001160
+*/
 bool
 check_optimization_failure(const TOctagonal_Shape& shape,
                            const Linear_Expression& objective,
@@ -859,6 +871,9 @@ failed_optimization_preserves_outputs_and_dimension_checks() {
 
 // Literal value and set oracles for both overloads and both directions.
 // Failed empty/unbounded queries promise to leave these outputs untouched.
+/*!
+  @verifies PPL-SPEC-001160
+*/
 bool
 check_literal_extrema_query(const TOctagonal_Shape& shape,
                             const C_Polyhedron& literal,
@@ -911,6 +926,9 @@ check_literal_extrema_query(const TOctagonal_Shape& shape,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001160
+*/
 Constraint_System
 constant_query_diagonal_rows() {
   const Variable A(0), B(1), C(2);

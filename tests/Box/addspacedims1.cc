@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000962
+*/
 bool
 constrain_new_axis_after_embedding() {
   Variable x(0);
@@ -51,6 +54,9 @@ constrain_new_axis_after_embedding() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000962
+*/
 bool
 embed_empty_shapes_to_same_dimension() {
   TBox box1(0, EMPTY);
@@ -70,6 +76,9 @@ embed_empty_shapes_to_same_dimension() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000962
+*/
 bool
 embed_zero_dimensional_universe() {
   TBox box(0, UNIVERSE);
@@ -87,6 +96,9 @@ embed_zero_dimensional_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000962
+*/
 bool
 zero_dimensional_projection_creates_origin() {
   Variable A(0);
@@ -113,6 +125,9 @@ zero_dimensional_projection_creates_origin() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000962
+*/
 bool
 projecting_no_dimensions_preserves_constraints() {
   Variable A(0);
@@ -135,6 +150,9 @@ projecting_no_dimensions_preserves_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000962
+*/
 bool
 project_new_coordinates_of_universe_to_zero() {
   //Variable A(0);
@@ -160,6 +178,9 @@ project_new_coordinates_of_universe_to_zero() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000962
+*/
 bool
 embed_after_removing_higher_dimensions() {
   TBox box(10, UNIVERSE);
@@ -170,6 +191,9 @@ embed_after_removing_higher_dimensions() {
   return box == TBox(11, UNIVERSE);
 }
 
+/*!
+  @verifies PPL-SPEC-000962
+*/
 bool
 project_new_coordinates_preserves_existing_bound() {
   Variable x(0);
@@ -196,6 +220,9 @@ project_new_coordinates_preserves_existing_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000962
+*/
 bool
 project_empty_shapes_to_same_dimension() {
   TBox box1(0, EMPTY);
@@ -215,6 +242,9 @@ project_empty_shapes_to_same_dimension() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000962
+*/
 bool
 project_empty_zero_dimensional_shape() {
   TBox box(0, EMPTY);
@@ -232,6 +262,9 @@ project_empty_zero_dimensional_shape() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000962
+*/
 bool
 projected_new_coordinates_are_all_zero() {
   Variable A(0);
@@ -258,6 +291,9 @@ projected_new_coordinates_are_all_zero() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000962
+*/
 bool
 adding_no_dimensions_preserves_interval() {
   Variable A(0);
@@ -282,6 +318,9 @@ adding_no_dimensions_preserves_interval() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000962
+*/
 bool
 embed_reduced_shape_and_constrain_new_axis() {
   Variable x(0);

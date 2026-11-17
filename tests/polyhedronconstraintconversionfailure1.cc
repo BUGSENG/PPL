@@ -28,6 +28,9 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct Polyhedron_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001049
+  */
   static bool
   fresh_constraints(const Polyhedron& value, Representation representation) {
     return value.constraints_are_up_to_date() &&
@@ -36,6 +39,9 @@ struct Polyhedron_Status_Test_Access {
            value.con_sys.representation() == representation;
   }
 
+  /*!
+    @verifies PPL-SPEC-001049
+  */
   static bool
   pending_constraints(const Polyhedron& value) {
     return value.has_pending_constraints() &&
@@ -44,6 +50,9 @@ struct Polyhedron_Status_Test_Access {
 
   // The two copies have the same already minimized inequality system and
   // saturation matrix. Only the compile-time checkpoint selection differs.
+  /*!
+    @verifies PPL-SPEC-001049
+  */
   template <bool preserve>
   static long
   simplify_allocations(const Polyhedron& value) {
@@ -74,17 +83,26 @@ struct Polyhedron_Status_Test_Access {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 enum History {
   FULL_DIMENSIONAL,
   EXISTING_EQUALITY,
   DISCOVERED_EQUALITY
 };
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 Constraint
 sum_lower_bound(const Variable& x, const Variable& y, bool closed) {
   return closed ? x + y >= 1 : x + y > 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 template <class Poly>
 Poly
 fresh_source(History history, Representation representation, bool closed) {
@@ -112,6 +130,9 @@ fresh_source(History history, Representation representation, bool closed) {
   return source;
 }
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 template <class Poly>
 Poly
 pending_source(History history, Representation representation, bool closed) {
@@ -148,6 +169,9 @@ pending_source(History history, Representation representation, bool closed) {
 
 // These final-coordinate conjunctions do not use a dimension permutation or
 // a pending representation. They independently describe each source value.
+/*!
+  @verifies PPL-SPEC-001049
+*/
 template <class Poly>
 Poly
 expected_polyhedron(History history, bool pending, bool closed) {
@@ -176,6 +200,9 @@ expected_polyhedron(History history, bool pending, bool closed) {
   return expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 Rational_Box
 expected_box(History history, bool pending, bool closed) {
   const Variable x(0), y(1), z(2);
@@ -206,6 +233,9 @@ expected_box(History history, bool pending, bool closed) {
   return expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 struct Attempt {
   long allocations = 0;
   bool injected = false;
@@ -215,6 +245,9 @@ struct Attempt {
 
 // Preparation, invariant checks and the successful retry are outside the
 // injected operation. The prepared oracle is reused throughout the frontier.
+/*!
+  @verifies PPL-SPEC-001049
+*/
 template <class Make, class Poly>
 Attempt
 trial(const Make& make, const Poly& oracle, const Rational_Box& expected,
@@ -252,6 +285,9 @@ trial(const Make& make, const Poly& oracle, const Rational_Box& expected,
   return attempt;
 }
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 template <class Poly>
 bool
 frontier(History history, bool pending, Representation representation,
@@ -292,6 +328,9 @@ frontier(History history, bool pending, Representation representation,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 template <class Poly>
 bool
 histories(bool pending, bool closed) {
@@ -366,6 +405,9 @@ generator_only_conversion_retains_its_value() {
   return source.OK() && Rational_Box(source, ANY_COMPLEXITY) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 template <class Poly>
 bool
 disposable_constraint_profile(Representation representation, bool closed) {
@@ -399,6 +441,9 @@ disposable_constraint_minimization_retains_its_value() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 template <class Poly>
 bool
 opposite_ray_profile(Representation representation) {

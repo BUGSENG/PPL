@@ -33,8 +33,15 @@ using std::ios_base;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 const char* my_file = "ascii_dump_load1.dat";
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 find_token(std::istream& f, const char* token, const char* alternative = nullptr) {
   string str;
@@ -44,6 +51,9 @@ find_token(std::istream& f, const char* token, const char* alternative = nullptr
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 reject_corrupted_emptiness_cache_token() {
   Variable A(0);
@@ -74,6 +84,9 @@ reject_corrupted_emptiness_cache_token() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 reject_corrupted_empty_status_token() {
   Variable A(0);
@@ -103,6 +116,9 @@ reject_corrupted_empty_status_token() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 reject_corrupted_universe_status_token() {
   Variable A(0);
@@ -132,6 +148,9 @@ reject_corrupted_universe_status_token() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 reject_malformed_interval_lower_marker() {
   Variable A(0);
@@ -163,6 +182,10 @@ reject_malformed_interval_lower_marker() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 roundtrip_nonempty_coordinate_bounds() {
   Variable A(0);
@@ -195,6 +218,10 @@ roundtrip_nonempty_coordinate_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 roundtrip_empty_concatenated_box() {
   Variable A(0);
@@ -260,6 +287,9 @@ fixture_token_search_stops_on_missing_or_truncated_input() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 std::string
 current_box_codec_text(const TBox& box) {
   std::ostringstream output;
@@ -267,6 +297,10 @@ current_box_codec_text(const TBox& box) {
   return output.str();
 }
 
+/*!
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 TBox
 current_box_codec_source() {
   const Variable A(0), B(1);
@@ -278,6 +312,10 @@ current_box_codec_source() {
   return box;
 }
 
+/*!
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 TBox
 current_box_codec_initialized_empty(dimension_type dim) {
   // Start with defined universe intervals; the false constraint makes their
@@ -287,6 +325,9 @@ current_box_codec_initialized_empty(dimension_type dim) {
   return box;
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 box_rejects_codec_fragment(const std::string& text) {
   TBox destination;
@@ -294,6 +335,9 @@ box_rejects_codec_fragment(const std::string& text) {
   return !destination.ascii_load(input);
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 box_codec_fresh_roundtrips_initialized_states_and_dyadic_bounds() {
   std::vector<TBox> sources;
@@ -313,6 +357,9 @@ box_codec_fresh_roundtrips_initialized_states_and_dyadic_bounds() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 box_codec_rejects_missing_and_unknown_space_dimension_fields() {
   const std::string text = current_box_codec_text(current_box_codec_source());
@@ -329,6 +376,9 @@ box_codec_rejects_missing_and_unknown_space_dimension_fields() {
   return box_rejects_codec_fragment(text.substr(0, at+marker.size())+" not_a_number");
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 box_codec_rejects_truncated_interval_endpoints() {
   const std::string text = current_box_codec_text(current_box_codec_source());
@@ -343,6 +393,10 @@ box_codec_rejects_truncated_interval_endpoints() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 box_codec_fresh_records_leave_the_following_public_record() {
   const std::vector<TBox> sources = {
@@ -363,6 +417,9 @@ box_codec_fresh_records_leave_the_following_public_record() {
   return bool(input >> trailer) && trailer == "END_OF_RECORDS";
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 box_codec_rejects_each_incomplete_status_field() {
   const std::string text = current_box_codec_text(current_box_codec_source());
@@ -380,6 +437,9 @@ box_codec_rejects_each_incomplete_status_field() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 box_codec_rejects_unsigned_or_unknown_status_fields() {
   const std::string text = current_box_codec_text(current_box_codec_source());
@@ -402,6 +462,9 @@ box_codec_rejects_unsigned_or_unknown_status_fields() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 box_codec_restores_independent_closed_axes() {
   const Variable A(0), B(1);
@@ -420,6 +483,9 @@ box_codec_restores_independent_closed_axes() {
   return NNC_Polyhedron(decoded) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 box_codec_restores_one_sided_dyadic_axes() {
   const Variable A(0), B(1);
@@ -440,6 +506,9 @@ box_codec_restores_one_sided_dyadic_axes() {
   return NNC_Polyhedron(decoded) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 box_codec_loaded_axes_own_their_endpoint_storage() {
   const Variable A(0), B(1);
@@ -463,6 +532,9 @@ box_codec_loaded_axes_own_their_endpoint_storage() {
   return decoded.OK() && NNC_Polyhedron(decoded) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-000971
+*/
 bool
 box_codec_rejects_a_nonnumeric_later_endpoint() {
   const std::string text = current_box_codec_text(current_box_codec_source());

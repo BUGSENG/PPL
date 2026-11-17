@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 scaled_lhs_upper_update_reads_old_rhs() {
   Variable x(0);
@@ -51,6 +54,9 @@ scaled_lhs_upper_update_reads_old_rhs() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 constant_lhs_equality_filters_fractional_coordinate() {
   Variable x(0);
@@ -78,6 +84,9 @@ constant_lhs_equality_filters_fractional_coordinate() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 multivariate_lhs_halfspace_has_universe_octagonal_hull() {
   Variable A(0);
@@ -104,6 +113,9 @@ multivariate_lhs_halfspace_has_universe_octagonal_hull() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 negative_lhs_equality_matches_affine_copy() {
   Variable A(0);
@@ -131,6 +143,9 @@ negative_lhs_equality_matches_affine_copy() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 overlapping_multivariate_lower_update_forgets_sum_equality() {
   Variable A(0);
@@ -157,6 +172,9 @@ overlapping_multivariate_lower_update_forgets_sum_equality() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 multivariate_upper_update_preserves_untouched_axis_bound() {
   Variable A(0);
@@ -186,6 +204,9 @@ multivariate_upper_update_preserves_untouched_axis_bound() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 multivariate_lower_update_preserves_untouched_axis_bound() {
   Variable A(0);
@@ -215,6 +236,9 @@ multivariate_lower_update_preserves_untouched_axis_bound() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 negative_multivariate_lhs_forgets_all_finite_facets() {
   Variable A(0);
@@ -243,6 +267,9 @@ negative_multivariate_lhs_forgets_all_finite_facets() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 negative_single_axis_lhs_preserves_other_equality_class() {
   Variable A(0);
@@ -275,6 +302,9 @@ negative_single_axis_lhs_preserves_other_equality_class() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 false_constant_guard_makes_image_empty() {
   Variable A(0);
@@ -303,6 +333,9 @@ false_constant_guard_makes_image_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 partially_overlapping_multivariate_lower_update_keeps_untouched_axis() {
   Variable A(0);
@@ -332,6 +365,9 @@ partially_overlapping_multivariate_lower_update_keeps_untouched_axis() {
    return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001210
+*/
 bool
 partially_overlapping_multivariate_equality_keeps_untouched_axis() {
   Variable A(0);

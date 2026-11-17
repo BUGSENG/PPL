@@ -75,13 +75,48 @@ struct Watcher_Test_Flag {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000860
+*/
 unsigned watcher_function_calls = 0;
 
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000860
+*/
 void
 watcher_function() {
   ++watcher_function_calls;
 }
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000860
+*/
 template <typename Traits, bool Function>
 #if defined(__GNUC__)
 // Keep constructor calls separate from the allocator-counter observations:
@@ -142,6 +177,13 @@ virtual_watcher_handlers_release_allocated_storage() {
          Test_Allocation::outstanding == before;
 }
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000860
+*/
 enum Constructor_Failure {
   INVALID_DEADLINE,
   HANDLER_ALLOCATION,
@@ -149,6 +191,13 @@ enum Constructor_Failure {
   THRESHOLD_CONVERSION
 };
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000860
+*/
 template <unsigned Id, bool Function>
 bool
 constructor_failure(Constructor_Failure failure) {
@@ -243,6 +292,13 @@ pending_allocation_failure_preserves_watcher_state() {
   return function && flag;
 }
 
+/*!
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000860
+*/
 template <unsigned Id, bool Function>
 bool
 second_insertion_failure(bool expire) {

@@ -30,15 +30,23 @@ site: https://bugseng.com/ppl . */
 #include <sstream>
 #include <stdexcept>
 #include <type_traits>
+#include <tuple>
 #include <vector>
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001633
+  @verifies PPL-SPEC-001708
+*/
 struct Member_Transfer {
   int value;
   unsigned calls = 0;
   bool reject = false;
 
+  /*!
+    @verifies PPL-SPEC-001633
+  */
   void
   assign_or_swap(Member_Transfer& from) {
     ++calls;
@@ -49,21 +57,33 @@ struct Member_Transfer {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001633
+*/
 struct Slow_Transfer {
   int value;
   inline static unsigned calls = 0;
 };
 
+/*!
+  @verifies PPL-SPEC-001633
+*/
 void
 swap(Slow_Transfer& to, Slow_Transfer& from) {
   ++Slow_Transfer::calls;
   std::swap(to.value, from.value);
 }
 
+/*!
+  @verifies PPL-SPEC-001633
+*/
 struct Invariant {
   bool answer;
   mutable unsigned calls = 0;
 
+  /*!
+    @verifies PPL-SPEC-001633
+  */
   bool
   OK() const {
     ++calls;
@@ -154,6 +174,9 @@ namespace {
 static_assert(Has_Mutable_Transfer<Slow_Transfer>);
 static_assert(!Has_Const_Transfer<Slow_Transfer>);
 
+/*!
+  @verifies PPL-SPEC-001630
+*/
 template <typename U>
 bool
 bit_type() {
@@ -551,6 +574,7 @@ concept Has_Checked_Addition = requires(const L& left, const R& right) {
 /*! @verifies PPL-SPEC-000556 Checks raw/checked overload participation.
     @verifies PPL-SPEC-000844 Checks marker classification and assignment.
     @verifies PPL-SPEC-000072 Checks adapter admission and constructor arities. */
+/*! @verifies PPL-SPEC-001709 Checks excluded and explicitly selected trait parameters. */
 bool
 constrained_numeric_overloads() {
   using C = Checked_Number<int, Checked_Number_Transparent_Policy<int>>;
@@ -612,7 +636,145 @@ constrained_numeric_overloads() {
 }
 } // namespace
 
+namespace {
+
+/*! @verifies PPL-SPEC-001708 Derives finite-domain containment from independent range and precision limits. */
+template <typename To, typename From>
+constexpr bool
+finite_embedding_capacity() {
+  if constexpr (std::is_same_v<To, From>) {
+    return true;
+  }
+  else if constexpr (std::is_same_v<To, mpq_class>) {
+    return true;
+  }
+  else if constexpr (std::is_same_v<To, mpz_class>) {
+    return std::is_integral_v<From>;
+  }
+  else if constexpr (!std::is_arithmetic_v<From>) {
+    return false;
+  }
+  else if constexpr (std::is_integral_v<To>) {
+    return std::is_integral_v<From>
+      && (!std::is_signed_v<From> || std::is_signed_v<To>)
+      && (std::numeric_limits<To>::digits >= std::numeric_limits<From>::digits);
+  }
+  else if constexpr (std::is_integral_v<From>) {
+    return (std::numeric_limits<To>::radix == 2)
+      && (std::numeric_limits<To>::digits >= std::numeric_limits<From>::digits)
+      && (std::numeric_limits<To>::max_exponent >= std::numeric_limits<From>::digits);
+  }
+  else {
+    return (std::numeric_limits<To>::radix == std::numeric_limits<From>::radix)
+      && (std::numeric_limits<To>::digits >= std::numeric_limits<From>::digits)
+      && (std::numeric_limits<To>::max_exponent >= std::numeric_limits<From>::max_exponent)
+      && ((std::numeric_limits<To>::min_exponent - std::numeric_limits<To>::digits)
+          <= (std::numeric_limits<From>::min_exponent - std::numeric_limits<From>::digits));
+  }
+}
+
+/*! @verifies PPL-SPEC-001708 Checks all certified destinations for one source family. */
+template <typename From, typename Types, std::size_t... I>
+constexpr bool
+finite_embedding_destinations(std::index_sequence<I...>) {
+  return ((!Checked::Safe_Conversion<std::tuple_element_t<I, Types>, From>::value
+           || finite_embedding_capacity<std::tuple_element_t<I, Types>, From>()) && ...);
+}
+
+/*! @verifies PPL-SPEC-001708 Checks every ordered pair in the configured scalar families. */
+template <typename Types, std::size_t... I>
+constexpr bool
+finite_embedding_pairs(std::index_sequence<I...> indices) {
+  return (finite_embedding_destinations<std::tuple_element_t<I, Types>, Types>(indices) && ...);
+}
+
+/*! @verifies PPL-SPEC-001708 Checks all scalar certificates, identity and default false cases. */
+bool
+finite_embedding_certificates() {
+  using Types = std::tuple<char, signed char, unsigned char, short, unsigned short,
+                           int, unsigned int, long, unsigned long,
+                           long long, unsigned long long, float, double,
+                           long double, mpz_class, mpq_class>;
+  static_assert(Checked::Safe_Conversion<Member_Transfer, Member_Transfer>::value);
+  static_assert(!Checked::Safe_Conversion<Member_Transfer, int>::value);
+  static_assert(!Checked::Safe_Conversion<int, Member_Transfer>::value);
+  static_assert(finite_embedding_pairs<Types>(std::make_index_sequence<16>{}));
+  return finite_embedding_pairs<Types>(std::make_index_sequence<16>{});
+}
+
+} // namespace
+
+namespace {
+
+/*! @verifies PPL-SPEC-001709 Checks a candidate against native limits without using Fit or C_Integer. */
+template <typename T, long long Value>
+constexpr bool
+constant_candidate_fits() {
+  if constexpr (std::is_signed_v<T>) {
+    return (Value >= static_cast<long long>(std::numeric_limits<T>::min()))
+      && (Value <= static_cast<long long>(std::numeric_limits<T>::max()));
+  }
+  else {
+    return (Value >= 0)
+      && (static_cast<unsigned long long>(Value)
+          <= static_cast<unsigned long long>(std::numeric_limits<T>::max()));
+  }
+}
+
+/*! @verifies PPL-SPEC-001709 Checks selection against an ordered candidate list rather than predecessor recursion. */
+template <long long Value, bool Prefer_Signed>
+constexpr bool
+constant_selection_case() {
+  using Candidates = std::tuple<signed char, unsigned char, short, unsigned short,
+                                int, unsigned int, long, unsigned long, long long>;
+  using Actual = typename Constant<Value, Prefer_Signed>::value_type;
+  const auto check = []<std::size_t... I>(std::index_sequence<I...>) {
+    const std::array<bool, sizeof...(I)> fits = {
+      constant_candidate_fits<std::tuple_element_t<I, Candidates>, Value>()...
+    };
+    const std::array<bool, sizeof...(I)> selected = {
+      std::is_same_v<Actual, std::tuple_element_t<I, Candidates>>...
+    };
+    for (std::size_t rank = 0; rank != 8; rank += 2) {
+      if (fits[rank] || fits[rank + 1]) {
+        const std::size_t preferred = rank + (Prefer_Signed ? 0 : 1);
+        return selected[fits[preferred] ? preferred : rank + (Prefer_Signed ? 1 : 0)];
+      }
+    }
+    return selected[8];
+  };
+  return check(std::make_index_sequence<9>{})
+    && (Constant<Value, Prefer_Signed>::value == Value);
+}
+
+/*! @verifies PPL-SPEC-001709 Checks both preferences at integral representation transitions. */
+template <long long... Value>
+constexpr bool
+constant_selection_values(std::integer_sequence<long long, Value...>) {
+  return ((constant_selection_case<Value, true>()
+           && constant_selection_case<Value, false>()) && ...);
+}
+
+/*! @verifies PPL-SPEC-001709 Checks negative, unsigned and final signed fallback boundaries. */
+bool
+integral_constant_selection() {
+  using Values = std::integer_sequence<long long,
+    LLONG_MIN, -4294967297LL, -2147483649LL, -2147483648LL,
+    -65537, -32769, -32768, -129, -128, -1, 0, 1, 127, 128, 255, 256,
+    32767, 32768, 65535, 65536, 2147483647LL, 2147483648LL,
+    4294967295LL, 4294967296LL, LLONG_MAX>;
+  static_assert(constant_selection_values(Values{}));
+  static_assert(!Fit<const int, 0>::value && !Fit<int&, 0>::value);
+  static_assert(!Fit<bool, 0>::value && !Fit<mpz_class, 0>::value);
+  static_assert(!Fit<int, 0, int>::value);
+  return constant_selection_values(Values{});
+}
+
+} // namespace
+
 BEGIN_MAIN
+DO_TEST(finite_embedding_certificates);
+DO_TEST(integral_constant_selection);
 DO_TEST(numeric_dispatch_constraints);
 DO_TEST(constrained_numeric_overloads);
 DO_TEST(bit_positions);

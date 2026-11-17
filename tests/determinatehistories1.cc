@@ -32,9 +32,32 @@ concept Has_Pointset = requires(T&& value) {
   std::forward<T>(value).pointset();
 };
 
+/*!
+  @verifies PPL-SPEC-001380
+  @verifies PPL-SPEC-001382
+  @verifies PPL-SPEC-001384
+  @verifies PPL-SPEC-001388
+  @verifies PPL-SPEC-001389
+  @verifies PPL-SPEC-001390
+*/
 using Wrapped = Determinate<C_Polyhedron>;
+/*!
+  @verifies PPL-SPEC-001380
+  @verifies PPL-SPEC-001382
+  @verifies PPL-SPEC-001384
+  @verifies PPL-SPEC-001388
+  @verifies PPL-SPEC-001389
+*/
 using Finite_Union = Powerset<Wrapped>;
 
+/*!
+  @verifies PPL-SPEC-001380
+  @verifies PPL-SPEC-001382
+  @verifies PPL-SPEC-001384
+  @verifies PPL-SPEC-001388
+  @verifies PPL-SPEC-001389
+  @verifies PPL-SPEC-001390
+*/
 C_Polyhedron
 interval(int lower, int upper) {
   const Variable A(0);
@@ -44,6 +67,13 @@ interval(int lower, int upper) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001380
+  @verifies PPL-SPEC-001384
+  @verifies PPL-SPEC-001388
+  @verifies PPL-SPEC-001389
+  @verifies PPL-SPEC-001390
+*/
 C_Polyhedron
 literal_segment(int lower, int upper) {
   const Variable A(0);
@@ -293,6 +323,13 @@ primary_exact_union_retains_the_gap_and_bottom_identities() {
 }
 
 // Read-only observation must not itself detach a shared representation.
+/*!
+  @verifies PPL-SPEC-001380
+  @verifies PPL-SPEC-001382
+  @verifies PPL-SPEC-001388
+  @verifies PPL-SPEC-001389
+  @verifies PPL-SPEC-001390
+*/
 template <typename Pointset>
 const Pointset&
 observed_pointset(const Determinate<Pointset>& wrapped) {

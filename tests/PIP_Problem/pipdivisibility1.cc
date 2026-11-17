@@ -26,6 +26,9 @@ along with this program; if not, see <https://www.gnu.org/licenses/>. */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 expect(const Coefficient& numerator, const Coefficient& divisor,
        bool expected) {
@@ -112,6 +115,9 @@ multilimb_exact_products_and_near_multiples() {
 }
 #endif
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 matches(PIP_Problem& problem, const std::vector<Coefficient>& expected,
         bool feasible) {

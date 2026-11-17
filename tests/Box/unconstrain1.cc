@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool
 unconstrain_single_axis_of_empty_shape() {
   Variable A(0);
@@ -41,6 +44,9 @@ unconstrain_single_axis_of_empty_shape() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool
 unconstrain_all_axes_of_empty_shape() {
   Variable A(0);
@@ -60,6 +66,9 @@ unconstrain_all_axes_of_empty_shape() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool
 unconstrain_only_bounded_axis_leaves_universe() {
   Variable A(0);
@@ -80,6 +89,9 @@ unconstrain_only_bounded_axis_leaves_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool
 unconstrain_singleton_set_leaves_universe() {
   Variable A(0);
@@ -101,6 +113,9 @@ unconstrain_singleton_set_leaves_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool
 empty_axis_set_preserves_zero_dimensional_empty_shape() {
   TBox box(0, EMPTY);
@@ -118,6 +133,9 @@ empty_axis_set_preserves_zero_dimensional_empty_shape() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool
 empty_axis_set_preserves_zero_dimensional_universe() {
   TBox box(0);
@@ -135,6 +153,9 @@ empty_axis_set_preserves_zero_dimensional_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool
 reject_far_out_of_space_axis() {
   try {
@@ -156,6 +177,9 @@ reject_far_out_of_space_axis() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool
 reject_axis_set_containing_out_of_space_axis() {
   try {
@@ -178,6 +202,9 @@ reject_axis_set_containing_out_of_space_axis() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool
 unconstrain_multiple_axes_preserves_other_bounds() {
   Variable A(0);
@@ -209,6 +236,9 @@ unconstrain_multiple_axes_preserves_other_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool
 reject_axis_equal_to_space_dimension() {
   try {
@@ -231,6 +261,9 @@ reject_axis_equal_to_space_dimension() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool selected_cylindrification_preserves_fresh_interval_contradictions() {
   const Variable A(0), B(1), C(2);
   for (bool use_set : {false, true}) {
@@ -270,6 +303,9 @@ bool selected_cylindrification_preserves_fresh_interval_contradictions() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool unselected_contradictions_survive_real_axis_release() {
   const Variable A(0), B(1), C(2);
   for (bool use_set : {false, true}) {
@@ -307,6 +343,9 @@ bool unselected_contradictions_survive_real_axis_release() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 TBox cartesian_release_model(unsigned released) {
   const Variable A(0), B(1), C(2);
   TBox literal(3);
@@ -321,6 +360,9 @@ TBox cartesian_release_model(unsigned released) {
   return literal;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool cylindrical_products_retain_all_unselected_real_coordinates() {
   for (unsigned mask : {1U, 2U, 4U, 5U, 7U}) {
     TBox actual = cartesian_release_model(0);
@@ -341,6 +383,9 @@ bool cylindrical_products_retain_all_unselected_real_coordinates() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+*/
 bool cylindrical_admission_and_empty_axis_identities_have_valid_followups() {
   const Variable C(2), D(3);
   TBox actual = cartesian_release_model(0);

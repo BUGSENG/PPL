@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 add_redundant_unary_bounds_and_equality() {
   Variable A(0);
@@ -52,6 +55,9 @@ add_redundant_unary_bounds_and_equality() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 reject_ternary_constraint_dimension() {
   Variable x(0);
@@ -76,6 +82,9 @@ reject_ternary_constraint_dimension() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 reject_inequality_system_dimension() {
   Variable x(0);
@@ -101,6 +110,9 @@ reject_inequality_system_dimension() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 reject_out_of_space_variable() {
   Variable y(1);
@@ -123,6 +135,9 @@ reject_out_of_space_variable() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 reject_equality_system_dimension() {
   Variable x(0);
@@ -148,6 +163,9 @@ reject_equality_system_dimension() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 detect_singleton_after_opposing_bounds() {
   Variable A(0);
@@ -174,6 +192,9 @@ detect_singleton_after_opposing_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 recycle_opposing_bounds_into_singleton() {
   Variable A(0);
@@ -199,6 +220,9 @@ recycle_opposing_bounds_into_singleton() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 recycled_bounds_remain_nonempty() {
   Variable A(0);
@@ -225,6 +249,9 @@ recycled_bounds_remain_nonempty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 detect_contradictory_unary_bounds() {
   Variable A(0);
@@ -249,6 +276,9 @@ detect_contradictory_unary_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 recycled_bounds_detect_empty_coordinate() {
   Variable A(0);
@@ -275,12 +305,18 @@ recycled_bounds_detect_empty_coordinate() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 template <typename Domain>
 bool
 admission_matches(const Domain& actual, const NNC_Polyhedron& expected) {
   return actual.OK() && NNC_Polyhedron(actual) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 NNC_Polyhedron
 admission_literal_base(dimension_type dim, Degenerate_Element kind) {
   NNC_Polyhedron literal(dim,kind);
@@ -292,6 +328,9 @@ admission_literal_base(dimension_type dim, Degenerate_Element kind) {
   return literal;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 template <typename Domain>
 Domain
 admission_base(dimension_type dim, Degenerate_Element kind) {
@@ -308,11 +347,20 @@ struct Admission_Closed_Rational_Policy
   : public Rational_Real_Open_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
+/*!
+  @verifies PPL-SPEC-001016
+*/
 using Admission_Closed_Rational_Info =
   Interval_Info_Bitset<unsigned int,Admission_Closed_Rational_Policy>;
+/*!
+  @verifies PPL-SPEC-001016
+*/
 using Admission_Closed_Rational_Box =
   Box<Interval<mpq_class,Admission_Closed_Rational_Info>>;
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 closed_box_admission_rejects_nontrivial_strict_boundaries() {
   const Variable A(0);
@@ -335,6 +383,9 @@ closed_box_admission_rejects_nontrivial_strict_boundaries() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 box_admission_rejects_relations_before_empty_shortcuts() {
   const Variable A(0), B(1);
@@ -367,6 +418,9 @@ box_admission_rejects_relations_before_empty_shortcuts() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 box_constant_constraint_admission_has_literal_truth_values() {
   for (dimension_type dim : {0U,3U})
@@ -391,6 +445,9 @@ box_constant_constraint_admission_has_literal_truth_values() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 box_constraint_system_paths_keep_exact_dyadic_coordinate_bounds() {
   const Variable A(0), B(1);
@@ -420,6 +477,9 @@ box_constraint_system_paths_keep_exact_dyadic_coordinate_bounds() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001016
+*/
 bool
 box_constraint_dimensions_reject_oversized_constants_and_rows() {
   for (dimension_type dim : {0U,3U})

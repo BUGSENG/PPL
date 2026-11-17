@@ -26,6 +26,9 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000506
+*/
 template <typename T, bool Add, bool Sub, bool Mul_Zero = true>
 struct Arithmetic_Policy : public Check_Overflow_Policy<T> {
   static const bool check_inf_add_inf = Add;
@@ -35,6 +38,9 @@ struct Arithmetic_Policy : public Check_Overflow_Policy<T> {
   static const bool check_div_zero = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000506
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP mpq_class
 exact_value(T value) {
@@ -65,6 +71,11 @@ exact_value(T value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename T, bool Add, bool Sub, bool Mul_Zero>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_accumulations() {
@@ -208,6 +219,9 @@ check_accumulations() {
   return cancellation != V_INF_ADD_INF && cancellation != V_INF_SUB_INF;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 integer_is_representable(const mpz_class& integer) {
@@ -223,6 +237,9 @@ integer_is_representable(const mpz_class& integer) {
          mpz_divisible_2exp_p(absolute.get_mpz_t(), bits - digits) != 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_integer_division(T x, T y) {
@@ -308,6 +325,9 @@ check_integer_division(T x, T y) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000506
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_divisions() {
@@ -412,6 +432,11 @@ check_divisions() {
          alias == 2;
 }
 
+/*!
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 accumulations_for_type() {
@@ -460,6 +485,9 @@ integer_divisions() {
 // GMP-backed checked numbers handle infinities outside native FP arithmetic.
 // Every finite oracle below is a literal rational; error results are checked
 // without inspecting the payload of a failed operation.
+/*!
+  @verifies PPL-SPEC-000502
+*/
 struct Extended_Arithmetic_Policy : Extended_Number_Policy {
   static constexpr bool check_inf_add_inf = true;
   static constexpr bool check_inf_sub_inf = true;
@@ -469,9 +497,15 @@ struct Extended_Arithmetic_Policy : Extended_Number_Policy {
   static constexpr bool check_sqrt_neg = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000502
+*/
 using Extended_Rational =
   Checked_Number<mpq_class, Extended_Arithmetic_Policy>;
 
+/*!
+  @verifies PPL-SPEC-000502
+*/
 Extended_Rational
 extended_rational(int numerator, unsigned denominator = 1) {
   return Extended_Rational(mpq_class(numerator, denominator),
@@ -1641,8 +1675,14 @@ extended_integer_bezout_nan_operands() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000502
+*/
 class Scoped_Irrational_Precision {
 public:
+  /*!
+    @verifies PPL-SPEC-000502
+  */
   explicit Scoped_Irrational_Precision(unsigned precision)
     : saved(irrational_precision()) {
     set_irrational_precision(precision);
@@ -2184,6 +2224,9 @@ rational_zero_left_sub_accumulation_causes() {
 // The exact relation to sqrt(q) follows from nonnegative rational squares.
 // Literal payloads also protect the two reported reciprocal bounds and the
 // numerical behavior of the modes unaffected by the relation repair.
+/*!
+  @verifies PPL-SPEC-000502
+*/
 bool
 check_rational_sqrt_literal_relation(const mpq_class& q, Rounding_Dir dir,
                                      const mpq_class& expected,

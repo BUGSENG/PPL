@@ -166,6 +166,18 @@ numerical_pairs_leave_logical_facts_unknown() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000708
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000720
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-001042
+*/
 template <typename I>
 bool
 assignment_profile() {
@@ -204,7 +216,15 @@ struct Extended_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000708
+  @verifies PPL-SPEC-000711
+*/
 using Extended_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000708
+  @verifies PPL-SPEC-000711
+*/
 using Extended_Interval =
   Interval<Extended_Number,
            Interval_Info_Bitset<unsigned, Extended_Info_Policy>>;
@@ -247,6 +267,17 @@ assignments_and_included_infinities() {
          claims(flags, I_UNIVERSE, true, false) && !value.check_empty(flags);
 }
 
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000720
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-001042
+*/
 template <typename I>
 bool
 set_profile() {
@@ -320,6 +351,18 @@ struct Unread_Constraint : I_Constraint_Base {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000708
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000720
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-001042
+*/
 template <typename I>
 bool
 ignored_profile() {
@@ -348,6 +391,10 @@ ignored_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000708
+  @verifies PPL-SPEC-000720
+*/
 template <typename I, bool upper, typename C>
 bool
 ordinary_ignored_descriptor(const C& ignored) {
@@ -408,6 +455,17 @@ ignored_descriptors_preserve_all_shapes() {
          &borrowed.value() == &source && &selected.value() == &source;
 }
 
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000720
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-001042
+*/
 template <typename I>
 bool
 ordinary_arithmetic_profile() {
@@ -489,6 +547,18 @@ ordinary_arithmetic_results_and_aliases() {
            Interval<signed char, Rational_Interval_Info>>();
 }
 
+/*!
+  @verifies PPL-SPEC-000681
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000720
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-001042
+*/
 template <typename I>
 bool
 singular_profile() {
@@ -565,6 +635,18 @@ singular_division_reports_only_established_facts() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000681
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000720
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-001042
+*/
 template <typename I>
 bool
 wrap_profile() {
@@ -682,6 +764,17 @@ struct Upward_Rounding {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000720
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-001042
+*/
 template <typename T>
 bool
 floating_profile() {

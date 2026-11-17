@@ -460,6 +460,9 @@ zero_dimensional_universe_subsumes_empty_tuple_point() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000973
+*/
 Rational_Box
 endpoint_relation_input(std::initializer_list<Constraint> bounds) {
   Rational_Box input(4);
@@ -469,6 +472,9 @@ endpoint_relation_input(std::initializer_list<Constraint> bounds) {
   return input;
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+*/
 bool
 check_endpoint_relation(const Rational_Box& input,
                         const Constraint& query,
@@ -741,6 +747,9 @@ open_interval_boundary_ordering() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000973
+*/
 bool
 check_literal_box_constraint_relation(const TBox& box,
                                      const NNC_Polyhedron& literal,

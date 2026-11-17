@@ -31,6 +31,9 @@ using std::string;
 using std::fstream;
 using std::ios_base;
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Direct_Product
 No_Reduction_Product;
 
@@ -250,9 +253,15 @@ roundtrip_zero_dimensional_universe_direct_product() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Direct_Product
 Reversed_No_Reduction_Product;
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 literal_product_components(const Grid& grid, const NNC_Polyhedron& polyhedron,
                            const Grid& expected_grid,
@@ -260,6 +269,9 @@ literal_product_components(const Grid& grid, const NNC_Polyhedron& polyhedron,
   return grid == expected_grid && polyhedron == expected_polyhedron;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 literal_product_components(const NNC_Polyhedron& polyhedron, const Grid& grid,
                            const Grid& expected_grid,
@@ -268,6 +280,9 @@ literal_product_components(const NNC_Polyhedron& polyhedron, const Grid& grid,
                                     expected_polyhedron);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 template <typename Product>
 void
 populate_fractional_product(Product& product) {
@@ -278,6 +293,9 @@ populate_fractional_product(Product& product) {
   product.refine_with_constraint(A < 3);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 Grid
 literal_fractional_lattice(bool cut_phase) {
   const Variable A(0), B(1), C(2);
@@ -290,6 +308,9 @@ literal_fractional_lattice(bool cut_phase) {
   return Grid(generators);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 NNC_Polyhedron
 literal_fractional_strip(bool cut_phase) {
   const Variable A(0), B(1);
@@ -300,6 +321,9 @@ literal_fractional_strip(bool cut_phase) {
   return expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 template <typename Product>
 bool
 check_fractional_product(Product& product, bool cut_phase = false) {
@@ -327,6 +351,9 @@ check_fractional_product(Product& product, bool cut_phase = false) {
     && product.relation_with(ray(A + B + 0*C)) == outside;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 template <typename Product>
 bool
 fractional_product_roundtrip() {
@@ -347,11 +374,17 @@ fractional_product_roundtrip() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 fractional_lattice_strip_roundtrip() {
   return fractional_product_roundtrip<No_Reduction_Product>();
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 reversed_fractional_lattice_strip_roundtrip() {
   return fractional_product_roundtrip<Reversed_No_Reduction_Product>();
@@ -397,6 +430,9 @@ incompatible_lattice_component_roundtrip() {
     && restored.domain2() == literal_fractional_strip(false);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 template <typename Product>
 bool
 product_serialization_control(string& valid) {
@@ -410,6 +446,9 @@ product_serialization_control(string& valid) {
   return restored.ascii_load(in) && check_fractional_product(restored);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 template <typename Product>
 bool
 reject_product_at(const string& valid, string::size_type pos,
@@ -429,6 +468,9 @@ reject_product_at(const string& valid, string::size_type pos,
   return !rejected.ascii_load(in);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 product_header_marker_rejections() {
   string valid;
@@ -443,6 +485,9 @@ product_header_marker_rejections() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 product_reduction_flag_rejections() {
   string valid;
@@ -459,6 +504,9 @@ product_reduction_flag_rejections() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 template <typename Product>
 bool
 product_component_marker_rejections(unsigned component) {
@@ -477,12 +525,18 @@ product_component_marker_rejections(unsigned component) {
   return reject_product_at<Product>(valid, pos, end - pos, "unexpected_token");
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 product_first_component_load_rejections() {
   return product_component_marker_rejections<No_Reduction_Product>(1)
     && product_component_marker_rejections<Reversed_No_Reduction_Product>(1);
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 bool
 product_second_component_load_rejections() {
   return product_component_marker_rejections<No_Reduction_Product>(2)

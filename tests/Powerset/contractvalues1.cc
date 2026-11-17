@@ -23,9 +23,33 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-const Variable x(0), y(1);
+/*!
+  @verifies PPL-SPEC-001397
+  @verifies PPL-SPEC-001409
+  @verifies PPL-SPEC-001425
+*/
+const Variable x(0);
+/*!
+  @verifies PPL-SPEC-001397
+  @verifies PPL-SPEC-001409
+  @verifies PPL-SPEC-001425
+*/
+const Variable y(1);
+/*!
+  @verifies PPL-SPEC-001396
+  @verifies PPL-SPEC-001409
+  @verifies PPL-SPEC-001425
+  @verifies PPL-SPEC-001426
+  @verifies PPL-SPEC-001431
+*/
 using Set = Pointset_Powerset<NNC_Polyhedron>;
 
+/*!
+  @verifies PPL-SPEC-001396
+  @verifies PPL-SPEC-001425
+  @verifies PPL-SPEC-001426
+  @verifies PPL-SPEC-001431
+*/
 NNC_Polyhedron
 interval(int lower, int upper) {
   NNC_Polyhedron p(1);
@@ -59,6 +83,9 @@ cross_base_values() {
   return hulls.size() == 1 && hulls.is_universe() && closed.size() == 2;
 }
 
+/*!
+  @verifies PPL-SPEC-001397
+*/
 template <class Base>
 bool
 converted_product() {

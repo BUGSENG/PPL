@@ -32,8 +32,16 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000423
+*/
 using Labels = std::vector<int>;
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 Row
 make_row(int label, Representation r, Topology topology) {
@@ -59,6 +67,10 @@ make_row(int label, Representation r, Topology topology) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 int
 row_label(const Row& row) {
@@ -74,6 +86,10 @@ row_label(const Row& row) {
   return -1;
 }
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 Labels
 labels(const Linear_System<Row>& system) {
@@ -84,6 +100,10 @@ labels(const Linear_System<Row>& system) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 bool
 matches(const Linear_System<Row>& system, const Labels& expected,
@@ -133,6 +153,10 @@ matches(const Linear_System<Row>& system, const Labels& expected,
   return labels(system) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 Linear_System<Row>
 system_from(const Labels& input, dimension_type boundary, Representation r,
@@ -146,6 +170,19 @@ system_from(const Labels& input, dimension_type boundary, Representation r,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000401
+  @verifies PPL-SPEC-000402
+  @verifies PPL-SPEC-000403
+  @verifies PPL-SPEC-000404
+  @verifies PPL-SPEC-000405
+  @verifies PPL-SPEC-000409
+  @verifies PPL-SPEC-000410
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000422
+  @verifies PPL-SPEC-000423
+  @verifies PPL-SPEC-000424
+*/
 template <typename Row>
 std::vector<Topology>
 topologies() {
@@ -156,6 +193,13 @@ topologies() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000401
+  @verifies PPL-SPEC-000402
+  @verifies PPL-SPEC-000403
+  @verifies PPL-SPEC-000404
+  @verifies PPL-SPEC-000405
+*/
 template <typename Row>
 bool
 construction_copy_states() {
@@ -247,6 +291,11 @@ constructors_copies_assignments_and_storage() {
          construction_copy_states<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000406
+  @verifies PPL-SPEC-000407
+  @verifies PPL-SPEC-000408
+*/
 template <typename Row>
 bool
 boundary_and_iterator_states() {
@@ -331,6 +380,11 @@ row_views_pending_boundaries_and_certificates() {
          boundary_and_iterator_states<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000409
+  @verifies PPL-SPEC-000410
+  @verifies PPL-SPEC-000411
+*/
 template <typename Row>
 bool
 insertion_states() {
@@ -410,6 +464,10 @@ row_and_system_insertion_policies() {
          insertion_states<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 template <typename Row>
 bool
 indexed_removal_states() {
@@ -464,6 +522,10 @@ stable_row_removal_and_pending_status() {
          indexed_removal_states<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000414
+  @verifies PPL-SPEC-000415
+*/
 template <typename Row>
 std::vector<mpq_class>
 coordinate_vector(const Row& row) {
@@ -482,6 +544,10 @@ coordinate_vector(const Row& row) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000414
+  @verifies PPL-SPEC-000415
+*/
 template <typename Row>
 bool
 coordinate_states() {
@@ -570,6 +636,10 @@ shared_coordinate_transformations() {
          coordinate_states<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000416
+  @verifies PPL-SPEC-000417
+*/
 template <typename Row>
 bool
 topology_states() {
@@ -632,6 +702,9 @@ topology_layouts_and_epsilon_reinterpretation() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000418
+*/
 template <typename Row>
 bool
 normalization_states() {
@@ -691,6 +764,12 @@ normalization_and_order_certificates() {
          normalization_states<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+  @verifies PPL-SPEC-000421
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 Labels
 ordered(Labels input) {
@@ -703,6 +782,11 @@ ordered(Labels input) {
   return input;
 }
 
+/*!
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+  @verifies PPL-SPEC-000421
+*/
 template <typename Row>
 bool
 sorting_and_merging_states() {
@@ -797,6 +881,11 @@ sorting_pending_cleanup_and_merging() {
          sorting_and_merging_states<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000422
+  @verifies PPL-SPEC-000423
+  @verifies PPL-SPEC-000424
+*/
 template <typename Row>
 bool
 reload_and_equality_states() {
@@ -876,6 +965,12 @@ equality_ascii_metadata_and_clear() {
          reload_and_equality_states<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000401
+  @verifies PPL-SPEC-000403
+  @verifies PPL-SPEC-000404
+  @verifies PPL-SPEC-000424
+*/
 template <typename Row>
 bool
 accounting_and_failure_states() {
@@ -938,6 +1033,9 @@ allocation_failure_and_memory_accounting() {
          accounting_and_failure_states<Grid_Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000423
+*/
 bool
 replace_serialized_field(std::string& text, const std::string& before,
                          const std::string& after) {
@@ -949,6 +1047,9 @@ replace_serialized_field(std::string& text, const std::string& before,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000423
+*/
 template <typename System>
 std::string
 serialized_system(const System& system) {
@@ -957,6 +1058,9 @@ serialized_system(const System& system) {
   return output.str();
 }
 
+/*!
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 bool
 consistent_system_reload(const std::string& text, const Labels& sequence,
@@ -974,6 +1078,9 @@ consistent_system_reload(const std::string& text, const Labels& sequence,
   return (input >> tail) && tail == "tail";
 }
 
+/*!
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 bool
 inconsistent_system_reload(std::string text) {
@@ -982,6 +1089,9 @@ inconsistent_system_reload(std::string text) {
   return !target.ascii_load(input);
 }
 
+/*!
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 bool
 system_reload_metadata_type() {
@@ -1125,6 +1235,9 @@ swapping_vector_range_erase_returns_valid_iterator() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000411
+*/
 template <typename Row>
 bool
 copied_pending_sequences() {
@@ -1196,6 +1309,9 @@ pending_copy_preserves_entry_sequences_and_metadata() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 bool
 linear_system_dimension_limits() {

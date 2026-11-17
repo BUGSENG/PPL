@@ -90,6 +90,9 @@ zero_dimensional_universe_has_no_minimized_constraints() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001031
+*/
 dimension_type exported_constraint_count(const Constraint_System& rows) {
   dimension_type count=0;for (Constraint_System::const_iterator i=rows.begin(),end=rows.end();i!=end;++i)++count;
   return count;

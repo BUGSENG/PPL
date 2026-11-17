@@ -33,6 +33,9 @@ namespace PPL = Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000575
+*/
 template <typename T>
 struct Observed_Policy : Check_Overflow_Policy<T> {
   inline static unsigned calls = 0;
@@ -44,6 +47,10 @@ struct Observed_Policy : Check_Overflow_Policy<T> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename I>
 mpq_class
 exact_integer(I value) {
@@ -66,6 +73,10 @@ exact_integer(I value) {
   return mpq_class(result);
 }
 
+/*!
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename T>
 mpq_class
 exact(const T& source) {
@@ -109,12 +120,20 @@ exact(const T& source) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename T, typename Policy>
 mpq_class
 exact(const Checked_Number<T, Policy>& source) {
   return exact(source.raw_value());
 }
 
+/*!
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename Function>
 bool
 exact_types(Function function) {
@@ -133,6 +152,10 @@ exact_types(Function function) {
          function.template operator()<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename T>
 std::vector<T>
 corpus() {
@@ -165,6 +188,10 @@ corpus() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename X, typename Y>
 bool
 named_relations(const X& x, const Y& y, int ordering) {
@@ -179,6 +206,10 @@ named_relations(const X& x, const Y& y, int ordering) {
          PPL::greater_or_equal(x, y) == (ordering >= 0);
 }
 
+/*!
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename X, typename Y>
 bool
 checked_operators(const X& x, const Y& y, int ordering) {
@@ -190,6 +221,10 @@ checked_operators(const X& x, const Y& y, int ordering) {
          PPL::operator>=(x, y) == (ordering >= 0);
 }
 
+/*!
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename X, typename Y>
 bool
 value_pair(const X& x, const Y& y) {
@@ -221,6 +256,10 @@ value_pair(const X& x, const Y& y) {
          Right_Policy::calls == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename X, typename Y>
 bool
 exact_type_pair() {
@@ -275,6 +314,10 @@ exact_signs_and_identity() {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename F>
 std::vector<F>
 floating_corpus() {
@@ -301,6 +344,10 @@ floating_corpus() {
           -std::ldexp(F(1), 63)};
 }
 
+/*!
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename F, typename E>
 bool
 mixed_type_pair() {

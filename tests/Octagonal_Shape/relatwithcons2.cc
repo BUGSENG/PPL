@@ -514,6 +514,9 @@ unbounded_difference_region_intersects_periodic_layer() {
 // Each weighted expression has three nonzero variable coefficients, so the
 // native relation query must handle a general linear constraint. The small
 // integral frame and bounds are represented exactly by every normal type.
+/*!
+  @verifies PPL-SPEC-001157
+*/
 C_Polyhedron
 weighted_reference(bool has_lower, int lower, bool has_upper, int upper) {
   const Variable A(0), B(1), C(2);
@@ -538,6 +541,9 @@ weighted_reference(bool has_lower, int lower, bool has_upper, int upper) {
   return C_Polyhedron(generators);
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 Constraint_System
 weighted_frame() {
   const Variable A(0), B(1), C(2);
@@ -547,6 +553,9 @@ weighted_frame() {
   return frame;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 Linear_Expression
 weighted_expression() {
   const Variable A(0), B(1), C(2);
@@ -556,6 +565,9 @@ weighted_expression() {
 // Feasibility of the two strict complementary halfspaces and the equality
 // distinguishes inclusion, disjointness, saturation and strict intersection.
 // This uses exact polyhedral feasibility, not another native relation query.
+/*!
+  @verifies PPL-SPEC-001157
+*/
 Poly_Con_Relation
 weighted_feasibility_relation(const C_Polyhedron& reference,
                              const Constraint& query) {
@@ -584,6 +596,9 @@ weighted_feasibility_relation(const C_Polyhedron& reference,
   return Poly_Con_Relation::strictly_intersects();
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 bool
 check_weighted_query(const TOctagonal_Shape& shape, const C_Polyhedron& reference,
                      const Constraint& query,
@@ -598,6 +613,9 @@ check_weighted_query(const TOctagonal_Shape& shape, const C_Polyhedron& referenc
   return actual == expected && independent == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 bool
 check_weighted_bounds(const TOctagonal_Shape& shape,
                       const Linear_Expression& expression,
@@ -622,6 +640,9 @@ check_weighted_bounds(const TOctagonal_Shape& shape,
   return lower_ok && upper_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 bool
 check_weighted_range(const TOctagonal_Shape& shape,
                      bool has_lower, int lower, bool has_upper, int upper,
@@ -647,6 +668,9 @@ check_weighted_range(const TOctagonal_Shape& shape,
   return C_Polyhedron(shape.constraints()) == reference && shape.OK() && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+*/
 bool
 check_weighted_case(bool has_lower, int lower, bool has_upper, int upper,
                     const Poly_Con_Relation& nonstrict,

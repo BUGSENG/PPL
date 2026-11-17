@@ -16,10 +16,33 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-001658
+  @verifies PPL-SPEC-001659
+*/
 using Boundary = FP_Interval::boundary_type;
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-001658
+  @verifies PPL-SPEC-001659
+*/
 using Form = FP_Linear_Form;
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000998
+*/
 using Store = FP_Linear_Form_Abstract_Store;
 
+/*!
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-001658
+  @verifies PPL-SPEC-001659
+*/
 const std::array<Floating_Point_Format, 7> formats = {{
   IEEE754_HALF, IEEE754_SINGLE, IEEE754_DOUBLE, IEEE754_QUAD,
   INTEL_DOUBLE_EXTENDED, IBM_SINGLE, IBM_DOUBLE
@@ -32,6 +55,10 @@ struct Model {
   bool hexadecimal;
 };
 
+/*!
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-001658
+*/
 Model
 model(Floating_Point_Format format) {
   // These values are independent of the implementation's descriptor fields.
@@ -47,6 +74,10 @@ model(Floating_Point_Format format) {
   std::abort();
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-001658
+*/
 mpq_class
 power(int exponent) {
   if (exponent >= 0) {
@@ -55,6 +86,9 @@ power(int exponent) {
   return mpq_class(1, mpz_class(1) << -exponent);
 }
 
+/*!
+  @verifies PPL-SPEC-001658
+*/
 mpq_class
 exact(Boundary value) {
   mpq_class result;
@@ -62,6 +96,10 @@ exact(Boundary value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-001658
+*/
 int
 floor_binary_exponent(const mpq_class& positive) {
   int exponent = static_cast<int>(mpz_sizeinbase(positive.get_num_mpz_t(), 2))
@@ -72,6 +110,10 @@ floor_binary_exponent(const mpq_class& positive) {
   return exponent;
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-001658
+*/
 bool
 within_finite_range(const mpq_class& value, Floating_Point_Format format) {
   const Model m = model(format);
@@ -82,6 +124,10 @@ within_finite_range(const mpq_class& value, Floating_Point_Format format) {
 
 // Exact rational division finds the directed destination neighbors. No native
 // destination conversion or implementation rounding-error helper is used.
+/*!
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-001658
+*/
 std::pair<mpq_class, mpq_class>
 neighbors(const mpq_class& value, Floating_Point_Format format) {
   if (value == 0) {
@@ -109,20 +155,36 @@ neighbors(const mpq_class& value, Floating_Point_Format format) {
   return {mpq_class(lower) * step, mpq_class(upper) * step};
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000998
+*/
 Concrete_Expression_Type
 floating_type(Floating_Point_Format format) {
   return Concrete_Expression_Type::floating_point(format);
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000998
+*/
 Concrete_Expression_Type
 integer_type() {
   return Concrete_Expression_Type::bounded_integer(
     BITS_128, SIGNED_2_COMPLEMENT, OVERFLOW_IMPOSSIBLE);
 }
 
+/*!
+  @verifies PPL-SPEC-000998
+*/
 template <typename I>
 class Cast_Oracle final : public FP_Oracle<C_Expr, I> {
 public:
+  /*!
+    @verifies PPL-SPEC-000998
+  */
   explicit Cast_Oracle(const I& value)
     : integer_value(value), floating_value(value) {
   }
@@ -577,6 +639,9 @@ cast_refusal_and_output_aliasing() {
 
 // The integer oracle owns the whole integer subtree, including its overflow
 // and language semantics. No native bounded-coefficient arithmetic is used.
+/*!
+  @verifies PPL-SPEC-000993
+*/
 class Integer_Tree_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
 public:
   const Concrete_Expression<C_Expr>* expected = nullptr;

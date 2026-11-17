@@ -31,6 +31,9 @@ namespace {
 // Bounded global coefficients use representable controls, with headroom for
 // the exact-polyhedron oracle. Keep combined scales small in wider bounded
 // builds too; GMP retains the native precision/overflow cases.
+/*!
+  @verifies PPL-SPEC-001098
+*/
 int
 fixture_exponent(int exponent, int spare_bits = 5) {
   if (std::numeric_limits<Coefficient>::is_bounded)
@@ -448,6 +451,9 @@ check_literal_join(const char* label, const Constraint_System& left_cs,
     && left_donor.OK() && right_donor.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_difference_cycle_cover() {
   const Variable A(2), B(0), C(1);
@@ -463,6 +469,9 @@ join_difference_cycle_cover() {
   return check_literal_join("difference cycle cover", left, right, hull, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_difference_cycle_gap() {
   const Variable A(2), B(0), C(1);
@@ -478,6 +487,9 @@ join_difference_cycle_gap() {
   return check_literal_join("difference cycle gap", left, right, hull, false);
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_chain_cover() {
   const Variable A(2), B(0), C(1);
@@ -496,6 +508,9 @@ join_chain_cover() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_chain_gap() {
   const Variable A(2), B(0), C(1);
@@ -515,6 +530,9 @@ join_chain_gap() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_unary_cover() {
   const Variable A(1), B(0);
@@ -533,6 +551,9 @@ join_unary_cover() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_unary_gap() {
   const Variable A(1), B(0);
@@ -551,6 +572,9 @@ join_unary_gap() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_independent_halfspaces() {
   const Variable A(0), B(1);
@@ -570,6 +594,9 @@ join_independent_halfspaces() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_containment_with_shared_cycle() {
   const Variable A(2), B(0), C(1);
@@ -638,6 +665,9 @@ join_bound_overflow_for(bool capped) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_bound_overflow(bool capped) {
   bool ok = true;
@@ -669,11 +699,17 @@ join_bound_overflow(bool capped) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_unbounded_rhs_overflow() {
   return join_bound_overflow(false);
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_finite_rhs_overflow() {
   return join_bound_overflow(true);
@@ -718,6 +754,9 @@ join_finite_rounding_gap_for() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_finite_rounding_gap() {
   bool ok = true;
@@ -794,6 +833,9 @@ join_large_difference_cover_for(bool overflow) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_large_difference_cover(bool overflow) {
   bool ok = true;
@@ -825,11 +867,17 @@ join_large_difference_cover(bool overflow) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_large_equal_sum_cover() {
   return join_large_difference_cover(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_finite_equal_sum_cover() {
   return join_large_difference_cover(false);
@@ -1011,6 +1059,9 @@ interval_join_with_equal_slack_lp(int left_upper_n, int left_upper_d,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_gap_has_positive_equal_slack() {
   // [0,1] and [2,3]: 1-A = A-2 at A=3/2, epsilon=1/2.
@@ -1018,6 +1069,9 @@ join_gap_has_positive_equal_slack() {
     1, 1, 2, 1, 3, 1, 3, 2, 1, 2, false);
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_touching_intervals_has_zero_equal_slack() {
   // [0,1] union [1,2] = [0,2]; both slacks vanish at A=1.
@@ -1025,6 +1079,9 @@ join_touching_intervals_has_zero_equal_slack() {
     1, 1, 1, 1, 2, 1, 1, 1, 0, 1, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_overlapping_intervals_has_negative_equal_slack() {
   // [0,2] union [1,3] = [0,3]; at A=3/2 both slacks equal 1/2.
@@ -1032,6 +1089,9 @@ join_overlapping_intervals_has_negative_equal_slack() {
     2, 1, 1, 1, 3, 1, 3, 2, -1, 2, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 join_scaled_rational_slacks_preserve_gap_sign() {
   // [0,1/2] and [1,3/2]: 1-2*A = A-1 at A=2/3.
@@ -1108,6 +1168,9 @@ check_exact_polyhedral_reference(const char* label, dimension_type dimension,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 exact_polyhedral_reference_handles_empty_and_zero_dimensional_sets() {
   Constraint_System empty, universe;
@@ -1135,6 +1198,9 @@ exact_polyhedral_reference_handles_empty_and_zero_dimensional_sets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 exact_polyhedral_reference_certifies_interval_contacts_and_gaps() {
   const Variable A(0);
@@ -1166,6 +1232,9 @@ exact_polyhedral_reference_certifies_interval_contacts_and_gaps() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 exact_polyhedral_reference_checks_relational_facets() {
   const Variable A(0), B(1);
@@ -1194,6 +1263,9 @@ exact_polyhedral_reference_checks_relational_facets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 exact_polyhedral_reference_checks_unbounded_shared_axes() {
   const Variable A(0), B(1), C(2);
@@ -1222,6 +1294,9 @@ exact_polyhedral_reference_checks_unbounded_shared_axes() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 exact_polyhedral_reference_checks_lower_dimensional_models() {
   const Variable A(0), B(1), C(2);
@@ -1254,6 +1329,9 @@ exact_polyhedral_reference_checks_lower_dimensional_models() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 bool
 exact_polyhedral_reference_separates_closed_hull_from_dbm_hull() {
   const Variable A(0), B(1);

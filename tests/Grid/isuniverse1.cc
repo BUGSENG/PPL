@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // One dimension.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 one_dimensional_universe_reports_universe() {
   Grid gr(1);
@@ -37,6 +40,9 @@ one_dimensional_universe_reports_universe() {
 
 // Many dimensions.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 multidimensional_universe_reports_universe() {
   Grid gr(6);
@@ -50,6 +56,9 @@ multidimensional_universe_reports_universe() {
 
 // Zero dimension universe.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 zero_dimensional_universe_reports_universe() {
   Grid gr(0);
@@ -63,6 +72,9 @@ zero_dimensional_universe_reports_universe() {
 
 // Zero dimension empty.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 zero_dimensional_empty_grid_is_not_universe() {
   Grid gr(0, EMPTY);
@@ -76,6 +88,9 @@ zero_dimensional_empty_grid_is_not_universe() {
 
 // Empty grid.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 positive_dimensional_empty_grid_is_not_universe() {
   Grid gr(2, EMPTY);
@@ -89,6 +104,9 @@ positive_dimensional_empty_grid_is_not_universe() {
 
 // Grid of congruences.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 proper_congruence_grid_is_not_universe() {
   Variable A(0);
@@ -109,6 +127,9 @@ proper_congruence_grid_is_not_universe() {
 
 // Universe grid of congruences.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 tautological_constant_congruence_defines_universe() {
   Variable C(2);
@@ -127,6 +148,9 @@ tautological_constant_congruence_defines_universe() {
 
 // Grid of generators.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 single_point_generator_does_not_define_universe() {
   Variable A(0);
@@ -145,6 +169,9 @@ single_point_generator_does_not_define_universe() {
 }
 
 // Universe grid of generators.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 independent_line_generators_define_universe() {
   Variable A(0);
@@ -171,6 +198,9 @@ independent_line_generators_define_universe() {
 }
 
 // Minimized congruences.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 minimized_proper_congruence_grid_is_not_universe() {
   Variable A(0);
@@ -193,6 +223,9 @@ minimized_proper_congruence_grid_is_not_universe() {
 }
 
 // Minimized universe congruences.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 minimized_zero_residue_constant_congruence_defines_universe() {
   Variable C(2);
@@ -213,6 +246,9 @@ minimized_zero_residue_constant_congruence_defines_universe() {
 }
 
 // Minimized universe congruences.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 minimized_multiple_residue_constant_congruence_defines_universe() {
   Variable C(2);
@@ -234,6 +270,9 @@ minimized_multiple_residue_constant_congruence_defines_universe() {
 
 // Universe after remove_space_dimensions.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 removing_constrained_dimension_yields_universe() {
   Variable A(0);
@@ -261,6 +300,9 @@ removing_constrained_dimension_yields_universe() {
 
 // Empty from a simple constraint.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 trivial_constant_equality_defines_universe() {
   Variable C(2);
@@ -283,6 +325,9 @@ trivial_constant_equality_defines_universe() {
 // Congruences before minimization, where a point is required to
 // determine that the grid is a strict subset of the universe.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 unminimized_fixed_coordinate_is_not_universe() {
   Variable A(0);

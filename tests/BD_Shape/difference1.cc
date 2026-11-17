@@ -275,6 +275,9 @@ reject_difference_between_different_dimensions() {
 
 // These literal bounds are exactly representable in every fixture instance.
 // Do not use the integral check_result overload, which permits precision loss.
+/*!
+  @verifies PPL-SPEC-001100
+*/
 bool
 check_exact_result(const TBD_Shape& computed, const BD_Shape<mpq_class>& expected) {
   return computed.space_dimension() == expected.space_dimension()
@@ -537,6 +540,9 @@ dimension_rejection_preserves_operands() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001100
+*/
 template <typename T>
 bool defining_basis_and_difference_fixed_points() {
   using Shape = BD_Shape<T>;

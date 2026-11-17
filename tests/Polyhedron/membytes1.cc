@@ -26,6 +26,9 @@ namespace {
 
 namespace report_expression_and_polyhedron_memory_during_mutation_namespace {
 
+/*!
+  @verifies PPL-SPEC-001374
+*/
 void
 add_constraint(C_Polyhedron& ph, const Constraint& c) {
   const memory_size_type ph_memory_before = ph.total_memory_in_bytes();
@@ -39,6 +42,9 @@ add_constraint(C_Polyhedron& ph, const Constraint& c) {
        << endl;
 }
 
+/*!
+  @verifies PPL-SPEC-001374
+*/
 void
 add_generator(C_Polyhedron& ph, const Generator& g) {
   const memory_size_type ph_memory_before = ph.total_memory_in_bytes();
@@ -52,6 +58,9 @@ add_generator(C_Polyhedron& ph, const Generator& g) {
        << endl;
 }
 
+/*!
+  @verifies PPL-SPEC-001374
+*/
 void
 minimize(C_Polyhedron& ph) {
   const memory_size_type ph_memory_before = ph.total_memory_in_bytes();

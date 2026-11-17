@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 widening_keeps_stable_difference_bound() {
   Variable x(0);
@@ -56,6 +59,9 @@ widening_keeps_stable_difference_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 zero_dimensional_widening_ignores_empty_history() {
   TOctagonal_Shape oc1;
@@ -75,6 +81,9 @@ zero_dimensional_widening_ignores_empty_history() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 widening_drops_unstable_axis_lower_bound() {
   Variable A(0);
@@ -105,6 +114,9 @@ widening_drops_unstable_axis_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 widening_retains_stable_equality_class() {
   Variable A(0);
@@ -153,6 +165,9 @@ widening_retains_stable_equality_class() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 widening_drops_growing_unary_bounds_after_reduction() {
   Variable A(0);
@@ -219,6 +234,9 @@ widening_drops_growing_unary_bounds_after_reduction() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 widening_retains_stable_mixed_sum_and_difference_facets() {
   Variable A(0);
@@ -270,6 +288,9 @@ widening_retains_stable_mixed_sum_and_difference_facets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 widening_keeps_only_stable_sum_lower_bounds() {
   Variable A(0);
@@ -307,6 +328,9 @@ widening_keeps_only_stable_sum_lower_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 widening_preserves_zero_cycle_and_independent_difference() {
   Variable A(0);
@@ -349,6 +373,9 @@ widening_preserves_zero_cycle_and_independent_difference() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 hidden_empty_previous_shape_preserves_current_octagon() {
   Variable A(0);
@@ -386,6 +413,9 @@ hidden_empty_previous_shape_preserves_current_octagon() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 widening_drops_only_growing_coordinate_bound() {
   Variable A(0);
@@ -427,6 +457,9 @@ widening_drops_only_growing_coordinate_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 widening_retains_stable_sum_with_fixed_upper_bounds() {
   Variable A(0);
@@ -471,6 +504,9 @@ widening_retains_stable_sum_with_fixed_upper_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 widening_hidden_empty_receiver_with_empty_history() {
   Variable A(0);
@@ -500,6 +536,9 @@ widening_hidden_empty_receiver_with_empty_history() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 affine_dimension_growth_preserves_current_triangle() {
   Variable x(0);
@@ -536,6 +575,9 @@ affine_dimension_growth_preserves_current_triangle() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 reject_widening_between_different_dimensions() {
   TOctagonal_Shape oc1(5);
@@ -558,6 +600,9 @@ reject_widening_between_different_dimensions() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 delay_token_preserves_unstable_axis_bound() {
   Variable A(0);
@@ -598,6 +643,9 @@ delay_token_preserves_unstable_axis_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 exhausted_tokens_perform_difference_widening() {
   Variable x(0);
@@ -639,6 +687,9 @@ exhausted_tokens_perform_difference_widening() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 affine_dimension_growth_does_not_consume_delay_tokens() {
   Variable x(0);
@@ -687,6 +738,9 @@ affine_dimension_growth_does_not_consume_delay_tokens() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 enum Delayed_Widening_Model {
   TOKEN_STABLE_RECTANGLE,
   TOKEN_STABLE_DIAMOND,
@@ -699,6 +753,9 @@ enum Delayed_Widening_Model {
 // Each growing model changes only the upper endpoint of one independent
 // affine coordinate, from 2/d to 3/d. A delayed call retains that endpoint;
 // the first undelayed widening drops it and retains all stable facets.
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 delayed_widening_history(Delayed_Widening_Model model) {
   for (unsigned axis : {0U, 1U}) {
@@ -782,31 +839,49 @@ delayed_widening_history(Delayed_Widening_Model model) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 stable_axis_boxes_do_not_spend_widening_tokens() {
   return delayed_widening_history(TOKEN_STABLE_RECTANGLE);
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 stable_sum_difference_diamonds_do_not_spend_widening_tokens() {
   return delayed_widening_history(TOKEN_STABLE_DIAMOND);
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 growing_unary_bounds_delay_then_widen_after_tokens_exhaust() {
   return delayed_widening_history(TOKEN_GROWING_AXIS);
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 growing_sum_slabs_delay_then_drop_only_the_unstable_facet() {
   return delayed_widening_history(TOKEN_GROWING_SUM);
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 growing_difference_slabs_delay_then_drop_only_the_unstable_facet() {
   return delayed_widening_history(TOKEN_GROWING_DIFFERENCE);
 }
 
+/*!
+  @verifies PPL-SPEC-001216
+*/
 bool
 stable_affine_equalities_survive_widening_token_exhaustion() {
   return delayed_widening_history(TOKEN_EQUALITY_FRAME);

@@ -55,10 +55,21 @@ struct GMP_Allocations {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000285
+*/
 struct No_Allocation {
   const unsigned long gmp_before = GMP_Allocations::calls;
+  /*!
+    @verifies PPL-SPEC-000285
+  */
   No_Allocation() { Test_Allocation::countdown = 0; }
   ~No_Allocation() { Test_Allocation::countdown = -1; }
+  /*!
+    @verifies PPL-SPEC-000285
+    @verifies PPL-SPEC-000603
+    @verifies PPL-SPEC-000609
+  */
   bool unchanged() const {
     return Test_Allocation::observed_countdown() == 0
       && GMP_Allocations::calls == gmp_before;
@@ -77,8 +88,24 @@ static_assert(!std::is_nothrow_move_assignable_v<Bit_Row>);
 static_assert(std::is_copy_constructible_v<Sparse_Row>);
 static_assert(std::is_copy_assignable_v<Sparse_Row>);
 
+/*!
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+  @verifies PPL-SPEC-000290
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000592
+  @verifies PPL-SPEC-000609
+*/
 using Values = std::vector<int>;
 
+/*!
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+  @verifies PPL-SPEC-000290
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000592
+  @verifies PPL-SPEC-000609
+*/
 template <class Row>
 Row make_row(const Values& values) {
   Row row(values.size(), values.size() + 7);
@@ -89,6 +116,14 @@ Row make_row(const Values& values) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+  @verifies PPL-SPEC-000290
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000592
+  @verifies PPL-SPEC-000609
+*/
 template <class Row>
 bool matches(const Row& row, const Values& values) {
   if (!row.OK() || row.size() != values.size()) return false;
@@ -97,6 +132,9 @@ bool matches(const Row& row, const Values& values) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000285
+*/
 template <class Row>
 bool row_moves() {
   for (const Values& expected : {Values{}, Values{0}, Values{5,0,-7,0,11,0}}) {
@@ -197,7 +235,15 @@ bool sparse_rvalues_preserve_independent_source_values() {
   return matches(source, expected) && source.OK() && assigned.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000603
+  @verifies PPL-SPEC-000609
+*/
 using Map = std::map<dimension_type,int>;
+/*!
+  @verifies PPL-SPEC-000603
+  @verifies PPL-SPEC-000609
+*/
 bool matches(const CO_Tree& tree, const Map& expected) {
   if (tree.size() != expected.size()) return false;
   auto it = tree.begin();
@@ -207,6 +253,10 @@ bool matches(const CO_Tree& tree, const Map& expected) {
   }
   return it == tree.end();
 }
+/*!
+  @verifies PPL-SPEC-000603
+  @verifies PPL-SPEC-000609
+*/
 CO_Tree make_tree(const Map& entries) {
   CO_Tree tree;
   for (auto [key,value] : entries) tree.insert(key,Coefficient(value));

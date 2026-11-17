@@ -31,6 +31,7 @@ namespace Parma_Polyhedra_Library {
   The assign_or_swap() method is not present by default.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001633 */
 template <typename T, typename Enable = void>
 struct Has_Assign_Or_Swap : public std::false_type {};
 
@@ -39,6 +40,7 @@ struct Has_Assign_Or_Swap : public std::false_type {};
   Detects an assign_or_swap() method with the required signature.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-001633 */
 template <typename T>
   requires requires {
     typename std::integral_constant<void (T::*)(T&), &T::assign_or_swap>;

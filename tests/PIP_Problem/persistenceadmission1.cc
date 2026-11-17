@@ -36,6 +36,15 @@ dump(const T& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001491
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001495
+  @verifies PPL-SPEC-001500
+  @verifies PPL-SPEC-001501
+  @verifies PPL-SPEC-001502
+  @verifies PPL-SPEC-001505
+*/
 std::string
 replace_token(std::string text, const std::string& key,
               const std::string& value, unsigned skip = 0) {
@@ -75,6 +84,20 @@ problem(unsigned state) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001485
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001497
+  @verifies PPL-SPEC-001498
+  @verifies PPL-SPEC-001499
+  @verifies PPL-SPEC-001502
+  @verifies PPL-SPEC-001503
+  @verifies PPL-SPEC-001505
+*/
 Coefficient
 evaluate(const Linear_Expression& e, const std::vector<Coefficient>& values) {
   Coefficient result = e.inhomogeneous_term();
@@ -84,6 +107,20 @@ evaluate(const Linear_Expression& e, const std::vector<Coefficient>& values) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001485
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001497
+  @verifies PPL-SPEC-001498
+  @verifies PPL-SPEC-001499
+  @verifies PPL-SPEC-001502
+  @verifies PPL-SPEC-001503
+  @verifies PPL-SPEC-001505
+*/
 bool
 answer(const PIP_Tree_Node* node, std::vector<Coefficient> values,
        Coefficient& x) {
@@ -121,6 +158,15 @@ answer(const PIP_Tree_Node* node, std::vector<Coefficient> values,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001483
+  @verifies PPL-SPEC-001485
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 bool
 literal_answers(PIP_Problem& value, unsigned state) {
   if (state == 2) {
@@ -315,6 +361,10 @@ artificial_parameters_preserve_stored_factors_and_reject_nonpositive_denominator
          loaded.total_memory_in_bytes() >= loaded.external_memory_in_bytes();
 }
 
+/*!
+  @verifies PPL-SPEC-001502
+  @verifies PPL-SPEC-001505
+*/
 std::vector<std::string>
 vector_field(const std::string& text, const std::string& key) {
   const auto start = text.find(key);
@@ -331,6 +381,10 @@ vector_field(const std::string& text, const std::string& key) {
   return values;
 }
 
+/*!
+  @verifies PPL-SPEC-001502
+  @verifies PPL-SPEC-001505
+*/
 std::string
 replace_vector(std::string text, const std::string& key,
                const std::vector<std::string>& values) {
@@ -460,6 +514,9 @@ decision_load_requires_a_true_child_and_a_single_complement_guard() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 std::string
 replace_section(std::string text, const std::string& first,
                 const std::string& last, const std::string& value) {
@@ -525,6 +582,9 @@ pip_component_extents_and_optimized_prefixes_are_checked() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
 std::string
 loaded_index_record(const std::string& original,
                     const std::vector<dimension_type>& indices) {

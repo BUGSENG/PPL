@@ -184,6 +184,9 @@ check_universe_history(C_Polyhedron& actual, const C_Polyhedron& expected,
   return universe == expected_universe && geometry && valid;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 bool
 pending_point_makes_nonuniversal_segment() {
   const Variable A(0), B(1);
@@ -200,6 +203,9 @@ pending_point_makes_nonuniversal_segment() {
   return check_universe_history(ph, expected, false, "pending segment");
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 bool
 pending_line_and_opposite_rays_complete_universe() {
   const Variable A(0), B(1);
@@ -227,6 +233,9 @@ pending_line_and_opposite_rays_complete_universe() {
                                 "opposite ray completes universe") && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 bool
 redundant_pending_point_preserves_universe() {
   const Variable A(0), B(1);
@@ -239,6 +248,9 @@ redundant_pending_point_preserves_universe() {
   return check_universe_history(ph, expected, true, "universe, pending point");
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 bool
 independent_diagonal_lines_complete_universe() {
   const Variable A(0), B(1);
@@ -262,6 +274,9 @@ independent_diagonal_lines_complete_universe() {
                                 "independent non-axis lines") && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 bool
 negative_diagonal_ray_completes_positive_cone_to_universe() {
   const Variable A(0), B(1);

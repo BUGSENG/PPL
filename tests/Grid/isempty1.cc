@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // One dimension.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 one_dimensional_empty_grid_reports_empty() {
   Grid gr(1, EMPTY);
@@ -38,6 +41,9 @@ one_dimensional_empty_grid_reports_empty() {
 }
 
 // Many dimensions.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 multidimensional_empty_grid_reports_empty() {
   Grid gr(6, EMPTY);
@@ -50,6 +56,9 @@ multidimensional_empty_grid_reports_empty() {
 }
 
 // Zero dimension empty.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 zero_dimensional_empty_grid_reports_empty() {
   Grid gr(0, EMPTY);
@@ -62,6 +71,9 @@ zero_dimensional_empty_grid_reports_empty() {
 }
 
 // Zero dimension universe.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 zero_dimensional_universe_reports_nonempty() {
   Grid gr(0);
@@ -75,6 +87,9 @@ zero_dimensional_universe_reports_nonempty() {
 
 // Universe grid.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 positive_dimensional_universe_reports_nonempty() {
   Grid gr(2);
@@ -87,6 +102,9 @@ positive_dimensional_universe_reports_nonempty() {
 }
 
 // Grid of congruences.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 consistent_proper_congruence_grid_reports_nonempty() {
   Variable A(0);
@@ -106,6 +124,9 @@ consistent_proper_congruence_grid_reports_nonempty() {
 }
 
 // Empty grid of congruences.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 false_constant_congruence_grid_reports_empty() {
   Variable C(2);
@@ -123,6 +144,9 @@ false_constant_congruence_grid_reports_empty() {
 }
 
 // Grid of generators.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 point_generator_grid_reports_nonempty() {
   Variable A(0);
@@ -140,6 +164,9 @@ point_generator_grid_reports_nonempty() {
 }
 
 // Universe grid of generators.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 line_generated_universe_reports_nonempty() {
   Variable A(0);
@@ -167,6 +194,9 @@ line_generated_universe_reports_nonempty() {
 }
 
 // Minimized congruences.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 minimized_consistent_congruences_report_nonempty() {
   Variable A(0);
@@ -189,6 +219,9 @@ minimized_consistent_congruences_report_nonempty() {
 }
 
 // Minimized empty congruences.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 minimized_false_congruence_reports_empty() {
   Variable C(2);
@@ -210,6 +243,9 @@ minimized_false_congruence_reports_empty() {
 
 // Minimized universe congruences.
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 minimized_tautological_congruence_reports_nonempty() {
   Variable C(2);
@@ -230,6 +266,9 @@ minimized_tautological_congruence_reports_nonempty() {
 }
 
 // Universe after remove_space_dimensions.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 dimension_removal_preserves_nonempty_projection() {
   Variable A(0);
@@ -256,6 +295,9 @@ dimension_removal_preserves_nonempty_projection() {
 }
 
 // Empty from a simple constraint.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 false_constant_equality_reports_empty() {
   Variable C(2);
@@ -275,17 +317,29 @@ false_constant_equality_reports_empty() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 class Scoped_Check_Diagnostics {
   std::ostringstream text_;
   std::streambuf* previous_;
 public:
+  /*!
+    @verifies PPL-SPEC-001249
+  */
   Scoped_Check_Diagnostics() : previous_(std::cerr.rdbuf(text_.rdbuf())) {}
   ~Scoped_Check_Diagnostics() { std::cerr.rdbuf(previous_); }
   Scoped_Check_Diagnostics(const Scoped_Check_Diagnostics&) = delete;
   Scoped_Check_Diagnostics& operator=(const Scoped_Check_Diagnostics&) = delete;
+  /*!
+    @verifies PPL-SPEC-001249
+  */
   std::string str() const { return text_.str(); }
 };
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 template <typename Domain>
 bool check_optional_nonemptiness(const Domain& value, bool require_nonempty,
                                   bool expected, const char* explanation) {
@@ -311,6 +365,9 @@ bool check_optional_nonemptiness(const Domain& value, bool require_nonempty,
 #endif /* !defined(NDEBUG) */
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool marked_empty_grid_nonemptiness_checks() {
   for (dimension_type dimension : {0u, 1u, 3u}) {
     Grid actual(dimension, EMPTY);
@@ -322,6 +379,9 @@ bool marked_empty_grid_nonemptiness_checks() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool satisfiable_grid_nonemptiness_checks() {
   const Variable x(0), y(1);
   for (dimension_type dimension : {0u, 1u, 3u}) {
@@ -346,6 +406,9 @@ bool satisfiable_grid_nonemptiness_checks() {
           .implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool latent_empty_grid_check_and_normalization() {
   const Variable x(0);
   Congruence_System inconsistent;
@@ -360,6 +423,9 @@ bool latent_empty_grid_check_and_normalization() {
     && actual.is_empty() && actual.space_dimension() == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool grid_check_after_replacement_histories() {
   const Variable x(0);
   Grid actual(3, EMPTY);
@@ -384,6 +450,9 @@ bool grid_check_after_replacement_histories() {
 
 // These calls deliberately precede is_empty(), equality, output helpers and
 // any query that could materialize a dual representation.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 template <typename Domain>
 bool check_deferred_nonemptiness_without_mutation(const Domain& value,
                                                 bool expected,
@@ -418,6 +487,9 @@ bool check_deferred_nonemptiness_without_mutation(const Domain& value,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool constructor_congruence_conflicts_are_checked_without_normalizing_input() {
   const Variable A(0);
   Congruence_System impossible, satisfiable;
@@ -436,6 +508,9 @@ bool constructor_congruence_conflicts_are_checked_without_normalizing_input() {
     && !good.relation_with(grid_point(0*A)).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool incremental_congruence_conflicts_are_checked_without_normalizing_input() {
   const Variable A(0), B(1);
   Grid bad(3), good(3);
@@ -454,6 +529,9 @@ bool incremental_congruence_conflicts_are_checked_without_normalizing_input() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool recycled_rational_congruence_conflicts_preserve_valid_donors() {
   const Variable A(0);
   Congruence_System impossible, satisfiable;
@@ -476,6 +554,9 @@ bool recycled_rational_congruence_conflicts_preserve_valid_donors() {
     && !good.relation_with(grid_point(A)).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool deferred_congruence_conflict_copies_and_swaps_keep_independent_owners() {
   const Variable A(0), B(1);
   Congruence_System rows;

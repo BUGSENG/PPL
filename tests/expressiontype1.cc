@@ -28,16 +28,34 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000981
+  @verifies PPL-SPEC-000983
+*/
 const std::array<Bounded_Integer_Type_Width, 5> widths = {
   {BITS_8, BITS_16, BITS_32, BITS_64, BITS_128}};
+/*!
+  @verifies PPL-SPEC-000981
+*/
 const std::array<Bounded_Integer_Type_Representation, 2> representations = {
   {UNSIGNED, SIGNED_2_COMPLEMENT}};
+/*!
+  @verifies PPL-SPEC-000981
+*/
 const std::array<Bounded_Integer_Type_Overflow, 3> overflows = {
   {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED, OVERFLOW_IMPOSSIBLE}};
+/*!
+  @verifies PPL-SPEC-000982
+  @verifies PPL-SPEC-000983
+*/
 const std::array<Floating_Point_Format, 7> formats = {
   {IEEE754_HALF, IEEE754_SINGLE, IEEE754_DOUBLE, IEEE754_QUAD,
    INTEL_DOUBLE_EXTENDED, IBM_SINGLE, IBM_DOUBLE}};
 
+/*!
+  @verifies PPL-SPEC-000981
+  @verifies PPL-SPEC-000983
+*/
 bool
 matches_integer(const Concrete_Expression_Type& type,
                 const Bounded_Integer_Type_Width width,
@@ -50,6 +68,10 @@ matches_integer(const Concrete_Expression_Type& type,
          type.bounded_integer_type_overflow() == overflow && type.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000982
+  @verifies PPL-SPEC-000983
+*/
 bool
 matches_floating(const Concrete_Expression_Type& type,
                  const Floating_Point_Format format) {

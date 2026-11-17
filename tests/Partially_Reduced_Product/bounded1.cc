@@ -26,6 +26,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -52,15 +55,30 @@ coordinate_equalities_make_product_bounded() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Smash_Product Poly_Grid_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Smash_Product Grid_Poly_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product
   Poly_Grid_Constraints;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product
   Grid_Poly_Constraints;
 
 // Every row has a literal geometric oracle.  Proper congruences constrain
 // spacing, not magnitude; a free coordinate makes a nonempty set unbounded.
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P>
 bool
 boundedness_geometry_matrix() {
@@ -116,6 +134,9 @@ boundedness_geometry_matrix() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P>
 bool
 boundedness_mutation_history() {
@@ -155,24 +176,36 @@ boundedness_mutation_history() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_boundedness_matches_literal_geometry_in_both_orders() {
   return boundedness_geometry_matrix<Poly_Grid_Smash>()
     && boundedness_geometry_matrix<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_boundedness_matches_literal_geometry_in_both_orders() {
   return boundedness_geometry_matrix<Poly_Grid_Constraints>()
     && boundedness_geometry_matrix<Grid_Poly_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_boundedness_survives_cached_mutations_and_value_transfers() {
   return boundedness_mutation_history<Poly_Grid_Smash>()
     && boundedness_mutation_history<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_boundedness_survives_cached_mutations_and_value_transfers() {
   return boundedness_mutation_history<Poly_Grid_Constraints>()

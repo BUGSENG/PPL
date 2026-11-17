@@ -37,6 +37,9 @@ namespace {
 
 struct Input_Failure {};
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 struct Cursor {
   const std::vector<Constraint>* rows;
   std::size_t position = 0;
@@ -57,6 +60,9 @@ struct Row_Proxy {
   operator Constraint() const & = delete;
 };
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 template <class Result, bool Copyable = true>
 class Stream {
   Cursor* cursor;
@@ -65,6 +71,9 @@ public:
   using difference_type = std::ptrdiff_t;
   using iterator_concept = std::input_iterator_tag;
   using iterator_category = std::input_iterator_tag;
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   explicit Stream(Cursor* c) : cursor(c) {}
   Stream(Stream&&) = default;
   Stream& operator=(Stream&&) = default;
@@ -99,6 +108,10 @@ struct Input_Range {
   auto end() { return std::default_sentinel; }
 };
 
+/*!
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 using Rows = std::vector<Constraint>;
 
 // The public iterator concept requires dereference, not operator->.
@@ -152,18 +165,30 @@ static_assert(!std::is_constructible_v<PIP_Problem, dimension_type,
 static_assert(!std::is_constructible_v<MIP_Problem, dimension_type,
                                        Rows::iterator, int>);
 
+/*!
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 Rows rows(Representation rep) {
   const Variable x(0);
   return {Constraint(x >= 1, rep), Constraint(x <= 3, rep),
            Constraint(Linear_Expression(0) >= 0, rep)};
 }
 
+/*!
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 std::string dump(const Rows& source) {
   std::ostringstream s;
   for (const auto& row : source) row.ascii_dump(s);
   return s.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 template <class Problem>
 bool same_rows(const Problem& p, const Rows& source) {
   auto i = p.constraints_begin();
@@ -175,6 +200,10 @@ bool same_rows(const Problem& p, const Rows& source) {
   return i == p.constraints_end() && p.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 bool literal_answer(MIP_Problem& p, int expected = 3) {
   if (p.solve() != OPTIMIZED_MIP_PROBLEM) return false;
   Coefficient numerator, denominator;
@@ -182,6 +211,10 @@ bool literal_answer(MIP_Problem& p, int expected = 3) {
   return numerator == expected * denominator;
 }
 
+/*!
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 bool literal_answer(PIP_Problem& p) {
   if (p.solve() != OPTIMIZED_PIP_PROBLEM) return false;
   const auto* solution = p.solution()->as_solution();
@@ -198,6 +231,10 @@ struct End {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 template <class Problem, class In, class Sent, class... Args>
 Problem from_pair(dimension_type dim, In first, Sent last, Args&&... args) {
   if constexpr (std::same_as<In, Sent>) {
@@ -211,12 +248,20 @@ Problem from_pair(dimension_type dim, In first, Sent last, Args&&... args) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 template <class Problem, class R, class... Args>
 Problem from_range(dimension_type dim, R&& input, Args&&... args) {
   return from_pair<Problem>(dim, std::ranges::begin(input), std::ranges::end(input),
                    std::forward<Args>(args)...);
 }
 
+/*!
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 template <class Result, bool Copyable>
 bool stream_profile(Representation rep, bool whole_range, bool integer) {
   auto source = rows(rep);
@@ -349,6 +394,10 @@ bool parameterized_single_pass_input() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 template <class Exception, class Action>
 bool rejects(Action action) {
   try { action(); }

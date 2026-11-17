@@ -32,6 +32,18 @@ namespace V = BD_Shape_Value_Oracle;
 using C::Linear;
 using M::Hull;
 
+/*!
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001169
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 std::vector<std::vector<Linear>>
 entries(unsigned n) {
   std::vector<std::vector<Linear>> result{{}, {{std::vector<int>(n), -1, 1}}};
@@ -62,6 +74,12 @@ entries(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001169
+  @verifies PPL-SPEC-001170
+*/
 std::vector<Linear>
 descriptors(unsigned n) {
   std::vector<Linear> result;
@@ -132,6 +150,10 @@ oracle_controls() {
            M::conjunction<mpq_class>(2, {{{1, 1}, -1, 0}})) == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001169
+*/
 template <class T, bool refine>
 bool
 constraint_cases() {
@@ -168,6 +190,10 @@ constraint_cases() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001170
+*/
 template <class T, bool refine>
 bool
 congruence_cases() {
@@ -252,6 +278,12 @@ congruence_refinement() {
   return congruence_cases<mpq_class, true>();
 }
 
+/*!
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001169
+  @verifies PPL-SPEC-001170
+*/
 template <class X>
 std::string
 record(const X& value) {
@@ -372,6 +404,18 @@ descriptor_systems() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001169
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 enum Operation {
   INTERSECTION,
   JOIN,
@@ -380,6 +424,18 @@ enum Operation {
   CONTEXT
 };
 
+/*!
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001169
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 template <class T>
 bool
 pair_case(unsigned n, const std::vector<Linear>& left,
@@ -451,6 +507,13 @@ pair_case(unsigned n, const std::vector<Linear>& left,
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 template <class T>
 bool
 pairs(Operation operation) {
@@ -509,6 +572,16 @@ context_simplification() {
   return pairs<mpq_class>(CONTEXT);
 }
 
+/*!
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 template <class T>
 bool
 integer_pair(const std::vector<Linear>& left,
@@ -527,6 +600,9 @@ integer_pair(const std::vector<Linear>& left,
          M::matches(actual, returned ? hull : entry);
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 template <class T>
 bool
 integer_join_cases() {
@@ -682,6 +758,17 @@ dimension_validation() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001169
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 template <class T>
 bool
 scaled_profile() {
@@ -733,6 +820,17 @@ scaled_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001169
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 template <class T>
 bool
 numerical_pairs() {
@@ -787,6 +885,17 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001169
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 template <class F>
 bool
 native_profile() {
@@ -881,6 +990,16 @@ source_lifetime() {
     result, M::conjunction<mpz_class>(1, {{{1}, 0, 1}, {{-1}, 1, 1}}));
 }
 
+/*!
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 template <class T>
 bool
 context_residual_for_type() {
@@ -895,6 +1014,16 @@ context_residual_for_type() {
          pair_case<T>(2, square, triangle, CONTEXT);
 }
 
+/*!
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 bool
 context_residual_probe() {
   if (!context_residual_for_type<mpz_class>() ||
@@ -937,6 +1066,16 @@ context_residual_probe() {
          (returned || target.empty);
 }
 
+/*!
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 template <class T>
 bool
 weighted_residual_for_type() {
@@ -968,6 +1107,16 @@ weighted_residual_for_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 bool
 weighted_residual_probe() {
   if (!weighted_residual_for_type<std::int8_t>() ||
@@ -998,6 +1147,16 @@ weighted_residual_probe() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 template <class T>
 bool
 integer_residual_for_type() {
@@ -1007,6 +1166,16 @@ integer_residual_for_type() {
          integer_pair<T>(left, {}, 1, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 bool
 integer_residual_probe() {
   return integer_residual_for_type<mpz_class>() &&
@@ -1014,6 +1183,16 @@ integer_residual_probe() {
          integer_residual_for_type<std::int32_t>();
 }
 
+/*!
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 bool
 dimension_residual_probe() {
   for (unsigned source_dimension : {0U, 1U}) {
@@ -1061,6 +1240,16 @@ dimension_residual_probe() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 bool
 dimension_type_states() {
   for (unsigned n : {0U, 2U}) {
@@ -1096,6 +1285,16 @@ dimension_type_states() {
 }
 #if PPL_GMP_INTEGERS &&                                                      \
   (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+/*!
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 template <class T>
 bool
 native_affine_context_for_type() {
@@ -1125,6 +1324,16 @@ native_affine_context_for_type() {
          (returned || target.empty);
 }
 #endif
+/*!
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 bool
 native_affine_contexts() {
 #if PPL_GMP_INTEGERS &&                                                      \

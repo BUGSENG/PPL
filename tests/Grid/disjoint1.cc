@@ -26,6 +26,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // Grid of points and empty grid.
+/*!
+  @verifies PPL-SPEC-001255
+*/
 bool
 point_grid_is_disjoint_from_empty_grid() {
   Variable A(0);
@@ -45,6 +48,9 @@ point_grid_is_disjoint_from_empty_grid() {
 }
 
 // Empty grid and grid of points.
+/*!
+  @verifies PPL-SPEC-001255
+*/
 bool
 empty_grid_is_disjoint_from_point_grid() {
   Variable B(1);
@@ -65,6 +71,9 @@ empty_grid_is_disjoint_from_point_grid() {
 }
 
 // Both empty.
+/*!
+  @verifies PPL-SPEC-001255
+*/
 bool
 two_empty_grids_are_disjoint() {
   Grid gr1(4, EMPTY);
@@ -79,6 +88,9 @@ two_empty_grids_are_disjoint() {
 }
 
 // Zero dimension universes.
+/*!
+  @verifies PPL-SPEC-001255
+*/
 bool
 zero_dimensional_universes_intersect() {
   Grid gr1(0);
@@ -93,6 +105,9 @@ zero_dimensional_universes_intersect() {
 }
 
 // Grid and itself.
+/*!
+  @verifies PPL-SPEC-001255
+*/
 bool
 nonempty_grid_intersects_itself() {
   Variable A(0);
@@ -110,6 +125,9 @@ nonempty_grid_intersects_itself() {
 }
 
 // Two grids which alternate AB planes along C.
+/*!
+  @verifies PPL-SPEC-001255
+*/
 bool
 alternating_periodic_planes_are_disjoint() {
   Variable A(0);
@@ -134,6 +152,9 @@ alternating_periodic_planes_are_disjoint() {
 }
 
 // A sequence of points and a plane.
+/*!
+  @verifies PPL-SPEC-001255
+*/
 bool
 odd_diagonal_points_miss_coordinate_plane() {
   Variable A(0);
@@ -156,6 +177,9 @@ odd_diagonal_points_miss_coordinate_plane() {
 }
 
 // A line and a plane.
+/*!
+  @verifies PPL-SPEC-001255
+*/
 bool
 diagonal_line_intersects_coordinate_plane() {
   Variable A(0);
@@ -178,6 +202,9 @@ diagonal_line_intersects_coordinate_plane() {
 }
 
 // CHINA contains example that showed an error in cgs::is_included_in.
+/*!
+  @verifies PPL-SPEC-001255
+*/
 bool
 distinct_minimized_singletons_are_disjoint() {
   Variable A(0);
@@ -198,6 +225,9 @@ distinct_minimized_singletons_are_disjoint() {
 }
 
 // Space dimension exception.
+/*!
+  @verifies PPL-SPEC-001255
+*/
 bool
 disjointness_rejects_dimension_mismatch() {
   Grid gr1(1, EMPTY);
@@ -218,6 +248,9 @@ disjointness_rejects_dimension_mismatch() {
 }
 
 // Both empty and both not in minimal form.
+/*!
+  @verifies PPL-SPEC-001255
+*/
 bool
 two_latent_empty_grids_are_disjoint() {
   Variable A(0);

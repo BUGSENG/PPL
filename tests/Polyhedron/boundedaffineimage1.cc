@@ -260,6 +260,9 @@ bounded_image_preserves_empty() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001352
+*/
 template <typename PH>
 PH literal_retained_old_value_frame(bool generators) {
   const Variable A(0),B(1),C(2);

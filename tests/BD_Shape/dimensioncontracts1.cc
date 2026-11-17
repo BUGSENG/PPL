@@ -25,13 +25,41 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+  @verifies PPL-SPEC-001099
+  @verifies PPL-SPEC-001107
+  @verifies PPL-SPEC-001108
+*/
 const Variable A(0);
+/*!
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+  @verifies PPL-SPEC-001099
+  @verifies PPL-SPEC-001107
+  @verifies PPL-SPEC-001108
+*/
 const Variable B(1);
+/*!
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+  @verifies PPL-SPEC-001099
+  @verifies PPL-SPEC-001107
+  @verifies PPL-SPEC-001108
+*/
 const Variable outside(2);
 
 // Both the finite frame and a marked-empty receiver must reject the invalid
 // argument before an empty-state shortcut or any partial refinement.
 // Compare through an exact polyhedron rather than rounded shape containment.
+/*!
+  @verifies PPL-SPEC-001092
+  @verifies PPL-SPEC-001093
+  @verifies PPL-SPEC-001099
+  @verifies PPL-SPEC-001107
+  @verifies PPL-SPEC-001108
+*/
 template <typename Shape, typename Exception = std::invalid_argument,
           typename Action>
 bool

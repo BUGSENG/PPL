@@ -23,17 +23,26 @@ site: https://bugseng.com/ppl . */
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
+/*!
+  @verifies PPL-SPEC-001440
+*/
 typedef NNC_Polyhedron Poly;
 
 #ifdef REVERSED_TESTS
 typedef Domain_Product<Grid, Poly>::Congruences_Product CGProduct;
 #else
+/*!
+  @verifies PPL-SPEC-001440
+*/
 typedef Domain_Product<Poly, Grid>::Congruences_Product CGProduct;
 #endif
 namespace {
 
 // Check the documented reduction result against independent domain
 // elements, without reducing another product to obtain the oracle.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 check_components(const CGProduct& cgp,
                  const Poly& known_poly, const Grid& known_grid) {
@@ -51,6 +60,9 @@ check_components(const CGProduct& cgp,
 
 // Congruences_Reduction with non-strict constraints and
 // equality found. Positive coefficients.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 congruence_reduction_finds_unique_positive_bounded_residue() {
   Variable A(0);
@@ -84,6 +96,9 @@ congruence_reduction_finds_unique_positive_bounded_residue() {
 
 // Congruences_Reduction with non-strict constraints and
 // equality found. Negative coefficients.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 congruence_reduction_finds_unique_negative_bounded_residue() {
   Variable A(0);
@@ -118,6 +133,9 @@ congruence_reduction_finds_unique_negative_bounded_residue() {
 
 // Congruences_Reduction with non-strict constraints and
 // equality found.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 congruence_reduction_finds_unique_closed_interval_residue() {
   Variable A(0);
@@ -152,6 +170,9 @@ congruence_reduction_finds_unique_closed_interval_residue() {
 
 // Congruences_Reduction with strict lower bound and an equality
 // is found.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 congruence_reduction_uses_strict_lower_endpoint() {
   Variable A(0);
@@ -185,6 +206,9 @@ congruence_reduction_uses_strict_lower_endpoint() {
 
 // Congruences_Reduction with strict upper bound and an equality
 // is found.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 congruence_reduction_uses_strict_upper_endpoint() {
   Variable A(0);
@@ -217,6 +241,9 @@ congruence_reduction_uses_strict_upper_endpoint() {
 }
 
 // Congruences_Reduction where emptiness is found.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 congruence_reduction_detects_interval_without_grid_point() {
   Variable A(0);
@@ -248,6 +275,9 @@ congruence_reduction_detects_interval_without_grid_point() {
 
 // Congruences_Reduction that calls constraints()
 // and hence reduce().
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 constraint_query_triggers_congruence_product_reduction() {
   Variable A(0);
@@ -289,6 +319,9 @@ constraint_query_triggers_congruence_product_reduction() {
 // A congruence denotes the hyperplanes A = 1 + 3*k for integral k
 // (BagnaraDHMZ05TR, Section 2.3).  Neither adjacent hyperplane meets
 // this open interval, so both product components must become empty.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 open_interval_between_adjacent_grid_planes_is_empty() {
   Variable A(0);
@@ -305,6 +338,9 @@ open_interval_between_adjacent_grid_planes_is_empty() {
 // Of the three hyperplanes at -2, 1 and 4, the strict bounds exclude
 // exactly the two endpoints.  The reduction must share A = 1 with
 // both components, including when their order is reversed.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 open_endpoints_leave_unique_grid_hyperplane() {
   Variable A(0);
@@ -323,6 +359,9 @@ open_endpoints_leave_unique_grid_hyperplane() {
 // Closing the same endpoints admits three hyperplanes.  Congruences
 // reduction must then retain the interval and the original grid;
 // it must not select a single plane or replace the grid by an equality.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 closed_endpoints_retain_multiple_grid_hyperplanes() {
   Variable A(0);
@@ -341,6 +380,9 @@ closed_endpoints_retain_multiple_grid_hyperplanes() {
 
 // Rational grid points must not be rounded to integers: the solutions
 // are A = (1 + 3*k)/2, and only 1/2 lies strictly between -1 and 2.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 rational_unique_residue_is_not_rounded_to_integer() {
   Variable A(0);
@@ -359,6 +401,9 @@ rational_unique_residue_is_not_rounded_to_integer() {
 // A half-open interval of width twice the modulus retains two grid
 // hyperplanes: {-2,1} in [-2,4), or {1,4} in (-2,4].  Neither case
 // justifies replacing the congruence by a single equality.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 one_open_endpoint_retains_two_grid_hyperplanes() {
   Variable A(0);
@@ -385,6 +430,9 @@ one_open_endpoint_retains_two_grid_hyperplanes() {
 // A one-sided bound leaves infinitely many of the planes A = 1+3*k.
 // Congruences reduction must retain both components, including when
 // maximization succeeds but minimization is unbounded.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 one_sided_interval_retains_infinite_grid_hyperplanes() {
   Variable A(0);
@@ -408,6 +456,9 @@ one_sided_interval_retains_infinite_grid_hyperplanes() {
 // Two affine congruences have a common plane exactly when a residue in
 // [0,lcm(m,n)) satisfies both. The interval below spans several full
 // periods, so it cannot make a consistent residue class empty or unique.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 check_affine_congruence_compatibility_table(bool sheared) {
   const Variable A(0), B(1);
@@ -473,11 +524,17 @@ check_affine_congruence_compatibility_table(bool sheared) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 affine_congruence_compatibility_matches_complete_residue_table() {
   return check_affine_congruence_compatibility_table(false);
 }
 
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 signed_shear_congruence_compatibility_matches_complete_residue_table() {
   return check_affine_congruence_compatibility_table(true);
@@ -486,6 +543,9 @@ signed_shear_congruence_compatibility_matches_complete_residue_table() {
 // Opposed bounds are inconsistent when the lower value is greater, or
 // equal with either endpoint open. A proper affine congruence alone is
 // nonempty, so emptiness originates in the polyhedral component here.
+/*!
+  @verifies PPL-SPEC-001440
+*/
 bool
 incompatible_affine_bounds_smash_a_nonempty_congruence_grid() {
   const Variable A(0), B(1);

@@ -23,8 +23,14 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 const Variable x(0), y(1);
+/*!
+  @verifies PPL-SPEC-001406
+*/
 using Set = Pointset_Powerset<NNC_Polyhedron>;
 
+/*!
+  @verifies PPL-SPEC-001396
+*/
 template <class Exception, class F>
 bool
 rejects(F f) {
@@ -85,6 +91,9 @@ dimensions() {
          s.is_empty();
 }
 
+/*!
+  @verifies PPL-SPEC-001396
+*/
 template <class Destination, class Source>
 bool
 empty_conversion_limit() {
@@ -164,6 +173,11 @@ empty_affine_admission() {
          s.is_empty() && s.space_dimension() == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001415
+  @verifies PPL-SPEC-001416
+  @verifies PPL-SPEC-001419
+*/
 template <class Base>
 bool
 strict_admission(bool allowed) {
@@ -310,6 +324,15 @@ empty_relation() {
            Poly_Con_Relation::strictly_intersects());
 }
 
+/*!
+  @verifies PPL-SPEC-001413
+  @verifies PPL-SPEC-001414
+  @verifies PPL-SPEC-001415
+  @verifies PPL-SPEC-001416
+  @verifies PPL-SPEC-001417
+  @verifies PPL-SPEC-001418
+  @verifies PPL-SPEC-001419
+*/
 template <class Base, class Operation>
 bool
 independent_empty_affine_arguments(Operation operation) {
@@ -329,6 +352,15 @@ independent_empty_affine_arguments(Operation operation) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001413
+  @verifies PPL-SPEC-001414
+  @verifies PPL-SPEC-001415
+  @verifies PPL-SPEC-001416
+  @verifies PPL-SPEC-001417
+  @verifies PPL-SPEC-001418
+  @verifies PPL-SPEC-001419
+*/
 template <class Base, class Operation>
 bool
 independent_empty_bounded_arguments(Operation operation) {

@@ -629,6 +629,10 @@ reject_status_with_invalid_generator_saturation_token() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001261
+  @verifies PPL-SPEC-001262
+*/
 Grid
 current_grid_codec_source() {
   const Variable A(0), B(1), C(2);
@@ -642,6 +646,9 @@ current_grid_codec_source() {
   return grid;
 }
 
+/*!
+  @verifies PPL-SPEC-001262
+*/
 std::string
 current_grid_codec_text(const Grid& grid) {
   std::ostringstream output;
@@ -649,6 +656,9 @@ current_grid_codec_text(const Grid& grid) {
   return output.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001262
+*/
 bool
 grid_rejects_codec_fragment(const std::string& text) {
   Grid destination;
@@ -765,6 +775,9 @@ grid_codec_consumes_one_record_and_replaces_nonempty_destinations() {
   return bool(input >> trailer) && trailer == "END_OF_RECORDS";
 }
 
+/*!
+  @verifies PPL-SPEC-001262
+*/
 Grid
 grid_codec_rational_coset_generators() {
   const Variable A(0), B(1);
@@ -852,6 +865,9 @@ grid_codec_loaded_periods_own_storage_and_transform_independently() {
 // A dump certifies cached forms only for the reduction rule that wrote it.
 // Check its mathematical set before and after explicitly rebuilding both forms,
 // and ensure that reading dimension kinds never consumes the next record.
+/*!
+  @verifies PPL-SPEC-001262
+*/
 bool
 grid_codec_reduction_roundtrips(std::string text, const Grid& expected) {
   (void) expected.minimized_congruences();

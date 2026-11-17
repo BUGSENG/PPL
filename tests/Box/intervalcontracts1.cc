@@ -38,22 +38,37 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Closed_Rational_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Native_Closed_Policy : Closed_Rational_Policy {
   static constexpr bool store_special = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Native_Open_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Extended_Open_Policy : Native_Open_Policy {
   static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Extended_Integer_Number_Policy
   : Checked_Number_Transparent_Policy<signed char> {
   static constexpr bool has_infinity = true;
@@ -61,6 +76,9 @@ struct Extended_Integer_Number_Policy
   static constexpr bool check_overflow = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Extended_Integer_Info_Policy : Native_Closed_Policy {
   static constexpr bool may_contain_infinity = true;
 };
@@ -82,8 +100,15 @@ struct Per_Element_Info : Interval_Info_Bitset<unsigned, Native_Open_Policy> {
   }
 };
 #endif
+/*!
+  @verifies PPL-SPEC-000723
+*/
 using Closed_Rational =
   Interval<mpq_class, Interval_Info_Bitset<unsigned, Closed_Rational_Policy>>;
+/*!
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000723
+*/
 using Native_Integer =
   Interval<int, Interval_Info_Bitset<unsigned, Native_Closed_Policy>>;
 
@@ -112,6 +137,12 @@ struct Lazy_Interval : Rational_Interval {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000721
+  @verifies PPL-SPEC-000723
+  @verifies PPL-SPEC-000727
+  @verifies PPL-SPEC-000728
+*/
 template <typename ITV>
 ITV
 bounded(int lo, int hi, bool open_lo = false, bool open_hi = false) {
@@ -121,6 +152,11 @@ bounded(int lo, int hi, bool open_lo = false, bool open_hi = false) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000951
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000959
+*/
 template <typename ITV>
 bool
 known_empty_status(const Box<ITV>& box, bool known, bool empty = false) {
@@ -205,6 +241,9 @@ bounded_integer_complement_tries_opposite_side_at_minimum() {
   return result.is_empty();
 }
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename F>
 bool
 floating_complement() {
@@ -583,6 +622,9 @@ extended_integer_complement_keeps_infinity_singleton() {
 
 // Endpoint and quantified-relation oracles use literal subsets of the real
 // line. They do not assume that an arbitrary interval operation is optimal.
+/*!
+  @verifies PPL-SPEC-000721
+*/
 bool
 interval_matches(const Rational_Interval& actual,
                  const Rational_Interval& expected) {
@@ -853,6 +895,9 @@ interval_unbounded_quantifiers() {
 
 // Private generic-policy checks. Native infinity payloads are used only with
 // store_special=false and a destination policy explicitly admitting infinity.
+/*!
+  @verifies PPL-SPEC-000723
+*/
 struct Private_Extended_Closed_Policy : Native_Closed_Policy {
   [[maybe_unused]] static constexpr bool may_contain_infinity = true;
 };
@@ -1274,6 +1319,12 @@ finite_quotient_across_zero() {
   return extended_interval_arithmetic(13);
 }
 
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 using Metric_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
 
 // Set a known irrational precision, restoring the caller's setting on exit.
@@ -1289,6 +1340,12 @@ struct Metric_Precision_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 Rational_Box
 metric_box(dimension_type dim,
            std::initializer_list<Constraint> constraints) {
@@ -1302,6 +1359,12 @@ metric_box(dimension_type dim,
 // Exercise the result-type, explicit intermediate-type and supplied-temporary
 // overloads. All three consume the same independently specified endpoint
 // norm.
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 bool
 invoke_box_metric(unsigned metric, unsigned form, Metric_Number& result,
                   const Rational_Box& x, const Rational_Box& y,
@@ -1343,6 +1406,12 @@ invoke_box_metric(unsigned metric, unsigned form, Metric_Number& result,
 // contribute zero; unequal infinities contribute infinity. The literal finite
 // endpoint differences have norms sum(|d|), sqrt(sum(d*d)), and max(|d|).
 // For the Euclidean norm, its square is an independent exact rational oracle.
+/*!
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 bool
 check_box_metric(const Rational_Box& x, const Rational_Box& y, bool defined,
                  bool infinite, const mpq_class& l1,
@@ -1684,6 +1753,9 @@ translated_universal_strict_touching_cutoff() {
 
 // Complement construction is an inward operation. These literal half-lines
 // distinguish policy-supported openness from a strict finite interior cutoff.
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename ITV, typename Cut>
 ITV
 complement_half_line(Relation_Symbol relation, const Cut& cut) {
@@ -1692,6 +1764,9 @@ complement_half_line(Relation_Symbol relation, const Cut& cut) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename To, typename Context>
 bool
 check_literal_complement(const Context& context, const To& expected) {
@@ -1717,6 +1792,9 @@ check_literal_complement(const Context& context, const To& expected) {
   return context.OK() && expected.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 Rational_Interval
 complement_rational_context(const mpq_class& lo, const mpq_class& hi,
                             bool open_lo, bool open_hi) {
@@ -1784,6 +1862,9 @@ complement_rational_right_half_lines() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename ITV>
 bool
 complement_degenerate_history() {
@@ -1875,10 +1956,16 @@ struct Complement_Integer_Cut {
   int ceiling;
 };
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 const Complement_Integer_Cut complement_integer_cuts[] = {
   {-7, 3, -3, -2}, {-1, 3, -1, 0}, {1, 3, 0, 1},    {7, 3, 2, 3},
   {-3, 4, -1, 0},  {3, 4, 0, 1},   {-2, 1, -2, -2}, {3, 1, 3, 3}};
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename ITV>
 bool
 complement_integer_cutoff_matrix(bool left) {
@@ -1983,6 +2070,9 @@ complement_native_integer_domain_covering_context() {
 // Recover the exact rational represented by a finite native binary payload.
 // This oracle uses standard frexp/ldexp and integer bit accumulation, with no
 // PPL conversion or result flag involved. Every extracted operation is exact.
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename F>
 mpq_class
 complement_binary_payload(F value) {
@@ -2014,6 +2104,9 @@ complement_binary_payload(F value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename F, typename Policy>
 bool
 complement_native_dyadic_matrix(bool left) {
@@ -2048,6 +2141,9 @@ complement_native_dyadic_matrix(bool left) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename F, typename Policy>
 bool
 complement_native_fractional_matrix(bool left) {
@@ -2099,6 +2195,9 @@ complement_native_fractional_matrix(bool left) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename F>
 bool
 complement_native_overflow_matrix() {
@@ -2128,6 +2227,9 @@ complement_native_overflow_matrix() {
            below, complement_half_line<Open>(GREATER_OR_EQUAL, -greatest));
 }
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename F>
 bool
 complement_native_infinity_matrix() {
@@ -2178,6 +2280,9 @@ complement_native_infinity_matrix() {
          check_literal_complement(Closed(UNIVERSE), Closed(EMPTY));
 }
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 template <typename F>
 bool
 complement_floating_lane(unsigned group) {
@@ -2207,6 +2312,9 @@ complement_floating_lane(unsigned group) {
   return complement_native_infinity_matrix<F>();
 }
 
+/*!
+  @verifies PPL-SPEC-000723
+*/
 bool
 complement_supported_floating_lane([[maybe_unused]] unsigned group) {
   bool ok = true;
@@ -3266,6 +3374,12 @@ constraint_owned_cross_type_assignment() {
   return original == -5 && owned.rel() == V_LT;
 }
 
+/*!
+  @verifies PPL-SPEC-000724
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000727
+  @verifies PPL-SPEC-000728
+*/
 bool
 parsed_interval_matches(const Rational_Interval& value, const mpq_class& lo,
                         const mpq_class& hi, bool open_lo = false,
@@ -3437,6 +3551,9 @@ interval_human_sequential_histories() {
   return bool(input >> tail) && tail == "tail";
 }
 
+/*!
+  @verifies PPL-SPEC-000726
+*/
 bool
 human_interval_rejection_then_stream_recovery(
   const std::vector<const char*>& texts) {
@@ -3493,6 +3610,10 @@ interval_human_bad_closing_recovery() {
     {"[0,1}", "[0,1x", "(0,1{"});
 }
 
+/*!
+  @verifies PPL-SPEC-000727
+  @verifies PPL-SPEC-000728
+*/
 std::string
 finite_interval_machine_dump() {
   const Rational_Interval source =
@@ -3502,6 +3623,10 @@ finite_interval_machine_dump() {
   return dump.str();
 }
 
+/*!
+  @verifies PPL-SPEC-000727
+  @verifies PPL-SPEC-000728
+*/
 bool
 machine_interval_rejection_then_reuse(const std::vector<std::string>& texts) {
   const std::string valid = finite_interval_machine_dump();
@@ -3698,6 +3823,9 @@ template <typename T>
 using Literal_Native_Open_Interval =
   Interval<T, Interval_Info_Bitset<unsigned, Native_Open_Policy>>;
 
+/*!
+  @verifies PPL-SPEC-000726
+*/
 template <typename T>
 bool
 native_text_fraction_enclosure() {
@@ -3722,6 +3850,9 @@ native_text_fraction_enclosure() {
          value.lower_is_open() && value.upper_is_open();
 }
 
+/*!
+  @verifies PPL-SPEC-000726
+*/
 template <typename T>
 bool
 native_text_overflow_enclosure() {
@@ -3739,6 +3870,9 @@ native_text_overflow_enclosure() {
          negative.upper() == -maximum && negative.upper_is_open();
 }
 
+/*!
+  @verifies PPL-SPEC-000726
+*/
 template <typename T>
 bool
 native_text_underflow_enclosure() {
@@ -3975,14 +4109,36 @@ direct_closed_interval_closure_preserves_bounds() {
 
 // The same point-admitting rational policy used by the infinity arithmetic
 // tests: ordinary exact assignment is supported as well as special values.
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000713
+*/
 struct Exact_Extended_Number_Policy
   : Checked_Number_Transparent_Policy<mpq_class> {
   static constexpr bool has_infinity = true;
   static constexpr bool has_nan = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 using Exact_Extended_Number =
   Checked_Number<mpq_class, Exact_Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 using Exact_Extended_Interval =
   Interval<Exact_Extended_Number,
            Interval_Info_Bitset<unsigned, Extended_Open_Policy>>;
@@ -3991,6 +4147,9 @@ using Exact_Extended_Interval =
 // endpoints there is a nonempty open cell. Thus nine atoms (five endpoints
 // and four cells) exactly describe every set below, including both infinity
 // points. Boolean set operations are independent of interval implementation.
+/*!
+  @verifies PPL-SPEC-000711
+*/
 struct Endpoint_Model {
   unsigned lo;
   unsigned hi;
@@ -3999,6 +4158,14 @@ struct Endpoint_Model {
   bool empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 unsigned
 endpoint_mask(const Endpoint_Model& x) {
   unsigned mask = 0;
@@ -4014,6 +4181,14 @@ endpoint_mask(const Endpoint_Model& x) {
   return mask;
 }
 
+/*!
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 Endpoint_Model
 endpoint_hull(unsigned mask) {
   if (mask == 0) {
@@ -4030,6 +4205,15 @@ endpoint_hull(unsigned mask) {
   return {first / 2, (last + 1) / 2, first % 2 != 0, last % 2 != 0, false};
 }
 
+/*!
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 bool
 matches_endpoint_model(const Exact_Extended_Interval& x,
                        const Endpoint_Model& expected) {
@@ -4056,6 +4240,14 @@ matches_endpoint_model(const Exact_Extended_Interval& x,
          (upper_sign != 0 || x.upper().raw_value() == finite[expected.hi]);
 }
 
+/*!
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 Exact_Extended_Interval
 endpoint_interval(const Endpoint_Model& x) {
   Exact_Extended_Interval result(x.empty ? EMPTY : UNIVERSE);
@@ -4086,6 +4278,14 @@ endpoint_interval(const Endpoint_Model& x) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 std::vector<Endpoint_Model>
 endpoint_models() {
   std::vector<Endpoint_Model> result{{0, 0, false, false, true}};
@@ -4131,6 +4331,10 @@ extended_interval_containment_and_disjointness_match_literal_sets() {
 
 // Quantification uses the literal infimum/supremum and its attainment.
 // This includes empty witness sets and actual infinity singleton values.
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 Endpoint_Model
 quantified_endpoint_model(const Endpoint_Model& x, const Endpoint_Model& y,
                           Relation_Symbol relation, bool universal) {
@@ -4162,6 +4366,10 @@ quantified_endpoint_model(const Endpoint_Model& x, const Endpoint_Model& y,
   return endpoint_hull(xmask & endpoint_mask(restriction));
 }
 
+/*!
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 bool
 extended_interval_quantifier_matrix(Relation_Symbol relation,
                                     bool universal) {
@@ -4271,6 +4479,11 @@ assignment_preserves_open_and_closed_infinite_endpoints() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+*/
 bool
 extended_interval_set_matrix(unsigned operation) {
   const auto models = endpoint_models();
@@ -4369,6 +4582,9 @@ universal_disequality_matches_hulls_of_set_differences() {
   return extended_interval_quantifier_matrix(NOT_EQUAL, true);
 }
 
+/*!
+  @verifies PPL-SPEC-000713
+*/
 bool
 restricted_joinability_endpoint_matrix(bool unbounded) {
   const auto models = endpoint_models();

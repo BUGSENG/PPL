@@ -599,6 +599,9 @@ multi_variable_strict_image_of_square() {
 
 // This oracle uses the attained/unattained extrema of r*A+s*B on the
 // literal rectangle. It never calls an image or preimage operation.
+/*!
+  @verifies PPL-SPEC-001350
+*/
 void
 matrix_image_range(NNC_Polyhedron& expected,
                    const Linear_Expression& value, Relation_Symbol relation,
@@ -616,6 +619,9 @@ matrix_image_range(NNC_Polyhedron& expected,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001350
+*/
 template <typename PH>
 void
 matrix_image_cache(PH& input, int cache) {
@@ -668,6 +674,9 @@ matrix_overlap_image(int r, int s, int k, unsigned ends,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001350
+*/
 bool
 overlapping_signed_image_matrix() {
   bool ok = true;
@@ -686,6 +695,9 @@ overlapping_signed_image_matrix() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001350
+*/
 bool
 generator_first_image_attainment() {
   bool ok = true;
@@ -723,6 +735,9 @@ matrix_disjoint_image(bool ray_input, Relation_Symbol relation, int cache) {
     && NNC_Polyhedron(actual) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001350
+*/
 bool
 disjoint_expression_image_fibers() {
   bool ok = true;
@@ -768,6 +783,9 @@ matrix_constant_image(int k, Relation_Symbol relation, int cache) {
     && NNC_Polyhedron(actual) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001350
+*/
 bool
 constant_image_guard_matrix() {
   bool ok = true;

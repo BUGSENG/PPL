@@ -669,6 +669,9 @@ check_variable_image(const TBD_Shape& input, const Variable var,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 free_contributor_slope_controls_representable_difference_bounds() {
   const Variable v(0), w(1), z(2);
@@ -717,6 +720,9 @@ free_contributor_slope_controls_representable_difference_bounds() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 fractional_multivariate_update_derives_corner_extrema() {
   const Variable v(0), x(1), y(2);
@@ -761,6 +767,9 @@ fractional_multivariate_update_derives_corner_extrema() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 unbounded_cancellation_preserves_untouched_equality() {
   const Variable v(0), a(1), b(2);
@@ -796,6 +805,9 @@ unbounded_cancellation_preserves_untouched_equality() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 reflected_axis_update_uses_opposite_source_bound() {
   const Variable v(0), w(1), z(2);
@@ -834,6 +846,9 @@ reflected_axis_update_uses_opposite_source_bound() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 self_offset_update_retains_untouched_difference_chain() {
   const Variable v(0), w(1), z(2);
@@ -909,6 +924,9 @@ check_donor_image(const Constraint_System& input,
 }
 
 // A free donor leaves only the bounded residual A-C in [-3,7].
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 free_positive_donor() {
   const Variable A(0), B(1), C(2), D(3);
@@ -937,6 +955,9 @@ free_positive_donor() {
 }
 
 // Reflection leaves A+C in [-3,7], which only the octagonal domain retains.
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 free_negative_donor() {
   const Variable A(0), B(1), C(2), D(3);
@@ -960,6 +981,9 @@ free_negative_donor() {
 }
 
 // The later target has residual D-A=-2C+3 in [-1,5], for either denominator sign.
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 reverse_scaled_donor() {
   const Variable A(0), B(1), C(2), D(3);
@@ -992,6 +1016,9 @@ reverse_scaled_donor() {
 }
 
 // With C>=0, A-C is bounded and the lower A-B endpoint is -1.
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 lower_ray_donor() {
   const Variable A(0), B(1), C(2), D(3);
@@ -1023,6 +1050,9 @@ lower_ray_donor() {
 }
 
 // With C<=4, the upper A-B endpoint is 8; no lower target bound is inferred.
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 upper_ray_donor() {
   const Variable A(0), B(1), C(2), D(3);
@@ -1054,6 +1084,9 @@ upper_ray_donor() {
 }
 
 // Two independent free donors make every unary or binary target form unbounded.
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 two_free_donors() {
   const Variable A(0), B(1), C(2), D(3);
@@ -1076,6 +1109,9 @@ two_free_donors() {
 }
 
 // A=2C+B+1 still gives no finite A+/-C bound when C is free.
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 nonunit_free_donor() {
   const Variable A(0), B(1), C(2), D(3);
@@ -1098,6 +1134,9 @@ nonunit_free_donor() {
 }
 
 // A=C-1/2 is followed by C=A+1, overwriting the old C and its rounded relation.
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 fractional_donor_history() {
   const Variable A(0), B(1), C(2), D(3);
@@ -1130,6 +1169,9 @@ fractional_donor_history() {
 
 // Give pre-state coordinates separate names. This reference never invokes
 // either tested abstract-domain transfer or a Polyhedron affine transfer.
+/*!
+  @verifies PPL-SPEC-001113
+*/
 C_Polyhedron
 self_donor_exact_image(const Constraint_System& input, const Variable target,
                        const Relation_Symbol relation,
@@ -1208,6 +1250,9 @@ check_self_donor_image(const Constraint_System& input, const Variable target,
   return literal_ok && sound && frame_ok && preserved && invariants;
 }
 
+/*!
+  @verifies PPL-SPEC-001113
+*/
 Constraint_System
 self_donor_frame(bool bounded_donor) {
   const Variable B(1), D(2), C(3), F(5);
@@ -1222,6 +1267,9 @@ self_donor_frame(bool bounded_donor) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001113
+*/
 Constraint_System
 self_donor_followup_frame() {
   const Variable D(2), C(3), F(5);
@@ -1236,6 +1284,9 @@ self_donor_followup_frame() {
 
 // Models 0/1 have a free old target, 2..5 have an escaping ray, 6 uses
 // coefficient 3/2, 7 uses a correlated residual, and 8/9 chain a second image.
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool
 self_donor_model(unsigned model) {
   const Variable B(1), C(3);
@@ -1302,15 +1353,45 @@ self_donor_model(unsigned model) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool self_free_positive_multiplier() { return self_donor_model(0); }
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool self_free_negative_multiplier() { return self_donor_model(1); }
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool self_lower_positive_escape() { return self_donor_model(2); }
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool self_upper_positive_escape() { return self_donor_model(3); }
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool self_lower_negative_escape() { return self_donor_model(4); }
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool self_upper_negative_escape() { return self_donor_model(5); }
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool self_fractional_signed_denominators() { return self_donor_model(6); }
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool self_correlated_unbounded_residual() { return self_donor_model(7); }
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool self_image_then_donor_copy() { return self_donor_model(8); }
+/*!
+  @verifies PPL-SPEC-001113
+*/
 bool self_image_then_reflected_donor_cut() { return self_donor_model(9); }
 
 } // namespace

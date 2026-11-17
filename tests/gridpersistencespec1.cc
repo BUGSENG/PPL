@@ -25,28 +25,43 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct Grid_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001263
+  */
   static const void*
   kinds_address(const Grid& value) {
     return value.dim_kinds.data();
   }
 
+  /*!
+    @verifies PPL-SPEC-001263
+  */
   static memory_size_type
   components(const Grid& value) {
     return value.con_sys.external_memory_in_bytes() +
            value.gen_sys.external_memory_in_bytes();
   }
 
+  /*!
+    @verifies PPL-SPEC-001263
+  */
   static void
   reserve_kinds(Grid& value) {
     value.dim_kinds.reserve(79);
   }
 
+  /*!
+    @verifies PPL-SPEC-001264
+  */
   static void
   remove_point(Grid& value) {
     value.gen_sys = Grid_Generator_System(2);
     value.clear_generators_minimized();
   }
 
+  /*!
+    @verifies PPL-SPEC-001264
+  */
   static void
   owned_checker_counterexample(Grid& value, unsigned kind) {
     switch (kind) {
@@ -114,6 +129,9 @@ struct Grid_Status_Test_Access {
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-001264
+  */
   static void
   replace_generators(Grid& value, const Grid& other) {
     value.gen_sys = other.gen_sys;

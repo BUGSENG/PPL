@@ -35,15 +35,36 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000467
+  @verifies PPL-SPEC-000470
+  @verifies PPL-SPEC-000472
+*/
 struct Array {
   dimension_type columns;
   std::vector<std::vector<bool>> rows;
 
+  /*!
+    @verifies PPL-SPEC-000467
+    @verifies PPL-SPEC-000470
+    @verifies PPL-SPEC-000472
+  */
   Array(dimension_type r = 0, dimension_type c = 0)
     : columns(c), rows(r, std::vector<bool>(c, false)) {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000461
+  @verifies PPL-SPEC-000462
+  @verifies PPL-SPEC-000463
+  @verifies PPL-SPEC-000465
+  @verifies PPL-SPEC-000466
+  @verifies PPL-SPEC-000467
+  @verifies PPL-SPEC-000471
+  @verifies PPL-SPEC-000472
+  @verifies PPL-SPEC-000473
+*/
 Array
 pattern(dimension_type r, dimension_type c, unsigned salt = 0) {
   Array result(r, c);
@@ -55,6 +76,19 @@ pattern(dimension_type r, dimension_type c, unsigned salt = 0) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000461
+  @verifies PPL-SPEC-000462
+  @verifies PPL-SPEC-000463
+  @verifies PPL-SPEC-000465
+  @verifies PPL-SPEC-000466
+  @verifies PPL-SPEC-000467
+  @verifies PPL-SPEC-000468
+  @verifies PPL-SPEC-000469
+  @verifies PPL-SPEC-000471
+  @verifies PPL-SPEC-000472
+  @verifies PPL-SPEC-000473
+*/
 Bit_Matrix
 matrix_from(const Array& expected) {
   Bit_Matrix result(expected.rows.size(), expected.columns);
@@ -68,6 +102,11 @@ matrix_from(const Array& expected) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000467
+  @verifies PPL-SPEC-000470
+  @verifies PPL-SPEC-000472
+*/
 bool
 matches(const Bit_Matrix& actual, const Array& expected) {
   if (!actual.OK() || actual.num_rows() != expected.rows.size() ||
@@ -104,6 +143,10 @@ matches(const Bit_Matrix& actual, const Array& expected) {
          vector_bytes % sizeof(Bit_Row) == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000465
+  @verifies PPL-SPEC-000466
+*/
 void
 resize(Array& value, dimension_type r, dimension_type c) {
   value.rows.resize(r);
@@ -113,6 +156,9 @@ resize(Array& value, dimension_type r, dimension_type c) {
   value.columns = c;
 }
 
+/*!
+  @verifies PPL-SPEC-000467
+*/
 Array
 transpose(const Array& value) {
   Array result(value.columns, value.rows.size());
@@ -124,6 +170,9 @@ transpose(const Array& value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000472
+*/
 std::string
 ascii(const Array& value) {
   std::ostringstream output;
@@ -357,14 +406,31 @@ transposition_and_aliases() {
 
 // Compare Boolean sequences from coordinate zero upward, independently of
 // the bit-row comparison implementation or an integer encoding of the set.
+/*!
+  @verifies PPL-SPEC-000468
+  @verifies PPL-SPEC-000469
+  @verifies PPL-SPEC-000473
+*/
 bool
 row_less(const std::vector<bool>& x, const std::vector<bool>& y) {
   return std::lexicographical_compare(x.begin(), x.end(), y.begin(), y.end());
 }
 
+/*!
+  @verifies PPL-SPEC-000468
+  @verifies PPL-SPEC-000469
+  @verifies PPL-SPEC-000470
+  @verifies PPL-SPEC-000473
+*/
 const std::array<unsigned long, 5> positions{
   {0, 1, GMP_NUMB_BITS - 1, GMP_NUMB_BITS + 2, 2 * GMP_NUMB_BITS + 5}};
 
+/*!
+  @verifies PPL-SPEC-000468
+  @verifies PPL-SPEC-000469
+  @verifies PPL-SPEC-000470
+  @verifies PPL-SPEC-000473
+*/
 std::vector<bool>
 mask_row(unsigned mask, dimension_type width) {
   std::vector<bool> result(width, false);

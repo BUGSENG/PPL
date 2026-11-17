@@ -28,6 +28,9 @@ namespace {
 // the signed word boundary used by fast reduction certificates; bounded
 // integer coefficients and bounded global coefficients use smaller scales
 // so the literal bounds and the exact reconstruction oracle fit.
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename Shape>
 Coefficient
 extreme_scale() {
@@ -54,6 +57,9 @@ extreme_scale() {
   return scale;
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename Shape>
 bool
 check_extreme_reconstruction(Shape& shape, const C_Polyhedron& literal) {
@@ -92,6 +98,9 @@ check_extreme_reconstruction(Shape& shape, const C_Polyhedron& literal) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001154
+*/
 template <typename Shape>
 bool
 extreme_reduction_case(unsigned family) {

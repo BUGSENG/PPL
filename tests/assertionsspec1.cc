@@ -34,12 +34,25 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001593
+*/
 struct Marker {};
 
+/*!
+  @verifies PPL-SPEC-000868
+  @verifies PPL-SPEC-001591
+  @verifies PPL-SPEC-001593
+*/
 Marker marker;
 
 [[maybe_unused]] constexpr unsigned unreachable_line = __LINE__ + 4;
 
+/*!
+  @verifies PPL-SPEC-001590
+  @verifies PPL-SPEC-001591
+  @verifies PPL-SPEC-001592
+*/
 void
 macro_unreachable() {
   PPL_UNREACHABLE_MSG("test marker");
@@ -47,12 +60,22 @@ macro_unreachable() {
 
 [[maybe_unused]] constexpr unsigned assertion_line = __LINE__ + 4;
 
+/*!
+  @verifies PPL-SPEC-001590
+  @verifies PPL-SPEC-001591
+  @verifies PPL-SPEC-001592
+*/
 void
 macro_assertion() {
   PPL_ASSERT(false);
 }
 
 #if defined(__unix__) || defined(__APPLE__)
+/*!
+  @verifies PPL-SPEC-001590
+  @verifies PPL-SPEC-001591
+  @verifies PPL-SPEC-001592
+*/
 bool
 aborts(unsigned mode, const std::string& expected, bool exact = true) {
   int descriptors[2];
@@ -219,6 +242,9 @@ assertion_evaluation_and_heavy_scope_are_balanced() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-001593
+*/
 struct Recording_Value {
   static unsigned live;
   static unsigned queries;
@@ -227,10 +253,16 @@ struct Recording_Value {
   bool query_throws = false;
   mutable unsigned cache = 0;
 
+  /*!
+    @verifies PPL-SPEC-001593
+  */
   explicit Recording_Value(int v) : value(v) {
     ++live;
   }
 
+  /*!
+    @verifies PPL-SPEC-001593
+  */
   Recording_Value(const Recording_Value& x)
     : value(x.value), copy_throws(x.copy_throws),
       query_throws(x.query_throws), cache(x.cache) {
@@ -244,6 +276,9 @@ struct Recording_Value {
     --live;
   }
 
+  /*!
+    @verifies PPL-SPEC-001593
+  */
   bool
   contains(const Recording_Value& y) const {
     ++queries;
@@ -259,6 +294,9 @@ struct Recording_Value {
 unsigned Recording_Value::live = 0;
 unsigned Recording_Value::queries = 0;
 
+/*!
+  @verifies PPL-SPEC-001593
+*/
 std::string
 state(const C_Polyhedron& value) {
   std::ostringstream out;

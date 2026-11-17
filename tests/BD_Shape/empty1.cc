@@ -27,6 +27,9 @@ namespace {
 // Bounded global coefficients use representable controls, with headroom for
 // the exact-polyhedron oracle. Keep combined scales small in wider bounded
 // builds too; GMP retains the native precision/overflow cases.
+/*!
+  @verifies PPL-SPEC-001065
+*/
 int
 fixture_exponent(int exponent, int spare_bits = 5) {
   if (std::numeric_limits<Coefficient>::is_bounded)
@@ -214,6 +217,9 @@ large_cycle_bounds_remain_feasible() {
 
 // Compare the Boolean query before asking an exact domain any questions.
 // In particular, do not let reduction discover emptiness on its behalf.
+/*!
+  @verifies PPL-SPEC-001065
+*/
 bool
 check_feasibility(TBD_Shape& actual, const C_Polyhedron& expected) {
   const bool empty = actual.is_empty();

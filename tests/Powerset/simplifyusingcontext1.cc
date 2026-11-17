@@ -463,8 +463,14 @@ nonconvex_context_preserves_original_rectangle() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 using NNC_Powerset = Pointset_Powerset<NNC_Polyhedron>;
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 check_nnc_context(const NNC_Powerset& source, const NNC_Powerset& context,
                   const NNC_Powerset& expected_meet) {
@@ -486,6 +492,9 @@ check_nnc_context(const NNC_Powerset& source, const NNC_Powerset& context,
     && context.geometrically_equals(saved_context) && actual.OK() && context.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 nnc_singleton_context_discards_disjoint_component() {
   const Variable A(0);
@@ -504,6 +513,9 @@ nnc_singleton_context_discards_disjoint_component() {
   return check_nnc_context(source, NNC_Powerset(window), NNC_Powerset(overlap));
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 nnc_equality_context_keeps_open_unbounded_coordinate() {
   const Variable A(0), B(1);
@@ -518,6 +530,9 @@ nnc_equality_context_keeps_open_unbounded_coordinate() {
                            NNC_Powerset(overlap));
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 nnc_disconnected_context_preserves_two_rational_pieces() {
   const Variable A(0);
@@ -540,6 +555,9 @@ nnc_disconnected_context_preserves_two_rational_pieces() {
   return check_nnc_context(NNC_Powerset(source), context, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 nnc_overlapping_context_covers_open_affine_segment() {
   const Variable A(0), B(1);
@@ -561,6 +579,9 @@ nnc_overlapping_context_covers_open_affine_segment() {
   return check_nnc_context(NNC_Powerset(source), context, NNC_Powerset(source));
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 nnc_strict_context_excludes_tangent_affine_line() {
   const Variable A(0), B(1);
@@ -581,6 +602,9 @@ nnc_strict_context_excludes_tangent_affine_line() {
   return check_nnc_context(zero_universe, zero_universe, zero_universe) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 nnc_two_halfspace_contexts_clip_embedded_triangle() {
   const Variable A(0), B(1), C(2);
@@ -609,8 +633,14 @@ nnc_two_halfspace_contexts_clip_embedded_triangle() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 using Grid_Powerset = Pointset_Powerset<Grid>;
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 Grid
 residue_grid(dimension_type dimension, Variable var, int residue, int modulus) {
   Grid result(dimension);
@@ -618,6 +648,9 @@ residue_grid(dimension_type dimension, Variable var, int residue, int modulus) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 check_grid_context(const Grid_Powerset& source, const Grid_Powerset& context,
                    const Grid_Powerset& expected_meet) {
@@ -640,6 +673,9 @@ check_grid_context(const Grid_Powerset& source, const Grid_Powerset& context,
     && actual.OK() && context.OK() && actual_meet.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 grid_context_coprime_residues() {
   const Variable A(0);
@@ -658,6 +694,9 @@ grid_context_coprime_residues() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 grid_context_disjoint_then_relevant() {
   const Variable A(0);
@@ -674,6 +713,9 @@ grid_context_disjoint_then_relevant() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 grid_context_all_components_disjoint() {
   const Variable A(0);
@@ -684,6 +726,9 @@ grid_context_all_components_disjoint() {
   return check_grid_context(source, context, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 grid_context_skew_half_lattices() {
   const Variable A(0), B(1);
@@ -709,6 +754,9 @@ grid_context_skew_half_lattices() {
   return check_grid_context(Grid_Powerset(diagonal), context, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 grid_context_equality_slice_and_free_line() {
   const Variable A(0), B(1), C(2);
@@ -731,6 +779,9 @@ grid_context_equality_slice_and_free_line() {
   return check_grid_context(Grid_Powerset(source), context, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 grid_context_multiple_source_residues() {
   const Variable A(0);
@@ -747,6 +798,9 @@ grid_context_multiple_source_residues() {
   return check_grid_context(source, context, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 grid_context_late_equality_after_caching() {
   const Variable A(0);
@@ -765,6 +819,9 @@ grid_context_late_equality_after_caching() {
   return check_grid_context(Grid_Powerset(source), context, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 grid_context_rational_residue_scaling() {
   const Variable A(0);
@@ -788,6 +845,9 @@ grid_context_rational_residue_scaling() {
 // Their intersections therefore reduce to literal one-dimensional interval
 // intersections.  Use polyhedra for the expected sets, independently of
 // the simplification chosen by either shape domain.
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape, bool sum_frame>
 Shape
 context_affine_frame() {
@@ -802,6 +862,9 @@ context_affine_frame() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape, bool sum_frame>
 Shape
 context_affine_segment(int lower, int upper, int denominator = 1) {
@@ -812,6 +875,9 @@ context_affine_segment(int lower, int upper, int denominator = 1) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <bool sum_frame>
 C_Polyhedron
 literal_context_segment(int lower, int upper, int denominator = 1) {
@@ -819,6 +885,9 @@ literal_context_segment(int lower, int upper, int denominator = 1) {
                                                          denominator);
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape>
 bool
 check_shape_context(const Pointset_Powerset<Shape>& source,
@@ -851,6 +920,9 @@ check_shape_context(const Pointset_Powerset<Shape>& source,
     && actual.OK() && context.OK() && actual_meet.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape, bool sum_frame>
 bool
 shape_context_multiple_relevant_and_disjoint() {
@@ -874,6 +946,9 @@ shape_context_multiple_relevant_and_disjoint() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape, bool sum_frame>
 bool
 shape_context_rational_endpoint_contacts() {
@@ -890,6 +965,9 @@ shape_context_rational_endpoint_contacts() {
   return check_shape_context(source, context, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape, bool sum_frame>
 bool
 shape_context_overlaps_and_omega_reduction() {
@@ -913,6 +991,9 @@ shape_context_overlaps_and_omega_reduction() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape, bool sum_frame>
 bool
 shape_context_all_disjoint_certificate() {
@@ -930,6 +1011,9 @@ shape_context_all_disjoint_certificate() {
   return check_shape_context(source, singleton, empty, true) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape, bool sum_frame>
 bool
 shape_context_empty_and_universe() {
@@ -954,6 +1038,9 @@ shape_context_empty_and_universe() {
   return check_shape_context(windows, empty, no_points, true) && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape, bool sum_frame>
 bool
 shape_context_unbounded_tails() {
@@ -975,6 +1062,9 @@ shape_context_unbounded_tails() {
   return check_shape_context(Pointset_Powerset<Shape>(source), context, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape, bool sum_frame>
 bool
 shape_context_refinement_after_closure() {
@@ -999,77 +1089,122 @@ shape_context_refinement_after_closure() {
   return check_shape_context(Pointset_Powerset<Shape>(source), context, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 bd_context_multiple_relevant_and_disjoint() {
   return shape_context_multiple_relevant_and_disjoint<BD_Shape<mpq_class>, false>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 bd_context_rational_endpoint_contacts() {
   return shape_context_rational_endpoint_contacts<BD_Shape<mpq_class>, false>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 bd_context_overlaps_and_omega_reduction() {
   return shape_context_overlaps_and_omega_reduction<BD_Shape<mpq_class>, false>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 bd_context_all_disjoint_certificate() {
   return shape_context_all_disjoint_certificate<BD_Shape<mpq_class>, false>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 bd_context_empty_and_universe() {
   return shape_context_empty_and_universe<BD_Shape<mpq_class>, false>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 bd_context_unbounded_tails() {
   return shape_context_unbounded_tails<BD_Shape<mpq_class>, false>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 bd_context_refinement_after_closure() {
   return shape_context_refinement_after_closure<BD_Shape<mpq_class>, false>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 octagonal_context_multiple_relevant_and_disjoint() {
   return shape_context_multiple_relevant_and_disjoint<Octagonal_Shape<mpq_class>, true>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 octagonal_context_rational_endpoint_contacts() {
   return shape_context_rational_endpoint_contacts<Octagonal_Shape<mpq_class>, true>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 octagonal_context_overlaps_and_omega_reduction() {
   return shape_context_overlaps_and_omega_reduction<Octagonal_Shape<mpq_class>, true>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 octagonal_context_all_disjoint_certificate() {
   return shape_context_all_disjoint_certificate<Octagonal_Shape<mpq_class>, true>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 octagonal_context_empty_and_universe() {
   return shape_context_empty_and_universe<Octagonal_Shape<mpq_class>, true>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 octagonal_context_unbounded_tails() {
   return shape_context_unbounded_tails<Octagonal_Shape<mpq_class>, true>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 octagonal_context_refinement_after_closure() {
   return shape_context_refinement_after_closure<Octagonal_Shape<mpq_class>, true>();
 }
 
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape>
 Shape
 literal_window(int al, int au, int bl, int bu) {
@@ -1082,6 +1217,9 @@ literal_window(int al, int au, int bl, int bu) {
   return shape;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape>
 bool
 multi_context_progress() {
@@ -1226,6 +1364,9 @@ multi_context_progress_cases() {
     && multi_context_progress<Octagonal_Shape<mpq_class>>();
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool
 grid_disjoint_prefix_has_late_overlap() {
   const Variable A(0);
@@ -1238,6 +1379,9 @@ grid_disjoint_prefix_has_late_overlap() {
   return check_grid_context(source, context, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 template <typename Shape>
 bool
 require_dimension_exception(bool empty_source) {
@@ -1261,15 +1405,27 @@ require_dimension_exception(bool empty_source) {
     && source == original;
 }
 
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool bd_empty_source() {
   return require_dimension_exception<BD_Shape<mpq_class>>(true);
 }
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool bd_empty_context() {
   return require_dimension_exception<BD_Shape<mpq_class>>(false);
 }
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool octagonal_empty_source() {
   return require_dimension_exception<Octagonal_Shape<mpq_class>>(true);
 }
+/*!
+  @verifies PPL-SPEC-001412
+*/
 bool octagonal_empty_context() {
   return require_dimension_exception<Octagonal_Shape<mpq_class>>(false);
 }

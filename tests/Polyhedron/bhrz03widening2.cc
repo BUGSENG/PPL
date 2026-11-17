@@ -297,11 +297,17 @@ bhrz_empty_identity_matrix() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 bool
 closed_bhrz_empty_operands_preserve_identity_and_tokens() {
   return bhrz_empty_identity_matrix<C_Polyhedron>();
 }
 
+/*!
+  @verifies PPL-SPEC-001366
+*/
 bool
 nnc_bhrz_empty_operands_preserve_identity_and_tokens() {
   return bhrz_empty_identity_matrix<NNC_Polyhedron>();

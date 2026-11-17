@@ -34,11 +34,34 @@ static long countdown = -1;
 // certificate.
 static long outstanding = 0;
 
+/*!
+  @verifies PPL-SPEC-000367
+  @verifies PPL-SPEC-000536
+  @verifies PPL-SPEC-000603
+  @verifies PPL-SPEC-000604
+  @verifies PPL-SPEC-000623
+  @verifies PPL-SPEC-000624
+  @verifies PPL-SPEC-000660
+  @verifies PPL-SPEC-001484
+*/
 inline long
 observed_outstanding() {
   return static_cast<const volatile long&>(outstanding);
 }
 
+/*!
+  @verifies PPL-SPEC-000009
+  @verifies PPL-SPEC-000081
+  @verifies PPL-SPEC-000536
+  @verifies PPL-SPEC-000603
+  @verifies PPL-SPEC-000624
+  @verifies PPL-SPEC-000660
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+*/
 inline long
 observed_countdown() {
   return static_cast<const volatile long&>(countdown);
@@ -47,11 +70,17 @@ observed_countdown() {
 // Retain nonzero lifecycle observations without assuming uniform
 // interposition. The minimum and maximum describe only the nonzero raw
 // deltas.
+/*!
+  @verifies PPL-SPEC-001484
+*/
 struct Balance_Observations {
   long nonzero_count = 0;
   long minimum = 0;
   long maximum = 0;
 
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   void
   record(long before, long after) {
     const long delta = after - before;

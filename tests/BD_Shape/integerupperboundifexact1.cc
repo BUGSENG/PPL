@@ -414,6 +414,9 @@ exact_integer_hull_discovers_overflow_hidden_emptiness() {
     && Rational_Reference::Polyhedron(both).is_empty();
 }
 
+/*!
+  @verifies PPL-SPEC-001099
+*/
 template <typename T>
 bool
 check_integer_join_bounds(const char* label, unsigned kind) {
@@ -501,6 +504,9 @@ check_integer_join_bounds(const char* label, unsigned kind) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001099
+*/
 bool
 integer_join_adjacent_and_separated_points() {
   return check_integer_join_bounds<mpz_class>("mpz", 0)
@@ -508,6 +514,9 @@ integer_join_adjacent_and_separated_points() {
     && check_integer_join_bounds<long long>("long long", 0);
 }
 
+/*!
+  @verifies PPL-SPEC-001099
+*/
 bool
 integer_join_overflowed_owners() {
   return check_integer_join_bounds<mpz_class>("mpz", 1)
@@ -515,6 +524,9 @@ integer_join_overflowed_owners() {
     && check_integer_join_bounds<long long>("long long", 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001099
+*/
 bool
 integer_join_overflowed_offset() {
   return check_integer_join_bounds<mpz_class>("mpz", 2)

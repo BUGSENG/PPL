@@ -734,6 +734,9 @@ selector_source_lifetime_and_reuse() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000567
+*/
 template <typename Left_Row, typename Right_Row>
 bool
 coefficient_ranges() {

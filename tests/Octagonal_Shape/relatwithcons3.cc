@@ -30,6 +30,9 @@ namespace {
 
 // Keep bounded-coefficient controls within the exact oracle's range. GMP
 // retains the original native precision, overflow and multilimb fixtures.
+/*!
+  @verifies PPL-SPEC-001158
+*/
 int
 fixture_exponent(int exponent) {
   return std::numeric_limits<Coefficient>::is_bounded
@@ -558,6 +561,9 @@ bounded_difference_region_intersects_shifted_lattice() {
 
 // The bounds and expected relations below are exact. Use only linear
 // optimization on the reference polyhedron, not its congruence query.
+/*!
+  @verifies PPL-SPEC-001158
+*/
 bool
 check_congruence_interval(int lower, int upper, unsigned denominator,
                           int scale, int residue, unsigned modulus,
@@ -682,6 +688,9 @@ congruence_relations_handle_degenerate_and_dimension_cases() {
 
 // Cached bounds may be weaker than the exact image of the represented set.
 // The polyhedron oracle uses linear optimization only.
+/*!
+  @verifies PPL-SPEC-001158
+*/
 bool
 check_cached_congruence(const Constraint_System& cs,
                         const Linear_Expression& expression,
@@ -841,6 +850,9 @@ rounded_negative_cycle_has_empty_congruence_relations() {
 // Check a hand-derived one-dimensional image using exact linear optimization.
 // This also covers empty images and missing lower or upper bounds, without
 // using the polyhedron's proper-congruence classification as an oracle.
+/*!
+  @verifies PPL-SPEC-001158
+*/
 bool
 check_congruence_projection(const char* label, const Constraint_System& cs,
                             const Linear_Expression& expression,
@@ -1071,6 +1083,9 @@ unbounded_and_half_sum_objectives_require_exact_global_feasibility() {
 // Integral coefficients still describe rational points. Use exact linear
 // optimization and GMP ceiling division to classify the image independently
 // of the shape's cached endpoints and congruence-query helpers.
+/*!
+  @verifies PPL-SPEC-001158
+*/
 bool
 check_integer_cached_congruence(const char* label,
                                 Octagonal_Shape<mpz_class>& actual,
@@ -1271,6 +1286,9 @@ negative_high_index_coefficient_normalizes_half_integral_difference() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001158
+*/
 enum Native_Strip_Query {
   NATIVE_STRIP_ENDPOINTS,
   NATIVE_STRIP_SHIFTED_PHASE,
@@ -1284,6 +1302,9 @@ enum Native_Strip_Query {
 // sign*large>=-7k. With k=2^(emax-4), the cached bounds 14k and -4k
 // are finite but their certificate subtraction 18k overflows. The same
 // model at significand scale supplies an ordinary finite control.
+/*!
+  @verifies PPL-SPEC-001158
+*/
 template <typename Raw>
 bool
 native_strip_query_history(Native_Strip_Query kind) {
@@ -1385,6 +1406,9 @@ native_strip_query_history(Native_Strip_Query kind) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001158
+*/
 bool
 native_strip_all_formats(Native_Strip_Query kind) {
   bool ok = true;
@@ -1449,6 +1473,9 @@ native_coupled_congruence_queries_discover_late_empty_intersections() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001158
+*/
 struct Literal_Query_Interval {
   int lower;
   int upper;
@@ -1457,12 +1484,18 @@ struct Literal_Query_Interval {
 
 // Every interval is closed. Unary octagonal storage represents halves exactly,
 // including with integer coefficients, because its unary bounds are doubled.
+/*!
+  @verifies PPL-SPEC-001158
+*/
 const std::array<std::array<Literal_Query_Interval, 2>, 4> unary_query_intervals = {{
   {{{1, 2, 1}, {1, 3, 2}}},
   {{{-3, -1, 1}, {-3, -1, 2}}},
   {{{-1, 1, 1}, {-1, 1, 2}}},
   {{{1, 1, 1}, {1, 1, 2}}}
 }};
+/*!
+  @verifies PPL-SPEC-001158
+*/
 const std::array<std::array<Literal_Query_Interval, 2>, 4> binary_query_intervals = {{
   {{{1, 2, 1}, {4, 7, 1}}},
   {{{-3, -1, 1}, {-7, -4, 1}}},
@@ -1470,6 +1503,9 @@ const std::array<std::array<Literal_Query_Interval, 2>, 4> binary_query_interval
   {{{1, 1, 1}, {-2, -2, 1}}}
 }};
 
+/*!
+  @verifies PPL-SPEC-001158
+*/
 Poly_Con_Relation
 literal_periodic_interval_relation(const Literal_Query_Interval& interval,
                                     int scale, int residue, int period) {
@@ -1491,6 +1527,9 @@ literal_periodic_interval_relation(const Literal_Query_Interval& interval,
   return Poly_Con_Relation::strictly_intersects();
 }
 
+/*!
+  @verifies PPL-SPEC-001158
+*/
 template <typename Raw>
 bool
 check_literal_congruence_interval(Octagonal_Shape<Raw>& actual,
@@ -1526,6 +1565,9 @@ check_literal_congruence_interval(Octagonal_Shape<Raw>& actual,
     && actual.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001158
+*/
 template <typename Raw>
 bool
 unary_free_coordinate_matrix(unsigned kind) {
@@ -1550,6 +1592,9 @@ unary_free_coordinate_matrix(unsigned kind) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001158
+*/
 template <typename Raw>
 bool
 binary_one_sided_strip_matrix(unsigned kind) {
@@ -1577,6 +1622,9 @@ binary_one_sided_strip_matrix(unsigned kind) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001158
+*/
 template <typename Raw, bool binary>
 bool
 congruence_projection_cache_and_coordinate_history() {

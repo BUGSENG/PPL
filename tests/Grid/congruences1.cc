@@ -963,6 +963,11 @@ common_congruence_factors_avoid_generator_scaling_overflow() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001241
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001246
+*/
 mpz_class
 large_conversion_scale() {
   constexpr unsigned bits = std::numeric_limits<Coefficient>::is_bounded
@@ -1041,6 +1046,9 @@ large_diagonal_lcms_store_representable_congruence_quotients() {
 
 // Both descriptions denote Z because gcd(a,b)=1. The oracle uses only
 // the primitive congruence A=0 mod 1, independently of row elimination.
+/*!
+  @verifies PPL-SPEC-001241
+*/
 bool
 check_coprime_pivot_reduction(const mpz_class& a, const mpz_class& b) {
   const Variable A(0);
@@ -1105,6 +1113,9 @@ bezout_assertions_admit_large_cancelling_products() {
 // Coprime multiples of A+sign*B impose the primitive congruence, while
 // coprime parameter multiples generate the primitive discrete diagonal.
 // These independent oracles also distinguish integer parameters from lines.
+/*!
+  @verifies PPL-SPEC-001241
+*/
 bool
 check_coupled_coprime_combinations(const mpz_class& a, const mpz_class& b) {
   const Variable A(0), B(1);

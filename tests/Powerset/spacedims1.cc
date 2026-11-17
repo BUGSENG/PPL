@@ -351,6 +351,10 @@ bool powerset_empty_and_zero_dimensional_cylinders_and_maps() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001399
+  @verifies PPL-SPEC-001422
+*/
 template <typename Shape>
 bool folded_reduced_universes(bool reduce_first) {
   const Variable x(0), y(1);

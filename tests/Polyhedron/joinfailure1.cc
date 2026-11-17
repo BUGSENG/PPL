@@ -24,6 +24,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 using namespace joins_test;
+/*!
+  @verifies PPL-SPEC-001672
+  @verifies PPL-SPEC-001674
+  @verifies PPL-SPEC-001677
+*/
 template<class Action> bool allocation_failures(Action action) {
   // Five dimensions and pending H rows select the reusable LP backend.
   const Variable x(0);

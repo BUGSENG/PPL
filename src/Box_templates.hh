@@ -49,9 +49,15 @@ namespace Implementation {
 
 namespace Boxes {
 
+/*!
+  @satisfies PPL-SPEC-000952
+*/
 template <typename ITV>
 struct Universe_Fill_Is_Safe : public std::false_type {};
 
+/*!
+  @satisfies PPL-SPEC-000952
+*/
 template <typename Boundary, typename T, typename Policy>
 struct Universe_Fill_Is_Safe<
   Interval<Boundary, Interval_Info_Bitset<T, Policy>>>

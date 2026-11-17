@@ -28,6 +28,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 template<class Tag,typename Tag::type Member>
 struct Join_Access { friend typename Tag::type member(Tag) { return Member; } };
+/*!
+  @verifies PPL-SPEC-001675
+*/
 struct Join_Backend {
   using type=bool(PPL::Polyhedron::*)(size_t) const;
   friend type member(Join_Backend);

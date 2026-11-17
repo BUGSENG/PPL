@@ -34,6 +34,11 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000686
+  @verifies PPL-SPEC-000687
+  @verifies PPL-SPEC-000688
+*/
 bool
 satisfies(Result relation, const mpq_class& candidate,
           const mpq_class& cutoff) {
@@ -60,6 +65,11 @@ satisfies(Result relation, const mpq_class& candidate,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000686
+  @verifies PPL-SPEC-000687
+  @verifies PPL-SPEC-000688
+*/
 template <typename T>
 mpq_class
 exact(const T& value) {
@@ -97,6 +107,11 @@ exact(const T& value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000686
+  @verifies PPL-SPEC-000687
+  @verifies PPL-SPEC-000688
+*/
 template <typename T, typename Policy>
 mpq_class
 exact(const Checked_Number<T, Policy>& value) {
@@ -106,9 +121,19 @@ exact(const Checked_Number<T, Policy>& value) {
 template <typename T>
 using Checked = Checked_Number<T, Checked_Number_Transparent_Policy<T>>;
 
+/*!
+  @verifies PPL-SPEC-000686
+  @verifies PPL-SPEC-000687
+  @verifies PPL-SPEC-000688
+*/
 const std::array<Result, 8> relations{
   {V_EMPTY, V_LGE, V_EQ, V_LT, V_LE, V_GT, V_GE, V_NE}};
 
+/*!
+  @verifies PPL-SPEC-000686
+  @verifies PPL-SPEC-000687
+  @verifies PPL-SPEC-000688
+*/
 std::vector<mpq_class>
 cutoffs() {
   std::vector<mpq_class> result;
@@ -162,6 +187,11 @@ absent_cutoffs() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000686
+  @verifies PPL-SPEC-000687
+  @verifies PPL-SPEC-000688
+*/
 template <typename T>
 bool
 single_cutoffs() {
@@ -228,6 +258,11 @@ single_exact_carriers() {
          single_cutoffs<mpz_class>() && single_cutoffs<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000686
+  @verifies PPL-SPEC-000687
+  @verifies PPL-SPEC-000688
+*/
 template <typename T>
 bool
 paired_cutoffs() {
@@ -320,6 +355,11 @@ paired_real_cutoffs() {
          paired_cutoffs<mpz_class>() && paired_cutoffs<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000686
+  @verifies PPL-SPEC-000687
+  @verifies PPL-SPEC-000688
+*/
 template <typename T>
 bool
 integral_cutoffs() {
@@ -382,6 +422,11 @@ normalized_integer_cutoffs() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-000686
+  @verifies PPL-SPEC-000687
+  @verifies PPL-SPEC-000688
+*/
 template <typename F>
 bool
 floating_cases() {

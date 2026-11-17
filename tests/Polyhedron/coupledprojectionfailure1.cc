@@ -24,6 +24,11 @@ site: https://bugseng.com/ppl . */
 #include "throw_on_allocation.hh"
 using namespace coupled_test;
 namespace {
+/*!
+  @verifies PPL-SPEC-001356
+  @verifies PPL-SPEC-001683
+  @verifies PPL-SPEC-001684
+*/
 template<class P>void failure_cases(const P& seed, const Variables_Set& vars) {
   const auto seed_state = dump(seed);
   P expected(seed);

@@ -32,10 +32,37 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000758
+*/
 using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000754
+  @verifies PPL-SPEC-000758
+*/
 using Matrix = DB_Matrix<Number>;
+/*!
+  @verifies PPL-SPEC-000751
+  @verifies PPL-SPEC-000752
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000756
+  @verifies PPL-SPEC-000757
+  @verifies PPL-SPEC-000759
+  @verifies PPL-SPEC-000760
+*/
 using Cell = std::pair<bool, int>; // true denotes a finite integer; false
                                    // denotes +infinity.
+/*!
+  @verifies PPL-SPEC-000751
+  @verifies PPL-SPEC-000752
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000756
+  @verifies PPL-SPEC-000757
+  @verifies PPL-SPEC-000759
+  @verifies PPL-SPEC-000760
+*/
 using Array = std::vector<std::vector<Cell>>;
 
 struct Diagnostic_Capture {
@@ -57,11 +84,31 @@ struct Rejecting_Buffer : std::streambuf {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000751
+  @verifies PPL-SPEC-000752
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000756
+  @verifies PPL-SPEC-000757
+  @verifies PPL-SPEC-000759
+  @verifies PPL-SPEC-000760
+*/
 Array
 blank(dimension_type n) {
   return Array(n, std::vector<Cell>(n, {false, 0}));
 }
 
+/*!
+  @verifies PPL-SPEC-000751
+  @verifies PPL-SPEC-000752
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000756
+  @verifies PPL-SPEC-000757
+  @verifies PPL-SPEC-000759
+  @verifies PPL-SPEC-000760
+*/
 bool
 matches(const Matrix& matrix, const Array& expected) {
   if (matrix.num_rows() != expected.size() || !matrix.OK()) {
@@ -81,6 +128,16 @@ matches(const Matrix& matrix, const Array& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000751
+  @verifies PPL-SPEC-000752
+  @verifies PPL-SPEC-000753
+  @verifies PPL-SPEC-000755
+  @verifies PPL-SPEC-000756
+  @verifies PPL-SPEC-000757
+  @verifies PPL-SPEC-000759
+  @verifies PPL-SPEC-000760
+*/
 void
 fill(Matrix& matrix, Array& expected, int shift) {
   for (dimension_type i = 0; i < expected.size(); ++i) {
@@ -297,6 +354,11 @@ square_dimension_histories_match_independent_arrays() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000761
+  @verifies PPL-SPEC-000762
+  @verifies PPL-SPEC-000763
+*/
 template <typename Raw>
 bool
 native_value_record() {
@@ -320,6 +382,11 @@ native_value_record() {
   return bool(input >> following) && following == "NEXT";
 }
 
+/*!
+  @verifies PPL-SPEC-000761
+  @verifies PPL-SPEC-000762
+  @verifies PPL-SPEC-000763
+*/
 template <typename Raw>
 bool
 inexact_input_rejected() {
@@ -460,6 +527,12 @@ value_records_and_human_presentation() {
   return native_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+*/
 bool
 distance(unsigned metric, Number& result, const Matrix& x, const Matrix& y,
          Rounding_Dir direction, Number& a, Number& b, Number& c) {
@@ -616,6 +689,12 @@ exact_distance_meanings_and_result_overlaps() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+*/
 template <typename Raw>
 bool
 native_workspace_distances() {
@@ -750,6 +829,9 @@ storage_accounting_and_diagnostic_domains() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000762
+*/
 template <typename Raw>
 bool
 db_matrix_extent_type() {

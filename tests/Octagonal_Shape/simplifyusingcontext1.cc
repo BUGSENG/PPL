@@ -25,6 +25,9 @@ namespace {
 
 // Compare exact intersections, independently of the simplification algorithm.
 // When self is true, the saved context is the original value of x.
+/*!
+  @verifies PPL-SPEC-001176
+*/
 bool
 check_context_simplification(TOctagonal_Shape x, const TOctagonal_Shape& y,
                              bool self = false) {
@@ -496,6 +499,9 @@ finite_extrema_limit_representable_empty_input_separators() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001176
+*/
 template <typename Raw>
 bool
 octagonal_precision_boundary_empty_input_separators_preserve_exact_meet_for() {

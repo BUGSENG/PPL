@@ -27,9 +27,26 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000651
+  @verifies PPL-SPEC-000654
+  @verifies PPL-SPEC-000658
+*/
 using Integer_Number = Checked_Number<mpz_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000651
+  @verifies PPL-SPEC-000654
+  @verifies PPL-SPEC-000658
+*/
 using Integer_Row = DB_Row<Integer_Number>;
 
+/*!
+  @verifies PPL-SPEC-000651
+  @verifies PPL-SPEC-000653
+  @verifies PPL-SPEC-000654
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+*/
 template <typename Number>
 bool
 matches(const DB_Row<Number>& row, const std::vector<int>& values) {
@@ -45,6 +62,13 @@ matches(const DB_Row<Number>& row, const std::vector<int>& values) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000651
+  @verifies PPL-SPEC-000653
+  @verifies PPL-SPEC-000654
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+*/
 template <typename Number>
 void
 fill(DB_Row<Number>& row, std::initializer_list<int> values) {
@@ -125,6 +149,9 @@ preconstructed_assignment_supports_fresh_construction_without_size_queries() {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000656
+*/
 template <typename Native>
 bool
 native_shrink_case() {
@@ -155,6 +182,9 @@ native_shrink_case() {
   return matches(row, {2, -5, 7});
 }
 
+/*!
+  @verifies PPL-SPEC-000654
+*/
 template <typename Native>
 bool
 native_assignment_case() {
@@ -174,6 +204,10 @@ native_assignment_case() {
   return matches(destination, {-2, 3, 0});
 }
 
+/*!
+  @verifies PPL-SPEC-000653
+  @verifies PPL-SPEC-000656
+*/
 template <typename Native>
 bool
 native_empty_case() {
@@ -280,6 +314,10 @@ native_empty_copies_regrow_without_affecting_other_owners() {
 #undef RUN_DOUBLE
 #undef RUN_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000654
+  @verifies PPL-SPEC-000658
+*/
 memory_size_type
 known_integer_row_bytes(const Integer_Row& row, dimension_type capacity) {
   using Impl = typename DB_Row_Impl_Handler<Integer_Number>::Impl;
@@ -370,6 +408,9 @@ explicit_ppl_iter_swap_exchanges_owned_rows_and_known_capacities() {
          rows[1].total_memory_in_bytes(3) == first_bytes;
 }
 
+/*!
+  @verifies PPL-SPEC-000658
+*/
 template <typename Raw>
 memory_size_type
 scalar_owned_payload(const Raw& value) {
@@ -386,6 +427,9 @@ scalar_owned_payload(const Raw& value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000658
+*/
 template <typename Raw>
 bool
 physical_first_payload_case() {
@@ -458,11 +502,17 @@ shrunk_rows_count_physically_live_payload() {
   return good;
 }
 
+/*!
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 struct Upward_Construction_Policy : Extended_Number_Policy {
   inline static unsigned calls = 0;
   inline static bool reject = false;
 
+  /*!
+    @verifies PPL-SPEC-001197
+  */
   static void
   handle_result(Result) {
     ++calls;
@@ -472,6 +522,9 @@ struct Upward_Construction_Policy : Extended_Number_Policy {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001197
+*/
 template <typename To>
 bool
 upward_checked_row_type() {

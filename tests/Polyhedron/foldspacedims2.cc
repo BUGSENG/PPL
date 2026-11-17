@@ -238,6 +238,9 @@ fold_open_coordinates_into_intermediate_coordinate() {
 
 
 // Join images of the entry value, independently of the folding recurrence.
+/*!
+  @verifies PPL-SPEC-001359
+*/
 template <typename PH>
 bool
 fold_original_images_for_topology() {

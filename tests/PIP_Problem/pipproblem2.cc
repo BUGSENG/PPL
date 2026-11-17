@@ -127,6 +127,9 @@ big_parameter_dimension_can_change_between_parameters() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 repeated_solve_preserves_optimized_status() {
   PIP_Problem pip(1);
@@ -137,6 +140,9 @@ repeated_solve_preserves_optimized_status() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 repeated_solve_preserves_infeasible_status() {
   Variable X(0);
@@ -151,6 +157,9 @@ repeated_solve_preserves_infeasible_status() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 new_constraint_invalidates_optimized_status() {
   Variable X(0);
@@ -166,6 +175,9 @@ new_constraint_invalidates_optimized_status() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 strict_parameter_constraint_is_accepted_at_construction() {
   Variable X(0);
@@ -186,6 +198,9 @@ strict_parameter_constraint_is_accepted_at_construction() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 strict_parameter_constraint_is_accepted_incrementally() {
   Variable X(0);
@@ -202,6 +217,9 @@ strict_parameter_constraint_is_accepted_incrementally() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 lower_bound_problem_is_satisfiable() {
   Variable A(0);
@@ -305,6 +323,9 @@ artificial_parameter_equality_swap_and_memory_queries() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 zero_dimension_embedding_keeps_cached_solution() {
   PIP_Problem pip;

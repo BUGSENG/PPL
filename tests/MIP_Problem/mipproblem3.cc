@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 integer_polygon_maximum_and_minimum_witnesses() {
   Variable A(0);
@@ -126,6 +129,10 @@ default_zero_dimensional_problem_has_origin_optimum() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool
 scalar_constraint_changes_zero_dimensional_feasibility() {
   MIP_Problem mip = MIP_Problem();
@@ -142,6 +149,9 @@ scalar_constraint_changes_zero_dimensional_feasibility() {
   return !mip.is_satisfiable();
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 integer_polygon_optimum_is_literal_vertex() {
   Variable A(0);
@@ -215,6 +225,9 @@ exact_steepest_edge_pricing_returns_rational_vertex() {
   return pg == point(-2*A + 10*B, 7) && numerator == 8 && denominator == 7;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 optimal_value_with_half_integral_unused_coordinates() {
   Variable A(0);
@@ -253,6 +266,9 @@ optimal_value_with_half_integral_unused_coordinates() {
   return num == num_kr && den == den_kr;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 negative_integer_optimum_has_certified_witness() {
   Variable A(0);
@@ -876,6 +892,9 @@ high_precision_optimum_has_expected_rational_point() {
     && num == num_kr && den == den_kr;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 large_coefficient_problem_reoptimizes_both_modes() {
   Variable x1(0);
@@ -1063,12 +1082,18 @@ exact_pricing_competing_columns() {
 // A = a, B = (a + 2)/2, -3 <= a <= 2.
 // Coordinate nonnegativity changes the lower endpoint to 0 (A) or -2 (B).
 // Literal endpoints protect the result without prescribing a simplex basis.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 const MIP_Problem::Control_Parameter_Value nonnegative_pricings[] = {
   MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
   MIP_Problem::PRICING_STEEPEST_EDGE_EXACT,
   MIP_Problem::PRICING_TEXTBOOK
 };
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 Constraint_System
 nonnegative_segment(const Variable A, const Variable B,
                     bool reverse = false, int scale = 1) {
@@ -1086,6 +1111,9 @@ nonnegative_segment(const Variable A, const Variable B,
   return constraints;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 Linear_Expression
 nonnegative_cost(const Variable A, const Variable B, unsigned kind) {
   switch (kind) {
@@ -1096,6 +1124,9 @@ nonnegative_cost(const Variable A, const Variable B, unsigned kind) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 int
 nonnegative_twice_value(int a, unsigned kind) {
   switch (kind) {
@@ -1106,6 +1137,9 @@ nonnegative_twice_value(int a, unsigned kind) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 Generator
 nonnegative_literal_point(dimension_type dimension,
                           const Variable A, const Variable B,
@@ -1120,6 +1154,9 @@ nonnegative_literal_point(dimension_type dimension,
   return point(coordinates, 2);
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 nonnegative_literal_solution(MIP_Problem& problem, const Generator& expected,
                             int twice_value,
@@ -1147,6 +1184,9 @@ nonnegative_literal_solution(MIP_Problem& problem, const Generator& expected,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 nonnegative_stage(MIP_Problem& problem, const Constraint_System& constraints,
                   dimension_type dimension, const Variable A, const Variable B,
@@ -1171,6 +1211,9 @@ nonnegative_stage(MIP_Problem& problem, const Constraint_System& constraints,
                                        pricing, label);
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 void
 nonnegative_append(MIP_Problem& problem, Constraint_System& constraints,
                    const Constraint& constraint) {
@@ -1178,6 +1221,9 @@ nonnegative_append(MIP_Problem& problem, Constraint_System& constraints,
   constraints.insert(constraint);
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 nonnegative_A_after_positive_optimum() {
   const Variable A(0), B(1);
@@ -1203,6 +1249,9 @@ nonnegative_A_after_positive_optimum() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 nonnegative_A_after_negative_optimum() {
   const Variable A(0), B(1);
@@ -1228,6 +1277,9 @@ nonnegative_A_after_negative_optimum() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 nonnegative_B_after_positive_optimum() {
   const Variable A(0), B(1);
@@ -1251,6 +1303,9 @@ nonnegative_B_after_positive_optimum() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 nonnegative_B_after_negative_optimum() {
   const Variable A(0), B(1);
@@ -1274,6 +1329,9 @@ nonnegative_B_after_negative_optimum() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 nonnegative_two_coordinate_orders() {
   const Variable A(0), B(1);
@@ -1303,6 +1361,9 @@ nonnegative_two_coordinate_orders() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 nonnegative_pending_owned_copies() {
   const Variable A(0), B(1);
@@ -1334,6 +1395,9 @@ nonnegative_pending_owned_copies() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 nonnegative_sparse_dimension_extension() {
   const Variable A(0), B(1), C(2), D(3), U(4), V(5);
@@ -1369,6 +1433,9 @@ nonnegative_sparse_dimension_extension() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 nonnegative_clear_and_coordinate_reconstruction() {
   const Variable A(0), B(1);
@@ -1409,6 +1476,9 @@ nonnegative_clear_and_coordinate_reconstruction() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 nonnegative_late_zero_coordinate_equalities() {
   const Variable A(0), B(1);
@@ -1445,11 +1515,17 @@ nonnegative_late_zero_coordinate_equalities() {
 // induction gives x_0 <= 2^(n-1)*u. Equality is attained uniquely when
 // every link and the final upper bound are tight. For positive u,
 // minimizing x_0 has value zero but need not have a unique optimizer.
+/*!
+  @verifies PPL-SPEC-001476
+*/
 dimension_type
 chain_coordinate(dimension_type i, dimension_type dimension, bool reflect) {
   return reflect ? dimension-1-i : i;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 std::vector<Constraint>
 chain_constraints(dimension_type dimension, int upper_numerator,
                   int upper_denominator, bool reverse, bool reflect) {
@@ -1470,6 +1546,9 @@ chain_constraints(dimension_type dimension, int upper_numerator,
   return constraints;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 chain_exact_solution(MIP_Problem& problem, dimension_type dimension,
                      int upper_numerator, int upper_denominator,
@@ -1528,6 +1607,9 @@ chain_exact_solution(MIP_Problem& problem, dimension_type dimension,
   return problem.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 degenerate_chain_small_exact_endpoints() {
   for (dimension_type dimension : {1U, 2U, 4U, 8U}) {
@@ -1548,6 +1630,9 @@ degenerate_chain_small_exact_endpoints() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 degenerate_chain_mode_reoptimization() {
   for (dimension_type dimension : {3U, 9U}) {
@@ -1569,6 +1654,9 @@ degenerate_chain_mode_reoptimization() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 degenerate_chain_rational_cap_and_zero_collapse() {
   const dimension_type dimension = 8;
@@ -1595,6 +1683,9 @@ degenerate_chain_rational_cap_and_zero_collapse() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 degenerate_chain_reflected_coordinate_and_row_orders() {
   for (dimension_type dimension : {4U, 8U}) {
@@ -1613,6 +1704,9 @@ degenerate_chain_reflected_coordinate_and_row_orders() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 degenerate_chain_long_float_optimum() {
   const dimension_type dimension = 208;

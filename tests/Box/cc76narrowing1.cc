@@ -205,8 +205,14 @@ reject_narrowing_between_different_dimensions() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 typedef Box<rt_r_oc> Stable_Narrowing_Box;
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 struct Narrowing_Range {
   int lower;
   int upper;
@@ -216,6 +222,9 @@ struct Narrowing_Range {
   bool upper_open;
 };
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 enum Stable_Narrowing_Model {
   NARROW_IDENTICAL_FINITE,
   NARROW_STABLE_LOWER,
@@ -225,6 +234,9 @@ enum Stable_Narrowing_Model {
   NARROW_SELF_ALIAS
 };
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 void
 insert_narrowing_range(Constraint_System& rows, Variable v,
                        const Narrowing_Range& r, int offset) {
@@ -242,6 +254,9 @@ insert_narrowing_range(Constraint_System& rows, Variable v,
 // previous endpoints are restored where current has finite endpoints;
 // infinity in previous leaves the stronger current endpoint unchanged.
 // The open-endpoint model uses matching current and previous openness.
+/*!
+  @verifies PPL-SPEC-001037
+*/
 bool
 stable_narrowing_history(Stable_Narrowing_Model model) {
   for (unsigned axis : {0U, 1U, 2U}) {
@@ -366,8 +381,14 @@ self_aliased_finite_narrowing_is_idempotent() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 typedef Box<rt_r_oc> Complete_Boundary_Box;
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 struct Complete_Narrowing_Range {
   int lower;
   int upper;
@@ -377,6 +398,9 @@ struct Complete_Narrowing_Range {
   bool upper_open;
 };
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 enum Complete_Narrowing_Model {
   COMPLETE_OPEN_UPPER,
   COMPLETE_OPEN_LOWER,
@@ -387,6 +411,9 @@ enum Complete_Narrowing_Model {
   COMPLETE_SELF_ALIAS
 };
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 void
 insert_complete_narrowing_range(Constraint_System& rows, Variable v,
                                 const Complete_Narrowing_Range& r,
@@ -403,6 +430,9 @@ insert_complete_narrowing_range(Constraint_System& rows, Variable v,
 
 // Literal endpoint tables specify the previous finite boundaries, including
 // openness. Only a previous infinite endpoint retains the current endpoint.
+/*!
+  @verifies PPL-SPEC-001037
+*/
 bool
 complete_narrowing_history(Complete_Narrowing_Model model) {
   unsigned calls = 0;

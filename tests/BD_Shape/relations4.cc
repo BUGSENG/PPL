@@ -241,6 +241,9 @@ rectangle_sum_implies_strictly_weaker_lower_bound() {
   return rel == known_result;
 }
 
+/*!
+  @verifies PPL-SPEC-001067
+*/
 bool
   rectangle_sum_excludes_smaller_equality() {
   Variable A(0);
@@ -619,6 +622,9 @@ wedge_and_strip_generator_relations() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001069
+*/
 bool literal_generator_relation(const TBD_Shape& source,
                                  const Generator& generator, bool included) {
   const Generator saved(generator);
@@ -627,6 +633,9 @@ bool literal_generator_relation(const TBD_Shape& source,
   return source.relation_with(generator) == expected
     && generator.is_equivalent_to(saved) && generator.OK();
 }
+/*!
+  @verifies PPL-SPEC-001069
+*/
 bool coupled_equalities_require_every_generator_to_preserve_both_invariants() {
   const Variable A(0), B(1), C(2), D(3);
   TBD_Shape source(4);
@@ -645,6 +654,9 @@ bool coupled_equalities_require_every_generator_to_preserve_both_invariants() {
     && literal_generator_relation(source, ray(-D), true)
     && source == saved;
 }
+/*!
+  @verifies PPL-SPEC-001069
+*/
 bool bounded_box_faces_accept_only_free_axis_recession_generators() {
   const Variable A(0), B(1), C(2), D(3);
   TBD_Shape source(4);
@@ -662,6 +674,9 @@ bool bounded_box_faces_accept_only_free_axis_recession_generators() {
     && literal_generator_relation(source, line(C - D), true)
     && literal_generator_relation(source, ray(-C + D), true);
 }
+/*!
+  @verifies PPL-SPEC-001069
+*/
 bool signed_wedge_tangent_cone_separates_rays_from_lines() {
   const Variable A(0), B(1), C(2), D(3);
   TBD_Shape source(4);
@@ -682,6 +697,9 @@ bool signed_wedge_tangent_cone_separates_rays_from_lines() {
     && literal_generator_relation(source, line(B), false)
     && literal_generator_relation(source, line(D), true);
 }
+/*!
+  @verifies PPL-SPEC-001069
+*/
 bool large_rational_generators_compare_exactly_against_integer_affine_faces() {
   const Variable A(0), B(1);
   const unsigned int exponent = std::numeric_limits<Coefficient>::is_bounded

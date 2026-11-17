@@ -327,6 +327,9 @@ default_widening_rejects_dimension_mismatch() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001309
+*/
 Grid
 literal_widening_lattice(int period_a, int period_b,
                          bool congruence_source, bool reverse) {
@@ -358,6 +361,9 @@ literal_widening_lattice(int period_a, int period_b,
   return Grid(generators);
 }
 
+/*!
+  @verifies PPL-SPEC-001309
+*/
 Grid
 literal_widening_plane(bool keep_a, bool keep_b) {
   const Variable A(0), B(1), C(2);
@@ -370,6 +376,9 @@ literal_widening_plane(bool keep_a, bool keep_b) {
   return grid;
 }
 
+/*!
+  @verifies PPL-SPEC-001309
+*/
 bool
 check_widening_sets(const Grid& actual, const Grid& expected,
                     const Grid& old, const Grid& literal_old) {

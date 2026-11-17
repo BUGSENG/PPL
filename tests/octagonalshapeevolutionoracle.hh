@@ -43,6 +43,10 @@ using E::wrapped_slices;
 using E::wrapping;
 
 // These models keep all signed-sum rows; they never take a BD projection.
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 Hull
 conjunction(unsigned n, const std::vector<C::Linear>& rows) {
@@ -58,18 +62,28 @@ observed(const Octagonal_Shape<T>& value) {
   return {r.dimension, empty, std::move(r.rows)};
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 inline bool
 equivalent(const Hull& x, const Hull& y) {
   return x.dimension == y.dimension &&
          O::same(x.dimension, C::denotation(x), C::denotation(y));
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 bool
 matches(const Octagonal_Shape<T>& value, const Hull& expected) {
   return O::matches(value, expected.dimension, C::denotation(expected));
 }
 
+/*!
+  @verifies PPL-SPEC-001225
+*/
 template <typename T>
 bool
 encloses(const Octagonal_Shape<T>& value, const Hull& required) {
@@ -78,6 +92,9 @@ encloses(const Octagonal_Shape<T>& value, const Hull& required) {
                    O::observe(value).rows);
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 inline std::optional<mpq_class>
 support(const Hull& value, const std::vector<int>& normal) {
   if (value.empty) {
@@ -90,6 +107,9 @@ support(const Hull& value, const std::vector<int>& normal) {
                                : std::optional<mpq_class>(r.axis.upper);
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 template <typename T>
 Hull
 converted(const Hull& exact) {
@@ -113,6 +133,9 @@ converted(const Hull& exact) {
   return {exact.dimension, false, std::move(rows)};
 }
 
+/*!
+  @verifies PPL-SPEC-001222
+*/
 inline Hull
 time(const Hull& states, const Hull& rates) {
   if (states.dimension != rates.dimension) {
@@ -135,6 +158,9 @@ time(const Hull& states, const Hull& rates) {
 // Positive common time is modeled by displacement r=lambda*q. Adding the
 // zero-time supports gives the closed octagonal hull, including limiting
 // rays.
+/*!
+  @verifies PPL-SPEC-001222
+*/
 inline Hull
 homogenized_time(const Hull& states, const Hull& rates) {
   if (states.dimension != rates.dimension) {

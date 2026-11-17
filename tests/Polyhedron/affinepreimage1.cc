@@ -521,6 +521,9 @@ matrix_affine_case(int s, int t, int k, int d, unsigned ends,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001347
+*/
 bool
 signed_affine_endpoint_matrix() {
   bool ok = true;
@@ -536,6 +539,9 @@ signed_affine_endpoint_matrix() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001347
+*/
 bool
 noninvertible_affine_endpoint_matrix() {
   bool ok = true;
@@ -552,6 +558,9 @@ noninvertible_affine_endpoint_matrix() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001347
+*/
 bool
 correlated_affine_substitution_matrix() {
   bool ok = true;
@@ -615,6 +624,9 @@ matrix_sequential_affine(bool open, int cache) {
   return first_ok && second_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001347
+*/
 bool
 sequential_affine_cache_histories() {
   bool ok = true;
@@ -626,6 +638,9 @@ sequential_affine_cache_histories() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001347
+*/
 template <typename Domain>
 bool
 affine_normalization_states() {

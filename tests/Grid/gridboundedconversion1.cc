@@ -28,6 +28,10 @@ namespace {
 // Equivalently 60x=1 (mod 20), 50y=5 (mod 20), 3c=-1.
 // The generator-to-congruence inverse temporarily creates a coefficient
 // of 300 before a later exact division; every final coefficient fits int8.
+/*!
+  @verifies PPL-SPEC-001241
+  @verifies PPL-SPEC-001250
+*/
 Grid_Generator_System
 literal_generators(Representation storage, bool reverse) {
   const Variable x(0), y(1), c(2);
@@ -44,6 +48,10 @@ literal_generators(Representation storage, bool reverse) {
   return input;
 }
 
+/*!
+  @verifies PPL-SPEC-001241
+  @verifies PPL-SPEC-001250
+*/
 Congruence_System
 literal_congruences(Representation storage, bool reverse) {
   const Variable x(0), y(1), c(2);

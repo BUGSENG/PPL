@@ -37,9 +37,17 @@ struct Closed_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+*/
 using Closed =
   Interval<mpq_class, Interval_Info_Bitset<unsigned, Closed_Policy>>;
 
+/*!
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+*/
 mpq_class
 quarter(int numerator) {
   mpq_class value(numerator, 4);
@@ -47,6 +55,10 @@ quarter(int numerator) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+*/
 std::pair<mpz_class, mpz_class>
 integer_hull(const mpq_class& lower, const mpq_class& upper, bool lower_open,
              bool upper_open) {
@@ -62,6 +74,10 @@ integer_hull(const mpq_class& lower, const mpq_class& upper, bool lower_open,
   return {first, last};
 }
 
+/*!
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+*/
 Rational_Interval
 make(const mpq_class& lower, const mpq_class& upper, bool lower_open,
      bool upper_open) {
@@ -186,10 +202,17 @@ unbounded_and_integral_intervals() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-000710
+*/
 struct Native_Open_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+*/
 template <typename F>
 bool
 floating_integer_hulls() {
@@ -223,15 +246,27 @@ floating_integer_hulls() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+*/
 struct Extended_Info_Policy : Native_Open_Policy {
   static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+*/
 struct Extended_Scalar_Policy : Extended_Number_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_IGNORE;
 };
 
+/*!
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+*/
 template <typename F>
 bool
 retained_extended_endpoints() {
@@ -296,6 +331,9 @@ native_integer_hulls() {
   return std::fegetround() == FE_UPWARD;
 }
 #endif
+/*!
+  @verifies PPL-SPEC-000709
+*/
 template <typename I>
 bool
 integer_decision_keeps_record(const I& value, bool expected) {
@@ -307,6 +345,9 @@ integer_decision_keeps_record(const I& value, bool expected) {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-000709
+*/
 template <typename F, typename B>
 bool
 extended_integer_decisions_for_type() {
@@ -334,6 +375,9 @@ extended_integer_decisions_for_type() {
          integer_decision_keeps_record(half, false);
 }
 
+/*!
+  @verifies PPL-SPEC-000709
+*/
 template <typename F>
 bool
 extended_integer_decisions() {
@@ -391,16 +435,25 @@ infinity_only_singletons_have_no_integer_point() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000710
+*/
 struct Inactive_Integer_Policy : Checked_Number_Transparent_Policy<int32_t> {
   static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_IGNORE;
 };
 
+/*!
+  @verifies PPL-SPEC-000710
+*/
 template <typename B>
 struct Normalize_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = !std::numeric_limits<B>::has_infinity;
 };
 
+/*!
+  @verifies PPL-SPEC-000710
+*/
 template <typename B, typename Info = Interval_Info_Bitset<
                         unsigned, Normalize_Info_Policy<B>>>
 bool

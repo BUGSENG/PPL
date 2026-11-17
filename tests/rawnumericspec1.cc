@@ -26,21 +26,33 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001636
+*/
 template <typename T>
 struct Raw_Storage {
   alignas(T) std::byte bytes[sizeof(T)];
 
+  /*!
+    @verifies PPL-SPEC-001636
+  */
   T&
   slot() {
     return *reinterpret_cast<T*>(bytes);
   }
 
+  /*!
+    @verifies PPL-SPEC-001636
+  */
   T&
   live() {
     return *std::launder(reinterpret_cast<T*>(bytes));
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001636
+*/
 template <typename To, typename From>
 bool
 exact_construct(const From& source, const To& expected) {

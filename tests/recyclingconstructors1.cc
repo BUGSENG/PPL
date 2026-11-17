@@ -38,6 +38,17 @@ static_assert(constructor_contract<Rational_Box, Constraint_System>);
 static_assert(constructor_contract<Rational_Box, Generator_System>);
 static_assert(constructor_contract<Rational_Box, Congruence_System>);
 
+/*!
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001045
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001247
+  @verifies PPL-SPEC-001319
+  @verifies PPL-SPEC-001320
+  @verifies PPL-SPEC-001321
+*/
 template <class Domain, class System>
 bool independent_construction(const System& original) {
   const Domain expected(original);

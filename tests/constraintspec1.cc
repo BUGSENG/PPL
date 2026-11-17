@@ -28,10 +28,23 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000106
+  @verifies PPL-SPEC-000109
+  @verifies PPL-SPEC-000111
+*/
 using Terms = std::vector<int>;
+/*!
+  @verifies PPL-SPEC-000109
+*/
 using Point = std::vector<mpq_class>;
 const Representation representations[] = {DENSE, SPARSE};
 
+/*!
+  @verifies PPL-SPEC-000106
+  @verifies PPL-SPEC-000109
+  @verifies PPL-SPEC-000111
+*/
 enum Relation {
   EQ,
   GE,
@@ -49,6 +62,19 @@ integer_value(Coefficient_traits::const_reference value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000101
+  @verifies PPL-SPEC-000102
+  @verifies PPL-SPEC-000103
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000105
+  @verifies PPL-SPEC-000106
+  @verifies PPL-SPEC-000107
+  @verifies PPL-SPEC-000108
+  @verifies PPL-SPEC-000109
+  @verifies PPL-SPEC-000111
+  @verifies PPL-SPEC-000119
+*/
 Linear_Expression
 expression(const Terms& terms, Representation representation = SPARSE) {
   Linear_Expression e(representation);
@@ -60,6 +86,19 @@ expression(const Terms& terms, Representation representation = SPARSE) {
   return e;
 }
 
+/*!
+  @verifies PPL-SPEC-000101
+  @verifies PPL-SPEC-000102
+  @verifies PPL-SPEC-000103
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000105
+  @verifies PPL-SPEC-000106
+  @verifies PPL-SPEC-000107
+  @verifies PPL-SPEC-000108
+  @verifies PPL-SPEC-000109
+  @verifies PPL-SPEC-000111
+  @verifies PPL-SPEC-000119
+*/
 Constraint
 relation(const Linear_Expression& left, Relation kind,
          const Linear_Expression& right) {
@@ -78,6 +117,9 @@ relation(const Linear_Expression& left, Relation kind,
   throw std::logic_error("Invalid test relation.");
 }
 
+/*!
+  @verifies PPL-SPEC-000109
+*/
 bool
 truth(const mpq_class& value, Relation kind) {
   switch (kind) {
@@ -104,6 +146,9 @@ evaluate(const Terms& terms, const Point& point) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000109
+*/
 bool
 satisfied(const Constraint& c, const Point& point) {
   mpq_class result(integer_value(c.inhomogeneous_term()));
@@ -115,6 +160,17 @@ satisfied(const Constraint& c, const Point& point) {
                                     : result >= 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000110
+  @verifies PPL-SPEC-000111
+  @verifies PPL-SPEC-000114
+  @verifies PPL-SPEC-000115
+  @verifies PPL-SPEC-000116
+  @verifies PPL-SPEC-000117
+  @verifies PPL-SPEC-000118
+  @verifies PPL-SPEC-000119
+  @verifies PPL-SPEC-000120
+*/
 bool
 satisfied(const Constraint_System& cs, const Point& point) {
   for (auto& element : cs) {
@@ -138,6 +194,11 @@ sample(dimension_type dimension, unsigned number) {
   return point;
 }
 
+/*!
+  @verifies PPL-SPEC-000106
+  @verifies PPL-SPEC-000109
+  @verifies PPL-SPEC-000111
+*/
 bool
 matches(const Constraint& c, const Terms& terms, Relation kind) {
   const Constraint::Type wanted_type = kind == EQ ? Constraint::EQUALITY
@@ -176,6 +237,13 @@ matches(const Constraint& c, const Terms& terms, Relation kind) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000105
+  @verifies PPL-SPEC-000107
+  @verifies PPL-SPEC-000111
+  @verifies PPL-SPEC-000119
+*/
 bool
 same_public_coefficients(const Constraint& a, const Constraint& b) {
   if (a.space_dimension() != b.space_dimension() || a.type() != b.type() ||
@@ -536,6 +604,15 @@ congruence_equality_conversion() {
   return equality.is_equality() && !proper.is_equality();
 }
 
+/*!
+  @verifies PPL-SPEC-000111
+  @verifies PPL-SPEC-000114
+  @verifies PPL-SPEC-000115
+  @verifies PPL-SPEC-000116
+  @verifies PPL-SPEC-000117
+  @verifies PPL-SPEC-000118
+  @verifies PPL-SPEC-000119
+*/
 bool
 system_matches(const Constraint_System& cs, dimension_type dimension) {
   if (cs.space_dimension() != dimension || !cs.OK()) {
@@ -551,6 +628,12 @@ system_matches(const Constraint_System& cs, dimension_type dimension) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000111
+  @verifies PPL-SPEC-000115
+  @verifies PPL-SPEC-000118
+  @verifies PPL-SPEC-000119
+*/
 Constraint_System
 sample_system(Representation representation) {
   const Variable x(0), z(2);
@@ -955,6 +1038,9 @@ constraint_output_and_storage_queries() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000109
+*/
 Constraint
 comparison_topology(Constraint row, bool nnc, Representation storage) {
   row.set_representation(storage);
@@ -967,6 +1053,9 @@ comparison_topology(Constraint row, bool nnc, Representation storage) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-000109
+*/
 bool
 constraint_comparison_pair(const Constraint& left, const Constraint& right,
                            bool expected) {
@@ -1073,6 +1162,9 @@ constraint_equivalence_ignores_zero_epsilon() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000111
+*/
 std::string
 constraint_record_expression(Representation storage, const Terms& terms) {
   std::ostringstream out;
@@ -1247,6 +1339,10 @@ copied_system_rows_preserve_geometry_and_sources() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000116
+  @verifies PPL-SPEC-001338
+*/
 template <typename Shape>
 bool
 pending_closed_row_copy_for_shape() {

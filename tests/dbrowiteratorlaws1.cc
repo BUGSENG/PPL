@@ -27,9 +27,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000655
+*/
 using Literal_Row = std::array<int, 5>;
+/*!
+  @verifies PPL-SPEC-000655
+*/
 const Literal_Row initial = {{7, -5, 11, 0, -13}};
 
+/*!
+  @verifies PPL-SPEC-000655
+*/
 template <typename Number>
 void
 fill(DB_Row<Number>& row) {
@@ -38,6 +47,9 @@ fill(DB_Row<Number>& row) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000655
+*/
 template <typename Number>
 bool
 matches(const DB_Row<Number>& row, const Literal_Row& expected) {
@@ -55,6 +67,9 @@ matches(const DB_Row<Number>& row, const Literal_Row& expected) {
   return cursor == row.end();
 }
 
+/*!
+  @verifies PPL-SPEC-000655
+*/
 template <typename T>
 bool
 forward_history() {
@@ -96,6 +111,9 @@ forward_ranges_write_exact_values_and_keep_live_const_views() {
          forward_history<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000655
+*/
 template <typename T>
 bool
 arithmetic_history() {
@@ -158,6 +176,9 @@ in_array_offsets_order_and_mixed_view_differences() {
          arithmetic_history<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000655
+*/
 template <typename T>
 bool
 backward_history() {
@@ -209,6 +230,9 @@ backward_and_reverse_ranges_match_literal_order() {
          backward_history<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000655
+*/
 template <typename T>
 bool
 algorithm_history() {

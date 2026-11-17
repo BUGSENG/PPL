@@ -29,11 +29,21 @@ namespace Box_Convergence_Oracle {
 
 using namespace Box_Set_Oracle;
 
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 inline bool
 subset(const Product& a, const Product& b) {
   return empty(a) || (!empty(b) && same(intersect(a, b), a));
 }
 
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+*/
 inline Product
 widening(const Product& current, const Product& previous,
          const std::vector<mpq_class>& thresholds) {
@@ -78,12 +88,18 @@ widening(const Product& current, const Product& previous,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001035
+*/
 inline const std::vector<mpq_class>&
 defaults() {
   static const std::vector<mpq_class> values = {-2, -1, 0, 1, 2};
   return values;
 }
 
+/*!
+  @verifies PPL-SPEC-001035
+*/
 inline Product
 delayed(const Product& current, const Product& previous, unsigned& tokens) {
   const Product next = widening(current, previous, defaults());
@@ -96,6 +112,9 @@ delayed(const Product& current, const Product& previous, unsigned& tokens) {
   return current;
 }
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 inline Product
 narrowing(const Product& current, const Product& previous) {
   if (empty(current)) {
@@ -119,12 +138,18 @@ narrowing(const Product& current, const Product& previous) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001036
+*/
 struct Row {
   std::vector<int> a;
   int b;
   bool equality;
 };
 
+/*!
+  @verifies PPL-SPEC-001036
+*/
 inline Constraint_System
 constraints(unsigned dimension, const std::vector<Row>& rows) {
   Constraint_System result;
@@ -180,6 +205,9 @@ limiting(const Product& entry, const std::vector<Row>& rows) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001036
+*/
 inline Product
 limited(const Product& current, const Product& previous,
         const std::vector<Row>& rows, unsigned& tokens) {
@@ -190,6 +218,9 @@ limited(const Product& current, const Product& previous,
                    limiting(current, rows));
 }
 
+/*!
+  @verifies PPL-SPEC-001036
+*/
 inline std::vector<Row>
 limits(unsigned n) {
   std::vector<Row> result;
@@ -216,6 +247,9 @@ limits(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001036
+*/
 template <typename T>
 std::string
 record(const T& value) {

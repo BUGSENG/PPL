@@ -33,20 +33,80 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000777
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+*/
 using DB = DB_Matrix<Number>;
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000777
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+*/
 using OR = OR_Matrix<Number>;
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+*/
 Number&
 cell(DB& matrix, dimension_type index) {
   return matrix[index / 2][index % 2];
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+*/
 Number&
 cell(OR& matrix, dimension_type index) {
   return *(matrix.element_begin() + index);
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 template <typename Matrix>
 bool
 invoke(unsigned metric, Number& result, const Matrix& x, const Matrix& y,
@@ -64,6 +124,16 @@ invoke(unsigned metric, Number& result, const Matrix& x, const Matrix& y,
                                     temporary1, temporary2);
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 template <typename Matrix>
 bool
 exact_metrics(const Matrix& x, const Matrix& y,
@@ -82,6 +152,14 @@ exact_metrics(const Matrix& x, const Matrix& y,
   return x.OK() && y.OK() && x == saved_x && y == saved_y;
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+*/
 template <typename Matrix>
 bool
 infinite_metrics(const Matrix& x, const Matrix& y) {
@@ -148,6 +226,14 @@ or_finite_norms_preserve_independent_copy_histories() {
          exact_metrics(x, old_y, {{7, 5, 4}});
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+*/
 template <typename Matrix>
 bool
 shared_infinities() {
@@ -184,6 +270,14 @@ or_shared_infinities_do_not_hide_finite_differences() {
   return shared_infinities<OR>();
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+*/
 template <typename Matrix>
 bool
 infinite_disagreement() {
@@ -212,6 +306,16 @@ or_one_sided_infinity_has_infinite_distance() {
   return infinite_disagreement<OR>();
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 template <typename Matrix>
 bool
 empty_and_undefined() {
@@ -276,9 +380,17 @@ or_matrix_rejects_missing_or_nonnumeric_dimension_tokens() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+*/
 const std::array<int, 12> literal_or_cells = {
   {-2, 5, 1, -7, 2, -3, 4, -5, 6, -7, 8, -9}};
 
+/*!
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+*/
 std::string
 literal_or_dump(std::size_t cells) {
   std::ostringstream text;
@@ -344,6 +456,10 @@ or_matrix_concatenated_dumps_preserve_the_following_frame_token() {
 // comparison, copy, metric or other matrix operation. Use only backends
 // whose public NaN assignment reports a representable result. The mpq backend
 // additionally sets V_UNREPRESENTABLE; do not inspect a failed payload here.
+/*!
+  @verifies PPL-SPEC-000765
+  @verifies PPL-SPEC-000795
+*/
 template <typename Predicate>
 bool
 container_nan_is_rejected_with_expected_diagnostic(Predicate predicate) {
@@ -427,6 +543,9 @@ db_row_checker_rejects_policy_valid_nan_in_each_coefficient() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000765
+*/
 template <typename T>
 bool
 db_matrix_nan_rejection_and_restoration() {
@@ -484,6 +603,9 @@ db_matrix_checker_propagates_nan_rejection_from_every_row() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000795
+*/
 template <typename T>
 bool
 or_matrix_nan_rejection_and_restoration() {
@@ -539,6 +661,10 @@ or_matrix_checker_propagates_nan_rejection_from_every_cell() {
 
 // These are complete bounded machine frames. Each failed load is destroyed;
 // neither payload validity nor any reset guarantee is assumed after failure.
+/*!
+  @verifies PPL-SPEC-000791
+  @verifies PPL-SPEC-000792
+*/
 template <typename Raw>
 bool
 or_payload_frame(std::size_t position, const char* token, bool accepted,
@@ -587,6 +713,9 @@ or_payload_frame(std::size_t position, const char* token, bool accepted,
   return bool(input >> frame) && frame == "FRAME";
 }
 
+/*!
+  @verifies PPL-SPEC-000792
+*/
 template <typename Raw>
 bool
 or_reject_special_payload_family() {
@@ -635,6 +764,9 @@ or_matrix_rejects_negative_infinity_and_nan_at_every_native_cell() {
   return good;
 }
 
+/*!
+  @verifies PPL-SPEC-000792
+*/
 template <typename Raw>
 bool
 or_reject_fractional_integer_payload_family() {
@@ -657,6 +789,9 @@ or_matrix_rejects_inexact_integral_cell_payloads() {
          or_reject_fractional_integer_payload_family<mpz_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000792
+*/
 template <typename Raw>
 bool
 or_reject_nondyadic_native_payload_family() {
@@ -796,18 +931,48 @@ private:
 #endif
 };
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 template <typename T>
 T&
 metric_cell(DB_Matrix<T>& matrix, dimension_type index) {
   return matrix[index / 2][index % 2];
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 template <typename T>
 T&
 metric_cell(OR_Matrix<T>& matrix, dimension_type index) {
   return *(matrix.element_begin() + index);
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 template <typename Work, typename Matrix>
 bool
 rounded_matrix_metric(unsigned metric, Number& result, const Matrix& x,
@@ -825,6 +990,16 @@ rounded_matrix_metric(unsigned metric, Number& result, const Matrix& x,
                                     second);
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 bool
 matrix_metric_bound(unsigned metric, const Number& result,
                     const std::array<mpq_class, 2>& x,
@@ -863,6 +1038,16 @@ matrix_metric_bound(unsigned metric, const Number& result,
          (round_down(direction) ? value <= exact : value >= exact);
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 template <typename Matrix, typename Work>
 bool
 rounded_matrix_pair(const std::array<mpq_class, 2>& left,
@@ -902,6 +1087,16 @@ rounded_matrix_pair(const std::array<mpq_class, 2>& left,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 template <typename Matrix, typename Work>
 bool
 rounded_matrix_catalog() {
@@ -918,6 +1113,16 @@ rounded_matrix_catalog() {
          rounded_matrix_pair<Matrix, Work>({{-4, -3}}, {{0, 0}});
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 template <typename Matrix, typename Work>
 bool
 rounded_matrix_boundaries() {
@@ -964,6 +1169,16 @@ rounded_matrix_boundaries() {
          shared == saved_shared && finite == saved_finite;
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 template <template <typename> class Matrix, typename Float>
 bool
 native_matrix_differences() {
@@ -989,6 +1204,16 @@ native_matrix_differences() {
   return good;
 }
 
+/*!
+  @verifies PPL-SPEC-000767
+  @verifies PPL-SPEC-000768
+  @verifies PPL-SPEC-000769
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000796
+  @verifies PPL-SPEC-000797
+  @verifies PPL-SPEC-000798
+  @verifies PPL-SPEC-000799
+*/
 template <template <typename> class Matrix>
 bool
 directed_matrix_profiles() {

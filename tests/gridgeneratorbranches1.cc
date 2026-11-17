@@ -28,11 +28,43 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000232
+  @verifies PPL-SPEC-000233
+  @verifies PPL-SPEC-000234
+  @verifies PPL-SPEC-000235
+  @verifies PPL-SPEC-000237
+  @verifies PPL-SPEC-000238
+  @verifies PPL-SPEC-000240
+*/
 using Coordinates = std::vector<int>;
+/*!
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000232
+  @verifies PPL-SPEC-000233
+  @verifies PPL-SPEC-000234
+  @verifies PPL-SPEC-000235
+  @verifies PPL-SPEC-000237
+  @verifies PPL-SPEC-000238
+  @verifies PPL-SPEC-000240
+*/
 const Representation representations[] = {DENSE, SPARSE};
+/*!
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000232
+*/
 const Grid_Generator::Type kinds[] = {
   Grid_Generator::LINE, Grid_Generator::PARAMETER, Grid_Generator::POINT};
 
+/*!
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000233
+  @verifies PPL-SPEC-000235
+  @verifies PPL-SPEC-000237
+  @verifies PPL-SPEC-000238
+  @verifies PPL-SPEC-000240
+*/
 mpz_class
 integer_value(Coefficient_traits::const_reference value) {
 #ifdef PPL_GMP_INTEGERS
@@ -42,6 +74,11 @@ integer_value(Coefficient_traits::const_reference value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000232
+  @verifies PPL-SPEC-000234
+*/
 Linear_Expression
 expression(const Coordinates& coordinates, int constant = 0,
            Representation r = SPARSE) {
@@ -54,6 +91,11 @@ expression(const Coordinates& coordinates, int constant = 0,
   return e;
 }
 
+/*!
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000232
+  @verifies PPL-SPEC-000234
+*/
 Grid_Generator
 generator(Grid_Generator::Type kind, const Coordinates& coordinates,
           int divisor = 1, Representation r = SPARSE, int constant = 0) {
@@ -69,6 +111,14 @@ generator(Grid_Generator::Type kind, const Coordinates& coordinates,
   throw std::logic_error("Invalid test generator kind.");
 }
 
+/*!
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000233
+  @verifies PPL-SPEC-000235
+  @verifies PPL-SPEC-000237
+  @verifies PPL-SPEC-000238
+  @verifies PPL-SPEC-000240
+*/
 bool
 matches_geometry(const Grid_Generator& actual, Grid_Generator::Type kind,
                  const Coordinates& expected, int divisor = 1) {
@@ -305,8 +355,14 @@ indexed_formatter(std::ostream& stream, Variable variable) {
   stream << 'v' << variable.id();
 }
 
+/*!
+  @verifies PPL-SPEC-000234
+*/
 class Coordinate_Formatter {
 public:
+  /*!
+    @verifies PPL-SPEC-000234
+  */
   Coordinate_Formatter() : saved(Variable::get_output_function()) {
     Variable::set_output_function(indexed_formatter);
   }

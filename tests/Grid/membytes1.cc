@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001263
+*/
 void
 add_congruence(Grid& gr, const Congruence& cg) {
   const memory_size_type gr_memory_before = gr.total_memory_in_bytes();
@@ -37,6 +40,9 @@ add_congruence(Grid& gr, const Congruence& cg) {
        << endl;
 }
 
+/*!
+  @verifies PPL-SPEC-001263
+*/
 void
 add_grid_generator(Grid& gr, const Grid_Generator& g) {
   const memory_size_type gr_memory_before = gr.total_memory_in_bytes();
@@ -49,6 +55,9 @@ add_grid_generator(Grid& gr, const Grid_Generator& g) {
        << endl;
 }
 
+/*!
+  @verifies PPL-SPEC-001263
+*/
 void
 minimize(Grid& gr) {
   const memory_size_type gr_memory_before = gr.total_memory_in_bytes();
@@ -59,6 +68,9 @@ minimize(Grid& gr) {
        << endl;
 }
 
+/*!
+  @verifies PPL-SPEC-001263
+*/
 bool
 report_variable_expression_and_congruence_memory_usage() {
   Variable x(0);
@@ -199,6 +211,9 @@ report_variable_expression_and_congruence_memory_usage() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001263
+*/
 bool
 report_grid_determinate_and_powerset_memory_usage() {
   Variable x(0);

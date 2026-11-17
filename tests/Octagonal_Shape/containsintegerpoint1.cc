@@ -322,6 +322,9 @@ universe_empty_and_odd_unary_bounds_have_expected_integer_feasibility() {
 // Three pair-sum equations determine a unique rational point.  Solving
 // those equations and enumerating the small integer cube are independent
 // oracles for tight coherence, including signed coordinate permutations.
+/*!
+  @verifies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 check_three_pair_sum_cycle(const std::array<dimension_type, 3>& dimensions,
@@ -381,6 +384,9 @@ check_three_pair_sum_cycle(const std::array<dimension_type, 3>& dimensions,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001155
+*/
 template <typename T>
 bool
 three_pair_sum_cycles_for_type(unsigned mode) {
@@ -416,6 +422,9 @@ three_pair_sum_cycles_for_type(unsigned mode) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001155
+*/
 bool
 three_pair_sum_cycles(unsigned mode) {
   // Small integers and half integers are represented exactly by every

@@ -138,7 +138,13 @@ private:
   static constexpr unsigned int bounded_integer_width_bits
     = type_encoding_bits - 1 - 2 - 2 - floating_point_format_bits;
 
-  //! A 32-bit word encoding the type.
+  /*!
+    \brief A 32-bit word encoding the type.
+
+    @satisfies PPL-SPEC-000981
+    @satisfies PPL-SPEC-000982
+    @satisfies PPL-SPEC-000983
+  */
   struct Implementation {
     unsigned int bounded_integer:1 = 0U;
     unsigned int bounded_integer_type_width:bounded_integer_width_bits = 0U;

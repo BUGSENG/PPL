@@ -27,6 +27,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001445
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -327,6 +330,9 @@ strict_component_congruence_intersections_remain_conservative() {
 }
 
 // The literal component relations distinguish the two rejection sources.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 check_generator_certificate(const Product& product, const Generator& generator,
                             const Poly_Gen_Relation& grid_relation,
@@ -343,6 +349,9 @@ check_generator_certificate(const Product& product, const Generator& generator,
     && actual == expected && product.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 check_constraint_certificate(const Product& product,
                              const Constraint& constraint,
@@ -360,6 +369,9 @@ check_constraint_certificate(const Product& product,
     && actual == expected && product.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 check_congruence_certificate(const Product& product,
                             const Congruence& congruence,
@@ -379,6 +391,9 @@ check_congruence_certificate(const Product& product,
 
 // A = 1/2 + (3/2)Z and B = 2.  The open halfspace excludes the
 // lattice point A = -1, while A = 1 is inside the halfspace but off-grid.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 lattice_points_and_open_halfspace() {
   Variable A(0);
@@ -401,6 +416,9 @@ lattice_points_and_open_halfspace() {
 
 // The grid permits a continuous C direction, but permits only discrete
 // steps in A = B.  The polyhedron permits positive C rays, not C lines.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 directional_generator_certificates() {
   Variable A(0);
@@ -423,6 +441,9 @@ directional_generator_certificates() {
 
 // At B = 0 the rational lattice point belongs to the closure only.
 // A closure point at B = 1 is in the polyhedral closure but off-grid.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 rational_closure_point_certificates() {
   Variable A(0);
@@ -448,6 +469,9 @@ rational_closure_point_certificates() {
 // grid certifies exclusion of A = 1.  A = 2 has no component certificate:
 // the documented product relation is conservative even though the
 // intersection has only that A coordinate.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 independent_constraint_certificates() {
   Variable A(0);
@@ -482,6 +506,9 @@ independent_constraint_certificates() {
 // In 0 < A < 3/4, the lattice A = 1/3 + (2/3)Z has the member 1/3.
 // The interval contains no integer, so it rejects the congruences with
 // integer hyperplanes even when the grid intersects those congruences.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 separated_congruence_levels() {
   Variable A(0);
@@ -513,6 +540,9 @@ separated_congruence_levels() {
 // A previously queried product is transformed from A = 1/2 + (3/2)Z
 // to A = 3 + 3Z by A := 2*A + B, with B = 2.  The copy retains the old
 // model, and a later equality must be shared with both new components.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 relation_queries_after_affine_updates() {
   Variable A(0);

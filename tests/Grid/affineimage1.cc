@@ -419,6 +419,9 @@ namespace {
 
 // A = 1/2 + 2m, B = -1/3 + period*n, C = 4, for integers m and n.
 // The optional free B coordinate replaces its integer parameter by a line.
+/*!
+  @verifies PPL-SPEC-001287
+*/
 Grid
 rational_affine_source(bool free_b, int period) {
   const Variable A(0), B(1), C(2);
@@ -431,6 +434,9 @@ rational_affine_source(bool free_b, int period) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001287
+*/
 void
 warm_affine_source(Grid &input, unsigned history) {
   switch (history) {
@@ -451,6 +457,9 @@ warm_affine_source(Grid &input, unsigned history) {
 // The expected congruences are obtained by eliminating the OLD coordinate:
 // 2*old_A = 1 mod 4 and d*new_A = a*old_A+b*B+c*C+e.
 // If a is zero, old_A is existentially discarded, leaving one equality.
+/*!
+  @verifies PPL-SPEC-001287
+*/
 bool
 check_rational_lattice_image(int a, int b, int c, int e, int d,
                              bool free_b = false, int period = 3) {

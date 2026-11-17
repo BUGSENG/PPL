@@ -55,6 +55,16 @@ struct CO_Tree_Test_Access {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000602
+  @verifies PPL-SPEC-000603
+  @verifies PPL-SPEC-000604
+  @verifies PPL-SPEC-000605
+  @verifies PPL-SPEC-000609
+  @verifies PPL-SPEC-000617
+  @verifies PPL-SPEC-000619
+  @verifies PPL-SPEC-000620
+*/
 bool
 has_empty_iterators(CO_Tree& tree) {
   const CO_Tree& const_tree = tree;
@@ -2669,8 +2679,16 @@ growth_compaction_and_shrink_preserve_coefficient_limb_ownership() {
 
 // A separate ordered dictionary checks values, explicit stored zeroes, and
 // both traversal directions after every structural update.
+/*!
+  @verifies PPL-SPEC-000604
+  @verifies PPL-SPEC-000609
+*/
 using Dictionary = std::map<dimension_type, Coefficient>;
 
+/*!
+  @verifies PPL-SPEC-000604
+  @verifies PPL-SPEC-000609
+*/
 bool
 has_dictionary(CO_Tree& tree, const Dictionary& expected) {
   if (tree.size() != expected.size() || tree.empty() != expected.empty())
@@ -2700,6 +2718,11 @@ has_dictionary(CO_Tree& tree, const Dictionary& expected) {
   return expected.empty() || back == view.cbegin();
 }
 
+/*!
+  @verifies PPL-SPEC-000617
+  @verifies PPL-SPEC-000619
+  @verifies PPL-SPEC-000620
+*/
 bool
 is_dictionary_successor(const CO_Tree::iterator& i, const CO_Tree& tree,
                         const Dictionary& expected, dimension_type key) {
@@ -2804,6 +2827,14 @@ dictionary_key_shift_history() {
     && has_dictionary(tree, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-000610
+  @verifies PPL-SPEC-000611
+  @verifies PPL-SPEC-000612
+  @verifies PPL-SPEC-000621
+  @verifies PPL-SPEC-000622
+  @verifies PPL-SPEC-000623
+*/
 bool
 is_adjacent_key(dimension_type actual, const Dictionary& expected,
                 dimension_type key) {
@@ -3159,6 +3190,9 @@ dictionary_sequence_constructor_capacity_boundaries() {
 
 // A valid finite input sequence with zero coefficients and distinct keys.
 // Its size does not determine the amount of storage used by the input.
+/*!
+  @verifies PPL-SPEC-000602
+*/
 class Indexed_Zero_Sequence {
 public:
   typedef std::input_iterator_tag iterator_category;
@@ -3167,20 +3201,44 @@ public:
   typedef const Coefficient* pointer;
   typedef const Coefficient& reference;
 
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   explicit Indexed_Zero_Sequence(dimension_type current = 0)
     : current_(current), zero_(0) { }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   reference operator*() const { return zero_; }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   pointer operator->() const { return &zero_; }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   Indexed_Zero_Sequence& operator++() { ++current_; return *this; }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   Indexed_Zero_Sequence operator++(int) {
     const Indexed_Zero_Sequence result(*this);
     ++(*this);
     return result;
   }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   dimension_type index() const { return current_; }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   bool operator==(const Indexed_Zero_Sequence& other) const {
     return current_ == other.current_;
   }
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   bool operator!=(const Indexed_Zero_Sequence& other) const {
     return !(*this == other);
   }
@@ -3218,9 +3276,15 @@ advertised_maximum_sequence_count() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000614
+*/
 class Scoped_Tree_Diagnostic {
   std::streambuf* original;
 public:
+  /*!
+    @verifies PPL-SPEC-000614
+  */
   explicit Scoped_Tree_Diagnostic(std::ostream& output)
     : original(std::cout.rdbuf(output.rdbuf())) {
   }

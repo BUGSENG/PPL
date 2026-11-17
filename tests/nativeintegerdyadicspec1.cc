@@ -34,6 +34,11 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 enum class Operation {
   Add,
   Subtract,
@@ -43,6 +48,9 @@ enum class Operation {
   Nonnegative
 };
 
+/*!
+  @verifies PPL-SPEC-000839
+*/
 template <typename I, bool Infinity, bool Nan>
 struct Dyadic_Policy : Check_Overflow_Policy<I> {
   static constexpr bool has_infinity = Infinity;
@@ -54,11 +62,19 @@ struct Dyadic_Policy : Check_Overflow_Policy<I> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000839
+*/
 template <typename I>
 struct Number_Info {
   using Type = I;
   static constexpr bool overflow = true, infinity = false, nan = false;
 
+  /*!
+    @verifies PPL-SPEC-000837
+    @verifies PPL-SPEC-000838
+    @verifies PPL-SPEC-000839
+  */
   static I&
   value(I& number) {
     return number;
@@ -70,6 +86,9 @@ struct Number_Info {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000839
+*/
 template <typename I, typename Policy>
 struct Number_Info<Checked_Number<I, Policy>> {
   using Type = I;
@@ -77,6 +96,11 @@ struct Number_Info<Checked_Number<I, Policy>> {
   static constexpr bool infinity = Policy::has_infinity,
                         nan = Policy::has_nan;
 
+  /*!
+    @verifies PPL-SPEC-000837
+    @verifies PPL-SPEC-000838
+    @verifies PPL-SPEC-000839
+  */
   static I&
   value(Checked_Number<I, Policy>& number) {
     return number.raw_value();
@@ -88,6 +112,11 @@ struct Number_Info<Checked_Number<I, Policy>> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 template <typename I>
 mpz_class
 integer(I source) {
@@ -105,6 +134,11 @@ integer(I source) {
   return negative ? mpz_class(-value) : value;
 }
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 template <typename Number>
 const std::pair<mpz_class, mpz_class>&
 bounds() {
@@ -124,6 +158,11 @@ bounds() {
   return endpoints;
 }
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 template <typename I>
 bool
 equals_integer(I actual, const mpz_class& expected) {
@@ -139,6 +178,11 @@ equals_integer(I actual, const mpz_class& expected) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 template <typename Number>
 std::vector<typename Number_Info<Number>::Type>
 corpus() {
@@ -173,6 +217,11 @@ corpus() {
   return values;
 }
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 constexpr Rounding_Dir
 strict(Rounding_Dir direction) {
   return static_cast<Rounding_Dir>(
@@ -180,16 +229,31 @@ strict(Rounding_Dir direction) {
     static_cast<unsigned>(ROUND_STRICT_RELATION));
 }
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 const std::array<Rounding_Dir, 8> exact_requests = {
   ROUND_DOWN,           ROUND_UP,
   ROUND_IGNORE,         ROUND_NOT_NEEDED,
   strict(ROUND_DOWN),   strict(ROUND_UP),
   strict(ROUND_IGNORE), strict(ROUND_NOT_NEEDED)};
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 const std::array<Rounding_Dir, 6> division_requests = {
   ROUND_DOWN,       ROUND_UP,     strict(ROUND_DOWN),
   strict(ROUND_UP), ROUND_IGNORE, ROUND_NOT_NEEDED};
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 template <typename To, typename From>
 Result
 apply(Operation operation, To& to, const From& from, unsigned exponent,
@@ -211,12 +275,20 @@ apply(Operation operation, To& to, const From& from, unsigned exponent,
   throw std::logic_error("unknown dyadic operation");
 }
 
+/*!
+  @verifies PPL-SPEC-000839
+*/
 struct Expected {
   mpz_class value;
   bool divisible;
   int relation;
 };
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 Expected
 oracle(Operation operation, const mpz_class& source, unsigned exponent,
        unsigned width, Rounding_Dir direction) {
@@ -259,6 +331,11 @@ oracle(Operation operation, const mpz_class& source, unsigned exponent,
   return {residue, true, 0};
 }
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 template <typename Number>
 bool
 matches(Operation operation, Number& output, Result result,
@@ -316,6 +393,11 @@ matches(Operation operation, Number& output, Result result,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 template <typename Number>
 bool
 value_case(Operation operation, typename Number_Info<Number>::Type literal,
@@ -362,6 +444,11 @@ value_case(Operation operation, typename Number_Info<Number>::Type literal,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 template <typename Number>
 bool
 dyadic_number(int family) {
@@ -404,6 +491,11 @@ dyadic_number(int family) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 template <typename I, typename Function>
 bool
 storage_forms(Function function) {
@@ -422,6 +514,11 @@ storage_forms(Function function) {
          operator()<Checked_Number<I, Dyadic_Policy<I, true, true>>>();
 }
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 template <typename Function>
 bool
 integer_types(Function function) {
@@ -466,6 +563,9 @@ integer_centered_residues() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000839
+*/
 template <typename Number>
 bool
 nonnegative_cases(
@@ -484,6 +584,9 @@ nonnegative_cases(
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000839
+*/
 template <typename Number>
 bool
 ordinary_nonnegative() {
@@ -495,6 +598,9 @@ ordinary_nonnegative() {
                        width + 3, std::numeric_limits<unsigned>::max()});
 }
 
+/*!
+  @verifies PPL-SPEC-000839
+*/
 template <typename Number>
 bool
 extended_nonnegative() {
@@ -513,6 +619,9 @@ extended_nonnegative() {
          nonnegative_cases<Number>(nonnegative, {width - 1});
 }
 
+/*!
+  @verifies PPL-SPEC-000839
+*/
 template <typename I>
 bool
 nonnegative_storage_forms() {
@@ -549,6 +658,11 @@ integer_nonnegative_residues() {
          nonnegative_storage_forms<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 template <typename To, typename From, typename I>
 bool
 cross_case(Operation operation, I literal, unsigned exponent,
@@ -571,6 +685,11 @@ cross_case(Operation operation, I literal, unsigned exponent,
          matches(operation, output, result, expected, direction);
 }
 
+/*!
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 template <typename I, bool Infinity, bool Nan>
 bool
 cross_configuration() {
@@ -635,6 +754,9 @@ mixed_storage_forms() {
          check.template operator()<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000839
+*/
 template <typename I, bool Infinity, bool Nan>
 bool
 residue_destination_policy() {

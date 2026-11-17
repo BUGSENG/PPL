@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001429
+*/
 bool
 aux_partition_intersecting_segment_and_rectangle(const C_Polyhedron& p,
            const C_Polyhedron& q,
@@ -99,6 +102,9 @@ partition_intersecting_segment_and_rectangle() {
   return aux_partition_intersecting_segment_and_rectangle(q, p, result);
 }
 
+/*!
+  @verifies PPL-SPEC-001429
+*/
 bool
 aux_partition_disjoint_segment_and_rectangle(const C_Polyhedron& p,
            const C_Polyhedron& q,
@@ -175,6 +181,9 @@ partition_disjoint_segment_and_rectangle() {
   return aux_partition_disjoint_segment_and_rectangle(q, p, result);
 }
 
+/*!
+  @verifies PPL-SPEC-001429
+*/
 bool
 aux_partition_nested_rectangles(const C_Polyhedron& p,
            const C_Polyhedron& q,

@@ -24,6 +24,13 @@ site: https://bugseng.com/ppl . */
 #include "throw_on_allocation.hh"
 using namespace advanced_test;
 namespace {
+/*!
+  @verifies PPL-SPEC-001356
+  @verifies PPL-SPEC-001683
+  @verifies PPL-SPEC-001685
+  @verifies PPL-SPEC-001686
+  @verifies PPL-SPEC-001687
+*/
 template<class P>void failures(const P& seed,const Variables_Set& vars) {
   const auto original=dump(seed); P expected(seed); expected.remove_space_dimensions(vars);
   bool completed=false; unsigned injected=0;
@@ -50,6 +57,13 @@ template<class P>void failures(const P& seed,const Variables_Set& vars) {
   nout<<"Injected allocation failures: "<<injected<<'\n';
   require(completed&&injected>5,"allocation failures and eventual completion");
 }
+/*!
+  @verifies PPL-SPEC-001356
+  @verifies PPL-SPEC-001683
+  @verifies PPL-SPEC-001685
+  @verifies PPL-SPEC-001686
+  @verifies PPL-SPEC-001687
+*/
 template<class P,class Attempt>void no_allocation(P p,const Variables_Set& vars,Attempt attempt) {
   const auto before=dump(p); Test_Allocation::countdown=0; bool accepted;
   try { accepted=attempt(p,vars); }
@@ -95,6 +109,11 @@ public:
     return "projection solve interrupted";
   }
 };
+/*!
+  @verifies PPL-SPEC-001316
+  @verifies PPL-SPEC-001356
+  @verifies PPL-SPEC-001687
+*/
 long checkpoint_visits = 0;
 long until_interrupt = -1;
 void visit_checkpoint() {

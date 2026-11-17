@@ -39,12 +39,21 @@ struct Three_Field_Format {
   static const unsigned MANTISSA_BITS = Format::MANTISSA_BITS;
 };
 
+/*!
+  @verifies PPL-SPEC-001012
+*/
 struct Decimal_Format {
   static const unsigned BASE = 10;
   static const int EXPONENT_BIAS = 1;
   static const unsigned MANTISSA_BITS = 1;
 };
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000999
+  @verifies PPL-SPEC-001007
+*/
 template <typename ITV>
 ITV
 interval(typename ITV::boundary_type lower,
@@ -54,6 +63,11 @@ interval(typename ITV::boundary_type lower,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001012
+  @verifies PPL-SPEC-001013
+  @verifies PPL-SPEC-001594
+*/
 mpq_class
 binary_power(int exponent) {
   mpq_class result(1);
@@ -65,6 +79,19 @@ binary_power(int exponent) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001012
+  @verifies PPL-SPEC-001013
+  @verifies PPL-SPEC-001594
+*/
 template <typename Boundary>
 mpq_class
 exact(Boundary value) {
@@ -73,6 +100,10 @@ exact(Boundary value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001013
+  @verifies PPL-SPEC-001594
+*/
 template <typename Format, typename ITV>
 bool
 cached_error() {
@@ -106,6 +137,10 @@ cached_error() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001013
+  @verifies PPL-SPEC-001594
+*/
 template <typename ITV>
 bool
 every_cached_format() {
@@ -183,6 +218,11 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-001007
+*/
 template <typename ITV>
 bool
 encloses_product(const Linear_Form<ITV>& form, typename ITV::boundary_type x,
@@ -203,6 +243,11 @@ encloses_product(const Linear_Form<ITV>& form, typename ITV::boundary_type x,
   return lower <= product && product <= upper;
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-001007
+*/
 template <typename ITV>
 bool
 multiplication_apis() {
@@ -967,6 +1012,15 @@ public:
   std::array<bool, 2> dimensions_available = {{true, true}};
 };
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+*/
 template <typename ITV>
 bool
 rational_point_enclosed(const Linear_Form<ITV>& form, const mpq_class& a,
@@ -994,6 +1048,13 @@ rational_point_enclosed(const Linear_Form<ITV>& form, const mpq_class& a,
   return lower <= expected && expected <= upper;
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+*/
 mpq_class
 literal_binary_value(Concrete_Expression_BOP operation, const mpq_class& a,
                      const mpq_class& b) {
@@ -1010,6 +1071,13 @@ literal_binary_value(Concrete_Expression_BOP operation, const mpq_class& a,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+*/
 template <typename ITV>
 bool
 binary_witness_enclosures(const Linear_Form<ITV>& form,
@@ -1029,6 +1097,13 @@ binary_witness_enclosures(const Linear_Form<ITV>& form,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+*/
 bool
 binary_missing_information_recovery(Concrete_Expression_BOP operation,
                                     dimension_type missing,
@@ -1146,6 +1221,10 @@ division_missing_denominator_interval_recovery() {
                                              true);
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+*/
 bool
 unary_missing_information_recovery(Concrete_Expression_UOP operation) {
   const Concrete_Expression_Type type =
@@ -1189,6 +1268,13 @@ unary_minus_missing_information_recovery() {
   return unary_missing_information_recovery(Unary_Operator<C_Expr>::UMINUS);
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+*/
 template <typename ITV>
 bool
 policy_arithmetic_enclosures(Concrete_Expression_BOP operation) {
@@ -1208,6 +1294,13 @@ policy_arithmetic_enclosures(Concrete_Expression_BOP operation) {
          fpu_get_rounding_direction() == rounding;
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+*/
 bool
 every_policy_arithmetic(Concrete_Expression_BOP operation) {
   typedef FP_Interval::boundary_type Boundary;
@@ -1248,6 +1341,10 @@ product_interval_policy_enclosures() {
   return every_policy_arithmetic(Binary_Operator<C_Expr>::MUL);
 }
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000998
+*/
 template <typename ITV>
 bool
 policy_cast_enclosures() {

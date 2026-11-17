@@ -25,16 +25,31 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000473
+*/
 struct Allocation {
   void* address;
   std::size_t bytes;
 };
 
+/*!
+  @verifies PPL-SPEC-000473
+*/
 Allocation allocations[16] = {};
 bool recording = false;
+/*!
+  @verifies PPL-SPEC-000473
+*/
 bool recorder_exhausted = false;
 
+/*!
+  @verifies PPL-SPEC-000473
+*/
 struct Recording_Guard {
+  /*!
+    @verifies PPL-SPEC-000473
+  */
   Recording_Guard() {
     recording = true;
   }
@@ -67,6 +82,9 @@ forget(void* p) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000473
+*/
 std::size_t
 active_payload() {
   std::size_t total = 0;
@@ -102,6 +120,9 @@ namespace {
 
 using namespace Parma_Polyhedra_Library;
 
+/*!
+  @verifies PPL-SPEC-000473
+*/
 bool
 check_memory(const Bit_Matrix& matrix, const char* label,
              std::size_t vector_payload = active_payload()) {

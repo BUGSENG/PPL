@@ -12,8 +12,46 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001001
+  @verifies PPL-SPEC-001002
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001009
+  @verifies PPL-SPEC-001015
+*/
 using ITV = FP_Interval;
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001002
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001009
+  @verifies PPL-SPEC-001015
+*/
 using Boundary = ITV::boundary_type;
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001001
+  @verifies PPL-SPEC-001002
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001009
+  @verifies PPL-SPEC-001015
+*/
 using Form = Linear_Form<ITV>;
 using Format = std::conditional_t<
   ANALYZED_FP_FORMAT == IEEE754_SINGLE, float_ieee754_single,
@@ -21,14 +59,45 @@ using Format = std::conditional_t<
                      float_ieee754_double, float_ieee754_quad>>;
 
 // The legacy interface must also work without a floating_point_format tag.
+/*!
+  @verifies PPL-SPEC-001002
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+*/
 struct Descriptor {
   static const unsigned BASE = Format::BASE;
   static const int EXPONENT_BIAS = Format::EXPONENT_BIAS;
   static const unsigned MANTISSA_BITS = Format::MANTISSA_BITS;
 };
 
+/*!
+  @verifies PPL-SPEC-001001
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001009
+*/
 using Constant = Constant_Floating_Point_Expression<ITV, Descriptor>;
 
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001001
+  @verifies PPL-SPEC-001002
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001009
+  @verifies PPL-SPEC-001015
+*/
 mpq_class
 exact(ITV::boundary_type value) {
   mpq_class result;
@@ -36,6 +105,16 @@ exact(ITV::boundary_type value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001001
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001009
+*/
 bool
 encloses(const Form& form, const mpq_class& expected) {
   const ITV& interval = form.inhomogeneous_term();
@@ -147,16 +226,57 @@ divisions() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+*/
 using Legacy_Expression = Floating_Point_Expression<ITV, Descriptor>;
+/*!
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+*/
 using Quotient = Division_Floating_Point_Expression<ITV, Descriptor>;
+/*!
+  @verifies PPL-SPEC-001002
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001009
+  @verifies PPL-SPEC-001015
+*/
 using Legacy_Variable = Variable_Floating_Point_Expression<ITV, Descriptor>;
 
+/*!
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+*/
 Legacy_Expression*
 unavailable_quotient() {
   // A zero denominator cannot produce a finite affine linearization.
   return new Quotient(new Constant(1, 1), new Constant(0, 0));
 }
 
+/*!
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+*/
 bool
 rejects_invalid_arithmetic(const Legacy_Expression& expression) {
   const Box<ITV> store(0);
@@ -299,8 +419,21 @@ symbolic_variable_substitution() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001009
+*/
 using Opposite = Opposite_Floating_Point_Expression<ITV, Descriptor>;
 
+/*!
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+*/
 ITV
 closed_interval(Boundary lower, Boundary upper) {
   ITV interval(lower);
@@ -308,6 +441,13 @@ closed_interval(Boundary lower, Boundary upper) {
   return interval;
 }
 
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001001
+  @verifies PPL-SPEC-001003
+  @verifies PPL-SPEC-001009
+  @verifies PPL-SPEC-001015
+*/
 bool
 closed_interval_is(const ITV& actual, mpq_class lower, mpq_class upper) {
   // GMP rational equality requires canonical operands, including halves whose
@@ -393,6 +533,9 @@ opposite_variable_coefficients() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001003
+*/
 Form
 symbolic_opposite_input() {
   const Variable B(1), C(2);
@@ -405,6 +548,9 @@ symbolic_opposite_input() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001003
+*/
 Box<ITV>
 symbolic_opposite_store() {
   const Variable A(0), B(1), C(2);
@@ -636,6 +782,13 @@ opposite_sibling_swaps_preserve_ownership() {
 
 // Evaluate coefficient intervals at a literal rational point without calling
 // the library's intervalization or floating-point linearization helpers.
+/*!
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+*/
 bool
 encloses_at(const Form& form, const std::array<mpq_class, 3>& point,
             const mpq_class& expected) {
@@ -741,6 +894,14 @@ variable_swap_rebinds_index() {
   return values_are(0, 2);
 }
 
+/*!
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001015
+*/
 Form
 affine_form(dimension_type variable, int coefficient, int constant) {
   Form result{Variable(variable)};
@@ -811,6 +972,13 @@ cast_propagates_invalid_child() {
   return rejects_invalid_arithmetic(expression);
 }
 
+/*!
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+*/
 Box<ITV>
 affine_witness_store() {
   Box<ITV> store(3);
@@ -820,6 +988,13 @@ affine_witness_store() {
   return store;
 }
 
+/*!
+  @verifies PPL-SPEC-001004
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+*/
 std::map<dimension_type, Form>
 affine_witness_symbolic() {
   std::map<dimension_type, Form> symbolic;
@@ -851,6 +1026,12 @@ cast_symbolic_affine_enclosures() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001006
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+*/
 template <typename Binary, typename Oracle>
 bool
 affine_pair_enclosures(const Oracle& operation) {
@@ -994,6 +1175,10 @@ division_zero_crossing_variable_rejection() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001000
+  @verifies PPL-SPEC-001009
+*/
 template <typename Binary>
 bool
 binary_swap_ownership(const mpq_class& first_value,

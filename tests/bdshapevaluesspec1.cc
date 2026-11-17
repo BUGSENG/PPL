@@ -29,7 +29,20 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 using namespace BD_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001066
+  @verifies PPL-SPEC-001067
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001069
+*/
 using B = BD_Shape<mpq_class>;
+/*!
+  @verifies PPL-SPEC-001058
+  @verifies PPL-SPEC-001059
+  @verifies PPL-SPEC-001060
+  @verifies PPL-SPEC-001061
+*/
 const Complexity_Class complexities[] = {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY,
                                          POLYNOMIAL_COMPLEXITY};
 
@@ -40,6 +53,20 @@ integer(Coefficient_traits::const_reference c) {
   return z;
 }
 
+/*!
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001058
+  @verifies PPL-SPEC-001059
+  @verifies PPL-SPEC-001061
+  @verifies PPL-SPEC-001063
+  @verifies PPL-SPEC-001064
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001067
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001069
+  @verifies PPL-SPEC-001070
+  @verifies PPL-SPEC-001071
+*/
 mpq_class
 rational(Coefficient_traits::const_reference n,
          Coefficient_traits::const_reference d) {
@@ -48,6 +75,15 @@ rational(Coefficient_traits::const_reference n,
   return q;
 }
 
+/*!
+  @verifies PPL-SPEC-001063
+  @verifies PPL-SPEC-001064
+  @verifies PPL-SPEC-001067
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001069
+  @verifies PPL-SPEC-001070
+  @verifies PPL-SPEC-001071
+*/
 bool
 canonical_pair(Coefficient_traits::const_reference n,
                Coefficient_traits::const_reference d) {
@@ -61,6 +97,9 @@ canonical_pair(Coefficient_traits::const_reference n,
   return divisor == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 std::vector<Linear>
 rows(const Constraint_System& cs) {
   std::vector<Linear> result;
@@ -88,6 +127,9 @@ rows(const Constraint_System& cs) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename T>
 bool
 matches(const BD_Shape<T>& actual, unsigned n,
@@ -759,6 +801,13 @@ affine_query_dimension_errors() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001058
+  @verifies PPL-SPEC-001059
+  @verifies PPL-SPEC-001061
+  @verifies PPL-SPEC-001065
+*/
 template <typename T>
 bool
 integral_bound_profile() {
@@ -778,6 +827,13 @@ integral_bound_profile() {
          Poly_Gen_Relation::subsumes();
 }
 
+/*!
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001058
+  @verifies PPL-SPEC-001059
+  @verifies PPL-SPEC-001061
+  @verifies PPL-SPEC-001065
+*/
 template <typename T>
 bool
 optional_integral_bound_profile() {
@@ -804,9 +860,15 @@ bounded_integer_profiles() {
   return result;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001066
+*/
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001066
+  */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
@@ -816,6 +878,20 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001058
+  @verifies PPL-SPEC-001059
+  @verifies PPL-SPEC-001061
+  @verifies PPL-SPEC-001063
+  @verifies PPL-SPEC-001064
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001067
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001069
+  @verifies PPL-SPEC-001070
+  @verifies PPL-SPEC-001071
+*/
 template <typename F>
 bool
 floating_bound_profile() {
@@ -916,6 +992,13 @@ native_floating_profiles() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001057
+  @verifies PPL-SPEC-001058
+  @verifies PPL-SPEC-001059
+  @verifies PPL-SPEC-001061
+  @verifies PPL-SPEC-001062
+*/
 template <typename Construct>
 bool
 construction_cleanup(Construct construct) {
@@ -1029,6 +1112,14 @@ allocation_cleanup_and_retry() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001063
+  @verifies PPL-SPEC-001064
+  @verifies PPL-SPEC-001067
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001069
+  @verifies PPL-SPEC-001070
+*/
 template <typename T>
 bool
 rounded_profile_exports_and_relations_for_type() {
@@ -1207,6 +1298,14 @@ rounded_profile_exports_and_relations_for_type() {
 }
 #if defined(PPL_GMP_INTEGERS) &&                                             \
   (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+/*!
+  @verifies PPL-SPEC-001063
+  @verifies PPL-SPEC-001064
+  @verifies PPL-SPEC-001067
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001069
+  @verifies PPL-SPEC-001070
+*/
 template <typename F>
 bool
 nonattained_cached_bound_and_exact_affine_exports_for_type() {
@@ -1263,6 +1362,14 @@ nonattained_cached_bound_and_exact_affine_exports_for_type() {
          actual.affine_dimension() == 0 && actual.OK();
 }
 #endif
+/*!
+  @verifies PPL-SPEC-001063
+  @verifies PPL-SPEC-001064
+  @verifies PPL-SPEC-001067
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001069
+  @verifies PPL-SPEC-001070
+*/
 bool
 congruence_endpoint_and_cached_bound_relations() {
   const Variable a(0);
@@ -1321,6 +1428,9 @@ rounded_profile_exports_and_relations() {
   return congruence_endpoint_and_cached_bound_relations() && okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename T>
 bool
 combined_graph_case(unsigned n, const std::vector<Linear>& left,
@@ -1334,6 +1444,9 @@ combined_graph_case(unsigned n, const std::vector<Linear>& left,
          matches(x, n, left) && matches(y, n, right);
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename T>
 bool
 combined_graph_profile() {
@@ -1399,6 +1512,9 @@ combined_graph_disjointness() {
 }
 #if defined(PPL_GMP_INTEGERS) &&                                             \
   (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename F>
 bool
 cancellation_disjointness_profile() {
@@ -1511,6 +1627,9 @@ disjointness_workspace_failures() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001069
+*/
 template <typename T>
 bool
 free_generator_pairs_for_type() {

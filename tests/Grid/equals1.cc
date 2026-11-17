@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Grids the same, gr defined by generators and known_gr by congruences.
+/*!
+  @verifies PPL-SPEC-001251
+*/
 bool
 generator_lattice_equals_congruence_lattice() {
   Variable A(0);
@@ -49,6 +52,9 @@ generator_lattice_equals_congruence_lattice() {
 }
 
 // Grids the same, gr defined by congruences and known_gr by generators.
+/*!
+  @verifies PPL-SPEC-001251
+*/
 bool
 congruence_lattice_equals_generator_lattice() {
   Variable A(0);
@@ -78,6 +84,9 @@ congruence_lattice_equals_generator_lattice() {
 }
 
 // Grids differ, gr defined by congruences and known_gr by generators.
+/*!
+  @verifies PPL-SPEC-001251
+*/
 bool
 different_generator_and_congruence_lattices_compare_unequal() {
   Variable A(0);
@@ -107,6 +116,9 @@ different_generator_and_congruence_lattices_compare_unequal() {
 }
 
 // Grids differ by the affine dimension and are defined by points.
+/*!
+  @verifies PPL-SPEC-001251
+*/
 bool
 different_affine_dimensions_compare_unequal() {
   Variable A(0);
@@ -135,6 +147,9 @@ different_affine_dimensions_compare_unequal() {
 
 // Where the equality of two grids is decided by comparing the number
 // of equalities.
+/*!
+  @verifies PPL-SPEC-001251
+*/
 bool
 different_equality_counts_compare_unequal() {
   Variable A(0);
@@ -159,6 +174,9 @@ different_equality_counts_compare_unequal() {
 
 // Where the equality of two grids is decided by comparing the number
 // of generators.
+/*!
+  @verifies PPL-SPEC-001251
+*/
 bool
 different_generator_counts_compare_unequal() {
   Variable A(0);
@@ -183,6 +201,9 @@ different_generator_counts_compare_unequal() {
 
 // Where the equality of two grids is decided by comparing the number
 // of lines.
+/*!
+  @verifies PPL-SPEC-001251
+*/
 bool
 different_line_counts_compare_unequal() {
   Variable A(0);
@@ -209,6 +230,9 @@ different_line_counts_compare_unequal() {
 
 // No equalities and no lines, number of congruences and generators
 // are the same. But the generators are different.
+/*!
+  @verifies PPL-SPEC-001251
+*/
 bool
 equal_sized_distinct_parameter_systems_compare_unequal() {
   Variable A(0);
@@ -240,6 +264,9 @@ equal_sized_distinct_parameter_systems_compare_unequal() {
 
 // No equalities and no lines, number of congruences and generators
 // are the same. But the generators are syntactically the same.
+/*!
+  @verifies PPL-SPEC-001251
+*/
 bool
 identical_minimized_parameter_systems_compare_equal() {
   Variable A(0);
@@ -272,6 +299,9 @@ identical_minimized_parameter_systems_compare_equal() {
 // The same rational coset can be specified by any point translated by an
 // integer parameter. Odd periods must have one centered representative, just
 // as even periods do; a unit residue shift gives a genuinely different coset.
+/*!
+  @verifies PPL-SPEC-001251
+*/
 bool
 grid_equality_balances_odd_and_even_rational_cosets() {
   const Variable A(0);
@@ -314,6 +344,9 @@ grid_equality_balances_odd_and_even_rational_cosets() {
 // modulo p*q, because the first congruence makes d*A-2 a multiple of p.
 // In particular, integral A makes A-B==0 (mod 3) equivalent to 2*A+B==0
 // (mod 3). Query only congruences before the first equality comparison.
+/*!
+  @verifies PPL-SPEC-001251
+*/
 bool
 grid_equality_matches_equivalent_coupled_congruences() {
   const Variable A(0), B(1);
@@ -342,6 +375,9 @@ grid_equality_matches_equivalent_coupled_congruences() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001251
+*/
 bool
 grid_equality_preserves_affine_lattices_and_free_directions() {
   const Variable A(0), B(1), C(2);

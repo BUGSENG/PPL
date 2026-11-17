@@ -417,6 +417,9 @@ undefined_overflow_preserves_in_range_fixed_coordinate() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 bool
 coprime_period_and_wrap_modulus_generate_integrality() {
   Variable x(0);
@@ -1035,6 +1038,9 @@ impossible_scalar_phase_counts() {
 
 // Literal post grids are proved from integer parameter residues. General
 // fallback cases require ideal <= actual <= frame, without optimality claims.
+/*!
+  @verifies PPL-SPEC-001305
+*/
 bool
 check_residue_wrap(const Grid& input, const Variables_Set& vars,
                    Bounded_Integer_Type_Width width,

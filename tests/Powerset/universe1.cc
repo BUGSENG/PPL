@@ -105,6 +105,9 @@ periodic_grid_union_becomes_universal_with_free_grid() {
 }
 
 // A late universe disjunct absorbs the preceding proper components.
+/*!
+  @verifies PPL-SPEC-001399
+*/
 template <typename PH>
 bool
 check_universe_disjunct_reduction() {
@@ -129,6 +132,9 @@ check_universe_disjunct_reduction() {
     && ps == known_result && ps.is_universe();
 }
 
+/*!
+  @verifies PPL-SPEC-001399
+*/
 bool
 universe_disjunct_reduction() {
   return check_universe_disjunct_reduction<C_Polyhedron>()
@@ -136,6 +142,9 @@ universe_disjunct_reduction() {
 }
 
 // A contained point makes the representation unreduced, but stays proper.
+/*!
+  @verifies PPL-SPEC-001399
+*/
 template <typename PH>
 bool
 check_proper_unreduced_disjunction() {
@@ -164,6 +173,9 @@ check_proper_unreduced_disjunction() {
     && ps == known_result && !ps.is_universe();
 }
 
+/*!
+  @verifies PPL-SPEC-001399
+*/
 bool
 proper_unreduced_disjunction() {
   return check_proper_unreduced_disjunction<C_Polyhedron>()

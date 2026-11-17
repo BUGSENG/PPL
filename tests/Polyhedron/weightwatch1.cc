@@ -23,6 +23,15 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000862
+  @verifies PPL-SPEC-000867
+  @verifies PPL-SPEC-000870
+*/
 typedef
 Parma_Polyhedra_Library::Threshold_Watcher<Weightwatch_Traits> Weightwatch;
 
@@ -39,6 +48,15 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000862
+  @verifies PPL-SPEC-000867
+  @verifies PPL-SPEC-000870
+*/
 void too_fat() {
   throw Deterministic_Timeout();
 }

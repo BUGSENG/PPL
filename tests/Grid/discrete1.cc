@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Empty.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 empty_grid_is_discrete() {
   Grid gr(7, EMPTY);
@@ -37,6 +40,9 @@ empty_grid_is_discrete() {
 }
 
 // Zero dimension empty.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 zero_dimensional_empty_grid_is_discrete() {
 
@@ -50,6 +56,9 @@ zero_dimensional_empty_grid_is_discrete() {
 }
 
 // Zero dimension universe.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 zero_dimensional_universe_is_discrete() {
   Grid gr(0);
@@ -62,6 +71,9 @@ zero_dimensional_universe_is_discrete() {
 }
 
 // Point.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 singleton_discreteness_is_representation_independent() {
   Variable A(0);
@@ -92,6 +104,9 @@ singleton_discreteness_is_representation_independent() {
 }
 
 // Line.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 continuous_line_is_not_discrete() {
   Variable A(0);
@@ -133,6 +148,9 @@ continuous_line_is_not_discrete() {
 }
 
 // Rectilinear.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 rectilinear_point_lattice_is_discrete() {
   Variable A(0);
@@ -167,6 +185,9 @@ rectilinear_point_lattice_is_discrete() {
 }
 
 // Rectilinear with lines.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 rectilinear_lattice_with_line_is_not_discrete() {
   Variable A(0);
@@ -202,6 +223,9 @@ rectilinear_lattice_with_line_is_not_discrete() {
 }
 
 // Skew.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 skew_point_lattice_is_discrete() {
   Variable A(0);
@@ -236,6 +260,9 @@ skew_point_lattice_is_discrete() {
 }
 
 // Skew with lines.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 skew_lattice_with_line_is_not_discrete() {
   Variable A(0);
@@ -273,6 +300,9 @@ skew_lattice_with_line_is_not_discrete() {
 }
 
 // Plane.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 embedded_plane_is_not_discrete() {
   Variable A(0);
@@ -309,6 +339,9 @@ embedded_plane_is_not_discrete() {
 }
 
 // Empty.
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 latent_empty_grid_is_discrete() {
   Variable A(0);

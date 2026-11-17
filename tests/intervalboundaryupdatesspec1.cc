@@ -39,12 +39,37 @@ namespace NB = Parma_Polyhedra_Library::Boundary_NS;
 namespace {
 
 using namespace Interval_Boundary_Update_Oracle;
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 using M = Info<true, true, false>;
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 using C = Info<true, false, false>;
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 using E = Info<false, true, true>;
 using ME = Info<true, true, true>;
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
 
+/*!
+  @verifies PPL-SPEC-001082
+*/
 struct Relation_Row {
   Result input;
   bool strict;
@@ -170,6 +195,9 @@ normalized_numerical_results() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+*/
 template <typename T>
 bool
 native_weak_overflow() {
@@ -224,6 +252,11 @@ weak_overflow_normalization() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 template <typename To, typename TI, typename From, typename FI>
 bool
 assignment_case(const Boundary<From, FI>& source, bool shrink) {
@@ -251,6 +284,11 @@ assignment_case(const Boundary<From, FI>& source, bool shrink) {
   return r != V_NAN && finite_result_holds(r, actual, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 template <typename To, typename TI, typename From, typename FI>
 bool
 assignment_profiles() {
@@ -304,6 +342,11 @@ outward_assignment_and_infinity_encoding() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 template <typename To, typename TI, typename From, typename FI>
 bool
 transform_case(const Boundary<From, FI>& source, bool negation) {
@@ -348,6 +391,11 @@ transform_case(const Boundary<From, FI>& source, bool negation) {
          flags(source.info) == information;
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 template <typename To, typename TI, typename From, typename FI>
 bool
 transform_profiles() {
@@ -456,6 +504,10 @@ composed_properties_and_scalar_aliases() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001085
+*/
 template <typename To, typename TI, typename From, typename FI>
 bool
 binary_extrema(const std::vector<Boundary<From, FI>>& values) {
@@ -626,6 +678,11 @@ independent_extrema_and_admitted_aliases() {
   return true;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 template <typename F>
 bool
 second_source_ties() {
@@ -652,6 +709,11 @@ second_source_ties() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 template <typename F>
 bool
 floating_profile() {
@@ -705,6 +767,11 @@ template <bool Open>
 using Strict_Update_Info =
   Interval_Info_Bitset<unsigned, Strict_Update_Policy<Open>>;
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 template <bool Open>
 bool
 strict_policy_conversions() {
@@ -752,6 +819,11 @@ struct Native_Strict_Update_Policy : Policy<false, false, false> {
   static constexpr bool check_inexact = true;
 };
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 template <typename F>
 bool
 observable_strict_conversion_type() {
@@ -780,6 +852,11 @@ observable_strict_conversion_type() {
   return true;
 }
 #endif
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 bool
 observable_strict_conversion_probe() {
   bool okay = true;
@@ -834,6 +911,11 @@ strict_policy_and_metadata_complement() {
   return observable_strict_conversion_probe();
 }
 
+/*!
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 template <class I>
 I
 entry_metadata(NB::Boundary_Type side, bool open) {
@@ -852,6 +934,11 @@ entry_metadata(NB::Boundary_Type side, bool open) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 template <class T, class I>
 bool
 shared_entry_extrema_type() {
@@ -936,6 +1023,9 @@ shared_entry_extrema_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001085
+*/
 template <class T>
 bool
 scalar_alias_with_independent_metadata() {
@@ -982,6 +1072,10 @@ shared_metadata_extrema_preserve_entry_properties() {
          scalar_alias_with_independent_metadata<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 template <class T, class I>
 Cut
 metadata_cut(NB::Boundary_Type side, const T& value, const I& info) {
@@ -993,6 +1087,10 @@ metadata_cut(NB::Boundary_Type side, const T& value, const I& info) {
   return cut;
 }
 
+/*!
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 template <class T, class SI, class TI>
 bool
 special_natural_transforms_type() {
@@ -1065,6 +1163,10 @@ special_natural_transforms_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 template <class SI>
 bool
 special_complement_membership_type() {
@@ -1099,6 +1201,11 @@ special_complement_membership_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 template <class T, class I>
 bool
 numerical_infinity_membership_type() {
@@ -1163,6 +1270,11 @@ special_infinity_transforms_preserve_membership() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 template <class T>
 constexpr const char*
 native_type_name() {
@@ -1175,6 +1287,11 @@ native_type_name() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 template <class T>
 bool
 native_payload_records() {
@@ -1234,6 +1351,11 @@ native_payload_records() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 template <class T>
 bool
 native_metadata_updates_type() {

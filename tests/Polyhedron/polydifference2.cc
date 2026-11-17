@@ -179,6 +179,9 @@ universe_minus_latent_empty_is_unchanged() {
 
 
 // Literal halfspace complements and restored hulls provide independent oracles.
+/*!
+  @verifies PPL-SPEC-001343
+*/
 template <typename PH>
 bool
 difference_result_for_topology() {
@@ -287,6 +290,9 @@ nnc_difference_results_own_their_representations() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001343
+*/
 template <typename PH>
 bool
 difference_rejects_operand(PH& receiver, const Polyhedron& operand) {

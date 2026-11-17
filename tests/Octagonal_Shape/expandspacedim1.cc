@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 bool
 expanding_a_free_coordinate_keeps_universe() {
   Variable A(0);
@@ -42,6 +45,9 @@ expanding_a_free_coordinate_keeps_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 bool
 expanding_an_empty_octagon_preserves_emptiness() {
   //  Variable A(0);
@@ -62,6 +68,9 @@ expanding_an_empty_octagon_preserves_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 bool
 expanding_by_zero_preserves_existing_constraints() {
   Variable A(0);
@@ -89,6 +98,9 @@ expanding_by_zero_preserves_existing_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 bool
 expanding_the_first_coordinate_of_an_empty_octagon_stays_empty() {
   Variable A(0);
@@ -112,6 +124,9 @@ expanding_the_first_coordinate_of_an_empty_octagon_stays_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 bool
 expansion_duplicates_unary_and_difference_bounds() {
   Variable A(0);
@@ -139,6 +154,9 @@ expansion_duplicates_unary_and_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 bool
 expansion_can_create_two_independent_coordinate_copies() {
   Variable A(0);
@@ -169,6 +187,9 @@ expansion_can_create_two_independent_coordinate_copies() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 bool
 successive_expansions_preserve_copied_fixed_and_bounded_coordinates() {
   Variable A(0);
@@ -206,6 +227,9 @@ successive_expansions_preserve_copied_fixed_and_bounded_coordinates() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 bool
 expanding_the_second_coordinate_of_an_empty_octagon_stays_empty() {
   Variable A(0);
@@ -230,6 +254,9 @@ expanding_the_second_coordinate_of_an_empty_octagon_stays_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 bool
 expansion_rejects_an_out_of_space_coordinate() {
   Variable x(0);
@@ -254,6 +281,9 @@ expansion_rejects_an_out_of_space_coordinate() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 bool
 expansion_rejects_dimensions_above_the_maximum() {
   Variable x(0);
@@ -277,6 +307,9 @@ expansion_rejects_dimensions_above_the_maximum() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 bool
 check_exact_signed_expansion_and_fold(const Octagonal_Shape<mpq_class>& source,
                                       Variable variable, dimension_type added,
@@ -316,6 +349,9 @@ check_exact_signed_expansion_and_fold(const Octagonal_Shape<mpq_class>& source,
     && C_Polyhedron(source.constraints()) == original_literal;
 }
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 bool
 expanded_signed_band_copies_have_independent_offsets() {
   const Variable A(0), B(1), C(2), D(3);
@@ -337,6 +373,9 @@ expanded_signed_band_copies_have_independent_offsets() {
                                                expanded, original, 4);
 }
 
+/*!
+  @verifies PPL-SPEC-001203
+*/
 bool
 expanded_signed_equality_forces_a_copy_to_coincide() {
   const Variable A(0), B(1), C(2), D(3);

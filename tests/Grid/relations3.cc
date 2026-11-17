@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // A point and an inequality.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 singleton_is_included_in_satisfied_inequality() {
   Variable A(0);
@@ -40,6 +43,9 @@ singleton_is_included_in_satisfied_inequality() {
 }
 
 // A line.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 affine_line_classifies_halfspaces_and_equalities() {
   Variable A(0);
@@ -71,6 +77,9 @@ affine_line_classifies_halfspaces_and_equalities() {
 }
 
 // Inclusion of a point grid.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 singleton_saturates_its_coordinate_equality() {
   Variable A(0);
@@ -89,6 +98,9 @@ singleton_saturates_its_coordinate_equality() {
 
 // Empty grid.
 
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 empty_grid_has_vacuous_constraint_relations() {
   Variable B(1);
@@ -109,6 +121,9 @@ empty_grid_has_vacuous_constraint_relations() {
 }
 
 // Zero dimension universe grid.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 zero_dimensional_universe_classifies_constant_constraints() {
   Grid gr;
@@ -138,6 +153,9 @@ zero_dimensional_universe_classifies_constant_constraints() {
 }
 
 // A disjoint grid.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 affine_lattice_is_disjoint_from_parallel_strict_halfspace() {
   Variable A(0);
@@ -159,6 +177,9 @@ affine_lattice_is_disjoint_from_parallel_strict_halfspace() {
 }
 
 // Point with a divisor that is greater than zero.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 rational_singleton_distinguishes_strict_boundary_constraints() {
   Variable A(0);
@@ -184,6 +205,9 @@ rational_singleton_distinguishes_strict_boundary_constraints() {
 }
 
 // Grid with a divisor that is greater than zero: separate spaces.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 rational_parameter_grid_classifies_impossible_equality_and_false_constant() {
   Variable A(0);
@@ -204,6 +228,9 @@ rational_parameter_grid_classifies_impossible_equality_and_false_constant() {
 }
 
 // Grid with a divisor that is greater than zero: inclusion.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 rational_parameter_grid_saturates_true_constant_constraints() {
   Variable A(0);
@@ -224,6 +251,9 @@ rational_parameter_grid_saturates_true_constant_constraints() {
 }
 
 // Grid with a divisor that is greater than zero: strict intersection.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 rational_lattice_strictly_intersects_coordinate_sum_constraints() {
   Variable A(0);
@@ -243,6 +273,9 @@ rational_lattice_strictly_intersects_coordinate_sum_constraints() {
 }
 
 // Space dimension exception.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 constraint_relation_rejects_dimension_mismatch() {
   Variable A(0);
@@ -264,6 +297,9 @@ constraint_relation_rejects_dimension_mismatch() {
 }
 
 // Empty grid, where updating finds the grid empty.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 equality_update_discovers_empty_grid_before_constraint_relation() {
   Variable A(0);
@@ -287,6 +323,9 @@ equality_update_discovers_empty_grid_before_constraint_relation() {
 }
 
 // Generators that require the relation_with(cg) GCD calculation.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 odd_scalar_lattice_classifies_equality_and_halfspaces() {
   Variable A(0);
@@ -304,6 +343,9 @@ odd_scalar_lattice_classifies_equality_and_halfspaces() {
 
 // Strict intersection, where generators require the relation_with(cg)
 // GCD calculation.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 point_difference_lattice_classifies_sum_constraints() {
   Variable A(0);
@@ -322,6 +364,9 @@ point_difference_lattice_classifies_sum_constraints() {
 
 // Strict intersection, where generators require the relation_with(cg)
 // GCD calculation, with a parameter.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 parameter_lattice_classifies_sum_constraints() {
   Variable A(0);
@@ -339,6 +384,9 @@ parameter_lattice_classifies_sum_constraints() {
 }
 
 // generators are out of date and the grid is empty.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 pending_congruences_discover_empty_grid_before_constraint_relation() {
   Variable A(0);
@@ -362,6 +410,9 @@ pending_congruences_discover_empty_grid_before_constraint_relation() {
 }
 
 // A simple example.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 offset_coordinate_line_classifies_parallel_halfspaces() {
   Variable A(0);
@@ -385,6 +436,9 @@ offset_coordinate_line_classifies_parallel_halfspaces() {
 }
 
 // A grid in 3D.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 periodic_parallel_lines_classify_slanted_plane_constraints() {
   Variable A(0);
@@ -412,6 +466,9 @@ periodic_parallel_lines_classify_slanted_plane_constraints() {
 }
 
 // Zero dimension empty grid.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 zero_dimensional_empty_grid_has_vacuous_constant_relations() {
   Grid gr(0, EMPTY);
@@ -442,6 +499,9 @@ zero_dimensional_empty_grid_has_vacuous_constant_relations() {
 }
 
 // A variant of affine_lattice_is_disjoint_from_parallel_strict_halfspace.
+/*!
+  @verifies PPL-SPEC-001257
+*/
 bool
 minimized_affine_lattice_preserves_parallel_halfspace_relations() {
   Variable A(0);
@@ -468,6 +528,9 @@ minimized_affine_lattice_preserves_parallel_halfspace_relations() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001257
+*/
 Grid coupled_rational_query_grid() {
   const Variable A(0),B(1),C(2);Grid result(3,EMPTY);
   result.add_grid_generator(grid_point(6*A+4*B-3*C,12));

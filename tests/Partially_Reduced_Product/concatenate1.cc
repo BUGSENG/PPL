@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001460
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -67,6 +70,9 @@ concatenation_reindexes_product_bounds_and_congruences() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 enum class Factor_Geometry {
   RESIDUE_INTERVAL,
   AFFINE_LINE,
@@ -78,6 +84,9 @@ enum class Factor_Geometry {
   EMPTY_SET
 };
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 dimension_type
 factor_dimension(Factor_Geometry g) {
   return g == Factor_Geometry::ZERO          ? 0
@@ -85,6 +94,9 @@ factor_dimension(Factor_Geometry g) {
                                              : 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 template <typename P>
 void
 add_literal_factor(P& p, Factor_Geometry g, dimension_type offset) {
@@ -119,6 +131,9 @@ add_literal_factor(P& p, Factor_Geometry g, dimension_type offset) {
 }
 
 // Coordinates are num/2; these scalar predicates do not query a domain.
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 literal_factor_point(Factor_Geometry g, const std::vector<int>& nums,
                      dimension_type offset) {
@@ -143,6 +158,9 @@ literal_factor_point(Factor_Geometry g, const std::vector<int>& nums,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 template <typename P>
 bool
 cartesian_factor_history(Factor_Geometry a, Factor_Geometry b,
@@ -189,6 +207,9 @@ cartesian_factor_history(Factor_Geometry a, Factor_Geometry b,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 cartesian_family(Factor_Geometry a, Factor_Geometry b, bool alias = false) {
   return cartesian_factor_history<Product>(a, b, alias) &&
@@ -199,35 +220,53 @@ cartesian_family(Factor_Geometry a, Factor_Geometry b, bool alias = false) {
            Domain_Product<Grid, NNC_Polyhedron>::Smash_Product>(a, b, alias);
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 concatenate_bounded_residue_intervals_for_all_cache_histories() {
   return cartesian_family(Factor_Geometry::RESIDUE_INTERVAL,
                           Factor_Geometry::RESIDUE_INTERVAL);
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 concatenate_affine_lattice_lines_reindexes_signed_coordinates() {
   return cartesian_family(Factor_Geometry::AFFINE_LINE,
                           Factor_Geometry::AFFINE_LINE);
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 concatenate_rational_cosets_preserves_scaled_periods() {
   return cartesian_family(Factor_Geometry::RATIONAL_COSET,
                           Factor_Geometry::RATIONAL_COSET);
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 concatenate_unbounded_halfspaces_preserves_cartesian_factors() {
   return cartesian_family(Factor_Geometry::HALFSPACE,
                           Factor_Geometry::RATIONAL_COSET);
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 concatenate_singleton_and_free_coordinate_preserves_rank() {
   return cartesian_family(Factor_Geometry::POINT, Factor_Geometry::FREE);
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 concatenate_zero_dimensional_universe_is_identity() {
   return cartesian_family(Factor_Geometry::ZERO,
@@ -236,6 +275,9 @@ concatenate_zero_dimensional_universe_is_identity() {
                           Factor_Geometry::ZERO);
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 concatenate_empty_factor_annihilates_product() {
   return cartesian_family(Factor_Geometry::EMPTY_SET,
@@ -244,6 +286,9 @@ concatenate_empty_factor_annihilates_product() {
                           Factor_Geometry::EMPTY_SET);
 }
 
+/*!
+  @verifies PPL-SPEC-001460
+*/
 bool
 concatenate_self_alias_replicates_independent_factors() {
   return cartesian_family(Factor_Geometry::RESIDUE_INTERVAL,

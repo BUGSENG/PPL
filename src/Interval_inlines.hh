@@ -96,6 +96,9 @@ f_info(const Interval<Boundary, Info>& x) {
   return x.info();
 }
 
+/*!
+  @satisfies PPL-SPEC-001642
+*/
 struct Scalar_As_Interval_Policy {
   static constexpr bool may_be_empty = true;
   static constexpr bool may_contain_infinity = true;
@@ -1416,63 +1419,99 @@ Interval<Boundary, Info>::ascii_load(std::istream& s) {
 */
 template <typename Interval_Boundary_Type> struct Select_Temp_Boundary_Type;
 
+/*!
+  @satisfies PPL-SPEC-001020
+*/
 template <typename Interval_Boundary_Type>
 struct Select_Temp_Boundary_Type {
   typedef Interval_Boundary_Type type;
 };
 
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  @satisfies PPL-SPEC-001020
+*/
 template <>
 struct Select_Temp_Boundary_Type<float> {
   typedef double type;
 };
 #endif
 
+/*!
+  @satisfies PPL-SPEC-001020
+*/
 template <>
 struct Select_Temp_Boundary_Type<char> {
   typedef signed long long type;
 };
 
+/*!
+  @satisfies PPL-SPEC-001020
+*/
 template <>
 struct Select_Temp_Boundary_Type<signed char> {
   typedef signed long long type;
 };
 
+/*!
+  @satisfies PPL-SPEC-001020
+*/
 template <>
 struct Select_Temp_Boundary_Type<unsigned char> {
   typedef signed long long type;
 };
 
+/*!
+  @satisfies PPL-SPEC-001020
+*/
 template <>
 struct Select_Temp_Boundary_Type<signed short> {
   typedef signed long long type;
 };
 
+/*!
+  @satisfies PPL-SPEC-001020
+*/
 template <>
 struct Select_Temp_Boundary_Type<unsigned short> {
   typedef signed long long type;
 };
 
+/*!
+  @satisfies PPL-SPEC-001020
+*/
 template <>
 struct Select_Temp_Boundary_Type<signed int> {
   typedef signed long long type;
 };
 
+/*!
+  @satisfies PPL-SPEC-001020
+*/
 template <>
 struct Select_Temp_Boundary_Type<unsigned int> {
   typedef signed long long type;
 };
 
+/*!
+  @satisfies PPL-SPEC-001020
+*/
 template <>
 struct Select_Temp_Boundary_Type<signed long> {
   typedef signed long long type;
 };
 
+/*!
+  @satisfies PPL-SPEC-001020
+*/
 template <>
 struct Select_Temp_Boundary_Type<unsigned long> {
   typedef signed long long type;
 };
 
+/*!
+  @satisfies PPL-SPEC-001020
+*/
 template <>
 struct Select_Temp_Boundary_Type<unsigned long long> {
   typedef signed long long type;

@@ -368,7 +368,10 @@ int compare(const Constraint& x, const Constraint& y);
 class Parma_Polyhedra_Library::Constraint {
 public:
 
-  //! The constraint type.
+  /*! \brief The constraint type.
+
+    @satisfies PPL-SPEC-000101
+  */
   enum Type {
     /*! The constraint is an equality. */
     EQUALITY,
@@ -778,7 +781,12 @@ public:
 
 private:
 
-  //! The possible kinds of Constraint objects.
+  /*!
+    \brief The possible kinds of Constraint objects.
+
+    @satisfies PPL-SPEC-000101
+    @satisfies PPL-SPEC-000107
+  */
   enum Kind : int {
     LINE_OR_EQUALITY = 0,
     RAY_OR_POINT_OR_INEQUALITY = 1

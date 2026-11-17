@@ -97,6 +97,9 @@ zero_dimensional_octagonal_conversion_preserves_the_unique_point_or_empty_set() 
 
 
 
+/*!
+  @verifies PPL-SPEC-001076
+*/
 template <typename Raw>
 bool
 signed_octagonal_triangle_conversion(unsigned history) {
@@ -133,6 +136,9 @@ signed_octagonal_triangle_conversion(unsigned history) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001076
+*/
 bool signed_triangle_supported_types(unsigned history) {
   bool ok = signed_octagonal_triangle_conversion<mpq_class>(history)
     && signed_octagonal_triangle_conversion<mpz_class>(history);

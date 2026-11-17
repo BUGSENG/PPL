@@ -27,10 +27,30 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000654
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000660
+*/
 using Native = Checked_Number<signed char, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000660
+*/
 using Integer = Checked_Number<mpz_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000657
+*/
 using Rational = Checked_Number<mpq_class, Extended_Number_Policy>;
 
+/*!
+  @verifies PPL-SPEC-000651
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000653
+  @verifies PPL-SPEC-000654
+  @verifies PPL-SPEC-000655
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000660
+*/
 template <typename Number>
 bool
 literals(const DB_Row<Number>& row, const std::vector<int>& expected) {
@@ -45,6 +65,11 @@ literals(const DB_Row<Number>& row, const std::vector<int>& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000653
+  @verifies PPL-SPEC-000655
+*/
 template <typename Number>
 bool
 dimensions_and_copy() {
@@ -300,6 +325,9 @@ memory_and_validity_queries() {
 
 struct Element_Failure {};
 
+/*!
+  @verifies PPL-SPEC-000659
+*/
 struct Tracked : Native {
   static int alive, copy_fail, infinity_fail, default_fail;
   bool valid;
@@ -316,6 +344,9 @@ struct Tracked : Native {
     ++alive;
   }
 
+  /*!
+    @verifies PPL-SPEC-000659
+  */
   Tracked(const Plus_Infinity& value, Rounding_Dir rounding)
     : Native(value, rounding), valid(true) {
     check(infinity_fail);
@@ -336,6 +367,9 @@ struct Tracked : Native {
     return *this;
   }
 
+  /*!
+    @verifies PPL-SPEC-000659
+  */
   bool
   OK() const {
     return valid && Native::OK();

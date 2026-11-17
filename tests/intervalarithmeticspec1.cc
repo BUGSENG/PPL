@@ -29,21 +29,45 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000733
+*/
 struct Model {
   int lo, hi;
   bool open_lo, open_hi, empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 const std::array<mpq_class, 11> samples{{-3, -2, mpq_class(-3, 2), -1,
                                          mpq_class(-1, 2), 0, mpq_class(1, 2),
                                          1, mpq_class(3, 2), 2, 3}};
 
+/*!
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 bool
 member(const Model& x, const mpq_class& q) {
   return !x.empty && (x.lo == -3 || q > x.lo || (q == x.lo && !x.open_lo)) &&
          (x.hi == 3 || q < x.hi || (q == x.hi && !x.open_hi));
 }
 
+/*!
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+*/
 std::vector<Model>
 models() {
   std::vector<Model> result{{0, 0, false, false, true}};
@@ -65,6 +89,13 @@ models() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 Rational_Interval
 interval(const Model& model) {
   Rational_Interval value(model.empty ? EMPTY : UNIVERSE);
@@ -81,6 +112,13 @@ interval(const Model& model) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 bool
 matches(const Rational_Interval& value, const Model& model) {
   if (!value.OK() || value.is_empty() != model.empty) {
@@ -109,22 +147,45 @@ matches(const Rational_Interval& value, const Model& model) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 struct Image {
   mpq_class lo, hi;
   bool open_lo, open_hi, empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+*/
 Image
 image(const Model& x) {
   return {x.lo, x.hi, x.open_lo, x.open_hi, x.empty};
 }
 
+/*!
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 bool
 contains_zero(const Image& x) {
   return !x.empty && (x.lo < 0 || (x.lo == 0 && !x.open_lo)) &&
          (x.hi > 0 || (x.hi == 0 && !x.open_hi));
 }
 
+/*!
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 bool
 matches(const Rational_Interval& x, const Image& y) {
   return x.OK() && x.is_empty() == y.empty &&
@@ -134,6 +195,12 @@ matches(const Rational_Interval& x, const Image& y) {
                       x.upper_is_open() == y.open_hi));
 }
 
+/*!
+  @verifies PPL-SPEC-000729
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+*/
 std::vector<Model>
 finite_models() {
   std::vector<Model> result;
@@ -145,6 +212,12 @@ finite_models() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 Image
 binary_image(unsigned op, const Image& x, const Image& y) {
   if (x.empty || y.empty) {
@@ -193,6 +266,11 @@ binary_image(unsigned op, const Image& x, const Image& y) {
   return out;
 }
 
+/*!
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+*/
 void
 apply(unsigned op, Rational_Interval& target, const Rational_Interval& x,
       const Rational_Interval& y) {

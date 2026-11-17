@@ -137,6 +137,9 @@ nnc_disjuncts_affine_hull_dimension_changes_after_restriction() {
 
 // A strongly reduced octagon can encode its affine hull entirely with
 // inequalities. Also check affine offsets introduced by distinct disjuncts.
+/*!
+  @verifies PPL-SPEC-001400
+*/
 template <typename Base>
 bool
 disjunct_affine_hulls() {

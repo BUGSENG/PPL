@@ -362,6 +362,9 @@ simplex_conversion_of_polyhedral_opposite_bounds() {
 
 // ANY_COMPLEXITY promises the affine hull.  Restricted complexities must
 // still contain it; these checks do not prescribe their precision.
+/*!
+  @verifies PPL-SPEC-001315
+*/
 bool
 check_rational_affine_hull(const NNC_Polyhedron& ph, const Grid& expected) {
   bool ok = true;
@@ -441,6 +444,9 @@ rational_singleton_grid_hull_has_zero_affine_dimension() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001315
+*/
 template <typename Poly>
 bool
 grid_conversion_degenerate_polyhedron_histories() {

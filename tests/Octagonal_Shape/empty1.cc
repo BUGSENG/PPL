@@ -132,6 +132,9 @@ negative_difference_cycle_distinguishes_inconsistent_and_feasible_systems() {
 
 // Every direct bound in these systems is representable.  Their four bounds
 // add up to last+1, even when rounded intermediate paths lose the unit.
+/*!
+  @verifies PPL-SPEC-001155
+*/
 mpz_class
 cycle_scale() {
   using Coeff = TOctagonal_Shape::coefficient_type;
@@ -144,6 +147,9 @@ cycle_scale() {
   return k;
 }
 
+/*!
+  @verifies PPL-SPEC-001155
+*/
 Rational_Reference::Polyhedron
 cycle_constraints(int last) {
   const Variable A(0), B(1), C(2), D(3);
@@ -156,6 +162,9 @@ cycle_constraints(int last) {
   return cs;
 }
 
+/*!
+  @verifies PPL-SPEC-001155
+*/
 bool
 check_empty_set(TOctagonal_Shape& oct,
                 const Rational_Reference::Polyhedron& expected,

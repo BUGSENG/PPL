@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 /* unbounded 2-dimensional box */
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 closed_halfspaces_form_topologically_closed_box() {
   Variable x(0);
@@ -42,6 +45,9 @@ closed_halfspaces_form_topologically_closed_box() {
 }
 
 /* bounded 5-dimensional box */
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 bounded_mixed_singleton_box_is_topologically_closed() {
   Variable A(0);
@@ -68,6 +74,9 @@ bounded_mixed_singleton_box_is_topologically_closed() {
 }
 
 /* 0-dimensional universe box */
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 zero_dimensional_universe_is_topologically_closed() {
   TBox box(0);
@@ -80,6 +89,9 @@ zero_dimensional_universe_is_topologically_closed() {
 }
 
 /* 2-dimensional empty box */
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 strict_contradiction_is_topologically_closed_empty_box() {
   Variable A(0);
@@ -99,6 +111,9 @@ strict_contradiction_is_topologically_closed_empty_box() {
 }
 
 /* 2-dimensional empty box */
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 explicit_empty_box_is_topologically_closed() {
   TBox box(2, EMPTY);
@@ -111,6 +126,9 @@ explicit_empty_box_is_topologically_closed() {
 }
 
 /* 2-dimensional universe box */
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 positive_dimensional_universe_is_topologically_closed() {
   TBox box(2);
@@ -123,6 +141,9 @@ positive_dimensional_universe_is_topologically_closed() {
 }
 
 /* 4-dimensional topologically open box */
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 strict_finite_endpoint_prevents_topological_closure() {
   Variable A(0);
@@ -141,6 +162,9 @@ strict_finite_endpoint_prevents_topological_closure() {
 }
 
 /* 0-dimensional empty box */
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 zero_dimensional_empty_box_is_topologically_closed() {
 
@@ -153,6 +177,9 @@ zero_dimensional_empty_box_is_topologically_closed() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 singleton_is_topologically_closed() {
   Variable A(0);
@@ -169,6 +196,9 @@ singleton_is_topologically_closed() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 inconsistent_coordinate_bounds_are_topologically_closed() {
   Variable A(0);

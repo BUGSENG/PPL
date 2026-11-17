@@ -37,6 +37,9 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000849
+*/
 constexpr Rounding_Dir
 strict(Rounding_Dir direction) {
   return static_cast<Rounding_Dir>(
@@ -44,12 +47,18 @@ strict(Rounding_Dir direction) {
     static_cast<unsigned>(ROUND_STRICT_RELATION));
 }
 
+/*!
+  @verifies PPL-SPEC-000849
+*/
 const std::array<Rounding_Dir, 8> directions = {
   ROUND_DOWN,           ROUND_UP,
   ROUND_IGNORE,         ROUND_NOT_NEEDED,
   strict(ROUND_DOWN),   strict(ROUND_UP),
   strict(ROUND_IGNORE), strict(ROUND_NOT_NEEDED)};
 
+/*!
+  @verifies PPL-SPEC-000849
+*/
 template <typename T, typename Special>
 bool
 answer(T& output, Result result, Rounding_Dir direction) {
@@ -90,6 +99,9 @@ answer(T& output, Result result, Rounding_Dir direction) {
   return result == expected && output == T(7);
 }
 
+/*!
+  @verifies PPL-SPEC-000849
+*/
 template <typename T, typename Special>
 bool
 marker_case(const Special& marker) {
@@ -121,6 +133,9 @@ marker_case(const Special& marker) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000849
+*/
 template <typename T>
 bool
 scalar_type() {

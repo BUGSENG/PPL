@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001446
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -259,6 +262,9 @@ strict_component_endpoints_are_not_attained() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 mpz_class
 reference_integer(Coefficient_traits::const_reference value) {
   mpz_class result;
@@ -269,6 +275,9 @@ reference_integer(Coefficient_traits::const_reference value) {
 // Check both overloads against a hand-derived bound.  The witness need not
 // have a particular representation, but must attain the objective in the
 // supplied exact polyhedron (or its closure for an unattained bound).
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_extremum(const P& prp, const Linear_Expression& expr, bool maximize,
@@ -309,6 +318,9 @@ check_extremum(const P& prp, const Linear_Expression& expr, bool maximize,
     == reference_integer(expected_n)*reference_integer(g.divisor());
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_band(const NNC_Polyhedron& band, bool attained, int scale = 1) {
@@ -323,6 +335,9 @@ check_band(const NNC_Polyhedron& band, bool attained, int scale = 1) {
     && check_extremum(prp, -scale*(A+B), true, -scale, 2, attained, band);
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 tighter_polyhedron_bounds_override_looser_box_bounds() {
   Variable A(0);
@@ -349,6 +364,9 @@ tighter_polyhedron_bounds_override_looser_box_bounds() {
     && check_band<Poly_Box>(band, false, 13);
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_interval(const NNC_Polyhedron& interval,
@@ -361,6 +379,9 @@ check_interval(const NNC_Polyhedron& interval,
 
 // A closed component and an NNC component give equal numerical bounds.
 // An open endpoint excludes attainment, whichever component comes first.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 equal_numerical_bounds_preserve_open_endpoint_nonattainment() {
   Variable A(0);
@@ -382,6 +403,9 @@ equal_numerical_bounds_preserve_open_endpoint_nonattainment() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_no_extrema(const P& prp) {
@@ -399,6 +423,9 @@ check_no_extrema(const P& prp) {
 }
 
 // Both empty and unbounded inputs leave every output argument untouched.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 failed_extrema_leave_all_output_arguments_untouched() {
   typedef Domain_Product<Rational_Box, NNC_Polyhedron>
@@ -414,6 +441,9 @@ failed_extrema_leave_all_output_arguments_untouched() {
 // The componentwise result need not optimize their intersection: the
 // polyhedron [0,3] has supremum 3, while the even grid is unbounded.
 // Their intersection is {0,2}, so the reported witness is not in the grid.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_component_bound() {
@@ -437,6 +467,9 @@ check_component_bound() {
     && !even.relation_with(g).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 componentwise_grid_polyhedron_bound_can_exceed_intersection_optimum() {
   typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product Poly_Grid;
@@ -450,6 +483,9 @@ componentwise_grid_polyhedron_bound_can_exceed_intersection_optimum() {
 // On the line d*e=n, however, k*e+c is the attained constant (k*n+c*d)/d.
 // This separates the box component's missing bound from the polyhedron's
 // exact bound, and also checks rational constants supplied by the grid.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_affine_line_extrema_table() {
@@ -498,6 +534,9 @@ check_affine_line_extrema_table() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 box_polyhedron_affine_line_extrema_use_the_bounded_component() {
   typedef Domain_Product<Rational_Box, NNC_Polyhedron>
@@ -508,6 +547,9 @@ box_polyhedron_affine_line_extrema_use_the_bounded_component() {
     && check_affine_line_extrema_table<Poly_Box>();
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 grid_polyhedron_affine_line_extrema_preserve_rational_constants() {
   typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product Grid_Poly;
@@ -516,6 +558,9 @@ grid_polyhedron_affine_line_extrema_preserve_rational_constants() {
     && check_affine_line_extrema_table<Poly_Grid>();
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_empty_product_extrema_histories() {
@@ -547,6 +592,9 @@ check_empty_product_extrema_histories() {
     && contradictory_congruences.OK() && replaced.OK() && copied.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001446
+*/
 bool
 empty_grid_polyhedron_histories_preserve_all_extremum_outputs() {
   typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product Grid_Poly;
@@ -559,6 +607,9 @@ empty_grid_polyhedron_histories_preserve_all_extremum_outputs() {
 // the scaled upper bound 52/3 by cross-products needs 156. Negate the
 // interval and objective independently, vary openness and reverse donors.
 // Witness coordinates are checked as unbounded integer fractions.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename P>
 bool
 check_large_equal_bounds(const NNC_Polyhedron& interval,
@@ -639,6 +690,9 @@ large_equal_bounds_preserve_attainment_and_witness_selection() {
 // products, including signed minima, full-width products, zero, reducible
 // fractions and close large values. Exercise raw and checked native inputs
 // and GMP under every configured coefficient profile.
+/*!
+  @verifies PPL-SPEC-001446
+*/
 template <typename Native>
 bool
 check_bound_comparison_storage() {

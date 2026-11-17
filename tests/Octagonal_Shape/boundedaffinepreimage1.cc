@@ -27,11 +27,17 @@ namespace {
 
 // Exact rational lower images recover additional donor facets.
 using Octagonal_Coefficient = TOctagonal_Shape::coefficient_type_base;
+/*!
+  @verifies PPL-SPEC-001213
+*/
 constexpr bool exact_rational_arithmetic
   = std::numeric_limits<Octagonal_Coefficient>::is_exact
     && !std::numeric_limits<Octagonal_Coefficient>::is_bounded
     && !std::numeric_limits<Octagonal_Coefficient>::is_integer;
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 inverted_constant_update_interval_has_empty_preimage() {
   Variable A(0);
@@ -59,6 +65,9 @@ inverted_constant_update_interval_has_empty_preimage() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 constant_interval_preimage_transfers_difference_bound() {
   Variable A(0);
@@ -88,6 +97,9 @@ constant_interval_preimage_transfers_difference_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 negative_constant_interval_misses_postcondition() {
   Variable A(0);
@@ -116,6 +128,9 @@ negative_constant_interval_misses_postcondition() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 negative_denominator_inverted_interval_has_empty_preimage() {
   Variable A(0);
@@ -144,6 +159,9 @@ negative_denominator_inverted_interval_has_empty_preimage() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 self_upper_endpoint_preimage_derives_sum_and_difference_bounds() {
   Variable A(0);
@@ -176,6 +194,9 @@ self_upper_endpoint_preimage_derives_sum_and_difference_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 negative_self_upper_endpoint_preimage_reverses_bound() {
   Variable A(0);
@@ -206,6 +227,9 @@ negative_self_upper_endpoint_preimage_reverses_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 other_axis_upper_endpoint_preimage_projects_target() {
   Variable A(0);
@@ -235,6 +259,9 @@ other_axis_upper_endpoint_preimage_projects_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 negative_denominator_endpoint_preimage_tightens_source() {
   Variable A(0);
@@ -264,6 +291,9 @@ negative_denominator_endpoint_preimage_tightens_source() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 multivariate_self_endpoint_preimage_derives_fractional_facets() {
   Variable A(0);
@@ -299,6 +329,9 @@ multivariate_self_endpoint_preimage_derives_fractional_facets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 negative_denominator_preimage_derives_sum_upper_bound() {
   Variable A(0);
@@ -331,6 +364,9 @@ negative_denominator_preimage_derives_sum_upper_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 equal_multivariate_endpoints_match_affine_preimage() {
   Variable A(0);
@@ -369,6 +405,9 @@ equal_multivariate_endpoints_match_affine_preimage() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 identity_interval_preimage_preserves_octagon() {
   Variable A(0);
@@ -396,6 +435,9 @@ identity_interval_preimage_preserves_octagon() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 unequal_self_slopes_preimage_bounds_both_axes() {
   Variable A(0);
@@ -433,6 +475,9 @@ unequal_self_slopes_preimage_bounds_both_axes() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 negative_denominator_unequal_slopes_preimage_preserves_facets() {
   Variable A(0);
@@ -467,6 +512,9 @@ negative_denominator_unequal_slopes_preimage_preserves_facets() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 reject_upper_expression_outside_space() {
   Variable x(0);
@@ -492,6 +540,9 @@ reject_upper_expression_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 reject_lower_expression_outside_space() {
   Variable x(0);
@@ -517,6 +568,9 @@ reject_lower_expression_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 reject_zero_denominator() {
   Variable x(0);
@@ -542,6 +596,9 @@ reject_zero_denominator() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 reject_target_axis_outside_space() {
   Variable x(0);
@@ -570,6 +627,9 @@ reject_target_axis_outside_space() {
 // Keep the post target distinct from the old target.  Project only the
 // post target after adding both transition inequalities; no affine
 // transformer participates in the exact oracle.
+/*!
+  @verifies PPL-SPEC-001213
+*/
 C_Polyhedron
 project_bounded_window(const Constraint_System& post, Variable target,
                        const Linear_Expression& lb,
@@ -594,6 +654,9 @@ project_bounded_window(const Constraint_System& post, Variable target,
 // must be enclosed, while the result must retain the independent frame and
 // the native precision controls.  A precision failure is distinct from
 // excluding concrete states; these envelopes accept more precise results.
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 check_bounded_window(const Constraint_System& post, Variable target,
                      const Linear_Expression& lb,
@@ -644,6 +707,9 @@ check_bounded_window(const Constraint_System& post, Variable target,
   return oracle && sound && retained && preserved && invariants;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 enum Bounded_Window_Case {
   CONSTANT_ENDPOINT,
   CONSTANT_DISJOINT,
@@ -657,6 +723,9 @@ enum Bounded_Window_Case {
   OPPOSITE_SELF_SLOPES
 };
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 bounded_window_case(Bounded_Window_Case kind) {
   const Variable B(1);
@@ -783,42 +852,72 @@ bounded_window_case(Bounded_Window_Case kind) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 constant_endpoint_window() {
   return bounded_window_case(CONSTANT_ENDPOINT);
 }
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 constant_disjoint_window() {
   return bounded_window_case(CONSTANT_DISJOINT);
 }
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 shifted_free_donor_window() {
   return bounded_window_case(SHIFTED_DONOR);
 }
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 reflected_free_donor_window() {
   return bounded_window_case(REFLECTED_DONOR);
 }
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 crossing_nonunit_windows() {
   return bounded_window_case(CROSSING_SLOPES);
 }
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 general_donor_strip_window() {
   return bounded_window_case(GENERAL_DONOR_STRIP);
 }
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 bounded_nonunit_donor_window() {
   return bounded_window_case(BOUNDED_NONUNIT_DONOR);
 }
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 two_free_nonunit_donor_windows() {
   return bounded_window_case(TWO_FREE_NONUNIT_DONORS);
 }
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 common_self_slope_window() {
   return bounded_window_case(COMMON_SELF_SLOPE);
 }
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 opposite_self_slope_windows() {
   return bounded_window_case(OPPOSITE_SELF_SLOPES);
@@ -828,6 +927,9 @@ opposite_self_slope_windows() {
 // Check documented rejection contracts before the empty-set shortcuts.
 // The literal oracle is constructed independently and never queries the
 // receiver before the rejected operation, retaining pending empty histories.
+/*!
+  @verifies PPL-SPEC-001209
+*/
 template <typename Operation>
 bool
 preimage_contract_rejection_preserves_receiver(Operation operation,
@@ -895,6 +997,9 @@ preimage_contract_rejection_preserves_receiver(Operation operation,
 }
 
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 bounded_preimage_zero_denominator_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(
@@ -904,6 +1009,9 @@ bounded_preimage_zero_denominator_preserves_receiver() {
     });
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 bounded_preimage_invalid_target_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(
@@ -913,6 +1021,9 @@ bounded_preimage_invalid_target_preserves_receiver() {
     });
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 bounded_preimage_oversized_lower_expression_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(
@@ -924,6 +1035,9 @@ bounded_preimage_oversized_lower_expression_preserves_receiver() {
     }, 1);
 }
 
+/*!
+  @verifies PPL-SPEC-001213
+*/
 bool
 bounded_preimage_oversized_upper_expression_preserves_receiver() {
   return preimage_contract_rejection_preserves_receiver(

@@ -531,6 +531,9 @@ zero_dimensional_universe_context_preserves_universe() {
 // A simplification need not have a unique representation.  Test its
 // public meet-preservation and weakening properties against a literal
 // intersection, rather than prescribing the constraints it must retain.
+/*!
+  @verifies PPL-SPEC-001285
+*/
 bool
 check_contextual_intersection(const Grid& input, const Grid& context,
                               const Grid& expected) {
@@ -616,6 +619,9 @@ incompatible_fractional_difference_context_preserves_empty_meet() {
 // A universe context makes meet preservation require the exact input set.
 // Exercise distinct public construction/cache histories without querying
 // the receiver's emptiness before simplification.
+/*!
+  @verifies PPL-SPEC-001285
+*/
 Grid
 universe_context_history(dimension_type dim, unsigned history) {
   Grid context(dim, history == 1 ? EMPTY : UNIVERSE);
@@ -636,6 +642,9 @@ universe_context_history(dimension_type dim, unsigned history) {
   return context;
 }
 
+/*!
+  @verifies PPL-SPEC-001285
+*/
 bool
 check_empty_receiver_simplification(Grid actual, const Grid& context,
                                     bool context_is_universe,

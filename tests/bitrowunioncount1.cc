@@ -25,10 +25,22 @@ along with this program; if not, see <https://www.gnu.org/licenses/>. */
 using namespace Parma_Polyhedra_Library;
 
 namespace {
+/*!
+  @verifies PPL-SPEC-000445
+*/
 using Set = std::set<unsigned long>;
+/*!
+  @verifies PPL-SPEC-000445
+*/
 const unsigned long limb_bits = GMP_NUMB_BITS;
+/*!
+  @verifies PPL-SPEC-000445
+*/
 const unsigned long high_bit = 129 * limb_bits + 7;
 
+/*!
+  @verifies PPL-SPEC-000445
+*/
 Bit_Row
 make_row(const Set& bits) {
   Bit_Row row;
@@ -38,6 +50,9 @@ make_row(const Set& bits) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-000445
+*/
 bool
 matches(const Bit_Row& row, const Set& bits) {
   if (!row.OK() || row.count_ones() != bits.size()
@@ -55,6 +70,9 @@ matches(const Bit_Row& row, const Set& bits) {
     && row.last() == (bits.empty() ? ULONG_MAX : *bits.rbegin());
 }
 
+/*!
+  @verifies PPL-SPEC-000445
+*/
 std::vector<Set>
 values() {
   std::vector<Set> result{{}, {0}, {limb_bits - 1}, {limb_bits},

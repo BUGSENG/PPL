@@ -79,6 +79,9 @@ redundant_box_bounds_preserve_geometric_equality() {
 
 // Each union below has an elementary literal set oracle. Reduction/warming
 // may change a decomposition, but cannot fill a gap in the represented union.
+/*!
+  @verifies PPL-SPEC-001403
+*/
 template <typename D>
 Pointset_Powerset<D>
 geometric_union(const std::vector<Constraint_System>& pieces) {
@@ -91,6 +94,9 @@ geometric_union(const std::vector<Constraint_System>& pieces) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 Constraint_System
 geometric_rectangle(int lo, int hi, int bottom, int top) {
   const Variable A(0), B(1);
@@ -102,6 +108,9 @@ geometric_rectangle(int lo, int hi, int bottom, int top) {
   return cs;
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 template <typename D>
 bool
 geometric_union_answers(const Pointset_Powerset<D>& left,
@@ -124,6 +133,9 @@ geometric_union_answers(const Pointset_Powerset<D>& left,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 template <typename D>
 bool
 closed_union_geometry(unsigned family) {
@@ -185,6 +197,9 @@ closed_union_geometry(unsigned family) {
                                  xc, yc);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 closed_geometry_family(unsigned family) {
   return closed_union_geometry<BD_Shape<mpq_class>>(family) &&
@@ -192,46 +207,73 @@ closed_geometry_family(unsigned family) {
          closed_union_geometry<NNC_Polyhedron>(family);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 closed_rectangular_partitions_cover_same_box() {
   return closed_geometry_family(0);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 proper_rectangular_subunions_fail_mutual_coverage() {
   return closed_geometry_family(1);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 overlapping_strips_preserve_corner_holes() {
   return closed_geometry_family(2);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 closed_interval_seams_cover_literal_segment() {
   return closed_geometry_family(3);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 separated_intervals_preserve_middle_gap() {
   return closed_geometry_family(4);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 orthogonal_lines_do_not_fill_affine_hull() {
   return closed_geometry_family(5);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 complementary_closed_halfplanes_cover_universe() {
   return closed_geometry_family(6);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 separated_thin_faces_do_not_fill_their_hull() {
   return closed_geometry_family(7);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 open_halfplanes_preserve_missing_boundary() {
   const Variable A(0);
@@ -243,6 +285,9 @@ open_halfplanes_preserve_missing_boundary() {
   return geometric_union_answers(x, y, false, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 Grid
 geometric_lattice_piece(int residue, int modulus, int scale) {
   const Variable A(0), B(1);
@@ -252,6 +297,9 @@ geometric_lattice_piece(int residue, int modulus, int scale) {
   return g;
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 lattice_union_geometry(int kind) {
   Pointset_Powerset<Grid> x(2, EMPTY), y(2, EMPTY);
@@ -272,16 +320,25 @@ lattice_union_geometry(int kind) {
   return geometric_union_answers(x, y, kind != 1, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 parity_cosets_cover_the_integer_lattice() {
   return lattice_union_geometry(0);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 incomplete_cosets_preserve_missing_modular_residue() {
   return lattice_union_geometry(1);
 }
 
+/*!
+  @verifies PPL-SPEC-001403
+*/
 bool
 rational_cosets_cover_the_half_integer_lattice() {
   return lattice_union_geometry(2);

@@ -25,6 +25,11 @@ namespace {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001377
+  @verifies PPL-SPEC-001378
+*/
 using Native = double;
 #elif PPL_SUPPORTED_FLOAT
 using Native = float;
@@ -35,11 +40,41 @@ struct Native_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001377
+  @verifies PPL-SPEC-001378
+*/
 using Info = Interval_Info_Bitset<unsigned int, Native_Policy>;
+/*!
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001377
+  @verifies PPL-SPEC-001378
+*/
 using I = Interval<Native, Info>;
+/*!
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001377
+*/
 using F = Linear_Form<I>;
-const Variable x(0), y(1);
+/*!
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001377
+  @verifies PPL-SPEC-001378
+*/
+const Variable x(0);
+/*!
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001377
+  @verifies PPL-SPEC-001378
+*/
+const Variable y(1);
 
+/*!
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001377
+  @verifies PPL-SPEC-001378
+*/
 I
 band(Native a, Native b) {
   I result(a);
@@ -47,6 +82,10 @@ band(Native a, Native b) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001377
+*/
 NNC_Polyhedron
 square() {
   NNC_Polyhedron p(2);
@@ -57,9 +96,19 @@ square() {
   return p;
 }
 
+/*!
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001377
+  @verifies PPL-SPEC-001378
+*/
 struct Rounding {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001376
+    @verifies PPL-SPEC-001377
+    @verifies PPL-SPEC-001378
+  */
   Rounding() : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
 

@@ -22,6 +22,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001513
+*/
 template <class P>
 bool
 empty_pairs(bool strict) {
@@ -54,6 +58,9 @@ closed_and_strict_incompatible_pairs_have_all_coefficients() {
          empty_pairs<NNC_Polyhedron>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001513
+*/
 template <class P>
 bool
 translations() {

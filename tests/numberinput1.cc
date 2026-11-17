@@ -32,6 +32,11 @@ namespace {
 
 using namespace Checked;
 
+/*!
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+  @verifies PPL-SPEC-000529
+*/
 struct Test_Extended_Number_Policy {
   static constexpr bool check_overflow = true;
   [[maybe_unused]] static constexpr bool check_inf_add_inf = false;
@@ -55,6 +60,10 @@ Test_Extended_Number_Policy::handle_result(Result r) {
   Extended_Number_Policy::handle_result(r);
 }
 
+/*!
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+*/
 bool
 aux_test(std::string input_string,
          std::string expected_output,
@@ -364,6 +373,9 @@ parse_arbitrary_precision_integer() {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000529
+*/
 template <typename T>
 bool
 test_floating_roundtrip() {
@@ -430,6 +442,10 @@ floating_decimal_roundtrip_preserves_negative_fraction_sign() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+*/
 bool
 exact_high_base_input(const char* input_text, int numerator, int denominator,
                       const char* expected_residual = "") {
@@ -633,6 +649,12 @@ signed_exponent_digits_and_delimiters() {
     && exact_high_base_input("26^^p+tail", 25, 1, "+tail");
 }
 
+/*!
+  @verifies PPL-SPEC-000571
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+  @verifies PPL-SPEC-000574
+*/
 template <typename T>
 bool
 bidirectional_stream_ascii_round_trip(const T& expected) {
@@ -664,9 +686,17 @@ finite_double_ascii_load_accepts_bidirectional_streams() {
 #endif // PPL_SUPPORTED_DOUBLE
 
 
+/*!
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+*/
 using Parsed_Rational =
   Checked_Number<mpq_class, Test_Extended_Number_Policy>;
 
+/*!
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+*/
 bool
 finite_parse_matches(const std::string& text, mpq_class expected,
                      const std::string& residual = " tail") {
@@ -682,6 +712,9 @@ finite_parse_matches(const std::string& text, mpq_class expected,
   return rest == residual;
 }
 
+/*!
+  @verifies PPL-SPEC-000526
+*/
 bool
 unavailable_stream_recovery(std::ios::iostate state) {
   std::stringstream stream("7/2 tail");
@@ -717,6 +750,9 @@ preexisting_eof_state_recovers() {
   return unavailable_stream_recovery(std::ios::eofbit);
 }
 
+/*!
+  @verifies PPL-SPEC-000526
+*/
 bool
 truncated_parse_recovers(const char* text) {
   std::stringstream stream(text);
@@ -819,6 +855,9 @@ sequential_rational_tokens_preserve_delimiters() {
   return stream.peek() == ';';
 }
 
+/*!
+  @verifies PPL-SPEC-000525
+*/
 template<typename Raw>
 bool
 directed_integer_input(bool signed_values) {
@@ -880,6 +919,9 @@ unsigned_native_directed_fraction_input() {
     && directed_integer_input<unsigned long long>(false);
 }
 
+/*!
+  @verifies PPL-SPEC-000525
+*/
 bool
 gmp_directed_fraction_input_case(const mpz_class& numerator,
                                 const mpz_class& denominator) {
@@ -978,6 +1020,9 @@ exact_integer_tokens_preserve_boundaries() {
 
 // Stream defaults are part of the public policy: these tests choose ROUND_UP
 // explicitly, rather than adding defaults to the library's extended policy.
+/*!
+  @verifies PPL-SPEC-000530
+*/
 struct Literal_Stream_Input_Policy : Extended_Number_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_INPUT = ROUND_UP;
 };
@@ -997,6 +1042,9 @@ bool checked_rational_extraction_keeps_exact_tokens_and_delimiters() {
   }
   return true;
 }
+/*!
+  @verifies PPL-SPEC-000530
+*/
 template <typename T>
 bool checked_integer_extraction_literal_ceilings() {
   using Number = Checked_Number<T, Literal_Stream_Input_Policy>;
@@ -1015,6 +1063,9 @@ bool checked_integer_stream_rounding_uses_literal_positive_and_negative_ceilings
   return checked_integer_extraction_literal_ceilings<int>()
     && checked_integer_extraction_literal_ceilings<mpz_class>();
 }
+/*!
+  @verifies PPL-SPEC-000530
+*/
 template <typename T>
 bool checked_failed_extraction_then_assignment() {
   using Number = Checked_Number<T, Literal_Stream_Input_Policy>;
@@ -1086,12 +1137,21 @@ within_limit_high_radix_exponents_cancel() {
 
 // A streambuf is allowed to provide no putback area. This source advances
 // normally but refuses unget; it does not set stream flags itself.
+/*!
+  @verifies PPL-SPEC-000526
+*/
 class Forward_Only_Number_Buffer : public std::streambuf {
   const std::string text_;
   std::string::size_type next_ = 0;
   unsigned putback_calls_ = 0;
 public:
+  /*!
+    @verifies PPL-SPEC-000526
+  */
   explicit Forward_Only_Number_Buffer(const char* text) : text_(text) {}
+  /*!
+    @verifies PPL-SPEC-000526
+  */
   unsigned putback_calls() const { return putback_calls_; }
 protected:
   int_type underflow() override {
@@ -1110,6 +1170,9 @@ protected:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000526
+*/
 bool
 putback_refusal_rejects_and_recovers(const char* text, const bool exceptions) {
   Forward_Only_Number_Buffer buffer(text);
@@ -1164,11 +1227,17 @@ forward_only_numeric_input_respects_the_stream_exception_mask() {
     && putback_refusal_rejects_and_recovers("7e2;tail", true);
 }
 
+/*!
+  @verifies PPL-SPEC-000526
+*/
 struct Exception_Token {
   const char *text;
   mpq_class expected;
 };
 
+/*!
+  @verifies PPL-SPEC-000526
+*/
 bool
 rational_eof_exception_cells(const std::vector<Exception_Token> &cells) {
   for (const Exception_Token &cell : cells) {

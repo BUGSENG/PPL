@@ -63,6 +63,10 @@ all_width_residues() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001041
+  @verifies PPL-SPEC-001042
+*/
 template <typename I>
 bool
 bounded_interval_family(bool fractional) {
@@ -367,9 +371,15 @@ struct Exact_Checked_Interval_Policy : Rational_Interval_Info_Policy {
   static const bool check_inexact = true;
 };
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 using Exact_Checked_Interval_Info =
   Interval_Info_Bitset<unsigned, Exact_Checked_Interval_Policy>;
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 template <typename I>
 bool
 conservative_range_fallback(
@@ -425,6 +435,9 @@ finite_range_and_checked_information() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 bool
 entry_refinement_result(const Axis& actual, const Axis& entry,
                         const Axis& refinement,
@@ -433,6 +446,9 @@ entry_refinement_result(const Axis& actual, const Axis& entry,
   return subset(expected, actual) && subset(actual, refinement);
 }
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 template <typename I>
 bool
 wrapping_alias_profile() {
@@ -536,10 +552,19 @@ struct Nonempty_Wrap_Policy : Rational_Interval_Info_Policy {
   static constexpr bool may_be_empty = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 using Nonempty_Wrap_Info =
   Interval_Info_Bitset<unsigned, Nonempty_Wrap_Policy>;
+/*!
+  @verifies PPL-SPEC-001042
+*/
 using Checked_Wrap_Number =
   Checked_Number<int, Checked_Number_Transparent_Policy<int>>;
+/*!
+  @verifies PPL-SPEC-001042
+*/
 using Checked_Wrap_Interval =
   Interval<Checked_Wrap_Number, Rational_Interval_Info>;
 
@@ -591,7 +616,13 @@ struct Wrapping_Prefix {
   unsigned marker = 71;
 };
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 struct Derived_Wrapping_Interval : Wrapping_Prefix, Rational_Interval {
+  /*!
+    @verifies PPL-SPEC-001042
+  */
   explicit Derived_Wrapping_Interval(int value) : Rational_Interval(value) {
   }
 
@@ -731,6 +762,9 @@ template <typename B>
 using Split_Wrap_Interval =
   Interval<B, Interval_Info_Bitset<unsigned, Split_Wrap_Policy<B>>>;
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 template <typename I>
 bool
 split_refinement_case(const Axis& entry, const Axis& target,
@@ -768,6 +802,9 @@ split_refinement_case(const Axis& entry, const Axis& target,
                         Product{{required}, empty(required)});
 }
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 template <typename I>
 bool
 split_refinement_profile() {

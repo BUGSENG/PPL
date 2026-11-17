@@ -477,6 +477,16 @@ namespace {
 
 using namespace Parma_Polyhedra_Library;
 using Poly_Status = Polyhedron_Status_Test_Access::Profile;
+/*!
+  @verifies PPL-SPEC-001605
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001610
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001615
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001620
+  @verifies PPL-SPEC-001621
+*/
 using Grid_Status = Grid_Status_Test_Access::Profile;
 using BD_Status = BD_Shape_Status_Test_Access::Profile<mpq_class>;
 using Oct_Status = Octagonal_Shape_Status_Test_Access::Profile<mpq_class>;
@@ -543,6 +553,16 @@ struct Flush_Buffer : std::stringbuf {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001604
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001609
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001614
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001619
+  @verifies PPL-SPEC-001621
+*/
 template <typename Access>
 bool
 consistent(unsigned int flags) {
@@ -567,6 +587,16 @@ consistent(unsigned int flags) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001605
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001610
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001615
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001620
+  @verifies PPL-SPEC-001621
+*/
 template <typename Access>
 std::vector<unsigned int>
 order() {
@@ -579,6 +609,16 @@ order() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001605
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001610
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001615
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001620
+  @verifies PPL-SPEC-001621
+*/
 template <typename Access>
 std::vector<std::string>
 tokens(unsigned int flags, bool zero) {
@@ -591,6 +631,12 @@ tokens(unsigned int flags, bool zero) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001621
+*/
 std::string
 join(const std::vector<std::string>& words) {
   std::string text;
@@ -600,6 +646,16 @@ join(const std::vector<std::string>& words) {
   return text;
 }
 
+/*!
+  @verifies PPL-SPEC-001605
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001610
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001615
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001620
+  @verifies PPL-SPEC-001621
+*/
 template <typename Access>
 std::string
 exported(unsigned int flags) {
@@ -624,6 +680,12 @@ exported(unsigned int flags) {
   return text;
 }
 
+/*!
+  @verifies PPL-SPEC-001602
+  @verifies PPL-SPEC-001607
+  @verifies PPL-SPEC-001612
+  @verifies PPL-SPEC-001617
+*/
 template <typename Access>
 bool
 value_operations() {
@@ -658,6 +720,12 @@ value_operations() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001603
+  @verifies PPL-SPEC-001608
+  @verifies PPL-SPEC-001613
+  @verifies PPL-SPEC-001618
+*/
 template <typename Access>
 bool
 queries_and_transitions() {
@@ -726,6 +794,12 @@ queries_and_transitions() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001604
+  @verifies PPL-SPEC-001609
+  @verifies PPL-SPEC-001614
+  @verifies PPL-SPEC-001619
+*/
 template <typename Access>
 bool
 consistency_and_diagnostics() {
@@ -758,6 +832,12 @@ consistency_and_diagnostics() {
   return accepted == (Access::large ? 28 : Access::bd ? 4 : 3);
 }
 
+/*!
+  @verifies PPL-SPEC-001605
+  @verifies PPL-SPEC-001610
+  @verifies PPL-SPEC-001615
+  @verifies PPL-SPEC-001620
+*/
 template <typename Access>
 bool
 export_and_output_failures() {
@@ -831,6 +911,12 @@ export_and_output_failures() {
   return Access::bits(value) == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001621
+*/
 template <typename Access>
 unsigned int
 prefix_state(unsigned int initial, const std::vector<std::string>& words,
@@ -859,6 +945,12 @@ prefix_state(unsigned int initial, const std::vector<std::string>& words,
   return state;
 }
 
+/*!
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001621
+*/
 template <typename Access>
 bool
 loading_all_flags_and_previous_states() {
@@ -913,6 +1005,12 @@ loading_all_flags_and_previous_states() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001621
+*/
 template <typename Access>
 bool
 malformed_fields_partial_state_and_input_exceptions() {

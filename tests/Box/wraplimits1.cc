@@ -26,6 +26,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001041
+  @verifies PPL-SPEC-001043
+*/
 Rational_Interval
 quadrant(Bounded_Integer_Type_Width width,
          Bounded_Integer_Type_Representation representation) {
@@ -142,6 +146,11 @@ configured_interval_limits_and_empty_variable_set_are_portable() {
 
 using Wrap_Native_Integer = Interval<int, Integer_Interval_Info>;
 
+/*!
+  @verifies PPL-SPEC-001041
+  @verifies PPL-SPEC-001042
+  @verifies PPL-SPEC-001043
+*/
 template <typename ITV>
 ITV
 wrap_integer_bounds(const mpz_class& lower, const mpz_class& upper) {
@@ -151,6 +160,11 @@ wrap_integer_bounds(const mpz_class& lower, const mpz_class& upper) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001041
+  @verifies PPL-SPEC-001042
+  @verifies PPL-SPEC-001043
+*/
 mpz_class
 wrap_model_residue(const mpz_class& source, Bounded_Integer_Type_Width width,
                    Bounded_Integer_Type_Representation representation) {
@@ -164,6 +178,11 @@ wrap_model_residue(const mpz_class& source, Bounded_Integer_Type_Width width,
   return residue;
 }
 
+/*!
+  @verifies PPL-SPEC-001041
+  @verifies PPL-SPEC-001042
+  @verifies PPL-SPEC-001043
+*/
 template <typename ITV>
 ITV
 wrap_integer_quadrant(Bounded_Integer_Type_Width width,
@@ -179,6 +198,10 @@ wrap_integer_quadrant(Bounded_Integer_Type_Width width,
 // Model only integer inputs and closed, integral refinements inside the
 // target quadrant. Every enumerated modular image is a soundness witness;
 // no best-hull promise is imposed on general real-interval wrapping.
+/*!
+  @verifies PPL-SPEC-001041
+  @verifies PPL-SPEC-001042
+*/
 template <typename ITV>
 bool
 wrap_integer_model(const mpz_class& first, unsigned span,
@@ -210,6 +233,10 @@ wrap_integer_model(const mpz_class& first, unsigned span,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001041
+  @verifies PPL-SPEC-001042
+*/
 template <typename ITV>
 bool
 wrap_small_models(unsigned family) {
@@ -497,6 +524,11 @@ integer_wrap_gmp_all_width_crossing_cells() {
 
 // A period M=2^w contains every residue class.  These controls distinguish
 // that fact from any precision claim for arbitrary real interval inputs.
+/*!
+  @verifies PPL-SPEC-001041
+  @verifies PPL-SPEC-001042
+  @verifies PPL-SPEC-001043
+*/
 template <typename ITV>
 ITV
 exact_period_source(const mpz_class& first, const mpz_class& period,
@@ -509,6 +541,10 @@ exact_period_source(const mpz_class& first, const mpz_class& period,
   return source;
 }
 
+/*!
+  @verifies PPL-SPEC-001041
+  @verifies PPL-SPEC-001042
+*/
 template <typename ITV>
 bool
 exact_period_integer_witnesses(

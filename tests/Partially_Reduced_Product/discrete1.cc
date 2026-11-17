@@ -26,6 +26,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -99,13 +102,28 @@ componentwise_discreteness_can_miss_discrete_intersection() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Smash_Product Poly_Grid_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Smash_Product Grid_Poly_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product
   Poly_Grid_Constraints;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product
   Grid_Poly_Constraints;
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P, bool Share_Constraints>
 bool
 discreteness_rank_matrix() {
@@ -156,6 +174,9 @@ discreteness_rank_matrix() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P>
 bool
 discreteness_mutation_history() {
@@ -192,24 +213,36 @@ discreteness_mutation_history() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_discreteness_distinguishes_lattice_rank_and_polyhedral_points() {
   return discreteness_rank_matrix<Poly_Grid_Smash, false>()
     && discreteness_rank_matrix<Grid_Poly_Smash, false>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_discreteness_exchanges_only_equalities_needed_for_rank() {
   return discreteness_rank_matrix<Poly_Grid_Constraints, true>()
     && discreteness_rank_matrix<Grid_Poly_Constraints, true>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_discreteness_survives_cached_rank_changes_and_value_transfers() {
   return discreteness_mutation_history<Poly_Grid_Smash>()
     && discreteness_mutation_history<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_discreteness_survives_cached_rank_changes_and_value_transfers() {
   return discreteness_mutation_history<Poly_Grid_Constraints>()

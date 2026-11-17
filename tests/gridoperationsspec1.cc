@@ -34,17 +34,44 @@ namespace {
 namespace R = Grid_Relation_Oracle;
 namespace V = Grid_Value_Oracle;
 namespace O = Grid_Insertion_Oracle;
+/*!
+  @verifies PPL-SPEC-001305
+*/
 using Q = mpq_class;
+/*!
+  @verifies PPL-SPEC-001305
+*/
 using Z = mpz_class;
+/*!
+  @verifies PPL-SPEC-001281
+  @verifies PPL-SPEC-001282
+  @verifies PPL-SPEC-001283
+  @verifies PPL-SPEC-001284
+  @verifies PPL-SPEC-001285
+  @verifies PPL-SPEC-001289
+  @verifies PPL-SPEC-001290
+  @verifies PPL-SPEC-001291
+  @verifies PPL-SPEC-001292
+  @verifies PPL-SPEC-001305
+*/
 using F = R::Factor;
+/*!
+  @verifies PPL-SPEC-001305
+*/
 using P = R::Product;
 using Oracle_Matrix = std::vector<std::vector<Q>>;
+/*!
+  @verifies PPL-SPEC-001305
+*/
 using Vector = std::vector<Q>;
 using R::small_coefficients;
 const int positive_step = small_coefficients ? 2 : 3;
 const int other_step = small_coefficients ? 1 : 2;
 std::map<std::string, std::pair<unsigned, unsigned>> totals;
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 void
 record(const char* group, bool ok) {
   auto& t = totals[group];
@@ -58,6 +85,9 @@ record(const char* group, bool ok) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 Z
 integer(const Q& q) {
   if (q.get_den() != 1) {
@@ -66,6 +96,14 @@ integer(const Q& q) {
   return q.get_num();
 }
 
+/*!
+  @verifies PPL-SPEC-001281
+  @verifies PPL-SPEC-001282
+  @verifies PPL-SPEC-001283
+  @verifies PPL-SPEC-001284
+  @verifies PPL-SPEC-001285
+  @verifies PPL-SPEC-001305
+*/
 F
 intersect(F a, F b) {
   if (a.kind == 'E' || b.kind == 'E') {
@@ -104,11 +142,25 @@ intersect(F a, F b) {
   return {'Z', a.p + a.h * k, h};
 }
 
+/*!
+  @verifies PPL-SPEC-001281
+  @verifies PPL-SPEC-001282
+  @verifies PPL-SPEC-001283
+  @verifies PPL-SPEC-001284
+  @verifies PPL-SPEC-001285
+*/
 P
 intersect(P a, P b) {
   return {intersect(a.first, b.first), intersect(a.second, b.second)};
 }
 
+/*!
+  @verifies PPL-SPEC-001281
+  @verifies PPL-SPEC-001282
+  @verifies PPL-SPEC-001283
+  @verifies PPL-SPEC-001284
+  @verifies PPL-SPEC-001285
+*/
 F
 difference(F a, F b) {
   if (a.kind == 'E' || R::contains(b, a)) {
@@ -126,6 +178,13 @@ difference(F a, F b) {
   return a;
 }
 
+/*!
+  @verifies PPL-SPEC-001281
+  @verifies PPL-SPEC-001282
+  @verifies PPL-SPEC-001283
+  @verifies PPL-SPEC-001284
+  @verifies PPL-SPEC-001285
+*/
 P
 difference(P a, P b) {
   if (R::empty(a) || R::contains(b, a)) {
@@ -143,17 +202,38 @@ difference(P a, P b) {
   return a;
 }
 
+/*!
+  @verifies PPL-SPEC-001281
+  @verifies PPL-SPEC-001282
+  @verifies PPL-SPEC-001283
+  @verifies PPL-SPEC-001284
+  @verifies PPL-SPEC-001285
+*/
 bool
 same_group(F a, F b) {
   return a.kind == b.kind && (a.kind != 'Z' || a.h == b.h);
 }
 
+/*!
+  @verifies PPL-SPEC-001281
+  @verifies PPL-SPEC-001282
+  @verifies PPL-SPEC-001283
+  @verifies PPL-SPEC-001284
+  @verifies PPL-SPEC-001285
+*/
 bool
 twice_translation_in_group(F a, F b) {
   return a.kind == 'R' ||
          (a.kind == 'P' ? a.p == b.p : R::integral(2 * (b.p - a.p) / a.h));
 }
 
+/*!
+  @verifies PPL-SPEC-001281
+  @verifies PPL-SPEC-001282
+  @verifies PPL-SPEC-001283
+  @verifies PPL-SPEC-001284
+  @verifies PPL-SPEC-001285
+*/
 bool
 exact_union(P a, P b) {
   return R::contains(a, b) || R::contains(b, a) ||
@@ -162,6 +242,13 @@ exact_union(P a, P b) {
           twice_translation_in_group(a.second, b.second));
 }
 
+/*!
+  @verifies PPL-SPEC-001281
+  @verifies PPL-SPEC-001282
+  @verifies PPL-SPEC-001283
+  @verifies PPL-SPEC-001284
+  @verifies PPL-SPEC-001285
+*/
 Grid
 joined(P a, P b, bool coupled) {
   Grid_Generator_System gs(dimension_type(2));
@@ -178,6 +265,13 @@ joined(P a, P b, bool coupled) {
   return Grid(gs);
 }
 
+/*!
+  @verifies PPL-SPEC-001281
+  @verifies PPL-SPEC-001282
+  @verifies PPL-SPEC-001283
+  @verifies PPL-SPEC-001284
+  @verifies PPL-SPEC-001285
+*/
 Grid
 expected(P p, bool coupled) {
   return Grid(R::congruences(p, coupled));
@@ -199,6 +293,9 @@ vector_generator(const Vector& q, char kind) {
                        : grid_line(e);
 }
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 Grid
 transformed(P p, bool coupled, const Oracle_Matrix& a, const Vector& offset) {
   if (R::empty(p)) {
@@ -240,6 +337,20 @@ identity(unsigned n = 2) {
   return m;
 }
 
+/*!
+  @verifies PPL-SPEC-001286
+  @verifies PPL-SPEC-001287
+  @verifies PPL-SPEC-001288
+  @verifies PPL-SPEC-001289
+  @verifies PPL-SPEC-001290
+  @verifies PPL-SPEC-001293
+  @verifies PPL-SPEC-001294
+  @verifies PPL-SPEC-001295
+  @verifies PPL-SPEC-001296
+  @verifies PPL-SPEC-001298
+  @verifies PPL-SPEC-001299
+  @verifies PPL-SPEC-001300
+*/
 Grid
 substituted(P p, bool coupled, unsigned var, const Vector& coefficients,
             Q constant, Q denominator) {
@@ -508,6 +619,11 @@ widening() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001297
+  @verifies PPL-SPEC-001301
+  @verifies PPL-SPEC-001302
+*/
 void
 append_literal(Congruence_System& out, const Congruence_System& rows,
                unsigned offset, unsigned total) {
@@ -949,6 +1065,10 @@ wrapping_controls() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001291
+  @verifies PPL-SPEC-001292
+*/
 void
 add_range(Congruence_System& rows, const Linear_Expression& rhs, F range) {
   if (range.kind == 'E') {

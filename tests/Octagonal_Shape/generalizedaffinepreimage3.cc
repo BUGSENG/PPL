@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 fully_overlapping_multivariate_preimage_has_universe_octagonal_hull() {
   Variable A(0);
@@ -53,6 +56,9 @@ fully_overlapping_multivariate_preimage_has_universe_octagonal_hull() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 reject_expression_preimage_rhs_outside_space() {
   Variable A(0);
@@ -79,6 +85,9 @@ reject_expression_preimage_rhs_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 reject_expression_preimage_lhs_outside_space() {
   Variable A(0);
@@ -105,6 +114,9 @@ reject_expression_preimage_lhs_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 reject_expression_preimage_strict_less_relation() {
   Variable A(0);
@@ -131,6 +143,9 @@ reject_expression_preimage_strict_less_relation() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 scaled_multivariate_lhs_preimage_filters_old_rhs_axis() {
   Variable A(0);
@@ -159,6 +174,9 @@ scaled_multivariate_lhs_preimage_filters_old_rhs_axis() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 incompatible_sum_postcondition_has_empty_preimage() {
   Variable A(0);
@@ -187,6 +205,9 @@ incompatible_sum_postcondition_has_empty_preimage() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 multivariate_constant_update_preimage_forgets_all_updated_axes() {
   Variable A(0);
@@ -216,6 +237,9 @@ multivariate_constant_update_preimage_forgets_all_updated_axes() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 difference_lhs_constant_preimage_preserves_other_axes() {
   Variable A(0);
@@ -249,6 +273,9 @@ difference_lhs_constant_preimage_preserves_other_axes() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 incompatible_difference_postcondition_excludes_constant_rhs() {
   Variable A(0);
@@ -280,6 +307,9 @@ incompatible_difference_postcondition_excludes_constant_rhs() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 compatible_difference_postcondition_forgets_updated_axes() {
   Variable A(0);
@@ -313,6 +343,9 @@ compatible_difference_postcondition_forgets_updated_axes() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 false_constant_guard_makes_preimage_empty() {
   Variable A(0);
@@ -340,6 +373,9 @@ false_constant_guard_makes_preimage_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001211
+*/
 bool
 true_constant_guard_preserves_postcondition() {
   Variable A(0);
@@ -369,6 +405,9 @@ true_constant_guard_preserves_postcondition() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 copy_upper_update_detects_incompatible_difference_bound() {
   Variable A(0);
@@ -394,6 +433,9 @@ copy_upper_update_detects_incompatible_difference_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 scaled_copy_upper_update_projects_bounded_target() {
   Variable A(0);
@@ -422,6 +464,9 @@ scaled_copy_upper_update_projects_bounded_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 other_axis_upper_update_tightens_source_interval() {
   Variable A(0);
@@ -450,6 +495,9 @@ other_axis_upper_update_tightens_source_interval() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_denominator_copy_upper_update_uses_difference_bound() {
   Variable A(0);
@@ -478,6 +526,9 @@ negative_denominator_copy_upper_update_uses_difference_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_copy_upper_update_tightens_both_source_endpoints() {
   Variable A(0);
@@ -506,6 +557,9 @@ negative_copy_upper_update_tightens_both_source_endpoints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 copy_lower_update_preserves_projected_source_interval() {
   Variable A(0);
@@ -534,6 +588,9 @@ copy_lower_update_preserves_projected_source_interval() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_denominator_copy_lower_update_projects_target() {
   Variable A(0);
@@ -562,6 +619,9 @@ negative_denominator_copy_lower_update_projects_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 bool
 negative_copy_lower_update_derives_fractional_source_bound() {
   Variable A(0);

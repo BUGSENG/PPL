@@ -23,6 +23,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
 bool
 large_coefficient_optimum_then_incremental_infeasibility() {
   Variable X01(0);
@@ -1659,6 +1663,9 @@ progressive_integrality_preserves_unit_cube_vertex() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001476
+*/
 bool
 optimize_integer_pairwise_sum_polyhedron() {
   Variable A(0);

@@ -27,9 +27,15 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001066
+*/
 struct Upward_Rounding {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001066
+  */
   Upward_Rounding()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
@@ -40,6 +46,9 @@ struct Upward_Rounding {
 };
 #endif
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 mpq_class
 exact(Coefficient_traits::const_reference value) {
   mpq_class result;
@@ -47,6 +56,9 @@ exact(Coefficient_traits::const_reference value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename T>
 void
 add_chain(BD_Shape<T>& shape, dimension_type first,
@@ -58,6 +70,9 @@ add_chain(BD_Shape<T>& shape, dimension_type first,
   shape.add_constraint(c - b <= -h);
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename T>
 bool
 redundant_chain(Coefficient_traits::const_reference h,
@@ -96,6 +111,9 @@ redundant_chain(Coefficient_traits::const_reference h,
   return original.OK() && redundant.OK() && smaller.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename T>
 bool
 opposite_redundant_histories(Coefficient_traits::const_reference h,
@@ -114,6 +132,9 @@ opposite_redundant_histories(Coefficient_traits::const_reference h,
          left.hash_code() == right.hash_code() && left.OK() && right.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename T>
 bool
 redundant_rows_reuse_exact_implications(Coefficient_traits::const_reference h,
@@ -158,6 +179,9 @@ redundant_rows_reuse_exact_implications(Coefficient_traits::const_reference h,
          !right.strictly_contains(left) && left.OK() && right.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 bool
 improved_path_replaces_a_finite_tentative_distance() {
   const Variable c(0), b(1), a(2), z(3);
@@ -202,6 +226,9 @@ bounded_paths_preserve_redundant_set_relations() {
 #if PPL_COEFFICIENT_BITS == 0
 // Large literals require unbounded configured Coefficient storage; the small
 // bounded-profile regression above remains active in every configuration.
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename T>
 bool
 floating_chain() {
@@ -235,6 +262,9 @@ floating_paths_preserve_redundant_set_relations() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename T>
 bool
 elementary_relations() {

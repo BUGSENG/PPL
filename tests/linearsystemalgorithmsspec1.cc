@@ -29,10 +29,38 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000429
+  @verifies PPL-SPEC-001649
+*/
 using Q = mpq_class;
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000429
+  @verifies PPL-SPEC-001649
+*/
 using Vector = std::vector<Q>;
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000429
+  @verifies PPL-SPEC-001649
+*/
 using Matrix = std::vector<Vector>;
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000429
+  @verifies PPL-SPEC-001649
+*/
 Q
 rational(const Coefficient& value) {
   std::ostringstream text;
@@ -42,6 +70,12 @@ rational(const Coefficient& value) {
 
 // This oracle pivots from the first column, independently of the PPL's
 // right-to-left integral elimination and row-normalization algorithm.
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-001649
+*/
 Matrix
 rref(Matrix rows) {
   if (rows.empty()) {
@@ -78,6 +112,10 @@ rref(Matrix rows) {
   return rows;
 }
 
+/*!
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+*/
 Vector
 residual(Vector row, const Matrix& reduced_basis) {
   for (const Vector& basis : reduced_basis) {
@@ -96,6 +134,10 @@ residual(Vector row, const Matrix& reduced_basis) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+*/
 Vector
 positive_scale_normalized(Vector row) {
   for (const Q& value : row) {
@@ -110,6 +152,13 @@ positive_scale_normalized(Vector row) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000429
+  @verifies PPL-SPEC-001649
+*/
 template <typename Row>
 Vector
 stored_vector(const Row& row) {
@@ -123,6 +172,12 @@ stored_vector(const Row& row) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000429
+  @verifies PPL-SPEC-001649
+*/
 template <typename Row>
 Matrix
 leading_vectors(const Linear_System<Row>& system, dimension_type count) {
@@ -133,6 +188,10 @@ leading_vectors(const Linear_System<Row>& system, dimension_type count) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-001649
+*/
 template <typename Row>
 Row
 basis_row(const Linear_Expression& e) {
@@ -143,6 +202,9 @@ basis_row(const Linear_Expression& e) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+*/
 template <typename Row>
 bool
 forward_elimination_oracles() {
@@ -232,6 +294,10 @@ forward_elimination_matches_rational_rank() {
 
 using Inequality = std::pair<bool, Vector>;
 
+/*!
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+*/
 Matrix
 constraint_equalities(const Linear_System<Constraint>& system) {
   Matrix result;
@@ -243,6 +309,10 @@ constraint_equalities(const Linear_System<Constraint>& system) {
   return rref(result);
 }
 
+/*!
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+*/
 std::multiset<Inequality>
 constraint_quotients(const Linear_System<Constraint>& system,
                      const Matrix& basis) {
@@ -257,6 +327,10 @@ constraint_quotients(const Linear_System<Constraint>& system,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+*/
 bool
 satisfies(const Linear_System<Constraint>& system, const Vector& valuation) {
   for (const Constraint& row : system) {
@@ -273,6 +347,10 @@ satisfies(const Linear_System<Constraint>& system, const Vector& valuation) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+*/
 bool
 constraint_relations_agree(const Linear_System<Constraint>& before,
                            const Linear_System<Constraint>& after) {
@@ -300,6 +378,11 @@ constraint_relations_agree(const Linear_System<Constraint>& before,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+*/
 Constraint
 with_topology(Constraint row, Topology topology,
               Representation representation) {
@@ -313,6 +396,9 @@ with_topology(Constraint row, Topology topology,
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-000426
+*/
 bool
 constraint_back_substitution_oracles() {
   const Variable x(0), y(1), z(2);
@@ -365,6 +451,10 @@ constraint_back_substitution_oracles() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+*/
 Matrix
 generator_line_basis(const Linear_System<Generator>& system) {
   Matrix result;
@@ -380,9 +470,17 @@ generator_line_basis(const Linear_System<Generator>& system) {
   return rref(result);
 }
 
+/*!
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+*/
 using Generator_Quotients =
   std::pair<std::multiset<Vector>, std::set<Vector>>;
 
+/*!
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+*/
 Generator_Quotients
 generator_quotients(const Linear_System<Generator>& system,
                     const Matrix& basis) {
@@ -415,6 +513,10 @@ generator_quotients(const Linear_System<Generator>& system,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+*/
 bool
 generator_relations_agree(const Linear_System<Generator>& before,
                           const Linear_System<Generator>& after) {
@@ -424,6 +526,9 @@ generator_relations_agree(const Linear_System<Generator>& before,
            generator_quotients(after, basis);
 }
 
+/*!
+  @verifies PPL-SPEC-000426
+*/
 bool
 generator_back_substitution_oracles() {
   const Variable x(0), y(1), z(2);
@@ -525,6 +630,9 @@ simplification_preserves_exact_relations() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000428
+*/
 template <typename Row>
 Row
 labelled(int label) {
@@ -535,6 +643,9 @@ labelled(int label) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000428
+*/
 template <typename Row>
 int
 label(const Row& row) {
@@ -550,6 +661,9 @@ label(const Row& row) {
   return -1;
 }
 
+/*!
+  @verifies PPL-SPEC-000428
+*/
 template <typename Row>
 bool
 paired_saturation_sort_oracles() {
@@ -625,6 +739,9 @@ paired_sort_retains_saturation_associations() {
          paired_saturation_sort_oracles<Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000429
+*/
 template <typename Row>
 bool
 new_axis_oracles() {
@@ -722,6 +839,9 @@ new_axes_preserve_old_rows_and_processing_state() {
   return new_axis_oracles<Constraint>() && new_axis_oracles<Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000429
+*/
 template <typename Row>
 bool
 empty_system_new_axis_type() {
@@ -786,6 +906,9 @@ empty_system_new_axis_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000429
+*/
 template <typename Row>
 bool
 zero_dimensional_rows_admit_new_axes() {
@@ -849,11 +972,19 @@ empty_systems_admit_new_axes() {
          zero_dimensional_rows_admit_new_axes<Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000427
+*/
 struct Equality_Case {
   dimension_type dimension;
   std::vector<Linear_Expression> rows;
 };
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000427
+*/
 std::vector<Equality_Case>
 constant_pivot_cases() {
   const Variable x(0), y(1);
@@ -865,6 +996,10 @@ constant_pivot_cases() {
     {2, {Linear_Expression(x), x - 1, x - 2, Linear_Expression(y), y - 1}}};
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000427
+*/
 Linear_System<Constraint>
 equality_case(const Equality_Case& model, Topology topology,
               Representation storage) {
@@ -957,6 +1092,9 @@ simplification_retains_inconsistent_equalities() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+*/
 template <typename Row>
 bool
 wide_elimination_oracles() {
@@ -1041,6 +1179,10 @@ wide_prefix_elimination_preserves_rank_and_metadata() {
          wide_elimination_oracles<Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-001649
+*/
 template <typename Row>
 bool
 sparse_pivot_oracles() {
@@ -1118,6 +1260,10 @@ sparse_pivot_oracles() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-001649
+*/
 template <typename Row>
 bool
 sorted_sparse_pivot_oracles() {

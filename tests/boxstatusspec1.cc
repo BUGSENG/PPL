@@ -32,6 +32,9 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct Box_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-000673
+  */
   template <typename Box_Type>
   static bool
   exhaustive_invariants() {
@@ -85,6 +88,9 @@ struct Box_Status_Test_Access {
     return accepted == 7;
   }
 
+  /*!
+    @verifies PPL-SPEC-000672
+  */
   template <typename Box_Type>
   static bool
   conjunctions() {
@@ -162,6 +168,11 @@ struct Box_Status_Test_Access {
   using Box_Type = Box<Rational_Interval>;
   using Status = Box_Type::Status;
 
+  /*!
+    @verifies PPL-SPEC-000671
+    @verifies PPL-SPEC-000672
+    @verifies PPL-SPEC-000675
+  */
   static unsigned
   bits(const Status& value) {
     return unsigned(value.test_empty_up_to_date()) +
@@ -169,6 +180,11 @@ struct Box_Status_Test_Access {
            4U * unsigned(value.test_universe());
   }
 
+  /*!
+    @verifies PPL-SPEC-000671
+    @verifies PPL-SPEC-000672
+    @verifies PPL-SPEC-000675
+  */
   static Status
   state(unsigned value) {
     Status result;
@@ -184,12 +200,18 @@ struct Box_Status_Test_Access {
     return result;
   }
 
+  /*!
+    @verifies PPL-SPEC-000675
+  */
   static std::string
   field(unsigned index, bool on) {
     static const char* const words[] = {"EUP", "EM", "UN"};
     return std::string(on ? "+" : "-") + words[index];
   }
 
+  /*!
+    @verifies PPL-SPEC-000675
+  */
   static std::string
   representation(unsigned value, unsigned count = 3) {
     std::string result;
@@ -480,7 +502,15 @@ struct Box_Status_Test_Access {
 
 } // namespace Parma_Polyhedra_Library
 
+/*!
+  @verifies PPL-SPEC-000672
+  @verifies PPL-SPEC-000673
+*/
 using Access = Parma_Polyhedra_Library::Box_Status_Test_Access;
+/*!
+  @verifies PPL-SPEC-000672
+  @verifies PPL-SPEC-000673
+*/
 using Box_Type = Access::Box_Type;
 
 /*! @verifies PPL-SPEC-000673 Checks all eight claim conjunctions and the

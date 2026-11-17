@@ -308,6 +308,7 @@ public:
     <CODE>std::mem_fn(&C_Polyhedron::intersection_assign)</CODE>.
   */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+  /*! @satisfies PPL-SPEC-001390 */
   template <typename Binary_Operator_Assign>
   class Binary_Operator_Assign_Lifter {
   public:
@@ -352,6 +353,7 @@ private:
     By adopting the <EM>copy-on-write</EM> technique, a single
     representation of the base-level object may be shared by more than
     one object of the class Determinate.
+    @satisfies PPL-SPEC-001388
   */
   class Rep {
   private:

@@ -27,12 +27,18 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001448
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product CProduct;
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Smash_Product SProduct;
 
 namespace {
 
 // Product(dims, type); == and !=
+/*!
+  @verifies PPL-SPEC-001438
+*/
 bool
 incompatible_residues_make_smash_product_empty() {
   Variable A(0);
@@ -59,6 +65,9 @@ incompatible_residues_make_smash_product_empty() {
 }
 
 // operator=
+/*!
+  @verifies PPL-SPEC-001435
+*/
 bool
 assignment_preserves_latent_empty_smash_product() {
   Variable A(0);
@@ -84,6 +93,9 @@ assignment_preserves_latent_empty_smash_product() {
 }
 
 // ok(), not reduced.
+/*!
+  @verifies PPL-SPEC-001465
+*/
 bool
 unreduced_empty_smash_product_passes_invariant_check() {
   Variable A(0);
@@ -134,6 +146,9 @@ descriptor_queries_propagate_smash_product_emptiness() {
 }
 
 // Building from inequality constraints()
+/*!
+  @verifies PPL-SPEC-001436
+*/
 bool
 construct_smash_product_from_inequality_system() {
   Variable A(0);
@@ -157,6 +172,9 @@ construct_smash_product_from_inequality_system() {
 }
 
 // Building from equality congruences()
+/*!
+  @verifies PPL-SPEC-001436
+*/
 bool
 construct_smash_product_from_equality_congruences() {
   Variable A(0);
@@ -180,6 +198,9 @@ construct_smash_product_from_equality_congruences() {
 }
 
 // refine_with_congruences
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 refine_smash_product_with_coupled_congruence_system() {
   Variable A(0);
@@ -208,6 +229,9 @@ refine_smash_product_with_coupled_congruence_system() {
 }
 
 // is_bounded().
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 empty_smash_product_is_bounded() {
   Variable A(0);
@@ -230,6 +254,9 @@ empty_smash_product_is_bounded() {
 }
 
 // space_dimension()
+/*!
+  @verifies PPL-SPEC-001434
+*/
 bool
 smash_product_reports_ambient_dimension() {
   Variable A(0);
@@ -249,6 +276,9 @@ smash_product_reports_ambient_dimension() {
 }
 
 // affine_dimension()
+/*!
+  @verifies PPL-SPEC-001434
+*/
 bool
 smash_product_affine_dimension_tracks_equalities() {
   Variable A(0);
@@ -277,6 +307,9 @@ smash_product_affine_dimension_tracks_equalities() {
 }
 
 // contains()
+/*!
+  @verifies PPL-SPEC-001447
+*/
 bool
 smash_product_contains_and_strictly_contains_refinements() {
   Variable A(0);
@@ -332,6 +365,9 @@ smash_product_contains_and_strictly_contains_refinements() {
 }
 
 // intersection_assign()
+/*!
+  @verifies PPL-SPEC-001449
+*/
 bool
 smash_product_intersection_combines_bounds_and_periods() {
   Variable A(0);
@@ -375,6 +411,9 @@ smash_product_intersection_combines_bounds_and_periods() {
 }
 
 // upper_bound_assign(sp2)
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 smash_product_join_combines_fixed_points() {
   Variable A(0);
@@ -411,6 +450,9 @@ smash_product_join_combines_fixed_points() {
 }
 
 // upper_bound_assign_if_exact()
+/*!
+  @verifies PPL-SPEC-001450
+*/
 bool
 exact_smash_product_join_propagates_empty_grid_component() {
   Variable A(0);
@@ -476,6 +518,9 @@ exact_smash_product_join_propagates_empty_grid_component() {
 }
 
 // difference_assign(sp2)
+/*!
+  @verifies PPL-SPEC-001451
+*/
 bool
 smash_product_difference_of_fixed_coordinate_states() {
   Variable A(0);
@@ -514,6 +559,9 @@ smash_product_difference_of_fixed_coordinate_states() {
 }
 
 // time_elapse_assign(y)
+/*!
+  @verifies PPL-SPEC-001461
+*/
 bool
 smash_product_time_elapse_preserves_remaining_lower_bound() {
   Variable A(0);
@@ -593,6 +641,9 @@ smash_product_topological_closure_closes_boundary() {
 }
 
 // widening_assign
+/*!
+  @verifies PPL-SPEC-001463
+*/
 bool
 smash_product_widening_preserves_stable_period() {
   Variable A(0);
@@ -660,6 +711,9 @@ disjointness_distinguishes_smash_and_constraint_reduction() {
     && sp1.OK() && sp2.OK() && cp1.OK() && cp2.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 template <typename Product>
 bool
 refine_coupled_congruences() {
@@ -688,6 +742,9 @@ both_product_policies_refine_coupled_congruences() {
     && refine_coupled_congruences<CProduct>();
 }
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 template <typename Product>
 bool
 recycle_coupled_congruences(bool redundant) {

@@ -33,6 +33,16 @@ namespace C = BD_Shape_Conversion_Oracle;
 using M::Set;
 using C::Linear;
 
+/*!
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001201
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 std::vector<std::vector<Linear>>
 entries(unsigned n) {
   std::vector<std::vector<Linear>> result{{}, {{std::vector<int>(n), -1, 1}}};
@@ -61,6 +71,16 @@ entries(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001201
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 template <typename T>
 Octagonal_Shape<T>
 make(unsigned n, const std::vector<Linear>& rows, unsigned cache) {
@@ -73,6 +93,11 @@ make(unsigned n, const std::vector<Linear>& rows, unsigned cache) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 template <typename T>
 std::string
 record(const T& value) {
@@ -81,6 +106,13 @@ record(const T& value) {
   return text.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 std::vector<unsigned>
 retained(unsigned n, unsigned removed) {
   std::vector<unsigned> order;
@@ -92,6 +124,13 @@ retained(unsigned n, unsigned removed) {
   return order;
 }
 
+/*!
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 Variables_Set
 selection(unsigned n, unsigned mask) {
   Variables_Set vars;
@@ -195,22 +234,34 @@ suffix_projections() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 struct Mapping {
   std::vector<unsigned> inverse;
   mutable std::vector<char> queries;
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   bool
   has_empty_codomain() const {
     queries.push_back('E');
     return inverse.empty();
   }
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   dimension_type
   max_in_codomain() const {
     queries.push_back('X');
     return inverse.size() - 1;
   }
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   bool
   maps(dimension_type i, dimension_type& j) const {
     queries.push_back('M');
@@ -222,6 +273,9 @@ struct Mapping {
     return true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   bool
   protocol(unsigned n) const {
     if (!n) {
@@ -550,13 +604,22 @@ validation_precedes_mutation() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 struct Mapping_Failure {};
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 struct Throwing_Mapping : Mapping {
   unsigned stage;
   unsigned throw_at;
   mutable unsigned calls = 0;
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   bool
   has_empty_codomain() const {
     if (stage == 0) {
@@ -565,6 +628,9 @@ struct Throwing_Mapping : Mapping {
     return Mapping::has_empty_codomain();
   }
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   dimension_type
   max_in_codomain() const {
     if (stage == 1) {
@@ -573,6 +639,9 @@ struct Throwing_Mapping : Mapping {
     return Mapping::max_in_codomain();
   }
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   bool
   maps(dimension_type i, dimension_type& j) const {
     if (stage == 2 && calls++ == throw_at) {

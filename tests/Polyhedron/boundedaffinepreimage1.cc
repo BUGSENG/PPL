@@ -246,6 +246,9 @@ strict_post_endpoints_remain_open_after_preimage() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001353
+*/
 template <typename Operation>
 bool
 bounded_rejection_preserves_input(const C_Polyhedron& original,

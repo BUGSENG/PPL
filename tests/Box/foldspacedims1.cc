@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000968
+*/
 bool
 fold_universe_preserves_universe() {
   Variable A(0);
@@ -47,6 +50,9 @@ fold_universe_preserves_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000968
+*/
 bool
 fold_empty_shape_preserves_emptiness() {
   Variable A(0);
@@ -71,6 +77,9 @@ fold_empty_shape_preserves_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000968
+*/
 bool
 fold_empty_axis_set_preserves_constraints() {
   Variable A(0);
@@ -97,6 +106,9 @@ fold_empty_axis_set_preserves_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000968
+*/
 bool
 fold_disjoint_intervals_takes_interval_hull() {
   Variable A(0);
@@ -127,6 +139,9 @@ fold_disjoint_intervals_takes_interval_hull() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000968
+*/
 bool
 fold_two_intervals_into_fixed_axis() {
   Variable A(0);
@@ -161,6 +176,9 @@ fold_two_intervals_into_fixed_axis() {
 }
 
 // Test folding dimensions into a lower dimension.
+/*!
+  @verifies PPL-SPEC-000968
+*/
 bool
 fold_higher_axes_into_lower_axis() {
   Variable A(0);
@@ -192,6 +210,9 @@ fold_higher_axes_into_lower_axis() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000968
+*/
 bool
 fold_fixed_and_bounded_axes_into_middle_axis() {
   Variable A(0);
@@ -225,6 +246,9 @@ fold_fixed_and_bounded_axes_into_middle_axis() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-000968
+*/
 bool
 fold_contradictory_shape_preserves_emptiness() {
   Variable A(0);
@@ -254,6 +278,9 @@ fold_contradictory_shape_preserves_emptiness() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000968
+*/
 bool fold_rejects_invalid_dimensions_and_destination_overlap() {
   const Variable x(0), y(1), outside(2);
   for (bool empty : {false, true}) {
@@ -289,6 +316,9 @@ bool fold_rejects_invalid_dimensions_and_destination_overlap() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000968
+*/
 bool fold_open_extrema_renumbers_the_destination() {
   const Variable a(0), b(1), c(2), d(3);
   TBox actual(4);
@@ -316,6 +346,9 @@ bool fold_open_extrema_renumbers_the_destination() {
     && donor.space_dimension() == 4 && donor.OK() && actual.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-000968
+*/
 bool fold_unbounded_coordinate_preserves_the_frame() {
   const Variable a(0), b(1), c(2);
   TBox actual(3);

@@ -25,11 +25,45 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000188
+  @verifies PPL-SPEC-000189
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+  @verifies PPL-SPEC-000193
+  @verifies PPL-SPEC-000197
+  @verifies PPL-SPEC-000199
+*/
 using Coordinates = std::vector<int>;
+/*!
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000188
+  @verifies PPL-SPEC-000189
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+  @verifies PPL-SPEC-000193
+  @verifies PPL-SPEC-000197
+  @verifies PPL-SPEC-000199
+*/
 const Representation representations[] = {DENSE, SPARSE};
+/*!
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000188
+  @verifies PPL-SPEC-000189
+*/
 const Generator::Type kinds[] = {Generator::LINE, Generator::RAY,
                                  Generator::POINT, Generator::CLOSURE_POINT};
 
+/*!
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000188
+  @verifies PPL-SPEC-000189
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+  @verifies PPL-SPEC-000197
+  @verifies PPL-SPEC-000199
+*/
 mpz_class
 integer_value(Coefficient_traits::const_reference value) {
 #ifdef PPL_GMP_INTEGERS
@@ -39,6 +73,16 @@ integer_value(Coefficient_traits::const_reference value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000188
+  @verifies PPL-SPEC-000189
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+  @verifies PPL-SPEC-000193
+  @verifies PPL-SPEC-000197
+  @verifies PPL-SPEC-000199
+*/
 Linear_Expression
 expression(const Coordinates& coordinates, Representation representation) {
   Linear_Expression result(representation);
@@ -49,6 +93,16 @@ expression(const Coordinates& coordinates, Representation representation) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000188
+  @verifies PPL-SPEC-000189
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+  @verifies PPL-SPEC-000193
+  @verifies PPL-SPEC-000197
+  @verifies PPL-SPEC-000199
+*/
 Generator
 generator(Generator::Type kind, const Coordinates& coordinates, int divisor,
           Representation representation) {
@@ -66,6 +120,15 @@ generator(Generator::Type kind, const Coordinates& coordinates, int divisor,
   throw std::logic_error("Invalid test generator kind.");
 }
 
+/*!
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000188
+  @verifies PPL-SPEC-000189
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+  @verifies PPL-SPEC-000197
+  @verifies PPL-SPEC-000199
+*/
 bool
 matches(const Generator& actual, Generator::Type kind,
         const Coordinates& expected, int divisor = 1) {
@@ -112,6 +175,13 @@ matches(const Generator& actual, Generator::Type kind,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000188
+  @verifies PPL-SPEC-000189
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+*/
 Generator
 promoted(Generator::Type kind, const Coordinates& coordinates, int divisor,
          Representation representation) {
@@ -336,8 +406,14 @@ indexed_formatter(std::ostream& stream, Variable variable) {
   stream << 'v' << variable.id();
 }
 
+/*!
+  @verifies PPL-SPEC-000193
+*/
 class Coordinate_Formatter {
 public:
+  /*!
+    @verifies PPL-SPEC-000193
+  */
   Coordinate_Formatter() : saved(Variable::get_output_function()) {
     Variable::set_output_function(indexed_formatter);
   }

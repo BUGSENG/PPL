@@ -29,6 +29,12 @@ namespace {
 template <typename Number>
 using Row_Impl = typename DB_Row_Impl_Handler<Number>::Impl;
 
+/*!
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+  @verifies PPL-SPEC-000660
+*/
 template <typename Number>
 size_t
 storage_bytes(dimension_type capacity) {
@@ -41,6 +47,9 @@ storage_bytes(dimension_type capacity) {
     ;
 }
 
+/*!
+  @verifies PPL-SPEC-000660
+*/
 template <typename Number>
 class Allocation {
   using Impl = Row_Impl<Number>;
@@ -49,6 +58,9 @@ class Allocation {
   Impl* object_;
 
 public:
+  /*!
+    @verifies PPL-SPEC-000660
+  */
   explicit Allocation(dimension_type capacity)
     : capacity_(capacity),
       storage_(Impl::operator new(sizeof(Impl), capacity)), object_(nullptr) {
@@ -67,6 +79,9 @@ public:
     Impl::operator delete(storage_, capacity_);
   }
 
+  /*!
+    @verifies PPL-SPEC-000660
+  */
   void*
   storage() const {
     return storage_;
@@ -81,6 +96,9 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000660
+*/
 template <typename Number>
 bool
 raw_capacity_contract() {
@@ -111,6 +129,11 @@ raw_capacity_contract() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+*/
 template <typename Number, typename Make_Number>
 bool
 constructed_capacity_contract(Make_Number make_number) {
@@ -192,8 +215,23 @@ constructed_capacity_contract(Make_Number make_number) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+*/
 using Rational_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+*/
 using Integer_Number = Checked_Number<mpz_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000656
+  @verifies PPL-SPEC-000658
+*/
 using Native_Number = Checked_Number<long long, Extended_Number_Policy>;
 
 /*! @verifies PPL-SPEC-000660 Checks raw backing allocation spans and

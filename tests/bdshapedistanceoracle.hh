@@ -71,6 +71,9 @@ decimal(std::string text) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001145
+*/
 template <class T>
 Table
 observe(const BD_Shape<T>& value) {
@@ -168,6 +171,9 @@ canonical(const Table& t) {
   return canonical(t.dimension, meaning(t));
 }
 
+/*!
+  @verifies PPL-SPEC-001145
+*/
 inline bool
 same_set(const Table& x, const Table& y) {
   return x.dimension == y.dimension &&

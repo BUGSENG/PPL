@@ -30,13 +30,25 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
-//! Identifies the scalar storage type used by distance arithmetic.
+/*!
+  \brief Identifies the scalar storage type used by distance arithmetic.
+
+  @satisfies PPL-SPEC-000770
+  @satisfies PPL-SPEC-000799
+  @satisfies PPL-SPEC-001055
+*/
 template <typename T>
 struct Distance_Scalar_Type {
   typedef T type;
 };
 
-//! Identifies the storage type of a checked distance scalar.
+/*!
+  \brief Identifies the storage type of a checked distance scalar.
+
+  @satisfies PPL-SPEC-000770
+  @satisfies PPL-SPEC-000799
+  @satisfies PPL-SPEC-001055
+*/
 template <typename T, typename Policy>
 struct Distance_Scalar_Type<Checked_Number<T, Policy> > {
   typedef T type;
@@ -78,6 +90,7 @@ struct Distance_Difference_Needs_Clamp
 
 // A struct to work around the lack of partial specialization
 // of function templates in C++.
+/*! @satisfies PPL-SPEC-001643 */
 template <typename To, typename From>
 struct maybe_assign_struct {
   /*! \brief Converts from into tmp and points top at that live temporary.
@@ -96,6 +109,7 @@ struct maybe_assign_struct {
   }
 };
 
+/*! @satisfies PPL-SPEC-001643 */
 template <typename Type>
 struct maybe_assign_struct<Type, Type> {
   /*! \brief Borrows from directly, leaving tmp unchanged and returning V_EQ.

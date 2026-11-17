@@ -30,6 +30,17 @@ namespace C = BD_Shape_Conversion_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 using O::Linear;
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+  @verifies PPL-SPEC-001119
+*/
 template <typename T>
 std::string
 record(const T& x) {
@@ -38,6 +49,16 @@ record(const T& x) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+*/
 template <typename T>
 void
 apply(unsigned operation, BD_Shape<T>& value, const Linear_Expression& e,
@@ -81,6 +102,16 @@ apply(unsigned operation, BD_Shape<T>& value, const Linear_Expression& e,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001111
+  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001113
+  @verifies PPL-SPEC-001114
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001117
+  @verifies PPL-SPEC-001118
+*/
 template <typename T>
 bool
 rational_forms_type(bool difference = false) {
@@ -194,6 +225,9 @@ affine_allocation_cleanup() {
          rational_forms_type<std::int32_t>(true);
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 template <typename T>
 bool
 interval_form_type() {

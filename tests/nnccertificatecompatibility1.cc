@@ -25,6 +25,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001365
+  @verifies PPL-SPEC-001366
+  @verifies PPL-SPEC-001371
+  @verifies PPL-SPEC-001372
+*/
 NNC_Polyhedron
 history(const NNC_Polyhedron& source, unsigned choice) {
   if (choice == 0) return NNC_Polyhedron(source.constraints());

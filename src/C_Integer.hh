@@ -27,9 +27,13 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+/*! @satisfies PPL-SPEC-000577
+    @satisfies PPL-SPEC-001709 */
 template <typename T>
 struct C_Integer : public std::false_type {};
 
+/*! @satisfies PPL-SPEC-000577
+    @satisfies PPL-SPEC-001709 */
 template <>
 struct C_Integer<char> : public std::true_type {
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
@@ -51,6 +55,8 @@ struct C_Integer<char> : public std::true_type {
     = (std::numeric_limits<char>::max)();
 };
 
+/*! @satisfies PPL-SPEC-000577
+    @satisfies PPL-SPEC-001709 */
 template <>
 struct C_Integer<signed char> : public std::true_type {
   static constexpr bool is_signed = true;
@@ -64,6 +70,8 @@ struct C_Integer<signed char> : public std::true_type {
     = (std::numeric_limits<signed char>::max)();
 };
 
+/*! @satisfies PPL-SPEC-000577
+    @satisfies PPL-SPEC-001709 */
 template <>
 struct C_Integer<signed short> : public std::true_type {
   static constexpr bool is_signed = true;
@@ -77,6 +85,8 @@ struct C_Integer<signed short> : public std::true_type {
     = (std::numeric_limits<signed short>::max)();
 };
 
+/*! @satisfies PPL-SPEC-000577
+    @satisfies PPL-SPEC-001709 */
 template <>
 struct C_Integer<signed int> : public std::true_type {
   static constexpr bool is_signed = true;
@@ -90,6 +100,8 @@ struct C_Integer<signed int> : public std::true_type {
     = (std::numeric_limits<signed int>::max)();
 };
 
+/*! @satisfies PPL-SPEC-000577
+    @satisfies PPL-SPEC-001709 */
 template <>
 struct C_Integer<signed long> : public std::true_type {
   static constexpr bool is_signed = true;
@@ -103,6 +115,8 @@ struct C_Integer<signed long> : public std::true_type {
     = (std::numeric_limits<signed long>::max)();
 };
 
+/*! @satisfies PPL-SPEC-000577
+    @satisfies PPL-SPEC-001709 */
 template <>
 struct C_Integer<signed long long> : public std::true_type {
   static constexpr bool is_signed = true;
@@ -116,6 +130,8 @@ struct C_Integer<signed long long> : public std::true_type {
     = (std::numeric_limits<signed long long>::max)();
 };
 
+/*! @satisfies PPL-SPEC-000577
+    @satisfies PPL-SPEC-001709 */
 template <>
 struct C_Integer<unsigned char> : public std::true_type {
   static constexpr bool is_signed = false;
@@ -129,6 +145,8 @@ struct C_Integer<unsigned char> : public std::true_type {
     = (std::numeric_limits<unsigned char>::max)();
 };
 
+/*! @satisfies PPL-SPEC-000577
+    @satisfies PPL-SPEC-001709 */
 template <>
 struct C_Integer<unsigned short> : public std::true_type {
   static constexpr bool is_signed = false;
@@ -142,6 +160,8 @@ struct C_Integer<unsigned short> : public std::true_type {
     = (std::numeric_limits<unsigned short>::max)();
 };
 
+/*! @satisfies PPL-SPEC-000577
+    @satisfies PPL-SPEC-001709 */
 template <>
 struct C_Integer<unsigned int> : public std::true_type {
   static constexpr bool is_signed = false;
@@ -155,6 +175,8 @@ struct C_Integer<unsigned int> : public std::true_type {
     = (std::numeric_limits<unsigned int>::max)();
 };
 
+/*! @satisfies PPL-SPEC-000577
+    @satisfies PPL-SPEC-001709 */
 template <>
 struct C_Integer<unsigned long> : public std::true_type {
   static constexpr bool is_signed = false;
@@ -168,6 +190,8 @@ struct C_Integer<unsigned long> : public std::true_type {
     = (std::numeric_limits<unsigned long>::max)();
 };
 
+/*! @satisfies PPL-SPEC-000577
+    @satisfies PPL-SPEC-001709 */
 template <>
 struct C_Integer<unsigned long long> : public std::true_type {
   static constexpr bool is_signed = false;

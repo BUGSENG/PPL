@@ -458,6 +458,9 @@ namespace {
 
 // A = 1/2 + 2m, B = -1/3 + period*n, C = 4, for integers m and n.
 // The optional free B coordinate replaces its integer parameter by a line.
+/*!
+  @verifies PPL-SPEC-001288
+*/
 Grid
 rational_affine_source(bool free_b, int period) {
   const Variable A(0), B(1), C(2);
@@ -470,6 +473,9 @@ rational_affine_source(bool free_b, int period) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001288
+*/
 void
 warm_affine_source(Grid &input, unsigned history) {
   switch (history) {
@@ -490,6 +496,9 @@ warm_affine_source(Grid &input, unsigned history) {
 // Direct substitution into 2*A=1 mod 4 gives
 // 2*(a*A+b*B+c*C+e) = d mod 4*abs(d).
 // No inverse transformation is used to construct this expected grid.
+/*!
+  @verifies PPL-SPEC-001288
+*/
 bool
 check_rational_lattice_preimage(int a, int b, int c, int e, int d,
                                 bool free_b = false, int period = 3) {

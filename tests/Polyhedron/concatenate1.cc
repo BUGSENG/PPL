@@ -314,6 +314,9 @@ bool check_product(const char* label, PH& left, const PH& right,
   return first && descriptions;
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_pending_constraints() {
   const Variable A(0), B(1), C(2);
@@ -338,6 +341,9 @@ product_pending_constraints() {
   return check_product("pending constraints product", left, right, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_pending_generators() {
   const Variable A(0), B(1), C(2);
@@ -363,6 +369,9 @@ product_pending_generators() {
   return check_product("pending generators product", left, right, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_mixed_cached_descriptions() {
   const Variable A(0), B(1), C(2);
@@ -400,6 +409,9 @@ product_mixed_cached_descriptions() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_open_endpoints() {
   const Variable A(0), B(1), C(2);
@@ -442,6 +454,9 @@ product_open_endpoints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_closure_face_with_free_line() {
   const Variable A(0), B(1), C(2), D(3);
@@ -471,6 +486,9 @@ product_closure_face_with_free_line() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_sequential_blocks() {
   const Variable A(0), B(1), C(2), D(3);
@@ -507,6 +525,9 @@ product_sequential_blocks() {
   return left == projected && left.OK() && ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 bool
 product_saturation_word_boundaries() {
   bool ok = true;
@@ -560,39 +581,90 @@ product_empty_then_extend() {
 // before any public query can rebuild a different orientation.
 template <typename Tag, typename Tag::type Member>
 struct Saturation_Access {
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend typename Tag::type saturation_member(Tag) { return Member; }
 };
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct Sat_C {
   using type = Bit_Matrix Polyhedron::*;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(Sat_C);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct Sat_G {
   using type = Bit_Matrix Polyhedron::*;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(Sat_G);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct C_Current {
   using type = bool (Polyhedron::*)() const;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(C_Current);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct G_Current {
   using type = bool (Polyhedron::*)() const;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(G_Current);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct Set_C_Current {
   using type = void (Polyhedron::*)() const;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(Set_C_Current);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct Set_G_Current {
   using type = void (Polyhedron::*)() const;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(Set_G_Current);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct Clear_C_Current {
   using type = void (Polyhedron::*)() const;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(Clear_C_Current);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct Clear_G_Current {
   using type = void (Polyhedron::*)() const;
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend type saturation_member(Clear_G_Current);
 };
 template struct Saturation_Access<Sat_C, &Polyhedron::sat_c>;
@@ -606,6 +678,9 @@ template struct Saturation_Access<Clear_C_Current,
 template struct Saturation_Access<Clear_G_Current,
                                   &Polyhedron::clear_sat_g_up_to_date>;
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 template <typename PH>
 void
 constrain_product_factor(PH& shape, bool cross_polytope) {
@@ -630,6 +705,9 @@ constrain_product_factor(PH& shape, bool cross_polytope) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 template <typename PH>
 bool
 saturation_orientation_product_oracles() {

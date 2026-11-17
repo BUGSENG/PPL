@@ -36,6 +36,10 @@ using namespace Parma_Polyhedra_Library::Implementation;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 struct Token {
   int key = 0;
   std::unique_ptr<unsigned> owner{new unsigned(0)};
@@ -56,15 +60,37 @@ struct Token {
 static_assert(!std::is_copy_constructible<Token>::value &&
               !std::is_move_constructible<Token>::value);
 
+/*!
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 void
 swap(Token& left, Token& right) noexcept {
   std::swap(left.key, right.key);
   left.owner.swap(right.owner);
 }
 
+/*!
+  @verifies PPL-SPEC-000533
+  @verifies PPL-SPEC-000534
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 using Tokens = std::vector<Token>;
+/*!
+  @verifies PPL-SPEC-000533
+  @verifies PPL-SPEC-000534
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 using Pairs = std::vector<std::pair<int, unsigned>>;
 
+/*!
+  @verifies PPL-SPEC-000533
+  @verifies PPL-SPEC-000534
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 Pairs
 snapshot(const Tokens& values) {
   Pairs result;
@@ -74,6 +100,12 @@ snapshot(const Tokens& values) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000533
+  @verifies PPL-SPEC-000534
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 std::vector<const void*>
 owners(const Tokens& values) {
   std::vector<const void*> result;
@@ -83,6 +115,12 @@ owners(const Tokens& values) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000533
+  @verifies PPL-SPEC-000534
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 void
 fill(Tokens& values, unsigned seed = 0, unsigned classes = 7) {
   for (unsigned i = 0; i < values.size(); ++i) {
@@ -91,27 +129,45 @@ fill(Tokens& values, unsigned seed = 0, unsigned classes = 7) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 template <typename T>
 struct Window {
   using size_type = std::size_t;
   std::vector<T>& values;
   std::size_t base;
 
+  /*!
+    @verifies PPL-SPEC-000535
+    @verifies PPL-SPEC-000536
+  */
   T&
   operator[](std::size_t i) {
     return values[base + i];
   }
 
+  /*!
+    @verifies PPL-SPEC-000535
+    @verifies PPL-SPEC-000536
+  */
   const T&
   operator[](std::size_t i) const {
     return values[base + i];
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000536
+*/
 struct Stop {
   unsigned cause;
 };
 
+/*!
+  @verifies PPL-SPEC-000536
+*/
 struct Abandon_Request : Throwable {
   void
   throw_me() const override {
@@ -119,6 +175,9 @@ struct Abandon_Request : Throwable {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000536
+*/
 struct Request_Guard {
   const Throwable* previous = abandon_expensive_computations;
 
@@ -127,15 +186,26 @@ struct Request_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000536
+*/
 struct Counts {
   unsigned ordering = 0, unique = 0, throw_ordering = 0, throw_unique = 0,
            request_after = 0;
   const Throwable* request = nullptr;
 };
 
+/*!
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 struct Key_Less {
   Counts* counts = nullptr;
 
+  /*!
+    @verifies PPL-SPEC-000535
+    @verifies PPL-SPEC-000536
+  */
   bool
   operator()(const Token& x, const Token& y) const {
     if (counts) {
@@ -251,6 +321,10 @@ indexed_ownership_exchanges() {
   return integers == std::vector<int>({4, 2, 3, 1});
 }
 
+/*!
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 bool
 paired_permutation(const Tokens& values, const std::vector<unsigned>& payload,
                    const Pairs& original,
@@ -281,6 +355,9 @@ paired_permutation(const Tokens& values, const std::vector<unsigned>& payload,
   return expected == actual;
 }
 
+/*!
+  @verifies PPL-SPEC-000535
+*/
 bool
 sort_case(const std::vector<int>& keys) {
   const std::size_t count = keys.size(), base = 2;
@@ -386,6 +463,9 @@ exhaustive_distinct_prefixes_and_associations() {
   return old_window == new_window;
 }
 
+/*!
+  @verifies PPL-SPEC-000536
+*/
 struct Throwing_Unique {
   Window<Token>& values;
   Counts& counts;
@@ -399,6 +479,9 @@ struct Throwing_Unique {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000536
+*/
 template <typename Unique>
 std::size_t
 run_paired(Tokens& values, std::vector<unsigned>& payload, Counts& counts,

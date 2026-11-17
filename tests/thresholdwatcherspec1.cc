@@ -100,16 +100,86 @@ struct Traits {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000860
+  @verifies PPL-SPEC-000861
+  @verifies PPL-SPEC-000862
+*/
 std::array<unsigned, 64> log_values{};
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000860
+  @verifies PPL-SPEC-000861
+  @verifies PPL-SPEC-000862
+*/
 unsigned used = 0;
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000860
+  @verifies PPL-SPEC-000861
+  @verifies PPL-SPEC-000862
+*/
 bool throw_notification = false;
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000860
+  @verifies PPL-SPEC-000861
+  @verifies PPL-SPEC-000862
+*/
 void
 reset_log() {
   used = 0;
   throw_notification = false;
 }
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000860
+  @verifies PPL-SPEC-000861
+  @verifies PPL-SPEC-000862
+*/
 void
 record(unsigned value) {
   if (used < log_values.size()) {
@@ -117,26 +187,80 @@ record(unsigned value) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000860
+  @verifies PPL-SPEC-000861
+  @verifies PPL-SPEC-000862
+*/
 void
 first() {
   record(1);
 }
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000861
+  @verifies PPL-SPEC-000862
+*/
 void
 second() {
   record(2);
 }
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000861
+*/
 void
 third() {
   record(3);
 }
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000861
+*/
 void
 fourth() {
   record(4);
 }
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000861
+*/
 void
 throwing() {
   record(9);
@@ -171,6 +295,15 @@ struct Allocation_Failure {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000860
+*/
 template <class T, bool Function>
 #if defined(__GNUC__)
 __attribute__((__noinline__))
@@ -400,6 +533,10 @@ notification_and_get_exceptions_preserve_pending_events() {
   return !T::check_function && used == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000857
+*/
 template <unsigned Id, bool Value>
 void
 advancing() {
@@ -407,6 +544,10 @@ advancing() {
   Traits<Id, Value>::current.value = 4;
 }
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000857
+*/
 template <unsigned Id, bool Value>
 bool
 snapshot_case() {
@@ -441,6 +582,15 @@ current_value_is_obtained_once_and_retains_trait_binding() {
   return snapshot_case<4, false>() && snapshot_case<5, true>();
 }
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000860
+*/
 enum Failure_Stage {
   HANDLER = 0,
   PENDING = 1,
@@ -450,6 +600,13 @@ enum Failure_Stage {
   INVALID = 5
 };
 
+/*!
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000860
+*/
 template <unsigned Id, bool Function>
 bool
 first_failure(Failure_Stage stage) {
@@ -524,6 +681,12 @@ every_pre_registration_failure_releases_handler_and_permits_retry() {
          first_failure<21, false>(INVALID);
 }
 
+/*!
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000860
+*/
 template <unsigned Id, bool Function>
 bool
 second_failure(Failure_Stage stage) {

@@ -31,6 +31,10 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000517
+  @verifies PPL-SPEC-000518
+*/
 const std::array<Rounding_Dir, 8> directions{
   {ROUND_DOWN, ROUND_UP, ROUND_IGNORE, ROUND_NOT_NEEDED,
    ROUND_DOWN | ROUND_STRICT_RELATION, ROUND_UP | ROUND_STRICT_RELATION,
@@ -42,6 +46,10 @@ struct Division {
   mpz_class remainder;
 };
 
+/*!
+  @verifies PPL-SPEC-000517
+  @verifies PPL-SPEC-000518
+*/
 Division
 long_division(const mpz_class& numerator, const mpz_class& denominator) {
   const mpz_class divisor(denominator < 0 ? -denominator : denominator);
@@ -65,6 +73,9 @@ long_division(const mpz_class& numerator, const mpz_class& denominator) {
   return {quotient, remainder};
 }
 
+/*!
+  @verifies PPL-SPEC-000517
+*/
 template <typename Function>
 bool
 binary_cases(const mpz_class& x, const mpz_class& y,
@@ -97,6 +108,9 @@ binary_cases(const mpz_class& x, const mpz_class& y,
   return x == old_x && y == old_y && std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000519
+*/
 template <typename Function>
 bool
 unary_cases(const mpz_class& source, const mpz_class& expected,
@@ -113,6 +127,10 @@ unary_cases(const mpz_class& source, const mpz_class& expected,
          source == old && std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000517
+  @verifies PPL-SPEC-000518
+*/
 mpz_class
 independent_gcd(mpz_class x, mpz_class y) {
   if (x < 0) {
@@ -129,6 +147,10 @@ independent_gcd(mpz_class x, mpz_class y) {
   return x;
 }
 
+/*!
+  @verifies PPL-SPEC-000517
+  @verifies PPL-SPEC-000518
+*/
 std::vector<mpz_class>
 sources() {
   return {mpz_class(-30),
@@ -215,6 +237,9 @@ bezout_coefficients() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000519
+*/
 mpz_class
 floor_root(const mpz_class& source) {
   mpz_class lower(0);

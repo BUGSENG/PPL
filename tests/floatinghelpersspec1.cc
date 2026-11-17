@@ -23,7 +23,13 @@ site: https://bugseng.com/ppl . */
 #if PPL_CAN_CONTROL_FPU
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001637
+*/
 constexpr int platform_down = PPL_FPU_DOWNWARD;
+/*!
+  @verifies PPL-SPEC-001637
+*/
 constexpr int platform_up = PPL_FPU_UPWARD;
 } // namespace
 #endif
@@ -38,6 +44,9 @@ constexpr int platform_up = PPL_FPU_UPWARD;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001637
+*/
 template <typename T>
 bool
 native_type() {
@@ -124,6 +133,9 @@ native_type() {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-001637
+*/
 template <typename T>
 bool
 binary_storage_roundtrips() {

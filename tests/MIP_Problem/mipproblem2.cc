@@ -43,6 +43,11 @@ public:
 
 };
 
+/*!
+  @verifies PPL-SPEC-000867
+  @verifies PPL-SPEC-000870
+  @verifies PPL-SPEC-001466
+*/
 Timeout t;
 
 /*! \brief Checks exact witnesses and cooperative interruption of integer search.

@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Empty grid and point.
+/*!
+  @verifies PPL-SPEC-001258
+*/
 bool
 empty_grid_subsumes_no_grid_point() {
   Variable A(0);
@@ -37,6 +40,9 @@ empty_grid_subsumes_no_grid_point() {
 }
 
 // Universe and point.
+/*!
+  @verifies PPL-SPEC-001258
+*/
 bool
 universe_subsumes_every_grid_point() {
   Variable A(0);
@@ -50,6 +56,9 @@ universe_subsumes_every_grid_point() {
 }
 
 // Lined grid and point.
+/*!
+  @verifies PPL-SPEC-001258
+*/
 bool
 mixed_line_and_point_grid_subsumes_member_point() {
   Variable A(0);
@@ -70,6 +79,9 @@ mixed_line_and_point_grid_subsumes_member_point() {
 }
 
 // Equality and point.
+/*!
+  @verifies PPL-SPEC-001258
+*/
 bool
 coordinate_equality_excludes_nonmember_grid_point() {
   Variable A(0);
@@ -85,6 +97,9 @@ coordinate_equality_excludes_nonmember_grid_point() {
 }
 
 // Congruences and points.
+/*!
+  @verifies PPL-SPEC-001258
+*/
 bool
 periodic_difference_distinguishes_grid_point_residues() {
   Variable A(0);
@@ -102,6 +117,9 @@ periodic_difference_distinguishes_grid_point_residues() {
 }
 
 // Congruence and parameter.
+/*!
+  @verifies PPL-SPEC-001258
+*/
 bool
 half_integral_congruence_subsumes_matching_parameter() {
   Variable A(0);
@@ -117,6 +135,9 @@ half_integral_congruence_subsumes_matching_parameter() {
 }
 
 // Congruence and line.
+/*!
+  @verifies PPL-SPEC-001258
+*/
 bool
 periodic_congruence_does_not_subsume_continuous_grid_line() {
   Variable A(0);
@@ -131,6 +152,9 @@ periodic_congruence_does_not_subsume_continuous_grid_line() {
 }
 
 // Space dimension exception.
+/*!
+  @verifies PPL-SPEC-001258
+*/
 bool
 grid_generator_relation_rejects_dimension_mismatch() {
   Variable A(0);
@@ -151,6 +175,9 @@ grid_generator_relation_rejects_dimension_mismatch() {
 }
 
 // Zero dimension universe grid.
+/*!
+  @verifies PPL-SPEC-001258
+*/
 bool
 zero_dimensional_universe_subsumes_grid_origin() {
   Grid gr(0);
@@ -161,6 +188,9 @@ zero_dimensional_universe_subsumes_grid_origin() {
 }
 
 // Empty grid and point.
+/*!
+  @verifies PPL-SPEC-001259
+*/
 bool
 empty_grid_subsumes_no_polyhedral_point() {
   Variable A(0);
@@ -174,6 +204,9 @@ empty_grid_subsumes_no_polyhedral_point() {
 }
 
 // Universe and point.
+/*!
+  @verifies PPL-SPEC-001259
+*/
 bool
 universe_subsumes_every_polyhedral_point() {
   Variable A(0);
@@ -187,6 +220,9 @@ universe_subsumes_every_polyhedral_point() {
 }
 
 // Lined grid and point.
+/*!
+  @verifies PPL-SPEC-001259
+*/
 bool
 mixed_line_and_point_grid_subsumes_polyhedral_point() {
   Variable A(0);
@@ -207,6 +243,9 @@ mixed_line_and_point_grid_subsumes_polyhedral_point() {
 }
 
 // Equality and point.
+/*!
+  @verifies PPL-SPEC-001259
+*/
 bool
 coordinate_equality_excludes_nonmember_polyhedral_point() {
   Variable A(0);
@@ -222,6 +261,9 @@ coordinate_equality_excludes_nonmember_polyhedral_point() {
 }
 
 // Congruences and points.
+/*!
+  @verifies PPL-SPEC-001259
+*/
 bool
 periodic_difference_distinguishes_polyhedral_point_residues() {
   Variable A(0);
@@ -239,6 +281,9 @@ periodic_difference_distinguishes_polyhedral_point_residues() {
 }
 
 // Congruence and parameter.
+/*!
+  @verifies PPL-SPEC-001259
+*/
 bool
 periodic_congruence_does_not_subsume_ray() {
   Variable A(0);
@@ -254,6 +299,9 @@ periodic_congruence_does_not_subsume_ray() {
 }
 
 // Congruence and line.
+/*!
+  @verifies PPL-SPEC-001259
+*/
 bool
 periodic_congruence_does_not_subsume_polyhedral_line() {
   Variable A(0);
@@ -268,6 +316,9 @@ periodic_congruence_does_not_subsume_polyhedral_line() {
 }
 
 // Space dimension exception.
+/*!
+  @verifies PPL-SPEC-001259
+*/
 bool
 polyhedral_generator_relation_rejects_dimension_mismatch() {
   Variable A(0);
@@ -288,6 +339,9 @@ polyhedral_generator_relation_rejects_dimension_mismatch() {
 }
 
 // Zero dimension universe grid.
+/*!
+  @verifies PPL-SPEC-001259
+*/
 bool
 zero_dimensional_universe_subsumes_polyhedral_origin() {
   Grid gr(0);
@@ -298,6 +352,9 @@ zero_dimensional_universe_subsumes_polyhedral_origin() {
 }
 
 // Lined grid and line.
+/*!
+  @verifies PPL-SPEC-001259
+*/
 bool
 line_subsumption_distinguishes_continuous_and_periodic_directions() {
   Variable A(0);
@@ -319,6 +376,9 @@ line_subsumption_distinguishes_continuous_and_periodic_directions() {
 }
 
 // Lined grid and line.
+/*!
+  @verifies PPL-SPEC-001259
+*/
 bool
 closure_point_subsumption_matches_grid_membership() {
   Variable A(0);
@@ -625,6 +685,10 @@ rational_affine_hyperplane_generator_orientations() {
 
 
 namespace {
+/*!
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 Grid coupled_rational_query_grid() {
   const Variable A(0),B(1),C(2);Grid result(3,EMPTY);
   result.add_grid_generator(grid_point(6*A+4*B-3*C,12));

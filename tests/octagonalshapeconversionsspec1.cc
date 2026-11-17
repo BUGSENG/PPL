@@ -37,9 +37,23 @@ using C::RAY;
 using C::Vector;
 using O::Halfspaces;
 using O::Linear;
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 const Complexity_Class complexities[] = {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY,
                                          POLYNOMIAL_COMPLEXITY};
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 std::vector<std::vector<Vector>>
 generators(unsigned n) {
   std::vector<std::vector<Vector>> result{{}, {{POINT, {}}}};
@@ -83,6 +97,13 @@ generators(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 std::vector<std::vector<Linear>>
 polyhedra(unsigned n) {
   auto result = O::systems(n);
@@ -100,6 +121,13 @@ polyhedra(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 std::vector<std::vector<Linear>>
 boxes(unsigned n) {
   std::vector<std::vector<Linear>> result{{}, {{std::vector<int>(n), -1, 1}}};
@@ -124,6 +152,13 @@ boxes(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 std::vector<std::vector<Vector>>
 lattices(unsigned n) {
   std::vector<std::vector<Vector>> result{{}, {{POINT, {}}}};
@@ -148,6 +183,13 @@ lattices(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 std::vector<std::vector<Linear>>
 differences(unsigned n) {
   auto result = boxes(n);
@@ -169,6 +211,13 @@ differences(unsigned n) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 template <class T>
 bool
 generated_cases() {
@@ -186,6 +235,13 @@ generated_cases() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 template <class T>
 bool
 polyhedral_cases() {
@@ -237,6 +293,13 @@ polyhedral_cases() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 template <class T>
 bool
 box_cases() {
@@ -256,6 +319,13 @@ box_cases() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 template <class T>
 bool
 grid_cases() {
@@ -282,6 +352,13 @@ grid_cases() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 template <class T, class U = mpq_class>
 bool
 difference_cases() {
@@ -423,6 +500,13 @@ struct Rounding_Scope {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 template <class F>
 bool
 native_degenerate_values() {
@@ -465,6 +549,13 @@ native_degenerate_values() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 template <class F>
 bool
 native_profile() {

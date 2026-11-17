@@ -347,8 +347,14 @@ bool time_elapse_admission_and_empty_histories_keep_literal_sets() {
 #endif // !defined(DERIVED_TEST)
   return true;
 }
+/*!
+  @verifies PPL-SPEC-001360
+*/
 enum class Flow_History { UNCONVERTED, MINIMIZED, PENDING };
 
+/*!
+  @verifies PPL-SPEC-001360
+*/
 C_Polyhedron
 flow_interval(int lower, int upper, Flow_History history) {
   const Variable A(0), B(1);
@@ -367,6 +373,9 @@ flow_interval(int lower, int upper, Flow_History history) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001360
+*/
 C_Polyhedron
 empty_flow_operand(unsigned history) {
   const Variable A(0), B(1);

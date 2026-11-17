@@ -29,13 +29,47 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000968
+*/
 struct Axis {
   int lower, upper;
   bool lower_open, upper_open, lower_infinite, upper_infinite, empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 const Axis full{0, 0, true, true, true, true, false};
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 const Axis zero{0, 0, false, false, false, false, false};
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 const Axis alphabet[] = {full,
                          zero,
                          {-2, 1, false, false, false, false, false},
@@ -45,11 +79,31 @@ const Axis alphabet[] = {full,
                          {-1, 0, false, true, false, true, false},
                          {-2, 1, false, true, false, false, false}};
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 struct Model {
   std::vector<Axis> factors;
   bool empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 Rational_Interval
 interval(const Axis& a) {
   Rational_Interval x(a.empty ? EMPTY : UNIVERSE);
@@ -66,6 +120,16 @@ interval(const Axis& a) {
   return x;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 Rational_Box
 box(const Model& m) {
   if (m.factors.empty()) {
@@ -87,6 +151,16 @@ box(const Model& m) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 bool
 matches(const Rational_Box& x, const Model& m) {
   if (!x.OK() || x.space_dimension() != m.factors.size() ||
@@ -115,6 +189,16 @@ matches(const Rational_Box& x, const Model& m) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 std::vector<Model>
 cases(unsigned maximum) {
   std::vector<Model> result{{{}, false}, {{}, true}};
@@ -135,6 +219,16 @@ cases(unsigned maximum) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000963
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000966
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 Variables_Set
 selected(unsigned mask, unsigned n) {
   Variables_Set vars;
@@ -146,6 +240,10 @@ selected(unsigned mask, unsigned n) {
   return vars;
 }
 
+/*!
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000968
+*/
 Model
 projected(const Model& input, unsigned removed) {
   Model result{{}, input.empty};
@@ -157,6 +255,9 @@ projected(const Model& input, unsigned removed) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000968
+*/
 Axis
 hull(Axis x, const Axis& y) {
   if (x.empty) {
@@ -416,11 +517,17 @@ projection_cache_and_argument_boundaries() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000966
+*/
 struct Mapping {
   std::vector<int> image;
   mutable unsigned phase = 0, calls = 0;
   mutable bool valid = true;
 
+  /*!
+    @verifies PPL-SPEC-000966
+  */
   bool
   has_empty_codomain() const {
     valid &= phase == 0;
@@ -431,6 +538,9 @@ struct Mapping {
     });
   }
 
+  /*!
+    @verifies PPL-SPEC-000966
+  */
   dimension_type
   max_in_codomain() const {
     valid &= phase == 1;
@@ -439,6 +549,9 @@ struct Mapping {
     return *std::max_element(image.begin(), image.end());
   }
 
+  /*!
+    @verifies PPL-SPEC-000966
+  */
   bool
   maps(dimension_type i, dimension_type& j) const {
     valid &= phase == 2 && i < image.size();
@@ -659,6 +772,14 @@ closed_profile_coordinate_history() {
   return empty.space_dimension() == 0 && empty.is_empty();
 }
 
+/*!
+  @verifies PPL-SPEC-000961
+  @verifies PPL-SPEC-000962
+  @verifies PPL-SPEC-000964
+  @verifies PPL-SPEC-000965
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-000968
+*/
 template <typename Exception, typename Operation>
 bool
 rejects(Rational_Box x, Operation operation) {

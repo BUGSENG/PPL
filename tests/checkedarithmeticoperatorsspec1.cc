@@ -40,6 +40,12 @@ strict(Rounding_Dir direction) {
     static_cast<unsigned>(ROUND_STRICT_RELATION));
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 enum class Operation {
   Add,
   Subtract,
@@ -47,11 +53,23 @@ enum class Operation {
   Divide,
   Remainder
 };
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 const std::array<Operation, 5> operations = {
   Operation::Add, Operation::Subtract, Operation::Multiply, Operation::Divide,
   Operation::Remainder};
 
+/*!
+  @verifies PPL-SPEC-001195
+*/
 struct Handler_Error : std::runtime_error {
+  /*!
+    @verifies PPL-SPEC-001195
+  */
   Handler_Error() : std::runtime_error("arithmetic handler rejected result") {
   }
 };
@@ -61,18 +79,27 @@ struct No_Handler_Policy : Check_Overflow_Policy<T> {
   static constexpr bool convertible = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001195
+*/
 template <typename T, Rounding_Dir Direction>
 struct Operator_Policy : No_Handler_Policy<T> {
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = strict(Direction);
   static inline std::vector<Result> results;
   static inline unsigned throw_at = 0;
 
+  /*!
+    @verifies PPL-SPEC-001195
+  */
   static void
   reset(unsigned failing_call = 0) {
     results.clear();
     throw_at = failing_call;
   }
 
+  /*!
+    @verifies PPL-SPEC-001195
+  */
   static void
   handle_result(Result result) {
     results.push_back(result);
@@ -92,6 +119,12 @@ template <typename T>
 constexpr bool integral_storage =
   std::is_integral_v<T> || std::is_same_v<T, mpz_class>;
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename T>
 bool
 equal_small(const T& value, const mpq_class& expected) {
@@ -107,6 +140,13 @@ equal_small(const T& value, const mpq_class& expected) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+  @verifies PPL-SPEC-001195
+*/
 template <typename T>
 bool
 result_matches(Result actual, Result exact, Rounding_Dir direction) {
@@ -119,6 +159,12 @@ result_matches(Result actual, Result exact, Rounding_Dir direction) {
   return actual == exact;
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename T>
 std::pair<mpq_class, Result>
 expected(Operation op, const mpq_class& x, const mpq_class& y,
@@ -164,6 +210,12 @@ expected(Operation op, const mpq_class& x, const mpq_class& y,
   return {value, relation};
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename N, typename Y>
 N&
 compound(Operation op, N& x, const Y& y) {
@@ -182,6 +234,12 @@ compound(Operation op, N& x, const Y& y) {
   throw std::logic_error("unknown compound operation");
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename N>
 N
 binary(Operation op, const N& x, const N& y) {
@@ -205,6 +263,12 @@ binary(Operation op, const N& x, const N& y) {
   throw std::logic_error("unknown binary operation");
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename N, typename S>
 N
 mixed_binary(Operation op, const N& x, const S& y, bool native_left) {
@@ -566,6 +630,12 @@ unary_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename T>
 bool
 storage_type() {
@@ -602,6 +672,10 @@ gmp_operators() {
   return storage_type<mpz_class>() && storage_type<mpq_class>();
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000906
+*/
 template <typename I>
 bool
 range_type() {
@@ -670,6 +744,12 @@ range_outcomes() {
          range_type<unsigned long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename F>
 bool
 floating_direction_type() {
@@ -734,6 +814,9 @@ floating_operators() {
   return passed;
 }
 
+/*!
+  @verifies PPL-SPEC-001195
+*/
 template <typename T, Rounding_Dir Direction>
 bool
 postfix_snapshot_type() {
@@ -832,6 +915,9 @@ postfix_snapshot_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001195
+*/
 template <typename I>
 bool
 postfix_range_type() {
@@ -858,6 +944,9 @@ postfix_range_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001195
+*/
 template <typename T>
 bool
 postfix_exact_storage_type() {

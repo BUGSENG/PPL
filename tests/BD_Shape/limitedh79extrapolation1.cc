@@ -64,6 +64,9 @@ limiting_constraints_keep_only_satisfied_bounds() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001127
+*/
 bool
 check_limited_h79_result(const TBD_Shape& result,
                          const TBD_Shape& previous,
@@ -157,6 +160,9 @@ single_relational_limit_produces_triangle_difference_hull() {
                                   original_limit, point(16*A + 8*B));
 }
 
+/*!
+  @verifies PPL-SPEC-001127
+*/
 bool
 rejects_invalid_h79_limit(const TBD_Shape& current,
                            const TBD_Shape& previous,

@@ -22,6 +22,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001572
+*/
 C_Polyhedron
 closed_interval(int upper) {
   const Variable A(0);
@@ -120,6 +123,9 @@ strict_limits_are_forwarded_to_nnc_widening() {
             .implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-001572
+*/
 C_Polyhedron
 triangle(int upper) {
   const Variable A(0), B(1);

@@ -36,10 +36,22 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001573
+  @verifies PPL-SPEC-001574
+  @verifies PPL-SPEC-001575
+  @verifies PPL-SPEC-001576
+*/
 using Character_Traits = std::char_traits<char>;
 
+/*!
+  @verifies PPL-SPEC-001573
+*/
 class Literal_Read_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001573
+  */
   explicit Literal_Read_Buffer(const std::string& input)
     : input_(input), position_(0) {
   }
@@ -181,6 +193,9 @@ empty_source_unget_does_not_invent_input() {
          empty_source_unget_does_not_invent_input<Literal_Read_Buffer>();
 }
 
+/*!
+  @verifies PPL-SPEC-001573
+*/
 template <typename Buffer>
 bool
 single_read_unget_feature() {
@@ -203,6 +218,9 @@ optional_single_read_unget_feature() {
          single_read_unget_feature<Literal_Read_Buffer>();
 }
 
+/*!
+  @verifies PPL-SPEC-001573
+*/
 template <typename Buffer>
 bool
 repeated_unget_preserves_restored_pending_byte() {
@@ -232,6 +250,9 @@ repeated_unget_preserves_already_restored_pending_byte() {
            Literal_Read_Buffer>();
 }
 
+/*!
+  @verifies PPL-SPEC-001573
+*/
 template <typename Buffer>
 bool
 bulk_unget_preserves_bulk_pending_suffix() {
@@ -261,6 +282,9 @@ successful_bulk_unget_preserves_bulk_pending_suffix() {
          bulk_unget_preserves_bulk_pending_suffix<Literal_Read_Buffer>();
 }
 
+/*!
+  @verifies PPL-SPEC-001573
+*/
 template <typename Buffer>
 bool
 bulk_unget_preserves_peeked_pending_byte() {
@@ -290,6 +314,9 @@ successful_bulk_unget_preserves_peeked_pending_byte() {
          bulk_unget_preserves_peeked_pending_byte<Literal_Read_Buffer>();
 }
 
+/*!
+  @verifies PPL-SPEC-001573
+*/
 template <typename Buffer>
 bool
 unget_uses_most_recent_single_read() {
@@ -341,32 +368,54 @@ zero_request_preserves_putback_history() {
          zero_request_preserves_putback_history<Literal_Read_Buffer>();
 }
 
+/*!
+  @verifies PPL-SPEC-001574
+*/
 class Literal_Write_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   explicit Literal_Write_Buffer(std::size_t quota)
     : quota_(quota), sync_result_(0), sync_calls_(0) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   void
   set_quota(std::size_t quota) {
     quota_ = quota;
   }
 
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   void
   set_sync_result(int result) {
     sync_result_ = result;
   }
 
+  /*!
+    @verifies PPL-SPEC-001573
+    @verifies PPL-SPEC-001574
+  */
   const std::string&
   output() const {
     return output_;
   }
 
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   unsigned
   sync_calls() const {
     return sync_calls_;
   }
 
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   Character_Traits::int_type
   flush_through_overflow() {
     return overflow(Character_Traits::eof());
@@ -538,15 +587,25 @@ rational_interval_callback_parser_preserves_trailing_input() {
            Literal_Read_Buffer>();
 }
 
+/*!
+  @verifies PPL-SPEC-001575
+  @verifies PPL-SPEC-001576
+*/
 using Literal_File = std::unique_ptr<std::FILE, int (*)(std::FILE*)>;
 
 // Own a named file independently of source paths, including prefix-mapped
 // __FILE__ values. Atomic directory creation separates concurrent test runs.
+/*!
+  @verifies PPL-SPEC-001576
+*/
 class Readonly_File_Path {
   std::filesystem::path directory_;
   std::filesystem::path file_;
 
 public:
+  /*!
+    @verifies PPL-SPEC-001576
+  */
   Readonly_File_Path() {
     for (unsigned attempt = 0; attempt != 128; ++attempt) {
       auto directory = std::filesystem::path("ppl-cstreambuf1-"
@@ -575,12 +634,19 @@ public:
   Readonly_File_Path(const Readonly_File_Path&) = delete;
   Readonly_File_Path& operator=(const Readonly_File_Path&) = delete;
 
+  /*!
+    @verifies PPL-SPEC-001576
+  */
   const std::filesystem::path&
   get() const {
     return file_;
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001575
+  @verifies PPL-SPEC-001576
+*/
 Literal_File
 make_literal_file(const char* bytes, std::size_t count) {
   Literal_File file(std::tmpfile(), std::fclose);
@@ -593,11 +659,22 @@ make_literal_file(const char* bytes, std::size_t count) {
   return file;
 }
 
+/*!
+  @verifies PPL-SPEC-001575
+  @verifies PPL-SPEC-001576
+*/
 class File_Stream_Buffer : public stdiobuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001575
+    @verifies PPL-SPEC-001576
+  */
   explicit File_Stream_Buffer(std::FILE* file) : stdiobuf(file) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001576
+  */
   Character_Traits::int_type
   flush_through_overflow() {
     return overflow(Character_Traits::eof());
@@ -716,8 +793,14 @@ stdio_numeric_parsers_preserve_trailing_input() {
          interval_input.get() == Character_Traits::to_int_type('Z');
 }
 
+/*!
+  @verifies PPL-SPEC-001573
+*/
 class Initially_Refusing_Read_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001573
+  */
   Initially_Refusing_Read_Buffer() : refusal_pending_(true), position_(0) {
   }
 
@@ -744,11 +827,20 @@ private:
   std::size_t position_;
 };
 
+/*!
+  @verifies PPL-SPEC-001574
+*/
 class Initially_Refusing_Write_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   Initially_Refusing_Write_Buffer() : refusal_pending_(true) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   const std::string&
   output() const {
     return output_;
@@ -794,8 +886,14 @@ zero_callback_bulk_write_stops_without_consuming_later_bytes() {
          buffer.output() == "Z";
 }
 
+/*!
+  @verifies PPL-SPEC-001573
+*/
 class Finite_Chunk_Read_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001573
+  */
   Finite_Chunk_Read_Buffer(const std::string& input, std::size_t chunk)
     : input_(input), position_(0), chunk_(chunk) {
   }
@@ -817,12 +915,21 @@ private:
   std::size_t chunk_;
 };
 
+/*!
+  @verifies PPL-SPEC-001574
+*/
 class Finite_Chunk_Write_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   Finite_Chunk_Write_Buffer(std::size_t capacity, std::size_t chunk)
     : capacity_(capacity), chunk_(chunk) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   const std::string&
   output() const {
     return output_;
@@ -1035,47 +1142,81 @@ stdio_all_output_bytes_and_borrowed_file_survive_destruction() {
 
 class Default_Callback_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001573
+    @verifies PPL-SPEC-001574
+  */
   Character_Traits::int_type
   flush_through_overflow() {
     return overflow(Character_Traits::eof());
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001573
+  @verifies PPL-SPEC-001574
+*/
 struct Atomic_Callback_Failure {};
 
+/*!
+  @verifies PPL-SPEC-001573
+  @verifies PPL-SPEC-001574
+*/
 class Stateful_Duplex_Buffer : public c_streambuf {
 public:
+  /*!
+    @verifies PPL-SPEC-001573
+    @verifies PPL-SPEC-001574
+  */
   explicit Stateful_Duplex_Buffer(const std::string& input)
     : input_(input), position_(0), read_quota_(input.size()),
       write_quota_(std::numeric_limits<std::size_t>::max()),
       throw_read_(false), throw_write_(false), sync_result_(0) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001573
+  */
   void
   set_read_quota(std::size_t n) {
     read_quota_ = n;
   }
 
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   void
   set_write_quota(std::size_t n) {
     write_quota_ = n;
   }
 
+  /*!
+    @verifies PPL-SPEC-001573
+  */
   void
   throw_on_read(bool b) {
     throw_read_ = b;
   }
 
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   void
   throw_on_write(bool b) {
     throw_write_ = b;
   }
 
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   void
   set_sync_result(int result) {
     sync_result_ = result;
   }
 
+  /*!
+    @verifies PPL-SPEC-001574
+  */
   const std::string&
   output() const {
     return output_;

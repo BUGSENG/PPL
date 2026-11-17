@@ -30,14 +30,24 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000369
+  @verifies PPL-SPEC-000374
+*/
 struct Array {
   dimension_type columns;
   std::vector<std::vector<long>> rows;
 
+  /*!
+    @verifies PPL-SPEC-000374
+  */
   Array(dimension_type r, dimension_type c)
     : columns(c), rows(r, std::vector<long>(c)) {
   }
 
+  /*!
+    @verifies PPL-SPEC-000369
+  */
   void
   resize(dimension_type r, dimension_type c) {
     rows.resize(r);
@@ -48,6 +58,20 @@ struct Array {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000361
+  @verifies PPL-SPEC-000362
+  @verifies PPL-SPEC-000363
+  @verifies PPL-SPEC-000364
+  @verifies PPL-SPEC-000365
+  @verifies PPL-SPEC-000369
+  @verifies PPL-SPEC-000370
+  @verifies PPL-SPEC-000371
+  @verifies PPL-SPEC-000372
+  @verifies PPL-SPEC-000373
+  @verifies PPL-SPEC-000374
+  @verifies PPL-SPEC-000375
+*/
 Array
 literal_array(dimension_type rows, dimension_type columns) {
   Array result(rows, columns);
@@ -60,6 +84,20 @@ literal_array(dimension_type rows, dimension_type columns) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000361
+  @verifies PPL-SPEC-000362
+  @verifies PPL-SPEC-000363
+  @verifies PPL-SPEC-000364
+  @verifies PPL-SPEC-000365
+  @verifies PPL-SPEC-000369
+  @verifies PPL-SPEC-000370
+  @verifies PPL-SPEC-000371
+  @verifies PPL-SPEC-000372
+  @verifies PPL-SPEC-000373
+  @verifies PPL-SPEC-000374
+  @verifies PPL-SPEC-000375
+*/
 template <typename Row>
 Matrix<Row>
 matrix_from(const Array& values) {
@@ -74,6 +112,10 @@ matrix_from(const Array& values) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000369
+  @verifies PPL-SPEC-000374
+*/
 template <typename Row>
 bool
 matches(const Matrix<Row>& matrix, const Array& values) {
@@ -94,6 +136,11 @@ matches(const Matrix<Row>& matrix, const Array& values) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000361
+  @verifies PPL-SPEC-000362
+  @verifies PPL-SPEC-000363
+*/
 template <typename Row>
 bool
 construction_and_copy_vectors() {
@@ -168,6 +215,10 @@ construction_copies_and_lifetimes() {
          construction_and_copy_vectors<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-000364
+  @verifies PPL-SPEC-000365
+*/
 template <typename Row>
 bool
 resize_and_reservation_vectors() {
@@ -222,6 +273,11 @@ resize_capacity_and_common_rectangles() {
          resize_and_reservation_vectors<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-000366
+  @verifies PPL-SPEC-000367
+  @verifies PPL-SPEC-000368
+*/
 template <typename Row>
 bool
 append_vectors() {
@@ -301,6 +357,9 @@ zero_blocks_copied_rows_and_recycled_rows() {
   return append_vectors<Dense_Row>() && append_vectors<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-000369
+*/
 template <typename Row>
 bool
 row_removal_vectors() {
@@ -346,6 +405,10 @@ row_removal_matches_sequence_erasure() {
          row_removal_vectors<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-000370
+  @verifies PPL-SPEC-000371
+*/
 template <typename Row>
 bool
 column_vectors() {
@@ -432,6 +495,10 @@ column_edits_and_encoded_permutations() {
   return column_vectors<Dense_Row>() && column_vectors<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-000372
+  @verifies PPL-SPEC-000375
+*/
 template <typename Row>
 bool
 borrowed_rows_and_memory() {
@@ -491,6 +558,10 @@ row_views_invariants_and_memory() {
          borrowed_rows_and_memory<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-000373
+  @verifies PPL-SPEC-000374
+*/
 template <typename Row>
 bool
 ascii_and_equality_vectors() {
@@ -558,6 +629,11 @@ equality_ascii_replacement_and_retry() {
          ascii_and_equality_vectors<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-000361
+  @verifies PPL-SPEC-000363
+  @verifies PPL-SPEC-000364
+*/
 template <typename Row>
 bool
 backing_allocation_failures() {
@@ -607,6 +683,9 @@ backing_allocation_failure_preserves_source() {
          backing_allocation_failures<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-000374
+*/
 template <typename Row>
 bool
 matrix_reload_width_type() {
@@ -665,6 +744,9 @@ matrix_reload_rejects_inconsistent_widths() {
          matrix_reload_width_type<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-000367
+*/
 template <typename Row>
 bool
 copy_append_allocation_failure_vectors() {

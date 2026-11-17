@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 check_queries(const Grid& input, const std::array<bool, 3>& expected) {
   dimension_type dimension = 0;
@@ -54,6 +57,9 @@ check_queries(const Grid& input, const std::array<bool, 3>& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 check_representations(const Grid_Generator_System& gs,
                       const Congruence_System& cs,
@@ -90,6 +96,9 @@ check_representations(const Grid_Generator_System& gs,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 axis_line_frees_exactly_its_coordinate() {
   const Variable x(0), y(1), z(2);
@@ -117,6 +126,9 @@ axis_line_frees_exactly_its_coordinate() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 independent_lines_free_their_real_span() {
   const Variable x(0), y(1), z(2);
@@ -143,6 +155,9 @@ independent_lines_free_their_real_span() {
                                {{false, false, false}});
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 diagonal_line_and_periodic_parameter_still_constrain_coordinates() {
   const Variable x(0), y(1), z(2);
@@ -170,6 +185,9 @@ diagonal_line_and_periodic_parameter_still_constrain_coordinates() {
   return check_representations(periodic, periodic_cs, {{true, false, true}});
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 singletons_and_latent_empty_grids_constrain_all_coordinates() {
   const Variable x(0), y(1), z(2);
@@ -189,6 +207,9 @@ singletons_and_latent_empty_grids_constrain_all_coordinates() {
   return check_queries(inconsistent, {{true, true, true}});
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 constrains_query_rejects_out_of_range_variable() {
   const std::array<dimension_type, 2> dimensions = {{0, 3}};
@@ -215,6 +236,9 @@ constrains_query_rejects_out_of_range_variable() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 periodic_coupling_constrains_unbounded_projections() {
   const Variable x(0), y(1), z(2);
@@ -240,6 +264,9 @@ periodic_coupling_constrains_unbounded_projections() {
     && !actual.constrains(x) && !actual.constrains(y) && !actual.constrains(z);
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 grid_constrains_tracks_added_parameters_and_lines() {
   const Variable x(0), y(1), z(2);
@@ -262,6 +289,9 @@ grid_constrains_tracks_added_parameters_and_lines() {
     && actual.is_universe() && actual.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 bool
 grid_constrained_coordinates_follow_dimension_changes() {
   const Variable x(0), y(1), z(2), w(3);

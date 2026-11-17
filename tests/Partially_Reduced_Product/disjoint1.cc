@@ -29,6 +29,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -168,13 +171,28 @@ relational_contradiction_establishes_product_disjointness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Smash_Product Poly_Grid_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Smash_Product Grid_Poly_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product
   Poly_Grid_Constraints;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product
   Grid_Poly_Constraints;
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 struct Interval_Model {
   bool lower_bounded;
   int lower;
@@ -184,6 +202,9 @@ struct Interval_Model {
   bool upper_open;
 };
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 const std::array<Interval_Model, 8> intervals = {{
   {false, 0, false, false, 0, false},
   {true, -2, false, true, 2, false},
@@ -195,12 +216,18 @@ const std::array<Interval_Model, 8> intervals = {{
   {true, -3, false, true, 0, false}
 }};
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 struct Product_Model {
   unsigned interval;
   int residue;
   int modulus;
 };
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 Product_Model
 product_model(unsigned index) {
   const Product_Model result = {index / 6, int(index % 2),
@@ -208,6 +235,9 @@ product_model(unsigned index) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P>
 P
 build_model(const Product_Model& model) {
@@ -226,6 +256,9 @@ build_model(const Product_Model& model) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 intervals_are_disjoint(const Interval_Model& left, const Interval_Model& right) {
   return (left.upper_bounded && right.lower_bounded
@@ -238,6 +271,9 @@ intervals_are_disjoint(const Interval_Model& left, const Interval_Model& right) 
                 && (right.upper_open || left.lower_open))));
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P>
 bool
 disjointness_matrix() {
@@ -268,6 +304,9 @@ disjointness_matrix() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 template <typename P>
 bool
 disjointness_mutation_history() {
@@ -309,24 +348,36 @@ disjointness_mutation_history() {
   return !left.is_disjoint_from(right);
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_disjointness_matches_interval_contact_and_residue_compatibility() {
   return disjointness_matrix<Poly_Grid_Smash>()
     && disjointness_matrix<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_disjointness_matches_interval_contact_and_residue_compatibility() {
   return disjointness_matrix<Poly_Grid_Constraints>()
     && disjointness_matrix<Grid_Poly_Constraints>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 smash_disjointness_survives_cached_mutations_without_claiming_exactness() {
   return disjointness_mutation_history<Poly_Grid_Smash>()
     && disjointness_mutation_history<Grid_Poly_Smash>();
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 bool
 constraints_disjointness_survives_cached_mutations_without_claiming_exactness() {
   return disjointness_mutation_history<Poly_Grid_Constraints>()

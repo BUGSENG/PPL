@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 fractional_coordinate_interval_excludes_integers() {
   Variable x(0);
@@ -48,6 +51,9 @@ fractional_coordinate_interval_excludes_integers() {
   return !contains;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 open_unit_coordinate_excludes_integers_in_higher_dimension() {
   Variable x(0);
@@ -69,6 +75,9 @@ open_unit_coordinate_excludes_integers_in_higher_dimension() {
   return !contains;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 separate_fractional_halfspaces_include_integer_points() {
   Variable x(0);
@@ -94,6 +103,9 @@ separate_fractional_halfspaces_include_integer_points() {
   return contains;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 open_unit_interval_excludes_integers() {
   Variable x(0);
@@ -114,6 +126,9 @@ open_unit_interval_excludes_integers() {
   return !contains;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 closed_zero_endpoint_provides_integer_point() {
   Variable x(0);
@@ -135,6 +150,9 @@ closed_zero_endpoint_provides_integer_point() {
   return contains;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 empty_interval_has_no_integer_point() {
   Variable x(0);
@@ -156,6 +174,9 @@ empty_interval_has_no_integer_point() {
   return !contains;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 universe_contains_integer_points() {
   TBox box(1);
@@ -170,6 +191,9 @@ universe_contains_integer_points() {
   return contains;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 closed_integer_halfline_contains_integer_points() {
   Variable x(0);
@@ -187,6 +211,9 @@ closed_integer_halfline_contains_integer_points() {
   return contains;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool
 strict_integer_halfline_contains_larger_integer_points() {
   Variable x(0);
@@ -207,25 +234,43 @@ strict_integer_halfline_contains_larger_integer_points() {
 
 // Endpoints are exact dyadics n/2 in every stock interval policy.  The
 // independent integer oracle uses only ordinary small-integer division.
+/*!
+  @verifies PPL-SPEC-000959
+*/
 struct Integer_Fiber_Axis {
   int lower_twice;
   int upper_twice;
   unsigned flags;
 };
+/*!
+  @verifies PPL-SPEC-000959
+*/
 enum Integer_Fiber_Flags {
   FIBER_LOWER_OPEN = 1,
   FIBER_UPPER_OPEN = 2,
   FIBER_LOWER_UNBOUNDED = 4,
   FIBER_UPPER_UNBOUNDED = 8
 };
+/*!
+  @verifies PPL-SPEC-000959
+*/
 using Integer_Fiber_Model = std::array<Integer_Fiber_Axis, 3>;
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 int integer_fiber_floor_half(int value) {
   return value / 2 - (value % 2 < 0 ? 1 : 0);
 }
+/*!
+  @verifies PPL-SPEC-000959
+*/
 int integer_fiber_ceil_half(int value) {
   return -integer_fiber_floor_half(-value);
 }
+/*!
+  @verifies PPL-SPEC-000959
+*/
 Variables_Set integer_fiber_variables(unsigned mask) {
   Variables_Set selected;
   for (dimension_type axis = 0; axis != 3; ++axis)
@@ -234,6 +279,9 @@ Variables_Set integer_fiber_variables(unsigned mask) {
   return selected;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 TBox literal_integer_fiber_box(const Integer_Fiber_Model& model,
                                unsigned integer_axes) {
   TBox result(3);
@@ -267,6 +315,9 @@ TBox literal_integer_fiber_box(const Integer_Fiber_Model& model,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool integer_fiber_sandwich(const Integer_Fiber_Model& model,
                             const TBox& actual, unsigned selected) {
   const TBox original = literal_integer_fiber_box(model, 0);
@@ -292,6 +343,9 @@ bool check_integer_fiber_drop(const Integer_Fiber_Model& model,
     && original == literal_integer_fiber_box(model, 0);
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool integer_corner_witnesses_survive_product_integer_refinement() {
   const Integer_Fiber_Model model{{{-5, 9, FIBER_UPPER_OPEN}, {1, 7, FIBER_LOWER_OPEN}, {-7, -1, 0}}};
   const Variable A(0), B(1), C(2);
@@ -302,6 +356,9 @@ bool integer_corner_witnesses_survive_product_integer_refinement() {
     && actual.relation_with(point(4*A + 3*B - C)).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool selected_axes_preserve_fractional_singleton_real_fibers() {
   const Integer_Fiber_Model model{{{-5, 7, 0}, {1, 1, 0}, {-3, 5, 0}}};
   TBox actual = literal_integer_fiber_box(model, 0);
@@ -312,6 +369,9 @@ bool selected_axes_preserve_fractional_singleton_real_fibers() {
     && !actual.contains_integer_point() && !actual.is_discrete();
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool selected_axes_preserve_open_unselected_intervals_without_integer_points() {
   const Integer_Fiber_Model model{{{0, 2, FIBER_LOWER_OPEN | FIBER_UPPER_OPEN}, {-5, 9, 0}, {1, 7, 0}}};
   TBox actual = literal_integer_fiber_box(model, 0);
@@ -332,6 +392,9 @@ bool integer_refinement_preserves_all_integer_negative_ray_fibers() {
     && check_integer_fiber_drop(model, 3, false, ANY_COMPLEXITY);
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool integer_refinement_rejects_wrong_dimensions_before_valid_followup() {
   const Integer_Fiber_Model model{{{-3, 7, 0}, {-5, 9, 0}, {1, 7, 0}}};
   const TBox original = literal_integer_fiber_box(model, 0);
@@ -349,6 +412,9 @@ bool integer_refinement_rejects_wrong_dimensions_before_valid_followup() {
   return integer_fiber_sandwich(model, actual, 5) && actual.contains_integer_point();
 }
 
+/*!
+  @verifies PPL-SPEC-000959
+*/
 bool refined_integer_fibers_outlive_replaced_donors_and_siblings() {
   const Integer_Fiber_Model model{{{-5, 7, FIBER_LOWER_OPEN}, {-3, 5, 0}, {1, 9, FIBER_UPPER_OPEN}}};
   TBox owned(3, EMPTY);

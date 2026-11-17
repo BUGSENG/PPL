@@ -25,12 +25,18 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 struct Octagonal_Shape_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001164
+  */
   struct Axis {
     bool lower_infinite;
     bool upper_infinite;
     mpq_class lower;
     mpq_class upper;
   };
+  /*!
+    @verifies PPL-SPEC-001164
+  */
   template <typename T>
   static bool matches_box_supports(const Octagonal_Shape<T>& value,
                                    const std::vector<Axis>& axes) {
@@ -429,6 +435,9 @@ stronger_integral_lower_bound_survives_fractional_box_conversion() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001164
+*/
 template <typename Interval_Type>
 bool open_box_product_closure_model() {
   const Variable A(0), B(1), C(2);
@@ -467,6 +476,9 @@ bool strict_box_products_have_literal_closed_corners() {
     && open_box_product_closure_model<rt_r_oc>();
 }
 
+/*!
+  @verifies PPL-SPEC-001164
+*/
 template <typename Interval_Type>
 bool signed_box_rays_model() {
   const Variable A(0), B(1), C(2);
@@ -497,6 +509,9 @@ bool mixed_box_rays_and_free_axes_keep_signed_integer_bounds() {
     && signed_box_rays_model<rt_r_oc>();
 }
 
+/*!
+  @verifies PPL-SPEC-001164
+*/
 template <typename Interval_Type>
 bool latent_box_empty_conversion_model() {
   const Variable A(0), B(1);
@@ -523,6 +538,9 @@ bool empty_open_touching_box_is_not_replaced_by_its_endpoint() {
     && latent_box_empty_conversion_model<rt_r_oc>();
 }
 
+/*!
+  @verifies PPL-SPEC-001164
+*/
 template <typename Interval_Type>
 bool owned_box_conversion_model() {
   const Variable A(0), B(1), C(2);

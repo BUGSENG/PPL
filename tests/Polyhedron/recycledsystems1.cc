@@ -28,6 +28,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001375
+*/
 enum Generator_Family {
   RATIONAL_SEGMENT,
   CLOSED_TRIANGLE,
@@ -207,6 +211,11 @@ struct Dump_Row_State {
   dimension_type first_pending;
 };
 
+/*!
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+  @verifies PPL-SPEC-001375
+*/
 bool
 read_dump_row_state(const std::string& dump, Dump_Row_State& state) {
   std::istringstream input(dump);
@@ -218,6 +227,11 @@ read_dump_row_state(const std::string& dump, Dump_Row_State& state) {
          pending_key == "index_first_pending";
 }
 
+/*!
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+  @verifies PPL-SPEC-001375
+*/
 template <typename System>
 bool
 retains_public_dump_pending_rows(const std::string& before,

@@ -518,6 +518,9 @@ halfspace_does_not_subsume_crossing_line() {
   return rel == known_result;
 }
 
+/*!
+  @verifies PPL-SPEC-001332
+*/
 template <typename Polyhedron_Type>
 bool
 literal_generator_relation(Polyhedron_Type& polyhedron,
@@ -533,6 +536,9 @@ literal_generator_relation(Polyhedron_Type& polyhedron,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001332
+*/
 bool
 generator_negative_ray_closed_cuts() {
   const Variable A(0), B(1);
@@ -559,6 +565,9 @@ generator_negative_ray_closed_cuts() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001332
+*/
 bool
 opposing_generator_rays_affine_span() {
   const Variable A(0), B(1);
@@ -586,6 +595,9 @@ opposing_generator_rays_affine_span() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001332
+*/
 bool
 generator_line_and_ray_halfplane() {
   const Variable A(0), B(1);
@@ -610,6 +622,9 @@ generator_line_and_ray_halfplane() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001332
+*/
 bool
 nnc_open_rational_segment_relations() {
   const Variable A(0), B(1);
@@ -641,6 +656,9 @@ nnc_open_rational_segment_relations() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001332
+*/
 bool
 nnc_half_closed_rational_segment_relations() {
   const Variable A(0), B(1);
@@ -665,6 +683,9 @@ nnc_half_closed_rational_segment_relations() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001332
+*/
 bool
 nnc_open_halfline_with_orthogonal_line() {
   const Variable A(0), B(1);
@@ -693,6 +714,9 @@ nnc_open_halfline_with_orthogonal_line() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001332
+*/
 bool
 pending_generator_enlargement_relations() {
   const Variable A(0), B(1);
@@ -725,6 +749,9 @@ pending_generator_enlargement_relations() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001332
+*/
 bool
 generator_cut_and_dimension_relation_history() {
   const Variable A(0), B(1), C(2);

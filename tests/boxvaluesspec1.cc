@@ -34,21 +34,45 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 struct Model {
   int lo, hi;
   bool open_lo, open_hi, empty;
 };
 
+/*!
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000955
+  @verifies PPL-SPEC-000956
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-000960
+*/
 const std::array<mpq_class, 11> samples{{-3, -2, mpq_class(-3, 2), -1,
                                          mpq_class(-1, 2), 0, mpq_class(1, 2),
                                          1, mpq_class(3, 2), 2, 3}};
 
+/*!
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000955
+  @verifies PPL-SPEC-000956
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-000960
+*/
 bool
 member(const Model& x, const mpq_class& q) {
   return !x.empty && (x.lo == -3 || q > x.lo || (q == x.lo && !x.open_lo)) &&
          (x.hi == 3 || q < x.hi || (q == x.hi && !x.open_hi));
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 unsigned
 mask(const Model& x) {
   unsigned result = 0;
@@ -60,6 +84,15 @@ mask(const Model& x) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000955
+  @verifies PPL-SPEC-000956
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-000960
+*/
 Rational_Interval
 interval(const Model& model) {
   Rational_Interval value(model.empty ? EMPTY : UNIVERSE);
@@ -76,6 +109,15 @@ interval(const Model& model) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000955
+  @verifies PPL-SPEC-000956
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-000960
+*/
 bool
 matches(const Rational_Interval& value, const Model& model) {
   if (!value.OK() || value.is_empty() != model.empty) {
@@ -104,13 +146,35 @@ matches(const Rational_Interval& value, const Model& model) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000951
+  @verifies PPL-SPEC-000952
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000954
+  @verifies PPL-SPEC-000955
+  @verifies PPL-SPEC-000956
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-000960
+*/
 using Core_Box = Box<Rational_Interval>;
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 struct Product {
   std::vector<Model> axes;
   bool forced_empty = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000955
+  @verifies PPL-SPEC-000956
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-000960
+*/
 bool
 empty(const Product& x) {
   if (x.forced_empty) {
@@ -124,6 +188,13 @@ empty(const Product& x) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000955
+  @verifies PPL-SPEC-000956
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-000960
+*/
 const std::array<Model, 9> alphabet{{{0, 0, false, false, true},
                                      {0, 0, false, false, false},
                                      {-1, 1, false, false, false},
@@ -134,6 +205,13 @@ const std::array<Model, 9> alphabet{{{0, 0, false, false, true},
                                      {-1, -1, false, false, false},
                                      {0, 1, true, true, false}}};
 
+/*!
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000955
+  @verifies PPL-SPEC-000956
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-000960
+*/
 std::vector<Product>
 products() {
   std::vector<Product> result{{{}, false}, {{}, true}};
@@ -146,6 +224,13 @@ products() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000955
+  @verifies PPL-SPEC-000956
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-000960
+*/
 Core_Box
 box(const Product& x) {
   Core_Box result(x.axes.size(), empty(x) ? EMPTY : UNIVERSE);
@@ -157,6 +242,13 @@ box(const Product& x) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000955
+  @verifies PPL-SPEC-000956
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-000960
+*/
 bool
 matches(const Core_Box& x, const Product& expected) {
   if (!x.OK() || x.space_dimension() != expected.axes.size() ||
@@ -176,6 +268,9 @@ matches(const Core_Box& x, const Product& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 subset(const Product& x, const Product& y) {
   if (empty(x)) {
@@ -192,6 +287,9 @@ subset(const Product& x, const Product& y) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000960
+*/
 bool
 disjoint(const Product& x, const Product& y) {
   if (empty(x) || empty(y)) {

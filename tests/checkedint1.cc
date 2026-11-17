@@ -95,6 +95,10 @@ test_shifts() {
 
 // Check both the result relation and the value, including preservation of
 // the destination when an overflowing result cannot be represented.
+/*!
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 template <typename To, typename From>
 bool
 check_float_conversion(From from, Rounding_Dir dir,

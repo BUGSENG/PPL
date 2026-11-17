@@ -22,8 +22,17 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001408
+  @verifies PPL-SPEC-001420
+  @verifies PPL-SPEC-001421
+*/
 using Grid_Powerset = Pointset_Powerset<Grid>;
 
+/*!
+  @verifies PPL-SPEC-001408
+  @verifies PPL-SPEC-001420
+*/
 Grid
 residue(dimension_type dimension, Variable var, int value, int modulus) {
   Grid result(dimension);
@@ -31,6 +40,11 @@ residue(dimension_type dimension, Variable var, int value, int modulus) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001408
+  @verifies PPL-SPEC-001420
+  @verifies PPL-SPEC-001421
+*/
 bool
 matches(const Grid_Powerset& actual, const Grid_Powerset& expected) {
   return actual.space_dimension() == expected.space_dimension() &&
@@ -38,6 +52,11 @@ matches(const Grid_Powerset& actual, const Grid_Powerset& expected) {
          expected.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001408
+  @verifies PPL-SPEC-001420
+  @verifies PPL-SPEC-001421
+*/
 bool
 has_point(const Grid_Powerset& grids, const Linear_Expression& coordinates,
           int divisor = 1) {

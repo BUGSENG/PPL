@@ -23,6 +23,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+*/
 Relation_Symbol
 reverse(Relation_Symbol r) {
   return r == LESS_OR_EQUAL ? GREATER_OR_EQUAL
@@ -31,6 +37,10 @@ reverse(Relation_Symbol r) {
 
 // Construct the backward old/new relation independently. No polyhedron
 // affine-transfer method is used by this oracle.
+/*!
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001211
+*/
 C_Polyhedron
 preimage(const Constraint_System& target, const Linear_Expression& lhs,
          Relation_Symbol relation, const Linear_Expression& rhs) {
@@ -60,6 +70,12 @@ preimage(const Constraint_System& target, const Linear_Expression& lhs,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+*/
 template <typename T>
 std::string
 record(const T& x) {

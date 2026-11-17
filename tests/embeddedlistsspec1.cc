@@ -30,8 +30,14 @@ namespace {
 
 namespace I = Parma_Polyhedra_Library::Implementation;
 
+/*!
+  @verifies PPL-SPEC-000650
+*/
 struct Hook_Failure {};
 
+/*!
+  @verifies PPL-SPEC-000650
+*/
 struct alignas(64) Node : I::Doubly_Linked_Object {
   static unsigned alive;
   static unsigned destroyed;
@@ -40,6 +46,9 @@ struct alignas(64) Node : I::Doubly_Linked_Object {
   int value;
   bool valid;
 
+  /*!
+    @verifies PPL-SPEC-000650
+  */
   explicit Node(int v)
     : I::Doubly_Linked_Object(this, this), value(v), valid(true) {
     ++alive;
@@ -50,6 +59,9 @@ struct alignas(64) Node : I::Doubly_Linked_Object {
     ++destroyed;
   }
 
+  /*!
+    @verifies PPL-SPEC-000650
+  */
   bool
   OK() const {
     ++checked;
@@ -68,9 +80,32 @@ unsigned Node::alive = 0;
 unsigned Node::destroyed = 0;
 unsigned Node::checked = 0;
 int Node::failing_value = -1;
+/*!
+  @verifies PPL-SPEC-000645
+  @verifies PPL-SPEC-000646
+  @verifies PPL-SPEC-000647
+  @verifies PPL-SPEC-000648
+  @verifies PPL-SPEC-000649
+  @verifies PPL-SPEC-000650
+*/
 using List = I::EList<Node>;
+/*!
+  @verifies PPL-SPEC-000642
+  @verifies PPL-SPEC-000643
+  @verifies PPL-SPEC-000644
+  @verifies PPL-SPEC-000645
+  @verifies PPL-SPEC-000648
+*/
 using Position = I::EList_Iterator<Node>;
 
+/*!
+  @verifies PPL-SPEC-000645
+  @verifies PPL-SPEC-000646
+  @verifies PPL-SPEC-000647
+  @verifies PPL-SPEC-000648
+  @verifies PPL-SPEC-000649
+  @verifies PPL-SPEC-000650
+*/
 bool
 order(const List& list, const std::vector<Node*>& expected) {
   auto current = list.begin();

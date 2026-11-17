@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001331
+*/
 NNC_Polyhedron
 half_strip(const Generator& p,
            const Linear_Expression& e,

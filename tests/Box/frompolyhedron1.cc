@@ -529,6 +529,9 @@ large_sparse_polyhedron_enclosures_preserve_literal_witnesses() {
 // The four parameter corners and the free-coordinate line independently
 // describe its entire convex set. Each affine coordinate takes its extrema
 // at those corners; all literal bounds below are integers or halves.
+/*!
+  @verifies PPL-SPEC-001049
+*/
 bool
 check_affine_rectangle(int upper_u, bool generator_history,
                        bool reverse_equalities) {

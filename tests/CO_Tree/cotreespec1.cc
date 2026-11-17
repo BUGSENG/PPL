@@ -53,6 +53,9 @@ struct CO_Tree_Test_Access {
     return tree.reserved_size;
   }
 
+  /*!
+    @verifies PPL-SPEC-001629
+  */
   static bool
   navigation(CO_Tree& tree) {
     if (tree.empty()) {
@@ -253,12 +256,27 @@ struct CO_Tree_Test_Access {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000603
+  @verifies PPL-SPEC-000604
+  @verifies PPL-SPEC-000609
+  @verifies PPL-SPEC-001629
+*/
 using Map = std::map<dimension_type, int>;
 const dimension_type largest = std::numeric_limits<dimension_type>::max() - 1;
 const std::array<dimension_type, 5> keys{{0, 3, 7, 11, largest}};
+/*!
+  @verifies PPL-SPEC-000610
+  @verifies PPL-SPEC-000611
+  @verifies PPL-SPEC-000612
+*/
 const std::array<dimension_type, 14> queries{
   {0, 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, largest - 1, largest, largest + 1}};
 
+/*!
+  @verifies PPL-SPEC-000603
+  @verifies PPL-SPEC-001629
+*/
 Map
 model(unsigned mask) {
   Map result;
@@ -270,6 +288,10 @@ model(unsigned mask) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000603
+  @verifies PPL-SPEC-001629
+*/
 CO_Tree
 tree_from(const Map& expected) {
   CO_Tree result;
@@ -279,6 +301,12 @@ tree_from(const Map& expected) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000603
+  @verifies PPL-SPEC-000604
+  @verifies PPL-SPEC-000609
+  @verifies PPL-SPEC-001629
+*/
 bool
 matches(const CO_Tree& tree, const Map& expected) {
   if (!CO_Tree_Test_Access::valid(tree) || tree.size() != expected.size() ||
@@ -308,6 +336,11 @@ matches(const CO_Tree& tree, const Map& expected) {
   return tree.external_memory_in_bytes() == arrays + payload;
 }
 
+/*!
+  @verifies PPL-SPEC-000610
+  @verifies PPL-SPEC-000611
+  @verifies PPL-SPEC-000612
+*/
 template <typename Iterator>
 bool
 candidate(Iterator i, Iterator end, const Map& expected, dimension_type key) {
@@ -670,15 +703,27 @@ whole_window_and_hinted_lookup_models() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000604
+*/
 struct Input_Failure {};
 
+/*!
+  @verifies PPL-SPEC-000604
+*/
 struct Input_Trace {
   unsigned key = 0, value = 0, advance = 0;
   int operation = -1, stop = -1;
 };
 
+/*!
+  @verifies PPL-SPEC-000604
+*/
 using Input_Data = std::vector<std::pair<dimension_type, Coefficient>>;
 
+/*!
+  @verifies PPL-SPEC-000604
+*/
 class Indexed_Input {
   const Input_Data* data;
   std::size_t position;
@@ -704,17 +749,26 @@ public:
   Indexed_Input() : data(nullptr), position(0), trace(nullptr) {
   }
 
+  /*!
+    @verifies PPL-SPEC-000604
+  */
   Indexed_Input(const Input_Data& input, std::size_t start,
                 Input_Trace& counters)
     : data(&input), position(start), trace(&counters) {
   }
 
+  /*!
+    @verifies PPL-SPEC-000604
+  */
   dimension_type
   index() const {
     touch(0, trace->key);
     return data->at(position).first;
   }
 
+  /*!
+    @verifies PPL-SPEC-000604
+  */
   reference
   operator*() const {
     touch(1, trace->value);
@@ -726,6 +780,9 @@ public:
     return &**this;
   }
 
+  /*!
+    @verifies PPL-SPEC-000604
+  */
   Indexed_Input&
   operator++() {
     touch(2, trace->advance);

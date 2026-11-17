@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 lower_update_uses_source_minimum() {
   Variable A(0);
@@ -55,6 +58,9 @@ lower_update_uses_source_minimum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 equality_update_matches_affine_translation() {
   Variable A(0);
@@ -81,6 +87,9 @@ equality_update_matches_affine_translation() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 relational_update_preserves_empty_input() {
   Variable A(0);
@@ -103,6 +112,9 @@ relational_update_preserves_empty_input() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 self_lower_update_shifts_minimum() {
   Variable x(0);
@@ -131,6 +143,9 @@ self_lower_update_shifts_minimum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 negative_denominator_strict_lower_update_uses_source_maximum() {
   Variable x(0);
@@ -159,6 +174,9 @@ negative_denominator_strict_lower_update_uses_source_maximum() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 constant_strict_upper_update_opens_endpoint() {
   Variable A(0);
@@ -186,6 +204,9 @@ constant_strict_upper_update_opens_endpoint() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 constant_lower_update_replaces_old_target_interval() {
   Variable A(0);
@@ -215,6 +236,9 @@ constant_lower_update_replaces_old_target_interval() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 self_expression_lower_update_matches_polyhedral_oracle() {
   Variable A(0);
@@ -247,6 +271,9 @@ self_expression_lower_update_matches_polyhedral_oracle() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 negative_lhs_update_matches_polyhedral_lower_bound() {
   Variable A(0);
@@ -280,6 +307,9 @@ negative_lhs_update_matches_polyhedral_lower_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 other_axis_expression_upper_update_matches_polyhedron() {
   Variable A(0);
@@ -312,6 +342,9 @@ other_axis_expression_upper_update_matches_polyhedron() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 scaled_lhs_lower_update_reads_old_rhs() {
   Variable x(0);
@@ -340,6 +373,9 @@ scaled_lhs_lower_update_reads_old_rhs() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 constant_lhs_equality_filters_fractional_coordinate() {
   Variable x(0);
@@ -369,6 +405,9 @@ constant_lhs_equality_filters_fractional_coordinate() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 multivariate_lhs_halfspace_has_universe_box_hull() {
   Variable A(0);
@@ -399,6 +438,9 @@ multivariate_lhs_halfspace_has_universe_box_hull() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 negative_lhs_equality_matches_polyhedral_copy() {
   Variable A(0);
@@ -427,6 +469,9 @@ negative_lhs_equality_matches_polyhedral_copy() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 overlapping_single_axis_equality_uses_old_target() {
   Variable A(0);
@@ -455,6 +500,9 @@ overlapping_single_axis_equality_uses_old_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 constant_lhs_lower_guard_matches_polyhedral_projection() {
   Variable A(0);
@@ -486,6 +534,9 @@ constant_lhs_lower_guard_matches_polyhedral_projection() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 constant_lhs_upper_guard_matches_polyhedral_projection() {
   Variable A(0);
@@ -518,6 +569,9 @@ constant_lhs_upper_guard_matches_polyhedral_projection() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 multivariate_expression_update_preserves_hidden_emptiness() {
   Variable A(0);
@@ -551,6 +605,9 @@ multivariate_expression_update_preserves_hidden_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 negative_scaled_lhs_update_matches_polyhedral_extrema() {
   Variable A(0);
@@ -585,6 +642,9 @@ negative_scaled_lhs_update_matches_polyhedral_extrema() {
 // away the entire pre-state.  This does not call generalized_affine_image().
 // Literal expected boxes characterize these simple dyadic images; mandatory
 // containment separately checks soundness of the returned approximation.
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 check_expression_image(const TBox& initial,
                        const Linear_Expression& lhs,
@@ -649,6 +709,9 @@ check_expression_image(const TBox& initial,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 TBox
 expression_donor_frame() {
   Variable A(0);
@@ -660,6 +723,9 @@ expression_donor_frame() {
   return initial;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 positive_upper_open_extremum() {
   Variable A(0);
@@ -677,6 +743,9 @@ positive_upper_open_extremum() {
                                 2*B + 1, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 positive_upper_unbounded_donor() {
   Variable A(0);
@@ -694,6 +763,9 @@ positive_upper_unbounded_donor() {
   return closed_ok && strict_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 positive_lower_open_extremum() {
   Variable A(0);
@@ -711,6 +783,9 @@ positive_lower_open_extremum() {
                                 2*B + 1, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 positive_lower_unbounded_donor() {
   Variable A(0);
@@ -728,6 +803,9 @@ positive_lower_unbounded_donor() {
   return closed_ok && strict_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 positive_equal_open_strip() {
   Variable A(0);
@@ -746,6 +824,9 @@ positive_equal_open_strip() {
                                 2*B + 1, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 positive_equal_lower_halfline() {
   Variable A(0);
@@ -770,6 +851,9 @@ positive_equal_lower_halfline() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 negative_lower_open_extremum() {
   Variable A(0);
@@ -787,6 +871,9 @@ negative_lower_open_extremum() {
                                 2*B + 1, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 negative_lower_unbounded_donor() {
   Variable A(0);
@@ -804,6 +891,9 @@ negative_lower_unbounded_donor() {
   return closed_ok && strict_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 negative_upper_open_extremum() {
   Variable A(0);
@@ -821,6 +911,9 @@ negative_upper_open_extremum() {
                                 2*B + 1, expected);
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 negative_upper_unbounded_donor() {
   Variable A(0);
@@ -838,6 +931,9 @@ negative_upper_unbounded_donor() {
   return closed_ok && strict_ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 negative_equal_lower_halfline() {
   Variable A(0);
@@ -862,6 +958,9 @@ negative_equal_lower_halfline() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool
 overlapping_expression_history() {
   Variable A(0);
@@ -895,6 +994,9 @@ overlapping_expression_history() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001021
+*/
 template <typename Update>
 bool image_rejection_preserves_state(Update update, const char* method) {
   const Variable x(0), y(1);
@@ -922,6 +1024,9 @@ bool image_rejection_preserves_state(Update update, const char* method) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool variable_image_rejects_invalid_updates_without_mutation() {
   const Variable x(0), outside(2);
   const char* const method = "generalized_affine_image";
@@ -935,6 +1040,9 @@ bool variable_image_rejects_invalid_updates_without_mutation() {
       [&](TBox& b) { b.generalized_affine_image(x, NOT_EQUAL, x); }, method);
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool expression_image_rejects_invalid_updates_without_mutation() {
   const Variable x(0), outside(2);
   const char* const method = "generalized_affine_image";
@@ -949,6 +1057,9 @@ bool expression_image_rejects_invalid_updates_without_mutation() {
                                                NOT_EQUAL, Linear_Expression(0)); }, method);
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+*/
 bool zero_dimensional_constant_relation_images() {
   for (int rhs : {1, 2, 3}) {
     for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
@@ -974,8 +1085,14 @@ bool zero_dimensional_constant_relation_images() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 typedef Box<rt_r_oc> Relational_Image_Box;
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 struct Image_Range {
   int lower;
   int upper;
@@ -985,6 +1102,9 @@ struct Image_Range {
   bool upper_open;
 };
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 enum Variable_Image_Model {
   IMAGE_UNBOUNDED_SUPREMUM,
   IMAGE_UNBOUNDED_INFIMUM,
@@ -996,6 +1116,9 @@ enum Variable_Image_Model {
   IMAGE_LATE_EMPTY_FRAME
 };
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 void
 insert_image_range(Constraint_System& rows, Variable v,
                    const Image_Range& range) {
@@ -1007,6 +1130,9 @@ insert_image_range(Constraint_System& rows, Variable v,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 void
 insert_image_rational_bound(Constraint_System& rows, Variable v,
                             const mpq_class& q, bool lower, bool open) {
@@ -1024,6 +1150,9 @@ insert_image_rational_bound(Constraint_System& rows, Variable v,
 // A linear expression over a Cartesian product has the Minkowski sum of
 // its scalar intervals as exact image. Strict relational images open the
 // appropriate finite extremum; an infinite extremum leaves a free axis.
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 variable_relational_image_history(Variable_Image_Model model) {
   for (unsigned target_id : {0U, 1U}) {
@@ -1157,41 +1286,65 @@ variable_relational_image_history(Variable_Image_Model model) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 strict_variable_upper_images_with_infinite_suprema_keep_a_free_target() {
   return variable_relational_image_history(IMAGE_UNBOUNDED_SUPREMUM);
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 strict_variable_lower_images_with_infinite_infima_keep_a_free_target() {
   return variable_relational_image_history(IMAGE_UNBOUNDED_INFIMUM);
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 signed_denominators_reverse_finite_relational_endpoint_roles() {
   return variable_relational_image_history(IMAGE_SIGNED_DENOMINATOR);
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 variable_relational_images_read_the_old_target_interval() {
   return variable_relational_image_history(IMAGE_OLD_TARGET);
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 mixed_donor_variable_images_have_the_literal_minkowski_interval() {
   return variable_relational_image_history(IMAGE_MIXED_DONORS);
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 rational_constant_variable_images_preserve_the_unmodified_frame() {
   return variable_relational_image_history(IMAGE_RATIONAL_CONSTANT);
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 oppositely_signed_unbounded_donors_make_both_image_extrema_infinite() {
   return variable_relational_image_history(IMAGE_BOTH_EXTREMA_UNBOUNDED);
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+*/
 bool
 variable_relational_images_discover_a_stale_empty_frame() {
   return variable_relational_image_history(IMAGE_LATE_EMPTY_FRAME);

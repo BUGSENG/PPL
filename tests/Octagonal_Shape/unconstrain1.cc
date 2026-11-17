@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001205
+*/
 bool
 unconstraining_one_coordinate_preserves_empty() {
   Variable A(0);
@@ -41,6 +44,9 @@ unconstraining_one_coordinate_preserves_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001205
+*/
 bool
 unconstraining_all_coordinates_preserves_empty() {
   Variable A(0);
@@ -60,6 +66,9 @@ unconstraining_all_coordinates_preserves_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001205
+*/
 bool
 single_coordinate_unconstraining_keeps_implied_bounds_on_other_coordinates() {
   Variable A(0);
@@ -82,6 +91,9 @@ single_coordinate_unconstraining_keeps_implied_bounds_on_other_coordinates() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001205
+*/
 bool
 set_unconstraining_keeps_implied_bounds_on_other_coordinates() {
   Variable A(0);
@@ -105,6 +117,9 @@ set_unconstraining_keeps_implied_bounds_on_other_coordinates() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001205
+*/
 bool
 unconstraining_no_coordinates_preserves_zero_dimensional_empty() {
   TOctagonal_Shape os(0, EMPTY);
@@ -122,6 +137,9 @@ unconstraining_no_coordinates_preserves_zero_dimensional_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001205
+*/
 bool
 unconstraining_no_coordinates_preserves_zero_dimensional_universe() {
   TOctagonal_Shape os(0);
@@ -139,6 +157,9 @@ unconstraining_no_coordinates_preserves_zero_dimensional_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001205
+*/
 bool
 unconstraining_rejects_a_distant_out_of_space_coordinate() {
   try {
@@ -160,6 +181,9 @@ unconstraining_rejects_a_distant_out_of_space_coordinate() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001205
+*/
 bool
 unconstraining_rejects_a_set_with_an_out_of_space_coordinate() {
   try {
@@ -182,6 +206,9 @@ unconstraining_rejects_a_set_with_an_out_of_space_coordinate() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001205
+*/
 bool
 unconstraining_multiple_coordinates_keeps_unrelated_unary_bounds() {
   Variable A(0);
@@ -212,6 +239,9 @@ unconstraining_multiple_coordinates_keeps_unrelated_unary_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001205
+*/
 bool
 unconstraining_rejects_the_first_coordinate_past_the_space() {
   try {

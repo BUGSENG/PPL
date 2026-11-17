@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 copy_axis_overwrites_previous_target_bounds() {
   Variable x(0);
@@ -48,6 +51,9 @@ copy_axis_overwrites_previous_target_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 negated_copy_creates_sum_equality() {
   Variable x(0);
@@ -73,6 +79,9 @@ negated_copy_creates_sum_equality() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 self_translation_updates_difference_bound() {
   Variable x(0);
@@ -99,6 +108,9 @@ self_translation_updates_difference_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 constant_assignment_fixes_target() {
   Variable x(0);
@@ -124,6 +136,9 @@ constant_assignment_fixes_target() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 identity_assignment_preserves_constraints() {
   Variable x(0);
@@ -147,6 +162,9 @@ identity_assignment_preserves_constraints() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 scaled_self_translation_reduces_denominator() {
   Variable x(0);
@@ -173,6 +191,9 @@ scaled_self_translation_reduces_denominator() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 scaled_copy_reduces_denominator() {
   Variable x(0);
@@ -198,6 +219,9 @@ scaled_copy_reduces_denominator() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 scaled_offset_copy_reduces_denominator() {
   Variable x(0);
@@ -223,6 +247,9 @@ scaled_offset_copy_reduces_denominator() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 positive_self_translation_preserves_nonnegative_axes() {
   Variable A(0);
@@ -248,6 +275,9 @@ positive_self_translation_preserves_nonnegative_axes() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 reject_affine_image_zero_denominator() {
   Variable x(0);
@@ -278,6 +308,9 @@ reject_affine_image_zero_denominator() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 reject_copy_rhs_outside_space() {
   Variable x(0);
@@ -304,6 +337,9 @@ reject_copy_rhs_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 reject_multivariate_rhs_outside_space() {
   Variable x(0);
@@ -332,6 +368,9 @@ reject_multivariate_rhs_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 reject_affine_image_target_outside_space() {
   Variable x(0);
@@ -360,6 +399,9 @@ reject_affine_image_target_outside_space() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 affine_image_preserves_hidden_empty_input() {
   Variable A(0);
@@ -383,6 +425,9 @@ affine_image_preserves_hidden_empty_input() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 negative_self_fractional_image_creates_sum_bound() {
   Variable A(0);
@@ -411,6 +456,9 @@ negative_self_fractional_image_creates_sum_bound() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 negative_denominator_copy_preserves_sum_equality() {
   Variable x(0);
@@ -437,6 +485,9 @@ negative_denominator_copy_preserves_sum_equality() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 translate_rectangle_along_second_axis() {
   Variable x(0);
@@ -465,6 +516,9 @@ translate_rectangle_along_second_axis() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 reflect_and_translate_rectangle_axis() {
   Variable x(0);
@@ -493,6 +547,9 @@ reflect_and_translate_rectangle_axis() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 self_negation_turns_sum_equality_into_difference() {
   Variable x(0);
@@ -517,6 +574,9 @@ self_negation_turns_sum_equality_into_difference() {
 
 // The reflected unit slope admits sum bounds; slope -2 makes both
 // sums and differences with the free contributor unbounded.
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 test_reflected_free_contributor() {
   const Variable C(2);
@@ -560,6 +620,9 @@ test_reflected_free_contributor() {
 
 // Three independent free contributors make every new target unary,
 // sum and difference bound unbounded; an unrelated equality survives.
+/*!
+  @verifies PPL-SPEC-001206
+*/
 bool
 test_multiple_free_contributors() {
   const Variable A(0), B(1), C(2), D(3), E(4);

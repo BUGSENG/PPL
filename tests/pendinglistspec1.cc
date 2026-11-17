@@ -107,7 +107,27 @@ struct Group_Traits {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000801
+  @verifies PPL-SPEC-000803
+  @verifies PPL-SPEC-000805
+  @verifies PPL-SPEC-000806
+  @verifies PPL-SPEC-000807
+  @verifies PPL-SPEC-000808
+  @verifies PPL-SPEC-000809
+  @verifies PPL-SPEC-000810
+  @verifies PPL-SPEC-000811
+  @verifies PPL-SPEC-000812
+  @verifies PPL-SPEC-000813
+  @verifies PPL-SPEC-000814
+*/
 using List = W::Pending_List<Group_Traits>;
+/*!
+  @verifies PPL-SPEC-000802
+  @verifies PPL-SPEC-000803
+  @verifies PPL-SPEC-000804
+  @verifies PPL-SPEC-000805
+*/
 using Element = W::Pending_Element<Deadline>;
 
 class Counting_Handler : public W::Handler {
@@ -138,6 +158,17 @@ struct Event {
   bool* flag;
 };
 
+/*!
+  @verifies PPL-SPEC-000801
+  @verifies PPL-SPEC-000806
+  @verifies PPL-SPEC-000807
+  @verifies PPL-SPEC-000808
+  @verifies PPL-SPEC-000809
+  @verifies PPL-SPEC-000810
+  @verifies PPL-SPEC-000811
+  @verifies PPL-SPEC-000812
+  @verifies PPL-SPEC-000814
+*/
 bool
 matches(List& list, const std::vector<Event>& expected) {
   if (!list.OK() || list.empty() != expected.empty()) {

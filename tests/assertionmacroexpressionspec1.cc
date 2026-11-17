@@ -29,10 +29,35 @@ namespace {
 
 struct Diagnostic_Call {};
 
-unsigned expressions = 0, calls = 0;
+/*!
+  @verifies PPL-SPEC-001590
+  @verifies PPL-SPEC-001592
+*/
+unsigned expressions = 0;
+/*!
+  @verifies PPL-SPEC-001590
+  @verifies PPL-SPEC-001592
+*/
+unsigned calls = 0;
+/*!
+  @verifies PPL-SPEC-001590
+  @verifies PPL-SPEC-001592
+*/
 const char* message = nullptr;
+/*!
+  @verifies PPL-SPEC-001590
+  @verifies PPL-SPEC-001592
+*/
 const char* file = nullptr;
+/*!
+  @verifies PPL-SPEC-001590
+  @verifies PPL-SPEC-001592
+*/
 const char* function = nullptr;
+/*!
+  @verifies PPL-SPEC-001590
+  @verifies PPL-SPEC-001592
+*/
 unsigned location = 0;
 
 [[maybe_unused]] const char*

@@ -39,8 +39,14 @@ namespace {
 
 // These tests own only the coefficient constant stage. They do not create
 // a library Init object or depend on the automatic test-library initializer.
+/*!
+  @verifies PPL-SPEC-000047
+*/
 class Coefficient_Constants {
 public:
+  /*!
+    @verifies PPL-SPEC-000047
+  */
   Coefficient_Constants() {
     Coefficient_constants_initialize();
   }
@@ -59,6 +65,9 @@ using Raw = typename std::remove_reference<
   decltype(std::declval<Coefficient&>().raw_value())>::type;
 #endif
 
+/*!
+  @verifies PPL-SPEC-000044
+*/
 mpz_class
 exact_integer(const Coefficient& value) {
 #ifdef PPL_GMP_INTEGERS
@@ -73,6 +82,9 @@ matches(const Coefficient& value, const mpz_class& expected) {
   return exact_integer(value) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-000042
+*/
 bool
 order_matches(const Coefficient& left, const Coefficient& right, int order) {
   return (left == right) == (order == 0) && (left != right) == (order != 0) &&
@@ -675,6 +687,9 @@ binary_scaling() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000046
+*/
 template <typename Number>
 const Coefficient*
 constant_address(Number&& number) {

@@ -669,6 +669,10 @@ zero_dimension_project_composition_literal_origin() {
 namespace {
 
 struct Dimension_Row {
+  /*!
+    @verifies PPL-SPEC-001295
+    @verifies PPL-SPEC-001296
+  */
   enum Kind { POINT, PARAMETER, LINE } kind;
   int x;
   int y;
@@ -683,6 +687,10 @@ struct Dimension_Formula {
   int denominator;
 };
 
+/*!
+  @verifies PPL-SPEC-001295
+  @verifies PPL-SPEC-001296
+*/
 std::vector<Dimension_Row>
 dimension_model_rows(unsigned model) {
   if (model == 0) {
@@ -698,6 +706,10 @@ dimension_model_rows(unsigned model) {
   return {{Dimension_Row::POINT, 1, -2, 6}};
 }
 
+/*!
+  @verifies PPL-SPEC-001295
+  @verifies PPL-SPEC-001296
+*/
 Grid_Generator_System
 dimension_literal_rows(const std::vector<Dimension_Row>& rows,
                        const Dimension_Formula* formula,
@@ -754,6 +766,10 @@ dimension_literal_rows(const std::vector<Dimension_Row>& rows,
 // The oracle applies the literal rational map to each row numerator. A point
 // contributes the affine constant, a parameter or real line does not. New
 // embedded coordinates are independent real lines; projected ones stay zero.
+/*!
+  @verifies PPL-SPEC-001295
+  @verifies PPL-SPEC-001296
+*/
 bool
 grid_dimension_history(unsigned model, unsigned extension, bool preimage) {
   const Variable A(0), B(1);

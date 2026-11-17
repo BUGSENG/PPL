@@ -69,6 +69,10 @@ typedef uint32_t uint_fast32_t;
 typedef uint64_t uint_fast64_t;
 #endif
 
+/*!
+  @satisfies PPL-SPEC-000577
+  @satisfies PPL-SPEC-000844
+*/
 template <typename Policy, typename Type>
 struct Extended_Int {
   static constexpr Type plus_infinity = C_Integer<Type>::max;
@@ -273,16 +277,49 @@ round_gt_int(To& to, Rounding_Dir dir) {
   return V_GT;
 }
 
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, char)
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, signed char)
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, signed short)
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, signed int)
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, signed long)
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, signed long long)
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000850
+*/
 PPL_SPECIALIZE_COPY(copy_generic, unsigned long long)
 
 /*! \if Include_Implementation_Details
@@ -329,16 +366,49 @@ classify_int(const Type v, bool nan, bool inf, bool sign) {
   return V_LGE;
 }
 
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_int, char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_int, signed char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_int, signed short)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_int, signed int)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_int, signed long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_int, signed long long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_int, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_int, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_int, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_CLASSIFY(classify_int, unsigned long long)
 
 /*! \if Include_Implementation_Details
@@ -355,16 +425,49 @@ is_nan_int(const Type v) {
   return Policy::has_nan && (v == Extended_Int<Policy, Type>::not_a_number);
 }
 
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_int, char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_int, signed char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_int, signed short)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_int, signed int)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_int, signed long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_int, signed long long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_int, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_int, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_int, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_NAN(is_nan_int, unsigned long long)
 
 /*! \if Include_Implementation_Details
@@ -382,16 +485,49 @@ is_minf_int(const Type v) {
     && (v == Extended_Int<Policy, Type>::minus_infinity);
 }
 
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_int, char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_int, signed char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_int, signed short)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_int, signed int)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_int, signed long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_int, signed long long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_int, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_int, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_int, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_MINF(is_minf_int, unsigned long long)
 
 /*! \if Include_Implementation_Details
@@ -409,16 +545,49 @@ is_pinf_int(const Type v) {
     && (v == Extended_Int<Policy, Type>::plus_infinity);
 }
 
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, signed char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, signed short)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, signed int)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, signed long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, signed long long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_PINF(is_pinf_int, unsigned long long)
 
 /*! \if Include_Implementation_Details
@@ -438,16 +607,49 @@ is_int_int(const Type v) {
   return !is_nan<Policy>(v);
 }
 
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_INT(is_int_int, char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_INT(is_int_int, signed char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_INT(is_int_int, signed short)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_INT(is_int_int, signed int)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_INT(is_int_int, signed long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_INT(is_int_int, signed long long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_INT(is_int_int, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_INT(is_int_int, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_INT(is_int_int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_INT(is_int_int, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000846
+*/
 PPL_SPECIALIZE_IS_INT(is_int_int, unsigned long long)
 
 /*! \if Include_Implementation_Details
@@ -502,16 +704,71 @@ assign_special_int(Type& v, Result_Class c, Rounding_Dir dir) {
   }
 }
 
+/*!
+  @satisfies PPL-SPEC-000577
+  @satisfies PPL-SPEC-000844
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, char)
+/*!
+  @satisfies PPL-SPEC-000577
+  @satisfies PPL-SPEC-000844
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, signed char)
+/*!
+  @satisfies PPL-SPEC-000577
+  @satisfies PPL-SPEC-000844
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, signed short)
+/*!
+  @satisfies PPL-SPEC-000577
+  @satisfies PPL-SPEC-000844
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, signed int)
+/*!
+  @satisfies PPL-SPEC-000577
+  @satisfies PPL-SPEC-000844
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, signed long)
+/*!
+  @satisfies PPL-SPEC-000577
+  @satisfies PPL-SPEC-000844
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, signed long long)
+/*!
+  @satisfies PPL-SPEC-000577
+  @satisfies PPL-SPEC-000844
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000577
+  @satisfies PPL-SPEC-000844
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000577
+  @satisfies PPL-SPEC-000844
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000577
+  @satisfies PPL-SPEC-000844
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000577
+  @satisfies PPL-SPEC-000844
+  @satisfies PPL-SPEC-000849
+*/
 PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_int, unsigned long long)
 
 /*! \if Include_Implementation_Details
@@ -637,21 +894,9 @@ assign_unsigned_int_unsigned_int(To& to, const From from, Rounding_Dir dir) {
 }
 
 
-#define PPL_ASSIGN2_SIGNED_SIGNED(Smaller, Larger) \
-PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, Smaller, Larger) \
-PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, Larger, Smaller)
 
-#define PPL_ASSIGN2_UNSIGNED_UNSIGNED(Smaller, Larger) \
-PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, Smaller, Larger) \
-PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, Larger, Smaller)
 
-#define PPL_ASSIGN2_UNSIGNED_SIGNED(Smaller, Larger) \
-PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, Smaller, Larger) \
-PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, Larger, Smaller)
 
-#define PPL_ASSIGN2_SIGNED_UNSIGNED(Smaller, Larger) \
-PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, Smaller, Larger) \
-PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, Larger, Smaller)
 
 #define PPL_ASSIGN_SIGNED(Type) \
 PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, Type, Type)
@@ -659,96 +904,801 @@ PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, Type, Type)
 PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, Type, Type)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_ASSIGN_SIGNED(char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_ASSIGN_SIGNED(signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_ASSIGN_SIGNED(signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_ASSIGN_SIGNED(signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_ASSIGN_SIGNED(signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_ASSIGN_SIGNED(signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_ASSIGN_UNSIGNED(char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_ASSIGN_UNSIGNED(unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_ASSIGN_UNSIGNED(unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_ASSIGN_UNSIGNED(unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_ASSIGN_UNSIGNED(unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_ASSIGN_UNSIGNED(unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
-PPL_ASSIGN2_SIGNED_SIGNED(char, signed char)
-PPL_ASSIGN2_SIGNED_SIGNED(char, signed short)
-PPL_ASSIGN2_SIGNED_SIGNED(char, signed int)
-PPL_ASSIGN2_SIGNED_SIGNED(char, signed long)
-PPL_ASSIGN2_SIGNED_SIGNED(char, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, char, signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed char, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, char, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed short, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, char, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed int, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, char, signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed long, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, char, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed long long, char)
 #endif
-PPL_ASSIGN2_SIGNED_SIGNED(signed char, signed short)
-PPL_ASSIGN2_SIGNED_SIGNED(signed char, signed int)
-PPL_ASSIGN2_SIGNED_SIGNED(signed char, signed long)
-PPL_ASSIGN2_SIGNED_SIGNED(signed char, signed long long)
-PPL_ASSIGN2_SIGNED_SIGNED(signed short, signed int)
-PPL_ASSIGN2_SIGNED_SIGNED(signed short, signed long)
-PPL_ASSIGN2_SIGNED_SIGNED(signed short, signed long long)
-PPL_ASSIGN2_SIGNED_SIGNED(signed int, signed long)
-PPL_ASSIGN2_SIGNED_SIGNED(signed int, signed long long)
-PPL_ASSIGN2_SIGNED_SIGNED(signed long, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed char, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed short, signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed char, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed int, signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed char, signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed long, signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed char, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed long long, signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed short, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed int, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed short, signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed long, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed short, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed long long, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed int, signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed long, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed int, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed long long, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed long, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_signed_int, signed long long, signed long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(char, unsigned char)
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(char, unsigned short)
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(char, unsigned int)
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(char, unsigned long)
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(char, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned char, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, char, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned short, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, char, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned int, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, char, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned long, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, char, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned long long, char)
 #endif
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(unsigned char, unsigned short)
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(unsigned char, unsigned int)
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(unsigned char, unsigned long)
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(unsigned char, unsigned long long)
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(unsigned short, unsigned int)
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(unsigned short, unsigned long)
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(unsigned short, unsigned long long)
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(unsigned int, unsigned long)
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(unsigned int, unsigned long long)
-PPL_ASSIGN2_UNSIGNED_UNSIGNED(unsigned long, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned char, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned short, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned char, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned int, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned char, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned long, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned char, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned long long, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned short, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned int, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned short, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned long, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned short, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned long long, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned int, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned long, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned int, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned long long, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned long, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_unsigned_int, unsigned long long, unsigned long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
-PPL_ASSIGN2_UNSIGNED_SIGNED(char, signed short)
-PPL_ASSIGN2_UNSIGNED_SIGNED(char, signed int)
-PPL_ASSIGN2_UNSIGNED_SIGNED(char, signed long)
-PPL_ASSIGN2_UNSIGNED_SIGNED(char, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, char, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed short, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, char, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed int, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, char, signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed long, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, char, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed long long, char)
 #endif
-PPL_ASSIGN2_UNSIGNED_SIGNED(unsigned char, signed short)
-PPL_ASSIGN2_UNSIGNED_SIGNED(unsigned char, signed int)
-PPL_ASSIGN2_UNSIGNED_SIGNED(unsigned char, signed long)
-PPL_ASSIGN2_UNSIGNED_SIGNED(unsigned char, signed long long)
-PPL_ASSIGN2_UNSIGNED_SIGNED(unsigned short, signed int)
-PPL_ASSIGN2_UNSIGNED_SIGNED(unsigned short, signed long)
-PPL_ASSIGN2_UNSIGNED_SIGNED(unsigned short, signed long long)
-PPL_ASSIGN2_UNSIGNED_SIGNED(unsigned int, signed long)
-PPL_ASSIGN2_UNSIGNED_SIGNED(unsigned int, signed long long)
-PPL_ASSIGN2_UNSIGNED_SIGNED(unsigned long, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned char, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed short, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned char, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed int, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned char, signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed long, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned char, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed long long, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned short, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed int, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned short, signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed long, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned short, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed long long, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned int, signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed long, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned int, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed long long, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned long, signed long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed long long, unsigned long)
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
-PPL_ASSIGN2_SIGNED_UNSIGNED(char, unsigned char)
-PPL_ASSIGN2_SIGNED_UNSIGNED(char, unsigned short)
-PPL_ASSIGN2_SIGNED_UNSIGNED(char, unsigned int)
-PPL_ASSIGN2_SIGNED_UNSIGNED(char, unsigned long)
-PPL_ASSIGN2_SIGNED_UNSIGNED(char, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned char, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, char, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned short, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, char, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned int, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, char, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned long, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, char, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned long long, char)
 #else
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed char, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed char, char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, char, signed char)
 #endif
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed char, unsigned char)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed char, unsigned short)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed char, unsigned int)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed char, unsigned long)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed char, unsigned long long)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed short, unsigned short)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed short, unsigned int)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed short, unsigned long)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed short, unsigned long long)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed int, unsigned int)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed int, unsigned long)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed int, unsigned long long)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed long, unsigned long)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed long, unsigned long long)
-PPL_ASSIGN2_SIGNED_UNSIGNED(signed long long, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned char, signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed char, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned short, signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed char, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned int, signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed char, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned long, signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed char, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned long long, signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned short, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed short, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned int, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed short, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned long, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed short, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned long long, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned int, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed int, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned long, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed int, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned long long, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned long, signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed long, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned long long, signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_signed_int_unsigned_int, signed long long, unsigned long long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+*/
+PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_signed_int, unsigned long long, signed long long)
 
 /*! \if Include_Implementation_Details
   \brief
@@ -849,48 +1799,242 @@ assign_int_float(To& to, const From from, Rounding_Dir dir) {
   return round_gt_int<To_Policy>(to, dir);
 }
 
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, char, float)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed char, float)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed short, float)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed int, float)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed long, float)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed long long, float)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned char, float)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned short, float)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned int, float)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned long, float)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned long long, float)
 
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, char, double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed char, double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed short, double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed int, double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed long, double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed long long, double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned char, double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned short, double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned int, double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned long, double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned long long, double)
 
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, char, long double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed char, long double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed short, long double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed int, long double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed long, long double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, signed long long, long double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned char, long double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned short, long double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned int, long double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned long, long double)
+/*!
+  @satisfies PPL-SPEC-000241
+  @satisfies PPL-SPEC-000242
+  @satisfies PPL-SPEC-000243
+  @satisfies PPL-SPEC-000244
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_float, unsigned long long, long double)
 
 #undef PPL_ASSIGN_SIGNED
 #undef PPL_ASSIGN_UNSIGNED
-#undef PPL_ASSIGN2_SIGNED_SIGNED
-#undef PPL_ASSIGN2_UNSIGNED_UNSIGNED
-#undef PPL_ASSIGN2_UNSIGNED_SIGNED
-#undef PPL_ASSIGN2_SIGNED_UNSIGNED
 
 /*! \if Include_Implementation_Details
   \brief
@@ -961,12 +2105,36 @@ assign_signed_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
 }
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000162
+  @satisfies PPL-SPEC-000165
+*/
 PPL_SPECIALIZE_ASSIGN(assign_signed_int_mpz, char, mpz_class)
 #endif
+/*!
+  @satisfies PPL-SPEC-000162
+  @satisfies PPL-SPEC-000165
+*/
 PPL_SPECIALIZE_ASSIGN(assign_signed_int_mpz, signed char, mpz_class)
+/*!
+  @satisfies PPL-SPEC-000162
+  @satisfies PPL-SPEC-000165
+*/
 PPL_SPECIALIZE_ASSIGN(assign_signed_int_mpz, signed short, mpz_class)
+/*!
+  @satisfies PPL-SPEC-000162
+  @satisfies PPL-SPEC-000165
+*/
 PPL_SPECIALIZE_ASSIGN(assign_signed_int_mpz, signed int, mpz_class)
+/*!
+  @satisfies PPL-SPEC-000162
+  @satisfies PPL-SPEC-000165
+*/
 PPL_SPECIALIZE_ASSIGN(assign_signed_int_mpz, signed long, mpz_class)
+/*!
+  @satisfies PPL-SPEC-000162
+  @satisfies PPL-SPEC-000165
+*/
 PPL_SPECIALIZE_ASSIGN(assign_signed_int_mpz, signed long long, mpz_class)
 
 /*! \if Include_Implementation_Details
@@ -1025,12 +2193,36 @@ assign_unsigned_int_mpz(To& to, const mpz_class& from, Rounding_Dir dir) {
 }
 
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000162
+  @satisfies PPL-SPEC-000165
+*/
 PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, char, mpz_class)
 #endif
+/*!
+  @satisfies PPL-SPEC-000162
+  @satisfies PPL-SPEC-000165
+*/
 PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, unsigned char, mpz_class)
+/*!
+  @satisfies PPL-SPEC-000162
+  @satisfies PPL-SPEC-000165
+*/
 PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, unsigned short, mpz_class)
+/*!
+  @satisfies PPL-SPEC-000162
+  @satisfies PPL-SPEC-000165
+*/
 PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, unsigned int, mpz_class)
+/*!
+  @satisfies PPL-SPEC-000162
+  @satisfies PPL-SPEC-000165
+*/
 PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, unsigned long, mpz_class)
+/*!
+  @satisfies PPL-SPEC-000162
+  @satisfies PPL-SPEC-000165
+*/
 PPL_SPECIALIZE_ASSIGN(assign_unsigned_int_mpz, unsigned long long, mpz_class)
 
 /*! \if Include_Implementation_Details
@@ -1088,16 +2280,82 @@ assign_int_mpq(To& to, const mpq_class& from, Rounding_Dir dir) {
   }
 }
 
+/*!
+  @satisfies PPL-SPEC-000163
+  @satisfies PPL-SPEC-000164
+  @satisfies PPL-SPEC-000166
+  @satisfies PPL-SPEC-000527
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_mpq, char, mpq_class)
+/*!
+  @satisfies PPL-SPEC-000163
+  @satisfies PPL-SPEC-000164
+  @satisfies PPL-SPEC-000166
+  @satisfies PPL-SPEC-000527
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_mpq, signed char, mpq_class)
+/*!
+  @satisfies PPL-SPEC-000163
+  @satisfies PPL-SPEC-000164
+  @satisfies PPL-SPEC-000166
+  @satisfies PPL-SPEC-000527
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_mpq, signed short, mpq_class)
+/*!
+  @satisfies PPL-SPEC-000163
+  @satisfies PPL-SPEC-000164
+  @satisfies PPL-SPEC-000166
+  @satisfies PPL-SPEC-000527
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_mpq, signed int, mpq_class)
+/*!
+  @satisfies PPL-SPEC-000163
+  @satisfies PPL-SPEC-000164
+  @satisfies PPL-SPEC-000166
+  @satisfies PPL-SPEC-000527
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_mpq, signed long, mpq_class)
+/*!
+  @satisfies PPL-SPEC-000163
+  @satisfies PPL-SPEC-000164
+  @satisfies PPL-SPEC-000166
+  @satisfies PPL-SPEC-000527
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_mpq, signed long long, mpq_class)
+/*!
+  @satisfies PPL-SPEC-000163
+  @satisfies PPL-SPEC-000164
+  @satisfies PPL-SPEC-000166
+  @satisfies PPL-SPEC-000527
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_mpq, unsigned char, mpq_class)
+/*!
+  @satisfies PPL-SPEC-000163
+  @satisfies PPL-SPEC-000164
+  @satisfies PPL-SPEC-000166
+  @satisfies PPL-SPEC-000527
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_mpq, unsigned short, mpq_class)
+/*!
+  @satisfies PPL-SPEC-000163
+  @satisfies PPL-SPEC-000164
+  @satisfies PPL-SPEC-000166
+  @satisfies PPL-SPEC-000527
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_mpq, unsigned int, mpq_class)
+/*!
+  @satisfies PPL-SPEC-000163
+  @satisfies PPL-SPEC-000164
+  @satisfies PPL-SPEC-000166
+  @satisfies PPL-SPEC-000527
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_mpq, unsigned long, mpq_class)
+/*!
+  @satisfies PPL-SPEC-000163
+  @satisfies PPL-SPEC-000164
+  @satisfies PPL-SPEC-000166
+  @satisfies PPL-SPEC-000527
+*/
 PPL_SPECIALIZE_ASSIGN(assign_int_mpq, unsigned long long, mpq_class)
 
 #if ~0 != -1
@@ -1147,6 +2405,12 @@ struct Larger<char> {
 #endif
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<signed char> {
   static constexpr bool use_for_neg = true;
@@ -1159,6 +2423,12 @@ struct Larger<signed char> {
   typedef int_fast16_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<unsigned char> {
   static constexpr bool use_for_neg = true;
@@ -1171,6 +2441,12 @@ struct Larger<unsigned char> {
   typedef uint_fast16_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<signed short> {
   static constexpr bool use_for_neg = true;
@@ -1183,6 +2459,12 @@ struct Larger<signed short> {
   typedef int_fast32_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<unsigned short> {
   static constexpr bool use_for_neg = true;
@@ -1195,6 +2477,12 @@ struct Larger<unsigned short> {
   typedef uint_fast32_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<signed int> {
   // -E> deliberate B.NOMAGICC :SIGNED_INT_FAST_PATHS These fast paths require a 64-bit unsigned long.
@@ -1208,6 +2496,12 @@ struct Larger<signed int> {
   typedef int_fast64_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<unsigned int> {
   // -E> deliberate B.NOMAGICC :UNSIGNED_INT_FAST_PATHS These fast paths require a 64-bit unsigned long.
@@ -1222,6 +2516,12 @@ struct Larger<unsigned int> {
   typedef uint_fast64_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<signed long> {
   static constexpr bool use_for_neg = false;
@@ -1235,6 +2535,12 @@ struct Larger<signed long> {
   typedef int_fast64_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<unsigned long> {
   static constexpr bool use_for_neg = false;
@@ -1248,6 +2554,12 @@ struct Larger<unsigned long> {
   typedef uint_fast64_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<signed long long> {
   static constexpr bool use_for_neg = false;
@@ -1260,6 +2572,12 @@ struct Larger<signed long long> {
   typedef int_fast64_t type_for_mul;
 };
 
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+  @satisfies PPL-SPEC-000836
+  @satisfies PPL-SPEC-000841
+*/
 template <>
 struct Larger<unsigned long long> {
   static constexpr bool use_for_neg = false;
@@ -1408,6 +2726,10 @@ neg_unsigned_int(Type& to, const Type from, Rounding_Dir dir) {
 #if PPL_USE_CHECKED_INTEGER_OVERFLOW_BUILTINS \
     && (PPL_HAVE_BUILTIN_ADD_OVERFLOW || PPL_HAVE_BUILTIN_SUB_OVERFLOW \
         || PPL_HAVE_BUILTIN_MUL_OVERFLOW)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 enum class Integer_Operation { Add, Subtract, Multiply };
 
 // The caller selects a signed checked type without reserved values or a wider carrier.
@@ -2577,439 +3899,1572 @@ output_int(std::ostream& os, Type& from, const Numeric_Format&, Rounding_Dir) {
 }
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_FLOOR(assign_signed_int_signed_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_FLOOR(assign_signed_int_signed_int, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_FLOOR(assign_signed_int_signed_int, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_FLOOR(assign_signed_int_signed_int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_FLOOR(assign_signed_int_signed_int, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_FLOOR(assign_signed_int_signed_int, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_FLOOR(assign_unsigned_int_unsigned_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_FLOOR(assign_unsigned_int_unsigned_int, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_FLOOR(assign_unsigned_int_unsigned_int, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_FLOOR(assign_unsigned_int_unsigned_int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_FLOOR(assign_unsigned_int_unsigned_int, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_FLOOR(assign_unsigned_int_unsigned_int, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_CEIL(assign_signed_int_signed_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_CEIL(assign_signed_int_signed_int, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_CEIL(assign_signed_int_signed_int, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_CEIL(assign_signed_int_signed_int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_CEIL(assign_signed_int_signed_int, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_CEIL(assign_signed_int_signed_int, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_CEIL(assign_unsigned_int_unsigned_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_CEIL(assign_unsigned_int_unsigned_int, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_CEIL(assign_unsigned_int_unsigned_int, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_CEIL(assign_unsigned_int_unsigned_int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_CEIL(assign_unsigned_int_unsigned_int, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_CEIL(assign_unsigned_int_unsigned_int, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_TRUNC(assign_signed_int_signed_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_TRUNC(assign_signed_int_signed_int, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_TRUNC(assign_signed_int_signed_int, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_TRUNC(assign_signed_int_signed_int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_TRUNC(assign_signed_int_signed_int, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_TRUNC(assign_signed_int_signed_int, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_TRUNC(assign_unsigned_int_unsigned_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_TRUNC(assign_unsigned_int_unsigned_int, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_TRUNC(assign_unsigned_int_unsigned_int, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_TRUNC(assign_unsigned_int_unsigned_int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_TRUNC(assign_unsigned_int_unsigned_int, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_TRUNC(assign_unsigned_int_unsigned_int, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_NEG(neg_signed_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_NEG(neg_signed_int, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_NEG(neg_signed_int, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_NEG(neg_signed_int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_NEG(neg_signed_int, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_NEG(neg_signed_int, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_NEG(neg_unsigned_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_NEG(neg_unsigned_int, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_NEG(neg_unsigned_int, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_NEG(neg_unsigned_int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_NEG(neg_unsigned_int, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_NEG(neg_unsigned_int, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_ADD(add_signed_int, char, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_ADD(add_signed_int, signed char, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_ADD(add_signed_int, signed short, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_ADD(add_signed_int, signed int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_ADD(add_signed_int, signed long, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_ADD(add_signed_int, signed long long, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_ADD(add_unsigned_int, char, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_ADD(add_unsigned_int, unsigned char, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_ADD(add_unsigned_int, unsigned short, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_ADD(add_unsigned_int, unsigned int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_ADD(add_unsigned_int, unsigned long, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_ADD(add_unsigned_int, unsigned long long, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_SUB(sub_signed_int, char, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_SUB(sub_signed_int, signed char, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_SUB(sub_signed_int, signed short, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_SUB(sub_signed_int, signed int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_SUB(sub_signed_int, signed long, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_SUB(sub_signed_int, signed long long, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_SUB(sub_unsigned_int, char, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_SUB(sub_unsigned_int, unsigned char, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_SUB(sub_unsigned_int, unsigned short, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_SUB(sub_unsigned_int, unsigned int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_SUB(sub_unsigned_int, unsigned long, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_SUB(sub_unsigned_int, unsigned long long, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_MUL(mul_signed_int, char, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_MUL(mul_signed_int, signed char, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_MUL(mul_signed_int, signed short, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_MUL(mul_signed_int, signed int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_MUL(mul_signed_int, signed long, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_MUL(mul_signed_int, signed long long, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_MUL(mul_unsigned_int, char, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_MUL(mul_unsigned_int, unsigned char, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_MUL(mul_unsigned_int, unsigned short, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_MUL(mul_unsigned_int, unsigned int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_MUL(mul_unsigned_int, unsigned long, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000831
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_MUL(mul_unsigned_int, unsigned long long, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000832
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_DIV(div_signed_int, char, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000832
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_DIV(div_signed_int, signed char, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000832
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_DIV(div_signed_int, signed short, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000832
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_DIV(div_signed_int, signed int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000832
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_DIV(div_signed_int, signed long, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000832
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_DIV(div_signed_int, signed long long, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000832
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_DIV(div_unsigned_int, char, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000832
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_DIV(div_unsigned_int, unsigned char, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000832
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_DIV(div_unsigned_int, unsigned short, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000832
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_DIV(div_unsigned_int, unsigned int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000832
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_DIV(div_unsigned_int, unsigned long, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000832
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_DIV(div_unsigned_int, unsigned long long, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000833
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_IDIV(idiv_signed_int, char, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000833
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_IDIV(idiv_signed_int, signed char, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000833
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_IDIV(idiv_signed_int, signed short, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000833
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_IDIV(idiv_signed_int, signed int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000833
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_IDIV(idiv_signed_int, signed long, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000833
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_IDIV(idiv_signed_int, signed long long, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000833
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_IDIV(idiv_unsigned_int, char, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000833
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_IDIV(idiv_unsigned_int, unsigned char, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000833
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_IDIV(idiv_unsigned_int, unsigned short, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000833
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_IDIV(idiv_unsigned_int, unsigned int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000833
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_IDIV(idiv_unsigned_int, unsigned long, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000833
+  @satisfies PPL-SPEC-000834
+*/
 PPL_SPECIALIZE_IDIV(idiv_unsigned_int, unsigned long long, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000833
+*/
 PPL_SPECIALIZE_REM(rem_signed_int, char, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000833
+*/
 PPL_SPECIALIZE_REM(rem_signed_int, signed char, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000833
+*/
 PPL_SPECIALIZE_REM(rem_signed_int, signed short, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000833
+*/
 PPL_SPECIALIZE_REM(rem_signed_int, signed int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000833
+*/
 PPL_SPECIALIZE_REM(rem_signed_int, signed long, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000833
+*/
 PPL_SPECIALIZE_REM(rem_signed_int, signed long long, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000833
+*/
 PPL_SPECIALIZE_REM(rem_unsigned_int, char, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000833
+*/
 PPL_SPECIALIZE_REM(rem_unsigned_int, unsigned char, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000833
+*/
 PPL_SPECIALIZE_REM(rem_unsigned_int, unsigned short, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000833
+*/
 PPL_SPECIALIZE_REM(rem_unsigned_int, unsigned int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000833
+*/
 PPL_SPECIALIZE_REM(rem_unsigned_int, unsigned long, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000833
+*/
 PPL_SPECIALIZE_REM(rem_unsigned_int, unsigned long long, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_signed_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_signed_int, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_signed_int, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_signed_int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_signed_int, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_signed_int, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_unsigned_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_unsigned_int, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_unsigned_int, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_unsigned_int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_unsigned_int, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_ADD_2EXP(add_2exp_unsigned_int, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_signed_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_signed_int, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_signed_int, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_signed_int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_signed_int, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_signed_int, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_unsigned_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_unsigned_int, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_unsigned_int, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_unsigned_int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_unsigned_int, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_SUB_2EXP(sub_2exp_unsigned_int, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_signed_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_signed_int, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_signed_int, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_signed_int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_signed_int, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_signed_int, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_unsigned_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_unsigned_int, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_unsigned_int, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_unsigned_int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_unsigned_int, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000837
+*/
 PPL_SPECIALIZE_MUL_2EXP(mul_2exp_unsigned_int, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000838
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_signed_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000838
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_signed_int, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000838
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_signed_int, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000838
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_signed_int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000838
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_signed_int, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000838
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_signed_int, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000838
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_unsigned_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000838
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_unsigned_int, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000838
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_unsigned_int, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000838
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_unsigned_int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000838
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_unsigned_int, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000838
+*/
 PPL_SPECIALIZE_DIV_2EXP(div_2exp_unsigned_int, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_signed_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_signed_int, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_signed_int, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_signed_int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_signed_int, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_signed_int, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_unsigned_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_unsigned_int, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_unsigned_int, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_unsigned_int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_unsigned_int, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_unsigned_int, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_signed_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_signed_int, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_signed_int, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_signed_int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_signed_int, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_signed_int, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_unsigned_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_unsigned_int, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_unsigned_int, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_unsigned_int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_unsigned_int, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000839
+*/
 PPL_SPECIALIZE_UMOD_2EXP(umod_2exp_unsigned_int, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000840
+*/
 PPL_SPECIALIZE_SQRT(sqrt_signed_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000840
+*/
 PPL_SPECIALIZE_SQRT(sqrt_signed_int, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000840
+*/
 PPL_SPECIALIZE_SQRT(sqrt_signed_int, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000840
+*/
 PPL_SPECIALIZE_SQRT(sqrt_signed_int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000840
+*/
 PPL_SPECIALIZE_SQRT(sqrt_signed_int, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000840
+*/
 PPL_SPECIALIZE_SQRT(sqrt_signed_int, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000840
+*/
 PPL_SPECIALIZE_SQRT(sqrt_unsigned_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000840
+*/
 PPL_SPECIALIZE_SQRT(sqrt_unsigned_int, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000840
+*/
 PPL_SPECIALIZE_SQRT(sqrt_unsigned_int, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000840
+*/
 PPL_SPECIALIZE_SQRT(sqrt_unsigned_int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000840
+*/
 PPL_SPECIALIZE_SQRT(sqrt_unsigned_int, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000840
+*/
 PPL_SPECIALIZE_SQRT(sqrt_unsigned_int, unsigned long long, unsigned long long)
 
 #if PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_ABS(abs_generic, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_ABS(abs_generic, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_ABS(abs_generic, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_ABS(abs_generic, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_ABS(abs_generic, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000836
+*/
 PPL_SPECIALIZE_ABS(abs_generic, signed long long, signed long long)
 #if !PPL_CXX_PLAIN_CHAR_IS_SIGNED
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_ABS(assign_unsigned_int_unsigned_int, char, char)
 #endif
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_ABS(assign_unsigned_int_unsigned_int, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_ABS(assign_unsigned_int_unsigned_int, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_ABS(assign_unsigned_int_unsigned_int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_ABS(assign_unsigned_int_unsigned_int, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000161
+  @satisfies PPL-SPEC-000165
+  @satisfies PPL-SPEC-000835
+*/
 PPL_SPECIALIZE_ABS(assign_unsigned_int_unsigned_int, unsigned long long, unsigned long long)
 
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, char, char, char)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, signed char, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, signed short, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, signed int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, signed long, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, signed long long, signed long long, signed long long)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, unsigned char, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, unsigned short, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, unsigned int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, unsigned long, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_GCD(gcd_exact, unsigned long long, unsigned long long, unsigned long long)
 
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact,
                       char, char, char, char, char)
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact,
                       signed char, signed char, signed char,
                       signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact,
                       signed short, signed short, signed short,
                       signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact,
                       signed int, signed int, signed int,
                       signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact,
                       signed long, signed long, signed long,
                       signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact,
                       signed long long, signed long long, signed long long,
                       signed long long, signed long long)
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact,
                       unsigned char, unsigned char, unsigned char,
                       unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact,
                       unsigned short, unsigned short, unsigned short,
                       unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact,
                       unsigned int, unsigned int, unsigned int,
                       unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact,
                       unsigned long, unsigned long, unsigned long,
                       unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000843
+  @satisfies PPL-SPEC-001661
+*/
 PPL_SPECIALIZE_GCDEXT(gcdext_exact,
                       unsigned long long, unsigned long long,
                       unsigned long long, unsigned long long,
                       unsigned long long)
 
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, char, char, char)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, signed char, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, signed short, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, signed int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, signed long, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, signed long long, signed long long, signed long long)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, unsigned char, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, unsigned short, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, unsigned int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, unsigned long, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000841
+*/
 PPL_SPECIALIZE_LCM(lcm_gcd_exact, unsigned long long, unsigned long long, unsigned long long)
 
+/*!
+  @satisfies PPL-SPEC-000575
+*/
 PPL_SPECIALIZE_SGN(sgn_generic, char)
+/*!
+  @satisfies PPL-SPEC-000575
+*/
 PPL_SPECIALIZE_SGN(sgn_generic, signed char)
+/*!
+  @satisfies PPL-SPEC-000575
+*/
 PPL_SPECIALIZE_SGN(sgn_generic, signed short)
+/*!
+  @satisfies PPL-SPEC-000575
+*/
 PPL_SPECIALIZE_SGN(sgn_generic, signed int)
+/*!
+  @satisfies PPL-SPEC-000575
+*/
 PPL_SPECIALIZE_SGN(sgn_generic, signed long)
+/*!
+  @satisfies PPL-SPEC-000575
+*/
 PPL_SPECIALIZE_SGN(sgn_generic, signed long long)
+/*!
+  @satisfies PPL-SPEC-000575
+*/
 PPL_SPECIALIZE_SGN(sgn_generic, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000575
+*/
 PPL_SPECIALIZE_SGN(sgn_generic, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000575
+*/
 PPL_SPECIALIZE_SGN(sgn_generic, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000575
+*/
 PPL_SPECIALIZE_SGN(sgn_generic, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000575
+*/
 PPL_SPECIALIZE_SGN(sgn_generic, unsigned long long)
 
+/*!
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_generic, char, char)
+/*!
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_generic, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_generic, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_generic, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_generic, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_generic, signed long long, signed long long)
+/*!
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_generic, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_generic, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_generic, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_generic, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000575
+  @satisfies PPL-SPEC-000576
+  @satisfies PPL-SPEC-000920
+*/
 PPL_SPECIALIZE_CMP(cmp_generic, unsigned long long, unsigned long long)
 
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_int, char, char, char)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_int, signed char, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_int, signed short, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_int, signed int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_int, signed long, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_int, signed long long, signed long long, signed long long)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_int, unsigned char, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_int, unsigned short, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_int, unsigned int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_int, unsigned long, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_ADD_MUL(add_mul_int, unsigned long long, unsigned long long, unsigned long long)
 
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_int, char, char, char)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_int, signed char, signed char, signed char)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_int, signed short, signed short, signed short)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_int, signed int, signed int, signed int)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_int, signed long, signed long, signed long)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_int, signed long long, signed long long, signed long long)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_int, unsigned char, unsigned char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_int, unsigned short, unsigned short, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_int, unsigned int, unsigned int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_int, unsigned long, unsigned long, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000842
+*/
 PPL_SPECIALIZE_SUB_MUL(sub_mul_int, unsigned long long, unsigned long long, unsigned long long)
 
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, char)
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, signed char)
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, signed short)
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, signed int)
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, signed long)
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, signed long long)
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
 PPL_SPECIALIZE_INPUT(input_generic, unsigned long long)
 
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_char, char)
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_char, signed char)
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_int, signed short)
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_int, signed int)
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_int, signed long)
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_int, signed long long)
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_char, unsigned char)
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_int, unsigned short)
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_int, unsigned int)
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_int, unsigned long)
+/*!
+  @satisfies PPL-SPEC-000529
+*/
 PPL_SPECIALIZE_OUTPUT(output_int, unsigned long long)
 
 } // namespace Checked

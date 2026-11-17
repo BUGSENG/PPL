@@ -28,13 +28,29 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 using namespace Box_Convergence_Oracle;
+/*!
+  @verifies PPL-SPEC-000721
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 using B = Rational_Box;
 
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 B
 value(const Product& p, bool classified = false) {
   return box<Rational_Interval>(p, classified);
 }
 
+/*!
+  @verifies PPL-SPEC-001034
+*/
 const std::vector<std::vector<mpq_class>> threshold_sets = {
   {},
   {-2, -1, 0, 1, 2},
@@ -512,6 +528,12 @@ descending_histories() {
   return true;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 template <typename Number>
 bool
 native_profile() {
@@ -680,6 +702,11 @@ struct Unread_Threshold_Iterator {
 
 // States: stale nonempty, fresh lazy empty, classified empty, inactive empty,
 // and classified nonempty. Empty factors are installed last.
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+*/
 template <typename I>
 void
 install_convergence_state(Box<I>& result, unsigned state) {
@@ -697,17 +724,32 @@ install_convergence_state(Box<I>& result, unsigned state) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+*/
 Degenerate_Element
 convergence_kind(unsigned n, unsigned state) {
   return state == 3 || (n == 0 && (state == 1 || state == 2)) ? EMPTY
                                                               : UNIVERSE;
 }
 
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+*/
 Product
 convergence_entry(unsigned n, unsigned state) {
   return {std::vector<Axis>(n, bounded(-2, 2)), state >= 1 && state <= 3};
 }
 
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+*/
 template <typename I>
 bool
 widening_dimension_profile() {
@@ -759,6 +801,11 @@ widening_dimension_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+*/
 template <typename I>
 bool
 limited_empty_profile() {
@@ -804,6 +851,11 @@ limited_empty_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+*/
 template <typename I>
 bool
 strict_limit_profile() {
@@ -868,6 +920,11 @@ strict_limit_profile() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+*/
 template <typename Check>
 bool
 convergence_profiles(Check check) {

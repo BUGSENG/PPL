@@ -23,6 +23,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001201
+*/
 bool
 removing_a_free_suffix_preserves_retained_unary_bounds() {
   Variable x2(1);
@@ -44,6 +47,9 @@ removing_a_free_suffix_preserves_retained_unary_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001200
+*/
 bool
 removing_internal_coordinates_keeps_implied_bounds() {
   Variable x2(1);
@@ -73,6 +79,9 @@ removing_internal_coordinates_keeps_implied_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001201
+*/
 bool
 removing_a_constrained_suffix_preserves_prefix_relations() {
   Variable x1(0);
@@ -106,6 +115,9 @@ removing_a_constrained_suffix_preserves_prefix_relations() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001200
+*/
 bool
 removing_internal_coordinates_from_empty_preserves_emptiness() {
   Variable x(0);
@@ -136,6 +148,9 @@ removing_internal_coordinates_from_empty_preserves_emptiness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001200
+*/
 bool
 removing_every_coordinate_from_empty_remains_empty() {
   Variable x(0);
@@ -166,6 +181,9 @@ removing_every_coordinate_from_empty_remains_empty() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001201
+*/
 bool
 suffix_removal_rejects_an_increased_dimension() {
   TOctagonal_Shape oc(5);
@@ -186,6 +204,9 @@ suffix_removal_rejects_an_increased_dimension() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001200
+*/
 bool
 reusing_a_stale_removal_set_rejects_out_of_space_coordinates() {
   Variable x(0);
@@ -221,6 +242,9 @@ reusing_a_stale_removal_set_rejects_out_of_space_coordinates() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001200
+*/
 bool
 removing_an_empty_coordinate_set_preserves_the_octagon() {
   Variable x(0);
@@ -249,6 +273,9 @@ removing_an_empty_coordinate_set_preserves_the_octagon() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001200
+*/
 bool
 removing_an_empty_set_from_zero_dimensions_preserves_universe() {
   TOctagonal_Shape oc(0);
@@ -269,6 +296,9 @@ removing_an_empty_set_from_zero_dimensions_preserves_universe() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001201
+*/
 bool
 removing_no_suffix_coordinates_preserves_the_octagon() {
   Variable x1(0);
@@ -299,6 +329,9 @@ removing_no_suffix_coordinates_preserves_the_octagon() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001201
+*/
 bool
 removing_the_full_suffix_of_a_nonempty_octagon_produces_zero_dimensional_universe() {
   Variable x1(0);
@@ -323,6 +356,9 @@ removing_the_full_suffix_of_a_nonempty_octagon_produces_zero_dimensional_univers
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001200
+*/
 bool
 removing_every_coordinate_of_a_nonempty_octagon_produces_zero_dimensional_universe() {
   Variable x(0);

@@ -31,11 +31,18 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 typedef NNC_Polyhedron Poly;
 typedef Poly DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001445
+  @verifies PPL-SPEC-001448
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product Product;
 
 namespace {
 
 // refine_with_constraints
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 refine_direct_product_with_coordinate_bound_and_equality() {
 
@@ -67,6 +74,9 @@ refine_direct_product_with_coordinate_bound_and_equality() {
 }
 
 // refine_with_constraints
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 refine_direct_product_with_relational_upper_bound() {
   Variable A(0);
@@ -94,6 +104,9 @@ refine_direct_product_with_relational_upper_bound() {
 }
 
 // refine_with_constraints
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 refine_direct_product_with_sum_equality_and_lower_bound() {
   Variable A(0);
@@ -121,6 +134,9 @@ refine_direct_product_with_sum_equality_and_lower_bound() {
 }
 
 // refine_with_constraints
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 refine_direct_product_with_difference_equality_and_lower_bound() {
   Variable A(0);
@@ -151,6 +167,9 @@ refine_direct_product_with_difference_equality_and_lower_bound() {
 }
 
 // refine_with_congruences
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 refine_direct_product_with_even_coordinate_and_fixed_coordinate() {
 
@@ -182,6 +201,9 @@ refine_direct_product_with_even_coordinate_and_fixed_coordinate() {
 }
 
 // refine_with_congruences
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 refine_direct_product_with_period_and_sum_equality() {
   Variable A(0);
@@ -212,6 +234,9 @@ refine_direct_product_with_period_and_sum_equality() {
 }
 
 // refine_with_congruences
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 refine_direct_product_with_coupled_period() {
   Variable A(0);
@@ -239,6 +264,9 @@ refine_direct_product_with_coupled_period() {
 }
 
 // refine_with_congruences
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 refine_direct_product_with_period_and_difference_equality() {
   Variable A(0);
@@ -269,6 +297,9 @@ refine_direct_product_with_period_and_difference_equality() {
 }
 
 // relation_with a generator
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 universe_direct_product_subsumes_generator() {
   Variable A(0);
@@ -287,6 +318,9 @@ universe_direct_product_subsumes_generator() {
 }
 
 // relation_with a constraint
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 universe_direct_product_constraint_relation_is_conservative() {
   Variable A(0);
@@ -305,6 +339,9 @@ universe_direct_product_constraint_relation_is_conservative() {
 }
 
 // Empty product; relation_with a constraint.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 incompatible_component_equalities_constraint_relations() {
   Variable A(0);
@@ -330,6 +367,9 @@ incompatible_component_equalities_constraint_relations() {
 }
 
 // A product in 3D; relation_with a constraint.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 three_dimensional_direct_product_constraint_relations() {
   Variable A(0);
@@ -386,6 +426,9 @@ three_dimensional_direct_product_constraint_relations() {
 }
 
 // A product where the components strictly intersect the constraint.
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 strict_component_constraint_intersections_remain_conservative() {
   Variable A(0);
@@ -420,6 +463,9 @@ strict_component_constraint_intersections_remain_conservative() {
 }
 
 // relation_with a congruence
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 universe_direct_product_congruence_relation_is_conservative() {
   Variable A(0);
@@ -440,6 +486,9 @@ universe_direct_product_congruence_relation_is_conservative() {
 }
 
 // Empty product; relation_with a congruence.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 incompatible_component_equalities_congruence_relations() {
   Variable A(0);
@@ -462,6 +511,9 @@ incompatible_component_equalities_congruence_relations() {
 }
 
 // A product in 3D; relation_with a congruence.
+/*!
+  @verifies PPL-SPEC-001445
+*/
 bool
 three_dimensional_direct_product_congruence_relations() {
   Variable A(0);
@@ -519,6 +571,9 @@ three_dimensional_direct_product_congruence_relations() {
 }
 
 // A product where the components strictly intersect the congruence.
+/*!
+  @verifies PPL-SPEC-001448
+*/
 bool
 strict_component_congruence_intersections_remain_conservative() {
   Variable A(0);

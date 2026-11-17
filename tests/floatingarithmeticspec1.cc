@@ -34,8 +34,14 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000484
+*/
 class Environment_Guard {
 public:
+  /*!
+    @verifies PPL-SPEC-000484
+  */
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
@@ -45,6 +51,9 @@ public:
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-000484
+  */
   bool
   valid() const {
     return held;
@@ -57,10 +66,22 @@ private:
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 const std::array<Rounding_Dir, 4> bound_directions{
   {ROUND_DOWN, ROUND_UP, ROUND_DOWN | ROUND_STRICT_RELATION,
    ROUND_UP | ROUND_STRICT_RELATION}};
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename F>
 mpq_class
 exact_native(F source) {
@@ -96,18 +117,36 @@ exact_native(F source) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename Number, typename Raw>
 void
 put(Number& output, Raw source) {
   Native_Checked_To_Wrapper<Number>::raw_value(output) = source;
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename Number>
 auto
 stored(const Number& source) {
   return Native_Checked_From_Wrapper<Number>::raw_value(source);
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename Number, typename Raw>
 bool
 preserved(const Number& source, Raw entry) {
@@ -119,11 +158,23 @@ preserved(const Number& source, Raw entry) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 bool
 inexact_information_available() {
   return fpu_check_inexact() != -1;
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename F>
 bool
 above(const F value, const mpq_class& source) {
@@ -131,6 +182,12 @@ above(const F value, const mpq_class& source) {
                            : exact_native(value) > source;
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename F>
 bool
 below(const F value, const mpq_class& source) {
@@ -138,6 +195,12 @@ below(const F value, const mpq_class& source) {
                            : exact_native(value) < source;
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename F>
 bool
 rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
@@ -196,6 +259,12 @@ rounded_value(F output, const mpq_class& source, Rounding_Dir direction,
   return parity.get_den() == 1 && parity.get_num() % 2 == 0;
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 Result
 status_for(Rounding_Dir direction, bool exact, bool uniform_exact,
            bool inexact_available) {
@@ -224,6 +293,12 @@ struct Pair {
   F right;
 };
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename F>
 std::vector<Pair<F>>
 pairs() {
@@ -277,6 +352,12 @@ pairs() {
           {-denorm, normal}};
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 mpq_class
 arithmetic_oracle(const mpq_class& left, const mpq_class& right,
                   unsigned operation) {
@@ -292,6 +373,12 @@ arithmetic_oracle(const mpq_class& left, const mpq_class& right,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename To, typename Left, typename Right>
 Result
 arithmetic(unsigned operation, To& output, const Left& left,
@@ -308,6 +395,12 @@ arithmetic(unsigned operation, To& output, const Left& left,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename F>
 bool
 zero_sign(const Pair<F>& source, const mpq_class& exact, unsigned operation,
@@ -329,6 +422,12 @@ zero_sign(const Pair<F>& source, const mpq_class& exact, unsigned operation,
   return evaluation == FE_DOWNWARD;
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename Number, typename F>
 bool
 arithmetic_result(const Number& output, const mpq_class& exact,
@@ -344,6 +443,12 @@ arithmetic_result(const Number& output, const mpq_class& exact,
          result_representable(status) && std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename To, typename Left, typename Right, typename F>
 bool
 arithmetic_forms(const Pair<F>& source_values, unsigned operation,
@@ -449,6 +554,12 @@ arithmetic_forms(const Pair<F>& source_values, unsigned operation,
          std::fegetround() == hardware;
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename F, typename Function>
 bool
 both_forms(Function function) {
@@ -457,6 +568,12 @@ both_forms(Function function) {
          operator()<Checked_Number<F, Check_Overflow_Policy<F>>>();
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename F, typename Function>
 bool
 all_forms(Function function) {
@@ -469,6 +586,12 @@ all_forms(Function function) {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename F>
 bool
 finite_operation(unsigned operation) {
@@ -509,6 +632,12 @@ finite_operation(unsigned operation) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename F>
 bool
 range_operations() {
@@ -565,6 +694,12 @@ range_operations() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename Function>
 bool
 all_formats(Function function) {
@@ -586,6 +721,12 @@ all_formats(Function function) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename Function>
 bool
 all_modes(Function function) {
@@ -644,6 +785,12 @@ finite_range_results() {
   });
 }
 
+/*!
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename To, typename Left, typename Right, typename F>
 bool
 classified_overflow_arithmetic(unsigned operation, bool negative,

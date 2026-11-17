@@ -73,8 +73,16 @@ self_concatenate_box_disjunction() {
   return pps_box.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001390
+  @verifies PPL-SPEC-001423
+*/
 using NNC_Powerset = Pointset_Powerset<NNC_Polyhedron>;
 
+/*!
+  @verifies PPL-SPEC-001390
+  @verifies PPL-SPEC-001423
+*/
 NNC_Polyhedron
 singleton(dimension_type dimension, const Linear_Expression& coordinates,
           int divisor = 1) {
@@ -83,6 +91,10 @@ singleton(dimension_type dimension, const Linear_Expression& coordinates,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001390
+  @verifies PPL-SPEC-001423
+*/
 bool
 matches(const NNC_Powerset& actual, const NNC_Powerset& expected) {
   const bool ok = actual.space_dimension() == expected.space_dimension()
@@ -96,6 +108,10 @@ matches(const NNC_Powerset& actual, const NNC_Powerset& expected) {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001390
+  @verifies PPL-SPEC-001423
+*/
 bool
 has_point(const NNC_Powerset& set, const Linear_Expression& coordinates,
           int divisor = 1) {

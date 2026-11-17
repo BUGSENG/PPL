@@ -26,9 +26,15 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 #if PPL_SUPPORTED_DOUBLE && PPL_CAN_CONTROL_FPU
+/*!
+  @verifies PPL-SPEC-001635
+*/
 using Number = Checked_Number<double, Extended_Number_Policy>;
 #endif
 
+/*!
+  @verifies PPL-SPEC-001635
+*/
 template <unsigned L, unsigned R, typename N>
 bool
 compare(const std::array<N, 3>& left, const std::array<N, 3>& right) {
@@ -56,6 +62,9 @@ compare(const std::array<N, 3>& left, const std::array<N, 3>& right) {
                                                        exact) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001635
+*/
 template <typename N>
 bool
 arities(const std::array<N, 3>& left, const std::array<N, 3>& right) {

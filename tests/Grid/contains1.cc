@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Grid of points containing empty grid.
+/*!
+  @verifies PPL-SPEC-001253
+*/
 bool
 point_grid_contains_empty_grid() {
   Variable A(0);
@@ -44,6 +47,9 @@ point_grid_contains_empty_grid() {
 }
 
 // Empty grid and grid of points.
+/*!
+  @verifies PPL-SPEC-001253
+*/
 bool
 empty_grid_does_not_contain_point_grid() {
   Variable B(1);
@@ -65,6 +71,9 @@ empty_grid_does_not_contain_point_grid() {
 }
 
 // Both empty.
+/*!
+  @verifies PPL-SPEC-001253
+*/
 bool
 empty_grid_contains_empty_grid() {
   Grid gr1(4, EMPTY);
@@ -80,6 +89,9 @@ empty_grid_contains_empty_grid() {
 }
 
 // Zero dimension universes.
+/*!
+  @verifies PPL-SPEC-001253
+*/
 bool
 zero_dimensional_universe_contains_itself() {
   Grid gr1(0);
@@ -95,6 +107,9 @@ zero_dimensional_universe_contains_itself() {
 }
 
 // Self containment.
+/*!
+  @verifies PPL-SPEC-001253
+*/
 bool
 grid_contains_itself() {
   Variable A(0);
@@ -113,6 +128,9 @@ grid_contains_itself() {
 }
 
 // A grid strictly containing another.
+/*!
+  @verifies PPL-SPEC-001253
+*/
 bool
 periodic_plane_grid_contains_diagonal_sublattice() {
   Variable A(0);
@@ -136,6 +154,9 @@ periodic_plane_grid_contains_diagonal_sublattice() {
 }
 
 // periodic_plane_grid_contains_diagonal_sublattice, the other way round.
+/*!
+  @verifies PPL-SPEC-001253
+*/
 bool
 diagonal_sublattice_does_not_contain_periodic_planes() {
   Variable A(0);
@@ -159,6 +180,9 @@ diagonal_sublattice_does_not_contain_periodic_planes() {
 }
 
 // CHINA example that showed an error in cgs::is_included_in.
+/*!
+  @verifies PPL-SPEC-001253
+*/
 bool
 distinct_singletons_do_not_contain_each_other() {
   Variable A(0);
@@ -178,6 +202,9 @@ distinct_singletons_do_not_contain_each_other() {
 }
 
 // Space dimension exception
+/*!
+  @verifies PPL-SPEC-001253
+*/
 bool
 containment_rejects_dimension_mismatch() {
   Grid gr1(1, EMPTY);
