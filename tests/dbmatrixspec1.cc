@@ -32,7 +32,14 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000758
+*/
 using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000754
+  @verifies PPL-SPEC-000758
+*/
 using Matrix = DB_Matrix<Number>;
 /*!
   @verifies PPL-SPEC-000751

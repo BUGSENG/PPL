@@ -47,6 +47,9 @@ storage_bytes(dimension_type capacity) {
     ;
 }
 
+/*!
+  @verifies PPL-SPEC-000660
+*/
 template <typename Number>
 class Allocation {
   using Impl = Row_Impl<Number>;
@@ -55,6 +58,9 @@ class Allocation {
   Impl* object_;
 
 public:
+  /*!
+    @verifies PPL-SPEC-000660
+  */
   explicit Allocation(dimension_type capacity)
     : capacity_(capacity),
       storage_(Impl::operator new(sizeof(Impl), capacity)), object_(nullptr) {

@@ -1162,6 +1162,9 @@ expression_internal_exported_row_dimensions() {
     && internal_exported_row_dimensions<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001627
+*/
 using Expression_Iterator = Linear_Expression_Interface::const_iterator_interface;
 
 /*!

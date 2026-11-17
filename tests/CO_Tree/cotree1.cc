@@ -2679,8 +2679,16 @@ growth_compaction_and_shrink_preserve_coefficient_limb_ownership() {
 
 // A separate ordered dictionary checks values, explicit stored zeroes, and
 // both traversal directions after every structural update.
+/*!
+  @verifies PPL-SPEC-000604
+  @verifies PPL-SPEC-000609
+*/
 using Dictionary = std::map<dimension_type, Coefficient>;
 
+/*!
+  @verifies PPL-SPEC-000604
+  @verifies PPL-SPEC-000609
+*/
 bool
 has_dictionary(CO_Tree& tree, const Dictionary& expected) {
   if (tree.size() != expected.size() || tree.empty() != expected.empty())
@@ -3182,6 +3190,9 @@ dictionary_sequence_constructor_capacity_boundaries() {
 
 // A valid finite input sequence with zero coefficients and distinct keys.
 // Its size does not determine the amount of storage used by the input.
+/*!
+  @verifies PPL-SPEC-000602
+*/
 class Indexed_Zero_Sequence {
 public:
   typedef std::input_iterator_tag iterator_category;
@@ -3190,6 +3201,9 @@ public:
   typedef const Coefficient* pointer;
   typedef const Coefficient& reference;
 
+  /*!
+    @verifies PPL-SPEC-000602
+  */
   explicit Indexed_Zero_Sequence(dimension_type current = 0)
     : current_(current), zero_(0) { }
   /*!
@@ -3262,9 +3276,15 @@ advertised_maximum_sequence_count() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-000614
+*/
 class Scoped_Tree_Diagnostic {
   std::streambuf* original;
 public:
+  /*!
+    @verifies PPL-SPEC-000614
+  */
   explicit Scoped_Tree_Diagnostic(std::ostream& output)
     : original(std::cout.rdbuf(output.rdbuf())) {
   }

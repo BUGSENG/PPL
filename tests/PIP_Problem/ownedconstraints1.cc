@@ -29,6 +29,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 struct Counts {
   std::size_t reads = 0;
   std::size_t advances = 0;
@@ -37,9 +40,15 @@ struct Counts {
 
 // The conversion must see the original prvalue category. Binding a proxy to
 // a named auto&& and then converting that lvalue would break this iterator.
+/*!
+  @verifies PPL-SPEC-001484
+*/
 struct Row_Proxy {
   const Constraint* row;
   Counts* counts;
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   operator Constraint() && {
     ++counts->conversions;
     return Constraint(*row);
@@ -51,6 +60,9 @@ struct Row_Proxy {
 // Result is deliberately the actual dereference type, including top-level
 // const and references. The value specializations return genuine prvalues.
 // Only the distance is sized; dereferencing remains observable exactly once.
+/*!
+  @verifies PPL-SPEC-001484
+*/
 template <typename Result>
 class Sized_Rows {
 public:
@@ -60,9 +72,15 @@ public:
   using iterator_category = std::input_iterator_tag;
   using iterator_concept = std::input_iterator_tag;
   Sized_Rows() = default;
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   Sized_Rows(std::vector<Constraint>* rows, difference_type index,
              Counts* counts)
     : rows_(rows), index_(index), counts_(counts) {}
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   reference operator*() const {
     ++counts_->reads;
     if constexpr (std::is_same_v<Result, Row_Proxy>) {
@@ -75,15 +93,24 @@ public:
       return Constraint(rows_->at(index_));
     }
   }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   Sized_Rows& operator++() {
     ++index_;
     ++counts_->advances;
     return *this;
   }
   Sized_Rows operator++(int) { auto old = *this; ++*this; return old; }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   friend bool operator==(const Sized_Rows& x, const Sized_Rows& y) {
     return x.rows_ == y.rows_ && x.index_ == y.index_;
   }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   friend difference_type operator-(const Sized_Rows& x, const Sized_Rows& y) {
     return x.index_ - y.index_;
   }
@@ -98,8 +125,14 @@ static_assert(std::is_same_v<decltype(*Sized_Rows<const Constraint>()),
 static_assert(std::sized_sentinel_for<Sized_Rows<Constraint>,
                                      Sized_Rows<Constraint>>);
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 struct Iterator_Failure {};
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 struct Cursor {
   std::vector<Constraint>* rows;
   std::size_t position = 0;
@@ -110,6 +143,9 @@ struct Cursor {
 
 // Copies share a cursor: counting this range would consume it. Both throwing
 // operations fail before advancing, allowing an exact consumed-prefix check.
+/*!
+  @verifies PPL-SPEC-001484
+*/
 class Value_Stream {
 public:
   using value_type = Constraint;
@@ -118,12 +154,21 @@ public:
   using iterator_category = std::input_iterator_tag;
   using iterator_concept = std::input_iterator_tag;
   [[maybe_unused]] Value_Stream() = default;
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   Value_Stream(Cursor* cursor, bool end) : cursor_(cursor), end_(end) {}
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   Constraint operator*() const {
     ++cursor_->counts.reads;
     if (cursor_->position == cursor_->fail_read) throw Iterator_Failure();
     return Constraint(cursor_->rows->at(cursor_->position));
   }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   Value_Stream& operator++() {
     ++cursor_->counts.advances;
     if (cursor_->position == cursor_->fail_advance) throw Iterator_Failure();
@@ -131,6 +176,9 @@ public:
     return *this;
   }
   [[maybe_unused]] void operator++(int) { ++*this; }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   friend bool operator==(const Value_Stream& x, const Value_Stream& y) {
     if (x.cursor_ != y.cursor_) return false;
     if (!x.cursor_ || (x.end_ && y.end_)) return true;

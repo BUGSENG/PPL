@@ -125,6 +125,9 @@ bool restore_reuses_live_coefficient_objects_instead_of_copy_assignment() {
     && workspace.tableau[0].OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 struct Interrupted : std::exception {};
 /*!
   @verifies PPL-SPEC-001489
@@ -141,8 +144,14 @@ void checkpoint() {
   ++checkpoints;
   if (remaining >= 0 && remaining-- == 0) throw Interrupted();
 }
+/*!
+  @verifies PPL-SPEC-001489
+*/
 struct Hook {
   void (*saved)();
+  /*!
+    @verifies PPL-SPEC-001489
+  */
   explicit Hook(void (*f)()) : saved(Weightwatch_Traits::check_function) {
     Weightwatch_Traits::check_function = f;
   }

@@ -35,10 +35,20 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000467
+  @verifies PPL-SPEC-000470
+  @verifies PPL-SPEC-000472
+*/
 struct Array {
   dimension_type columns;
   std::vector<std::vector<bool>> rows;
 
+  /*!
+    @verifies PPL-SPEC-000467
+    @verifies PPL-SPEC-000470
+    @verifies PPL-SPEC-000472
+  */
   Array(dimension_type r = 0, dimension_type c = 0)
     : columns(c), rows(r, std::vector<bool>(c, false)) {
   }
@@ -92,6 +102,11 @@ matrix_from(const Array& expected) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000467
+  @verifies PPL-SPEC-000470
+  @verifies PPL-SPEC-000472
+*/
 bool
 matches(const Bit_Matrix& actual, const Array& expected) {
   if (!actual.OK() || actual.num_rows() != expected.rows.size() ||

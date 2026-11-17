@@ -37,6 +37,9 @@ namespace {
 
 struct Input_Failure {};
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 struct Cursor {
   const std::vector<Constraint>* rows;
   std::size_t position = 0;
@@ -57,6 +60,9 @@ struct Row_Proxy {
   operator Constraint() const & = delete;
 };
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 template <class Result, bool Copyable = true>
 class Stream {
   Cursor* cursor;
@@ -65,6 +71,9 @@ public:
   using difference_type = std::ptrdiff_t;
   using iterator_concept = std::input_iterator_tag;
   using iterator_category = std::input_iterator_tag;
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   explicit Stream(Cursor* c) : cursor(c) {}
   Stream(Stream&&) = default;
   Stream& operator=(Stream&&) = default;

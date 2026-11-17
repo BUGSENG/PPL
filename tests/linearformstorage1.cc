@@ -36,6 +36,16 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000924
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000935
+  @verifies PPL-SPEC-000937
+  @verifies PPL-SPEC-000938
+*/
 using Form = Linear_Form<rt_r_oc>;
 
 /*!
@@ -59,6 +69,12 @@ interval(const char* lower, const char* upper) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000935
+  @verifies PPL-SPEC-000937
+*/
 bool
 has_endpoints(const rt_r_oc& value, const char* lower, const char* upper) {
   return value.OK() && !value.is_empty() && value.is_bounded() &&
@@ -577,15 +593,34 @@ linear_form_out_of_range_dimension() {
          reject_out_of_range_linear_form_dimensions<Integer_Interval>();
 }
 
+/*!
+  @verifies PPL-SPEC-000924
+  @verifies PPL-SPEC-000925
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000932
+  @verifies PPL-SPEC-000933
+  @verifies PPL-SPEC-000938
+*/
 struct Literal_Form_Bounds {
   mpq_class lower, upper;
 
+  /*!
+    @verifies PPL-SPEC-000924
+    @verifies PPL-SPEC-000925
+    @verifies PPL-SPEC-000931
+    @verifies PPL-SPEC-000932
+    @verifies PPL-SPEC-000933
+    @verifies PPL-SPEC-000938
+  */
   Literal_Form_Bounds(const char* l = "0", const char* u = "0")
     : lower(l), upper(u) {
     lower.canonicalize();
     upper.canonicalize();
   }
 
+  /*!
+    @verifies PPL-SPEC-000931
+  */
   Literal_Form_Bounds(const mpq_class& l, const mpq_class& u)
     : lower(l), upper(u) {
   }

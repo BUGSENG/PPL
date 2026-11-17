@@ -70,20 +70,38 @@ matches(const Row& row, const Values& expected) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Keep {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient&) const {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Zero {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient& value) const {
     value = 0;
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Product {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient& value,
              Coefficient_traits::const_reference other) const {
@@ -91,7 +109,13 @@ struct Product {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Product_After_Increment {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient& value,
              Coefficient_traits::const_reference other) const {
@@ -101,7 +125,13 @@ struct Product_After_Increment {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Difference {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient& value,
              Coefficient_traits::const_reference other) const {
@@ -109,7 +139,13 @@ struct Difference {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Sum {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient& value,
              Coefficient_traits::const_reference other) const {
@@ -117,6 +153,9 @@ struct Sum {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Copy {
   void
   operator()(Coefficient& value,
@@ -125,7 +164,13 @@ struct Copy {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Copy_Negated {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient& value,
              Coefficient_traits::const_reference other) const {

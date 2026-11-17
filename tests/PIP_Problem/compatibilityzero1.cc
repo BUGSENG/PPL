@@ -28,6 +28,9 @@ namespace {
 // Test-only exposure of the protected static operation. No object is created
 // and no production API/friend hook is added. The public problem API cannot
 // prescribe stored sparse zeroes or the physical capacities of context rows.
+/*!
+  @verifies PPL-SPEC-001489
+*/
 struct Compatibility_Access : PIP_Tree_Node {
   using PIP_Tree_Node::compatibility_check;
 };

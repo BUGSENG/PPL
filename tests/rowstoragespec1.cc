@@ -31,8 +31,26 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000286
+  @verifies PPL-SPEC-000293
+  @verifies PPL-SPEC-000294
+  @verifies PPL-SPEC-000296
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000298
+  @verifies PPL-SPEC-000302
+  @verifies PPL-SPEC-000303
+*/
 using Values = std::vector<long>;
 
+/*!
+  @verifies PPL-SPEC-000293
+  @verifies PPL-SPEC-000294
+  @verifies PPL-SPEC-000296
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000298
+  @verifies PPL-SPEC-000302
+*/
 template <typename Row>
 Row
 row_from(const Values& values) {
@@ -45,6 +63,16 @@ row_from(const Values& values) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-000286
+  @verifies PPL-SPEC-000293
+  @verifies PPL-SPEC-000294
+  @verifies PPL-SPEC-000296
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000298
+  @verifies PPL-SPEC-000302
+  @verifies PPL-SPEC-000303
+*/
 template <typename Row>
 bool
 matches(const Row& row, const Values& values) {
@@ -597,34 +625,64 @@ normalization_matches_integer_gcd() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Keep {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient&) const {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Product {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient& a, const Coefficient& b) const {
     a *= b;
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Zero {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient& a) const {
     a = 0;
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Sum {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient& a, const Coefficient& b) const {
     a += b;
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Difference {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient& a, const Coefficient& b) const {
     a -= b;
@@ -638,6 +696,9 @@ struct Negate {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Copy {
   void
   operator()(Coefficient& a, const Coefficient& b) const {
@@ -645,7 +706,13 @@ struct Copy {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Copy_Negated {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient& a, const Coefficient& b) const {
     neg_assign(a, b);

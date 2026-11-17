@@ -30,14 +30,24 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000369
+  @verifies PPL-SPEC-000374
+*/
 struct Array {
   dimension_type columns;
   std::vector<std::vector<long>> rows;
 
+  /*!
+    @verifies PPL-SPEC-000374
+  */
   Array(dimension_type r, dimension_type c)
     : columns(c), rows(r, std::vector<long>(c)) {
   }
 
+  /*!
+    @verifies PPL-SPEC-000369
+  */
   void
   resize(dimension_type r, dimension_type c) {
     rows.resize(r);
@@ -102,6 +112,10 @@ matrix_from(const Array& values) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000369
+  @verifies PPL-SPEC-000374
+*/
 template <typename Row>
 bool
 matches(const Matrix<Row>& matrix, const Array& values) {

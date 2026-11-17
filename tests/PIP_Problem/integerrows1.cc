@@ -248,6 +248,9 @@ bool persistence_and_nonpristine_paths_keep_literal_answers() {
     });
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 struct Interrupted {};
 /*!
   @verifies PPL-SPEC-001489
@@ -261,8 +264,14 @@ void checkpoint() {
   ++checkpoints;
   if (remaining >= 0 && remaining-- == 0) throw Interrupted();
 }
+/*!
+  @verifies PPL-SPEC-001489
+*/
 struct Hook {
   void (*saved)();
+  /*!
+    @verifies PPL-SPEC-001489
+  */
   Hook() : saved(Weightwatch_Traits::check_function) {
     Weightwatch_Traits::check_function = checkpoint;
   }

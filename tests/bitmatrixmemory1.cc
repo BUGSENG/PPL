@@ -25,6 +25,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000473
+*/
 struct Allocation {
   void* address;
   std::size_t bytes;
@@ -40,7 +43,13 @@ bool recording = false;
 */
 bool recorder_exhausted = false;
 
+/*!
+  @verifies PPL-SPEC-000473
+*/
 struct Recording_Guard {
+  /*!
+    @verifies PPL-SPEC-000473
+  */
   Recording_Guard() {
     recording = true;
   }

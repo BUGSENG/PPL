@@ -30,6 +30,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+*/
 using Coordinates = std::vector<int>;
 const Representation representations[] = {DENSE, SPARSE};
 /*!
@@ -99,6 +103,10 @@ generator(Generator::Type kind, const Coordinates& coordinates,
   throw std::logic_error("Invalid test generator kind.");
 }
 
+/*!
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+*/
 bool
 matches_geometry(const Generator& actual, Generator::Type kind,
                  const Coordinates& expected, int divisor = 1) {

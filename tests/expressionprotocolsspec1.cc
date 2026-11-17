@@ -251,6 +251,10 @@ target_adapters_preserve_children_types_and_node_identity() {
          f.value.contains(mpq_class(3, 7));
 }
 
+/*!
+  @verifies PPL-SPEC-000986
+  @verifies PPL-SPEC-000987
+*/
 class Oracle final : public FP_Oracle<Target, Rational_Interval> {
 public:
   std::map<dimension_type, Rational_Interval> coordinates;

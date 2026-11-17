@@ -30,11 +30,20 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000774
+*/
 using Integer = Checked_Number<mpz_class, Extended_Number_Policy>;
+/*!
+  @verifies PPL-SPEC-000774
+*/
 using Matrix = OR_Matrix<Number>;
 using Array = std::vector<std::vector<int>>;
 
 // Ragged independent coordinates deliberately use no OR_Matrix size helper.
+/*!
+  @verifies PPL-SPEC-000774
+*/
 dimension_type
 width(dimension_type row) {
   return 2 * (row / 2 + 1);

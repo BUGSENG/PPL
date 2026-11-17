@@ -406,8 +406,14 @@ indexed_formatter(std::ostream& stream, Variable variable) {
   stream << 'v' << variable.id();
 }
 
+/*!
+  @verifies PPL-SPEC-000193
+*/
 class Coordinate_Formatter {
 public:
+  /*!
+    @verifies PPL-SPEC-000193
+  */
   Coordinate_Formatter() : saved(Variable::get_output_function()) {
     Variable::set_output_function(indexed_formatter);
   }

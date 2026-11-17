@@ -30,6 +30,9 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct CO_Tree_Test_Access {
+  /*!
+    @verifies PPL-SPEC-000621
+  */
   static bool
   valid(const CO_Tree& tree) {
     return tree.OK();

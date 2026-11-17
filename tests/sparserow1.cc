@@ -1455,17 +1455,32 @@ sparse_cached_end_references_follow_only_their_live_owner() {
     && check_row_values(copied, {0, 5, 0, -7, 0, 0, 11, 0});
 }
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Sparse_Storage_Product {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void operator()(Coefficient& x,
                   Coefficient_traits::const_reference y) const {
     x *= y;
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000297
+*/
 struct Sparse_Storage_Zero {
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void operator()(Coefficient& x) const {
     x = 0;
   }
+  /*!
+    @verifies PPL-SPEC-000297
+  */
   void operator()(Coefficient& x,
                   Coefficient_traits::const_reference) const {
     x = 0;

@@ -502,11 +502,17 @@ shrunk_rows_count_physically_live_payload() {
   return good;
 }
 
+/*!
+  @verifies PPL-SPEC-001197
+*/
 template <typename T>
 struct Upward_Construction_Policy : Extended_Number_Policy {
   inline static unsigned calls = 0;
   inline static bool reject = false;
 
+  /*!
+    @verifies PPL-SPEC-001197
+  */
   static void
   handle_result(Result) {
     ++calls;

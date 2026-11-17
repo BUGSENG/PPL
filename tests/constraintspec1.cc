@@ -28,10 +28,23 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000106
+  @verifies PPL-SPEC-000109
+  @verifies PPL-SPEC-000111
+*/
 using Terms = std::vector<int>;
+/*!
+  @verifies PPL-SPEC-000109
+*/
 using Point = std::vector<mpq_class>;
 const Representation representations[] = {DENSE, SPARSE};
 
+/*!
+  @verifies PPL-SPEC-000106
+  @verifies PPL-SPEC-000109
+  @verifies PPL-SPEC-000111
+*/
 enum Relation {
   EQ,
   GE,
@@ -104,6 +117,9 @@ relation(const Linear_Expression& left, Relation kind,
   throw std::logic_error("Invalid test relation.");
 }
 
+/*!
+  @verifies PPL-SPEC-000109
+*/
 bool
 truth(const mpq_class& value, Relation kind) {
   switch (kind) {
@@ -130,6 +146,9 @@ evaluate(const Terms& terms, const Point& point) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000109
+*/
 bool
 satisfied(const Constraint& c, const Point& point) {
   mpq_class result(integer_value(c.inhomogeneous_term()));
@@ -175,6 +194,11 @@ sample(dimension_type dimension, unsigned number) {
   return point;
 }
 
+/*!
+  @verifies PPL-SPEC-000106
+  @verifies PPL-SPEC-000109
+  @verifies PPL-SPEC-000111
+*/
 bool
 matches(const Constraint& c, const Terms& terms, Relation kind) {
   const Constraint::Type wanted_type = kind == EQ ? Constraint::EQUALITY

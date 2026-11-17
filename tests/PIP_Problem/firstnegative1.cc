@@ -259,6 +259,9 @@ incremental_contexts_revisit_deferred_rows() {
     });
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 struct Interrupted : std::exception {};
 /*!
   @verifies PPL-SPEC-001489
@@ -272,8 +275,14 @@ void checkpoint() {
   ++checkpoints;
   if (remaining >= 0 && remaining-- == 0) throw Interrupted();
 }
+/*!
+  @verifies PPL-SPEC-001489
+*/
 struct Hook {
   void (*saved)();
+  /*!
+    @verifies PPL-SPEC-001489
+  */
   Hook() : saved(Weightwatch_Traits::check_function) {
     Weightwatch_Traits::check_function = checkpoint;
   }

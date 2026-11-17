@@ -31,12 +31,19 @@ int ppl_pips_demo_main_for_bulk_tests(int, char**);
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001488
+*/
 struct Saved_Controls {
   PIP_Problem::Control_Parameter_Value cut = cutting_strategy;
   PIP_Problem::Control_Parameter_Value pivot = pivot_row_strategy;
   ~Saved_Controls() { cutting_strategy = cut; pivot_row_strategy = pivot; }
 };
 
+/*!
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001488
+*/
 class Prepared_Parser : public PIP_PipLib_Parser {
 public:
   /*!

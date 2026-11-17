@@ -97,15 +97,24 @@ randomized_linear_system_serialization_roundtrip() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000419
+*/
 struct Sort_Cancelled : public Throwable {
   void throw_me() const override {
     throw *this;
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000419
+*/
 struct Restore_Abandon_Flag {
   const Throwable* saved;
 
+  /*!
+    @verifies PPL-SPEC-000419
+  */
   Restore_Abandon_Flag()
     : saved(abandon_expensive_computations) {
     abandon_expensive_computations = nullptr;
@@ -204,6 +213,9 @@ sort_cancellation_preserves_rows() {
 template <typename Row>
 struct Labelled_Row;
 
+/*!
+  @verifies PPL-SPEC-000412
+*/
 template <>
 struct Labelled_Row<Constraint> {
   /*!
@@ -214,6 +226,9 @@ struct Labelled_Row<Constraint> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000412
+*/
 template <>
 struct Labelled_Row<Generator> {
   /*!

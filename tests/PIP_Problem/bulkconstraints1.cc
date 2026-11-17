@@ -58,6 +58,9 @@ bool constant_answer(const PIP_Problem& value, const Coefficient& expected) {
     && answer == std::vector<Coefficient>{expected};
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+*/
 struct Cursor {
   const std::vector<Constraint>* rows;
   std::size_t position = 0;
@@ -68,6 +71,9 @@ struct Cursor {
 // Copies deliberately share a stream cursor. Counting with std::distance
 // would consume the input before copying; operator-> is supplied so this
 // valid input iterator also exercises the older range interface.
+/*!
+  @verifies PPL-SPEC-001484
+*/
 class Single_Pass {
 public:
   using value_type = Constraint;
@@ -81,12 +87,21 @@ public:
     [[maybe_unused]] const Constraint& operator*() const { return *row; }
   };
   [[maybe_unused]] Single_Pass() = default;
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   Single_Pass(Cursor* cursor, bool end) : cursor_(cursor), end_(end) {}
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   reference operator*() const {
     ++cursor_->reads;
     return cursor_->rows->at(cursor_->position);
   }
   [[maybe_unused]] pointer operator->() const { return &**this; }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   Single_Pass& operator++() {
     ++cursor_->position;
     ++cursor_->advances;
@@ -97,6 +112,9 @@ public:
     ++*this;
     return {old};
   }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   friend bool operator==(const Single_Pass& x, const Single_Pass& y) {
     if (x.cursor_ != y.cursor_) return false;
     if (!x.cursor_ || (x.end_ && y.end_)) return true;
@@ -115,6 +133,9 @@ static_assert(!std::sized_sentinel_for<Single_Pass, Single_Pass>);
 // A finite virtual input range can have a known enormous distance without
 // allocating its elements. Reject its unrepresentable vector extent before
 // dereferencing or attempting a huge allocation.
+/*!
+  @verifies PPL-SPEC-001484
+*/
 class Huge_Sized_Range {
 public:
   using value_type = Constraint;
@@ -124,21 +145,36 @@ public:
   using iterator_category = std::input_iterator_tag;
   using iterator_concept = std::input_iterator_tag;
   [[maybe_unused]] Huge_Sized_Range() = default;
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   Huge_Sized_Range(difference_type index, unsigned* reads)
     : index_(index), reads_(reads) {}
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   reference operator*() const {
     ++*reads_;
     throw std::logic_error("oversized input was dereferenced");
   }
   [[maybe_unused]] pointer operator->() const { return &**this; }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   Huge_Sized_Range& operator++() { ++index_; return *this; }
   [[maybe_unused]] Huge_Sized_Range operator++(int) {
     const auto old = *this; ++*this; return old;
   }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   friend bool operator==(const Huge_Sized_Range& x,
                           const Huge_Sized_Range& y) {
     return x.index_ == y.index_ && x.reads_ == y.reads_;
   }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   friend difference_type operator-(const Huge_Sized_Range& x,
                                     const Huge_Sized_Range& y) {
     return x.index_ - y.index_;

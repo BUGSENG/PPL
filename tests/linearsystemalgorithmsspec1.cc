@@ -972,6 +972,10 @@ empty_systems_admit_new_axes() {
          zero_dimensional_rows_admit_new_axes<Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000427
+*/
 struct Equality_Case {
   dimension_type dimension;
   std::vector<Linear_Expression> rows;

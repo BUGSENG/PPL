@@ -516,6 +516,9 @@ all_iterator_allocation_failures() {
          iterator_allocation_failures<Sparse_Row>();
 }
 
+/*!
+  @verifies PPL-SPEC-001628
+*/
 struct Backend_Formatter {
   Variable::output_function_type* saved = Variable::get_output_function();
 
@@ -524,6 +527,9 @@ struct Backend_Formatter {
     stream << "v" << variable.id();
   }
 
+  /*!
+    @verifies PPL-SPEC-001628
+  */
   Backend_Formatter() {
     Variable::set_output_function(output);
   }

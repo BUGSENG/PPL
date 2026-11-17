@@ -437,10 +437,16 @@ extended_relative_error_bounds() {
   return format_error_bounds(INTEL_DOUBLE_EXTENDED, -63);
 }
 
+/*!
+  @verifies PPL-SPEC-000940
+*/
 class Affine_Interval_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
 public:
   Box<FP_Interval> intervals;
   std::set<dimension_type> unavailable;
+  /*!
+    @verifies PPL-SPEC-000940
+  */
   explicit Affine_Interval_Oracle(dimension_type dimension)
     : intervals(dimension) {}
   bool get_interval(dimension_type dimension, FP_Interval& result)

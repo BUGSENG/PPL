@@ -143,8 +143,14 @@ void client_overflow() {
   Weightwatch_Traits::check_function = nullptr;
   throw std::overflow_error("client requested stop");
 }
+/*!
+  @verifies PPL-SPEC-001489
+*/
 struct Hook {
   void (*saved)();
+  /*!
+    @verifies PPL-SPEC-001489
+  */
   explicit Hook(void (*fn)()) : saved(Weightwatch_Traits::check_function) {
     Weightwatch_Traits::check_function = fn;
   }
@@ -173,6 +179,9 @@ bool client_overflow_exceptions_propagate_without_a_second_attempt() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 struct Checkpoint_Stop {};
 /*!
   @verifies PPL-SPEC-001489

@@ -32,8 +32,16 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000423
+*/
 using Labels = std::vector<int>;
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 Row
 make_row(int label, Representation r, Topology topology) {
@@ -59,6 +67,10 @@ make_row(int label, Representation r, Topology topology) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 int
 row_label(const Row& row) {
@@ -74,6 +86,10 @@ row_label(const Row& row) {
   return -1;
 }
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 Labels
 labels(const Linear_System<Row>& system) {
@@ -84,6 +100,10 @@ labels(const Linear_System<Row>& system) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 bool
 matches(const Linear_System<Row>& system, const Labels& expected,
@@ -133,6 +153,10 @@ matches(const Linear_System<Row>& system, const Labels& expected,
   return labels(system) == expected;
 }
 
+/*!
+  @verifies PPL-SPEC-000411
+  @verifies PPL-SPEC-000423
+*/
 template <typename Row>
 Linear_System<Row>
 system_from(const Labels& input, dimension_type boundary, Representation r,

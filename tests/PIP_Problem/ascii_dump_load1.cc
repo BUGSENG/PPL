@@ -1397,6 +1397,9 @@ bool pip_incomplete_piecewise_decision_dump_prefixes_are_rejected() {
 
 // A pending cancellation stops solve() at its first normal checkpoint. The
 // resulting dump comes from a public operation, without edited tableau state.
+/*!
+  @verifies PPL-SPEC-001494
+*/
 struct Pip_Serialization_Cancel : public Throwable {
   mutable unsigned throws = 0;
   void throw_me() const override {
@@ -1404,8 +1407,14 @@ struct Pip_Serialization_Cancel : public Throwable {
     throw *this;
   }
 };
+/*!
+  @verifies PPL-SPEC-001494
+*/
 struct Pip_Serialization_Abandon_Guard {
   const Throwable* saved;
+  /*!
+    @verifies PPL-SPEC-001494
+  */
   Pip_Serialization_Abandon_Guard() : saved(abandon_expensive_computations) {
     abandon_expensive_computations = nullptr;
   }

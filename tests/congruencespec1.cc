@@ -28,10 +28,23 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000144
+  @verifies PPL-SPEC-000151
+  @verifies PPL-SPEC-000152
+  @verifies PPL-SPEC-000153
+  @verifies PPL-SPEC-000157
+*/
 using Terms = std::vector<int>;
+/*!
+  @verifies PPL-SPEC-000152
+*/
 using Point = std::vector<mpq_class>;
 const Representation representations[] = {DENSE, SPARSE};
 
+/*!
+  @verifies PPL-SPEC-000144
+*/
 mpz_class
 integer_value(Coefficient_traits::const_reference value) {
 #ifdef PPL_GMP_INTEGERS
@@ -41,6 +54,10 @@ integer_value(Coefficient_traits::const_reference value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000144
+  @verifies PPL-SPEC-000152
+*/
 Linear_Expression
 expression(const Terms& terms, Representation r = SPARSE) {
   Linear_Expression e(r);
@@ -52,6 +69,12 @@ expression(const Terms& terms, Representation r = SPARSE) {
   return e;
 }
 
+/*!
+  @verifies PPL-SPEC-000151
+  @verifies PPL-SPEC-000152
+  @verifies PPL-SPEC-000153
+  @verifies PPL-SPEC-000157
+*/
 Congruence
 congruence(const Terms& terms, int modulus, Representation r = SPARSE) {
   Congruence result =
@@ -60,6 +83,10 @@ congruence(const Terms& terms, int modulus, Representation r = SPARSE) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000151
+  @verifies PPL-SPEC-000152
+*/
 bool
 truth(mpq_class value, int modulus) {
   if (modulus == 0) {
@@ -70,6 +97,9 @@ truth(mpq_class value, int modulus) {
   return value.get_den() == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-000152
+*/
 mpq_class
 evaluate(const Terms& terms, const Point& point) {
   mpq_class value(terms[0]);
@@ -79,6 +109,9 @@ evaluate(const Terms& terms, const Point& point) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000152
+*/
 bool
 satisfied(const Congruence& cg, const Point& point) {
   mpq_class value(integer_value(cg.inhomogeneous_term()));
@@ -114,6 +147,9 @@ satisfied(const Congruence_System& cgs, const Point& point) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000152
+*/
 Point
 sample(dimension_type dimension, unsigned number) {
   const mpq_class values[] = {mpq_class(-2), mpq_class(-1, 2),
@@ -127,6 +163,11 @@ sample(dimension_type dimension, unsigned number) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000144
+  @verifies PPL-SPEC-000152
+  @verifies PPL-SPEC-000153
+*/
 bool
 matches_fields(const Congruence& actual, const Terms& terms, int modulus) {
   if (actual.space_dimension() + 1 != terms.size() ||

@@ -55,8 +55,14 @@ struct GMP_Allocations {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000285
+*/
 struct No_Allocation {
   const unsigned long gmp_before = GMP_Allocations::calls;
+  /*!
+    @verifies PPL-SPEC-000285
+  */
   No_Allocation() { Test_Allocation::countdown = 0; }
   ~No_Allocation() { Test_Allocation::countdown = -1; }
   /*!

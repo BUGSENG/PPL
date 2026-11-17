@@ -35,8 +35,14 @@ using Pricing_Row = Dense_Row;
 
 template <class Tag, typename Tag::type Member>
 struct Pricing_Access {
+  /*!
+    @verifies PPL-SPEC-001480
+  */
   friend typename Tag::type member(Tag) { return Member; }
 };
+/*!
+  @verifies PPL-SPEC-001480
+*/
 struct Tableau {
   using type = Matrix<Pricing_Row> MIP_Problem::*;
   /*!
@@ -44,6 +50,9 @@ struct Tableau {
   */
   friend type member(Tableau);
 };
+/*!
+  @verifies PPL-SPEC-001480
+*/
 struct Cost {
   using type = Pricing_Row MIP_Problem::*;
   /*!
@@ -51,6 +60,9 @@ struct Cost {
   */
   friend type member(Cost);
 };
+/*!
+  @verifies PPL-SPEC-001480
+*/
 struct Basis {
   using type = std::vector<dimension_type> MIP_Problem::*;
   /*!
@@ -58,6 +70,9 @@ struct Basis {
   */
   friend type member(Basis);
 };
+/*!
+  @verifies PPL-SPEC-001480
+*/
 struct Choose {
   using type = dimension_type (MIP_Problem::*)() const;
   /*!
@@ -65,6 +80,9 @@ struct Choose {
   */
   friend type member(Choose);
 };
+/*!
+  @verifies PPL-SPEC-001480
+*/
 struct Choose_Float {
   using type = dimension_type (MIP_Problem::*)() const;
   /*!
