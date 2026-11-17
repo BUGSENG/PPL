@@ -61,6 +61,9 @@ fixed(Halfspaces rows, unsigned n, unsigned i, const mpq_class& value) {
   return rows;
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+*/
 inline Hull
 time(const Hull& states, const Hull& rates) {
   if (states.dimension != rates.dimension) {
@@ -82,6 +85,9 @@ time(const Hull& states, const Hull& rates) {
 
 // Positive common time uses displacement z=lambda*q and the same lambda in
 // every rate row. Zero time is included separately by the state supports.
+/*!
+  @verifies PPL-SPEC-001128
+*/
 inline Hull
 homogenized_time(const Hull& states, const Hull& rates) {
   const unsigned n = states.dimension, dimension = 3 * n + 1, t = 2 * n;
@@ -262,6 +268,9 @@ wrapped_slices(const Hull& entry, const std::vector<unsigned>& selected,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001225
+*/
 inline bool
 wrapping(const Hull& entry, const Halfspaces& actual,
          const std::vector<unsigned>& selected,

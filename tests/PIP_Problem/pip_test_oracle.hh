@@ -132,6 +132,9 @@ evaluate(const PIP_Tree_Node* node, std::vector<Coefficient> original_values,
 
 // All standard integer cut strategies and both pivot choices, with both
 // input row representations and both insertion orders.
+/*!
+  @verifies PPL-SPEC-001489
+*/
 template <typename Test>
 inline bool
 for_all_modes(Test test) {

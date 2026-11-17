@@ -33,6 +33,9 @@ using Grid_Value_Oracle::fraction;
 // Identical public generator records prove equal mathematical grids without
 // converting either description. If the records differ, retain the native
 // full equality check, allowing equivalent cache/normalization changes.
+/*!
+  @verifies PPL-SPEC-001256
+*/
 inline bool
 same_value(const Grid& left, const Grid& right) {
   std::ostringstream x, y;
@@ -49,11 +52,17 @@ inline constexpr bool small_coefficients = false;
 #endif
 
 // The Cartesian factors are empty, R, {p}, or p + h Z, with h positive.
+/*!
+  @verifies PPL-SPEC-001305
+*/
 struct Factor {
   char kind;
   Q p, h;
 };
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 struct Product {
   Factor first, second;
 
@@ -65,6 +74,9 @@ struct Product {
 
 // Checked-int8 fixtures use smaller coefficients and a unimodular basis.
 // Wider profiles retain the original products and determinant-7 basis.
+/*!
+  @verifies PPL-SPEC-001305
+*/
 inline std::vector<Product>
 products() {
   const Factor e{'E', 0, 0}, r{'R', 0, 0}, z{'Z', 0, 1};

@@ -32,12 +32,24 @@ namespace Box_Set_Oracle {
 
 using namespace Parma_Polyhedra_Library;
 
+/*!
+  @verifies PPL-SPEC-000721
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 struct Axis {
   bool lower_infinite = true, upper_infinite = true;
   mpq_class lower = 0, upper = 0;
   bool lower_open = true, upper_open = true;
 };
 
+/*!
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001036
+*/
 inline mpq_class
 rational(int numerator, unsigned denominator) {
   mpq_class value(numerator, denominator);
@@ -45,6 +57,11 @@ rational(int numerator, unsigned denominator) {
   return value;
 }
 
+/*!
+  @verifies PPL-SPEC-000721
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 inline Axis
 bounded(int lower, int upper, bool lo = false, bool up = false) {
   return {false, false, mpq_class(lower), mpq_class(upper), lo, up};
@@ -70,6 +87,11 @@ ray(int value, bool lower, bool open = false) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+*/
 inline bool
 empty(const Axis& a) {
   return !a.lower_infinite && !a.upper_infinite &&
@@ -77,6 +99,9 @@ empty(const Axis& a) {
           (a.lower == a.upper && (a.lower_open || a.upper_open)));
 }
 
+/*!
+  @verifies PPL-SPEC-000975
+*/
 inline bool
 member(const Axis& a, const mpq_class& x) {
   return !empty(a) &&
@@ -137,11 +162,27 @@ intersect(const Axis& a, const Axis& b) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-000721
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 struct Product {
   std::vector<Axis> axes;
   bool forced_empty = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001036
+*/
 inline bool
 empty(const Product& p) {
   return p.forced_empty ||
@@ -163,6 +204,9 @@ member(const Product& p, const std::vector<mpq_class>& x) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001036
+*/
 inline Product
 hull(const Product& a, const Product& b) {
   if (empty(a)) {
@@ -178,6 +222,9 @@ hull(const Product& a, const Product& b) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-001037
+*/
 inline Product
 intersect(const Product& a, const Product& b) {
   Product r = a;
@@ -190,6 +237,11 @@ intersect(const Product& a, const Product& b) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+*/
 inline bool
 same(const Axis& a, const Axis& b) {
   return a.lower_infinite == b.lower_infinite &&
@@ -200,6 +252,12 @@ same(const Axis& a, const Axis& b) {
           (a.upper == b.upper && a.upper_open == b.upper_open));
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001036
+*/
 inline bool
 same(const Product& a, const Product& b) {
   if (a.axes.size() != b.axes.size() || empty(a) != empty(b)) {
@@ -216,6 +274,12 @@ same(const Product& a, const Product& b) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000721
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+*/
 template <typename I>
 I
 interval(const Axis& a) {
@@ -234,6 +298,12 @@ interval(const Axis& a) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001036
+*/
 template <typename I>
 Box<I>
 box(const Product& p, bool classified = false) {
@@ -257,6 +327,13 @@ box(const Product& p, bool classified = false) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 template <typename I>
 Product
 observe(const Box<I>& b) {
@@ -281,6 +358,16 @@ observe(const Box<I>& b) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-000721
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 template <typename I>
 bool
 matches(const Box<I>& b, const Product& p) {
@@ -454,6 +541,9 @@ flags(bool any, bool all, bool saturation) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+*/
 inline Poly_Con_Relation
 constraint_relation(const Product& p, const std::vector<int>& a, int b,
                     int relation) {
@@ -474,6 +564,9 @@ constraint_relation(const Product& p, const std::vector<int>& a, int b,
   return flags(any, all, saturation);
 }
 
+/*!
+  @verifies PPL-SPEC-000974
+*/
 inline Poly_Con_Relation
 congruence_relation(const Product& p, const std::vector<int>& a, int b,
                     unsigned modulus) {
@@ -538,6 +631,15 @@ alphabet(bool closed = false) {
   return a;
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 inline std::vector<Product>
 products(unsigned dimension, bool closed = false) {
   const auto a = alphabet(closed);

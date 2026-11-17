@@ -36,6 +36,9 @@ struct No_Serialized_Cardinality_Cache_Policy
   static constexpr bool cache_singleton = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000937
+*/
 using No_Serialized_Cardinality_Cache_Info =
   Interval_Info_Bitset<unsigned int, No_Serialized_Cardinality_Cache_Policy>;
 
@@ -70,6 +73,9 @@ has_expected_integer_interval_state(const Type& value, unsigned state) {
   return value.is_singleton() && value.lower() == 5 && value.upper() == 5;
 }
 
+/*!
+  @verifies PPL-SPEC-000937
+*/
 template <typename Info>
 bool
 integer_inactive_bound_codec_control(bool form_codec) {

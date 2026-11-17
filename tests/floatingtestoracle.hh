@@ -29,6 +29,10 @@ namespace Floating_Test_Oracle {
 // These boundary values follow from the format, independently of libm's
 // overflow rounding and its handling of the normal/subnormal transition.
 // Every finite subtraction here is exactly representable.
+/*!
+  @verifies PPL-SPEC-000918
+  @verifies PPL-SPEC-001234
+*/
 template <typename F>
 F
 neighbor(F value, F toward) {

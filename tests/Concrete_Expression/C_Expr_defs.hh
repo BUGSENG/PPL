@@ -38,6 +38,16 @@ enum C_Expr_Kind {
 };
 
 //! Toy class for testing analysis of floating point computations.
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 template <>
 class Concrete_Expression<C_Expr> : public Concrete_Expression_Common<C_Expr> {
 public:
@@ -57,6 +67,16 @@ public:
   C_Expr_Kind expr_kind;
 };
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 template <>
 class Binary_Operator<C_Expr> : public Concrete_Expression<C_Expr>,
                                 public Binary_Operator_Common<C_Expr> {
@@ -83,11 +103,31 @@ public:
   const Concrete_Expression<C_Expr>* right_hand_side() const;
 
   //! Constant identifying binary operator nodes.
+  /*!
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   enum Kind {
     KIND = BOP
   };
 
   //! Constants encoding the different binary operators.
+  /*!
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   enum Operation {
     ADD,
     SUB,
@@ -111,6 +151,16 @@ public:
   const Concrete_Expression<C_Expr>* rhs;
 };
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 template <>
 class Unary_Operator<C_Expr> : public Concrete_Expression<C_Expr>,
                                public Unary_Operator_Common<C_Expr> {
@@ -133,11 +183,31 @@ public:
   const Concrete_Expression<C_Expr>* argument() const;
 
   //! Constant identifying unary operator nodes.
+  /*!
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   enum Kind {
     KIND = UOP
   };
 
   //! Constants encoding the different unary operators.
+  /*!
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   enum Operation {
     UPLUS,
     UMINUS,
@@ -151,6 +221,16 @@ public:
   const Concrete_Expression<C_Expr>* arg;
 };
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 template <>
 class Cast_Operator<C_Expr>
   : public Concrete_Expression<C_Expr>,
@@ -170,12 +250,25 @@ public:
   const Concrete_Expression<C_Expr>* argument() const;
 
   //! Constant identifying cast nodes.
+  /*!
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   enum Kind { KIND = CAST };
 
   //! The casted expression.
   const Concrete_Expression<C_Expr>* arg;
 };
 
+/*!
+  @verifies PPL-SPEC-000998
+*/
 template <>
 class Integer_Constant<C_Expr>
   : public Concrete_Expression<C_Expr>,
@@ -192,12 +285,29 @@ public:
   Concrete_Expression_Type type() const;
 
   //! Constant identifying integer constant nodes.
+  /*!
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   enum Kind { KIND = INT_CON };
 
   //! An interval in which the value of the constant falls.
   Integer_Interval value;
 };
 
+/*!
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+*/
 template <>
 class Floating_Point_Constant<C_Expr>
   : public Concrete_Expression<C_Expr>,
@@ -214,6 +324,16 @@ public:
   Concrete_Expression_Type type() const;
 
   //! Constant identifying floating constant nodes.
+  /*!
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   enum Kind { KIND = FP_CON };
 
   //! The floating point constant as written.
@@ -221,6 +341,15 @@ public:
 };
 
 // The use of Integer_Interval here is for simplicity only.
+/*!
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 template <>
 class Approximable_Reference<C_Expr>
   : public Concrete_Expression<C_Expr>,
@@ -238,6 +367,16 @@ public:
   Concrete_Expression_Type type() const;
 
   //! Constant identifying approximable reference nodes.
+  /*!
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   enum Kind { KIND = APPROX_REF };
 
   //! An interval in which the referenced entity's value falls.

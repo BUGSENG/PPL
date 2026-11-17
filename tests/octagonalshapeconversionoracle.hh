@@ -50,6 +50,9 @@ denotation(const Hull& h) {
 
 // Every primitive is derived from the original real conjunction; unary
 // doubling belongs to the target format, not to source approximation.
+/*!
+  @verifies PPL-SPEC-001163
+*/
 template <class T>
 Hull
 hull(unsigned n, const Halfspaces& source) {
@@ -121,6 +124,9 @@ generated(unsigned n, const std::vector<Vector>& source, bool grid = false) {
   return h;
 }
 
+/*!
+  @verifies PPL-SPEC-001163
+*/
 template <class T>
 bool
 matches(const Octagonal_Shape<T>& actual, const Hull& expected) {
@@ -129,6 +135,9 @@ matches(const Octagonal_Shape<T>& actual, const Hull& expected) {
          O::same(expected.dimension, got.rows, denotation(expected));
 }
 
+/*!
+  @verifies PPL-SPEC-001163
+*/
 template <class T>
 bool
 encloses(const Octagonal_Shape<T>& actual, unsigned n,
@@ -282,6 +291,9 @@ polyhedron_entry_rows(const Polyhedron& value) {
            : rows;
 }
 
+/*!
+  @verifies PPL-SPEC-001163
+*/
 inline bool
 polyhedron_preserved(const Polyhedron& value, unsigned n,
                      const Halfspaces& before) {

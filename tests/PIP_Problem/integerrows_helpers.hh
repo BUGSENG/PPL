@@ -25,6 +25,9 @@ along with this program; if not, see <https://www.gnu.org/licenses/>. */
 
 namespace {
 const Variable x(0), p(1), y(2);
+/*!
+  @verifies PPL-SPEC-001489
+*/
 using Control = PIP_Problem::Control_Parameter_Value;
 
 inline PIP_Problem
@@ -42,6 +45,9 @@ make_problem(const std::vector<Constraint>& input, dimension_type dimension,
 }
 
 // Observe only the public original constraints, never a working tableau.
+/*!
+  @verifies PPL-SPEC-001489
+*/
 inline std::string
 original_rows(const PIP_Problem& problem) {
   std::ostringstream output;
@@ -58,6 +64,9 @@ tiny_rows(int stage = 0) {
   return input;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 inline PIP_Problem
 tiny_problem(Representation storage, bool reverse, Control cut, Control pivot,
              int stage = 0) {
@@ -65,6 +74,9 @@ tiny_problem(Representation storage, bool reverse, Control cut, Control pivot,
                       reverse, cut, pivot);
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 inline bool
 check_tiny(PIP_Problem& problem, int stage = 0) {
   const auto before = original_rows(problem);

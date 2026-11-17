@@ -40,6 +40,11 @@ feasible(unsigned n, const Halfspaces& rows) {
   return !C::project(n, rows, std::vector<mpq_class>(n)).empty;
 }
 
+/*!
+  @verifies PPL-SPEC-001101
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001128
+*/
 inline bool
 equivalent(const Hull& a, const Hull& b) {
   if (a.dimension != b.dimension) {
@@ -60,6 +65,10 @@ together(const Hull& a, const Hull& b) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001096
+  @verifies PPL-SPEC-001101
+*/
 inline Hull
 intersection(const Hull& a, const Hull& b) {
   return C::projected_hull(a.dimension, together(a, b));
@@ -75,6 +84,11 @@ complement(Halfspace row) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-001097
+  @verifies PPL-SPEC-001098
+  @verifies PPL-SPEC-001099
+*/
 inline Hull
 upper_bound(const Hull& a, const Hull& b) {
   if (a.dimension != b.dimension) {
@@ -99,6 +113,9 @@ upper_bound(const Hull& a, const Hull& b) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 inline bool
 union_exact(const Hull& a, const Hull& b) {
   const Hull hull = upper_bound(a, b);
@@ -118,6 +135,9 @@ union_exact(const Hull& a, const Hull& b) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001100
+*/
 inline Hull
 difference(const Hull& a, const Hull& b) {
   if (a.dimension != b.dimension) {
@@ -148,6 +168,9 @@ forget(const Hull& entry, const std::vector<unsigned>& coordinates) {
   return C::projected_hull(entry.dimension, rows);
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+*/
 inline bool
 supported(const Linear& row) {
   unsigned count = 0;
@@ -165,6 +188,9 @@ supported(const Linear& row) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+*/
 template <typename T>
 Halfspaces
 normalized(const Linear& raw, bool ignore_unsupported = false,
@@ -200,6 +226,9 @@ normalized(const Linear& raw, bool ignore_unsupported = false,
   return rows;
 }
 
+/*!
+  @verifies PPL-SPEC-001128
+*/
 template <typename T>
 Hull
 conjoin(const Hull& entry, const Linear& raw, bool ignore_unsupported = false,
@@ -216,6 +245,19 @@ conjoin(const Hull& entry, const Linear& raw, bool ignore_unsupported = false,
   return C::projected_hull(entry.dimension, rows);
 }
 
+/*!
+  @verifies PPL-SPEC-001096
+  @verifies PPL-SPEC-001097
+  @verifies PPL-SPEC-001098
+  @verifies PPL-SPEC-001099
+  @verifies PPL-SPEC-001100
+  @verifies PPL-SPEC-001101
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001127
+  @verifies PPL-SPEC-001128
+  @verifies PPL-SPEC-001131
+*/
 template <typename T>
 Hull
 conjunction(unsigned n, const std::vector<Linear>& raw) {
@@ -248,6 +290,9 @@ member(const Hull& hull, const std::vector<mpq_class>& value) {
 
 // This finite integer oracle explicitly admits bounded hulls within [-32,32].
 // It enumerates the entire integer candidate, never just a sample of points.
+/*!
+  @verifies PPL-SPEC-001099
+*/
 inline bool
 integer_union_exact(const Hull& a, const Hull& b) {
   for (const Hull* operand : {&a, &b}) {
@@ -298,6 +343,9 @@ integer_union_exact(const Hull& a, const Hull& b) {
 
 // In a closed polyhedron a minimum description consists of an independent
 // affine equation basis plus one inequality per distinct relative facet.
+/*!
+  @verifies PPL-SPEC-001101
+*/
 inline unsigned
 minimum_constraint_count(const Hull& hull) {
   if (hull.empty) {

@@ -28,6 +28,10 @@ namespace Wrapping_Oracle {
 
 using namespace Box_Query_Oracle;
 
+/*!
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001225
+*/
 inline mpz_class
 period(Bounded_Integer_Type_Width width) {
   unsigned bits = 128;
@@ -52,6 +56,11 @@ period(Bounded_Integer_Type_Width width) {
   return p;
 }
 
+/*!
+  @verifies PPL-SPEC-001042
+  @verifies PPL-SPEC-001043
+  @verifies PPL-SPEC-001225
+*/
 inline Axis
 machine_range(Bounded_Integer_Type_Width width,
               Bounded_Integer_Type_Representation r) {
@@ -74,11 +83,17 @@ residue(const mpz_class& input, Bounded_Integer_Type_Width width,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 inline bool
 contains(const Axis& a, const mpq_class& x) {
   return member(Product{{a}, false}, {x});
 }
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 inline Axis
 integer_image(const Axis& input, const Axis& refinement,
               Bounded_Integer_Type_Representation r) {
@@ -116,6 +131,10 @@ integer_image(const Axis& input, const Axis& refinement,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001042
+  @verifies PPL-SPEC-001043
+*/
 template <typename I>
 I
 interval(const Axis& a) {
@@ -136,6 +155,9 @@ interval(const Axis& a) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001042
+*/
 template <typename I>
 Axis
 axis(const I& value) {

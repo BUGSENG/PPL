@@ -440,6 +440,9 @@ struct Floating_Real_Open_Interval_Info_Policy {
   static constexpr bool check_inexact = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 struct Floating_Real_Closed_Interval_Info_Policy {
   static constexpr bool store_special = false;
   static constexpr bool store_open = false;
@@ -453,11 +456,30 @@ struct Floating_Real_Closed_Interval_Info_Policy {
   static constexpr bool check_inexact = false;
 };
 
+/*!
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-001020
+  @verifies PPL-SPEC-001029
+  @verifies PPL-SPEC-001042
+  @verifies PPL-SPEC-001119
+*/
 typedef Interval_Info_Bitset<unsigned int,
                              Floating_Real_Open_Interval_Info_Policy> Floating_Real_Open_Interval_Info;
 
+/*!
+  @verifies PPL-SPEC-000937
+  @verifies PPL-SPEC-001020
+*/
 typedef Interval<float, Floating_Real_Open_Interval_Info> fl_r_oc;
+/*!
+  @verifies PPL-SPEC-000937
+  @verifies PPL-SPEC-001020
+*/
 typedef Interval<double, Floating_Real_Open_Interval_Info> db_r_oc;
+/*!
+  @verifies PPL-SPEC-000937
+  @verifies PPL-SPEC-001020
+*/
 typedef Interval<long double, Floating_Real_Open_Interval_Info> ld_r_oc;
 
 struct Rational_Real_Open_Interval_Info_Policy {
@@ -476,15 +498,46 @@ struct Rational_Real_Open_Interval_Info_Policy {
 typedef Interval_Info_Bitset<unsigned int,
                              Rational_Real_Open_Interval_Info_Policy> Rational_Real_Open_Interval_Info;
 
+/*!
+  @verifies PPL-SPEC-000931
+  @verifies PPL-SPEC-000935
+  @verifies PPL-SPEC-000937
+  @verifies PPL-SPEC-000938
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001575
+*/
 typedef Interval<mpq_class, Rational_Real_Open_Interval_Info> rt_r_oc;
 
 //! The incarnation of Box under test.
 typedef Box<BOX_INSTANCE> TBox;
 
 //! The incarnation of BD_Shape under test.
+/*!
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001141
+  @verifies PPL-SPEC-001427
+  @verifies PPL-SPEC-001428
+  @verifies PPL-SPEC-001437
+*/
 typedef BD_Shape<BD_SHAPE_INSTANCE> TBD_Shape;
 
 //! The incarnation of Octagonal_Shape under test.
+/*!
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001213
+  @verifies PPL-SPEC-001228
+  @verifies PPL-SPEC-001240
+  @verifies PPL-SPEC-001437
+*/
 typedef Octagonal_Shape<OCTAGONAL_SHAPE_INSTANCE> TOctagonal_Shape;
 
 // For floating point analysis.
@@ -498,9 +551,31 @@ typedef Interval<ANALYZER_FP_FORMAT,
 typedef Linear_Form<FP_Interval> FP_Linear_Form;
 
 //! The type of an interval abstract store.
+/*!
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000999
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001135
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001239
+*/
 typedef Box<FP_Interval> FP_Interval_Abstract_Store;
 
 //! The type of a linear form abstract store.
+/*!
+  @verifies PPL-SPEC-000990
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 typedef std::map<dimension_type, FP_Linear_Form>
                                  FP_Linear_Form_Abstract_Store;
 
@@ -508,11 +583,21 @@ typedef std::map<dimension_type, FP_Linear_Form>
   The incarnation of BD_Shape under test for analyzing
   floating point computations.
 */
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 typedef BD_Shape<ANALYZER_FP_FORMAT> FP_BD_Shape;
 
 /*! \brief
   The incarnation of Octagonal_Shape under test for analyzing
   floating point computations.
+*/
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
 */
 typedef Octagonal_Shape<ANALYZER_FP_FORMAT> FP_Octagonal_Shape;
 #endif // ANALYZED_FP_FORMAT
@@ -795,6 +880,10 @@ check_result_i(const Box<Interval>& computed_result,
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001020
+  @verifies PPL-SPEC-001025
+*/
 template <typename Interval>
 bool
 check_result(const Box<Interval>& computed_result,
@@ -809,6 +898,9 @@ check_result(const Box<Interval>& computed_result,
                      max_r_d_s, max_e_d_s, max_l_d_s);
 }
 
+/*!
+  @verifies PPL-SPEC-000977
+*/
 template <typename Interval>
 bool
 check_result(const Box<Interval>& computed_result,
@@ -827,6 +919,14 @@ check_result(const Box<Interval>& computed_result,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001037
+*/
 template <typename Interval>
 bool
 check_result(const Box<Interval>& computed_result,
@@ -1000,6 +1100,11 @@ print_constraints(const Box<Interval>& box,
   s << box << std::endl;
 }
 
+/*!
+  @verifies PPL-SPEC-001074
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001133
+*/
 template <typename T>
 void
 print_constraints(const BD_Shape<T>& bd,
@@ -1011,6 +1116,14 @@ print_constraints(const BD_Shape<T>& bd,
   s << bd << std::endl;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001213
+  @verifies PPL-SPEC-001237
+*/
 template <typename T>
 void
 print_constraints(const Octagonal_Shape<T>& oc,
@@ -1033,6 +1146,9 @@ print_constraints(const Pointset_Powerset<PH>& pps,
   s << pps << std::endl;
 }
 
+/*!
+  @verifies PPL-SPEC-001428
+*/
 template <typename PH>
 void
 print_congruences(const Pointset_Powerset<PH>& pps,

@@ -35,12 +35,18 @@ using C::Halfspace;
 using C::Halfspaces;
 using C::Linear;
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 struct Hull {
   unsigned dimension;
   bool empty;
   Halfspaces bounds;
 };
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 inline Halfspaces
 denotation(const Hull& h) {
   return h.empty
@@ -48,11 +54,17 @@ denotation(const Hull& h) {
            : h.bounds;
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 inline Hull
 from_rows(unsigned n, Halfspaces rows) {
   return {n, O::empty(n, rows), std::move(rows)};
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 inline bool
 same(const Hull& a, const Hull& b) {
   if (a.dimension != b.dimension) {
@@ -69,6 +81,9 @@ subset(const Hull& a, const Hull& b) {
   return C::subset(a.dimension, denotation(a), denotation(b));
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 template <class T>
 Hull
 observe(const Octagonal_Shape<T>& value) {
@@ -76,6 +91,9 @@ observe(const Octagonal_Shape<T>& value) {
   return from_rows(observed.dimension, std::move(observed.rows));
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 template <class T>
 bool
 matches(const Octagonal_Shape<T>& value, const Hull& expected) {
@@ -109,6 +127,9 @@ complement(Halfspace row) {
   return row;
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 inline bool
 supported(const Linear& raw) {
   unsigned count = 0;
@@ -129,6 +150,9 @@ supported(const Linear& raw) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 template <class T>
 Halfspaces
 normalized(const Linear& raw, bool ignore_unsupported = false,
@@ -165,6 +189,9 @@ normalized(const Linear& raw, bool ignore_unsupported = false,
   return rows;
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 template <class T>
 Hull
 conjoin(const Hull& entry, const Linear& raw, bool ignore_unsupported = false,
@@ -181,6 +208,9 @@ conjoin(const Hull& entry, const Linear& raw, bool ignore_unsupported = false,
   return from_rows(entry.dimension, std::move(rows));
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 template <class T>
 Hull
 conjunction(unsigned n, const std::vector<Linear>& raw) {
@@ -369,6 +399,9 @@ integer_points(const Hull& h) {
   return points;
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 inline Hull
 integer_union_hull(const Hull& a, const Hull& b) {
   if (a.dimension != b.dimension) {
@@ -400,6 +433,9 @@ integer_union_hull(const Hull& a, const Hull& b) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001174
+*/
 inline bool
 integer_union_exact(const Hull& a, const Hull& b) {
   const auto candidate = integer_union_hull(a, b);

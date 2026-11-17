@@ -87,6 +87,20 @@ project(Halfspaces rows, std::vector<unsigned> variables) {
   return rows;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001037
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 class Polyhedron {
   unsigned dimension_;
   Halfspaces rows_;
@@ -100,6 +114,15 @@ class Polyhedron {
   }
 
 public:
+  /*!
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+  */
   explicit Polyhedron(unsigned n, Degenerate_Element kind = UNIVERSE)
     : dimension_(n) {
     if (kind == EMPTY) {
@@ -107,10 +130,19 @@ public:
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001158
+  */
   explicit Polyhedron(const Constraint_System& cs)
     : dimension_(unsigned(cs.space_dimension())), rows_(C::observe(cs)) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001238
+  */
   explicit Polyhedron(const Generator_System& generators)
     : Polyhedron(unsigned(generators.space_dimension())) {
     generators_ = generators;
@@ -173,6 +205,11 @@ public:
     return value;
   }
 
+  /*!
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001237
+  */
   void add_generator(const Generator& g) {
     if (!generator_mode_) {
       if (!is_empty()) {
@@ -188,6 +225,10 @@ public:
     : Polyhedron(value.constraints()) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+  */
   template <typename T>
   explicit Polyhedron(const BD_Shape<T>& value)
     : dimension_(unsigned(value.space_dimension())),
@@ -195,6 +236,12 @@ public:
         BD_Shape_Distance_Oracle::observe(value))) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   template <typename T>
   explicit Polyhedron(const Octagonal_Shape<T>& value)
     : dimension_(unsigned(value.space_dimension())),
@@ -202,6 +249,12 @@ public:
         Octagonal_Shape_Distance_Oracle::observe(value))) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001239
+  */
   template <typename I>
   explicit Polyhedron(const Box<I>& value)
     : dimension_(unsigned(value.space_dimension())) {
@@ -227,6 +280,10 @@ public:
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001237
+  */
   unsigned space_dimension() const { return dimension_; }
 
   void add_halfspace(const Halfspace& h) {
@@ -339,6 +396,10 @@ public:
     return result;
   }
 
+  /*!
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001158
+  */
   template <typename Number>
   bool minimize(const Linear_Expression& expression, Number& n, Number& d,
                 bool& attained) const {
@@ -350,6 +411,10 @@ public:
     return true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001158
+  */
   template <typename Number>
   bool maximize(const Linear_Expression& expression, Number& n, Number& d,
                 bool& attained) const {
@@ -361,6 +426,9 @@ public:
     return true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001025
+  */
   Rational_Box box() const {
     Box_Refinement_Oracle::Product p{
       std::vector<Box_Refinement_Oracle::Axis>(dimension_), is_empty()};
@@ -372,6 +440,12 @@ public:
     return Box_Refinement_Oracle::box(p);
   }
 
+  /*!
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001239
+  */
   Poly_Gen_Relation relation_with(const Generator& g) const {
     if (generator_mode_) return materialized().relation_with(g);
     if (!g.is_point() || g.space_dimension() > dimension_) {
@@ -504,6 +578,15 @@ public:
     remove_higher_space_dimensions(old);
   }
 
+  /*!
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+  */
   void add_constraint(const Constraint& c) {
     if (generator_mode_) *this = materialized();
     if (c.space_dimension() > dimension_) {
@@ -515,12 +598,21 @@ public:
     rows_.insert(rows_.end(), added.begin(), added.end());
   }
 
+  /*!
+    @verifies PPL-SPEC-001018
+  */
   void add_constraints(const Constraint_System& cs) {
     for (const auto& c : cs) {
       add_constraint(c);
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001158
+  */
   bool is_empty() const {
     if (generator_mode_) {
       return std::none_of(generators_.begin(), generators_.end(),
@@ -531,6 +623,16 @@ public:
     return contradiction(project(rows_, variables));
   }
 
+  /*!
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001239
+  */
   bool contains(const Polyhedron& other) const {
     require_dimension(other.dimension_);
     if (generator_mode_) return materialized().contains(other);
@@ -606,11 +708,29 @@ public:
     return dimension_ - rank;
   }
 
+  /*!
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+  */
   bool operator==(const Polyhedron& other) const {
     return contains(other) && other.contains(*this);
   }
+  /*!
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001239
+  */
   bool operator!=(const Polyhedron& other) const { return !(*this == other); }
 
+  /*!
+    @verifies PPL-SPEC-001025
+  */
   void add_space_dimensions_and_embed(unsigned count) {
     if (generator_mode_) *this = materialized();
     dimension_ += count;
@@ -619,6 +739,9 @@ public:
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-001025
+  */
   void remove_space_dimensions(const Variables_Set& selected) {
     if (generator_mode_) *this = materialized();
     std::vector<unsigned> variables;
@@ -716,6 +839,10 @@ public:
   // scalar type, so large floating/integer fixtures need not first fit
   // the library's unrelated configured Coefficient type. Keep the input
   // matrix unclosed: its original rows, not a precomputed closure, are used.
+  /*!
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+  */
   template <typename T>
   BD_Shape<T> bd_shape() const {
     if (generator_mode_ && is_empty()) return BD_Shape<T>(dimension_, EMPTY);
@@ -801,6 +928,10 @@ public:
     return value;
   }
 
+  /*!
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+  */
   template <typename T>
   Octagonal_Shape<T> octagonal_shape(bool exact_hull = true) const {
     if (exact_hull && is_empty())
@@ -877,6 +1008,11 @@ public:
     return value;
   }
 
+  /*!
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001237
+  */
   bool OK() const {
     if (generator_mode_) return generators_.space_dimension() == dimension_;
     return std::all_of(rows_.begin(), rows_.end(), [&](const Halfspace& h) {
@@ -952,6 +1088,14 @@ constraint_export_matches(Shape& value, const Polyhedron& expected,
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001037
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+*/
 inline void
 print_constraints(const Polyhedron& value, const char* label) {
   nout << label << '\n' << value;

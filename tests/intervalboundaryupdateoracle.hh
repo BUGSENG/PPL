@@ -84,6 +84,9 @@ finite_value(const T& x) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001085
+*/
 inline mpq_class
 finite_value(const mpq_class& x) {
   return x;
@@ -100,6 +103,10 @@ finite_value(const Checked_Number<T, P>& x) {
   return finite_value(x.raw_value());
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001085
+*/
 template <typename I>
 std::string
 flags(const I& info) {
@@ -113,11 +120,17 @@ opposite(NB::Boundary_Type side) {
   return side == NB::LOWER ? NB::UPPER : NB::LOWER;
 }
 
+/*!
+  @verifies PPL-SPEC-001089
+*/
 inline int
 open_rank(NB::Boundary_Type side) {
   return side == NB::LOWER ? 1 : -1;
 }
 
+/*!
+  @verifies PPL-SPEC-001089
+*/
 template <typename T, typename I>
 Cut
 observe(NB::Boundary_Type side, const T& value, const I& info) {
@@ -226,6 +239,9 @@ struct Boundary {
   Cut cut;
 };
 
+/*!
+  @verifies PPL-SPEC-001089
+*/
 template <typename T, typename I>
 Boundary<T, I>
 make(const Cut& cut, NB::Boundary_Type side) {
@@ -278,6 +294,10 @@ finite_cases() {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001089
+*/
 template <typename T, typename I>
 void
 initialize_target(T& value, I& info, NB::Boundary_Type side) {
@@ -287,6 +307,10 @@ initialize_target(T& value, I& info, NB::Boundary_Type side) {
   info.set_interval_property(CARDINALITY_1, true);
 }
 
+/*!
+  @verifies PPL-SPEC-001085
+  @verifies PPL-SPEC-001089
+*/
 template <typename I>
 bool
 unrelated(const I& actual, I expected, NB::Boundary_Type side) {

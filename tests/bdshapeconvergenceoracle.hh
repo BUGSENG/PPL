@@ -35,6 +35,9 @@ using C::Halfspaces;
 using C::Hull;
 using C::Linear;
 
+/*!
+  @verifies PPL-SPEC-001124
+*/
 inline bool
 included(const Hull& a, const Hull& b) {
   return C::subset(a.dimension, C::denotation(a), C::denotation(b));
@@ -141,6 +144,9 @@ bhmz(const Hull& current, const Hull& previous) {
   return standard_equal_dimension(current, previous);
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+*/
 template <typename T>
 Hull
 cc76(const Hull& current, const Hull& previous,
@@ -176,12 +182,21 @@ cc76(const Hull& current, const Hull& previous,
   return C::projected_hull(current.dimension, result);
 }
 
+/*!
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 inline const std::vector<mpq_class>&
 default_stops() {
   static const std::vector<mpq_class> values{-2, -1, 0, 1, 2};
   return values;
 }
 
+/*!
+  @verifies PPL-SPEC-001124
+*/
 inline Hull
 narrowing(const Hull& current, const Hull& previous) {
   if (current.dimension != previous.dimension ||

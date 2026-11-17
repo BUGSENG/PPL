@@ -68,6 +68,9 @@ normal(unsigned n, unsigned row, unsigned column) {
   return a;
 }
 
+/*!
+  @verifies PPL-SPEC-001230
+*/
 template <class T>
 Table
 observe(const Octagonal_Shape<T>& value) {
@@ -152,6 +155,9 @@ canonical(const Table& table) {
   return canonical(table.dimension, meaning(table));
 }
 
+/*!
+  @verifies PPL-SPEC-001230
+*/
 inline bool
 same_set(const Table& x, const Table& y) {
   return x.dimension == y.dimension &&

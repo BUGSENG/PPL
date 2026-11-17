@@ -28,6 +28,9 @@ namespace Grid_Persistence_Oracle {
 
 using namespace Parma_Polyhedra_Library;
 
+/*!
+  @verifies PPL-SPEC-001263
+*/
 inline std::string
 dump(const Grid& value) {
   std::ostringstream out;
