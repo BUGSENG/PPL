@@ -28,7 +28,17 @@ typedef C_Polyhedron Poly;
 typedef Poly DOMAIN1;
 typedef Grid DOMAIN2;
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product DProduct;
+/*!
+  @verifies PPL-SPEC-001448
+  @verifies PPL-SPEC-001450
+  @verifies PPL-SPEC-001459
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Smash_Product SProduct;
+/*!
+  @verifies PPL-SPEC-001448
+  @verifies PPL-SPEC-001450
+  @verifies PPL-SPEC-001459
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product CProduct;
 
 namespace {

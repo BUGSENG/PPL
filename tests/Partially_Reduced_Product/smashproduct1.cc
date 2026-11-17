@@ -27,6 +27,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001448
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product CProduct;
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Smash_Product SProduct;
 

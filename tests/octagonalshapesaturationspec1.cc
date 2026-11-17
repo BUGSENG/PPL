@@ -30,6 +30,9 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct Octagonal_Shape_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001229
+  */
   template <typename T>
   static bool
   rejects_violated_native_coherence() {
@@ -60,6 +63,9 @@ struct Octagonal_Shape_Status_Test_Access {
 namespace {
 
 namespace V = Octagonal_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001229
+*/
 using Access = Parma_Polyhedra_Library::Octagonal_Shape_Status_Test_Access;
 
 /*!
@@ -175,6 +181,9 @@ endpoint_average() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001146
+*/
 template <typename T, typename = void>
 struct Has_Checked_Integer_Specials : std::false_type {};
 

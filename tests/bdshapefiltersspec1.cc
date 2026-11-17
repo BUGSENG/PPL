@@ -42,9 +42,19 @@ record(const T& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001135
+*/
 struct Floating_Environment {
   std::fenv_t saved;
 
+  /*!
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001134
+    @verifies PPL-SPEC-001135
+  */
   Floating_Environment() {
     std::feholdexcept(&saved);
     fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
@@ -308,6 +318,9 @@ generalized_relations() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001136
+*/
 template <typename T>
 struct Destination {
   unsigned dimension;
@@ -315,15 +328,24 @@ struct Destination {
   unsigned calls = 0, throw_at = 0;
   std::vector<mpq_class> lower, upper;
 
+  /*!
+    @verifies PPL-SPEC-001136
+  */
   explicit Destination(unsigned n)
     : dimension(n), lower(n, -10), upper(n, 10) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001136
+  */
   dimension_type
   space_dimension() const {
     return dimension;
   }
 
+  /*!
+    @verifies PPL-SPEC-001136
+  */
   void
   touch() {
     if (empty) {
@@ -335,12 +357,18 @@ struct Destination {
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-001136
+  */
   void
   set_empty() {
     touch();
     empty = true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001136
+  */
   bool
   restrict_lower(dimension_type i, const T& x) {
     touch();
@@ -351,6 +379,9 @@ struct Destination {
     return !empty;
   }
 
+  /*!
+    @verifies PPL-SPEC-001136
+  */
   bool
   restrict_upper(dimension_type i, const T& x) {
     touch();

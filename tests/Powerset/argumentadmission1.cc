@@ -23,8 +23,14 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 const Variable x(0), y(1);
+/*!
+  @verifies PPL-SPEC-001406
+*/
 using Set = Pointset_Powerset<NNC_Polyhedron>;
 
+/*!
+  @verifies PPL-SPEC-001396
+*/
 template <class Exception, class F>
 bool
 rejects(F f) {

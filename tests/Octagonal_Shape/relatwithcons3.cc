@@ -1473,6 +1473,9 @@ native_coupled_congruence_queries_discover_late_empty_intersections() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001158
+*/
 struct Literal_Query_Interval {
   int lower;
   int upper;

@@ -27,6 +27,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -100,12 +103,26 @@ componentwise_closedness_can_miss_closed_intersection() {
   @verifies PPL-SPEC-001465
 */
 typedef Box<Test::rt_r_oc> Open_Box;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<NNC_Polyhedron, Open_Box>::Smash_Product
   Poly_Box_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<Open_Box, NNC_Polyhedron>::Smash_Product
   Box_Poly_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001465
+*/
 typedef Domain_Product<NNC_Polyhedron, Open_Box>::Constraints_Product
   Poly_Box_Constraints;
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001465
+*/
 typedef Domain_Product<Open_Box, NNC_Polyhedron>::Constraints_Product
   Box_Poly_Constraints;
 
@@ -357,14 +374,23 @@ constraints_product_accepts_nonfixedpoint_box_polyhedron_sharing() {
 // A diagnostic checker must reject structurally inconsistent components.
 // Fault injection is confined to this derived test fixture; after injection
 // only OK() and independent component observations are performed.
+/*!
+  @verifies PPL-SPEC-001465
+*/
 template <typename Base>
 class Product_Dimension_Probe : public Base {
 public:
+  /*!
+    @verifies PPL-SPEC-001465
+  */
   Product_Dimension_Probe() : Base(1) {
     // This public operation runs on a valid pair and clears its reduced flag.
     this->refine_with_constraint(Variable(0) >= 0);
   }
 
+  /*!
+    @verifies PPL-SPEC-001465
+  */
   bool rejects_component_dimension_mismatch() {
     this->d1.add_space_dimensions_and_embed(1);
     const bool components = this->d1.space_dimension() == 2

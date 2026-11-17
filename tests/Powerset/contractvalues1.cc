@@ -35,8 +35,21 @@ const Variable x(0);
   @verifies PPL-SPEC-001425
 */
 const Variable y(1);
+/*!
+  @verifies PPL-SPEC-001396
+  @verifies PPL-SPEC-001409
+  @verifies PPL-SPEC-001425
+  @verifies PPL-SPEC-001426
+  @verifies PPL-SPEC-001431
+*/
 using Set = Pointset_Powerset<NNC_Polyhedron>;
 
+/*!
+  @verifies PPL-SPEC-001396
+  @verifies PPL-SPEC-001425
+  @verifies PPL-SPEC-001426
+  @verifies PPL-SPEC-001431
+*/
 NNC_Polyhedron
 interval(int lower, int upper) {
   NNC_Polyhedron p(1);

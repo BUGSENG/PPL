@@ -342,6 +342,9 @@ affine_case(unsigned n, const std::vector<V::Linear>& input,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001236
+*/
 struct Affine_Cases {
   template <typename T, typename Info>
   bool
@@ -494,6 +497,9 @@ guard_case(unsigned n, const std::vector<V::Linear>& input,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001237
+*/
 struct Guard_Cases {
   template <typename T, typename Info>
   bool
@@ -574,6 +580,9 @@ signed_and_uncertain_guards() {
   return native_profiles(Guard_Cases());
 }
 
+/*!
+  @verifies PPL-SPEC-001238
+*/
 struct Generalized_Cases {
   template <typename T, typename Info>
   bool
@@ -929,6 +938,9 @@ derived_infinite_guard_products() {
   return native_profiles(Derived_Guards());
 }
 
+/*!
+  @verifies PPL-SPEC-001239
+*/
 struct Store_Cases {
   template <typename T, typename Info>
   bool

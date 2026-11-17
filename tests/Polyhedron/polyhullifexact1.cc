@@ -575,8 +575,14 @@ latent_empty_exact_unions() {
 // and its generic topology dispatcher. The direct closed entry uses nonempty,
 // equal positive-dimensional operands; the generic entry handles empty and
 // zero-dimensional closed operands as well.
+/*!
+  @verifies PPL-SPEC-001342
+*/
 class Closed_BHZ09_Test_Adapter : public C_Polyhedron {
 public:
+  /*!
+    @verifies PPL-SPEC-001342
+  */
   explicit Closed_BHZ09_Test_Adapter(const C_Polyhedron& source)
     : C_Polyhedron(source) {
   }

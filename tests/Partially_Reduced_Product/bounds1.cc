@@ -25,6 +25,12 @@ site: https://bugseng.com/ppl . */
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001446
+  @verifies PPL-SPEC-001456
+  @verifies PPL-SPEC-001457
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {

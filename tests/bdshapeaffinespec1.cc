@@ -1148,6 +1148,9 @@ cached_infinite_and_strict_paths() {
   return okay && distinct_unbounded_refine_paths();
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 struct Affine_Choice_Band {
   int lower, upper;
   bool empty;

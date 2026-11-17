@@ -527,6 +527,9 @@ bool congruence_queries_discover_latent_empty_grids_and_preserve_rejection_input
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001256
+*/
 struct Scalar_Image_Row {
   /*!
     @verifies PPL-SPEC-001256
@@ -537,6 +540,9 @@ struct Scalar_Image_Row {
   int divisor;
 };
 
+/*!
+  @verifies PPL-SPEC-001256
+*/
 struct Scalar_Image_Query {
   int a;
   int b;

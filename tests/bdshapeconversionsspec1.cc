@@ -493,9 +493,15 @@ integral_profiles() {
          check_grids<std::int64_t>() && check_octagons<std::int64_t>();
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001076
+*/
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001076
+  */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }

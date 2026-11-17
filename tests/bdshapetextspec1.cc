@@ -42,6 +42,9 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct BD_Shape_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001138
+  */
   template <typename T>
   static bool
   dump_preserves(const BD_Shape<T>& value, std::string& text) {
@@ -55,6 +58,9 @@ struct BD_Shape_Status_Test_Access {
            value.status.flags == flags;
   }
 
+  /*!
+    @verifies PPL-SPEC-001138
+  */
   template <typename T>
   static std::array<bool, 4>
   status_bits(const BD_Shape<T>& value) {
@@ -106,6 +112,9 @@ struct BD_Shape_Status_Test_Access {
     return bytes;
   }
 
+  /*!
+    @verifies PPL-SPEC-001141
+  */
   template <typename T>
   static bool
   invariant_negatives() {
@@ -164,6 +173,9 @@ struct BD_Shape_Status_Test_Access {
     return rejected && value.OK();
   }
 
+  /*!
+    @verifies PPL-SPEC-001141
+  */
   static bool
   exact_cache_negatives() {
     const Variable a(0), b(1);
@@ -213,6 +225,10 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace C = BD_Shape_Conversion_Oracle;
 namespace F = BD_Shape_Filters_Oracle;
 namespace V = BD_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001141
+*/
 using Access = Parma_Polyhedra_Library::BD_Shape_Status_Test_Access;
 /*!
   @verifies PPL-SPEC-001137
@@ -223,6 +239,11 @@ using Access = Parma_Polyhedra_Library::BD_Shape_Status_Test_Access;
 */
 using Rows = std::vector<C::Linear>;
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+*/
 struct Model {
   unsigned n;
   Rows rows;
@@ -318,6 +339,9 @@ record(const BD_Shape<T>& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+*/
 struct Formatter_Guard {
   Variable::output_function_type* saved = Variable::get_output_function();
 
@@ -346,9 +370,19 @@ throwing_formatter(std::ostream& stream, Variable) {
   throw Format_Error();
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001141
+*/
 struct Cerr_Guard {
   std::streambuf* saved;
 
+  /*!
+    @verifies PPL-SPEC-001137
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001141
+  */
   explicit Cerr_Guard(std::streambuf* buffer)
     : saved(std::cerr.rdbuf(buffer)) {
   }
@@ -358,8 +392,14 @@ struct Cerr_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001139
+*/
 struct Stream_Error {};
 
+/*!
+  @verifies PPL-SPEC-001137
+*/
 class Limited_Output : public std::streambuf {
   std::size_t remaining_;
   bool throwing_;
@@ -401,6 +441,9 @@ class Limited_Output : public std::streambuf {
 public:
   unsigned sync_calls = 0;
 
+  /*!
+    @verifies PPL-SPEC-001137
+  */
   Limited_Output(std::size_t count, bool throwing)
     : remaining_(count), throwing_(throwing) {
   }
@@ -415,6 +458,9 @@ public:
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001139
+*/
 class Throw_Input : public std::streambuf {
   int_type
   underflow() override {
@@ -483,6 +529,9 @@ readable_literals() {
   return hex.str() == "A >= 0xa, A <= 0xf" && hex.flags() == flags;
 }
 
+/*!
+  @verifies PPL-SPEC-001137
+*/
 class Bracketed_Number : public std::num_put<char> {
   iter_type
   do_put(iter_type out, std::ios_base& stream, char fill,
@@ -659,6 +708,10 @@ output_failures_and_wrappers() {
   return caught && partial.str() == "prefix" && matches(value, model);
 }
 
+/*!
+  @verifies PPL-SPEC-001138
+  @verifies PPL-SPEC-001139
+*/
 struct Parsed_Record {
   std::array<std::string, 4> status;
   unsigned matrix_size;
@@ -1042,9 +1095,15 @@ owned_invariant_checks() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001139
+*/
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001139
+  */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }

@@ -230,6 +230,9 @@ odd_equality_with_even_coefficients_has_no_integer_point() {
 */
 enum Integer_Facet_Relation { INTEGER_GT, INTEGER_GE, INTEGER_EQ };
 
+/*!
+  @verifies PPL-SPEC-001330
+*/
 struct Integer_Facet {
   std::array<int, 3> coefficients;
   int rhs;

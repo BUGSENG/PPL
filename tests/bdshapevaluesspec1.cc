@@ -29,6 +29,13 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 using namespace BD_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001066
+  @verifies PPL-SPEC-001067
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001069
+*/
 using B = BD_Shape<mpq_class>;
 /*!
   @verifies PPL-SPEC-001058
@@ -90,6 +97,9 @@ canonical_pair(Coefficient_traits::const_reference n,
   return divisor == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 std::vector<Linear>
 rows(const Constraint_System& cs) {
   std::vector<Linear> result;
@@ -117,6 +127,9 @@ rows(const Constraint_System& cs) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 template <typename T>
 bool
 matches(const BD_Shape<T>& actual, unsigned n,
@@ -847,9 +860,15 @@ bounded_integer_profiles() {
   return result;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001066
+*/
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001066
+  */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }

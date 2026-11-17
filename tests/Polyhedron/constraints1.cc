@@ -424,9 +424,15 @@ constraint_iterator_assignment_rebinds_owner_and_position() {
   return assigned == first.end() && first.OK() && second.OK();
 }
 
+/*!
+  @verifies PPL-SPEC-001326
+*/
 class Scoped_Constraint_Diagnostic {
   std::streambuf* original;
 public:
+  /*!
+    @verifies PPL-SPEC-001326
+  */
   explicit Scoped_Constraint_Diagnostic(std::ostream& output)
     : original(std::cerr.rdbuf(output.rdbuf())) {
   }

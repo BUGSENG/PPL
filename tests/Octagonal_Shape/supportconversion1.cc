@@ -26,6 +26,11 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct Octagonal_Shape_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001164
+    @verifies PPL-SPEC-001165
+    @verifies PPL-SPEC-001166
+  */
   template <typename T>
   static bool
   closure_is_stable(Octagonal_Shape<T>& value) {
@@ -41,12 +46,18 @@ struct Octagonal_Shape_Status_Test_Access {
 };
 
 struct BD_Shape_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001166
+  */
   template <typename T>
   static bool
   is_cold(const BD_Shape<T>& source) {
     return !source.marked_empty() && !source.marked_shortest_path_closed();
   }
 
+  /*!
+    @verifies PPL-SPEC-001166
+  */
   template <typename T, typename Action>
   static bool
   preserves_representation(const BD_Shape<T>& source, const Action& action) {

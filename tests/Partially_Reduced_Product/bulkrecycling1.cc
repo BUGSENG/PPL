@@ -22,7 +22,13 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001448
+*/
 using Box_Type = Rational_Box;
+/*!
+  @verifies PPL-SPEC-001448
+*/
 using BD_Type = BD_Shape<mpq_class>;
 template <typename D1, typename D2>
 using Product = typename Domain_Product<D1, D2>::Direct_Product;

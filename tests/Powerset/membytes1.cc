@@ -140,9 +140,15 @@ bool powerset_valid_codec_replaces_dimensions_empty_and_zero_dimensional_states(
   return powerset_codec_dimension_replacement<C_Polyhedron>()
     && powerset_codec_dimension_replacement<NNC_Polyhedron>();
 }
+/*!
+  @verifies PPL-SPEC-001432
+*/
 class Powerset_Diagnostic_Capture {
   std::streambuf* previous;
 public:
+  /*!
+    @verifies PPL-SPEC-001432
+  */
   explicit Powerset_Diagnostic_Capture(std::ostream& output)
     : previous(std::cerr.rdbuf(output.rdbuf())) { }
   ~Powerset_Diagnostic_Capture() { std::cerr.rdbuf(previous); }

@@ -31,6 +31,17 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 typedef NNC_Polyhedron Poly;
 typedef Poly DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001434
+  @verifies PPL-SPEC-001447
+  @verifies PPL-SPEC-001449
+  @verifies PPL-SPEC-001450
+  @verifies PPL-SPEC-001451
+  @verifies PPL-SPEC-001459
+  @verifies PPL-SPEC-001460
+  @verifies PPL-SPEC-001461
+  @verifies PPL-SPEC-001463
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product Product;
 
 namespace {

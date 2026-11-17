@@ -93,10 +93,18 @@ record(const Value& value) {
   return stream.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 class Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
 public:
+  /*!
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+  */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }

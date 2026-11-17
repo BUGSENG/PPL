@@ -28,6 +28,9 @@ site: https://bugseng.com/ppl . */
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -102,13 +105,28 @@ strict_product_containment_distinguishes_equal_components() {
   return ok1 && ok2 && ok3;
 }
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Smash_Product Poly_Grid_Smash;
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Smash_Product Grid_Poly_Smash;
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product
   Poly_Grid_Constraints;
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product
   Grid_Poly_Constraints;
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 struct Interval_Model {
   bool lower_bounded;
   int lower;
@@ -132,6 +150,9 @@ const std::array<Interval_Model, 8> intervals = {{
   {true, -3, false, true, 0, false}
 }};
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 struct Product_Model {
   unsigned interval;
   int residue;
@@ -303,9 +324,18 @@ constraints_containment_survives_unconstraining_and_cached_value_transfers() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Direct_Product Poly_Grid_Direct;
+/*!
+  @verifies PPL-SPEC-001447
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Direct_Product Grid_Poly_Direct;
 
+/*!
+  @verifies PPL-SPEC-001447
+*/
 struct Equality_Lattice {
   int residue;
   int period;

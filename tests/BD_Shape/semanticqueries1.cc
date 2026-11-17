@@ -27,9 +27,15 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001066
+*/
 struct Upward_Rounding {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001066
+  */
   Upward_Rounding()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }

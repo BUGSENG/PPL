@@ -34,7 +34,13 @@ namespace {
 namespace R = Grid_Relation_Oracle;
 namespace V = Grid_Value_Oracle;
 namespace O = Grid_Insertion_Oracle;
+/*!
+  @verifies PPL-SPEC-001305
+*/
 using Q = mpq_class;
+/*!
+  @verifies PPL-SPEC-001305
+*/
 using Z = mpz_class;
 /*!
   @verifies PPL-SPEC-001281
@@ -49,14 +55,23 @@ using Z = mpz_class;
   @verifies PPL-SPEC-001305
 */
 using F = R::Factor;
+/*!
+  @verifies PPL-SPEC-001305
+*/
 using P = R::Product;
 using Oracle_Matrix = std::vector<std::vector<Q>>;
+/*!
+  @verifies PPL-SPEC-001305
+*/
 using Vector = std::vector<Q>;
 using R::small_coefficients;
 const int positive_step = small_coefficients ? 2 : 3;
 const int other_step = small_coefficients ? 1 : 2;
 std::map<std::string, std::pair<unsigned, unsigned>> totals;
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 void
 record(const char* group, bool ok) {
   auto& t = totals[group];
@@ -70,6 +85,9 @@ record(const char* group, bool ok) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 Z
 integer(const Q& q) {
   if (q.get_den() != 1) {
@@ -275,6 +293,9 @@ vector_generator(const Vector& q, char kind) {
                        : grid_line(e);
 }
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 Grid
 transformed(P p, bool coupled, const Oracle_Matrix& a, const Vector& offset) {
   if (R::empty(p)) {

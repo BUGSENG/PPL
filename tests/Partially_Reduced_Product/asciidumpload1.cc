@@ -31,6 +31,9 @@ using std::string;
 using std::fstream;
 using std::ios_base;
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Direct_Product
 No_Reduction_Product;
 
@@ -250,6 +253,9 @@ roundtrip_zero_dimensional_universe_direct_product() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001464
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Direct_Product
 Reversed_No_Reduction_Product;
 

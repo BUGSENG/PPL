@@ -94,9 +94,15 @@ collapse_overlapping_box_intervals_to_hull() {
 
 // Expose the protected bounded-collapse interface without changing its code.
 #ifndef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  @verifies PPL-SPEC-001386
+*/
 template <class Base>
 class Limited_Collapse : public Pointset_Powerset<Base> {
 public:
+  /*!
+    @verifies PPL-SPEC-001386
+  */
   Limited_Collapse() : Pointset_Powerset<Base>(1, EMPTY) {}
   /*!
     @verifies PPL-SPEC-001386

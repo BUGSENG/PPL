@@ -25,10 +25,16 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+/*!
+  @verifies PPL-SPEC-001264
+*/
 struct Grid_Status_Test_Access {
   // Check the predicate itself, rather than placing inconsistent flags in
   // a domain or passing a forged record to its loader. Each of the nine
   // assertions is constructed through its existing individual setter.
+  /*!
+    @verifies PPL-SPEC-001264
+  */
   static bool
   exhaustive_conjunctions() {
     typedef Grid::Status Status;
@@ -116,6 +122,9 @@ struct Grid_Status_Test_Access {
     return accepted == 28;
   }
 
+  /*!
+    @verifies PPL-SPEC-001264
+  */
   static bool
   conjunctions() {
     typedef Grid::Status Status;
@@ -142,6 +151,9 @@ struct Grid_Status_Test_Access {
            !status.test_all(Status::EMPTY);
   }
 
+  /*!
+    @verifies PPL-SPEC-001264
+  */
   static bool
   reset_zero_dimensional_universe() {
     typedef Grid::Status Status;

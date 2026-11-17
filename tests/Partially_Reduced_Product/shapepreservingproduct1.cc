@@ -23,11 +23,17 @@ site: https://bugseng.com/ppl . */
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
+/*!
+  @verifies PPL-SPEC-001441
+*/
 typedef NNC_Polyhedron Poly;
 
 #ifdef REVERSED_TESTS
 typedef Domain_Product<Grid, Poly>::Shape_Preserving_Product SHPProduct;
 #else
+/*!
+  @verifies PPL-SPEC-001441
+*/
 typedef Domain_Product<Poly, Grid>::Shape_Preserving_Product SHPProduct;
 #endif
 namespace {

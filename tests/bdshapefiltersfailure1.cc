@@ -141,12 +141,21 @@ filter_allocation_failures() {
   return okay;
 }
 
+/*!
+  @verifies PPL-SPEC-001136
+*/
 struct Destination {
   unsigned fail, calls = 0;
 
+  /*!
+    @verifies PPL-SPEC-001136
+  */
   explicit Destination(unsigned index) : fail(index) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001136
+  */
   dimension_type
   space_dimension() const {
     return 2;
@@ -159,17 +168,26 @@ struct Destination {
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-001136
+  */
   void
   set_empty() {
     touch();
   }
 
+  /*!
+    @verifies PPL-SPEC-001136
+  */
   bool
   restrict_lower(dimension_type, const mpq_class&) {
     touch();
     return true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001136
+  */
   bool
   restrict_upper(dimension_type, const mpq_class&) {
     touch();

@@ -581,9 +581,15 @@ product_empty_then_extend() {
 // before any public query can rebuild a different orientation.
 template <typename Tag, typename Tag::type Member>
 struct Saturation_Access {
+  /*!
+    @verifies PPL-SPEC-001355
+  */
   friend typename Tag::type saturation_member(Tag) { return Member; }
 };
 
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct Sat_C {
   using type = Bit_Matrix Polyhedron::*;
   /*!
@@ -591,6 +597,9 @@ struct Sat_C {
   */
   friend type saturation_member(Sat_C);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct Sat_G {
   using type = Bit_Matrix Polyhedron::*;
   /*!
@@ -598,6 +607,9 @@ struct Sat_G {
   */
   friend type saturation_member(Sat_G);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct C_Current {
   using type = bool (Polyhedron::*)() const;
   /*!
@@ -605,6 +617,9 @@ struct C_Current {
   */
   friend type saturation_member(C_Current);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct G_Current {
   using type = bool (Polyhedron::*)() const;
   /*!
@@ -612,6 +627,9 @@ struct G_Current {
   */
   friend type saturation_member(G_Current);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct Set_C_Current {
   using type = void (Polyhedron::*)() const;
   /*!
@@ -619,6 +637,9 @@ struct Set_C_Current {
   */
   friend type saturation_member(Set_C_Current);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct Set_G_Current {
   using type = void (Polyhedron::*)() const;
   /*!
@@ -626,6 +647,9 @@ struct Set_G_Current {
   */
   friend type saturation_member(Set_G_Current);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct Clear_C_Current {
   using type = void (Polyhedron::*)() const;
   /*!
@@ -633,6 +657,9 @@ struct Clear_C_Current {
   */
   friend type saturation_member(Clear_C_Current);
 };
+/*!
+  @verifies PPL-SPEC-001355
+*/
 struct Clear_G_Current {
   using type = void (Polyhedron::*)() const;
   /*!

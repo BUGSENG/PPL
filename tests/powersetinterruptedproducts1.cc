@@ -30,6 +30,10 @@ namespace {
 */
 using Cover = Pointset_Powerset<Rational_Box>;
 
+/*!
+  @verifies PPL-SPEC-001383
+  @verifies PPL-SPEC-001423
+*/
 struct Cancellation : Throwable {
   mutable unsigned throws = 0;
 
@@ -40,9 +44,17 @@ struct Cancellation : Throwable {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001383
+  @verifies PPL-SPEC-001423
+*/
 struct Pending_Request {
   const Throwable* saved;
 
+  /*!
+    @verifies PPL-SPEC-001383
+    @verifies PPL-SPEC-001423
+  */
   explicit Pending_Request(const Throwable* request = nullptr)
     : saved(abandon_expensive_computations) {
     abandon_expensive_computations = request;

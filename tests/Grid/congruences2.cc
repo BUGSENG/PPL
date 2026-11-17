@@ -25,10 +25,16 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001258
+*/
 class Test_Congruence_System : public Congruence_System {
 public:
   Test_Congruence_System() : Congruence_System() {}
   Test_Congruence_System(Congruence_System cgs) : Congruence_System(cgs) {}
+  /*!
+    @verifies PPL-SPEC-001258
+  */
   Test_Congruence_System(Congruence cg) : Congruence_System(cg) {}
   /*!
     @verifies PPL-SPEC-001258

@@ -30,7 +30,14 @@ typedef Domain_Product<Grid, Poly>::Constraints_Product PolyGrid;
 typedef Domain_Product<TBox, Poly>::Constraints_Product PolyBox;
 typedef Domain_Product<TBox, Grid>::Constraints_Product GridBox;
 #else
+/*!
+  @verifies PPL-SPEC-001436
+  @verifies PPL-SPEC-001439
+*/
 typedef Domain_Product<Poly, Grid>::Constraints_Product PolyGrid;
+/*!
+  @verifies PPL-SPEC-001439
+*/
 typedef Domain_Product<Poly, TBox>::Constraints_Product PolyBox;
 typedef Domain_Product<Grid, TBox>::Constraints_Product GridBox;
 #endif

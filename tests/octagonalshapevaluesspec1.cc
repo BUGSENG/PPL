@@ -30,6 +30,15 @@ namespace {
 namespace O = Octagonal_Shape_Value_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
 namespace V = BD_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001159
+  @verifies PPL-SPEC-001160
+*/
 using B = Octagonal_Shape<mpq_class>;
 using C::record;
 using O::Halfspaces;
@@ -44,6 +53,14 @@ using O::Linear;
 const Complexity_Class complexities[] = {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY,
                                          POLYNOMIAL_COMPLEXITY};
 
+/*!
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001156
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+  @verifies PPL-SPEC-001159
+*/
 Halfspaces
 original(unsigned n, const std::vector<Linear>& rows) {
   return V::halfspaces(n, rows);
@@ -894,6 +911,9 @@ integral_profiles() {
          integral_profile<std::int8_t>();
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001156
+*/
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved =
     fpu_save_rounding_direction(round_fpu_dir(ROUND_UP));

@@ -327,11 +327,17 @@ default_widening_selects_h79() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001373
+*/
 class Capture_Standard_Error {
   std::ostringstream text_;
   std::streambuf* previous_;
 
 public:
+  /*!
+    @verifies PPL-SPEC-001373
+  */
   Capture_Standard_Error() : previous_(std::cerr.rdbuf(text_.rdbuf())) {
   }
 

@@ -22,6 +22,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001383
+  @verifies PPL-SPEC-001423
+*/
 struct Request : Throwable {
   void
   throw_me() const override {
@@ -29,17 +33,29 @@ struct Request : Throwable {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001383
+*/
 struct D {
   unsigned bits;
 
+  /*!
+    @verifies PPL-SPEC-001383
+  */
   explicit D(unsigned p) : bits(1U << p) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001383
+  */
   bool
   is_bottom() const {
     return bits == 0;
   }
 
+  /*!
+    @verifies PPL-SPEC-001383
+  */
   bool
   definitely_entails(const D& y) const {
     return (bits & ~y.bits) == 0;
@@ -66,9 +82,17 @@ struct D {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001383
+  @verifies PPL-SPEC-001423
+*/
 struct Pending_Request {
   const Throwable* previous;
 
+  /*!
+    @verifies PPL-SPEC-001383
+    @verifies PPL-SPEC-001423
+  */
   explicit Pending_Request(const Throwable* request)
     : previous(abandon_expensive_computations) {
     abandon_expensive_computations = request;

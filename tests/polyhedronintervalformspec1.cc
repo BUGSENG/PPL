@@ -96,9 +96,19 @@ square() {
   return p;
 }
 
+/*!
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001377
+  @verifies PPL-SPEC-001378
+*/
 struct Rounding {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001376
+    @verifies PPL-SPEC-001377
+    @verifies PPL-SPEC-001378
+  */
   Rounding() : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
 

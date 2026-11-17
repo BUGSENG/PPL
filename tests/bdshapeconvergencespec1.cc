@@ -47,6 +47,9 @@ using C::Linear;
 */
 using Rows = std::vector<Linear>;
 
+/*!
+  @verifies PPL-SPEC-001120
+*/
 struct Pair {
   unsigned dimension;
   Rows previous, current;

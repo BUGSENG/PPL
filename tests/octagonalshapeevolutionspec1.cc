@@ -40,6 +40,10 @@ using C::Linear;
 */
 using Rows = std::vector<Linear>;
 
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 struct Model {
   unsigned n;
   Rows rows;
@@ -819,9 +823,17 @@ invalid_inputs_and_empty_selection() {
   return okay;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001222
+  @verifies PPL-SPEC-001225
+*/
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001222
+    @verifies PPL-SPEC-001225
+  */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }

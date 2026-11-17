@@ -25,12 +25,18 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 struct BD_Shape_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001074
+  */
   struct Axis {
     bool lower_infinite;
     bool upper_infinite;
     mpq_class lower;
     mpq_class upper;
   };
+  /*!
+    @verifies PPL-SPEC-001074
+  */
   template <typename T>
   static bool matches_box_supports(const BD_Shape<T>& value,
                                    const std::vector<Axis>& axes) {

@@ -38,9 +38,17 @@ using Point = std::vector<mpq_class>;
 using Points = std::vector<Point>;
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001160
+*/
 struct Upward_Rounding {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    @verifies PPL-SPEC-001157
+    @verifies PPL-SPEC-001160
+  */
   Upward_Rounding()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }

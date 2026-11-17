@@ -654,6 +654,9 @@ closed_positive_time_elapse_boundaries() {
 // The scalar oracle uses only endpoint order and the sign of the velocity.
 // For t>0 a nonzero positive rate makes the lower endpoint strict unless
 // zero is an admitted velocity; allowing t=0 retains the original endpoint.
+/*!
+  @verifies PPL-SPEC-001361
+*/
 struct Elapse_Interval {
   int lower;
   int upper;

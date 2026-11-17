@@ -28,6 +28,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000230
+  @verifies PPL-SPEC-000233
+*/
 using Coordinates = std::vector<int>;
 const Representation representations[] = {DENSE, SPARSE};
 /*!

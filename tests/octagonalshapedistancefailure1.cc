@@ -38,6 +38,9 @@ namespace D = Octagonal_Shape_Distance_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
 
+/*!
+  @verifies PPL-SPEC-001230
+*/
 struct Record {
   long sites;
   bool completed, valid, injected;
@@ -78,6 +81,9 @@ invoke(unsigned form, Q& result, const Octagonal_Shape<T>& x,
   return l_infinity_distance_assign(a, x, x, ROUND_UP, a, b, c);
 }
 
+/*!
+  @verifies PPL-SPEC-001230
+*/
 template <class T>
 Record
 operation(unsigned form, bool warm, long position) {
@@ -120,6 +126,9 @@ operation(unsigned form, bool warm, long position) {
   return record;
 }
 #if defined(__unix__) || defined(__APPLE__)
+/*!
+  @verifies PPL-SPEC-001230
+*/
 bool
 write_record(int fd, const Record& record) {
   const char* p = reinterpret_cast<const char*>(&record);
@@ -138,6 +147,9 @@ write_record(int fd, const Record& record) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001230
+*/
 bool
 child(const char* executable, unsigned family, unsigned form, bool warm,
       long position, Record& record) {

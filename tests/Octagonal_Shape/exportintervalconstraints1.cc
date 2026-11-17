@@ -35,6 +35,9 @@ typedef TOctagonal_Shape::coefficient_type_base Native;
 // Deleted overloads make the documented native-bound contract a compile-time
 // requirement, including the mpq_class, floating and bounded integer
 // instances.
+/*!
+  @verifies PPL-SPEC-001240
+*/
 class Captured_Destination {
   dimension_type dimension;
 
@@ -78,28 +81,43 @@ public:
   unsigned empty_notifications;
   std::vector<Bound> bounds;
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   explicit Captured_Destination(dimension_type dim, Rejection reject = NONE,
                                 dimension_type reject_variable = 0)
     : dimension(dim), rejection(reject), rejected_variable(reject_variable),
       empty(false), empty_notifications(0), bounds() {
   }
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   dimension_type
   space_dimension() const {
     return dimension;
   }
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   void
   set_empty() {
     empty = true;
     ++empty_notifications;
   }
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   bool
   restrict_upper(dimension_type variable, const Native& value) {
     return restrict_bound(variable, value, false);
   }
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   bool
   restrict_lower(dimension_type variable, const Native& value) {
     return restrict_bound(variable, value, true);

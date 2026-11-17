@@ -129,6 +129,10 @@ namespace {
 // Compare raw serialization without allocating a buffer proportional to the
 // ambient dimension. No closure or arithmetic query is used on a rejected
 // donor.
+/*!
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+*/
 struct Record {
   std::size_t bytes;
   unsigned long long hash;
@@ -138,12 +142,19 @@ struct Record {
     return bytes == y.bytes && hash == y.hash;
   }
 
+  /*!
+    @verifies PPL-SPEC-001163
+    @verifies PPL-SPEC-001164
+  */
   bool
   operator!=(const Record& y) const {
     return !(*this == y);
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001163
+*/
 class Recorder : public std::streambuf {
 public:
   Record value{0, 14695981039346656037ULL};

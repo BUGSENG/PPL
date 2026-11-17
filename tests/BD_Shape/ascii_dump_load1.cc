@@ -36,7 +36,13 @@ using std::ios_base;
 
 namespace Parma_Polyhedra_Library {
 
+/*!
+  @verifies PPL-SPEC-001141
+*/
 struct BD_Shape_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001141
+  */
   template <typename Shape>
   static bool exhaustive_invariants() {
     typedef typename Shape::Status Status;
@@ -86,6 +92,9 @@ struct BD_Shape_Status_Test_Access {
     return accepted == 4;
   }
 
+  /*!
+    @verifies PPL-SPEC-001141
+  */
   template <typename Shape>
   static bool conjunctions() {
     typedef typename Shape::Status Status;
@@ -133,6 +142,9 @@ struct BD_Shape_Status_Test_Access {
     return true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001141
+  */
   template <typename Shape>
   static bool reset_zero_dimensional_universe() {
     typedef typename Shape::Status Status;

@@ -28,7 +28,23 @@ typedef NNC_Polyhedron Poly;
 typedef Poly DOMAIN1;
 typedef Grid DOMAIN2;
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product DProduct;
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001445
+  @verifies PPL-SPEC-001446
+  @verifies PPL-SPEC-001456
+  @verifies PPL-SPEC-001457
+  @verifies PPL-SPEC-001460
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Smash_Product SProduct;
+/*!
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001445
+  @verifies PPL-SPEC-001446
+  @verifies PPL-SPEC-001456
+  @verifies PPL-SPEC-001457
+  @verifies PPL-SPEC-001460
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product CProduct;
 
 namespace {

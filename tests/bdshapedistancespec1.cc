@@ -45,6 +45,9 @@ using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
 */
 using Rows = std::vector<C::Linear>;
 
+/*!
+  @verifies PPL-SPEC-001145
+*/
 struct Model {
   unsigned n;
   Rows rows;

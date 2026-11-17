@@ -87,6 +87,9 @@ struct Octagonal_Shape_Status_Test_Access {
            value.space_dim == dimension;
   }
 
+  /*!
+    @verifies PPL-SPEC-001229
+  */
   template <typename T>
   static bool
   invariants() {
@@ -119,6 +122,9 @@ struct Octagonal_Shape_Status_Test_Access {
     return admitted && value.OK();
   }
 
+  /*!
+    @verifies PPL-SPEC-001229
+  */
   template <typename T>
   static bool
   exact_cache() {
@@ -167,9 +173,15 @@ struct Octagonal_Shape_Status_Test_Access {
 namespace {
 
 using namespace IO_Operators;
+/*!
+  @verifies PPL-SPEC-001229
+*/
 using Access = Octagonal_Shape_Status_Test_Access;
 const Variable a(0), b(1), c(2);
 
+/*!
+  @verifies PPL-SPEC-001234
+*/
 struct Formatter_Guard {
   decltype(Variable::get_output_function()) saved =
     Variable::get_output_function();
@@ -179,9 +191,15 @@ struct Formatter_Guard {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-001229
+*/
 struct Cerr_Guard {
   std::streambuf* saved;
 
+  /*!
+    @verifies PPL-SPEC-001229
+  */
   explicit Cerr_Guard(std::streambuf* replacement)
     : saved(std::cerr.rdbuf(replacement)) {
   }
@@ -709,6 +727,9 @@ output_failures() {
          numeric_output_failures<std::int32_t>();
 }
 
+/*!
+  @verifies PPL-SPEC-001234
+*/
 struct Grouped_Numbers : std::numpunct<char> {
   char
   do_thousands_sep() const override {

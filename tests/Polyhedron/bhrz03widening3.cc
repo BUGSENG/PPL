@@ -705,6 +705,9 @@ widening_lost_boundary_point_adds_downward_ray() {
 // affine dimension, lineality dimension, facets/equalities, point generators,
 // rays with respectively zero and one null coordinate. No private fields
 // are inspected or changed.
+/*!
+  @verifies PPL-SPEC-001372
+*/
 struct Certificate_Literal_Case {
   C_Polyhedron polyhedron;
   std::array<dimension_type, 6> components;

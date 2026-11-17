@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001451
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -160,7 +163,13 @@ product_difference_preserves_disjoint_even_and_odd_classes() {
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001451
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x> Difference_Product_Family;
+/*!
+  @verifies PPL-SPEC-001451
+*/
 typedef Domain_Product<DOMAIN2x, DOMAIN1x> Reverse_Difference_Product_Family;
 
 /*!

@@ -234,22 +234,34 @@ suffix_projections() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 struct Mapping {
   std::vector<unsigned> inverse;
   mutable std::vector<char> queries;
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   bool
   has_empty_codomain() const {
     queries.push_back('E');
     return inverse.empty();
   }
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   dimension_type
   max_in_codomain() const {
     queries.push_back('X');
     return inverse.size() - 1;
   }
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   bool
   maps(dimension_type i, dimension_type& j) const {
     queries.push_back('M');
@@ -261,6 +273,9 @@ struct Mapping {
     return true;
   }
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   bool
   protocol(unsigned n) const {
     if (!n) {
@@ -589,13 +604,22 @@ validation_precedes_mutation() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 struct Mapping_Failure {};
 
+/*!
+  @verifies PPL-SPEC-001202
+*/
 struct Throwing_Mapping : Mapping {
   unsigned stage;
   unsigned throw_at;
   mutable unsigned calls = 0;
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   bool
   has_empty_codomain() const {
     if (stage == 0) {
@@ -604,6 +628,9 @@ struct Throwing_Mapping : Mapping {
     return Mapping::has_empty_codomain();
   }
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   dimension_type
   max_in_codomain() const {
     if (stage == 1) {
@@ -612,6 +639,9 @@ struct Throwing_Mapping : Mapping {
     return Mapping::max_in_codomain();
   }
 
+  /*!
+    @verifies PPL-SPEC-001202
+  */
   bool
   maps(dimension_type i, dimension_type& j) const {
     if (stage == 2 && calls++ == throw_at) {

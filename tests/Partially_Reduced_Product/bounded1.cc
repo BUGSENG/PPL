@@ -26,6 +26,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -52,10 +55,22 @@ coordinate_equalities_make_product_bounded() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Smash_Product Poly_Grid_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Smash_Product Grid_Poly_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product
   Poly_Grid_Constraints;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product
   Grid_Poly_Constraints;
 

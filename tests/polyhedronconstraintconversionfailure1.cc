@@ -28,6 +28,9 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct Polyhedron_Status_Test_Access {
+  /*!
+    @verifies PPL-SPEC-001049
+  */
   static bool
   fresh_constraints(const Polyhedron& value, Representation representation) {
     return value.constraints_are_up_to_date() &&
@@ -36,6 +39,9 @@ struct Polyhedron_Status_Test_Access {
            value.con_sys.representation() == representation;
   }
 
+  /*!
+    @verifies PPL-SPEC-001049
+  */
   static bool
   pending_constraints(const Polyhedron& value) {
     return value.has_pending_constraints() &&
@@ -44,6 +50,9 @@ struct Polyhedron_Status_Test_Access {
 
   // The two copies have the same already minimized inequality system and
   // saturation matrix. Only the compile-time checkpoint selection differs.
+  /*!
+    @verifies PPL-SPEC-001049
+  */
   template <bool preserve>
   static long
   simplify_allocations(const Polyhedron& value) {
@@ -224,6 +233,9 @@ expected_box(History history, bool pending, bool closed) {
   return expected;
 }
 
+/*!
+  @verifies PPL-SPEC-001049
+*/
 struct Attempt {
   long allocations = 0;
   bool injected = false;

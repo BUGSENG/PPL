@@ -29,6 +29,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 typedef NNC_Polyhedron DOMAIN1;
 typedef Grid DOMAIN2;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product Product;
 
 namespace {
@@ -168,13 +171,28 @@ relational_contradiction_establishes_product_disjointness() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Smash_Product Poly_Grid_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Smash_Product Grid_Poly_Smash;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<NNC_Polyhedron, Grid>::Constraints_Product
   Poly_Grid_Constraints;
+/*!
+  @verifies PPL-SPEC-001444
+*/
 typedef Domain_Product<Grid, NNC_Polyhedron>::Constraints_Product
   Grid_Poly_Constraints;
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 struct Interval_Model {
   bool lower_bounded;
   int lower;
@@ -198,6 +216,9 @@ const std::array<Interval_Model, 8> intervals = {{
   {true, -3, false, true, 0, false}
 }};
 
+/*!
+  @verifies PPL-SPEC-001444
+*/
 struct Product_Model {
   unsigned interval;
   int residue;

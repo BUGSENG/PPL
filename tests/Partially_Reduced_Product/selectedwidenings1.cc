@@ -58,21 +58,39 @@ selected_widenings_match_independent_components_and_shared_tokens() {
 }
 
 // Both value categories must reach the callables without copying or moving.
+/*!
+  @verifies PPL-SPEC-001463
+*/
 struct Rvalue_Widening {
   unsigned& calls;
+  /*!
+    @verifies PPL-SPEC-001463
+  */
   explicit Rvalue_Widening(unsigned& n) : calls(n) {}
   Rvalue_Widening(const Rvalue_Widening&) = delete;
   Rvalue_Widening(Rvalue_Widening&&) = delete;
+  /*!
+    @verifies PPL-SPEC-001463
+  */
   template <typename Domain>
   void operator()(Domain& current, const Domain& previous, unsigned* tokens) && {
     ++calls;
     current.widening_assign(previous, tokens);
   }
 };
+/*!
+  @verifies PPL-SPEC-001463
+*/
 struct Lvalue_Widening {
   unsigned& calls;
+  /*!
+    @verifies PPL-SPEC-001463
+  */
   explicit Lvalue_Widening(unsigned& n) : calls(n) {}
   Lvalue_Widening(const Lvalue_Widening&) = delete;
+  /*!
+    @verifies PPL-SPEC-001463
+  */
   template <typename Domain>
   void operator()(Domain& current, const Domain& previous, unsigned* tokens) & {
     ++calls;
@@ -94,8 +112,14 @@ selected_widenings_preserve_callable_categories_and_default_member_address() {
   return calls == 4 && current.is_universe();
 }
 
+/*!
+  @verifies PPL-SPEC-001463
+*/
 struct Counting_Reduction {
   static unsigned calls;
+  /*!
+    @verifies PPL-SPEC-001463
+  */
   void product_reduce(C_Polyhedron&, Grid&) { ++calls; }
 };
 unsigned Counting_Reduction::calls = 0;

@@ -317,10 +317,16 @@ false_constant_equality_reports_empty() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001249
+*/
 class Scoped_Check_Diagnostics {
   std::ostringstream text_;
   std::streambuf* previous_;
 public:
+  /*!
+    @verifies PPL-SPEC-001249
+  */
   Scoped_Check_Diagnostics() : previous_(std::cerr.rdbuf(text_.rdbuf())) {}
   ~Scoped_Check_Diagnostics() { std::cerr.rdbuf(previous_); }
   Scoped_Check_Diagnostics(const Scoped_Check_Diagnostics&) = delete;

@@ -141,10 +141,18 @@ optional_general_expression_profile() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001119
+*/
 class Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
 public:
+  /*!
+    @verifies PPL-SPEC-001115
+    @verifies PPL-SPEC-001119
+  */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
