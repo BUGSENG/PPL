@@ -63,29 +63,39 @@ struct custom_operations m4_current_interface`'_custom_operations = {
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension_code',
 `dnl
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(value d, value caml_de) try {
-  CAMLparam2(d, caml_de);
-  const dimension_type dd = value_to_ppl_dimension(d);
-  const Degenerate_Element ppl_de = build_ppl_Degenerate_Element(caml_de);
-  @TOPOLOGY@@CPP_CLASS@& ppl_value = *new @TOPOLOGY@@CPP_CLASS@(dd, ppl_de);
-  CAMLreturn(unregistered_value_p_@CLASS@(ppl_value));
+ppl_new_@TOPOLOGY@@CLASS@_from_space_dimension(value d, value caml_de) {
+  CAMLparam0();
+  try {
+    const dimension_type dd = value_to_ppl_dimension(d);
+    const Degenerate_Element ppl_de = build_ppl_Degenerate_Element(caml_de);
+    // No managed allocation follows: the completed owner needs no local root.
+    value result = allocate_owned_@CLASS@();
+    actual_p_@CLASS@_val(result) = new @TOPOLOGY@@CPP_CLASS@(dd, ppl_de);
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 ')
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s_code',
 `dnl
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s(value cl) try {
-  CAMLparam1(cl);
-  @!BUILD_REPRESENT@_System cs = build_ppl_@!BUILD_REPRESENT@_System(cl);
-  @TOPOLOGY@@CPP_CLASS@& ppl_value = *new @TOPOLOGY@@CPP_CLASS@(cs);
-  CAMLreturn(unregistered_value_p_@CLASS@(ppl_value));
+ppl_new_@TOPOLOGY@@CLASS@_from_@BUILD_REPRESENT@s(value cl) {
+  value result = Val_unit;
+  CAMLparam2(cl, result);
+  try {
+    result = allocate_owned_@CLASS@();
+    @!BUILD_REPRESENT@_System cs = build_ppl_@!BUILD_REPRESENT@_System(cl);
+    actual_p_@CLASS@_val(result) = new @TOPOLOGY@@CPP_CLASS@(cs);
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 ')
 
@@ -937,33 +947,42 @@ CATCH_ALL
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_code',
 `dnl
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@(value ph) try {
-  CAMLparam1(ph);
-  @B_FRIEND@& pph = *(reinterpret_cast<@B_FRIEND@*>(p_@A_FRIEND@_val(ph)));
-  prepare_ocaml_domain_call(0, false, {ph});
-  const @CPP_CLASS@& ppl_value
-    = *(reinterpret_cast<@CPP_CLASS@*>(new @TOPOLOGY@@CPP_CLASS@(pph)));
-  CAMLreturn(unregistered_value_p_@CLASS@(ppl_value));
+ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@(value ph) {
+  value result = Val_unit;
+  CAMLparam2(ph, result);
+  try {
+    prepare_ocaml_domain_call(0, false, {ph});
+    result = allocate_owned_@CLASS@();
+    actual_p_@CLASS@_val(result) = new @TOPOLOGY@@CPP_CLASS@(
+      *reinterpret_cast<@B_FRIEND@*>(p_@A_FRIEND@_val(ph)));
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 ')
 
 m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_code',
 `dnl
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity(value ph, value caml_cc) try {
-  CAMLparam1(ph);
-  @B_FRIEND@& pph = *(reinterpret_cast<@B_FRIEND@*>( p_@A_FRIEND@_val(ph)));
-  const Complexity_Class ppl_cc = build_ppl_Complexity_Class(caml_cc);
-  prepare_ocaml_domain_call(0, false, {ph});
-  @CPP_CLASS@& ppl_value
-    = *(reinterpret_cast<@CPP_CLASS@*>(new @TOPOLOGY@@CPP_CLASS@(pph, ppl_cc)));
-  CAMLreturn(unregistered_value_p_@CLASS@(ppl_value));
+ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity(value ph, value caml_cc) {
+  value result = Val_unit;
+  CAMLparam2(ph, result);
+  try {
+    const Complexity_Class ppl_cc = build_ppl_Complexity_Class(caml_cc);
+    result = allocate_owned_@CLASS@();
+    // Validate after managed allocation and reuse the validated native slot.
+    prepare_ocaml_domain_call(0, false, {ph});
+    actual_p_@CLASS@_val(result) = new @TOPOLOGY@@CPP_CLASS@(
+      *reinterpret_cast<@B_FRIEND@*>(unmark(actual_p_@A_FRIEND@_val(ph))), ppl_cc);
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 ')
 
@@ -1068,18 +1087,23 @@ CATCH_ALL
 m4_define(`ppl_@CLASS@_@BEGINEND@_iterator_code',
 `dnl
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-ppl_@CLASS@_@BEGINEND@_iterator(value t_pps) try {
-  CAMLparam1(t_pps);
-  @CPP_CLASS@& pps = *p_@CLASS@_val(t_pps);
-  @CPP_CLASS@::iterator& ppl_value
-    = *new @CPP_CLASS@::iterator(pps.@BEGINEND@());
-  CAMLlocal2(native, token);
-  native = unregistered_value_p_@CLASS@_iterator(ppl_value);
-  token = ocaml_powerset_token(t_pps);
-  CAMLreturn(wrap_ocaml_domain_view(native, t_pps, token, false));
+ppl_@CLASS@_@BEGINEND@_iterator(value t_pps) {
+  value result = Val_unit;
+  CAMLparam2(t_pps, result);
+  try {
+    @CPP_CLASS@& pps = *p_@CLASS@_val(t_pps);
+    ocaml_powerset_token(t_pps);
+    result = wrap_ocaml_domain_view(Val_unit, t_pps, Field(t_pps, 1), false);
+    value native = allocate_@CLASS@_iterator();
+    Store_field(result, 0, native);
+    actual_p_@CLASS@_iterator_val(Field(result, 0))
+      = new @CPP_CLASS@::iterator(pps.@BEGINEND@());
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 ')
 
@@ -1097,7 +1121,7 @@ ppl_@CLASS@_get_disjunct(value caml_it) try {
     throw std::invalid_argument("Cannot dereference a powerset end iterator.");
   }
   const @DISJUNCT_TOPOLOGY@@A_DISJUNCT@& disjunct = cpp_it->pointset();
-  caml_return_value = unregistered_value_p_@DISJUNCT@(disjunct);
+  caml_return_value = allocate_owned_@DISJUNCT@();
   actual_p_@DISJUNCT@_val(caml_return_value)
     = const_cast<@DISJUNCT_TOPOLOGY@@A_DISJUNCT@*>(mark(&disjunct));
   CAMLreturn(wrap_ocaml_domain_view(caml_return_value, Field(caml_it, 1),
@@ -1171,17 +1195,22 @@ CATCH_ALL
 
 m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code',
 `dnl
+/** @satisfies PPL-SPEC-001693 Accesses native iterator custom data without interpreting it as a view. */
+inline @CPP_CLASS@::iterator*&
+actual_p_@CLASS@_iterator_val(value native) {
+  return *reinterpret_cast<@CPP_CLASS@::iterator**>(Data_custom_val(native));
+}
+
 //! Give access to the embedded @CLASS@* in \p v.
 inline @CPP_CLASS@::iterator*&
 p_@CLASS@_iterator_val(value v) {
   check_ocaml_domain_view(v);
-  return *reinterpret_cast<@CPP_CLASS@::iterator**>(
-            Data_custom_val(ocaml_domain_native_block(v)));
+  return actual_p_@CLASS@_iterator_val(ocaml_domain_native_block(v));
 }
 
 void
 custom_@CLASS@_iterator_finalize(value v) {
-  delete p_@CLASS@_iterator_val(v);
+  delete actual_p_@CLASS@_iterator_val(v);
 }
 
 struct custom_operations @CLASS@_iterator_custom_operations = {
@@ -1194,28 +1223,29 @@ struct custom_operations @CLASS@_iterator_custom_operations = {
   custom_compare_ext_default
 };
 
+/** @satisfies PPL-SPEC-001693 Initializes an empty native cursor owner. */
 inline value
-unregistered_value_p_@CLASS@_iterator(const @CPP_CLASS@::iterator& ph) {
-  value v = caml_alloc_custom(&@CLASS@_iterator_custom_operations,
-                              sizeof(@CPP_CLASS@::iterator*), 0, 1);
-  *reinterpret_cast<@CPP_CLASS@::iterator**>(Data_custom_val(v))
-    = const_cast<@CPP_CLASS@::iterator*>(&ph);
-  return v;
+allocate_@CLASS@_iterator() {
+  return allocate_native_ocaml_owner<@CPP_CLASS@::iterator>(
+    &@CLASS@_iterator_custom_operations);
 }
 
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-ppl_new_@CLASS@_iterator_from_iterator(value y) try {
-  CAMLparam1(y);
-  @CPP_CLASS@::iterator& yy
-    = *(reinterpret_cast<@CPP_CLASS@::iterator*>( p_@CLASS@_iterator_val(y)));
-  @CPP_CLASS@::iterator& ppl_value
-    = *(reinterpret_cast<@CPP_CLASS@::iterator*>(new @CPP_CLASS@::iterator(yy)));
-  CAMLlocal1(native);
-  native = unregistered_value_p_@CLASS@_iterator(ppl_value);
-  CAMLreturn(wrap_ocaml_domain_view(native, Field(y, 1), Field(y, 2), false));
+ppl_new_@CLASS@_iterator_from_iterator(value y) {
+  value result = Val_unit;
+  CAMLparam2(y, result);
+  try {
+    @CPP_CLASS@::iterator& yy = *p_@CLASS@_iterator_val(y);
+    result = wrap_ocaml_domain_view(Val_unit, Field(y, 1), Field(y, 2), false);
+    value native = allocate_@CLASS@_iterator();
+    Store_field(result, 0, native);
+    actual_p_@CLASS@_iterator_val(Field(result, 0)) = new @CPP_CLASS@::iterator(yy);
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 ')
 
@@ -1321,101 +1351,120 @@ CATCH_ALL
 ')
 
 
-m4_define(`ppl_@CLASS@_linear_@PARTITION@_code', `
+m4_define(`ppl_@CLASS@_linear_@PARTITION@_code',
+`dnl
 extern "C"
+/** @satisfies PPL-SPEC-001693 Attaches both native partition results to their preallocated managed owners. */
 CAMLprim value
-ppl_@CLASS@_linear_@PARTITION@(value ph1, value ph2) try {
-  CAMLparam2(ph1, ph2);
-  CAMLlocal1(caml_return_value);
-  @CPP_CLASS@* rfh;
-  Pointset_Powerset<NNC_Polyhedron>* rsh;
+ppl_@CLASS@_linear_@PARTITION@(value ph1, value ph2) {
+  value first = Val_unit;
+  value second = Val_unit;
+  CAMLparam4(ph1, ph2, first, second);
+  try {
+    first = allocate_owned_@CLASS@();
+    second = allocate_owned_Pointset_Powerset_NNC_Polyhedron();
+    {
+      @CPP_CLASS@* rfh;
+      Pointset_Powerset<NNC_Polyhedron>* rsh;
 `m4_ifelse(m4_current_interface, `Polyhedron',
            `m4_linear_partition_for_polyhedron_domains',
            `m4_linear_partition_for_non_polyhedron_domains')'dnl
-  caml_return_value = caml_alloc(2, 0);
-  Store_field(caml_return_value, 0,
-              unregistered_value_p_@CLASS@(*rfh));
-  Store_field(caml_return_value, 1,
-              unregistered_value_p_Pointset_Powerset_NNC_Polyhedron(*rsh));
-  CAMLreturn(caml_return_value);
+    }
+    value result = caml_alloc_small(2, 0);
+    Field(result, 0) = first;
+    Field(result, 1) = second;
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 ')
 
 m4_define(`m4_linear_partition_for_polyhedron_domains',
 `dnl
-  if (Interfaces::is_necessarily_closed_for_interfaces
-       (*p_Polyhedron_val(ph1))) {
-    C_Polyhedron& pph1
-      = reinterpret_cast<C_Polyhedron&>(*p_Polyhedron_val(ph1));
-    C_Polyhedron& pph2
-      = reinterpret_cast<C_Polyhedron&>(*p_Polyhedron_val(ph2));
       prepare_ocaml_domain_call(0, false, {ph1, ph2});
-    std::pair<C_Polyhedron|COMMA| Pointset_Powerset<NNC_Polyhedron> >
-      r = linear_partition(pph1, pph2);
-    rfh = new C_Polyhedron(0, EMPTY);
-    rsh = new Pointset_Powerset<NNC_Polyhedron>(0, EMPTY);
-    swap(*rfh, r.first);
-    swap(*rsh, r.second);
-  }
-  else {
-    NNC_Polyhedron& pph1
-      = reinterpret_cast<NNC_Polyhedron&>(*p_Polyhedron_val(ph1));
-    NNC_Polyhedron& pph2
-      = reinterpret_cast<NNC_Polyhedron&>(*p_Polyhedron_val(ph2));
-      prepare_ocaml_domain_call(0, false, {ph1, ph2});
-    std::pair<NNC_Polyhedron|COMMA| Pointset_Powerset<NNC_Polyhedron> >
-      r = linear_partition(pph1, pph2);
-    rfh = new NNC_Polyhedron(0, EMPTY);
-    rsh = new Pointset_Powerset<NNC_Polyhedron>(0, EMPTY);
-    swap(*rfh, r.first);
-    swap(*rsh, r.second);
-  }
+      const Polyhedron& first_input = *unmark(actual_p_@CLASS@_val(ph1));
+      const Polyhedron& second_input = *unmark(actual_p_@CLASS@_val(ph2));
+      if (Interfaces::is_necessarily_closed_for_interfaces(first_input)) {
+        const C_Polyhedron& pph1
+          = reinterpret_cast<const C_Polyhedron&>(first_input);
+        const C_Polyhedron& pph2
+          = reinterpret_cast<const C_Polyhedron&>(second_input);
+        std::pair<C_Polyhedron|COMMA| Pointset_Powerset<NNC_Polyhedron> >
+          r = linear_partition(pph1, pph2);
+        rfh = new C_Polyhedron(0, EMPTY);
+        actual_p_@CLASS@_val(first) = rfh;
+        rsh = new Pointset_Powerset<NNC_Polyhedron>(0, EMPTY);
+        actual_p_Pointset_Powerset_NNC_Polyhedron_val(second) = rsh;
+        swap(*rfh, r.first);
+        swap(*rsh, r.second);
+      }
+      else {
+        const NNC_Polyhedron& pph1
+          = reinterpret_cast<const NNC_Polyhedron&>(first_input);
+        const NNC_Polyhedron& pph2
+          = reinterpret_cast<const NNC_Polyhedron&>(second_input);
+        std::pair<NNC_Polyhedron|COMMA| Pointset_Powerset<NNC_Polyhedron> >
+          r = linear_partition(pph1, pph2);
+        rfh = new NNC_Polyhedron(0, EMPTY);
+        actual_p_@CLASS@_val(first) = rfh;
+        rsh = new Pointset_Powerset<NNC_Polyhedron>(0, EMPTY);
+        actual_p_Pointset_Powerset_NNC_Polyhedron_val(second) = rsh;
+        swap(*rfh, r.first);
+        swap(*rsh, r.second);
+      }
 ')
 
 m4_define(`m4_linear_partition_for_non_polyhedron_domains',
 `dnl
-  @CPP_CLASS@& pph1
-    = reinterpret_cast<@CPP_CLASS@&>(*p_@CLASS@_val(ph1));
-  @CPP_CLASS@& pph2
-    = reinterpret_cast<@CPP_CLASS@&>(*p_@CLASS@_val(ph2));
-    prepare_ocaml_domain_call(0, false, {ph1, ph2});
-  std::pair<@CPP_CLASS@|COMMA| Pointset_Powerset<NNC_Polyhedron> >
-    r = linear_partition(pph1, pph2);
-  rfh = new @CPP_CLASS@(0, EMPTY);
-  rsh = new Pointset_Powerset<NNC_Polyhedron>(0, EMPTY);
-  swap(*rfh, r.first);
-  swap(*rsh, r.second);
+      prepare_ocaml_domain_call(0, false, {ph1, ph2});
+      @CPP_CLASS@& pph1
+        = reinterpret_cast<@CPP_CLASS@&>(*unmark(actual_p_@CLASS@_val(ph1)));
+      @CPP_CLASS@& pph2
+        = reinterpret_cast<@CPP_CLASS@&>(*unmark(actual_p_@CLASS@_val(ph2)));
+      std::pair<@CPP_CLASS@|COMMA| Pointset_Powerset<NNC_Polyhedron> >
+        r = linear_partition(pph1, pph2);
+      rfh = new @CPP_CLASS@(0, EMPTY);
+      actual_p_@CLASS@_val(first) = rfh;
+      rsh = new Pointset_Powerset<NNC_Polyhedron>(0, EMPTY);
+      actual_p_Pointset_Powerset_NNC_Polyhedron_val(second) = rsh;
+      swap(*rfh, r.first);
+      swap(*rsh, r.second);
 ')
 
-m4_define(`ppl_@CLASS@_approximate_@PARTITION@_code', `
+m4_define(`ppl_@CLASS@_approximate_@PARTITION@_code',
+`dnl
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-ppl_@CLASS@_approximate_@PARTITION@(value ph1, value ph2) try {
-  CAMLparam2(ph1, ph2);
-  CAMLlocal1(caml_return_value);
-  @CPP_CLASS@& pph1
-    = reinterpret_cast<@CPP_CLASS@&>(*p_@CPP_CLASS@_val(ph1));
-  @CPP_CLASS@& pph2
-    = reinterpret_cast<@CPP_CLASS@&>(*p_@CPP_CLASS@_val(ph2));
-  bool is_finite = false;
-    prepare_ocaml_domain_call(0, false, {ph1, ph2});
-  std::pair<@CPP_CLASS@|COMMA| Pointset_Powerset<Grid> >
-    r = approximate_partition(pph1, pph2, is_finite);
-  @CPP_CLASS@* rfh = new @CPP_CLASS@(0, EMPTY);
-  Pointset_Powerset<Grid>* rsh = new Pointset_Powerset<Grid>(0, EMPTY);
-  swap(*rfh, r.first);
-  swap(*rsh, r.second);
-  caml_return_value = caml_alloc(3, 0);
-  Store_field(caml_return_value, 0,
-              unregistered_value_p_@CLASS@(*rfh));
-  Store_field(caml_return_value, 1,
-              unregistered_value_p_Pointset_Powerset_Grid(*rsh));
-  Store_field(caml_return_value, 2, Val_bool(is_finite));
-  CAMLreturn(caml_return_value);
+ppl_@CLASS@_approximate_@PARTITION@(value ph1, value ph2) {
+  value first = Val_unit;
+  value second = Val_unit;
+  CAMLparam4(ph1, ph2, first, second);
+  try {
+    first = allocate_owned_@CLASS@();
+    second = allocate_owned_Pointset_Powerset_Grid();
+    bool is_finite = false;
+    {
+      prepare_ocaml_domain_call(0, false, {ph1, ph2});
+      @CPP_CLASS@& pph1 = *unmark(actual_p_@CLASS@_val(ph1));
+      @CPP_CLASS@& pph2 = *unmark(actual_p_@CLASS@_val(ph2));
+      auto r = approximate_partition(pph1, pph2, is_finite);
+      auto* rfh = new @CPP_CLASS@(0, EMPTY);
+      actual_p_@CLASS@_val(first) = rfh;
+      auto* rsh = new Pointset_Powerset<Grid>(0, EMPTY);
+      actual_p_Pointset_Powerset_Grid_val(second) = rsh;
+      swap(*rfh, r.first);
+      swap(*rsh, r.second);
+    }
+    value result = caml_alloc_small(3, 0);
+    Field(result, 0) = first;
+    Field(result, 1) = second;
+    Field(result, 2) = Val_bool(is_finite);
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 ')
 
@@ -1507,97 +1556,110 @@ CATCH_ALL
 m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_code',
 `dnl
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-  ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@
-  (value pset)
+ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@(value pset) {
+  value result = Val_unit;
+  CAMLparam2(pset, result);
   try {
-    CAMLparam1(pset);
-    CAMLlocal1(caml_return_value);
-  const @TOPOLOGY@@CPP_CLASS@& ppset
-     = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset)));
-  @A_TERMINATION_ID@Polyhedron* ph = new @A_TERMINATION_ID@Polyhedron();
-  prepare_ocaml_domain_call(0, false, {pset});
-  all_affine_ranking_functions_@TERMINATION_ID@(ppset, *ph);
-  CAMLreturn(unregistered_value_p_Polyhedron(*ph));
+    result = allocate_owned_Polyhedron();
+    prepare_ocaml_domain_call(0, false, {pset});
+    const @TOPOLOGY@@CPP_CLASS@& ppset
+      = *reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(unmark(actual_p_@CLASS@_val(pset)));
+    auto* ph = new @A_TERMINATION_ID@Polyhedron();
+    actual_p_Polyhedron_val(result) = ph;
+    all_affine_ranking_functions_@TERMINATION_ID@(ppset, *ph);
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 ')
 
 m4_define(`ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2_code',
 `dnl
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-  ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2
-  (value pset_before, value pset_after)
+ppl_all_affine_ranking_functions_@TERMINATION_ID@_@TOPOLOGY@@CLASS@_2(value pset_before, value pset_after) {
+  value result = Val_unit;
+  CAMLparam3(pset_before, pset_after, result);
   try {
-    CAMLparam2(pset_before, pset_after);
-    CAMLlocal1(caml_return_value);
-  const @TOPOLOGY@@CPP_CLASS@& ppset_before
-     = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset_before)));
-  const @TOPOLOGY@@CPP_CLASS@& ppset_after
-     = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset_after)));
-  @A_TERMINATION_ID@Polyhedron* ph = new @A_TERMINATION_ID@Polyhedron();
-  prepare_ocaml_domain_call(0, false, {pset_before, pset_after});
-  all_affine_ranking_functions_@TERMINATION_ID@_2(ppset_before, ppset_after, *ph);
-  CAMLreturn(unregistered_value_p_Polyhedron(*ph));
+    result = allocate_owned_Polyhedron();
+    prepare_ocaml_domain_call(0, false, {pset_before, pset_after});
+    const @TOPOLOGY@@CPP_CLASS@& ppset_before
+      = *reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(unmark(actual_p_@CLASS@_val(pset_before)));
+    const @TOPOLOGY@@CPP_CLASS@& ppset_after
+      = *reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(unmark(actual_p_@CLASS@_val(pset_after)));
+    auto* ph = new @A_TERMINATION_ID@Polyhedron();
+    actual_p_Polyhedron_val(result) = ph;
+    all_affine_ranking_functions_@TERMINATION_ID@_2(ppset_before, ppset_after, *ph);
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 ')
 
 m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_code',
 `dnl
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-  ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@
-  (value pset)
+ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@(value pset) {
+  value first = Val_unit;
+  value second = Val_unit;
+  CAMLparam3(pset, first, second);
   try {
-    CAMLparam1(pset);
-    CAMLlocal1(caml_return_value);
-  const @TOPOLOGY@@CPP_CLASS@& ppset
-     = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset)));
-  C_Polyhedron* ph_decreasing = new C_Polyhedron();
-  C_Polyhedron* ph_bounded = new C_Polyhedron();
-  prepare_ocaml_domain_call(0, false, {pset});
-  all_affine_quasi_ranking_functions_MS(ppset, *ph_decreasing, *ph_bounded);
-  caml_return_value = caml_alloc(2, 0);
-  Store_field(caml_return_value, 0,
-              unregistered_value_p_Polyhedron(*ph_decreasing));
-  Store_field(caml_return_value, 1,
-              unregistered_value_p_Polyhedron(*ph_bounded));
-  CAMLreturn(caml_return_value);
+    first = allocate_owned_Polyhedron();
+    second = allocate_owned_Polyhedron();
+    prepare_ocaml_domain_call(0, false, {pset});
+    const @TOPOLOGY@@CPP_CLASS@& ppset
+      = *reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(unmark(actual_p_@CLASS@_val(pset)));
+    auto* decreasing = new C_Polyhedron();
+    actual_p_Polyhedron_val(first) = decreasing;
+    auto* bounded = new C_Polyhedron();
+    actual_p_Polyhedron_val(second) = bounded;
+    all_affine_quasi_ranking_functions_MS(ppset, *decreasing, *bounded);
+    value result = caml_alloc_small(2, 0);
+    Field(result, 0) = first;
+    Field(result, 1) = second;
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 ')
 
 m4_define(`ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2_code',
 `dnl
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-  ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2
-  (value pset_before, value pset_after)
+ppl_all_affine_quasi_ranking_functions_MS_@TOPOLOGY@@CLASS@_2(value pset_before, value pset_after) {
+  value first = Val_unit;
+  value second = Val_unit;
+  CAMLparam4(pset_before, pset_after, first, second);
   try {
-    CAMLparam2(pset_before, pset_after);
-    CAMLlocal1(caml_return_value);
-  const @TOPOLOGY@@CPP_CLASS@& ppset_before
-     = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset_before)));
-  const @TOPOLOGY@@CPP_CLASS@& ppset_after
-     = *(reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(p_@CLASS@_val(pset_after)));
-  C_Polyhedron* ph_decreasing = new C_Polyhedron();
-  C_Polyhedron* ph_bounded = new C_Polyhedron();
-  prepare_ocaml_domain_call(0, false, {pset_before, pset_after});
-  all_affine_quasi_ranking_functions_MS_2(ppset_before, ppset_after,
-                                          *ph_decreasing, *ph_bounded);
-  caml_return_value = caml_alloc(2, 0);
-  Store_field(caml_return_value, 0,
-              unregistered_value_p_Polyhedron(*ph_decreasing));
-  Store_field(caml_return_value, 1,
-              unregistered_value_p_Polyhedron(*ph_bounded));
-  CAMLreturn(caml_return_value);
+    first = allocate_owned_Polyhedron();
+    second = allocate_owned_Polyhedron();
+    prepare_ocaml_domain_call(0, false, {pset_before, pset_after});
+    const @TOPOLOGY@@CPP_CLASS@& ppset_before
+      = *reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(unmark(actual_p_@CLASS@_val(pset_before)));
+    const @TOPOLOGY@@CPP_CLASS@& ppset_after
+      = *reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(unmark(actual_p_@CLASS@_val(pset_after)));
+    auto* decreasing = new C_Polyhedron();
+    actual_p_Polyhedron_val(first) = decreasing;
+    auto* bounded = new C_Polyhedron();
+    actual_p_Polyhedron_val(second) = bounded;
+    all_affine_quasi_ranking_functions_MS_2(ppset_before, ppset_after, *decreasing, *bounded);
+    value result = caml_alloc_small(2, 0);
+    Field(result, 0) = first;
+    Field(result, 1) = second;
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 ')
 

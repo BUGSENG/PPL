@@ -31,12 +31,10 @@ m4_define(`ppl_new_@CLASS@_iterator_from_iterator_code',
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_@1CLASS@_1Iterator_build_1cpp_1object
 (JNIEnv* env, jobject j_this, jobject j_y) try {
-  @CPP_CLASS@::iterator* y_ptr
-    = reinterpret_cast<@CPP_CLASS@::iterator*>(get_domain_ptr(env, j_y));
-  @CPP_CLASS@::iterator* this_ptr
-    = new @CPP_CLASS@::iterator(*y_ptr);
-  set_ptr(env, j_this, this_ptr);
+  // Validate the source and complete fallible binding before native allocation.
   bind_java_view(env, j_this, java_view_owner(env, j_y));
+  auto* y_ptr = reinterpret_cast<@CPP_CLASS@::iterator*>(get_ptr(env, j_y));
+  set_ptr(env, j_this, new @CPP_CLASS@::iterator(*y_ptr));
 }
 CATCH_ALL
 
@@ -70,20 +68,18 @@ JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_@BEGINEND@_1iterator
 (JNIEnv* env, jobject j_this) {
   try {
-    @CPP_CLASS@* this_ptr
-      = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
     jclass j_it_class
       = env->FindClass("parma_polyhedra_library/@TOPOLOGY@@CLASS@_Iterator");
-    CHECK_RESULT_ASSERT(env, j_it_class);
+    CHECK_RESULT_RETURN(env, j_it_class, 0);
     jmethodID j_it_ctr_id = env->GetMethodID(j_it_class, "<init>", "()V");
-    CHECK_RESULT_ASSERT(env, j_it_ctr_id);
+    CHECK_RESULT_RETURN(env, j_it_ctr_id, 0);
     jobject j_it = env->NewObject(j_it_class, j_it_ctr_id);
     CHECK_RESULT_RETURN(env, j_it, 0);
-    this_ptr = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
-    @TOPOLOGY@@CPP_CLASS@::iterator* ppl_it
-      = new @TOPOLOGY@@CPP_CLASS@::iterator(this_ptr->@BEGINEND@());
-    set_ptr(env, j_it, ppl_it);
+    auto* this_ptr = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
+    using Iterator = @TOPOLOGY@@CPP_CLASS@::iterator;
+    std::unique_ptr<Iterator> ppl_it(new Iterator(this_ptr->@BEGINEND@()));
     bind_java_view(env, j_it, j_this);
+    set_ptr(env, j_it, ppl_it.release());
     return j_it;
   }
   CATCH_ALL;
@@ -148,9 +144,9 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_1Iterator_get_1disjunct
     }
     const auto* disjunct = &((*this_ptr)->pointset());
     jclass j_class = env->FindClass("parma_polyhedra_library/@DISJUNCT_TOPOLOGY@@DISJUNCT@");
-    CHECK_RESULT_ASSERT(env, j_class);
+    CHECK_RESULT_THROW(env, j_class);
     jmethodID j_ctr_id = env->GetMethodID(j_class, "<init>", "()V");
-    CHECK_RESULT_ASSERT(env, j_ctr_id);
+    CHECK_RESULT_THROW(env, j_ctr_id);
     jobject j_obj = env->NewObject(j_class, j_ctr_id);
     CHECK_RESULT_RETURN(env, j_obj, 0);
     // Class initialization/allocation must not hide a reentrant release.
@@ -1393,37 +1389,35 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_linear_1@PARTITION@
               Pointset_Powerset<NNC_Polyhedron> >
       r = linear_partition(*p_ptr, *q_ptr);
 
-    @TOPOLOGY@@CPP_CLASS@* r1
-      = new @TOPOLOGY@@CPP_CLASS@(0, EMPTY);
-    Pointset_Powerset<NNC_Polyhedron>* r2
-      = new Pointset_Powerset<NNC_Polyhedron>(0, EMPTY);
+    auto r1 = std::make_unique<@TOPOLOGY@@CPP_CLASS@>(0, EMPTY);
+    auto r2 = std::make_unique<Pointset_Powerset<NNC_Polyhedron>>(0, EMPTY);
     swap(*r1, r.first);
     swap(*r2, r.second);
 
     jclass j_pair_class = env->FindClass("parma_polyhedra_library/Pair");
-    CHECK_RESULT_ASSERT(env, j_pair_class);
+    CHECK_RESULT_THROW(env, j_pair_class);
     jmethodID j_ctr_id_pair = env->GetMethodID(j_pair_class, "<init>", "()V");
-    CHECK_RESULT_ASSERT(env, j_ctr_id_pair);
+    CHECK_RESULT_THROW(env, j_ctr_id_pair);
     jobject j_pair_obj = env->NewObject(j_pair_class, j_ctr_id_pair);
     CHECK_RESULT_RETURN(env, j_pair_obj, 0);
 
     jclass j_class_r1 = env->FindClass("parma_polyhedra_library/@TOPOLOGY@@CLASS@");
-    CHECK_RESULT_ASSERT(env, j_class_r1);
+    CHECK_RESULT_THROW(env, j_class_r1);
     jmethodID j_ctr_id_r1 = env->GetMethodID(j_class_r1, "<init>", "()V");
-    CHECK_RESULT_ASSERT(env, j_ctr_id_r1);
+    CHECK_RESULT_THROW(env, j_ctr_id_r1);
     jobject j_obj_r1 = env->NewObject(j_class_r1, j_ctr_id_r1);
     CHECK_RESULT_RETURN(env, j_obj_r1, 0);
-    set_ptr(env, j_obj_r1, r1);
 
     jclass j_class_r2 = env->FindClass("parma_polyhedra_library/Pointset_Powerset_NNC_Polyhedron");
-    CHECK_RESULT_ASSERT(env, j_class_r2);
+    CHECK_RESULT_THROW(env, j_class_r2);
     jmethodID j_ctr_id_r2 = env->GetMethodID(j_class_r2, "<init>", "()V");
-    CHECK_RESULT_ASSERT(env, j_ctr_id_r2);
+    CHECK_RESULT_THROW(env, j_ctr_id_r2);
     jobject j_obj_r2 = env->NewObject(j_class_r2, j_ctr_id_r2);
     CHECK_RESULT_RETURN(env, j_obj_r2, 0);
-    set_ptr(env, j_obj_r2, r2);
     set_pair_element(env, j_pair_obj, 0, j_obj_r1);
     set_pair_element(env, j_pair_obj, 1, j_obj_r2);
+    set_ptr(env, j_obj_r1, r1.release());
+    set_ptr(env, j_obj_r2, r2.release());
     return j_pair_obj;
   }
   CATCH_ALL;
@@ -1447,38 +1441,38 @@ Java_parma_1polyhedra_1library_@1CLASS@_approximate_1@PARTITION@
     std::pair<@CPP_CLASS@|COMMA| Pointset_Powerset<Grid> >
       r = approximate_partition(*p_ptr, *q_ptr, b_finite_val);
 
-    @CPP_CLASS@* r1 = new @CPP_CLASS@(0, EMPTY);
-    Pointset_Powerset<Grid>* r2 = new Pointset_Powerset<Grid>(0, EMPTY);
+    auto r1 = std::make_unique<@CPP_CLASS@>(0, EMPTY);
+    auto r2 = std::make_unique<Pointset_Powerset<Grid>>(0, EMPTY);
     swap(*r1, r.first);
     swap(*r2, r.second);
 
     jclass j_pair_class = env->FindClass("parma_polyhedra_library/Pair");
-    CHECK_RESULT_ASSERT(env, j_pair_class);
+    CHECK_RESULT_THROW(env, j_pair_class);
     jmethodID j_ctr_id_pair = env->GetMethodID(j_pair_class, "<init>", "()V");
-    CHECK_RESULT_ASSERT(env, j_ctr_id_pair);
+    CHECK_RESULT_THROW(env, j_ctr_id_pair);
     jobject j_pair_obj = env->NewObject(j_pair_class, j_ctr_id_pair);
     CHECK_RESULT_RETURN(env, j_pair_obj, 0);
 
     jclass j_class_r1 = env->FindClass("parma_polyhedra_library/@CLASS@");
-    CHECK_RESULT_ASSERT(env, j_class_r1);
+    CHECK_RESULT_THROW(env, j_class_r1);
     jmethodID j_ctr_id_r1 = env->GetMethodID(j_class_r1, "<init>", "()V");
-    CHECK_RESULT_ASSERT(env, j_ctr_id_r1);
+    CHECK_RESULT_THROW(env, j_ctr_id_r1);
     jobject j_obj_r1 = env->NewObject(j_class_r1, j_ctr_id_r1);
     CHECK_RESULT_RETURN(env, j_obj_r1, 0);
-    set_ptr(env, j_obj_r1, r1);
 
     jclass j_class_r2
       = env->FindClass("parma_polyhedra_library/Pointset_Powerset_Grid");
-    CHECK_RESULT_ASSERT(env, j_class_r2);
+    CHECK_RESULT_THROW(env, j_class_r2);
     jmethodID j_ctr_id_r2 = env->GetMethodID(j_class_r2, "<init>", "()V");
-    CHECK_RESULT_ASSERT(env, j_ctr_id_r2);
+    CHECK_RESULT_THROW(env, j_ctr_id_r2);
     jobject j_obj_r2 = env->NewObject(j_class_r2, j_ctr_id_r2);
     CHECK_RESULT_RETURN(env, j_obj_r2, 0);
-    set_ptr(env, j_obj_r2, r2);
     set_pair_element(env, j_pair_obj, 0, j_obj_r1);
     set_pair_element(env, j_pair_obj, 1, j_obj_r2);
     jobject j_finite_bool = bool_to_j_boolean_class(env, b_finite_val);
     set_by_reference(env, j_ref_finite_bool, j_finite_bool);
+    set_ptr(env, j_obj_r1, r1.release());
+    set_ptr(env, j_obj_r2, r2.release());
     return j_pair_obj;
   }
   CATCH_ALL;
@@ -1598,9 +1592,9 @@ Java_parma_1polyhedra_1library_Termination_all_1affine_1ranking_1functions_1@TER
     @TOPOLOGY@@CPP_CLASS@* p_ptr
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p));
     prepare_java_domain_call(env, 2, false, {j_p, j_ph});
-    @A_TERMINATION_ID@Polyhedron* ph = new @A_TERMINATION_ID@Polyhedron();
-    all_affine_ranking_functions_@TERMINATION_ID@(*p_ptr, *ph);
-    set_ptr(env, j_ph, ph);
+    @A_TERMINATION_ID@Polyhedron result;
+    all_affine_ranking_functions_@TERMINATION_ID@(*p_ptr, result);
+    swap(result, *static_cast<Polyhedron*>(get_ptr(env, j_ph)));
   }
   CATCH_ALL;
 }
@@ -1621,9 +1615,9 @@ Java_parma_1polyhedra_1library_Termination_all_1affine_1ranking_1functions_1@TER
     @TOPOLOGY@@CPP_CLASS@* p_ptr_after
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p_after));
     prepare_java_domain_call(env, 4, false, {j_p_before, j_p_after, j_ph});
-    @A_TERMINATION_ID@Polyhedron* ph = new @A_TERMINATION_ID@Polyhedron();
-    all_affine_ranking_functions_@TERMINATION_ID@_2(*p_ptr_before, *p_ptr_after, *ph);
-    set_ptr(env, j_ph, ph);
+    @A_TERMINATION_ID@Polyhedron result;
+    all_affine_ranking_functions_@TERMINATION_ID@_2(*p_ptr_before, *p_ptr_after, result);
+    swap(result, *static_cast<Polyhedron*>(get_ptr(env, j_ph)));
   }
   CATCH_ALL;
 }
@@ -1643,11 +1637,15 @@ Java_parma_1polyhedra_1library_Termination_all_1affine_1quasi_1ranking_1function
     @TOPOLOGY@@CPP_CLASS@* p_ptr
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p));
     prepare_java_domain_call(env, 6, false, {j_p, j_ph_decreasing, j_ph_bounded});
-    C_Polyhedron* ph_decreasing = new C_Polyhedron();
-    C_Polyhedron* ph_bounded = new C_Polyhedron();
-    all_affine_quasi_ranking_functions_MS(*p_ptr, *ph_decreasing, *ph_bounded);
-    set_ptr(env, j_ph_decreasing, ph_decreasing);
-    set_ptr(env, j_ph_bounded, ph_bounded);
+    auto& decreasing = Interfaces::closed_polyhedron_for_interfaces(
+      *static_cast<Polyhedron*>(get_ptr(env, j_ph_decreasing)));
+    auto& bounded = Interfaces::closed_polyhedron_for_interfaces(
+      *static_cast<Polyhedron*>(get_ptr(env, j_ph_bounded)));
+    C_Polyhedron new_decreasing;
+    C_Polyhedron new_bounded;
+    all_affine_quasi_ranking_functions_MS(*p_ptr, new_decreasing, new_bounded);
+    swap(decreasing, new_decreasing);
+    swap(bounded, new_bounded);
   }
   CATCH_ALL;
 }
@@ -1669,12 +1667,15 @@ Java_parma_1polyhedra_1library_Termination_all_1affine_1quasi_1ranking_1function
     @TOPOLOGY@@CPP_CLASS@* p_ptr_after
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p_after));
     prepare_java_domain_call(env, 12, false, {j_p_before, j_p_after, j_ph_decreasing, j_ph_bounded});
-    C_Polyhedron* ph_decreasing = new C_Polyhedron();
-    C_Polyhedron* ph_bounded = new C_Polyhedron();
-    all_affine_quasi_ranking_functions_MS_2(*p_ptr_before, *p_ptr_after,
-                                            *ph_decreasing, *ph_bounded);
-    set_ptr(env, j_ph_decreasing, ph_decreasing);
-    set_ptr(env, j_ph_bounded, ph_bounded);
+    auto& decreasing = Interfaces::closed_polyhedron_for_interfaces(
+      *static_cast<Polyhedron*>(get_ptr(env, j_ph_decreasing)));
+    auto& bounded = Interfaces::closed_polyhedron_for_interfaces(
+      *static_cast<Polyhedron*>(get_ptr(env, j_ph_bounded)));
+    C_Polyhedron new_decreasing;
+    C_Polyhedron new_bounded;
+    all_affine_quasi_ranking_functions_MS_2(*p_ptr_before, *p_ptr_after, new_decreasing, new_bounded);
+    swap(decreasing, new_decreasing);
+    swap(bounded, new_bounded);
   }
   CATCH_ALL;
 }

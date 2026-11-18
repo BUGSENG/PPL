@@ -59,8 +59,10 @@ namespace Interfaces {
 
 namespace OCaml {
 
-value ocaml_domain_native_block(value domain);
-void check_ocaml_domain_view(value domain);
+inline value ocaml_domain_native_block(value domain);
+inline void check_ocaml_domain_view(value domain);
+[[noreturn]] void throw_invalid_ocaml_domain_view();
+[[noreturn]] void throw_ocaml_unsigned_argument_error(const char* message);
 value ocaml_powerset_token(value owner);
 value wrap_ocaml_domain_view(value native, value owner, value token,
                              bool read_only);
@@ -68,19 +70,33 @@ void require_ocaml_iterator_owner(value iterator, value owner);
 void prepare_ocaml_domain_call(unsigned writable, bool stable,
                                std::initializer_list<value> domains);
 
+/** @satisfies PPL-SPEC-001693 Initializes native custom data before publication. */
 template <typename Domain>
-inline value wrap_owned_ocaml_domain(value native, const Domain*) {
+inline value
+allocate_native_ocaml_owner(struct custom_operations* operations) {
+  value native = caml_alloc_custom(operations, sizeof(Domain*), 0, 1);
+  *reinterpret_cast<Domain**>(Data_custom_val(native)) = nullptr;
   return native;
 }
 
+/** @satisfies PPL-SPEC-001693 Allocates a complete single-block native owner. */
 template <typename Domain>
 inline value
-wrap_owned_ocaml_domain(value native, const Pointset_Powerset<Domain>*) {
-  CAMLparam1(native);
-  CAMLlocal1(owner);
-  owner = caml_alloc_tuple(2);
-  Store_field(owner, 0, native);
-  Store_field(owner, 1, Val_unit);
+allocate_owned_ocaml_domain(struct custom_operations* operations, const Domain*) {
+  return allocate_native_ocaml_owner<Domain>(operations);
+}
+
+/** @satisfies PPL-SPEC-001693 Roots the native slot while allocating its scanned powerset owner. */
+template <typename Domain>
+inline value
+allocate_owned_ocaml_domain(struct custom_operations* operations,
+                            const Pointset_Powerset<Domain>*) {
+  CAMLparam0();
+  CAMLlocal1(native);
+  native = allocate_native_ocaml_owner<Pointset_Powerset<Domain>>(operations);
+  value owner = caml_alloc_small(2, 0);
+  Field(owner, 0) = native;
+  Field(owner, 1) = Val_unit;
   CAMLreturn(owner);
 }
 

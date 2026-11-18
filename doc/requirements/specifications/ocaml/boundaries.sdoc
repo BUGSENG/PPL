@@ -63,7 +63,7 @@ VERIFICATION_CRITERIA: >>>
 Independently evaluate returned affine expressions, round-trip positive/negative/zero and configured coefficient endpoints, and check multiple coordinates, all five relation kinds and all four polyhedral generator kinds. Include immediate and large Zarith values, divisor normalization and compacting collections.
 <<<
 SOURCE: >>>
-``interfaces/OCaml/ppl_ocaml_globals.mli``; ``interfaces/OCaml/ppl_ocaml_common.cc``; ``interfaces/OCaml/tests/zarith1.ml``; ``interfaces/OCaml/tests/polyhedron1.ml``; ``interfaces/OCaml/tests/boundary_contracts1.ml``.
+``interfaces/OCaml/ppl_ocaml_globals.mli``; ``interfaces/OCaml/ppl_ocaml_common.cc``; ``interfaces/OCaml/ppl_ocaml_globals.ml``; ``interfaces/OCaml/tests/zarith1.ml``; ``interfaces/OCaml/tests/polyhedron1.ml``; ``interfaces/OCaml/tests/boundary_contracts1.ml``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -88,6 +88,15 @@ which releases the owned native object exactly once when the OCaml runtime
 finalizes the handle. Independent copies shall own independent allocations.
 A marked borrowed native pointer shall not be deleted by its wrapper finalizer.
 
+Factories shall allocate managed native owners before constructing native objects
+or owned conversion temporaries. Native slots shall contain null or their owned
+pointer before they can be observed by a finalizer or client. Native-only
+construction may defer the null-slot write to its failure path before exception
+translation or any further managed allocation. No subsequent OCaml allocation
+shall be needed to publish a newly owned native pointer. C++ failures
+during construction or multi-result computation shall leave no unowned native
+allocation; partially initialized managed owners shall be safe to finalize.
+
 Borrowed powerset iterators and read-only disjuncts shall keep their owner in
 GC-scanned storage and check its generation before native access. PIP tree
 views shall keep their problem owner reachable and reject generation-invalid
@@ -106,10 +115,10 @@ RATIONALE: >>>
 Native pointers are outside the OCaml heap, while owner references must remain visible to its collector.
 <<<
 VERIFICATION_CRITERIA: >>>
-Create and copy domain and solver handles, collect unreachable wrappers, and check live independent objects remain usable. Compact while a borrowed PIP or powerset view is reachable; check retention and stale-use rejection. Inspect each generated finalizer and native allocation balance.
+Create and copy domain and solver handles, collect unreachable wrappers, and check live independent objects remain usable. Compact while a borrowed PIP or powerset view is reachable; check retention and stale-use rejection. Inspect each generated finalizer and native allocation balance. Compare owned inputs with valid borrowed disjuncts in partition and ranking-result factories. Inject failures at each managed-owner allocation and native construction step, including powerset cursors, partition pairs and ranking-function results.
 <<<
 SOURCE: >>>
-``interfaces/OCaml/ppl_interface_generator_ocaml_hh_code.m4``; ``interfaces/OCaml/ppl_ocaml_common.cc``; ``interfaces/OCaml/tests/zarith1.ml``; ``interfaces/OCaml/tests/pip_lifetime1.ml``; generated powerset tests.
+``interfaces/OCaml/ppl_interface_generator_ocaml_hh_code.m4``; ``interfaces/OCaml/ppl_ocaml_common_defs.hh``; ``interfaces/OCaml/ppl_ocaml_common_inlines.hh``; ``interfaces/OCaml/ppl_ocaml_common.cc``; ``interfaces/OCaml/ppl_ocaml_globals.ml``; ``interfaces/OCaml/tests/zarith1.ml``; ``interfaces/OCaml/tests/pip_lifetime1.ml``; ``interfaces/OCaml/tests/ppl_interface_generator_ocaml_test_ml.m4``; ``interfaces/OCaml/tests/ppl_interface_generator_ocaml_test_ml_code.m4``; generated powerset tests.
 <<<
 RELATIONS:
 - TYPE: Parent

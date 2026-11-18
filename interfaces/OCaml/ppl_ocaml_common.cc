@@ -73,29 +73,25 @@ mpz_class_val(value val) {
 // Iterators: (native custom block, owner, captured token).
 // Read-only disjuncts: the same triple plus a fourth tag field.
 // Every OCaml reference is in a scanned tuple, never in native custom data.
-value
-ocaml_domain_native_block(value domain) {
-  return Tag_val(domain) == Custom_tag ? domain : Field(domain, 0);
+/** @satisfies PPL-SPEC-001694 Reports invalid unsigned arguments through native exception translation. */
+[[noreturn]] void
+throw_ocaml_unsigned_argument_error(const char* message) {
+  throw std::invalid_argument(message);
 }
 
-void
-check_ocaml_domain_view(value domain) {
-  if (Tag_val(domain) == Custom_tag || Wosize_val(domain) == 2) return;
-  value owner = Field(domain, 1);
-  if (Field(domain, 2) == Val_unit
-      || Field(domain, 2) != Field(owner, 1)) {
-    throw std::invalid_argument("PPL OCaml powerset view is no longer valid.");
-  }
+/** @satisfies PPL-SPEC-001693 Rejects stale views before native access. */
+[[noreturn]] void
+throw_invalid_ocaml_domain_view() {
+  throw std::invalid_argument("PPL OCaml powerset view is no longer valid.");
 }
 
 value
 ocaml_powerset_token(value owner) {
   CAMLparam1(owner);
-  CAMLlocal1(token);
-  token = Field(owner, 1);
+  value token = Field(owner, 1);
   if (token == Val_unit) {
-    token = caml_alloc_tuple(1);
-    Store_field(token, 0, Val_unit);
+    token = caml_alloc_small(1, 0);
+    Field(token, 0) = Val_unit;
     Store_field(owner, 1, token);
   }
   CAMLreturn(token);
@@ -104,8 +100,8 @@ ocaml_powerset_token(value owner) {
 /*! @satisfies PPL-SPEC-001693 Stores GC-visible owner and generation references. */
 value
 wrap_ocaml_domain_view(value native, value owner, value token, bool read_only) {
-  CAMLparam3(native, owner, token);
-  CAMLlocal1(view);
+  value view = Val_unit;
+  CAMLparam4(native, owner, token, view);
   view = caml_alloc_tuple(read_only ? 4 : 3);
   Store_field(view, 0, native);
   Store_field(view, 1, owner);
@@ -149,7 +145,7 @@ prepare_ocaml_domain_call(unsigned writable, bool stable,
         if (!repeated && Tag_val(roots[i]) != Custom_tag
             && Wosize_val(roots[i]) == 2 && Field(roots[i], 1) != Val_unit) {
           token = caml_alloc_tuple(1);
-          Store_field(token, 0, Val_unit);
+          Field(token, 0) = Val_unit;
           Store_field(roots[i], 1, token);
         }
       }
@@ -184,8 +180,7 @@ build_ppl_Linear_Expression(value e) {
     return build_ppl_Variable(Field(e, 0));
   case 1: {
     // Coefficient
-    mpz_class z = mpz_class_val(Field(e, 0));
-    return Linear_Expression(Coefficient(z));
+    return Linear_Expression(Coefficient(mpz_class_val(Field(e, 0))));
   }
   case 2:
     // Unary_Plus
@@ -856,12 +851,10 @@ static struct custom_operations MIP_Problem_custom_operations = {
   custom_compare_ext_default
 };
 
+/** @satisfies PPL-SPEC-001693 Allocates the managed owner before constructing its native problem. */
 inline value
-unregistered_value_p_MIP_Problem(const MIP_Problem& ph) {
-  value v = caml_alloc_custom(&MIP_Problem_custom_operations,
-                              sizeof(MIP_Problem*), 0, 1);
-  p_MIP_Problem_val(v) = const_cast<MIP_Problem*>(&ph);
-  return v;
+allocate_owned_MIP_Problem() {
+  return allocate_native_ocaml_owner<MIP_Problem>(&MIP_Problem_custom_operations);
 }
 
 // A problem is a GC-scanned pair (native owner, validity token). A tree
@@ -897,24 +890,19 @@ static struct custom_operations PIP_Problem_custom_operations = {
 // handle still refers to it. A unit/immediate value would not be unique.
 inline value
 new_PIP_Problem_view_token() {
-  CAMLparam0();
-  CAMLlocal1(token);
-  token = caml_alloc_tuple(1);
-  Store_field(token, 0, Val_unit);
-  CAMLreturn(token);
+  value token = caml_alloc_small(1, 0);
+  Field(token, 0) = Val_unit;
+  return token;
 }
 
+/** @satisfies PPL-SPEC-001693 Wraps a native problem already attached to its rooted managed owner. */
 inline value
-unregistered_value_p_PIP_Problem(const PIP_Problem& ph) {
-  CAMLparam0();
-  CAMLlocal3(native_owner, token, problem);
-  native_owner = caml_alloc_custom(&PIP_Problem_custom_operations,
-                                    sizeof(PIP_Problem*), 0, 1);
-  raw_p_PIP_Problem_val(native_owner) = const_cast<PIP_Problem*>(&ph);
-  token = new_PIP_Problem_view_token();
-  problem = caml_alloc_tuple(2);
-  Store_field(problem, 0, native_owner);
-  Store_field(problem, 1, token);
+wrap_owned_PIP_Problem(value native_owner) {
+  CAMLparam1(native_owner);
+  value problem = caml_alloc_small(2, 0);
+  Field(problem, 0) = native_owner;
+  // The fresh owner block is also the unique initial validity token.
+  Field(problem, 1) = native_owner;
   CAMLreturn(problem);
 }
 
@@ -988,28 +976,44 @@ using namespace Parma_Polyhedra_Library;
 using namespace Parma_Polyhedra_Library::Interfaces::OCaml;
 
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-ppl_new_MIP_Problem_from_space_dimension(value d) try {
-  CAMLparam1(d);
-  const dimension_type dd = value_to_ppl_dimension(d);
-  MIP_Problem& ppl_mip = *new MIP_Problem(dd);
-  CAMLreturn(unregistered_value_p_MIP_Problem(ppl_mip));
+ppl_new_MIP_Problem_from_space_dimension(value d) {
+  CAMLparam0();
+  try {
+    const dimension_type dd = value_to_ppl_dimension(d);
+    // Construction makes no managed allocation. Initialize before any GC point.
+    value result = caml_alloc_custom(&MIP_Problem_custom_operations,
+                                    sizeof(MIP_Problem*), 0, 1);
+    try {
+      p_MIP_Problem_val(result) = new MIP_Problem(dd);
+    }
+    catch (...) {
+      p_MIP_Problem_val(result) = nullptr;
+      throw;
+    }
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-ppl_new_MIP_Problem(value d, value caml_cs, value caml_cost,
-                    value caml_opt_mode) try {
-  CAMLparam4(d, caml_cs, caml_cost, caml_opt_mode);
-  const dimension_type dd = value_to_ppl_dimension(d);
-  const Constraint_System ppl_cs = build_ppl_Constraint_System(caml_cs);
-  const Linear_Expression ppl_cost = build_ppl_Linear_Expression(caml_cost);
-  const Optimization_Mode ppl_opt_mode = build_ppl_opt_mode(caml_opt_mode);
-  MIP_Problem& ppl_mip = *new MIP_Problem(dd, ppl_cs, ppl_cost, ppl_opt_mode);
-  CAMLreturn(unregistered_value_p_MIP_Problem(ppl_mip));
+ppl_new_MIP_Problem(value d, value caml_cs, value caml_cost, value caml_opt_mode) {
+  value result = Val_unit;
+  CAMLparam3(caml_cs, caml_cost, result);
+  try {
+    const dimension_type dd = value_to_ppl_dimension(d);
+    result = allocate_owned_MIP_Problem();
+    const Constraint_System ppl_cs = build_ppl_Constraint_System(caml_cs);
+    const Linear_Expression ppl_cost = build_ppl_Linear_Expression(caml_cost);
+    const Optimization_Mode ppl_opt_mode = build_ppl_opt_mode(caml_opt_mode);
+    p_MIP_Problem_val(result) = new MIP_Problem(dd, ppl_cs, ppl_cost, ppl_opt_mode);
+    CAMLreturn(result);
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 
 extern "C"
@@ -1312,27 +1316,39 @@ ppl_MIP_Problem_ascii_dump(value caml_mip) try {
 CATCH_ALL
 
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-ppl_new_PIP_Problem_from_space_dimension(value d) try {
-  CAMLparam1(d);
-  const dimension_type dd = value_to_ppl_dimension(d);
-  PIP_Problem& ppl_pip = *new PIP_Problem(dd);
-  CAMLreturn(unregistered_value_p_PIP_Problem(ppl_pip));
+ppl_new_PIP_Problem_from_space_dimension(value d) {
+  value result = Val_unit;
+  CAMLparam1(result);
+  try {
+    const dimension_type dd = value_to_ppl_dimension(d);
+    result = allocate_native_ocaml_owner<PIP_Problem>(&PIP_Problem_custom_operations);
+    raw_p_PIP_Problem_val(result) = new PIP_Problem(dd);
+    CAMLreturn(wrap_owned_PIP_Problem(result));
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 extern "C"
+/** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
 CAMLprim value
-ppl_new_PIP_Problem(value d, value caml_cs, value caml_vset) try {
-  CAMLparam3(d, caml_cs, caml_vset);
-  const dimension_type dd = value_to_ppl_dimension(d);
-  const Constraint_System ppl_cs = build_ppl_Constraint_System(caml_cs);
-  const Variables_Set ppl_vset = build_ppl_Variables_Set(caml_vset);
-  PIP_Problem& ppl_pip = *new PIP_Problem(dd, ppl_cs.begin(), ppl_cs.end(),
-                                          ppl_vset);
-  CAMLreturn(unregistered_value_p_PIP_Problem(ppl_pip));
+ppl_new_PIP_Problem(value d, value caml_cs, value caml_vset) {
+  value result = Val_unit;
+  CAMLparam3(caml_cs, caml_vset, result);
+  try {
+    const dimension_type dd = value_to_ppl_dimension(d);
+    result = allocate_native_ocaml_owner<PIP_Problem>(&PIP_Problem_custom_operations);
+    {
+      const Constraint_System ppl_cs = build_ppl_Constraint_System(caml_cs);
+      const Variables_Set ppl_vset = build_ppl_Variables_Set(caml_vset);
+      raw_p_PIP_Problem_val(result)
+        = new PIP_Problem(dd, ppl_cs.begin(), ppl_cs.end(), ppl_vset);
+    }
+    CAMLreturn(wrap_owned_PIP_Problem(result));
+  }
+  CATCH_ALL
 }
-CATCH_ALL
 
 
 extern "C"

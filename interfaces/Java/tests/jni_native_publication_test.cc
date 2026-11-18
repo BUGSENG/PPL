@@ -1,0 +1,112 @@
+/* @verifies PPL-SPEC-001691 Checks native ownership publication and cleanup.
+   Fault injection for native ownership publication.
+   Copyright (C) 2026 BUGSENG srl (https://bugseng.com).
+   Distributed under the GNU Affero General Public License, version 3 only. */
+#include <jni.h>
+#include <atomic>
+#include <cstdlib>
+#include <new>
+#include <cstdarg>
+
+namespace {
+thread_local bool observing = false;
+thread_local unsigned allocations = 0, fail_allocation = 0;
+thread_local unsigned objects = 0, fail_object = 0;
+thread_local unsigned lookups = 0, fail_lookup = 0;
+thread_local bool failed = false, fail_generation = false;
+thread_local const JNINativeInterface_* original = nullptr;
+thread_local JNINativeInterface_ hooks{};
+thread_local jmethodID renew_generation = nullptr;
+std::atomic_flag records_lock = ATOMIC_FLAG_INIT;
+void* records[65536]{};
+unsigned live = 0;
+bool exhausted = false;
+struct Lock {
+  Lock() { while (records_lock.test_and_set(std::memory_order_acquire)) {} }
+  ~Lock() { records_lock.clear(std::memory_order_release); }
+};
+void record(void* p) {
+  Lock lock;
+  if (live == 65536) exhausted = true;
+  else records[live++] = p;
+}
+void forget(void* p) {
+  if (!p) return;
+  Lock lock;
+  for (unsigned i = 0; i < live; ++i) if (records[i] == p) {
+    records[i] = records[--live]; return;
+  }
+}
+void out_of_memory(JNIEnv* env) {
+  failed = true;
+  jclass error = original->FindClass(env, "java/lang/OutOfMemoryError");
+  if (error) original->ThrowNew(env, error, "injected publication failure");
+}
+jclass JNICALL find_class(JNIEnv* env, const char* name) {
+  if (++lookups == fail_lookup) { out_of_memory(env); return nullptr; }
+  return original->FindClass(env, name);
+}
+jmethodID JNICALL get_method(JNIEnv* env, jclass cls, const char* name, const char* signature) {
+  if (++lookups == fail_lookup) { out_of_memory(env); return nullptr; }
+  return original->GetMethodID(env, cls, name, signature);
+}
+jobject JNICALL new_object(JNIEnv* env, jclass cls, jmethodID ctor, va_list args) {
+  if (++objects == fail_object) { out_of_memory(env); return nullptr; }
+  return original->NewObjectV(env, cls, ctor, args);
+}
+void JNICALL call_void(JNIEnv* env, jobject object, jmethodID method, va_list args) {
+  if (fail_generation && method == renew_generation) {
+    out_of_memory(env);
+    return;
+  }
+  original->CallVoidMethodV(env, object, method, args);
+}
+}
+
+void* operator new(std::size_t n) {
+  if (observing && ++allocations == fail_allocation) {
+    failed = true;
+    throw std::bad_alloc();
+  }
+  void* p = std::malloc(n ? n : 1);
+  if (!p) throw std::bad_alloc();
+  if (observing) record(p);
+  return p;
+}
+void operator delete(void* p) noexcept { forget(p); std::free(p); }
+void operator delete(void* p, std::size_t) noexcept { ::operator delete(p); }
+void* operator new[](std::size_t n) { return ::operator new(n); }
+void operator delete[](void* p) noexcept { ::operator delete(p); }
+void operator delete[](void* p, std::size_t) noexcept { ::operator delete(p); }
+
+/** @verifies PPL-SPEC-001691 Injects JNI wrapper and owner-token allocation failures. */
+extern "C" JNIEXPORT void JNICALL
+Java_Native_1Publication_1test1_begin(JNIEnv* env, jclass, jint native_n,
+                                     jint object_n, jboolean generation, jint lookup_n) {
+  original = env->functions;
+  jclass base = env->FindClass("parma_polyhedra_library/PPL_Object");
+  renew_generation = env->GetMethodID(base, "renew_generation", "()V");
+  hooks = *original;
+  hooks.FindClass = find_class;
+  hooks.GetMethodID = get_method;
+  hooks.NewObjectV = new_object;
+  hooks.CallVoidMethodV = call_void;
+  allocations = objects = lookups = 0;
+  fail_allocation = native_n;
+  fail_object = object_n;
+  fail_lookup = lookup_n;
+  fail_generation = generation;
+  failed = false;
+  env->functions = &hooks;
+  observing = true;
+}
+/** @verifies PPL-SPEC-001691 Reports native allocation balance after public operations. */
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_Native_1Publication_1test1_end(JNIEnv* env, jclass) {
+  observing = false;
+  env->functions = original;
+  jlong result[] = {allocations, objects, failed, live, exhausted, lookups};
+  jlongArray array = env->NewLongArray(6);
+  if (array) env->SetLongArrayRegion(array, 0, 6, result);
+  return array;
+}

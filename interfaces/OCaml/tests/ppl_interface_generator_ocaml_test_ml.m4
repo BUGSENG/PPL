@@ -42,9 +42,10 @@ print_string_if_noisy "\n";;
 print_string_if_noisy "\n";;
 print_string_if_noisy "m4_current_interface";;
 print_string_if_noisy "\n";;
-m4_undefine(`m4_current_interface')`'dnl
 m4_replace_all_patterns($1, m4_add_init_class_code($1))`'dnl
 ')
+
+m4_pushdef(`m4_post_extra_class_code', `m4_undefine(`m4_current_interface')')
 
 dnl ==================================================================
 dnl Test all methods

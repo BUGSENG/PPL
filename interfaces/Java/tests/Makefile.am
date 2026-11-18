@@ -51,6 +51,7 @@ PPL_Test_Reflection.java \
 Reflection_Overloads_test1.java \
 Native_Handle_test1.java \
 JNI_UTF_Chars_test1.java \
+Native_Publication_test1.java \
 C_Polyhedron_test1.java \
 NNC_Polyhedron_test1.java \
 MIP_Problem_test1.java \
@@ -82,6 +83,7 @@ PPL_Test_Reflection.java \
 Reflection_Overloads_test1.java \
 Native_Handle_test1.java \
 JNI_UTF_Chars_test1.java \
+Native_Publication_test1.java \
 Parma_Polyhedra_Library_test1.java \
 Custom_Variable_Stringifier.java \
 Variable_Output_thread_safe1.java \
@@ -147,7 +149,7 @@ check_thread_safety:
 
 endif !THREAD_SAFE
 
-check_LTLIBRARIES = libjni_utf_chars_test.la
+check_LTLIBRARIES = libjni_utf_chars_test.la libjni_native_publication_test.la
 libjni_utf_chars_test_la_SOURCES = jni_utf_chars_test.cc
 libjni_utf_chars_test_la_CPPFLAGS = $(AM_CPPFLAGS) \
 -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
@@ -174,7 +176,33 @@ check-jni-utf-chars: libjni_utf_chars_test.la classcheck.stamp
 	    "-Dppl.jni_utf_test_library=$$jni_test_library" \
 	    "-Dppl.inject_cpp_allocations=$$jni_test_inject" JNI_UTF_Chars_test1
 
-check-local: ppl_java_generated_tests.java check_thread_safety check-test-schemas-local check-jni-utf-chars
+libjni_native_publication_test_la_SOURCES = jni_native_publication_test.cc
+libjni_native_publication_test_la_CPPFLAGS = $(AM_CPPFLAGS) \
+-I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
+libjni_native_publication_test_la_LIBADD = $(top_builddir)/src/libppl.la @extra_libraries@
+libjni_native_publication_test_la_LDFLAGS = -avoid-version -rpath $(abs_builddir)
+if HOST_OS_DARWIN
+libjni_native_publication_test_la_LDFLAGS += -shrext .jnilib
+endif HOST_OS_DARWIN
+if HOST_OS_MINGW
+libjni_native_publication_test_la_CPPFLAGS += -D_JNI_IMPLEMENTATION_
+libjni_native_publication_test_la_LDFLAGS += -no-undefined -Wl,--kill-at
+endif HOST_OS_MINGW
+
+check-native-publication: libjni_native_publication_test.la classcheck.stamp
+	$(AM_V_at)jni_test_dlname=`$(SED) -n "s/^dlname='\(.*\)'/\1/p" libjni_native_publication_test.la`; \
+	  jni_test_library="$(abs_builddir)/.libs/$$jni_test_dlname"; \
+	  jni_test_inject=false; jni_test_preload=; \
+	  case '@host_os@:@PPL_CXX_NEW_INTERPOSITION_RESULT@' in \
+	    darwin*:yes) jni_test_preload="DYLD_INSERT_LIBRARIES=$$jni_test_library"; jni_test_inject=true ;; \
+	    linux*:yes) jni_test_preload="LD_PRELOAD=$$jni_test_library"; jni_test_inject=true ;; \
+	  esac; \
+	  $(java_test_launcher) env $(java_test_loader_environment) \
+	    $${jni_test_preload:+"$$jni_test_preload"} $(java_test_command) \
+	    "-Dppl.native_publication_test_library=$$jni_test_library" \
+	    "-Dppl.inject_cpp_allocations=$$jni_test_inject" Native_Publication_test1
+
+check-local: ppl_java_generated_tests.java check_thread_safety check-test-schemas-local check-jni-utf-chars check-native-publication
 	$(AM_V_at)$(java_test_environment) ppl_java_generated_tests
 	$(AM_V_at)$(java_test_environment) Termination_test1
 	$(AM_V_at)$(java_test_environment) Linear_Expression_test1
@@ -208,7 +236,7 @@ endif ENABLE_SHARED
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
-.PHONY: check-test-schemas-local check-jni-utf-chars
+.PHONY: check-test-schemas-local check-jni-utf-chars check-native-publication
 check-test-schemas-local:
 	$(AM_V_at)$(ppl_shell) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4" \
 	  "$(top_srcdir)/interfaces/ppl_interface_generator_common_procedure_generators.m4" \
