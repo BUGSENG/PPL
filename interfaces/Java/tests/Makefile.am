@@ -19,9 +19,12 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
-include $(top_srcdir)/tests/configured_tools.am
+include $(top_srcdir)/tests/test_driver.am
+AM_TESTS_ENVIRONMENT += PPL_TEST_MAKE="$(MAKE)"; export PPL_TEST_MAKE;
 
 JAVAROOT = .
+
+TEST_EXTENSIONS = .sh
 
 interface_generator_files = \
 ppl_interface_generator_java_test_java.m4 \
@@ -41,6 +44,7 @@ ppl_java_tests_common
 # we need to include them to invoke the Automake Java build system.
 EXTRA_DIST = \
 $(interface_generator_files) \
+check-jni-utf-chars.sh check-native-publication.sh \
 check-test-schemas \
 Test_Executor.java \
 Termination_test1.java \
@@ -69,7 +73,13 @@ if ENABLE_SHARED
 AM_CPPFLAGS = @JNIFLAGS@ -I$(srcdir)/../jni
 
 check_PROGRAMS = unsignedlimits1
-TESTS = unsignedlimits1
+TESTS = unsignedlimits1 check-jni-utf-chars.sh check-native-publication.sh
+SH_LOG_COMPILER = $(SHELL)
+SH_LOG_DRIVER = $(LOG_DRIVER)
+# Keep class and native-module prerequisites visible to the parent make,
+# including direct check-TESTS and parallel test-log requests.
+check-jni-utf-chars.log: libjni_utf_chars_test.la classcheck.stamp
+check-native-publication.log: libjni_native_publication_test.la classcheck.stamp
 unsignedlimits1_SOURCES = unsignedlimits1.cc
 
 check_JAVA = \
@@ -202,7 +212,7 @@ check-native-publication: libjni_native_publication_test.la classcheck.stamp
 	    "-Dppl.native_publication_test_library=$$jni_test_library" \
 	    "-Dppl.inject_cpp_allocations=$$jni_test_inject" Native_Publication_test1
 
-check-local: ppl_java_generated_tests.java check_thread_safety check-test-schemas-local check-jni-utf-chars check-native-publication
+check-local: ppl_java_generated_tests.java check_thread_safety check-test-schemas-local
 	$(AM_V_at)$(java_test_environment) ppl_java_generated_tests
 	$(AM_V_at)$(java_test_environment) Termination_test1
 	$(AM_V_at)$(java_test_environment) Linear_Expression_test1

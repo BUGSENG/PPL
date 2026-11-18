@@ -19,11 +19,10 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
-include $(top_srcdir)/tests/configured_tools.am
+include $(top_srcdir)/tests/test_driver.am
 
 SUBDIRS = examples
 
-include $(top_srcdir)/tests/test_capabilities.am
 
 if VALGRIND_TESTS_ENABLED
 

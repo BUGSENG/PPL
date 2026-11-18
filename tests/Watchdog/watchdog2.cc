@@ -1315,6 +1315,25 @@ failed_constructor_block() {
         !check(!Timer::blocked(Timer::signum) && Timer::remaining(7) &&
                  holder == nullptr && new_interrupts == 0,
                "failed signal block changed the existing watcher")) {
+      std::cerr << "constructor signal-block rollback: handler="
+                << (Flag_Handler ? "flag" : "function")
+                << " signal_blocked=" << Timer::blocked(Timer::signum)
+                << " remaining_seconds="
+                << static_cast<long long>(Timer::value.it_value.tv_sec)
+                << " remaining_microseconds="
+                << static_cast<long long>(Timer::value.it_value.tv_usec)
+                << " expected_remaining_microseconds=70000"
+                << " holder_is_null=" << (holder == nullptr)
+                << " new_interrupts=" << new_interrupts
+                << " existing_interrupts=" << existing_interrupts
+                << " caught=" << caught
+                << " fail_block_pending=" << Timer::fail_block
+                << " get_calls=" << Timer::get_calls
+                << " expected_get_calls=" << gets_before
+                << " set_calls=" << Timer::set_calls
+                << " expected_set_calls=" << sets_before
+                << " allocations=" << Timer::allocations()
+                << " expected_allocations=" << before << '\n';
       return false;
     }
     Timer::fire();

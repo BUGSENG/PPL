@@ -19,7 +19,7 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
-include $(top_srcdir)/tests/configured_tools.am
+include $(top_srcdir)/tests/test_driver.am
 
 SUBDIRS = examples
 

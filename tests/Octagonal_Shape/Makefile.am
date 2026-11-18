@@ -20,6 +20,7 @@
 # site: https://bugseng.com/ppl .
 
 include $(top_srcdir)/tests/configured_tools.am
+include $(top_srcdir)/tests/test_capabilities.am
 
 AUTOMAKE_OPTIONS = serial-tests
 
@@ -39,7 +40,6 @@ CHECKER =
 
 endif !VALGRIND_TESTS_ENABLED
 
-TESTS_ENVIRONMENT = $(ppl_configured_grep_environment) $(CHECKER)
 
 AM_CPPFLAGS = \
 $(TEST_CPPFLAGS) \

@@ -36,7 +36,6 @@ endif !VALGRIND_TESTS_ENABLED
 TESTS_ENVIRONMENT = $(CHECKER)
 
 include $(top_srcdir)/tests/test_driver.am
-include $(top_srcdir)/tests/test_capabilities.am
 
 AM_CPPFLAGS = \
 -I$(top_srcdir)/src \

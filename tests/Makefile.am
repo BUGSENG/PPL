@@ -40,7 +40,6 @@ AM_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
 
 include $(top_srcdir)/tests/test_driver.am
 
-include $(top_srcdir)/tests/test_capabilities.am
 
 TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   cstreambuf1 longdouble1 \
@@ -106,9 +105,11 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   atomicwatchdogspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
-TEST_EXTENSIONS = .pl .cc
+TEST_EXTENSIONS = .pl .cc .py
 if HAVE_PYTHON3
-TESTS += nodiscard1.cc
+TESTS += nodiscard1.cc check_test_capabilities.py
+PY_LOG_COMPILER = $(PYTHON3)
+PY_LOG_DRIVER = $(LOG_DRIVER)
 CC_LOG_COMPILER = $(PYTHON3) $(srcdir)/check_nodiscard.py
 AM_CC_LOG_FLAGS = --cxx="$(CXX)" \
   --cppflags="-I$(top_builddir)/src $(CPPFLAGS) @extra_includes@" \
@@ -2041,7 +2042,9 @@ integeroverflowportable1_SOURCES = integeroverflowspec1.cc
 integeroverflowportable1_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_DISABLE_INTEGER_OVERFLOW_BUILTINS
 integeroverflowportable1_LDADD = @extra_libraries@
 
-EXTRA_DIST += ppl_test_capabilities test_capabilities.am
+EXTRA_DIST += ppl_test_capabilities test_capabilities.am \
+  ppl_capability_driver ppl_serial_capabilities test-capabilities.tsv \
+  check_test_capabilities.py
 
 TESTS += rationalreference1
 check_PROGRAMS += rationalreference1
