@@ -44,8 +44,22 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 class Environment_Guard {
 public:
+  /*! \brief
+    Save the floating environment and record whether feholdexcept succeeded.
+
+    @verifies PPL-SPEC-000506
+    @verifies PPL-SPEC-000507
+    @verifies PPL-SPEC-000508
+    @verifies PPL-SPEC-000509
+  */
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
@@ -55,6 +69,17 @@ public:
     }
   }
 
+  /*! \brief
+    Check whether this fixture successfully saved the floating environment.
+
+    \return
+    True exactly when feholdexcept succeeded during construction.
+
+    @verifies PPL-SPEC-000506
+    @verifies PPL-SPEC-000507
+    @verifies PPL-SPEC-000508
+    @verifies PPL-SPEC-000509
+  */
   bool
   valid() const {
     return held;
@@ -67,6 +92,10 @@ private:
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 struct Floating_Control_State {
   int mode;
   unsigned x87;

@@ -53,6 +53,14 @@ public:
   Rounding_State() : previous(std::fegetround()) {
   }
 
+  /*! \brief
+    Restore the saved C rounding mode if fegetround supplied one.
+
+    @verifies PPL-SPEC-000241
+    @verifies PPL-SPEC-000242
+    @verifies PPL-SPEC-000243
+    @verifies PPL-SPEC-000244
+  */
   ~Rounding_State() {
     if (previous != -1) {
       std::fesetround(previous);

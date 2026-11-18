@@ -360,12 +360,28 @@ public:
   }
 
 protected:
+  /*! \brief
+    Inspect the current input character without advancing.
+
+    \return
+    The current character, or EOF at the end of the stored text.
+
+    @verifies PPL-SPEC-000526
+  */
   int_type
   underflow() override {
     return position == text.size() ? traits_type::eof()
                                    : traits_type::to_int_type(text[position]);
   }
 
+  /*! \brief
+    Read the current character and advance only after a non-EOF result.
+
+    \return
+    The character returned by underflow(), or EOF at end of input.
+
+    @verifies PPL-SPEC-000526
+  */
   int_type
   uflow() override {
     const int_type next = underflow();
@@ -375,6 +391,14 @@ protected:
     return next;
   }
 
+  /*! \brief
+    Reject putback regardless of the ignored character argument.
+
+    \return
+    EOF, indicating refusal.
+
+    @verifies PPL-SPEC-000526
+  */
   int_type
   pbackfail(int_type) override {
     return traits_type::eof();
@@ -396,6 +420,17 @@ public:
   }
 
 protected:
+  /*! \brief
+    Inspect the current character and inject failure at end of input.
+
+    \return
+    The current character, without advancing.
+
+    \exception std::runtime_error
+    The input position reaches the end of the stored text.
+
+    @verifies PPL-SPEC-000526
+  */
   int_type
   underflow() override {
     if (position == text.size()) {
@@ -404,6 +439,16 @@ protected:
     return traits_type::to_int_type(text[position]);
   }
 
+  /*! \brief
+    Read the current character and then advance the input position.
+
+    If underflow() throws, the position is not advanced.
+
+    \return
+    The character supplied by underflow().
+
+    @verifies PPL-SPEC-000526
+  */
   int_type
   uflow() override {
     const int_type next = underflow();
@@ -411,6 +456,20 @@ protected:
     return next;
   }
 
+  /*! \brief
+    Attempt to restore the preceding character.
+
+    Refuse without moving at the beginning of input or when a supplied
+    character differs from the preceding one.
+
+    \return
+    EOF on refusal; otherwise the restored character.
+
+    \param next
+    Character to put back, or EOF to request unget.
+
+    @verifies PPL-SPEC-000526
+  */
   int_type
   pbackfail(int_type next) override {
     if (position == 0 ||
@@ -871,11 +930,27 @@ floating_output_type() {
   @verifies PPL-SPEC-000529
 */
 class Reject_Output : public std::streambuf {
+  /*! \brief
+    Reject bulk output without inspecting the ignored buffer and count.
+
+    \return
+    Zero accepted bytes.
+
+    @verifies PPL-SPEC-000529
+  */
   std::streamsize
   xsputn(const char*, std::streamsize) override {
     return 0;
   }
 
+  /*! \brief
+    Reject single-character output without consuming its ignored input.
+
+    \return
+    EOF, indicating output refusal.
+
+    @verifies PPL-SPEC-000529
+  */
   int_type
   overflow(int_type) override {
     return traits_type::eof();
@@ -886,11 +961,37 @@ class Reject_Output : public std::streambuf {
   @verifies PPL-SPEC-000529
 */
 class Throw_Output : public std::streambuf {
+  /*! \brief
+    Inject output failure before accepting any character.
+
+    All unnamed output arguments are deliberately ignored.
+
+    \return
+    No value is returned normally.
+
+    \exception std::runtime_error
+    This output callback is invoked.
+
+    @verifies PPL-SPEC-000529
+  */
   std::streamsize
   xsputn(const char*, std::streamsize) override {
     throw std::runtime_error("stream buffer rejected output");
   }
 
+  /*! \brief
+    Inject output failure before accepting any character.
+
+    All unnamed output arguments are deliberately ignored.
+
+    \return
+    No value is returned normally.
+
+    \exception std::runtime_error
+    This output callback is invoked.
+
+    @verifies PPL-SPEC-000529
+  */
   int_type
   overflow(int_type) override {
     throw std::runtime_error("stream buffer rejected output");

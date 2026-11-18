@@ -49,6 +49,12 @@ public:
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
+  /*! \brief
+    Restore the complete floating environment if saving it succeeded.
+
+    @verifies PPL-SPEC-000344
+    @verifies PPL-SPEC-000346
+  */
   ~Environment_Guard() {
     if (held) {
       std::fesetenv(&saved);

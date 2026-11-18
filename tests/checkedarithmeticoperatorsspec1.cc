@@ -74,6 +74,12 @@ struct Handler_Error : std::runtime_error {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+*/
 template <typename T>
 struct No_Handler_Policy : Check_Overflow_Policy<T> {
   static constexpr bool convertible = false;
@@ -109,6 +115,9 @@ struct Operator_Policy : No_Handler_Policy<T> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000905
+*/
 template <typename T, Rounding_Dir Direction>
 struct Mixed_Policy : Operator_Policy<T, Direction> {
   static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR =
@@ -289,6 +298,10 @@ mixed_binary(Operation op, const N& x, const S& y, bool native_left) {
   throw std::logic_error("unknown mixed operation");
 }
 
+/*!
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+*/
 template <typename T, Rounding_Dir Direction>
 bool
 same_storage_type() {
@@ -386,6 +399,9 @@ same_storage_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000905
+*/
 template <typename T, Rounding_Dir Direction>
 bool
 mixed_type() {
@@ -533,6 +549,9 @@ mixed_type() {
   return checked_source.raw_value() == source;
 }
 
+/*!
+  @verifies PPL-SPEC-000906
+*/
 template <typename T, Rounding_Dir Direction>
 bool
 unary_type() {

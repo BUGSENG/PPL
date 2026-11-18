@@ -51,11 +51,22 @@ public:
     Coefficient_constants_initialize();
   }
 
+  /*! \brief
+    Finalize the coefficient constants initialized for this test scope.
+
+    @verifies PPL-SPEC-000047
+  */
   ~Coefficient_Constants() {
     Coefficient_constants_finalize();
   }
 
+  /*!
+    @verifies PPL-SPEC-000047
+  */
   Coefficient_Constants(const Coefficient_Constants&) = delete;
+  /*!
+    @verifies PPL-SPEC-000047
+  */
   Coefficient_Constants&
   operator=(const Coefficient_Constants&) = delete;
 };

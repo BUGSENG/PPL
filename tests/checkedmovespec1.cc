@@ -36,6 +36,12 @@ template <typename T>
 struct Recording : Check_Overflow_Policy<T> {
   inline static unsigned calls = 0;
 
+  /*! \brief
+    Count a result-handler invocation, deliberately ignoring its status
+    value.
+
+    @verifies PPL-SPEC-001639
+  */
   static void
   handle_result(Result) {
     ++calls;

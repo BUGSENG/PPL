@@ -45,6 +45,10 @@ enum class Operation {
   SquareRoot
 };
 
+/*!
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename I, bool Infinity, bool Nan>
 struct Function_Policy : Check_Overflow_Policy<I> {
   static constexpr bool has_infinity = Infinity;
@@ -56,11 +60,27 @@ struct Function_Policy : Check_Overflow_Policy<I> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename I>
 struct Number_Info {
   using Type = I;
   static constexpr bool overflow = true, infinity = false, nan = false;
 
+  /*! \brief
+    Expose the native number without copying it.
+
+    \return
+    A reference to number.
+
+    \param number
+    Number whose identity and constness are preserved.
+
+    @verifies PPL-SPEC-000840
+    @verifies PPL-SPEC-000841
+  */
   static I&
   value(I& number) {
     return number;
@@ -72,6 +92,10 @@ struct Number_Info {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 template <typename I, typename Policy>
 struct Number_Info<Checked_Number<I, Policy>> {
   using Type = I;
@@ -79,6 +103,18 @@ struct Number_Info<Checked_Number<I, Policy>> {
   static constexpr bool infinity = Policy::has_infinity,
                         nan = Policy::has_nan;
 
+  /*! \brief
+    Expose the underlying checked-number value without copying it.
+
+    \return
+    A reference to number.raw_value(), preserving constness.
+
+    \param number
+    Checked number whose raw value is requested.
+
+    @verifies PPL-SPEC-000840
+    @verifies PPL-SPEC-000841
+  */
   static I&
   value(Checked_Number<I, Policy>& number) {
     return number.raw_value();
@@ -257,6 +293,10 @@ apply(Operation operation, To& to, const X& x, const Y& y,
   throw std::logic_error("unknown integer function");
 }
 
+/*!
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 struct Expected {
   mpz_class value;
   bool exact_root;

@@ -41,6 +41,17 @@ struct Arithmetic_Policy : Check_Overflow_Policy<I> {
   static constexpr bool has_infinity = Infinity;
   static constexpr bool has_nan = Nan;
 
+  /*! \brief
+    Reject an unexpected arithmetic-handler invocation.
+
+    The status argument is deliberately ignored: reaching this callback is
+    itself the test failure.
+
+    \exception std::runtime_error
+    This handler is called.
+
+    @verifies PPL-SPEC-000843
+  */
   static void
   handle_result(Result) {
     throw std::runtime_error("unexpected arithmetic handler");
@@ -63,6 +74,9 @@ struct Number_Info {
     return number;
   }
 
+  /*!
+    @verifies PPL-SPEC-000843
+  */
   static const I&
   value(const I& number) {
     return number;
@@ -87,6 +101,9 @@ struct Number_Info<Checked_Number<I, Policy>> {
     return number.raw_value();
   }
 
+  /*!
+    @verifies PPL-SPEC-000843
+  */
   static const I&
   value(const Checked_Number<I, Policy>& number) {
     return number.raw_value();

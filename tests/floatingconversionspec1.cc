@@ -33,8 +33,16 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000205
+*/
 class Rounding_State {
 public:
+  /*! \brief
+    Record the current C rounding mode, retaining the -1 failure sentinel.
+
+    @verifies PPL-SPEC-000205
+  */
   Rounding_State() : previous(std::fegetround()) {
   }
 

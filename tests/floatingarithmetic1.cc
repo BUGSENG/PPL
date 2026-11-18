@@ -1688,6 +1688,11 @@ public:
     set_irrational_precision(precision);
   }
 
+  /*! \brief
+    Restore the irrational precision saved before this test scope.
+
+    @verifies PPL-SPEC-000502
+  */
   ~Scoped_Irrational_Precision() {
     set_irrational_precision(saved);
   }

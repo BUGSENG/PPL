@@ -45,6 +45,11 @@ public:
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
+  /*! \brief
+    Restore the complete floating environment if saving it succeeded.
+
+    @verifies PPL-SPEC-000484
+  */
   ~Environment_Guard() {
     if (held) {
       std::fesetenv(&saved);
@@ -287,6 +292,9 @@ status_for(Rounding_Dir direction, bool exact, bool uniform_exact,
   return round_down(direction) ? V_GE : round_up(direction) ? V_LE : V_LGE;
 }
 
+/*!
+  @verifies PPL-SPEC-000484
+*/
 template <typename F>
 struct Pair {
   F left;

@@ -41,6 +41,17 @@ template <typename T, bool Infinity, bool Nan>
 struct Copy_Policy : Check_Overflow_Policy<T> {
   static constexpr bool has_infinity = Infinity, has_nan = Nan;
 
+  /*! \brief
+    Reject an unexpected arithmetic-handler invocation.
+
+    The status argument is deliberately ignored: reaching this callback is
+    itself the test failure.
+
+    \exception std::runtime_error
+    This handler is called.
+
+    @verifies PPL-SPEC-000850
+  */
   static void
   handle_result(Result) {
     throw std::runtime_error("unexpected copy handler");

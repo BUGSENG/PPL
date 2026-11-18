@@ -45,6 +45,10 @@ enum class Operation {
   Absolute
 };
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename I, bool Infinity, bool Nan>
 struct Unary_Policy : Check_Overflow_Policy<I> {
   static constexpr bool has_infinity = Infinity;
@@ -56,6 +60,10 @@ struct Unary_Policy : Check_Overflow_Policy<I> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename I>
 struct Number_Info {
   using Type = I;
@@ -76,6 +84,10 @@ struct Number_Info {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 template <typename I, typename Policy>
 struct Number_Info<Checked_Number<I, Policy>> {
   using Type = I;

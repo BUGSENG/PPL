@@ -35,6 +35,13 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+*/
 template <typename T>
 struct Observed_Policy : Check_Overflow_Policy<T> {
   static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR =
@@ -47,6 +54,20 @@ struct Observed_Policy : Check_Overflow_Policy<T> {
   inline static Result last = V_EMPTY;
   inline static bool reject = false;
 
+  /*! \brief
+    Record an arithmetic status before optional handler rejection.
+
+    Every call increments calls and records result, including calls that
+    subsequently throw.
+
+    \param result
+    Arithmetic status to record in last.
+
+    \exception std::runtime_error
+    The fixture reject flag is set.
+
+    @verifies PPL-SPEC-000557
+  */
   static void
   handle_result(Result result) {
     ++calls;
@@ -694,6 +715,9 @@ placement_exact_result(Result result, Rounding_Dir direction) {
 */
 template <typename T>
 struct Placement_Policy : Extended_Number_Policy {
+  /*!
+    @verifies PPL-SPEC-001197
+  */
   static void handle_result(Result) = delete;
 };
 
@@ -710,10 +734,21 @@ public:
     @verifies PPL-SPEC-001197
   */
   Placement_Slot() = default;
+  /*!
+    @verifies PPL-SPEC-001197
+  */
   Placement_Slot(const Placement_Slot&) = delete;
+  /*!
+    @verifies PPL-SPEC-001197
+  */
   Placement_Slot&
   operator=(const Placement_Slot&) = delete;
 
+  /*! \brief
+    Destroy the placement-constructed number only if its lifetime began.
+
+    @verifies PPL-SPEC-001197
+  */
   ~Placement_Slot() {
     if (live_) {
       value().~Number();
@@ -989,6 +1024,9 @@ placement_special_type(const Marker& marker, Result_Class kind) {
   @verifies PPL-SPEC-001197
 */
 struct Placement_No_Special_Policy : Check_Overflow_Policy<int> {
+  /*!
+    @verifies PPL-SPEC-001197
+  */
   static void handle_result(Result) = delete;
 };
 

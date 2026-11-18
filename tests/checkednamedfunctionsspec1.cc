@@ -89,6 +89,14 @@ struct Recording_Policy : Check_Overflow_Policy<T> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000907
+  @verifies PPL-SPEC-000908
+  @verifies PPL-SPEC-000909
+  @verifies PPL-SPEC-000910
+  @verifies PPL-SPEC-000911
+  @verifies PPL-SPEC-000912
+*/
 template <typename T, Rounding_Dir Direction>
 struct Function_Policy : Recording_Policy<T> {
   static constexpr Rounding_Dir ROUND_DEFAULT_FUNCTION = strict(Direction);
@@ -253,6 +261,9 @@ transform(Transform op, N& x, const N& y, bool in_place) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000907
+*/
 template <typename T, Rounding_Dir Direction>
 bool
 unary_type() {
@@ -407,6 +418,9 @@ exact_division_type() {
   return passed;
 }
 
+/*!
+  @verifies PPL-SPEC-000908
+*/
 template <typename T, Rounding_Dir Direction>
 bool
 remainder_type() {
@@ -452,6 +466,9 @@ remainder_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000910
+*/
 template <typename T, Rounding_Dir Direction>
 bool
 accumulation_type() {
@@ -547,6 +564,9 @@ accumulation_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000911
+*/
 template <typename T, Rounding_Dir Direction>
 bool
 dyadic_type() {
@@ -607,6 +627,9 @@ dyadic_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000909
+*/
 template <typename T, Rounding_Dir Direction>
 bool
 divisor_type() {
@@ -695,6 +718,9 @@ divisor_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000912
+*/
 template <typename T, Rounding_Dir Direction>
 bool
 root_type() {
@@ -752,6 +778,9 @@ root_type() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000907
+*/
 template <typename I, Rounding_Dir Direction>
 bool
 unary_range_type() {
@@ -946,6 +975,10 @@ exact_division_range_dispatch() {
          checked_exact_range_type<long long>();
 }
 
+/*!
+  @verifies PPL-SPEC-000842
+  @verifies PPL-SPEC-000910
+*/
 template <typename I, Rounding_Dir Direction>
 bool
 named_positive_product_overflow_type() {

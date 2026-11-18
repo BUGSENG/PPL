@@ -45,11 +45,22 @@ struct Storage {
         ::operator new(count * sizeof(Coefficient)))) {
   }
 
+  /*! \brief
+    Release the raw coefficient storage owned by this fixture.
+
+    @verifies PPL-SPEC-001640
+  */
   ~Storage() {
     ::operator delete(data);
   }
 
+  /*!
+    @verifies PPL-SPEC-001640
+  */
   Storage(const Storage&) = delete;
+  /*!
+    @verifies PPL-SPEC-001640
+  */
   Storage&
   operator=(const Storage&) = delete;
 };

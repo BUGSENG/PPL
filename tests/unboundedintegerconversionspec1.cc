@@ -57,6 +57,15 @@ public:
   Rounding_State() : previous(std::fegetround()) {
   }
 
+  /*! \brief
+    Restore the saved C rounding mode if fegetround supplied one.
+
+    @verifies PPL-SPEC-000262
+    @verifies PPL-SPEC-000263
+    @verifies PPL-SPEC-000264
+    @verifies PPL-SPEC-000265
+    @verifies PPL-SPEC-001196
+  */
   ~Rounding_State() {
     if (previous != -1) {
       std::fesetround(previous);
@@ -644,6 +653,9 @@ strict_floating_truncation_and_construction() {
 */
 struct Placement_No_Handler_Policy
   : Checked_Number_Transparent_Policy<mpz_class> {
+  /*!
+    @verifies PPL-SPEC-001196
+  */
   static void handle_result(Result) = delete;
 };
 

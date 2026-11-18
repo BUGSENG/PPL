@@ -33,8 +33,22 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 class Environment_Guard {
 public:
+  /*! \brief
+    Save the floating environment and record whether feholdexcept succeeded.
+
+    @verifies PPL-SPEC-000321
+    @verifies PPL-SPEC-000322
+    @verifies PPL-SPEC-000323
+    @verifies PPL-SPEC-000324
+  */
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
@@ -44,6 +58,17 @@ public:
     }
   }
 
+  /*! \brief
+    Check whether this fixture successfully saved the floating environment.
+
+    \return
+    True exactly when feholdexcept succeeded during construction.
+
+    @verifies PPL-SPEC-000321
+    @verifies PPL-SPEC-000322
+    @verifies PPL-SPEC-000323
+    @verifies PPL-SPEC-000324
+  */
   bool
   valid() const {
     return held;
@@ -56,6 +81,12 @@ private:
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 template <typename F>
 struct Cell {
   F value;
