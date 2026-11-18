@@ -272,6 +272,11 @@ struct Recording_Value {
     ++live;
   }
 
+  /*! \brief
+    Remove this object from the fixture live-object count.
+
+    @verifies PPL-SPEC-001593
+  */
   ~Recording_Value() {
     --live;
   }

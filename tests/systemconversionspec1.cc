@@ -115,18 +115,27 @@ encoding(const T &value)
 }
 
 template <class Row> Row sample();
+/*!
+  @verifies PPL-SPEC-000403
+*/
 template <>
 Constraint
 sample<Constraint>()
 {
   return Variable(0) + 2 * Variable(1) >= 3;
 }
+/*!
+  @verifies PPL-SPEC-000403
+*/
 template <>
 Generator
 sample<Generator>()
 {
   return point(Variable(0) + 2 * Variable(1), 3);
 }
+/*!
+  @verifies PPL-SPEC-000403
+*/
 template <>
 Grid_Generator
 sample<Grid_Generator>()

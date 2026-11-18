@@ -54,6 +54,11 @@ struct alignas(64) Node : I::Doubly_Linked_Object {
     ++alive;
   }
 
+  /*! \brief
+    Record destruction in the live and cumulative destruction counters.
+
+    @verifies PPL-SPEC-000650
+  */
   ~Node() {
     --alive;
     ++destroyed;
@@ -71,7 +76,13 @@ struct alignas(64) Node : I::Doubly_Linked_Object {
     return valid;
   }
 
+  /*!
+    @verifies PPL-SPEC-000650
+  */
   Node(const Node&) = delete;
+  /*!
+    @verifies PPL-SPEC-000650
+  */
   Node&
   operator=(const Node&) = delete;
 };

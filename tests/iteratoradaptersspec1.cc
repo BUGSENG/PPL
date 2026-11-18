@@ -316,7 +316,13 @@ struct Node : Impl::Doubly_Linked_Object {
   explicit Node(int v) : Impl::Doubly_Linked_Object(this, this), value(v) {
   }
 
+  /*!
+    @verifies PPL-SPEC-000640
+  */
   Node(const Node&) = delete;
+  /*!
+    @verifies PPL-SPEC-000640
+  */
   Node&
   operator=(const Node&) = delete;
 };

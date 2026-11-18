@@ -52,6 +52,15 @@ public:
     Test_Allocation::countdown = allocation;
   }
 
+  /*! \brief
+    Disable the allocation-failure countdown when the test scope ends.
+
+    @verifies PPL-SPEC-000021
+    @verifies PPL-SPEC-000022
+    @verifies PPL-SPEC-000023
+    @verifies PPL-SPEC-000025
+    @verifies PPL-SPEC-000028
+  */
   ~Allocation_Failure() {
     Test_Allocation::countdown = -1;
   }
@@ -404,6 +413,11 @@ public:
     Variable::set_output_function(formatter);
   }
 
+  /*! \brief
+    Restore the variable-output formatter saved before the formatting test.
+
+    @verifies PPL-SPEC-000026
+  */
   ~Output_Function() {
     Variable::set_output_function(saved);
   }
@@ -438,6 +452,14 @@ class Counting_Buffer : public std::stringbuf {
 public:
   unsigned flushes = 0;
 
+  /*! \brief
+    Count a synchronization request and delegate it to the string buffer.
+
+    \return
+    The status returned by std::stringbuf::sync().
+
+    @verifies PPL-SPEC-000026
+  */
   int
   sync() override {
     ++flushes;

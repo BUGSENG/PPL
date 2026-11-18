@@ -281,11 +281,22 @@ public:
   Variable_Formatter_Guard() : saved(Variable::get_output_function()) {
   }
 
+  /*! \brief
+    Restore the variable-output formatter saved before the formatting test.
+
+    @verifies PPL-SPEC-000008
+  */
   ~Variable_Formatter_Guard() {
     Variable::set_output_function(saved);
   }
 
+  /*!
+    @verifies PPL-SPEC-000008
+  */
   Variable_Formatter_Guard(const Variable_Formatter_Guard&) = delete;
+  /*!
+    @verifies PPL-SPEC-000008
+  */
   Variable_Formatter_Guard&
   operator=(const Variable_Formatter_Guard&) = delete;
 };
@@ -338,6 +349,14 @@ public:
   unsigned flush_count = 0;
 
 protected:
+  /*! \brief
+    Record a successful synchronization request.
+
+    \return
+    Zero, indicating success.
+
+    @verifies PPL-SPEC-000008
+  */
   int
   sync() override {
     ++flush_count;

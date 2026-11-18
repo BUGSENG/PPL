@@ -160,6 +160,16 @@ struct Trace {
   std::array<unsigned, 64> order{};
   unsigned used = 0, live = 0, deleted = 0;
 
+  /*! \brief
+    Record a callback identifier while trace capacity remains.
+
+    \param id
+    Identifier to append to the callback order.
+
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+    @verifies PPL-SPEC-001009
+  */
   void
   call(unsigned id) {
     if (used < order.size()) {
@@ -218,15 +228,57 @@ struct Model {
     unsigned id;
     bool succeeds = true, throws = false;
 
+    /*! \brief
+      Create a traced leaf with a fixed linearization result.
+
+      \param x
+      Form to supply on successful linearization.
+
+      \param[in,out] t
+      Trace receiving lifetime and callback observations.
+
+      \param n
+      Identifier used for callback-order observations.
+
+      @verifies PPL-SPEC-001007
+      @verifies PPL-SPEC-001008
+      @verifies PPL-SPEC-001009
+    */
     Leaf(F x, Trace& t, unsigned n) : value(x), trace(t), id(n) {
       ++trace.live;
     }
 
+    /*! \brief
+      Record deletion of the traced leaf and decrement its live count.
+
+      @verifies PPL-SPEC-001007
+      @verifies PPL-SPEC-001008
+      @verifies PPL-SPEC-001009
+    */
     ~Leaf() override {
       --trace.live;
       ++trace.deleted;
     }
 
+    /*! \brief
+      Record a leaf callback and supply its form only on success.
+
+      The box and store arguments are deliberately unused. Record the
+      callback before testing failure or refusal.
+
+      \return
+      True after supplying the form; false on configured refusal.
+
+      \param[out] out
+      Destination for the stored form when succeeds is true.
+
+      \exception std::runtime_error
+      The leaf throws flag is set.
+
+      @verifies PPL-SPEC-001007
+      @verifies PPL-SPEC-001008
+      @verifies PPL-SPEC-001009
+    */
     bool
     linearize(const Box_Type&, const Store&, F& out) const override {
       trace.call(id);
@@ -391,12 +443,50 @@ struct Model {
     Trace& trace;
     unsigned id;
   public:
+    /*! \brief
+      Create an ownership probe and record its live-object count.
+
+      \param[in,out] t
+      Trace receiving ownership observations.
+
+      \param n
+      Identifier used when the probe is destroyed.
+
+      @verifies PPL-SPEC-001007
+      @verifies PPL-SPEC-001008
+      @verifies PPL-SPEC-001009
+      @verifies PPL-SPEC-001010
+      @verifies PPL-SPEC-001015
+    */
     Ownership_Probe(Trace& t, unsigned n) : trace(t), id(n) { ++trace.live; }
+    /*! \brief
+      Record the probe destruction order and update its lifetime counts.
+
+      @verifies PPL-SPEC-001007
+      @verifies PPL-SPEC-001008
+      @verifies PPL-SPEC-001009
+      @verifies PPL-SPEC-001010
+      @verifies PPL-SPEC-001015
+    */
     ~Ownership_Probe() override {
       trace.call(id);
       --trace.live;
       ++trace.deleted;
     }
+    /*! \brief
+      Refuse linearization without changing the unnamed form output.
+
+      The supplied box and store contexts are deliberately unused.
+
+      \return
+      False; this ownership probe supplies no form.
+
+      @verifies PPL-SPEC-001007
+      @verifies PPL-SPEC-001008
+      @verifies PPL-SPEC-001009
+      @verifies PPL-SPEC-001010
+      @verifies PPL-SPEC-001015
+    */
     bool linearize(const Box_Type&, const Store&, F&) const override {
       return false;
     }
@@ -404,6 +494,21 @@ struct Model {
 
   struct Child_Construction_Failure {};
 
+  /*! \brief
+    Inject failure while constructing an owned child expression.
+
+    \return
+    No child is returned normally.
+
+    \exception Child_Construction_Failure
+    This factory is called.
+
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+    @verifies PPL-SPEC-001009
+    @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001015
+  */
   static std::unique_ptr<B>
   fail_child_construction() {
     throw Child_Construction_Failure();
@@ -1702,6 +1807,22 @@ struct Model {
            enclosing_named_error<float_ibm_double>(pow2(-52), pow2(-260));
   }
 
+  /*! \brief
+    Build one of the unbounded interval fixtures.
+
+    \return
+    The selected interval.
+
+    \param kind
+    One selects [2, +infinity), two selects (-infinity, -2], and other
+    values select the universe.
+
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+    @verifies PPL-SPEC-001009
+    @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001015
+  */
   static I
   unbounded_interval(unsigned kind) {
     I value(UNIVERSE);
@@ -1713,6 +1834,25 @@ struct Model {
     return value;
   }
 
+  /*! \brief
+    Build a selected unbounded interval-form fixture.
+
+    \return
+    The selected constant, affine or product form.
+
+    \param kind
+    Interval selector passed to unbounded_interval().
+
+    \param shape
+    Zero selects a constant, one adds Variable(2), and two multiplies
+    Variable(2) by the interval.
+
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+    @verifies PPL-SPEC-001009
+    @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001015
+  */
   static F
   unbounded_form(unsigned kind, unsigned shape) {
     const I value(unbounded_interval(kind));
@@ -1924,6 +2064,21 @@ struct Model {
     return true;
   }
 
+  /*! \brief
+    Run the named owned-expression contract checks for this numeric profile.
+
+    On the first failure, print the native profile size and failing group
+    name to standard error.
+
+    \return
+    True if all 23 groups pass.
+
+    @verifies PPL-SPEC-001007
+    @verifies PPL-SPEC-001008
+    @verifies PPL-SPEC-001009
+    @verifies PPL-SPEC-001010
+    @verifies PPL-SPEC-001015
+  */
   static bool
   run() {
     const std::array<std::pair<const char*, bool (*)()>, 23> groups = {

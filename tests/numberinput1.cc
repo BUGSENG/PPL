@@ -1154,16 +1154,40 @@ public:
   */
   unsigned putback_calls() const { return putback_calls_; }
 protected:
+  /*! \brief
+    Inspect the current input character without advancing.
+
+    \return
+    The current character, or EOF at the end of the stored text.
+
+    @verifies PPL-SPEC-000526
+  */
   int_type underflow() override {
     return next_ == text_.size() ? traits_type::eof()
       : traits_type::to_int_type(text_.at(next_));
   }
+  /*! \brief
+    Read the current character and advance only after a non-EOF result.
+
+    \return
+    The character returned by underflow(), or EOF at end of input.
+
+    @verifies PPL-SPEC-000526
+  */
   int_type uflow() override {
     const int_type value = underflow();
     if (!traits_type::eq_int_type(value, traits_type::eof()))
       ++next_;
     return value;
   }
+  /*! \brief
+    Count a putback attempt and reject it regardless of the character.
+
+    \return
+    EOF, indicating that putback is unsupported.
+
+    @verifies PPL-SPEC-000526
+  */
   int_type pbackfail(int_type = traits_type::eof()) override {
     ++putback_calls_;
     return traits_type::eof();

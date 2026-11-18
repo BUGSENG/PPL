@@ -40,6 +40,16 @@ template <typename T>
 struct Observed_Policy : Check_Overflow_Policy<T> {
   inline static unsigned calls = 0;
 
+  /*! \brief
+    Count and reject an unexpected comparison-handler invocation.
+
+    The unnamed arithmetic status is deliberately ignored.
+
+    \exception std::runtime_error
+    This handler is called.
+
+    @verifies PPL-SPEC-000575
+  */
   static void
   handle_result(Result) {
     ++calls;

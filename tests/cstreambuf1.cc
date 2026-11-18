@@ -57,6 +57,22 @@ public:
   }
 
 private:
+  /*! \brief
+    Copy the available input prefix into the callback buffer.
+
+    Advance the input cursor only by the number of bytes supplied.
+
+    \return
+    The number copied; zero at end of input or for a zero-length request.
+
+    \param[out] output
+    Destination with room for requested bytes.
+
+    \param requested
+    Maximum number of bytes to supply.
+
+    @verifies PPL-SPEC-001573
+  */
   std::size_t
   cb_read(char* output, std::size_t requested) override {
     if (requested == 0) {
@@ -422,6 +438,22 @@ public:
   }
 
 private:
+  /*! \brief
+    Accept the output prefix allowed by the remaining quota.
+
+    Reduce the remaining quota by the accepted count.
+
+    \return
+    The number appended, limited by quota_.
+
+    \param input
+    Source containing at least requested bytes.
+
+    \param requested
+    Number of bytes requested for output.
+
+    @verifies PPL-SPEC-001574
+  */
   std::size_t
   cb_write(const char* input, std::size_t requested) override {
     const std::size_t count = std::min(quota_, requested);
@@ -432,6 +464,14 @@ private:
     return count;
   }
 
+  /*! \brief
+    Count a synchronization request and return its configured status.
+
+    \return
+    The configured sync_result_.
+
+    @verifies PPL-SPEC-001574
+  */
   int
   cb_sync() override {
     ++sync_calls_;
@@ -623,6 +663,11 @@ public:
     }
   }
 
+  /*! \brief
+    Remove the temporary file and directory without throwing cleanup errors.
+
+    @verifies PPL-SPEC-001576
+  */
   ~Readonly_File_Path() {
     if (!directory_.empty()) {
       std::error_code ignored;
@@ -631,7 +676,13 @@ public:
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-001576
+  */
   Readonly_File_Path(const Readonly_File_Path&) = delete;
+  /*!
+    @verifies PPL-SPEC-001576
+  */
   Readonly_File_Path& operator=(const Readonly_File_Path&) = delete;
 
   /*!
@@ -805,6 +856,23 @@ public:
   }
 
 private:
+  /*! \brief
+    Refuse the first nonzero read, then supply the literal input prefix.
+
+    A zero-length request does not consume the one-shot refusal. Refusal
+    does not advance the input position.
+
+    \return
+    Zero on the initial refusal; otherwise the number copied.
+
+    \param[out] output
+    Destination with room for requested bytes.
+
+    \param requested
+    Maximum number of bytes to supply.
+
+    @verifies PPL-SPEC-001573
+  */
   std::size_t
   cb_read(char* output, std::size_t requested) override {
     if (requested == 0) {
@@ -847,6 +915,23 @@ public:
   }
 
 private:
+  /*! \brief
+    Refuse the first nonzero write, then accept the available output prefix.
+
+    A zero-length request does not consume the one-shot refusal. Refusal
+    leaves the output unchanged.
+
+    \return
+    Zero on the initial refusal; otherwise the number accepted.
+
+    \param input
+    Source containing at least requested bytes.
+
+    \param requested
+    Number of bytes requested for output.
+
+    @verifies PPL-SPEC-001574
+  */
   std::size_t
   cb_write(const char* input, std::size_t requested) override {
     if (requested == 0) {
@@ -899,6 +984,22 @@ public:
   }
 
 private:
+  /*! \brief
+    Supply at most one configured chunk of the remaining input.
+
+    Advance the input position by the count actually copied.
+
+    \return
+    The minimum of requested, chunk_ and the remaining input length.
+
+    \param[out] output
+    Destination with room for requested bytes.
+
+    \param requested
+    Maximum number of bytes to supply.
+
+    @verifies PPL-SPEC-001573
+  */
   std::size_t
   cb_read(char* output, std::size_t requested) override {
     const std::size_t count =
@@ -936,6 +1037,22 @@ public:
   }
 
 private:
+  /*! \brief
+    Accept at most one configured chunk within the remaining capacity.
+
+    Append the accepted prefix and reduce capacity_ by that count.
+
+    \return
+    The minimum of requested, chunk_ and capacity_.
+
+    \param input
+    Source containing at least requested bytes.
+
+    \param requested
+    Number of bytes requested for output.
+
+    @verifies PPL-SPEC-001574
+  */
   std::size_t
   cb_write(const char* input, std::size_t requested) override {
     const std::size_t count = std::min({requested, chunk_, capacity_});
@@ -1223,6 +1340,27 @@ public:
   }
 
 private:
+  /*! \brief
+    Supply an input prefix within the remaining read quota.
+
+    A zero-length request changes nothing. A configured exception precedes
+    all output, cursor and quota changes.
+
+    \return
+    The minimum of requested, read_quota_ and the remaining input length.
+
+    \param[out] output
+    Destination with room for requested bytes.
+
+    \param requested
+    Maximum number of bytes to supply.
+
+    \exception Atomic_Callback_Failure
+    The nonzero request meets the configured read failure.
+
+    @verifies PPL-SPEC-001573
+    @verifies PPL-SPEC-001574
+  */
   std::size_t
   cb_read(char* output, std::size_t requested) override {
     if (requested == 0) {
@@ -1243,6 +1381,27 @@ private:
     return count;
   }
 
+  /*! \brief
+    Accept an output prefix within the remaining write quota.
+
+    A zero-length request changes nothing. A configured exception precedes
+    all output and quota changes.
+
+    \return
+    The minimum of requested and write_quota_.
+
+    \param input
+    Source containing at least requested bytes.
+
+    \param requested
+    Number of bytes requested for output.
+
+    \exception Atomic_Callback_Failure
+    The nonzero request meets the configured write failure.
+
+    @verifies PPL-SPEC-001573
+    @verifies PPL-SPEC-001574
+  */
   std::size_t
   cb_write(const char* input, std::size_t requested) override {
     if (requested == 0) {
@@ -1259,6 +1418,15 @@ private:
     return count;
   }
 
+  /*! \brief
+    Return the configured duplex synchronization status.
+
+    \return
+    The configured sync_result_.
+
+    @verifies PPL-SPEC-001573
+    @verifies PPL-SPEC-001574
+  */
   int
   cb_sync() override {
     return sync_result_;

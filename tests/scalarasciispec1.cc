@@ -458,11 +458,27 @@ malformed_floating_records() {
 */
 class Reject_Output : public std::streambuf {
 protected:
+  /*! \brief
+    Reject bulk output without inspecting the ignored buffer and count.
+
+    \return
+    Zero accepted bytes.
+
+    @verifies PPL-SPEC-000574
+  */
   std::streamsize
   xsputn(const char*, std::streamsize) override {
     return 0;
   }
 
+  /*! \brief
+    Reject single-character output without consuming its ignored input.
+
+    \return
+    EOF, indicating output refusal.
+
+    @verifies PPL-SPEC-000574
+  */
   int_type
   overflow(int_type) override {
     return traits_type::eof();
@@ -474,11 +490,37 @@ protected:
 */
 class Throw_Output : public std::streambuf {
 protected:
+  /*! \brief
+    Inject output failure before accepting any character.
+
+    All unnamed output arguments are deliberately ignored.
+
+    \return
+    No value is returned normally.
+
+    \exception std::runtime_error
+    This output callback is invoked.
+
+    @verifies PPL-SPEC-000574
+  */
   std::streamsize
   xsputn(const char*, std::streamsize) override {
     throw std::runtime_error("ASCII output");
   }
 
+  /*! \brief
+    Inject output failure before accepting any character.
+
+    All unnamed output arguments are deliberately ignored.
+
+    \return
+    No value is returned normally.
+
+    \exception std::runtime_error
+    This output callback is invoked.
+
+    @verifies PPL-SPEC-000574
+  */
   int_type
   overflow(int_type) override {
     throw std::runtime_error("ASCII output");
@@ -490,6 +532,17 @@ protected:
 */
 class Throw_Input : public std::streambuf {
 protected:
+  /*! \brief
+    Inject the scalar ASCII test input-delivery failure.
+
+    \return
+    No character is returned normally.
+
+    \exception std::runtime_error
+    This input callback is invoked.
+
+    @verifies PPL-SPEC-000574
+  */
   int_type
   underflow() override {
     throw std::runtime_error("ASCII input");

@@ -53,6 +53,12 @@ public:
     Test_Allocation::countdown = allocation;
   }
 
+  /*! \brief
+    Disable the allocation-failure countdown when the test scope ends.
+
+    @verifies PPL-SPEC-000007
+    @verifies PPL-SPEC-000009
+  */
   ~Allocation_Failure() {
     Test_Allocation::countdown = -1;
   }

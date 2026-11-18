@@ -73,6 +73,9 @@ public:
     : original(fpu_get_rounding_direction()) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001638
+  */
   ~Rounding_Guard() {
     fpu_set_rounding_direction(original);
   }
@@ -231,6 +234,9 @@ public:
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-001638
+  */
   ~Exception_Guard() {
     if (saved)
       fesetenv(&original);

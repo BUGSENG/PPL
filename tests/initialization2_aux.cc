@@ -31,10 +31,25 @@ namespace {
 */
 class Auxiliary_Static_Model {
 public:
+  /*! \brief
+    Construct the auxiliary static model with coordinate zero fixed to
+    three.
+
+    @verifies PPL-SPEC-000031
+  */
   Auxiliary_Static_Model() : model_(1) {
     model_.add_constraint(Variable(0) == 3);
   }
 
+  /*! \brief
+    Check the auxiliary model during static destruction and abort on
+    failure.
+
+    Both a failed final check and an exception from that check abort the
+    test program.
+
+    @verifies PPL-SPEC-000031
+  */
   ~Auxiliary_Static_Model() {
     try {
       if (!ok()) {

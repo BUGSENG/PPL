@@ -626,16 +626,46 @@ struct Derived_Wrapping_Interval : Wrapping_Prefix, Rational_Interval {
   explicit Derived_Wrapping_Interval(int value) : Rational_Interval(value) {
   }
 
+  /*! \brief
+    Return a deliberately unusable overloaded address.
+
+    This fixture detects code that uses overloaded operator& instead of
+    std::addressof to obtain the actual object address.
+
+    \return
+    A null pointer, for both const and non-const access.
+
+    @verifies PPL-SPEC-001042
+  */
   Derived_Wrapping_Interval*
   operator&() {
     return nullptr;
   }
 
+  /*! \brief
+    Return a deliberately unusable overloaded address.
+
+    This fixture detects code that uses overloaded operator& instead of
+    std::addressof to obtain the actual object address.
+
+    \return
+    A null pointer, for both const and non-const access.
+
+    @verifies PPL-SPEC-001042
+  */
   const Derived_Wrapping_Interval*
   operator&() const {
     return nullptr;
   }
 
+  /*! \brief
+    Forward invariant checking through the rational-interval base.
+
+    \return
+    The result of Rational_Interval::OK().
+
+    @verifies PPL-SPEC-001042
+  */
   bool
   OK() const {
     return Rational_Interval::OK();

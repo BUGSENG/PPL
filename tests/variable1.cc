@@ -242,11 +242,25 @@ public:
   Formatter_Guard() : saved(PPL::Variable::get_output_function()) {
   }
 
+  /*! \brief
+    Restore the variable-output formatter saved before the formatting test.
+
+    @verifies PPL-SPEC-000017
+    @verifies PPL-SPEC-000018
+  */
   ~Formatter_Guard() {
     PPL::Variable::set_output_function(saved);
   }
 
+  /*!
+    @verifies PPL-SPEC-000017
+    @verifies PPL-SPEC-000018
+  */
   Formatter_Guard(const Formatter_Guard&) = delete;
+  /*!
+    @verifies PPL-SPEC-000017
+    @verifies PPL-SPEC-000018
+  */
   Formatter_Guard&
   operator=(const Formatter_Guard&) = delete;
 };
@@ -354,6 +368,14 @@ public:
   unsigned flushes = 0;
 
 protected:
+  /*! \brief
+    Record a successful synchronization request.
+
+    \return
+    Zero, indicating success.
+
+    @verifies PPL-SPEC-000018
+  */
   int
   sync() override {
     ++flushes;
@@ -415,11 +437,27 @@ variable_default_names_follow_alphabet_and_quotient() {
 */
 class Grouped_Numbers : public std::numpunct<char> {
 protected:
+  /*! \brief
+    Select the test locale thousands separator.
+
+    \return
+    The underscore character '_'.
+
+    @verifies PPL-SPEC-000018
+  */
   char
   do_thousands_sep() const override {
     return '_';
   }
 
+  /*! \brief
+    Select groups of three digits for the test locale.
+
+    \return
+    A grouping string containing the single byte 3, not the printable digit.
+
+    @verifies PPL-SPEC-000018
+  */
   std::string
   do_grouping() const override {
     return "\3";

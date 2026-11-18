@@ -34,6 +34,10 @@ using Watchdog_Test_Library::Watchdog;
   @verifies PPL-SPEC-000878
 */
 struct Flag {
+  /*!
+    @verifies PPL-SPEC-000815
+    @verifies PPL-SPEC-000878
+  */
   int
   priority() const {
     return 0;
@@ -62,6 +66,9 @@ new_interrupt() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-000882
+*/
 void
 existing_interrupt() {
   callback_context &= Timer::in_handler && Timer::blocked(Timer::signum);
@@ -81,8 +88,14 @@ check(bool condition, const char* description) {
   return condition;
 }
 
+/*!
+  @verifies PPL-SPEC-000883
+*/
 class Caller_Mask {
 public:
+  /*!
+    @verifies PPL-SPEC-000883
+  */
   explicit Caller_Mask(int signal_number) {
     sigset_t requested;
     sigemptyset(&requested);
@@ -96,6 +109,9 @@ public:
     restore();
   }
 
+  /*!
+    @verifies PPL-SPEC-000883
+  */
   void
   restore() {
     if (active) {
@@ -123,6 +139,9 @@ public:
     Test_Allocation::countdown = successful_allocations;
   }
 
+  /*!
+    @verifies PPL-SPEC-000878
+  */
   ~Fail_Allocation() {
     Test_Allocation::countdown = -1;
   }

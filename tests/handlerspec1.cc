@@ -59,6 +59,17 @@ struct Flag : Prefix, Flag_Base {
   explicit Flag(int n) : level(n) {
   }
 
+  /*! \brief
+    Count a priority lookup and optionally inject its failure.
+
+    \return
+    The configured priority level.
+
+    \exception Failure
+    The fail flag requests the test sentinel Failure{71}.
+
+    @verifies PPL-SPEC-000815
+  */
   int
   priority() const {
     ++queries;
@@ -269,10 +280,20 @@ public:
   Owned_Handler(unsigned& c, unsigned& d) : calls(c), destroyed(d) {
   }
 
+  /*! \brief
+    Count destruction of the owned handler for the ownership test.
+
+    @verifies PPL-SPEC-000815
+  */
   ~Owned_Handler() override {
     ++destroyed;
   }
 
+  /*! \brief
+    Count invocation of the handler action.
+
+    @verifies PPL-SPEC-000815
+  */
   void
   act() const override {
     ++calls;

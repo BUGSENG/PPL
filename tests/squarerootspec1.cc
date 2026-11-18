@@ -51,6 +51,13 @@ public:
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
+  /*! \brief
+    Restore the complete floating environment if saving it succeeded.
+
+    @verifies PPL-SPEC-000501
+    @verifies PPL-SPEC-000502
+    @verifies PPL-SPEC-000503
+  */
   ~Environment_Guard() {
     if (held) {
       std::fesetenv(&saved);
@@ -85,6 +92,12 @@ public:
   Precision_Guard() : previous(irrational_precision()) {
   }
 
+  /*! \brief
+    Restore the irrational precision saved before this test scope.
+
+    @verifies PPL-SPEC-000502
+    @verifies PPL-SPEC-000503
+  */
   ~Precision_Guard() {
     set_irrational_precision(previous);
   }

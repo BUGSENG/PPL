@@ -106,6 +106,13 @@ struct State {
     abandon_expensive_computations = nullptr;
   }
 
+  /*! \brief
+    Restore the saved weight, weightwatch hook and pending abandonment
+    request.
+
+    @verifies PPL-SPEC-000866
+    @verifies PPL-SPEC-000867
+  */
   ~State() {
     Traits::weight = old_weight;
     Traits::check_function = old_hook;

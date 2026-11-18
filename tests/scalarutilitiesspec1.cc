@@ -57,6 +57,9 @@ struct Number_Info {
     return n;
   }
 
+  /*!
+    @verifies PPL-SPEC-000914
+  */
   static const Raw&
   raw(const N& n) {
     return n;
@@ -80,6 +83,9 @@ struct Number_Info<Checked_Number<T, Policy>> {
     return n.raw_value();
   }
 
+  /*!
+    @verifies PPL-SPEC-000914
+  */
   static const T&
   raw(const Checked_Number<T, Policy>& n) {
     return n.raw_value();

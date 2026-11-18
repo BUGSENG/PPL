@@ -26,6 +26,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-001636
+*/
 template <typename T>
 struct Observed_Policy : Check_Overflow_Policy<T> {
   static constexpr bool has_infinity = std::is_same_v<T, mpz_class>

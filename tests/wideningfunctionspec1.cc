@@ -40,6 +40,9 @@ struct Limiter {
   explicit Limiter(int value) : value(value) {
   }
 
+  /*!
+    @verifies PPL-SPEC-001572
+  */
   Limiter(const Limiter&) = delete;
   int value;
 };
@@ -54,6 +57,10 @@ struct Recording_Pointset {
     @verifies PPL-SPEC-001572
   */
   Recording_Pointset() = default;
+  /*!
+    @verifies PPL-SPEC-001571
+    @verifies PPL-SPEC-001572
+  */
   Recording_Pointset(const Recording_Pointset&) = delete;
   const Recording_Pointset* source = nullptr;
   const Limiter* limiter = nullptr;
