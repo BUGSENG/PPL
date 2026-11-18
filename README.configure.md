@@ -162,13 +162,19 @@ among others, the option
 --with-gmp=<GMP prefix>
 ```
 
-If you use shared libraries, consult the documentation of your dynamic
-linker/loader (`man ld.so` will do on most Un\*x-like systems) to see
-how to make sure that GMP's shared library will be found at run-time
-(setting the environment variable `LD_LIBRARY_PATH` to
-"\<GMP prefix\>/lib:`$LD_LIBRARY_PATH`" or
-"\<GMP prefix\>/lib64:`$LD_LIBRARY_PATH`" is the most commonly used
-solution).
+For installed GMP, `--with-gmp` and `--with-gmp-lib` also add the selected
+library directory to the runtime search path when the platform supports
+it.  This applies to configure's tests, the PPL build and the library flags
+exported by `ppl-config`.  `--with-gmp-lib` overrides the library directory from
+`--with-gmp`.  A compiler's `-L` option alone only selects libraries at
+link time: the runtime loader can otherwise load another installed GMP
+with the same shared-library name.
+
+Loader environment variables can override the embedded search path.
+If you select GMP using your own compiler/linker flags, or your platform
+does not support embedded runtime paths, consult the dynamic loader's
+documentation (`man ld.so` on Linux).  For example, `LD_LIBRARY_PATH` can
+include the selected GMP library directory.
 
 It is also possible to use a non-installed build of GMP.  In order to
 do that you should configure the PPL with, among others, the option

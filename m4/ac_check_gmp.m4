@@ -76,7 +76,6 @@ then
   gmp_include_options="${gmp_include_flag}$with_gmp/include"
   gmp_include_options_fallback="-I$with_gmp/include"
   gmp_library_paths="$with_gmp/lib"
-  gmp_library_options="-L$gmp_library_paths"
 fi
 
 if test -n "$with_gmp_include"
@@ -88,7 +87,6 @@ fi
 if test -n "$with_gmp_lib"
 then
   gmp_library_paths="$with_gmp_lib"
-  gmp_library_options="-L$gmp_library_paths"
 fi
 
 gmp_libs="-lgmpxx -lgmp"
@@ -107,6 +105,24 @@ AC_ARG_WITH(gmp-build,
     gmp_include_options_fallback="-I$gmp_build_dir -I$gmp_build_dir/tune -I$gmp_srcdir"
     gmp_libs="$gmp_build_dir/libgmp.la $gmp_build_dir/libgmpxx.la"
   fi)
+
+# -L selects a library at link time, but does not tell the runtime loader
+# where to find its SONAME.  Preserve the selected directory in both the
+# configure probes and extra_libraries (also exported to native clients).
+# Use Libtool's C++ compiler flags, rather than its -R option, since the
+# latter is not a runtime-path option for every compiler driver.
+if test -n "$gmp_library_paths"
+then
+  gmp_library_directory=`cd "$gmp_library_paths" 2>/dev/null && pwd` \
+    || AC_MSG_ERROR([cannot access GMP library directory $gmp_library_paths])
+  gmp_library_paths="$gmp_library_directory"
+  gmp_runtime_options=$(
+    libdir="$gmp_library_paths"
+    wl="$lt_prog_compiler_wl_CXX"
+    eval "printf '%s\\n' \"$hardcode_libdir_flag_spec_CXX\""
+  )
+  gmp_library_options="-L$gmp_library_paths${gmp_runtime_options:+ $gmp_runtime_options}"
+fi
 
 # Accepting -isystem does not make it safe for every directory.  Moving a
 # standard C header directory ahead of the C++ wrappers can break their
