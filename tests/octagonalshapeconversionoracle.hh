@@ -35,12 +35,26 @@ using C::Halfspaces;
 using C::Linear;
 using C::Vector;
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 struct Hull {
   unsigned dimension;
   bool empty;
   Halfspaces bounds;
 };
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 inline Halfspaces
 denotation(const Hull& h) {
   return h.empty
@@ -78,6 +92,10 @@ hull(unsigned n, const Halfspaces& source) {
 
 // Generator/lattice support uses scalar products and recession signs,
 // independently of constraint extraction or closure caches.
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001165
+*/
 template <class T>
 Hull
 generated(unsigned n, const std::vector<Vector>& source, bool grid = false) {
@@ -151,6 +169,9 @@ polyhedron(const Polyhedron& value) {
   return C::observe(value.constraints());
 }
 
+/*!
+  @verifies PPL-SPEC-001162
+*/
 inline Halfspaces
 generator_source(const Generator_System& value) {
   const NNC_Polyhedron p(value);
@@ -159,6 +180,9 @@ generator_source(const Generator_System& value) {
 
 // Decode the entry DBM without asking the source to compute a closure.
 // Row i,column j is x_j-x_i<=b with x_0=0.
+/*!
+  @verifies PPL-SPEC-001166
+*/
 template <class T>
 Halfspaces
 difference_source(const BD_Shape<T>& value) {
@@ -204,6 +228,9 @@ difference_source(const BD_Shape<T>& value) {
 // normalization or bounded-Coefficient invariant arithmetic.  Physical NNC
 // rows include an epsilon coefficient; their public relation marker gives
 // the original strictness, and the epsilon column is hidden from R^n.
+/*!
+  @verifies PPL-SPEC-001163
+*/
 inline Halfspaces
 polyhedron_entry_rows(const Polyhedron& value) {
   std::ostringstream text;

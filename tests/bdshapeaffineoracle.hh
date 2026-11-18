@@ -33,6 +33,9 @@ using C::Halfspaces;
 using C::Hull;
 using V::Linear;
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 inline Relation_Symbol
 reverse(Relation_Symbol r) {
   return r == LESS_OR_EQUAL      ? GREATER_OR_EQUAL
@@ -40,6 +43,9 @@ reverse(Relation_Symbol r) {
                                  : r;
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 inline Linear
 compare(std::vector<int> a, int b, Relation_Symbol rel) {
   if (rel == LESS_OR_EQUAL) {
@@ -51,6 +57,9 @@ compare(std::vector<int> a, int b, Relation_Symbol rel) {
   return {a, b, rel == EQUAL ? 0U : 1U};
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 inline std::vector<Linear>
 frame(unsigned n, const std::vector<bool>& changed) {
   std::vector<Linear> result;
@@ -65,6 +74,9 @@ frame(unsigned n, const std::vector<bool>& changed) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001119
+*/
 inline Linear
 variable_relation(unsigned n, unsigned k, const Linear& e, int denominator,
                   Relation_Symbol rel) {

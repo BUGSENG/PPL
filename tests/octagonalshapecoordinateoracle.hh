@@ -34,6 +34,12 @@ using C::Halfspace;
 using C::Halfspaces;
 using C::Linear;
 
+/*!
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 struct Set {
   unsigned dimension;
   Halfspaces rows;
@@ -125,6 +131,9 @@ expanded(const Set& x, unsigned variable, unsigned count) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001204
+*/
 inline Hull
 union_hull(unsigned n, const std::vector<Set>& alternatives) {
   Hull result{n, true, {}};

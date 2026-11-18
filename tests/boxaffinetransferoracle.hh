@@ -96,6 +96,12 @@ project(const Product& entry, const std::vector<Linear>& relation,
   return out;
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+*/
 inline Product
 single(const Product& entry, unsigned k, const Linear& e, int d,
        Relation_Symbol rel, bool backward) {
@@ -107,6 +113,10 @@ single(const Product& entry, unsigned k, const Linear& e, int d,
   return project(entry, hs, backward);
 }
 
+/*!
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 inline Product
 bounded_image(const Product& entry, unsigned k, const Linear& lower,
               const Linear& upper, int d, bool backward) {
@@ -119,6 +129,10 @@ bounded_image(const Product& entry, unsigned k, const Linear& lower,
   return project(entry, hs, backward);
 }
 
+/*!
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+*/
 inline Product
 multiple(const Product& entry, const Linear& left, Relation_Symbol rel,
          const Linear& right, bool backward) {
@@ -135,6 +149,16 @@ multiple(const Product& entry, const Linear& left, Relation_Symbol rel,
   return project(entry, hs, backward);
 }
 
+/*!
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 inline std::vector<Linear>
 expressions(unsigned n) {
   std::vector<Linear> out;

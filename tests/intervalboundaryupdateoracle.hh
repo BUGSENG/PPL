@@ -41,16 +41,26 @@ struct Policy : Rational_Interval_Info_Policy {
 template <bool Special, bool Open, bool Extended>
 using Info = Interval_Info_Bitset<unsigned, Policy<Special, Open, Extended>>;
 
+/*!
+  @verifies PPL-SPEC-001089
+*/
 template <typename T>
 struct Storage {
   using Type = T;
 };
 
+/*!
+  @verifies PPL-SPEC-001089
+*/
 template <typename T, typename P>
 struct Storage<Checked_Number<T, P>> {
   using Type = T;
 };
 
+/*!
+  @verifies PPL-SPEC-001085
+  @verifies PPL-SPEC-001089
+*/
 template <typename T>
 mpq_class
 finite_value(const T& x) {
@@ -92,11 +102,19 @@ finite_value(const mpq_class& x) {
   return x;
 }
 
+/*!
+  @verifies PPL-SPEC-001085
+  @verifies PPL-SPEC-001089
+*/
 inline mpq_class
 finite_value(const mpz_class& x) {
   return mpq_class(x);
 }
 
+/*!
+  @verifies PPL-SPEC-001085
+  @verifies PPL-SPEC-001089
+*/
 template <typename T, typename P>
 mpq_class
 finite_value(const Checked_Number<T, P>& x) {
@@ -115,6 +133,11 @@ flags(const I& info) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001085
+  @verifies PPL-SPEC-001089
+*/
 inline NB::Boundary_Type
 opposite(NB::Boundary_Type side) {
   return side == NB::LOWER ? NB::UPPER : NB::LOWER;
@@ -174,12 +197,18 @@ complemented(Cut source, NB::Boundary_Type to_side) {
   return source;
 }
 
+/*!
+  @verifies PPL-SPEC-001089
+*/
 inline bool
 encloses(const Cut& actual, const Cut& expected, NB::Boundary_Type side) {
   return side == NB::LOWER ? compare(actual, expected) <= 0
                            : compare(actual, expected) >= 0;
 }
 
+/*!
+  @verifies PPL-SPEC-001089
+*/
 inline bool
 finite_result_holds(Result result, const Cut& actual, const Cut& expected) {
   if (actual.infinity || expected.infinity) {
@@ -192,6 +221,9 @@ finite_result_holds(Result result, const Cut& actual, const Cut& expected) {
   return result_class(result) == VC_NORMAL && (relation & truth) != 0;
 }
 
+/*!
+  @verifies PPL-SPEC-001089
+*/
 template <typename T, typename I>
 bool
 can_encode(const Cut& cut, NB::Boundary_Type side) {
@@ -209,6 +241,9 @@ can_encode(const Cut& cut, NB::Boundary_Type side) {
                           : std::numeric_limits<T>::has_infinity;
 }
 
+/*!
+  @verifies PPL-SPEC-001089
+*/
 template <typename T, typename I>
 bool
 exact_cut(const Cut& cut, NB::Boundary_Type side) {
@@ -231,6 +266,9 @@ exact_cut(const Cut& cut, NB::Boundary_Type side) {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001089
+*/
 template <typename T, typename I>
 struct Boundary {
   NB::Boundary_Type side;
@@ -267,6 +305,9 @@ make(const Cut& cut, NB::Boundary_Type side) {
   return b;
 }
 
+/*!
+  @verifies PPL-SPEC-001089
+*/
 template <typename T, typename I>
 std::vector<Boundary<T, I>>
 finite_cases() {

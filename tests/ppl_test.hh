@@ -512,6 +512,16 @@ typedef Interval_Info_Bitset<unsigned int,
 typedef Interval<mpq_class, Rational_Real_Open_Interval_Info> rt_r_oc;
 
 //! The incarnation of Box under test.
+/*!
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001020
+  @verifies PPL-SPEC-001031
+  @verifies PPL-SPEC-001032
+  @verifies PPL-SPEC-001437
+*/
 typedef Box<BOX_INSTANCE> TBox;
 
 //! The incarnation of BD_Shape under test.
@@ -790,6 +800,9 @@ check_result(const Octagonal_Shape<T>& computed_result,
                      max_r_d_s, max_e_d_s, max_l_d_s);
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+*/
 template <>
 inline bool
 check_result(const Octagonal_Shape<mpq_class>& computed_result,
@@ -801,6 +814,10 @@ check_result(const Octagonal_Shape<mpq_class>& computed_result,
                         nullptr, nullptr, nullptr);
 }
 
+/*!
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001213
+*/
 template <typename T>
 bool
 check_result(const Octagonal_Shape<T>& computed_result,
@@ -811,6 +828,11 @@ check_result(const Octagonal_Shape<T>& computed_result,
 }
 
 
+/*!
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001031
+*/
 template <typename Interval>
 bool
 check_result_i(const Box<Interval>& computed_result,
@@ -1089,6 +1111,18 @@ print_constraints(const Polyhedron& ph,
                   const std::string& intro = "",
                   std::ostream& s = nout);
 
+/*!
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+  @verifies PPL-SPEC-001031
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001450
+  @verifies PPL-SPEC-001463
+*/
 template <typename Interval>
 void
 print_constraints(const Box<Interval>& box,

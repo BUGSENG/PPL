@@ -30,6 +30,36 @@ const Variable x(0), p(1), y(2);
 */
 using Control = PIP_Problem::Control_Parameter_Value;
 
+/*! \brief
+  Build a parametric problem with controlled row order and solver
+  strategies.
+
+  \return
+  The problem containing the selected rows, parameters and controls.
+
+  \param input
+  Constraint rows to insert.
+
+  \param dimension
+  Space dimension of the rows and problem.
+
+  \param parameters
+  Variables designated as parameters.
+
+  \param storage
+  Representation used for the constraint-system storage.
+
+  \param reverse
+  Whether to insert the input rows in reverse order.
+
+  \param cut
+  Cutting strategy to install.
+
+  \param pivot
+  Pivot-row strategy to install.
+
+  @verifies PPL-SPEC-001489
+*/
 inline PIP_Problem
 make_problem(const std::vector<Constraint>& input, dimension_type dimension,
              const Variables_Set& parameters, Representation storage,
@@ -56,6 +86,18 @@ original_rows(const PIP_Problem& problem) {
   return output.str();
 }
 
+/*! \brief
+  Construct the small row system used by integer-row solver tests.
+
+  \return
+  The common three constraints followed by the selected extra bounds.
+
+  \param stage
+  Select extra bounds: stage >= 1 adds an x bound; stage >= 2 adds a
+  parameter bound.
+
+  @verifies PPL-SPEC-001489
+*/
 inline std::vector<Constraint>
 tiny_rows(int stage = 0) {
   std::vector<Constraint> input{2*x >= 2*p+1, x <= 4, p <= 3};

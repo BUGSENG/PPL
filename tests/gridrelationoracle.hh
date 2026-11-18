@@ -66,6 +66,17 @@ struct Factor {
 struct Product {
   Factor first, second;
 
+  /*! \brief
+    Select one of the two Cartesian factors.
+
+    \return
+    A reference to the selected factor.
+
+    \param i
+    Zero selects the first factor; every nonzero value selects the second.
+
+    @verifies PPL-SPEC-001305
+  */
   const Factor&
   operator[](unsigned i) const {
     return i == 0 ? first : second;
@@ -115,6 +126,9 @@ integral(Q q) {
   return q.get_den() == 1;
 }
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 inline bool
 member(const Factor& f, const Q& q) {
   return f.kind == 'R' ||
@@ -162,6 +176,9 @@ intersects(const Factor& a, const Factor& b) {
   return integral((a.p - b.p) / step);
 }
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 inline bool
 empty(const Product& a) {
   return a[0].kind == 'E' || a[1].kind == 'E';
@@ -240,6 +257,9 @@ congruences(const Product& a, bool coupled) {
   return rows;
 }
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 inline Grid_Generator_System
 generators(const Product& a, bool coupled, bool redundant = false) {
   if (empty(a)) {

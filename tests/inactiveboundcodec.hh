@@ -42,6 +42,9 @@ struct No_Serialized_Cardinality_Cache_Policy
 using No_Serialized_Cardinality_Cache_Info =
   Interval_Info_Bitset<unsigned int, No_Serialized_Cardinality_Cache_Policy>;
 
+/*!
+  @verifies PPL-SPEC-000937
+*/
 template <typename Type>
 bool
 has_expected_integer_interval_state(const Type& value, unsigned state) {

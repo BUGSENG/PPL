@@ -95,6 +95,12 @@ fire();
 void
 deliver();
 
+/*!
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000883
+*/
 inline bool
 blocked(int signal_number) {
   return sigismember(&blocked_signals, signal_number) == 1;
@@ -250,6 +256,9 @@ elapse(long remaining_csecs) {
   value.it_value.tv_usec = (remaining_csecs % 100) * 10000;
 }
 
+/*!
+  @verifies PPL-SPEC-000883
+*/
 inline void
 expire() {
   elapse(0);

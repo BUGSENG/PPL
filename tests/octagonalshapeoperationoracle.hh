@@ -73,6 +73,13 @@ same(const Hull& a, const Hull& b) {
   return O::same(a.dimension, denotation(a), denotation(b));
 }
 
+/*!
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 inline bool
 subset(const Hull& a, const Hull& b) {
   if (a.dimension != b.dimension) {
@@ -112,6 +119,13 @@ together(const Hull& a, const Hull& b) {
   return rows;
 }
 
+/*!
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 inline Hull
 intersection(const Hull& a, const Hull& b) {
   return from_rows(a.dimension, together(a, b));
@@ -223,6 +237,13 @@ conjunction(unsigned n, const std::vector<Linear>& raw) {
 
 // Derive each support from the complete source real conjunction. Unary
 // doubling precedes rounding; no graph closure recurrence is reproduced.
+/*!
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 template <class T>
 Hull
 hull(unsigned n, const Halfspaces& source) {
@@ -249,6 +270,13 @@ hull(unsigned n, const Halfspaces& source) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 template <class T = mpq_class>
 Hull
 upper_bound(const Hull& a, const Hull& b) {
@@ -285,6 +313,13 @@ upper_bound(const Hull& a, const Hull& b) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 inline bool
 union_exact(const Hull& a, const Hull& b) {
   const Hull candidate = upper_bound(a, b);
@@ -304,6 +339,13 @@ union_exact(const Hull& a, const Hull& b) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 template <class T>
 Hull
 difference(const Hull& a, const Hull& b) {
@@ -357,6 +399,9 @@ difference(const Hull& a, const Hull& b) {
 
 // Admission is explicit: enumerate the entire finite box, not a sample.
 // Models outside [-16,16]^n are rejected by this bounded test oracle.
+/*!
+  @verifies PPL-SPEC-001174
+*/
 inline std::vector<std::vector<mpq_class>>
 integer_points(const Hull& h) {
   std::vector<std::vector<mpq_class>> points;
@@ -450,6 +495,13 @@ integer_union_exact(const Hull& a, const Hull& b) {
 
 // A closed polyhedron has one independent affine equation per codimension
 // and one inequality per distinct relative facet in a minimum description.
+/*!
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 inline unsigned
 minimum_constraint_count(const Hull& h) {
   if (h.empty) {

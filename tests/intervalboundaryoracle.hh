@@ -73,11 +73,22 @@ scalar_record(const mpq_class& x) {
   return x.get_num().get_str() + "/" + x.get_den().get_str();
 }
 
+/*!
+  @verifies PPL-SPEC-001081
+  @verifies PPL-SPEC-001085
+  @verifies PPL-SPEC-001089
+*/
 inline std::string
 scalar_record(const mpz_class& x) {
   return x.get_str();
 }
 
+/*!
+  @verifies PPL-SPEC-001081
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001085
+  @verifies PPL-SPEC-001089
+*/
 template <typename T>
 std::string
 scalar_record(const T& x) {

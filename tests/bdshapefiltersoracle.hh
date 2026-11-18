@@ -34,6 +34,14 @@ namespace C = BD_Shape_Conversion_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 using C::Halfspace;
 using C::Halfspaces;
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 using Pieces = std::vector<Halfspaces>;
 
 /*!
@@ -45,6 +53,14 @@ struct Band {
   bool open_lower = false, open_upper = false;
 };
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 inline bool
 empty(const Band& b) {
   return b.lower > b.upper ||
@@ -78,6 +94,14 @@ zero(unsigned n) {
   return {point(0), std::vector<Band>(n, point(0))};
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 inline bool
 empty(const Form& f) {
   if (empty(f.constant)) {
@@ -89,12 +113,28 @@ empty(const Form& f) {
                      });
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 struct Affine {
   std::vector<mpq_class> coefficients;
   mpq_class constant;
   bool open;
 };
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 inline Affine
 extremum(const Form& f, const std::vector<int>& sign, bool lower) {
   Affine result{std::vector<mpq_class>(sign.size()),
@@ -111,6 +151,14 @@ extremum(const Form& f, const std::vector<int>& sign, bool lower) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001133
+  @verifies PPL-SPEC-001134
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 inline Halfspace
 comparison(const Form& left, const Form& right, const std::vector<int>& sign,
            bool strict) {

@@ -36,6 +36,10 @@ using C::Halfspace;
 using C::Halfspaces;
 using C::Hull;
 
+/*!
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001225
+*/
 inline mpz_class
 floor(const mpq_class& q) {
   mpz_class z = q.get_num() / q.get_den();
@@ -45,11 +49,19 @@ floor(const mpq_class& q) {
   return z;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001225
+*/
 inline mpz_class
 ceil(const mpq_class& q) {
   return -floor(mpq_class(-q));
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001225
+*/
 inline Halfspaces
 fixed(Halfspaces rows, unsigned n, unsigned i, const mpq_class& value) {
   Halfspace h{std::vector<mpq_class>(n), value, false};
@@ -143,6 +155,10 @@ homogenized_time(const Hull& states, const Hull& rates) {
   return C::projected_hull(n, result);
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001225
+*/
 struct Slice {
   Halfspaces rows;
   std::vector<mpz_class> values;
@@ -150,6 +166,10 @@ struct Slice {
 
 // Every selected integer is enumerated; free coordinates remain exact real
 // polyhedral fibers. Inputs to this oracle have bounded selected coordinates.
+/*!
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001225
+*/
 inline std::vector<Slice>
 integer_slices(const Hull& entry, const std::vector<unsigned>& selected) {
   std::vector<Slice> result;
@@ -204,6 +224,10 @@ integer_restriction(const Hull& entry, const Halfspaces& actual,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001225
+*/
 inline std::vector<Halfspaces>
 wrapped_slices(const Hull& entry, const std::vector<unsigned>& selected,
                Bounded_Integer_Type_Width width,

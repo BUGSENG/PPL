@@ -69,6 +69,11 @@ machine_range(Bounded_Integer_Type_Width width,
                        : bounded(mpq_class(-half), mpq_class(half - 1));
 }
 
+/*!
+  @verifies PPL-SPEC-001042
+  @verifies PPL-SPEC-001131
+  @verifies PPL-SPEC-001225
+*/
 inline mpz_class
 residue(const mpz_class& input, Bounded_Integer_Type_Width width,
         Bounded_Integer_Type_Representation r) {

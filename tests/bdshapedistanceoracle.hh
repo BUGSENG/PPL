@@ -34,12 +34,24 @@ namespace V = BD_Shape_Value_Oracle;
 using C::Halfspace;
 using C::Halfspaces;
 
+/*!
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001145
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 struct Table {
   unsigned dimension = 0;
   bool marked_empty = false;
   std::vector<std::optional<mpq_class>> entries;
 };
 
+/*!
+  @verifies PPL-SPEC-001145
+*/
 inline mpq_class
 decimal(std::string text) {
   const auto slash = text.find('/');
@@ -106,6 +118,15 @@ observe(const BD_Shape<T>& value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001145
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 inline Halfspaces
 meaning(const Table& table) {
   const unsigned n = table.dimension, m = n + 1;
@@ -166,6 +187,9 @@ canonical(unsigned n, const Halfspaces& rows) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001145
+*/
 inline Table
 canonical(const Table& t) {
   return canonical(t.dimension, meaning(t));
@@ -181,17 +205,27 @@ same_set(const Table& x, const Table& y) {
          C::subset(x.dimension, meaning(y), meaning(x));
 }
 
+/*!
+  @verifies PPL-SPEC-001145
+*/
 inline bool
 same_table(const Table& x, const Table& y) {
   return x.dimension == y.dimension && empty(x) == empty(y) &&
          (empty(x) || x.entries == y.entries);
 }
 
+/*!
+  @verifies PPL-SPEC-001145
+  @verifies PPL-SPEC-001230
+*/
 struct Norms {
   bool compatible = true, infinite = false;
   mpq_class sum = 0, squares = 0, maximum = 0;
 };
 
+/*!
+  @verifies PPL-SPEC-001145
+*/
 inline Norms
 norms(const Table& x, const Table& y) {
   Norms result;
@@ -226,6 +260,10 @@ norms(const Table& x, const Table& y) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001145
+  @verifies PPL-SPEC-001230
+*/
 template <class T>
 bool
 result_bound(const Checked_Number<T, Extended_Number_Policy>& value,

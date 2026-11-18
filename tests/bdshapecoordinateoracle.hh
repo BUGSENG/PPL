@@ -63,6 +63,9 @@ hull(const Set& x) {
   return C::projected_hull(x.dimension, x.rows);
 }
 
+/*!
+  @verifies PPL-SPEC-001108
+*/
 inline bool
 empty(const Set& x) {
   return C::project(x.dimension, x.rows, std::vector<mpq_class>(x.dimension))
@@ -167,6 +170,9 @@ expanded(const Set& x, unsigned variable, unsigned replicas,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001108
+*/
 inline Hull
 union_hull(unsigned n, const std::vector<Set>& alternatives) {
   Hull result{n, true, {}};

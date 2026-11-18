@@ -35,6 +35,9 @@ struct Target;
 
 namespace Parma_Polyhedra_Library {
 
+/*!
+  @verifies PPL-SPEC-000987
+*/
 template <>
 class Concrete_Expression<PPL_Test_Expression::Target>
   : public Concrete_Expression_Common<PPL_Test_Expression::Target> {
@@ -42,6 +45,17 @@ class Concrete_Expression<PPL_Test_Expression::Target>
   Concrete_Expression_Kind expression_kind;
 
 public:
+  /*! \brief
+    Store the expression classifications used by the protocol fixture.
+
+    \param type
+    Concrete expression type.
+
+    \param kind
+    Concrete expression kind.
+
+    @verifies PPL-SPEC-000987
+  */
   Concrete_Expression(Concrete_Expression_Type type,
                       Concrete_Expression_Kind kind)
     : expression_type(type), expression_kind(kind) {
@@ -169,6 +183,17 @@ public:
 
   mpz_class value;
 
+  /*! \brief
+    Construct an integer-constant protocol fixture.
+
+    \param type
+    Concrete expression type.
+
+    \param number
+    Integer value copied into the fixture.
+
+    @verifies PPL-SPEC-000986
+  */
   Integer_Constant(Concrete_Expression_Type type, const mpz_class& number)
     : Concrete_Expression(type, KIND), value(number) {
   }
@@ -188,6 +213,17 @@ public:
 
   Rational_Interval value;
 
+  /*! \brief
+    Construct a floating-constant protocol fixture.
+
+    \param type
+    Concrete expression type.
+
+    \param number
+    Rational interval copied into the fixture.
+
+    @verifies PPL-SPEC-000986
+  */
   Floating_Point_Constant(Concrete_Expression_Type type,
                           const Rational_Interval& number)
     : Concrete_Expression(type, KIND), value(number) {

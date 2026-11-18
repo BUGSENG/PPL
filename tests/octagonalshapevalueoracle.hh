@@ -293,6 +293,10 @@ constrains(unsigned n, const Halfspaces& rows, unsigned v) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+*/
 inline Box_Set_Oracle::Product
 scalar(const Range& range) {
   const auto& a = range.axis;

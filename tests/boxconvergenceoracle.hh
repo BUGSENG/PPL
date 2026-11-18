@@ -166,6 +166,9 @@ constraints(unsigned dimension, const std::vector<Row>& rows) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001036
+*/
 inline Product
 limiting(const Product& entry, const std::vector<Row>& rows) {
   Product result{std::vector<Axis>(entry.axes.size()), false};

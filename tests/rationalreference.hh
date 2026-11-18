@@ -35,11 +35,29 @@ namespace C = BD_Shape_Conversion_Oracle;
 using C::Halfspace;
 using C::Halfspaces;
 
+/*!
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 inline bool
 contradiction(const Halfspaces& rows) {
   return std::any_of(rows.begin(), rows.end(), C::impossible);
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001139
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 inline Halfspaces
 project(Halfspaces rows, std::vector<unsigned> variables) {
   rows = C::parallel_tighten(rows);
@@ -107,6 +125,28 @@ class Polyhedron {
   Generator_System generators_;
   bool generator_mode_ = false;
 
+  /*! \brief
+    Require an exact match with the reference model dimension.
+
+    \param n
+    Dimension that the supplied object must have.
+
+    \exception std::logic_error
+    The supplied dimension differs from dimension_.
+
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   void require_dimension(unsigned n) const {
     if (n != dimension_) {
       throw std::logic_error("Rational reference dimension mismatch.");
@@ -149,6 +189,31 @@ public:
     generator_mode_ = true;
   }
 
+  /*! \brief
+    Convert the generator model to equivalent rational halfspaces.
+
+    Use nonnegative weights for points, closure points and rays, and
+    unrestricted weights for lines. Normalize the sum of point and
+    closure-point weights to one and require positive total proper-point
+    weight. Coordinate equations reconstruct the generated vector before
+    eliminating the weights.
+
+    \return
+    Halfspaces after projecting away the auxiliary generator weights.
+
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   Halfspaces generator_rows() const {
     Polyhedron expanded(dimension_);
     const unsigned n = dimension_;
@@ -197,6 +262,26 @@ public:
     return expanded.rows_;
   }
 
+  /*! \brief
+    Obtain a halfspace representation without changing this model.
+
+    \return
+    A copy of this model, converting generators to halfspaces when
+    necessary.
+
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   Polyhedron materialized() const {
     if (!generator_mode_) return *this;
     Polyhedron value(*this);
@@ -221,6 +306,20 @@ public:
     *this = Polyhedron(generators_);
   }
 
+  /*!
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   explicit Polyhedron(const Parma_Polyhedra_Library::Polyhedron& value)
     : Polyhedron(value.constraints()) {
   }
@@ -286,12 +385,68 @@ public:
   */
   unsigned space_dimension() const { return dimension_; }
 
+  /*! \brief
+    Append a halfspace after checking its dimension.
+
+    Materialize generator storage before extending the halfspace
+    representation.
+
+    \param h
+    Rational halfspace to add.
+
+    \exception std::logic_error
+    The halfspace dimension differs from the model dimension.
+
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   void add_halfspace(const Halfspace& h) {
     if (generator_mode_) *this = materialized();
     require_dimension(unsigned(h.a.size()));
     rows_.push_back(h);
   }
 
+  /*! \brief
+    Append a rational bound to the independent halfspace model.
+
+    Materialize generator storage first. Normalize lower bounds by reversing
+    signs and encode equality as two halfspaces.
+
+    \param expression
+    Linear expression on the left of the bound.
+
+    \param relation
+    Relation comparing expression with bound.
+
+    \param bound
+    Exact rational bound on the right.
+
+    \exception std::logic_error
+    The expression exceeds the model space dimension.
+
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   void add_bound(const Linear_Expression& expression, Relation_Symbol relation,
                  const mpq_class& bound) {
     if (generator_mode_) *this = materialized();
@@ -316,6 +471,35 @@ public:
     }
   }
 
+  /*! \brief
+    Compute the exact rational range of a linear objective.
+
+    For generators, inspect point values and ray or line directions. For
+    halfspaces, add an objective graph coordinate and eliminate the original
+    coordinates.
+
+    \return
+    The range including emptiness, open endpoints and unbounded directions.
+
+    \param expression
+    Objective evaluated over this reference model.
+
+    \exception std::logic_error
+    The objective exceeds the model space dimension.
+
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   C::Range range(const Linear_Expression& expression) const {
     if (expression.space_dimension() > dimension_) {
       throw std::logic_error("Rational reference objective dimension.");
@@ -466,6 +650,20 @@ public:
     return Poly_Gen_Relation::subsumes();
   }
 
+  /*!
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   Poly_Con_Relation relation_with(const Constraint& c) const {
     const auto r = range(Linear_Expression(c.expression()));
     if (r.empty) {
@@ -548,6 +746,37 @@ public:
     rows_ = project(rows_, {unsigned(v.id())});
   }
 
+  /*! \brief
+    Apply an exact rational affine assignment in the reference model.
+
+    Save the old target in an extra coordinate, add the assignment graph,
+    and project away that saved coordinate.
+
+    \param v
+    Coordinate assigned by the image.
+
+    \param expression
+    Numerator expression evaluated in the old coordinates.
+
+    \param denominator
+    Nonzero divisor of the assigned expression.
+
+    \exception std::logic_error
+    The denominator is zero or a coordinate dimension is invalid.
+
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   void affine_image(Variable v, const Linear_Expression& expression,
                     Coefficient_traits::const_reference denominator
                       = Coefficient_one()) {
@@ -670,6 +899,26 @@ public:
     return true;
   }
 
+  /*! \brief
+    Compute the closure of the rational reference model.
+
+    \return
+    An empty model if the source is empty; otherwise its materialized copy
+    with strict bounds made non-strict.
+
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   Polyhedron closure() const {
     if (is_empty()) return Polyhedron(dimension_, EMPTY);
     Polyhedron value = materialized();
@@ -677,6 +926,29 @@ public:
     return value;
   }
 
+  /*! \brief
+    Compute affine dimension independently by exact rational rank.
+
+    A bound is tight when making it strict yields an empty reference model.
+    Eliminate the resulting equality normals using rational arithmetic.
+
+    \return
+    The space dimension minus the rank of tight-row normals, or zero for the
+    empty set.
+
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   unsigned affine_dimension() const {
     if (is_empty()) return 0;
     if (generator_mode_) return materialized().affine_dimension();
@@ -760,6 +1032,25 @@ public:
     dimension_ -= unsigned(variables.size());
   }
 
+  /*! \brief
+    Project away all coordinates beyond the retained prefix.
+
+    \param n
+    Number of leading coordinates to retain.
+
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001023
+    @verifies PPL-SPEC-001025
+    @verifies PPL-SPEC-001037
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001158
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   void remove_higher_space_dimensions(unsigned n) {
     Variables_Set selected;
     for (unsigned i = n; i < dimension_; ++i) {
@@ -1020,6 +1311,10 @@ public:
     });
   }
 
+  /*!
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+  */
   friend std::ostream& operator<<(std::ostream& out, const Polyhedron& p) {
     out << "rational reference (" << p.dimension_ << " dimensions):\n";
     if (p.generator_mode_) {

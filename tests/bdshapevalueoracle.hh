@@ -140,6 +140,11 @@ feasible(unsigned n, const std::vector<Linear>& rows) {
   return !range(n, rows, {std::vector<int>(n), 0, 1}).empty;
 }
 
+/*!
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001066
+*/
 inline bool
 implies(unsigned n, const std::vector<Linear>& source, const Linear& row) {
   const Range r = range(n, source, row);
@@ -335,6 +340,10 @@ constrains(unsigned n, const std::vector<Linear>& rows, unsigned variable) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001067
+  @verifies PPL-SPEC-001068
+*/
 inline Box_Set_Oracle::Product
 scalar_product(const Range& range) {
   const Axis& a = range.axis;

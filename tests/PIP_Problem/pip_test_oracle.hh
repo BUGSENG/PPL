@@ -119,6 +119,12 @@ evaluate(const PIP_Tree_Node* node, std::vector<Coefficient> original_values,
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001484
+  @verifies PPL-SPEC-001487
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+*/
 template <typename Answer>
 inline bool
 evaluate(const PIP_Tree_Node* node, std::vector<Coefficient> original_values,

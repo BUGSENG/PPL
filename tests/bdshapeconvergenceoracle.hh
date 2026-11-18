@@ -43,6 +43,14 @@ included(const Hull& a, const Hull& b) {
   return C::subset(a.dimension, C::denotation(a), C::denotation(b));
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+  @verifies PPL-SPEC-001128
+*/
 inline std::optional<mpq_class>
 support(const Hull& value, const std::vector<int>& normal) {
   if (value.empty) {
@@ -100,6 +108,13 @@ standard_equal_dimension(const Hull& current, const Hull& previous) {
 // hyperplane has the saturation pattern of a previous equality or facet iff
 // its nonempty face has codimension zero or one. Exact elimination and rank
 // are independent of the implementation's graph reduction and leader map.
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 inline Hull
 standard(const Hull& current, const Hull& previous) {
   if (current.dimension != previous.dimension || !included(previous, current)) {
@@ -131,6 +146,13 @@ standard(const Hull& current, const Hull& previous) {
   return C::projected_hull(current.dimension, kept);
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 inline Hull
 bhmz(const Hull& current, const Hull& previous) {
   if (current.dimension != previous.dimension ||
@@ -220,6 +242,13 @@ narrowing(const Hull& current, const Hull& previous) {
   return C::projected_hull(current.dimension, result);
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 template <typename T>
 Hull
 limiting_shape(const Hull& current, const std::vector<Linear>& limits) {
@@ -263,6 +292,13 @@ polyhedral_limits(const Hull& current, const std::vector<Linear>& limits) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 inline Hull
 polyhedral_limit(const Hull& current, const Hull& widened,
                  const std::vector<Linear>& limits) {
@@ -272,11 +308,25 @@ polyhedral_limit(const Hull& current, const Hull& widened,
   return C::projected_hull(current.dimension, rows);
 }
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 struct Delayed {
   Hull value;
   unsigned tokens;
 };
 
+/*!
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 inline Delayed
 delay(const Hull& current, const Hull& undelayed, unsigned tokens) {
   if (!included(current, undelayed)) {

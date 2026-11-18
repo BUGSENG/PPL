@@ -548,6 +548,10 @@ struct Vector {
   unsigned divisor = 1;
 };
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 inline Linear_Expression
 expression(const Vector& v) {
   return Box_Refinement_Oracle::expression({v.coordinates, 0, 0});
@@ -571,6 +575,10 @@ generators(unsigned n, const std::vector<Vector>& vectors) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001075
+  @verifies PPL-SPEC-001165
+*/
 inline Grid
 grid(unsigned n, const std::vector<Vector>& vectors) {
   Grid_Generator_System result(n);
@@ -583,6 +591,10 @@ grid(unsigned n, const std::vector<Vector>& vectors) {
   return Grid(result);
 }
 
+/*!
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001165
+*/
 inline mpq_class
 dot(const std::vector<int>& a, const Vector& v) {
   mpq_class result = 0;
@@ -593,6 +605,10 @@ dot(const std::vector<int>& a, const Vector& v) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001075
+*/
 inline Hull
 generator_hull(unsigned n, const std::vector<Vector>& vectors,
                bool lattice = false) {

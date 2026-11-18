@@ -67,11 +67,29 @@ bounded(int lower, int upper, bool lo = false, bool up = false) {
   return {false, false, mpq_class(lower), mpq_class(upper), lo, up};
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 inline Axis
 fractional(int lower, int upper, bool lo = false, bool up = false) {
   return {false, false, rational(lower, 2), rational(upper, 2), lo, up};
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 inline Axis
 ray(int value, bool lower, bool open = false) {
   Axis result;
@@ -110,6 +128,9 @@ member(const Axis& a, const mpq_class& x) {
          (a.upper_infinite || x < a.upper || (a.upper == x && !a.upper_open));
 }
 
+/*!
+  @verifies PPL-SPEC-001036
+*/
 inline Axis
 hull(const Axis& a, const Axis& b) {
   if (empty(a)) {
@@ -142,6 +163,12 @@ hull(const Axis& a, const Axis& b) {
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 inline Axis
 intersect(const Axis& a, const Axis& b) {
   Axis r = a;
@@ -494,6 +521,14 @@ context_obligations(const Product& before, const Product& context,
     });
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-001067
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+*/
 inline Axis
 affine_range(const Product& p, const std::vector<int>& coefficients,
              int constant) {
@@ -523,6 +558,14 @@ affine_range(const Product& p, const std::vector<int>& coefficients,
   return r;
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-001067
+  @verifies PPL-SPEC-001068
+  @verifies PPL-SPEC-001157
+  @verifies PPL-SPEC-001158
+*/
 inline Poly_Con_Relation
 flags(bool any, bool all, bool saturation) {
   auto r = Poly_Con_Relation::nothing();
@@ -598,6 +641,15 @@ congruence_relation(const Product& p, const std::vector<int>& a, int b,
   return flags(any, all, all);
 }
 
+/*!
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001037
+*/
 inline std::vector<Axis>
 alphabet(bool closed = false) {
   std::vector<Axis> a = {Axis{},

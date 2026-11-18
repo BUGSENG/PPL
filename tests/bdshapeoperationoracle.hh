@@ -35,6 +35,9 @@ using C::Halfspaces;
 using C::Hull;
 using C::Linear;
 
+/*!
+  @verifies PPL-SPEC-001098
+*/
 inline bool
 feasible(unsigned n, const Halfspaces& rows) {
   return !C::project(n, rows, std::vector<mpq_class>(n)).empty;
@@ -54,6 +57,15 @@ equivalent(const Hull& a, const Hull& b) {
          C::subset(a.dimension, C::denotation(b), C::denotation(a));
 }
 
+/*!
+  @verifies PPL-SPEC-001096
+  @verifies PPL-SPEC-001101
+  @verifies PPL-SPEC-001120
+  @verifies PPL-SPEC-001122
+  @verifies PPL-SPEC-001124
+  @verifies PPL-SPEC-001126
+  @verifies PPL-SPEC-001127
+*/
 inline Halfspaces
 together(const Hull& a, const Hull& b) {
   if (a.dimension != b.dimension) {
@@ -74,6 +86,10 @@ intersection(const Hull& a, const Hull& b) {
   return C::projected_hull(a.dimension, together(a, b));
 }
 
+/*!
+  @verifies PPL-SPEC-001098
+  @verifies PPL-SPEC-001100
+*/
 inline Halfspace
 complement(Halfspace row) {
   for (auto& a : row.a) {
@@ -268,6 +284,9 @@ conjunction(unsigned n, const std::vector<Linear>& raw) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001099
+*/
 inline bool
 member(const Hull& hull, const std::vector<mpq_class>& value) {
   if (hull.empty) {

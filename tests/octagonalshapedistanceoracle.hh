@@ -34,6 +34,9 @@ using C::Halfspace;
 using C::Halfspaces;
 using BD_Shape_Distance_Oracle::Norms;
 
+/*!
+  @verifies PPL-SPEC-001230
+*/
 template <class T>
 bool
 result_bound(const Checked_Number<T, Extended_Number_Policy>& value,
@@ -49,17 +52,44 @@ result_bound(const Checked_Number<T, Extended_Number_Policy>& value,
                                                 exact_linear);
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 struct Table {
   unsigned dimension = 0;
   bool marked_empty = false;
   std::vector<std::optional<mpq_class>> entries;
 };
 
+/*!
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 inline unsigned
 row_size(unsigned row) {
   return row + 2 - row % 2;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 inline std::vector<mpq_class>
 normal(unsigned n, unsigned row, unsigned column) {
   std::vector<mpq_class> a(n);
@@ -104,6 +134,15 @@ observe(const Octagonal_Shape<T>& value) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 inline Halfspaces
 meaning(const Table& table) {
   if (table.marked_empty) {
@@ -150,6 +189,9 @@ canonical(unsigned n, const Halfspaces& rows) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001230
+*/
 inline Table
 canonical(const Table& table) {
   return canonical(table.dimension, meaning(table));
@@ -165,12 +207,18 @@ same_set(const Table& x, const Table& y) {
          C::subset(x.dimension, meaning(y), meaning(x));
 }
 
+/*!
+  @verifies PPL-SPEC-001230
+*/
 inline bool
 same_table(const Table& x, const Table& y) {
   return x.dimension == y.dimension && empty(x) == empty(y) &&
          (empty(x) || x.entries == y.entries);
 }
 
+/*!
+  @verifies PPL-SPEC-001230
+*/
 inline Norms
 norms(const Table& x, const Table& y) {
   Norms result;

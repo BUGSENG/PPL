@@ -30,9 +30,15 @@ site: https://bugseng.com/ppl . */
 namespace Grid_Value_Oracle {
 
 using namespace Parma_Polyhedra_Library;
+/*!
+  @verifies PPL-SPEC-001305
+*/
 using Q = mpq_class;
 using Vector = std::vector<Q>;
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 inline Q
 fraction(int n, int d) {
   Q v(n, d);
@@ -217,6 +223,9 @@ generators(const Model& m) {
   return generators(m, order);
 }
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 inline Q
 rational(const Coefficient& value) {
   Q result;
