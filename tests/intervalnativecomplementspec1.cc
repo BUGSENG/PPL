@@ -137,6 +137,12 @@ complement_cases_for_type() {
 */
 struct Rounding_Guard {
   int saved = std::fegetround();
+  /*! \brief
+    Restore the saved C rounding mode when available, ignoring restoration
+    status.
+
+    @verifies PPL-SPEC-000723
+  */
   ~Rounding_Guard() {
     if (saved != -1) {
       (void) std::fesetround(saved);

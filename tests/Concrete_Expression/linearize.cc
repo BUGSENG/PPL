@@ -60,17 +60,84 @@ public:
   */
   Test_Oracle(FP_Interval_Abstract_Store init) : int_store(init) {}
 
+  /*! \brief
+    Supply the interval-store entry for a coordinate.
+
+    \return
+    True; the fixture supplies the store entry.
+
+    \param dim
+    Coordinate to look up.
+
+    \param[out] result
+    Destination for the interval at Variable(dim).
+
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   bool get_interval(dimension_type dim, FP_Interval& result) const override {
     result = int_store.get_interval(Variable(dim));
     return true;
   }
 
+  /*! \brief
+    Parse the textual value carried by a floating-constant fixture.
+
+    \return
+    True; the fixture supplies the parsed value.
+
+    \param expr
+    Fixture whose value points to the numeric text.
+
+    \param[out] result
+    Destination for the parsed interval.
+
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>& expr,
                              FP_Interval& result) const override {
     result = FP_Interval(static_cast<const char*>(expr.value));
     return true;
   }
 
+  /*! \brief
+    Supply the value of an integer constant or approximable reference
+    fixture.
+
+    The expression kind selects the test representation used to recover its
+    value.
+
+    \return
+    True; this fixture supplies either supported value.
+
+    \param expr
+    Fixture expression, classified as an integer constant or reference.
+
+    \param[out] result
+    Destination for the corresponding value interval.
+
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   bool get_integer_expr_value(const Concrete_Expression<C_Expr>& expr,
                               FP_Interval& result) const override {
     if (expr.kind() == INT_CON) {
@@ -87,6 +154,27 @@ public:
     return true;
   }
 
+  /*! \brief
+    Copy the dimension set carried by the expression fixture.
+
+    \return
+    True; this fixture always supplies the dimension set.
+
+    \param expr
+    Reference whose dimensions are queried.
+
+    \param[out] result
+    Destination for expr.dimensions.
+
+    @verifies PPL-SPEC-000991
+    @verifies PPL-SPEC-000993
+    @verifies PPL-SPEC-000994
+    @verifies PPL-SPEC-000995
+    @verifies PPL-SPEC-000996
+    @verifies PPL-SPEC-000997
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   bool get_associated_dimensions(
        const Approximable_Reference<C_Expr>& expr,
        std::set<dimension_type>& result) const override {
@@ -735,17 +823,81 @@ public:
     delegate.int_store.set_interval(Variable(0), FP_Interval(-2));
     delegate.int_store.set_interval(Variable(1), FP_Interval(3));
   }
+  /*! \brief
+    Gate the delegated coordinate-interval query.
+
+    A disabled query leaves result unchanged and does not call the delegate.
+
+    \return
+    False when interval_available is false; otherwise the delegate result.
+
+    \param dim
+    Coordinate whose interval is requested.
+
+    \param[out] result
+    Destination for the interval when the query succeeds.
+
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   bool get_interval(dimension_type dim, FP_Interval& result) const override {
     return interval_available && delegate.get_interval(dim, result);
   }
+  /*! \brief
+    Forward a floating-constant query to the value oracle.
+
+    \return
+    The availability result of the delegated query.
+
+    \param expr
+    Floating constant whose interval is requested.
+
+    \param[out] result
+    Destination for the delegated interval.
+
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>& expr,
                              FP_Interval& result) const override {
     return delegate.get_fp_constant_value(expr, result);
   }
+  /*! \brief
+    Forward an integer-expression query to the value oracle.
+
+    \return
+    The availability result of the delegated query.
+
+    \param expr
+    Integer expression whose interval is requested.
+
+    \param[out] result
+    Destination for the delegated interval.
+
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   bool get_integer_expr_value(const Concrete_Expression<C_Expr>& expr,
                               FP_Interval& result) const override {
     return delegate.get_integer_expr_value(expr, result);
   }
+  /*! \brief
+    Gate the delegated dimension-set query.
+
+    A disabled query leaves result unchanged and does not call the delegate.
+
+    \return
+    False when dimensions_available is false; otherwise the delegate result.
+
+    \param expr
+    Reference whose dimensions are queried.
+
+    \param[out] result
+    Destination for the set when the query succeeds.
+
+    @verifies PPL-SPEC-000998
+    @verifies PPL-SPEC-000999
+  */
   bool get_associated_dimensions(const Approximable_Reference<C_Expr>& expr,
                                  std::set<dimension_type>& result)
     const override {
@@ -1043,17 +1195,77 @@ signed_dyadic_narrowing_neighbors() {
 */
 class Cast_Failure_Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
 public:
+  /*! \brief
+    Forward a coordinate-interval query without adding a failure gate.
+
+    \return
+    The availability result of the delegated query.
+
+    \param dim
+    Coordinate whose interval is requested.
+
+    \param[out] result
+    Destination for the delegated interval.
+
+    @verifies PPL-SPEC-000998
+  */
   bool get_interval(dimension_type dim, FP_Interval& result) const override {
     return delegate.get_interval(dim, result);
   }
+  /*! \brief
+    Gate the delegated floating-constant query.
+
+    A disabled query leaves result unchanged and does not call the delegate.
+
+    \return
+    False when floating_available is false; otherwise the delegate result.
+
+    \param expr
+    Floating constant whose interval is requested.
+
+    \param[out] result
+    Destination for the interval when the query succeeds.
+
+    @verifies PPL-SPEC-000998
+  */
   bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>& expr,
                              FP_Interval& result) const override {
     return floating_available && delegate.get_fp_constant_value(expr, result);
   }
+  /*! \brief
+    Gate the delegated integer-expression query.
+
+    A disabled query leaves result unchanged and does not call the delegate.
+
+    \return
+    False when integer_available is false; otherwise the delegate result.
+
+    \param expr
+    Integer expression whose interval is requested.
+
+    \param[out] result
+    Destination for the interval when the query succeeds.
+
+    @verifies PPL-SPEC-000998
+  */
   bool get_integer_expr_value(const Concrete_Expression<C_Expr>& expr,
                               FP_Interval& result) const override {
     return integer_available && delegate.get_integer_expr_value(expr, result);
   }
+  /*! \brief
+    Forward a dimension-set query without adding a failure gate.
+
+    \return
+    The availability result of the delegated query.
+
+    \param expr
+    Reference whose dimensions are requested.
+
+    \param[out] result
+    Destination for the delegated dimension set.
+
+    @verifies PPL-SPEC-000998
+  */
   bool get_associated_dimensions(const Approximable_Reference<C_Expr>& expr,
                                  std::set<dimension_type>& result)
     const override {
@@ -1164,6 +1376,20 @@ public:
     : denominator_value(denominator) {
   }
 
+  /*! \brief
+    Count a denominator query and supply only the enabled coordinate zero.
+
+    \return
+    True exactly when dim is zero and interval_available is true.
+
+    \param dim
+    Coordinate requested by the denominator lookup.
+
+    \param[out] result
+    Destination for denominator_value on success; unchanged on refusal.
+
+    @verifies PPL-SPEC-000997
+  */
   bool get_interval(dimension_type dim, FP_Interval& result) const override {
     ++interval_queries;
     if (dim != 0 || !interval_available)
@@ -1172,17 +1398,56 @@ public:
     return true;
   }
 
+  /*! \brief
+    Count the numerator query before delegating its floating value.
+
+    \return
+    The availability result of the delegated query.
+
+    \param expr
+    Numerator constant whose interval is requested.
+
+    \param[out] result
+    Destination for the delegated interval.
+
+    @verifies PPL-SPEC-000997
+  */
   bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>& expr,
                              FP_Interval& result) const override {
     ++numerator_queries;
     return delegate.get_fp_constant_value(expr, result);
   }
 
+  /*! \brief
+    Refuse the unsupported integer-expression query.
+
+    The unnamed expression and output arguments are ignored; the output is
+    unchanged.
+
+    \return
+    False; no integer-expression value is supplied.
+
+    @verifies PPL-SPEC-000997
+  */
   bool get_integer_expr_value(const Concrete_Expression<C_Expr>&,
                               FP_Interval&) const override {
     return false;
   }
 
+  /*! \brief
+    Copy the dimension set carried by the expression fixture.
+
+    \return
+    True; this fixture always supplies the dimension set.
+
+    \param expr
+    Reference whose dimensions are queried.
+
+    \param[out] result
+    Destination for expr.dimensions.
+
+    @verifies PPL-SPEC-000997
+  */
   bool get_associated_dimensions(const Approximable_Reference<C_Expr>& expr,
                                  std::set<dimension_type>& result)
     const override {

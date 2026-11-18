@@ -48,6 +48,10 @@ const std::array<Floating_Point_Format, 7> formats = {{
   INTEL_DOUBLE_EXTENDED, IBM_SINGLE, IBM_DOUBLE
 }};
 
+/*!
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-001658
+*/
 struct Model {
   int precision;
   int subnormal_exponent;
@@ -189,6 +193,23 @@ public:
     : integer_value(value), floating_value(value) {
   }
 
+  /*! \brief
+    Supply a stored coordinate interval or its controlled fallback.
+
+    An absent coordinate uses [-1, 1]. For absent coordinate zero,
+    floating_value is added to that fallback.
+
+    \return
+    True; a stored or fallback interval is always supplied.
+
+    \param dim
+    Coordinate being queried.
+
+    \param[out] result
+    Destination for the supplied interval.
+
+    @verifies PPL-SPEC-000998
+  */
   bool get_interval(dimension_type dim, I& result) const override {
     const auto stored = coordinates.find(dim);
     if (stored != coordinates.end()) {
@@ -204,6 +225,20 @@ public:
     return true;
   }
 
+  /*! \brief
+    Supply the configured floating interval and record the query.
+
+    The expression argument is deliberately ignored. The output is assigned
+    even when the availability flag is false.
+
+    \return
+    The floating_available flag.
+
+    \param[out] result
+    Destination for floating_value.
+
+    @verifies PPL-SPEC-000998
+  */
   bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>&,
                              I& result) const override {
     ++floating_queries;
@@ -211,6 +246,20 @@ public:
     return floating_available;
   }
 
+  /*! \brief
+    Supply the configured integer interval and record the query.
+
+    The expression argument is deliberately ignored. The output is assigned
+    even when the availability flag is false.
+
+    \return
+    The integer_available flag.
+
+    \param[out] result
+    Destination for integer_value.
+
+    @verifies PPL-SPEC-000998
+  */
   bool get_integer_expr_value(const Concrete_Expression<C_Expr>&,
                               I& result) const override {
     ++integer_queries;
@@ -218,6 +267,20 @@ public:
     return integer_available;
   }
 
+  /*! \brief
+    Supply the dimension set carried by a reference fixture.
+
+    \return
+    True; this fixture always supplies the set.
+
+    \param ref
+    Reference containing the expected dimension set.
+
+    \param[out] result
+    Destination for ref.dimensions.
+
+    @verifies PPL-SPEC-000998
+  */
   bool get_associated_dimensions(const Approximable_Reference<C_Expr>& ref,
                                  std::set<dimension_type>& result)
     const override {
@@ -650,6 +713,21 @@ public:
   mutable unsigned integer_queries = 0;
   mutable unsigned other_queries = 0;
 
+  /*! \brief
+    Supply the selected integer-tree answer and count the query.
+
+    \return
+    True if the answer is available and the expression has the expected
+    identity.
+
+    \param expression
+    Expression whose identity must match expected.
+
+    \param[out] result
+    Destination for answer on success; unchanged on refusal.
+
+    @verifies PPL-SPEC-000993
+  */
   bool get_integer_expr_value(const Concrete_Expression<C_Expr>& expression,
                               FP_Interval& result) const override {
     ++integer_queries;
@@ -657,15 +735,48 @@ public:
     result = FP_Interval(answer);
     return true;
   }
+  /*! \brief
+    Record an unsupported query without changing its output.
+
+    The unnamed inputs are deliberately ignored. Increment other_queries so
+    the test can detect this query path.
+
+    \return
+    False; the requested information is unavailable.
+
+    @verifies PPL-SPEC-000993
+  */
   bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>&,
                              FP_Interval&) const override {
     ++other_queries;
     return false;
   }
+  /*! \brief
+    Record an unsupported query without changing its output.
+
+    The unnamed inputs are deliberately ignored. Increment other_queries so
+    the test can detect this query path.
+
+    \return
+    False; the requested information is unavailable.
+
+    @verifies PPL-SPEC-000993
+  */
   bool get_interval(dimension_type, FP_Interval&) const override {
     ++other_queries;
     return false;
   }
+  /*! \brief
+    Record an unsupported query without changing its output.
+
+    The unnamed inputs are deliberately ignored. Increment other_queries so
+    the test can detect this query path.
+
+    \return
+    False; the requested information is unavailable.
+
+    @verifies PPL-SPEC-000993
+  */
   bool get_associated_dimensions(const Approximable_Reference<C_Expr>&,
                                  std::set<dimension_type>&) const override {
     ++other_queries;

@@ -1328,9 +1328,18 @@ finite_quotient_across_zero() {
 using Metric_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
 
 // Set a known irrational precision, restoring the caller's setting on exit.
+/*!
+  @verifies PPL-SPEC-001055
+*/
 struct Metric_Precision_Guard {
   const unsigned saved;
 
+  /*! \brief
+    Save the current irrational precision and select precision 16 for the
+    metric tests.
+
+    @verifies PPL-SPEC-001055
+  */
   Metric_Precision_Guard() : saved(irrational_precision()) {
     set_irrational_precision(16);
   }

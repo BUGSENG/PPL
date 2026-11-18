@@ -67,6 +67,20 @@ struct Box_Status_Test_Access {
     return value.seq.data();
   }
 
+  /*! \brief
+    Observe the underlying box sequence capacity.
+
+    \tparam I
+    Interval type stored by the box.
+
+    \return
+    The reserved sequence capacity, rather than the number of dimensions.
+
+    \param value
+    Box whose reserved sequence storage is inspected.
+
+    @verifies PPL-SPEC-001220
+  */
   template <typename I>
   static std::size_t
   capacity(const Box<I>& value) {
@@ -137,6 +151,12 @@ struct Diagnostic_Guard {
   Diagnostic_Guard() : previous(std::cerr.rdbuf(output.rdbuf())) {
   }
 
+  /*! \brief
+    Restore the standard-error stream buffer saved before diagnostic
+    capture.
+
+    @verifies PPL-SPEC-001220
+  */
   ~Diagnostic_Guard() {
     std::cerr.rdbuf(previous);
   }

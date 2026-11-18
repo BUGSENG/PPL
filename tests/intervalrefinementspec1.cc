@@ -628,6 +628,9 @@ extended_quantifiers() {
   @verifies PPL-SPEC-000716
 */
 struct Shared_Refinement_Info : Rational_Interval_Info {
+  /*!
+    @verifies PPL-SPEC-000716
+  */
   Shared_Refinement_Info() = default;
   static inline unsigned copies = 0;
 
@@ -639,14 +642,48 @@ struct Shared_Refinement_Info : Rational_Interval_Info {
     ++copies;
   }
 
+  /*! \brief
+    Assign the base interval-information state without counting a copy
+    construction.
+
+    The defaulted assignment does not increment the static copies counter
+    used by the copy constructor.
+
+    \return
+    A reference to this object.
+
+    @verifies PPL-SPEC-000716
+  */
   Shared_Refinement_Info&
   operator=(const Shared_Refinement_Info&) = default;
 
+  /*! \brief
+    Return a deliberately unusable overloaded address.
+
+    This fixture detects code that uses overloaded operator& instead of
+    std::addressof to obtain the actual object address.
+
+    \return
+    A null pointer, for both const and non-const access.
+
+    @verifies PPL-SPEC-000716
+  */
   Shared_Refinement_Info*
   operator&() {
     return nullptr;
   }
 
+  /*! \brief
+    Return a deliberately unusable overloaded address.
+
+    This fixture detects code that uses overloaded operator& instead of
+    std::addressof to obtain the actual object address.
+
+    \return
+    A null pointer, for both const and non-const access.
+
+    @verifies PPL-SPEC-000716
+  */
   const Shared_Refinement_Info*
   operator&() const {
     return nullptr;

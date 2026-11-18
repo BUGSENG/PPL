@@ -172,6 +172,9 @@ struct Copy_Error {};
 struct Copy_Value {
   int value = 0;
   static bool throw_assignment;
+  /*!
+    @verifies PPL-SPEC-000684
+  */
   Copy_Value() = default;
 
   /*!

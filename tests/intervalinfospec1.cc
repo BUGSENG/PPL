@@ -698,11 +698,27 @@ struct Buffer_Error {};
   @verifies PPL-SPEC-000668
 */
 class Reject_Output : public std::streambuf {
+  /*! \brief
+    Reject bulk output without inspecting the ignored buffer and count.
+
+    \return
+    Zero accepted bytes.
+
+    @verifies PPL-SPEC-000668
+  */
   std::streamsize
   xsputn(const char*, std::streamsize) override {
     return 0;
   }
 
+  /*! \brief
+    Reject single-character output without consuming its ignored input.
+
+    \return
+    EOF, indicating output refusal.
+
+    @verifies PPL-SPEC-000668
+  */
   int_type
   overflow(int_type) override {
     return traits_type::eof();
@@ -713,6 +729,17 @@ class Reject_Output : public std::streambuf {
   @verifies PPL-SPEC-000668
 */
 class Throw_Input : public std::streambuf {
+  /*! \brief
+    Inject the interval-output test input-delivery failure.
+
+    \return
+    No character is returned normally.
+
+    \exception Buffer_Error
+    This input callback is invoked.
+
+    @verifies PPL-SPEC-000668
+  */
   int_type
   underflow() override {
     throw Buffer_Error();

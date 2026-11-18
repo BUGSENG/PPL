@@ -445,6 +445,21 @@ struct Literal_Generator_Case {
   bool subsumed;
   const char* label;
 
+  /*! \brief
+    Store a literal generator-relation test case.
+
+    \param g
+    Generator whose relation is tested.
+
+    \param expected
+    Expected subsumption result.
+
+    \param text
+    Label used to identify the case in diagnostics.
+
+    @verifies PPL-SPEC-000973
+    @verifies PPL-SPEC-000975
+  */
   Literal_Generator_Case(const Generator& g, bool expected, const char* text)
     : generator(g), subsumed(expected), label(text) {
   }

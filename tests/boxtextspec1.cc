@@ -247,6 +247,11 @@ display(const Product& p, bool custom) {
 struct Formatter_Guard {
   Variable::output_function_type* old = Variable::get_output_function();
 
+  /*! \brief
+    Restore the variable-output formatter saved before the formatting test.
+
+    @verifies PPL-SPEC-000969
+  */
   ~Formatter_Guard() {
     Variable::set_output_function(old);
   }
@@ -286,6 +291,12 @@ struct Cerr_Guard {
   explicit Cerr_Guard(std::streambuf* p) : old(std::cerr.rdbuf(p)) {
   }
 
+  /*! \brief
+    Restore the standard-error stream buffer saved before diagnostic
+    capture.
+
+    @verifies PPL-SPEC-000969
+  */
   ~Cerr_Guard() {
     std::cerr.rdbuf(old);
   }
@@ -307,6 +318,25 @@ class Limited_Output : public std::streambuf {
   std::size_t remaining_;
   bool throwing_;
 
+  /*! \brief
+    Accept one output character subject to the fixture quota.
+
+    Exhausted quota either rejects the character or throws, according to the
+    configured failure mode. Successful output consumes one quota unit.
+
+    \return
+    The accepted character, a non-EOF value for EOF input, or EOF on
+    configured refusal.
+
+    \param c
+    Character to append, or EOF for a request with no character.
+
+    \exception Stream_Error
+    Quota is exhausted and the fixture is configured to throw.
+
+    @verifies PPL-SPEC-000969
+    @verifies PPL-SPEC-000970
+  */
   int_type
   overflow(int_type c) override {
     if (traits_type::eq_int_type(c, traits_type::eof())) {
@@ -323,6 +353,24 @@ class Limited_Output : public std::streambuf {
     return c;
   }
 
+  /*! \brief
+    Write the prefix accepted by the single-character output callback.
+
+    Use overflow() for each character so quota and injected failures agree
+    with single-character output.
+
+    \return
+    The number of bytes accepted before completion or refusal.
+
+    \param p
+    Source bytes to write.
+
+    \param n
+    Requested number of bytes.
+
+    @verifies PPL-SPEC-000969
+    @verifies PPL-SPEC-000970
+  */
   std::streamsize
   xsputn(const char* p, std::streamsize n) override {
     std::streamsize used = 0;
@@ -334,6 +382,15 @@ class Limited_Output : public std::streambuf {
     return used;
   }
 
+  /*! \brief
+    Record a successful synchronization request.
+
+    \return
+    Zero, indicating success.
+
+    @verifies PPL-SPEC-000969
+    @verifies PPL-SPEC-000970
+  */
   int
   sync() override {
     ++sync_calls;
@@ -365,6 +422,17 @@ public:
   @verifies PPL-SPEC-000971
 */
 class Throw_Input : public std::streambuf {
+  /*! \brief
+    Inject the formatting test input-delivery failure.
+
+    \return
+    No character is returned normally.
+
+    \exception Stream_Error
+    This input callback is invoked.
+
+    @verifies PPL-SPEC-000971
+  */
   int_type
   underflow() override {
     throw Stream_Error();
