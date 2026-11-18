@@ -979,7 +979,7 @@ private:
 
     @satisfies PPL-SPEC-001489
   */
-  enum Status {
+  enum class Status : unsigned int {
     //! The PIP problem is unsatisfiable.
     UNSATISFIABLE,
     //! The PIP problem is optimized; the solution tree has been computed.
@@ -991,6 +991,7 @@ private:
     */
     PARTIALLY_SATISFIABLE
   };
+  using enum Status;
 
   //! The internal state of the PIP problem.
   mutable Status status;

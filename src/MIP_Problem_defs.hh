@@ -808,7 +808,7 @@ private:
     @satisfies PPL-SPEC-001475
     @satisfies PPL-SPEC-001476
   */
-  enum Status {
+  enum class Status : unsigned int {
     //! The MIP problem is unsatisfiable.
     UNSATISFIABLE,
     //! The MIP problem is satisfiable; a feasible solution has been computed.
@@ -824,6 +824,7 @@ private:
     */
     PARTIALLY_SATISFIABLE
   };
+  using enum Status;
 
   //! The internal state of the MIP problem.
   Status status;

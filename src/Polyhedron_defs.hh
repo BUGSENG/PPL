@@ -2816,11 +2816,12 @@ private:
   /*!
     @satisfies PPL-SPEC-001331
   */
-  enum Three_Valued_Boolean {
+  enum class Three_Valued_Boolean : unsigned int {
     TVB_TRUE,
     TVB_FALSE,
     TVB_DONT_KNOW
   };
+  using enum Three_Valued_Boolean;
 
   //! Polynomial but incomplete equivalence test between polyhedra.
   Three_Valued_Boolean quick_equivalence_test(const Polyhedron& y) const;

@@ -2154,7 +2154,7 @@ private:
     @satisfies PPL-SPEC-001248
     @satisfies PPL-SPEC-001250
   */
-  enum Dimension_Kind : int {
+  enum class Dimension_Kind : int {
     PARAMETER = 0,
     LINE = 1,
     GEN_VIRTUAL = 2,
@@ -2162,6 +2162,7 @@ private:
     CON_VIRTUAL = LINE,
     EQUALITY = GEN_VIRTUAL
   };
+  using enum Dimension_Kind;
 
   typedef std::vector<Dimension_Kind> Dimension_Kinds;
 
@@ -2314,11 +2315,12 @@ private:
   /*!
     @satisfies PPL-SPEC-001251
   */
-  enum Three_Valued_Boolean {
+  enum class Three_Valued_Boolean : unsigned int {
     TVB_TRUE,
     TVB_FALSE,
     TVB_DONT_KNOW
   };
+  using enum Three_Valued_Boolean;
 
   //! Polynomial but incomplete equivalence test between grids.
   Three_Valued_Boolean quick_equivalence_test(const Grid& y) const;

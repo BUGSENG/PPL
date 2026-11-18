@@ -929,7 +929,7 @@ private:
     @satisfies PPL-SPEC-001489
     @satisfies PPL-SPEC-001504
   */
-  enum Row_Sign {
+  enum class Row_Sign : unsigned int {
     //! Not computed yet (default).
     UNKNOWN,
     //! All row coefficients are zero.
@@ -941,6 +941,7 @@ private:
     //! The row contains both positive and negative coefficients.
     MIXED
   };
+  using enum Row_Sign;
 
   //! A cache for computed sign values of constraint parametric RHS.
   std::vector<Row_Sign> sign;
