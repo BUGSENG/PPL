@@ -62,27 +62,47 @@ namespace Parma_Polyhedra_Library {
 //@{
 
 //! Returns the major number of the PPL version.
-/*! @satisfies PPL-SPEC-001578 */
+/*! @satisfies PPL-SPEC-001578
+
+  \return
+  The major number of the PPL version.
+*/
 unsigned
 version_major();
 
 //! Returns the minor number of the PPL version.
-/*! @satisfies PPL-SPEC-001578 */
+/*! @satisfies PPL-SPEC-001578
+
+  \return
+  The minor number of the PPL version.
+*/
 unsigned
 version_minor();
 
 //! Returns the revision number of the PPL version.
-/*! @satisfies PPL-SPEC-001578 */
+/*! @satisfies PPL-SPEC-001578
+
+  \return
+  The revision number of the PPL version.
+*/
 unsigned
 version_revision();
 
 //! Returns the beta number of the PPL version.
-/*! @satisfies PPL-SPEC-001578 */
+/*! @satisfies PPL-SPEC-001578
+
+  \return
+  The beta number of the PPL version.
+*/
 unsigned
 version_beta();
 
 //! Returns a character string containing the PPL version.
-/*! @satisfies PPL-SPEC-001578 */
+/*! @satisfies PPL-SPEC-001578
+
+  \return
+  A character string containing the PPL version.
+*/
 const char* version();
 
 //! Returns a character string containing the PPL banner.
@@ -92,7 +112,11 @@ const char* version();
   the library, where to report bugs and where to look for further
   information.
 */
-/*! @satisfies PPL-SPEC-001578 */
+/*! @satisfies PPL-SPEC-001578
+
+  \return
+  A character string containing the PPL banner.
+*/
 const char* banner();
 
 //@} // Library Version Control Functions

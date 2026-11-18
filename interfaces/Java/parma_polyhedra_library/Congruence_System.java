@@ -32,9 +32,17 @@ public class Congruence_System extends java.util.ArrayList<Congruence> {
     }
 
     //! Returns an ascii formatted internal representation of \p this.
+    /*!
+      \return
+      An ascii formatted internal representation of \p this.
+    */
     public native String ascii_dump();
 
     //! Returns a string representation of \p this.
+    /*!
+      \return
+      A string representation of \p this.
+    */
     public native String toString();
 
     private static native void initIDs();

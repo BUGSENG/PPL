@@ -1013,6 +1013,9 @@ BD_Shape<T>::widening_assign(const BD_Shape& y, unsigned* tp) {
 
 /*! \brief Reports the object and its owned external storage.
     @satisfies PPL-SPEC-001140
+
+  \return
+  The total size in bytes of the memory occupied by *this.
 */
 template <typename T>
 inline memory_size_type

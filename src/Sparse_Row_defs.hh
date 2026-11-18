@@ -1195,6 +1195,11 @@ void swap(Parma_Polyhedra_Library::Sparse_Row& x,
   @satisfies PPL-SPEC-000285
 
   \endif
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 void swap(Parma_Polyhedra_Library::Sparse_Row& x,
           Parma_Polyhedra_Library::Dense_Row& y);
@@ -1205,6 +1210,11 @@ void swap(Parma_Polyhedra_Library::Sparse_Row& x,
   @satisfies PPL-SPEC-000285
 
   \endif
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 void swap(Parma_Polyhedra_Library::Dense_Row& x,
           Parma_Polyhedra_Library::Sparse_Row& y);
@@ -1216,6 +1226,13 @@ void swap(Parma_Polyhedra_Library::Dense_Row& x,
   \relatesalso Sparse_Row
 
   \endif
+
+  \param x
+  The sparse row operand.
+  \param y
+  The sparse row operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 bool operator==(const Sparse_Row& x, const Sparse_Row& y);
 
@@ -1226,6 +1243,13 @@ bool operator==(const Sparse_Row& x, const Sparse_Row& y);
   \relatesalso Sparse_Row
 
   \endif
+
+  \param x
+  The sparse row operand.
+  \param y
+  The sparse row operand.
+  \return
+  \c true if the operands compare unequal; \c false otherwise.
 */
 bool operator!=(const Sparse_Row& x, const Sparse_Row& y);
 
@@ -1235,6 +1259,13 @@ bool operator!=(const Sparse_Row& x, const Sparse_Row& y);
   @satisfies PPL-SPEC-000300
 
   \endif
+
+  \param x
+  The dense row operand.
+  \param y
+  The sparse row operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 bool operator==(const Dense_Row& x, const Sparse_Row& y);
 /*! \if Include_Implementation_Details
@@ -1243,6 +1274,13 @@ bool operator==(const Dense_Row& x, const Sparse_Row& y);
   @satisfies PPL-SPEC-000300
 
   \endif
+
+  \param x
+  The dense row operand.
+  \param y
+  The sparse row operand.
+  \return
+  \c true if the operands compare unequal; \c false otherwise.
 */
 bool operator!=(const Dense_Row& x, const Sparse_Row& y);
 
@@ -1252,6 +1290,13 @@ bool operator!=(const Dense_Row& x, const Sparse_Row& y);
   @satisfies PPL-SPEC-000300
 
   \endif
+
+  \param x
+  The sparse row operand.
+  \param y
+  The dense row operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 bool operator==(const Sparse_Row& x, const Dense_Row& y);
 /*! \if Include_Implementation_Details
@@ -1260,6 +1305,13 @@ bool operator==(const Sparse_Row& x, const Dense_Row& y);
   @satisfies PPL-SPEC-000300
 
   \endif
+
+  \param x
+  The sparse row operand.
+  \param y
+  The dense row operand.
+  \return
+  \c true if the operands compare unequal; \c false otherwise.
 */
 bool operator!=(const Sparse_Row& x, const Dense_Row& y);
 
@@ -1362,14 +1414,18 @@ void linear_combine(Sparse_Row& x, const Sparse_Row& y,
 } // namespace Parma_Polyhedra_Library
 
 // Logical width is independent of the number of entries visited by iterators.
+namespace std::ranges {
+
 template <>
 inline constexpr bool
-std::ranges::disable_sized_range<Parma_Polyhedra_Library::Sparse_Row> = true;
+disable_sized_range<Parma_Polyhedra_Library::Sparse_Row> = true;
 
 // Iterators depend on the row, rather than on the lifetime of its view.
 template <bool Const>
-inline constexpr bool std::ranges::enable_borrowed_range<
+inline constexpr bool enable_borrowed_range<
   Parma_Polyhedra_Library::Sparse_Row::Stored_Entries_View<Const>> = true;
+
+} // namespace std::ranges
 
 #include "Sparse_Row_inlines.hh"
 #include "Sparse_Row_templates.hh"

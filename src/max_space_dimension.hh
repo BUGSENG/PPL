@@ -42,6 +42,10 @@ namespace Parma_Polyhedra_Library {
   max_space_dimension(): its vector storage limit depends on the interval
   type, which user-defined policies can make arbitrarily large.
   @satisfies PPL-SPEC-001644
+
+  \return
+  A space dimension supported by the library's built-in domains, including
+  Rational_Box and Box<Integer_Interval>.
 */
 inline dimension_type
 max_space_dimension() {

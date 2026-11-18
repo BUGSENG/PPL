@@ -104,6 +104,13 @@ radix_power_error_interval(unsigned base, int exponent) {
   arithmetic's initialization, FPU direction and range prerequisites apply.
 
   @satisfies PPL-SPEC-001012 Encloses the descriptor absolute-error radius.
+
+  \param base
+  The base offset or radix used by the operation.
+  \param exponent
+  The power to which the base is raised.
+  \return
+  A symmetric enclosure of an absolute-error radix power.
 */
 template <typename FP_Interval_Type>
 FP_Interval_Type
@@ -243,6 +250,11 @@ const FP_Interval_Type& compute_absolute_error(
   apply, and a coordinate beyond a form's dimension has zero coefficient.
 
   @satisfies PPL-SPEC-000988
+
+  \param lf_store
+  Storage retaining the linear forms used by the operation.
+  \param var
+  The variable whose coefficient or dimension is selected.
 */
 template <typename FP_Interval_Type>
 void
@@ -270,6 +282,11 @@ discard_occurrences(std::map<dimension_type,
   Self-join preserves every binding. Equality ignores trailing zero
   coefficients according to Linear_Form's contract. Comparisons can throw
   after earlier erasures; no whole-store rollback is promised.
+
+  \param ls1
+  The first linear system.
+  \param ls2
+  The second linear system.
 */
 template <typename FP_Interval_Type>
 void upper_bound_assign(std::map<dimension_type,
@@ -309,6 +326,21 @@ namespace Implementation {
   @satisfies PPL-SPEC-001007
 
   \endif
+
+  \param first
+  The iterator at the beginning of the input range.
+  \param second
+  The second operand.
+  \param intervalize_first
+  Whether the first operand must be intervalized before multiplication.
+  \return
+  False only when neither input is bounded. Otherwise set intervalize_first
+  to select the bounded scalar operand. When both are bounded and nonempty,
+  compare outward half-width enclosures to avoid a full-width subtraction
+  overflow. Prefer the only representable full width, or the narrower upper
+  width; ties and two excessive widths select first. This heuristic does not
+  promise an optimal abstraction. Interval numerical and FPU prerequisites
+  apply.
 */
 template <typename FP_Interval_Type>
 bool

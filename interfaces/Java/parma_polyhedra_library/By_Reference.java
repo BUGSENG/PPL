@@ -28,16 +28,28 @@ public class By_Reference<T> {
     T obj;
 
     //! Builds an object encapsulating \p object_value.
+    /*!
+      \param object_value
+      The value retained by this reference wrapper.
+    */
     public By_Reference(T object_value) {
         obj = object_value;
     }
 
     //! Set an object to value \p object_value.
+    /*!
+      \param y
+      The other input value.
+    */
     public void set(T y) {
         obj = y;
     }
 
     //! Returns the value held by \p this.
+    /*!
+      \return
+      The value held by \p this.
+    */
     public T get() {
         return obj;
     }

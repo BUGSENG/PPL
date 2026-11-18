@@ -105,7 +105,11 @@ namespace Parma_Polyhedra_Library {
   \param wm
   The widening method.
 */
-/*! @satisfies PPL-SPEC-001571 */
+/*! @satisfies PPL-SPEC-001571
+
+  \return
+  The callable adapter retaining the selected widening method.
+*/
 template <typename PSET>
 Widening_Function<PSET>
 widen_fun_ref(void (PSET::* wm)(const PSET&, unsigned*));
@@ -120,7 +124,11 @@ widen_fun_ref(void (PSET::* wm)(const PSET&, unsigned*));
   \param cs
   The constraint system limiting the widening.
 */
-/*! @satisfies PPL-SPEC-001572 */
+/*! @satisfies PPL-SPEC-001572
+
+  \return
+  The callable adapter retaining the selected widening method.
+*/
 template <typename PSET, typename CSYS>
 Limited_Widening_Function<PSET, CSYS>
 widen_fun_ref(void (PSET::* lwm)(const PSET&, const CSYS&, unsigned*),

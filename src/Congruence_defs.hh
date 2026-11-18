@@ -44,6 +44,13 @@ namespace Parma_Polyhedra_Library {
 
   \relates Congruence
   @satisfies PPL-SPEC-000151
+
+  \param x
+  The congruence operand.
+  \param y
+  The congruence operand.
+  \return
+  <CODE>true</CODE> if and only if \p x and \p y are equivalent.
 */
 bool
 operator==(const Congruence& x, const Congruence& y);
@@ -53,6 +60,13 @@ operator==(const Congruence& x, const Congruence& y);
 
   \relates Congruence
   @satisfies PPL-SPEC-000151
+
+  \param x
+  The congruence operand.
+  \param y
+  The congruence operand.
+  \return
+  <CODE>false</CODE> if and only if \p x and \p y are equivalent.
 */
 bool
 operator!=(const Congruence& x, const Congruence& y);
@@ -184,6 +198,9 @@ public:
     Constructs the 0 = 0 congruence with space dimension \p 0 .
 
     @satisfies PPL-SPEC-000142
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Congruence(Representation r = default_representation);
 
@@ -198,6 +215,9 @@ public:
           not default_representation, so that they are indistinguishable.
 
     @satisfies PPL-SPEC-000145
+
+    \param cg
+    The source congruence used to construct the object.
   */
   Congruence(const Congruence& cg);
 
@@ -205,6 +225,11 @@ public:
     Copy constructor with specified representation.
 
     @satisfies PPL-SPEC-000145
+
+    \param cg
+    The source congruence used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   Congruence(const Congruence& cg, Representation r);
 
@@ -215,6 +240,11 @@ public:
     Thrown if \p c is an inequality.
 
     @satisfies PPL-SPEC-000144
+
+    \param c
+    The source constraint used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Congruence(const Constraint& c,
                       Representation r = default_representation);
@@ -230,6 +260,11 @@ public:
     Assignment operator.
 
     @satisfies PPL-SPEC-000145
+
+    \param y
+    The congruence operand.
+    \return
+    A reference to \p *this after the update.
   */
   Congruence& operator=(const Congruence& y) &;
 
@@ -237,6 +272,9 @@ public:
     Returns the current representation of *this.
 
     @satisfies PPL-SPEC-000145
+
+    \return
+    The current representation of *this.
   */
   Representation representation() const;
 
@@ -244,6 +282,9 @@ public:
     Converts *this to the specified representation.
 
     @satisfies PPL-SPEC-000145
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   void set_representation(Representation r);
 
@@ -251,6 +292,9 @@ public:
     Returns the maximum space dimension a Congruence can handle.
 
     @satisfies PPL-SPEC-000146
+
+    \return
+    The maximum space dimension a Congruence can handle.
   */
   static dimension_type max_space_dimension();
 
@@ -258,6 +302,9 @@ public:
     Returns the dimension of the vector space enclosing \p *this.
 
     @satisfies PPL-SPEC-000146
+
+    \return
+    The dimension of the vector space enclosing \p *this.
   */
   dimension_type space_dimension() const;
 
@@ -271,6 +318,9 @@ public:
     Partial read access to the (adapted) internal expression.
 
     @satisfies PPL-SPEC-000147
+
+    \return
+    The expression of the selected object.
   */
   expr_type expression() const &;
 
@@ -284,6 +334,11 @@ public:
     is greater than or equal to the space dimension of \p *this.
 
     @satisfies PPL-SPEC-000147
+
+    \param v
+    The value to inspect or modify.
+    \return
+    The coefficient of \p v in \p *this.
   */
   Coefficient_traits::const_reference coefficient(Variable v) const &;
 
@@ -294,6 +349,9 @@ public:
     Returns the inhomogeneous term of \p *this.
 
     @satisfies PPL-SPEC-000147
+
+    \return
+    The inhomogeneous term of \p *this.
   */
   Coefficient_traits::const_reference inhomogeneous_term() const &;
 
@@ -304,6 +362,9 @@ public:
     Returns a const reference to the modulus of \p *this.
 
     @satisfies PPL-SPEC-000147
+
+    \return
+    A const reference to the modulus of \p *this.
   */
   Coefficient_traits::const_reference modulus() const &;
 
@@ -318,6 +379,9 @@ public:
     multiply or normalize the expression.
 
     @satisfies PPL-SPEC-000148
+
+    \param m
+    The modulus defining the congruence.
   */
   void set_modulus(Coefficient_traits::const_reference m);
 
@@ -325,6 +389,9 @@ public:
     Multiplies all the coefficients, including the modulus, by \p factor .
 
     @satisfies PPL-SPEC-000149
+
+    \param factor
+    The factor by which the selected quantity is scaled.
   */
   void scale(Coefficient_traits::const_reference factor);
 
@@ -347,6 +414,13 @@ public:
     Coefficient arithmetic shall satisfy the congruence arithmetic prerequisites.
 
     @satisfies PPL-SPEC-000152
+
+    \param v
+    The value to inspect or modify.
+    \param replacement_expr
+    The expression substituted for the selected variable.
+    \param denominator
+    The denominator used to interpret the supplied coefficients.
   */
   void affine_preimage(Variable v,
                        const Linear_Expression& replacement_expr,
@@ -362,6 +436,11 @@ public:
     intermediates must be representable.
 
     @satisfies PPL-SPEC-000148
+
+    \param k
+    The index of the selected element or space dimension.
+    \return
+    A reference to \p *this after the update.
   */
   Congruence&
   operator/=(Coefficient_traits::const_reference k) &;
@@ -376,6 +455,10 @@ public:
       where \f$b = 0 \pmod{m}\f$.
 
     @satisfies PPL-SPEC-000141
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a tautology (i.e., an
+    always true congruence).
   */
   bool is_tautological() const;
 
@@ -390,6 +473,10 @@ public:
       where \f$b \neq 0 \pmod{m}\f$.
 
     @satisfies PPL-SPEC-000141
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is inconsistent (i.e., an
+    always false congruence).
   */
   bool is_inconsistent() const;
 
@@ -399,6 +486,9 @@ public:
     A congruence with a modulus of 0 is a linear equality.
 
     @satisfies PPL-SPEC-000141
+
+    \return
+    <CODE>true</CODE> if the modulus is greater than zero.
   */
   bool is_proper_congruence() const;
 
@@ -408,6 +498,9 @@ public:
     A modulus of zero denotes a linear equality.
 
     @satisfies PPL-SPEC-000141
+
+    \return
+    <CODE>true</CODE> if \p *this is an equality.
   */
   bool is_equality() const;
 
@@ -434,6 +527,10 @@ public:
     congruence</EM>.
 
     @satisfies PPL-SPEC-000142
+
+    \return
+    A reference to the true (zero-dimension space) congruence \f$0 = 1
+    \pmod{1}\f$, also known as the <EM>integrality congruence</EM>.
   */
   static const Congruence& zero_dim_integrality();
 
@@ -442,6 +539,9 @@ public:
     \f$0 = 1 \pmod{0}\f$.
 
     @satisfies PPL-SPEC-000142
+
+    \return
+    The shared unsatisfiable zero-dimensional constraint.
   */
   static const Congruence& zero_dim_false();
 
@@ -449,6 +549,15 @@ public:
     Returns the congruence \f$e1 = e2 \pmod{1}\f$.
 
     @satisfies PPL-SPEC-000143
+
+    \param e1
+    The linear expression operand.
+    \param e2
+    The linear expression operand.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The congruence \f$e1 = e2 \pmod{1}\f$.
   */
   static Congruence
   create(const Linear_Expression& e1, const Linear_Expression& e2,
@@ -458,6 +567,15 @@ public:
     Returns the congruence \f$e = n \pmod{1}\f$.
 
     @satisfies PPL-SPEC-000143
+
+    \param e
+    The linear expression operand.
+    \param n
+    The scalar coefficient used by the operation.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The congruence \f$e = n \pmod{1}\f$.
   */
   static Congruence
   create(const Linear_Expression& e, Coefficient_traits::const_reference n,
@@ -467,6 +585,15 @@ public:
     Returns the congruence \f$n = e \pmod{1}\f$.
 
     @satisfies PPL-SPEC-000143
+
+    \param n
+    The scalar coefficient used by the operation.
+    \param e
+    The linear expression operand.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The congruence \f$n = e \pmod{1}\f$.
   */
   static Congruence
   create(Coefficient_traits::const_reference n, const Linear_Expression& e,
@@ -477,6 +604,10 @@ public:
     occupied by \p *this.
 
     @satisfies PPL-SPEC-000155
+
+    \return
+    A lower bound to the total size in bytes of the memory occupied by \p
+    *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -484,6 +615,9 @@ public:
     Returns the size in bytes of the memory managed by \p *this.
 
     @satisfies PPL-SPEC-000155
+
+    \return
+    The size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -495,6 +629,10 @@ public:
     is satisfiable.
 
     @satisfies PPL-SPEC-000155
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -517,6 +655,11 @@ public:
 
     @satisfies PPL-SPEC-000153
     @satisfies PPL-SPEC-000154
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    \c true if a complete valid representation was read; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 
@@ -524,6 +667,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-000145
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Congruence& y) noexcept;
 
@@ -535,6 +681,11 @@ public:
           constructor.
 
     @satisfies PPL-SPEC-000146
+
+    \param cg
+    The source congruence used to construct the object.
+    \param new_space_dimension
+    The new dimension of the enclosing vector space.
   */
   Congruence(const Congruence& cg, dimension_type new_space_dimension);
 
@@ -542,6 +693,13 @@ public:
     Copy-constructs with the specified space dimension and representation.
 
     @satisfies PPL-SPEC-000146
+
+    \param cg
+    The source congruence used to construct the object.
+    \param new_space_dimension
+    The new dimension of the enclosing vector space.
+    \param r
+    The sparse or dense storage representation to use.
   */
   Congruence(const Congruence& cg, dimension_type new_space_dimension,
              Representation r);
@@ -554,6 +712,13 @@ public:
     Thrown if \p c is an inequality.
 
     @satisfies PPL-SPEC-000144
+
+    \param c
+    The source constraint used to construct the object.
+    \param new_space_dimension
+    The new dimension of the enclosing vector space.
+    \param r
+    The sparse or dense storage representation to use.
   */
   Congruence(const Constraint& c, dimension_type new_space_dimension,
              Representation r = default_representation);
@@ -581,6 +746,11 @@ public:
     Swaps the coefficients of the variables \p v1 and \p v2 .
 
     @satisfies PPL-SPEC-000146
+
+    \param v1
+    The first selected variable.
+    \param v2
+    The second selected variable.
   */
   void swap_space_dimensions(Variable v1, Variable v2);
 
@@ -589,6 +759,9 @@ public:
     needed.
 
     @satisfies PPL-SPEC-000146
+
+    \param n
+    The requested number of space dimensions.
   */
   void set_space_dimension(dimension_type n);
 
@@ -599,6 +772,11 @@ public:
     This increases the space dimension by \p n.
 
     @satisfies PPL-SPEC-000146
+
+    \param v
+    The value to inspect or modify.
+    \param n
+    The requested number of space dimensions.
   */
   void shift_space_dimensions(Variable v, dimension_type n);
 
@@ -699,6 +877,13 @@ namespace IO_Operators {
 
 /*! \relates Parma_Polyhedra_Library::Congruence
   @satisfies PPL-SPEC-000154
+
+  \param s
+  The stream to which the representation is written.
+  \param c
+  The congruence operand.
+  \return
+  The output stream, after insertion.
 */
 std::ostream&
 operator<<(std::ostream& s, const Congruence& c);
@@ -710,6 +895,13 @@ operator<<(std::ostream& s, const Congruence& c);
 
   \relates Congruence
   @satisfies PPL-SPEC-000143
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  The congruence \f$e1 = e2 \pmod{1}\f$.
 */
 Congruence
 operator%=(const Linear_Expression& e1, const Linear_Expression& e2);
@@ -719,6 +911,13 @@ operator%=(const Linear_Expression& e1, const Linear_Expression& e2);
 
   \relates Congruence
   @satisfies PPL-SPEC-000143
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The congruence \f$e = n \pmod{1}\f$.
 */
 Congruence
 operator%=(const Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -732,6 +931,13 @@ operator%=(const Linear_Expression& e, Coefficient_traits::const_reference n);
   \relates Congruence
 
   @satisfies PPL-SPEC-000148
+
+  \param cg
+  The congruence operand.
+  \param k
+  The index of the selected element or space dimension.
+  \return
+  A copy of \p cg, multiplying \p k into the copy's modulus.
 */
 Congruence
 operator/(const Congruence& cg, Coefficient_traits::const_reference k);
@@ -741,6 +947,13 @@ operator/(const Congruence& cg, Coefficient_traits::const_reference k);
 
   \relates Congruence
   @satisfies PPL-SPEC-000144
+
+  \param c
+  The constraint operand.
+  \param m
+  The modulus defining the congruence.
+  \return
+  The quotient.
 */
 Congruence
 operator/(const Constraint& c, Coefficient_traits::const_reference m);

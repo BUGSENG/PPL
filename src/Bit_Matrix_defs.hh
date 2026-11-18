@@ -322,6 +322,13 @@ namespace Parma_Polyhedra_Library {
   \endif
 
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The bit matrix operand.
+  \param y
+  The bit matrix operand.
+  \return
+  <CODE>true</CODE> if and only if \p x and \p y are equal.
 */
 bool operator==(const Bit_Matrix& x, const Bit_Matrix& y);
 

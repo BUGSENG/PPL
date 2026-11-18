@@ -648,6 +648,10 @@ namespace Implementation {
   Binary formats include subnormals; hexadecimal formats use normalized
   radix-16 significands. Scaling the native frexp significand tests the
   appropriate integer lattice without converting to the target format.
+
+  \return
+  \c true if the finite value is representable exactly in the modeled
+  format; \c false otherwise.
 */
 template <typename Boundary>
 bool cast_value_is_exact(Boundary value, Floating_Point_Format format) {
@@ -736,6 +740,10 @@ bool cast_value_is_exact(Boundary value, Floating_Point_Format format) {
   be an exact target value. Infinite bounds impose no additional restriction.
   Monotonicity of rounding then preserves the enclosure. Padded zero
   dimensions are allowed. False is inconclusive.
+
+  \return
+  \c true if rounding preserves the represented constant enclosure; \c false
+  otherwise.
 */
 template <typename Interval>
 bool cast_interval_is_rounding_closed(const Linear_Form<Interval>& form,

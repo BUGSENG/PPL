@@ -35,6 +35,13 @@ namespace Parma_Polyhedra_Library {
 
   \relates Poly_Con_Relation
   @satisfies PPL-SPEC-000543 Implements the finite assertion-set algebra.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 bool operator==(const Poly_Con_Relation& x, const Poly_Con_Relation& y);
 
@@ -43,6 +50,13 @@ bool operator==(const Poly_Con_Relation& x, const Poly_Con_Relation& y);
 
   \relates Poly_Con_Relation
   @satisfies PPL-SPEC-000543 Implements the finite assertion-set algebra.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare unequal; \c false otherwise.
 */
 bool operator!=(const Poly_Con_Relation& x, const Poly_Con_Relation& y);
 
@@ -51,6 +65,13 @@ bool operator!=(const Poly_Con_Relation& x, const Poly_Con_Relation& y);
 
   \relates Poly_Con_Relation
   @satisfies PPL-SPEC-000543 Implements the finite assertion-set algebra.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  The conjunction of the two relations.
 */
 Poly_Con_Relation operator&&(const Poly_Con_Relation& x,
                              const Poly_Con_Relation& y);
@@ -62,6 +83,13 @@ Poly_Con_Relation operator&&(const Poly_Con_Relation& x,
   \relates Poly_Con_Relation
 
     @satisfies PPL-SPEC-000543 Implements the finite assertion-set algebra.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  The difference.
 */
 Poly_Con_Relation operator-(const Poly_Con_Relation& x,
                             const Poly_Con_Relation& y);
@@ -72,6 +100,13 @@ namespace IO_Operators {
   Output operator.
 
   \relates Parma_Polyhedra_Library::Poly_Con_Relation
+
+  \param s
+  The stream to which the representation is written.
+  \param r
+  The value receiving the computed result.
+  \return
+  The output stream, after insertion.
 */
 /*!
   @satisfies PPL-SPEC-000545 Emits named assertions through the caller stream. */
@@ -157,12 +192,20 @@ public:
 public:
   //! The assertion that says nothing.
 /*!
-  @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
+  @satisfies PPL-SPEC-000541 Constructs its named assertion set.
+
+  \return
+  The relation containing no established properties.
+*/
   static Poly_Con_Relation nothing();
 
   /*! \brief
     The polyhedron and the set of points satisfying
     the constraint are disjoint.
+
+    \return
+    The relation flag asserting disjointness from the constraint's
+    satisfying set.
   */
 /*!
   @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
@@ -171,6 +214,9 @@ public:
   /*! \brief
     The polyhedron intersects the set of points satisfying
     the constraint, but it is not included in it.
+
+    \return
+    The relation flag asserting intersection without inclusion.
   */
 /*!
   @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
@@ -179,6 +225,10 @@ public:
   /*! \brief
     The polyhedron is included in the set of points satisfying
     the constraint.
+
+    \return
+    The relation flag asserting inclusion in the constraint's satisfying
+    set.
   */
 /*!
   @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
@@ -187,6 +237,9 @@ public:
   /*! \brief
     The polyhedron is included in the set of points saturating
     the constraint.
+
+    \return
+    The relation flag asserting that the constraint is saturated.
   */
 /*!
   @satisfies PPL-SPEC-000541 Constructs its named assertion set. */
@@ -209,12 +262,23 @@ public:
 
   //! True if and only if \p *this implies \p y.
 /*!
-  @satisfies PPL-SPEC-000543 Tests containment of the requested assertions. */
+  @satisfies PPL-SPEC-000543 Tests containment of the requested assertions.
+
+  \param y
+  The other input value.
+  \return
+  \c true if this relation implies the supplied relation; \c false
+  otherwise.
+*/
   bool implies(const Poly_Con_Relation& y) const;
 
   //! Checks if all the invariants are satisfied.
 /*!
-  @satisfies PPL-SPEC-000544 Accepts live assertion-algebra values. */
+  @satisfies PPL-SPEC-000544 Accepts live assertion-algebra values.
+
+  \return
+  \c true if the checked representation invariants hold; \c false otherwise.
+*/
   bool OK() const;
 };
 

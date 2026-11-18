@@ -39,55 +39,103 @@ public class Polyhedron extends PPL_Object {
     //@{
 
     //! Returns the dimension of the vector space enclosing \p this.
+    /*!
+      \return
+      The dimension of the vector space enclosing \p this.
+    */
     public native long space_dimension();
 
     /*! \brief
       Returns \f$0\f$, if \p this is empty; otherwise, returns the
       \extref{Affine_Independence_and_Affine_Dimension, affine dimension}
       of \p this.
+
+      \return
+      \f$0\f$, if \p this is empty; otherwise, returns the
+      \extref{Affine_Independence_and_Affine_Dimension, affine dimension} of
+      \p this.
     */
     public native long affine_dimension();
 
     //! Returns the system of constraints.
+    /*!
+      \return
+      The system of constraints.
+    */
     public native Constraint_System constraints();
 
     //! Returns a system of (equality) congruences satisfied by \p this.
+    /*!
+      \return
+      A system of (equality) congruences satisfied by \p this.
+    */
     public native Congruence_System congruences();
 
     //! Returns the system of constraints, with no redundant constraint.
+    /*!
+      \return
+      The system of constraints, with no redundant constraint.
+    */
     public native Constraint_System minimized_constraints();
 
     /*! \brief
       Returns a system of (equality) congruences satisfied by \p this,
       with no redundant congruences and having the same affine dimension
       as \p this.
+
+      \return
+      A system of (equality) congruences satisfied by \p this, with no
+      redundant congruences and having the same affine dimension as \p this.
     */
     public native Congruence_System minimized_congruences();
 
     //! Returns \c true if and only if \p this is an empty polyhedron.
+    /*!
+      \return
+      \c true if and only if \p this is an empty polyhedron.
+    */
     public native boolean is_empty();
 
     //! Returns \c true if and only if \p this is a universe polyhedron.
+    /*!
+      \return
+      \c true if and only if \p this is a universe polyhedron.
+    */
     public native boolean is_universe();
 
     /*! \brief
       Returns \c true if and only if \p this
       is a bounded polyhedron.
+
+      \return
+      \c true if and only if \p this is a bounded polyhedron.
     */
     public native boolean is_bounded();
 
     //! Returns \c true if and only if \p this is discrete.
+    /*!
+      \return
+      \c true if and only if \p this is discrete.
+    */
     public native boolean is_discrete();
 
     /*! \brief
       Returns \c true if and only if \p this
       is a topologically closed subset of the vector space.
+
+      \return
+      \c true if and only if \p this is a topologically closed subset of the
+      vector space.
     */
     public native boolean is_topologically_closed();
 
     /*! \brief
       Returns \c true if and only if \p this
       contains at least one integer point.
+
+      \return
+      \c true if a finite integer belongs to the represented set; \c false
+      otherwise.
     */
     public native boolean contains_integer_point();
 
@@ -97,6 +145,11 @@ public class Polyhedron extends PPL_Object {
 
       \exception Invalid_Argument_Exception
       Thrown if \p var is not a space dimension of \p this.
+
+      \param var
+      The variable whose coefficient or dimension is selected.
+      \return
+      \c true if and only if \p var is constrained in \p this.
     */
     public native boolean constrains(Variable var);
 
@@ -106,6 +159,11 @@ public class Polyhedron extends PPL_Object {
 
       \exception Invalid_Argument_Exception
       Thrown if \p expr and \p this are dimension-incompatible.
+
+      \param expr
+      The linear expression operand.
+      \return
+      \c true if and only if \p expr is bounded from above in \p this.
     */
     public native boolean bounds_from_above(Linear_Expression expr);
 
@@ -115,6 +173,11 @@ public class Polyhedron extends PPL_Object {
 
       \exception Invalid_Argument_Exception
       Thrown if \p expr and \p this are dimension-incompatible.
+
+      \param expr
+      The linear expression operand.
+      \return
+      \c true if and only if \p expr is bounded from below in \p this.
     */
     public native boolean bounds_from_below(Linear_Expression expr);
 
@@ -141,6 +204,10 @@ public class Polyhedron extends PPL_Object {
       If \p this is empty or \p expr is not bounded from above,
       \c false is returned and \p sup_n, \p sup_d
       and \p maximum are left untouched.
+
+      \return
+      \c true if and only if \p this is not empty and \p expr is bounded
+      from above in \p this, in which case the supremum value is computed.
     */
     public native boolean maximize(Linear_Expression expr,
                                    Coefficient sup_n, Coefficient sup_d,
@@ -169,6 +236,10 @@ public class Polyhedron extends PPL_Object {
       If \p this is empty or \p expr is not bounded from below,
       \c false is returned and \p inf_n, \p inf_d
       and \p minimum are left untouched.
+
+      \return
+      \c true if and only if \p this is not empty and \p expr is bounded
+      from below in \p this, in which case the infimum value is computed.
     */
     public native boolean minimize(Linear_Expression expr,
                                    Coefficient inf_n, Coefficient inf_d,
@@ -201,6 +272,11 @@ public class Polyhedron extends PPL_Object {
       If \p this is empty or \p expr is not bounded from above,
       \c false is returned and \p sup_n, \p sup_d, \p maximum
       and \p g are left untouched.
+
+      \return
+      \c true if and only if \p this is not empty and \p expr is bounded
+      from above in \p this, in which case the supremum value and a point
+      where \p expr reaches it are computed.
     */
     public native boolean maximize(Linear_Expression expr,
                                    Coefficient sup_n, Coefficient sup_d,
@@ -234,6 +310,11 @@ public class Polyhedron extends PPL_Object {
       If \p this is empty or \p expr is not bounded from below,
       \c false is returned and \p inf_n, \p inf_d, \p minimum
       and \p g are left untouched.
+
+      \return
+      \c true if and only if \p this is not empty and \p expr is bounded
+      from below in \p this, in which case the infimum value and a point
+      where \p expr reaches it are computed.
     */
     public native boolean minimize(Linear_Expression expr,
                                    Coefficient inf_n, Coefficient inf_d,
@@ -246,6 +327,12 @@ public class Polyhedron extends PPL_Object {
 
       \exception Invalid_Argument_Exception
       Thrown if \p this and constraint \p c are dimension-incompatible.
+
+      \param c
+      The constraint operand.
+      \return
+      The relations holding between the polyhedron \p this and the
+      constraint \p c.
     */
     public native Poly_Con_Relation relation_with(Constraint c);
 
@@ -255,6 +342,12 @@ public class Polyhedron extends PPL_Object {
 
       \exception Invalid_Argument_Exception
       Thrown if \p this and generator \p g are dimension-incompatible.
+
+      \param c
+      The generator operand.
+      \return
+      The relations holding between the polyhedron \p this and the generator
+      \p g.
     */
     public native Poly_Gen_Relation relation_with(Generator c);
 
@@ -264,6 +357,12 @@ public class Polyhedron extends PPL_Object {
 
       \exception Invalid_Argument_Exception
       Thrown if \p this and congruence \p c are dimension-incompatible.
+
+      \param c
+      The congruence operand.
+      \return
+      The relations holding between the polyhedron \p this and the
+      congruence \p c.
     */
     public native Poly_Con_Relation relation_with(Congruence c);
 
@@ -272,6 +371,12 @@ public class Polyhedron extends PPL_Object {
       \exception Invalid_Argument_Exception
       Thrown if \p this and \p y are topology-incompatible or
       dimension-incompatible.
+
+      \param y
+      The polyhedron operand.
+      \return
+      \c true if this represented set includes the other operand; \c false
+      otherwise.
     */
     public native boolean contains(Polyhedron y);
 
@@ -280,6 +385,12 @@ public class Polyhedron extends PPL_Object {
       \exception Invalid_Argument_Exception
       Thrown if \p this and \p y are topology-incompatible or
       dimension-incompatible.
+
+      \param y
+      The polyhedron operand.
+      \return
+      \c true if this represented set properly includes the other operand;
+      \c false otherwise.
     */
     public native boolean strictly_contains(Polyhedron y);
 
@@ -288,39 +399,79 @@ public class Polyhedron extends PPL_Object {
       \exception Invalid_Argument_Exception
       Thrown if \p x and \p y are topology-incompatible or
       dimension-incompatible.
+
+      \param y
+      The polyhedron operand.
+      \return
+      \c true if and only if \p this and \p y are disjoint.
     */
     public native boolean is_disjoint_from(Polyhedron y);
 
     //! Returns \c true if and only if \p this and \p y are equal.
+    /*!
+      \param y
+      The polyhedron operand.
+      \return
+      \c true if and only if \p this and \p y are equal.
+    */
     public native boolean equals(Polyhedron y);
 
     //! Returns \c true if and only if \p this and \p y are equal.
+    /*!
+      \param y
+      The other input value.
+      \return
+      \c true if and only if \p this and \p y are equal.
+    */
     public boolean equals(Object y);
 
     //! Returns a hash code for \p this.
     /*!
       If \p x and \p y are such that <CODE>x == y</CODE>,
       then <CODE>x.hash_code() == y.hash_code()</CODE>.
+
+      \return
+      A hash code for \p this.
     */
     public native int hashCode();
 
     //! Returns the size in bytes of the memory managed by \p this.
+    /*!
+      \return
+      The size in bytes of the memory managed by \p this.
+    */
     public native long external_memory_in_bytes();
 
     //! Returns the total size in bytes of the memory occupied by \p this.
+    /*!
+      \return
+      The total size in bytes of the memory occupied by \p this.
+    */
     public native long total_memory_in_bytes();
 
     //! Returns a string representing \p this.
+    /*!
+      \return
+      A string representing \p this.
+    */
     public native String toString();
 
     /*! \brief
       Returns a string containing a low-level representation of \p this.
 
       Useful for debugging purposes.
+
+      \return
+      A string containing a low-level representation of \p this.
     */
     public native String ascii_dump();
 
     //! Checks if all the invariants are satisfied.
+    /*!
+      \return
+      \c true if the checked representation invariants hold; \c false
+      otherwise.
+    */
     public native boolean OK();
 
     //@} // Member Functions that Do Not Modify the Polyhedron
@@ -350,6 +501,9 @@ public class Polyhedron extends PPL_Object {
       Thrown if \p this and congruence \p cg are dimension-incompatible,
       of if \p cg is a proper congruence which is neither a tautology,
       nor a contradiction.
+
+      \param cg
+      The congruence operand.
     */
     public native void add_congruence(Congruence cg);
 
@@ -386,6 +540,9 @@ public class Polyhedron extends PPL_Object {
 
       \exception Invalid_Argument_Exception
       Thrown if \p this and constraint \p c are dimension-incompatible.
+
+      \param c
+      The constraint operand.
     */
     public native void refine_with_constraint(Constraint c);
 
@@ -394,6 +551,9 @@ public class Polyhedron extends PPL_Object {
 
       \exception Invalid_Argument_Exception
       Thrown if \p this and congruence \p cg are dimension-incompatible.
+
+      \param cg
+      The congruence operand.
     */
     public native void refine_with_congruence(Congruence cg);
 
@@ -428,6 +588,9 @@ public class Polyhedron extends PPL_Object {
       \exception Invalid_Argument_Exception
       Thrown if \p this and \p y are topology-incompatible or
       dimension-incompatible.
+
+      \param y
+      The polyhedron operand.
     */
     public native void intersection_assign(Polyhedron y);
 
@@ -437,6 +600,9 @@ public class Polyhedron extends PPL_Object {
       \exception Invalid_Argument_Exception
       Thrown if \p this and \p y are topology-incompatible or
       dimension-incompatible.
+
+      \param y
+      The polyhedron operand.
     */
     public native void upper_bound_assign(Polyhedron y);
 
@@ -448,6 +614,9 @@ public class Polyhedron extends PPL_Object {
       \exception Invalid_Argument_Exception
       Thrown if \p this and \p y are topology-incompatible or
       dimension-incompatible.
+
+      \param y
+      The polyhedron operand.
     */
     public native void difference_assign(Polyhedron y);
 
@@ -458,6 +627,9 @@ public class Polyhedron extends PPL_Object {
       \exception Invalid_Argument_Exception
       Thrown if \p this and \p y are topology-incompatible or
       dimension-incompatible.
+
+      \param y
+      The polyhedron operand.
     */
     public native void time_elapse_assign(Polyhedron y);
 
@@ -472,6 +644,13 @@ public class Polyhedron extends PPL_Object {
       \exception Invalid_Argument_Exception
       Thrown if \p this and \p y are topology-incompatible or
       dimension-incompatible.
+
+      \param y
+      The polyhedron operand.
+      \return
+      Assigns to \p this a \extref{Meet_Preserving_Simplification,
+      meet-preserving simplification} of \p this with respect to \p y. If \c
+      false is returned, then the intersection is empty.
     */
     public native boolean simplify_using_context_assign(Polyhedron y);
 
@@ -749,6 +928,9 @@ public class Polyhedron extends PPL_Object {
 
       \exception Invalid_Argument_Exception
       Thrown if \p x and \p y are topology-incompatible.
+
+      \param y
+      The object whose value is exchanged with the other operand.
     */
     public native void swap(Polyhedron y);
 
@@ -788,6 +970,9 @@ public class Polyhedron extends PPL_Object {
       \exception Length_Error_Exception
       Thrown if the concatenation would cause the vector space
       to exceed dimension <CODE>max_space_dimension()</CODE>.
+
+      \param y
+      The polyhedron operand.
     */
     public native void concatenate_assign(Polyhedron y);
 
@@ -810,6 +995,9 @@ public class Polyhedron extends PPL_Object {
       \exception Invalid_Argument_Exception
       Thrown if \p new_dimensions is greater than the space dimension of
       \p this.
+
+      \param new_dimension
+      The new dimension of the enclosing vector space.
     */
     public native void remove_higher_space_dimensions(long
                                                       new_dimension);
@@ -868,9 +1056,17 @@ public class Polyhedron extends PPL_Object {
     //@{
 
     //! Returns the system of generators.
+    /*!
+      \return
+      The system of generators.
+    */
     public native Generator_System generators();
 
     //! Returns the system of generators, with no redundant generator.
+    /*!
+      \return
+      The system of generators, with no redundant generator.
+    */
     public native Generator_System minimized_generators();
 
     /*! \brief
@@ -881,6 +1077,9 @@ public class Polyhedron extends PPL_Object {
       Thrown if \p this and generator \p g are topology-incompatible or
       dimension-incompatible, or if \p this is an empty polyhedron and
       \p g is not a point.
+
+      \param g
+      The generator operand.
     */
     public native void add_generator(Generator g);
 
@@ -900,9 +1099,17 @@ public class Polyhedron extends PPL_Object {
     public native void add_generators(Generator_System gs);
 
     //! Same as upper_bound_assign.
+    /*!
+      \param y
+      The polyhedron operand.
+    */
     public native void poly_hull_assign(Polyhedron y);
 
     //! Same as difference_assign.
+    /*!
+      \param y
+      The polyhedron operand.
+    */
     public native void poly_difference_assign(Polyhedron y);
 
     /*! \brief
@@ -1063,27 +1270,47 @@ public class C_Polyhedron extends Polyhedron {
     /*!
       If \p kind is \c EMPTY, the newly created polyhedron will be empty;
       otherwise, it will be a universe polyhedron.
+
+      \param d
+      The index of the selected element or space dimension.
+      \param kind
+      The kind of interval, relation or geometric object to construct.
     */
     public C_Polyhedron(long d, Degenerate_Element kind);
 
     //! Builds a new C polyhedron that is copy of \p y.
+    /*!
+      \param y
+      The source value used to initialize this object.
+    */
     public C_Polyhedron(C_Polyhedron y);
 
     //! Builds a new C polyhedron that is a copy of \p ph.
     /*!
       The complexity argument is ignored.
+
+      \param y
+      The source value used to initialize this object.
+      \param complexity
+      The requested complexity bound for the conversion.
     */
     public C_Polyhedron(C_Polyhedron y, Complexity_Class complexity);
 
     //! Builds a new C polyhedron from the system of constraints \p cs.
     /*!
       The new polyhedron will inherit the space dimension of \p cs.
+
+      \param cs
+      The source constraint system used to construct the object.
     */
     public C_Polyhedron(Constraint_System cs);
 
     //! Builds a new C polyhedron from the system of congruences \p cgs.
     /*!
       The new polyhedron will inherit the space dimension of \p cgs.
+
+      \param cgs
+      The source congruence system used to construct the object.
     */
     public C_Polyhedron(Congruence_System cgs);
 
@@ -1112,6 +1339,9 @@ public class C_Polyhedron extends Polyhedron {
     /*! \brief
       Builds a C polyhedron that is a copy of the topological closure
       of the NNC polyhedron \p y.
+
+      \param y
+      The source value used to initialize this object.
     */
     public C_Polyhedron(NNC_Polyhedron y);
 
@@ -1121,12 +1351,20 @@ public class C_Polyhedron extends Polyhedron {
 
       The complexity argument is ignored, since the exact constructor
       has polynomial complexity.
+
+      \param y
+      The source value used to initialize this object.
+      \param complexity
+      The requested complexity bound for the conversion.
     */
     public C_Polyhedron(NNC_Polyhedron y, Complexity_Class complexity);
 
     //! Builds a new C polyhedron from the system of generators \p gs.
     /*!
       The new polyhedron will inherit the space dimension of \p gs.
+
+      \param gs
+      The source generator system used to construct the object.
     */
     public C_Polyhedron(Generator_System gs);
 
@@ -1141,6 +1379,12 @@ public class C_Polyhedron extends Polyhedron {
 
       \exception Invalid_Argument_Exception
       Thrown if \p this and \p y are dimension-incompatible.
+
+      \param y
+      The closed polyhedron operand.
+      \return
+      If the upper bound of \p this and \p y is exact it is assigned to \p
+      this and \c true is returned; otherwise \c false is returned.
     */
     public native boolean upper_bound_assign_if_exact(C_Polyhedron y);
 
@@ -1156,6 +1400,14 @@ public class C_Polyhedron extends Polyhedron {
       - the set-theoretical union of <CODE>r.first</CODE> with all the
       elements of <CODE>r.second</CODE> gives \p q (i.e., <CODE>r</CODE>
       is the representation of a partition of \p q).
+
+      \param p
+      The partitioning pointset.
+      \param q
+      The partitioned pointset.
+      \return
+      The intersection and the finite powerset partition of the remainder,
+      as described above.
     */
     public static native
         Pair<C_Polyhedron, Pointset_Powerset_NNC_Polyhedron>
@@ -1195,30 +1447,57 @@ public class Pointset_Powerset_C_Polyhedron extends PPL_Object {
     //! Returns the number of disjuncts.
     /*!
       If present, Omega-redundant elements will be counted too.
+
+      \return
+      The number of disjuncts.
     */
     public native long size();
 
     //! Returns \c true if and only if \p this geometrically covers \p y.
+    /*!
+      \param y
+      The powerset operand.
+      \return
+      \c true if and only if \p this geometrically covers \p y.
+    */
     public native boolean
         geometrically_covers(Pointset_Powerset_C_Polyhedron y);
 
     //! Returns \c true if and only if \p this is geometrically equal to \p y.
+    /*!
+      \param y
+      The powerset operand.
+      \return
+      \c true if and only if \p this is geometrically equal to \p y.
+    */
     public native boolean
         geometrically_equals(Pointset_Powerset_C_Polyhedron y);
 
     /*! \brief
       Returns an iterator referring to the beginning of the sequence
       of disjuncts of \p this.
+
+      \return
+      An iterator referring to the beginning of the sequence of disjuncts of
+      \p this.
     */
     public native Pointset_Powerset_C_Polyhedron_Iterator begin_iterator();
 
     /*! \brief
       Returns an iterator referring to past the end of the sequence
       of disjuncts of \p this.
+
+      \return
+      An iterator referring to past the end of the sequence of disjuncts of
+      \p this.
     */
     public native Pointset_Powerset_C_Polyhedron_Iterator end_iterator();
 
     //! Adds to \p this a copy of disjunct \p d.
+    /*!
+      \param d
+      The index of the selected element or space dimension.
+    */
     public native void add_disjunct(C_Polyhedron d);
 
     /*! \brief
@@ -1228,6 +1507,11 @@ public class Pointset_Powerset_C_Polyhedron extends PPL_Object {
       as \p iter. The supplied iterator must refer to a disjunct of
       \p this. Other iterators to the dropped disjunct become invalid;
       views of that disjunct must not be used afterwards.
+
+      \param iter
+      The iterator selecting the position in the sequence.
+      \return
+      The iterator identifying the resulting position in the sequence.
     */
     public native Pointset_Powerset_C_Polyhedron_Iterator
         drop_disjunct(Pointset_Powerset_C_Polyhedron_Iterator iter);
@@ -1236,6 +1520,11 @@ public class Pointset_Powerset_C_Polyhedron extends PPL_Object {
     /*! \brief
       Drops from \p this all the disjuncts from \p first to \p last
       (excluded).
+
+      \param first
+      The iterator at the beginning of the input range.
+      \param last
+      The past-the-end iterator of the input range.
     */
     public native void
         drop_disjuncts(Pointset_Powerset_C_Polyhedron_Iterator first,
@@ -1258,10 +1547,20 @@ public class Pointset_Powerset_C_Polyhedron extends PPL_Object {
 public class Pointset_Powerset_C_Polyhedron_Iterator extends PPL_Object {
 
     //! Builds a copy of iterator \p y.
+    /*!
+      \param y
+      The source value used to initialize this object.
+    */
     public Pointset_Powerset_C_Polyhedron_Iterator
         (Pointset_Powerset_C_Polyhedron_Iterator y);
 
     //! Returns \c true if and only if \p this and \p itr are equal.
+    /*!
+      \param itr
+      The iterator selecting the position in the sequence.
+      \return
+      \c true if and only if \p this and \p itr are equal.
+    */
     public native boolean equals(Pointset_Powerset_C_Polyhedron_Iterator itr);
 
     //! Modifies \p this so that it refers to the next disjunct.
@@ -1280,6 +1579,9 @@ public class Pointset_Powerset_C_Polyhedron_Iterator extends PPL_Object {
       be released when deleting the owning powerset). If really needed,
       the disjunct may be copied into a new object, which will be under
       control of the user.
+
+      \return
+      The disjunct referenced by \p this.
     */
     public native C_Polyhedron get_disjunct();
 

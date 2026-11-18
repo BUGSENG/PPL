@@ -83,7 +83,15 @@ Linear_Form<C>::Linear_Form(const Linear_Expression& e)
   vec[0] = e.inhomogeneous_term();
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param f1
+  The linear form operand.
+  \param f2
+  The linear form operand.
+  \return
+  The sum.
+*/
 template <typename C>
 Linear_Form<C>
 operator+(const Linear_Form<C>& f1, const Linear_Form<C>& f2) {
@@ -138,7 +146,15 @@ operator+(const Variable v, const Linear_Form<C>& f) {
   return r;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param f
+  The linear form operand.
+  \return
+  The sum.
+*/
 template <typename C>
 Linear_Form<C>
 operator+(const C& n, const Linear_Form<C>& f) {
@@ -147,7 +163,13 @@ operator+(const C& n, const Linear_Form<C>& f) {
   return r;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param f
+  The linear form operand.
+  \return
+  The negated operand.
+*/
 template <typename C>
 Linear_Form<C>
 operator-(const Linear_Form<C>& f) {
@@ -158,7 +180,15 @@ operator-(const Linear_Form<C>& f) {
   return r;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param f1
+  The linear form operand.
+  \param f2
+  The linear form operand.
+  \return
+  The difference.
+*/
 template <typename C>
 Linear_Form<C>
 operator-(const Linear_Form<C>& f1, const Linear_Form<C>& f2) {
@@ -239,7 +269,15 @@ operator-(const Linear_Form<C>& f, const Variable v) {
   return r;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param f
+  The linear form operand.
+  \return
+  The difference.
+*/
 template <typename C>
 Linear_Form<C>
 operator-(const C& n, const Linear_Form<C>& f) {
@@ -251,7 +289,15 @@ operator-(const C& n, const Linear_Form<C>& f) {
   return r;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param f
+  The linear form operand.
+  \return
+  The product of the operands.
+*/
 template <typename C>
 Linear_Form<C>
 operator*(const C& n, const Linear_Form<C>& f) {
@@ -262,7 +308,15 @@ operator*(const C& n, const Linear_Form<C>& f) {
   return r;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param f1
+  The linear form operand.
+  \param f2
+  The linear form operand.
+  \return
+  A reference to \p *this after the update.
+*/
 template <typename C>
 Linear_Form<C>&
 operator+=(Linear_Form<C>& f1, const Linear_Form<C>& f2) {
@@ -296,7 +350,15 @@ operator+=(Linear_Form<C>& f, const Variable v) {
   return f;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param f1
+  The linear form operand.
+  \param f2
+  The linear form operand.
+  \return
+  A reference to \p *this after the update.
+*/
 template <typename C>
 Linear_Form<C>&
 operator-=(Linear_Form<C>& f1, const Linear_Form<C>& f2) {
@@ -330,7 +392,15 @@ operator-=(Linear_Form<C>& f, const Variable v) {
   return f;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  A reference to \p *this after the update.
+*/
 template <typename C>
 Linear_Form<C>&
 operator*=(Linear_Form<C>& f, const C& n) {
@@ -342,7 +412,15 @@ operator*=(Linear_Form<C>& f, const C& n) {
   return f;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  A reference to \p *this after the update.
+*/
 template <typename C>
 Linear_Form<C>&
 operator/=(Linear_Form<C>& f, const C& n) {
@@ -354,7 +432,15 @@ operator/=(Linear_Form<C>& f, const C& n) {
   return f;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param x
+  The linear form operand.
+  \param y
+  The linear form operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 template <typename C>
 inline bool
 operator==(const Linear_Form<C>& x, const Linear_Form<C>& y) {
@@ -540,7 +626,15 @@ Linear_Form<C>::intervalize(const FP_Oracle<Target,C>& oracle,
   return true;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Form */
+/*! \relates Parma_Polyhedra_Library::Linear_Form
+
+  \param s
+  The stream to which the representation is written.
+  \param f
+  The linear form operand.
+  \return
+  The output stream, after insertion.
+*/
 template <typename C>
 std::ostream&
 IO_Operators::operator<<(std::ostream& s, const Linear_Form<C>& f) {

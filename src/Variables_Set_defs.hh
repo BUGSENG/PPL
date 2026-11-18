@@ -37,6 +37,13 @@ namespace IO_Operators {
 
   \relates Parma_Polyhedra_Library::Variables_Set
   @satisfies PPL-SPEC-000026
+
+  \param s
+  The stream to which the representation is written.
+  \param vs
+  The set of selected variables.
+  \return
+  The output stream, after insertion.
 */
 std::ostream&
 operator<<(std::ostream& s, const Variables_Set& vs);
@@ -69,6 +76,9 @@ public:
     Builds the singleton set of indexes containing <CODE>v.id()</CODE>;
 
     @satisfies PPL-SPEC-000022
+
+    \param v
+    The value to inspect or modify.
   */
   explicit Variables_Set(const Variable v);
 
@@ -82,6 +92,11 @@ public:
     The empty set is built otherwise.
 
     @satisfies PPL-SPEC-000022
+
+    \param v
+    The value to inspect or modify.
+    \param w
+    The other variable in the expression or comparison.
   */
   Variables_Set(const Variable v, const Variable w);
 
@@ -89,6 +104,9 @@ public:
     Returns the maximum space dimension a Variables_Set can handle.
 
     @satisfies PPL-SPEC-000024
+
+    \return
+    The maximum space dimension a Variables_Set can handle.
   */
   static dimension_type max_space_dimension();
 
@@ -97,6 +115,10 @@ public:
     the variables whose indexes are in the set.
 
     @satisfies PPL-SPEC-000024
+
+    \return
+    The dimension of the smallest vector space enclosing all the variables
+    whose indexes are in the set.
   */
   dimension_type space_dimension() const;
 
@@ -104,6 +126,9 @@ public:
     Inserts the index of variable \p v into the set.
 
     @satisfies PPL-SPEC-000023
+
+    \param v
+    The value to inspect or modify.
   */
   void insert(Variable v);
 
@@ -122,6 +147,16 @@ public:
     required.
 
     @satisfies PPL-SPEC-000028
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    Clear the old set before parsing. A missing header returns false with an
+    empty set; a failed payload leaves the successfully inserted prefix.
+    Duplicates collapse and order need not be sorted. True certifies
+    extraction, not coordinate validity; call OK() before using untrusted
+    raw indices as coordinates. Compatible decimal formatting and locale are
+    required.
   */
   bool ascii_load(std::istream& s);
 
@@ -130,6 +165,9 @@ public:
     *this.
 
     @satisfies PPL-SPEC-000029
+
+    \return
+    The estimated total size in bytes of the memory occupied by \p *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -137,6 +175,9 @@ public:
     Returns the estimated size in bytes of the memory managed by \p *this.
 
     @satisfies PPL-SPEC-000029
+
+    \return
+    The estimated size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -149,6 +190,10 @@ public:
     valid.
 
     @satisfies PPL-SPEC-000030
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 

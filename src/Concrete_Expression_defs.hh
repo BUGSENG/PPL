@@ -40,6 +40,16 @@ public:
     \brief
     Returns the bounded integer type corresponding to \p width,
     \p representation and \p overflow.
+
+    \param width
+    The bit width of the integer representation.
+    \param representation
+    The sparse or dense storage representation.
+    \param overflow
+    The overflow semantics to use for bounded integers.
+    \return
+    The bounded integer type corresponding to \p width, \p representation
+    and \p overflow.
   */
   static Concrete_Expression_Type
   bounded_integer(Bounded_Integer_Type_Width width,
@@ -50,6 +60,11 @@ public:
     @satisfies PPL-SPEC-000982
     \brief
     Returns the floating point type corresponding to \p format.
+
+    \param format
+    The native floating-point format to model.
+    \return
+    The floating point type corresponding to \p format.
   */
   static Concrete_Expression_Type
   floating_point(Floating_Point_Format format);
@@ -59,6 +74,9 @@ public:
     \brief
     Returns <CODE>true</CODE> if and only if \p *this is a bounded
     integer type.
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a bounded integer type.
   */
   bool is_bounded_integer() const;
 
@@ -67,6 +85,9 @@ public:
     \brief
     Returns <CODE>true</CODE> if and only if \p *this is a floating
     point type.
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a floating point type.
   */
   bool is_floating_point() const;
 
@@ -78,6 +99,9 @@ public:
 
     The behavior is undefined if \p *this does not encode a bounded
     integer type.
+
+    \return
+    The width in bits of the bounded integer type encoded by \p *this.
   */
   Bounded_Integer_Type_Width bounded_integer_type_width() const;
 
@@ -89,6 +113,9 @@ public:
 
     The behavior is undefined if \p *this does not encode a bounded
     integer type.
+
+    \return
+    The representation of the bounded integer type encoded by \p *this.
   */
   Bounded_Integer_Type_Representation
   bounded_integer_type_representation() const;
@@ -101,6 +128,9 @@ public:
 
     The behavior is undefined if \p *this does not encode a bounded
     integer type.
+
+    \return
+    The overflow behavior of the bounded integer type encoded by \p *this.
   */
   Bounded_Integer_Type_Overflow
   bounded_integer_type_overflow() const;
@@ -112,6 +142,9 @@ public:
 
     The behavior is undefined if \p *this does not encode a floating
     point type.
+
+    \return
+    The format of the floating point type encoded by \p *this.
   */
   Floating_Point_Format floating_point_format() const;
 
@@ -126,6 +159,10 @@ public:
     within their enumeration's C++ value range.
 
     @satisfies PPL-SPEC-000983
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -207,12 +244,24 @@ template <typename Target>
 class Binary_Operator_Common {
 public:
   //! Returns a constant identifying the operator of \p *this.
+  /*!
+    \return
+    A constant identifying the operator of \p *this.
+  */
   Concrete_Expression_BOP binary_operator() const;
 
   //! Returns the left-hand side of \p *this.
+  /*!
+    \return
+    The left-hand side of \p *this.
+  */
   const Concrete_Expression<Target>* left_hand_side() const;
 
   //! Returns the right-hand side of \p *this.
+  /*!
+    \return
+    The right-hand side of \p *this.
+  */
   const Concrete_Expression<Target>* right_hand_side() const;
 };
 
@@ -224,9 +273,17 @@ template <typename Target>
 class Unary_Operator_Common {
 public:
   //! Returns a constant identifying the operator of \p *this.
+  /*!
+    \return
+    A constant identifying the operator of \p *this.
+  */
   Concrete_Expression_UOP unary_operator() const;
 
   //! Returns the argument \p *this.
+  /*!
+    \return
+    The argument \p *this.
+  */
   const Concrete_Expression<Target>* argument() const;
 };
 

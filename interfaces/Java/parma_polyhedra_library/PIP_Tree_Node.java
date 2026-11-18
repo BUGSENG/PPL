@@ -53,12 +53,18 @@ public class PIP_Tree_Node extends PPL_Object {
     /*! \brief
       Returns the solution node if \p this is a solution node,
       and null otherwise.
+
+      \return
+      The solution node if \p this is a solution node, and null otherwise.
     */
     public native PIP_Solution_Node as_solution();
 
     /*! \brief
       Returns the decision node if \p this is a decision node,
       and null otherwise.
+
+      \return
+      The decision node if \p this is a decision node, and null otherwise.
     */
     public native PIP_Decision_Node as_decision();
 
@@ -66,17 +72,28 @@ public class PIP_Tree_Node extends PPL_Object {
       Returns true if the pip tree is well formed, i.e., if it
       satisfies all its implementation invariants; returns false and perhaps
       makes some noise if broken.  Useful for debugging purposes.
+
+      \return
+      True if the pip tree is well formed, i.e., if it satisfies all its
+      implementation invariants; returns false and perhaps makes some noise
+      if broken. Useful for debugging purposes.
     */
     public native boolean OK();
 
     /*! \brief
        Returns the number of artificial parameters in the PIP_Tree_Node.
+
+      \return
+      The number of artificial parameters in the PIP_Tree_Node.
     */
     public native long number_of_artificials();
 
     /*! \brief
        Returns the sequence of (Java) artificial parameters
        in the PIP_Tree_Node.
+
+      \return
+      The sequence of (Java) artificial parameters in the PIP_Tree_Node.
     */
     public native Artificial_Parameter_Sequence artificials();
 
@@ -87,10 +104,17 @@ public class PIP_Tree_Node extends PPL_Object {
        The indices in the constraints are the same as the original
        variables and parameters. Coefficients in indices corresponding
        to variables always are zero.
+
+      \return
+      The system of parameter constraints controlling the PIP_Tree_Node.
     */
     public native Constraint_System constraints();
 
     //! Returns a string representation of \p this.
+    /*!
+      \return
+      A string representation of \p this.
+    */
     public native String toString();
 
 }

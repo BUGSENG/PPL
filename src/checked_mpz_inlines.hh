@@ -41,6 +41,14 @@ namespace Checked {
   @satisfies PPL-SPEC-000264
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy>
 inline Result
@@ -64,6 +72,14 @@ round_lt_mpz(mpz_class& to, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000519
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy>
 inline Result
@@ -106,6 +122,18 @@ set_mp_size(mpz_class &v, mp_size_field_t size) {
   @satisfies PPL-SPEC-000847
 
   \endif
+
+  \param v
+  The integer operand.
+  \param nan
+  Whether to report NaN classification.
+  \param inf
+  Whether to report infinity classification.
+  \param sign
+  Whether to report the sign of a finite value.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy>
 inline Result
@@ -184,7 +212,13 @@ PPL_SPECIALIZE_IS_PINF(is_pinf_mpz, mpz_class)
 
 /*!
   @satisfies PPL-SPEC-000847 Recognizes finite GMP integers and admitted
-    signed infinities, excluding admitted NaNs. */
+    signed infinities, excluding admitted NaNs.
+
+  \param v
+  The integer operand.
+  \return
+  \c true if the value is integral; \c false otherwise.
+*/
 template <typename Policy>
 inline bool
 is_int_mpz(const mpz_class& v) {
@@ -209,6 +243,14 @@ PPL_SPECIALIZE_IS_INT(is_int_mpz, mpz_class)
   @satisfies PPL-SPEC-000845
 
   \endif
+
+  \param v
+  The integer operand.
+  \param c
+  The numeric class to assign or inspect.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy>
 inline Result
@@ -252,6 +294,11 @@ PPL_SPECIALIZE_ASSIGN_SPECIAL(assign_special_mpz, mpz_class)
   @satisfies PPL-SPEC-000850
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
 */
 template <typename To_Policy, typename From_Policy>
 inline void
@@ -335,6 +382,16 @@ PPL_SPECIALIZE_CONSTRUCT(construct_mpz_base, mpz_class, unsigned long)
   @satisfies PPL-SPEC-001196
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
@@ -437,6 +494,14 @@ PPL_SPECIALIZE_ASSIGN(assign_exact, mpz_class, unsigned long)
   @satisfies PPL-SPEC-000261
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
@@ -474,6 +539,14 @@ PPL_SPECIALIZE_ASSIGN(assign_mpz_signed_int, mpz_class, signed long long)
   @satisfies PPL-SPEC-000261
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
@@ -506,6 +579,16 @@ PPL_SPECIALIZE_ASSIGN(assign_mpz_unsigned_int, mpz_class, unsigned long long)
   @satisfies PPL-SPEC-000265
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
@@ -577,6 +660,16 @@ PPL_SPECIALIZE_ASSIGN(assign_mpz_float, mpz_class, double)
   @satisfies PPL-SPEC-000265
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
@@ -620,6 +713,16 @@ PPL_SPECIALIZE_ASSIGN(assign_mpz_long_double, mpz_class, long double)
   @satisfies PPL-SPEC-000527
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -750,6 +853,18 @@ PPL_SPECIALIZE_MUL(mul_mpz, mpz_class, mpz_class, mpz_class)
   @satisfies PPL-SPEC-000513
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The integer operand.
+  \param y
+  The integer operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
@@ -810,6 +925,16 @@ PPL_SPECIALIZE_DIV(div_mpz, mpz_class, mpz_class, mpz_class)
   @satisfies PPL-SPEC-000514
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The integer operand.
+  \param y
+  The integer operand.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
@@ -840,6 +965,16 @@ PPL_SPECIALIZE_IDIV(idiv_mpz, mpz_class, mpz_class, mpz_class)
   @satisfies PPL-SPEC-000514
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The integer operand.
+  \param y
+  The integer operand.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
@@ -868,6 +1003,16 @@ PPL_SPECIALIZE_REM(rem_mpz, mpz_class, mpz_class, mpz_class)
   @satisfies PPL-SPEC-000515
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The integer operand.
+  \param exp
+  The exponent of the power of two.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -897,6 +1042,16 @@ PPL_SPECIALIZE_ADD_2EXP(add_2exp_mpz, mpz_class, mpz_class)
   @satisfies PPL-SPEC-000515
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The integer operand.
+  \param exp
+  The exponent of the power of two.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -943,6 +1098,18 @@ PPL_SPECIALIZE_MUL_2EXP(mul_2exp_mpz, mpz_class, mpz_class)
   @satisfies PPL-SPEC-000515
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The integer operand.
+  \param exp
+  The exponent of the power of two.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -993,6 +1160,16 @@ PPL_SPECIALIZE_DIV_2EXP(div_2exp_mpz, mpz_class, mpz_class)
   @satisfies PPL-SPEC-000516
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The integer operand.
+  \param exp
+  The exponent of the power of two.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -1097,6 +1274,20 @@ PPL_SPECIALIZE_GCD(gcd_mpz, mpz_class, mpz_class, mpz_class)
   @satisfies PPL-SPEC-000518
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param s
+  Receives the Bezout coefficient of the first operand.
+  \param t
+  Receives the Bezout coefficient of the second operand.
+  \param x
+  The integer operand.
+  \param y
+  The integer operand.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
           typename From1_Policy, typename From2_Policy>
@@ -1141,6 +1332,16 @@ PPL_SPECIALIZE_LCM(lcm_mpz, mpz_class, mpz_class, mpz_class)
   @satisfies PPL-SPEC-000519
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -1177,6 +1378,12 @@ PPL_SPECIALIZE_SQRT(sqrt_mpz, mpz_class, mpz_class)
   @satisfies PPL-SPEC-000575
 
   \endif
+
+  \param x
+  The first input value.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy, typename Type>
 inline Result_Relation
@@ -1205,6 +1412,14 @@ PPL_SPECIALIZE_SGN(sgn_mp, mpq_class)
   @satisfies PPL-SPEC-000575
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy1, typename Policy2, typename Type>
 inline Result_Relation

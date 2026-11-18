@@ -469,6 +469,11 @@ OR_Matrix<T>::m_swap(OR_Matrix& y) {
   @satisfies PPL-SPEC-000800
 
   \endif
+
+  \param x
+  The first input value.
+  \return
+  The floor square root of a dimension_type value.
 */
 inline dimension_type
 isqrt(dimension_type x) {
@@ -689,6 +694,29 @@ OR_Matrix<T>::resize_no_copy(const dimension_type new_dim) {
   @satisfies PPL-SPEC-000799
 
   \endif
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The matrix operand.
+  \param y
+  The matrix operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  The library's rectilinear, Euclidean or maximum-coordinate specialization
+  must match Temp. Dimension mismatch returns false before any output
+  change. On success, convert the finalized accumulator to r and return
+  true. The three workspaces must be pairwise distinct and independent of
+  matrix entries; r may alias one workspace or one input entry when its type
+  permits. Arithmetic, rounding and resource prerequisites apply to every
+  intermediate operation.
 */
 template <typename Specialization, typename Temp, typename To, typename T>
 inline bool
@@ -759,6 +787,24 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     @satisfies PPL-SPEC-000799
 
   \endif
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The matrix operand.
+  \param y
+  The matrix operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  \c true if the distance is defined for the admitted operands and was
+  computed; \c false otherwise.
 */
 template <typename Temp, typename To, typename T>
 inline bool
@@ -785,6 +831,24 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     @satisfies PPL-SPEC-000799
 
   \endif
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The matrix operand.
+  \param y
+  The matrix operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  \c true if the distance is defined for the admitted operands and was
+  computed; \c false otherwise.
 */
 template <typename Temp, typename To, typename T>
 inline bool
@@ -811,6 +875,24 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     @satisfies PPL-SPEC-000799
 
   \endif
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The matrix operand.
+  \param y
+  The matrix operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  \c true if the distance is defined for the admitted operands and was
+  computed; \c false otherwise.
 */
 template <typename Temp, typename To, typename T>
 inline bool

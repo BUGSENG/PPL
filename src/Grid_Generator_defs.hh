@@ -90,6 +90,13 @@ namespace IO_Operators {
 
   \relates Parma_Polyhedra_Library::Grid_Generator
   @satisfies PPL-SPEC-000234
+
+  \param s
+  The stream to which the representation is written.
+  \param g
+  The grid generator operand.
+  \return
+  The output stream, after insertion.
 */
 std::ostream& operator<<(std::ostream& s, const Grid_Generator& g);
 
@@ -100,6 +107,11 @@ std::ostream& operator<<(std::ostream& s, const Grid_Generator& g);
 
   \relates Grid_Generator
   @satisfies PPL-SPEC-000225
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 void swap(Grid_Generator& x, Grid_Generator& y) noexcept;
 
@@ -317,6 +329,13 @@ public:
     the vector space.
 
     @satisfies PPL-SPEC-000222
+
+    \param e
+    The linear expression operand.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The line of direction \p e.
   */
   static Grid_Generator grid_line(const Linear_Expression& e,
                                   Representation r = default_representation);
@@ -333,6 +352,17 @@ public:
     Thrown if \p d is zero.
 
     @satisfies PPL-SPEC-000223
+
+    \param e
+    The linear expression operand.
+    \param d
+    The divisor interpreting the expression coefficients as rational
+    coordinates.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The parameter of direction \p e and size \p e/d, using representation \p
+    r.
   */
   static Grid_Generator parameter(const Linear_Expression& e
                                   = Linear_Expression::zero(),
@@ -345,6 +375,11 @@ public:
 
     Its divisor is one; its direction and step are both zero.
     @satisfies PPL-SPEC-000223
+
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The zero-dimensional zero parameter using representation \p r.
   */
   static Grid_Generator parameter(Representation r);
 
@@ -354,6 +389,13 @@ public:
 
     Its divisor is one; the inhomogeneous term of \p e is ignored.
     @satisfies PPL-SPEC-000223
+
+    \param e
+    The linear expression operand.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The parameter of direction and size \p e, using representation \p r.
   */
   static Grid_Generator parameter(const Linear_Expression& e,
                                   Representation r);
@@ -368,6 +410,16 @@ public:
     Thrown if \p d is zero.
 
     @satisfies PPL-SPEC-000224
+
+    \param e
+    The linear expression operand.
+    \param d
+    The divisor interpreting the expression coefficients as rational
+    coordinates.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The point at \p e / \p d.
   */
   static Grid_Generator grid_point(const Linear_Expression& e
                                    = Linear_Expression::zero(),
@@ -379,6 +431,11 @@ public:
     Returns the zero-dimensional origin using representation \p r.
 
     @satisfies PPL-SPEC-000224
+
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The zero-dimensional origin using representation \p r.
   */
   static Grid_Generator grid_point(Representation r);
 
@@ -386,6 +443,13 @@ public:
     Returns the point at \p e .
 
     @satisfies PPL-SPEC-000224
+
+    \param e
+    The linear expression operand.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The point at \p e .
   */
   static Grid_Generator grid_point(const Linear_Expression& e,
                                    Representation r);
@@ -394,6 +458,9 @@ public:
     Returns the origin of the zero-dimensional space \f$\Rset^0\f$.
 
     @satisfies PPL-SPEC-000224
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Grid_Generator(Representation r = default_representation);
 
@@ -407,6 +474,9 @@ public:
     The new Grid_Generator will have the same representation as g.
 
     @satisfies PPL-SPEC-000225
+
+    \param g
+    The source grid generator used to construct the object.
   */
   Grid_Generator(const Grid_Generator& g);
 
@@ -414,6 +484,11 @@ public:
     Copy constructor with specified representation.
 
     @satisfies PPL-SPEC-000225
+
+    \param g
+    The source grid generator used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   Grid_Generator(const Grid_Generator& g, Representation r);
 
@@ -423,6 +498,11 @@ public:
     The new Grid_Generator will have the same representation as g.
 
     @satisfies PPL-SPEC-000227
+
+    \param g
+    The source grid generator used to construct the object.
+    \param space_dim
+    The dimension of the enclosing vector space.
   */
   Grid_Generator(const Grid_Generator& g, dimension_type space_dim);
 
@@ -430,6 +510,13 @@ public:
     Copy constructor with specified space dimension and representation.
 
     @satisfies PPL-SPEC-000227
+
+    \param g
+    The source grid generator used to construct the object.
+    \param space_dim
+    The dimension of the enclosing vector space.
+    \param r
+    The sparse or dense storage representation to use.
   */
   Grid_Generator(const Grid_Generator& g, dimension_type space_dim,
                  Representation r);
@@ -445,6 +532,11 @@ public:
     Assignment operator.
 
     @satisfies PPL-SPEC-000225
+
+    \param g
+    The grid generator operand.
+    \return
+    A reference to \p *this after the update.
   */
   Grid_Generator& operator=(const Grid_Generator& g) &;
 
@@ -452,6 +544,9 @@ public:
     Returns the current representation of *this.
 
     @satisfies PPL-SPEC-000226
+
+    \return
+    The current representation of *this.
   */
   Representation representation() const;
 
@@ -459,6 +554,9 @@ public:
     Converts *this to the specified representation.
 
     @satisfies PPL-SPEC-000226
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   void set_representation(Representation r);
 
@@ -466,6 +564,9 @@ public:
     Returns the maximum space dimension a Grid_Generator can handle.
 
     @satisfies PPL-SPEC-000227
+
+    \return
+    The maximum space dimension a Grid_Generator can handle.
   */
   static dimension_type max_space_dimension();
 
@@ -473,6 +574,9 @@ public:
     Returns the dimension of the vector space enclosing \p *this.
 
     @satisfies PPL-SPEC-000227
+
+    \return
+    The dimension of the vector space enclosing \p *this.
   */
   dimension_type space_dimension() const;
 
@@ -481,6 +585,9 @@ public:
     space_dim .
 
     @satisfies PPL-SPEC-000227
+
+    \param space_dim
+    The dimension of the enclosing vector space.
   */
   void set_space_dimension(dimension_type space_dim);
 
@@ -488,6 +595,11 @@ public:
     Swaps the coefficients of the variables \p v1 and \p v2 .
 
     @satisfies PPL-SPEC-000228
+
+    \param v1
+    The first selected variable.
+    \param v2
+    The second selected variable.
   */
   void swap_space_dimensions(Variable v1, Variable v2);
 
@@ -503,6 +615,12 @@ public:
 
     @satisfies PPL-SPEC-000227
     @satisfies PPL-SPEC-000232
+
+    \param vars
+    The set of space dimensions selected for the operation.
+    \return
+    Always returns \p true. The return value is needed for compatibility
+    with the Generator class.
   */
   bool remove_space_dimensions(const Variables_Set& vars);
 
@@ -530,6 +648,11 @@ public:
     This increases the space dimension by \p n.
 
     @satisfies PPL-SPEC-000228
+
+    \param v
+    The value to inspect or modify.
+    \param n
+    The requested number of space dimensions.
   */
   void shift_space_dimensions(Variable v, dimension_type n);
 
@@ -550,6 +673,9 @@ public:
     Returns the generator type of \p *this.
 
     @satisfies PPL-SPEC-000229
+
+    \return
+    The generator type of \p *this.
   */
   Type type() const;
 
@@ -557,6 +683,9 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this is a line.
 
     @satisfies PPL-SPEC-000229
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a line.
   */
   bool is_line() const;
 
@@ -564,6 +693,9 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this is a parameter.
 
     @satisfies PPL-SPEC-000229
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a parameter.
   */
   bool is_parameter() const;
 
@@ -572,6 +704,9 @@ public:
     a parameter.
 
     @satisfies PPL-SPEC-000229
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a line or a parameter.
   */
   bool is_line_or_parameter() const;
 
@@ -579,6 +714,9 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this is a point.
 
     @satisfies PPL-SPEC-000229
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a point.
   */
   bool is_point() const;
 
@@ -587,6 +725,10 @@ public:
     parameter or a point.
 
     @satisfies PPL-SPEC-000229
+
+    \return
+    <CODE>true</CODE> if and only if \p *this row represents a parameter or
+    a point.
   */
   bool is_parameter_or_point() const;
 
@@ -598,6 +740,11 @@ public:
     space dimension of \p *this.
 
     @satisfies PPL-SPEC-000229
+
+    \param v
+    The value to inspect or modify.
+    \return
+    The coefficient of \p v in \p *this.
   */
   Coefficient_traits::const_reference coefficient(Variable v) const &;
 
@@ -611,6 +758,9 @@ public:
     Thrown if \p *this is a line.
 
     @satisfies PPL-SPEC-000229
+
+    \return
+    The divisor of \p *this.
   */
   Coefficient_traits::const_reference divisor() const &;
 
@@ -632,6 +782,9 @@ public:
     Returns the origin of the zero-dimensional space \f$\Rset^0\f$.
 
     @satisfies PPL-SPEC-000224
+
+    \return
+    The origin of the zero-dimensional space \f$\Rset^0\f$.
   */
   static const Grid_Generator& zero_dim_point();
 
@@ -640,6 +793,10 @@ public:
     occupied by \p *this.
 
     @satisfies PPL-SPEC-000239
+
+    \return
+    A lower bound to the total size in bytes of the memory occupied by \p
+    *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -647,6 +804,9 @@ public:
     Returns the size in bytes of the memory managed by \p *this.
 
     @satisfies PPL-SPEC-000239
+
+    \return
+    The size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -657,6 +817,12 @@ public:
     Generators having different space dimensions are not equivalent.
 
     @satisfies PPL-SPEC-000232
+
+    \param y
+    The grid generator operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this and \p y are equivalent
+    generators.
   */
   bool is_equivalent_to(const Grid_Generator& y) const;
 
@@ -667,6 +833,11 @@ public:
     for equivalent generators.
 
     @satisfies PPL-SPEC-000232
+
+    \param y
+    The grid generator operand.
+    \return
+    <CODE>true</CODE> if \p *this is identical to \p y.
   */
   bool is_equal_to(const Grid_Generator& y) const;
 
@@ -675,6 +846,10 @@ public:
     of \p *this are \f$0\f$.
 
     @satisfies PPL-SPEC-000229
+
+    \return
+    <CODE>true</CODE> if and only if all the homogeneous terms of \p *this
+    are \f$0\f$.
   */
   bool all_homogeneous_terms_are_zero() const;
 
@@ -688,6 +863,10 @@ public:
     direction.
 
     @satisfies PPL-SPEC-000239
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -708,6 +887,11 @@ public:
     fields, requiring complete valid replacement before geometric use.
 
     @satisfies PPL-SPEC-000233
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    \c true if a complete valid representation was read; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 
@@ -715,6 +899,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-000225
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Grid_Generator& y) noexcept;
 
@@ -728,6 +915,10 @@ public:
     all coefficient intermediates must be representable.
 
     @satisfies PPL-SPEC-000231
+
+    \param d
+    The divisor interpreting the expression coefficients as rational
+    coordinates.
   */
   void scale_to_divisor(Coefficient_traits::const_reference d);
 
@@ -750,6 +941,9 @@ public:
     Partial read access to the (adapted) internal expression.
 
     @satisfies PPL-SPEC-000229
+
+    \return
+    The expression of the selected object.
   */
   expr_type expression() const &;
 
@@ -939,6 +1133,14 @@ namespace Parma_Polyhedra_Library {
   \relates Grid_Generator
 
   @satisfies PPL-SPEC-000222
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The grid line described by the supplied expression and, where applicable,
+  divisor.
 */
 Grid_Generator
 grid_line(const Linear_Expression& e,
@@ -951,6 +1153,17 @@ grid_line(const Linear_Expression& e,
   \relates Grid_Generator
 
   @satisfies PPL-SPEC-000223
+
+  \param e
+  The linear expression operand.
+  \param d
+  The divisor interpreting the expression coefficients as rational
+  coordinates.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The parameter described by the supplied expression and, where applicable,
+  divisor.
 */
 Grid_Generator
 parameter(const Linear_Expression& e = Linear_Expression::zero(),
@@ -962,6 +1175,12 @@ parameter(const Linear_Expression& e = Linear_Expression::zero(),
 
   \relates Grid_Generator
   @satisfies PPL-SPEC-000223
+
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The parameter described by the supplied expression and, where applicable,
+  divisor.
 */
 Grid_Generator
 parameter(Representation r);
@@ -973,6 +1192,14 @@ parameter(Representation r);
   \relates Grid_Generator
 
   @satisfies PPL-SPEC-000223
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The parameter described by the supplied expression and, where applicable,
+  divisor.
 */
 Grid_Generator
 parameter(const Linear_Expression& e, Representation r);
@@ -984,6 +1211,17 @@ parameter(const Linear_Expression& e, Representation r);
   \relates Grid_Generator
 
   @satisfies PPL-SPEC-000224
+
+  \param e
+  The linear expression operand.
+  \param d
+  The divisor interpreting the expression coefficients as rational
+  coordinates.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The grid point described by the supplied expression and, where applicable,
+  divisor.
 */
 Grid_Generator
 grid_point(const Linear_Expression& e = Linear_Expression::zero(),
@@ -995,6 +1233,12 @@ grid_point(const Linear_Expression& e = Linear_Expression::zero(),
 
   \relates Grid_Generator
   @satisfies PPL-SPEC-000224
+
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The grid point described by the supplied expression and, where applicable,
+  divisor.
 */
 Grid_Generator
 grid_point(Representation r);
@@ -1006,6 +1250,14 @@ grid_point(Representation r);
   \relates Grid_Generator
 
   @satisfies PPL-SPEC-000224
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The grid point described by the supplied expression and, where applicable,
+  divisor.
 */
 Grid_Generator
 grid_point(const Linear_Expression& e, Representation r);
@@ -1017,6 +1269,13 @@ grid_point(const Linear_Expression& e, Representation r);
   @satisfies PPL-SPEC-000232
 
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The grid generator operand.
+  \param y
+  The grid generator operand.
+  \return
+  <CODE>true</CODE> if and only if \p x is equivalent to \p y.
 */
 bool operator==(const Grid_Generator& x, const Grid_Generator& y);
 
@@ -1028,6 +1287,13 @@ namespace IO_Operators {
 
   \relates Parma_Polyhedra_Library::Grid_Generator
   @satisfies PPL-SPEC-000234
+
+  \param s
+  The stream to which the representation is written.
+  \param t
+  The geometric object kind to write.
+  \return
+  The output stream, after insertion.
 */
 std::ostream& operator<<(std::ostream& s, const Grid_Generator::Type& t);
 

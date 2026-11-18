@@ -120,7 +120,13 @@ PIP_Tree_Node::Artificial_Parameter::m_swap(Artificial_Parameter& y) noexcept {
   swap(denom, y.denom);
 }
 
-/*! \relates PIP_Tree_Node::Artificial_Parameter */
+/*! \relates PIP_Tree_Node::Artificial_Parameter
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(PIP_Tree_Node::Artificial_Parameter& x,
      PIP_Tree_Node::Artificial_Parameter& y) noexcept {

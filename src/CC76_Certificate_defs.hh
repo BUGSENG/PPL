@@ -61,7 +61,11 @@ public:
       conversion failures retain their underlying exception type.
       A dimension whose maximum level would overflow throws std::length_error.
   */
-  /*! @satisfies PPL-SPEC-001647 */
+  /*! @satisfies PPL-SPEC-001647
+
+    \param box
+    The source box used to construct the object.
+  */
   template <typename ITV>
   explicit CC76_Certificate(const Box<ITV>& box);
 
@@ -69,13 +73,27 @@ public:
   /*! A positive comparison means that the argument has a smaller remaining
       level. Equality of levels does not imply equality of represented sets.
   */
-  /*! @satisfies PPL-SPEC-001647 */
+  /*! @satisfies PPL-SPEC-001647
+
+    \param y
+    The other input value.
+    \return
+    A negative value, zero or a positive value when the first operand
+    compares less than, equal to or greater than the second.
+  */
   int compare(const CC76_Certificate& y) const {
     return level > y.level ? 1 : level < y.level ? -1 : 0;
   }
 
   //! Compares with the certificate computed from a nonempty box.
-  /*! @satisfies PPL-SPEC-001647 */
+  /*! @satisfies PPL-SPEC-001647
+
+    \param box
+    The box operand.
+    \return
+    A negative value, zero or a positive value when the first operand
+    compares less than, equal to or greater than the second.
+  */
   template <typename ITV>
   int compare(const Box<ITV>& box) const {
     return compare(CC76_Certificate(box));

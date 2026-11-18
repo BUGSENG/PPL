@@ -82,6 +82,11 @@ ext_to_handle(const Type&) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \return
+  The sign relation, interpreting policy-admitted specials.
 */
 template <typename Policy, typename Type>
 inline Result_Relation
@@ -115,6 +120,16 @@ sgn_ext(const Type& x) {
   @satisfies PPL-SPEC-001636
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -151,6 +166,16 @@ construct_ext(To& to, const From& x, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000845
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -184,6 +209,16 @@ assign_ext(To& to, const From& x, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000836
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -217,6 +252,16 @@ neg_ext(To& to, const From& x, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000835
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -250,6 +295,16 @@ floor_ext(To& to, const From& x, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000835
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -283,6 +338,16 @@ ceil_ext(To& to, const From& x, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000835
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -315,6 +380,16 @@ trunc_ext(To& to, const From& x, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000836
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -348,6 +423,18 @@ abs_ext(To& to, const From& x, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000834
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
@@ -405,6 +492,18 @@ add_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000834
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
@@ -461,6 +560,18 @@ sub_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000834
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
@@ -538,6 +649,18 @@ mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000842
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
@@ -634,6 +757,18 @@ add_mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000842
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
@@ -731,6 +866,18 @@ sub_mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000834
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
@@ -801,6 +948,18 @@ div_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000834
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
@@ -900,6 +1059,18 @@ rem_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000837
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param exp
+  The exponent of the power of two.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -934,6 +1105,18 @@ add_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000837
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param exp
+  The exponent of the power of two.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -968,6 +1151,18 @@ sub_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000837
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param exp
+  The exponent of the power of two.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -1002,6 +1197,18 @@ mul_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000838
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param exp
+  The exponent of the power of two.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -1035,6 +1242,18 @@ div_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000839
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param exp
+  The exponent of the power of two.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -1066,6 +1285,18 @@ smod_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000839
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param exp
+  The exponent of the power of two.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -1097,6 +1328,16 @@ umod_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000840
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy,
           typename To, typename From>
@@ -1130,6 +1371,18 @@ sqrt_ext(To& to, const From& x, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000841 Delegates finite native integer gcd calculation.
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
@@ -1164,6 +1417,22 @@ gcd_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000843 Delegates finite Bezout assignment.
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param s
+  Receives the Bezout coefficient of the first operand.
+  \param t
+  Receives the Bezout coefficient of the second operand.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
           typename From1_Policy, typename From2_Policy,
@@ -1194,6 +1463,18 @@ gcdext_ext(To1& to, To2& s, To3& t, const From1& x, const From2& y,
   @satisfies PPL-SPEC-000841 Delegates finite native integer lcm calculation.
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
@@ -1226,6 +1507,14 @@ lcm_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
@@ -1269,6 +1558,13 @@ cmp_ext(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the first operand is less than the second; \c false otherwise.
 */
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
@@ -1302,6 +1598,14 @@ lt_ext(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the first operand is greater than the second; \c false
+  otherwise.
 */
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
@@ -1323,6 +1627,14 @@ gt_ext(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the first operand is less than or equal to the second; \c false
+  otherwise.
 */
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
@@ -1356,6 +1668,14 @@ le_ext(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the first operand is greater than or equal to the second; \c
+  false otherwise.
 */
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
@@ -1377,6 +1697,13 @@ ge_ext(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the first operand is equal to the second; \c false otherwise.
 */
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
@@ -1415,6 +1742,14 @@ eq_ext(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the first operand is different from the second; \c false
+  otherwise.
 */
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
@@ -1435,6 +1770,18 @@ ne_ext(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000529
 
   \endif
+
+  \param os
+  The stream to which the representation is written.
+  \param x
+  The first input value.
+  \param format
+  The numeric formatting policy used for output.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy, typename Type>
 inline Result

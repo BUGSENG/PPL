@@ -68,6 +68,15 @@ public:
     @satisfies PPL-SPEC-000808
     @satisfies PPL-SPEC-000810
     @satisfies PPL-SPEC-000814
+
+    \param deadline
+    The time limit associated with the operation.
+    \param handler
+    The callback invoked when the limit is reached.
+    \param expired_flag
+    The flag recording whether the associated limit has expired.
+    \return
+    The iterator identifying the resulting position in the sequence.
   */
   iterator insert(const typename Traits::Threshold& deadline,
                   const Handler& handler,
@@ -84,6 +93,11 @@ public:
 
     @satisfies PPL-SPEC-000814
     @satisfies PPL-SPEC-000809
+
+    \param position
+    The position at which the operation is performed.
+    \return
+    The iterator identifying the resulting position in the sequence.
   */
   iterator erase(iterator position);
 
@@ -91,6 +105,9 @@ public:
     Returns <CODE>true</CODE> if and only if the list is empty.
 
     @satisfies PPL-SPEC-000812 Reports active-event emptiness independently of retained pool storage.
+
+    \return
+    <CODE>true</CODE> if and only if the list is empty.
   */
   bool empty() const;
 
@@ -98,6 +115,9 @@ public:
     Returns an iterator pointing to the beginning of the list.
 
     @satisfies PPL-SPEC-000811 Starts the active event range.
+
+    \return
+    An iterator pointing to the beginning of the list.
   */
   iterator begin();
 
@@ -105,6 +125,9 @@ public:
     Returns an iterator pointing one past the last element in the list.
 
     @satisfies PPL-SPEC-000811 Ends the active event range.
+
+    \return
+    An iterator pointing one past the last element in the list.
   */
   iterator end();
 
@@ -116,6 +139,10 @@ public:
     validation of arbitrarily corrupted ring links.
 
     @satisfies PPL-SPEC-000813
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 

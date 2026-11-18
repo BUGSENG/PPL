@@ -127,14 +127,28 @@ Linear_Form<C>::total_memory_in_bytes() const {
   return sizeof(*this) + external_memory_in_bytes();
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param f
+  The linear form operand.
+  \return
+  The sum.
+*/
 template <typename C>
 inline Linear_Form<C>
 operator+(const Linear_Form<C>& f) {
   return f;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The sum.
+*/
 template <typename C>
 inline Linear_Form<C>
 operator+(const Linear_Form<C>& f, const C& n) {
@@ -150,7 +164,15 @@ operator+(const Linear_Form<C>& f, const Variable v) {
   return v + f;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The difference.
+*/
 template <typename C>
 inline Linear_Form<C>
 operator-(const Linear_Form<C>& f, const C& n) {
@@ -168,14 +190,30 @@ operator-(const Variable v, const Variable w) {
   return Linear_Form<C>(v, w);
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The product of the operands.
+*/
 template <typename C>
 inline Linear_Form<C>
 operator*(const Linear_Form<C>& f, const C& n) {
   return n * f;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  A reference to \p *this after the update.
+*/
 template <typename C>
 inline Linear_Form<C>&
 operator+=(Linear_Form<C>& f, const C& n) {
@@ -183,7 +221,15 @@ operator+=(Linear_Form<C>& f, const C& n) {
   return f;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  A reference to \p *this after the update.
+*/
 template <typename C>
 inline Linear_Form<C>&
 operator-=(Linear_Form<C>& f, const C& n) {
@@ -256,7 +302,13 @@ Linear_Form<C>::overflows() const {
   return false;
 }
 
-/*! \relates Linear_Form */
+/*! \relates Linear_Form
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 template <typename C>
 inline void
 swap(Linear_Form<C>& x, Linear_Form<C>& y) {

@@ -54,6 +54,16 @@ typedef struct ppl_Polyhedron_tag const* ppl_const_Polyhedron_t;
   Builds a C polyhedron of dimension \p d and writes an handle to it
   at address \p pph. If \p empty is different from zero, the newly created
   polyhedron will be empty; otherwise, it will be a universe polyhedron.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param d
+  The requested space dimension.
+  \param empty
+  Nonzero to construct the empty set; zero to construct the universe.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_C_Polyhedron_from_space_dimension
@@ -62,6 +72,14 @@ ppl_new_C_Polyhedron_from_space_dimension
 /*! \relates ppl_Polyhedron_tag \brief
   Builds a C polyhedron that is a copy of \p ph; writes a handle
   for the newly created polyhedron at address \p pph.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_C_Polyhedron_from_C_Polyhedron
@@ -73,6 +91,16 @@ ppl_new_C_Polyhedron_from_C_Polyhedron
 
   \note
   The complexity argument is ignored.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param ph
+  The borrowed handle to the input object.
+  \param complexity
+  The requested complexity bound for the conversion.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_C_Polyhedron_from_C_Polyhedron_with_complexity
@@ -84,6 +112,14 @@ ppl_new_C_Polyhedron_from_C_Polyhedron_with_complexity
   address \p pph.
 
   The new polyhedron will inherit the space dimension of \p cs.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_C_Polyhedron_from_Constraint_System
@@ -99,6 +135,15 @@ ppl_new_C_Polyhedron_from_Constraint_System
   \warning
   This function modifies the constraint system referenced by \p cs:
   upon return, no assumption can be made on its value.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param cs
+  The constraint system operand.
+  \return
+  \warning This function modifies the constraint system referenced by \p cs:
+  upon return, no assumption can be made on its value.
 */
 int
 ppl_new_C_Polyhedron_recycle_Constraint_System
@@ -109,6 +154,14 @@ ppl_new_C_Polyhedron_recycle_Constraint_System
   and writes a handle for the newly created polyhedron at address \p pph.
 
   The new polyhedron will inherit the space dimension of \p cs.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_C_Polyhedron_from_Congruence_System
@@ -124,6 +177,15 @@ ppl_new_C_Polyhedron_from_Congruence_System
   \warning
   This function modifies the congruence system referenced by \p cs:
   upon return, no assumption can be made on its value.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param cs
+  The congruence system operand.
+  \return
+  \warning This function modifies the congruence system referenced by \p cs:
+  upon return, no assumption can be made on its value.
 */
 int
 ppl_new_C_Polyhedron_recycle_Congruence_System
@@ -131,6 +193,13 @@ ppl_new_C_Polyhedron_recycle_Congruence_System
 
 /*! \relates ppl_Polyhedron_tag \brief
   Assigns a copy of the C polyhedron \p src to the C polyhedron \p dst.
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_C_Polyhedron_from_C_Polyhedron
@@ -145,6 +214,16 @@ ppl_assign_C_Polyhedron_from_C_Polyhedron
   Builds an NNC polyhedron of dimension \p d and writes an handle to it
   at address \p pph. If \p empty is different from zero, the newly created
   polyhedron will be empty; otherwise, it will be a universe polyhedron.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param d
+  The requested space dimension.
+  \param empty
+  Nonzero to construct the empty set; zero to construct the universe.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_NNC_Polyhedron_from_space_dimension
@@ -153,6 +232,14 @@ ppl_new_NNC_Polyhedron_from_space_dimension
 /*! \relates ppl_Polyhedron_tag \brief
   Builds an NNC polyhedron that is a copy of \p ph; writes a handle
   for the newly created polyhedron at address \p pph.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_NNC_Polyhedron_from_NNC_Polyhedron
@@ -164,6 +251,16 @@ ppl_new_NNC_Polyhedron_from_NNC_Polyhedron
 
   \note
   The complexity argument is ignored.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param ph
+  The borrowed handle to the input object.
+  \param complexity
+  The requested complexity bound for the conversion.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_NNC_Polyhedron_from_NNC_Polyhedron_with_complexity
@@ -175,6 +272,14 @@ ppl_new_NNC_Polyhedron_from_NNC_Polyhedron_with_complexity
   address \p pph.
 
   The new polyhedron will inherit the space dimension of \p cs.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_NNC_Polyhedron_from_Constraint_System
@@ -190,6 +295,15 @@ ppl_new_NNC_Polyhedron_from_Constraint_System
   \warning
   This function modifies the constraint system referenced by \p cs:
   upon return, no assumption can be made on its value.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param cs
+  The constraint system operand.
+  \return
+  \warning This function modifies the constraint system referenced by \p cs:
+  upon return, no assumption can be made on its value.
 */
 int
 ppl_new_NNC_Polyhedron_recycle_Constraint_System
@@ -201,6 +315,14 @@ ppl_new_NNC_Polyhedron_recycle_Constraint_System
   address \p pph.
 
   The new polyhedron will inherit the space dimension of \p cs.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_NNC_Polyhedron_from_Congruence_System
@@ -216,6 +338,15 @@ PPL_PROTO((ppl_Polyhedron_t* pph, ppl_const_Congruence_System_t cs));
   \warning
   This function modifies the congruence system referenced by \p cs:
   upon return, no assumption can be made on its value.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param cs
+  The congruence system operand.
+  \return
+  \warning This function modifies the congruence system referenced by \p cs:
+  upon return, no assumption can be made on its value.
 */
 int
 ppl_new_NNC_Polyhedron_recycle_Congruence_System
@@ -224,6 +355,13 @@ PPL_PROTO((ppl_Polyhedron_t* pph, ppl_Congruence_System_t cs));
 /*! \relates ppl_Polyhedron_tag \brief
   Assigns a copy of the NNC polyhedron \p src to the NNC
   polyhedron \p dst.
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_NNC_Polyhedron_from_NNC_Polyhedron
@@ -249,6 +387,14 @@ ppl_assign_NNC_Polyhedron_from_NNC_Polyhedron
   Builds a C polyhedron that is a copy of the topological closure
   of the NNC polyhedron \p ph; writes a handle for the newly created
   polyhedron at address \p pph.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_C_Polyhedron_from_NNC_Polyhedron(ppl_Polyhedron_t* pph,
@@ -264,6 +410,16 @@ ppl_new_C_Polyhedron_from_NNC_Polyhedron(ppl_Polyhedron_t* pph,
   \c PPL_COMPLEXITY_CLASS_POLYNOMIAL, \c PPL_COMPLEXITY_CLASS_SIMPLEX
   and \c PPL_COMPLEXITY_CLASS_ANY, is ignored since the exact constructor
   has polynomial complexity.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param ph
+  The borrowed handle to the input object.
+  \param complexity
+  The requested complexity bound for the conversion.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_C_Polyhedron_from_NNC_Polyhedron_with_complexity
@@ -272,6 +428,14 @@ ppl_new_C_Polyhedron_from_NNC_Polyhedron_with_complexity
 /*! \relates ppl_Polyhedron_tag \brief
   Builds an NNC polyhedron that is a copy of the C polyhedron \p ph;
   writes a handle for the newly created polyhedron at address \p pph.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_NNC_Polyhedron_from_C_Polyhedron(ppl_Polyhedron_t* pph,
@@ -287,6 +451,16 @@ ppl_new_NNC_Polyhedron_from_C_Polyhedron(ppl_Polyhedron_t* pph,
   \c PPL_COMPLEXITY_CLASS_POLYNOMIAL, \c PPL_COMPLEXITY_CLASS_SIMPLEX
   and \c PPL_COMPLEXITY_CLASS_ANY, is ignored since the exact constructor
   has polynomial complexity.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param ph
+  The borrowed handle to the input object.
+  \param complexity
+  The requested complexity bound for the conversion.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_NNC_Polyhedron_from_C_Polyhedron_with_complexity
@@ -300,6 +474,11 @@ ppl_new_NNC_Polyhedron_from_C_Polyhedron_with_complexity
 /*! \relates ppl_Polyhedron_tag \brief
   Invalidates the handle \p ph: this makes sure the corresponding
   resources will eventually be released.
+
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Polyhedron(ppl_const_Polyhedron_t ph);
@@ -311,6 +490,13 @@ ppl_delete_Polyhedron(ppl_const_Polyhedron_t ph);
 
 /*! \relates ppl_Polyhedron_tag \brief
   Writes to \p m the dimension of the vector space enclosing \p ph.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_space_dimension
@@ -319,6 +505,13 @@ ppl_Polyhedron_space_dimension
 /*! \relates ppl_Polyhedron_tag \brief
   Writes to \p m the affine dimension of \p ph (not to be confused with the
   dimension of its enclosing vector space) or 0, if \p ph is empty.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_affine_dimension
@@ -334,6 +527,17 @@ ppl_Polyhedron_affine_dimension
   PPL_POLY_CON_RELATION_IS_INCLUDED, and
   PPL_POLY_CON_RELATION_SATURATES) that describe the relation between
   \p ph and \p c.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  If successful, returns a non-negative integer that is obtained as the
+  bitwise or of the bits (chosen among PPL_POLY_CON_RELATION_IS_DISJOINT
+  PPL_POLY_CON_RELATION_STRICTLY_INTERSECTS,
+  PPL_POLY_CON_RELATION_IS_INCLUDED, and PPL_POLY_CON_RELATION_SATURATES)
+  that describe the relation between \p ph and \p c.
 */
 int
 ppl_Polyhedron_relation_with_Constraint
@@ -346,6 +550,15 @@ ppl_Polyhedron_relation_with_Constraint
   obtained as the bitwise or of the bits (only
   PPL_POLY_GEN_RELATION_SUBSUMES, at present) that describe the
   relation between \p ph and \p g.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param g
+  The borrowed handle to the input object.
+  \return
+  If successful, returns a non-negative integer that is obtained as the
+  bitwise or of the bits (only PPL_POLY_GEN_RELATION_SUBSUMES, at present)
+  that describe the relation between \p ph and \p g.
 */
 int
 ppl_Polyhedron_relation_with_Generator
@@ -367,6 +580,13 @@ ppl_Polyhedron_relation_with_Congruence
   For an independent copy, use ppl_new_Constraint_System_from_Constraint_System
   before the borrowed handle is invalidated.  On failure, \p *pcs is
   unchanged.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param pcs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_get_constraints
@@ -381,6 +601,14 @@ ppl_Polyhedron_get_constraints
   not affect it.  On failure, \p *pcs is unchanged and no ownership
   is transferred.  Both \p ph and the writable output address \p pcs
   must be valid throughout the call; see \ref C_Handle_Ownership.
+
+  \param pcs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Congruence_System_from_Polyhedron
@@ -398,6 +626,14 @@ ppl_new_Congruence_System_from_Polyhedron
   For an independent copy, use ppl_new_Constraint_System_from_Constraint_System
   before the borrowed handle is invalidated.  On failure, \p *pcs is
   unchanged.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param pcs
+  The borrowed handle to the input object.
+  \return
+  A positive value if a finite optimum was computed, zero if the set is
+  empty or the objective is unbounded; a negative error code on failure.
 */
 int
 ppl_Polyhedron_get_minimized_constraints
@@ -412,6 +648,15 @@ ppl_Polyhedron_get_minimized_constraints
   not affect it.  On failure, \p *pcs is unchanged and no ownership
   is transferred.  Both \p ph and the writable output address \p pcs
   must be valid throughout the call; see \ref C_Handle_Ownership.
+
+  \param pcs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  A positive value if a finite optimum was computed, zero if the set is
+  empty or the objective is unbounded; a negative error code on failure.
 */
 int
 ppl_new_Congruence_System_from_Polyhedron_minimized
@@ -420,6 +665,11 @@ ppl_new_Congruence_System_from_Polyhedron_minimized
 /*! \relates ppl_Polyhedron_tag \brief
   Returns a positive integer if \p ph is empty; returns 0 if \p ph is
   not empty.
+
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p ph is empty; returns 0 if \p ph is not empty.
 */
 int
 ppl_Polyhedron_is_empty(ppl_const_Polyhedron_t ph);
@@ -427,6 +677,12 @@ ppl_Polyhedron_is_empty(ppl_const_Polyhedron_t ph);
 /*! \relates ppl_Polyhedron_tag \brief
   Returns a positive integer if \p ph is a universe polyhedron;
   returns 0 if it is not.
+
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p ph is a universe polyhedron; returns 0 if it is
+  not.
 */
 int
 ppl_Polyhedron_is_universe(ppl_const_Polyhedron_t ph);
@@ -434,6 +690,11 @@ ppl_Polyhedron_is_universe(ppl_const_Polyhedron_t ph);
 /*! \relates ppl_Polyhedron_tag \brief
   Returns a positive integer if \p ph is bounded; returns 0 if \p ph is
   unbounded.
+
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p ph is bounded; returns 0 if \p ph is unbounded.
 */
 int
 ppl_Polyhedron_is_bounded(ppl_const_Polyhedron_t ph);
@@ -441,6 +702,12 @@ ppl_Polyhedron_is_bounded(ppl_const_Polyhedron_t ph);
 /*! \relates ppl_Polyhedron_tag \brief
   Returns a positive integer if \p ph contains at least one integer
   point; returns 0 otherwise.
+
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p ph contains at least one integer point; returns 0
+  otherwise.
 */
 int
 ppl_Polyhedron_contains_integer_point(ppl_const_Polyhedron_t ph);
@@ -448,6 +715,12 @@ ppl_Polyhedron_contains_integer_point(ppl_const_Polyhedron_t ph);
 /*! \relates ppl_Polyhedron_tag \brief
   Returns a positive integer if \p ph is topologically closed;
   returns 0 if \p ph is not topologically closed.
+
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p ph is topologically closed; returns 0 if \p ph is
+  not topologically closed.
 */
 int
 ppl_Polyhedron_is_topologically_closed(ppl_const_Polyhedron_t ph);
@@ -455,6 +728,12 @@ ppl_Polyhedron_is_topologically_closed(ppl_const_Polyhedron_t ph);
 /*! \relates ppl_Polyhedron_tag \brief
   Returns a positive integer if \p ph is a discrete set;
   returns 0 if \p ph is not a discrete set.
+
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p ph is a discrete set; returns 0 if \p ph is not a
+  discrete set.
 */
 int
 ppl_Polyhedron_is_discrete(ppl_const_Polyhedron_t ph);
@@ -462,6 +741,14 @@ ppl_Polyhedron_is_discrete(ppl_const_Polyhedron_t ph);
 /*! \relates ppl_Polyhedron_tag \brief
   Returns a positive integer if \p ph constrains \p var;
   returns 0 if \p ph does not constrain \p var.
+
+  \param ph
+  The polyhedron operand.
+  \param var
+  The index of the selected space dimension.
+  \return
+  A positive integer if \p ph constrains \p var; returns 0 if \p ph does not
+  constrain \p var.
 */
 int
 ppl_Polyhedron_constrains
@@ -470,6 +757,14 @@ ppl_Polyhedron_constrains
 /*! \relates ppl_Polyhedron_tag \brief
   Returns a positive integer if \p le is bounded from above in \p ph;
   returns 0 otherwise.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param le
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p le is bounded from above in \p ph; returns 0
+  otherwise.
 */
 int
 ppl_Polyhedron_bounds_from_above
@@ -478,6 +773,14 @@ ppl_Polyhedron_bounds_from_above
 /*! \relates ppl_Polyhedron_tag \brief
   Returns a positive integer if \p le is bounded from below in \p ph;
   returns 0 otherwise.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param le
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p le is bounded from below in \p ph; returns 0
+  otherwise.
 */
 int
 ppl_Polyhedron_bounds_from_below
@@ -511,6 +814,11 @@ ppl_Polyhedron_bounds_from_below
   If \p ph is empty or \p le is not bounded from above,
   0 will be returned and \p sup_n, \p sup_d, \p *pmaximum and \p point
   will be left untouched.
+
+  \return
+  A positive integer if \p ph is not empty and \p le is bounded from above
+  in \p ph, in which case the supremum value and a point where \p le reaches
+  it are computed.
 */
 int
 ppl_Polyhedron_maximize_with_point
@@ -524,6 +832,20 @@ ppl_Polyhedron_maximize_with_point
 /*! \relates ppl_Polyhedron_tag \brief
   The same as ppl_Polyhedron_maximize_with_point, but without the
   output argument for the location where the supremum value is reached.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param le
+  The borrowed handle to the input object.
+  \param sup_n
+  The coefficient handle receiving the requested value.
+  \param sup_d
+  The coefficient handle receiving the requested value.
+  \param pmaximum
+  Receives the value computed by the operation.
+  \return
+  A positive value if a finite optimum was computed, zero if the set is
+  empty or the objective is unbounded; a negative error code on failure.
 */
 int
 ppl_Polyhedron_maximize
@@ -561,6 +883,11 @@ ppl_Polyhedron_maximize
   If \p ph is empty or \p le is not bounded from below,
   0 will be returned and \p sup_n, \p sup_d, \p *pmaximum and \p point
   will be left untouched.
+
+  \return
+  A positive integer if \p ph is not empty and \p le is bounded from below
+  in \p ph, in which case the infimum value and a point where \p le reaches
+  it are computed.
 */
 int
 ppl_Polyhedron_minimize_with_point
@@ -574,6 +901,20 @@ ppl_Polyhedron_minimize_with_point
 /*! \relates ppl_Polyhedron_tag \brief
   The same as ppl_Polyhedron_minimize_with_point, but without the
   output argument for the location where the infimum value is reached.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param le
+  The borrowed handle to the input object.
+  \param inf_n
+  The coefficient handle receiving the requested value.
+  \param inf_d
+  The coefficient handle receiving the requested value.
+  \param pminimum
+  Receives the value computed by the operation.
+  \return
+  A positive value if a finite optimum was computed, zero if the set is
+  empty or the objective is unbounded; a negative error code on failure.
 */
 int
 ppl_Polyhedron_minimize_with_point
@@ -586,6 +927,14 @@ ppl_Polyhedron_minimize_with_point
 /*! \relates ppl_Polyhedron_tag \brief
   Returns a positive integer if \p x contains or is equal to \p y;
   returns 0 if it does not.
+
+  \param x
+  The borrowed handle to the input object.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p x contains or is equal to \p y; returns 0 if it
+  does not.
 */
 int
 ppl_Polyhedron_contains_Polyhedron
@@ -594,6 +943,14 @@ ppl_Polyhedron_contains_Polyhedron
 /*! \relates ppl_Polyhedron_tag \brief
   Returns a positive integer if \p x strictly contains \p y; returns 0
   if it does not.
+
+  \param x
+  The borrowed handle to the input object.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p x strictly contains \p y; returns 0 if it does
+  not.
 */
 int
 ppl_Polyhedron_strictly_contains_Polyhedron
@@ -602,6 +959,14 @@ ppl_Polyhedron_strictly_contains_Polyhedron
 /*! \relates ppl_Polyhedron_tag \brief
   Returns a positive integer if \p x and \p y are disjoint; returns 0
   if they are not.
+
+  \param x
+  The borrowed handle to the input object.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p x and \p y are disjoint; returns 0 if they are
+  not.
 */
 int
 ppl_Polyhedron_is_disjoint_from_Polyhedron
@@ -613,6 +978,14 @@ ppl_Polyhedron_is_disjoint_from_Polyhedron
 
   Note that \p x and \p y may be topology- and/or dimension-incompatible
   polyhedra: in those cases, the value 0 is returned.
+
+  \param x
+  The borrowed handle to the input object.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p x and \p y are the same polyhedron; returns 0 if
+  they are different.
 */
 int
 ppl_Polyhedron_equals_Polyhedron
@@ -622,6 +995,13 @@ ppl_Polyhedron_equals_Polyhedron
   Returns a positive integer if \p ph is well formed, i.e., if it
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p ph is broken.  Useful for debugging purposes.
+
+  \param ph
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p ph is well formed, i.e., if it satisfies all its
+  implementation invariants; returns 0 and perhaps makes some noise if \p ph
+  is broken. Useful for debugging purposes.
 */
 int
 ppl_Polyhedron_OK(ppl_const_Polyhedron_t ph);
@@ -629,6 +1009,13 @@ ppl_Polyhedron_OK(ppl_const_Polyhedron_t ph);
 /*! \relates ppl_Polyhedron_tag \brief
   Writes to \p sz a lower bound to the size in bytes of the memory
   managed by \p ph.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param sz
+  Receives the value computed by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_external_memory_in_bytes
@@ -637,6 +1024,13 @@ ppl_Polyhedron_external_memory_in_bytes
 /*! \relates ppl_Polyhedron_tag \brief
   Writes to \p sz a lower bound to the size in bytes of the memory
   managed by \p ph.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param sz
+  Receives the value computed by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_total_memory_in_bytes
@@ -650,6 +1044,13 @@ ppl_Polyhedron_total_memory_in_bytes
 
 /*! \relates ppl_Polyhedron_tag \brief
   Adds a copy of the constraint \p c to the system of constraints of \p ph.
+
+  \param ph
+  The polyhedron operand.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_add_constraint
@@ -657,6 +1058,13 @@ ppl_Polyhedron_add_constraint
 
 /*! \relates ppl_Polyhedron_tag \brief
   Adds a copy of the congruence \p c to polyhedron of \p ph.
+
+  \param ph
+  The polyhedron operand.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_add_congruence
@@ -665,6 +1073,13 @@ ppl_Polyhedron_add_congruence
 /*! \relates ppl_Polyhedron_tag \brief
   Adds a copy of the system of constraints \p cs to the system of
   constraints of \p ph.
+
+  \param ph
+  The polyhedron operand.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_add_constraints
@@ -672,6 +1087,13 @@ ppl_Polyhedron_add_constraints
 
 /*! \relates ppl_Polyhedron_tag \brief
   Adds a copy of the system of congruences \p cs to the polyhedron \p ph.
+
+  \param ph
+  The polyhedron operand.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_add_congruences
@@ -684,6 +1106,14 @@ ppl_Polyhedron_add_congruences
   \warning
   This function modifies the constraint system referenced by \p cs:
   upon return, no assumption can be made on its value.
+
+  \param ph
+  The polyhedron operand.
+  \param cs
+  The constraint system operand.
+  \return
+  \warning This function modifies the constraint system referenced by \p cs:
+  upon return, no assumption can be made on its value.
 */
 int
 ppl_Polyhedron_add_recycled_constraints
@@ -695,6 +1125,14 @@ ppl_Polyhedron_add_recycled_constraints
   \warning
   This function modifies the congruence system referenced by \p cs:
   upon return, no assumption can be made on its value.
+
+  \param ph
+  The polyhedron operand.
+  \param cs
+  The congruence system operand.
+  \return
+  \warning This function modifies the congruence system referenced by \p cs:
+  upon return, no assumption can be made on its value.
 */
 int
 ppl_Polyhedron_add_recycled_congruences
@@ -702,6 +1140,13 @@ ppl_Polyhedron_add_recycled_congruences
 
 /*! \relates ppl_Polyhedron_tag \brief
   Refines \p ph using constraint \p c.
+
+  \param ph
+  The polyhedron operand.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_refine_with_constraint
@@ -709,6 +1154,13 @@ ppl_Polyhedron_refine_with_constraint
 
 /*! \relates ppl_Polyhedron_tag \brief
   Refines \p ph using congruence \p c.
+
+  \param ph
+  The polyhedron operand.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_refine_with_congruence
@@ -716,6 +1168,13 @@ ppl_Polyhedron_refine_with_congruence
 
 /*! \relates ppl_Polyhedron_tag \brief
   Refines \p ph using the constraints in \p cs.
+
+  \param ph
+  The polyhedron operand.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_refine_with_constraints
@@ -723,6 +1182,13 @@ ppl_Polyhedron_refine_with_constraints
 
 /*! \relates ppl_Polyhedron_tag \brief
   Refines \p ph using the congruences in \p cs.
+
+  \param ph
+  The polyhedron operand.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_refine_with_congruences
@@ -730,6 +1196,13 @@ ppl_Polyhedron_refine_with_congruences
 
 /*! \relates ppl_Polyhedron_tag \brief
   Intersects \p x with polyhedron \p y and assigns the result to \p x.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_intersection_assign
@@ -740,6 +1213,13 @@ ppl_Polyhedron_intersection_assign
 
   For the domain of polyhedra, this is the same as
   <CODE>ppl_Polyhedron_poly_hull_assign(x, y)</CODE>.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_upper_bound_assign
@@ -747,6 +1227,13 @@ ppl_Polyhedron_upper_bound_assign
 
 /*! \relates ppl_Polyhedron_tag \brief
   Same as ppl_Polyhedron_poly_difference_assign(x, y).
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_difference_assign
@@ -758,6 +1245,16 @@ ppl_Polyhedron_difference_assign
   of \p x with respect to context \p y. Returns a positive integer if
   \p x and \p y have a nonempty intersection; returns \c 0 if they
   are disjoint.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  Assigns to \p x the \extref{Meet_Preserving_Simplification,
+  meet-preserving simplification} of \p x with respect to context \p y.
+  Returns a positive integer if \p x and \p y have a nonempty intersection;
+  returns \c 0 if they are disjoint.
 */
 int
 ppl_Polyhedron_simplify_using_context_assign
@@ -766,6 +1263,13 @@ ppl_Polyhedron_simplify_using_context_assign
 /*! \relates ppl_Polyhedron_tag \brief
   Assigns to \p x the \extref{Time_Elapse_Operator, time-elapse} between
   the polyhedra \p x and \p y.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_time_elapse_assign
@@ -773,6 +1277,11 @@ ppl_Polyhedron_time_elapse_assign
 
 /*! \relates ppl_Polyhedron_tag \brief
   Assigns to \p ph its topological closure.
+
+  \param ph
+  The polyhedron operand.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_topological_closure_assign(ppl_Polyhedron_t ph);
@@ -780,6 +1289,13 @@ ppl_Polyhedron_topological_closure_assign(ppl_Polyhedron_t ph);
 /*! \relates ppl_Polyhedron_tag \brief
   Modifies \p ph by \extref{Cylindrification, unconstraining}
   the space dimension \p var.
+
+  \param ph
+  The polyhedron operand.
+  \param var
+  The index of the selected space dimension.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_unconstrain_space_dimension
@@ -790,6 +1306,15 @@ ppl_Polyhedron_unconstrain_space_dimension
   the space dimensions that are specified in the first \p n positions
   of the array \p ds.
   The presence of duplicates in \p ds is a waste but an innocuous one.
+
+  \param ph
+  The polyhedron operand.
+  \param ds
+  The array of selected space-dimension indices.
+  \param n
+  The number of elements or space dimensions selected by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_unconstrain_space_dimensions
@@ -810,6 +1335,9 @@ ppl_Polyhedron_unconstrain_space_dimensions
 
   \param d
   The denominator of the affine expression.
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_affine_image
@@ -833,6 +1361,9 @@ ppl_Polyhedron_affine_image
 
   \param d
   The denominator of the affine expression.
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_affine_preimage
@@ -862,6 +1393,9 @@ ppl_Polyhedron_affine_preimage
 
   \param d
   The (common) denominator of the lower and upper bounding affine expressions.
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_bounded_affine_image
@@ -892,6 +1426,9 @@ ppl_Polyhedron_bounded_affine_image
 
   \param d
   The (common) denominator of the lower and upper bounding affine expressions.
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_bounded_affine_preimage
@@ -922,6 +1459,9 @@ ppl_Polyhedron_bounded_affine_preimage
 
   \param d
   The denominator of the right hand side affine expression.
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_generalized_affine_image
@@ -952,6 +1492,9 @@ ppl_Polyhedron_generalized_affine_image
 
   \param d
   The denominator of the right hand side affine expression.
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_generalized_affine_preimage
@@ -978,6 +1521,9 @@ ppl_Polyhedron_generalized_affine_preimage
 
   \param rhs
   The right hand side affine expression.
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_generalized_affine_image_lhs_rhs
@@ -1003,6 +1549,9 @@ ppl_Polyhedron_generalized_affine_image_lhs_rhs
 
   \param rhs
   The right hand side affine expression.
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_generalized_affine_preimage_lhs_rhs
@@ -1021,6 +1570,13 @@ ppl_Polyhedron_generalized_affine_preimage_lhs_rhs
   Seeing a polyhedron as a set of tuples (its points), assigns
   to \p x all the tuples that can be obtained by concatenating,
   in the order given, a tuple of \p x with a tuple of \p y.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_concatenate_assign
@@ -1029,6 +1585,13 @@ ppl_Polyhedron_concatenate_assign
 /*! \relates ppl_Polyhedron_tag \brief
   Adds \p d new dimensions to the space enclosing the polyhedron \p ph
   and to \p ph itself.
+
+  \param ph
+  The polyhedron operand.
+  \param d
+  The requested space dimension.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_add_space_dimensions_and_embed
@@ -1036,6 +1599,13 @@ ppl_Polyhedron_add_space_dimensions_and_embed
 
 /*! \relates ppl_Polyhedron_tag \brief
   Adds \p d new dimensions to the space enclosing the polyhedron \p ph.
+
+  \param ph
+  The polyhedron operand.
+  \param d
+  The requested space dimension.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_add_space_dimensions_and_project
@@ -1045,6 +1615,15 @@ ppl_Polyhedron_add_space_dimensions_and_project
   Removes from the vector space enclosing \p ph the space dimensions that
   are specified in first \p n positions of the array \p ds.  The presence
   of duplicates in \p ds is a waste but an innocuous one.
+
+  \param ph
+  The polyhedron operand.
+  \param ds
+  The array of selected space-dimension indices.
+  \param n
+  The number of elements or space dimensions selected by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_remove_space_dimensions
@@ -1053,6 +1632,14 @@ ppl_Polyhedron_remove_space_dimensions
 /*! \relates ppl_Polyhedron_tag \brief
   Removes the higher dimensions from the vector space enclosing \p ph
   so that, upon successful return, the new space dimension is \p d.
+
+  \param ph
+  The polyhedron operand.
+  \param d
+  The requested space dimension.
+  \return
+  Removes the higher dimensions from the vector space enclosing \p ph so
+  that, upon successful return, the new space dimension is \p d.
 */
 int
 ppl_Polyhedron_remove_higher_space_dimensions
@@ -1074,6 +1661,15 @@ ppl_Polyhedron_remove_higher_space_dimensions
   function with the properties described in the
   \extref{Mapping_the_Dimensions_of_the_Vector_Space,
           specification of the mapping operator}.
+
+  \param ph
+  The polyhedron operand.
+  \param maps
+  The array mapping source dimensions to destination dimensions.
+  \param n
+  The number of elements or space dimensions selected by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_map_space_dimensions
@@ -1082,6 +1678,15 @@ ppl_Polyhedron_map_space_dimensions
 /*! \relates ppl_Polyhedron_tag \brief
   \extref{expand_space_dimension, Expands} the \f$d\f$-th dimension of
   the vector space enclosing \p ph to \p m new space dimensions.
+
+  \param ph
+  The polyhedron operand.
+  \param d
+  The requested space dimension.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_expand_space_dimension
@@ -1092,6 +1697,17 @@ ppl_Polyhedron_expand_space_dimension
   space dimensions contained in the first \p n positions of the array \p ds
   into dimension \p d.  The presence of duplicates in \p ds is a waste
   but an innocuous one.
+
+  \param ph
+  The polyhedron operand.
+  \param ds
+  The array of selected space-dimension indices.
+  \param n
+  The number of elements or space dimensions selected by the operation.
+  \param d
+  The requested space dimension.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_fold_space_dimensions
@@ -1107,12 +1723,24 @@ ppl_Polyhedron_fold_space_dimensions
 
 /*! \relates ppl_Polyhedron_tag
   \brief Prints \p x to \c stdout.
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_Polyhedron(ppl_const_Polyhedron_t x);
 
 /*! \relates ppl_Polyhedron_tag
   \brief Prints \p x to the given output \p stream.
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_Polyhedron(FILE* stream, ppl_const_Polyhedron_t x);
@@ -1120,18 +1748,41 @@ ppl_io_fprint_Polyhedron(FILE* stream, ppl_const_Polyhedron_t x);
 /*! \relates ppl_Polyhedron_tag \brief
   Prints \p x to a malloc-allocated string, a pointer to which
   is returned via \p strp.
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_Polyhedron(char** strp, ppl_const_Polyhedron_t x);
 
 /*! \relates ppl_Polyhedron_tag
   \brief Dumps an ascii representation of \p x on \p stream.
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_ascii_dump(ppl_const_Polyhedron_t x, FILE* stream);
 
 /*! \relates ppl_Polyhedron_tag
   \brief Loads an ascii representation of \p x from \p stream.
+
+  \param x
+  The polyhedron operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_ascii_load(ppl_Polyhedron_t x, FILE* stream);
@@ -1151,6 +1802,14 @@ ppl_Polyhedron_ascii_load(ppl_Polyhedron_t x, FILE* stream);
   address \p pph.
 
   The new polyhedron will inherit the space dimension of \p gs.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param gs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_C_Polyhedron_from_Generator_System
@@ -1166,6 +1825,15 @@ ppl_new_C_Polyhedron_from_Generator_System
   \warning
   This function modifies the generator system referenced by \p gs:
   upon return, no assumption can be made on its value.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param gs
+  The generator system operand.
+  \return
+  \warning This function modifies the generator system referenced by \p gs:
+  upon return, no assumption can be made on its value.
 */
 int
 ppl_new_C_Polyhedron_recycle_Generator_System
@@ -1177,6 +1845,14 @@ ppl_new_C_Polyhedron_recycle_Generator_System
   address \p pph.
 
   The new polyhedron will inherit the space dimension of \p gs.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param gs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_NNC_Polyhedron_from_Generator_System
@@ -1191,6 +1867,15 @@ ppl_new_NNC_Polyhedron_from_Generator_System
 
   \warning
   This function modifies the generator system referenced by \p gs:
+  upon return, no assumption can be made on its value.
+
+  \param pph
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param gs
+  The generator system operand.
+  \return
+  \warning This function modifies the generator system referenced by \p gs:
   upon return, no assumption can be made on its value.
 */
 int
@@ -1209,6 +1894,13 @@ ppl_new_NNC_Polyhedron_recycle_Generator_System
   For an independent copy, use ppl_new_Generator_System_from_Generator_System
   before the borrowed handle is invalidated.  On failure, \p *pgs is
   unchanged.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param pgs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_get_generators
@@ -1226,6 +1918,14 @@ ppl_Polyhedron_get_generators
   For an independent copy, use ppl_new_Generator_System_from_Generator_System
   before the borrowed handle is invalidated.  On failure, \p *pgs is
   unchanged.
+
+  \param ph
+  The borrowed handle to the input object.
+  \param pgs
+  The borrowed handle to the input object.
+  \return
+  A positive value if a finite optimum was computed, zero if the set is
+  empty or the objective is unbounded; a negative error code on failure.
 */
 int
 ppl_Polyhedron_get_minimized_generators
@@ -1233,6 +1933,13 @@ ppl_Polyhedron_get_minimized_generators
 
 /*! \relates ppl_Polyhedron_tag \brief
   Adds a copy of the generator \p g to the system of generators of \p ph.
+
+  \param ph
+  The polyhedron operand.
+  \param g
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_add_generator
@@ -1241,6 +1948,13 @@ ppl_Polyhedron_add_generator
 /*! \relates ppl_Polyhedron_tag \brief
   Adds a copy of the system of generators \p gs to the system of
   generators of \p ph.
+
+  \param ph
+  The polyhedron operand.
+  \param gs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_add_generators
@@ -1253,6 +1967,14 @@ ppl_Polyhedron_add_generators
   \warning
   This function modifies the generator system referenced by \p gs:
   upon return, no assumption can be made on its value.
+
+  \param ph
+  The polyhedron operand.
+  \param gs
+  The generator system operand.
+  \return
+  \warning This function modifies the generator system referenced by \p gs:
+  upon return, no assumption can be made on its value.
 */
 int
 ppl_Polyhedron_add_recycled_generators
@@ -1260,6 +1982,13 @@ ppl_Polyhedron_add_recycled_generators
 
 /*! \relates ppl_Polyhedron_tag \brief
   Assigns to \p x the poly-hull of \p x and \p y.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_poly_hull_assign
@@ -1268,6 +1997,13 @@ ppl_Polyhedron_poly_hull_assign
 /*! \relates ppl_Polyhedron_tag \brief
   Assigns to \p x the \extref{Convex_Polyhedral_Difference, poly-difference}
   of \p x and \p y.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_poly_difference_assign
@@ -1318,7 +2054,10 @@ ppl_Polyhedron_poly_difference_assign
   Non-zero if the dimensions should be wrapped individually
   (something that results in much greater efficiency to the detriment of
   precision).
-  */
+
+  \return
+  Zero on success; a negative error code on failure.
+*/
   int wrap_assign(ppl_Polyhedron_t ph,
                   ppl_dimension_type ds[],
                   size_t n,
@@ -1335,6 +2074,15 @@ ppl_Polyhedron_poly_difference_assign
   \p x and \p y.  If \p tp is not the null pointer, the
   \extref{Widening_with_Tokens, widening with tokens} delay technique
   is applied with <CODE>*tp</CODE> available tokens.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \param tp
+  Receives the value computed by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_BHRZ03_widening_assign_with_tokens
@@ -1346,6 +2094,15 @@ ppl_Polyhedron_BHRZ03_widening_assign_with_tokens
   and \p y.  If \p tp is not the null pointer, the
   \extref{Widening_with_Tokens, widening with tokens} delay technique is
   applied with <CODE>*tp</CODE> available tokens.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \param tp
+  Receives the value computed by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_H79_widening_assign_with_tokens
@@ -1355,6 +2112,13 @@ ppl_Polyhedron_H79_widening_assign_with_tokens
   If the polyhedron \p y is contained in (or equal to) the polyhedron
   \p x, assigns to \p x the \extref{BHRZ03_widening, BHRZ03-widening} of
   \p x and \p y.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_BHRZ03_widening_assign
@@ -1364,6 +2128,13 @@ ppl_Polyhedron_BHRZ03_widening_assign
   If the polyhedron \p y is contained in (or equal to) the polyhedron
   \p x, assigns to \p x the \extref{H79_widening, H79-widening} of \p x
   and \p y.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_H79_widening_assign
@@ -1376,6 +2147,17 @@ ppl_Polyhedron_H79_widening_assign
   satisfied by all the points of \p x.  If \p tp is not the null pointer,
   the \extref{Widening_with_Tokens, widening with tokens} delay technique
   is applied with <CODE>*tp</CODE> available tokens.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \param cs
+  The borrowed handle to the input object.
+  \param tp
+  Receives the value computed by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_limited_BHRZ03_extrapolation_assign_with_tokens
@@ -1391,6 +2173,17 @@ ppl_Polyhedron_limited_BHRZ03_extrapolation_assign_with_tokens
   satisfied by all the points of \p x. If \p tp is not the null
   pointer, the \extref{Widening_with_Tokens, widening with tokens} delay
   technique is applied with <CODE>*tp</CODE> available tokens.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \param cs
+  The borrowed handle to the input object.
+  \param tp
+  Receives the value computed by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_limited_H79_extrapolation_assign_with_tokens
@@ -1404,6 +2197,15 @@ ppl_Polyhedron_limited_H79_extrapolation_assign_with_tokens
   \p x, assigns to \p x the \extref{BHRZ03_widening, BHRZ03-widening} of
   \p x and \p y intersected with the constraints in \p cs that are
   satisfied by all the points of \p x.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_limited_BHRZ03_extrapolation_assign
@@ -1416,6 +2218,15 @@ ppl_Polyhedron_limited_BHRZ03_extrapolation_assign
   \p x, assigns to \p x the \extref{H79_widening, H79-widening} of \p x
   and \p y intersected with the constraints in \p cs that are
   satisfied by all the points of \p x.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_limited_H79_extrapolation_assign
@@ -1433,6 +2244,17 @@ ppl_Polyhedron_limited_H79_extrapolation_assign
   x. If \p tp is not the null pointer,
   the \extref{Widening_with_Tokens, widening with tokens} delay technique
   is applied with <CODE>*tp</CODE> available tokens.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \param cs
+  The borrowed handle to the input object.
+  \param tp
+  Receives the value computed by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_bounded_BHRZ03_extrapolation_assign_with_tokens
@@ -1451,6 +2273,17 @@ ppl_Polyhedron_bounded_BHRZ03_extrapolation_assign_with_tokens
   If \p tp is not the null pointer,
   the \extref{Widening_with_Tokens, widening with tokens} delay technique
   is applied with <CODE>*tp</CODE> available tokens.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \param cs
+  The borrowed handle to the input object.
+  \param tp
+  Receives the value computed by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_bounded_H79_extrapolation_assign_with_tokens
@@ -1466,6 +2299,15 @@ ppl_Polyhedron_bounded_H79_extrapolation_assign_with_tokens
   satisfied by all the points of \p x, further intersected with all
   the constraints of the form \f$\pm v \leq r\f$ and \f$\pm v < r\f$,
   with \f$r \in \Qset\f$, that are satisfied by all the points of \p x.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_bounded_BHRZ03_extrapolation_assign
@@ -1480,6 +2322,15 @@ ppl_Polyhedron_bounded_BHRZ03_extrapolation_assign
   satisfied by all the points of \p x, further intersected with all
   the constraints of the form \f$\pm v \leq r\f$ and \f$\pm v < r\f$,
   with \f$r \in \Qset\f$, that are satisfied by all the points of \p x.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The borrowed handle to the input object.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Polyhedron_bounded_H79_extrapolation_assign
@@ -1552,6 +2403,12 @@ typedef struct ppl_Pointset_Powerset_C_Polyhedron_const_iterator_tag const*
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_iterator_tag \brief
   Builds a new <CODE>iterator</CODE> and writes a handle to it
   at address \p pit.
+
+  \param pit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Pointset_Powerset_C_Polyhedron_iterator
@@ -1559,6 +2416,14 @@ ppl_new_Pointset_Powerset_C_Polyhedron_iterator
 
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_iterator_tag \brief
   Builds a copy of \p y and writes a handle to it at address \p pit.
+
+  \param pit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Pointset_Powerset_C_Polyhedron_iterator_from_iterator
@@ -1568,6 +2433,12 @@ ppl_new_Pointset_Powerset_C_Polyhedron_iterator_from_iterator
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_const_iterator_tag \brief
   Builds a new <CODE>const iterator</CODE> and writes a handle to it
   at address \p pit.
+
+  \param pit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Pointset_Powerset_C_Polyhedron_const_iterator
@@ -1575,6 +2446,14 @@ ppl_new_Pointset_Powerset_C_Polyhedron_const_iterator
 
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_const_iterator_tag \brief
   Builds a copy of \p y and writes a handle to it at address \p pit.
+
+  \param pit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Pointset_Powerset_C_Polyhedron_const_iterator_from_const_iterator
@@ -1584,6 +2463,13 @@ ppl_new_Pointset_Powerset_C_Polyhedron_const_iterator_from_const_iterator
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_iterator_tag \brief
   Assigns to \p psit an iterator "pointing" to the beginning of
   the sequence of disjuncts of \p ps.
+
+  \param ps
+  The powerset operand.
+  \param psit
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_iterator_begin
@@ -1593,6 +2479,13 @@ ppl_Pointset_Powerset_C_Polyhedron_iterator_begin
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_const_iterator_tag \brief
   Assigns to \p psit a const iterator "pointing" to the beginning of
   the sequence of disjuncts of \p ps.
+
+  \param ps
+  The borrowed handle to the input object.
+  \param psit
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_const_iterator_begin
@@ -1602,6 +2495,13 @@ ppl_Pointset_Powerset_C_Polyhedron_const_iterator_begin
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_iterator_tag \brief
   Assigns to \p psit an iterator "pointing" past the end of
   the sequence of disjuncts of \p ps.
+
+  \param ps
+  The powerset operand.
+  \param psit
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_iterator_end
@@ -1611,6 +2511,13 @@ ppl_Pointset_Powerset_C_Polyhedron_iterator_end
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_const_iterator_tag \brief
   Assigns to \p psit a const iterator "pointing" past the end of
   the sequence of disjuncts of \p ps.
+
+  \param ps
+  The borrowed handle to the input object.
+  \param psit
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_const_iterator_end
@@ -1620,6 +2527,11 @@ ppl_Pointset_Powerset_C_Polyhedron_const_iterator_end
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_iterator_tag \brief
   Invalidates the handle \p it: this makes sure the corresponding
   resources will eventually be released.
+
+  \param it
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Pointset_Powerset_C_Polyhedron_iterator
@@ -1628,6 +2540,11 @@ ppl_delete_Pointset_Powerset_C_Polyhedron_iterator
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_const_iterator_tag \brief
   Invalidates the handle \p it: this makes sure the corresponding
   resources will eventually be released.
+
+  \param it
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Pointset_Powerset_C_Polyhedron_const_iterator
@@ -1661,6 +2578,13 @@ ppl_delete_Pointset_Powerset_C_Polyhedron_const_iterator
   see \ref C_Borrowed_Domain_Systems.  Copy the disjunct with the matching
   ppl_new_C_Polyhedron_from_C_Polyhedron constructor if an independent
   lifetime is needed.  On failure, \p *d is unchanged.
+
+  \param it
+  The borrowed handle to the input object.
+  \param d
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_iterator_dereference
@@ -1683,6 +2607,13 @@ ppl_Pointset_Powerset_C_Polyhedron_iterator_dereference
   see \ref C_Borrowed_Domain_Systems.  Copy the disjunct with the matching
   ppl_new_C_Polyhedron_from_C_Polyhedron constructor if an independent
   lifetime is needed.  On failure, \p *d is unchanged.
+
+  \param it
+  The borrowed handle to the input object.
+  \param d
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_const_iterator_dereference
@@ -1691,6 +2622,11 @@ ppl_Pointset_Powerset_C_Polyhedron_const_iterator_dereference
 
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_iterator_tag \brief
   Increments \p it so that it "points" to the next disjunct.
+
+  \param it
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_iterator_increment
@@ -1698,6 +2634,11 @@ ppl_Pointset_Powerset_C_Polyhedron_iterator_increment
 
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_const_iterator_tag \brief
   Increments \p it so that it "points" to the next disjunct.
+
+  \param it
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_const_iterator_increment
@@ -1705,6 +2646,11 @@ ppl_Pointset_Powerset_C_Polyhedron_const_iterator_increment
 
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_iterator_tag \brief
   Decrements \p it so that it "points" to the previous disjunct.
+
+  \param it
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_iterator_decrement
@@ -1712,6 +2658,11 @@ ppl_Pointset_Powerset_C_Polyhedron_iterator_decrement
 
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_const_iterator_tag \brief
   Decrements \p it so that it "points" to the previous disjunct.
+
+  \param it
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_const_iterator_decrement
@@ -1720,6 +2671,14 @@ ppl_Pointset_Powerset_C_Polyhedron_const_iterator_decrement
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_iterator_tag \brief
   Returns a positive integer if the iterators corresponding to \p x and
   \p y are equal; returns 0 if they are different.
+
+  \param x
+  The borrowed handle to the input object.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  A positive integer if the iterators corresponding to \p x and \p y are
+  equal; returns 0 if they are different.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_iterator_equal_test
@@ -1729,6 +2688,14 @@ ppl_Pointset_Powerset_C_Polyhedron_iterator_equal_test
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_const_iterator_tag \brief
   Returns a positive integer if the iterators corresponding to \p x and
   \p y are equal; returns 0 if they are different.
+
+  \param x
+  The borrowed handle to the input object.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  A positive integer if the iterators corresponding to \p x and \p y are
+  equal; returns 0 if they are different.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_const_iterator_equal_test
@@ -1744,6 +2711,11 @@ ppl_Pointset_Powerset_C_Polyhedron_const_iterator_equal_test
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_tag \brief
   Drops from the sequence of disjuncts in \p ps all the
   non-maximal elements so that \p ps is non-redundant.
+
+  \param ps
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_omega_reduce
@@ -1754,6 +2726,13 @@ ppl_Pointset_Powerset_C_Polyhedron_omega_reduce
 
   \note
   If present, Omega-redundant elements will be counted too.
+
+  \param ps
+  The borrowed handle to the input object.
+  \param sz
+  Receives the value computed by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_size
@@ -1762,6 +2741,14 @@ ppl_Pointset_Powerset_C_Polyhedron_size
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_tag \brief
   Returns a positive integer if powerset \p x geometrically covers
   powerset \p y; returns 0 otherwise.
+
+  \param x
+  The borrowed handle to the input object.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  A positive integer if powerset \p x geometrically covers powerset \p y;
+  returns 0 otherwise.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_geometrically_covers_Pointset_Powerset_C_Polyhedron
@@ -1771,6 +2758,14 @@ ppl_Pointset_Powerset_C_Polyhedron_geometrically_covers_Pointset_Powerset_C_Poly
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_tag \brief
   Returns a positive integer if powerset \p x is geometrically
   equal to powerset \p y; returns 0 otherwise.
+
+  \param x
+  The borrowed handle to the input object.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  A positive integer if powerset \p x is geometrically equal to powerset \p
+  y; returns 0 otherwise.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_geometrically_equals_Pointset_Powerset_C_Polyhedron
@@ -1779,6 +2774,13 @@ ppl_Pointset_Powerset_C_Polyhedron_geometrically_equals_Pointset_Powerset_C_Poly
 
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_tag \brief
   Adds to \p ps a copy of disjunct \p d.
+
+  \param ps
+  The powerset operand.
+  \param d
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_add_disjunct
@@ -1787,6 +2789,15 @@ ppl_Pointset_Powerset_C_Polyhedron_add_disjunct
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_tag \brief
   Drops from \p ps the disjunct pointed to by \p cit,
   assigning to \p it an iterator to the disjunct following \p cit.
+
+  \param ps
+  The powerset operand.
+  \param cit
+  The borrowed handle to the input object.
+  \param it
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_drop_disjunct
@@ -1796,6 +2807,15 @@ ppl_Pointset_Powerset_C_Polyhedron_drop_disjunct
 
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_tag \brief
   Drops from \p ps all the disjuncts from \p first to \p last (excluded).
+
+  \param ps
+  The powerset operand.
+  \param first
+  The borrowed handle to the input object.
+  \param last
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_drop_disjuncts
@@ -1806,6 +2826,11 @@ ppl_Pointset_Powerset_C_Polyhedron_drop_disjuncts
 /*! \relates ppl_Pointset_Powerset_C_Polyhedron_tag \brief
   Modifies \p ps by (recursively) merging together the pairs of
   disjuncts whose upper-bound is the same as their set-theoretical union.
+
+  \param ps
+  The powerset operand.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Pointset_Powerset_C_Polyhedron_pairwise_reduce

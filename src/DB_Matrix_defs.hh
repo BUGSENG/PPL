@@ -411,6 +411,13 @@ void swap(DB_Matrix<T>& x, DB_Matrix<T>& y);
 /*!
   @satisfies PPL-SPEC-000757 Compares dimensions and every coordinate value.
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The matrix operand.
+  \param y
+  The matrix operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 template <typename T>
 bool operator==(const DB_Matrix<T>& x, const DB_Matrix<T>& y);

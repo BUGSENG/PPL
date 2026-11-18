@@ -28,6 +28,10 @@ package parma_polyhedra_library;
 */
 public class Overflow_Error_Exception extends RuntimeException {
     //! Constructor.
+    /*!
+      \param s
+      The diagnostic message.
+    */
     public Overflow_Error_Exception(String s) {
         super(s);
     }

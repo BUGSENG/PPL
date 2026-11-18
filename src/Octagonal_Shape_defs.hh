@@ -174,6 +174,13 @@ namespace IO_Operators {
   <CODE>true</CODE> is written if \p oct is a universe polyhedron;
   a system of constraints defining \p oct is written otherwise,
   all constraints separated by ", ".
+
+  \param s
+  The stream to which the representation is written.
+  \param oct
+  The octagonal shape operand.
+  \return
+  The output stream, after insertion.
 */
 template <typename T>
 std::ostream&
@@ -185,6 +192,11 @@ operator<<(std::ostream& s, const Octagonal_Shape<T>& oct);
   Swaps \p x with \p y.
 
   \relates Octagonal_Shape
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 template <typename T>
 void swap(Octagonal_Shape<T>& x, Octagonal_Shape<T>& y);
@@ -197,6 +209,13 @@ void swap(Octagonal_Shape<T>& x, Octagonal_Shape<T>& y);
   in this case, the value <CODE>false</CODE> is returned.
 
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The octagonal shape operand.
+  \param y
+  The octagonal shape operand.
+  \return
+  <CODE>true</CODE> if and only if \p x and \p y are the same octagon.
 */
 template <typename T>
 bool operator==(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y);
@@ -224,6 +243,25 @@ bool operator==(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y);
   \relates Octagonal_Shape
   @satisfies PPL-SPEC-001231
   @satisfies PPL-SPEC-001230
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The octagonal shape operand.
+  \param y
+  The octagonal shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the strongly closed physical bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Count each physical
+  signed normal once, retaining doubled unary bounds; do not add its
+  coherent duplicate. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 */
 template <typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -254,6 +292,25 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Octagonal_Shape
   @satisfies PPL-SPEC-001231
   @satisfies PPL-SPEC-001230
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The octagonal shape operand.
+  \param y
+  The octagonal shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the strongly closed physical bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Count each physical
+  signed normal once, retaining doubled unary bounds; do not add its
+  coherent duplicate. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 */
 template <typename Temp, typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -285,6 +342,31 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Octagonal_Shape
   @satisfies PPL-SPEC-001231
   @satisfies PPL-SPEC-001230
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The octagonal shape operand.
+  \param y
+  The octagonal shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the strongly closed physical bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Count each physical
+  signed normal once, retaining doubled unary bounds; do not add its
+  coherent duplicate. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 */
 template <typename Temp, typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -318,6 +400,25 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Octagonal_Shape
   @satisfies PPL-SPEC-001232
   @satisfies PPL-SPEC-001230
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The octagonal shape operand.
+  \param y
+  The octagonal shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the strongly closed physical bound
+  tables. Return true on successful numerical completion; this does not
+  certify exactness. Different dimensions return false before changing r or
+  caller-supplied workspaces. Two empty values have distance zero; exactly
+  one empty value gives positive infinity, including in dimension zero.
+  Count each physical signed normal once, retaining doubled unary bounds; do
+  not add its coherent duplicate. Matching positive infinities contribute
+  zero, an unmatched one positive infinity.
 */
 template <typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -348,6 +449,25 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Octagonal_Shape
   @satisfies PPL-SPEC-001232
   @satisfies PPL-SPEC-001230
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The octagonal shape operand.
+  \param y
+  The octagonal shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the strongly closed physical bound
+  tables. Return true on successful numerical completion; this does not
+  certify exactness. Different dimensions return false before changing r or
+  caller-supplied workspaces. Two empty values have distance zero; exactly
+  one empty value gives positive infinity, including in dimension zero.
+  Count each physical signed normal once, retaining doubled unary bounds; do
+  not add its coherent duplicate. Matching positive infinities contribute
+  zero, an unmatched one positive infinity.
 */
 template <typename Temp, typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -379,6 +499,31 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Octagonal_Shape
   @satisfies PPL-SPEC-001232
   @satisfies PPL-SPEC-001230
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The octagonal shape operand.
+  \param y
+  The octagonal shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the strongly closed physical bound
+  tables. Return true on successful numerical completion; this does not
+  certify exactness. Different dimensions return false before changing r or
+  caller-supplied workspaces. Two empty values have distance zero; exactly
+  one empty value gives positive infinity, including in dimension zero.
+  Count each physical signed normal once, retaining doubled unary bounds; do
+  not add its coherent duplicate. Matching positive infinities contribute
+  zero, an unmatched one positive infinity.
 */
 template <typename Temp, typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -412,6 +557,25 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Octagonal_Shape
   @satisfies PPL-SPEC-001233
   @satisfies PPL-SPEC-001230
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The octagonal shape operand.
+  \param y
+  The octagonal shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the strongly closed physical bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Count each physical
+  signed normal once, retaining doubled unary bounds; do not add its
+  coherent duplicate. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 */
 template <typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -442,6 +606,25 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Octagonal_Shape
   @satisfies PPL-SPEC-001233
   @satisfies PPL-SPEC-001230
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The octagonal shape operand.
+  \param y
+  The octagonal shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the strongly closed physical bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Count each physical
+  signed normal once, retaining doubled unary bounds; do not add its
+  coherent duplicate. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 */
 template <typename Temp, typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -473,6 +656,31 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Octagonal_Shape
   @satisfies PPL-SPEC-001233
   @satisfies PPL-SPEC-001230
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The octagonal shape operand.
+  \param y
+  The octagonal shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the strongly closed physical bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Count each physical
+  signed normal once, retaining doubled unary bounds; do not add its
+  coherent duplicate. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 */
 template <typename Temp, typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -680,15 +888,25 @@ public:
   typedef N coefficient_type;
 
   //! Returns the maximum space dimension that an OS can handle.
+  /*!
+    \return
+    The maximum space dimension that an OS can handle.
+  */
   static dimension_type max_space_dimension();
 
   /*! \brief
     Returns false indicating that this domain cannot recycle constraints
+
+    \return
+    False indicating that this domain cannot recycle constraints
   */
   static bool can_recycle_constraint_systems();
 
   /*! \brief
     Returns false indicating that this domain cannot recycle congruences
+
+    \return
+    False indicating that this domain cannot recycle congruences
   */
   static bool can_recycle_congruence_systems();
 
@@ -714,6 +932,11 @@ public:
     Ordinary copy constructor.
 
     The complexity argument is ignored.
+
+    \param y
+    The source value used to initialize this object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   Octagonal_Shape(const Octagonal_Shape& y,
                   Complexity_Class complexity = ANY_COMPLEXITY);
@@ -726,6 +949,11 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p y exceeds the maximum
     allowed space dimension.
+
+    \param y
+    The source value used to initialize this object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   template <typename U>
   explicit Octagonal_Shape(const Octagonal_Shape<U>& y,
@@ -787,6 +1015,9 @@ public:
 
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points.
+
+    \param gs
+    The source generator system used to construct the object.
   */
   explicit Octagonal_Shape(const Generator_System& gs);
 
@@ -801,6 +1032,11 @@ public:
     \exception std::length_error
     Thrown if the space dimension of \p ph exceeds the maximum
     allowed space dimension.
+
+    \param ph
+    The source polyhedron used to construct the object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   explicit Octagonal_Shape(const Polyhedron& ph,
                            Complexity_Class complexity = ANY_COMPLEXITY);
@@ -870,12 +1106,20 @@ public:
   /*! \brief
     The assignment operator.
     (\p *this and \p y can be dimension-incompatible.)
+
+    \param y
+    The octagonal shape operand.
+    \return
+    A reference to \p *this after the update.
   */
   Octagonal_Shape& operator=(const Octagonal_Shape& y);
 
   /*! \brief
     Swaps \p *this with octagon \p y.
     (\p *this and \p y can be dimension-incompatible.)
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Octagonal_Shape& y);
 
@@ -888,12 +1132,20 @@ public:
   //@{
 
   //! Returns the dimension of the vector space enclosing \p *this.
+  /*!
+    \return
+    The dimension of the vector space enclosing \p *this.
+  */
   dimension_type space_dimension() const;
 
   /*! \brief
     Returns \f$0\f$, if \p *this is empty; otherwise, returns the
     \ref Affine_Independence_and_Affine_Dimension "affine dimension"
     of \p *this.
+
+    \return
+    \f$0\f$, if \p *this is empty; otherwise, returns the \ref
+    Affine_Independence_and_Affine_Dimension "affine dimension" of \p *this.
   */
   dimension_type affine_dimension() const;
 
@@ -905,6 +1157,9 @@ public:
     fractional coordinates remain possible under integer storage. Opposing
     inverse bounds may be combined into one equality. The returned rows
     survive later source mutation or destruction.
+
+    \return
+    An independently owned defining system of octagonal constraints.
   */
   Constraint_System constraints() const;
 
@@ -917,15 +1172,26 @@ public:
     bits for entry selection. A native integer certificate may additionally
     use \f$O(n^2)\f$ temporary integer storage. Here \f$n\f$ is the
     space dimension.
+
+    \return
+    A minimized system of constraints defining \p *this.
   */
   Constraint_System minimized_constraints() const;
 
   //! Returns a system of (equality) congruences satisfied by \p *this.
+  /*!
+    \return
+    A system of (equality) congruences satisfied by \p *this.
+  */
   Congruence_System congruences() const;
 
   /*! \brief
     Returns a minimal system of (equality) congruences
     satisfied by \p *this with the same affine dimension as \p *this.
+
+    \return
+    A minimal system of (equality) congruences satisfied by \p *this with
+    the same affine dimension as \p *this.
   */
   Congruence_System minimized_congruences() const;
 
@@ -934,6 +1200,12 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+
+    \param y
+    The octagonal shape operand.
+    \return
+    \c true if this represented set includes the other operand; \c false
+    otherwise.
   */
   bool contains(const Octagonal_Shape& y) const;
 
@@ -948,6 +1220,12 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+
+    \param y
+    The octagonal shape operand.
+    \return
+    \c true if this represented set properly includes the other operand; \c
+    false otherwise.
   */
   bool strictly_contains(const Octagonal_Shape& y) const;
 
@@ -965,6 +1243,11 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are dimension-incompatible.
+
+    \param c
+    The constraint operand.
+    \return
+    The relations holding between \p *this and the constraint \p c.
   */
   Poly_Con_Relation relation_with(const Constraint& c) const;
 
@@ -973,6 +1256,11 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p cg are dimension-incompatible.
+
+    \param cg
+    The congruence operand.
+    \return
+    The relations holding between \p *this and the congruence \p cg.
   */
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 
@@ -981,16 +1269,33 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and generator \p g are dimension-incompatible.
+
+    \param g
+    The generator operand.
+    \return
+    The relations holding between \p *this and the generator \p g.
   */
   Poly_Gen_Relation relation_with(const Generator& g) const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is an empty OS.
+  /*!
+    \return
+    <CODE>true</CODE> if and only if \p *this is an empty OS.
+  */
   bool is_empty() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is a universe OS.
+  /*!
+    \return
+    <CODE>true</CODE> if and only if \p *this is a universe OS.
+  */
   bool is_universe() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is discrete.
+  /*!
+    \return
+    <CODE>true</CODE> if and only if \p *this is discrete.
+  */
   bool is_discrete() const;
 
   /*! \brief
@@ -1002,18 +1307,29 @@ public:
     unary bounds do not settle boundedness.
 
     @satisfies PPL-SPEC-001155
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a bounded OS.
   */
   bool is_bounded() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     is a topologically closed subset of the vector space.
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a topologically closed
+    subset of the vector space.
   */
   bool is_topologically_closed() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this
     contains (at least) an integer point.
+
+    \return
+    \c true if a finite integer belongs to the represented set; \c false
+    otherwise.
   */
   bool contains_integer_point() const;
 
@@ -1023,6 +1339,11 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
+
+    \param var
+    The variable whose coefficient or dimension is selected.
+    \return
+    <CODE>true</CODE> if and only if \p var is constrained in \p *this.
   */
   bool constrains(Variable var) const;
 
@@ -1032,6 +1353,12 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+
+    \param expr
+    The linear expression operand.
+    \return
+    <CODE>true</CODE> if and only if \p expr is bounded from above in \p
+    *this.
   */
   bool bounds_from_above(const Linear_Expression& expr) const;
 
@@ -1041,6 +1368,12 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+
+    \param expr
+    The linear expression operand.
+    \return
+    <CODE>true</CODE> if and only if \p expr is bounded from below in \p
+    *this.
   */
   bool bounds_from_below(const Linear_Expression& expr) const;
 
@@ -1080,6 +1413,11 @@ public:
     its approximation. When successful, the overload returning a witness
     computes its value and witness using exact optimization of the
     represented constraint system.
+
+    \return
+    Attempts to compute the supremum of \p expr in \p *this. Returns
+    <CODE>true</CODE> when \p *this is not empty and a finite upper bound is
+    obtained, subject to the approximation guarantees below.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum) const;
@@ -1111,6 +1449,11 @@ public:
     If \p *this is empty or \p expr is not bounded from above,
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d, \p maximum
     and \p g are left untouched.
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from above in \p *this, in which case the supremum value and a
+    point where \p expr reaches it are computed.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
@@ -1152,6 +1495,11 @@ public:
     its approximation. When successful, the overload returning a witness
     computes its value and witness using exact optimization of the
     represented constraint system.
+
+    \return
+    Attempts to compute the infimum of \p expr in \p *this. Returns
+    <CODE>true</CODE> when \p *this is not empty and a finite lower bound is
+    obtained, subject to the approximation guarantees below.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum) const;
@@ -1183,6 +1531,11 @@ public:
     If \p *this is empty or \p expr is not bounded from below,
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d, \p minimum
     and \p g are left untouched.
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from below in \p *this, in which case the infimum value and a
+    point where \p expr reaches it are computed.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum,
@@ -1215,6 +1568,10 @@ public:
 
     If <CODE>false</CODE> is returned, then \p freq_n, \p freq_d,
     \p val_n and \p val_d are left untouched.
+
+    \return
+    <CODE>true</CODE> if and only if there exist a unique value \p val such
+    that \p *this saturates the equality <CODE>expr = val</CODE>.
   */
   bool frequency(const Linear_Expression& expr,
                  Coefficient& freq_n, Coefficient& freq_d,
@@ -1222,6 +1579,10 @@ public:
 
   /*! \brief Checks whether the stored octagonal representation is valid.
       @satisfies PPL-SPEC-001229
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -1467,6 +1828,9 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+
+    \param y
+    The octagonal shape operand.
   */
   void intersection_assign(const Octagonal_Shape& y);
 
@@ -1477,6 +1841,9 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+
+    \param y
+    The octagonal shape operand.
   */
   void upper_bound_assign(const Octagonal_Shape& y);
 
@@ -1498,6 +1865,15 @@ public:
     Thrown if \p *this and \p y are dimension-incompatible.
 
     Implementation is based on Theorem 6.3 of \ref BHZ09b "[BHZ09b]".
+
+    \param y
+    The octagonal shape operand.
+    \return
+    Attempts to assign to \p *this the set-theoretic union of \p *this and
+    \p y. Returns <CODE>true</CODE> only when that union is represented
+    exactly. Otherwise, returns <CODE>false</CODE> and leaves the
+    represented set unchanged. Closure and reduction may update internal
+    representations of either argument.
   */
   [[nodiscard("check whether the requested update succeeded")]]
   bool upper_bound_assign_if_exact(const Octagonal_Shape& y);
@@ -1522,6 +1898,13 @@ public:
     rational shapes.
 
     Implementation is based on Theorem 6.8 of \ref BHZ09b "[BHZ09b]".
+
+    \param y
+    The octagonal shape operand.
+    \return
+    If the \e integer upper bound of \p *this and \p y is exact, it is
+    assigned to \p *this and <CODE>true</CODE> is returned; otherwise
+    <CODE>false</CODE> is returned.
   */
   [[nodiscard("check whether the requested update succeeded")]]
   bool integer_upper_bound_assign_if_exact(const Octagonal_Shape& y);
@@ -1538,6 +1921,9 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+
+    \param y
+    The octagonal shape operand.
   */
   void difference_assign(const Octagonal_Shape& y);
 
@@ -1556,6 +1942,13 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
+
+    \param y
+    The octagonal shape operand.
+    \return
+    Assigns to \p *this a \ref Meet_Preserving_Simplification
+    "meet-preserving simplification" of \p *this with respect to \p y. If \c
+    false is returned, then the intersection is empty.
   */
   bool simplify_using_context_assign(const Octagonal_Shape& y);
 
@@ -1829,7 +2222,11 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
-  @satisfies PPL-SPEC-001222 */
+  @satisfies PPL-SPEC-001222
+
+    \param y
+    The octagonal shape operand.
+  */
   void time_elapse_assign(const Octagonal_Shape& y);
 
   /*! \brief
@@ -1984,6 +2381,12 @@ public:
   void BHMZ05_widening_assign(const Octagonal_Shape& y, unsigned* tp = nullptr);
 
   //! Same as BHMZ05_widening_assign(y, tp). @satisfies PPL-SPEC-001216
+  /*!
+    \param y
+    The octagonal shape operand.
+    \param tp
+    The optional widening-token counter; a null pointer disables tokens.
+  */
   void widening_assign(const Octagonal_Shape& y, unsigned* tp = nullptr);
 
   /*! \brief
@@ -2126,7 +2529,11 @@ public:
     \exception std::invalid_argument
     Thrown if \p new_dimension is greater than the space dimension
     of \p *this.
-  @satisfies PPL-SPEC-001201 */
+  @satisfies PPL-SPEC-001201
+
+    \param new_dimension
+    The new dimension of the enclosing vector space.
+  */
   void remove_higher_space_dimensions(dimension_type new_dimension);
 
   /*! \brief
@@ -2291,15 +2698,28 @@ public:
     destruction is guaranteed until a valid replacement is installed.
 
     @satisfies PPL-SPEC-001228
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    \c true if a complete valid representation was read; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 
   /*! Returns the total owned-memory estimate.
-    @satisfies PPL-SPEC-001235 */
+    @satisfies PPL-SPEC-001235
+
+    \return
+    The total owned-memory estimate.
+  */
   memory_size_type total_memory_in_bytes() const;
 
   /*! Returns the external owned-memory estimate.
-    @satisfies PPL-SPEC-001235 */
+    @satisfies PPL-SPEC-001235
+
+    \return
+    The external owned-memory estimate.
+  */
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
@@ -2307,6 +2727,9 @@ public:
 
     If \p x and \p y are such that <CODE>x == y</CODE>,
     then <CODE>x.hash_code() == y.hash_code()</CODE>.
+
+    \return
+    A 32-bit hash code for \p *this.
   */
   int32_t hash_code() const;
 

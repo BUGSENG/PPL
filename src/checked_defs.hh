@@ -625,6 +625,14 @@ Result round(To& to, Result r, Rounding_Dir dir);
   @satisfies PPL-SPEC-000526
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param is
+  The stream from which the representation is read.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 Result input_mpq(mpq_class& to, std::istream& is);
 
@@ -635,6 +643,11 @@ Result input_mpq(mpq_class& to, std::istream& is);
   Its numerator and denominator may be overwritten during the conversion.
   Treat it as scratch storage: reassign or canonicalize it before subsequent
   rational arithmetic, as the conversion may leave it noncanonical.
+
+  \param q
+  The rational value to format.
+  \return
+  The exact decimal representation of a finite dyadic rational.
 */
 std::string float_mpq_to_string(mpq_class& q);
 
@@ -770,6 +783,9 @@ struct Checked_Number_Transparent_Policy {
     Handles \p r: called by all constructors, operators and functions that
     do not return a Result value.
     @satisfies PPL-SPEC-000552 Accepts result codes without automatic failure.
+
+    \param r
+    The arithmetic result or relation flags to inspect.
   */
   static void handle_result(Result r);
 };

@@ -45,6 +45,13 @@ namespace Parma_Polyhedra_Library {
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  The constraint \p e1 \< \p e2.
 */
 Constraint
 operator<(const Linear_Expression& e1, const Linear_Expression& e2);
@@ -54,6 +61,13 @@ operator<(const Linear_Expression& e1, const Linear_Expression& e2);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param v1
+  The first selected variable.
+  \param v2
+  The second selected variable.
+  \return
+  The constraint \p v1 \< \p v2.
 */
 Constraint
 operator<(Variable v1, Variable v2);
@@ -63,6 +77,13 @@ operator<(Variable v1, Variable v2);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The constraint \p e \< \p n.
 */
 Constraint
 operator<(const Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -72,6 +93,13 @@ operator<(const Linear_Expression& e, Coefficient_traits::const_reference n);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  The constraint \p n \< \p e.
 */
 Constraint
 operator<(Coefficient_traits::const_reference n, const Linear_Expression& e);
@@ -81,6 +109,13 @@ operator<(Coefficient_traits::const_reference n, const Linear_Expression& e);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  The constraint \p e1 \> \p e2.
 */
 Constraint
 operator>(const Linear_Expression& e1, const Linear_Expression& e2);
@@ -90,6 +125,13 @@ operator>(const Linear_Expression& e1, const Linear_Expression& e2);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param v1
+  The first selected variable.
+  \param v2
+  The second selected variable.
+  \return
+  The constraint \p v1 \> \p v2.
 */
 Constraint
 operator>(Variable v1, Variable v2);
@@ -99,6 +141,13 @@ operator>(Variable v1, Variable v2);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The constraint \p e \> \p n.
 */
 Constraint
 operator>(const Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -108,6 +157,13 @@ operator>(const Linear_Expression& e, Coefficient_traits::const_reference n);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  The constraint \p n \> \p e.
 */
 Constraint
 operator>(Coefficient_traits::const_reference n, const Linear_Expression& e);
@@ -117,6 +173,13 @@ operator>(Coefficient_traits::const_reference n, const Linear_Expression& e);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  The constraint \p e1 = \p e2.
 */
 Constraint
 operator==(const Linear_Expression& e1, const Linear_Expression& e2);
@@ -126,6 +189,13 @@ operator==(const Linear_Expression& e1, const Linear_Expression& e2);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param v1
+  The first selected variable.
+  \param v2
+  The second selected variable.
+  \return
+  The constraint \p v1 = \p v2.
 */
 Constraint
 operator==(Variable v1, Variable v2);
@@ -135,6 +205,13 @@ operator==(Variable v1, Variable v2);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The constraint \p e = \p n.
 */
 Constraint
 operator==(const Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -144,6 +221,13 @@ operator==(const Linear_Expression& e, Coefficient_traits::const_reference n);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  The constraint \p n = \p e.
 */
 Constraint
 operator==(Coefficient_traits::const_reference n, const Linear_Expression& e);
@@ -153,6 +237,13 @@ operator==(Coefficient_traits::const_reference n, const Linear_Expression& e);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  The constraint \p e1 \<= \p e2.
 */
 Constraint
 operator<=(const Linear_Expression& e1, const Linear_Expression& e2);
@@ -162,6 +253,13 @@ operator<=(const Linear_Expression& e1, const Linear_Expression& e2);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param v1
+  The first selected variable.
+  \param v2
+  The second selected variable.
+  \return
+  The constraint \p v1 \<= \p v2.
 */
 Constraint
 operator<=(Variable v1, Variable v2);
@@ -171,6 +269,13 @@ operator<=(Variable v1, Variable v2);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The constraint \p e \<= \p n.
 */
 Constraint
 operator<=(const Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -180,6 +285,13 @@ operator<=(const Linear_Expression& e, Coefficient_traits::const_reference n);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  The constraint \p n \<= \p e.
 */
 Constraint
 operator<=(Coefficient_traits::const_reference n, const Linear_Expression& e);
@@ -189,6 +301,13 @@ operator<=(Coefficient_traits::const_reference n, const Linear_Expression& e);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  The constraint \p e1 \>= \p e2.
 */
 Constraint
 operator>=(const Linear_Expression& e1, const Linear_Expression& e2);
@@ -198,6 +317,13 @@ operator>=(const Linear_Expression& e1, const Linear_Expression& e2);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param v1
+  The first selected variable.
+  \param v2
+  The second selected variable.
+  \return
+  The constraint \p v1 \>= \p v2.
 */
 Constraint
 operator>=(Variable v1, Variable v2);
@@ -207,6 +333,13 @@ operator>=(Variable v1, Variable v2);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The constraint \p e \>= \p n.
 */
 Constraint
 operator>=(const Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -216,6 +349,13 @@ operator>=(const Linear_Expression& e, Coefficient_traits::const_reference n);
 
   \relates Constraint
   @satisfies PPL-SPEC-000102
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  The constraint \p n \>= \p e.
 */
 Constraint
 operator>=(Coefficient_traits::const_reference n, const Linear_Expression& e);
@@ -394,6 +534,9 @@ public:
     Constructs the \f$0<=0\f$ constraint.
 
     @satisfies PPL-SPEC-000103
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Constraint(Representation r = default_representation);
 
@@ -408,6 +551,9 @@ public:
           not default_representation, so that they are indistinguishable.
 
     @satisfies PPL-SPEC-000104
+
+    \param c
+    The source constraint used to construct the object.
   */
   Constraint(const Constraint& c);
 
@@ -418,6 +564,11 @@ public:
           not default_representation, so that they are indistinguishable.
 
     @satisfies PPL-SPEC-000106
+
+    \param c
+    The source constraint used to construct the object.
+    \param space_dim
+    The dimension of the enclosing vector space.
   */
   Constraint(const Constraint& c, dimension_type space_dim);
 
@@ -425,6 +576,11 @@ public:
     Copy constructor with given representation.
 
     @satisfies PPL-SPEC-000104
+
+    \param c
+    The source constraint used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   Constraint(const Constraint& c, Representation r);
 
@@ -432,6 +588,13 @@ public:
     Copy constructor with given size and representation.
 
     @satisfies PPL-SPEC-000106
+
+    \param c
+    The source constraint used to construct the object.
+    \param space_dim
+    The dimension of the enclosing vector space.
+    \param r
+    The sparse or dense storage representation to use.
   */
   Constraint(const Constraint& c, dimension_type space_dim,
              Representation r);
@@ -443,6 +606,11 @@ public:
     Thrown if \p cg is a proper congruence.
 
     @satisfies PPL-SPEC-000110
+
+    \param cg
+    The source congruence used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Constraint(const Congruence& cg,
                       Representation r = default_representation);
@@ -458,6 +626,9 @@ public:
     Returns the current representation of *this.
 
     @satisfies PPL-SPEC-000105
+
+    \return
+    The current representation of *this.
   */
   Representation representation() const;
 
@@ -465,6 +636,9 @@ public:
     Converts *this to the specified representation.
 
     @satisfies PPL-SPEC-000105
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   void set_representation(Representation r);
 
@@ -472,6 +646,11 @@ public:
     Assignment operator.
 
     @satisfies PPL-SPEC-000104
+
+    \param c
+    The constraint operand.
+    \return
+    A reference to \p *this after the update.
   */
   Constraint& operator=(const Constraint& c) &;
 
@@ -479,6 +658,9 @@ public:
     Returns the maximum space dimension a Constraint can handle.
 
     @satisfies PPL-SPEC-000106
+
+    \return
+    The maximum space dimension a Constraint can handle.
   */
   static dimension_type max_space_dimension();
 
@@ -486,6 +668,9 @@ public:
     Returns the dimension of the vector space enclosing \p *this.
 
     @satisfies PPL-SPEC-000106
+
+    \return
+    The dimension of the vector space enclosing \p *this.
   */
   dimension_type space_dimension() const;
 
@@ -501,6 +686,9 @@ public:
     \f$A=1\f$.
 
     @satisfies PPL-SPEC-000106
+
+    \param space_dim
+    The dimension of the enclosing vector space.
   */
   void set_space_dimension(dimension_type space_dim);
 
@@ -508,6 +696,11 @@ public:
     Swaps the coefficients of the variables \p v1 and \p v2 .
 
     @satisfies PPL-SPEC-000106
+
+    \param v1
+    The first selected variable.
+    \param v2
+    The second selected variable.
   */
   void swap_space_dimensions(Variable v1, Variable v2);
 
@@ -522,6 +715,12 @@ public:
     the Generator class.
 
     @satisfies PPL-SPEC-000106
+
+    \param vars
+    The set of space dimensions selected for the operation.
+    \return
+    Always returns \p true. The return value is needed for compatibility
+    with the Generator class.
   */
   bool remove_space_dimensions(const Variables_Set& vars);
 
@@ -549,6 +748,11 @@ public:
     This increases the space dimension by \p n.
 
     @satisfies PPL-SPEC-000106
+
+    \param v
+    The value to inspect or modify.
+    \param n
+    The requested number of space dimensions.
   */
   void shift_space_dimensions(Variable v, dimension_type n);
 
@@ -556,6 +760,9 @@ public:
     Returns the constraint type of \p *this.
 
     @satisfies PPL-SPEC-000107
+
+    \return
+    The constraint type of \p *this.
   */
   Type type() const;
 
@@ -564,6 +771,9 @@ public:
     \p *this is an equality constraint.
 
     @satisfies PPL-SPEC-000107
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is an equality constraint.
   */
   bool is_equality() const;
 
@@ -572,6 +782,10 @@ public:
     \p *this is an inequality constraint (either strict or non-strict).
 
     @satisfies PPL-SPEC-000107
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is an inequality constraint
+    (either strict or non-strict).
   */
   bool is_inequality() const;
 
@@ -580,6 +794,10 @@ public:
     \p *this is a non-strict inequality constraint.
 
     @satisfies PPL-SPEC-000107
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a non-strict inequality
+    constraint.
   */
   bool is_nonstrict_inequality() const;
 
@@ -588,6 +806,10 @@ public:
     \p *this is a strict inequality constraint.
 
     @satisfies PPL-SPEC-000107
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a strict inequality
+    constraint.
   */
   bool is_strict_inequality() const;
 
@@ -598,6 +820,11 @@ public:
     is greater than or equal to the space dimension of \p *this.
 
     @satisfies PPL-SPEC-000107
+
+    \param v
+    The value to inspect or modify.
+    \return
+    The coefficient of \p v in \p *this.
   */
   Coefficient_traits::const_reference coefficient(Variable v) const &;
 
@@ -608,6 +835,9 @@ public:
     Returns the inhomogeneous term of \p *this.
 
     @satisfies PPL-SPEC-000107
+
+    \return
+    The inhomogeneous term of \p *this.
   */
   Coefficient_traits::const_reference inhomogeneous_term() const &;
 
@@ -635,6 +865,9 @@ public:
     The unsatisfiable (zero-dimension space) constraint \f$0 = 1\f$.
 
     @satisfies PPL-SPEC-000103
+
+    \return
+    The shared unsatisfiable zero-dimensional constraint.
   */
   static const Constraint& zero_dim_false();
 
@@ -643,6 +876,9 @@ public:
     also known as <EM>positivity constraint</EM>.
 
     @satisfies PPL-SPEC-000103
+
+    \return
+    The shared true zero-dimensional positivity constraint.
   */
   static const Constraint& zero_dim_positivity();
 
@@ -651,6 +887,10 @@ public:
     occupied by \p *this.
 
     @satisfies PPL-SPEC-000113
+
+    \return
+    A lower bound to the total size in bytes of the memory occupied by \p
+    *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -658,6 +898,9 @@ public:
     Returns the size in bytes of the memory managed by \p *this.
 
     @satisfies PPL-SPEC-000113
+
+    \return
+    The size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -673,6 +916,10 @@ public:
       where \f$b > 0\f$.
 
     @satisfies PPL-SPEC-000108
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a tautology (i.e., an
+    always true constraint).
   */
   bool is_tautological() const;
 
@@ -689,6 +936,10 @@ public:
       where \f$b \leq 0\f$.
 
     @satisfies PPL-SPEC-000108
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is inconsistent (i.e., an
+    always false constraint).
   */
   bool is_inconsistent() const;
 
@@ -701,6 +952,12 @@ public:
     equivalent, if they both are tautologies or inconsistent.
 
     @satisfies PPL-SPEC-000109
+
+    \param y
+    The constraint operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this and \p y are equivalent
+    constraints.
   */
   bool is_equivalent_to(const Constraint& y) const;
 
@@ -711,6 +968,11 @@ public:
     for equivalent constraints.
 
     @satisfies PPL-SPEC-000109
+
+    \param y
+    The constraint operand.
+    \return
+    <CODE>true</CODE> if \p *this is identical to \p y.
   */
   bool is_equal_to(const Constraint& y) const;
 
@@ -724,6 +986,10 @@ public:
     storage. Require live inspectable expression storage.
 
     @satisfies PPL-SPEC-000113
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -748,6 +1014,16 @@ public:
 
     @satisfies PPL-SPEC-000111
     @satisfies PPL-SPEC-000112
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    False for rejected fields or extraction failure, possibly retaining
+    partial replacement. The stored expression already contains its full
+    epsilon layout; topology is reinterpreted without adding another slot. A
+    false result requires complete valid replacement before geometric use. A
+    successful compatible export/load retains the destination storage
+    choice.
   */
   bool ascii_load(std::istream& s);
 
@@ -755,15 +1031,25 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-000104
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Constraint& y) noexcept;
 
   //! Returns the zero-dimension space constraint \f$\epsilon \geq 0\f$.
+  /*!
+    \return
+    The zero-dimension space constraint \f$\epsilon \geq 0\f$.
+  */
   static const Constraint& epsilon_geq_zero();
 
   /*! \brief
     The zero-dimension space constraint \f$\epsilon \leq 1\f$
     (used to implement NNC polyhedra).
+
+    \return
+    The shared constraint bounding the NNC epsilon dimension by one.
   */
   static const Constraint& epsilon_leq_one();
 
@@ -773,6 +1059,9 @@ public:
     Partial read access to the (adapted) internal expression.
 
     @satisfies PPL-SPEC-000107
+
+    \return
+    The expression of the selected object.
   */
   expr_type expression() const &;
 
@@ -1073,6 +1362,13 @@ namespace IO_Operators {
 
   \relates Parma_Polyhedra_Library::Constraint
   @satisfies PPL-SPEC-000112
+
+  \param s
+  The stream to which the representation is written.
+  \param c
+  The constraint operand.
+  \return
+  The output stream, after insertion.
 */
 std::ostream& operator<<(std::ostream& s, const Constraint& c);
 
@@ -1081,6 +1377,13 @@ std::ostream& operator<<(std::ostream& s, const Constraint& c);
 
   \relates Parma_Polyhedra_Library::Constraint
   @satisfies PPL-SPEC-000112
+
+  \param s
+  The stream to which the representation is written.
+  \param t
+  The geometric object kind to write.
+  \return
+  The output stream, after insertion.
 */
 std::ostream& operator<<(std::ostream& s, const Constraint::Type& t);
 
@@ -1093,6 +1396,13 @@ std::ostream& operator<<(std::ostream& s, const Constraint::Type& t);
   @satisfies PPL-SPEC-000109
 
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The constraint operand.
+  \param y
+  The constraint operand.
+  \return
+  <CODE>true</CODE> if and only if \p x is equivalent to \p y.
 */
 bool
 operator==(const Constraint& x, const Constraint& y);

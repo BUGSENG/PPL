@@ -63,7 +63,14 @@ namespace IO_Operators {
   all constraints in one row separated by ", ".
 
     @satisfies PPL-SPEC-001373
-  */
+
+  \param s
+  The stream to which the representation is written.
+  \param ph
+  The polyhedron operand.
+  \return
+  The output stream, after insertion.
+*/
 std::ostream&
 operator<<(std::ostream& s, const Polyhedron& ph);
 
@@ -72,7 +79,12 @@ operator<<(std::ostream& s, const Polyhedron& ph);
 //! Swaps \p x with \p y.
 /*! \relates Polyhedron
     @satisfies PPL-SPEC-001318
-  */
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 void swap(Polyhedron& x, Polyhedron& y);
 
 /*! \brief
@@ -86,6 +98,13 @@ void swap(Polyhedron& x, Polyhedron& y);
     @satisfies PPL-SPEC-001331
 
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The polyhedron operand.
+  \param y
+  The polyhedron operand.
+  \return
+  <CODE>true</CODE> if and only if \p x and \p y are the same polyhedron.
 */
 bool operator==(const Polyhedron& x, const Polyhedron& y);
 
@@ -371,6 +390,10 @@ public:
 
   //! Returns the maximum space dimension all kinds of Polyhedron can handle.
   //! @satisfies PPL-SPEC-001317
+  /*!
+    \return
+    The maximum space dimension all kinds of Polyhedron can handle.
+  */
   static dimension_type max_space_dimension();
 
   /*! \brief
@@ -378,6 +401,10 @@ public:
     can recycle constraints.
 
     @satisfies PPL-SPEC-001321
+
+    \return
+    \c true indicating that this domain has methods that can recycle
+    constraints.
   */
   static bool can_recycle_constraint_systems();
 
@@ -404,6 +431,9 @@ public:
     Returns \c false indicating that this domain cannot recycle congruences.
 
     @satisfies PPL-SPEC-001321
+
+    \return
+    \c false indicating that this domain cannot recycle congruences.
   */
   static bool can_recycle_congruence_systems();
 
@@ -426,6 +456,11 @@ protected:
   //! Ordinary copy constructor.
   /*!
     The complexity argument is ignored.
+
+    \param y
+    The source value used to initialize this object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   Polyhedron(const Polyhedron& y,
              Complexity_Class complexity = ANY_COMPLEXITY);
@@ -525,6 +560,11 @@ protected:
   /*! \brief
     The assignment operator.
     (\p *this and \p y can be dimension-incompatible.)
+
+    \param y
+    The polyhedron operand.
+    \return
+    A reference to \p *this after the update.
   */
   Polyhedron& operator=(const Polyhedron& y) &;
 
@@ -534,6 +574,10 @@ public:
 
   //! Returns the dimension of the vector space enclosing \p *this.
   //! @satisfies PPL-SPEC-001326
+  /*!
+    \return
+    The dimension of the vector space enclosing \p *this.
+  */
   dimension_type space_dimension() const;
 
   /*! \brief
@@ -542,11 +586,19 @@ public:
     of \p *this.
 
     @satisfies PPL-SPEC-001326
+
+    \return
+    \f$0\f$, if \p *this is empty; otherwise, returns the \ref
+    Affine_Independence_and_Affine_Dimension "affine dimension" of \p *this.
   */
   dimension_type affine_dimension() const;
 
   //! Returns the system of constraints.
   //! @satisfies PPL-SPEC-001327
+  /*!
+    \return
+    The system of constraints.
+  */
   const Constraint_System& constraints() const &;
 
   //! Prevent borrowing from a temporary object.
@@ -554,6 +606,10 @@ public:
 
   //! Returns the system of constraints, with no redundant constraint.
   //! @satisfies PPL-SPEC-001327
+  /*!
+    \return
+    The system of constraints, with no redundant constraint.
+  */
   const Constraint_System& minimized_constraints() const &;
 
   //! Prevent borrowing from a temporary owner.
@@ -561,6 +617,10 @@ public:
 
   //! Returns the system of generators.
   //! @satisfies PPL-SPEC-001327
+  /*!
+    \return
+    The system of generators.
+  */
   const Generator_System& generators() const &;
 
   //! Prevent borrowing from a temporary object.
@@ -568,6 +628,10 @@ public:
 
   //! Returns the system of generators, with no redundant generator.
   //! @satisfies PPL-SPEC-001327
+  /*!
+    \return
+    The system of generators, with no redundant generator.
+  */
   const Generator_System& minimized_generators() const &;
 
   //! Prevent borrowing from a temporary owner.
@@ -575,6 +639,10 @@ public:
 
   //! Returns a system of (equality) congruences satisfied by \p *this.
   //! @satisfies PPL-SPEC-001328
+  /*!
+    \return
+    A system of (equality) congruences satisfied by \p *this.
+  */
   Congruence_System congruences() const;
 
   /*! \brief
@@ -583,6 +651,10 @@ public:
     as \p *this.
 
     @satisfies PPL-SPEC-001328
+
+    \return
+    A system of (equality) congruences satisfied by \p *this, with no
+    redundant congruences and having the same affine dimension as \p *this.
   */
   Congruence_System minimized_congruences() const;
 
@@ -594,6 +666,12 @@ public:
     Thrown if \p *this and constraint \p c are dimension-incompatible.
 
     @satisfies PPL-SPEC-001332
+
+    \param c
+    The constraint operand.
+    \return
+    The relations holding between the polyhedron \p *this and the constraint
+    \p c.
   */
   Poly_Con_Relation relation_with(const Constraint& c) const;
 
@@ -605,6 +683,12 @@ public:
     Thrown if \p *this and generator \p g are dimension-incompatible.
 
     @satisfies PPL-SPEC-001333
+
+    \param g
+    The generator operand.
+    \return
+    The relations holding between the polyhedron \p *this and the generator
+    \p g.
   */
   Poly_Gen_Relation relation_with(const Generator& g) const;
 
@@ -622,6 +706,12 @@ public:
     Thrown if \p *this and congruence \p cg are dimension-incompatible.
 
     @satisfies PPL-SPEC-001334
+
+    \param cg
+    The congruence operand.
+    \return
+    The relations holding between the polyhedron \p *this and the congruence
+    \p cg.
   */
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 
@@ -630,6 +720,9 @@ public:
     an empty polyhedron.
 
     @satisfies PPL-SPEC-001329
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is an empty polyhedron.
   */
   bool is_empty() const;
 
@@ -638,6 +731,9 @@ public:
     is a universe polyhedron.
 
     @satisfies PPL-SPEC-001329
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a universe polyhedron.
   */
   bool is_universe() const;
 
@@ -646,6 +742,10 @@ public:
     is a topologically closed subset of the vector space.
 
     @satisfies PPL-SPEC-001329
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a topologically closed
+    subset of the vector space.
   */
   bool is_topologically_closed() const;
 
@@ -656,11 +756,20 @@ public:
     dimension-incompatible.
 
     @satisfies PPL-SPEC-001331
+
+    \param y
+    The polyhedron operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this and \p y are disjoint.
   */
   bool is_disjoint_from(const Polyhedron& y) const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is discrete.
   //! @satisfies PPL-SPEC-001329
+  /*!
+    \return
+    <CODE>true</CODE> if and only if \p *this is discrete.
+  */
   bool is_discrete() const;
 
   /*! \brief
@@ -668,6 +777,9 @@ public:
     is a bounded polyhedron.
 
     @satisfies PPL-SPEC-001329
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a bounded polyhedron.
   */
   bool is_bounded() const;
 
@@ -680,6 +792,10 @@ public:
     excluded boundary points do not count as contained points.
 
     @satisfies PPL-SPEC-001330
+
+    \return
+    \c true if a finite integer belongs to the represented set; \c false
+    otherwise.
   */
   bool contains_integer_point() const;
 
@@ -694,6 +810,12 @@ public:
       \exception std::length_error
       A required mixed-feasibility slack coordinate exceeds its MIP limit.
       @satisfies PPL-SPEC-001670
+
+    \param integer_dimensions
+    The dimensions constrained to have integer values.
+    \return
+    \c true if a finite integer belongs to the represented set; \c false
+    otherwise.
   */
   bool contains_integer_point(const Variables_Set& integer_dimensions) const;
 
@@ -706,6 +828,11 @@ public:
     Thrown if \p var is not a space dimension of \p *this.
 
     @satisfies PPL-SPEC-001335
+
+    \param var
+    The variable whose coefficient or dimension is selected.
+    \return
+    <CODE>true</CODE> if and only if \p var is constrained in \p *this.
   */
   bool constrains(Variable var) const;
 
@@ -717,6 +844,12 @@ public:
     Thrown if \p expr and \p *this are dimension-incompatible.
 
     @satisfies PPL-SPEC-001335
+
+    \param expr
+    The linear expression operand.
+    \return
+    <CODE>true</CODE> if and only if \p expr is bounded from above in \p
+    *this.
   */
   bool bounds_from_above(const Linear_Expression& expr) const;
 
@@ -728,6 +861,12 @@ public:
     Thrown if \p expr and \p *this are dimension-incompatible.
 
     @satisfies PPL-SPEC-001335
+
+    \param expr
+    The linear expression operand.
+    \return
+    <CODE>true</CODE> if and only if \p expr is bounded from below in \p
+    *this.
   */
   bool bounds_from_below(const Linear_Expression& expr) const;
 
@@ -756,6 +895,11 @@ public:
     and \p maximum are left untouched.
 
     @satisfies PPL-SPEC-001336
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from above in \p *this, in which case the supremum value is
+    computed.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum) const;
@@ -789,6 +933,11 @@ public:
     and \p g are left untouched.
 
     @satisfies PPL-SPEC-001336
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from above in \p *this, in which case the supremum value and a
+    point where \p expr reaches it are computed.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
@@ -819,6 +968,11 @@ public:
     and \p minimum are left untouched.
 
     @satisfies PPL-SPEC-001336
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from below in \p *this, in which case the infimum value is
+    computed.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum) const;
@@ -852,6 +1006,11 @@ public:
     and \p g are left untouched.
 
     @satisfies PPL-SPEC-001336
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from below in \p *this, in which case the infimum value and a
+    point where \p expr reaches it are computed.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum,
@@ -886,6 +1045,10 @@ public:
     \p val_n and \p val_d are left untouched.
 
     @satisfies PPL-SPEC-001337
+
+    \return
+    <CODE>true</CODE> if and only if there exist a unique value \p val such
+    that \p *this saturates the equality <CODE>expr = val</CODE>.
   */
   bool frequency(const Linear_Expression& expr,
                  Coefficient& freq_n, Coefficient& freq_d,
@@ -898,6 +1061,12 @@ public:
     dimension-incompatible.
 
     @satisfies PPL-SPEC-001331
+
+    \param y
+    The polyhedron operand.
+    \return
+    \c true if this represented set includes the other operand; \c false
+    otherwise.
   */
   bool contains(const Polyhedron& y) const;
 
@@ -908,6 +1077,12 @@ public:
     dimension-incompatible.
 
     @satisfies PPL-SPEC-001331
+
+    \param y
+    The polyhedron operand.
+    \return
+    \c true if this represented set properly includes the other operand; \c
+    false otherwise.
   */
   bool strictly_contains(const Polyhedron& y) const;
 
@@ -963,6 +1138,9 @@ public:
     \p g is not a point.
 
     @satisfies PPL-SPEC-001340
+
+    \param g
+    The generator operand.
   */
   void add_generator(const Generator& g);
 
@@ -976,6 +1154,9 @@ public:
     nor a contradiction.
 
     @satisfies PPL-SPEC-001339
+
+    \param cg
+    The congruence operand.
   */
   void add_congruence(const Congruence& cg);
 
@@ -1130,6 +1311,9 @@ public:
     Thrown if \p *this and constraint \p c are dimension-incompatible.
 
     @satisfies PPL-SPEC-001338
+
+    \param c
+    The constraint operand.
   */
   void refine_with_constraint(const Constraint& c);
 
@@ -1144,6 +1328,9 @@ public:
     proper congruences.
 
     @satisfies PPL-SPEC-001339
+
+    \param cg
+    The congruence operand.
   */
   void refine_with_congruence(const Congruence& cg);
 
@@ -1294,6 +1481,9 @@ public:
     dimension-incompatible.
 
     @satisfies PPL-SPEC-001341
+
+    \param y
+    The polyhedron operand.
   */
   void intersection_assign(const Polyhedron& y);
 
@@ -1305,11 +1495,18 @@ public:
     dimension-incompatible.
 
     @satisfies PPL-SPEC-001342
+
+    \param y
+    The polyhedron operand.
   */
   void poly_hull_assign(const Polyhedron& y);
 
   //! Same as poly_hull_assign(y).
   //! @satisfies PPL-SPEC-001342
+  /*!
+    \param y
+    The polyhedron operand.
+  */
   void upper_bound_assign(const Polyhedron& y);
 
   /*! \brief Retains the entry inequalities satisfied by both operands.
@@ -1322,6 +1519,9 @@ public:
     \exception std::invalid_argument
     The operands are dimension-incompatible or topology-incompatible.
     @satisfies PPL-SPEC-001672
+
+    \param y
+    The polyhedron operand.
   */
   void envelope_assign(const Polyhedron& y);
 
@@ -1334,6 +1534,9 @@ public:
     \exception std::invalid_argument
     The operands are dimension-incompatible or topology-incompatible.
     @satisfies PPL-SPEC-001677
+
+    \param y
+    The polyhedron operand.
   */
   void weak_join_assign(const Polyhedron& y);
 
@@ -1349,11 +1552,18 @@ public:
     dimension-incompatible.
 
     @satisfies PPL-SPEC-001343
+
+    \param y
+    The polyhedron operand.
   */
   void poly_difference_assign(const Polyhedron& y);
 
   //! Same as poly_difference_assign(y).
   //! @satisfies PPL-SPEC-001343
+  /*!
+    \param y
+    The polyhedron operand.
+  */
   void difference_assign(const Polyhedron& y);
 
   /*! \brief
@@ -1366,6 +1576,13 @@ public:
     dimension-incompatible.
 
     @satisfies PPL-SPEC-001344
+
+    \param y
+    The polyhedron operand.
+    \return
+    Assigns to \p *this a \ref Meet_Preserving_Simplification
+    "meet-preserving simplification" of \p *this with respect to \p y. If \c
+    false is returned, then the intersection is empty.
   */
   bool simplify_using_context_assign(const Polyhedron& y);
 
@@ -1798,6 +2015,9 @@ public:
     dimension-incompatible.
 
     @satisfies PPL-SPEC-001360
+
+    \param y
+    The polyhedron operand.
   */
   void time_elapse_assign(const Polyhedron& y);
 
@@ -1815,6 +2035,9 @@ public:
     \exception std::invalid_argument
     Thrown for incompatible dimension or topology, or missing supporting point.
     @satisfies PPL-SPEC-001360
+
+    \param rates
+    The generator system describing the possible time-elapse directions.
   */
   void time_elapse_assign(const Generator_System& rates);
 
@@ -1831,6 +2054,9 @@ public:
     Thrown for incompatible dimension or topology.
 
     @satisfies PPL-SPEC-001664
+
+    \param y
+    The polyhedron operand.
   */
   void minkowski_sum_assign(const Polyhedron& y);
 
@@ -1844,6 +2070,9 @@ public:
     Thrown if \p *this and \p y are dimension-incompatible.
 
     @satisfies PPL-SPEC-001361
+
+    \param y
+    The polyhedron operand.
   */
   void positive_time_elapse_assign(const Polyhedron& y);
 
@@ -2044,6 +2273,11 @@ public:
     Has the inclusion, dimension, topology and token requirements of
     H79_widening_assign().
     @satisfies PPL-SPEC-001365
+
+    \param y
+    The polyhedron operand.
+    \param tp
+    The optional widening-token counter; a null pointer disables tokens.
   */
   void widening_assign(const Polyhedron& y, unsigned* tp = nullptr);
 
@@ -2176,6 +2410,9 @@ public:
     to exceed dimension <CODE>max_space_dimension()</CODE>.
 
     @satisfies PPL-SPEC-001355
+
+    \param y
+    The polyhedron operand.
   */
   void concatenate_assign(const Polyhedron& y);
 
@@ -2202,6 +2439,9 @@ public:
     \p *this.
 
     @satisfies PPL-SPEC-001356
+
+    \param new_dimension
+    The new dimension of the enclosing vector space.
   */
   void remove_higher_space_dimensions(dimension_type new_dimension);
 
@@ -2321,6 +2561,9 @@ public:
     Thrown if \p x and \p y are topology-incompatible.
 
     @satisfies PPL-SPEC-001318
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Polyhedron& y);
 
@@ -2345,15 +2588,30 @@ public:
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
 
     @satisfies PPL-SPEC-001373
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    Loads from \p s an ASCII representation (as produced by
+    ascii_dump(std::ostream&) const) and sets \p *this accordingly. Returns
+    <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
   //! @satisfies PPL-SPEC-001374
+  /*!
+    \return
+    The total size in bytes of the memory occupied by \p *this.
+  */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
   //! @satisfies PPL-SPEC-001374
+  /*!
+    \return
+    The size in bytes of the memory managed by \p *this.
+  */
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
@@ -2363,6 +2621,9 @@ public:
     then <CODE>x.hash_code() == y.hash_code()</CODE>.
 
     @satisfies PPL-SPEC-001331
+
+    \return
+    A 32-bit hash code for \p *this.
   */
   int32_t hash_code() const;
 
@@ -3298,6 +3559,13 @@ protected:
     multiplies by their positive common denominator. The normalized variable
     coefficients must already be singleton intervals; the upper endpoint of
     the constant is intentionally ignored for the one-sided filter.
+
+    \param lf
+    The linear form operand.
+    \param lf_dimension
+    The dimension of the enclosing space of the linear forms.
+    \param result
+    Receives the result of the operation.
   */
   template <typename FP_Format, typename Interval_Info>
   static void convert_to_integer_expression(
@@ -3313,6 +3581,19 @@ protected:
     part to \p res, its scaled constant endpoints to \p res_low_coeff and \p
     res_hi_coeff, and their positive common denominator to \p denominator.
     Outputs must be independent and must not overlap input storage.
+
+    \param lf
+    The linear form operand.
+    \param lf_dimension
+    The dimension of the enclosing space of the linear forms.
+    \param res
+    Receives the computed result.
+    \param res_low_coeff
+    Receives the lower-bound coefficient.
+    \param res_hi_coeff
+    Receives the upper-bound coefficient.
+    \param denominator
+    The denominator used to interpret the supplied coefficients.
   */
   template <typename FP_Format, typename Interval_Info>
   static void
@@ -3347,6 +3628,9 @@ protected:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+
+    \param y
+    The polyhedron operand.
   */
   void positive_time_elapse_assign_impl(const Polyhedron& y);
 };

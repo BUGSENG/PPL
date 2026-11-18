@@ -64,6 +64,13 @@ namespace IO_Operators {
   <CODE>true</CODE> is written if \p bds is the universe polyhedron;
   a system of constraints defining \p bds is written otherwise,
   all constraints separated by ", ".
+
+  \param s
+  The stream to which the representation is written.
+  \param bds
+  The bounded-difference shape operand.
+  \return
+  The output stream, after insertion.
 */
 template <typename T>
 std::ostream&
@@ -75,6 +82,11 @@ operator<<(std::ostream& s, const BD_Shape<T>& bds);
   Swaps \p x with \p y.
 
   \relates BD_Shape
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 template <typename T>
 void swap(BD_Shape<T>& x, BD_Shape<T>& y);
@@ -87,6 +99,13 @@ void swap(BD_Shape<T>& x, BD_Shape<T>& y);
   in this case, the value <CODE>false</CODE> is returned.
 
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The bounded-difference shape operand.
+  \param y
+  The bounded-difference shape operand.
+  \return
+  <CODE>true</CODE> if and only if \p x and \p y are the same BDS.
 */
 template <typename T>
 bool operator==(const BD_Shape<T>& x, const BD_Shape<T>& y);
@@ -113,6 +132,24 @@ bool operator==(const BD_Shape<T>& x, const BD_Shape<T>& y);
   \relates BD_Shape
   @satisfies PPL-SPEC-001142
   @satisfies PPL-SPEC-001145
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The bounded-difference shape operand.
+  \param y
+  The bounded-difference shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the shortest-path-normalized bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Use every ordered
+  off-diagonal bound. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 */
 template <typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -142,6 +179,24 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates BD_Shape
   @satisfies PPL-SPEC-001142
   @satisfies PPL-SPEC-001145
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The bounded-difference shape operand.
+  \param y
+  The bounded-difference shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the shortest-path-normalized bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Use every ordered
+  off-diagonal bound. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 */
 template <typename Temp, typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -172,6 +227,30 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates BD_Shape
   @satisfies PPL-SPEC-001142
   @satisfies PPL-SPEC-001145
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The bounded-difference shape operand.
+  \param y
+  The bounded-difference shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the shortest-path-normalized bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Use every ordered
+  off-diagonal bound. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 */
 template <typename Temp, typename To, typename T>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -204,6 +283,24 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates BD_Shape
   @satisfies PPL-SPEC-001143
   @satisfies PPL-SPEC-001145
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The bounded-difference shape operand.
+  \param y
+  The bounded-difference shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the shortest-path-normalized bound
+  tables. Return true on successful numerical completion; this does not
+  certify exactness. Different dimensions return false before changing r or
+  caller-supplied workspaces. Two empty values have distance zero; exactly
+  one empty value gives positive infinity, including in dimension zero. Use
+  every ordered off-diagonal bound. Matching positive infinities contribute
+  zero, an unmatched one positive infinity.
 */
 template <typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -233,6 +330,24 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates BD_Shape
   @satisfies PPL-SPEC-001143
   @satisfies PPL-SPEC-001145
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The bounded-difference shape operand.
+  \param y
+  The bounded-difference shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the shortest-path-normalized bound
+  tables. Return true on successful numerical completion; this does not
+  certify exactness. Different dimensions return false before changing r or
+  caller-supplied workspaces. Two empty values have distance zero; exactly
+  one empty value gives positive infinity, including in dimension zero. Use
+  every ordered off-diagonal bound. Matching positive infinities contribute
+  zero, an unmatched one positive infinity.
 */
 template <typename Temp, typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -263,6 +378,30 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates BD_Shape
   @satisfies PPL-SPEC-001143
   @satisfies PPL-SPEC-001145
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The bounded-difference shape operand.
+  \param y
+  The bounded-difference shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the shortest-path-normalized bound
+  tables. Return true on successful numerical completion; this does not
+  certify exactness. Different dimensions return false before changing r or
+  caller-supplied workspaces. Two empty values have distance zero; exactly
+  one empty value gives positive infinity, including in dimension zero. Use
+  every ordered off-diagonal bound. Matching positive infinities contribute
+  zero, an unmatched one positive infinity.
 */
 template <typename Temp, typename To, typename T>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -295,6 +434,24 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates BD_Shape
   @satisfies PPL-SPEC-001144
   @satisfies PPL-SPEC-001145
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The bounded-difference shape operand.
+  \param y
+  The bounded-difference shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the shortest-path-normalized bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Use every ordered
+  off-diagonal bound. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 */
 template <typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -324,6 +481,24 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates BD_Shape
   @satisfies PPL-SPEC-001144
   @satisfies PPL-SPEC-001145
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The bounded-difference shape operand.
+  \param y
+  The bounded-difference shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the shortest-path-normalized bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Use every ordered
+  off-diagonal bound. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 */
 template <typename Temp, typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -354,6 +529,30 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates BD_Shape
   @satisfies PPL-SPEC-001144
   @satisfies PPL-SPEC-001145
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The bounded-difference shape operand.
+  \param y
+  The bounded-difference shape operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the shortest-path-normalized bound tables. Return true on
+  successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Use every ordered
+  off-diagonal bound. Matching positive infinities contribute zero, an
+  unmatched one positive infinity.
 */
 template <typename Temp, typename To, typename T>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -562,18 +761,27 @@ public:
   /*! \brief
     Returns the maximum space dimension that a BDS can handle.
     @satisfies PPL-SPEC-001057
+
+    \return
+    The maximum space dimension that a BDS can handle.
   */
   static dimension_type max_space_dimension();
 
   /*! \brief
     Returns \c false indicating that this domain cannot recycle constraints.
     @satisfies PPL-SPEC-001061
+
+    \return
+    \c false indicating that this domain cannot recycle constraints.
   */
   static bool can_recycle_constraint_systems();
 
   /*! \brief
     Returns \c false indicating that this domain cannot recycle congruences.
     @satisfies PPL-SPEC-001062
+
+    \return
+    \c false indicating that this domain cannot recycle congruences.
   */
   static bool can_recycle_congruence_systems();
 
@@ -601,6 +809,11 @@ public:
 
     The complexity argument is ignored.
     @satisfies PPL-SPEC-001058
+
+    \param y
+    The source value used to initialize this object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   BD_Shape(const BD_Shape& y,
            Complexity_Class complexity = ANY_COMPLEXITY);
@@ -614,6 +827,11 @@ public:
     Thrown if the space dimension of \p y exceeds the maximum
     allowed space dimension.
     @satisfies PPL-SPEC-001059
+
+    \param y
+    The source value used to initialize this object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   template <typename U>
   explicit BD_Shape(const BD_Shape<U>& y,
@@ -678,6 +896,9 @@ public:
     Thrown if the space dimension of \p gs exceeds the maximum
     allowed space dimension.
     @satisfies PPL-SPEC-001072
+
+    \param gs
+    The source generator system used to construct the object.
   */
   explicit BD_Shape(const Generator_System& gs);
 
@@ -693,6 +914,11 @@ public:
     Thrown if the space dimension of \p ph exceeds the maximum
     allowed space dimension.
     @satisfies PPL-SPEC-001073
+
+    \param ph
+    The source polyhedron used to construct the object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   explicit BD_Shape(const Polyhedron& ph,
                     Complexity_Class complexity = ANY_COMPLEXITY);
@@ -766,6 +992,11 @@ public:
     The assignment operator
     (\p *this and \p y can be dimension-incompatible).
     @satisfies PPL-SPEC-001058
+
+    \param y
+    The bounded-difference shape operand.
+    \return
+    A reference to \p *this after the update.
   */
   BD_Shape& operator=(const BD_Shape& y);
 
@@ -773,6 +1004,9 @@ public:
     Swaps \p *this with \p y
     (\p *this and \p y can be dimension-incompatible).
     @satisfies PPL-SPEC-001060
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(BD_Shape& y);
 
@@ -790,6 +1024,9 @@ public:
   /*! \brief
     Returns the dimension of the vector space enclosing \p *this.
     @satisfies PPL-SPEC-001063
+
+    \return
+    The dimension of the vector space enclosing \p *this.
   */
   dimension_type space_dimension() const;
 
@@ -798,6 +1035,10 @@ public:
     \ref Affine_Independence_and_Affine_Dimension "affine dimension"
     of \p *this.
     @satisfies PPL-SPEC-001063
+
+    \return
+    \f$0\f$, if \p *this is empty; otherwise, returns the \ref
+    Affine_Independence_and_Affine_Dimension "affine dimension" of \p *this.
   */
   dimension_type affine_dimension() const;
 
@@ -809,18 +1050,27 @@ public:
     representation is available, exports its minimized system. Does not turn
     integer bound storage into an integer-coordinate domain.
     @satisfies PPL-SPEC-001064
+
+    \return
+    An independently owned defining constraint system.
   */
   Constraint_System constraints() const;
 
   /*! \brief
     Returns a minimized system of constraints defining \p *this.
     @satisfies PPL-SPEC-001064
+
+    \return
+    A minimized system of constraints defining \p *this.
   */
   Constraint_System minimized_constraints() const;
 
   /*! \brief
     Returns a system of (equality) congruences satisfied by \p *this.
     @satisfies PPL-SPEC-001064
+
+    \return
+    A system of (equality) congruences satisfied by \p *this.
   */
   Congruence_System congruences() const;
 
@@ -828,6 +1078,10 @@ public:
     Returns a minimal system of (equality) congruences
     satisfied by \p *this with the same affine dimension as \p *this.
     @satisfies PPL-SPEC-001064
+
+    \return
+    A minimal system of (equality) congruences satisfied by \p *this with
+    the same affine dimension as \p *this.
   */
   Congruence_System minimized_congruences() const;
 
@@ -838,6 +1092,12 @@ public:
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
     @satisfies PPL-SPEC-001070
+
+    \param expr
+    The linear expression operand.
+    \return
+    <CODE>true</CODE> if and only if \p expr is bounded from above in \p
+    *this.
   */
   bool bounds_from_above(const Linear_Expression& expr) const;
 
@@ -848,6 +1108,12 @@ public:
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
     @satisfies PPL-SPEC-001070
+
+    \param expr
+    The linear expression operand.
+    \return
+    <CODE>true</CODE> if and only if \p expr is bounded from below in \p
+    *this.
   */
   bool bounds_from_below(const Linear_Expression& expr) const;
 
@@ -886,6 +1152,11 @@ public:
     not necessarily of its approximation. The overload returning a witness
     optimizes the represented constraint system using exact arithmetic.
     @satisfies PPL-SPEC-001070
+
+    \return
+    Attempts to compute the supremum of \p expr in \p *this. Returns
+    <CODE>true</CODE> when \p *this is not empty and a finite upper bound is
+    obtained, subject to the approximation guarantees below.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum) const;
@@ -918,6 +1189,11 @@ public:
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d, \p maximum
     and \p g are left untouched.
     @satisfies PPL-SPEC-001070
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from above in \p *this, in which case the supremum value and a
+    point where \p expr reaches it are computed.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
@@ -958,6 +1234,11 @@ public:
     not necessarily of its approximation. The overload returning a witness
     optimizes the represented constraint system using exact arithmetic.
     @satisfies PPL-SPEC-001070
+
+    \return
+    Attempts to compute the infimum of \p expr in \p *this. Returns
+    <CODE>true</CODE> when \p *this is not empty and a finite lower bound is
+    obtained, subject to the approximation guarantees below.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum) const;
@@ -990,6 +1271,11 @@ public:
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d, \p minimum
     and \p g are left untouched.
     @satisfies PPL-SPEC-001070
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from below in \p *this, in which case the infimum value and a
+    point where \p expr reaches it are computed.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum,
@@ -1023,6 +1309,10 @@ public:
     If <CODE>false</CODE> is returned, then \p freq_n, \p freq_d,
     \p val_n and \p val_d are left untouched.
     @satisfies PPL-SPEC-001071
+
+    \return
+    <CODE>true</CODE> if and only if there exist a unique value \p val such
+    that \p *this saturates the equality <CODE>expr = val</CODE>.
   */
   bool frequency(const Linear_Expression& expr,
                  Coefficient& freq_n, Coefficient& freq_d,
@@ -1034,6 +1324,12 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001066
+
+    \param y
+    The bounded-difference shape operand.
+    \return
+    \c true if this represented set includes the other operand; \c false
+    otherwise.
   */
   bool contains(const BD_Shape& y) const;
 
@@ -1049,6 +1345,12 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001066
+
+    \param y
+    The bounded-difference shape operand.
+    \return
+    \c true if this represented set properly includes the other operand; \c
+    false otherwise.
   */
   bool strictly_contains(const BD_Shape& y) const;
 
@@ -1068,6 +1370,11 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are dimension-incompatible.
     @satisfies PPL-SPEC-001067
+
+    \param c
+    The constraint operand.
+    \return
+    The relations holding between \p *this and the constraint \p c.
   */
   Poly_Con_Relation relation_with(const Constraint& c) const;
 
@@ -1077,6 +1384,11 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and congruence \p cg are dimension-incompatible.
     @satisfies PPL-SPEC-001068
+
+    \param cg
+    The congruence operand.
+    \return
+    The relations holding between \p *this and the congruence \p cg.
   */
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 
@@ -1086,12 +1398,20 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and generator \p g are dimension-incompatible.
     @satisfies PPL-SPEC-001069
+
+    \param g
+    The generator operand.
+    \return
+    The relations holding between \p *this and the generator \p g.
   */
   Poly_Gen_Relation relation_with(const Generator& g) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this is an empty BDS.
     @satisfies PPL-SPEC-001065
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is an empty BDS.
   */
   bool is_empty() const;
 
@@ -1103,12 +1423,19 @@ public:
     has no finite matrix entries.
 
     @satisfies PPL-SPEC-001065
+
+    \return
+    \c true if the represented set is the entire ambient space; \c false
+    otherwise.
   */
   bool is_universe() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this is discrete.
     @satisfies PPL-SPEC-001065
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is discrete.
   */
   bool is_discrete() const;
 
@@ -1116,6 +1443,10 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this
     is a topologically closed subset of the vector space.
     @satisfies PPL-SPEC-001065
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a topologically closed
+    subset of the vector space.
   */
   bool is_topologically_closed() const;
 
@@ -1127,6 +1458,9 @@ public:
     certify boundedness; logically const normalization can update caches.
 
     @satisfies PPL-SPEC-001065
+
+    \return
+    \c true if the object is bounded; \c false otherwise.
   */
   bool is_bounded() const;
 
@@ -1134,6 +1468,10 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this
     contains at least one integer point.
     @satisfies PPL-SPEC-001065
+
+    \return
+    \c true if a finite integer belongs to the represented set; \c false
+    otherwise.
   */
   bool contains_integer_point() const;
 
@@ -1144,6 +1482,11 @@ public:
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
     @satisfies PPL-SPEC-001065
+
+    \param var
+    The variable whose coefficient or dimension is selected.
+    \return
+    <CODE>true</CODE> if and only if \p var is constrained in \p *this.
   */
   bool constrains(Variable var) const;
 
@@ -1451,6 +1794,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001096
+
+    \param y
+    The bounded-difference shape operand.
   */
   void intersection_assign(const BD_Shape& y);
 
@@ -1462,6 +1808,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001097
+
+    \param y
+    The bounded-difference shape operand.
   */
   void upper_bound_assign(const BD_Shape& y);
 
@@ -1481,6 +1830,15 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001098
+
+    \param y
+    The bounded-difference shape operand.
+    \return
+    Attempts to assign to \p *this the set-theoretic union of \p *this and
+    \p y. Returns <CODE>true</CODE> only when that union is represented
+    exactly. Otherwise, returns <CODE>false</CODE> and leaves the
+    represented set unchanged. Closure and reduction may update internal
+    representations of either argument.
   */
   [[nodiscard("check whether the requested update succeeded")]]
   bool upper_bound_assign_if_exact(const BD_Shape& y);
@@ -1505,6 +1863,13 @@ public:
     On failure, the represented set is unchanged; closure and reduction
     may still update internal representations of either argument.
     @satisfies PPL-SPEC-001099
+
+    \param y
+    The bounded-difference shape operand.
+    \return
+    If the \e integer upper bound of \p *this and \p y is exact, it is
+    assigned to \p *this and <CODE>true</CODE> is returned; otherwise
+    <CODE>false</CODE> is returned.
   */
   [[nodiscard("check whether the requested update succeeded")]]
   bool integer_upper_bound_assign_if_exact(const BD_Shape& y);
@@ -1522,6 +1887,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001100
+
+    \param y
+    The bounded-difference shape operand.
   */
   void difference_assign(const BD_Shape& y);
 
@@ -1534,6 +1902,13 @@ public:
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
     @satisfies PPL-SPEC-001101
+
+    \param y
+    The bounded-difference shape operand.
+    \return
+    Assigns to \p *this a \ref Meet_Preserving_Simplification
+    "meet-preserving simplification" of \p *this with respect to \p y. If \c
+    false is returned, then the intersection is empty.
   */
   bool simplify_using_context_assign(const BD_Shape& y);
 
@@ -1820,6 +2195,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001128
+
+    \param y
+    The bounded-difference shape operand.
   */
   void time_elapse_assign(const BD_Shape& y);
 
@@ -2077,6 +2455,11 @@ public:
   /*! \brief
     Same as H79_widening_assign(y, tp).
     @satisfies PPL-SPEC-001126
+
+    \param y
+    The bounded-difference shape operand.
+    \param tp
+    The optional widening-token counter; a null pointer disables tokens.
   */
   void widening_assign(const BD_Shape& y, unsigned* tp = nullptr);
 
@@ -2169,6 +2552,9 @@ public:
     Thrown if the concatenation would cause the vector space
     to exceed dimension <CODE>max_space_dimension()</CODE>.
     @satisfies PPL-SPEC-001104
+
+    \param y
+    The bounded-difference shape operand.
   */
   void concatenate_assign(const BD_Shape& y);
 
@@ -2193,6 +2579,9 @@ public:
     Thrown if \p new_dimension is greater than the space dimension
     of \p *this.
     @satisfies PPL-SPEC-001105
+
+    \param new_dimension
+    The new dimension of the enclosing vector space.
   */
   void remove_higher_space_dimensions(dimension_type new_dimension);
 
@@ -2344,6 +2733,9 @@ public:
     If \p x and \p y are such that <CODE>x == y</CODE>,
     then <CODE>x.hash_code() == y.hash_code()</CODE>.
     @satisfies PPL-SPEC-001066
+
+    \return
+    A 32-bit hash code for \p *this.
   */
   int32_t hash_code() const;
 

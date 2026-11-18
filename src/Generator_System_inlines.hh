@@ -97,6 +97,9 @@ Generator_System::space_dimension() const {
 
 /*! \brief Changes generator coordinates while maintaining truthful certificates.
     @satisfies PPL-SPEC-000198
+
+  \param space_dim
+  The dimension of the enclosing vector space.
 */
 inline void
 Generator_System::set_space_dimension(const dimension_type space_dim) {
@@ -397,7 +400,13 @@ Generator_System::simplify() {
   remove_invalid_lines_and_rays();
 }
 
-/*! \relates Generator_System */
+/*! \relates Generator_System
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(Generator_System& x, Generator_System& y) {
   x.m_swap(y);

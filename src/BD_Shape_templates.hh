@@ -59,6 +59,17 @@ namespace Implementation {
   bitmap if the new extent exceeds its row or bit-index limits. Resource
   exceptions may leave a partial bitmap requiring complete replacement.
   @satisfies PPL-SPEC-001655
+
+  \param redundancy
+  The bitmap recording redundant constraints.
+  \param new_rows
+  The requested new number of rows.
+  \return
+  Require a valid square bitmap and a no-smaller new row count. Preserve
+  every old bit and set every newly introduced bit. Return false without
+  changing the bitmap if the new extent exceeds its row or bit-index limits.
+  Resource exceptions may leave a partial bitmap requiring complete
+  replacement.
 */
 inline bool
 extend_bd_redundancy(Bit_Matrix& redundancy, const dimension_type new_rows) {
@@ -1280,6 +1291,11 @@ BD_Shape<T>::contains(const BD_Shape& y) const {
   copying either matrix.
 
   @satisfies PPL-SPEC-001066
+
+  \param y
+  The bounded-difference shape operand.
+  \return
+  Whether the represented real sets are disjoint.
 */
 template <typename T>
 bool
@@ -8797,6 +8813,13 @@ BD_Shape<T>::drop_some_non_integer_points(const Variables_Set& vars,
 /*! \relates Parma_Polyhedra_Library::BD_Shape
     \brief Writes the readable bounded-difference constraint list.
     @satisfies PPL-SPEC-001137
+
+  \param s
+  The stream to which the representation is written.
+  \param bds
+  The bounded-difference shape operand.
+  \return
+  The output stream, after insertion.
 */
 template <typename T>
 std::ostream&
@@ -8939,6 +8962,11 @@ PPL_OUTPUT_TEMPLATE_DEFINITIONS(T, BD_Shape<T>)
 
 /*! \brief Loads a compatible shape representation from a stream.
     @satisfies PPL-SPEC-001139
+
+  \param s
+  The stream from which the representation is read.
+  \return
+  \c true if a complete valid representation was read; \c false otherwise.
 */
 template <typename T>
 bool
@@ -8978,6 +9006,9 @@ BD_Shape<T>::ascii_load(std::istream& s) {
 
 /*! \brief Reports the external storage owned by the shape.
     @satisfies PPL-SPEC-001140
+
+  \return
+  The size in bytes of the memory managed by *this.
 */
 template <typename T>
 memory_size_type
@@ -8988,6 +9019,9 @@ BD_Shape<T>::external_memory_in_bytes() const {
 
 /*! \brief Checks owned representation and certified cache invariants.
     @satisfies PPL-SPEC-001141
+
+  \return
+  True if and only if *this satisfies all its invariants.
 */
 template <typename T>
 bool

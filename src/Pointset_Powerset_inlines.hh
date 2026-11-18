@@ -360,7 +360,15 @@ Pointset_Powerset<PSET>
   *this = nnc_this;
 }
 
-/*! \relates Pointset_Powerset */
+/*! \relates Pointset_Powerset
+
+  \param ph
+  The pointset operand.
+  \param ps
+  The powerset operand.
+  \return
+  \c true if the pointset is covered by the powerset; \c false otherwise.
+*/
 template <typename PSET>
 inline bool
 check_containment(const PSET& ph, const Pointset_Powerset<PSET>& ps) {
@@ -373,7 +381,15 @@ check_containment(const PSET& ph, const Pointset_Powerset<PSET>& ps) {
   return check_containment(ph_nnc, ps_nnc);
 }
 
-/*! \relates Pointset_Powerset */
+/*! \relates Pointset_Powerset
+
+  \param ph
+  The closed polyhedron operand.
+  \param ps
+  The powerset operand.
+  \return
+  \c true if the pointset is covered by the powerset; \c false otherwise.
+*/
 template <>
 inline bool
 check_containment(const C_Polyhedron& ph,
@@ -385,7 +401,13 @@ check_containment(const C_Polyhedron& ph,
                            Pointset_Powerset<NNC_Polyhedron>(ps));
 }
 
-/*! \relates Pointset_Powerset */
+/*! \relates Pointset_Powerset
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 template <typename PSET>
 inline void
 swap(Pointset_Powerset<PSET>& x, Pointset_Powerset<PSET>& y) {

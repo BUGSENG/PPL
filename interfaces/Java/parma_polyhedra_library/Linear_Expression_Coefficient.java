@@ -30,16 +30,29 @@ public class Linear_Expression_Coefficient
     protected Coefficient coeff;
 
     //! Builds the object corresponding to a copy of the coefficient \p c.
+    /*!
+      \param c
+      The source coefficient used to construct the object.
+    */
     public Linear_Expression_Coefficient(Coefficient c) {
         coeff = new Coefficient(c);
     }
 
     //! Returns coefficient representing the linear expression.
+    /*!
+      \return
+      Coefficient representing the linear expression.
+    */
     public Coefficient argument() {
         return coeff;
     }
 
     //! Builds a copy of this.
+    /*!
+      \return
+      A newly allocated copy of this node and its owned subtree; ownership
+      passes to the caller.
+    */
     public Linear_Expression_Coefficient clone() {
         return new Linear_Expression_Coefficient(coeff);
     }

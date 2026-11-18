@@ -259,6 +259,13 @@ Interval<Boundary, Info>::Interval(const char* s) {
   empty interval otherwise. A finite input rounded outward to infinity is not
   an exact infinity endpoint. This rule does not impose exact parsing for
   representations that cannot hold the indicated singleton or empty result.
+
+  \param is
+  The stream from which the representation is read.
+  \param x
+  The interval operand.
+  \return
+  The input stream, after extraction.
 */
 template <typename Boundary, typename Info>
 inline std::istream&

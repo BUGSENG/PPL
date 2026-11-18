@@ -60,6 +60,9 @@ public:
     they must not contain strict inequalities.
 
     @satisfies PPL-SPEC-001371
+
+    \param ph
+    The polyhedron or affine expression operand.
   */
   template <typename PH, typename = void>
     requires (!std::is_convertible_v<const PH&, const Polyhedron&>)
@@ -68,18 +71,29 @@ public:
   /*! \brief
     Constructor: computes the certificate for \p ph.
     @satisfies PPL-SPEC-001371
+
+    \param ph
+    The source polyhedron used to construct the object.
   */
   H79_Certificate(const Polyhedron& ph);
 
   /*! \brief
     Copy constructor.
     @satisfies PPL-SPEC-001371
+
+    \param y
+    The source value used to initialize this object.
   */
   H79_Certificate(const H79_Certificate& y);
 
   /*! \brief
     Copy assignment operator.
     @satisfies PPL-SPEC-001371
+
+    \param y
+    The other input value.
+    \return
+    A reference to \p *this after the update.
   */
   H79_Certificate& operator=(const H79_Certificate& y) = default;
 
@@ -99,6 +113,12 @@ public:
     comparison with a containing set.
 
     @satisfies PPL-SPEC-001371
+
+    \param y
+    The other input value.
+    \return
+    A negative value, zero or a positive value when the first operand
+    compares less than, equal to or greater than the second.
   */
   int compare(const H79_Certificate& y) const;
 
@@ -107,6 +127,12 @@ public:
     domain, whose constraints must not contain strict inequalities.
 
     @satisfies PPL-SPEC-001371
+
+    \param ph
+    The polyhedron or affine expression operand.
+    \return
+    A negative value, zero or a positive value when the first operand
+    compares less than, equal to or greater than the second.
   */
   template <typename PH>
     requires (!std::is_convertible_v<const PH&, const Polyhedron&>)
@@ -116,6 +142,12 @@ public:
   /*! \brief
     Compares \p *this with the certificate for polyhedron \p ph.
     @satisfies PPL-SPEC-001371
+
+    \param ph
+    The polyhedron operand.
+    \return
+    A negative value, zero or a positive value when the first operand
+    compares less than, equal to or greater than the second.
   */
   int compare(const Polyhedron& ph) const;
 
@@ -131,6 +163,13 @@ public:
     /*! \brief
       Returns <CODE>true</CODE> if and only if \p x comes before \p y.
       @satisfies PPL-SPEC-001371
+
+      \param x
+      The first input value.
+      \param y
+      The other input value.
+      \return
+      <CODE>true</CODE> if and only if \p x comes before \p y.
     */
     bool operator()(const H79_Certificate& x,
                     const H79_Certificate& y) const;

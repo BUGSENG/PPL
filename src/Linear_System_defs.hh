@@ -944,6 +944,13 @@ namespace Parma_Polyhedra_Library {
 /*!
   @satisfies PPL-SPEC-000422
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 template <typename Row>
 bool operator==(const Linear_System<Row>& x, const Linear_System<Row>& y);

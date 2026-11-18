@@ -35,6 +35,11 @@ namespace Parma_Polyhedra_Library {
 /*! \relates Variable_Floating_Point_Expression
 
   @satisfies PPL-SPEC-001009
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 template<typename FP_Interval_Type, typename FP_Format>
 void swap(Variable_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
@@ -114,6 +119,9 @@ public:
 
     @satisfies PPL-SPEC-001000
     @satisfies PPL-SPEC-001002
+
+    \param v_index
+    The index of the selected variable.
   */
   explicit Variable_Floating_Point_Expression(const dimension_type v_index);
 
@@ -172,6 +180,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-001009
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Variable_Floating_Point_Expression& y);
 

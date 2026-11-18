@@ -51,6 +51,11 @@ public class Partial_Function extends PPL_Object {
       Duplicate indices are diagnosed by assertions in debug builds.
       Negative or unrepresentable indices raise Invalid_Argument_Exception.
       Violating the remaining preconditions has undefined behavior.
+
+      \param i
+      The index of the selected element or space dimension.
+      \param j
+      The index of the selected element or space dimension.
     */
     public native void insert(long i, long j);
 
@@ -61,12 +66,19 @@ public class Partial_Function extends PPL_Object {
       This method will always be called before the other methods
       of the interface. Moreover, if \c true is returned, then
       none of the other interface methods will be called.
+
+      \return
+      \c true if and only if the partial function has an empty codomain
+      (i.e., it is always undefined).
     */
     public native boolean has_empty_codomain();
 
     /*! \brief
       Returns the maximum value that belongs to the codomain
       of the partial function.
+
+      \return
+      The greatest value in the nonempty codomain.
     */
     public native long max_in_codomain();
 
@@ -76,6 +88,12 @@ public class Partial_Function extends PPL_Object {
       The function returns a negative value if the partial function
       is not defined on domain value \p i.
       Negative or unrepresentable indices raise Invalid_Argument_Exception.
+
+      \param i
+      The index of the selected element or space dimension.
+      \return
+      The mapped index, or a negative value when the partial function is
+      undefined at the supplied index.
     */
     public native long maps(long i);
 

@@ -1063,6 +1063,13 @@ void iter_swap(std::vector<Dense_Row>::iterator x,
 /*!
   @satisfies PPL-SPEC-000300
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The dense row operand.
+  \param y
+  The dense row operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 bool operator==(const Dense_Row& x, const Dense_Row& y);
 

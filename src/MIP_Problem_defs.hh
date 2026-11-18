@@ -46,6 +46,13 @@ namespace IO_Operators {
   Output operator.
 
   \relates Parma_Polyhedra_Library::MIP_Problem
+
+  \param s
+  The stream to which the representation is written.
+  \param mip
+  The mixed-integer programming problem to solve.
+  \return
+  The output stream, after insertion.
 */
 /*!
   @satisfies PPL-SPEC-001482
@@ -59,6 +66,11 @@ operator<<(std::ostream& s, const MIP_Problem& mip);
   Swaps \p x with \p y.
 
   \relates MIP_Problem
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 /*!
   @satisfies PPL-SPEC-001470
@@ -257,6 +269,9 @@ public:
     Ordinary copy constructor.
 
     @satisfies PPL-SPEC-001470
+
+    \param y
+    The source value used to initialize this object.
   */
   MIP_Problem(const MIP_Problem& y);
 
@@ -271,6 +286,11 @@ public:
     Assignment operator.
 
     @satisfies PPL-SPEC-001470
+
+    \param y
+    The mixed-integer programming problem operand.
+    \return
+    A reference to \p *this after the update.
   */
   MIP_Problem& operator=(const MIP_Problem& y) &;
 
@@ -278,6 +298,9 @@ public:
     Returns the maximum space dimension an MIP_Problem can handle.
 
     @satisfies PPL-SPEC-001468
+
+    \return
+    The maximum space dimension an MIP_Problem can handle.
   */
   static dimension_type max_space_dimension();
 
@@ -285,12 +308,18 @@ public:
     Returns the space dimension of the MIP problem.
 
     @satisfies PPL-SPEC-001468
+
+    \return
+    The space dimension of the MIP problem.
   */
   dimension_type space_dimension() const;
 
   /*! \brief
     Returns a set containing all the variables' indexes constrained
     to be integral.
+
+    \return
+    A set containing all the variables' indexes constrained to be integral.
   */
   /*!
     @satisfies PPL-SPEC-001471
@@ -333,6 +362,11 @@ class const_iterator {
       Iterator difference: computes distances.
 
       @satisfies PPL-SPEC-001471
+
+      \param y
+      The other input value.
+      \return
+      The signed number of positions between this iterator and \p y.
     */
     difference_type operator-(const const_iterator& y) const;
 
@@ -340,6 +374,9 @@ class const_iterator {
       Prefix increment.
 
       @satisfies PPL-SPEC-001471
+
+      \return
+      A reference to the updated iterator.
     */
     const_iterator& operator++() &;
 
@@ -347,6 +384,9 @@ class const_iterator {
       Prefix decrement.
 
       @satisfies PPL-SPEC-001471
+
+      \return
+      A reference to the updated iterator.
     */
     const_iterator& operator--() &;
 
@@ -354,6 +394,9 @@ class const_iterator {
       Postfix increment.
 
       @satisfies PPL-SPEC-001471
+
+      \return
+      The iterator value before the update.
     */
     const_iterator operator++(int);
 
@@ -361,6 +404,9 @@ class const_iterator {
       Postfix decrement.
 
       @satisfies PPL-SPEC-001471
+
+      \return
+      The iterator value before the update.
     */
     const_iterator operator--(int);
 
@@ -368,6 +414,11 @@ class const_iterator {
       Moves iterator forward of \p n positions.
 
       @satisfies PPL-SPEC-001471
+
+      \param n
+      The number of positions by which the iterator is displaced.
+      \return
+      A reference to \p *this after the update.
     */
     const_iterator& operator+=(difference_type n) &;
 
@@ -375,6 +426,11 @@ class const_iterator {
       Moves iterator backward of \p n positions.
 
       @satisfies PPL-SPEC-001471
+
+      \param n
+      The number of positions by which the iterator is displaced.
+      \return
+      A reference to \p *this after the update.
     */
     const_iterator& operator-=(difference_type n) &;
 
@@ -382,6 +438,11 @@ class const_iterator {
       Returns an iterator \p n positions forward.
 
       @satisfies PPL-SPEC-001471
+
+      \param n
+      The number of positions by which the iterator is displaced.
+      \return
+      An iterator \p n positions forward.
     */
     const_iterator operator+(difference_type n) const;
 
@@ -389,6 +450,11 @@ class const_iterator {
       Returns an iterator \p n positions backward.
 
       @satisfies PPL-SPEC-001471
+
+      \param n
+      The number of positions by which the iterator is displaced.
+      \return
+      An iterator \p n positions backward.
     */
     const_iterator operator-(difference_type n) const;
 
@@ -396,6 +462,9 @@ class const_iterator {
       Returns a reference to the "pointed" object.
 
       @satisfies PPL-SPEC-001471
+
+      \return
+      A reference to the "pointed" object.
     */
     reference operator*() const;
 
@@ -403,6 +472,9 @@ class const_iterator {
       Returns the address of the "pointed" object.
 
       @satisfies PPL-SPEC-001471
+
+      \return
+      The address of the "pointed" object.
     */
     pointer operator->() const;
 
@@ -414,6 +486,9 @@ class const_iterator {
     */
     /*!
       @satisfies PPL-SPEC-001471
+
+      \return
+      \c true if the operands compare equal; \c false otherwise.
     */
     bool operator==(const const_iterator& y) const;
 
@@ -425,6 +500,9 @@ class const_iterator {
     */
     /*!
       @satisfies PPL-SPEC-001471
+
+      \return
+      \c true if the operands compare unequal; \c false otherwise.
     */
     bool operator!=(const const_iterator& y) const;
 
@@ -441,6 +519,10 @@ class const_iterator {
   /*! \brief
     Returns a read-only iterator to the first constraint defining
     the feasible region.
+
+    \return
+    A read-only iterator to the first constraint defining the feasible
+    region.
   */
   /*!
     @satisfies PPL-SPEC-001471
@@ -450,6 +532,10 @@ class const_iterator {
   /*! \brief
     Returns a past-the-end read-only iterator to the sequence of
     constraints defining the feasible region.
+
+    \return
+    A past-the-end read-only iterator to the sequence of constraints
+    defining the feasible region.
   */
   /*!
     @satisfies PPL-SPEC-001471
@@ -460,6 +546,9 @@ class const_iterator {
     Returns the objective function.
 
     @satisfies PPL-SPEC-001471
+
+    \return
+    The objective function.
   */
   const Linear_Expression& objective_function() const &;
 
@@ -470,6 +559,9 @@ class const_iterator {
     Returns the optimization mode.
 
     @satisfies PPL-SPEC-001471
+
+    \return
+    The optimization mode.
   */
   Optimization_Mode optimization_mode() const;
 
@@ -512,6 +604,9 @@ class const_iterator {
   */
   /*!
     @satisfies PPL-SPEC-001473
+
+    \param i_vars
+    The dimensions constrained to have integer values.
   */
   void add_to_integer_space_dimensions(const Variables_Set& i_vars);
 
@@ -525,6 +620,9 @@ class const_iterator {
   /*!
     @satisfies PPL-SPEC-001472
     @satisfies PPL-SPEC-001668 Admits strict constraints with integral support.
+
+    \param c
+    The constraint operand.
   */
   void add_constraint(const Constraint& c);
 
@@ -539,6 +637,9 @@ class const_iterator {
   /*!
     @satisfies PPL-SPEC-001472
     @satisfies PPL-SPEC-001668 Admits strict constraints with integral support.
+
+    \param cs
+    The constraint system operand.
   */
   void add_constraints(const Constraint_System& cs);
 
@@ -552,6 +653,9 @@ class const_iterator {
     objective.
 
     @satisfies PPL-SPEC-001474
+
+    \param obj
+    The linear objective function to optimize.
   */
   void set_objective_function(const Linear_Expression& obj);
 
@@ -564,6 +668,9 @@ class const_iterator {
     Subsequent solving uses the current direction.
 
     @satisfies PPL-SPEC-001474
+
+    \param mode
+    The operation or rounding mode to select.
   */
   void set_optimization_mode(Optimization_Mode mode);
 
@@ -626,6 +733,9 @@ class const_iterator {
     @satisfies PPL-SPEC-001478
     \note The result borrows this problem's cached point. Do not retain it
     across mutation, destruction or another query that can replace the cache.
+
+    \return
+    A feasible point for *this, if it exists.
   */
   const Generator& feasible_point() const &;
 
@@ -643,6 +753,9 @@ class const_iterator {
     @satisfies PPL-SPEC-001479
     \note The result borrows this problem's cached point. Do not retain it
     across mutation, destruction or another query that can replace the cache.
+
+    \return
+    An optimal point for *this, if it exists.
   */
   const Generator& optimizing_point() const &;
 
@@ -660,6 +773,11 @@ class const_iterator {
   */
   /*!
     @satisfies PPL-SPEC-001479
+
+    \param numer
+    The numerator of the rational value.
+    \param denom
+    The denominator of the rational value.
   */
   void optimal_value(Coefficient& numer, Coefficient& denom) const;
 
@@ -667,6 +785,10 @@ class const_iterator {
     Checks if all the invariants are satisfied.
 
     @satisfies PPL-SPEC-001482
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -701,6 +823,11 @@ class const_iterator {
     component records are required.
 
     @satisfies PPL-SPEC-001481
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    \c true if a complete valid representation was read; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 
@@ -708,6 +835,9 @@ class const_iterator {
     Returns the total size in bytes of the memory occupied by \p *this.
 
     @satisfies PPL-SPEC-001482
+
+    \return
+    The total size in bytes of the memory occupied by \p *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -715,6 +845,9 @@ class const_iterator {
     Returns the size in bytes of the memory managed by \p *this.
 
     @satisfies PPL-SPEC-001482
+
+    \return
+    The size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -722,6 +855,9 @@ class const_iterator {
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-001470
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(MIP_Problem& y) noexcept;
 
@@ -752,6 +888,11 @@ class const_iterator {
   /*! \brief Returns the value of the control parameter \p name.
 
     @satisfies PPL-SPEC-001480
+
+    \param name
+    The name used in the diagnostic or textual representation.
+    \return
+    The value of the control parameter \p name.
   */
   Control_Parameter_Value
   get_control_parameter(Control_Parameter_Name name) const;
@@ -760,6 +901,9 @@ class const_iterator {
     Sets control parameter \p value.
 
     @satisfies PPL-SPEC-001480
+
+    \param value
+    The value to assign or inspect.
   */
   void set_control_parameter(Control_Parameter_Value value);
 

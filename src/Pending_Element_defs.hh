@@ -45,6 +45,13 @@ public:
     Constructs an element with the given attributes.
 
     @satisfies PPL-SPEC-000802 Copies the threshold and binds external handler and flag objects.
+
+    \param deadline
+    The time limit associated with the operation.
+    \param handler
+    The callback invoked when the limit is reached.
+    \param expired_flag
+    The flag recording whether the associated limit has expired.
   */
   Pending_Element(const Threshold& deadline,
                   const Handler& handler,
@@ -59,6 +66,13 @@ public:
     ordinary queue operations.
 
     @satisfies PPL-SPEC-000803
+
+    \param deadline
+    The time limit associated with the operation.
+    \param handler
+    The callback invoked when the limit is reached.
+    \param expired_flag
+    The flag recording whether the associated limit has expired.
   */
   void assign(const Threshold& deadline,
               const Handler& handler,
@@ -68,6 +82,9 @@ public:
     Returns the deadline of the event.
 
     @satisfies PPL-SPEC-000804 Borrows the node-owned threshold value.
+
+    \return
+    The deadline of the event.
   */
   const Threshold& deadline() const &;
 
@@ -78,6 +95,9 @@ public:
     Returns the handler associated to the event.
 
     @satisfies PPL-SPEC-000804 Borrows the selected external action object.
+
+    \return
+    The handler associated to the event.
   */
   const Handler& handler() const;
 
@@ -85,6 +105,9 @@ public:
     Returns a reference to the "event-expired" flag.
 
     @satisfies PPL-SPEC-000804 Borrows the mutable external expired flag.
+
+    \return
+    A reference to the "event-expired" flag.
   */
   bool& expired_flag() const;
 
@@ -92,6 +115,10 @@ public:
     Checks if all the invariants are satisfied.
 
     @satisfies PPL-SPEC-000805 Supplies the admitted event-attribute hook without accessing external bindings.
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 

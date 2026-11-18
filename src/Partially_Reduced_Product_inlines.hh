@@ -854,7 +854,15 @@ Partially_Reduced_Product<D1, D2, R>::hash_code() const {
   return hash_code_from_dimension(space_dimension());
 }
 
-/*! \relates Parma_Polyhedra_Library::Partially_Reduced_Product */
+/*! \relates Parma_Polyhedra_Library::Partially_Reduced_Product
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 template <typename D1, typename D2, typename R>
 inline bool
 operator==(const Partially_Reduced_Product<D1, D2, R>& x,
@@ -864,7 +872,15 @@ operator==(const Partially_Reduced_Product<D1, D2, R>& x,
   return x.d1 == y.d1 && x.d2 == y.d2;
 }
 
-/*! \relates Parma_Polyhedra_Library::Partially_Reduced_Product */
+/*! \relates Parma_Polyhedra_Library::Partially_Reduced_Product
+
+  \param s
+  The stream to which the representation is written.
+  \param dp
+  The source partially reduced product.
+  \return
+  The output stream, after insertion.
+*/
 template <typename D1, typename D2, typename R>
 inline std::ostream&
 IO_Operators::operator<<(std::ostream& s,
@@ -928,7 +944,13 @@ template <typename D1, typename D2>
 inline
 Shape_Preserving_Reduction<D1, D2>::~Shape_Preserving_Reduction() = default;
 
-/*! \relates Partially_Reduced_Product */
+/*! \relates Partially_Reduced_Product
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 template <typename D1, typename D2, typename R>
 inline void
 swap(Partially_Reduced_Product<D1, D2, R>& x,

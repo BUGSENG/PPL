@@ -55,6 +55,13 @@ namespace Octagonal_Shapes {
     The exact average lies between the operands. Ordering the larger operand
     first makes integer midpoint round upward without an overflowing sum.
     @satisfies PPL-SPEC-001146
+
+  \param to
+  The destination value, updated by the operation.
+  \param a
+  The first arithmetic operand.
+  \param b
+  The second finite operand of the average.
 */
 template <typename Number>
 inline void
@@ -70,6 +77,13 @@ finite_upward_average_assign(Number& to, const Number& a, const Number& b) {
     of FPU exception flags. Other coefficient types retain checked division.
     The destination is unchanged when a binary floating-point half is inexact.
     @satisfies PPL-SPEC-001234
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \return
+  \c true if an exactly representable half was assigned; \c false otherwise.
 */
 template <typename Raw, typename Policy>
 inline bool
@@ -2343,6 +2357,9 @@ Octagonal_Shape<T>::minimized_congruences() const {
 
 /*! \brief Concatenates entry Cartesian values in operand order.
     @satisfies PPL-SPEC-001181
+
+  \param y
+  The octagonal shape operand.
 */
 template <typename T>
 void
@@ -2454,6 +2471,11 @@ Octagonal_Shape<T>::contains(const Octagonal_Shape& y) const {
   including half-integral points when bounds are integral.
 
   @satisfies PPL-SPEC-001156
+
+  \param y
+  The octagonal shape operand.
+  \return
+  Whether the represented real sets are disjoint.
 */
 template <typename T>
 bool

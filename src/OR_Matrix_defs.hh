@@ -860,6 +860,13 @@ public:
 
   /*! Inequality expressions negate this comparison through C++20 rewriting.
       @satisfies PPL-SPEC-000777
+
+    \param x
+    The matrix operand.
+    \param y
+    The matrix operand.
+    \return
+    \c true if the operands compare equal; \c false otherwise.
   */
   friend bool operator==<T>(const OR_Matrix<T>& x, const OR_Matrix<T>& y);
 

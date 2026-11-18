@@ -126,6 +126,9 @@ public:
 
     @satisfies PPL-SPEC-001075
     @satisfies PPL-SPEC-001165
+
+    \return
+    \c true if the represented sequence or set is empty; \c false otherwise.
   */
   bool
   empty() const {
@@ -243,6 +246,9 @@ public:
   /*! \brief Whether the source has any finite endpoint.
       @satisfies PPL-SPEC-001074
       @satisfies PPL-SPEC-001164
+
+    \return
+    \c true if the object has finite bound; \c false otherwise.
   */
   bool
   has_finite_bound() const {

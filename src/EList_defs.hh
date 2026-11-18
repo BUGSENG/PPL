@@ -76,6 +76,9 @@ public:
     Pushes \p obj to the front of the list.
 
     @satisfies PPL-SPEC-000647 Takes ownership of an unlinked donor at the front.
+
+    \param obj
+    The object inserted into the sequence.
   */
   void push_front(T& obj);
 
@@ -83,6 +86,9 @@ public:
     Pushes \p obj to the back of the list.
 
     @satisfies PPL-SPEC-000647 Takes ownership of an unlinked donor at the back.
+
+    \param obj
+    The object inserted into the sequence.
   */
   void push_back(T& obj);
 
@@ -91,6 +97,13 @@ public:
     that points to the inserted object.
 
   @satisfies PPL-SPEC-000647 Takes ownership of an unlinked donor immediately before the current position.
+
+    \param position
+    The position at which the operation is performed.
+    \param obj
+    The object inserted into the sequence.
+    \return
+    The iterator identifying the resulting position in the sequence.
   */
   iterator insert(iterator position, T& obj);
 
@@ -103,6 +116,11 @@ public:
     eligible for reinsertion. Other node positions and end() remain valid.
 
   @satisfies PPL-SPEC-000648 Removes membership without deleting the node and returns its following position.
+
+    \param position
+    The position at which the operation is performed.
+    \return
+    The iterator identifying the resulting position in the sequence.
   */
   iterator erase(iterator position);
 
@@ -110,6 +128,9 @@ public:
     Returns <CODE>true</CODE> if and only if the list is empty.
 
     @satisfies PPL-SPEC-000649 Reports whether the sentinel range has no nodes.
+
+    \return
+    <CODE>true</CODE> if and only if the list is empty.
   */
   bool empty() const;
 
@@ -117,6 +138,9 @@ public:
     Returns an iterator pointing to the beginning of the list.
 
     @satisfies PPL-SPEC-000649 Returns the first mutable node or this owner sentinel.
+
+    \return
+    An iterator pointing to the beginning of the list.
   */
   iterator begin();
 
@@ -124,6 +148,9 @@ public:
     Returns an iterator pointing one past the last element in the list.
 
     @satisfies PPL-SPEC-000649 Returns this owner sentinel position.
+
+    \return
+    An iterator pointing one past the last element in the list.
   */
   iterator end();
 
@@ -131,6 +158,9 @@ public:
     Returns a const iterator pointing to the beginning of the list.
 
     @satisfies PPL-SPEC-000649 Returns the first const node or this owner sentinel.
+
+    \return
+    A const iterator pointing to the beginning of the list.
   */
   const_iterator begin() const;
 
@@ -138,6 +168,9 @@ public:
     Returns a const iterator pointing one past the last element in the list.
 
     @satisfies PPL-SPEC-000649 Returns this owner sentinel as a const element position.
+
+    \return
+    A const iterator pointing one past the last element in the list.
   */
   const_iterator end() const;
 
@@ -149,6 +182,10 @@ public:
     establish ownership, link reciprocity or safe traversal.
 
     @satisfies PPL-SPEC-000650 Checks node hooks in order until the first false result or the end.
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 };

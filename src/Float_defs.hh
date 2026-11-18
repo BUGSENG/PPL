@@ -94,12 +94,29 @@ struct float_ieee754_half {
   //! Format identifier associated with this descriptor.
   static constexpr Floating_Point_Format floating_point_format = IEEE754_HALF;
   //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
+  /*!
+    \return
+    -1 for negative infinity, +1 for positive infinity, or 0.
+  */
   int inf_sign() const;
   //! Tests whether the initialized encoding represents a NaN.
+  /*!
+    \return
+    \c true if the initialized encoding represents a NaN; \c false
+    otherwise.
+  */
   bool is_nan() const;
   //! Returns -1 for negative zero, +1 for positive zero, or 0.
+  /*!
+    \return
+    -1 for negative zero, +1 for positive zero, or 0.
+  */
   int zero_sign() const;
   //! Tests the stored sign bit without classifying the magnitude.
+  /*!
+    \return
+    \c true if the sign bit is set; \c false otherwise.
+  */
   bool sign_bit() const;
   //! Toggles only the sign bit, preserving exponent and payload.
   void negate();
@@ -200,12 +217,29 @@ struct float_ieee754_single {
   //! Format identifier associated with this descriptor.
   static constexpr Floating_Point_Format floating_point_format = IEEE754_SINGLE;
   //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
+  /*!
+    \return
+    -1 for negative infinity, +1 for positive infinity, or 0.
+  */
   int inf_sign() const;
   //! Tests whether the initialized encoding represents a NaN.
+  /*!
+    \return
+    \c true if the initialized encoding represents a NaN; \c false
+    otherwise.
+  */
   bool is_nan() const;
   //! Returns -1 for negative zero, +1 for positive zero, or 0.
+  /*!
+    \return
+    -1 for negative zero, +1 for positive zero, or 0.
+  */
   int zero_sign() const;
   //! Tests the stored sign bit without classifying the magnitude.
+  /*!
+    \return
+    \c true if the sign bit is set; \c false otherwise.
+  */
   bool sign_bit() const;
   //! Toggles only the sign bit, preserving exponent and payload.
   void negate();
@@ -324,12 +358,29 @@ struct float_ieee754_double {
   //! Format identifier associated with this descriptor.
   static constexpr Floating_Point_Format floating_point_format = IEEE754_DOUBLE;
   //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
+  /*!
+    \return
+    -1 for negative infinity, +1 for positive infinity, or 0.
+  */
   int inf_sign() const;
   //! Tests whether the initialized encoding represents a NaN.
+  /*!
+    \return
+    \c true if the initialized encoding represents a NaN; \c false
+    otherwise.
+  */
   bool is_nan() const;
   //! Returns -1 for negative zero, +1 for positive zero, or 0.
+  /*!
+    \return
+    -1 for negative zero, +1 for positive zero, or 0.
+  */
   int zero_sign() const;
   //! Tests the stored sign bit without classifying the magnitude.
+  /*!
+    \return
+    \c true if the sign bit is set; \c false otherwise.
+  */
   bool sign_bit() const;
   //! Toggles only the sign bit, preserving exponent and payload.
   void negate();
@@ -475,12 +526,29 @@ struct float_intel_double_extended {
   static constexpr Floating_Point_Format floating_point_format =
                                      INTEL_DOUBLE_EXTENDED;
   //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
+  /*!
+    \return
+    -1 for negative infinity, +1 for positive infinity, or 0.
+  */
   int inf_sign() const;
   //! Tests whether the initialized encoding represents a NaN.
+  /*!
+    \return
+    \c true if the initialized encoding represents a NaN; \c false
+    otherwise.
+  */
   bool is_nan() const;
   //! Returns -1 for negative zero, +1 for positive zero, or 0.
+  /*!
+    \return
+    -1 for negative zero, +1 for positive zero, or 0.
+  */
   int zero_sign() const;
   //! Tests the stored sign bit without classifying the magnitude.
+  /*!
+    \return
+    \c true if the sign bit is set; \c false otherwise.
+  */
   bool sign_bit() const;
   //! Toggles only the sign bit, preserving exponent and payload.
   void negate();
@@ -592,12 +660,29 @@ struct float_ieee754_quad {
   //! Format identifier associated with this descriptor.
   static constexpr Floating_Point_Format floating_point_format = IEEE754_QUAD;
   //! Returns -1 for negative infinity, +1 for positive infinity, or 0.
+  /*!
+    \return
+    -1 for negative infinity, +1 for positive infinity, or 0.
+  */
   int inf_sign() const;
   //! Tests whether the initialized encoding represents a NaN.
+  /*!
+    \return
+    \c true if the initialized encoding represents a NaN; \c false
+    otherwise.
+  */
   bool is_nan() const;
   //! Returns -1 for negative zero, +1 for positive zero, or 0.
+  /*!
+    \return
+    -1 for negative zero, +1 for positive zero, or 0.
+  */
   int zero_sign() const;
   //! Tests the stored sign bit without classifying the magnitude.
+  /*!
+    \return
+    \c true if the sign bit is set; \c false otherwise.
+  */
   bool sign_bit() const;
   //! Toggles only the sign bit, preserving exponent and payload.
   void negate();
@@ -787,6 +872,11 @@ public:
     \return
     <CODE>true</CODE> if the analyzer was able to find a correct
     approximation, <CODE>false</CODE> otherwise.
+
+    \param dim
+    The index of the selected element or space dimension.
+    \param result
+    Receives the result of the operation.
   */
   virtual bool get_interval(dimension_type dim, FP_Interval_Type& result) const
     = 0;
@@ -801,6 +891,11 @@ public:
     \return
     <CODE>true</CODE> if the analyzer was able to find a correct
     approximation, <CODE>false</CODE> otherwise.
+
+    \param expr
+    The expression evaluated by the operation.
+    \param result
+    Receives the result of the operation.
   */
   virtual bool get_fp_constant_value(
                const Floating_Point_Constant<Target>& expr,
@@ -816,6 +911,11 @@ public:
     \return
     <CODE>true</CODE> if the analyzer was able to find a correct
     approximation, <CODE>false</CODE> otherwise.
+
+    \param expr
+    The expression evaluated by the operation.
+    \param result
+    Receives the result of the operation.
   */
   virtual bool get_integer_expr_value(const Concrete_Expression<Target>& expr,
                                       FP_Interval_Type& result) const = 0;
@@ -832,6 +932,11 @@ public:
     the (possibly empty!) set, <CODE>false</CODE> otherwise.
 
     The resulting set MUST NOT contain <CODE>not_a_dimension()</CODE>.
+
+    \param expr
+    The expression evaluated by the operation.
+    \param result
+    Receives the result of the operation.
   */
   virtual bool get_associated_dimensions(
           const Approximable_Reference<Target>& expr,
@@ -856,6 +961,14 @@ protected:
   orders when precision and exponent range provide different advantages.
 
   @satisfies PPL-SPEC-001014
+
+  \param f1
+  The first function or linear form.
+  \param f2
+  The second function or linear form.
+  \return
+  <CODE>true</CODE> if and only if there is some finite real value that is
+  representable by \p f2 but not by \p f1.
 */
 bool is_less_precise_than(Floating_Point_Format f1, Floating_Point_Format f2);
 
@@ -941,6 +1054,11 @@ compute_absolute_error(Floating_Point_Format analyzed_format);
   \brief \relates Linear_Form
   Discards all linear forms containing variable \p var from the
   linear form abstract store \p lf_store.
+
+  \param lf_store
+  Storage retaining the linear forms used by the operation.
+  \param var
+  The variable whose coefficient or dimension is selected.
 */
 template <typename FP_Interval_Type>
 void
@@ -953,6 +1071,13 @@ discard_occurrences(std::map<dimension_type,
   \brief \relates Linear_Form
   Assigns the linear form \p lf to \p var in the linear form abstract
   store \p lf_store, then discards all occurrences of \p var from it.
+
+  \param lf_store
+  Storage retaining the linear forms used by the operation.
+  \param var
+  The variable whose coefficient or dimension is selected.
+  \param lf
+  The linear form operand.
 */
 template <typename FP_Interval_Type>
 void
@@ -966,6 +1091,11 @@ affine_form_image(std::map<dimension_type,
   \brief \relates Linear_Form
   Discards from \p ls1 all linear forms except those that are equal
   to the form associated to the same variable in \p ls2.
+
+  \param ls1
+  The first linear system.
+  \param ls2
+  The second linear system.
 */
 template <typename FP_Interval_Type>
 void

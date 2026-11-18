@@ -54,6 +54,14 @@ public class Generator {
     /*!
       \exception RuntimeErrorException
       Thrown if \p d is zero.
+
+      \param e
+      The linear expression operand.
+      \param d
+      The divisor interpreting the expression coefficients as rational
+      coordinates.
+      \return
+      The closure point at \p e / \p d.
     */
     public static Generator closure_point(Linear_Expression e, Coefficient d) {
         if (d.getBigInteger().equals(java.math.BigInteger.ZERO)) {
@@ -72,6 +80,11 @@ public class Generator {
       \exception RuntimeErrorException
       Thrown if the homogeneous part of \p e represents the origin of
       the vector space.
+
+      \param e
+      The linear expression operand.
+      \return
+      The line of direction \p e.
     */
     public static Generator line(Linear_Expression e) {
         return new Generator(e, Generator_Type.LINE);
@@ -81,6 +94,14 @@ public class Generator {
     /*!
       \exception RuntimeErrorException
       Thrown if \p d is zero.
+
+      \param e
+      The linear expression operand.
+      \param d
+      The divisor interpreting the expression coefficients as rational
+      coordinates.
+      \return
+      The point at \p e / \p d.
     */
     public static Generator point(Linear_Expression e, Coefficient d) {
         if (d.getBigInteger().equals(java.math.BigInteger.ZERO)) {
@@ -100,17 +121,30 @@ public class Generator {
       \exception RuntimeErrorException
       Thrown if the homogeneous part of \p e represents the origin of
       the vector space.
+
+      \param e
+      The linear expression operand.
+      \return
+      The ray of direction \p e.
     */
     public static Generator ray(Linear_Expression e) {
         return new Generator(e, Generator_Type.RAY);
     }
 
     //! Returns the generator type.
+    /*!
+      \return
+      The generator type.
+    */
     public Generator_Type type() {
         return gt;
     }
 
     //! Returns the linear expression in \p this.
+    /*!
+      \return
+      The linear expression in \p this.
+    */
     public Linear_Expression linear_expression() {
         return le;
     }
@@ -119,6 +153,9 @@ public class Generator {
     /*!
       \exception RuntimeErrorException
       Thrown if \p this is neither a point nor a closure point.
+
+      \return
+      The divisor of the selected object.
     */
     public Coefficient divisor() {
         if (this.gt == Generator_Type.POINT
@@ -131,9 +168,17 @@ public class Generator {
     }
 
     //! Returns an ascii formatted internal representation of \p this.
+    /*!
+      \return
+      An ascii formatted internal representation of \p this.
+    */
     public native String ascii_dump();
 
     //! Returns a string representation of \p this.
+    /*!
+      \return
+      A string representation of \p this.
+    */
     public native String toString();
 
     private static native void initIDs();

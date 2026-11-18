@@ -67,7 +67,13 @@ PIP_Problem::get_big_parameter_dimension() const {
   return big_parameter_dimension;
 }
 
-/*! \relates PIP_Problem */
+/*! \relates PIP_Problem
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(PIP_Problem& x, PIP_Problem& y) noexcept {
   x.m_swap(y);

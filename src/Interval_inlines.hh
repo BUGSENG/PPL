@@ -903,6 +903,14 @@ Interval<To_Boundary, To_Info>::sub_assign(const From1& x, const From2& y) {
 |xl<0 xu>0|xl*yu,xu*yu|xu*yl,xl*yl|min(xl*yu,xu*yl),|
 |         |           |           |max(xl*yl,xu*yu) |
 +---------+-----------+-----------+-----------------+
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  The interval-operation flags describing the resulting endpoints and
+  exceptional outcomes.
 */
 template <typename To_Boundary, typename To_Info>
 template <Interval_Source From1, Interval_Source From2>
@@ -1328,6 +1336,15 @@ operator/(const Interval<B, Info>& x, const Interval<B, Info>& y) {
 
   \relates Parma_Polyhedra_Library::Interval
   @satisfies PPL-SPEC-000725
+
+  \param os
+  The stream to which the representation is written.
+  \param x
+  The interval operand.
+  \return
+  The supplied stream; output failure follows its state and exception mask.
+  A singleton has no brackets, so this presentation is not in general an
+  input record for operator>>(). Metadata infinities need no payload read.
 */
 template <typename Boundary, typename Info>
 inline std::ostream&
@@ -1517,7 +1534,13 @@ struct Select_Temp_Boundary_Type<unsigned long long> {
   typedef signed long long type;
 };
 
-/*! \relates Interval */
+/*! \relates Interval
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 template <typename Boundary, typename Info>
 inline void
 swap(Interval<Boundary, Info>& x, Interval<Boundary, Info>& y) {

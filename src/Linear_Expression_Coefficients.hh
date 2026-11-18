@@ -118,6 +118,13 @@ public:
   }
 
   //! Borrows the same row, exposing only its first n variable coefficients.
+  /*!
+    \param n
+    The requested number of space dimensions.
+    \return
+    A borrowed coefficient view restricted to the selected initial
+    dimensions.
+  */
   Linear_Expression_Coefficients first_dimensions(dimension_type n) const {
     PPL_ASSERT(n <= dimension_);
     auto result = *this;

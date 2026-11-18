@@ -69,25 +69,57 @@ Poly_Con_Relation::implies(const Poly_Con_Relation& y) const {
   return implies(flags, y.flags);
 }
 
-/*! \relates Poly_Con_Relation */
+/*! \relates Poly_Con_Relation
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 inline bool
 operator==(const Poly_Con_Relation& x, const Poly_Con_Relation& y) {
   return x.flags == y.flags;
 }
 
-/*! \relates Poly_Con_Relation */
+/*! \relates Poly_Con_Relation
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare unequal; \c false otherwise.
+*/
 inline bool
 operator!=(const Poly_Con_Relation& x, const Poly_Con_Relation& y) {
   return x.flags != y.flags;
 }
 
-/*! \relates Poly_Con_Relation */
+/*! \relates Poly_Con_Relation
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  The conjunction of the two relations.
+*/
 inline Poly_Con_Relation
 operator&&(const Poly_Con_Relation& x, const Poly_Con_Relation& y) {
   return Poly_Con_Relation(x.flags | y.flags);
 }
 
-/*! \relates Poly_Con_Relation */
+/*! \relates Poly_Con_Relation
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  The difference.
+*/
 inline Poly_Con_Relation
 operator-(const Poly_Con_Relation& x, const Poly_Con_Relation& y) {
   return Poly_Con_Relation(x.flags & ~y.flags);

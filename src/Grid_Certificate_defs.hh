@@ -55,6 +55,9 @@ public:
     Constructor: computes the certificate for \p gr.
 
     @satisfies PPL-SPEC-001311
+
+    \param gr
+    The source grid used to construct the object.
   */
   Grid_Certificate(const Grid& gr);
 
@@ -62,6 +65,9 @@ public:
     Copy constructor.
 
     @satisfies PPL-SPEC-001311
+
+    \param y
+    The source value used to initialize this object.
   */
   Grid_Certificate(const Grid_Certificate& y);
 
@@ -69,6 +75,9 @@ public:
     Copy assignment.
 
     @satisfies PPL-SPEC-001311
+
+    \return
+    A reference to \p *this after the update.
   */
   Grid_Certificate&
   operator=(const Grid_Certificate&) = default;
@@ -89,6 +98,12 @@ public:
     to-tuple order differs from the stabilization interpretation of
     comparison with a containing set.
     @satisfies PPL-SPEC-001311
+
+    \param y
+    The grid operand.
+    \return
+    A negative value, zero or a positive value when the first operand
+    compares less than, equal to or greater than the second.
   */
   int compare(const Grid_Certificate& y) const;
 
@@ -96,6 +111,12 @@ public:
     Compares \p *this with the certificate for grid \p gr.
 
     @satisfies PPL-SPEC-001311
+
+    \param gr
+    The grid operand.
+    \return
+    A negative value, zero or a positive value when the first operand
+    compares less than, equal to or greater than the second.
   */
   int compare(const Grid& gr) const;
 
@@ -121,6 +142,13 @@ public:
       Returns <CODE>true</CODE> if and only if \p x comes before \p y.
 
       @satisfies PPL-SPEC-001311
+
+      \param x
+      The grid operand.
+      \param y
+      The grid operand.
+      \return
+      <CODE>true</CODE> if and only if \p x comes before \p y.
     */
     bool operator()(const Grid_Certificate& x,
                     const Grid_Certificate& y) const;

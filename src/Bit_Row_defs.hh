@@ -120,6 +120,15 @@ bool subset_or_equal(const Bit_Row& x, const Bit_Row& y);
   @satisfies PPL-SPEC-000447   On a true result strict_subset states whether inclusion is proper.
   On false its value is unspecified; do not use it as a second result.
 
+  \param x
+  The bit row operand.
+  \param y
+  The bit row operand.
+  \param strict_subset
+  Whether strict rather than non-strict inclusion is required.
+  \return
+  \c true if the first represented set is included in the second; \c false
+  otherwise.
 */
 bool subset_or_equal(const Bit_Row& x, const Bit_Row& y,
                      bool& strict_subset);

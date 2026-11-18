@@ -37,6 +37,11 @@ namespace Parma_Polyhedra_Library {
 /*! \relates Division_Floating_Point_Expression
 
   @satisfies PPL-SPEC-001009
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 template <typename FP_Interval_Type, typename FP_Format>
 void swap(Division_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
@@ -175,6 +180,11 @@ public:
 
     @satisfies PPL-SPEC-001000
     @satisfies PPL-SPEC-001008
+
+    \param num
+    The rational numerator.
+    \param den
+    The rational denominator.
   */
   Division_Floating_Point_Expression(
            Floating_Point_Expression<FP_Interval_Type, FP_Format>* const num,
@@ -184,6 +194,11 @@ public:
     Consumes nonnull, independently owned child expressions.
 
     @satisfies PPL-SPEC-001000
+
+    \param x
+    The source value used to initialize this object.
+    \param y
+    The source value used to initialize this object.
   */
   template <typename E1, typename E2>
     requires (
@@ -235,6 +250,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-001009
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Division_Floating_Point_Expression<FP_Interval_Type,
                                                  FP_Format>& y);

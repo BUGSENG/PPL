@@ -432,6 +432,11 @@ Sparse_Row::total_memory_in_bytes(dimension_type /* capacity */) const {
     @satisfies PPL-SPEC-000285 Exchanges complete sparse row owners.
 
   \endif
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 inline void
 swap(Sparse_Row& x, Sparse_Row& y) noexcept {

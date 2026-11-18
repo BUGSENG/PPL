@@ -120,13 +120,27 @@ Linear_Expression::total_memory_in_bytes() const {
   return external_memory_in_bytes() + sizeof(*this);
 }
 
-/*! \relates Linear_Expression */
+/*! \relates Linear_Expression
+
+  \param e
+  The linear expression operand.
+  \return
+  The sum.
+*/
 inline Linear_Expression
 operator+(const Linear_Expression& e) {
   return e;
 }
 
-/*! \relates Linear_Expression */
+/*! \relates Linear_Expression
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The sum.
+*/
 inline Linear_Expression
 operator+(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   Linear_Expression x = e;
@@ -144,7 +158,15 @@ operator+(const Linear_Expression& e, const Variable v) {
   return x;
 }
 
-/*! \relates Linear_Expression */
+/*! \relates Linear_Expression
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The difference.
+*/
 inline Linear_Expression
 operator-(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   Linear_Expression x = e;
@@ -179,7 +201,15 @@ operator-(const Variable v, const Variable w) {
   }
 }
 
-/*! \relates Linear_Expression */
+/*! \relates Linear_Expression
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The product of the operands.
+*/
 inline Linear_Expression
 operator*(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   Linear_Expression x = e;
@@ -187,14 +217,30 @@ operator*(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   return x;
 }
 
-/*! \relates Linear_Expression */
+/*! \relates Linear_Expression
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  A reference to \p *this after the update.
+*/
 inline Linear_Expression&
 operator+=(Linear_Expression& e, Coefficient_traits::const_reference n) {
   *e.impl += n;
   return e;
 }
 
-/*! \relates Linear_Expression */
+/*! \relates Linear_Expression
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  A reference to \p *this after the update.
+*/
 inline Linear_Expression&
 operator-=(Linear_Expression& e, Coefficient_traits::const_reference n) {
   *e.impl -= n;
@@ -233,7 +279,15 @@ Linear_Expression::permute_space_dimensions(const std::vector<Variable>& cycle) 
   impl->permute_space_dimensions(cycle);
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  The sum.
+*/
 inline Linear_Expression
 operator+(const Linear_Expression& e1, const Linear_Expression& e2) {
   // Start with the operand of greater dimension to avoid growing the
@@ -259,7 +313,15 @@ operator+(const Variable v, const Linear_Expression& e) {
   return e + v;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  The sum.
+*/
 inline Linear_Expression
 operator+(Coefficient_traits::const_reference n,
                const Linear_Expression& e) {
@@ -292,7 +354,13 @@ operator+(const Variable v, const Variable w) {
   }
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+
+  \param e
+  The linear expression operand.
+  \return
+  The negated operand.
+*/
 inline Linear_Expression
 operator-(const Linear_Expression& e) {
   Linear_Expression r(e);
@@ -300,7 +368,15 @@ operator-(const Linear_Expression& e) {
   return r;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  The difference.
+*/
 inline Linear_Expression
 operator-(const Linear_Expression& e1, const Linear_Expression& e2) {
   // Start with the operand of greater dimension to avoid growing the
@@ -340,7 +416,15 @@ operator-(const Linear_Expression& e, const Variable v) {
   return result;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  The difference.
+*/
 inline Linear_Expression
 operator-(Coefficient_traits::const_reference n,
                const Linear_Expression& e) {
@@ -350,14 +434,30 @@ operator-(Coefficient_traits::const_reference n,
   return result;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  The product of the operands.
+*/
 inline Linear_Expression
 operator*(Coefficient_traits::const_reference n,
                const Linear_Expression& e) {
   return e * n;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  A reference to \p *this after the update.
+*/
 inline Linear_Expression&
 operator+=(Linear_Expression& e1, const Linear_Expression& e2) {
   *e1.impl += *e2.impl;
@@ -373,7 +473,15 @@ operator+=(Linear_Expression& e, const Variable v) {
   return e;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  A reference to \p *this after the update.
+*/
 inline Linear_Expression&
 operator-=(Linear_Expression& e1, const Linear_Expression& e2) {
   *e1.impl -= *e2.impl;
@@ -389,21 +497,41 @@ operator-=(Linear_Expression& e, const Variable v) {
   return e;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  A reference to \p *this after the update.
+*/
 inline Linear_Expression&
 operator*=(Linear_Expression& e, Coefficient_traits::const_reference n) {
   *e.impl *= n;
   return e;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  A reference to \p *this after the update.
+*/
 inline Linear_Expression&
 operator/=(Linear_Expression& e, Coefficient_traits::const_reference n) {
   *e.impl /= n;
   return e;
 }
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+
+  \param e
+  The linear expression operand.
+*/
 inline void
 neg_assign(Linear_Expression& e) {
   e.impl->negate();
@@ -839,7 +967,15 @@ inline Linear_Expression::Linear_Expression(
 
 namespace IO_Operators {
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+
+  \param s
+  The stream to which the representation is written.
+  \param e
+  The linear expression operand.
+  \return
+  The output stream, after insertion.
+*/
 inline std::ostream&
 operator<<(std::ostream& s, const Linear_Expression& e) {
   e.impl->print(s);
@@ -848,13 +984,25 @@ operator<<(std::ostream& s, const Linear_Expression& e) {
 
 } // namespace IO_Operators
 
-/*! \relates Parma_Polyhedra_Library::Linear_Expression */
+/*! \relates Parma_Polyhedra_Library::Linear_Expression
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(Linear_Expression& x, Linear_Expression& y) noexcept {
   x.m_swap(y);
 }
 
-/*! \relates Linear_Expression::const_iterator */
+/*! \relates Linear_Expression::const_iterator
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(Linear_Expression::const_iterator& x,
      Linear_Expression::const_iterator& y) noexcept {

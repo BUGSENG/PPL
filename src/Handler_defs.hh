@@ -86,6 +86,11 @@ public:
     Constructor with a given function.
 
     @satisfies PPL-SPEC-000816 Binds the holder and flag without notifying or taking ownership.
+
+    \param holder
+    The object retaining ownership of the borrowed storage.
+    \param flag
+    The property or state flag to set.
   */
   Handler_Flag(const Flag_Base* volatile& holder, Flag& flag);
 
@@ -165,6 +170,9 @@ public:
     Constructor with a given function.
 
     @satisfies PPL-SPEC-000818 Captures the callback pointer without invoking it.
+
+    \param function
+    The callable applied to the selected operands.
   */
   Handler_Function(void (* const function)());
 

@@ -273,14 +273,28 @@ Grid_Generator_System::first_pending_row() const {
   return sys.first_pending_row();
 }
 
-/*! \relates Grid_Generator_System */
+/*! \relates Grid_Generator_System
+
+  \param x
+  The grid-generator system operand.
+  \param y
+  The grid-generator system operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 inline bool
 operator==(const Grid_Generator_System& x,
            const Grid_Generator_System& y) {
   return x.is_equal_to(y);
 }
 
-/*! \relates Grid_Generator_System */
+/*! \relates Grid_Generator_System
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(Grid_Generator_System& x, Grid_Generator_System& y) noexcept {
   x.m_swap(y);

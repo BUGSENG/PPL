@@ -273,7 +273,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Assigns the borrowed const position. */
+      @satisfies PPL-SPEC-000606 Assigns the borrowed const position.
+
+      \return
+      A reference to \p *this after the update.
+    */
     const_iterator& operator=(const const_iterator& itr) &;
 
     /*! \brief
@@ -285,7 +289,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Assigns a mutable position to its const view. */
+      @satisfies PPL-SPEC-000606 Assigns a mutable position to its const view.
+
+      \return
+      A reference to \p *this after the update.
+    */
     const_iterator& operator=(const iterator& itr) &;
 
     /*! \brief
@@ -294,7 +302,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Advances to the next stored key or end. */
+      @satisfies PPL-SPEC-000608 Advances to the next stored key or end.
+
+      \return
+      A reference to the updated iterator.
+    */
     const_iterator& operator++() &;
 
     /*! \brief
@@ -303,7 +315,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry. */
+      @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry.
+
+      \return
+      A reference to the updated iterator.
+    */
     const_iterator& operator--() &;
 
     /*! \brief
@@ -312,7 +328,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Advances while returning the preceding position. */
+      @satisfies PPL-SPEC-000608 Advances while returning the preceding position.
+
+      \return
+      The iterator value before the update.
+    */
     const_iterator operator++(int);
 
     /*! \brief
@@ -321,13 +341,20 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Retreats while returning the preceding position. */
+      @satisfies PPL-SPEC-000608 Retreats while returning the preceding position.
+
+      \return
+      The iterator value before the update.
+    */
     const_iterator operator--(int);
 
     /*! \brief
       Returns the current element.
 
       @satisfies PPL-SPEC-000607 Reads the coefficient at the occupied position.
+
+      \return
+      The current element.
     */
     data_type_const_reference operator*() const;
 
@@ -348,7 +375,11 @@ public:
       The %iterator that will be compared with *this.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Compares compatible borrowed const positions. */
+      @satisfies PPL-SPEC-000606 Compares compatible borrowed const positions.
+
+      \return
+      \c true if the operands compare equal; \c false otherwise.
+    */
     bool operator==(const const_iterator& x) const;
 
     /*! \brief
@@ -358,7 +389,11 @@ public:
       The %iterator that will be compared with *this.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Negates compatible-position equality. */
+      @satisfies PPL-SPEC-000606 Negates compatible-position equality.
+
+      \return
+      \c true if the operands compare unequal; \c false otherwise.
+    */
     bool operator!=(const const_iterator& x) const;
 
   private:
@@ -484,7 +519,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Assigns the borrowed mutable position. */
+      @satisfies PPL-SPEC-000606 Assigns the borrowed mutable position.
+
+      \return
+      A reference to \p *this after the update.
+    */
     iterator& operator=(const iterator& itr) &;
 
     /*! \brief
@@ -496,7 +535,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000615 Assigns the live internal node position. */
+      @satisfies PPL-SPEC-000615 Assigns the live internal node position.
+
+      \return
+      A reference to \p *this after the update.
+    */
     iterator& operator=(const tree_iterator& itr) &;
 
     /*! \brief
@@ -505,7 +548,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Advances to the next stored key or end. */
+      @satisfies PPL-SPEC-000608 Advances to the next stored key or end.
+
+      \return
+      A reference to the updated iterator.
+    */
     iterator& operator++() &;
 
     /*! \brief
@@ -514,7 +561,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry. */
+      @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry.
+
+      \return
+      A reference to the updated iterator.
+    */
     iterator& operator--() &;
 
     /*! \brief
@@ -523,7 +574,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Advances while returning the preceding position. */
+      @satisfies PPL-SPEC-000608 Advances while returning the preceding position.
+
+      \return
+      The iterator value before the update.
+    */
     iterator operator++(int);
 
     /*! \brief
@@ -532,7 +587,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Retreats while returning the preceding position. */
+      @satisfies PPL-SPEC-000608 Retreats while returning the preceding position.
+
+      \return
+      The iterator value before the update.
+    */
     iterator operator--(int);
 
     /*! \brief
@@ -542,6 +601,9 @@ public:
       Use const_iterator for read-only access.
 
       @satisfies PPL-SPEC-000607 Borrows the occupied coefficient for direct value updates.
+
+      \return
+      The current element.
     */
     data_type& operator*() const;
 
@@ -562,7 +624,11 @@ public:
       The %iterator that will be compared with *this.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Compares compatible borrowed mutable positions. */
+      @satisfies PPL-SPEC-000606 Compares compatible borrowed mutable positions.
+
+      \return
+      \c true if the operands compare equal; \c false otherwise.
+    */
     bool operator==(const iterator& x) const;
 
     /*! \brief
@@ -572,7 +638,11 @@ public:
       The %iterator that will be compared with *this.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Negates compatible-position equality. */
+      @satisfies PPL-SPEC-000606 Negates compatible-position equality.
+
+      \return
+      \c true if the operands compare unequal; \c false otherwise.
+    */
     bool operator!=(const iterator& x) const;
 
   private:

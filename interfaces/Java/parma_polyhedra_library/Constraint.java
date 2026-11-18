@@ -42,6 +42,13 @@ public class Constraint {
     /*! \brief
       Builds a constraint from two linear expressions with a specified
       relation symbol.
+
+      \param le1
+      The left-hand linear expression.
+      \param rel_sym
+      The relation symbol comparing the two expressions.
+      \param le2
+      The right-hand linear expression.
     */
     public Constraint(Linear_Expression le1, Relation_Symbol rel_sym,
                       Linear_Expression le2) {
@@ -53,24 +60,44 @@ public class Constraint {
     }
 
     //! Returns the left hand side of \p this.
+    /*!
+      \return
+      The left hand side of \p this.
+    */
     public Linear_Expression left_hand_side() {
         return lhs;
     }
 
     //! Returns the right hand side of \p this.
+    /*!
+      \return
+      The right hand side of \p this.
+    */
     public Linear_Expression right_hand_side() {
         return rhs;
     }
 
     //! Returns the relation symbol of \p this.
+    /*!
+      \return
+      The relation symbol of \p this.
+    */
     public Relation_Symbol kind() {
         return kind;
     }
 
     //! Returns an ascii formatted internal representation of \p this.
+    /*!
+      \return
+      An ascii formatted internal representation of \p this.
+    */
     public native String ascii_dump();
 
     //! Returns a string representation of \p this.
+    /*!
+      \return
+      A string representation of \p this.
+    */
     public native String toString();
 
     private static native void initIDs();

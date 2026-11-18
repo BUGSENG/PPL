@@ -52,6 +52,12 @@ public class Artificial_Parameter {
     /*! \brief
       Builds an artificial parameter from a linear expression
       and a denominator.
+
+      \param e
+      The source linear expression used to construct the object.
+      \param d
+      The divisor interpreting the expression coefficients as rational
+      coordinates.
     */
     public Artificial_Parameter(Linear_Expression e, Coefficient d) {
         le = e.clone();
@@ -60,6 +66,9 @@ public class Artificial_Parameter {
 
     /*! \brief
       Returns the linear expression in artificial parameter \p this.
+
+      \return
+      The linear expression in artificial parameter \p this.
     */
     public Linear_Expression linear_expression() {
         return le;
@@ -67,15 +76,26 @@ public class Artificial_Parameter {
 
     /*! \brief
       Returns the denominator in artificial parameter \p this.
+
+      \return
+      The denominator in artificial parameter \p this.
     */
     public Coefficient denominator() {
         return den;
     }
 
     //! Returns an ascii formatted internal representation of \p this.
+    /*!
+      \return
+      An ascii formatted internal representation of \p this.
+    */
     public native String ascii_dump();
 
     //! Returns a string representation of \p this.
+    /*!
+      \return
+      A string representation of \p this.
+    */
     public native String toString();
 
     private static native void initIDs();

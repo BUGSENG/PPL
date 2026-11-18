@@ -52,7 +52,29 @@ struct Wrap_Dim_Translations {
 
 typedef std::vector<Wrap_Dim_Translations> Wrap_Translations;
 /*! Wraps translated coordinates independently.
-  @satisfies PPL-SPEC-001225 */
+  @satisfies PPL-SPEC-001225
+
+  \param pointset
+  The pointset represented by the disjunct.
+  \param vars
+  The set of space dimensions selected for the operation.
+  \param first
+  The iterator at the beginning of the input range.
+  \param end
+  The past-the-end index of the selected half-open range.
+  \param w
+  The bit width of the bounded-integer representation.
+  \param min_value
+  The minimum admitted value.
+  \param max_value
+  The maximum admitted value.
+  \param cs
+  The constraint system operand.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+*/
 template <typename PSET>
 void
 wrap_assign_ind(PSET& pointset,
@@ -131,6 +153,27 @@ wrap_assign_ind(PSET& pointset,
   @satisfies PPL-SPEC-001225
 
   \endif
+
+  \param dest
+  The destination object or storage.
+  \param src
+  The source object or storage.
+  \param vars
+  The set of space dimensions selected for the operation.
+  \param first
+  The iterator at the beginning of the input range.
+  \param end
+  The past-the-end index of the selected half-open range.
+  \param w
+  The bit width of the bounded-integer representation.
+  \param min_value
+  The minimum admitted value.
+  \param max_value
+  The maximum admitted value.
+  \param cs_p
+  The pointer to the constraint system retained by the operation.
+  \param tmp
+  Scratch storage for intermediate values.
 */
 template <typename PSET>
 void
@@ -196,6 +239,25 @@ wrap_assign_col(PSET& dest,
   @satisfies PPL-SPEC-001225
 
   \endif
+
+  \param pointset
+  The pointset represented by the disjunct.
+  \param vars
+  The set of space dimensions selected for the operation.
+  \param w
+  The bit width of the bounded-integer representation.
+  \param r
+  The sparse or dense storage representation to use.
+  \param o
+  The other operand.
+  \param cs_p
+  The pointer to the constraint system retained by the operation.
+  \param complexity_threshold
+  The complexity limit used to select the wrapping algorithm.
+  \param wrap_individually
+  Whether each selected variable is wrapped independently.
+  \param class_name
+  The class name included in the diagnostic.
 */
 template <typename PSET>
 void

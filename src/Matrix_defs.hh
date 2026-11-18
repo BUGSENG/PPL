@@ -581,6 +581,13 @@ void swap(Matrix<Row>& x, Matrix<Row>& y) noexcept;
 /*!
   @satisfies PPL-SPEC-000373
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The matrix operand.
+  \param y
+  The matrix operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 template <typename Row>
 bool operator==(const Matrix<Row>& x, const Matrix<Row>& y);

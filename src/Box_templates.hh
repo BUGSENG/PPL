@@ -77,6 +77,13 @@ struct Universe_Fill_Is_Safe<
   @satisfies PPL-SPEC-000952
 
   \endif
+
+  \param n
+  The number of elements or dimensions governing the operation.
+  \param kind
+  The kind of interval, relation or geometric object to construct.
+  \return
+  The initialized sequence of coordinate intervals.
 */
 template <typename ITV>
 std::vector<ITV>
@@ -2761,6 +2768,11 @@ namespace Boxes {
     Otherwise, update \p open with the finite result's strictness information.
     @satisfies PPL-SPEC-001018
     @satisfies PPL-SPEC-001020
+
+  \param r
+  The arithmetic result or relation flags to inspect.
+  \param open
+  Whether the endpoint is excluded.
 */
 inline bool
 propagate_constraint_check_result(Result r, Ternary& open) {
@@ -4649,7 +4661,15 @@ Box<ITV>::external_memory_in_bytes() const {
   return n;
 }
 
-/*! \relates Parma_Polyhedra_Library::Box */
+/*! \relates Parma_Polyhedra_Library::Box
+
+  \param s
+  The stream to which the representation is written.
+  \param box
+  The box operand.
+  \return
+  The output stream, after insertion.
+*/
 template <typename ITV>
 std::ostream&
 IO_Operators::operator<<(std::ostream& s, const Box<ITV>& box) {
@@ -4865,6 +4885,24 @@ Box<ITV>::throw_invalid_argument(const char* method, const char* reason) {
     @satisfies PPL-SPEC-001055
 
   \endif
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The box operand.
+  \param y
+  The box operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  \c true if the distance is defined for the admitted operands and was
+  computed; \c false otherwise.
 */
 template <typename Specialization,
           typename Temp, typename To, typename ITV>

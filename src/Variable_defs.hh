@@ -37,6 +37,13 @@ namespace IO_Operators {
 
   \relates Parma_Polyhedra_Library::Variable
   @satisfies PPL-SPEC-000018 Dispatches each insertion to the current formatter.
+
+  \param s
+  The stream to which the representation is written.
+  \param v
+  The value to inspect or modify.
+  \return
+  The output stream, after insertion.
 */
 std::ostream&
 operator<<(std::ostream& s, const Variable v);
@@ -48,6 +55,13 @@ operator<<(std::ostream& s, const Variable v);
 
   \relates Variable
   @satisfies PPL-SPEC-000014 Orders variables by their coordinate identifiers.
+
+  \param v
+  The value to inspect or modify.
+  \param w
+  The other variable in the expression or comparison.
+  \return
+  \c true if the first operand is less than the second; \c false otherwise.
 */
 bool less(Variable v, Variable w);
 
@@ -104,6 +118,9 @@ public:
     \exception std::length_error
     Thrown if \p i is not smaller than
     <CODE>Variable::max_space_dimension()</CODE>.
+
+    \param i
+    The index of the selected element or space dimension.
   */
   explicit Variable(dimension_type i);
 
@@ -111,6 +128,9 @@ public:
     Returns the index of the Cartesian axis associated to the variable.
 
     @satisfies PPL-SPEC-000013 Reports the exact coordinate identifier.
+
+    \return
+    The index of the Cartesian axis associated to the variable.
   */
   dimension_type id() const;
 
@@ -118,6 +138,9 @@ public:
     Returns the maximum space dimension a Variable can handle.
 
     @satisfies PPL-SPEC-000013 Reports the variable space-dimension limit.
+
+    \return
+    The maximum space dimension a Variable can handle.
   */
   static dimension_type max_space_dimension();
 
@@ -127,6 +150,9 @@ public:
     @satisfies PPL-SPEC-000013 Reports one more than the coordinate identifier.
 
     The returned value is <CODE>id()+1</CODE>.
+
+    \return
+    The dimension of the vector space enclosing \p *this.
   */
   dimension_type space_dimension() const;
 
@@ -134,6 +160,9 @@ public:
     Returns the total size in bytes of the memory occupied by \p *this.
 
     @satisfies PPL-SPEC-000016 Reports object size and owned memory.
+
+    \return
+    The total size in bytes of the memory occupied by \p *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -141,6 +170,9 @@ public:
     Returns the size in bytes of the memory managed by \p *this.
 
     @satisfies PPL-SPEC-000016 Reports that a variable owns no external storage.
+
+    \return
+    The size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -148,6 +180,10 @@ public:
     Checks if all the invariants are satisfied.
 
     @satisfies PPL-SPEC-000016 Checks the admitted identifier range.
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -164,6 +200,11 @@ public:
     active Variable formatter.
 
     @satisfies PPL-SPEC-000018
+
+    \param s
+    The stream to which the representation is written.
+    \param v
+    The value to inspect or modify.
   */
   static void default_output_function(std::ostream& s, const Variable v);
 
@@ -171,6 +212,9 @@ public:
     Sets the output function to be used for printing Variable objects.
 
     @satisfies PPL-SPEC-000017 Stores the active formatter pointer.
+
+    \param p
+    The callback used to print variable names.
   */
   static void set_output_function(output_function_type* p);
 
@@ -178,6 +222,9 @@ public:
     Returns the pointer to the current output function.
 
     @satisfies PPL-SPEC-000017 Retrieves the active formatter pointer.
+
+    \return
+    The pointer to the current output function.
   */
   static output_function_type* get_output_function();
 
@@ -192,6 +239,13 @@ public:
       Returns <CODE>true</CODE> if and only if \p x comes before \p y.
 
       @satisfies PPL-SPEC-000014 Orders variables by their coordinate identifiers.
+
+      \param x
+      The first input value.
+      \param y
+      The other input value.
+      \return
+      <CODE>true</CODE> if and only if \p x comes before \p y.
     */
     bool operator()(Variable x, Variable y) const;
   };
@@ -200,6 +254,9 @@ public:
     Swaps *this and v.
 
     @satisfies PPL-SPEC-000015 Exchanges the two variable values.
+
+    \param v
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Variable& v) noexcept;
 

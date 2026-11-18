@@ -210,6 +210,15 @@ ascii_dump(std::ostream& s, Representation r) {
   remain available. Stream exceptions follow the configured mask.
 
   @satisfies PPL-SPEC-001634
+
+  \param s
+  The stream from which the representation is read.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  Extract one case-sensitive whitespace-delimited token. A failed extraction
+  or any other token returns false with r unchanged; subsequent tokens
+  remain available. Stream exceptions follow the configured mask.
 */
 inline bool
 ascii_load(std::istream& s, Representation& r) {

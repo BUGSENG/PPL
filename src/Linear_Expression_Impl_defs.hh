@@ -153,6 +153,11 @@ public:
       Require 1 <= i <= source_row.size() and a live row with a constant
       slot. Skip zeros and admit the end position. The row must outlive
       the iterator; modifying it invalidates the borrowed position.
+
+      \param source_row
+      The row supplying the source coefficients.
+      \param i
+      The index of the selected element or space dimension.
     */
     explicit const_iterator(const Row& source_row, dimension_type i);
 
@@ -161,6 +166,9 @@ public:
 
       This returns a pointer to dynamic-allocated memory. The caller has the
       duty to free the memory when it's not needed anymore.
+
+      \return
+      A copy of *this.
     */
     [[nodiscard("the caller owns the allocated iterator")]]
     const_iterator_interface* clone() const override;
@@ -182,6 +190,10 @@ public:
     void operator--() override;
 
     //! Returns the current element.
+    /*!
+      \return
+      The current element.
+    */
     reference operator*() const override;
 
     //! Returns the variable of the coefficient pointed to by \c *this.
@@ -191,12 +203,19 @@ public:
     Variable variable() const override;
 
     //! Returns the index of the coefficient pointed to by \c *this.
+    /*!
+      \return
+      The index of the coefficient pointed to by \c *this.
+    */
     dimension_type index() const override;
 
     //! Compares \p *this with x .
     /*!
       \param x
       The %iterator that will be compared with *this.
+
+      \return
+      \c true if the operands compare equal; \c false otherwise.
     */
     bool operator==(const const_iterator_interface& x) const override;
 

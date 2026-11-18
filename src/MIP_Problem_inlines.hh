@@ -329,7 +329,13 @@ MIP_Problem::const_iterator::operator!=(const const_iterator& y) const {
   return itr != y.itr;
 }
 
-/*! \relates MIP_Problem */
+/*! \relates MIP_Problem
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(MIP_Problem& x, MIP_Problem& y) noexcept {
   x.m_swap(y);
