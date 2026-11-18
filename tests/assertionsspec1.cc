@@ -46,7 +46,7 @@ struct Marker {};
 */
 Marker marker;
 
-[[maybe_unused]] constexpr unsigned unreachable_line = __LINE__ + 4;
+[[maybe_unused]] constexpr unsigned unreachable_line = __LINE__ + 9;
 
 /*!
   @verifies PPL-SPEC-001590
@@ -58,7 +58,7 @@ macro_unreachable() {
   PPL_UNREACHABLE_MSG("test marker");
 }
 
-[[maybe_unused]] constexpr unsigned assertion_line = __LINE__ + 4;
+[[maybe_unused]] constexpr unsigned assertion_line = __LINE__ + 9;
 
 /*!
   @verifies PPL-SPEC-001590
