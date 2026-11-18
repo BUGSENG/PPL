@@ -33,6 +33,9 @@ namespace {
 
 // The closed and NNC variants run concurrently in the same directory.
 #ifdef DERIVED_TEST
+/*!
+  @verifies PPL-SPEC-001373
+*/
 const char* const my_file = "nnc_ascii_dump_load2.dat";
 #else
 /*!

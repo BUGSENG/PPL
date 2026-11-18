@@ -26,7 +26,14 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 typedef NNC_Polyhedron Poly;
 
 #ifdef REVERSED_TESTS
+/*!
+  @verifies PPL-SPEC-001436
+  @verifies PPL-SPEC-001439
+*/
 typedef Domain_Product<Grid, Poly>::Constraints_Product PolyGrid;
+/*!
+  @verifies PPL-SPEC-001439
+*/
 typedef Domain_Product<TBox, Poly>::Constraints_Product PolyBox;
 typedef Domain_Product<TBox, Grid>::Constraints_Product GridBox;
 #else

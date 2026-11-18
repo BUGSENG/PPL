@@ -29,6 +29,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 typedef NNC_Polyhedron Poly;
 
 #ifdef REVERSED_TESTS
+/*!
+  @verifies PPL-SPEC-001441
+*/
 typedef Domain_Product<Grid, Poly>::Shape_Preserving_Product SHPProduct;
 #else
 /*!
