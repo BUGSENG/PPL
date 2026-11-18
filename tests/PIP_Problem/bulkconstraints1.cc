@@ -84,8 +84,20 @@ public:
   using iterator_concept = std::input_iterator_tag;
   struct Postfix {
     const Constraint* row;
+    /*! \brief
+      Access the constraint saved by the postfix-increment proxy.
+
+      \return
+      A reference to the pre-increment constraint in the original row
+      storage.
+
+      @verifies PPL-SPEC-001484
+    */
     [[maybe_unused]] const Constraint& operator*() const { return *row; }
   };
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   [[maybe_unused]] Single_Pass() = default;
   /*!
     @verifies PPL-SPEC-001484
@@ -98,6 +110,17 @@ public:
     ++cursor_->reads;
     return cursor_->rows->at(cursor_->position);
   }
+  /*! \brief
+    Access the element at the current input position by pointer.
+
+    Dereferencing performs the same checks and can raise the same injected
+    failure as operator*().
+
+    \return
+    The address of the element obtained by dereferencing this iterator.
+
+    @verifies PPL-SPEC-001484
+  */
   [[maybe_unused]] pointer operator->() const { return &**this; }
   /*!
     @verifies PPL-SPEC-001484
@@ -107,6 +130,9 @@ public:
     ++cursor_->advances;
     return *this;
   }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   [[maybe_unused]] Postfix operator++(int) {
     const Constraint* old = &cursor_->rows->at(cursor_->position);
     ++*this;
@@ -144,6 +170,9 @@ public:
   using difference_type = std::ptrdiff_t;
   using iterator_category = std::input_iterator_tag;
   using iterator_concept = std::input_iterator_tag;
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   [[maybe_unused]] Huge_Sized_Range() = default;
   /*!
     @verifies PPL-SPEC-001484
@@ -157,11 +186,25 @@ public:
     ++*reads_;
     throw std::logic_error("oversized input was dereferenced");
   }
+  /*! \brief
+    Expose an invalid dereference if an oversized range is consumed.
+
+    \return
+    No pointer is returned normally.
+
+    \exception std::logic_error
+    Dereferencing this deliberately oversized test range is attempted.
+
+    @verifies PPL-SPEC-001484
+  */
   [[maybe_unused]] pointer operator->() const { return &**this; }
   /*!
     @verifies PPL-SPEC-001484
   */
   Huge_Sized_Range& operator++() { ++index_; return *this; }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   [[maybe_unused]] Huge_Sized_Range operator++(int) {
     const auto old = *this; ++*this; return old;
   }

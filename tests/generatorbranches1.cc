@@ -401,6 +401,9 @@ iterator_closure_adjacencies() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000193
+*/
 void
 indexed_formatter(std::ostream& stream, Variable variable) {
   stream << 'v' << variable.id();
@@ -418,6 +421,11 @@ public:
     Variable::set_output_function(indexed_formatter);
   }
 
+  /*! \brief
+    Restore the variable-output formatter saved before the formatting test.
+
+    @verifies PPL-SPEC-000193
+  */
   ~Coordinate_Formatter() {
     Variable::set_output_function(saved);
   }

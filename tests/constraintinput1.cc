@@ -75,10 +75,52 @@ public:
     @verifies PPL-SPEC-001484
   */
   explicit Stream(Cursor* c) : cursor(c) {}
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   Stream(Stream&&) = default;
+  /*! \brief
+    Assign the shared cursor binding of another input iterator.
+
+    Defaulted assignment copies the cursor pointer, not the row storage.
+    Copy assignment is available only when Copyable is true.
+
+    \return
+    A reference to this iterator.
+
+    @verifies PPL-SPEC-001484
+  */
   Stream& operator=(Stream&&) = default;
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   Stream(const Stream&) requires Copyable = default;
+  /*! \brief
+    Assign the shared cursor binding of another input iterator.
+
+    Defaulted assignment copies the cursor pointer, not the row storage.
+    Copy assignment is available only when Copyable is true.
+
+    \return
+    A reference to this iterator.
+
+    @verifies PPL-SPEC-001484
+  */
   Stream& operator=(const Stream&) requires Copyable = default;
+  /*! \brief
+    Read the current constraint or its one-shot conversion proxy.
+
+    Count the read before testing its injected failure. The row or proxy
+    depends on the shared cursor and original row storage.
+
+    \return
+    The current row, or a Row_Proxy when Result selects proxy access.
+
+    \exception Input_Failure
+    The current position is selected for a read failure.
+
+    @verifies PPL-SPEC-001484
+  */
   Result operator*() const {
     ++cursor->reads;
     if (cursor->fail_read == static_cast<int>(cursor->position))
@@ -88,6 +130,21 @@ public:
     else
       return (*cursor->rows)[cursor->position];
   }
+  /*! \brief
+    Advance the shared input cursor.
+
+    Count the attempted advance and test failure before changing the
+    position. The unnamed postfix int is only an overload discriminator.
+
+    \return
+    For prefix increment, a reference to this iterator; postfix increment
+    returns void.
+
+    \exception Input_Failure
+    The current position is selected for an advance failure.
+
+    @verifies PPL-SPEC-001484
+  */
   Stream& operator++() {
     ++cursor->advances;
     if (cursor->fail_advance == static_cast<int>(cursor->position))
@@ -95,6 +152,17 @@ public:
     ++cursor->position;
     return *this;
   }
+  /*! \brief
+    Advance the shared input cursor through prefix increment.
+
+    Count the attempted advance and test failure before changing the
+    position. The unnamed postfix int is only an overload discriminator.
+
+    \exception Input_Failure
+    The current position is selected for an advance failure.
+
+    @verifies PPL-SPEC-001484
+  */
   void operator++(int) { ++*this; }
   friend bool operator==(const Stream& i, std::default_sentinel_t) {
     return i.cursor->position == i.cursor->rows->size();

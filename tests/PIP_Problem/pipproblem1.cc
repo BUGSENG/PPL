@@ -961,6 +961,10 @@ evaluate_pip_expression(const Linear_Expression& expression,
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001491
+*/
 template <std::size_t Num_Variables>
 bool
 evaluate_pip_tree(const PIP_Tree_Node* node, std::vector<Coefficient> values,

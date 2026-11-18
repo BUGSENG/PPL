@@ -971,12 +971,24 @@ native_form_interval(const Literal_Form_Bounds& b) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000940
+*/
 class Native_Form_Oracle final
   : public FP_Oracle<C_Expr, Native_Form_Interval> {
 public:
   std::array<Native_Form_Interval, 3> coordinates;
   std::array<bool, 3> available = {{true, true, true}};
 
+  /*! \brief
+    Convert three independently specified coordinate bands to native
+    intervals.
+
+    \param bounds
+    Rational bounds for the three coordinates to store.
+
+    @verifies PPL-SPEC-000940
+  */
   explicit Native_Form_Oracle(
     const std::array<Literal_Form_Bounds, 3>& bounds) {
     for (std::size_t i = 0; i != 3; ++i) {

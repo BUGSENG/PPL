@@ -47,6 +47,18 @@ namespace {
 using Terms = std::vector<int>;
 const Representation representations[] = {DENSE, SPARSE};
 
+/*!
+  @verifies PPL-SPEC-000076
+  @verifies PPL-SPEC-000077
+  @verifies PPL-SPEC-000078
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-000080
+  @verifies PPL-SPEC-000081
+  @verifies PPL-SPEC-000082
+  @verifies PPL-SPEC-000083
+  @verifies PPL-SPEC-000084
+  @verifies PPL-SPEC-000085
+*/
 mpz_class
 integer_value(Coefficient_traits::const_reference value) {
 #ifdef PPL_GMP_INTEGERS
@@ -79,6 +91,18 @@ expression(const Terms& terms, Representation representation) {
   return result;
 }
 
+/*!
+  @verifies PPL-SPEC-000076
+  @verifies PPL-SPEC-000077
+  @verifies PPL-SPEC-000078
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-000080
+  @verifies PPL-SPEC-000081
+  @verifies PPL-SPEC-000082
+  @verifies PPL-SPEC-000083
+  @verifies PPL-SPEC-000084
+  @verifies PPL-SPEC-000085
+*/
 mpq_class
 valuation(dimension_type coordinate, unsigned point) {
   // Deliberately rational and coordinate-sensitive; no PPL arithmetic.
@@ -722,11 +746,26 @@ public:
     : saved(std::cerr.rdbuf(sink.rdbuf())) {
   }
 
+  /*! \brief
+    Restore the standard-error stream buffer saved before diagnostic
+    capture.
+
+    @verifies PPL-SPEC-000083
+    @verifies PPL-SPEC-000084
+  */
   ~Error_Output() {
     std::cerr.rdbuf(saved);
   }
 
+  /*!
+    @verifies PPL-SPEC-000083
+    @verifies PPL-SPEC-000084
+  */
   Error_Output(const Error_Output&) = delete;
+  /*!
+    @verifies PPL-SPEC-000083
+    @verifies PPL-SPEC-000084
+  */
   Error_Output&
   operator=(const Error_Output&) = delete;
 
@@ -809,6 +848,9 @@ reloadable_affine_coefficients() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000084
+*/
 void
 indexed_formatter(std::ostream& stream, Variable variable) {
   stream << 'v' << variable.id();
@@ -826,6 +868,11 @@ public:
     Variable::set_output_function(indexed_formatter);
   }
 
+  /*! \brief
+    Restore the variable-output formatter saved before the formatting test.
+
+    @verifies PPL-SPEC-000084
+  */
   ~Coordinate_Formatter() {
     Variable::set_output_function(saved);
   }

@@ -43,11 +43,39 @@ static_assert(!std::indirectly_writable<CO_Tree::const_iterator, Coefficient>);
 
 
 struct CO_Tree_Test_Access {
+  /*! \brief
+    Check the tree invariant through the test-access interface.
+
+    \return
+    The result of tree.OK().
+
+    \param tree
+    Tree to validate.
+
+    @verifies PPL-SPEC-000603
+    @verifies PPL-SPEC-000604
+    @verifies PPL-SPEC-000609
+    @verifies PPL-SPEC-001629
+  */
   static bool
   valid(const CO_Tree& tree) {
     return tree.OK();
   }
 
+  /*! \brief
+    Observe the tree storage reserved for nodes.
+
+    \return
+    The reserved slot count, including unused slots.
+
+    \param tree
+    Tree whose storage is inspected.
+
+    @verifies PPL-SPEC-000603
+    @verifies PPL-SPEC-000604
+    @verifies PPL-SPEC-000609
+    @verifies PPL-SPEC-001629
+  */
   static dimension_type
   slots(const CO_Tree& tree) {
     return tree.reserved_size;
@@ -729,6 +757,23 @@ class Indexed_Input {
   std::size_t position;
   Input_Trace* trace;
 
+  /*! \brief
+    Count an input operation and inject its selected failure.
+
+    The failure test uses the old count for the selected operation. A
+    successful attempt advances the count once.
+
+    \param operation
+    Kind of input operation being attempted.
+
+    \param[in,out] counter
+    Invocation count for this operation.
+
+    \exception Input_Failure
+    The selected operation reaches its configured failure count.
+
+    @verifies PPL-SPEC-000604
+  */
   void
   touch(unsigned operation, unsigned& counter) const {
     if (trace->operation == int(operation) && trace->stop == int(counter++)) {
@@ -746,6 +791,9 @@ public:
   using pointer = const Coefficient*;
   using reference = const Coefficient&;
 
+  /*!
+    @verifies PPL-SPEC-000604
+  */
   Indexed_Input() : data(nullptr), position(0), trace(nullptr) {
   }
 
@@ -775,6 +823,17 @@ public:
     return data->at(position).second;
   }
 
+  /*! \brief
+    Access the element at the current input position by pointer.
+
+    Dereferencing performs the same checks and can raise the same injected
+    failure as operator*().
+
+    \return
+    The address of the element obtained by dereferencing this iterator.
+
+    @verifies PPL-SPEC-000604
+  */
   pointer
   operator->() const {
     return &**this;
@@ -790,6 +849,9 @@ public:
     return *this;
   }
 
+  /*!
+    @verifies PPL-SPEC-000604
+  */
   Indexed_Input
   operator++(int) {
     const auto old = *this;
@@ -797,11 +859,33 @@ public:
     return old;
   }
 
+  /*! \brief
+    Compare the source and position of two indexed input iterators.
+
+    \return
+    True when both the data pointer and position agree.
+
+    \param other
+    Iterator whose source and position are compared.
+
+    @verifies PPL-SPEC-000604
+  */
   bool
   operator==(const Indexed_Input& other) const {
     return data == other.data && position == other.position;
   }
 
+  /*! \brief
+    Compare two input-iterator positions for inequality.
+
+    \return
+    True exactly when the iterators compare unequal.
+
+    \param other
+    Iterator to compare with this one.
+
+    @verifies PPL-SPEC-000604
+  */
   bool
   operator!=(const Indexed_Input& other) const {
     return !(*this == other);

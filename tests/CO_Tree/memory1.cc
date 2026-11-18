@@ -246,6 +246,17 @@ public:
 
   // Complete the input-iterator interface, including operations not used
   // by the range constructor.
+  /*! \brief
+    Access the element at the current input position by pointer.
+
+    Dereferencing performs the same checks and can raise the same injected
+    failure as operator*().
+
+    \return
+    The address of the element obtained by dereferencing this iterator.
+
+    @verifies PPL-SPEC-000604
+  */
   [[maybe_unused]] pointer operator->() const {
     return &operator*();
   }
@@ -259,21 +270,57 @@ public:
     return *this;
   }
 
+  /*!
+    @verifies PPL-SPEC-000604
+  */
   [[maybe_unused]] Throwing_Iterator operator++(int) {
     Throwing_Iterator previous(*this);
     ++*this;
     return previous;
   }
 
+  /*! \brief
+    Compare the source and position of two throwing input iterators.
+
+    \return
+    True when both the source pointer and position agree.
+
+    \param other
+    Iterator whose source and position are compared.
+
+    @verifies PPL-SPEC-000604
+  */
   bool operator==(const Throwing_Iterator& other) const {
     return values_ == other.values_ && position_ == other.position_;
   }
 
+  /*! \brief
+    Compare two input-iterator positions for inequality.
+
+    \return
+    True exactly when the iterators compare unequal.
+
+    \param other
+    Iterator to compare with this one.
+
+    @verifies PPL-SPEC-000604
+  */
   [[maybe_unused]] bool operator!=(const Throwing_Iterator& other) const {
     return !(*this == other);
   }
 
 private:
+  /*! \brief
+    Inject an iterator failure at the configured operation and position.
+
+    \param operation
+    Iterator operation being attempted.
+
+    \exception Iterator_Failure
+    Both the operation and current position match the configured failure.
+
+    @verifies PPL-SPEC-000604
+  */
   void fail(Operation operation) const {
     if (operation_ == operation && position_ == failure_)
       throw Iterator_Failure();

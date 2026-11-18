@@ -292,6 +292,10 @@ forward_elimination_matches_rational_rank() {
          forward_elimination_oracles<Generator>();
 }
 
+/*!
+  @verifies PPL-SPEC-000426
+  @verifies PPL-SPEC-000427
+*/
 using Inequality = std::pair<bool, Vector>;
 
 /*!

@@ -449,6 +449,21 @@ public:
   */
   explicit Affine_Interval_Oracle(dimension_type dimension)
     : intervals(dimension) {}
+  /*! \brief
+    Supply an available in-range coordinate from the interval store.
+
+    \return
+    False for an unavailable or out-of-range coordinate; true after
+    supplying its interval.
+
+    \param dimension
+    Coordinate to query.
+
+    \param[out] result
+    Destination for the interval on success; unchanged on refusal.
+
+    @verifies PPL-SPEC-000940
+  */
   bool get_interval(dimension_type dimension, FP_Interval& result)
       const override {
     if (unavailable.count(dimension) != 0
@@ -458,14 +473,44 @@ public:
     result = intervals.get_interval(Variable(dimension));
     return true;
   }
+  /*! \brief
+    Refuse an unsupported oracle query without changing its output.
+
+    The unnamed input and output arguments are deliberately ignored.
+
+    \return
+    False; this fixture supplies no answer to this query.
+
+    @verifies PPL-SPEC-000940
+  */
   bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>&,
                              FP_Interval&) const override {
     return false;
   }
+  /*! \brief
+    Refuse an unsupported oracle query without changing its output.
+
+    The unnamed input and output arguments are deliberately ignored.
+
+    \return
+    False; this fixture supplies no answer to this query.
+
+    @verifies PPL-SPEC-000940
+  */
   bool get_integer_expr_value(const Concrete_Expression<C_Expr>&,
                               FP_Interval&) const override {
     return false;
   }
+  /*! \brief
+    Refuse an unsupported oracle query without changing its output.
+
+    The unnamed input and output arguments are deliberately ignored.
+
+    \return
+    False; this fixture supplies no answer to this query.
+
+    @verifies PPL-SPEC-000940
+  */
   bool get_associated_dimensions(const Approximable_Reference<C_Expr>&,
                                 std::set<dimension_type>&) const override {
     return false;

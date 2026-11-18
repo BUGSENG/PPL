@@ -536,6 +536,17 @@ all_iterator_allocation_failures() {
 struct Backend_Formatter {
   Variable::output_function_type* saved = Variable::get_output_function();
 
+  /*! \brief
+    Print the fixture coordinate spelling v followed by its identifier.
+
+    \param[in,out] stream
+    Output stream receiving the text.
+
+    \param variable
+    Coordinate whose identifier is printed.
+
+    @verifies PPL-SPEC-001628
+  */
   static void
   output(std::ostream& stream, Variable variable) {
     stream << "v" << variable.id();
@@ -548,6 +559,11 @@ struct Backend_Formatter {
     Variable::set_output_function(output);
   }
 
+  /*! \brief
+    Restore the variable-output formatter saved before the formatting test.
+
+    @verifies PPL-SPEC-001628
+  */
   ~Backend_Formatter() {
     Variable::set_output_function(saved);
   }

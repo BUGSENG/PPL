@@ -54,6 +54,11 @@ struct Recording_Guard {
     recording = true;
   }
 
+  /*! \brief
+    Stop recording allocations when this observation scope ends.
+
+    @verifies PPL-SPEC-000473
+  */
   ~Recording_Guard() {
     recording = false;
   }

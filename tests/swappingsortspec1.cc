@@ -43,14 +43,57 @@ namespace {
 struct Token {
   int key = 0;
   std::unique_ptr<unsigned> owner{new unsigned(0)};
+  /*! \brief
+    Create a zero-key token with its own sentinel allocation.
+
+    Copy and move construction are deliberately unavailable so sorting must
+    use the supported swapping operations.
+
+    @verifies PPL-SPEC-000535
+    @verifies PPL-SPEC-000536
+  */
   Token() = default;
+  /*! \brief
+    Disable copying so the sorting fixture cannot fall back to copy
+    construction.
+
+    @verifies PPL-SPEC-000535
+    @verifies PPL-SPEC-000536
+  */
   Token(const Token&) = delete;
+  /*!
+    @verifies PPL-SPEC-000535
+    @verifies PPL-SPEC-000536
+  */
   Token&
   operator=(const Token&) = delete;
+  /*! \brief
+    Disable moving so the sorting fixture must use its supported swapping
+    operation.
+
+    @verifies PPL-SPEC-000535
+    @verifies PPL-SPEC-000536
+  */
   Token(Token&&) = delete;
+  /*!
+    @verifies PPL-SPEC-000535
+    @verifies PPL-SPEC-000536
+  */
   Token&
   operator=(Token&&) = delete;
 
+  /*! \brief
+    Compare the keys of two sorting tokens.
+
+    \return
+    True when the keys agree, independently of the owned sentinels.
+
+    \param other
+    Token whose key is compared.
+
+    @verifies PPL-SPEC-000535
+    @verifies PPL-SPEC-000536
+  */
   bool
   operator==(const Token& other) const {
     return key == other.key;
@@ -169,6 +212,11 @@ struct Stop {
   @verifies PPL-SPEC-000536
 */
 struct Abandon_Request : Throwable {
+  /*! \brief
+    Interrupt the sorting operation by throwing the Stop{7} sentinel.
+
+    @verifies PPL-SPEC-000536
+  */
   void
   throw_me() const override {
     throw Stop{7};
@@ -181,6 +229,12 @@ struct Abandon_Request : Throwable {
 struct Request_Guard {
   const Throwable* previous = abandon_expensive_computations;
 
+  /*! \brief
+    Restore the pending abandonment request saved before the cancellation
+    test.
+
+    @verifies PPL-SPEC-000536
+  */
   ~Request_Guard() {
     abandon_expensive_computations = previous;
   }
@@ -470,6 +524,25 @@ struct Throwing_Unique {
   Window<Token>& values;
   Counts& counts;
 
+  /*! \brief
+    Compare indexed values and inject the selected uniqueness failure.
+
+    Count the invocation and test failure before comparing the values.
+
+    \return
+    True when values[i] equals values[j].
+
+    \param i
+    Position of the first value.
+
+    \param j
+    Position of the second value.
+
+    \exception Stop
+    The uniqueness-call count reaches the configured failure point.
+
+    @verifies PPL-SPEC-000536
+  */
   bool
   operator()(std::size_t i, std::size_t j) const {
     if (++counts.unique == counts.throw_unique) {

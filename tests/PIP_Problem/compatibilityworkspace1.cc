@@ -155,6 +155,11 @@ struct Hook {
   explicit Hook(void (*f)()) : saved(Weightwatch_Traits::check_function) {
     Weightwatch_Traits::check_function = f;
   }
+  /*! \brief
+    Restore the weightwatch hook and disable the test failure countdown.
+
+    @verifies PPL-SPEC-001489
+  */
   ~Hook() { Weightwatch_Traits::check_function = saved; remaining = -1; }
 };
 

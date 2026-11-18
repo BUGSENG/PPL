@@ -3288,6 +3288,12 @@ public:
   explicit Scoped_Tree_Diagnostic(std::ostream& output)
     : original(std::cout.rdbuf(output.rdbuf())) {
   }
+  /*! \brief
+    Restore the standard-output stream buffer after capturing tree
+    diagnostics.
+
+    @verifies PPL-SPEC-000614
+  */
   ~Scoped_Tree_Diagnostic() {
     std::cout.rdbuf(original);
   }

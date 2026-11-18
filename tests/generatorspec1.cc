@@ -52,6 +52,10 @@ const Representation representations[] = {DENSE, SPARSE};
 const Generator::Type kinds[] = {Generator::LINE, Generator::RAY,
                                  Generator::POINT, Generator::CLOSURE_POINT};
 
+/*!
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+*/
 mpz_class
 integer_value(Coefficient_traits::const_reference value) {
 #ifdef PPL_GMP_INTEGERS
@@ -61,6 +65,10 @@ integer_value(Coefficient_traits::const_reference value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000191
+  @verifies PPL-SPEC-000192
+*/
 Linear_Expression
 expression(const Coordinates& coordinates, int constant = 0,
            Representation r = SPARSE) {

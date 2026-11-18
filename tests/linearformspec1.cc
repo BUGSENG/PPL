@@ -790,6 +790,23 @@ public:
     coordinates[2] = interval(cell(-3, 1, 7));
   }
 
+  /*! \brief
+    Count a coordinate lookup and supply one of the three stored intervals.
+
+    Refusal leaves value unchanged.
+
+    \return
+    False for an out-of-range or configured missing coordinate; true
+    otherwise.
+
+    \param d
+    Coordinate to query.
+
+    \param[out] value
+    Destination for the coordinate interval on success.
+
+    @verifies PPL-SPEC-000940
+  */
   bool
   get_interval(dimension_type d, Interval_Type& value) const override {
     ++calls;
@@ -800,6 +817,16 @@ public:
     return true;
   }
 
+  /*! \brief
+    Refuse an unsupported oracle query without changing its output.
+
+    The unnamed input and output arguments are deliberately ignored.
+
+    \return
+    False; this fixture supplies no answer to this query.
+
+    @verifies PPL-SPEC-000940
+  */
   bool
   get_fp_constant_value(
     const Floating_Point_Constant<Rational_Oracle_Target>&,
@@ -807,12 +834,32 @@ public:
     return false;
   }
 
+  /*! \brief
+    Refuse an unsupported oracle query without changing its output.
+
+    The unnamed input and output arguments are deliberately ignored.
+
+    \return
+    False; this fixture supplies no answer to this query.
+
+    @verifies PPL-SPEC-000940
+  */
   bool
   get_integer_expr_value(const Concrete_Expression<Rational_Oracle_Target>&,
                          Interval_Type&) const override {
     return false;
   }
 
+  /*! \brief
+    Refuse an unsupported oracle query without changing its output.
+
+    The unnamed input and output arguments are deliberately ignored.
+
+    \return
+    False; this fixture supplies no answer to this query.
+
+    @verifies PPL-SPEC-000940
+  */
   bool
   get_associated_dimensions(
     const Approximable_Reference<Rational_Oracle_Target>&,
@@ -925,6 +972,23 @@ public:
     coordinates[2].join_assign(0.25);
   }
 
+  /*! \brief
+    Count a coordinate lookup and supply one of the three stored intervals.
+
+    Refusal leaves value unchanged.
+
+    \return
+    False for an out-of-range or configured missing coordinate; true
+    otherwise.
+
+    \param d
+    Coordinate to query.
+
+    \param[out] value
+    Destination for the coordinate interval on success.
+
+    @verifies PPL-SPEC-000940
+  */
   bool
   get_interval(dimension_type d, Native_Interval& value) const override {
     ++calls;
@@ -935,18 +999,48 @@ public:
     return true;
   }
 
+  /*! \brief
+    Refuse an unsupported oracle query without changing its output.
+
+    The unnamed input and output arguments are deliberately ignored.
+
+    \return
+    False; this fixture supplies no answer to this query.
+
+    @verifies PPL-SPEC-000940
+  */
   bool
   get_fp_constant_value(const Floating_Point_Constant<Oracle_Target>&,
                         Native_Interval&) const override {
     return false;
   }
 
+  /*! \brief
+    Refuse an unsupported oracle query without changing its output.
+
+    The unnamed input and output arguments are deliberately ignored.
+
+    \return
+    False; this fixture supplies no answer to this query.
+
+    @verifies PPL-SPEC-000940
+  */
   bool
   get_integer_expr_value(const Concrete_Expression<Oracle_Target>&,
                          Native_Interval&) const override {
     return false;
   }
 
+  /*! \brief
+    Refuse an unsupported oracle query without changing its output.
+
+    The unnamed input and output arguments are deliberately ignored.
+
+    \return
+    False; this fixture supplies no answer to this query.
+
+    @verifies PPL-SPEC-000940
+  */
   bool
   get_associated_dimensions(const Approximable_Reference<Oracle_Target>&,
                             std::set<dimension_type>&) const override {

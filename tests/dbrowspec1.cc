@@ -332,6 +332,20 @@ struct Tracked : Native {
   static int alive, copy_fail, infinity_fail, default_fail;
   bool valid;
 
+  /*! \brief
+    Advance the element-failure countdown and inject the selected failure.
+
+    For an enabled countdown, use its old value to decide failure and
+    decrement it.
+
+    \param[in,out] count
+    Countdown; a negative value disables failure.
+
+    \exception Element_Failure
+    The enabled countdown has reached zero.
+
+    @verifies PPL-SPEC-000659
+  */
   static void
   check(int& count) {
     if (count >= 0 && count-- == 0) {
@@ -339,6 +353,9 @@ struct Tracked : Native {
     }
   }
 
+  /*!
+    @verifies PPL-SPEC-000659
+  */
   Tracked() : Native(), valid(true) {
     check(default_fail);
     ++alive;
@@ -353,11 +370,28 @@ struct Tracked : Native {
     ++alive;
   }
 
+  /*!
+    @verifies PPL-SPEC-000659
+  */
   Tracked(const Tracked& other) : Native(other), valid(other.valid) {
     check(copy_fail);
     ++alive;
   }
 
+  /*! \brief
+    Copy a tracked numeric value after its failure-injection check.
+
+    \return
+    A reference to this object.
+
+    \param other
+    Source of the raw numeric value and validity flag.
+
+    \exception Element_Failure
+    The configured copy countdown triggers before assignment.
+
+    @verifies PPL-SPEC-000659
+  */
   Tracked&
   operator=(const Tracked& other) {
     check(copy_fail);
@@ -375,6 +409,11 @@ struct Tracked : Native {
     return valid && Native::OK();
   }
 
+  /*! \brief
+    Remove this object from the fixture live-object count.
+
+    @verifies PPL-SPEC-000659
+  */
   ~Tracked() {
     --alive;
   }

@@ -53,7 +53,13 @@ struct Row_Proxy {
     ++counts->conversions;
     return Constraint(*row);
   }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   operator Constraint() & = delete;
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   operator Constraint() const & = delete;
 };
 
@@ -71,6 +77,9 @@ public:
   using difference_type = std::ptrdiff_t;
   using iterator_category = std::input_iterator_tag;
   using iterator_concept = std::input_iterator_tag;
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   Sized_Rows() = default;
   /*!
     @verifies PPL-SPEC-001484
@@ -101,6 +110,9 @@ public:
     ++counts_->advances;
     return *this;
   }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   Sized_Rows operator++(int) { auto old = *this; ++*this; return old; }
   /*!
     @verifies PPL-SPEC-001484
@@ -153,6 +165,9 @@ public:
   using difference_type = std::ptrdiff_t;
   using iterator_category = std::input_iterator_tag;
   using iterator_concept = std::input_iterator_tag;
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   [[maybe_unused]] Value_Stream() = default;
   /*!
     @verifies PPL-SPEC-001484
@@ -175,6 +190,9 @@ public:
     ++cursor_->position;
     return *this;
   }
+  /*!
+    @verifies PPL-SPEC-001484
+  */
   [[maybe_unused]] void operator++(int) { ++*this; }
   /*!
     @verifies PPL-SPEC-001484

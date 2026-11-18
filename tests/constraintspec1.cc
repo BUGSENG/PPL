@@ -53,6 +53,11 @@ enum Relation {
   LT
 };
 
+/*!
+  @verifies PPL-SPEC-000106
+  @verifies PPL-SPEC-000109
+  @verifies PPL-SPEC-000111
+*/
 mpz_class
 integer_value(Coefficient_traits::const_reference value) {
 #ifdef PPL_GMP_INTEGERS
@@ -137,6 +142,11 @@ truth(const mpq_class& value, Relation kind) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-000106
+  @verifies PPL-SPEC-000109
+  @verifies PPL-SPEC-000111
+*/
 mpq_class
 evaluate(const Terms& terms, const Point& point) {
   mpq_class result(terms[0]);
@@ -181,6 +191,11 @@ satisfied(const Constraint_System& cs, const Point& point) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000106
+  @verifies PPL-SPEC-000109
+  @verifies PPL-SPEC-000111
+*/
 Point
 sample(dimension_type dimension, unsigned number) {
   Point point(dimension);

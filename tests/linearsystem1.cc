@@ -101,6 +101,11 @@ randomized_linear_system_serialization_roundtrip() {
   @verifies PPL-SPEC-000419
 */
 struct Sort_Cancelled : public Throwable {
+  /*! \brief
+    Interrupt sorting by throwing this cancellation request.
+
+    @verifies PPL-SPEC-000419
+  */
   void throw_me() const override {
     throw *this;
   }
@@ -120,6 +125,12 @@ struct Restore_Abandon_Flag {
     abandon_expensive_computations = nullptr;
   }
 
+  /*! \brief
+    Restore the pending abandonment request saved before the cancellation
+    test.
+
+    @verifies PPL-SPEC-000419
+  */
   ~Restore_Abandon_Flag() {
     abandon_expensive_computations = saved;
   }

@@ -261,6 +261,24 @@ public:
   mutable std::array<unsigned, 4> calls = {{0, 0, 0, 0}};
   bool refuse = false;
 
+  /*! \brief
+    Count a coordinate query and look up its stored interval.
+
+    An unsuccessful query leaves out unchanged.
+
+    \return
+    False on refusal or an absent coordinate; true after supplying the
+    interval.
+
+    \param id
+    Coordinate identifier.
+
+    \param[out] out
+    Destination for the stored interval on success.
+
+    @verifies PPL-SPEC-000986
+    @verifies PPL-SPEC-000987
+  */
   bool
   get_interval(dimension_type id, Rational_Interval& out) const override {
     ++calls[0];
@@ -272,6 +290,23 @@ public:
     return true;
   }
 
+  /*! \brief
+    Count a floating-value query and apply the oracle refusal gate.
+
+    A refused query leaves out unchanged.
+
+    \return
+    False on configured refusal; true after supplying the interval.
+
+    \param expression
+    Constant carrying the requested rational interval.
+
+    \param[out] out
+    Destination for expression.value on success.
+
+    @verifies PPL-SPEC-000986
+    @verifies PPL-SPEC-000987
+  */
   bool
   get_fp_constant_value(const Constant& expression,
                         Rational_Interval& out) const override {
@@ -283,6 +318,24 @@ public:
     return true;
   }
 
+  /*! \brief
+    Count an integer-value query and check its expression kind.
+
+    An unsuccessful query leaves out unchanged.
+
+    \return
+    False on refusal or a different expression kind; true after supplying
+    the value.
+
+    \param expression
+    Expression that must be an Integer_Constant.
+
+    \param[out] out
+    Destination for the constant value on success.
+
+    @verifies PPL-SPEC-000986
+    @verifies PPL-SPEC-000987
+  */
   bool
   get_integer_expr_value(const Base& expression,
                          Rational_Interval& out) const override {
@@ -294,6 +347,23 @@ public:
     return true;
   }
 
+  /*! \brief
+    Count a dimension-set query and apply the oracle refusal gate.
+
+    A refused query leaves out unchanged.
+
+    \return
+    False on configured refusal; true after supplying the set.
+
+    \param expression
+    Reference carrying the requested dimension set.
+
+    \param[out] out
+    Destination for expression.dimensions on success.
+
+    @verifies PPL-SPEC-000986
+    @verifies PPL-SPEC-000987
+  */
   bool
   get_associated_dimensions(const Reference& expression,
                             std::set<dimension_type>& out) const override {

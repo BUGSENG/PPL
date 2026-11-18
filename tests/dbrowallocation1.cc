@@ -66,10 +66,25 @@ public:
       storage_(Impl::operator new(sizeof(Impl), capacity)), object_(nullptr) {
   }
 
+  /*!
+    @verifies PPL-SPEC-000660
+  */
   Allocation(const Allocation&) = delete;
+  /*!
+    @verifies PPL-SPEC-000660
+  */
   Allocation&
   operator=(const Allocation&) = delete;
 
+  /*! \brief
+    Destroy a constructed row implementation and release its raw storage.
+
+    Call the implementation destructor only after successful construction,
+    then use the allocator family deallocation without destroying the object
+    a second time.
+
+    @verifies PPL-SPEC-000660
+  */
   ~Allocation() {
     if (object_ != nullptr) {
       object_->~Impl();
@@ -87,6 +102,17 @@ public:
     return storage_;
   }
 
+  /*! \brief
+    Begin the row implementation lifetime in the owned raw storage.
+
+    Retain the returned object pointer so this fixture can destroy it before
+    releasing storage.
+
+    \return
+    A reference to the newly placement-constructed implementation.
+
+    @verifies PPL-SPEC-000660
+  */
   Impl&
   construct() {
     // Retain the pointer returned after the object's lifetime has begun.

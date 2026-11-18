@@ -31,6 +31,9 @@ namespace {
 
 // Compatible forwarding callbacks observe GMP calls without changing its
 // allocation protocol. Existing and new storage use the original allocator.
+/*!
+  @verifies PPL-SPEC-000285
+*/
 struct GMP_Allocations {
   static inline void* (*allocate)(size_t);
   static inline void* (*reallocate)(void*, size_t, size_t);
@@ -64,6 +67,11 @@ struct No_Allocation {
     @verifies PPL-SPEC-000285
   */
   No_Allocation() { Test_Allocation::countdown = 0; }
+  /*! \brief
+    Disable allocation-failure injection when the no-allocation scope ends.
+
+    @verifies PPL-SPEC-000285
+  */
   ~No_Allocation() { Test_Allocation::countdown = -1; }
   /*!
     @verifies PPL-SPEC-000285

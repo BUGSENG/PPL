@@ -156,16 +156,39 @@ install_gmp_observer() {
          gmp_bytes == 0 && gmp_observer_installed();
 }
 
+/*!
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 struct Storage {
   long cpp;
   std::size_t blocks;
   std::size_t bytes;
 
+  /*! \brief
+    Snapshot the C++ and GMP allocation balances for a later restoration
+    check.
+
+    @verifies PPL-SPEC-000073
+    @verifies PPL-SPEC-000074
+  */
   Storage()
     : cpp(Test_Allocation::observed_outstanding()), blocks(gmp_blocks),
       bytes(gmp_bytes) {
   }
 
+  /*! \brief
+    Check allocation balances and report any mismatch.
+
+    On failure, print the before-and-after balances to standard error.
+
+    \return
+    True when C++ and GMP counts match the snapshot and the GMP observer is
+    installed.
+
+    @verifies PPL-SPEC-000073
+    @verifies PPL-SPEC-000074
+  */
   bool
   restored() const {
     const bool ok = Test_Allocation::observed_outstanding() == cpp &&
@@ -182,8 +205,21 @@ struct Storage {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 class Allocation_Failure {
 public:
+  /*! \brief
+    Select the allocation attempt that will fail.
+
+    \param index
+    Countdown to install in Test_Allocation.
+
+    @verifies PPL-SPEC-000073
+    @verifies PPL-SPEC-000074
+  */
   explicit Allocation_Failure(long index) {
     Test_Allocation::countdown = index;
   }

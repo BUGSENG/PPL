@@ -157,6 +157,17 @@ struct Sum {
   @verifies PPL-SPEC-000297
 */
 struct Copy {
+  /*! \brief
+    Copy a coefficient through the row-copy callback.
+
+    \param[out] value
+    Destination coefficient.
+
+    \param other
+    Source coefficient to assign.
+
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient& value,
              Coefficient_traits::const_reference other) const {

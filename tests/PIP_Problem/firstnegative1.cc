@@ -271,6 +271,9 @@ long checkpoints = 0;
   @verifies PPL-SPEC-001489
 */
 long remaining = -1;
+/*!
+  @verifies PPL-SPEC-001489
+*/
 void checkpoint() {
   ++checkpoints;
   if (remaining >= 0 && remaining-- == 0) throw Interrupted();
@@ -286,6 +289,11 @@ struct Hook {
   Hook() : saved(Weightwatch_Traits::check_function) {
     Weightwatch_Traits::check_function = checkpoint;
   }
+  /*! \brief
+    Restore the weightwatch hook and disable the test failure countdown.
+
+    @verifies PPL-SPEC-001489
+  */
   ~Hook() { Weightwatch_Traits::check_function = saved; remaining = -1; }
 };
 

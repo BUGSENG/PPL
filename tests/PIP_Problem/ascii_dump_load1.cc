@@ -1402,6 +1402,11 @@ bool pip_incomplete_piecewise_decision_dump_prefixes_are_rejected() {
 */
 struct Pip_Serialization_Cancel : public Throwable {
   mutable unsigned throws = 0;
+  /*! \brief
+    Count the cancellation callback and throw this request object.
+
+    @verifies PPL-SPEC-001494
+  */
   void throw_me() const override {
     ++throws;
     throw *this;
@@ -1418,6 +1423,12 @@ struct Pip_Serialization_Abandon_Guard {
   Pip_Serialization_Abandon_Guard() : saved(abandon_expensive_computations) {
     abandon_expensive_computations = nullptr;
   }
+  /*! \brief
+    Restore the pending abandonment request saved before the cancellation
+    test.
+
+    @verifies PPL-SPEC-001494
+  */
   ~Pip_Serialization_Abandon_Guard() {
     abandon_expensive_computations = saved;
   }

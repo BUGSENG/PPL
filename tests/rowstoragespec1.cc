@@ -700,6 +700,17 @@ struct Negate {
   @verifies PPL-SPEC-000297
 */
 struct Copy {
+  /*! \brief
+    Copy a coefficient through the row-copy callback.
+
+    \param[out] a
+    Destination coefficient.
+
+    \param b
+    Source coefficient to assign.
+
+    @verifies PPL-SPEC-000297
+  */
   void
   operator()(Coefficient& a, const Coefficient& b) const {
     a = b;

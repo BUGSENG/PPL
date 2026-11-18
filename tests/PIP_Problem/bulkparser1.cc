@@ -37,6 +37,11 @@ namespace {
 struct Saved_Controls {
   PIP_Problem::Control_Parameter_Value cut = cutting_strategy;
   PIP_Problem::Control_Parameter_Value pivot = pivot_row_strategy;
+  /*! \brief
+    Restore the cutting and pivot-row strategies saved for the parser test.
+
+    @verifies PPL-SPEC-001488
+  */
   ~Saved_Controls() { cutting_strategy = cut; pivot_row_strategy = pivot; }
 };
 

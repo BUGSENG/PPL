@@ -154,6 +154,11 @@ struct Hook {
   explicit Hook(void (*fn)()) : saved(Weightwatch_Traits::check_function) {
     Weightwatch_Traits::check_function = fn;
   }
+  /*! \brief
+    Restore the weightwatch hook saved before installing this test callback.
+
+    @verifies PPL-SPEC-001489
+  */
   ~Hook() { Weightwatch_Traits::check_function = saved; }
 };
 

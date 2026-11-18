@@ -118,6 +118,9 @@ admitted(Family family, int xv, int yv, int pv, int qv) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 check_graph(PIP_Problem& problem, Family family) {
   const auto before = original_rows(problem);
@@ -192,6 +195,9 @@ bool multilimb_divisors_keep_exact_positive_and_negative_rounding() {
     });
 }
 
+/*!
+  @verifies PPL-SPEC-001489
+*/
 bool
 roundtrip(const PIP_Problem& source, PIP_Problem& restored) {
   std::stringstream data;
@@ -260,6 +266,9 @@ long checkpoints = 0;
   @verifies PPL-SPEC-001489
 */
 long remaining = -1;
+/*!
+  @verifies PPL-SPEC-001489
+*/
 void checkpoint() {
   ++checkpoints;
   if (remaining >= 0 && remaining-- == 0) throw Interrupted();
@@ -275,6 +284,11 @@ struct Hook {
   Hook() : saved(Weightwatch_Traits::check_function) {
     Weightwatch_Traits::check_function = checkpoint;
   }
+  /*! \brief
+    Restore the weightwatch hook and disable the test failure countdown.
+
+    @verifies PPL-SPEC-001489
+  */
   ~Hook() { Weightwatch_Traits::check_function = saved; remaining = -1; }
 };
 
