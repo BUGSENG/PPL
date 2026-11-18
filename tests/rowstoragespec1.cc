@@ -21,11 +21,13 @@ site: https://bugseng.com/ppl . */
 #include "ppl_test.hh"
 #include <algorithm>
 #include <array>
+#include <concepts>
 #include <iterator>
 #include <limits>
 #include <numeric>
 #include <ranges>
 #include <sstream>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -1088,7 +1090,9 @@ sparse_second_callbacks_preserve_self_entries() {
 }
 
 
-/*! @verifies PPL-SPEC-000294 */
+/*!
+  @verifies PPL-SPEC-000294
+*/
 bool
 bulk_coordinate_removal_matches_vector_erasure() {
   const Values values = {-128, 0, -1, 0, 127, 3, -7};
@@ -1143,7 +1147,9 @@ bulk_coordinate_removal_matches_vector_erasure() {
 }
 
 
-/*! @verifies PPL-SPEC-000298 */
+/*!
+  @verifies PPL-SPEC-000298
+*/
 bool dense_sparse_equal_extent_combinations() {
   for (const Values& left : {Values{}, Values{1, 0, -2, 3, 0}}) {
     const Values right = left.empty() ? Values{} : Values{0, 4, 0, -1, 0};
@@ -1322,9 +1328,272 @@ stored_entry_views_follow_the_live_row() {
     && view.size() == 0 && std::ranges::distance(view) == 0;
 }
 
+
+/*!
+  @verifies PPL-SPEC-000289
+  @verifies PPL-SPEC-000290
+  @verifies PPL-SPEC-000406
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000655
+  @verifies PPL-SPEC-000757
+  @verifies PPL-SPEC-000609
+*/
+template <typename T>
+concept Begins = requires(T&& owner) { std::forward<T>(owner).begin(); };
+/*!
+  @verifies PPL-SPEC-000289
+  @verifies PPL-SPEC-000290
+  @verifies PPL-SPEC-000406
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000655
+  @verifies PPL-SPEC-000757
+  @verifies PPL-SPEC-000609
+*/
+template <typename T>
+concept Ends = requires(T&& owner) { std::forward<T>(owner).end(); };
+/*!
+  @verifies PPL-SPEC-000288
+  @verifies PPL-SPEC-000372
+  @verifies PPL-SPEC-000406
+  @verifies PPL-SPEC-000464
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000655
+  @verifies PPL-SPEC-000758
+  @verifies PPL-SPEC-000779
+*/
+template <typename T>
+concept Subscripts = requires(T&& owner) { std::forward<T>(owner)[0]; };
+/*!
+  @verifies PPL-SPEC-000288
+*/
+template <typename T>
+concept Gets = requires(T&& owner) { std::forward<T>(owner).get(0); };
+/*!
+  @verifies PPL-SPEC-000291
+*/
+template <typename T>
+concept Finds = requires(T&& owner) { std::forward<T>(owner).find(0); };
+/*!
+  @verifies PPL-SPEC-000291
+*/
+template <typename T>
+concept Lower_Bounds = requires(T&& owner) { std::forward<T>(owner).lower_bound(0); };
+/*!
+  @verifies PPL-SPEC-000292
+  @verifies PPL-SPEC-000616
+  @verifies PPL-SPEC-000617
+  @verifies PPL-SPEC-000618
+*/
+template <typename T>
+concept Inserts = requires(T&& owner) {
+  std::forward<T>(owner).insert(0, Coefficient(1));
+};
+/*!
+  @verifies PPL-SPEC-000584
+*/
+template <typename T>
+concept Backs = requires(T&& owner) { std::forward<T>(owner).back(); };
+/*!
+  @verifies PPL-SPEC-000785
+*/
+template <typename T>
+concept Row_Begins = requires(T&& owner) { std::forward<T>(owner).row_begin(); };
+/*!
+  @verifies PPL-SPEC-000786
+*/
+template <typename T>
+concept Element_Begins = requires(T&& owner) {
+  std::forward<T>(owner).element_begin();
+};
+
+/*!
+  @verifies PPL-SPEC-000289
+  @verifies PPL-SPEC-000290
+  @verifies PPL-SPEC-000609
+  @verifies PPL-SPEC-000406
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000655
+  @verifies PPL-SPEC-000757
+*/
+template <typename Owner>
+consteval bool
+rejects_temporary_traversal() {
+  return Begins<Owner&> && Begins<const Owner&> &&
+         Ends<Owner&> && Ends<const Owner&> &&
+         !Begins<Owner> && !Begins<const Owner> &&
+         !Ends<Owner> && !Ends<const Owner>;
+}
+
+/*!
+  @verifies PPL-SPEC-000288
+  @verifies PPL-SPEC-000372
+  @verifies PPL-SPEC-000406
+  @verifies PPL-SPEC-000464
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000655
+  @verifies PPL-SPEC-000758
+  @verifies PPL-SPEC-000779
+*/
+template <typename Owner>
+consteval bool
+rejects_temporary_subscript() {
+  return Subscripts<Owner&> && Subscripts<const Owner&> &&
+         !Subscripts<Owner> && !Subscripts<const Owner>;
+}
+
+/*! Checks lvalue borrowing, rejects temporary owners and retains safe values.
+    @verifies PPL-SPEC-000288
+    @verifies PPL-SPEC-000289
+    @verifies PPL-SPEC-000290
+    @verifies PPL-SPEC-000291
+    @verifies PPL-SPEC-000292
+    @verifies PPL-SPEC-000293
+    @verifies PPL-SPEC-000372
+    @verifies PPL-SPEC-000406
+    @verifies PPL-SPEC-000464
+    @verifies PPL-SPEC-000584
+    @verifies PPL-SPEC-000588
+    @verifies PPL-SPEC-000589
+    @verifies PPL-SPEC-000609
+    @verifies PPL-SPEC-000610
+    @verifies PPL-SPEC-000611
+    @verifies PPL-SPEC-000612
+    @verifies PPL-SPEC-000615
+    @verifies PPL-SPEC-000616
+    @verifies PPL-SPEC-000617
+    @verifies PPL-SPEC-000618
+    @verifies PPL-SPEC-000619
+    @verifies PPL-SPEC-000620
+    @verifies PPL-SPEC-000655
+    @verifies PPL-SPEC-000757
+    @verifies PPL-SPEC-000758
+    @verifies PPL-SPEC-000779
+    @verifies PPL-SPEC-000780
+    @verifies PPL-SPEC-000785
+    @verifies PPL-SPEC-000786
+*/
+
+bool
+storage_owner_borrowing_contracts() {
+  using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+  using Vector = Swapping_Vector<Coefficient>;
+  using Rectangular = Matrix<Dense_Row>;
+  using Sparse_Rectangular = Matrix<Sparse_Row>;
+  using Bounded_Difference = DB_Matrix<Number>;
+  using Octagonal = OR_Matrix<Number>;
+  using System = Linear_System<Constraint>;
+  constexpr bool scalar_value =
+    !std::is_reference_v<Coefficient_traits::const_reference>;
+  static_assert(rejects_temporary_traversal<Dense_Row>());
+  static_assert(rejects_temporary_traversal<Sparse_Row>());
+  static_assert(rejects_temporary_traversal<CO_Tree>());
+  static_assert(rejects_temporary_traversal<DB_Row<Number>>());
+  static_assert(rejects_temporary_traversal<Vector>());
+  static_assert(rejects_temporary_traversal<Rectangular>());
+  static_assert(rejects_temporary_traversal<Sparse_Rectangular>());
+  static_assert(rejects_temporary_traversal<Bounded_Difference>());
+  static_assert(rejects_temporary_traversal<System>());
+  static_assert(rejects_temporary_subscript<DB_Row<Number>>());
+  static_assert(rejects_temporary_subscript<Vector>());
+  static_assert(rejects_temporary_subscript<Rectangular>());
+  static_assert(rejects_temporary_subscript<Bounded_Difference>());
+  static_assert(rejects_temporary_subscript<Octagonal>());
+  static_assert(rejects_temporary_subscript<Bit_Matrix>());
+  static_assert(rejects_temporary_subscript<System>());
+  static_assert(!Subscripts<Dense_Row> && !Subscripts<Sparse_Row>);
+  static_assert(Subscripts<const Dense_Row> == scalar_value);
+  static_assert(Subscripts<const Sparse_Row> == scalar_value);
+  static_assert(Gets<Dense_Row> == scalar_value);
+  static_assert(Gets<const Dense_Row> == scalar_value);
+  static_assert(Gets<Sparse_Row> == scalar_value);
+  static_assert(Gets<const Sparse_Row> == scalar_value);
+  static_assert(Finds<Dense_Row&> && Finds<const Dense_Row&>);
+  static_assert(!Finds<Dense_Row> && !Finds<const Dense_Row>);
+  static_assert(Finds<Sparse_Row&> && Finds<const Sparse_Row&>);
+  static_assert(!Finds<Sparse_Row> && !Finds<const Sparse_Row>);
+  static_assert(Lower_Bounds<Dense_Row&> && !Lower_Bounds<Dense_Row>);
+  static_assert(Lower_Bounds<Sparse_Row&> && !Lower_Bounds<Sparse_Row>);
+  static_assert(Inserts<Dense_Row&> && !Inserts<Dense_Row>);
+  static_assert(Inserts<Sparse_Row&> && !Inserts<Sparse_Row>);
+  static_assert(Inserts<CO_Tree&> && !Inserts<CO_Tree>);
+  static_assert(Backs<Vector&> && Backs<const Vector&>);
+  static_assert(!Backs<Vector> && !Backs<const Vector>);
+  static_assert(Row_Begins<Octagonal&> && Row_Begins<const Octagonal&>);
+  static_assert(!Row_Begins<Octagonal> && !Row_Begins<const Octagonal>);
+  static_assert(Element_Begins<Octagonal&> &&
+                Element_Begins<const Octagonal&>);
+  static_assert(!Element_Begins<Octagonal> && !Element_Begins<const Octagonal>);
+  static_assert(std::is_constructible_v<Dense_Row::const_iterator,
+                                        const Dense_Row&, dimension_type>);
+  static_assert(!std::is_constructible_v<Dense_Row::const_iterator,
+                                         Dense_Row&&, dimension_type>);
+  static_assert(!std::is_constructible_v<Dense_Row::const_iterator,
+                                         const Dense_Row&&, dimension_type>);
+  static_assert(std::is_constructible_v<CO_Tree::const_iterator, const CO_Tree&>);
+  static_assert(!std::is_constructible_v<CO_Tree::const_iterator, CO_Tree&&>);
+  static_assert(!std::is_constructible_v<CO_Tree::const_iterator,
+                                         const CO_Tree&&, dimension_type>);
+  static_assert(std::is_constructible_v<Octagonal::const_row_iterator,
+                                        const Number&>);
+  static_assert(!std::is_constructible_v<Octagonal::const_row_iterator,
+                                         Number&&>);
+  using Row_View = decltype(std::declval<Octagonal&>()[0]);
+  using Const_Row_View = decltype(std::declval<const Octagonal&>()[0]);
+  static_assert(Subscripts<Row_View> && Subscripts<Const_Row_View>);
+  static_assert(Begins<decltype(std::declval<Sparse_Row&>().stored_entries())>);
+  static_assert(requires(Dense_Row& row) { *row.begin(); });
+  static_assert(requires(CO_Tree& tree) { *tree.begin(); });
+  return true;
+}
+
+/*! @verifies PPL-SPEC-000288
+    @verifies PPL-SPEC-000289
+    @verifies PPL-SPEC-000290
+    @verifies PPL-SPEC-000372
+    @verifies PPL-SPEC-000406
+    @verifies PPL-SPEC-000464
+    @verifies PPL-SPEC-000584
+    @verifies PPL-SPEC-000655
+    @verifies PPL-SPEC-000758
+    @verifies PPL-SPEC-000779
+    @verifies PPL-SPEC-000785
+*/
+bool
+lvalue_storage_and_temporary_views_retain_identity() {
+  using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+  Dense_Row dense(2);
+  Sparse_Row sparse(2);
+  dense.insert(0, Coefficient(3));
+  sparse.insert(0, Coefficient(3));
+  if (&dense[0] != &*dense.begin() || &sparse[0] != &*sparse.begin() ||
+      &*sparse.stored_entries().begin() != &sparse[0]) {
+    return false;
+  }
+  Swapping_Vector<Coefficient> vector(1);
+  Matrix<Dense_Row> rectangular(1, 2);
+  DB_Matrix<Number> bounded(2);
+  OR_Matrix<Number> octagonal(1);
+  auto row = octagonal[0];
+  octagonal[0][0] = Number(7, ROUND_NOT_NEEDED);
+  auto position = octagonal.row_begin();
+  if (&vector[0] != &vector.back() || &vector[0] != &*vector.begin() ||
+      &rectangular[0] != &*rectangular.begin() ||
+      &bounded[0] != &*bounded.begin() || &row[0] != &octagonal[0][0] ||
+      &(*position)[0] != &row[0] || row[0] != Number(7, ROUND_NOT_NEEDED)) {
+    return false;
+  }
+  Bit_Matrix bits(1, 2);
+  bits[0].set(1);
+  Linear_System<Constraint> system(NECESSARILY_CLOSED, DENSE);
+  system.insert(Variable(0) >= 0);
+  return bits[0][1] && &system[0] == &*system.begin();
+}
+
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(storage_owner_borrowing_contracts);
+DO_TEST(lvalue_storage_and_temporary_views_retain_identity);
   DO_TEST(dense_growth_amortizes_repeated_expansion);
 DO_TEST(bulk_coordinate_removal_matches_vector_erasure);
 DO_TEST(zero_construction_and_extent);

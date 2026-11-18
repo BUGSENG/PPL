@@ -63,6 +63,14 @@ struct CO_Tree_Test_Access {
     }
     using Node = CO_Tree::tree_iterator;
     using Read_Node = CO_Tree::const_tree_iterator;
+    static_assert(std::is_constructible_v<Read_Node, const CO_Tree&>);
+    static_assert(!std::is_constructible_v<Read_Node, CO_Tree&&>);
+    static_assert(!std::is_constructible_v<Read_Node, const CO_Tree&&>);
+    static_assert(!std::is_constructible_v<Read_Node, const CO_Tree&&,
+                                           dimension_type>);
+    static_assert(!std::is_constructible_v<Read_Node, const CO_Tree::iterator&,
+                                           const CO_Tree&&>);
+
     static_assert(sizeof(Node) == sizeof(Read_Node));
     static_assert(std::is_constructible_v<Read_Node, const Node&>);
     static_assert(!std::is_convertible_v<Node, Read_Node>);

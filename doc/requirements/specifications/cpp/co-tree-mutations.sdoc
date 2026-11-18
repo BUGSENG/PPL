@@ -23,6 +23,12 @@ within ``max_size()``. The library coefficient-zero constant shall be
 available where this form uses it. Ordinary entry iterators shall be
 reacquired after the call, except for its returned position; cached end
 references shall retain [LINK: PPL-SPEC-000609].
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``CO_Tree_defs.hh``. Names belong to
@@ -31,18 +37,22 @@ Internal source header: ``CO_Tree_defs.hh``. Names belong to
 
 .. code-block:: cpp
 
-   iterator insert(dimension_type key);
+   iterator insert(dimension_type key) &;
 <<<
 RATIONALE: >>>
 Ensuring that a sparse position exists differs from overwriting a coefficient with a supplied value.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check absent and present keys across independent finite maps, including nonzero/zero existing values, sparse extremes, empty maps and capacity growth.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
 ``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
 ``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -79,6 +89,12 @@ No argument reference shall be retained by the stored coefficient.
 Clients shall reacquire ordinary iterators after insertion and shall not
 reuse old coefficient borrows after a new entry can invalidate them.
 Cached end references shall retain [LINK: PPL-SPEC-000609].
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``CO_Tree_defs.hh``. Names belong to
@@ -87,18 +103,22 @@ Internal source header: ``CO_Tree_defs.hh``. Names belong to
 
 .. code-block:: cpp
 
-   iterator insert(dimension_type key, data_type_const_reference data);
+   iterator insert(dimension_type key, data_type_const_reference data) &;
 <<<
 RATIONALE: >>>
 Sparse numerical updates need value copying even when a donor belongs to the target owner and insertion changes its layout.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare insertion/overwrite maps for independent arguments, every donor/receiver combination in small maps, and borrowed arguments across real capacity/rebalancing boundaries; check source destruction and multi-limb values where supported.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
 ``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
 ``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -129,6 +149,12 @@ resulting key/coefficient association. The default form shall satisfy
 [LINK: PPL-SPEC-000617], including borrowed coefficient arguments. The
 hint shall be used only while valid within the call; clients shall
 reacquire ordinary iterators after return.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``CO_Tree_defs.hh``. Names belong to
@@ -137,19 +163,23 @@ Internal source header: ``CO_Tree_defs.hh``. Names belong to
 
 .. code-block:: cpp
 
-   iterator insert(iterator itr, dimension_type key);
-   iterator insert(iterator itr, dimension_type key, data_type_const_reference data);
+   iterator insert(iterator itr, dimension_type key) &;
+   iterator insert(iterator itr, dimension_type key, data_type_const_reference data) &;
 <<<
 RATIONALE: >>>
 Locality hints can improve the search strategy but cannot alter coefficient-map semantics.
 <<<
 VERIFICATION_CRITERIA: >>>
 For every occupied/end hint in small maps, compare default and explicit-value results with an independent dictionary, including near/far keys, overwrite, aliasing and empty-map end hints.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
 ``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
 ``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -180,6 +210,12 @@ outside this mutation's key precondition even though it is an admitted
 absent lookup query. All surviving key/coefficient associations shall be
 preserved, including explicitly stored zeros. Ordinary iterators shall
 be reacquired after the call; cached end references shall remain valid.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``CO_Tree_defs.hh``. Names belong to
@@ -188,18 +224,22 @@ Internal source header: ``CO_Tree_defs.hh``. Names belong to
 
 .. code-block:: cpp
 
-   iterator erase(dimension_type key);
+   iterator erase(dimension_type key) &;
 <<<
 RATIONALE: >>>
 A sparse erasure’s continuation is a strict successor even when the requested key was absent.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare present/absent erasures against independent dictionaries and upper-bound successors, including both extremes, singleton/empty results, holes, compaction and backing shrinkage.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
 ``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
 ``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -229,6 +269,12 @@ end if none exists. Every surviving association shall be preserved.
 Other ordinary iterators and coefficient references shall be reacquired
 after this structural mutation; the returned position and cached end
 references shall remain usable.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``CO_Tree_defs.hh``. Names belong to
@@ -237,18 +283,22 @@ Internal source header: ``CO_Tree_defs.hh``. Names belong to
 
 .. code-block:: cpp
 
-   iterator erase(iterator itr);
+   iterator erase(iterator itr) &;
 <<<
 RATIONALE: >>>
 Removing a known occupied position must retain its successor meaning despite rebalancing or shrinking storage.
 <<<
 VERIFICATION_CRITERIA: >>>
 Erase every occupied position in small maps, compare all survivors and the returned successor, and include first/last/singleton removal and later reuse.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
 ``src/CO_Tree.cc``; ``tests/CO_Tree/cotreemutationspec1.cc``;
 ``tests/CO_Tree/cotree1.cc``; ``tests/CO_Tree/memory1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

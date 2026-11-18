@@ -178,7 +178,7 @@ PPL::Sparse_Row::swap_coefficients(dimension_type i, dimension_type j) {
 }
 
 PPL::Sparse_Row::iterator
-PPL::Sparse_Row::reset(iterator first, iterator last) {
+PPL::Sparse_Row::reset(iterator first, iterator last) & {
   if (first == last) {
     return first;
   }

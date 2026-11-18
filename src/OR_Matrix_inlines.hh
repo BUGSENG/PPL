@@ -404,49 +404,49 @@ OR_Matrix<T>::any_row_iterator<U>::index() const {
 
 template <typename T>
 inline typename OR_Matrix<T>::row_iterator
-OR_Matrix<T>::row_begin() {
+OR_Matrix<T>::row_begin() & {
   return (num_rows() == 0) ? row_iterator(0) : row_iterator(vec[0]);
 }
 
 template <typename T>
 inline typename OR_Matrix<T>::row_iterator
-OR_Matrix<T>::row_end() {
+OR_Matrix<T>::row_end() & {
   return (num_rows() == 0) ? row_iterator(0) : (row_begin() + num_rows());
 }
 
 template <typename T>
 inline typename OR_Matrix<T>::const_row_iterator
-OR_Matrix<T>::row_begin() const {
+OR_Matrix<T>::row_begin() const & {
   return (num_rows() == 0) ? const_row_iterator(0) : const_row_iterator(vec[0]);
 }
 
 template <typename T>
 inline typename OR_Matrix<T>::const_row_iterator
-OR_Matrix<T>::row_end() const {
+OR_Matrix<T>::row_end() const & {
   return (num_rows() == 0) ? const_row_iterator(0) : (row_begin() + num_rows());
 }
 
 template <typename T>
 inline typename OR_Matrix<T>::element_iterator
-OR_Matrix<T>::element_begin() {
+OR_Matrix<T>::element_begin() & {
   return vec.begin();
 }
 
 template <typename T>
 inline typename OR_Matrix<T>::element_iterator
-OR_Matrix<T>::element_end() {
+OR_Matrix<T>::element_end() & {
   return vec.end();
 }
 
 template <typename T>
 inline typename OR_Matrix<T>::const_element_iterator
-OR_Matrix<T>::element_begin() const {
+OR_Matrix<T>::element_begin() const & {
   return vec.begin();
 }
 
 template <typename T>
 inline typename OR_Matrix<T>::const_element_iterator
-OR_Matrix<T>::element_end() const {
+OR_Matrix<T>::element_end() const & {
   return vec.end();
 }
 
@@ -527,7 +527,7 @@ OR_Matrix<T>::~OR_Matrix() = default;
 
 template <typename T>
 inline typename OR_Matrix<T>::row_reference_type
-OR_Matrix<T>::operator[](dimension_type k) {
+OR_Matrix<T>::operator[](dimension_type k) & {
   return row_reference_type(vec[row_first_element_index(k)]
 #if PPL_OR_MATRIX_EXTRA_DEBUG
                             , row_size(k)
@@ -537,7 +537,7 @@ OR_Matrix<T>::operator[](dimension_type k) {
 
 template <typename T>
 inline typename OR_Matrix<T>::const_row_reference_type
-OR_Matrix<T>::operator[](dimension_type k) const {
+OR_Matrix<T>::operator[](dimension_type k) const & {
   return const_row_reference_type(vec[row_first_element_index(k)]
 #if PPL_OR_MATRIX_EXTRA_DEBUG
                                   , row_size(k)

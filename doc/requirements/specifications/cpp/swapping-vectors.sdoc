@@ -196,6 +196,12 @@ vector-iterator semantics. References and iterators shall not outlive
 their elements or survive a storage reallocation; removals shall also
 invalidate positions at and after the removed region. Swapping owners
 shall transfer their element storage and borrows to the other owner.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
@@ -208,24 +214,28 @@ Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
    dimension_type capacity() const;
    bool empty() const;
    dimension_type max_num_rows();
-   T& operator[](dimension_type i);
-   const T& operator[](dimension_type i) const;
-   T& back();
-   const T& back() const;
-   iterator begin();
-   iterator end();
-   const_iterator begin() const;
-   const_iterator end() const;
+   T& operator[](dimension_type i) &;
+   const T& operator[](dimension_type i) const &;
+   T& back() &;
+   const T& back() const &;
+   iterator begin() &;
+   iterator end() &;
+   const_iterator begin() const &;
+   const_iterator end() const &;
 <<<
 RATIONALE: >>>
 Internal algorithms need to distinguish live size from spare storage and to use borrowed rows only while their positions remain valid.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check empty/nonempty and const/mutable views, complete forward/reverse random-access traversal, mutation through live borrows and capacity/limit relationships.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/Swapping_Vector_defs.hh``; ``src/Swapping_Vector_inlines.hh``;
 ``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -428,6 +438,12 @@ capacity retained. The returned iterator shall denote the shifted
 successor or the new end when the removed element was last. Erasing a
 singleton shall return the empty sequence's end. Instantiation shall
 require an applicable unqualified element swap in this member's scope.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
@@ -436,17 +452,21 @@ Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
 
 .. code-block:: cpp
 
-   iterator erase(iterator itr);
+   iterator erase(iterator itr) &;
 <<<
 RATIONALE: >>>
 Internal row removal needs the same successor and ordering semantics as vector erasure without copying surviving row owners.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check each position of small vectors and singleton removal, returned iterators, all survivor values and resource identities, unchanged capacity and no survivor copies.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/Swapping_Vector_defs.hh``; ``src/Swapping_Vector_inlines.hh``;
 ``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -474,6 +494,12 @@ surviving suffix into the removed positions. The returned iterator shall
 denote the first position after the retained prefix, which shall be the
 new end if no suffix survives. An empty range shall preserve the
 sequence and return its first iterator.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
@@ -482,17 +508,21 @@ Internal source header: ``Swapping_Vector_defs.hh``. Names belong to
 
 .. code-block:: cpp
 
-   iterator erase(iterator first, iterator last);
+   iterator erase(iterator first, iterator last) &;
 <<<
 RATIONALE: >>>
 Batch removal must preserve the row sequence and return a usable insertion/continuation position for every valid range.
 <<<
 VERIFICATION_CRITERIA: >>>
 Enumerate every half-open range of small vectors, compare literal retained indices and return positions, and check ownership identities, empty ranges and complete erasure.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/Swapping_Vector_defs.hh``; ``src/Swapping_Vector_inlines.hh``;
 ``tests/swappingvectorspec1.cc``; ``tests/swappingvectorerase1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

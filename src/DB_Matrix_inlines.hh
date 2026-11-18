@@ -115,13 +115,13 @@ DB_Matrix<T>::const_iterator::operator==(const const_iterator& y) const {
 
 template <typename T>
 inline typename DB_Matrix<T>::const_iterator
-DB_Matrix<T>::begin() const {
+DB_Matrix<T>::begin() const & {
   return const_iterator(rows.begin());
 }
 
 template <typename T>
 inline typename DB_Matrix<T>::const_iterator
-DB_Matrix<T>::end() const {
+DB_Matrix<T>::end() const & {
   return const_iterator(rows.end());
 }
 
@@ -139,14 +139,14 @@ DB_Matrix<T>::~DB_Matrix() = default;
 
 template <typename T>
 inline DB_Row<T>&
-DB_Matrix<T>::operator[](const dimension_type k) {
+DB_Matrix<T>::operator[](const dimension_type k) & {
   PPL_ASSERT(k < rows.size());
   return rows[k];
 }
 
 template <typename T>
 inline const DB_Row<T>&
-DB_Matrix<T>::operator[](const dimension_type k) const {
+DB_Matrix<T>::operator[](const dimension_type k) const & {
   PPL_ASSERT(k < rows.size());
   return rows[k];
 }

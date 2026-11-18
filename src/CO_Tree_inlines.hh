@@ -172,7 +172,7 @@ CO_Tree::dump_tree() const {
 }
 
 inline CO_Tree::iterator
-CO_Tree::insert(const dimension_type key) {
+CO_Tree::insert(const dimension_type key) & {
   // Find or create the key without overwriting an existing coefficient.
   // The empty-tree case delegates storage creation to the value overload;
   // otherwise the node search identifies the entry or its prospective parent.
@@ -194,7 +194,7 @@ CO_Tree::insert(const dimension_type key) {
 }
 
 inline CO_Tree::iterator
-CO_Tree::insert(const dimension_type key, data_type_const_reference value) {
+CO_Tree::insert(const dimension_type key, data_type_const_reference value) & {
   // Insert the key/value pair or replace the coefficient at an existing key.
   // Create initial storage separately for an empty tree; the nonempty search
   // passes an exact entry or prospective parent to the shared insertion code.
@@ -212,7 +212,7 @@ CO_Tree::insert(const dimension_type key, data_type_const_reference value) {
 }
 
 inline CO_Tree::iterator
-CO_Tree::erase(const dimension_type key) {
+CO_Tree::erase(const dimension_type key) & {
   // Erase an exact key and return the following entry. An absent key must
   // leave the tree unchanged but still return its first greater key, or end.
   // The node search alone does not provide that successor guarantee.
@@ -247,7 +247,7 @@ CO_Tree::erase(const dimension_type key) {
 }
 
 inline CO_Tree::iterator
-CO_Tree::erase(const iterator itr) {
+CO_Tree::erase(const iterator itr) & {
   PPL_ASSERT(itr != end());
   return erase(tree_iterator(itr, *this));
 }
@@ -273,7 +273,7 @@ CO_Tree::m_swap(CO_Tree& x) noexcept {
 }
 
 inline CO_Tree::iterator
-CO_Tree::begin() {
+CO_Tree::begin() & {
   return iterator(*this);
 }
 
@@ -283,7 +283,7 @@ CO_Tree::end() & {
 }
 
 inline CO_Tree::const_iterator
-CO_Tree::begin() const {
+CO_Tree::begin() const & {
   return const_iterator(*this);
 }
 
@@ -293,7 +293,7 @@ CO_Tree::end() const & {
 }
 
 inline CO_Tree::const_iterator
-CO_Tree::cbegin() const {
+CO_Tree::cbegin() const & {
   return const_iterator(*this);
 }
 
@@ -303,7 +303,7 @@ CO_Tree::cend() const & {
 }
 
 inline CO_Tree::iterator
-CO_Tree::bisect(const dimension_type key) {
+CO_Tree::bisect(const dimension_type key) & {
   if (empty()) {
     return end();
   }
@@ -313,7 +313,7 @@ CO_Tree::bisect(const dimension_type key) {
 }
 
 inline CO_Tree::const_iterator
-CO_Tree::bisect(const dimension_type key) const {
+CO_Tree::bisect(const dimension_type key) const & {
   if (empty()) {
     return end();
   }
@@ -324,7 +324,7 @@ CO_Tree::bisect(const dimension_type key) const {
 
 inline CO_Tree::iterator
 CO_Tree::bisect_in(const iterator first, const iterator last,
-                   const dimension_type key) {
+                   const dimension_type key) & {
   // Search the inclusive occupied-entry window by translating its endpoints
   // to physical slots. Reconstruct the iterator from the shared search result,
   // which may be an adjacent key inside that window when the key is absent.
@@ -337,7 +337,7 @@ CO_Tree::bisect_in(const iterator first, const iterator last,
 
 inline CO_Tree::const_iterator
 CO_Tree::bisect_in(const const_iterator first, const const_iterator last,
-                   const dimension_type key) const {
+                   const dimension_type key) const & {
   // Search the inclusive occupied-entry window by translating its endpoints
   // to physical slots. Reconstruct the iterator from the shared search result,
   // which may be an adjacent key inside that window when the key is absent.
@@ -349,7 +349,7 @@ CO_Tree::bisect_in(const const_iterator first, const const_iterator last,
 }
 
 inline CO_Tree::iterator
-CO_Tree::bisect_near(const iterator hint, const dimension_type key) {
+CO_Tree::bisect_near(const iterator hint, const dimension_type key) & {
   if (hint == end()) {
     return bisect(key);
   }
@@ -359,7 +359,7 @@ CO_Tree::bisect_near(const iterator hint, const dimension_type key) {
 }
 
 inline CO_Tree::const_iterator
-CO_Tree::bisect_near(const const_iterator hint, const dimension_type key) const {
+CO_Tree::bisect_near(const const_iterator hint, const dimension_type key) const & {
   if (hint == end()) {
     return bisect(key);
   }

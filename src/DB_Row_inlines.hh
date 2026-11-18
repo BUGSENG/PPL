@@ -330,42 +330,42 @@ DB_Row<T>::operator=(const DB_Row& y) {
 
 template <typename T>
 inline T&
-DB_Row<T>::operator[](const dimension_type k) {
+DB_Row<T>::operator[](const dimension_type k) & {
   DB_Row<T>& x = *this;
   return (*x.impl)[k];
 }
 
 template <typename T>
 inline const T&
-DB_Row<T>::operator[](const dimension_type k) const {
+DB_Row<T>::operator[](const dimension_type k) const & {
   const DB_Row<T>& x = *this;
   return (*x.impl)[k];
 }
 
 template <typename T>
 inline typename DB_Row<T>::iterator
-DB_Row<T>::begin() {
+DB_Row<T>::begin() & {
   DB_Row<T>& x = *this;
   return iterator(x.impl->vec_);
 }
 
 template <typename T>
 inline typename DB_Row<T>::iterator
-DB_Row<T>::end() {
+DB_Row<T>::end() & {
   DB_Row<T>& x = *this;
   return iterator(x.impl->vec_ + x.impl->size_);
 }
 
 template <typename T>
 inline typename DB_Row<T>::const_iterator
-DB_Row<T>::begin() const {
+DB_Row<T>::begin() const & {
   const DB_Row<T>& x = *this;
   return const_iterator(x.impl->vec_);
 }
 
 template <typename T>
 inline typename DB_Row<T>::const_iterator
-DB_Row<T>::end() const {
+DB_Row<T>::end() const & {
   const DB_Row<T>& x = *this;
   return const_iterator(x.impl->vec_ + x.impl->size_);
 }

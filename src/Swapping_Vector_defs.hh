@@ -185,26 +185,38 @@ public:
 
   @satisfies PPL-SPEC-000584
 */
-  T& operator[](dimension_type i);
+  T& operator[](dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  T& operator[](dimension_type i) && = delete;
   /*! \brief
   Borrows a const indexed element.
 
   @satisfies PPL-SPEC-000584
 */
-  const T& operator[](dimension_type i) const;
+  const T& operator[](dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  const T& operator[](dimension_type i) const && = delete;
 
   /*! \brief
   Borrows the final live element.
 
   @satisfies PPL-SPEC-000584
 */
-  T& back();
+  T& back() &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  T& back() && = delete;
   /*! \brief
   Borrows the final live element through a const owner.
 
   @satisfies PPL-SPEC-000584
 */
-  const T& back() const;
+  const T& back() const &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  const T& back() const && = delete;
 
   /*! \brief
   Appends an element copy after any needed reservation.
@@ -233,25 +245,37 @@ public:
 
   @satisfies PPL-SPEC-000584
 */
-  iterator begin();
+  iterator begin() &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  iterator begin() && = delete;
   /*! \brief
   Ends mutable ordered traversal.
 
   @satisfies PPL-SPEC-000584
 */
-  iterator end();
+  iterator end() &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  iterator end() && = delete;
   /*! \brief
   Begins const ordered traversal.
 
   @satisfies PPL-SPEC-000584
 */
-  const_iterator begin() const;
+  const_iterator begin() const &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  const_iterator begin() const && = delete;
   /*! \brief
   Ends const ordered traversal.
 
   @satisfies PPL-SPEC-000584
 */
-  const_iterator end() const;
+  const_iterator end() const &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  const_iterator end() const && = delete;
 
   /*! \brief
   Removes one element by survivor swaps and returns its successor position.
@@ -261,7 +285,10 @@ public:
   retain capacity and return the shifted successor or the new end().
   @satisfies PPL-SPEC-000588
 */
-  iterator erase(iterator itr);
+  iterator erase(iterator itr) &;
+
+  /*! @satisfies PPL-SPEC-000588 Requires a live lvalue owner for the borrowed result. */
+  iterator erase(iterator itr) && = delete;
   /*! \brief
   Removes a half-open range while retaining ordered survivor values.
 
@@ -271,7 +298,10 @@ public:
   after the retained prefix, possibly the new end().
   @satisfies PPL-SPEC-000589
 */
-  iterator erase(iterator first, iterator last);
+  iterator erase(iterator first, iterator last) &;
+
+  /*! @satisfies PPL-SPEC-000589 Requires a live lvalue owner for the borrowed result. */
+  iterator erase(iterator first, iterator last) && = delete;
 
   // This is defined only if T has an external_memory_in_bytes() method.
   /*! \brief

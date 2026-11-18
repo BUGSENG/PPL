@@ -297,6 +297,12 @@ Both iterator aliases shall be read-only random-access row-vector positions,
 enumerating the entire sequence in order, including the pending suffix.
 They shall borrow their owner and obey row-vector lifetime/invalidation;
 mutable container access shall not make iterator row references mutable.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
@@ -306,24 +312,28 @@ INTERFACE: >>>
    dimension_type Linear_System<Row>::num_rows() const;
    bool Linear_System<Row>::has_no_rows() const;
    dimension_type Linear_System<Row>::num_lines_or_equalities() const;
-   const Row& Linear_System<Row>::operator[](dimension_type k) const;
+   const Row& Linear_System<Row>::operator[](dimension_type k) const &;
    typedef typename Swapping_Vector<Row>::const_iterator Linear_System<Row>::iterator;
    typedef typename Swapping_Vector<Row>::const_iterator Linear_System<Row>::const_iterator;
-   Linear_System<Row>::iterator Linear_System<Row>::begin();
-   Linear_System<Row>::iterator Linear_System<Row>::end();
-   Linear_System<Row>::const_iterator Linear_System<Row>::begin() const;
-   Linear_System<Row>::const_iterator Linear_System<Row>::end() const;
+   Linear_System<Row>::iterator Linear_System<Row>::begin() &;
+   Linear_System<Row>::iterator Linear_System<Row>::end() &;
+   Linear_System<Row>::const_iterator Linear_System<Row>::begin() const &;
+   Linear_System<Row>::const_iterator Linear_System<Row>::end() const &;
 <<<
 RATIONALE: >>>
 Internal traversal includes every retained row rather than the public facade iterator filtering policy.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare indexed, forward/reverse and random-access traversal with explicit sequence records, including duplicate and pending rows, and inspect const reference types.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/Linear_System_defs.hh``; ``src/Linear_System_inlines.hh``;
 ``src/Linear_System_templates.hh``; ``tests/linearsystemspec1.cc``;
 ``tests/linearsystem1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

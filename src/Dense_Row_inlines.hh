@@ -239,14 +239,14 @@ Dense_Row::operator=(const Dense_Row& y) & {
 }
 
 inline Coefficient&
-Dense_Row::operator[](const dimension_type k) {
+Dense_Row::operator[](const dimension_type k) & {
   PPL_ASSERT(impl.vec != nullptr);
   PPL_ASSERT(k < size());
   return impl.vec[k];
 }
 
 inline Coefficient_traits::const_reference
-Dense_Row::operator[](const dimension_type k) const {
+Dense_Row::operator[](const dimension_type k) const & {
   PPL_ASSERT(impl.vec != nullptr);
   PPL_ASSERT(k < size());
   return impl.vec[k];
@@ -300,98 +300,98 @@ Dense_Row::reset(const dimension_type i) {
 }
 
 inline Dense_Row::iterator
-Dense_Row::reset(iterator itr) {
+Dense_Row::reset(iterator itr) & {
   *itr = 0;
   ++itr;
   return itr;
 }
 
 inline Dense_Row::iterator
-Dense_Row::begin() {
+Dense_Row::begin() & {
   return iterator(*this, dimension_type{0});
 }
 
 inline Dense_Row::const_iterator
-Dense_Row::begin() const {
+Dense_Row::begin() const & {
   return const_iterator(*this, dimension_type{0});
 }
 
 inline Dense_Row::iterator
-Dense_Row::end() {
+Dense_Row::end() & {
   return iterator(*this, size());
 }
 
 inline Dense_Row::const_iterator
-Dense_Row::end() const {
+Dense_Row::end() const & {
   return const_iterator(*this, size());
 }
 
 inline Coefficient_traits::const_reference
-Dense_Row::get(const dimension_type i) const {
+Dense_Row::get(const dimension_type i) const & {
   return (*this)[i];
 }
 
 inline Dense_Row::iterator
-Dense_Row::find(const dimension_type i) {
+Dense_Row::find(const dimension_type i) & {
   return iterator(*this, i);
 }
 
 inline Dense_Row::const_iterator
-Dense_Row::find(const dimension_type i) const {
+Dense_Row::find(const dimension_type i) const & {
   return const_iterator(*this, i);
 }
 
 inline Dense_Row::iterator
-Dense_Row::find(iterator, const dimension_type i) {
+Dense_Row::find(iterator, const dimension_type i) & {
   return iterator(*this, i);
 }
 
 inline Dense_Row::const_iterator
-Dense_Row::find(const_iterator, const dimension_type i) const {
+Dense_Row::find(const_iterator, const dimension_type i) const & {
   return const_iterator(*this, i);
 }
 
 inline Dense_Row::iterator
-Dense_Row::lower_bound(const dimension_type i) {
+Dense_Row::lower_bound(const dimension_type i) & {
   return find(i);
 }
 
 inline Dense_Row::const_iterator
-Dense_Row::lower_bound(const dimension_type i) const {
+Dense_Row::lower_bound(const dimension_type i) const & {
   return find(i);
 }
 
 inline Dense_Row::iterator
-Dense_Row::lower_bound(const iterator itr, const dimension_type i) {
+Dense_Row::lower_bound(const iterator itr, const dimension_type i) & {
   return find(itr, i);
 }
 
 inline Dense_Row::const_iterator
-Dense_Row::lower_bound(const const_iterator itr, const dimension_type i) const {
+Dense_Row::lower_bound(const const_iterator itr, const dimension_type i) const & {
   return find(itr, i);
 }
 
 inline Dense_Row::iterator
 Dense_Row::insert(const dimension_type i,
-                  Coefficient_traits::const_reference x) {
+                  Coefficient_traits::const_reference x) & {
   (*this)[i] = x;
   return find(i);
 }
 
 inline Dense_Row::iterator
-Dense_Row::insert(const dimension_type i) {
+Dense_Row::insert(const dimension_type i) & {
   return find(i);
 }
 
 inline Dense_Row::iterator
 Dense_Row::insert(iterator, const dimension_type i,
-                  Coefficient_traits::const_reference x) {
+                  Coefficient_traits::const_reference x) & {
   (*this)[i] = x;
   return find(i);
 }
 
 inline Dense_Row::iterator
-Dense_Row::insert(iterator, const dimension_type i) {
+Dense_Row::insert(iterator, const dimension_type i) & {
   return find(i);
 }
 

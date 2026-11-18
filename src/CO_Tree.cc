@@ -41,7 +41,7 @@ PPL::CO_Tree::external_memory_in_bytes() const {
 }
 
 PPL::CO_Tree::iterator
-PPL::CO_Tree::insert(const iterator itr, const dimension_type key) {
+PPL::CO_Tree::insert(const iterator itr, const dimension_type key) & {
   PPL_ASSERT(key != unused_index);
 
   if (empty()) {
@@ -109,7 +109,7 @@ PPL::CO_Tree::insert(const iterator itr, const dimension_type key) {
 
 PPL::CO_Tree::iterator
 PPL::CO_Tree::insert(const iterator itr, const dimension_type key,
-                     data_type_const_reference value) {
+                     data_type_const_reference value) & {
   PPL_ASSERT(key != unused_index);
 
   if (empty()) {
@@ -250,7 +250,7 @@ PPL::CO_Tree::increase_keys_from(const dimension_type key,
 
 PPL::dimension_type
 PPL::CO_Tree::bisect_in(dimension_type first, dimension_type last,
-                        const dimension_type key) const {
+                        const dimension_type key) const & {
   PPL_ASSERT(first != 0);
   PPL_ASSERT(last <= reserved_size);
   PPL_ASSERT(first <= last);
@@ -296,7 +296,7 @@ PPL::CO_Tree::bisect_in(dimension_type first, dimension_type last,
 }
 
 PPL::dimension_type
-PPL::CO_Tree::bisect_near(dimension_type hint, const dimension_type key) const {
+PPL::CO_Tree::bisect_near(dimension_type hint, const dimension_type key) const & {
   PPL_ASSERT(hint != 0);
   PPL_ASSERT(hint <= reserved_size);
   PPL_ASSERT(indexes[hint] != unused_index);
@@ -540,7 +540,7 @@ PPL::CO_Tree::insert_precise_aux(const dimension_type key,
 }
 
 PPL::CO_Tree::iterator
-PPL::CO_Tree::erase(tree_iterator itr) {
+PPL::CO_Tree::erase(tree_iterator itr) & {
   PPL_ASSERT(itr.index() != unused_index);
 
   PPL_ASSERT(size_ != 0);

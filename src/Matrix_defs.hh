@@ -415,7 +415,10 @@ public:
 
     @satisfies PPL-SPEC-000372
   */
-  iterator begin();
+  iterator begin() &;
+
+  /*! @satisfies PPL-SPEC-000372 Requires a live lvalue owner for the borrowed result. */
+  iterator begin() && = delete;
 
   /*! \brief
     Returns an %iterator pointing after the last row.
@@ -424,7 +427,10 @@ public:
 
     @satisfies PPL-SPEC-000372
   */
-  iterator end();
+  iterator end() &;
+
+  /*! @satisfies PPL-SPEC-000372 Requires a live lvalue owner for the borrowed result. */
+  iterator end() && = delete;
 
   /*! \brief
     Returns an %iterator pointing to the first row.
@@ -433,7 +439,10 @@ public:
 
     @satisfies PPL-SPEC-000372
   */
-  const_iterator begin() const;
+  const_iterator begin() const &;
+
+  /*! @satisfies PPL-SPEC-000372 Requires a live lvalue owner for the borrowed result. */
+  const_iterator begin() const && = delete;
 
   /*! \brief
     Returns an %iterator pointing after the last row.
@@ -442,7 +451,10 @@ public:
 
     @satisfies PPL-SPEC-000372
   */
-  const_iterator end() const;
+  const_iterator end() const &;
+
+  /*! @satisfies PPL-SPEC-000372 Requires a live lvalue owner for the borrowed result. */
+  const_iterator end() const && = delete;
 
   /*! \brief
     Returns a reference to the i-th row.
@@ -454,7 +466,10 @@ public:
 
     @satisfies PPL-SPEC-000372
   */
-  Row& operator[](dimension_type i);
+  Row& operator[](dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000372 Requires a live lvalue owner for the borrowed result. */
+  Row& operator[](dimension_type i) && = delete;
 
   /*! \brief
     Returns a const reference to the i-th row.
@@ -466,7 +481,10 @@ public:
 
     @satisfies PPL-SPEC-000372
   */
-  const Row& operator[](dimension_type i) const;
+  const Row& operator[](dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000372 Requires a live lvalue owner for the borrowed result. */
+  const Row& operator[](dimension_type i) const && = delete;
 
   /*! \brief
     Loads one compatible rectangular record produced by ascii_dump().

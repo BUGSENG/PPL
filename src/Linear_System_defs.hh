@@ -296,21 +296,36 @@ public:
 
     @satisfies PPL-SPEC-000406
   */
-  const Row& operator[](dimension_type k) const;
+  const Row& operator[](dimension_type k) const &;
+
+  /*! @satisfies PPL-SPEC-000406 Requires a live lvalue owner for the borrowed result. */
+  const Row& operator[](dimension_type k) const && = delete;
   //@} // Subscript operators
 
   /*!
     @satisfies PPL-SPEC-000406 */
-  iterator begin();
+  iterator begin() &;
+
+  /*! @satisfies PPL-SPEC-000406 Requires a live lvalue owner for the borrowed result. */
+  iterator begin() && = delete;
   /*!
     @satisfies PPL-SPEC-000406 */
-  iterator end();
+  iterator end() &;
+
+  /*! @satisfies PPL-SPEC-000406 Requires a live lvalue owner for the borrowed result. */
+  iterator end() && = delete;
   /*!
     @satisfies PPL-SPEC-000406 */
-  const_iterator begin() const;
+  const_iterator begin() const &;
+
+  /*! @satisfies PPL-SPEC-000406 Requires a live lvalue owner for the borrowed result. */
+  const_iterator begin() const && = delete;
   /*!
     @satisfies PPL-SPEC-000406 */
-  const_iterator end() const;
+  const_iterator end() const &;
+
+  /*! @satisfies PPL-SPEC-000406 Requires a live lvalue owner for the borrowed result. */
+  const_iterator end() const && = delete;
 
   /*!
     @satisfies PPL-SPEC-000406 */
