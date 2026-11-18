@@ -6,6 +6,7 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 
 #include "ppl_test.hh"
 #include <cstdint>
+#include <cstddef>
 #include <limits>
 
 // These are ABI stubs, not a linked OCaml runtime.  They allow the actual
@@ -29,6 +30,38 @@ test_ocaml_val_long(intnat number) {
 #define Long_val(v) (static_cast<intnat>(v) >> 1)
 #define Val_long(v) test_ocaml_val_long(static_cast<intnat>(v))
 
+// The common inlines also define heap-view helpers. This integer-only ABI
+// fixture must compile those bodies, but must never pretend to model an OCaml
+// heap. Any accidental heap operation fails the test instead of returning a
+// plausible mock value.
+namespace {
+[[noreturn]] value
+test_ocaml_heap_access(value, std::size_t = 0) {
+  throw std::logic_error("OCaml heap access in tagged-integer fixture");
+}
+} // namespace
+
+#define Custom_tag 255
+#define Val_unit Val_long(0)
+#define Tag_val(v) test_ocaml_heap_access(v)
+#define Wosize_val(v) test_ocaml_heap_access(v)
+#define Field(v, i) test_ocaml_heap_access(v, i)
+
+namespace Parma_Polyhedra_Library::Interfaces::OCaml {
+[[noreturn]] void throw_ocaml_unsigned_argument_error(const char*);
+[[noreturn]] void throw_invalid_ocaml_domain_view();
+
+[[noreturn]] void
+throw_ocaml_unsigned_argument_error(const char* message) {
+  throw std::invalid_argument(message);
+}
+
+[[noreturn]] void
+throw_invalid_ocaml_domain_view() {
+  throw std::logic_error("OCaml heap access in tagged-integer fixture");
+}
+} // namespace Parma_Polyhedra_Library::Interfaces::OCaml
+
 #include "../interfaces/OCaml/ppl_ocaml_common_inlines.hh"
 
 namespace {
@@ -42,6 +75,16 @@ rejects_argument(const Function& operation) {
     operation();
   } catch (const std::invalid_argument&) {
     return true;
+  }
+  return false;
+}
+
+bool
+heap_access_is_rejected() {
+  try {
+    ocaml_domain_native_block(value(0));
+  } catch (const std::logic_error& error) {
+    return std::string(error.what()) == "OCaml heap access in tagged-integer fixture";
   }
   return false;
 }
@@ -93,5 +136,6 @@ main() {
 #else
 BEGIN_MAIN
 DO_TEST(tagged_integer_conversions);
+DO_TEST(heap_access_is_rejected);
 END_MAIN
 #endif
