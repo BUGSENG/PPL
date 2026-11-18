@@ -10,7 +10,10 @@ public class Native_Publication_test1 {
         System.loadLibrary("ppl_java");
         System.load(System.getProperty("ppl.native_publication_test_library"));
     }
-    private static native void begin(int allocation, int object, boolean generation, int lookup);
+    private static final boolean observeCppAllocations =
+        Boolean.getBoolean("ppl.inject_cpp_allocations");
+    private static native void begin(int allocation, int object, boolean generation,
+                                     int lookup, boolean observeCpp);
     private static native long[] end();
     private static void check(boolean ok, String message) {
         if (!ok) throw new AssertionError(message);
@@ -40,13 +43,25 @@ public class Native_Publication_test1 {
     private static long[] run(String label, Runnable operation, int allocation,
                               int object, boolean generation, int lookup) {
         boolean threw = false;
-        begin(allocation, object, generation, lookup);
+        check(observeCppAllocations || allocation == 0,
+              label + ": requested native allocation injection while disabled");
+        begin(allocation, object, generation, lookup, observeCppAllocations);
         long[] counts;
         try { operation.run(); }
         catch (OutOfMemoryError | RuntimeException expected) { threw = true; }
         finally { counts = end(); }
         check(counts[4] == 0, label + ": allocation observer exhausted");
-        check(counts[3] == 0, label + ": stranded native allocations=" + counts[3]);
+        if (observeCppAllocations) {
+            check(counts[3] == 0, label + ": stranded native allocations=" + counts[3]);
+        } else {
+            check(counts[0] == 0 && counts[3] == 0,
+                  label + ": native allocation observer active while disabled");
+        }
+        boolean requested = allocation != 0 || object != 0 || generation || lookup != 0;
+        check(!requested || counts[2] != 0,
+              label + ": requested fault not consumed (allocation=" + allocation
+              + ", object=" + object + ", generation=" + generation
+              + ", lookup=" + lookup + ")");
         check(threw == (counts[2] != 0), label + ": exception/injection mismatch");
         return counts;
     }
@@ -58,7 +73,7 @@ public class Native_Publication_test1 {
         long[] counts = run(label, operation, 0, 0, false);
         for (int i = 1; i <= counts[1]; ++i) run(label, operation, 0, i, false);
         for (int i = 1; i <= counts[5]; ++i) run(label, operation, 0, 0, false, i);
-        if (Boolean.getBoolean("ppl.inject_cpp_allocations")) {
+        if (observeCppAllocations) {
             check(nativeStorage ? counts[0] > 0 : counts[0] == 0,
                   label + ": unexpected native allocation count");
             for (int i = 1; i <= counts[0]; ++i) run(label, operation, i, 0, false);
@@ -68,6 +83,10 @@ public class Native_Publication_test1 {
     }
     public static void main(String[] args) throws Exception {
         Parma_Polyhedra_Library.initialize_library();
+        if (!observeCppAllocations) {
+            System.out.println("SKIP: native C++ allocation injection/accounting: "
+                               + "JVM preload interposition not enabled");
+        }
         try {
             for (String suffix : new String[]{"C_Polyhedron", "NNC_Polyhedron", "Grid"}) {
                 Class<?> type;

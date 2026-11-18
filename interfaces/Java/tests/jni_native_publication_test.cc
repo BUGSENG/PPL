@@ -9,7 +9,7 @@
 #include <cstdarg>
 
 namespace {
-thread_local bool observing = false;
+thread_local bool observing_cpp_allocations = false;
 thread_local unsigned allocations = 0, fail_allocation = 0;
 thread_local unsigned objects = 0, fail_object = 0;
 thread_local unsigned lookups = 0, fail_lookup = 0;
@@ -64,13 +64,13 @@ void JNICALL call_void(JNIEnv* env, jobject object, jmethodID method, va_list ar
 }
 
 void* operator new(std::size_t n) {
-  if (observing && ++allocations == fail_allocation) {
+  if (observing_cpp_allocations && ++allocations == fail_allocation) {
     failed = true;
     throw std::bad_alloc();
   }
   void* p = std::malloc(n ? n : 1);
   if (!p) throw std::bad_alloc();
-  if (observing) record(p);
+  if (observing_cpp_allocations) record(p);
   return p;
 }
 void operator delete(void* p) noexcept { forget(p); std::free(p); }
@@ -82,7 +82,8 @@ void operator delete[](void* p, std::size_t) noexcept { ::operator delete(p); }
 /** @verifies PPL-SPEC-001691 Injects JNI wrapper and owner-token allocation failures. */
 extern "C" JNIEXPORT void JNICALL
 Java_Native_1Publication_1test1_begin(JNIEnv* env, jclass, jint native_n,
-                                     jint object_n, jboolean generation, jint lookup_n) {
+                                     jint object_n, jboolean generation, jint lookup_n,
+                                     jboolean observe_cpp) {
   original = env->functions;
   jclass base = env->FindClass("parma_polyhedra_library/PPL_Object");
   renew_generation = env->GetMethodID(base, "renew_generation", "()V");
@@ -98,12 +99,15 @@ Java_Native_1Publication_1test1_begin(JNIEnv* env, jclass, jint native_n,
   fail_generation = generation;
   failed = false;
   env->functions = &hooks;
-  observing = true;
+  // JNI hooks remain active in both modes. A late-loaded test DSO may
+  // intercept only some native allocations/deallocations, so raw allocation
+  // accounting is valid only when the launcher enables its preload contract.
+  observing_cpp_allocations = observe_cpp != JNI_FALSE;
 }
 /** @verifies PPL-SPEC-001691 Reports native allocation balance after public operations. */
 extern "C" JNIEXPORT jlongArray JNICALL
 Java_Native_1Publication_1test1_end(JNIEnv* env, jclass) {
-  observing = false;
+  observing_cpp_allocations = false;
   env->functions = original;
   jlong result[] = {allocations, objects, failed, live, exhausted, lookups};
   jlongArray array = env->NewLongArray(6);
