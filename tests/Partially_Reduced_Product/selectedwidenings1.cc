@@ -67,7 +67,13 @@ struct Rvalue_Widening {
     @verifies PPL-SPEC-001463
   */
   explicit Rvalue_Widening(unsigned& n) : calls(n) {}
+  /*!
+    @verifies PPL-SPEC-001463
+  */
   Rvalue_Widening(const Rvalue_Widening&) = delete;
+  /*!
+    @verifies PPL-SPEC-001463
+  */
   Rvalue_Widening(Rvalue_Widening&&) = delete;
   /*!
     @verifies PPL-SPEC-001463
@@ -87,6 +93,9 @@ struct Lvalue_Widening {
     @verifies PPL-SPEC-001463
   */
   explicit Lvalue_Widening(unsigned& n) : calls(n) {}
+  /*!
+    @verifies PPL-SPEC-001463
+  */
   Lvalue_Widening(const Lvalue_Widening&) = delete;
   /*!
     @verifies PPL-SPEC-001463

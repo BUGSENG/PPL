@@ -27,6 +27,12 @@ namespace {
   @verifies PPL-SPEC-001423
 */
 struct Request : Throwable {
+  /*! \brief
+    Interrupt the test computation by throwing the integer sentinel 17.
+
+    @verifies PPL-SPEC-001383
+    @verifies PPL-SPEC-001423
+  */
   void
   throw_me() const override {
     throw 17;
@@ -61,11 +67,30 @@ struct D {
     return (bits & ~y.bits) == 0;
   }
 
+  /*! \brief
+    Provide the intentionally unconditional invariant of the mock domain.
+
+    \return
+    True; this mock does not validate a production-domain invariant.
+
+    @verifies PPL-SPEC-001383
+  */
   bool
   OK() const {
     return true;
   }
 
+  /*! \brief
+    Take the interval hull of the two mock bit-set domains.
+
+    Union the endpoint bits, then fill every position between the first and
+    last set bits. The union must contain at least one set bit.
+
+    \param y
+    Other bit-set domain to join.
+
+    @verifies PPL-SPEC-001383
+  */
   void
   upper_bound_assign(const D& y) {
     bits |= y.bits;
@@ -98,6 +123,13 @@ struct Pending_Request {
     abandon_expensive_computations = request;
   }
 
+  /*! \brief
+    Restore the pending abandonment request saved before the cancellation
+    test.
+
+    @verifies PPL-SPEC-001383
+    @verifies PPL-SPEC-001423
+  */
   ~Pending_Request() {
     abandon_expensive_computations = previous;
   }

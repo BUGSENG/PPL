@@ -36,6 +36,9 @@ namespace {
 
 namespace D = Octagonal_Shape_Distance_Oracle;
 namespace V = BD_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001230
+*/
 using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
 
 /*!
@@ -56,6 +59,9 @@ check_process_pool_cleanup() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001230
+*/
 template <class T>
 Octagonal_Shape<T>
 seed(bool other) {
@@ -67,6 +73,9 @@ seed(bool other) {
                  {{1, 0}, 1, 1}, {{-1, 0}, 2, 1}, {{1, -1}, 1, 0}}));
 }
 
+/*!
+  @verifies PPL-SPEC-001230
+*/
 template <class T>
 bool
 invoke(unsigned form, Q& result, const Octagonal_Shape<T>& x,

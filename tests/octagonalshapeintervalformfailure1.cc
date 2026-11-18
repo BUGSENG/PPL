@@ -29,6 +29,12 @@ namespace {
 namespace F = BD_Shape_Filters_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
 namespace Q = Octagonal_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 using Noempty_Info =
   Interval_Info_Bitset<unsigned int,
                        Floating_Real_Closed_Interval_Info_Policy>;
@@ -47,9 +53,26 @@ record(const T& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 struct Environment {
   std::fenv_t saved;
 
+  /*! \brief
+    Save the floating environment and select upward rounding.
+
+    \exception std::runtime_error
+    Saving the floating environment fails.
+
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   Environment() {
     if (std::feholdexcept(&saved) != 0) {
       throw std::runtime_error("floating environment");

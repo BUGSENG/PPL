@@ -647,8 +647,23 @@ polyhedron_codec_restores_constraints_added_to_a_generator_history() {
 template <typename System>
 struct Public_System_Codec_Model;
 
+/*!
+  @verifies PPL-SPEC-000119
+*/
 template <>
 struct Public_System_Codec_Model<Constraint_System> {
+  /*! \brief
+    Build the literal constraint-system serialization fixture.
+
+    \return
+    The two-dimensional fixture with 2*A == 1, B >= -1, B <= 2 and A + B >
+    0.
+
+    \param representation
+    Storage representation of the constructed system.
+
+    @verifies PPL-SPEC-000119
+  */
   static Constraint_System make(Representation representation) {
     const Variable A(0), B(1);
     Constraint_System result(representation);
@@ -658,6 +673,22 @@ struct Public_System_Codec_Model<Constraint_System> {
     result.insert(A + B > 0);
     return result;
   }
+  /*! \brief
+    Recognize the literal constraint rows independently of their
+    normalization.
+
+    Classify rows by their coefficient ratios and relation kinds. Reject
+    unexpected or duplicate rows instead of relying on insertion order.
+
+    \return
+    True for a valid two-dimensional system with each expected row exactly
+    once.
+
+    \param system
+    Deserialized constraint system to check.
+
+    @verifies PPL-SPEC-000119
+  */
   static bool matches(const Constraint_System& system) {
     if (!system.OK() || system.space_dimension() != 2)
       return false;
@@ -688,8 +719,23 @@ struct Public_System_Codec_Model<Constraint_System> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000200
+*/
 template <>
 struct Public_System_Codec_Model<Generator_System> {
+  /*! \brief
+    Build the literal generator-system serialization fixture.
+
+    \return
+    The fixture containing closure_point(2*B), point(A + 4*B, 2), ray(A) and
+    line(B).
+
+    \param representation
+    Storage representation of the constructed system.
+
+    @verifies PPL-SPEC-000200
+  */
   static Generator_System make(Representation representation) {
     const Variable A(0), B(1);
     Generator_System result(closure_point(2*B), representation);
@@ -698,6 +744,22 @@ struct Public_System_Codec_Model<Generator_System> {
     result.insert(line(B));
     return result;
   }
+  /*! \brief
+    Recognize the literal generator rows independently of their
+    normalization.
+
+    Classify points, closure points, rays and lines by their normalized
+    directions or coordinates, rejecting unexpected and duplicate rows.
+
+    \return
+    True for a valid two-dimensional system with each expected row exactly
+    once.
+
+    \param system
+    Deserialized generator system to check.
+
+    @verifies PPL-SPEC-000200
+  */
   static bool matches(const Generator_System& system) {
     if (!system.OK() || system.space_dimension() != 2)
       return false;
@@ -727,8 +789,23 @@ struct Public_System_Codec_Model<Generator_System> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000160
+*/
 template <>
 struct Public_System_Codec_Model<Congruence_System> {
+  /*! \brief
+    Build the literal congruence-system serialization fixture.
+
+    \return
+    The fixture containing A congruent to 1 modulo 2 and the equality A - B
+    == 0.
+
+    \param representation
+    Storage representation of the constructed system.
+
+    @verifies PPL-SPEC-000160
+  */
   static Congruence_System make(Representation representation) {
     const Variable A(0), B(1);
     Congruence_System result(representation);
@@ -736,6 +813,20 @@ struct Public_System_Codec_Model<Congruence_System> {
     result.insert((A - B %= 0) / 0);
     return result;
   }
+  /*! \brief
+    Check the normalized literal congruence rows after deserialization.
+
+    Require the expected normalized moduli and coefficients, irrespective of
+    row insertion order. Reject unexpected and duplicate rows.
+
+    \return
+    True for the valid two-dimensional fixture with its expected rows.
+
+    \param system
+    Deserialized congruence system to check.
+
+    @verifies PPL-SPEC-000160
+  */
   static bool matches(const Congruence_System& system) {
     if (!system.OK() || system.space_dimension() != 2)
       return false;
@@ -761,8 +852,23 @@ struct Public_System_Codec_Model<Congruence_System> {
   }
 };
 
+/*!
+  @verifies PPL-SPEC-000240
+*/
 template <>
 struct Public_System_Codec_Model<Grid_Generator_System> {
+  /*! \brief
+    Build the literal grid-generator serialization fixture.
+
+    \return
+    The fixture containing grid_point(A - 2*B, 2), parameter(3*A, 2) and
+    grid_line(B).
+
+    \param representation
+    Storage representation of the constructed system.
+
+    @verifies PPL-SPEC-000240
+  */
   static Grid_Generator_System make(Representation representation) {
     const Variable A(0), B(1);
     Grid_Generator_System result(representation);
@@ -771,6 +877,21 @@ struct Public_System_Codec_Model<Grid_Generator_System> {
     result.insert(grid_line(B));
     return result;
   }
+  /*! \brief
+    Recognize the literal grid generators independently of their
+    normalization.
+
+    Distinguish grid points, parameters and lines by their normalized
+    coordinates or directions; reject unexpected and duplicate rows.
+
+    \return
+    True for the valid two-dimensional fixture with its expected rows.
+
+    \param system
+    Deserialized grid-generator system to check.
+
+    @verifies PPL-SPEC-000240
+  */
   static bool matches(const Grid_Generator_System& system) {
     if (!system.OK() || system.space_dimension() != 2)
       return false;
@@ -871,6 +992,12 @@ bool public_system_codec_consecutive_records_replace_rows() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000119
+  @verifies PPL-SPEC-000160
+  @verifies PPL-SPEC-000200
+  @verifies PPL-SPEC-000240
+*/
 struct Public_System_Codec_Token {
   std::size_t first;
   std::size_t last;

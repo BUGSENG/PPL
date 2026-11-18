@@ -341,6 +341,12 @@ public:
   Capture_Standard_Error() : previous_(std::cerr.rdbuf(text_.rdbuf())) {
   }
 
+  /*! \brief
+    Restore the standard-error stream buffer saved before diagnostic
+    capture.
+
+    @verifies PPL-SPEC-001373
+  */
   ~Capture_Standard_Error() {
     std::cerr.rdbuf(previous_);
   }

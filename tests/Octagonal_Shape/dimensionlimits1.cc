@@ -137,6 +137,18 @@ struct Record {
   std::size_t bytes;
   unsigned long long hash;
 
+  /*! \brief
+    Compare two serialized-output fingerprints.
+
+    \return
+    True when both the byte count and rolling hash agree.
+
+    \param y
+    Fingerprint to compare with this one.
+
+    @verifies PPL-SPEC-001163
+    @verifies PPL-SPEC-001164
+  */
   bool
   operator==(const Record& y) const {
     return bytes == y.bytes && hash == y.hash;
@@ -160,6 +172,20 @@ public:
   Record value{0, 14695981039346656037ULL};
 
 protected:
+  /*! \brief
+    Account for an emitted character in the output fingerprint.
+
+    Actual characters increment the byte count and update the rolling hash;
+    EOF contributes no byte.
+
+    \return
+    A non-EOF success value.
+
+    \param c
+    Character to record, or EOF to request no character output.
+
+    @verifies PPL-SPEC-001163
+  */
   int_type
   overflow(int_type c) override {
     if (!traits_type::eq_int_type(c, traits_type::eof())) {

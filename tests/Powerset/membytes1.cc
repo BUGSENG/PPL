@@ -151,6 +151,12 @@ public:
   */
   explicit Powerset_Diagnostic_Capture(std::ostream& output)
     : previous(std::cerr.rdbuf(output.rdbuf())) { }
+  /*! \brief
+    Restore the standard-error stream buffer saved before diagnostic
+    capture.
+
+    @verifies PPL-SPEC-001432
+  */
   ~Powerset_Diagnostic_Capture() { std::cerr.rdbuf(previous); }
 };
 /*!

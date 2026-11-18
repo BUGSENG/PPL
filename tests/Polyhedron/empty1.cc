@@ -48,10 +48,18 @@ zero_dimensional_empty_matches_empty_generator_system() {
 }
 
 
+/*!
+  @verifies PPL-SPEC-001329
+*/
 class Scoped_Check_Diagnostics {
   std::ostringstream text_;
   std::streambuf* previous_;
 public:
+  /*! \brief
+    Redirect standard-error diagnostics into this fixture buffer.
+
+    @verifies PPL-SPEC-001329
+  */
   Scoped_Check_Diagnostics() : previous_(std::cerr.rdbuf(text_.rdbuf())) {}
   ~Scoped_Check_Diagnostics() { std::cerr.rdbuf(previous_); }
   Scoped_Check_Diagnostics(const Scoped_Check_Diagnostics&) = delete;

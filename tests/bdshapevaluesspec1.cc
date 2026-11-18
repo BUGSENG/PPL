@@ -46,6 +46,9 @@ using B = BD_Shape<mpq_class>;
 const Complexity_Class complexities[] = {ANY_COMPLEXITY, SIMPLEX_COMPLEXITY,
                                          POLYNOMIAL_COMPLEXITY};
 
+/*!
+  @verifies PPL-SPEC-001066
+*/
 mpz_class
 integer(Coefficient_traits::const_reference c) {
   mpz_class z;
@@ -873,6 +876,11 @@ struct Rounding_Scope {
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
 
+  /*! \brief
+    Restore the PPL rounding direction saved on entry to this fixture.
+
+    @verifies PPL-SPEC-001066
+  */
   ~Rounding_Scope() {
     fpu_restore_rounding_direction(saved);
   }

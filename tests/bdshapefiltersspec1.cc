@@ -60,6 +60,13 @@ struct Floating_Environment {
     fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
   }
 
+  /*! \brief
+    Restore the complete floating environment saved on entry.
+
+    @verifies PPL-SPEC-001133
+    @verifies PPL-SPEC-001134
+    @verifies PPL-SPEC-001135
+  */
   ~Floating_Environment() {
     std::fesetenv(&saved);
   }

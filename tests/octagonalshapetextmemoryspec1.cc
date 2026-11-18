@@ -186,6 +186,11 @@ struct Formatter_Guard {
   decltype(Variable::get_output_function()) saved =
     Variable::get_output_function();
 
+  /*! \brief
+    Restore the variable-output formatter saved before the formatting test.
+
+    @verifies PPL-SPEC-001234
+  */
   ~Formatter_Guard() {
     Variable::set_output_function(saved);
   }
@@ -204,6 +209,12 @@ struct Cerr_Guard {
     : saved(std::cerr.rdbuf(replacement)) {
   }
 
+  /*! \brief
+    Restore the standard-error stream buffer saved before diagnostic
+    capture.
+
+    @verifies PPL-SPEC-001229
+  */
   ~Cerr_Guard() {
     std::cerr.rdbuf(saved);
   }
@@ -731,11 +742,27 @@ output_failures() {
   @verifies PPL-SPEC-001234
 */
 struct Grouped_Numbers : std::numpunct<char> {
+  /*! \brief
+    Select the test locale thousands separator.
+
+    \return
+    The underscore character '_'.
+
+    @verifies PPL-SPEC-001234
+  */
   char
   do_thousands_sep() const override {
     return '_';
   }
 
+  /*! \brief
+    Select groups of three digits for the test locale.
+
+    \return
+    A grouping string containing the single byte 3, not the printable digit.
+
+    @verifies PPL-SPEC-001234
+  */
   std::string
   do_grouping() const override {
     return "\3";

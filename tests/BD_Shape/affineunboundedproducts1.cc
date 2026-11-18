@@ -27,6 +27,10 @@ site: https://bugseng.com/ppl . */
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001133
+*/
 struct Case {
   bool lower_finite;
   int lower;
@@ -109,6 +113,12 @@ public:
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
 
+  /*! \brief
+    Restore the PPL rounding direction saved on entry to this fixture.
+
+    @verifies PPL-SPEC-001119
+    @verifies PPL-SPEC-001133
+  */
   ~Rounding_Scope() {
     fpu_restore_rounding_direction(saved);
   }

@@ -35,6 +35,9 @@ namespace {
 
 namespace D = BD_Shape_Distance_Oracle;
 namespace V = BD_Shape_Value_Oracle;
+/*!
+  @verifies PPL-SPEC-001145
+*/
 using Q = Checked_Number<mpq_class, Extended_Number_Policy>;
 
 /*!
@@ -55,6 +58,9 @@ check_process_pool_cleanup() {
   }
 }
 
+/*!
+  @verifies PPL-SPEC-001145
+*/
 template <class T>
 BD_Shape<T>
 seed(bool other) {
@@ -66,6 +72,9 @@ seed(bool other) {
                  {{1, 0}, 1, 1}, {{-1, 0}, 2, 1}, {{1, -1}, 1, 0}}));
 }
 
+/*!
+  @verifies PPL-SPEC-001145
+*/
 template <class T>
 bool
 invoke(unsigned form, Q& result, const BD_Shape<T>& x, const BD_Shape<T>& y,

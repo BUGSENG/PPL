@@ -61,6 +61,29 @@ private:
   Rejection rejection;
   dimension_type rejected_variable;
 
+  /*! \brief
+    Record an exported bound and simulate a rejecting destination.
+
+    The bound is recorded before the rejection check.
+
+    \return
+    False if the configured rejection marks the destination empty; true
+    otherwise.
+
+    \param variable
+    Destination coordinate receiving the bound.
+
+    \param value
+    Bound value to record.
+
+    \param is_lower
+    True for a lower bound, false for an upper bound.
+
+    \exception std::logic_error
+    The coordinate is outside the destination dimension.
+
+    @verifies PPL-SPEC-001240
+  */
   bool
   restrict_bound(dimension_type variable, const Native& value,
                  bool is_lower) {
@@ -123,10 +146,16 @@ public:
     return restrict_bound(variable, value, true);
   }
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   template <typename Other>
   bool
   restrict_upper(dimension_type, const Other&) = delete;
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   template <typename Other>
   bool
   restrict_lower(dimension_type, const Other&) = delete;

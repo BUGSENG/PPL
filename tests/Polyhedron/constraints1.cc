@@ -436,6 +436,12 @@ public:
   explicit Scoped_Constraint_Diagnostic(std::ostream& output)
     : original(std::cerr.rdbuf(output.rdbuf())) {
   }
+  /*! \brief
+    Restore the standard-error stream buffer saved before diagnostic
+    capture.
+
+    @verifies PPL-SPEC-001326
+  */
   ~Scoped_Constraint_Diagnostic() {
     std::cerr.rdbuf(original);
   }

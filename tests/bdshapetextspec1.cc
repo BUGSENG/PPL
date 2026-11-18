@@ -71,6 +71,24 @@ struct BD_Shape_Status_Test_Access {
              (flags & Status::SHORTEST_PATH_REDUCED) != 0}};
   }
 
+  /*! \brief
+    Check memory accounting without changing the observed shape payload.
+
+    Snapshot the matrix, redundancy mask and status before observing memory
+    usage.
+
+    \tparam T
+    Coefficient type of the observed shape.
+
+    \return
+    True if total memory equals object size plus external memory and the
+    payload is unchanged.
+
+    \param value
+    Shape whose memory query is checked.
+
+    @verifies PPL-SPEC-001140
+  */
   template <typename T>
   static bool
   memory_preserves(const BD_Shape<T>& value) {
@@ -83,6 +101,23 @@ struct BD_Shape_Status_Test_Access {
            value.status.flags == flags;
   }
 
+  /*! \brief
+    Count selected external payload independently of the shape memory query.
+
+    C++ row and vector allocations are observed separately by the executable
+    allocation hooks.
+
+    \tparam T
+    Coefficient type selecting integer or rational GMP payload.
+
+    \return
+    GMP limb capacity plus external storage of the redundancy rows.
+
+    \param value
+    Shape whose external payload is counted.
+
+    @verifies PPL-SPEC-001140
+  */
   template <typename T>
   static memory_size_type
   selected_payload(const BD_Shape<T>& value) {
@@ -345,6 +380,11 @@ record(const BD_Shape<T>& value) {
 struct Formatter_Guard {
   Variable::output_function_type* saved = Variable::get_output_function();
 
+  /*! \brief
+    Restore the variable-output formatter saved before the formatting test.
+
+    @verifies PPL-SPEC-001137
+  */
   ~Formatter_Guard() {
     Variable::set_output_function(saved);
   }
@@ -387,6 +427,14 @@ struct Cerr_Guard {
     : saved(std::cerr.rdbuf(buffer)) {
   }
 
+  /*! \brief
+    Restore the standard-error stream buffer saved before diagnostic
+    capture.
+
+    @verifies PPL-SPEC-001137
+    @verifies PPL-SPEC-001139
+    @verifies PPL-SPEC-001141
+  */
   ~Cerr_Guard() {
     std::cerr.rdbuf(saved);
   }
@@ -405,6 +453,24 @@ class Limited_Output : public std::streambuf {
   bool throwing_;
   std::string text_;
 
+  /*! \brief
+    Accept one output character subject to the fixture quota.
+
+    Exhausted quota either rejects the character or throws, according to the
+    configured failure mode. Successful output consumes one quota unit.
+
+    \return
+    The accepted character, a non-EOF value for EOF input, or EOF on
+    configured refusal.
+
+    \param c
+    Character to append, or EOF for a request with no character.
+
+    \exception Stream_Error
+    Quota is exhausted and the fixture is configured to throw.
+
+    @verifies PPL-SPEC-001137
+  */
   int_type
   overflow(int_type c) override {
     if (traits_type::eq_int_type(c, traits_type::eof())) {
@@ -421,6 +487,23 @@ class Limited_Output : public std::streambuf {
     return c;
   }
 
+  /*! \brief
+    Write the prefix accepted by the single-character output callback.
+
+    Use overflow() for each character so quota and injected failures agree
+    with single-character output.
+
+    \return
+    The number of bytes accepted before completion or refusal.
+
+    \param s
+    Source bytes to write.
+
+    \param n
+    Requested number of bytes.
+
+    @verifies PPL-SPEC-001137
+  */
   std::streamsize
   xsputn(const char* s, std::streamsize n) override {
     std::streamsize used = 0;
@@ -432,6 +515,14 @@ class Limited_Output : public std::streambuf {
     return used;
   }
 
+  /*! \brief
+    Record a successful synchronization request.
+
+    \return
+    Zero, indicating success.
+
+    @verifies PPL-SPEC-001137
+  */
   int
   sync() override {
     ++sync_calls;
@@ -462,6 +553,17 @@ public:
   @verifies PPL-SPEC-001139
 */
 class Throw_Input : public std::streambuf {
+  /*! \brief
+    Inject the formatting test input-delivery failure.
+
+    \return
+    No character is returned normally.
+
+    \exception Stream_Error
+    This input callback is invoked.
+
+    @verifies PPL-SPEC-001139
+  */
   int_type
   underflow() override {
     throw Stream_Error();
@@ -533,6 +635,26 @@ readable_literals() {
   @verifies PPL-SPEC-001137
 */
 class Bracketed_Number : public std::num_put<char> {
+  /*! \brief
+    Surround the locale-formatted integer with square brackets.
+
+    \return
+    The output iterator advanced past the closing bracket.
+
+    \param out
+    Output iterator receiving the formatted text.
+
+    \param stream
+    Formatting state passed to the standard numeric facet.
+
+    \param fill
+    Fill character passed to the standard numeric facet.
+
+    \param value
+    Integer to format.
+
+    @verifies PPL-SPEC-001137
+  */
   iter_type
   do_put(iter_type out, std::ios_base& stream, char fill,
          long value) const override {
@@ -542,6 +664,26 @@ class Bracketed_Number : public std::num_put<char> {
     return out;
   }
 
+  /*! \brief
+    Surround the locale-formatted integer with square brackets.
+
+    \return
+    The output iterator advanced past the closing bracket.
+
+    \param out
+    Output iterator receiving the formatted text.
+
+    \param stream
+    Formatting state passed to the standard numeric facet.
+
+    \param fill
+    Fill character passed to the standard numeric facet.
+
+    \param value
+    Integer to format.
+
+    @verifies PPL-SPEC-001137
+  */
   iter_type
   do_put(iter_type out, std::ios_base& stream, char fill,
          unsigned long value) const override {
@@ -551,6 +693,26 @@ class Bracketed_Number : public std::num_put<char> {
     return out;
   }
 
+  /*! \brief
+    Surround the locale-formatted integer with square brackets.
+
+    \return
+    The output iterator advanced past the closing bracket.
+
+    \param out
+    Output iterator receiving the formatted text.
+
+    \param stream
+    Formatting state passed to the standard numeric facet.
+
+    \param fill
+    Fill character passed to the standard numeric facet.
+
+    \param value
+    Integer to format.
+
+    @verifies PPL-SPEC-001137
+  */
   iter_type
   do_put(iter_type out, std::ios_base& stream, char fill,
          long long value) const override {
@@ -560,6 +722,26 @@ class Bracketed_Number : public std::num_put<char> {
     return out;
   }
 
+  /*! \brief
+    Surround the locale-formatted integer with square brackets.
+
+    \return
+    The output iterator advanced past the closing bracket.
+
+    \param out
+    Output iterator receiving the formatted text.
+
+    \param stream
+    Formatting state passed to the standard numeric facet.
+
+    \param fill
+    Fill character passed to the standard numeric facet.
+
+    \param value
+    Integer to format.
+
+    @verifies PPL-SPEC-001137
+  */
   iter_type
   do_put(iter_type out, std::ios_base& stream, char fill,
          unsigned long long value) const override {
@@ -1108,6 +1290,11 @@ struct Rounding_Scope {
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
 
+  /*! \brief
+    Restore the PPL rounding direction saved on entry to this fixture.
+
+    @verifies PPL-SPEC-001139
+  */
   ~Rounding_Scope() {
     fpu_restore_rounding_direction(saved);
   }

@@ -918,6 +918,11 @@ struct Rounding_Scope {
   fpu_rounding_control_word_type saved =
     fpu_save_rounding_direction(round_fpu_dir(ROUND_UP));
 
+  /*! \brief
+    Restore the PPL rounding direction saved on entry to this fixture.
+
+    @verifies PPL-SPEC-001156
+  */
   ~Rounding_Scope() {
     fpu_restore_rounding_direction(saved);
   }

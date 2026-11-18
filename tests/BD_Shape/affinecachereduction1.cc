@@ -157,6 +157,12 @@ public:
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
 
+  /*! \brief
+    Restore the PPL rounding direction saved on entry to this fixture.
+
+    @verifies PPL-SPEC-001115
+    @verifies PPL-SPEC-001119
+  */
   ~Rounding_Scope() {
     fpu_restore_rounding_direction(saved);
   }

@@ -154,9 +154,15 @@ public:
     return restrict(i, b, false);
   }
 
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   template <typename Other>
   bool
   restrict_lower(dimension_type, const Other&) = delete;
+  /*!
+    @verifies PPL-SPEC-001240
+  */
   template <typename Other>
   bool
   restrict_upper(dimension_type, const Other&) = delete;

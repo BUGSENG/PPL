@@ -71,6 +71,10 @@ integer_value(Coefficient_traits::const_reference value) {
 #endif
 }
 
+/*!
+  @verifies PPL-SPEC-000230
+  @verifies PPL-SPEC-000233
+*/
 Linear_Expression
 expression(const Coordinates& coordinates, int constant = 0,
            Representation r = SPARSE) {

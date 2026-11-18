@@ -31,6 +31,21 @@ typedef Grid DOMAIN2;
   @verifies PPL-SPEC-001448
 */
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Constraints_Product CProduct;
+/*!
+  @verifies PPL-SPEC-001434
+  @verifies PPL-SPEC-001435
+  @verifies PPL-SPEC-001436
+  @verifies PPL-SPEC-001438
+  @verifies PPL-SPEC-001444
+  @verifies PPL-SPEC-001447
+  @verifies PPL-SPEC-001448
+  @verifies PPL-SPEC-001449
+  @verifies PPL-SPEC-001450
+  @verifies PPL-SPEC-001451
+  @verifies PPL-SPEC-001461
+  @verifies PPL-SPEC-001463
+  @verifies PPL-SPEC-001465
+*/
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Smash_Product SProduct;
 
 namespace {

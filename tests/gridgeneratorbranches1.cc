@@ -350,6 +350,9 @@ grid_ascii_token_rejection_and_retry() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000234
+*/
 void
 indexed_formatter(std::ostream& stream, Variable variable) {
   stream << 'v' << variable.id();
@@ -367,6 +370,11 @@ public:
     Variable::set_output_function(indexed_formatter);
   }
 
+  /*! \brief
+    Restore the variable-output formatter saved before the formatting test.
+
+    @verifies PPL-SPEC-000234
+  */
   ~Coordinate_Formatter() {
     Variable::set_output_function(saved);
   }

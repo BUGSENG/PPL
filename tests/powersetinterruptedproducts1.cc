@@ -37,6 +37,12 @@ using Cover = Pointset_Powerset<Rational_Box>;
 struct Cancellation : Throwable {
   mutable unsigned throws = 0;
 
+  /*! \brief
+    Count the cancellation callback and throw this request object.
+
+    @verifies PPL-SPEC-001383
+    @verifies PPL-SPEC-001423
+  */
   void
   throw_me() const override {
     ++throws;
@@ -60,6 +66,13 @@ struct Pending_Request {
     abandon_expensive_computations = request;
   }
 
+  /*! \brief
+    Restore the pending abandonment request saved before the cancellation
+    test.
+
+    @verifies PPL-SPEC-001383
+    @verifies PPL-SPEC-001423
+  */
   ~Pending_Request() {
     abandon_expensive_computations = saved;
   }

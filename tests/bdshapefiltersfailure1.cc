@@ -161,6 +161,14 @@ struct Destination {
     return 2;
   }
 
+  /*! \brief
+    Count a destination operation and inject its allocation failure.
+
+    \exception std::bad_alloc
+    The old calls count equals the configured failure point.
+
+    @verifies PPL-SPEC-001136
+  */
   void
   touch() {
     if (calls++ == fail) {

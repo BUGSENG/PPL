@@ -59,6 +59,9 @@ using F = R::Factor;
   @verifies PPL-SPEC-001305
 */
 using P = R::Product;
+/*!
+  @verifies PPL-SPEC-001305
+*/
 using Oracle_Matrix = std::vector<std::vector<Q>>;
 /*!
   @verifies PPL-SPEC-001305
@@ -277,6 +280,9 @@ expected(P p, bool coupled) {
   return Grid(R::congruences(p, coupled));
 }
 
+/*!
+  @verifies PPL-SPEC-001305
+*/
 Grid_Generator
 vector_generator(const Vector& q, char kind) {
   Z d = 1;

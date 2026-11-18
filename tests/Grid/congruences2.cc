@@ -30,7 +30,13 @@ namespace {
 */
 class Test_Congruence_System : public Congruence_System {
 public:
+  /*!
+    @verifies PPL-SPEC-001258
+  */
   Test_Congruence_System() : Congruence_System() {}
+  /*!
+    @verifies PPL-SPEC-001258
+  */
   Test_Congruence_System(Congruence_System cgs) : Congruence_System(cgs) {}
   /*!
     @verifies PPL-SPEC-001258

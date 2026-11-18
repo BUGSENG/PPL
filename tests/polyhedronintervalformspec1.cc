@@ -112,6 +112,13 @@ struct Rounding {
   Rounding() : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
 
+  /*! \brief
+    Restore the PPL rounding direction saved on entry to this fixture.
+
+    @verifies PPL-SPEC-001376
+    @verifies PPL-SPEC-001377
+    @verifies PPL-SPEC-001378
+  */
   ~Rounding() {
     fpu_restore_rounding_direction(saved);
   }

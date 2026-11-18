@@ -63,9 +63,26 @@ record(const T& value) {
   return out.str();
 }
 
+/*!
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+  @verifies PPL-SPEC-001238
+  @verifies PPL-SPEC-001239
+*/
 struct Environment {
   std::fenv_t saved;
 
+  /*! \brief
+    Save the floating environment and select upward rounding.
+
+    \exception std::runtime_error
+    Saving the floating environment fails.
+
+    @verifies PPL-SPEC-001236
+    @verifies PPL-SPEC-001237
+    @verifies PPL-SPEC-001238
+    @verifies PPL-SPEC-001239
+  */
   Environment() {
     if (std::feholdexcept(&saved) != 0) {
       throw std::runtime_error("floating environment");
@@ -346,6 +363,24 @@ affine_case(unsigned n, const std::vector<V::Linear>& input,
   @verifies PPL-SPEC-001236
 */
 struct Affine_Cases {
+  /*! \brief
+    Check interval-form affine images against independent rational images.
+
+    Exercise signed target coefficients, uncertain coefficients, tail
+    dimensions and subnormal rounding, preserving the input form in each
+    comparison.
+
+    \tparam T
+    Native floating-point boundary type.
+
+    \tparam Info
+    Interval-information policy used by the form.
+
+    \return
+    True if all selected affine-image cases pass.
+
+    @verifies PPL-SPEC-001236
+  */
   template <typename T, typename Info>
   bool
   operator()() const {
@@ -501,6 +536,23 @@ guard_case(unsigned n, const std::vector<V::Linear>& input,
   @verifies PPL-SPEC-001237
 */
 struct Guard_Cases {
+  /*! \brief
+    Check interval-form guards against independent rational intersections.
+
+    Vary signs and coordinates to separate exact octagonal cases from
+    interval-coefficient approximations.
+
+    \tparam T
+    Native floating-point boundary type.
+
+    \tparam Info
+    Interval-information policy used by the form.
+
+    \return
+    True if all exact and sound-overapproximation guard cases pass.
+
+    @verifies PPL-SPEC-001237
+  */
   template <typename T, typename Info>
   bool
   operator()() const {
@@ -584,6 +636,20 @@ signed_and_uncertain_guards() {
   @verifies PPL-SPEC-001238
 */
 struct Generalized_Cases {
+  /*! \brief
+    Check generalized interval-form relations, aliases and open endpoints.
+
+    \tparam T
+    Native floating-point boundary type.
+
+    \tparam Info
+    Interval-information policy used by the form.
+
+    \return
+    True if every relation case and the contradictory equality control pass.
+
+    @verifies PPL-SPEC-001238
+  */
   template <typename T, typename Info>
   bool
   operator()() const {
@@ -942,6 +1008,23 @@ derived_infinite_guard_products() {
   @verifies PPL-SPEC-001239
 */
 struct Store_Cases {
+  /*! \brief
+    Check Cartesian-store refinement against the rational hull oracle.
+
+    Include dimension-error nonmutation, empty stores, open endpoints and
+    rounded source bounds.
+
+    \tparam T
+    Native floating-point boundary type.
+
+    \tparam Info
+    Interval-information policy used by the store.
+
+    \return
+    True if the source-preservation, refinement and error cases pass.
+
+    @verifies PPL-SPEC-001239
+  */
   template <typename T, typename Info>
   bool
   operator()() const {
