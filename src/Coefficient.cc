@@ -36,7 +36,19 @@ Coefficient_constants_finalize() {
 #endif
 
 #ifdef PPL_GMP_INTEGERS
+/*!
+  \brief Holds the initialized shared zero and one coefficient owners for the
+    specified acquisition/release stage.
+  @satisfies PPL-SPEC-000046
+  @satisfies PPL-SPEC-000047
+*/
 PPL_TLS constinit const Coefficient* Coefficient_zero_p = nullptr;
+/*!
+  \brief Holds the initialized shared zero and one coefficient owners for the
+    specified acquisition/release stage.
+  @satisfies PPL-SPEC-000046
+  @satisfies PPL-SPEC-000047
+*/
 PPL_TLS constinit const Coefficient* Coefficient_one_p = nullptr;
 
 void

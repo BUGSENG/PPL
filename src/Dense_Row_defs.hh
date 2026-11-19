@@ -783,6 +783,7 @@ private:
   void init(const Sparse_Row& row);
 
   //! Destroys live coefficients and releases their backing allocation.
+  /* @satisfies PPL-SPEC-000285 */
   void destroy();
 
   /*!
@@ -819,6 +820,7 @@ private:
   Impl impl;
 
   //! Returns the capacity of the row.
+  /* @satisfies PPL-SPEC-000282 */
   dimension_type capacity() const;
 };
 

@@ -272,6 +272,16 @@ namespace {
 // The proved specialization is private to simplex row arithmetic. Its
 // caller bounds each individual product and their sum before choosing it.
 // The ordinary specialization retains the configured coefficient policy.
+/*!
+  \brief Implements exact whole-row or selected-window coefficient
+    combinations, including sparse support merging and alias-safe source use.
+  \tparam Proven Compile-time value selecting this operation or
+    representation.
+  \param value Coefficient updated in place.
+  \param factor Scalar multiplier for the coefficient product.
+  @satisfies PPL-SPEC-000298
+  @satisfies PPL-SPEC-000299
+*/
 template <bool Proven>
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((always_inline))
@@ -290,6 +300,17 @@ multiply_row_entry(PPL::Coefficient& value,
     value *= factor;
 }
 
+/*!
+  \brief Implements exact whole-row or selected-window coefficient
+    combinations, including sparse support merging and alias-safe source use.
+  \tparam Proven Compile-time value selecting this operation or
+    representation.
+  \param value Coefficient updated in place.
+  \param other Coefficient of the source row.
+  \param factor Scalar multiplier for the coefficient product.
+  @satisfies PPL-SPEC-000298
+  @satisfies PPL-SPEC-000299
+*/
 template <bool Proven>
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((always_inline))
@@ -442,6 +463,17 @@ private:
 
 } // namespace
 
+/*!
+  \brief Implements exact whole-row or selected-window coefficient
+    combinations, including sparse support merging and alias-safe source use.
+  \tparam Proven Compile-time value selecting this operation or
+    representation.
+  \param y Source value for the indicated operation.
+  \param coeff1 Multiplier of the receiver row.
+  \param coeff2 Multiplier of the source row.
+  @satisfies PPL-SPEC-000298
+  @satisfies PPL-SPEC-000299
+*/
 template <bool Proven>
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((always_inline))

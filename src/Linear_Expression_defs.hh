@@ -624,6 +624,16 @@ public:
   Linear_Expression(const Linear_Expression& e);
 
   // Internal transfer; destroy or restore the donor before descriptor use.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Constructs an independent affine expression owner through the
+      specified copy/value interface.
+    \param e Source descriptor or row system consumed by the tagged transfer
+      or recycling operation.
+    @satisfies PPL-SPEC-000073
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000073 */
   Linear_Expression(Linear_Expression& e,
                     const Container_Transfer_Tag&) noexcept;
 
@@ -793,6 +803,18 @@ public:
   template <typename Visitor>
   decltype(auto) visit_nonzero_coefficients(Visitor&& visitor) const &;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Visits the borrowed nonzero homogeneous coefficients with their
+      exact variable identities.
+    \tparam Visitor Admitted Visitor type used by the selected operation.
+    \param visitor Callback receiving each nonzero coefficient and its
+      variable.
+    \return Value of the specified query or construction.
+    @satisfies PPL-SPEC-001567
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001567 */
   template <typename Visitor>
   decltype(auto) visit_nonzero_coefficients(Visitor&& visitor) const && = delete;
 
@@ -963,6 +985,7 @@ public:
   const_iterator begin() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-001627 */
   const_iterator begin() const && = delete;
 
   //! Returns the past-the-end iterator for the nonzero homogeneous coefficients.
@@ -975,6 +998,7 @@ public:
   const_iterator end() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-001627 */
   const_iterator end() const && = delete;
 
   /*! \brief
@@ -992,6 +1016,7 @@ public:
   const_iterator lower_bound(Variable v) const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-001627 */
   const_iterator lower_bound(Variable v) const && = delete;
 
   //! Returns the maximum space dimension a Linear_Expression can handle.
@@ -1037,6 +1062,7 @@ public:
   Coefficient_traits::const_reference coefficient(Variable v) const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-001622 */
   Coefficient_traits::const_reference coefficient(Variable v) const && = delete;
 
   /*! \brief
@@ -1067,6 +1093,7 @@ public:
   Coefficient_traits::const_reference inhomogeneous_term() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-001622 */
   Coefficient_traits::const_reference inhomogeneous_term() const && = delete;
 
   //! Sets the inhomogeneous term of \p *this to \p n.
@@ -1402,40 +1429,47 @@ private:
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Returns the i-th coefficient.
+  /* @satisfies PPL-SPEC-001624 */
   Coefficient_traits::const_reference get(dimension_type i) const;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Sets the i-th coefficient to n.
+  /* @satisfies PPL-SPEC-001624 */
   void set(dimension_type i, Coefficient_traits::const_reference n);
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Returns the coefficient of v.
+  /* @satisfies PPL-SPEC-001624 */
   Coefficient_traits::const_reference get(Variable v) const;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Sets the coefficient of v to n.
+  /* @satisfies PPL-SPEC-001624 */
   void set(Variable v, Coefficient_traits::const_reference n);
 
   /*! \brief
     Returns <CODE>true</CODE> if (*this)[i] is \f$0\f$, for each i in
     [start, end).
+  @satisfies PPL-SPEC-001624
   */
   bool all_zeroes(dimension_type start, dimension_type end) const;
 
   /*! \brief
     Returns the number of zero coefficient in [start, end).
+  @satisfies PPL-SPEC-001624
   */
   dimension_type num_zeroes(dimension_type start, dimension_type end) const;
 
   /*! \brief
     Returns the gcd of the nonzero coefficients in [start,end). If all the
     coefficients in this range are 0 returns 0.
+  @satisfies PPL-SPEC-001624
   */
   Coefficient gcd(dimension_type start, dimension_type end) const;
 
@@ -1445,6 +1479,7 @@ private:
     c must be nonzero and divide every selected coefficient, and must not
     refer to a coefficient stored in *this. The window must fit the
     expression; dimension and coefficients outside it are preserved.
+  @satisfies PPL-SPEC-001625
   */
   void exact_div_assign(Coefficient_traits::const_reference c,
                         dimension_type start, dimension_type end);
@@ -1464,6 +1499,7 @@ private:
     the resulting expression to \p *this.
 
     \p y must be distinct from \p *this and have the same space dimension.
+  @satisfies PPL-SPEC-001625
   */
   void linear_combine(const Linear_Expression& y, dimension_type i);
 
@@ -1474,6 +1510,7 @@ private:
     It assumes that c1 and c2 are nonzero. \p y must be distinct from \p
     *this; c1 and c2 must not refer to coefficients stored in \p *this. The
     range must fit both expressions; neither space dimension changes.
+  @satisfies PPL-SPEC-001625
   */
   void linear_combine(const Linear_Expression& y,
                       Coefficient_traits::const_reference c1,
@@ -1487,6 +1524,7 @@ private:
     \p y must be distinct from \p *this; c1 and c2 must not refer to
     coefficients stored in \p *this. The range must fit both expressions;
     neither space dimension changes.
+  @satisfies PPL-SPEC-001625
   */
   void linear_combine_lax(const Linear_Expression& y,
                           Coefficient_traits::const_reference c1,
@@ -1497,6 +1535,7 @@ private:
     Equivalent to <CODE>(*this)[i] *= n</CODE>, for each i in [start, end).
 
     \p n must not refer to a coefficient stored in \p *this.
+  @satisfies PPL-SPEC-001625
   */
   void mul_assign(Coefficient_traits::const_reference n,
                   dimension_type start, dimension_type end);
@@ -1504,24 +1543,28 @@ private:
   /*! \brief
     Returns the index of the last nonzero element, or 0 if there are no
     nonzero elements.
+  @satisfies PPL-SPEC-001624
   */
   dimension_type last_nonzero() const;
 
   /*! \brief
     Returns the index of the last nonzero element in [first,last), or last
     if there are no nonzero elements.
+  @satisfies PPL-SPEC-001624
   */
   dimension_type last_nonzero(dimension_type first, dimension_type last) const;
 
   /*! \brief
     Returns the index of the first nonzero element, or \p last if there are
     no nonzero elements, considering only elements in [first,last).
+  @satisfies PPL-SPEC-001624
   */
   dimension_type first_nonzero(dimension_type first, dimension_type last) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if all coefficients in [start,end),
     except those corresponding to variables in \p vars, are zero.
+  @satisfies PPL-SPEC-001624
   */
   bool all_zeroes_except(const Variables_Set& vars,
                          dimension_type start, dimension_type end) const;
@@ -1560,15 +1603,18 @@ private:
 #endif
 
   //! Removes from the set x all the indexes of nonzero elements of *this.
+  /* @satisfies PPL-SPEC-001624 */
   void has_a_free_dimension_helper(std::set<dimension_type>& x) const;
 
   //! Returns \p true if (*this)[i] is equal to x[i], for each i in [start,end).
+  /* @satisfies PPL-SPEC-001626 */
   bool is_equal_to(const Linear_Expression& x,
                    dimension_type start, dimension_type end) const;
 
   /*! \brief
     Returns \p true if (*this)[i]*c1 is equal to x[i]*c2, for each i in
     [start,end).
+  @satisfies PPL-SPEC-001626
   */
   bool is_equal_to(const Linear_Expression& x,
                    Coefficient_traits::const_reference c1,
@@ -1576,15 +1622,18 @@ private:
                    dimension_type start, dimension_type end) const;
 
   //! Sets \p r to a copy of the row that implements \p *this.
+  /* @satisfies PPL-SPEC-001628 */
   void get_row(Dense_Row& r) const;
 
   //! Sets \p r to a copy of the row that implements \p *this.
+  /* @satisfies PPL-SPEC-001628 */
   void get_row(Sparse_Row& r) const;
 
   /*! \brief
     Returns \p true if there is a variable from index \p first (included)
     to index \p last (excluded) whose coefficient is nonzero in both
     \p *this and \p x.
+  @satisfies PPL-SPEC-001626
   */
   bool have_a_common_variable(const Linear_Expression& x,
                               Variable first, Variable last) const;
@@ -1592,6 +1641,7 @@ private:
   /*! \brief
     Negates the elements from index \p first (included)
     to index \p last (excluded).
+  @satisfies PPL-SPEC-001623
   */
   void negate(dimension_type first, dimension_type last);
 

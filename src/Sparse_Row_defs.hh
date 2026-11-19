@@ -100,6 +100,16 @@ public:
     using Owner = std::conditional_t<Const, const Sparse_Row, Sparse_Row>;
     Owner* owner_;
 
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Provides the ordered read-only stored-entry view and
+        owner-stable end positions without owning the borrowed coefficients.
+      \param owner Row owner whose coefficient storage is borrowed by this
+        view.
+      @satisfies PPL-SPEC-000290
+    */
+    #endif
+    /* @satisfies PPL-SPEC-000290 */
     explicit Stored_Entries_View(Owner& owner) noexcept : owner_(&owner) {}
     friend class Sparse_Row;
 
@@ -107,9 +117,45 @@ public:
     using iterator = std::conditional_t<Const, Sparse_Row::const_iterator,
                                         Sparse_Row::iterator>;
 
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Provides the ordered read-only stored-entry view and
+        owner-stable end positions without owning the borrowed coefficients.
+      \return Value of the specified query or construction.
+      @satisfies PPL-SPEC-000290
+    */
+    #endif
+    /* @satisfies PPL-SPEC-000290 */
     iterator begin() const { return owner_->begin(); }
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Provides the ordered read-only stored-entry view and
+        owner-stable end positions without owning the borrowed coefficients.
+      \return Value of the specified query or construction.
+      @satisfies PPL-SPEC-000290
+    */
+    #endif
+    /* @satisfies PPL-SPEC-000290 */
     iterator end() const { return owner_->end(); }
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Provides the ordered read-only stored-entry view and
+        owner-stable end positions without owning the borrowed coefficients.
+      \return Value of the specified query or construction.
+      @satisfies PPL-SPEC-000290
+    */
+    #endif
+    /* @satisfies PPL-SPEC-000290 */
     dimension_type size() const { return owner_->num_stored_elements(); }
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Provides the ordered read-only stored-entry view and
+        owner-stable end positions without owning the borrowed coefficients.
+      \return True exactly when the specified predicate holds.
+      @satisfies PPL-SPEC-000290
+    */
+    #endif
+    /* @satisfies PPL-SPEC-000290 */
     bool empty() const { return size() == 0; }
   };
 
@@ -119,9 +165,19 @@ public:
     @satisfies PPL-SPEC-000290
   */
   Stored_Entries_View<false> stored_entries() &;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Provides the ordered read-only stored-entry view and owner-stable
+      end positions without owning the borrowed coefficients.
+    \return Value of the specified query or construction.
+    @satisfies PPL-SPEC-000290
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000290 */
   Stored_Entries_View<true> stored_entries() const &;
 
   //! Prevent borrowing from a temporary row.
+  /* @satisfies PPL-SPEC-000290 */
   Stored_Entries_View<true> stored_entries() const && = delete;
 
   /*! \brief
@@ -370,10 +426,12 @@ public:
     keep updating a local %iterator.
 
     This method takes \f$O(1)\f$ time.
+  @satisfies PPL-SPEC-000290
   */
   const iterator& end() &;
 
   //! Cached sentinel references require a live lvalue owner.
+  /* @satisfies PPL-SPEC-000290 */
   const iterator& end() && = delete;
 
   /*! \brief
@@ -387,9 +445,11 @@ public:
   const_iterator begin() const && = delete;
 
   //! Equivalent to <CODE>cend()</CODE>.
+  /* @satisfies PPL-SPEC-000290 */
   const const_iterator& end() const &;
 
   //! Cached sentinel references require a live lvalue owner.
+  /* @satisfies PPL-SPEC-000290 */
   const const_iterator& end() const && = delete;
 
   /*! \brief
@@ -413,10 +473,12 @@ public:
     keep updating a local %iterator.
 
     This method takes \f$O(1)\f$ time.
+  @satisfies PPL-SPEC-000290
   */
   const const_iterator& cend() const &;
 
   //! Cached sentinel references require a live lvalue owner.
+  /* @satisfies PPL-SPEC-000290 */
   const const_iterator& cend() const && = delete;
 
   /*! \brief

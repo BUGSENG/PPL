@@ -136,6 +136,7 @@ public:
   Linear_Expression_Impl(Variable v);
 
   //! Returns the current representation of this linear expression.
+  /* @satisfies PPL-SPEC-001622 */
   Representation representation() const override;
 
   /*! \brief
@@ -222,11 +223,13 @@ public:
   private:
 
     //! Skips zero slots forward, admitting arrival at the row's end.
+    /* @satisfies PPL-SPEC-001627 */
     void skip_zeroes_forward();
     /*! \brief Skips zero slots backward to a preceding homogeneous term.
 
       A preceding nonzero homogeneous coefficient must exist; do not cross
       the constant slot. The starting row position must be valid.
+    @satisfies PPL-SPEC-001627
     */
     void skip_zeroes_backward();
 
@@ -351,6 +354,7 @@ public:
     dimension in \p vars must be at most the space dimension
     of \p this.
   */
+  /* @satisfies PPL-SPEC-001622 */
   void remove_space_dimensions(const Variables_Set& vars) override;
 
   /*! \brief
@@ -377,11 +381,13 @@ public:
   permute_space_dimensions(const std::vector<Variable>& cycle) override;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is \f$0\f$.
+  /* @satisfies PPL-SPEC-001624 */
   bool is_zero() const override;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if all the homogeneous
     terms of \p *this are \f$0\f$.
+  @satisfies PPL-SPEC-001624
   */
   bool all_homogeneous_terms_are_zero() const override;
 
@@ -565,6 +571,7 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if the coefficient of each variable in
     \p vars[i] is \f$0\f$.
+  @satisfies PPL-SPEC-001624
   */
   bool all_zeroes(const Variables_Set& vars) const override;
 
@@ -596,6 +603,7 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if (*this)[i] is \f$0\f$, for each i in
     [start, end).
+  @satisfies PPL-SPEC-001624
   */
   bool
   all_zeroes(dimension_type start, dimension_type end) const override;
@@ -605,6 +613,7 @@ public:
   // Linear_Expression.
   /*! \brief
     Returns the number of zero coefficient in [start, end).
+  @satisfies PPL-SPEC-001624
   */
   dimension_type
   num_zeroes(dimension_type start, dimension_type end) const override;
@@ -615,6 +624,7 @@ public:
   /*! \brief
     Returns the gcd of the nonzero coefficients in [start,end). If all the
     coefficients in this range are 0 returns 0.
+  @satisfies PPL-SPEC-001624
   */
   Coefficient
   gcd(dimension_type start, dimension_type end) const override;
@@ -703,6 +713,7 @@ public:
   /*! \brief
     Returns the index of the last nonzero element, or 0 if there are no
     nonzero elements.
+  @satisfies PPL-SPEC-001624
   */
   dimension_type last_nonzero() const override;
 
@@ -714,6 +725,7 @@ public:
     those of variables in \p vars, is zero. Coefficient index 0 is the
     inhomogeneous term; the coefficient of variable \c i has index \c i+1.
     The inhomogeneous term is never disregarded.
+  @satisfies PPL-SPEC-001624
   */
   bool
   all_zeroes_except(const Variables_Set& vars,
@@ -749,6 +761,7 @@ public:
   /*! \brief
     Returns the index of the first nonzero element, or \p last if there are
     no nonzero elements, considering only elements in [first,last).
+  @satisfies PPL-SPEC-001624
   */
   dimension_type
   first_nonzero(dimension_type first, dimension_type last) const override;
@@ -759,6 +772,7 @@ public:
   /*! \brief
     Returns the index of the last nonzero element in [first,last), or last
     if there are no nonzero elements.
+  @satisfies PPL-SPEC-001624
   */
   dimension_type
   last_nonzero(dimension_type first, dimension_type last) const override;
@@ -767,6 +781,7 @@ public:
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Removes from the set x all the indexes of nonzero elements of *this.
+  /* @satisfies PPL-SPEC-001624 */
   void
   has_a_free_dimension_helper(std::set<dimension_type>& x) const override;
 
@@ -803,10 +818,12 @@ public:
     The borrow is valid only until this expression is mutated or destroyed;
     callers must restrict traversal to their admitted coefficient range.
     This implementation-only accessor preserves the row invariant.
+  @satisfies PPL-SPEC-001622
   */
   const Row& row_data() const &;
 
   //! Row borrows require a live lvalue expression owner.
+  /* @satisfies PPL-SPEC-001622 */
   const Row& row_data() const && = delete;
 
   // NOTE: This method is public, but it is not exposed in
@@ -898,6 +915,7 @@ public:
   /*! \brief
     \p y must be distinct from \p *this; \p n must not refer to coefficients
     stored in \p *this.
+  @satisfies PPL-SPEC-001623
   */
   template <typename Row2>
   Linear_Expression_Impl&
@@ -1024,6 +1042,7 @@ public:
   /*! \brief
     Returns true if there is a variable in [first,last) whose coefficient is
     nonzero in both *this and x.
+  @satisfies PPL-SPEC-001626
   */
   template <typename Row2>
   bool have_a_common_variable(const Linear_Expression_Impl<Row2>& x,

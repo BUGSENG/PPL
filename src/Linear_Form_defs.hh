@@ -653,6 +653,7 @@ public:
   const C& coefficient(Variable v) const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000926 */
   const C& coefficient(Variable v) const && = delete;
 
   /*! \brief
@@ -666,6 +667,7 @@ public:
   const C& inhomogeneous_term() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000926 */
   const C& inhomogeneous_term() const && = delete;
 
   /*! \brief
@@ -851,6 +853,7 @@ private:
 
     The bool parameter is just to avoid problems with
     the constructor Linear_Form(const C& n).
+  @satisfies PPL-SPEC-000922
   */
   Linear_Form(dimension_type sz, bool);
 
@@ -861,10 +864,12 @@ private:
     \exception std::length_error
     Thrown if the space dimension of \p v or the one of \p w exceed
     <CODE>Linear_Form::max_space_dimension()</CODE>.
+  @satisfies PPL-SPEC-000923
   */
   Linear_Form(Variable v, Variable w);
 
   //! Gives the number of generic coefficients currently in use.
+  /* @satisfies PPL-SPEC-000926 */
   dimension_type size() const;
 
   /*! \brief
@@ -874,69 +879,324 @@ private:
     Require sz > size() within the supported vector limit. The constant
     remains at slot zero; coordinate i occupies i+1. Growth may invalidate
     borrowed coefficient references.
+  @satisfies PPL-SPEC-000930
   */
   void extend(dimension_type sz);
 
   //! Returns a reference to \p vec[i].
+  /* @satisfies PPL-SPEC-000926 */
   C& operator[](dimension_type i);
 
   //! Returns a const reference to \p vec[i].
+  /* @satisfies PPL-SPEC-000926 */
   const C& operator[](dimension_type i) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements addition of interval linear forms for the admitted
+      interval coefficient profile.
+    \param f1 Source linear form.
+    \param f2 Right-hand source linear form.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000928
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000928 */
   friend Linear_Form<C>
   operator+<C>(const Linear_Form<C>& f1, const Linear_Form<C>& f2);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements interval scalar translation and reflected subtraction
+      for the admitted interval coefficient profile.
+    \param n Scalar coefficient used by the affine operation.
+    \param f Source linear form.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000931
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000931 */
   friend Linear_Form<C>
   operator+<C>(const C& n, const Linear_Form<C>& f);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements interval scalar translation and reflected subtraction
+      for the admitted interval coefficient profile.
+    \param f Source linear form.
+    \param n Scalar coefficient used by the affine operation.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000931
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000931 */
   friend Linear_Form<C>
   operator+<C>(const Linear_Form<C>& f, const C& n);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements variable addition, subtraction and dimension extension
+      for the admitted interval coefficient profile.
+    \param v Coordinate variable used as an affine operand.
+    \param f Source linear form.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000930
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000930 */
   friend Linear_Form<C>
   operator+<C>(Variable v, const Linear_Form<C>& f);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Constructs the interval-coefficient linear form for the exact
+      difference of two coordinate functions.
+    \param v Coordinate variable used as an affine operand.
+    \param w Coordinate variable used as an affine operand.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000923
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000923 */
   friend Linear_Form<C>
   operator-<C>(Variable v, Variable w);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements unary copying and coefficient-wise negation for the
+      admitted interval coefficient profile.
+    \param f Source linear form.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000927
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000927 */
   friend Linear_Form<C>
   operator-<C>(const Linear_Form<C>& f);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements subtraction of interval linear forms for the admitted
+      interval coefficient profile.
+    \param f1 Source linear form.
+    \param f2 Right-hand source linear form.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000929
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000929 */
   friend Linear_Form<C>
   operator-<C>(const Linear_Form<C>& f1, const Linear_Form<C>& f2);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements interval scalar translation and reflected subtraction
+      for the admitted interval coefficient profile.
+    \param n Scalar coefficient used by the affine operation.
+    \param f Source linear form.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000931
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000931 */
   friend Linear_Form<C>
   operator-<C>(const C& n, const Linear_Form<C>& f);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements interval scalar translation and reflected subtraction
+      for the admitted interval coefficient profile.
+    \param f Source linear form.
+    \param n Scalar coefficient used by the affine operation.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000931
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000931 */
   friend Linear_Form<C>
   operator-<C>(const Linear_Form<C>& f, const C& n);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements variable addition, subtraction and dimension extension
+      for the admitted interval coefficient profile.
+    \param v Coordinate variable used as an affine operand.
+    \param f Source linear form.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000930
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000930 */
   friend Linear_Form<C>
   operator-<C>(Variable v, const Linear_Form<C>& f);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements variable addition, subtraction and dimension extension
+      for the admitted interval coefficient profile.
+    \param f Source linear form.
+    \param v Coordinate variable used as an affine operand.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000930
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000930 */
   friend Linear_Form<C>
   operator-<C>(const Linear_Form<C>& f, Variable v);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements interval scalar multiplication for the admitted
+      interval coefficient profile.
+    \param n Scalar coefficient used by the affine operation.
+    \param f Source linear form.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000932
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000932 */
   friend Linear_Form<C>
   operator*<C>(const C& n, const Linear_Form<C>& f);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements interval scalar multiplication for the admitted
+      interval coefficient profile.
+    \param f Source linear form.
+    \param n Scalar coefficient used by the affine operation.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000932
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000932 */
   friend Linear_Form<C>
   operator*<C>(const Linear_Form<C>& f, const C& n);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements addition of interval linear forms for the admitted
+      interval coefficient profile.
+    \param f1 Linear form updated in place.
+    \param f2 Right-hand source linear form.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-000928
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000928 */
   friend Linear_Form<C>&
   operator+=<C>(Linear_Form<C>& f1, const Linear_Form<C>& f2);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements variable addition, subtraction and dimension extension
+      for the admitted interval coefficient profile.
+    \param f Linear form updated in place.
+    \param v Coordinate variable used as an affine operand.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-000930
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000930 */
   friend Linear_Form<C>&
   operator+=<C>(Linear_Form<C>& f, Variable v);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements interval scalar translation and reflected subtraction
+      for the admitted interval coefficient profile.
+    \param f Linear form updated in place.
+    \param n Scalar coefficient used by the affine operation.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-000931
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000931 */
   friend Linear_Form<C>&
   operator+=<C>(Linear_Form<C>& f, const C& n);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements subtraction of interval linear forms for the admitted
+      interval coefficient profile.
+    \param f1 Linear form updated in place.
+    \param f2 Right-hand source linear form.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-000929
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000929 */
   friend Linear_Form<C>&
   operator-=<C>(Linear_Form<C>& f1, const Linear_Form<C>& f2);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements variable addition, subtraction and dimension extension
+      for the admitted interval coefficient profile.
+    \param f Linear form updated in place.
+    \param v Coordinate variable used as an affine operand.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-000930
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000930 */
   friend Linear_Form<C>&
   operator-=<C>(Linear_Form<C>& f, Variable v);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements interval scalar translation and reflected subtraction
+      for the admitted interval coefficient profile.
+    \param f Linear form updated in place.
+    \param n Scalar coefficient used by the affine operation.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-000931
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000931 */
   friend Linear_Form<C>&
   operator-=<C>(Linear_Form<C>& f, const C& n);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements interval scalar multiplication for the admitted
+      interval coefficient profile.
+    \param f Linear form updated in place.
+    \param n Scalar coefficient used by the affine operation.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-000932
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000932 */
   friend Linear_Form<C>&
   operator*=<C>(Linear_Form<C>& f, const C& n);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements division by an admitted nonzero interval scalar for the
+      admitted interval coefficient profile.
+    \param f Linear form updated in place.
+    \param n Scalar coefficient used by the affine operation.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-000933
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000933 */
   friend Linear_Form<C>&
   operator/=<C>(Linear_Form<C>& f, const C& n);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements coefficient equality with implicit trailing zeros for
+      the admitted interval coefficient profile.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return True exactly when the indicated comparison holds.
+    @satisfies PPL-SPEC-000934
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000934 */
   friend bool
   operator==<C>(const Linear_Form<C>& x, const Linear_Form<C>& y);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements human-readable affine composition for the admitted
+      interval coefficient profile.
+    \param s Stream receiving the readable representation.
+    \param f Source linear form.
+    \return The output stream supplied by the caller.
+    @satisfies PPL-SPEC-000938
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000938 */
   friend std::ostream&
   Parma_Polyhedra_Library::IO_Operators
   ::operator<<<C>(std::ostream& s, const Linear_Form<C>& f);

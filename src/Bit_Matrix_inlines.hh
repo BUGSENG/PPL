@@ -131,6 +131,7 @@ Bit_Matrix::sorted_contains(const Bit_Row& row) const {
 }
 
 /*! \relates Bit_Matrix */
+/* @satisfies PPL-SPEC-000463 */
 inline void
 swap(Bit_Matrix& x, Bit_Matrix& y) noexcept {
   x.m_swap(y);

@@ -47,6 +47,14 @@ namespace Implementation {
 
 // Keep the dependent parameter type used by existing constructor symbols.
 // Expression_Adapter_Source supplies the public overload constraint.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Admits an expression-adapter source to the affine value constructor.
+  \tparam T Admitted T type used by the selected operation.
+  @satisfies PPL-SPEC-000072
+*/
+#endif
+/* @satisfies PPL-SPEC-000072 */
 template <typename T>
 using Expression_Adapter_Constructor_Argument =
   std::enable_if_t<
@@ -109,6 +117,7 @@ public:
   Representation representation() const;
 
   //! Visits the nonzero homogeneous terms visible through the inner adapter.
+  /* @satisfies PPL-SPEC-001567 */
   template <typename Visitor>
   decltype(auto) visit_nonzero_coefficients(Visitor&& visitor) const {
     return inner().visit_nonzero_coefficients(std::forward<Visitor>(visitor));
@@ -327,6 +336,7 @@ protected:
   explicit Expression_Adapter(const raw_type& expr);
 
   //! The borrowed raw expression must be an lvalue.
+  /* @satisfies PPL-SPEC-001566 */
   Expression_Adapter(const raw_type&& expr) = delete;
   //! The raw, completely unwrapped object subject to adaptation.
   const raw_type& raw_;
@@ -360,6 +370,7 @@ public:
   explicit Expression_Adapter_Transparent(const raw_type& expr);
 
   //! The borrowed raw expression must be an lvalue.
+  /* @satisfies PPL-SPEC-001566 */
   Expression_Adapter_Transparent(const raw_type&& expr) = delete;
 };
 

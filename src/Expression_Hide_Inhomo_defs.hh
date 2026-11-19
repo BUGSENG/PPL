@@ -60,6 +60,7 @@ public:
   explicit Expression_Hide_Inhomo(const raw_type& expr);
 
   //! The borrowed raw expression must be an lvalue.
+  /* @satisfies PPL-SPEC-001569 */
   Expression_Hide_Inhomo(const raw_type&& expr) = delete;
 
 public:

@@ -42,12 +42,16 @@ PPL::Linear_Expression::max_space_dimension() {
 
 PPL_TLS const PPL::Linear_Expression* PPL::Linear_Expression::zero_p = nullptr;
 
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033 */
 void
 PPL::Linear_Expression::initialize() {
   PPL_ASSERT(zero_p == nullptr);
   zero_p = new Linear_Expression(Coefficient_zero());
 }
 
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033 */
 void
 PPL::Linear_Expression::finalize() {
   PPL_ASSERT(zero_p != nullptr);
@@ -58,6 +62,7 @@ PPL::Linear_Expression::finalize() {
 namespace {
 
 //! Allocates the selected concrete representation with the constructor arguments.
+/* @satisfies PPL-SPEC-001623 */
 constexpr auto make_linear_expression_impl
   = []<typename... Args>(const PPL::Representation representation, const Args&... args)
       -> PPL::Linear_Expression_Interface* {
@@ -79,6 +84,7 @@ PPL::Linear_Expression::Linear_Expression(const Representation r)
   : impl(make_linear_expression_impl(r)) {
 }
 
+/* @satisfies PPL-SPEC-001623 */
 PPL::Linear_Expression::Linear_Expression(const dimension_type space_dim,
                                           const bool x,
                                           const Representation r)

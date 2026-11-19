@@ -42,6 +42,16 @@ struct Container_Copy_Tag {};
   @satisfies PPL-SPEC-000585
 */
 class Container_Transfer_Tag {
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Selects the explicitly consuming container transfer used by
+      reservation and append ownership operations.
+    @satisfies PPL-SPEC-000585
+    @satisfies PPL-SPEC-000587
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000585
+     @satisfies PPL-SPEC-000587 */
   Container_Transfer_Tag() = default;
   template <typename> friend class Swapping_Vector;
 };
@@ -138,6 +148,15 @@ public:
   void reserve(dimension_type new_capacity);
 
   // Reserve by transferring internal owners that are immediately destroyed.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Transfers existing element owners to the requested vector
+      reservation.
+    \param new_capacity Requested capacity of the consuming vector.
+    @satisfies PPL-SPEC-000585
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000585 */
   void reserve_consume(dimension_type new_capacity);
   /*! \brief
   Retains the common prefix and value-initializes introduced elements.
@@ -281,6 +300,15 @@ public:
   void push_back(const T& x);
 
   // Append an independent transient owner, then destroy or restore its value.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Appends the transferred element owner while preserving the
+      retained sequence.
+    \param x Mutable source value consumed by the transfer operation.
+    @satisfies PPL-SPEC-000587
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000587 */
   void push_back_consume(T& x);
 
   /*! \brief

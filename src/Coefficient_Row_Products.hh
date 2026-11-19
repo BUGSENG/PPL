@@ -33,6 +33,24 @@ namespace Implementation {
 // Visit common coefficient positions in [start,end), stopping if the
 // accumulator returns false. Both rows must admit that range. The rows are
 // borrowed read-only and no iterator or coefficient is retained afterwards.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Visits exactly the common nonzero coefficient products required by
+    the exact scalar-product traversal.
+  \tparam Left_Row Admitted Left Row type used by the selected operation.
+  \tparam Right_Row Admitted Right Row type used by the selected operation.
+  \tparam Accumulate Admitted Accumulate type used by the selected operation.
+  \param left Left row supplying coefficients for the product traversal.
+  \param right Right row supplying coefficients for the product traversal.
+  \param start First included coefficient position.
+  \param end One-past-last coefficient position.
+  \param accumulate Callback receiving each selected pair of nonzero
+    coefficients.
+  \return True exactly when the specified predicate holds.
+  @satisfies PPL-SPEC-000567
+*/
+#endif
+/* @satisfies PPL-SPEC-000567 */
 template <typename Left_Row, typename Right_Row, typename Accumulate>
 bool
 visit_coefficient_products(const Left_Row& left, const Right_Row& right,

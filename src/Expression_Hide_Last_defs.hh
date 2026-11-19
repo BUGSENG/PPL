@@ -63,9 +63,11 @@ public:
   explicit Expression_Hide_Last(const raw_type& expr, bool hide_last);
 
   //! The borrowed raw expression must be an lvalue.
+  /* @satisfies PPL-SPEC-001570 */
   Expression_Hide_Last(const raw_type&& expr, bool hide_last) = delete;
 
   //! Visits only the visible homogeneous terms, omitting hidden metadata.
+  /* @satisfies PPL-SPEC-001570 */
   template <typename Visitor>
   decltype(auto) visit_nonzero_coefficients(Visitor&& visitor) const {
     return this->inner().visit_nonzero_coefficients([&](auto coefficients)

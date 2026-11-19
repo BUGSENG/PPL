@@ -274,6 +274,7 @@ PPL::Dense_Row::Dense_Row(const Sparse_Row& row)
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-000282 */
 void
 PPL::Dense_Row::init(const Sparse_Row& row) {
   impl.capacity = row.size();

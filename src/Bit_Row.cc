@@ -404,6 +404,7 @@ PPL::Bit_Row::OK() const {
     && ((vec_size == 0) || (mpz_getlimbn(vec, vec_size-1) != 0));
 }
 
+/* @satisfies PPL-SPEC-000445 */
 void
 PPL::Bit_Row::union_helper(const Bit_Row& y, const Bit_Row& z) {
   // Build the union in storage already large enough for z, the longer source.

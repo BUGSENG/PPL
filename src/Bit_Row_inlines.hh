@@ -325,6 +325,7 @@ last_one(const unsigned long long ull) {
   The object whose value is exchanged with the other operand.
   \param y
   The object whose value is exchanged with the other operand.
+@satisfies PPL-SPEC-000449
 */
 inline void
 swap(Bit_Row& x, Bit_Row& y) noexcept {

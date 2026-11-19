@@ -191,6 +191,8 @@ private:
   };
 
   //! Constructor from \p implementation.
+  /* @satisfies PPL-SPEC-000981
+     @satisfies PPL-SPEC-000982 */
   Concrete_Expression_Type(Implementation implementation);
 
   //! The encoding of \p *this.
@@ -204,9 +206,11 @@ template <typename Target>
 class Concrete_Expression_Common {
 public:
   //! Returns the type of \* this.
+  /* @satisfies PPL-SPEC-000984 */
   Concrete_Expression_Type type() const;
 
   //! Returns the kind of \* this.
+  /* @satisfies PPL-SPEC-000984 */
   Concrete_Expression_Kind kind() const;
 
   /*! \brief
@@ -248,6 +252,8 @@ public:
     \return
     A constant identifying the operator of \p *this.
   */
+  /* @satisfies PPL-SPEC-000984
+     @satisfies PPL-SPEC-000985 */
   Concrete_Expression_BOP binary_operator() const;
 
   //! Returns the left-hand side of \p *this.
@@ -255,6 +261,8 @@ public:
     \return
     The left-hand side of \p *this.
   */
+  /* @satisfies PPL-SPEC-000984
+     @satisfies PPL-SPEC-000985 */
   const Concrete_Expression<Target>* left_hand_side() const;
 
   //! Returns the right-hand side of \p *this.
@@ -262,6 +270,8 @@ public:
     \return
     The right-hand side of \p *this.
   */
+  /* @satisfies PPL-SPEC-000984
+     @satisfies PPL-SPEC-000985 */
   const Concrete_Expression<Target>* right_hand_side() const;
 };
 
@@ -277,6 +287,8 @@ public:
     \return
     A constant identifying the operator of \p *this.
   */
+  /* @satisfies PPL-SPEC-000984
+     @satisfies PPL-SPEC-000985 */
   Concrete_Expression_UOP unary_operator() const;
 
   //! Returns the argument \p *this.
@@ -284,6 +296,8 @@ public:
     \return
     The argument \p *this.
   */
+  /* @satisfies PPL-SPEC-000984
+     @satisfies PPL-SPEC-000985 */
   const Concrete_Expression<Target>* argument() const;
 };
 
@@ -294,6 +308,8 @@ public:
 template <typename Target>
 class Cast_Operator_Common {
   //! Returns the casted expression.
+  /* @satisfies PPL-SPEC-000984
+     @satisfies PPL-SPEC-000985 */
   const Concrete_Expression<Target>* argument() const;
 };
 

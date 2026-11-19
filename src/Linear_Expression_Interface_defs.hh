@@ -51,9 +51,19 @@ class Parma_Polyhedra_Library::Linear_Expression_Interface {
 public:
   virtual ~Linear_Expression_Interface();
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements affine row export, record I/O, invariants, display or
+      owned-memory accounting.
+    \return True exactly when the specified predicate holds.
+    @satisfies PPL-SPEC-001628
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001628 */
   virtual bool OK() const = 0;
 
   //! Returns the current representation of this linear expression.
+  /* @satisfies PPL-SPEC-001622 */
   virtual Representation representation() const = 0;
 
   //! An interface for const iterators on the expression (homogeneous)
@@ -70,8 +80,33 @@ public:
     typedef value_type* pointer;
     typedef Coefficient_traits::const_reference reference;
 
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Implements independent polymorphic iterator handles and ordered
+        borrowed nonzero coefficient positions.
+      @satisfies PPL-SPEC-001627
+    */
+    #endif
+    /* @satisfies PPL-SPEC-001627 */
     const_iterator_interface() = default;
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Implements independent polymorphic iterator handles and ordered
+        borrowed nonzero coefficient positions.
+      @satisfies PPL-SPEC-001627
+    */
+    #endif
+    /* @satisfies PPL-SPEC-001627 */
     const_iterator_interface(const const_iterator_interface&) = default;
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Copies the abstract iterator interface state used by the owned
+        handle protocol.
+      \return Reference to the updated left operand.
+      @satisfies PPL-SPEC-001627
+    */
+    #endif
+    /* @satisfies PPL-SPEC-001627 */
     const_iterator_interface&
     operator=(const const_iterator_interface&) = default;
 
@@ -84,6 +119,7 @@ public:
       The caller has the duty to free the memory when it's not needed
       anymore.
     */
+    /* @satisfies PPL-SPEC-001627 */
     [[nodiscard("the caller owns the allocated iterator")]]
     virtual const_iterator_interface* clone() const = 0;
 
@@ -92,11 +128,13 @@ public:
     //! Navigates to the next nonzero coefficient.
     //! Note that this method does *not* return a reference, to increase
     //! efficiency since it's virtual.
+    /* @satisfies PPL-SPEC-001627 */
     virtual void operator++() = 0;
 
     //! Navigates to the previous nonzero coefficient.
     //! Note that this method does *not* return a reference, to increase
     //! efficiency since it's virtual.
+    /* @satisfies PPL-SPEC-001627 */
     virtual void operator--() = 0;
 
     //! Returns the current element.
@@ -104,12 +142,14 @@ public:
       \return
       The current element.
     */
+    /* @satisfies PPL-SPEC-001627 */
     virtual reference operator*() const = 0;
 
     //! Returns the variable of the coefficient pointed to by \c *this.
     /*!
       \returns the variable of the coefficient pointed to by \c *this.
     */
+    /* @satisfies PPL-SPEC-001627 */
     virtual Variable variable() const = 0;
 
     //! Returns the index of the coefficient pointed to by \c *this.
@@ -117,6 +157,7 @@ public:
       \return
       The index of the coefficient pointed to by \c *this.
     */
+    /* @satisfies PPL-SPEC-001627 */
     virtual dimension_type index() const = 0;
 
     //! Compares \p *this with x .
@@ -127,16 +168,19 @@ public:
       \return
       \c true if the operands compare equal; \c false otherwise.
     */
+    /* @satisfies PPL-SPEC-001627 */
     virtual bool operator==(const const_iterator_interface& x) const = 0;
   };
 
   //! This returns a pointer to dynamic-allocated memory. The caller has the
   //! duty to free the memory when it's not needed anymore.
+  /* @satisfies PPL-SPEC-001627 */
   [[nodiscard("the caller owns the allocated iterator")]]
   virtual const_iterator_interface* begin() const = 0;
 
   //! This returns a pointer to dynamic-allocated memory. The caller has the
   //! duty to free the memory when it's not needed anymore.
+  /* @satisfies PPL-SPEC-001627 */
   [[nodiscard("the caller owns the allocated iterator")]]
   virtual const_iterator_interface* end() const = 0;
 
@@ -145,31 +189,38 @@ public:
   //! Returns (a pointer to) an iterator that points to the first nonzero
   //! coefficient of a variable greater than or equal to v, or at end if no
   //! such coefficient exists.
+  /* @satisfies PPL-SPEC-001627 */
   [[nodiscard("the caller owns the allocated iterator")]]
   virtual const_iterator_interface* lower_bound(Variable v) const = 0;
 
   //! Returns the dimension of the vector space enclosing \p *this.
+  /* @satisfies PPL-SPEC-001622 */
   virtual dimension_type space_dimension() const = 0;
 
   //! Sets the dimension of the vector space enclosing \p *this to \p n .
+  /* @satisfies PPL-SPEC-001622 */
   virtual void set_space_dimension(dimension_type n) = 0;
 
   //! Returns the coefficient of \p v in \p *this.
   //! A returned reference is borrowed and remains valid until \p *this is
   //! modified or destroyed.
+  /* @satisfies PPL-SPEC-001622 */
   virtual Coefficient_traits::const_reference
   coefficient(Variable v) const = 0;
 
   //! Sets the coefficient of \p v in \p *this to \p n.
+  /* @satisfies PPL-SPEC-001622 */
   virtual void
   set_coefficient(Variable v, Coefficient_traits::const_reference n) = 0;
 
   //! Returns the inhomogeneous term of \p *this.
   //! A returned reference is borrowed and remains valid until \p *this is
   //! modified or destroyed.
+  /* @satisfies PPL-SPEC-001622 */
   virtual Coefficient_traits::const_reference inhomogeneous_term() const = 0;
 
   //! Sets the inhomogeneous term of \p *this to \p n.
+  /* @satisfies PPL-SPEC-001622 */
   virtual void
   set_inhomogeneous_term(Coefficient_traits::const_reference n) = 0;
 
@@ -188,6 +239,7 @@ public:
 
     \p y must be distinct from \p *this and have the same space dimension.
   */
+  /* @satisfies PPL-SPEC-001625 */
   virtual void
   linear_combine(const Linear_Expression_Interface& y, Variable v) = 0;
 
@@ -196,6 +248,7 @@ public:
   //! \p y must be distinct from \p *this; c1 and c2 must not refer to
   //! coefficients stored in \p *this.
   //! The result has the maximum input space dimension.
+  /* @satisfies PPL-SPEC-001625 */
   virtual void linear_combine(const Linear_Expression_Interface& y,
                               Coefficient_traits::const_reference c1,
                               Coefficient_traits::const_reference c2) = 0;
@@ -205,11 +258,13 @@ public:
   //! \p y must be distinct from \p *this; c1 and c2 must not refer to
   //! coefficients stored in \p *this.
   //! The result has the maximum input space dimension.
+  /* @satisfies PPL-SPEC-001625 */
   virtual void linear_combine_lax(const Linear_Expression_Interface& y,
                                   Coefficient_traits::const_reference c1,
                                   Coefficient_traits::const_reference c2) = 0;
 
   //! Swaps the coefficients of the variables \p v1 and \p v2 .
+  /* @satisfies PPL-SPEC-001622 */
   virtual void swap_space_dimensions(Variable v1, Variable v2) = 0;
 
   //! Removes all the specified dimensions from the expression.
@@ -218,10 +273,12 @@ public:
     dimension in \p vars must be at most the space dimension
     of \p this.
   */
+  /* @satisfies PPL-SPEC-001622 */
   virtual void remove_space_dimensions(const Variables_Set& vars) = 0;
 
   //! Shift by \p n positions the coefficients of variables, starting from
   //! the coefficient of \p v. This increases the space dimension by \p n.
+  /* @satisfies PPL-SPEC-001622 */
   virtual void shift_space_dimensions(Variable v, dimension_type n) = 0;
 
   //! Permutes the space dimensions of the expression.
@@ -236,39 +293,47 @@ public:
     \f$ \{ x_1 \mapsto x_2, x_2 \mapsto x_3, x_3 \mapsto x_1 \}\f$ can be
     represented by the vector containing \f$ x_1, x_2, x_3 \f$.
   */
+  /* @satisfies PPL-SPEC-001622 */
   virtual void
   permute_space_dimensions(const std::vector<Variable>& cycle) = 0;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is \f$0\f$.
+  /* @satisfies PPL-SPEC-001624 */
   virtual bool is_zero() const = 0;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if all the homogeneous
     terms of \p *this are \f$0\f$.
+  @satisfies PPL-SPEC-001624
   */
   virtual bool all_homogeneous_terms_are_zero() const = 0;
 
   /*! \brief
     Returns a lower bound to the total size in bytes of the memory
     occupied by \p *this.
+  @satisfies PPL-SPEC-001628
   */
   virtual memory_size_type total_memory_in_bytes() const = 0;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /* @satisfies PPL-SPEC-001628 */
   virtual memory_size_type external_memory_in_bytes() const = 0;
 
   //! Writes to \p s an ASCII representation of \p *this.
+  /* @satisfies PPL-SPEC-001628 */
   virtual void ascii_dump(std::ostream& s) const = 0;
 
   /*! \brief
     Loads from \p s an ASCII representation (as produced by
     ascii_dump(std::ostream&) const) and sets \p *this accordingly.
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
+  @satisfies PPL-SPEC-001628
   */
   virtual bool ascii_load(std::istream& s) = 0;
 
   //! Returns \p true if *this is equal to \p x.
   //! Note that (*this == x) has a completely different meaning.
+  /* @satisfies PPL-SPEC-001626 */
   virtual bool is_equal_to(const Linear_Expression_Interface& x) const = 0;
 
   //! Normalizes the modulo of the coefficients and of the inhomogeneous term
@@ -277,20 +342,43 @@ public:
     Computes the Greatest Common Divisor (GCD) among the coefficients
     and the inhomogeneous term and normalizes them by the GCD itself.
   */
+  /* @satisfies PPL-SPEC-000080 */
   virtual void normalize() = 0;
 
   //! Ensures that the first nonzero homogeneous coefficient is positive,
   //! by negating the row if necessary.
+  /* @satisfies PPL-SPEC-000080 */
   virtual void sign_normalize() = 0;
 
   /*! \brief
     Negates the elements from index \p first (included)
     to index \p last (excluded).
+  @satisfies PPL-SPEC-001623
   */
   virtual void negate(dimension_type first, dimension_type last) = 0;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements owned affine arithmetic through the admitted
+      dense/sparse backend dispatch.
+    \param n Scalar coefficient used by the affine operation.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-001623
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001623 */
   virtual Linear_Expression_Interface&
   operator+=(Coefficient_traits::const_reference n) & = 0;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements owned affine arithmetic through the admitted
+      dense/sparse backend dispatch.
+    \param n Scalar coefficient used by the affine operation.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-001623
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001623 */
   virtual Linear_Expression_Interface&
   operator-=(Coefficient_traits::const_reference n) & = 0;
 
@@ -305,53 +393,119 @@ public:
     coefficient, starting from Variable(0), and at the end it compares
     the inhomogeneous terms.
   */
+  /* @satisfies PPL-SPEC-001626 */
   virtual int compare(const Linear_Expression_Interface& y) const = 0;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements owned affine arithmetic through the admitted
+      dense/sparse backend dispatch.
+    \param e2 Source affine expression.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-001623
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001623 */
   virtual Linear_Expression_Interface&
   operator+=(const Linear_Expression_Interface& e2) & = 0;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements owned affine arithmetic through the admitted
+      dense/sparse backend dispatch.
+    \param v Coordinate variable used as an affine operand.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-001623
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001623 */
   virtual Linear_Expression_Interface&
   operator+=(const Variable v) & = 0;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements owned affine arithmetic through the admitted
+      dense/sparse backend dispatch.
+    \param e2 Source affine expression.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-001623
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001623 */
   virtual Linear_Expression_Interface&
   operator-=(const Linear_Expression_Interface& e2) & = 0;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements owned affine arithmetic through the admitted
+      dense/sparse backend dispatch.
+    \param v Coordinate variable used as an affine operand.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-001623
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001623 */
   virtual Linear_Expression_Interface&
   operator-=(const Variable v) & = 0;
   //! \p n must not refer to a coefficient stored in \p *this.
+  /* @satisfies PPL-SPEC-001623 */
   virtual Linear_Expression_Interface&
   operator*=(Coefficient_traits::const_reference n) & = 0;
   //! \p n must not refer to a coefficient stored in \p *this.
+  /* @satisfies PPL-SPEC-001623 */
   virtual Linear_Expression_Interface&
   operator/=(Coefficient_traits::const_reference n) & = 0;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements owned affine arithmetic through the admitted
+      dense/sparse backend dispatch.
+    @satisfies PPL-SPEC-001623
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001623 */
   virtual void negate() = 0;
 
   //! \p n must not refer to a coefficient stored in \p *this.
+  /* @satisfies PPL-SPEC-001623 */
   virtual Linear_Expression_Interface&
   add_mul_assign(Coefficient_traits::const_reference n, const Variable v) & = 0;
 
   //! \p n must not refer to a coefficient stored in \p *this.
+  /* @satisfies PPL-SPEC-001623 */
   virtual Linear_Expression_Interface&
   sub_mul_assign(Coefficient_traits::const_reference n, const Variable v) & = 0;
 
   //! \p e2 must be distinct from \p *this; \p factor must not refer to
   //! coefficients stored in \p *this.
+  /* @satisfies PPL-SPEC-001623 */
   virtual void add_mul_assign(Coefficient_traits::const_reference factor,
                               const Linear_Expression_Interface& e2) = 0;
 
   //! \p e2 must be distinct from \p *this; \p factor must not refer to
   //! coefficients stored in \p *this.
+  /* @satisfies PPL-SPEC-001623 */
   virtual void sub_mul_assign(Coefficient_traits::const_reference factor,
                               const Linear_Expression_Interface& e2) = 0;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements affine row export, record I/O, invariants, display or
+      owned-memory accounting.
+    \param s Stream receiving the readable representation.
+    @satisfies PPL-SPEC-001628
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001628 */
   virtual void print(std::ostream& s) const = 0;
 
   /*! \brief
     Returns <CODE>true</CODE> if the coefficient of each variable in
     \p vars[i] is \f$0\f$.
+  @satisfies PPL-SPEC-001624
   */
   virtual bool all_zeroes(const Variables_Set& vars) const = 0;
 
   //! Returns true if there is a variable in [first,last) whose coefficient
   //! is nonzero in both *this and x.
+  /* @satisfies PPL-SPEC-001626 */
   virtual bool have_a_common_variable(const Linear_Expression_Interface& x,
                                       Variable first, Variable last) const = 0;
 
@@ -359,12 +513,14 @@ public:
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Returns the i-th coefficient.
+  /* @satisfies PPL-SPEC-001624 */
   virtual Coefficient_traits::const_reference get(dimension_type i) const = 0;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Sets the i-th coefficient to n.
+  /* @satisfies PPL-SPEC-001624 */
   virtual void set(dimension_type i, Coefficient_traits::const_reference n) = 0;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
@@ -373,6 +529,7 @@ public:
   /*! \brief
     Returns <CODE>true</CODE> if (*this)[i] is \f$0\f$, for each i in
     [start, end).
+  @satisfies PPL-SPEC-001624
   */
   virtual bool all_zeroes(dimension_type start, dimension_type end) const = 0;
 
@@ -381,6 +538,7 @@ public:
   // Linear_Expression.
   /*! \brief
     Returns the number of zero coefficient in [start, end).
+  @satisfies PPL-SPEC-001624
   */
   virtual dimension_type
   num_zeroes(dimension_type start, dimension_type end) const = 0;
@@ -391,6 +549,7 @@ public:
   /*! \brief
     Returns the gcd of the nonzero coefficients in [start,end). If all the
     coefficients in this range are 0 returns 0.
+  @satisfies PPL-SPEC-001624
   */
   virtual Coefficient gcd(dimension_type start, dimension_type end) const = 0;
 
@@ -398,6 +557,7 @@ public:
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! \p c must not refer to a coefficient stored in \p *this.
+  /* @satisfies PPL-SPEC-001625 */
   virtual void exact_div_assign(Coefficient_traits::const_reference c,
                                 dimension_type start, dimension_type end) = 0;
 
@@ -406,6 +566,7 @@ public:
   // Linear_Expression.
   //! Equivalent to <CODE>(*this)[i] *= n</CODE>, for each i in [start, end).
   //! \p n must not refer to a coefficient stored in \p *this.
+  /* @satisfies PPL-SPEC-001625 */
   virtual void mul_assign(Coefficient_traits::const_reference n,
                           dimension_type start, dimension_type end) = 0;
 
@@ -427,6 +588,7 @@ public:
 
     \p y must be distinct from \p *this and have the same space dimension.
   */
+  /* @satisfies PPL-SPEC-001625 */
   virtual void
   linear_combine(const Linear_Expression_Interface& y, dimension_type i) = 0;
 
@@ -438,6 +600,7 @@ public:
   //! \p y must be distinct from \p *this; c1 and c2 must not refer to
   //! coefficients stored in \p *this. The range must fit both expressions;
   //! neither space dimension changes.
+  /* @satisfies PPL-SPEC-001625 */
   virtual void linear_combine(const Linear_Expression_Interface& y,
                               Coefficient_traits::const_reference c1,
                               Coefficient_traits::const_reference c2,
@@ -451,6 +614,7 @@ public:
   //! \p y must be distinct from \p *this; c1 and c2 must not refer to
   //! coefficients stored in \p *this. The range must fit both expressions;
   //! neither space dimension changes.
+  /* @satisfies PPL-SPEC-001625 */
   virtual void linear_combine_lax(const Linear_Expression_Interface& y,
                                   Coefficient_traits::const_reference c1,
                                   Coefficient_traits::const_reference c2,
@@ -461,6 +625,7 @@ public:
   // Linear_Expression.
   //! Returns the index of the last nonzero element, or 0 if there are no
   //! nonzero elements.
+  /* @satisfies PPL-SPEC-001624 */
   virtual dimension_type last_nonzero() const = 0;
 
   // NOTE: This method is public, but it's not exposed in Linear_Expression,
@@ -468,11 +633,13 @@ public:
   // Linear_Expression.
   //! Returns the index of the last nonzero element in [first,last), or last
   //! if there are no nonzero elements.
+  /* @satisfies PPL-SPEC-001624 */
   virtual dimension_type
   last_nonzero(dimension_type first, dimension_type last) const = 0;
 
   //! Returns the index of the first nonzero element, or \p last if there are no
   //! nonzero elements, considering only elements in [first,last).
+  /* @satisfies PPL-SPEC-001624 */
   virtual dimension_type
   first_nonzero(dimension_type first, dimension_type last) const = 0;
 
@@ -484,6 +651,7 @@ public:
     those of variables in \p vars, is zero. Coefficient index 0 is the
     inhomogeneous term; the coefficient of variable \c i has index \c i+1.
     The inhomogeneous term is never disregarded.
+  @satisfies PPL-SPEC-001624
   */
   virtual bool
   all_zeroes_except(const Variables_Set& vars,
@@ -513,6 +681,7 @@ public:
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Removes from the set x all the indexes of nonzero elements of *this.
+  /* @satisfies PPL-SPEC-001624 */
   virtual void
   has_a_free_dimension_helper(std::set<dimension_type>& x) const = 0;
 
@@ -520,6 +689,7 @@ public:
   // so that it can be used internally in the PPL, by friends of
   // Linear_Expression.
   //! Returns \p true if (*this)[i] is equal to x[i], for each i in [start,end).
+  /* @satisfies PPL-SPEC-001626 */
   virtual bool is_equal_to(const Linear_Expression_Interface& x,
                            dimension_type start, dimension_type end) const = 0;
 
@@ -528,6 +698,7 @@ public:
   // Linear_Expression.
   //! Returns \p true if (*this)[i]*c1 is equal to x[i]*c2, for each i in
   //! [start,end).
+  /* @satisfies PPL-SPEC-001626 */
   virtual bool is_equal_to(const Linear_Expression_Interface& x,
                            Coefficient_traits::const_reference c1,
                            Coefficient_traits::const_reference c2,
@@ -537,12 +708,14 @@ public:
   // Linear_Expression, so that it can be used internally in the PPL,
   // by friends of Linear_Expression.
   //! Sets \p r to a copy of the row that implements \p *this.
+  /* @satisfies PPL-SPEC-001628 */
   virtual void get_row(Dense_Row& r) const = 0;
 
   // NOTE: This method is public, but it is not exposed in
   // Linear_Expression, so that it can be used internally in the PPL,
   // by friends of Linear_Expression.
   //! Sets \p r to a copy of the row that implements \p *this.
+  /* @satisfies PPL-SPEC-001628 */
   virtual void get_row(Sparse_Row& r) const = 0;
 };
 

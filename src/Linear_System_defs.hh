@@ -811,6 +811,7 @@ private:
     when a processed row is removed. Removing a processed row decreases the
     pending boundary. The _no_ok form omits the final invariant assertion
     for internal use.
+  @satisfies PPL-SPEC-000412
   */
   void remove_row_no_ok(dimension_type i, bool keep_sorted = false);
 
@@ -820,6 +821,7 @@ private:
 
     This method is for internal use, it does *not* assert OK() at the end,
     so it can be used for invalid systems.
+  @satisfies PPL-SPEC-000410
   */
   void insert_pending_no_ok(Row& r, Recycle_Input);
 
@@ -829,6 +831,7 @@ private:
 
     This method is for internal use, it does *not* assert OK() at the end,
     so it can be used for invalid systems.
+  @satisfies PPL-SPEC-000409
   */
   void insert_no_ok(Row& r, Recycle_Input);
 
@@ -837,6 +840,7 @@ private:
 
     This method is for internal use, it does *not* assert OK() at the end,
     so it can be used for invalid systems.
+  @satisfies PPL-SPEC-000414
   */
   void set_space_dimension_no_ok(dimension_type space_dim);
 
@@ -850,6 +854,7 @@ private:
 
     Either both intervals contain only not-pending rows, or they both
     contain pending rows.
+  @satisfies PPL-SPEC-000419
   */
   void swap_row_intervals(dimension_type first, dimension_type last,
                           dimension_type offset);

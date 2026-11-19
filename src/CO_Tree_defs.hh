@@ -138,6 +138,7 @@ private:
 
     \param itr
     the iterator that points to the desired element.
+  @satisfies PPL-SPEC-001629
   */
   dimension_type dfs_index(const_iterator itr) const;
 
@@ -152,6 +153,7 @@ private:
 
     \param itr
     the iterator that points to the desired element.
+  @satisfies PPL-SPEC-001629
   */
   dimension_type dfs_index(iterator itr) const;
 
@@ -1110,6 +1112,7 @@ public:
   const const_iterator& end() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-000609 */
   const const_iterator& end() const && = delete;
 
   /*! \brief
@@ -1139,6 +1142,7 @@ public:
   const const_iterator& cend() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-000609 */
   const const_iterator& cend() const && = delete;
 
   /*! \brief
@@ -1440,6 +1444,7 @@ private:
     This operation invalidates existing iterators.
 
     This method takes \f$O(1)\f$ time.
+  @satisfies PPL-SPEC-000617
   */
   void insert_in_empty_tree(dimension_type key,
                             data_type_const_reference value);
@@ -1521,6 +1526,7 @@ private:
 
     \param ratio
     Percentage threshold, between zero and 100 inclusive.
+  @satisfies PPL-SPEC-000601
   */
   static bool is_less_than_ratio(dimension_type numer, dimension_type denom,
                                  dimension_type ratio);
@@ -1538,6 +1544,7 @@ private:
 
     \param ratio
     Percentage threshold, between zero and 100 inclusive.
+  @satisfies PPL-SPEC-000601
   */
   static bool is_greater_than_ratio(dimension_type numer, dimension_type denom,
                                     dimension_type ratio);
@@ -1570,6 +1577,8 @@ private:
     cleared).
 
     This method takes \f$O(n)\f$ time.
+  @satisfies PPL-SPEC-000601
+    @satisfies PPL-SPEC-000613
   */
   void rebuild_smaller_tree();
 
@@ -1580,6 +1589,7 @@ private:
     reallocated.
 
     This method takes \f$O(1)\f$ time.
+  @satisfies PPL-SPEC-000609
   */
   void refresh_cached_iterators();
 
@@ -1729,6 +1739,7 @@ private:
     it, or released without invoking its destructor.
 
     This method takes \f$O(1)\f$ time and does not allocate or throw.
+  @satisfies PPL-SPEC-001640
   */
   static void move_data_element(data_type* to, data_type* from) noexcept;
 
@@ -1856,6 +1867,7 @@ public:
   basic_tree_iterator(const CO_Tree&&, dimension_type) = delete;
 
   //! Converts a writable position into a read-only position.
+  /* @satisfies PPL-SPEC-000615 */
   template <bool Other>
     requires (Const && !Other)
   explicit basic_tree_iterator(const basic_tree_iterator<Other>& itr);
@@ -2023,6 +2035,7 @@ public:
     \return
     the key of the node pointed to by \c *this, or unused_index if
     the current node does not contain a valid element.
+  @satisfies PPL-SPEC-000607
   */
   dimension_type key() const;
 

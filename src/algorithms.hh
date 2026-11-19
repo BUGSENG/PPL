@@ -41,6 +41,7 @@ namespace Parma_Polyhedra_Library {
   \relates Polyhedron
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/* @satisfies PPL-SPEC-001342 */
 template <typename PH>
 bool
 poly_hull_assign_if_exact(PH& p, const PH& q);

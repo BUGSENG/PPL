@@ -248,6 +248,7 @@ PPL::CO_Tree::increase_keys_from(const dimension_type key,
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-000611 */
 PPL::dimension_type
 PPL::CO_Tree::bisect_in(dimension_type first, dimension_type last,
                         const dimension_type key) const & {
@@ -437,6 +438,7 @@ PPL::CO_Tree::bisect_near(dimension_type hint, const dimension_type key) const &
   return bisect_in(hint, new_hint, key);
 }
 
+/* @satisfies PPL-SPEC-000617 */
 PPL::CO_Tree::tree_iterator
 PPL::CO_Tree::insert_precise(const dimension_type key,
                              data_type_const_reference value,
@@ -492,6 +494,7 @@ PPL::CO_Tree::insert_precise(const dimension_type key,
   return itr;
 }
 
+/* @satisfies PPL-SPEC-000617 */
 PPL::CO_Tree::tree_iterator
 PPL::CO_Tree::insert_precise_aux(const dimension_type key,
                                  data_type_const_reference value,
@@ -645,6 +648,7 @@ PPL::CO_Tree::erase(tree_iterator itr) & {
   return result;
 }
 
+/* @satisfies PPL-SPEC-000602 */
 void
 PPL::CO_Tree::init(const dimension_type n) {
   indexes = nullptr;
@@ -689,6 +693,7 @@ PPL::CO_Tree::init(const dimension_type n) {
   PPL_ASSERT(structure_OK());
 }
 
+/* @satisfies PPL-SPEC-000603 */
 void
 PPL::CO_Tree::destroy() {
   // Destroy only constructed coefficient objects, then release both arrays
@@ -706,6 +711,8 @@ PPL::CO_Tree::destroy() {
   }
 }
 
+/* @satisfies PPL-SPEC-000601
+   @satisfies PPL-SPEC-001629 */
 bool
 PPL::CO_Tree::structure_OK() const {
   // Check tree shape and reachability separately from live-entry count
@@ -793,6 +800,8 @@ PPL::CO_Tree::structure_OK() const {
   return true;
 }
 
+/* @satisfies PPL-SPEC-000601
+   @satisfies PPL-SPEC-001629 */
 bool
 PPL::CO_Tree::OK() const {
   // Check tree shape and reachability separately from live-entry count
@@ -831,6 +840,7 @@ PPL::CO_Tree::OK() const {
   return true;
 }
 
+/* @satisfies PPL-SPEC-001630 */
 unsigned
 PPL::CO_Tree::integer_log2(dimension_type n) {
   // Count binary divisions until only the leading bit remains; the input
@@ -844,6 +854,7 @@ PPL::CO_Tree::integer_log2(dimension_type n) {
   return result;
 }
 
+/* @satisfies PPL-SPEC-000614 */
 void
 PPL::CO_Tree::dump_subtree(const_tree_iterator itr) {
   // Print nodes in in-order sequence, including unused positions, so the
@@ -867,6 +878,8 @@ PPL::CO_Tree::dump_subtree(const_tree_iterator itr) {
   }
 }
 
+/* @satisfies PPL-SPEC-000601
+   @satisfies PPL-SPEC-001629 */
 void
 PPL::CO_Tree::rebuild_bigger_tree() {
   // Build the larger physical tree, relocating only live coefficients.
@@ -918,6 +931,8 @@ PPL::CO_Tree::rebuild_bigger_tree() {
   PPL_ASSERT(structure_OK());
 }
 
+/* @satisfies PPL-SPEC-000601
+   @satisfies PPL-SPEC-001629 */
 PPL::CO_Tree::tree_iterator
 PPL::CO_Tree::rebalance(tree_iterator itr, const dimension_type key,
                         data_type_const_reference value) {
@@ -1000,6 +1015,8 @@ PPL::CO_Tree::rebalance(tree_iterator itr, const dimension_type key,
   return itr;
 }
 
+/* @satisfies PPL-SPEC-000601
+   @satisfies PPL-SPEC-001629 */
 PPL::dimension_type
 PPL::CO_Tree
 ::compact_elements_in_the_rightmost_end(const dimension_type last_in_subtree,
@@ -1088,6 +1105,8 @@ PPL::CO_Tree
   return static_cast<dimension_type>(distance);
 }
 
+/* @satisfies PPL-SPEC-000601
+   @satisfies PPL-SPEC-001629 */
 void
 PPL::CO_Tree::redistribute_elements_in_subtree(const dimension_type root_index,
                                                const dimension_type subtree_size,
@@ -1182,6 +1201,7 @@ PPL::CO_Tree::redistribute_elements_in_subtree(const dimension_type root_index,
   PPL_ASSERT(!add_element);
 }
 
+/* @satisfies PPL-SPEC-001640 */
 void
 PPL::CO_Tree::move_data_from(CO_Tree& tree) {
   PPL_ASSERT(size_ == 0);
@@ -1298,6 +1318,7 @@ PPL::CO_Tree::move_data_from(CO_Tree& tree) {
   PPL_ASSERT(structure_OK());
 }
 
+/* @satisfies PPL-SPEC-000603 */
 void
 PPL::CO_Tree::copy_data_from(const CO_Tree& tree) {
   PPL_ASSERT(size_ == 0);
@@ -1346,6 +1367,8 @@ PPL::CO_Tree::copy_data_from(const CO_Tree& tree) {
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-000601
+   @satisfies PPL-SPEC-001629 */
 PPL::dimension_type
 PPL::CO_Tree::count_used_in_subtree(const const_tree_iterator itr) {
   dimension_type n = 0;
@@ -1369,6 +1392,7 @@ PPL::CO_Tree::count_used_in_subtree(const const_tree_iterator itr) {
   return n;
 }
 
+/* @satisfies PPL-SPEC-000606 */
 bool
 PPL::CO_Tree::const_iterator::OK() const {
 #if PPL_CO_TREE_EXTRA_DEBUG
@@ -1410,6 +1434,7 @@ PPL::CO_Tree::const_iterator::OK() const {
   return true;
 }
 
+/* @satisfies PPL-SPEC-000606 */
 bool
 PPL::CO_Tree::iterator::OK() const {
 #if PPL_CO_TREE_EXTRA_DEBUG
