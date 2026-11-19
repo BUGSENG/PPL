@@ -40,6 +40,16 @@ struct Rational_Interval_Info_Policy {
   static constexpr bool check_inexact = false;
 };
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Selects the exact rational interval carrier and policy-specific
+    metadata used by its value protocol.
+  @satisfies PPL-SPEC-000701
+  @satisfies PPL-SPEC-000665
+*/
+#endif
+/* @satisfies PPL-SPEC-000701
+   @satisfies PPL-SPEC-000665 */
 typedef Interval_Info_Bitset<unsigned int,
                              Rational_Interval_Info_Policy> Rational_Interval_Info;
 

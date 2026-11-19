@@ -27,6 +27,7 @@ namespace PPL = Parma_Polyhedra_Library;
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Parma_Polyhedra_Library::BD_Shape */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/* @satisfies PPL-SPEC-001090 */
 bool
 PPL::BD_Shape_Helpers::extract_bounded_difference(const Constraint& c,
                                                   dimension_type& c_num_vars,
@@ -79,6 +80,7 @@ PPL::BD_Shape_Helpers::extract_bounded_difference(const Constraint& c,
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \relates Parma_Polyhedra_Library::BD_Shape */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/* @satisfies PPL-SPEC-001064 */
 void
 PPL::compute_leader_indices(const std::vector<dimension_type>& predecessor,
                             std::vector<dimension_type>& indices) {

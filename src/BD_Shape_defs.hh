@@ -2739,20 +2739,91 @@ public:
   */
   int32_t hash_code() const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Provides the named bounded-difference set, presentation, affine or
+      distance operation under its own contract.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return True exactly when the indicated comparison holds.
+    @satisfies PPL-SPEC-001066
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001066 */
   friend bool operator==<T>(const BD_Shape<T>& x, const BD_Shape<T>& y);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Provides the named bounded-difference set, presentation, affine or
+      distance operation under its own contract.
+    \tparam Temp Admitted Temp type used by the selected operation.
+    \tparam To Admitted To type used by the selected operation.
+    \tparam U Admitted U type used by the selected operation.
+    \param r Receives the distance rounded in the requested direction.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \param dir Rounding direction for the numerical result.
+    \param tmp0 Reusable scratch value for the distance calculation.
+    \param tmp1 Reusable scratch value for the distance calculation.
+    \param tmp2 Reusable scratch value for the distance calculation.
+    \return False for incompatible ambient dimensions; true after assigning
+      the distance.
+    @satisfies PPL-SPEC-001142
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001142 */
   template <typename Temp, typename To, typename U>
   friend bool Parma_Polyhedra_Library
   ::rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                                 const BD_Shape<U>& x, const BD_Shape<U>& y,
                                 const Rounding_Dir dir,
                                 Temp& tmp0, Temp& tmp1, Temp& tmp2);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Provides the named bounded-difference set, presentation, affine or
+      distance operation under its own contract.
+    \tparam Temp Admitted Temp type used by the selected operation.
+    \tparam To Admitted To type used by the selected operation.
+    \tparam U Admitted U type used by the selected operation.
+    \param r Receives the distance rounded in the requested direction.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \param dir Rounding direction for the numerical result.
+    \param tmp0 Reusable scratch value for the distance calculation.
+    \param tmp1 Reusable scratch value for the distance calculation.
+    \param tmp2 Reusable scratch value for the distance calculation.
+    \return False for incompatible ambient dimensions; true after assigning
+      the distance.
+    @satisfies PPL-SPEC-001143
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001143 */
   template <typename Temp, typename To, typename U>
   friend bool Parma_Polyhedra_Library
   ::euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
                               const BD_Shape<U>& x, const BD_Shape<U>& y,
                               const Rounding_Dir dir,
                               Temp& tmp0, Temp& tmp1, Temp& tmp2);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Provides the named bounded-difference set, presentation, affine or
+      distance operation under its own contract.
+    \tparam Temp Admitted Temp type used by the selected operation.
+    \tparam To Admitted To type used by the selected operation.
+    \tparam U Admitted U type used by the selected operation.
+    \param r Receives the distance rounded in the requested direction.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \param dir Rounding direction for the numerical result.
+    \param tmp0 Reusable scratch value for the distance calculation.
+    \param tmp1 Reusable scratch value for the distance calculation.
+    \param tmp2 Reusable scratch value for the distance calculation.
+    \return False for incompatible ambient dimensions; true after assigning
+      the distance.
+    @satisfies PPL-SPEC-001144
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001144 */
   template <typename Temp, typename To, typename U>
   friend bool Parma_Polyhedra_Library
   ::l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -2790,6 +2861,7 @@ private:
   Bit_Matrix redundancy_dbm;
 
   //! Returns <CODE>true</CODE> if the BDS is the zero-dimensional universe.
+  /* @satisfies PPL-SPEC-001613 */
   bool marked_zero_dim_univ() const;
 
   /*! \brief
@@ -2797,6 +2869,7 @@ private:
 
     The return value <CODE>false</CODE> does not necessarily
     implies that \p *this is non-empty.
+  @satisfies PPL-SPEC-001613
   */
   bool marked_empty() const;
 
@@ -2810,6 +2883,7 @@ private:
 
     The return value <CODE>false</CODE> does not necessarily
     implies that <CODE>this->dbm</CODE> is not shortest-path closed.
+  @satisfies PPL-SPEC-001613
   */
   bool marked_shortest_path_closed() const;
 
@@ -2819,28 +2893,36 @@ private:
 
     The return value <CODE>false</CODE> does not necessarily
     implies that <CODE>this->dbm</CODE> is not shortest-path reduced.
+  @satisfies PPL-SPEC-001613
   */
   bool marked_shortest_path_reduced() const;
 
   //! Turns \p *this into an empty BDS.
+  /* @satisfies PPL-SPEC-001613 */
   void set_empty();
 
   //! Turns \p *this into an zero-dimensional universe BDS.
+  /* @satisfies PPL-SPEC-001613 */
   void set_zero_dim_univ();
 
   //! Marks \p *this as shortest-path closed.
+  /* @satisfies PPL-SPEC-001613 */
   void set_shortest_path_closed();
 
   //! Marks \p *this as shortest-path closed.
+  /* @satisfies PPL-SPEC-001613 */
   void set_shortest_path_reduced();
 
   //! Marks \p *this as possibly not shortest-path closed.
+  /* @satisfies PPL-SPEC-001613 */
   void reset_shortest_path_closed();
 
   //! Marks \p *this as possibly not shortest-path reduced.
+  /* @satisfies PPL-SPEC-001613 */
   void reset_shortest_path_reduced();
 
   //! Assigns to <CODE>this->dbm</CODE> its shortest-path closure.
+  /* @satisfies PPL-SPEC-001056 */
   void shortest_path_closure_assign() const;
 
   /*! \brief
@@ -2851,6 +2933,7 @@ private:
     For rounded or bounded coefficient types, the entries with a cleared
     redundancy bit form an irredundant system defining the exact same set
     as the native matrix. They need not connect zero-equivalence leaders.
+  @satisfies PPL-SPEC-001064
   */
   void shortest_path_reduction_assign() const;
 
@@ -2858,6 +2941,7 @@ private:
     Returns <CODE>true</CODE> if and only if <CODE>this->dbm</CODE>
     is shortest-path closed and <CODE>this->redundancy_dbm</CODE>
     correctly flags the redundant entries in <CODE>this->dbm</CODE>.
+  @satisfies PPL-SPEC-001141
   */
   bool is_shortest_path_reduced() const;
 
@@ -2871,6 +2955,7 @@ private:
     \p var. If this assumption is not satisfied, i.e., if a non-redundant
     constraint not affecting variable \p var has been added, the behavior
     is undefined.
+  @satisfies PPL-SPEC-001056
   */
   void incremental_shortest_path_closure_assign(Variable var) const;
 
@@ -2891,6 +2976,7 @@ private:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+  @satisfies PPL-SPEC-001070
   */
   bool bounds(const Linear_Expression& expr, bool from_above) const;
 
@@ -2925,6 +3011,7 @@ private:
     If \p *this is empty or \p expr is not bounded in the appropriate
     direction, <CODE>false</CODE> is returned and \p ext_n, \p ext_d,
     \p included and \p g are left untouched.
+  @satisfies PPL-SPEC-001070
   */
   bool max_min(const Linear_Expression& expr,
                bool maximize,
@@ -2957,6 +3044,7 @@ private:
     If \p *this is empty or \p expr is not bounded in the appropriate
     direction, <CODE>false</CODE> is returned and \p ext_n, \p ext_d,
     \p included and \p point are left untouched.
+  @satisfies PPL-SPEC-001070
   */
   bool max_min(const Linear_Expression& expr,
                bool maximize,
@@ -2990,6 +3078,7 @@ private:
     \warning
     If \p c and \p *this are dimension-incompatible,
     the behavior is undefined.
+  @satisfies PPL-SPEC-001092
   */
   void refine_no_check(const Constraint& c);
 
@@ -3013,13 +3102,16 @@ private:
     \warning
     If \p cg and \p *this are dimension-incompatible,
     the behavior is undefined.
+  @satisfies PPL-SPEC-001093
   */
   void refine_no_check(const Congruence& cg);
 
   //! Adds the constraint <CODE>dbm[i][j] \<= k</CODE>.
+  /* @satisfies PPL-SPEC-001090 */
   void add_dbm_constraint(dimension_type i, dimension_type j, const N& k);
 
   //! Adds the constraint <CODE>dbm[i][j] \<= numer/denom</CODE>.
+  /* @satisfies PPL-SPEC-001090 */
   void add_dbm_constraint(dimension_type i, dimension_type j,
                           Coefficient_traits::const_reference numer,
                           Coefficient_traits::const_reference denom);
@@ -3039,8 +3131,11 @@ private:
               = Coefficient_one());
 
   //! Removes all the constraints on row/column \p v.
+  /* @satisfies PPL-SPEC-001094 */
   void forget_all_dbm_constraints(dimension_type v);
   //! Removes all binary constraints on row/column \p v.
+  /* @satisfies PPL-SPEC-001111
+     @satisfies PPL-SPEC-001113 */
   void forget_binary_dbm_constraints(dimension_type v);
 
   /*! \brief
@@ -3204,6 +3299,8 @@ private:
     Additional workspace is linear in the space dimension. Exact arithmetic
     is used only when a native feasible potential cannot be certified, and
     when exporting potentially nonrepresentable offsets.
+  @satisfies PPL-SPEC-001063
+    @satisfies PPL-SPEC-001064
   */
   dimension_type compute_affine_hull(Congruence_System* cgs) const;
 
@@ -3226,6 +3323,8 @@ private:
 
     The matrix's main diagonal must contain PLUS_INFINITY. This reads the
     stored bounds without computing closure or changing cached status.
+  @satisfies PPL-SPEC-001063
+    @satisfies PPL-SPEC-001064
   */
   bool compute_feasible_potential(Affine_Hull_Analysis& analysis) const;
 
@@ -3239,6 +3338,8 @@ private:
     zero reduced-cost edges identify fixed coordinate differences. A native
     potential is used only after exact feasibility is certified; rational
     fallback does not copy the full matrix.
+  @satisfies PPL-SPEC-001063
+    @satisfies PPL-SPEC-001064
   */
   bool compute_affine_hull_analysis(Affine_Hull_Analysis& analysis) const;
 
@@ -3249,6 +3350,8 @@ private:
     strict-origin result has singleton equality components. Converts a
     certified native potential exactly when the rational vector is not
     already available; this does not perform a new feasibility test.
+  @satisfies PPL-SPEC-001063
+    @satisfies PPL-SPEC-001064
   */
   void complete_affine_hull_analysis(Affine_Hull_Analysis& analysis) const;
 
@@ -3260,6 +3363,7 @@ private:
     outward sums imply all finite binary entries, and 0 if that sufficient
     interval certificate fails. Zero does not prove inconsistency or genuine
     relational dependence. Does not compute closure or change cache status.
+  @satisfies PPL-SPEC-001064
   */
   int interval_constraints_status() const;
 
@@ -3274,6 +3378,7 @@ private:
     when its common scale and intermediate range are proved; otherwise uses
     exact rationals. Derived rounded bounds are not substituted for original
     inequalities.
+  @satisfies PPL-SPEC-001064
   */
   void compute_rounded_redundancy(const std::vector<mpq_class>& potential,
                                  const std::vector<dimension_type>& component,
@@ -3288,6 +3393,7 @@ private:
     and selects original cross-component inequalities using the redundancy
     mask. Can refresh closure/reduction caches and classify latent
     emptiness; the returned system owns its coefficients independently.
+  @satisfies PPL-SPEC-001064
   */
   Constraint_System rounded_minimized_constraints() const;
 
@@ -3299,6 +3405,7 @@ private:
     implication of every original edge and absence of dispensable selected
     edges. Uses exact paths over the selected graph rather than trusting the
     producer's search trees; may allocate and update temporary workspaces.
+  @satisfies PPL-SPEC-001141
   */
   bool is_rounded_reduction_valid() const;
 
@@ -3306,6 +3413,7 @@ private:
     Compute the (zero-equivalence classes) predecessor relation.
 
     It is assumed that the BDS is not empty and shortest-path closed.
+  @satisfies PPL-SPEC-001064
   */
   void compute_predecessors(std::vector<dimension_type>& predecessor) const;
 
@@ -3313,29 +3421,97 @@ private:
     Compute the leaders of zero-equivalence classes.
 
     It is assumed that the BDS is not empty and shortest-path closed.
+  @satisfies PPL-SPEC-001101
+    @satisfies PPL-SPEC-001126
   */
   void compute_leaders(std::vector<dimension_type>& leaders) const;
 
   void drop_some_non_integer_points_helper(N& elem);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Provides the named bounded-difference set, presentation, affine or
+      distance operation under its own contract.
+    \param s Stream receiving the readable representation.
+    \param c Geometric value whose readable description is emitted.
+    \return The output stream supplied by the caller.
+    @satisfies PPL-SPEC-001137
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001137 */
   friend std::ostream&
   Parma_Polyhedra_Library::IO_Operators
   ::operator<<<>(std::ostream& s, const BD_Shape<T>& c);
 
   //! \name Exception Throwers
   //@{
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers argument-guard failures under the common
+      bounded-difference dimension and valid-use prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param y Other object whose ambient dimension is incompatible with the
+      receiver.
+    @satisfies PPL-SPEC-001056
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001056 */
   void throw_dimension_incompatible(const char* method,
                                     const BD_Shape& y) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers argument-guard failures under the common
+      bounded-difference dimension and valid-use prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param required_dim Ambient dimension required by the attempted
+      operation.
+    @satisfies PPL-SPEC-001056
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001056 */
   void throw_dimension_incompatible(const char* method,
                                     dimension_type required_dim) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers argument-guard failures under the common
+      bounded-difference dimension and valid-use prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param c Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001056
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001056 */
   void throw_dimension_incompatible(const char* method,
                                     const Constraint& c) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers argument-guard failures under the common
+      bounded-difference dimension and valid-use prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param cg Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001056
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001056 */
   void throw_dimension_incompatible(const char* method,
                                     const Congruence& cg) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers argument-guard failures under the common
+      bounded-difference dimension and valid-use prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param g Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001056
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001056 */
   void throw_dimension_incompatible(const char* method,
                                     const Generator& g) const;
 
@@ -3345,10 +3521,25 @@ private:
     of this shape and the named linear expression.
   */
 #endif
+  /* @satisfies PPL-SPEC-001056 */
   void throw_dimension_incompatible(const char* method,
                                     const char* le_name,
                                     const Linear_Expression& le) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers argument-guard failures under the common
+      bounded-difference dimension and valid-use prerequisites.
+    \tparam Interval_Info Admitted Interval Info type used by the selected
+      operation.
+    \param method Public operation name included in the exception diagnostic.
+    \param lf_name Name of the linear-form argument included in the
+      diagnostic.
+    \param lf Linear-form argument whose ambient dimension is being checked.
+    @satisfies PPL-SPEC-001056
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001056 */
   template<typename Interval_Info>
   void
   throw_dimension_incompatible(const char* method,
@@ -3356,6 +3547,16 @@ private:
                                const Linear_Form<Interval<T, Interval_Info> >&
                                lf) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers argument-guard failures under the common
+      bounded-difference dimension and valid-use prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param reason Explanation of the rejected argument.
+    @satisfies PPL-SPEC-001056
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001056 */
   static void throw_invalid_argument(const char* method, const char* reason);
   //@} // Exception Throwers
 };

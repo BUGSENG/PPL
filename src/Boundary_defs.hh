@@ -58,6 +58,7 @@ struct Property {
     \param t
     The property key selected by this object.
   */
+  /* @satisfies PPL-SPEC-000661 */
   constexpr Property(const Type t)
     : type(t) {
   }
@@ -68,10 +69,12 @@ struct Property {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Key selecting the endpoint's natural-infinity property.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/* @satisfies PPL-SPEC-000661 */
 inline constexpr Property SPECIAL(Property::SPECIAL_);
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Key selecting the endpoint-exclusion property.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/* @satisfies PPL-SPEC-000661 */
 inline constexpr Property OPEN(Property::OPEN_);
 
 /*! \if Include_Implementation_Details

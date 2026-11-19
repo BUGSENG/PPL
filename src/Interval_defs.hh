@@ -171,6 +171,7 @@ public:
     The first input value.
     \return
     A reference to \p *this after the update.
+  @satisfies PPL-SPEC-000733
   */
   template <Interval_Source T>
   Interval&
@@ -188,6 +189,7 @@ public:
     The first input value.
     \return
     A reference to \p *this after the update.
+  @satisfies PPL-SPEC-000733
   */
   template <Interval_Source T>
   Interval&
@@ -205,6 +207,7 @@ public:
     The first input value.
     \return
     A reference to \p *this after the update.
+  @satisfies PPL-SPEC-000733
   */
   template <Interval_Source T>
   Interval&
@@ -222,6 +225,7 @@ public:
     The first input value.
     \return
     A reference to \p *this after the update.
+  @satisfies PPL-SPEC-000733
   */
   template <Interval_Source T>
   Interval&
@@ -265,6 +269,7 @@ public:
   }
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-000702 */
   const Info& info() const && = delete;
 
   /*! \brief
@@ -292,6 +297,7 @@ public:
   }
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-000702 */
   const Boundary& lower() const && = delete;
 
   /*! \brief
@@ -319,6 +325,7 @@ public:
   }
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-000702 */
   const Boundary& upper() const && = delete;
 
   /*! \brief
@@ -1120,6 +1127,7 @@ public:
     \return
     \c true if the checked representation invariants hold; \c false
     otherwise.
+  @satisfies PPL-SPEC-000703
   */
   bool OK() const {
     if (!Info::may_be_empty && is_empty()) {

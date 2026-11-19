@@ -50,6 +50,16 @@ struct Wrap_Dim_Translations {
   }
 };
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Stores the per-coordinate bounded-integer translations used by
+    guarded interval wrapping.
+  @satisfies PPL-SPEC-001041
+  @satisfies PPL-SPEC-001042
+*/
+#endif
+/* @satisfies PPL-SPEC-001041
+   @satisfies PPL-SPEC-001042 */
 typedef std::vector<Wrap_Dim_Translations> Wrap_Translations;
 /*! Wraps translated coordinates independently.
   @satisfies PPL-SPEC-001225

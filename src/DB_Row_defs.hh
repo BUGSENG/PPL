@@ -85,9 +85,11 @@ public:
 
 private:
   //! Copy construction is not allowed.
+  /* @satisfies PPL-SPEC-000660 */
   DB_Row_Impl_Handler(const DB_Row_Impl_Handler&) = delete;
 
   //! Copy assignment is not allowed.
+  /* @satisfies PPL-SPEC-000660 */
   DB_Row_Impl_Handler& operator=(const DB_Row_Impl_Handler&) = delete;
 };
 
@@ -716,12 +718,16 @@ private:
   ];
 
   //! Copy construction is not allowed.
+  /* @satisfies PPL-SPEC-000660 */
   Impl(const Impl& y) = delete;
 
   //! Assignment is not allowed.
+  /* @satisfies PPL-SPEC-000660 */
   Impl& operator=(const Impl&) = delete;
 
   //! Exception-safe copy construction mechanism.
+  /* @satisfies PPL-SPEC-000653
+     @satisfies PPL-SPEC-000660 */
   void copy_construct(const Impl& y);
 };
 

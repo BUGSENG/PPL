@@ -74,6 +74,16 @@ class Packed_Redundancy {
   using Word = std::uint64_t;
   static constexpr size_t word_bits = std::numeric_limits<Word>::digits;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Stores and manipulates the packed redundancy mask used to select
+      an irredundant octagonal constraint description.
+    \param row Valid packed row index.
+    \return First word offset of the selected packed row.
+    @satisfies PPL-SPEC-001154
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001154 */
   static size_t offset(size_t row) {
     const size_t group = row / word_bits;
     return (word_bits / 2) * group * (group + 1)
@@ -83,6 +93,16 @@ class Packed_Redundancy {
   std::vector<Word> words;
   size_t num_rows = 0;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Stores and manipulates the packed redundancy mask used to select
+      an irredundant octagonal constraint description.
+    \param row Packed words whose set bits are counted.
+    \return Number of set bits in the packed words.
+    @satisfies PPL-SPEC-001154
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001154 */
   static unsigned long count_ones(std::span<const Word> row) {
     unsigned long count = 0;
     for (size_t i = 0; i < row.size(); ++i) {
@@ -98,11 +118,39 @@ public:
   class Const_Row {
     std::span<const Word> words;
   public:
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Stores and manipulates the packed redundancy mask used to select
+        an irredundant octagonal constraint description.
+      \param data Borrowed packed words for the row view.
+      @satisfies PPL-SPEC-001154
+    */
+    #endif
+    /* @satisfies PPL-SPEC-001154 */
     explicit Const_Row(std::span<const Word> data) : words(data) { }
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Stores and manipulates the packed redundancy mask used to select
+        an irredundant octagonal constraint description.
+      \param bit Bit position within the selected packed row.
+      \return True exactly when the selected packed bit is set.
+      @satisfies PPL-SPEC-001154
+    */
+    #endif
+    /* @satisfies PPL-SPEC-001154 */
     bool operator[](unsigned long bit) const {
       PPL_ASSERT(bit / word_bits < words.size());
       return (words[bit / word_bits] >> (bit % word_bits)) & 1;
     }
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Stores and manipulates the packed redundancy mask used to select
+        an irredundant octagonal constraint description.
+      \return Value of the specified query or construction.
+      @satisfies PPL-SPEC-001154
+    */
+    #endif
+    /* @satisfies PPL-SPEC-001154 */
     unsigned long count_ones() const {
       return Packed_Redundancy::count_ones(words);
     }
@@ -114,45 +162,164 @@ public:
   class Row {
     std::span<Word> words;
   public:
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Stores and manipulates the packed redundancy mask used to select
+        an irredundant octagonal constraint description.
+      \param data Borrowed packed words for the row view.
+      @satisfies PPL-SPEC-001154
+    */
+    #endif
+    /* @satisfies PPL-SPEC-001154 */
     explicit Row(std::span<Word> data) : words(data) { }
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Stores and manipulates the packed redundancy mask used to select
+        an irredundant octagonal constraint description.
+      \param bit Bit position within the selected packed row.
+      \return True exactly when the selected packed bit is set.
+      @satisfies PPL-SPEC-001154
+    */
+    #endif
+    /* @satisfies PPL-SPEC-001154 */
     bool operator[](unsigned long bit) const {
       return Const_Row(words)[bit];
     }
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Stores and manipulates the packed redundancy mask used to select
+        an irredundant octagonal constraint description.
+      \param bit Bit position within the selected packed row.
+      @satisfies PPL-SPEC-001154
+    */
+    #endif
+    /* @satisfies PPL-SPEC-001154 */
     void set(unsigned long bit) {
       PPL_ASSERT(bit / word_bits < words.size());
       words[bit / word_bits] |= Word(1) << (bit % word_bits);
     }
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Stores and manipulates the packed redundancy mask used to select
+        an irredundant octagonal constraint description.
+      \param bit Bit position within the selected packed row.
+      @satisfies PPL-SPEC-001154
+    */
+    #endif
+    /* @satisfies PPL-SPEC-001154 */
     void clear(unsigned long bit) {
       PPL_ASSERT(bit / word_bits < words.size());
       words[bit / word_bits] &= ~(Word(1) << (bit % word_bits));
     }
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Stores and manipulates the packed redundancy mask used to select
+        an irredundant octagonal constraint description.
+      \return Value of the specified query or construction.
+      @satisfies PPL-SPEC-001154
+    */
+    #endif
+    /* @satisfies PPL-SPEC-001154 */
     unsigned long count_ones() const {
       return Packed_Redundancy::count_ones(words);
     }
   };
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Stores and manipulates the packed redundancy mask used to select
+      an irredundant octagonal constraint description.
+    @satisfies PPL-SPEC-001154
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001154 */
   Packed_Redundancy() = default;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Stores and manipulates the packed redundancy mask used to select
+      an irredundant octagonal constraint description.
+    \param rows Number of packed rows to retain.
+    @satisfies PPL-SPEC-001154
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001154 */
   explicit Packed_Redundancy(size_t rows) { resize(rows); }
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Stores and manipulates the packed redundancy mask used to select
+      an irredundant octagonal constraint description.
+    \return True exactly when the specified predicate holds.
+    @satisfies PPL-SPEC-001154
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001154 */
   bool empty() const { return num_rows == 0; }
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Stores and manipulates the packed redundancy mask used to select
+      an irredundant octagonal constraint description.
+    \return Value of the specified query or construction.
+    @satisfies PPL-SPEC-001154
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001154 */
   size_t size() const { return num_rows; }
 
   // Called with an empty mask and an existing OR_Matrix's even row count.
   // The matrix's allocation bound also bounds the smaller packed mask and
   // the products in offset(). Leave the owner unchanged if allocation fails.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Stores and manipulates the packed redundancy mask used to select
+      an irredundant octagonal constraint description.
+    \param rows Number of packed rows to retain.
+    @satisfies PPL-SPEC-001154
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001154 */
   void resize(size_t rows) {
     PPL_ASSERT(empty() && rows % 2 == 0);
     words.assign(offset(rows), Word(0));
     num_rows = rows;
   }
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Stores and manipulates the packed redundancy mask used to select
+      an irredundant octagonal constraint description.
+    \param row Valid packed row index.
+    \return Writable view borrowing the selected packed row.
+    @satisfies PPL-SPEC-001154
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001154 */
   Row operator[](size_t row) {
     PPL_ASSERT(row < num_rows);
     return Row(std::span(words.data() + offset(row), row / word_bits + 1));
   }
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Stores and manipulates the packed redundancy mask used to select
+      an irredundant octagonal constraint description.
+    \param row Valid packed row index.
+    \return Read-only view borrowing the selected packed row.
+    @satisfies PPL-SPEC-001154
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001154 */
   Const_Row operator[](size_t row) const {
     PPL_ASSERT(row < num_rows);
     return Const_Row(std::span(words.data() + offset(row), row / word_bits + 1));
   }
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Stores and manipulates the packed redundancy mask used to select
+      an irredundant octagonal constraint description.
+    \param y Other packed-row owner to exchange with the receiver.
+    @satisfies PPL-SPEC-001154
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001154 */
   void swap(Packed_Redundancy& y) noexcept {
     words.swap(y.words);
     std::swap(num_rows, y.num_rows);
@@ -1226,6 +1393,7 @@ public:
     \return
     \c true if this represented set properly includes the other operand; \c
     false otherwise.
+  @satisfies PPL-SPEC-001156
   */
   bool strictly_contains(const Octagonal_Shape& y) const;
 
@@ -2733,9 +2901,40 @@ public:
   */
   int32_t hash_code() const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the named octagonal set relation, distance or
+      presentation contract.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return True exactly when the indicated comparison holds.
+    @satisfies PPL-SPEC-001156
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001156 */
   friend bool
   operator==<T>(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the named octagonal set relation, distance or
+      presentation contract.
+    \tparam Temp Admitted Temp type used by the selected operation.
+    \tparam To Admitted To type used by the selected operation.
+    \tparam U Admitted U type used by the selected operation.
+    \param r Receives the distance rounded in the requested direction.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \param dir Rounding direction for the numerical result.
+    \param tmp0 Reusable scratch value for the distance calculation.
+    \param tmp1 Reusable scratch value for the distance calculation.
+    \param tmp2 Reusable scratch value for the distance calculation.
+    \return False for incompatible ambient dimensions; true after assigning
+      the distance.
+    @satisfies PPL-SPEC-001231
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001231 */
   template <typename Temp, typename To, typename U>
   friend bool Parma_Polyhedra_Library
   ::rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -2743,6 +2942,26 @@ public:
                                 const Octagonal_Shape<U>& y,
                                 const Rounding_Dir dir,
                                 Temp& tmp0, Temp& tmp1, Temp& tmp2);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the named octagonal set relation, distance or
+      presentation contract.
+    \tparam Temp Admitted Temp type used by the selected operation.
+    \tparam To Admitted To type used by the selected operation.
+    \tparam U Admitted U type used by the selected operation.
+    \param r Receives the distance rounded in the requested direction.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \param dir Rounding direction for the numerical result.
+    \param tmp0 Reusable scratch value for the distance calculation.
+    \param tmp1 Reusable scratch value for the distance calculation.
+    \param tmp2 Reusable scratch value for the distance calculation.
+    \return False for incompatible ambient dimensions; true after assigning
+      the distance.
+    @satisfies PPL-SPEC-001232
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001232 */
   template <typename Temp, typename To, typename U>
   friend bool Parma_Polyhedra_Library
   ::euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -2750,6 +2969,26 @@ public:
                               const Octagonal_Shape<U>& y,
                               const Rounding_Dir dir,
                               Temp& tmp0, Temp& tmp1, Temp& tmp2);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the named octagonal set relation, distance or
+      presentation contract.
+    \tparam Temp Admitted Temp type used by the selected operation.
+    \tparam To Admitted To type used by the selected operation.
+    \tparam U Admitted U type used by the selected operation.
+    \param r Receives the distance rounded in the requested direction.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \param dir Rounding direction for the numerical result.
+    \param tmp0 Reusable scratch value for the distance calculation.
+    \param tmp1 Reusable scratch value for the distance calculation.
+    \param tmp2 Reusable scratch value for the distance calculation.
+    \return False for incompatible ambient dimensions; true after assigning
+      the distance.
+    @satisfies PPL-SPEC-001233
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001233 */
   template <typename Temp, typename To, typename U>
   friend bool Parma_Polyhedra_Library
   ::l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -2793,6 +3032,7 @@ private:
   Status status;
 
   //! Returns <CODE>true</CODE> if the OS is the zero-dimensional universe.
+  /* @satisfies PPL-SPEC-001618 */
   bool marked_zero_dim_univ() const;
 
   /*! \brief
@@ -2800,6 +3040,7 @@ private:
 
     The return value <CODE>false</CODE> does not necessarily
     implies that \p *this is non-empty.
+  @satisfies PPL-SPEC-001618
   */
   bool marked_empty() const;
 
@@ -2812,19 +3053,24 @@ private:
 
     Rounded or saturated closure is approximate, but a closed matrix
     is nevertheless known to be exactly feasible.
+  @satisfies PPL-SPEC-001618
   */
   bool marked_strongly_closed() const;
 
   //! Turns \p *this into a zero-dimensional universe OS.
+  /* @satisfies PPL-SPEC-001618 */
   void set_zero_dim_univ();
 
   //! Turns \p *this into an empty OS.
+  /* @satisfies PPL-SPEC-001618 */
   void set_empty();
 
   //! Marks \p *this as strongly closed.
+  /* @satisfies PPL-SPEC-001618 */
   void set_strongly_closed();
 
   //! Marks \p *this as possibly not strongly closed.
+  /* @satisfies PPL-SPEC-001618 */
   void reset_strongly_closed();
 
   /*! \brief Borrows the mutable bound at logical matrix coordinates i,j.
@@ -2832,10 +3078,12 @@ private:
     Both coordinates must be below the physical row count. A coordinate
     outside the stored pseudo-triangle borrows its coherently equivalent
     entry with both signs reversed; no second coefficient is created.
+  @satisfies PPL-SPEC-001146
   */
   coefficient_type& matrix_at(dimension_type i, dimension_type j);
 
   //! Borrows the read-only logical bound, using the same coherent mapping.
+  /* @satisfies PPL-SPEC-001146 */
   const coefficient_type& matrix_at(dimension_type i, dimension_type j) const;
 
   /*! \brief
@@ -2865,6 +3113,7 @@ private:
     \warning
     If \p c and \p *this are dimension-incompatible,
     the behavior is undefined.
+  @satisfies PPL-SPEC-001169
   */
   void refine_no_check(const Constraint& c);
 
@@ -2892,11 +3141,13 @@ private:
   void refine_no_check(const Congruence& cg);
 
   //! Adds the constraint <CODE>matrix[i][j] <= k</CODE>.
+  /* @satisfies PPL-SPEC-001167 */
   void add_octagonal_constraint(dimension_type i,
                                 dimension_type j,
                                 const N& k);
 
   //! Adds the constraint <CODE>matrix[i][j] <= numer/denom</CODE>.
+  /* @satisfies PPL-SPEC-001167 */
   void add_octagonal_constraint(dimension_type i,
                                 dimension_type j,
                                 Coefficient_traits::const_reference numer,
@@ -2932,6 +3183,7 @@ private:
     between other coordinates. Does not compute closure or update cache
     flags; callers establish the projection preconditions and invalidate
     affected claims.
+  @satisfies PPL-SPEC-001205
   */
   void forget_all_octagonal_constraints(dimension_type v_id);
 
@@ -2962,6 +3214,8 @@ private:
       - if <CODE>q \<= -1</CODE>, then <CODE>v + u \<= ub_v + lb_u</CODE>;
       - if <CODE>-1 \< q \< 0</CODE>, then
         <CODE>v + u \<= ub_v + ((-q)*lb_u + (1+q)*ub_u)</CODE>.
+  @satisfies PPL-SPEC-001206
+    @satisfies PPL-SPEC-001208
   */
   void deduce_v_pm_u_bounds(dimension_type v_id,
                             dimension_type last_id,
@@ -2997,6 +3251,8 @@ private:
       - if <CODE>q \<= -1</CODE>, then <CODE>-v - u \<= -lb_v - ub_u</CODE>;
       - if <CODE>-1 \< q \< 0</CODE>, then
         <CODE>-v - u \<= -lb_v - ((-q)*ub_u + (1+q)*lb_u)</CODE>.
+  @satisfies PPL-SPEC-001206
+    @satisfies PPL-SPEC-001208
   */
   void deduce_minus_v_pm_u_bounds(dimension_type v_id,
                                   dimension_type last_id,
@@ -3067,6 +3323,25 @@ private:
     std::vector<Bit_Row>* non_redundant = nullptr) const;
 
   // Share the equality-forest analysis with both physical mask owners.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Computes exact affine components and a sufficient physical
+      constraint certificate for octagonal affine dimension and equality
+      export.
+    \tparam Redundancy Admitted Redundancy type used by the selected
+      operation.
+    \param cgs Optional receiver for the certified affine equalities.
+    \param affine_dim Receives the affine dimension certified by the forest.
+    \param non_redundant Optional receiver for the selected nonredundant
+      octagonal edges.
+    \return True when the fast path constructs a complete certificate; false
+      when it cannot certify the result.
+    @satisfies PPL-SPEC-001153
+    @satisfies PPL-SPEC-001154
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001153
+     @satisfies PPL-SPEC-001154 */
   template <typename Redundancy>
   bool native_affine_forest_certificate_impl(
     Congruence_System* cgs, dimension_type& affine_dim,
@@ -3161,6 +3436,7 @@ private:
     omitted bound must follow from the retained graph; a retained one must
     cease to follow when removed. Operates on a copy of the mask and does
     not trust the producer's deletion order.
+  @satisfies PPL-SPEC-001229
   */
   bool is_rounded_reduction_valid(std::vector<Bit_Row> retained) const;
 
@@ -3242,12 +3518,14 @@ private:
     whether the represented set changes. This may allocate substantial
     temporary storage; it is an invariant check rather than a cache-flag
     query.
+  @satisfies PPL-SPEC-001229
   */
   bool is_strongly_reduced() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if in the octagon taken two at a time
     unary constraints, there is also the constraint that represent their sum.
+  @satisfies PPL-SPEC-001229
   */
   bool is_strong_coherent() const;
 
@@ -3302,6 +3580,7 @@ private:
     Worst-case complexity is \f$O(n^2)\f$ for unbounded exact coefficient
     types. Rounded or bounded types can require an exact feasibility check
     with worst-case complexity \f$O(n^3)\f$ and \f$O(n)\f$ temporary space.
+  @satisfies PPL-SPEC-001146
   */
   void incremental_strong_closure_assign(Variable var) const;
 
@@ -3414,24 +3693,90 @@ private:
   */
   void drop_some_non_integer_points_helper(N& elem);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the named octagonal set relation, distance or
+      presentation contract.
+    \param s Stream receiving the readable representation.
+    \param c Geometric value whose readable description is emitted.
+    \return The output stream supplied by the caller.
+    @satisfies PPL-SPEC-001234
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001234 */
   friend std::ostream&
   Parma_Polyhedra_Library::IO_Operators
   ::operator<<<>(std::ostream& s, const Octagonal_Shape<T>& c);
 
   //! \name Exception Throwers
   //@{
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard failures under the common octagonal
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param y Other object whose ambient dimension is incompatible with the
+      receiver.
+    @satisfies PPL-SPEC-001146
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001146 */
   void throw_dimension_incompatible(const char* method,
                                     const Octagonal_Shape& y) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard failures under the common octagonal
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param required_dim Ambient dimension required by the attempted
+      operation.
+    @satisfies PPL-SPEC-001146
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001146 */
   void throw_dimension_incompatible(const char* method,
                                     dimension_type required_dim) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard failures under the common octagonal
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param c Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001146
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001146 */
   void throw_dimension_incompatible(const char* method,
                                     const Constraint& c) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard failures under the common octagonal
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param cg Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001146
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001146 */
   void throw_dimension_incompatible(const char* method,
                                     const Congruence& cg) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard failures under the common octagonal
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param g Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001146
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001146 */
   void throw_dimension_incompatible(const char* method,
                                     const Generator& g) const;
 
@@ -3441,17 +3786,50 @@ private:
     of this shape and the named linear expression.
   */
 #endif
+  /* @satisfies PPL-SPEC-001146 */
   void throw_dimension_incompatible(const char* method,
                                     const char* le_name,
                                     const Linear_Expression& le) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard failures under the common octagonal
+      argument and dimension prerequisites.
+    \tparam C Admitted C type used by the selected operation.
+    \param method Public operation name included in the exception diagnostic.
+    \param lf_name Name of the linear-form argument included in the
+      diagnostic.
+    \param lf Linear-form argument whose ambient dimension is being checked.
+    @satisfies PPL-SPEC-001146
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001146 */
   template <typename C>
   void throw_dimension_incompatible(const char* method,
                                     const char* lf_name,
                                     const Linear_Form<C>& lf) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard failures under the common octagonal
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    @satisfies PPL-SPEC-001146
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001146 */
   static void throw_constraint_incompatible(const char* method);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard failures under the common octagonal
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param reason Explanation of the rejected argument.
+    @satisfies PPL-SPEC-001146
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001146 */
   static void throw_invalid_argument(const char* method, const char* reason);
   //@} // Exception Throwers
 };

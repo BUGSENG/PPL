@@ -105,11 +105,35 @@ struct Scalar_As_Interval_Policy {
   static constexpr bool check_inexact = false;
 };
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Provides the immutable or separately open scalar metadata used by
+    zero-ownership singleton interval views.
+  @satisfies PPL-SPEC-001642
+*/
+#endif
+/* @satisfies PPL-SPEC-001642 */
 typedef Interval_Info_Null<Scalar_As_Interval_Policy>
 Scalar_As_Interval_Info;
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Provides the immutable or separately open scalar metadata used by
+    zero-ownership singleton interval views.
+  @satisfies PPL-SPEC-001642
+*/
+#endif
+/* @satisfies PPL-SPEC-001642 */
 inline constexpr Scalar_As_Interval_Info SCALAR_INFO;
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Provides the immutable or separately open scalar metadata used by
+    zero-ownership singleton interval views.
+  @satisfies PPL-SPEC-001642
+*/
+#endif
+/* @satisfies PPL-SPEC-001642 */
 typedef Interval_Info_Null_Open<Scalar_As_Interval_Policy>
 Scalar_As_Interval_Info_Open;
 

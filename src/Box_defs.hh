@@ -2496,13 +2496,57 @@ private:
   template <typename Other_ITV>
   friend class Parma_Polyhedra_Library::Box;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the named Cartesian value, affine query, presentation
+      or limited-extrapolation contribution.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return True exactly when the indicated comparison holds.
+    @satisfies PPL-SPEC-000960
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000960 */
   friend bool
   operator==<ITV>(const Box<ITV>& x, const Box<ITV>& y);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the named Cartesian value, affine query, presentation
+      or limited-extrapolation contribution.
+    \param s Stream receiving the readable representation.
+    \param box Box whose readable Cartesian-factor description is emitted.
+    \return The output stream supplied by the caller.
+    @satisfies PPL-SPEC-000969
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000969 */
   friend std::ostream&
   Parma_Polyhedra_Library
   ::IO_Operators::operator<<<>(std::ostream& s, const Box<ITV>& box);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the named Cartesian value, affine query, presentation
+      or limited-extrapolation contribution.
+    \tparam Specialization Admitted Specialization type used by the selected
+      operation.
+    \tparam Temp Admitted Temp type used by the selected operation.
+    \tparam To Admitted To type used by the selected operation.
+    \tparam I Admitted I type used by the selected operation.
+    \param r Receives the distance rounded in the requested direction.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \param dir Rounding direction for the numerical result.
+    \param tmp0 Reusable scratch value for the distance calculation.
+    \param tmp1 Reusable scratch value for the distance calculation.
+    \param tmp2 Reusable scratch value for the distance calculation.
+    \return False for incompatible ambient dimensions; true after assigning
+      the distance.
+    @satisfies PPL-SPEC-001055
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001055 */
   template <typename Specialization, typename Temp, typename To, typename I>
   friend bool Parma_Polyhedra_Library
   ::l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -2539,6 +2583,7 @@ private:
 
     The return value <CODE>false</CODE> does not necessarily
     implies that \p *this is non-empty.
+  @satisfies PPL-SPEC-000672
   */
   bool marked_empty() const;
 
@@ -2548,24 +2593,29 @@ public:
 
 private:
   //! Marks \p *this as definitely not empty.
+  /* @satisfies PPL-SPEC-000672 */
   void set_nonempty() const;
 
   //! Asserts the validity of the empty flag of \p *this.
+  /* @satisfies PPL-SPEC-000672 */
   void set_empty_up_to_date();
 
   //! Invalidates empty flag of \p *this.
+  /* @satisfies PPL-SPEC-000672 */
   void reset_empty_up_to_date();
 
   /*! \brief
     Checks the hard way whether \p *this is an empty box:
     returns <CODE>true</CODE> if and only if it is so.
+  @satisfies PPL-SPEC-000959
   */
   bool check_empty() const;
 
    /*! \brief
      Returns a reference the interval that bounds
      the box on the <CODE>k</CODE>-th space dimension.
-   */
+   @satisfies PPL-SPEC-000969
+  */
   const ITV& operator[](dimension_type k) const;
 
   /*! \brief
@@ -2590,6 +2640,7 @@ private:
 
     \param denom
     Nonzero coefficient of x; its sign determines the inequality direction.
+  @satisfies PPL-SPEC-001016
   */
   static I_Result
   refine_interval_no_check(ITV& itv,
@@ -2606,6 +2657,7 @@ private:
     the box empty; an unknown result invalidates cached nonemptiness, while
     a certified nonempty factor alone does not establish global
     nonemptiness.
+  @satisfies PPL-SPEC-001016
   */
   void
   add_interval_constraint_no_check(dimension_type var_id,
@@ -2621,6 +2673,7 @@ private:
     interval profile, even for an empty receiver. Constant falsehood marks
     the box empty; a unary relation refines its single factor. Endpoint
     arithmetic may round outward.
+  @satisfies PPL-SPEC-001016
   */
   void add_constraint_no_check(const Constraint& c);
 
@@ -2630,6 +2683,7 @@ private:
     The system dimension must already fit. Visit every row even when the box
     is marked empty, so unsupported rows still throw. A later rejected row
     need not undo earlier refinements.
+  @satisfies PPL-SPEC-001016
   */
   void add_constraints_no_check(const Constraint_System& cs);
 
@@ -2640,6 +2694,7 @@ private:
     the box and inconsistencies mark it empty. Reject nontrivial proper
     congruences and non-unary equalities, including for empty receivers. A
     unary equality refines its single factor through the interval operation.
+  @satisfies PPL-SPEC-001017
   */
   void add_congruence_no_check(const Congruence& cg);
 
@@ -2649,6 +2704,7 @@ private:
     The system dimension must already fit. Visit every row even when the box
     is marked empty, so unsupported rows still throw. A later rejected row
     need not undo earlier refinements.
+  @satisfies PPL-SPEC-001017
   */
   void add_congruences_no_check(const Congruence_System& cgs);
 
@@ -2661,6 +2717,7 @@ private:
     \warning
     If \p c and \p *this are dimension-incompatible,
     the behavior is undefined.
+  @satisfies PPL-SPEC-001018
   */
   void refine_no_check(const Constraint& c);
 
@@ -2675,6 +2732,7 @@ private:
     \warning
     If \p cs and \p *this are dimension-incompatible,
     the behavior is undefined.
+  @satisfies PPL-SPEC-001018
   */
   void refine_no_check(const Constraint_System& cs);
 
@@ -2688,6 +2746,7 @@ private:
     \warning
     If \p cg and \p *this are dimension-incompatible,
     the behavior is undefined.
+  @satisfies PPL-SPEC-001019
   */
   void refine_no_check(const Congruence& cg);
 
@@ -2701,6 +2760,7 @@ private:
     \warning
     If \p cgs and \p *this are dimension-incompatible,
     the behavior is undefined.
+  @satisfies PPL-SPEC-001019
   */
   void refine_no_check(const Congruence_System& cgs);
 
@@ -2864,6 +2924,7 @@ private:
     \f$i \in N \setdiff \{ k \}\f$, or if the computation is inexact.
     \endif
   */
+  /* @satisfies PPL-SPEC-001020 */
   void propagate_constraint_no_check(const Constraint& c);
 
   /*! \brief
@@ -2884,6 +2945,7 @@ private:
 
     \warning
     This method may lead to non-termination if \p max_iterations is 0.
+  @satisfies PPL-SPEC-001020
   */
   void propagate_constraints_no_check(const Constraint_System& cs,
                                       dimension_type max_iterations);
@@ -2905,6 +2967,7 @@ private:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+  @satisfies PPL-SPEC-001032
   */
   bool bounds(const Linear_Expression& expr, bool from_above) const;
 
@@ -2969,6 +3032,7 @@ private:
     If \p *this is empty or \p expr is not bounded in the appropriate
     direction, <CODE>false</CODE> is returned and \p ext_n, \p ext_d,
     \p included and \p point are left untouched.
+  @satisfies PPL-SPEC-001032
   */
   bool max_min(const Linear_Expression& expr,
                bool maximize,
@@ -2977,6 +3041,7 @@ private:
   /*! \brief
     Adds to \p limiting_box the interval constraints in \p cs
     that are satisfied by \p *this.
+  @satisfies PPL-SPEC-001036
   */
   void get_limiting_box(const Constraint_System& cs,
                         Box& limiting_box) const;
@@ -2984,38 +3049,47 @@ private:
   //! \name Exception Throwers
   //@{
   //! Throws std::invalid_argument naming the method and other box.
+  /* @satisfies PPL-SPEC-000951 */
   void throw_dimension_incompatible(const char* method,
                                     const Box& y) const;
 
   //! Throws std::invalid_argument naming the method and required dimension.
+  /* @satisfies PPL-SPEC-000951 */
   void throw_dimension_incompatible(const char* method,
                                     dimension_type required_dim) const;
 
   //! Throws std::invalid_argument naming the method and constraint.
+  /* @satisfies PPL-SPEC-000951 */
   void throw_dimension_incompatible(const char* method,
                                     const Constraint& c) const;
 
   //! Throws std::invalid_argument naming the method and congruence.
+  /* @satisfies PPL-SPEC-000951 */
   void throw_dimension_incompatible(const char* method,
                                     const Congruence& cg) const;
 
   //! Throws std::invalid_argument naming the method and constraint system.
+  /* @satisfies PPL-SPEC-000951 */
   void throw_dimension_incompatible(const char* method,
                                     const Constraint_System& cs) const;
 
   //! Throws std::invalid_argument naming the method and congruence system.
+  /* @satisfies PPL-SPEC-000951 */
   void throw_dimension_incompatible(const char* method,
                                     const Congruence_System& cgs) const;
 
   //! Throws std::invalid_argument naming the method and generator.
+  /* @satisfies PPL-SPEC-000951 */
   void throw_dimension_incompatible(const char* method,
                                     const Generator& g) const;
 
   //! Throws std::invalid_argument naming the method and linear expression.
+  /* @satisfies PPL-SPEC-000951 */
   void throw_dimension_incompatible(const char* method,
                                     const char* le_name,
                                     const Linear_Expression& le) const;
 
+  /* @satisfies PPL-SPEC-000951 */
   template <typename C>
   //! Throws std::invalid_argument naming the method and linear form.
   void throw_dimension_incompatible(const char* method,
@@ -3023,9 +3097,11 @@ private:
                                     const Linear_Form<C>& lf) const;
 
   //! Throws std::invalid_argument for a non-interval constraint.
+  /* @satisfies PPL-SPEC-000951 */
   static void throw_constraint_incompatible(const char* method);
 
   //! Throws std::invalid_argument with the method name and supplied reason.
+  /* @satisfies PPL-SPEC-000951 */
   static void throw_invalid_argument(const char* method, const char* reason);
   //@} // Exception Throwers
 };

@@ -219,8 +219,38 @@ namespace Implementation {
 namespace BD_Shapes {
 
 // These characters encode the individual assertions.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001615
+  @satisfies PPL-SPEC-001616
+*/
+#endif
+/* @satisfies PPL-SPEC-001615
+   @satisfies PPL-SPEC-001616 */
 const char yes = '+';
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001615
+  @satisfies PPL-SPEC-001616
+*/
+#endif
+/* @satisfies PPL-SPEC-001615
+   @satisfies PPL-SPEC-001616 */
 const char no = '-';
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001615
+  @satisfies PPL-SPEC-001616
+*/
+#endif
+/* @satisfies PPL-SPEC-001615
+   @satisfies PPL-SPEC-001616 */
 const char separator = ' ';
 
 /*! \brief Reads one signed keyword, assigning its Boolean on success.

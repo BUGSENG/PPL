@@ -595,11 +595,13 @@ private:
   dimension_type vec_capacity;
 
   //! Default construction is not allowed.
+  /* @satisfies PPL-SPEC-000771 */
   OR_Matrix() = delete;
 
   /*! \brief
     Returns the index into <CODE>vec</CODE> of the first element
     of the row of index \p k.
+  @satisfies PPL-SPEC-000771
   */
   static dimension_type row_first_element_index(dimension_type k);
 

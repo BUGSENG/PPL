@@ -29,9 +29,33 @@ namespace Implementation {
 namespace BD_Shapes {
 
 // These are the keywords that indicate the individual assertions.
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001615
+  @satisfies PPL-SPEC-001616
+*/
 constexpr const char* zero_dim_univ = "ZE";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001615
+  @satisfies PPL-SPEC-001616
+*/
 constexpr const char* empty = "EM";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001615
+  @satisfies PPL-SPEC-001616
+*/
 constexpr const char* sp_closed = "SPC";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001615
+  @satisfies PPL-SPEC-001616
+*/
 constexpr const char* sp_reduced = "SPR";
 
 } // namespace BD_Shapes

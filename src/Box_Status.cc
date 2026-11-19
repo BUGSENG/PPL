@@ -29,8 +29,26 @@ namespace Implementation {
 namespace Boxes {
 
 // These are the keywords that indicate the individual assertions.
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-000674
+  @satisfies PPL-SPEC-000675
+*/
 constexpr const char* empty_up_to_date = "EUP";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-000674
+  @satisfies PPL-SPEC-000675
+*/
 constexpr const char* empty = "EM";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-000674
+  @satisfies PPL-SPEC-000675
+*/
 constexpr const char* universe = "UN";
 
 } // namespace Boxes

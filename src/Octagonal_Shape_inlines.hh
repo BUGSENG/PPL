@@ -45,6 +45,7 @@ namespace Octagonal_Shapes {
 //! Returns the index coherent to \p i.
 /*! \relates Parma_Polyhedra_Library::Octagonal_Shape */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/* @satisfies PPL-SPEC-001146 */
 inline dimension_type
 coherent_index(const dimension_type i) {
   return ((i % 2) != 0) ? (i-1) : (i+1);

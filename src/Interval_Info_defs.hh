@@ -48,14 +48,55 @@ struct Property {
   typedef bool Value;
   static constexpr Value default_value = true;
   static constexpr Value unsupported_value = false;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Defines the independent endpoint/cardinality property masks
+      manipulated by interval metadata updates.
+    \param t Property kind represented by this value.
+    @satisfies PPL-SPEC-000661
+    @satisfies PPL-SPEC-000666
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000661
+     @satisfies PPL-SPEC-000666 */
   constexpr Property(Type t)
     : type(t) {
   }
   Type type;
 };
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Defines the independent endpoint/cardinality property masks
+    manipulated by interval metadata updates.
+  @satisfies PPL-SPEC-000661
+  @satisfies PPL-SPEC-000666
+*/
+#endif
+/* @satisfies PPL-SPEC-000661
+   @satisfies PPL-SPEC-000666 */
 inline constexpr Property CARDINALITY_0(Property::CARDINALITY_0_);
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Defines the independent endpoint/cardinality property masks
+    manipulated by interval metadata updates.
+  @satisfies PPL-SPEC-000661
+  @satisfies PPL-SPEC-000666
+*/
+#endif
+/* @satisfies PPL-SPEC-000661
+   @satisfies PPL-SPEC-000666 */
 inline constexpr Property CARDINALITY_1(Property::CARDINALITY_1_);
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Defines the independent endpoint/cardinality property masks
+    manipulated by interval metadata updates.
+  @satisfies PPL-SPEC-000661
+  @satisfies PPL-SPEC-000666
+*/
+#endif
+/* @satisfies PPL-SPEC-000661
+   @satisfies PPL-SPEC-000666 */
 inline constexpr Property CARDINALITY_IS(Property::CARDINALITY_IS_);
 
 /*! \if Include_Implementation_Details
