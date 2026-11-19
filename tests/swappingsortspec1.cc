@@ -275,9 +275,23 @@ struct Key_Less {
   }
 };
 
+/*!
+  \brief Instrumented comparison for borrowed offset-adapter checks.
+  @verifies PPL-SPEC-000531
+  @verifies PPL-SPEC-000532
+*/
 struct Integer_Order {
   bool reverse = false;
 
+  /*!
+    \brief Instrumented comparison for borrowed offset-adapter checks.
+    \param x First source value in the independent comparison.
+    \param y Second source value in the independent comparison.
+    \return Whether the observation satisfies the independent expected
+      result.
+    @verifies PPL-SPEC-000531
+    @verifies PPL-SPEC-000532
+  */
   bool
   operator()(int x, int y) const {
     return reverse ? x > y : x < y;

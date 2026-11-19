@@ -68,27 +68,67 @@ namespace I = Parma_Polyhedra_Library::Implementation;
 
 namespace {
 
+/*!
+  \brief Counted over-aligned deadline value for pending-list ownership
+    checks.
+  @verifies PPL-SPEC-000801
+  @verifies PPL-SPEC-000802
+  @verifies PPL-SPEC-000803
+*/
 struct alignas(64) Deadline {
   static unsigned live, constructed, copied, destroyed;
   unsigned value;
 
+  /*!
+    \brief Counted over-aligned deadline value for pending-list ownership
+      checks.
+    \param n Literal value or size used to construct this test input.
+    @verifies PPL-SPEC-000801
+    @verifies PPL-SPEC-000802
+    @verifies PPL-SPEC-000803
+  */
   explicit Deadline(unsigned n) noexcept : value(n) {
     ++live;
     ++constructed;
   }
 
+  /*!
+    \brief Counted over-aligned deadline value for pending-list ownership
+      checks.
+    \param x First source value in the independent comparison.
+    @verifies PPL-SPEC-000801
+    @verifies PPL-SPEC-000802
+    @verifies PPL-SPEC-000803
+  */
   Deadline(const Deadline& x) noexcept : value(x.value) {
     ++live;
     ++constructed;
     ++copied;
   }
 
+  /*!
+    \brief Counted over-aligned deadline value for pending-list ownership
+      checks.
+    \param x First source value in the independent comparison.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000801
+    @verifies PPL-SPEC-000802
+    @verifies PPL-SPEC-000803
+  */
   Deadline&
   operator=(const Deadline& x) noexcept {
     value = x.value;
     return *this;
   }
 
+  /*!
+    \brief Counted over-aligned deadline value for pending-list ownership
+      checks.
+    @verifies PPL-SPEC-000801
+    @verifies PPL-SPEC-000802
+    @verifies PPL-SPEC-000803
+  */
   ~Deadline() noexcept {
     --live;
     ++destroyed;
@@ -98,9 +138,23 @@ struct alignas(64) Deadline {
 unsigned Deadline::live = 0, Deadline::constructed = 0, Deadline::copied = 0,
          Deadline::destroyed = 0;
 
+/*!
+  \brief Independent equivalence-class order for pending deadlines.
+  @verifies PPL-SPEC-000801
+  @verifies PPL-SPEC-000807
+*/
 struct Group_Traits {
   using Threshold = Deadline;
 
+  /*!
+    \brief Independent equivalence-class order for pending deadlines.
+    \param x First source value in the independent comparison.
+    \param y Second source value in the independent comparison.
+    \return Whether the observation satisfies the independent expected
+      result.
+    @verifies PPL-SPEC-000801
+    @verifies PPL-SPEC-000807
+  */
   static bool
   less_than(const Deadline& x, const Deadline& y) noexcept {
     return x.value / 4 < y.value / 4;
@@ -130,19 +184,47 @@ using List = W::Pending_List<Group_Traits>;
 */
 using Element = W::Pending_Element<Deadline>;
 
+/*!
+  \brief Count borrowed handler notifications and destruction independently.
+  @verifies PPL-SPEC-000802
+  @verifies PPL-SPEC-000804
+  @verifies PPL-SPEC-000806
+*/
 class Counting_Handler : public W::Handler {
   unsigned& called;
 
 public:
   static unsigned destroyed;
 
+  /*!
+    \brief Count borrowed handler notifications and destruction
+      independently.
+    \param count Counter recording the observed action.
+    @verifies PPL-SPEC-000802
+    @verifies PPL-SPEC-000804
+    @verifies PPL-SPEC-000806
+  */
   explicit Counting_Handler(unsigned& count) : called(count) {
   }
 
+  /*!
+    \brief Count borrowed handler notifications and destruction
+      independently.
+    @verifies PPL-SPEC-000802
+    @verifies PPL-SPEC-000804
+    @verifies PPL-SPEC-000806
+  */
   ~Counting_Handler() override {
     ++destroyed;
   }
 
+  /*!
+    \brief Count borrowed handler notifications and destruction
+      independently.
+    @verifies PPL-SPEC-000802
+    @verifies PPL-SPEC-000804
+    @verifies PPL-SPEC-000806
+  */
   void
   act() const override {
     ++called;
@@ -151,6 +233,12 @@ public:
 
 unsigned Counting_Handler::destroyed = 0;
 
+/*!
+  \brief Independent expected pending-node identity and borrowed attributes.
+  @verifies PPL-SPEC-000807
+  @verifies PPL-SPEC-000809
+  @verifies PPL-SPEC-000811
+*/
 struct Event {
   Element* address;
   unsigned value;
@@ -207,13 +295,31 @@ matches(List& list, const std::vector<Event>& expected) {
   return reverse == list.begin();
 }
 
+/*!
+  \brief Temporarily forbid allocation during pending-node reuse/failure
+    checks.
+  @verifies PPL-SPEC-000810
+  @verifies PPL-SPEC-000814
+*/
 struct Allocation_Block {
   long old;
 
+  /*!
+    \brief Temporarily forbid allocation during pending-node reuse/failure
+      checks.
+    @verifies PPL-SPEC-000810
+    @verifies PPL-SPEC-000814
+  */
   Allocation_Block() : old(Test_Allocation::countdown) {
     Test_Allocation::countdown = 0;
   }
 
+  /*!
+    \brief Temporarily forbid allocation during pending-node reuse/failure
+      checks.
+    @verifies PPL-SPEC-000810
+    @verifies PPL-SPEC-000814
+  */
   ~Allocation_Block() {
     Test_Allocation::countdown = old;
   }

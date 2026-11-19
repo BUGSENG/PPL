@@ -32,13 +32,38 @@ namespace {
 
 namespace Impl = Parma_Polyhedra_Library::Implementation;
 
+/*!
+  \brief Independently counted pointee for pointer-iterator borrowing checks.
+  @verifies PPL-SPEC-000631
+  @verifies PPL-SPEC-000633
+*/
 struct Cell {
   int value;
 
+  /*!
+    \brief Independently counted pointee for pointer-iterator borrowing
+      checks.
+    @verifies PPL-SPEC-000631
+    @verifies PPL-SPEC-000633
+  */
   Cell() : value(0) {
   }
 
+  /*!
+    \brief Independently counted pointee for pointer-iterator borrowing
+      checks.
+    @verifies PPL-SPEC-000631
+    @verifies PPL-SPEC-000633
+  */
   Cell(const Cell&) = delete;
+  /*!
+    \brief Independently counted pointee for pointer-iterator borrowing
+      checks.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000631
+    @verifies PPL-SPEC-000633
+  */
   Cell&
   operator=(const Cell&) = delete;
 };
@@ -211,8 +236,18 @@ pointer_range_algebra() {
   return true;
 }
 
+/*!
+  \brief Failure-capable pointer object for iterator storage/lifetime checks.
+  @verifies PPL-SPEC-000631
+  @verifies PPL-SPEC-000632
+*/
 struct Pointer_Failure {};
 
+/*!
+  \brief Failure-capable pointer object for iterator storage/lifetime checks.
+  @verifies PPL-SPEC-000631
+  @verifies PPL-SPEC-000632
+*/
 struct Throwing_Pointer {
   using iterator_category = std::random_access_iterator_tag;
   using value_type = Cell;
@@ -223,6 +258,13 @@ struct Throwing_Pointer {
   static bool fail;
   Cell* p;
 
+  /*!
+    \brief Failure-capable pointer object for iterator storage/lifetime
+      checks.
+    \param value Value supplied to this contract check.
+    @verifies PPL-SPEC-000631
+    @verifies PPL-SPEC-000632
+  */
   explicit Throwing_Pointer(Cell* value = nullptr) : p(value) {
     if (fail) {
       throw Pointer_Failure();
@@ -230,6 +272,14 @@ struct Throwing_Pointer {
     ++alive;
   }
 
+  /*!
+    \brief Failure-capable pointer object for iterator storage/lifetime
+      checks.
+    \param other Source control object whose value or ownership is copied or
+      moved.
+    @verifies PPL-SPEC-000631
+    @verifies PPL-SPEC-000632
+  */
   Throwing_Pointer(const Throwing_Pointer& other) : p(other.p) {
     if (fail) {
       throw Pointer_Failure();
@@ -237,6 +287,16 @@ struct Throwing_Pointer {
     ++alive;
   }
 
+  /*!
+    \brief Failure-capable pointer object for iterator storage/lifetime
+      checks.
+    \param other Source control object whose value or ownership is copied or
+      moved.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000631
+    @verifies PPL-SPEC-000632
+  */
   Throwing_Pointer&
   operator=(const Throwing_Pointer& other) {
     if (fail) {
@@ -246,10 +306,24 @@ struct Throwing_Pointer {
     return *this;
   }
 
+  /*!
+    \brief Failure-capable pointer object for iterator storage/lifetime
+      checks.
+    @verifies PPL-SPEC-000631
+    @verifies PPL-SPEC-000632
+  */
   ~Throwing_Pointer() {
     --alive;
   }
 
+  /*!
+    \brief Failure-capable pointer object for iterator storage/lifetime
+      checks.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000631
+    @verifies PPL-SPEC-000632
+  */
   Cell&
   operator*() const {
     return *p;

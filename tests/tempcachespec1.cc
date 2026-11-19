@@ -46,16 +46,40 @@ static_assert(!Has_Temporary_Item<const PPL::Temp_Reference_Holder<int>&>);
 static_assert(Has_Temporary_Item<PPL::Dirty_Temp<int>&>);
 static_assert(!Has_Temporary_Item<PPL::Dirty_Temp<int>>);
 
+/*!
+  \brief Element tag distinguishing pooled and local temporary strategies.
+  @verifies PPL-SPEC-000892
+  @verifies PPL-SPEC-000899
+*/
 struct Slow_Tag {};
 
+/*!
+  \brief Element tag distinguishing pooled and local temporary strategies.
+  @verifies PPL-SPEC-000892
+  @verifies PPL-SPEC-000899
+*/
 struct Fast_Tag {};
 
+/*!
+  \brief Identified element-construction failure for cache cleanup checks.
+  @verifies PPL-SPEC-000901
+*/
 struct Constructor_Failure {
   unsigned identity;
 };
 
 static std::atomic<unsigned> all_live{0};
 
+/*!
+  \brief Counted noncopyable payload for temporary-cache lease checks.
+  \tparam Tag Tag selecting the private member or temporary-storage strategy.
+  \tparam Id Identity distinguishing otherwise independent test instances.
+  @verifies PPL-SPEC-000891
+  @verifies PPL-SPEC-000893
+  @verifies PPL-SPEC-000894
+  @verifies PPL-SPEC-000896
+  @verifies PPL-SPEC-000901
+*/
 template <class Tag, unsigned Id>
 struct alignas(64) Owned {
   static inline std::atomic<unsigned> live{0}, constructed{0}, destroyed{0};
@@ -64,6 +88,14 @@ struct alignas(64) Owned {
   alignas(unsigned) static inline thread_local bool fail_default = false;
   std::unique_ptr<unsigned> payload;
 
+  /*!
+    \brief Counted noncopyable payload for temporary-cache lease checks.
+    @verifies PPL-SPEC-000891
+    @verifies PPL-SPEC-000893
+    @verifies PPL-SPEC-000894
+    @verifies PPL-SPEC-000896
+    @verifies PPL-SPEC-000901
+  */
   Owned() : payload(new unsigned(17 + Id)) {
     if (fail_default) {
       throw Constructor_Failure{Id};
@@ -73,10 +105,36 @@ struct alignas(64) Owned {
     ++all_live;
   }
 
+  /*!
+    \brief Counted noncopyable payload for temporary-cache lease checks.
+    @verifies PPL-SPEC-000891
+    @verifies PPL-SPEC-000893
+    @verifies PPL-SPEC-000894
+    @verifies PPL-SPEC-000896
+    @verifies PPL-SPEC-000901
+  */
   Owned(const Owned&) = delete;
+  /*!
+    \brief Counted noncopyable payload for temporary-cache lease checks.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000891
+    @verifies PPL-SPEC-000893
+    @verifies PPL-SPEC-000894
+    @verifies PPL-SPEC-000896
+    @verifies PPL-SPEC-000901
+  */
   Owned&
   operator=(const Owned&) = delete;
 
+  /*!
+    \brief Counted noncopyable payload for temporary-cache lease checks.
+    @verifies PPL-SPEC-000891
+    @verifies PPL-SPEC-000893
+    @verifies PPL-SPEC-000894
+    @verifies PPL-SPEC-000896
+    @verifies PPL-SPEC-000901
+  */
   ~Owned() noexcept {
     --live;
     ++destroyed;
@@ -86,6 +144,13 @@ struct alignas(64) Owned {
 
 namespace Parma_Polyhedra_Library {
 
+/*!
+  \brief Select pooled temporary storage for the instrumented slow-copy
+    payload.
+  \tparam Id Identity distinguishing otherwise independent test instances.
+  @verifies PPL-SPEC-000892
+  @verifies PPL-SPEC-000899
+*/
 template <unsigned Id>
 struct Slow_Copy<::Owned<Slow_Tag, Id>> : std::true_type {};
 } // namespace Parma_Polyhedra_Library

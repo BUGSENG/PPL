@@ -23,10 +23,20 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library::Implementation::Test_DB_Row {
 
-// A row copy can throw even when the matrix allocation already succeeded.
+/*!
+  \brief A row copy can throw even when the matrix allocation already
+    succeeded.
+  @verifies PPL-SPEC-000654
+  @verifies PPL-SPEC-000660
+*/
 class Throwing_Number : public Checked_Number<int, Extended_Number_Policy> {
   using Base = Checked_Number<int, Extended_Number_Policy>;
 
+  /*!
+    \brief Instrumented coefficient for ownership-preserving row swap checks.
+    @verifies PPL-SPEC-000654
+    @verifies PPL-SPEC-000660
+  */
   static void
   check_construction() {
     if (remaining_constructions == 0) {
@@ -37,6 +47,11 @@ class Throwing_Number : public Checked_Number<int, Extended_Number_Policy> {
     }
   }
 
+  /*!
+    \brief Instrumented coefficient for ownership-preserving row swap checks.
+    @verifies PPL-SPEC-000654
+    @verifies PPL-SPEC-000660
+  */
   static void
   check_copy() {
     if (remaining_copies == 0) {
@@ -52,21 +67,49 @@ public:
   static int remaining_copies;
   static unsigned live;
 
+  /*!
+    \brief Instrumented coefficient for ownership-preserving row swap checks.
+    @verifies PPL-SPEC-000654
+    @verifies PPL-SPEC-000660
+  */
   [[maybe_unused]] Throwing_Number() : Base() {
     ++live;
   }
 
+  /*!
+    \brief Instrumented coefficient for ownership-preserving row swap checks.
+    \param value Value supplied to this contract check.
+    \param dir Rounding request passed to the operation under test.
+    @verifies PPL-SPEC-000654
+    @verifies PPL-SPEC-000660
+  */
   Throwing_Number(const Plus_Infinity& value, Rounding_Dir dir)
     : Base(value, dir) {
     check_construction();
     ++live;
   }
 
+  /*!
+    \brief Instrumented coefficient for ownership-preserving row swap checks.
+    \param other Source control object whose value or ownership is copied or
+      moved.
+    @verifies PPL-SPEC-000654
+    @verifies PPL-SPEC-000660
+  */
   Throwing_Number(const Throwing_Number& other) : Base(other) {
     check_copy();
     ++live;
   }
 
+  /*!
+    \brief Instrumented coefficient for ownership-preserving row swap checks.
+    \param other Source control object whose value or ownership is copied or
+      moved.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000654
+    @verifies PPL-SPEC-000660
+  */
   [[maybe_unused]] Throwing_Number&
   operator=(const Throwing_Number& other) {
     check_copy();
@@ -74,6 +117,11 @@ public:
     return *this;
   }
 
+  /*!
+    \brief Instrumented coefficient for ownership-preserving row swap checks.
+    @verifies PPL-SPEC-000654
+    @verifies PPL-SPEC-000660
+  */
   ~Throwing_Number() {
     --live;
   }

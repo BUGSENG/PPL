@@ -32,37 +32,107 @@ namespace PPL = Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  \brief Identified failure injected by watcher construction or notification.
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000860
+*/
 struct Failure {
   unsigned identity;
 };
 
+/*!
+  \brief Controlled threshold value for watcher admission and construction
+    checks.
+  \tparam Id Identity distinguishing otherwise independent test instances.
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000860
+*/
 template <unsigned Id>
 struct Threshold {
   static inline bool fail_default = false;
   long value;
 
+  /*!
+    \brief Controlled threshold value for watcher admission and construction
+      checks.
+    @verifies PPL-SPEC-000851
+    @verifies PPL-SPEC-000854
+    @verifies PPL-SPEC-000860
+  */
   Threshold() : value(0) {
     if (fail_default) {
       throw Failure{101};
     }
   }
 
+  /*!
+    \brief Controlled threshold value for watcher admission and construction
+      checks.
+    \param n Literal value or size used to construct this test input.
+    @verifies PPL-SPEC-000851
+    @verifies PPL-SPEC-000854
+    @verifies PPL-SPEC-000860
+  */
   explicit Threshold(long n) noexcept : value(n) {
   }
 
+  /*!
+    \brief Controlled threshold value for watcher admission and construction
+      checks.
+    @verifies PPL-SPEC-000851
+    @verifies PPL-SPEC-000854
+    @verifies PPL-SPEC-000860
+  */
   Threshold(const Threshold&) noexcept = default;
+  /*!
+    \brief Controlled threshold value for watcher admission and construction
+      checks.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000851
+    @verifies PPL-SPEC-000854
+    @verifies PPL-SPEC-000860
+  */
   Threshold&
   operator=(const Threshold&) noexcept = default;
+  /*!
+    \brief Controlled threshold value for watcher admission and construction
+      checks.
+    @verifies PPL-SPEC-000851
+    @verifies PPL-SPEC-000854
+    @verifies PPL-SPEC-000860
+  */
   ~Threshold() noexcept = default;
 };
 
+/*!
+  \brief Distinct delta input for the watcher conversion protocol.
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000854
+*/
 struct Delta {
   long value;
 
+  /*!
+    \brief Distinct delta input for the watcher conversion protocol.
+    \param n Literal value or size used to construct this test input.
+    @verifies PPL-SPEC-000851
+    @verifies PPL-SPEC-000854
+  */
   explicit Delta(long n) noexcept : value(n) {
   }
 };
 
+/*!
+  \brief Instrumented trait protocol for deterministic threshold-watcher
+    checks.
+  \tparam Id Identity distinguishing otherwise independent test instances.
+  \tparam Value Whether the current-value provider returns a copy rather than
+    a reference.
+  @verifies PPL-SPEC-000851
+*/
 template <unsigned Id, bool Value = false>
 struct Traits {
   using Threshold = ::Threshold<Id>;
@@ -72,6 +142,14 @@ struct Traits {
   static inline unsigned gets = 0, conversions = 0;
   static inline void (*check_function)() = nullptr;
 
+  /*!
+    \brief Count current-value requests and inject the selected provider
+      failure.
+    \return Reference value produced by this independent control.
+    @verifies PPL-SPEC-000851
+    @verifies PPL-SPEC-000854
+    @verifies PPL-SPEC-000860
+  */
   static decltype(auto)
   get() {
     ++gets;
@@ -85,11 +163,29 @@ struct Traits {
     }
   }
 
+  /*!
+    \brief Compare controlled absolute threshold values without throwing.
+    \param a First source value in the independent comparison.
+    \param b Second source value in the independent comparison.
+    \return Whether the observation satisfies the independent expected
+      result.
+    @verifies PPL-SPEC-000851
+    @verifies PPL-SPEC-000855
+  */
   static bool
   less_than(const Threshold& a, const Threshold& b) noexcept {
     return a.value < b.value;
   }
 
+  /*!
+    \brief Count deadline conversions and assign current plus delta, or
+      inject failure.
+    \param out Destination of the controlled conversion or reference result.
+    \param delta Relative threshold supplied to the watcher conversion.
+    @verifies PPL-SPEC-000851
+    @verifies PPL-SPEC-000854
+    @verifies PPL-SPEC-000860
+  */
   static void
   from_delta(Threshold& out, const Delta& delta) {
     ++conversions;
@@ -269,13 +365,30 @@ throwing() {
   }
 }
 
+/*!
+  \brief Priority-bearing flag used to check deferred watcher notification.
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000857
+*/
 struct Flag {
   int level;
   mutable unsigned queries = 0;
 
+  /*!
+    \brief Priority-bearing flag used to check deferred watcher notification.
+    \param n Literal value or size used to construct this test input.
+    @verifies PPL-SPEC-000852
+    @verifies PPL-SPEC-000857
+  */
   explicit Flag(int n) : level(n) {
   }
 
+  /*!
+    \brief Priority-bearing flag used to check deferred watcher notification.
+    \return Reference value produced by this independent control.
+    @verifies PPL-SPEC-000852
+    @verifies PPL-SPEC-000857
+  */
   int
   priority() const {
     ++queries;
@@ -283,13 +396,26 @@ struct Flag {
   }
 };
 
+/*!
+  \brief Controlled allocation failure for watcher construction cleanup.
+  @verifies PPL-SPEC-000860
+*/
 struct Allocation_Failure {
   long old;
 
+  /*!
+    \brief Controlled allocation failure for watcher construction cleanup.
+    \param n Literal value or size used to construct this test input.
+    @verifies PPL-SPEC-000860
+  */
   explicit Allocation_Failure(long n) : old(Test_Allocation::countdown) {
     Test_Allocation::countdown = n;
   }
 
+  /*!
+    \brief Controlled allocation failure for watcher construction cleanup.
+    @verifies PPL-SPEC-000860
+  */
   ~Allocation_Failure() {
     Test_Allocation::countdown = old;
   }

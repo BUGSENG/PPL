@@ -32,6 +32,10 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  \brief Injected element failure for ownership-preservation checks.
+  @verifies PPL-SPEC-000592
+*/
 struct Element_Failure {};
 
 // Count actual owned payloads, including those acquired before a constructor
@@ -44,6 +48,13 @@ struct Element_Failure {};
 */
 long live_payloads = 0;
 
+/*!
+  \brief Allocate and count a separately owned test payload.
+  \param value Value supplied to this contract check.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-000583
+  @verifies PPL-SPEC-000592
+*/
 int*
 make_payload(int value) {
   int* const p = new int(value);
@@ -51,7 +62,18 @@ make_payload(int value) {
   return p;
 }
 
+/*!
+  \brief Release and account for an independently owned test payload.
+  @verifies PPL-SPEC-000583
+  @verifies PPL-SPEC-000592
+*/
 struct Payload_Delete {
+  /*!
+    \brief Release and account for an independently owned test payload.
+    \param p Independently owned test payload to destroy, or null.
+    @verifies PPL-SPEC-000583
+    @verifies PPL-SPEC-000592
+  */
   void
   operator()(int* p) const noexcept {
     if (p != nullptr) {
@@ -77,11 +99,23 @@ struct Payload_Delete {
 */
 using Payload = std::unique_ptr<int, Payload_Delete>;
 
+/*!
+  \brief Instrumented independently owned element for sequence lifetime
+    checks.
+  @verifies PPL-SPEC-000581
+  @verifies PPL-SPEC-000583
+*/
 struct Owned {
   Payload payload;
   static long live, copies, assignments, moves;
   static long fail_default, fail_copy, fail_assignment;
 
+  /*!
+    \brief Injected element failure for ownership-preservation checks.
+    \param countdown Failure countdown to consume before raising the selected
+      exception.
+    @verifies PPL-SPEC-000592
+  */
   static void
   check(long& countdown) {
     if (countdown >= 0 && countdown-- == 0) {
@@ -89,26 +123,63 @@ struct Owned {
     }
   }
 
+  /*!
+    \brief Construct a counted default element, with controlled failure
+      injection.
+    @verifies PPL-SPEC-000582
+    @verifies PPL-SPEC-000592
+  */
   Owned() : payload(make_payload(0)) {
     check(fail_default);
     ++live;
   }
 
+  /*!
+    \brief Construct a counted element with the selected payload.
+    \param value Initial literal payload for the counted element.
+    @verifies PPL-SPEC-000582
+  */
   explicit Owned(int value) : payload(make_payload(value)) {
     ++live;
   }
 
+  /*!
+    \brief Copy an independent counted payload, with controlled failure
+      injection.
+    \param other Source control object whose value or ownership is copied or
+      moved.
+    @verifies PPL-SPEC-000583
+    @verifies PPL-SPEC-000585
+    @verifies PPL-SPEC-000592
+  */
   Owned(const Owned& other) : payload(make_payload(other.value())) {
     check(fail_copy);
     ++copies;
     ++live;
   }
 
+  /*!
+    \brief Move the payload while recording the selected relocation strategy.
+    \param other Source control object whose value or ownership is copied or
+      moved.
+    @verifies PPL-SPEC-000583
+    @verifies PPL-SPEC-000585
+  */
   Owned(Owned&& other) noexcept(false) : payload(std::move(other.payload)) {
     ++moves;
     ++live;
   }
 
+  /*!
+    \brief Assign the instrumented element and record its ownership
+      transitions.
+    \param other Source control object whose value or ownership is copied or
+      moved.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000583
+    @verifies PPL-SPEC-000592
+  */
   Owned&
   operator=(const Owned& other) {
     check(fail_assignment);
@@ -120,6 +191,16 @@ struct Owned {
     return *this;
   }
 
+  /*!
+    \brief Assign the instrumented element and record its ownership
+      transitions.
+    \param other Source control object whose value or ownership is copied or
+      moved.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000583
+    @verifies PPL-SPEC-000592
+  */
   Owned&
   operator=(Owned&& other) noexcept {
     if (this != &other) {
@@ -129,15 +210,29 @@ struct Owned {
     return *this;
   }
 
+  /*!
+    \brief Record destruction of the counted element.
+    @verifies PPL-SPEC-000583
+  */
   ~Owned() {
     --live;
   }
 
+  /*!
+    \brief Return the payload used by the independent sequence oracle.
+    \return Reference value produced by this independent control.
+    @verifies PPL-SPEC-000584
+  */
   int
   value() const {
     return payload ? *payload : 0;
   }
 
+  /*!
+    \brief Report the instrumented element external payload size.
+    \return Reference value produced by this independent control.
+    @verifies PPL-SPEC-000591
+  */
   memory_size_type
   external_memory_in_bytes() const {
     return payload ? sizeof(int) : 0;
@@ -149,6 +244,15 @@ long Owned::live = 0, Owned::copies = 0, Owned::assignments = 0,
 long Owned::fail_default = -1, Owned::fail_copy = -1,
      Owned::fail_assignment = -1;
 
+/*!
+  \brief Element swap capability used by ownership-preserving transfer
+    checks.
+  \param x First source value in the independent comparison.
+  \param y Second source value in the independent comparison.
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000588
+  @verifies PPL-SPEC-000589
+*/
 void
 swap(Owned& x, Owned& y) noexcept {
   x.payload.swap(y.payload);
@@ -156,29 +260,94 @@ swap(Owned& x, Owned& y) noexcept {
 
 static_assert(!std::is_nothrow_move_constructible_v<Owned>);
 
-// No copy or swap is available: reserve must use the nonthrowing move.
+/*!
+  \brief No copy or swap is available: reserve must use the nonthrowing move.
+  @verifies PPL-SPEC-000585
+*/
 struct Movable {
   Payload payload;
   static inline long moves = 0, defaults = 0;
+  /*!
+    \brief Element-capability control for reservation transfer strategy.
+    @verifies PPL-SPEC-000585
+  */
   Movable() : payload(make_payload(0)) { ++defaults; }
+  /*!
+    \brief Element-capability control for reservation transfer strategy.
+    @verifies PPL-SPEC-000585
+  */
   Movable(const Movable&) = delete;
+  /*!
+    \brief Element-capability control for reservation transfer strategy.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000585
+  */
   Movable& operator=(const Movable&) = delete;
+  /*!
+    \brief Element-capability control for reservation transfer strategy.
+    \param other Source control object whose value or ownership is copied or
+      moved.
+    @verifies PPL-SPEC-000585
+  */
   Movable(Movable&& other) noexcept : payload(std::move(other.payload)) {
     ++moves;
   }
+  /*!
+    \brief Element-capability control for reservation transfer strategy.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000585
+  */
   Movable& operator=(Movable&&) = delete;
 };
+/*!
+  \brief Element swap capability used by ownership-preserving transfer
+    checks.
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000588
+  @verifies PPL-SPEC-000589
+*/
 void swap(Movable&, Movable&) = delete;
 static_assert(std::is_nothrow_move_constructible_v<Movable>);
 
-// A copy-only owner's noexcept copy must not be mistaken for a cheap move.
+/*!
+  \brief A copy-only owner's noexcept copy must not be mistaken for a cheap
+    move.
+  @verifies PPL-SPEC-000585
+*/
 struct Copy_Only {
   int value = 0;
   static inline long copies = 0;
+  /*!
+    \brief Element-capability control for reservation transfer strategy.
+    @verifies PPL-SPEC-000585
+  */
   Copy_Only() = default;
+  /*!
+    \brief Element-capability control for reservation transfer strategy.
+    \param other Source control object whose value or ownership is copied or
+      moved.
+    @verifies PPL-SPEC-000585
+  */
   Copy_Only(const Copy_Only& other) noexcept : value(other.value) { ++copies; }
+  /*!
+    \brief Element-capability control for reservation transfer strategy.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000585
+  */
   Copy_Only& operator=(const Copy_Only&) = default;
 };
+/*!
+  \brief Element swap capability used by ownership-preserving transfer
+    checks.
+  \param x First source value in the independent comparison.
+  \param y Second source value in the independent comparison.
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000588
+  @verifies PPL-SPEC-000589
+*/
 void swap(Copy_Only& x, Copy_Only& y) noexcept {
   std::swap(x.value, y.value);
 }

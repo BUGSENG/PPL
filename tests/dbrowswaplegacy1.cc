@@ -26,11 +26,21 @@ namespace {
 
 using Parma_Polyhedra_Library::Implementation::Test_DB_Row::Throwing_Number;
 
+/*!
+  \brief Forbid coefficient copies while checking whole-row ownership
+    exchange.
+  @verifies PPL-SPEC-000654
+*/
 class Swap_Only_Control {
   const long previous_allocation_countdown;
   const int previous_copy_countdown;
 
 public:
+  /*!
+    \brief Forbid coefficient copies while checking whole-row ownership
+      exchange.
+    @verifies PPL-SPEC-000654
+  */
   Swap_Only_Control()
     : previous_allocation_countdown(Test_Allocation::countdown),
       previous_copy_countdown(Throwing_Number::remaining_copies) {
@@ -38,6 +48,11 @@ public:
     Throwing_Number::remaining_copies = 0;
   }
 
+  /*!
+    \brief Forbid coefficient copies while checking whole-row ownership
+      exchange.
+    @verifies PPL-SPEC-000654
+  */
   ~Swap_Only_Control() {
     Test_Allocation::countdown = previous_allocation_countdown;
     Throwing_Number::remaining_copies = previous_copy_countdown;
