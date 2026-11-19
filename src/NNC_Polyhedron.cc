@@ -46,6 +46,12 @@ PPL::NNC_Polyhedron::NNC_Polyhedron(const Congruence_System& cgs)
   PPL_ASSERT_HEAVY(OK());
 }
 
+/*!
+  \brief Recycles a representable congruence system into its exact closed or
+    NNC polyhedron.
+  \param cgs Source descriptor or row system.
+  @satisfies PPL-SPEC-001321
+*/
 PPL::NNC_Polyhedron::NNC_Polyhedron(const Congruence_System& cgs, Recycle_Input)
   : Polyhedron(NOT_NECESSARILY_CLOSED,
                check_space_dimension_overflow(cgs.space_dimension(),

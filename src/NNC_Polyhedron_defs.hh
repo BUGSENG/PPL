@@ -307,7 +307,27 @@ public:
 private:
   // Reuse the established consuming implementations without changing their
   // entry points. Existing binaries can also retain the copying tag entry.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Recycles the supplied constraint system into the selected closed
+      or NNC polyhedron.
+    \param cs Source descriptor or row system consumed by the tagged transfer
+      or recycling operation.
+    @satisfies PPL-SPEC-001319
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001319 */
   NNC_Polyhedron(Constraint_System& cs, Recycle_Input);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Recycles the supplied generator system into the selected closed or
+      NNC polyhedron.
+    \param gs Source descriptor or row system consumed by the tagged transfer
+      or recycling operation.
+    @satisfies PPL-SPEC-001320
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001320 */
   NNC_Polyhedron(Generator_System& gs, Recycle_Input);
   NNC_Polyhedron(const Congruence_System& cgs, Recycle_Input);
 

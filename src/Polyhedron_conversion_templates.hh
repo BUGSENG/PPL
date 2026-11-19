@@ -365,6 +365,8 @@ namespace Parma_Polyhedra_Library {
 
   \endif
 */
+/* @satisfies PPL-SPEC-001316
+   @satisfies PPL-SPEC-001327 */
 template <typename Source_Linear_System, typename Dest_Linear_System>
 dimension_type
 Polyhedron::conversion(Source_Linear_System& source,

@@ -25,6 +25,7 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+/* @satisfies PPL-SPEC-001354 */
 template <typename Linear_System1, typename Linear_System2>
 void
 Polyhedron::add_space_dimensions(Linear_System1& sys1,

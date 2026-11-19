@@ -449,6 +449,7 @@ protected:
     \param kind
     Specifies whether the universe or the empty polyhedron has to be built.
   */
+  /* @satisfies PPL-SPEC-001317 */
   Polyhedron(Topology topol,
              dimension_type num_dimensions,
              Degenerate_Element kind);
@@ -462,6 +463,7 @@ protected:
     \param complexity
     The requested complexity bound for the conversion.
   */
+  /* @satisfies PPL-SPEC-001318 */
   Polyhedron(const Polyhedron& y,
              Complexity_Class complexity = ANY_COMPLEXITY);
 
@@ -478,6 +480,7 @@ protected:
     \exception std::invalid_argument
     Thrown if the topology of \p cs is incompatible with \p topol.
   */
+  /* @satisfies PPL-SPEC-001319 */
   Polyhedron(Topology topol, const Constraint_System& cs);
 
   //! Builds a polyhedron recycling a system of constraints.
@@ -499,6 +502,7 @@ protected:
     \exception std::invalid_argument
     Thrown if the topology of \p cs is incompatible with \p topol.
   */
+  /* @satisfies PPL-SPEC-001319 */
   Polyhedron(Topology topol, Constraint_System& cs, Recycle_Input dummy);
 
   //! Builds a polyhedron from a system of generators.
@@ -515,6 +519,7 @@ protected:
     Thrown if the topology of \p gs is incompatible with \p topol,
     or if the system of generators is not empty but has no points.
   */
+  /* @satisfies PPL-SPEC-001320 */
   Polyhedron(Topology topol, const Generator_System& gs);
 
   //! Builds a polyhedron recycling a system of generators.
@@ -537,6 +542,7 @@ protected:
     Thrown if the topology of \p gs is incompatible with \p topol,
     or if the system of generators is not empty but has no points.
   */
+  /* @satisfies PPL-SPEC-001320 */
   Polyhedron(Topology topol, Generator_System& gs, Recycle_Input dummy);
 
   //! Builds a polyhedron from a box.
@@ -553,6 +559,7 @@ protected:
     \param complexity
     This argument is ignored.
   */
+  /* @satisfies PPL-SPEC-001323 */
   template <typename Interval>
   Polyhedron(Topology topol, const Box<Interval>& box,
              Complexity_Class complexity = ANY_COMPLEXITY);
@@ -565,6 +572,7 @@ protected:
     The polyhedron operand.
     \return
     A reference to \p *this after the update.
+  @satisfies PPL-SPEC-001318
   */
   Polyhedron& operator=(const Polyhedron& y) &;
 
@@ -602,6 +610,7 @@ public:
   const Constraint_System& constraints() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001327 */
   const Constraint_System& constraints() const && = delete;
 
   //! Returns the system of constraints, with no redundant constraint.
@@ -613,6 +622,7 @@ public:
   const Constraint_System& minimized_constraints() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-001327 */
   const Constraint_System& minimized_constraints() const && = delete;
 
   //! Returns the system of generators.
@@ -624,6 +634,7 @@ public:
   const Generator_System& generators() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001327 */
   const Generator_System& generators() const && = delete;
 
   //! Returns the system of generators, with no redundant generator.
@@ -635,6 +646,7 @@ public:
   const Generator_System& minimized_generators() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-001327 */
   const Generator_System& minimized_generators() const && = delete;
 
   //! Returns a system of (equality) congruences satisfied by \p *this.
@@ -2674,11 +2686,13 @@ private:
   dimension_type space_dim{};
 
   //! Returns the topological kind of the polyhedron.
+  /* @satisfies PPL-SPEC-001316 */
   Topology topology() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if the polyhedron
     is necessarily closed.
+  @satisfies PPL-SPEC-001316
   */
   bool is_necessarily_closed() const;
 
@@ -2703,12 +2717,15 @@ private:
     The return value <CODE>false</CODE> does not necessarily
     implies that \p *this is non-empty.
   */
+  /* @satisfies PPL-SPEC-001603 */
   bool marked_empty() const;
 
   //! Returns <CODE>true</CODE> if the system of constraints is up-to-date.
+  /* @satisfies PPL-SPEC-001603 */
   bool constraints_are_up_to_date() const;
 
   //! Returns <CODE>true</CODE> if the system of generators is up-to-date.
+  /* @satisfies PPL-SPEC-001603 */
   bool generators_are_up_to_date() const;
 
   //! Returns <CODE>true</CODE> if the system of constraints is minimized.
@@ -2716,6 +2733,7 @@ private:
     Note that only \em weak minimization is entailed, so that
     an NNC polyhedron may still have \f$\epsilon\f$-redundant constraints.
   */
+  /* @satisfies PPL-SPEC-001603 */
   bool constraints_are_minimized() const;
 
   //! Returns <CODE>true</CODE> if the system of generators is minimized.
@@ -2723,17 +2741,21 @@ private:
     Note that only \em weak minimization is entailed, so that
     an NNC polyhedron may still have \f$\epsilon\f$-redundant generators.
   */
+  /* @satisfies PPL-SPEC-001603 */
   bool generators_are_minimized() const;
 
   //! Returns <CODE>true</CODE> if there are pending constraints.
+  /* @satisfies PPL-SPEC-001603 */
   bool has_pending_constraints() const;
 
   //! Returns <CODE>true</CODE> if there are pending generators.
+  /* @satisfies PPL-SPEC-001603 */
   bool has_pending_generators() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if there are
     either pending constraints or pending generators.
+  @satisfies PPL-SPEC-001603
   */
   bool has_something_pending() const;
 
@@ -2774,17 +2796,20 @@ private:
 
 
   //! Returns <CODE>true</CODE> if the polyhedron can have something pending.
+  /* @satisfies PPL-SPEC-001604 */
   bool can_have_something_pending() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if the saturation matrix \p sat_c
     is up-to-date.
+  @satisfies PPL-SPEC-001603
   */
   bool sat_c_is_up_to_date() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if the saturation matrix \p sat_g
     is up-to-date.
+  @satisfies PPL-SPEC-001603
   */
   bool sat_g_is_up_to_date() const;
 
@@ -2799,37 +2824,47 @@ private:
     Clears the stored constraint and generator systems and resets status and
     ambient dimension. Previously allocated saturation storage need not be
     released; its contents are no longer current.
+  @satisfies PPL-SPEC-001603
   */
   void set_zero_dim_univ();
 
   /*! \brief
     Sets \p status to express that the polyhedron is empty,
     clearing all corresponding matrices.
+  @satisfies PPL-SPEC-001603
   */
   void set_empty() const;
 
   //! Sets \p status to express that constraints are up-to-date.
+  /* @satisfies PPL-SPEC-001603 */
   void set_constraints_up_to_date() const;
 
   //! Sets \p status to express that generators are up-to-date.
+  /* @satisfies PPL-SPEC-001603 */
   void set_generators_up_to_date() const;
 
   //! Sets \p status to express that constraints are minimized.
+  /* @satisfies PPL-SPEC-001603 */
   void set_constraints_minimized() const;
 
   //! Sets \p status to express that generators are minimized.
+  /* @satisfies PPL-SPEC-001603 */
   void set_generators_minimized() const;
 
   //! Sets \p status to express that constraints are pending.
+  /* @satisfies PPL-SPEC-001603 */
   void set_constraints_pending() const;
 
   //! Sets \p status to express that generators are pending.
+  /* @satisfies PPL-SPEC-001603 */
   void set_generators_pending() const;
 
   //! Sets \p status to express that \p sat_c is up-to-date.
+  /* @satisfies PPL-SPEC-001603 */
   void set_sat_c_up_to_date() const;
 
   //! Sets \p status to express that \p sat_g is up-to-date.
+  /* @satisfies PPL-SPEC-001603 */
   void set_sat_g_up_to_date() const;
 
   //@} // State Flag Setters: Set Only the Specified Flags
@@ -2838,6 +2873,7 @@ private:
   //@{
 
   //! Clears the \p status flag indicating that the polyhedron is empty.
+  /* @satisfies PPL-SPEC-001603 */
   void clear_empty() const;
 
   /*! \brief
@@ -2846,6 +2882,7 @@ private:
     Clears pending constraints, constraint minimality and both saturation-
     matrix currency flags. Retains the stored rows for possible reuse; does
     not change the authoritative generator description.
+  @satisfies PPL-SPEC-001603
   */
   void clear_constraints_up_to_date() const;
 
@@ -2855,25 +2892,32 @@ private:
     Clears pending generators, generator minimality and both saturation-
     matrix currency flags. Retains the stored rows for possible reuse; does
     not change the authoritative constraint description.
+  @satisfies PPL-SPEC-001603
   */
   void clear_generators_up_to_date() const;
 
   //! Sets \p status to express that constraints are no longer minimized.
+  /* @satisfies PPL-SPEC-001603 */
   void clear_constraints_minimized() const;
 
   //! Sets \p status to express that generators are no longer minimized.
+  /* @satisfies PPL-SPEC-001603 */
   void clear_generators_minimized() const;
 
   //! Sets \p status to express that there are no longer pending constraints.
+  /* @satisfies PPL-SPEC-001603 */
   void clear_pending_constraints() const;
 
   //! Sets \p status to express that there are no longer pending generators.
+  /* @satisfies PPL-SPEC-001603 */
   void clear_pending_generators() const;
 
   //! Sets \p status to express that \p sat_c is no longer up-to-date.
+  /* @satisfies PPL-SPEC-001603 */
   void clear_sat_c_up_to_date() const;
 
   //! Sets \p status to express that \p sat_g is no longer up-to-date.
+  /* @satisfies PPL-SPEC-001603 */
   void clear_sat_g_up_to_date() const;
 
   //@} // State Flag Cleaners: Clear Only the Specified Flag
@@ -2891,6 +2935,7 @@ private:
 
     It is assumed that the polyhedron does have some constraints or
     generators pending.
+  @satisfies PPL-SPEC-001327
   */
   bool process_pending() const;
 
@@ -2902,12 +2947,14 @@ private:
 
     It is assumed that the polyhedron does have some pending constraints.
   */
+  /* @satisfies PPL-SPEC-001327 */
   bool process_pending_constraints() const;
 
   //! Processes the pending generators and obtains a minimized polyhedron.
   /*!
     It is assumed that the polyhedron does have some pending generators.
   */
+  /* @satisfies PPL-SPEC-001327 */
   void process_pending_generators() const;
 
   /*! \brief
@@ -2916,6 +2963,7 @@ private:
 
     It is assumed that the polyhedron does have some constraints or
     generators pending.
+  @satisfies PPL-SPEC-001327
   */
   void remove_pending_to_obtain_constraints() const;
 
@@ -2929,6 +2977,7 @@ private:
 
     It is assumed that the polyhedron does have some constraints or
     generators pending.
+  @satisfies PPL-SPEC-001327
   */
   bool remove_pending_to_obtain_generators() const;
 
@@ -2943,6 +2992,7 @@ private:
     the equalities are in the upper part of the matrix,
     while the inequalities in the lower part.
   */
+  /* @satisfies PPL-SPEC-001327 */
   void update_constraints() const;
 
   //! Updates generators starting from constraints and minimizes them.
@@ -2957,6 +3007,7 @@ private:
     It is illegal to call this method when the Status field
     already declares the polyhedron to be empty.
   */
+  /* @satisfies PPL-SPEC-001327 */
   bool update_generators() const;
 
   //! Updates \p sat_c using the updated constraints and generators.
@@ -2974,6 +3025,7 @@ private:
       \end{cases}
     \f]
   */
+  /* @satisfies PPL-SPEC-001375 */
   void update_sat_c() const;
 
   //! Updates \p sat_g using the updated constraints and generators.
@@ -2991,6 +3043,7 @@ private:
       \end{cases}
     \f]
   */
+  /* @satisfies PPL-SPEC-001375 */
   void update_sat_g() const;
 
   //! Sorts the matrix of constraints keeping status consistency.
@@ -3003,6 +3056,7 @@ private:
     the constraints does not modify the polyhedron
     from a \e logical point of view.
   */
+  /* @satisfies PPL-SPEC-001331 */
   void obtain_sorted_constraints() const;
 
   //! Sorts the matrix of generators keeping status consistency.
@@ -3035,6 +3089,7 @@ private:
     the generators does not modify the polyhedron
     from a \e logical point of view.
   */
+  /* @satisfies PPL-SPEC-001327 */
   void obtain_sorted_generators_with_sat_g() const;
 
   //@} // Updating and Sorting Matrices
@@ -3051,6 +3106,7 @@ private:
     Minimization is not attempted if the Status field already declares
     both systems to be minimized.
   */
+  /* @satisfies PPL-SPEC-001327 */
   bool minimize() const;
 
   //! Applies strong minimization to the constraints of an NNC polyhedron.
@@ -3059,6 +3115,7 @@ private:
     <CODE>false</CODE> if and only if \p *this turns out to be an
     empty polyhedron.
   */
+  /* @satisfies PPL-SPEC-001327 */
   bool strongly_minimize_constraints() const;
 
   //! Applies strong minimization to the generators of an NNC polyhedron.
@@ -3067,9 +3124,11 @@ private:
     <CODE>false</CODE> if and only if \p *this turns out to be an
     empty polyhedron.
   */
+  /* @satisfies PPL-SPEC-001327 */
   bool strongly_minimize_generators() const;
 
   //! If constraints are up-to-date, obtain a simplified copy of them.
+  /* @satisfies PPL-SPEC-001049 */
   Constraint_System simplified_constraints() const;
 
   //@} // Weak and Strong Minimization of Descriptions
@@ -3085,9 +3144,11 @@ private:
   using enum Three_Valued_Boolean;
 
   //! Polynomial but incomplete equivalence test between polyhedra.
+  /* @satisfies PPL-SPEC-001331 */
   Three_Valued_Boolean quick_equivalence_test(const Polyhedron& y) const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is included in \p y.
+  /* @satisfies PPL-SPEC-001331 */
   bool is_included_in(const Polyhedron& y) const;
 
   //! Checks if and how \p expr is bounded in \p *this.
@@ -3107,6 +3168,7 @@ private:
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
   */
+  /* @satisfies PPL-SPEC-001335 */
   bool bounds(const Linear_Expression& expr, bool from_above) const;
 
   //! Maximizes or minimizes \p expr subject to \p *this.
@@ -3140,6 +3202,7 @@ private:
     direction, <CODE>false</CODE> is returned and \p ext_n, \p ext_d,
     \p included and \p g are left untouched.
   */
+  /* @satisfies PPL-SPEC-001336 */
   bool max_min(const Linear_Expression& expr,
                bool maximize,
                Coefficient& ext_n, Coefficient& ext_d, bool& included,
@@ -3151,6 +3214,7 @@ private:
   /*! \brief
     Copies to \p cs_selection the constraints of \p y corresponding
     to the definition of the CH78-widening of \p *this and \p y.
+  @satisfies PPL-SPEC-001365
   */
   void select_CH78_constraints(const Polyhedron& y,
                                Constraint_System& cs_selection) const;
@@ -3159,16 +3223,43 @@ private:
     Splits the constraints of \p *this into two subsets, depending on whether
     or not they are selected to compute the \ref H79_widening "H79-widening"
     of \p *this and \p y.
+  @satisfies PPL-SPEC-001365
   */
   void select_H79_constraints(const Polyhedron& y,
                               Constraint_System& cs_selected,
                               Constraint_System& cs_not_selected) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the constraint-combination and evolving-generator
+      stages of BHRZ03 widening.
+    \param y Right operand of the comparison or arithmetic operation.
+    \param y_cert BHRZ03 certificate of the previous iterate.
+    \param H79 H79 widening result used as the conservative baseline.
+    \param x_minus_H79_cs Constraints distinguishing the receiver from that
+      baseline.
+    \return True exactly when the specified predicate holds.
+    @satisfies PPL-SPEC-001366
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001366 */
   bool BHRZ03_combining_constraints(const Polyhedron& y,
                                     const BHRZ03_Certificate& y_cert,
                                     const Polyhedron& H79,
                                     const Constraint_System& x_minus_H79_cs);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the constraint-combination and evolving-generator
+      stages of BHRZ03 widening.
+    \param y Right operand of the comparison or arithmetic operation.
+    \param y_cert BHRZ03 certificate of the previous iterate.
+    \param H79 H79 widening result used as the conservative baseline.
+    \return True exactly when the specified predicate holds.
+    @satisfies PPL-SPEC-001366
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001366 */
   bool BHRZ03_evolving_points(const Polyhedron& y,
                               const BHRZ03_Certificate& y_cert,
                               const Polyhedron& H79);
@@ -3185,6 +3276,7 @@ private:
     without changing the receiver set otherwise.
   */
 #endif
+  /* @satisfies PPL-SPEC-001366 */
   bool BHRZ03_evolving_rays(const Polyhedron& y,
                             const BHRZ03_Certificate& y_cert,
                             const Polyhedron& H79);
@@ -3200,6 +3292,7 @@ private:
     direction.
   */
 #endif
+  /* @satisfies PPL-SPEC-001366 */
   static void modify_according_to_evolution(Linear_Expression& ray,
                                             const Linear_Expression& x,
                                             const Linear_Expression& y);
@@ -3335,6 +3428,7 @@ protected:
     if the assumption does not hold, the behavior is undefined.
   */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+  /* @satisfies PPL-SPEC-001342 */
   bool BFT00_poly_hull_assign_if_exact(const Polyhedron& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -3347,6 +3441,7 @@ protected:
     normalize caches.
   */
 #endif
+  /* @satisfies PPL-SPEC-001342 */
   bool BHZ09_poly_hull_assign_if_exact(const Polyhedron& y);
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   /*! \brief
@@ -3358,6 +3453,7 @@ protected:
     only after those conditions pass.
   */
 #endif
+  /* @satisfies PPL-SPEC-001342 */
   bool BHZ09_C_poly_hull_assign_if_exact(const Polyhedron& y);
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   /*! \brief
@@ -3371,6 +3467,7 @@ protected:
     Commits the hull only on true.
   */
 #endif
+  /* @satisfies PPL-SPEC-001342 */
   bool BHZ09_NNC_poly_hull_assign_if_exact(const Polyhedron& y);
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -3384,6 +3481,7 @@ protected:
     method name and supplied reason.
   */
 #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_invalid_argument(const char* method, const char* reason) const;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -3392,18 +3490,69 @@ protected:
     topology of the named polyhedron.
   */
 #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_topology_incompatible(const char* method,
                                    const char* ph_name,
                                    const Polyhedron& ph) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common polyhedral
+      topology and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param c_name Name of the constraint argument included in the diagnostic.
+    \param c Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001316
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_topology_incompatible(const char* method,
                                    const char* c_name,
                                    const Constraint& c) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common polyhedral
+      topology and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param g_name Name of the generator argument included in the diagnostic.
+    \param g Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001316
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_topology_incompatible(const char* method,
                                    const char* g_name,
                                    const Generator& g) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common polyhedral
+      topology and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param cs_name Name of the constraint-system argument included in the
+      diagnostic.
+    \param cs Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001316
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_topology_incompatible(const char* method,
                                    const char* cs_name,
                                    const Constraint_System& cs) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common polyhedral
+      topology and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param gs_name Name of the generator-system argument included in the
+      diagnostic.
+    \param gs Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001316
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_topology_incompatible(const char* method,
                                    const char* gs_name,
                                    const Generator_System& gs) const;
@@ -3414,30 +3563,132 @@ protected:
     dimension under the other object's name.
   */
 #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_dimension_incompatible(const char* method,
                                     const char* other_name,
                                     dimension_type other_dim) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common polyhedral
+      topology and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param ph_name Name of the polyhedron argument included in the
+      diagnostic.
+    \param ph Polyhedron argument whose ambient dimension is being checked.
+    @satisfies PPL-SPEC-001316
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_dimension_incompatible(const char* method,
                                     const char* ph_name,
                                     const Polyhedron& ph) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common polyhedral
+      topology and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param le_name Name of the linear-expression argument included in the
+      diagnostic.
+    \param le Linear-expression argument whose ambient dimension is being
+      checked.
+    @satisfies PPL-SPEC-001316
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_dimension_incompatible(const char* method,
                                     const char* le_name,
                                     const Linear_Expression& le) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common polyhedral
+      topology and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param c_name Name of the constraint argument included in the diagnostic.
+    \param c Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001316
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_dimension_incompatible(const char* method,
                                     const char* c_name,
                                     const Constraint& c) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common polyhedral
+      topology and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param g_name Name of the generator argument included in the diagnostic.
+    \param g Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001316
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_dimension_incompatible(const char* method,
                                     const char* g_name,
                                     const Generator& g) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common polyhedral
+      topology and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param cg_name Name of the congruence argument included in the
+      diagnostic.
+    \param cg Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001316
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_dimension_incompatible(const char* method,
                                     const char* cg_name,
                                     const Congruence& cg) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common polyhedral
+      topology and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param cs_name Name of the constraint-system argument included in the
+      diagnostic.
+    \param cs Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001316
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_dimension_incompatible(const char* method,
                                     const char* cs_name,
                                     const Constraint_System& cs) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common polyhedral
+      topology and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param gs_name Name of the generator-system argument included in the
+      diagnostic.
+    \param gs Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001316
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_dimension_incompatible(const char* method,
                                     const char* gs_name,
                                     const Generator_System& gs) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common polyhedral
+      topology and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param cgs_name Name of the congruence-system argument included in the
+      diagnostic.
+    \param cgs Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001316
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_dimension_incompatible(const char* method,
                                     const char* cgs_name,
                                     const Congruence_System& cgs) const;
@@ -3449,6 +3700,7 @@ protected:
     diagnostic formatter.
   */
 #endif
+  /* @satisfies PPL-SPEC-001316 */
   template <typename C>
   void throw_dimension_incompatible(const char* method,
                                     const char* lf_name,
@@ -3459,6 +3711,7 @@ protected:
     dimension required to include the named variable.
   */
 #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_dimension_incompatible(const char* method,
                                     const char* var_name,
                                     Variable var) const;
@@ -3468,17 +3721,46 @@ protected:
     space dimension.
   */
 #endif
+  /* @satisfies PPL-SPEC-001316 */
   void throw_dimension_incompatible(const char* method,
                                     dimension_type required_space_dim) const;
 
   // Note: the following three methods need to be static, because they
   // can be called inside constructors (before actually constructing the
   // polyhedron object).
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delegates supported dimension validation to the common
+      nonoverflowing dimension guard.
+    \param dim Requested ambient dimension.
+    \param max Maximum ambient dimension supported by the selected
+      representation.
+    \param topol Topology used to choose the supported dimension bound.
+    \param method Public operation name included in the exception diagnostic.
+    \param reason Explanation of the rejected argument.
+    \return Value of the specified query or construction.
+    @satisfies PPL-SPEC-001644
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001644 */
   static dimension_type
   check_space_dimension_overflow(dimension_type dim, dimension_type max,
                                  const Topology topol,
                                  const char* method, const char* reason);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delegates supported dimension validation to the common
+      nonoverflowing dimension guard.
+    \param dim Requested ambient dimension.
+    \param topol Topology used to choose the supported dimension bound.
+    \param method Public operation name included in the exception diagnostic.
+    \param reason Explanation of the rejected argument.
+    \return Value of the specified query or construction.
+    @satisfies PPL-SPEC-001644
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001644 */
   static dimension_type
   check_space_dimension_overflow(dimension_type dim, const Topology topol,
                                  const char* method, const char* reason);
@@ -3494,6 +3776,7 @@ protected:
     generator cannot initialize an empty polyhedron.
   */
 #endif
+  /* @satisfies PPL-SPEC-001340 */
   void throw_invalid_generator(const char* method,
                                const char* g_name) const;
 
@@ -3503,6 +3786,7 @@ protected:
     generator system cannot initialize an empty polyhedron without a point.
   */
 #endif
+  /* @satisfies PPL-SPEC-001320 */
   void throw_invalid_generators(const char* method,
                                 const char* gs_name) const;
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
@@ -3523,6 +3807,7 @@ protected:
     \note
     Currently there is no optimality guarantee, not even if
     \p complexity is <CODE>ANY_COMPLEXITY</CODE>.
+  @satisfies PPL-SPEC-001362
   */
   void drop_some_non_integer_points(const Variables_Set* vars_p,
                                     Complexity_Class complexity);
@@ -3545,6 +3830,8 @@ protected:
     coefficients have a non-significant upper bound and can thus be
     considered as singletons.
   */
+  /* @satisfies PPL-SPEC-001376
+     @satisfies PPL-SPEC-001377 */
   template <typename FP_Format, typename Interval_Info>
   void overapproximate_linear_form(
   const Linear_Form<Interval <FP_Format, Interval_Info> >& lf,
@@ -3566,6 +3853,8 @@ protected:
     The dimension of the enclosing space of the linear forms.
     \param result
     Receives the result of the operation.
+  @satisfies PPL-SPEC-001376
+    @satisfies PPL-SPEC-001377
   */
   template <typename FP_Format, typename Interval_Info>
   static void convert_to_integer_expression(
@@ -3594,6 +3883,8 @@ protected:
     Receives the upper-bound coefficient.
     \param denominator
     The denominator used to interpret the supplied coefficients.
+  @satisfies PPL-SPEC-001376
+    @satisfies PPL-SPEC-001377
   */
   template <typename FP_Format, typename Interval_Info>
   static void
@@ -3617,6 +3908,7 @@ protected:
     echelon representation.
   */
 #endif
+  /* @satisfies PPL-SPEC-001344 */
   template <typename Linear_System1, typename Row2>
   static bool
   add_to_system_and_check_independence(Linear_System1& eq_sys,
@@ -3631,6 +3923,7 @@ protected:
 
     \param y
     The polyhedron operand.
+  @satisfies PPL-SPEC-001361
   */
   void positive_time_elapse_assign_impl(const Polyhedron& y);
 };

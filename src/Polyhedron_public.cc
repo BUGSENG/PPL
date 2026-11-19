@@ -611,6 +611,11 @@ PPL::Polyhedron::is_topologically_closed() const {
 
 namespace {
 
+/*!
+  \brief Classifies exact point-coordinate integrality using the specified
+    divisor test, with an optional preserved cache.
+  @satisfies PPL-SPEC-001651
+*/
 enum class Generator_Integer_Test { inconclusive, absent, present };
 
 // Decide the lattice intersection of a rational anchor plus one integer
@@ -618,6 +623,15 @@ enum class Generator_Integer_Test { inconclusive, absent, present };
 // The primitive direction v has an integral Bezout combination equal to one,
 // so an integral point exists exactly when every a_i-v_i*A is divisible by d.
 // Adding an integral multiple of v can make the ray parameter nonnegative.
+/*!
+  \brief Classifies exact point-coordinate integrality using the specified
+    divisor test, with an optional preserved cache.
+  \param anchor Point anchoring the one-direction integer-point search.
+  \param direction Line or ray direction of the integer-point search.
+  \param dimension Ambient dimension of the geometric search.
+  \return Value of the specified query or construction.
+  @satisfies PPL-SPEC-001651
+*/
 Generator_Integer_Test
 single_direction_integer_test(const PPL::Generator& anchor,
                               const PPL::Generator& direction,
@@ -675,6 +689,16 @@ single_direction_integer_test(const PPL::Generator& anchor,
 // certificate to one rational anchor location, so closure faces and convex
 // combinations of different anchors retain the complete MIP fallback.
 // Keep certificate scratch state out of the immediate point query.
+/*!
+  \brief Classifies exact point-coordinate integrality using the specified
+    divisor test, with an optional preserved cache.
+  \tparam Iterator Admitted Iterator type used by the selected operation.
+  \param begin First generator iterator in the admitted range.
+  \param end One-past-last generator iterator.
+  \param dimension Ambient dimension of the geometric search.
+  \return Value of the specified query or construction.
+  @satisfies PPL-SPEC-001651
+*/
 template <typename Iterator>
 #if defined(__GNUC__)
 __attribute__((noinline))
@@ -2288,11 +2312,21 @@ PPL::Polyhedron::intersection_assign(const Polyhedron& y) {
 
 namespace {
 
+/*!
+  \brief Stores excluded search pairs for meet-preserving polyhedral
+    simplification in a context.
+  @satisfies PPL-SPEC-001344
+*/
 struct Ruled_Out_Pair {
   PPL::dimension_type constraint_index;
   PPL::dimension_type num_ruled_out;
 };
 
+/*!
+  \brief Stores excluded search pairs for meet-preserving polyhedral
+    simplification in a context.
+  @satisfies PPL-SPEC-001344
+*/
 struct Ruled_Out_Less_Than {
   /*! \brief
     Orders candidates by decreasing number of excluded constraints.

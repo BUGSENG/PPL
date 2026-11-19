@@ -33,10 +33,25 @@ namespace {
     @satisfies PPL-SPEC-001673
 */
 struct Polyhedron_Join_Less {
+  /*!
+    \brief Retains the captured entry constraint rows and scans candidate
+      directions for the specified polyhedral envelope/join algorithms.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return True exactly when the indicated comparison holds.
+    @satisfies PPL-SPEC-001672
+    @satisfies PPL-SPEC-001673
+  */
   bool operator()(const PPL::Constraint& x, const PPL::Constraint& y) const {
     return PPL::compare(x, y) < 0;
   }
 };
+/*!
+  \brief Retains the captured entry constraint rows and scans candidate
+    directions for the specified polyhedral envelope/join algorithms.
+  @satisfies PPL-SPEC-001672
+  @satisfies PPL-SPEC-001673
+*/
 using Polyhedron_Join_Rows = std::set<PPL::Constraint, Polyhedron_Join_Less>;
 
 /*! Copies the entry inequalities, splitting equalities in both directions.
