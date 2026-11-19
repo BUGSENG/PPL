@@ -88,6 +88,13 @@ exact_integer(const Coefficient& value) {
 #endif
 }
 
+/*!
+  \brief Support and run the coefficient value and lifetime controls.
+  \param value Input value inspected or supplied by this control.
+  \param expected Independent expected value or diagnostic result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000042
+*/
 bool
 matches(const Coefficient& value, const mpz_class& expected) {
   return exact_integer(value) == expected;
@@ -782,6 +789,12 @@ balanced_constant_stages() {
   return true;
 }
 
+/*!
+  \brief Support and run the coefficient value and lifetime controls.
+  @verifies PPL-SPEC-000043
+  @verifies PPL-SPEC-000044
+  @verifies PPL-SPEC-000048
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -790,6 +803,14 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Support and run the coefficient value and lifetime controls.
+  \return Independent sign, classification or size selected by this reference
+    model.
+  @verifies PPL-SPEC-000043
+  @verifies PPL-SPEC-000044
+  @verifies PPL-SPEC-000048
+*/
 int
 main() {
   const Test tests[] = {

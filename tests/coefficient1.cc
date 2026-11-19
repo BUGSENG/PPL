@@ -104,13 +104,24 @@ constant_lifetimes() {
   return true;
 }
 
-// Own only constructed or relocated slots.  Consumed source-only slots must
-// be reconstructed before use and must not run their old destructors.
+/*!
+  \brief Own only constructed or relocated slots.  Consumed source-only slots
+    must be reconstructed before use and must not run their old destructors.
+  @verifies PPL-SPEC-001640
+*/
 class Relocation_Test_Storage {
 public:
+  /*!
+    \brief Track owned coefficient slots across consuming relocation.
+    @verifies PPL-SPEC-001640
+  */
   Relocation_Test_Storage() : slots_(allocator_.allocate(8)), live_{} {
   }
 
+  /*!
+    \brief Track owned coefficient slots across consuming relocation.
+    @verifies PPL-SPEC-001640
+  */
   ~Relocation_Test_Storage() {
     for (unsigned i = 0; i != 8; ++i) {
       if (live_[i]) {
@@ -120,26 +131,56 @@ public:
     allocator_.deallocate(slots_, 8);
   }
 
+  /*!
+    \brief Track owned coefficient slots across consuming relocation.
+    @verifies PPL-SPEC-001640
+  */
   Relocation_Test_Storage(const Relocation_Test_Storage&) = delete;
+  /*!
+    \brief Track owned coefficient slots across consuming relocation.
+    \return Reference to this assigned control object.
+    @verifies PPL-SPEC-001640
+  */
   Relocation_Test_Storage&
   operator=(const Relocation_Test_Storage&) = delete;
 
+  /*!
+    \brief Track owned coefficient slots across consuming relocation.
+    \return Borrowed start of the owned coefficient placement slots.
+    @verifies PPL-SPEC-001640
+  */
   Coefficient*
   slots() {
     return slots_;
   }
 
+  /*!
+    \brief Track owned coefficient slots across consuming relocation.
+    \param i Owned placement slot to construct or mark as consumed/relocated.
+    \param value Input value inspected or supplied by this control.
+    @verifies PPL-SPEC-001640
+  */
   void
   construct(unsigned i, const Coefficient& value) {
     new (static_cast<void*>(slots_ + i)) Coefficient(value);
     live_[i] = true;
   }
 
+  /*!
+    \brief Track owned coefficient slots across consuming relocation.
+    \param i Owned placement slot to construct or mark as consumed/relocated.
+    @verifies PPL-SPEC-001640
+  */
   void
   consumed(unsigned i) {
     live_[i] = false;
   }
 
+  /*!
+    \brief Track owned coefficient slots across consuming relocation.
+    \param i Owned placement slot to construct or mark as consumed/relocated.
+    @verifies PPL-SPEC-001640
+  */
   void
   relocated(unsigned i) {
     live_[i] = true;
@@ -151,6 +192,11 @@ private:
   std::array<bool, 8> live_;
 };
 
+/*!
+  \brief Track owned coefficient slots across consuming relocation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001640
+*/
 bool
 relocation_preserves_owned_coefficient_values() {
   std::array<Coefficient, 4> expected{
@@ -225,7 +271,12 @@ relocation_preserves_owned_coefficient_values() {
   return true;
 }
 
-// Each quotient is the integer truncation toward zero, including negatives.
+/*!
+  \brief Each quotient is the integer truncation toward zero, including
+    negatives.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000515
+*/
 bool
 gmp_dyadic_division_signed_boundaries() {
   struct Case {
@@ -253,6 +304,11 @@ gmp_dyadic_division_signed_boundaries() {
   return true;
 }
 
+/*!
+  \brief Compare directed GMP binary quotients with literal bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000515
+*/
 bool
 gmp_dyadic_division_multiple_limbs() {
   struct Case {
@@ -291,6 +347,11 @@ gmp_dyadic_division_multiple_limbs() {
   return true;
 }
 
+/*!
+  \brief Check unbounded integer roots around exact square neighbors.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000519
+*/
 bool
 gmp_integer_square_root_neighbors() {
   struct Case {
@@ -314,6 +375,11 @@ gmp_integer_square_root_neighbors() {
   return true;
 }
 
+/*!
+  \brief Check unbounded integer roots around exact square neighbors.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000519
+*/
 bool
 gmp_integer_square_roots_multiple_limbs() {
   struct Case {
@@ -342,6 +408,11 @@ gmp_integer_square_roots_multiple_limbs() {
   return true;
 }
 
+/*!
+  \brief Check borrowed raw scalar references and their mutation identity.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000558
+*/
 bool
 gmp_raw_reference_identity_and_mutation() {
   GMP_Integer owner("340282366920938463463374607431768211507");
@@ -371,6 +442,14 @@ gmp_raw_reference_identity_and_mutation() {
   return owner == 0 && const_view == 0 && copy > 0;
 }
 
+/*!
+  \brief Compare signed and unsigned scalar values with an exact order
+    oracle.
+  \tparam S Scalar or control type selected for this verification family.
+  \tparam U Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 template <typename S, typename U>
 bool
 signed_unsigned_comparison_pair() {
@@ -401,6 +480,12 @@ signed_unsigned_comparison_pair() {
   return true;
 }
 
+/*!
+  \brief Compare signed and unsigned scalar values with an exact order
+    oracle.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 bool
 signed_unsigned_comparisons_matching_widths() {
   return signed_unsigned_comparison_pair<signed char, unsigned char>() &&
@@ -410,6 +495,14 @@ signed_unsigned_comparisons_matching_widths() {
          signed_unsigned_comparison_pair<long long, unsigned long long>();
 }
 
+/*!
+  \brief Compare signed and unsigned scalar values with an exact order
+    oracle.
+  \tparam S Scalar or control type selected for this verification family.
+  \tparam U Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 template <typename S, typename U>
 bool
 signed_unsigned_comparison_other_width_pair() {
@@ -420,6 +513,13 @@ signed_unsigned_comparison_other_width_pair() {
   return signed_unsigned_comparison_pair<S, U>();
 }
 
+/*!
+  \brief Compare signed and unsigned scalar values with an exact order
+    oracle.
+  \tparam S Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 template <typename S>
 bool
 signed_unsigned_comparisons_other_widths() {
@@ -430,6 +530,12 @@ signed_unsigned_comparisons_other_widths() {
          signed_unsigned_comparison_other_width_pair<S, unsigned long long>();
 }
 
+/*!
+  \brief Compare signed and unsigned scalar values with an exact order
+    oracle.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 bool
 signed_unsigned_comparisons_mixed_widths() {
   return signed_unsigned_comparisons_other_widths<signed char>() &&
@@ -439,6 +545,15 @@ signed_unsigned_comparisons_mixed_widths() {
          signed_unsigned_comparisons_other_widths<long long>();
 }
 
+/*!
+  \brief Check numerical payload ownership and reported memory sizes.
+  \param significant_bits Number of source significand bits represented by
+    the control.
+  \return Reference value or control result for the selected verification
+    case.
+  @verifies PPL-SPEC-001632
+  @verifies PPL-SPEC-000560
+*/
 memory_size_type
 minimum_integer_payload_bytes(unsigned significant_bits) {
   // Information carried by the mathematical value gives a byte lower bound;
@@ -446,6 +561,12 @@ minimum_integer_payload_bytes(unsigned significant_bits) {
   return (significant_bits + CHAR_BIT - 1) / CHAR_BIT;
 }
 
+/*!
+  \brief Check numerical payload ownership and reported memory sizes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001632
+  @verifies PPL-SPEC-000560
+*/
 bool
 gmp_integer_owned_memory_after_donor_release() {
   mpz_class donor = 1;
@@ -478,6 +599,12 @@ gmp_integer_owned_memory_after_donor_release() {
            sizeof(donor) + external_memory_in_bytes(donor);
 }
 
+/*!
+  \brief Check numerical payload ownership and reported memory sizes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001632
+  @verifies PPL-SPEC-000560
+*/
 bool
 gmp_rational_owned_memory_after_donor_release() {
   mpz_class power = 1;
@@ -504,6 +631,12 @@ gmp_rational_owned_memory_after_donor_release() {
            sizeof(donor) + external_memory_in_bytes(donor);
 }
 
+/*!
+  \brief Check numerical payload ownership and reported memory sizes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001632
+  @verifies PPL-SPEC-000560
+*/
 bool
 checked_number_owned_memory_observers() {
   using Checked_Integer =
@@ -529,18 +662,38 @@ checked_number_owned_memory_observers() {
            sizeof(rational) + external_memory_in_bytes(rational);
 }
 
-// Supply only the default needed by the value factories.  All exceptional
-// result handling remains that of the production extended-number policy.
+/*!
+  \brief Supply only the default needed by the value factories.  All
+    exceptional result handling remains that of the production
+    extended-number policy.
+  @verifies PPL-SPEC-000916
+*/
 struct Factory_Extended_Policy : Extended_Number_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_IGNORE;
 };
 
+/*!
+  \brief Policy capability matrix for checked scalar limits.
+  \tparam Infinity Whether the selected policy admits infinities.
+  \tparam NaN Whether the selected policy admits NaN.
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000579
+*/
 template <bool Infinity, bool NaN>
 struct Limits_Capability_Policy : Factory_Extended_Policy {
   static constexpr bool has_infinity = Infinity;
   static constexpr bool has_nan = NaN;
 };
 
+/*!
+  \brief Check typed special factories and their result-policy routing.
+  \tparam Number Scalar or control type selected for this verification
+    family.
+  \param value Input value inspected or supplied by this control.
+  \param kind Selected finite or special value class.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 template <typename Number>
 bool
 factory_special_matches(const Number& value, int kind) {
@@ -557,6 +710,12 @@ factory_special_matches(const Number& value, int kind) {
          value.classify(true, true, true) == expected;
 }
 
+/*!
+  \brief Check typed special factories and their result-policy routing.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 template <typename Raw>
 bool
 infinity_factory_for_type() {
@@ -581,6 +740,12 @@ infinity_factory_for_type() {
          factory_special_matches(plus_copy, 1);
 }
 
+/*!
+  \brief Check typed special factories and their result-policy routing.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 template <typename Raw>
 bool
 nan_factory_rejection_for_type() {
@@ -604,6 +769,13 @@ nan_factory_rejection_for_type() {
   return true;
 }
 
+/*!
+  \brief Check capability-dependent numerical limits and reserved endpoints.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000579
+*/
 template <typename Raw>
 bool
 limits_special_values_for_type() {
@@ -631,6 +803,15 @@ limits_special_values_for_type() {
          factory_special_matches(nan_copy, 2);
 }
 
+/*!
+  \brief Check capability-dependent numerical limits and reserved endpoints.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Infinity Whether the selected policy admits infinities.
+  \tparam NaN Whether the selected policy admits NaN.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000579
+*/
 template <typename Raw, bool Infinity, bool NaN>
 bool
 native_limits_capability_for_type() {
@@ -701,6 +882,13 @@ native_limits_capability_for_type() {
   return true;
 }
 
+/*!
+  \brief Check capability-dependent numerical limits and reserved endpoints.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000579
+*/
 template <typename Raw>
 bool
 native_limits_all_capabilities() {
@@ -710,6 +898,13 @@ native_limits_all_capabilities() {
          native_limits_capability_for_type<Raw, true, true>();
 }
 
+/*!
+  \brief Check owned GMP special factory values across donor histories.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+  @verifies PPL-SPEC-000579
+*/
 template <typename Raw>
 bool
 gmp_factory_owned_histories_for_type() {
@@ -761,6 +956,13 @@ gmp_factory_owned_histories_for_type() {
   return true;
 }
 
+/*!
+  \brief Run special factory controls for the selected scalar family.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 template <typename Raw>
 bool
 native_factory_family(unsigned family) {
@@ -776,6 +978,12 @@ native_factory_family(unsigned family) {
   }
 }
 
+/*!
+  \brief Run special factory controls for the selected scalar family.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 bool
 signed_factory_family(unsigned family) {
   return native_factory_family<signed char>(family) &&
@@ -787,6 +995,12 @@ signed_factory_family(unsigned family) {
           native_factory_family<char>(family));
 }
 
+/*!
+  \brief Run special factory controls for the selected scalar family.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 bool
 unsigned_factory_family(unsigned family) {
   return native_factory_family<unsigned char>(family) &&
@@ -797,86 +1011,183 @@ unsigned_factory_family(unsigned family) {
          (std::is_signed<char>::value || native_factory_family<char>(family));
 }
 
+/*!
+  \brief Run special factory controls for the selected scalar family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 bool
 gmp_integer_infinity_value_factories() {
   return infinity_factory_for_type<mpz_class>();
 }
 
+/*!
+  \brief Run special factory controls for the selected scalar family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 bool
 gmp_rational_infinity_value_factories() {
   return infinity_factory_for_type<mpq_class>();
 }
 
+/*!
+  \brief Run special factory controls for the selected scalar family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 bool
 signed_native_infinity_value_factories() {
   return signed_factory_family(0);
 }
 
+/*!
+  \brief Run special factory controls for the selected scalar family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 bool
 unsigned_native_infinity_value_factories() {
   return unsigned_factory_family(0);
 }
 
+/*!
+  \brief Run special factory controls for the selected scalar family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 bool
 gmp_integer_nan_factory_policy_rejection() {
   return nan_factory_rejection_for_type<mpz_class>();
 }
 
+/*!
+  \brief Run special factory controls for the selected scalar family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 bool
 gmp_rational_nan_factory_policy_rejection() {
   return nan_factory_rejection_for_type<mpq_class>();
 }
 
+/*!
+  \brief Run special factory controls for the selected scalar family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 bool
 signed_native_nan_factory_policy_rejection() {
   return signed_factory_family(1);
 }
 
+/*!
+  \brief Run special factory controls for the selected scalar family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+*/
 bool
 unsigned_native_nan_factory_policy_rejection() {
   return unsigned_factory_family(1);
 }
 
+/*!
+  \brief Check scalar limits and their special-value factories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000579
+*/
 bool
 gmp_integer_numeric_limits_specials() {
   return limits_special_values_for_type<mpz_class>();
 }
 
+/*!
+  \brief Check scalar limits and their special-value factories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000579
+*/
 bool
 gmp_rational_numeric_limits_specials() {
   return limits_special_values_for_type<mpq_class>();
 }
 
+/*!
+  \brief Check scalar limits and their special-value factories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000579
+*/
 bool
 signed_native_numeric_limits_specials() {
   return signed_factory_family(2);
 }
 
+/*!
+  \brief Check scalar limits and their special-value factories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000579
+*/
 bool
 unsigned_native_numeric_limits_specials() {
   return unsigned_factory_family(2);
 }
 
+/*!
+  \brief Check bounded scalar finite limits under each capability policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000577
+*/
 bool
 signed_native_numeric_limits_finite_bounds() {
   return signed_factory_family(3);
 }
 
+/*!
+  \brief Check bounded scalar finite limits under each capability policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000577
+*/
 bool
 unsigned_native_numeric_limits_finite_bounds() {
   return unsigned_factory_family(3);
 }
 
+/*!
+  \brief Check that GMP special factory results own their storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+  @verifies PPL-SPEC-000579
+*/
 bool
 gmp_integer_factory_ownership_histories() {
   return gmp_factory_owned_histories_for_type<mpz_class>();
 }
 
+/*!
+  \brief Check that GMP special factory results own their storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000916
+  @verifies PPL-SPEC-000579
+*/
 bool
 gmp_rational_factory_ownership_histories() {
   return gmp_factory_owned_histories_for_type<mpq_class>();
 }
 
+/*!
+  \brief Check selective finite native classification under each policy.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \param nan Whether NaN is expected or its classification is requested.
+  \param infinity Independent infinity classification or sign.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 template <typename Raw, typename Policy>
 bool
 finite_classification_cell_for_policy(bool nan, bool infinity, bool sign) {
@@ -917,6 +1228,15 @@ finite_classification_cell_for_policy(bool nan, bool infinity, bool sign) {
   return true;
 }
 
+/*!
+  \brief Check selective finite native classification under each policy.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \param nan Whether NaN is expected or its classification is requested.
+  \param infinity Independent infinity classification or sign.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 template <typename Raw>
 bool
 finite_classification_cell_for_type(bool nan, bool infinity, bool sign) {
@@ -934,6 +1254,14 @@ finite_classification_cell_for_type(bool nan, bool infinity, bool sign) {
            Raw, Limits_Capability_Policy<true, true>>(nan, infinity, sign);
 }
 
+/*!
+  \brief Check selective finite native classification under each policy.
+  \param nan Whether NaN is expected or its classification is requested.
+  \param infinity Independent infinity classification or sign.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 finite_native_classification_cell(bool nan, bool infinity, bool sign) {
   return finite_classification_cell_for_type<char>(nan, infinity, sign) &&
@@ -956,49 +1284,95 @@ finite_native_classification_cell(bool nan, bool infinity, bool sign) {
            nan, infinity, sign);
 }
 
+/*!
+  \brief Check selective finite native classification under each policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_finite_classification_without_requested_information() {
   return finite_native_classification_cell(false, false, false);
 }
 
+/*!
+  \brief Check selective finite native classification under each policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_finite_classification_nan_information_only() {
   return finite_native_classification_cell(true, false, false);
 }
 
+/*!
+  \brief Check selective finite native classification under each policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_finite_classification_infinity_information_only() {
   return finite_native_classification_cell(false, true, false);
 }
 
+/*!
+  \brief Check selective finite native classification under each policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_finite_classification_nan_and_infinity_information() {
   return finite_native_classification_cell(true, true, false);
 }
 
+/*!
+  \brief Check selective finite native classification under each policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_finite_classification_sign_information_only() {
   return finite_native_classification_cell(false, false, true);
 }
 
+/*!
+  \brief Check selective finite native classification under each policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_finite_classification_nan_and_sign_information() {
   return finite_native_classification_cell(true, false, true);
 }
 
+/*!
+  \brief Check selective finite native classification under each policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_finite_classification_infinity_and_sign_information() {
   return finite_native_classification_cell(false, true, true);
 }
 
+/*!
+  \brief Check selective finite native classification under each policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_finite_classification_all_requested_information() {
   return finite_native_classification_cell(true, true, true);
 }
 
-// Checked's construction primitives start the lifetime in allocator-owned
-// storage. No live GMP object is overwritten: mark_live follows the returned
-// construction call, and the slot then performs exactly one destruction.
+/*!
+  \brief Checked's construction primitives start the lifetime in
+    allocator-owned storage. No live GMP object is overwritten: mark_live
+    follows the returned construction call, and the slot then performs
+    exactly one destruction.
+  \tparam Raw Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-001636
+  @verifies PPL-SPEC-001710
+*/
 template <typename Raw>
 class Constructed_GMP_Slot {
   std::allocator<Raw> allocator;
@@ -1006,13 +1380,34 @@ class Constructed_GMP_Slot {
   bool live;
 
 public:
+  /*!
+    \brief Own and inspect one placement-constructed GMP scalar.
+    @verifies PPL-SPEC-001636
+    @verifies PPL-SPEC-001710
+  */
   Constructed_GMP_Slot() : pointer(allocator.allocate(1)), live(false) {
   }
 
+  /*!
+    \brief Own and inspect one placement-constructed GMP scalar.
+    @verifies PPL-SPEC-001636
+    @verifies PPL-SPEC-001710
+  */
   Constructed_GMP_Slot(const Constructed_GMP_Slot&) = delete;
+  /*!
+    \brief Own and inspect one placement-constructed GMP scalar.
+    \return Reference to this assigned control object.
+    @verifies PPL-SPEC-001636
+    @verifies PPL-SPEC-001710
+  */
   Constructed_GMP_Slot&
   operator=(const Constructed_GMP_Slot&) = delete;
 
+  /*!
+    \brief Own and inspect one placement-constructed GMP scalar.
+    @verifies PPL-SPEC-001636
+    @verifies PPL-SPEC-001710
+  */
   ~Constructed_GMP_Slot() {
     if (live) {
       std::allocator_traits<std::allocator<Raw>>::destroy(allocator, pointer);
@@ -1020,19 +1415,39 @@ public:
     allocator.deallocate(pointer, 1);
   }
 
-  // Before construction this reference is only passed to the placement
-  // primitive; neither the slot nor its caller reads a nonexistent object.
+  /*!
+    \brief Before construction this reference is only passed to the placement
+      primitive; neither the slot nor its caller reads a nonexistent object.
+    \return Borrowed storage for the one controlled placement construction.
+    @verifies PPL-SPEC-001636
+    @verifies PPL-SPEC-001710
+  */
   Raw&
   storage() {
     return *pointer;
   }
 
+  /*!
+    \brief Own and inspect one placement-constructed GMP scalar.
+    @verifies PPL-SPEC-001636
+    @verifies PPL-SPEC-001710
+  */
   void
   mark_live() {
     live = true;
   }
 };
 
+/*!
+  \brief Own and inspect one placement-constructed GMP scalar.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \param status Observed numerical result/status code.
+  \param kind Selected finite or special value class.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001636
+  @verifies PPL-SPEC-001710
+*/
 template <typename Raw>
 bool
 constructed_special_matches(const Raw& value, Result status, int kind) {
@@ -1044,6 +1459,14 @@ constructed_special_matches(const Raw& value, Result status, int kind) {
            expected;
 }
 
+/*!
+  \brief Check special native floating sources in fresh rational storage.
+  \tparam Native Scalar or control type selected for this verification
+    family.
+  \param kind Selected finite or special value class.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+*/
 template <typename Native>
 bool
 native_rational_construction_cell(int kind) {
@@ -1066,6 +1489,12 @@ native_rational_construction_cell(int kind) {
          slot.storage() == 17;
 }
 
+/*!
+  \brief Check special native floating sources in fresh rational storage.
+  \param scenario Selected independent boundary or diagnostic case.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+*/
 bool
 native_rational_construction(unsigned scenario) {
 #if !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
@@ -1084,21 +1513,44 @@ native_rational_construction(unsigned scenario) {
   return ok;
 }
 
+/*!
+  \brief Check special native floating sources in fresh rational storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+*/
 bool
 native_nan_placement_construction_of_rationals() {
   return native_rational_construction(0);
 }
 
+/*!
+  \brief Check special native floating sources in fresh rational storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+*/
 bool
 native_negative_infinity_placement_construction_of_rationals() {
   return native_rational_construction(1);
 }
 
+/*!
+  \brief Check special native floating sources in fresh rational storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+*/
 bool
 native_positive_infinity_placement_construction_of_rationals() {
   return native_rational_construction(2);
 }
 
+/*!
+  \brief Check exact native dyadic values in fresh rational storage.
+  \tparam Native Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+  @verifies PPL-SPEC-001636
+*/
 template <typename Native>
 bool
 native_dyadic_rational_construction_cells() {
@@ -1119,6 +1571,12 @@ native_dyadic_rational_construction_cells() {
   return true;
 }
 
+/*!
+  \brief Check exact native dyadic values in fresh rational storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+  @verifies PPL-SPEC-001636
+*/
 bool
 native_dyadic_placement_construction_of_rationals() {
   bool ok = true;
@@ -1131,6 +1589,15 @@ native_dyadic_placement_construction_of_rationals() {
   return ok;
 }
 
+/*!
+  \brief Check checked-source special placement and independent ownership.
+  \tparam To Scalar or control type selected for this verification family.
+  \tparam From Scalar or control type selected for this verification family.
+  \param kind Selected finite or special value class.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-001197
+*/
 template <typename To, typename From>
 bool
 checked_special_construction_cell(int kind) {
@@ -1170,6 +1637,13 @@ checked_special_construction_cell(int kind) {
          slot.storage() == -19;
 }
 
+/*!
+  \brief Check checked-source special placement and independent ownership.
+  \param scenario Selected independent boundary or diagnostic case.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-001197
+*/
 bool
 checked_special_construction(unsigned scenario) {
   const int kind = scenario == 0 ? 2 : scenario == 1 ? -1 : 1;
@@ -1179,21 +1653,44 @@ checked_special_construction(unsigned scenario) {
          checked_special_construction_cell<mpq_class, mpq_class>(kind);
 }
 
+/*!
+  \brief Check checked-source special placement and independent ownership.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-001197
+*/
 bool
 checked_nan_placement_construction_has_independent_ownership() {
   return checked_special_construction(0);
 }
 
+/*!
+  \brief Check checked-source special placement and independent ownership.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-001197
+*/
 bool
 checked_negative_infinity_placement_construction_has_independent_ownership() {
   return checked_special_construction(1);
 }
 
+/*!
+  \brief Check checked-source special placement and independent ownership.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-001197
+*/
 bool
 checked_positive_infinity_placement_construction_has_independent_ownership() {
   return checked_special_construction(2);
 }
 
+/*!
+  \brief Check finite placement copies outlive their source values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001636
+*/
 bool
 finite_gmp_placement_construction_outlives_changed_donors() {
   mpz_class numerator = 1;
@@ -1226,8 +1723,14 @@ finite_gmp_placement_construction_outlives_changed_donors() {
   return integer.storage() == numerator && rational.storage() == expected;
 }
 
-// The exactness precondition is established by the independent product n=q*d.
-// There is no division, parser, or bounded native arithmetic in this oracle.
+/*!
+  \brief The exactness precondition is established by the independent product
+    n=q*d. There is no division, parser, or bounded native arithmetic in this
+    oracle.
+  \param alias Selected output/source alias case.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000053
+*/
 bool
 exact_gmp_division_cells(const unsigned alias) {
   struct Case {
@@ -1272,21 +1775,41 @@ exact_gmp_division_cells(const unsigned alias) {
   return true;
 }
 
+/*!
+  \brief Check exact coefficient division with separate and aliased outputs.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000053
+*/
 bool
 exact_multilimb_gmp_division_preserves_distinct_operands() {
   return exact_gmp_division_cells(0);
 }
 
+/*!
+  \brief Check exact coefficient division with separate and aliased outputs.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000053
+*/
 bool
 exact_multilimb_gmp_division_can_replace_its_numerator() {
   return exact_gmp_division_cells(1);
 }
 
+/*!
+  \brief Check exact coefficient division with separate and aliased outputs.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000053
+*/
 bool
 exact_multilimb_gmp_division_can_replace_its_divisor() {
   return exact_gmp_division_cells(2);
 }
 
+/*!
+  \brief Check rational canonical-form predicates against literal components.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000098
+*/
 bool
 canonical_rational_inspection_rejects_negative_denominators() {
   for (const int numerator : {-7, 0, 7}) {
@@ -1305,6 +1828,11 @@ canonical_rational_inspection_rejects_negative_denominators() {
   return true;
 }
 
+/*!
+  \brief Check rational canonical-form predicates against literal components.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000098
+*/
 bool
 canonical_rational_inspection_rejects_unreduced_positive_denominators() {
   struct Case {
@@ -1325,6 +1853,11 @@ canonical_rational_inspection_rejects_unreduced_positive_denominators() {
   return true;
 }
 
+/*!
+  \brief Check rational canonical-form predicates against literal components.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000098
+*/
 bool
 canonical_rational_inspection_accepts_literal_coprime_fractions() {
   struct Case {
@@ -1346,7 +1879,11 @@ canonical_rational_inspection_accepts_literal_coprime_fractions() {
   return true;
 }
 
-// For q>0, gcd(0,q)=q, so zero is reduced exactly when q==1.
+/*!
+  \brief For q>0, gcd(0,q)=q, so zero is reduced exactly when q==1.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000098
+*/
 bool
 canonical_zero_requires_unit_positive_denominator() {
   mpz_class large_denominator = 1;
@@ -1366,27 +1903,59 @@ canonical_zero_requires_unit_positive_denominator() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+/*!
+  \brief Preserve the floating environment for exact placement-conversion
+    controls.
+  @verifies PPL-SPEC-001196
+  @verifies PPL-SPEC-000092
+*/
 class Placement_Environment {
   std::fenv_t saved;
   bool held;
 
 public:
+  /*!
+    \brief Preserve the floating environment for exact placement-conversion
+      controls.
+    @verifies PPL-SPEC-001196
+    @verifies PPL-SPEC-000092
+  */
   Placement_Environment() : held(std::feholdexcept(&saved) == 0) {
   }
 
+  /*!
+    \brief Preserve the floating environment for exact placement-conversion
+      controls.
+    @verifies PPL-SPEC-001196
+    @verifies PPL-SPEC-000092
+  */
   ~Placement_Environment() {
     if (held) {
       std::fesetenv(&saved);
     }
   }
 
+  /*!
+    \brief Preserve the floating environment for exact placement-conversion
+      controls.
+    \return Whether the required floating environment was established.
+    @verifies PPL-SPEC-001196
+    @verifies PPL-SPEC-000092
+  */
   bool
   valid() const {
     return held;
   }
 };
 
-// Exact dyadics, formed independently of every native-to-GMP conversion.
+/*!
+  \brief Exact dyadics, formed independently of every native-to-GMP
+    conversion.
+  \param exponent Exponent of the exact power of two.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-001196
+  @verifies PPL-SPEC-000092
+*/
 mpq_class
 placement_dyadic(int exponent) {
   mpz_class power = 1;
@@ -1396,6 +1965,14 @@ placement_dyadic(int exponent) {
   return exponent < 0 ? mpq_class(1, power) : mpq_class(power);
 }
 
+/*!
+  \brief Check special native values in placement-constructed GMP integers.
+  \tparam Native Scalar or control type selected for this verification
+    family.
+  \param kind Selected finite or special value class.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+*/
 template <typename Native>
 bool
 native_integer_special_placement(int kind) {
@@ -1436,6 +2013,14 @@ native_integer_special_placement(int kind) {
   return true;
 }
 
+/*!
+  \brief Check native-to-GMP integer placement and delegated truncation.
+  \tparam Native Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001196
+  @verifies PPL-SPEC-000265
+*/
 template <typename Native>
 bool
 native_exact_integer_placement_cells() {
@@ -1472,6 +2057,14 @@ native_exact_integer_placement_cells() {
   return true;
 }
 
+/*!
+  \brief Check native-to-GMP integer placement and delegated truncation.
+  \tparam Native Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001196
+  @verifies PPL-SPEC-000265
+*/
 template <typename Native>
 bool
 native_delegated_integer_placement_cells() {
@@ -1504,6 +2097,15 @@ native_delegated_integer_placement_cells() {
   return true;
 }
 
+/*!
+  \brief Check directed fractional placement against exact integer bounds.
+  \tparam Native Scalar or control type selected for this verification
+    family.
+  \param upward Select the upward rather than downward reference bound.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001196
+  @verifies PPL-SPEC-000264
+*/
 template <typename Native>
 bool
 native_fractional_integer_placement_cells(bool upward) {
@@ -1554,6 +2156,13 @@ native_fractional_integer_placement_cells(bool upward) {
   return ok;
 }
 
+/*!
+  \brief Check signed-zero placement and unchanged floating direction.
+  \tparam Native Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001196
+*/
 template <typename Native>
 bool
 native_signed_zero_integer_placement_cells() {
@@ -1594,6 +2203,14 @@ native_signed_zero_integer_placement_cells() {
   return true;
 }
 
+/*!
+  \brief Check exact rational placement at native binary-format boundaries.
+  \tparam Native Scalar or control type selected for this verification
+    family.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 template <typename Native>
 bool
 native_rational_boundary_placement_cells(unsigned family) {
@@ -1691,6 +2308,12 @@ native_rational_boundary_placement_cells(unsigned family) {
 }
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
 
+/*!
+  \brief Check exact rational placement at native binary-format boundaries.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 bool
 native_gmp_placement_family(unsigned family) {
 #if !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
@@ -1731,63 +2354,127 @@ native_gmp_placement_family(unsigned family) {
   return ok;
 }
 
+/*!
+  \brief Check exact rational placement at native binary-format boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 bool
 native_nan_placement_construction_of_integers() {
   return native_gmp_placement_family(0);
 }
 
+/*!
+  \brief Check exact rational placement at native binary-format boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 bool
 native_negative_infinity_placement_construction_of_integers() {
   return native_gmp_placement_family(1);
 }
 
+/*!
+  \brief Check exact rational placement at native binary-format boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 bool
 native_positive_infinity_placement_construction_of_integers() {
   return native_gmp_placement_family(2);
 }
 
+/*!
+  \brief Check exact rational placement at native binary-format boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 bool
 exact_native_integer_placement_preserves_all_ambient_rounding_modes() {
   return native_gmp_placement_family(3);
 }
 
+/*!
+  \brief Check exact rational placement at native binary-format boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 bool
 delegated_native_integer_placement_has_the_lower_level_truncation() {
   return native_gmp_placement_family(4);
 }
 
+/*!
+  \brief Check exact rational placement at native binary-format boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 bool
 downward_fractional_integer_placement_matches_literal_floors() {
   return native_gmp_placement_family(8);
 }
 
+/*!
+  \brief Check exact rational placement at native binary-format boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 bool
 upward_fractional_integer_placement_matches_literal_ceilings() {
   return native_gmp_placement_family(9);
 }
 
+/*!
+  \brief Check exact rational placement at native binary-format boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 bool
 signed_zero_integer_placement_preserves_exactness_and_rounding_mode() {
   return native_gmp_placement_family(10);
 }
 
+/*!
+  \brief Check exact rational placement at native binary-format boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 bool
 native_significand_boundaries_construct_exact_owned_rationals() {
   return native_gmp_placement_family(5);
 }
 
+/*!
+  \brief Check exact rational placement at native binary-format boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 bool
 native_small_boundaries_construct_exact_owned_rationals() {
   return native_gmp_placement_family(6);
 }
 
+/*!
+  \brief Check exact rational placement at native binary-format boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 bool
 native_largest_boundaries_construct_exact_owned_rationals() {
   return native_gmp_placement_family(7);
 }
 
-// Exceptional values are constructed through the supported factories. The
-// request mask is deliberately varied independently of the stored value.
+/*!
+  \brief Exceptional values are constructed through the supported factories.
+    The request mask is deliberately varied independently of the stored
+    value.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \param nan Whether NaN is expected or its classification is requested.
+  \param infinity Independent infinity classification or sign.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 template <typename Raw>
 bool
 special_classification_request_mask(bool nan, bool infinity, bool sign) {
@@ -1837,6 +2524,15 @@ special_classification_request_mask(bool nan, bool infinity, bool sign) {
   return true;
 }
 
+/*!
+  \brief Check selective native special classification and policy
+    interpretation.
+  \param nan Whether NaN is expected or its classification is requested.
+  \param infinity Independent infinity classification or sign.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 special_native_request_mask(bool nan, bool infinity, bool sign) {
   return special_classification_request_mask<char>(nan, infinity, sign) &&
@@ -1859,41 +2555,89 @@ special_native_request_mask(bool nan, bool infinity, bool sign) {
            nan, infinity, sign);
 }
 
+/*!
+  \brief Check selective native special classification and policy
+    interpretation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_special_classification_without_requested_information() {
   return special_native_request_mask(false, false, false);
 }
 
+/*!
+  \brief Check selective native special classification and policy
+    interpretation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_special_classification_nan_information_only() {
   return special_native_request_mask(true, false, false);
 }
 
+/*!
+  \brief Check selective native special classification and policy
+    interpretation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_special_classification_infinity_information_only() {
   return special_native_request_mask(false, true, false);
 }
 
+/*!
+  \brief Check selective native special classification and policy
+    interpretation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_special_classification_nan_and_infinity_information() {
   return special_native_request_mask(true, true, false);
 }
 
+/*!
+  \brief Check selective native special classification and policy
+    interpretation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_special_classification_sign_information_only() {
   return special_native_request_mask(false, false, true);
 }
 
+/*!
+  \brief Check selective native special classification and policy
+    interpretation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_special_classification_nan_and_sign_information() {
   return special_native_request_mask(true, false, true);
 }
 
+/*!
+  \brief Check selective native special classification and policy
+    interpretation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_special_classification_infinity_and_sign_information() {
   return special_native_request_mask(false, true, true);
 }
 
+/*!
+  \brief Check selective native special classification and policy
+    interpretation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+*/
 bool
 native_special_classification_all_requested_information() {
   return special_native_request_mask(true, true, true);
@@ -1903,6 +2647,18 @@ native_special_classification_all_requested_information() {
 
 namespace {
 
+/*!
+  \brief Check selective finite GMP classification under each capability
+    policy.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \param nan Whether NaN is expected or its classification is requested.
+  \param inf Whether to request infinity classification.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 template <typename Raw, typename Policy>
 bool
 gmp_finite_request_mask(bool nan, bool inf, bool sign) {
@@ -1940,6 +2696,16 @@ gmp_finite_request_mask(bool nan, bool inf, bool sign) {
   return true;
 }
 
+/*!
+  \brief Check selective finite GMP classification under each capability
+    policy.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \param nan Whether NaN is expected or its classification is requested.
+  \param inf Whether to request infinity classification.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 template <typename Raw>
 bool
 gmp_finite_capability_masks(bool nan, bool inf, bool sign) {
@@ -1953,12 +2719,33 @@ gmp_finite_capability_masks(bool nan, bool inf, bool sign) {
                                                                sign);
 }
 
+/*!
+  \brief Check selective finite GMP classification under each capability
+    policy.
+  \param nan Whether NaN is expected or its classification is requested.
+  \param inf Whether to request infinity classification.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_finite_masks(bool nan, bool inf, bool sign) {
   return gmp_finite_capability_masks<mpz_class>(nan, inf, sign) &&
          gmp_finite_capability_masks<mpq_class>(nan, inf, sign);
 }
 
+/*!
+  \brief Check selective GMP special classification under each capability
+    policy.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \param nan Whether NaN is expected or its classification is requested.
+  \param inf Whether to request infinity classification.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 template <typename Raw, typename Policy>
 bool
 gmp_special_request_mask(bool nan, bool inf, bool sign) {
@@ -2005,6 +2792,16 @@ gmp_special_request_mask(bool nan, bool inf, bool sign) {
   return true;
 }
 
+/*!
+  \brief Check selective GMP special classification under each capability
+    policy.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \param nan Whether NaN is expected or its classification is requested.
+  \param inf Whether to request infinity classification.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 template <typename Raw>
 bool
 gmp_special_capability_masks(bool nan, bool inf, bool sign) {
@@ -2016,87 +2813,176 @@ gmp_special_capability_masks(bool nan, bool inf, bool sign) {
                                                                 sign);
 }
 
+/*!
+  \brief Check selective GMP special classification under each capability
+    policy.
+  \param nan Whether NaN is expected or its classification is requested.
+  \param inf Whether to request infinity classification.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_special_masks(bool nan, bool inf, bool sign) {
   return gmp_special_capability_masks<mpz_class>(nan, inf, sign) &&
          gmp_special_capability_masks<mpq_class>(nan, inf, sign);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_finite_classification_without_requested_information() {
   return gmp_finite_masks(false, false, false);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_finite_classification_nan_information_only() {
   return gmp_finite_masks(true, false, false);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_finite_classification_infinity_information_only() {
   return gmp_finite_masks(false, true, false);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_finite_classification_nan_and_infinity_information() {
   return gmp_finite_masks(true, true, false);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_finite_classification_sign_information_only() {
   return gmp_finite_masks(false, false, true);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_finite_classification_nan_and_sign_information() {
   return gmp_finite_masks(true, false, true);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_finite_classification_infinity_and_sign_information() {
   return gmp_finite_masks(false, true, true);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_finite_classification_all_requested_information() {
   return gmp_finite_masks(true, true, true);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_special_classification_without_requested_information() {
   return gmp_special_masks(false, false, false);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_special_classification_nan_information_only() {
   return gmp_special_masks(true, false, false);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_special_classification_infinity_information_only() {
   return gmp_special_masks(false, true, false);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_special_classification_nan_and_infinity_information() {
   return gmp_special_masks(true, true, false);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_special_classification_sign_information_only() {
   return gmp_special_masks(false, false, true);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_special_classification_nan_and_sign_information() {
   return gmp_special_masks(true, false, true);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_special_classification_infinity_and_sign_information() {
   return gmp_special_masks(false, true, true);
 }
 
+/*!
+  \brief Check each requested GMP classification field independently.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_special_classification_all_requested_information() {
   return gmp_special_masks(true, true, true);

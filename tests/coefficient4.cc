@@ -34,17 +34,43 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  \brief Support and run the coefficient value and lifetime controls.
+  @verifies PPL-SPEC-000046
+  @verifies PPL-SPEC-000047
+*/
 class Coefficient_Constants {
 public:
+  /*!
+    \brief Support and run the coefficient value and lifetime controls.
+    @verifies PPL-SPEC-000046
+    @verifies PPL-SPEC-000047
+  */
   Coefficient_Constants() {
     Coefficient_constants_initialize();
   }
 
+  /*!
+    \brief Support and run the coefficient value and lifetime controls.
+    @verifies PPL-SPEC-000046
+    @verifies PPL-SPEC-000047
+  */
   ~Coefficient_Constants() {
     Coefficient_constants_finalize();
   }
 
+  /*!
+    \brief Support and run the coefficient value and lifetime controls.
+    @verifies PPL-SPEC-000046
+    @verifies PPL-SPEC-000047
+  */
   Coefficient_Constants(const Coefficient_Constants&) = delete;
+  /*!
+    \brief Support and run the coefficient value and lifetime controls.
+    \return Reference to this assigned control object.
+    @verifies PPL-SPEC-000046
+    @verifies PPL-SPEC-000047
+  */
   Coefficient_Constants&
   operator=(const Coefficient_Constants&) = delete;
 };
@@ -799,6 +825,11 @@ checked_helper_failures() {
 }
 #endif
 
+/*!
+  \brief Support and run the coefficient value and lifetime controls.
+  @verifies PPL-SPEC-000046
+  @verifies PPL-SPEC-000047
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -806,6 +837,13 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Support and run the coefficient value and lifetime controls.
+  \return Independent sign, classification or size selected by this reference
+    model.
+  @verifies PPL-SPEC-000046
+  @verifies PPL-SPEC-000047
+*/
 int
 main() {
   const Coefficient_Constants constants;
