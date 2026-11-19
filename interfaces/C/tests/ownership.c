@@ -31,7 +31,9 @@ site: https://bugseng.com/ppl . */
   || defined(PPL_TEST_Octagonal_Shape_mpq_class) \
   || defined(PPL_TEST_Octagonal_Shape_double)
 
+/* @verifies PPL-SPEC-001556 */
 static const char* test_name;
+/* @verifies PPL-SPEC-001556 */
 static unsigned cases;
 
 #define CHECK(condition)                                                \
@@ -46,9 +48,14 @@ static unsigned cases;
 #define OK(call) CHECK((call) == 0)
 
 /* x == 1 and y == -2, both in a two-dimensional space. */
+/* @verifies PPL-SPEC-001534 */
 static ppl_Constraint_t point_constraints[2];
-static ppl_Constraint_t lower_bound, upper_bound;
+/* @verifies PPL-SPEC-001556 */
+static ppl_Constraint_t lower_bound;
+/* @verifies PPL-SPEC-001556 */
+static ppl_Constraint_t upper_bound;
 
+/* @verifies PPL-SPEC-001534 */
 static void
 initialize_point(void) {
   ppl_Linear_Expression_t expression;
@@ -123,12 +130,16 @@ inspect_##SYSTEM(ppl_const_##SYSTEM##_System_t system,                   \
   OK(ppl_delete_##SYSTEM##_System_const_iterator(i));                   \
 }
 
+/* @verifies PPL-SPEC-001527 */
 DEFINE_INSPECT(Constraint)
+/* @verifies PPL-SPEC-001531 */
 DEFINE_INSPECT(Congruence)
 #ifdef PPL_TEST_Polyhedron
+/* @verifies PPL-SPEC-001529 */
 DEFINE_INSPECT(Generator)
 #endif
 #ifdef PPL_TEST_Grid
+/* @verifies PPL-SPEC-001533 */
 DEFINE_INSPECT(Grid_Generator)
 #endif
 
@@ -249,13 +260,21 @@ test_affine_hull_##SOURCE(void) {                                       \
 }
 
 #ifdef PPL_TEST_Polyhedron
+/* @verifies PPL-SPEC-001556 */
 DEFINE_AFFINE_HULL_TEST(Polyhedron, C_Polyhedron)
+/* @verifies PPL-SPEC-001556 */
 DEFINE_AFFINE_HULL_TEST(Polyhedron, NNC_Polyhedron)
+/* @verifies PPL-SPEC-001556 */
 DEFINE_OWNED_TEST(Polyhedron, C_Polyhedron, Congruence)
+/* @verifies PPL-SPEC-001556 */
 DEFINE_OWNED_TEST(Polyhedron, NNC_Polyhedron, Congruence)
+/* @verifies PPL-SPEC-001556 */
 DEFINE_BORROWED_TEST(Polyhedron, C_Polyhedron, Constraint, constraints)
+/* @verifies PPL-SPEC-001556 */
 DEFINE_BORROWED_TEST(Polyhedron, NNC_Polyhedron, Constraint, constraints)
+/* @verifies PPL-SPEC-001556 */
 DEFINE_BORROWED_TEST(Polyhedron, C_Polyhedron, Generator, generators)
+/* @verifies PPL-SPEC-001556 */
 DEFINE_BORROWED_TEST(Polyhedron, NNC_Polyhedron, Generator, generators)
 
 /* Strict inequalities and closure points are specific to NNC polyhedra. */
@@ -299,17 +318,23 @@ test_strict_##SYSTEM(void) {                                            \
   ++cases;                                                              \
 }
 
+/* @verifies PPL-SPEC-001556 */
 DEFINE_STRICT_TEST(Constraint, constraints)
+/* @verifies PPL-SPEC-001556 */
 DEFINE_STRICT_TEST(Generator, generators)
 #endif
 
 #ifdef PPL_TEST_Grid
+/* @verifies PPL-SPEC-001556 */
 DEFINE_OWNED_TEST(Grid, Grid, Constraint)
+/* @verifies PPL-SPEC-001556 */
 DEFINE_BORROWED_TEST(Grid, Grid, Congruence, congruences)
+/* @verifies PPL-SPEC-001556 */
 DEFINE_BORROWED_TEST(Grid, Grid, Grid_Generator, grid_generators)
 
 /* The affine hull loses proper congruences, while borrowed Grid systems
    retain them.  Exercise both contracts on the same non-convex grid. */
+/* @verifies PPL-SPEC-001556 */
 static void
 test_grid_proper_congruence(void) {
   ppl_Grid_t source, expected, exact, rebuilt;
@@ -405,6 +430,12 @@ DEFINE_SHAPE_TESTS(Octagonal_Shape_double)
   test_owned_##CLASS##_Congruence();                                    \
   test_affine_hull_##CLASS()
 
+/* @verifies PPL-SPEC-001527
+   @verifies PPL-SPEC-001529
+   @verifies PPL-SPEC-001531
+   @verifies PPL-SPEC-001533
+   @verifies PPL-SPEC-001534
+   @verifies PPL-SPEC-001556 */
 int
 main(void) {
   test_name = "initialization";

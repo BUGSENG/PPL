@@ -26,8 +26,11 @@ site: https://bugseng.com/ppl . */
      && defined(PPL_TEST_Pointset_Powerset_NNC_Polyhedron)) \
   || (defined(PPL_TEST_Grid) && defined(PPL_TEST_Pointset_Powerset_Grid))
 
+/* @verifies PPL-SPEC-001562 */
 static const char* test_name;
+/* @verifies PPL-SPEC-001562 */
 static unsigned error_count;
+/* @verifies PPL-SPEC-001562 */
 static int error_code;
 
 #define CHECK(condition)                                                \
@@ -48,6 +51,7 @@ static int error_code;
     CHECK(error_count == 1 && error_code == PPL_ERROR_INVALID_ARGUMENT);  \
   } while (0)
 
+/* @verifies PPL-SPEC-001562 */
 static void
 record_error(enum ppl_enum_error_code code, const char* description) {
   CHECK(description != 0 && description[0] != '\0');
@@ -55,6 +59,7 @@ record_error(enum ppl_enum_error_code code, const char* description) {
   ++error_count;
 }
 
+/* @verifies PPL-SPEC-001523 */
 static ppl_Coefficient_t
 coefficient(long value) {
   ppl_Coefficient_t result;
@@ -65,6 +70,7 @@ coefficient(long value) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001524 */
 static ppl_Linear_Expression_t
 expression(long a, long b) {
   ppl_Linear_Expression_t result;
@@ -82,6 +88,7 @@ expression(long a, long b) {
 #if defined(PPL_TEST_Polyhedron) \
   && defined(PPL_TEST_Pointset_Powerset_NNC_Polyhedron)
 
+/* @verifies PPL-SPEC-001526 */
 static ppl_Constraint_t
 bound(long a, long b, int open) {
   ppl_Linear_Expression_t e;
@@ -210,30 +217,40 @@ test_##CONSTRUCTOR(void) {                                              \
   OK(ppl_delete_##TYPE(x));                                            \
 }
 
+/* @verifies PPL-SPEC-001562 */
 DEFINE_LINEAR_TEST(Polyhedron, C_Polyhedron, 0)
+/* @verifies PPL-SPEC-001562 */
 DEFINE_LINEAR_TEST(Polyhedron, NNC_Polyhedron, 1)
 #ifdef PPL_TEST_Rational_Box
+/* @verifies PPL-SPEC-001562 */
 DEFINE_LINEAR_TEST(Rational_Box, Rational_Box, 0)
 #endif
 #ifdef PPL_TEST_BD_Shape_mpz_class
+/* @verifies PPL-SPEC-001562 */
 DEFINE_LINEAR_TEST(BD_Shape_mpz_class, BD_Shape_mpz_class, 0)
 #endif
 #ifdef PPL_TEST_BD_Shape_mpq_class
+/* @verifies PPL-SPEC-001562 */
 DEFINE_LINEAR_TEST(BD_Shape_mpq_class, BD_Shape_mpq_class, 0)
 #endif
 #ifdef PPL_TEST_Octagonal_Shape_mpz_class
+/* @verifies PPL-SPEC-001562 */
 DEFINE_LINEAR_TEST(Octagonal_Shape_mpz_class, Octagonal_Shape_mpz_class, 0)
 #endif
 #ifdef PPL_TEST_Octagonal_Shape_mpq_class
+/* @verifies PPL-SPEC-001562 */
 DEFINE_LINEAR_TEST(Octagonal_Shape_mpq_class, Octagonal_Shape_mpq_class, 0)
 #endif
 #ifdef PPL_TEST_Double_Box
+/* @verifies PPL-SPEC-001562 */
 DEFINE_LINEAR_TEST(Double_Box, Double_Box, 0)
 #endif
 #ifdef PPL_TEST_BD_Shape_double
+/* @verifies PPL-SPEC-001562 */
 DEFINE_LINEAR_TEST(BD_Shape_double, BD_Shape_double, 0)
 #endif
 #ifdef PPL_TEST_Octagonal_Shape_double
+/* @verifies PPL-SPEC-001562 */
 DEFINE_LINEAR_TEST(Octagonal_Shape_double, Octagonal_Shape_double, 0)
 #endif
 
@@ -432,6 +449,11 @@ test_multiconstraint_approximate_partition(void) {
 }
 #endif
 
+/* @verifies PPL-SPEC-001516
+   @verifies PPL-SPEC-001523
+   @verifies PPL-SPEC-001524
+   @verifies PPL-SPEC-001526
+   @verifies PPL-SPEC-001562 */
 int
 main(void) {
   test_name = "initialization";

@@ -34,6 +34,8 @@ namespace {
 long live_allocations = 0;
 long allocation_attempts = 0;
 long fail_at = -1;
+/* @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001562 */
 unsigned failure_cases = 0;
 
 void check(bool ok, const char* expression, int line) {
@@ -44,6 +46,8 @@ void check(bool ok, const char* expression, int line) {
 }
 #define CHECK(e) check((e), #e, __LINE__)
 
+/* @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001562 */
 void ignore_error(enum ppl_enum_error_code, const char*) {}
 }
 
@@ -78,6 +82,8 @@ void operator delete[](void* p, std::size_t) noexcept { ::operator delete(p); }
 namespace {
 // The implementation uses direct opaque views of C++ objects. Checking identity
 // distinguishes a real borrow from an equal but unnecessarily copied system.
+/* @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001562 */
 template <typename Source, typename System, typename Source_Handle,
           typename System_Handle>
 void check_borrow(const Source& source, const System& expected,
@@ -129,6 +135,8 @@ void check_constructor(const Source& source,
 
 // Exercise all three linear-partition implementations: closed polyhedra,
 // NNC polyhedra, and another domain. Output publication must be transactional.
+/* @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001562 */
 template <typename Source, typename Input, typename Output, typename Rest,
           typename Const_Output, typename Const_Rest>
 void check_partition_failures(const Source& x, const Source& y,
@@ -225,6 +233,8 @@ void check_approximate_partition_failures(const Grid& x, const Grid& y,
     CHECK_OWNED(source, C_Class, Congruence);                            \
   } while (false)
 
+/* @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001562 */
 void test() {
   Constraint_System cs;
   cs.insert(Variable(0) == 1);
@@ -318,6 +328,8 @@ void test() {
 }
 }
 
+/* @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001562 */
 int main() {
   CHECK(ppl_initialize() == 0);
   CHECK(ppl_set_error_handler(ignore_error) == 0);
