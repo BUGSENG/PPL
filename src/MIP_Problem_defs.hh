@@ -327,6 +327,7 @@ public:
   const Variables_Set& integer_space_dimensions() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001473 */
   const Variables_Set& integer_space_dimensions() const && = delete;
 
 private:
@@ -508,6 +509,7 @@ class const_iterator {
 
   private:
     //! Constructor from a Base iterator.
+    /* @satisfies PPL-SPEC-001471 */
     explicit const_iterator(Base b);
 
     //! The Base iterator on the Constraint_Sequence.
@@ -553,6 +555,7 @@ class const_iterator {
   const Linear_Expression& objective_function() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001474 */
   const Linear_Expression& objective_function() const && = delete;
 
   /*! \brief
@@ -740,6 +743,7 @@ class const_iterator {
   const Generator& feasible_point() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001478 */
   const Generator& feasible_point() const && = delete;
 
   /*! \brief
@@ -760,6 +764,7 @@ class const_iterator {
   const Generator& optimizing_point() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001479 */
   const Generator& optimizing_point() const && = delete;
 
   /*! \brief
@@ -1071,6 +1076,7 @@ private:
   void add_integral_strict_constraints(const Constraint_System& cs);
 
   //! Helper method: implements exception safe addition.
+  /* @satisfies PPL-SPEC-001472 */
   void add_constraint_helper(const Constraint& c);
 
   //! Processes the pending constraints of \p *this.
@@ -1101,6 +1107,8 @@ private:
     <CODE>OPTIMIZED_MIP_PROBLEM></CODE> if the problem is neither trivially
     unfeasible nor trivially unbounded (the tableau was computed
     successfully).
+  @satisfies PPL-SPEC-001475
+    @satisfies PPL-SPEC-001476
   */
   MIP_Problem_Status
   compute_tableau(std::vector<dimension_type>& worked_out_row);

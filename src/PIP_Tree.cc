@@ -398,6 +398,11 @@ pivot_tableau_exact(Matrix<PIP_Tree_Node::Row>& simplex,
 
 
 // A local deleter keeps this owner specialization out of the exported ABI.
+/*!
+  \brief Releases a partially built solution subtree exactly once during
+    cloning or construction failure.
+  @satisfies PPL-SPEC-001499
+*/
 using Subtree_Owner = std::unique_ptr<PIP_Tree_Node,
   decltype([](PIP_Tree_Node* node) { delete node; })>;
 
@@ -414,6 +419,12 @@ pos_rem_assign(Coefficient& x,
   }
 }
 
+/*!
+  \brief Performs exact parametric tableau row updates, compatibility pivots
+    and integral cuts without substituting rational feasibility for integer
+    feasibility.
+  @satisfies PPL-SPEC-001489
+*/
 class Add_Mul_Assign_Row_Helper1 {
 public:
   /*!
@@ -456,6 +467,12 @@ add_mul_assign_row(PIP_Tree_Node::Row& x,
   WEIGHT_ADD_MUL(108, x.size());
 }
 
+/*!
+  \brief Performs exact parametric tableau row updates, compatibility pivots
+    and integral cuts without substituting rational feasibility for integer
+    feasibility.
+  @satisfies PPL-SPEC-001489
+*/
 struct Sub_Assign_Helper1 {
   /*! \brief Subtracts the donor coefficient from the target coefficient.
 
@@ -1090,6 +1107,11 @@ row_normalize(PIP_Tree_Node::Row& x, Coefficient& denom) {
 
 // This is here because it is used as a template argument in
 // compatibility_check_find_pivot, so it must be a global declaration.
+/*!
+  \brief Stores the candidate state used by the configured parametric
+    pivot-selection strategy.
+  @satisfies PPL-SPEC-001491
+*/
 struct compatibility_check_find_pivot_in_set_data {
   dimension_type row_index;
   // We cache cost and value to avoid calling get() multiple times.
@@ -1459,6 +1481,7 @@ PIP_Tree_Node::Artificial_Parameter
   normalize_parameter();
 }
 
+/* @satisfies PPL-SPEC-001500 */
 void
 PIP_Tree_Node::Artificial_Parameter::normalize_parameter() {
   if (denom == 0) {
@@ -1605,8 +1628,10 @@ PIP_Solution_Node::PIP_Solution_Node(const PIP_Solution_Node& y,
     solution_valid(y.solution_valid) {
 }
 
+/* @satisfies PPL-SPEC-001499 */
 PIP_Solution_Node::~PIP_Solution_Node() = default;
 
+/* @satisfies PPL-SPEC-001499 */
 PIP_Decision_Node::PIP_Decision_Node(const PIP_Problem* owner,
                                      PIP_Tree_Node* fcp,
                                      PIP_Tree_Node* tcp)
@@ -1621,6 +1646,7 @@ PIP_Decision_Node::PIP_Decision_Node(const PIP_Problem* owner,
   }
 }
 
+/* @satisfies PPL-SPEC-001499 */
 PIP_Decision_Node::PIP_Decision_Node(const PIP_Decision_Node& y)
   : PIP_Tree_Node(y),
     false_child(nullptr),
@@ -1639,6 +1665,7 @@ PIP_Decision_Node::PIP_Decision_Node(const PIP_Decision_Node& y)
   (void) safe_node.release();
 }
 
+/* @satisfies PPL-SPEC-001499 */
 PIP_Decision_Node::~PIP_Decision_Node() {
   delete false_child;
   delete true_child;
@@ -1746,6 +1773,8 @@ PIP_Tree_Node::OK() const {
   return true;
 }
 
+/* @satisfies PPL-SPEC-001496
+   @satisfies PPL-SPEC-001497 */
 void
 PIP_Tree_Node
 ::add_constraint(const Row& row, const Variables_Set& parameters) {
@@ -1776,6 +1805,8 @@ PIP_Tree_Node
   constraints_.insert(expr >= 0);
 }
 
+/* @satisfies PPL-SPEC-001496
+   @satisfies PPL-SPEC-001497 */
 void
 PIP_Tree_Node::parent_merge() {
   const PIP_Decision_Node& parent = *parent_;
@@ -1924,6 +1955,7 @@ PIP_Decision_Node::check_decision_invariants() const {
   return true;
 }
 
+/* @satisfies PPL-SPEC-001489 */
 void
 PIP_Decision_Node::update_tableau(
     const PIP_Problem& pip,
@@ -1949,6 +1981,7 @@ PIP_Decision_Node::update_tableau(
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-001489 */
 PIP_Tree_Node*
 PIP_Decision_Node::solve(const PIP_Problem& pip,
                          const bool check_feasible_context,
@@ -2762,6 +2795,7 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
   return check_mapping_invariants();
 }
 
+/* @satisfies PPL-SPEC-001489 */
 PIP_Solution_Node::Row_Sign
 PIP_Solution_Node::row_sign(const Row& x,
                             const dimension_type big_parameter_dimension) {
@@ -2806,6 +2840,15 @@ namespace {
 // destroys and reallocates all coefficient storage. Retaining stored zeroes
 // is harmless to the simplex predicates, which inspect coefficient values.
 // This also preserves admitted bounded-coefficient assignment semantics.
+/*!
+  \brief Performs exact parametric tableau row updates, compatibility pivots
+    and integral cuts without substituting rational feasibility for integer
+    feasibility.
+  \param target Destination row receiving the copied coefficients.
+  \param source Source row or descriptor retained under the selected
+    transfer/copy contract.
+  @satisfies PPL-SPEC-001489
+*/
 void
 copy_compatibility_row(PIP_Tree_Node::Row& target,
                        const PIP_Tree_Node::Row& source) {
@@ -2819,6 +2862,14 @@ copy_compatibility_row(PIP_Tree_Node::Row& target,
   }
 }
 
+/*!
+  \brief Performs exact parametric tableau row updates, compatibility pivots
+    and integral cuts without substituting rational feasibility for integer
+    feasibility.
+  \param row Row resized and cleared in place.
+  \param columns Number of coefficients in the cleared row.
+  @satisfies PPL-SPEC-001489
+*/
 void
 zero_compatibility_row(PIP_Tree_Node::Row& row, dimension_type columns) {
   row.resize(columns);
@@ -2894,12 +2945,14 @@ PIP_Implementation::compatibility_check(const Matrix<PIP_Tree_Node::Row>& contex
 #endif
 }
 
+/* @satisfies PPL-SPEC-001489 */
 bool
 PIP_Tree_Node::compatibility_check(const Matrix<Row>& context, const Row& row) {
   PIP_Implementation::Compatibility_Workspace workspace;
   return PIP_Implementation::compatibility_check(context, row, workspace);
 }
 
+/* @satisfies PPL-SPEC-001489 */
 bool
 PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
   PIP_Implementation::Compatibility_Workspace workspace;
@@ -3417,6 +3470,7 @@ PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
   PPL_UNREACHABLE;
 }
 
+/* @satisfies PPL-SPEC-001489 */
 void
 PIP_Solution_Node
 ::update_tableau(const PIP_Problem& pip,
@@ -4816,6 +4870,7 @@ PIP_Solution_Node::solve(const PIP_Problem& pip,
   PPL_UNREACHABLE;
 }
 
+/* @satisfies PPL-SPEC-001489 */
 void
 PIP_Solution_Node::generate_cut(const dimension_type index,
                                 Variables_Set& parameters,
@@ -5154,6 +5209,7 @@ PIP_Solution_Node::total_memory_in_bytes() const {
   return sizeof(*this) + external_memory_in_bytes();
 }
 
+/* @satisfies PPL-SPEC-001493 */
 void
 PIP_Tree_Node::indent_and_print(std::ostream& s,
                                 const int indent,
@@ -5183,6 +5239,7 @@ PIP_Tree_Node::print(std::ostream& s, const int indent) const {
   print_tree(s, indent, pip_dim_is_param, first_art_dim);
 }
 
+/* @satisfies PPL-SPEC-001505 */
 void
 PIP_Tree_Node::print_tree(std::ostream& s, const int indent,
                           const std::vector<bool>&,
@@ -5214,6 +5271,7 @@ PIP_Tree_Node::print_tree(std::ostream& s, const int indent,
   }
 }
 
+/* @satisfies PPL-SPEC-001505 */
 void
 PIP_Decision_Node::print_tree(std::ostream& s, const int indent,
                               const std::vector<bool>& pip_dim_is_param,
@@ -5239,6 +5297,7 @@ PIP_Decision_Node::print_tree(std::ostream& s, const int indent,
   }
 }
 
+/* @satisfies PPL-SPEC-001505 */
 void
 PIP_Solution_Node::print_tree(std::ostream& s, const int indent,
                               const std::vector<bool>& pip_dim_is_param,
@@ -5311,6 +5370,7 @@ PIP_Solution_Node::parametric_values(const Variable var) const & {
   return solution[solution_index];
 }
 
+/* @satisfies PPL-SPEC-001503 */
 void
 PIP_Solution_Node::update_solution() const {
   // Build the original-parameter mask only when the cached parametric
@@ -5330,6 +5390,7 @@ PIP_Solution_Node::update_solution() const {
   update_solution(pip_dim_is_param);
 }
 
+/* @satisfies PPL-SPEC-001503 */
 void
 PIP_Solution_Node
 ::update_solution(const std::vector<bool>& pip_dim_is_param) const {

@@ -42,12 +42,26 @@ namespace {
 */
 class Exact_Compatibility_Context {
   using Row = std::vector<mpq_class>;
+  /*!
+    \brief Implements exact replay pivots and integrality cuts for the
+      original parametric compatibility context.
+    @satisfies PPL-SPEC-001489
+  */
   struct Pivot {
     dimension_type row;
     dimension_type column;
   };
 
 public:
+  /*!
+    \brief Implements exact replay pivots and integrality cuts for the
+      original parametric compatibility context.
+    \param context Original integer compatibility inequalities to retain or
+      import.
+    \param extra Optional additional compatibility inequality; null adds
+      none.
+    @satisfies PPL-SPEC-001489
+  */
   Exact_Compatibility_Context(const Matrix<PIP_Tree_Node::Row>& context,
                                const PIP_Tree_Node::Row* extra)
     : columns_(context.num_columns()),
@@ -68,6 +82,12 @@ public:
     }
   }
 
+  /*!
+    \brief Implements exact replay pivots and integrality cuts for the
+      original parametric compatibility context.
+    \return True exactly when the specified predicate holds.
+    @satisfies PPL-SPEC-001489
+  */
   bool feasible() {
     if (columns_ == 0) return true;
     while (true) {
@@ -91,6 +111,13 @@ public:
   }
 
 private:
+  /*!
+    \brief Implements exact replay pivots and integrality cuts for the
+      original parametric compatibility context.
+    \param source Source row or descriptor retained under the selected
+      transfer/copy contract.
+    @satisfies PPL-SPEC-001489
+  */
   void import_row(const PIP_Tree_Node::Row& source) {
     maybe_abandon();
     PPL_ASSERT(source.size() == columns_);
@@ -105,6 +132,17 @@ private:
 
   // Compare scaled reconstructed columns, including their implicit units.
   // Per-component positive row scales do not affect lexicographic order.
+  /*!
+    \brief Implements exact replay pivots and integrality cuts for the
+      original parametric compatibility context.
+    \param a First pivot candidate for the exact column comparison.
+    \param b Second pivot candidate for the exact column comparison.
+    \param cost_a Rational cost scale for the first candidate column.
+    \param cost_b Rational cost scale for the second candidate column.
+    \return A negative value, zero or a positive value according to the
+      scaled lexicographic column order.
+    @satisfies PPL-SPEC-001489
+  */
   int compare_columns(const Pivot& a, const Pivot& b,
                        const mpq_class& cost_a,
                        const mpq_class& cost_b) const {
@@ -128,6 +166,13 @@ private:
     return 0;
   }
 
+  /*!
+    \brief Implements exact replay pivots and integrality cuts for the
+      original parametric compatibility context.
+    \param selected Receives the next admissible pivot.
+    \return True when an admissible pivot was found and written to selected.
+    @satisfies PPL-SPEC-001489
+  */
   bool find_pivot(Pivot& selected) const {
     const mpq_class one(1);
     for (dimension_type i = 0; i < rows_.size(); ++i) {
@@ -151,6 +196,13 @@ private:
     return true;
   }
 
+  /*!
+    \brief Implements exact replay pivots and integrality cuts for the
+      original parametric compatibility context.
+    \param source Index of the fractional source row used to construct the
+      cut.
+    @satisfies PPL-SPEC-001489
+  */
   void append_cut(dimension_type source) {
     // Complete the new row before growing vectors can invalidate references.
     Row cut(columns_);
@@ -171,6 +223,12 @@ private:
     rows_.push_back(std::move(cut));
   }
 
+  /*!
+    \brief Implements exact replay pivots and integrality cuts for the
+      original parametric compatibility context.
+    \param selected Admissible pivot to install in the exact tableau.
+    @satisfies PPL-SPEC-001489
+  */
   void pivot(const Pivot& selected) {
     const dimension_type pi = selected.row, pj = selected.column;
     const dimension_type leaving = var_row_[pi];

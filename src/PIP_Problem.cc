@@ -119,6 +119,7 @@ PPL::PIP_Problem::m_swap(PIP_Problem& y) noexcept {
   }
 }
 
+/* @satisfies PPL-SPEC-001491 */
 void
 PPL::PIP_Problem::control_parameters_init() {
   control_parameters = {CUTTING_STRATEGY_FIRST, PIVOT_ROW_STRATEGY_FIRST};
@@ -758,6 +759,7 @@ PPL::PIP_Problem::add_constraint(const Constraint& c) {
   }
 }
 
+/* @satisfies PPL-SPEC-001488 */
 void
 PPL::PIP_Problem::reserve_additional_constraints(
     const Constraint_Sequence::size_type count) {

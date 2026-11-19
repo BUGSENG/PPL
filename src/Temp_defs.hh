@@ -61,11 +61,36 @@ private:
 /*! @satisfies PPL-SPEC-000902 Owns returned items until the pool context is destroyed. */
   class Free_List {
   public:
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Preserves the unique free-list owner of cached temporary values
+        and its exclusive active-lease protocol.
+      @satisfies PPL-SPEC-000891
+    */
+    #endif
+    /* @satisfies PPL-SPEC-000891 */
     Free_List();
     ~Free_List();
     Temp_Item* head_ptr;
   private:
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Preserves the unique free-list owner of cached temporary values
+        and its exclusive active-lease protocol.
+      @satisfies PPL-SPEC-000891
+    */
+    #endif
+    /* @satisfies PPL-SPEC-000891 */
     Free_List(const Free_List&) = delete;
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Preserves the unique free-list owner of cached temporary values
+        and its exclusive active-lease protocol.
+      \return Reference to the updated left operand.
+      @satisfies PPL-SPEC-000891
+    */
+    #endif
+    /* @satisfies PPL-SPEC-000891 */
     Free_List& operator=(const Free_List&) = delete;
   }; // class Free_List
 
@@ -80,9 +105,11 @@ private:
   Temp_Item();
 
   //! Copy construction is not allowed.
+  /* @satisfies PPL-SPEC-000896 */
   Temp_Item(const Temp_Item&) = delete;
 
   //! Copy assignment is not allowed.
+  /* @satisfies PPL-SPEC-000896 */
   Temp_Item& operator=(const Temp_Item&) = delete;
 };
 
@@ -109,9 +136,11 @@ public:
 
 private:
   //! Copy construction is not allowed.
+  /* @satisfies PPL-SPEC-000897 */
   Temp_Reference_Holder(const Temp_Reference_Holder&) = delete;
 
   //! Copy assignment is not allowed.
+  /* @satisfies PPL-SPEC-000897 */
   Temp_Reference_Holder& operator=(const Temp_Reference_Holder&) = delete;
 
   //! The held item, encapsulated.
@@ -136,9 +165,11 @@ public:
 
 private:
   //! Copy construction is not allowed.
+  /* @satisfies PPL-SPEC-000898 */
   Temp_Value_Holder(const Temp_Value_Holder&) = delete;
 
   //! Copy assignment is not allowed.
+  /* @satisfies PPL-SPEC-000898 */
   Temp_Value_Holder& operator=(const Temp_Value_Holder&) = delete;
 
   //! The held item.

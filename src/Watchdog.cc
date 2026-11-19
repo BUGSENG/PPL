@@ -86,14 +86,28 @@ volatile bool PPL::Watchdog::in_critical_section = false;
 
 namespace {
 
+/*!
+  \brief Retains the preceding signal action across watchdog class
+    initialization and finalization.
+  @satisfies PPL-SPEC-000888
+  @satisfies PPL-SPEC-000889
+*/
 struct sigaction previous_signal_action;
 
 // Avoid extreme kernel timer conversions by using bounded checkpoints.
+/*!
+  \brief Defines the native timer range and exact microsecond scale used to
+    split logical deadlines into bounded physical checkpoints.
+  @satisfies PPL-SPEC-000874
+  @satisfies PPL-SPEC-000877
+*/
 constexpr long maximum_timer_seconds = static_cast<long>(
   std::chrono::duration_cast<std::chrono::seconds>(std::chrono::days{1}).count());
 
 // timeval stores its subsecond part in microseconds.
 //! Microseconds in one second of timeval's fractional part.
+/* @satisfies PPL-SPEC-000874
+   @satisfies PPL-SPEC-000877 */
 constexpr long microseconds_per_second = static_cast<long>(
   std::chrono::duration_cast<std::chrono::microseconds>(
     std::chrono::seconds{1}).count());

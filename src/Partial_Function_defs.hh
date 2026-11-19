@@ -179,6 +179,7 @@ public:
 
 private:
   //! Exchanges the complete map representations without throwing.
+  /* @satisfies PPL-SPEC-000007 */
   void m_swap(Partial_Function& y) noexcept;
 
   std::vector<dimension_type> vec;

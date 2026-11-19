@@ -35,8 +35,33 @@ site: https://bugseng.com/ppl . */
 */
 class Parma_Polyhedra_Library::Implementation::Watchdog::Handler {
 public:
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements construction and lifetime restrictions of the
+      polymorphic event-action base.
+    @satisfies PPL-SPEC-000815
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000815 */
   Handler() = default;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements construction and lifetime restrictions of the
+      polymorphic event-action base.
+    @satisfies PPL-SPEC-000815
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000815 */
   Handler(const Handler&) = default;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements construction and lifetime restrictions of the
+      polymorphic event-action base.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-000815
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000815 */
   Handler& operator=(const Handler&) = default;
 
   /*! \brief

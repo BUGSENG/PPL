@@ -25,6 +25,7 @@ typedef size_t dimension_type;
 
 //! An unsigned integral type for representing memory size in bytes.
 /*! \ingroup PPL_CXX_interface */
+/* @satisfies PPL-SPEC-001632 */
 typedef size_t memory_size_type;
 
 /*! \ingroup PPL_CXX_interface
@@ -33,6 +34,7 @@ typedef size_t memory_size_type;
 
   Exceeding this precision budget selects the full-range fallback.
   Domains that ignore the wrapping precision parameters may ignore it.
+@satisfies PPL-SPEC-001043
 */
 inline constexpr unsigned default_wrap_complexity_threshold = 16U;
 

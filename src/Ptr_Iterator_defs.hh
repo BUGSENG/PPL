@@ -313,37 +313,144 @@ private:
   P p;
 
   //! Returns the hidden pointer.
+  /* @satisfies PPL-SPEC-000632 */
   const P& base() const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements compatible mutable/const pointer-position comparisons
+      without changing the borrowed storage.
+    \tparam Q Admitted Q type used by the selected operation.
+    \tparam R Admitted R type used by the selected operation.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return True exactly when the indicated comparison holds.
+    @satisfies PPL-SPEC-000636
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000636 */
   template <typename Q, typename R>
   friend bool Parma_Polyhedra_Library::Implementation::
   operator==(const Ptr_Iterator<Q>& x, const Ptr_Iterator<R>& y);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements compatible mutable/const pointer-position comparisons
+      without changing the borrowed storage.
+    \tparam Q Admitted Q type used by the selected operation.
+    \tparam R Admitted R type used by the selected operation.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return True exactly when the indicated comparison holds.
+    @satisfies PPL-SPEC-000636
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000636 */
   template <typename Q, typename R>
   friend bool Parma_Polyhedra_Library::Implementation::
   operator!=(const Ptr_Iterator<Q>& x, const Ptr_Iterator<R>& y);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements compatible mutable/const pointer-position comparisons
+      without changing the borrowed storage.
+    \tparam Q Admitted Q type used by the selected operation.
+    \tparam R Admitted R type used by the selected operation.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return True exactly when the indicated comparison holds.
+    @satisfies PPL-SPEC-000636
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000636 */
   template<typename Q, typename R>
   friend bool Parma_Polyhedra_Library::Implementation::
   operator<(const Ptr_Iterator<Q>& x, const Ptr_Iterator<R>& y);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements compatible mutable/const pointer-position comparisons
+      without changing the borrowed storage.
+    \tparam Q Admitted Q type used by the selected operation.
+    \tparam R Admitted R type used by the selected operation.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return True exactly when the indicated comparison holds.
+    @satisfies PPL-SPEC-000636
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000636 */
   template<typename Q, typename R>
   friend bool Parma_Polyhedra_Library::Implementation::
   operator<=(const Ptr_Iterator<Q>& x, const Ptr_Iterator<R>& y);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements compatible mutable/const pointer-position comparisons
+      without changing the borrowed storage.
+    \tparam Q Admitted Q type used by the selected operation.
+    \tparam R Admitted R type used by the selected operation.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return True exactly when the indicated comparison holds.
+    @satisfies PPL-SPEC-000636
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000636 */
   template<typename Q, typename R>
   friend bool Parma_Polyhedra_Library::Implementation::
   operator>(const Ptr_Iterator<Q>& x, const Ptr_Iterator<R>& y);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements compatible mutable/const pointer-position comparisons
+      without changing the borrowed storage.
+    \tparam Q Admitted Q type used by the selected operation.
+    \tparam R Admitted R type used by the selected operation.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return True exactly when the indicated comparison holds.
+    @satisfies PPL-SPEC-000636
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000636 */
   template<typename Q, typename R>
   friend bool Parma_Polyhedra_Library::Implementation::
   operator>=(const Ptr_Iterator<Q>& x, const Ptr_Iterator<R>& y);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements compatible pointer-adapter displacement or difference
+      on the admitted borrowed array.
+    \tparam Q Admitted Q type used by the selected operation.
+    \tparam R Admitted R type used by the selected operation.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return Signed displacement between the two iterator positions.
+    @satisfies PPL-SPEC-000635
+    @satisfies PPL-SPEC-000636
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000635
+     @satisfies PPL-SPEC-000636 */
   template<typename Q, typename R>
   friend typename Ptr_Iterator<Q>::difference_type
   Parma_Polyhedra_Library::Implementation::
   operator-(const Ptr_Iterator<Q>& x, const Ptr_Iterator<R>& y);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements compatible pointer-adapter displacement or difference
+      on the admitted borrowed array.
+    \param m Signed iterator displacement.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return Result of the indicated affine or iterator operation.
+    @satisfies PPL-SPEC-000635
+    @satisfies PPL-SPEC-000636
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000635
+     @satisfies PPL-SPEC-000636 */
   friend Ptr_Iterator<P>
   Parma_Polyhedra_Library::Implementation::
   operator+<>(typename Ptr_Iterator<P>::difference_type m,

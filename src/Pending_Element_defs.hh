@@ -89,6 +89,7 @@ public:
   const Threshold& deadline() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-000804 */
   const Threshold& deadline() const && = delete;
 
   /*! \brief

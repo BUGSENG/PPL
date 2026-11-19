@@ -182,8 +182,10 @@ private:
   //! Embedded pointer.
   node_type* ptr;
 
+  /* @satisfies PPL-SPEC-000811 */
   friend bool operator==<T>(const EList_Iterator& x, const EList_Iterator& y);
 
+  /* @satisfies PPL-SPEC-000811 */
   friend bool operator!=<T>(const EList_Iterator& x, const EList_Iterator& y);
 };
 

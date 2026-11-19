@@ -168,6 +168,8 @@ public:
   virtual const PIP_Solution_Node* as_solution() const & = 0;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001503
+     @satisfies PPL-SPEC-001504 */
   const PIP_Solution_Node* as_solution() const && = delete;
 
   /*! \brief
@@ -182,6 +184,8 @@ public:
   virtual const PIP_Decision_Node* as_decision() const & = 0;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001503
+     @satisfies PPL-SPEC-001504 */
   const PIP_Decision_Node* as_decision() const && = delete;
 
   /*! \brief
@@ -200,6 +204,7 @@ public:
   const Constraint_System& constraints() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001497 */
   const Constraint_System& constraints() const && = delete;
 
   class Artificial_Parameter;
@@ -219,6 +224,7 @@ public:
   Artificial_Parameter_Sequence::const_iterator art_parameter_begin() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-001497 */
   Artificial_Parameter_Sequence::const_iterator art_parameter_begin() const && = delete;
 
   /*! \brief
@@ -232,6 +238,7 @@ public:
   Artificial_Parameter_Sequence::const_iterator art_parameter_end() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-001497 */
   Artificial_Parameter_Sequence::const_iterator art_parameter_end() const && = delete;
 
   /*! \brief
@@ -333,6 +340,7 @@ protected:
     \return
     A pointer to this node's parent.
   */
+  /* @satisfies PPL-SPEC-001496 */
   const PIP_Decision_Node* parent() const;
 
   //! Set this node's parent to \p *p.
@@ -340,6 +348,8 @@ protected:
     \param p
     The parent decision node, or a null pointer for a root.
   */
+  /* @satisfies PPL-SPEC-001499
+     @satisfies PPL-SPEC-001504 */
   void set_parent(const PIP_Decision_Node* p);
 
   /*! \brief
@@ -361,6 +371,7 @@ protected:
 
     \param parameters
     The set of indices of the problem parameters.
+  @satisfies PPL-SPEC-001489
   */
   virtual void update_tableau(const PIP_Problem& pip,
                               dimension_type external_space_dim,
@@ -392,6 +403,7 @@ protected:
 
     \param indent_level
     The indentation level (for debugging output only).
+  @satisfies PPL-SPEC-001489
   */
   virtual PIP_Tree_Node* solve(const PIP_Problem& pip,
                                bool check_feasible_context,
@@ -557,6 +569,7 @@ public:
     \return
     A reference to \p *this after the update.
   */
+  /* @satisfies PPL-SPEC-001500 */
   Artificial_Parameter& operator=(const Artificial_Parameter&) = default;
 
   /*! \brief
@@ -570,6 +583,7 @@ public:
   Coefficient_traits::const_reference denominator() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001500 */
   Coefficient_traits::const_reference denominator() const && = delete;
 
   /*! \brief
@@ -762,6 +776,7 @@ public:
   const PIP_Solution_Node* as_solution() const & override;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001503 */
   const PIP_Solution_Node* as_solution() const && = delete;
 
   /*! \brief
@@ -776,6 +791,7 @@ public:
   const PIP_Decision_Node* as_decision() const & override;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001503 */
   const PIP_Decision_Node* as_decision() const && = delete;
 
   /*! \brief
@@ -800,6 +816,7 @@ public:
   const Linear_Expression& parametric_values(Variable var) const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-001503 */
   const Linear_Expression& parametric_values(Variable var) const && = delete;
 
   /*! \brief
@@ -975,6 +992,7 @@ private:
     Coefficient_traits::const_reference denominator() const &;
 
     //! Prevent borrowing from a temporary object.
+    /* @satisfies PPL-SPEC-001503 */
     Coefficient_traits::const_reference denominator() const && = delete;
 
     /*! \brief
@@ -1378,6 +1396,7 @@ public:
   const PIP_Decision_Node* as_decision() const & override;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001504 */
   const PIP_Decision_Node* as_decision() const && = delete;
 
   /*! \brief
@@ -1392,6 +1411,7 @@ public:
   const PIP_Solution_Node* as_solution() const & override;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001504 */
   const PIP_Solution_Node* as_solution() const && = delete;
 
   /*! \brief
@@ -1427,6 +1447,7 @@ public:
   PIP_Tree_Node* child_node(bool b) &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-001504 */
   const PIP_Tree_Node* child_node(bool b) const && = delete;
 
   /*! \brief

@@ -179,6 +179,18 @@ coordinate_is_integral(PPL::Coefficient_traits::const_reference numerator,
 #if defined(__GNUC__)
 __attribute__((noinline))
 #endif
+/*!
+  \brief Selects the required fractional branching coordinate from the sparse
+    row suffix.
+  \param point Candidate point whose integrality is being inspected.
+  \param variables Integer variables eligible for fractional-coordinate
+    selection.
+  \param divisor Divisor of the point coordinates.
+  \param start First eligible integer-variable index.
+  \return First selected variable with a fractional coordinate, or
+    not_a_dimension() if none is found.
+  @satisfies PPL-SPEC-001652
+*/
 PPL::dimension_type
 first_fractional_sparse_suffix(
     const PPL::Generator& point, const PPL::Variables_Set& variables,
@@ -787,6 +799,8 @@ PPL::MIP_Problem
   }
 }
 
+/* @satisfies PPL-SPEC-001475
+   @satisfies PPL-SPEC-001476 */
 bool
 PPL::MIP_Problem::is_in_base(const dimension_type var_index,
                              dimension_type& row_index) const {
@@ -798,6 +812,8 @@ PPL::MIP_Problem::is_in_base(const dimension_type var_index,
   return false;
 }
 
+/* @satisfies PPL-SPEC-001475
+   @satisfies PPL-SPEC-001476 */
 PPL::dimension_type
 PPL::MIP_Problem::merge_split_variable(dimension_type var_index) {
   // Initialize the return value to a dummy index.
@@ -927,6 +943,8 @@ PPL::MIP_Problem::merge_split_variables(
   tableau.remove_trailing_columns(count);
 }
 
+/* @satisfies PPL-SPEC-001475
+   @satisfies PPL-SPEC-001476 */
 bool
 PPL::MIP_Problem::is_satisfied(const Constraint& c, const Generator& g) {
   // Scalar_Products::sign() requires the second argument to be at least
@@ -938,6 +956,8 @@ PPL::MIP_Problem::is_satisfied(const Constraint& c, const Generator& g) {
   return c.is_inequality() ? (sp_sign >= 0) : (sp_sign == 0);
 }
 
+/* @satisfies PPL-SPEC-001475
+   @satisfies PPL-SPEC-001476 */
 bool
 PPL::MIP_Problem::is_saturated(const Constraint& c, const Generator& g) {
   // Scalar_Products::sign() requires the space dimension of the second
@@ -949,6 +969,8 @@ PPL::MIP_Problem::is_saturated(const Constraint& c, const Generator& g) {
   return sp_sign == 0;
 }
 
+/* @satisfies PPL-SPEC-001472
+   @satisfies PPL-SPEC-001475 */
 bool
 PPL::MIP_Problem
 ::parse_constraints(dimension_type& additional_tableau_rows,
@@ -1141,6 +1163,8 @@ PPL::MIP_Problem
   return true;
 }
 
+/* @satisfies PPL-SPEC-001472
+   @satisfies PPL-SPEC-001475 */
 void
 PPL::MIP_Problem::process_pending_constraints(bool use_cached_point) {
   // Check the pending constraints to adjust the data structures.
@@ -1454,10 +1478,20 @@ namespace {
 // Integer bounds discard only provably inferior exact-pricing candidates.
 // Fifteen leading bits per factor keep the squared product within uint64_t;
 // a separate power-of-two scale preserves arbitrarily large coefficients.
+/*!
+  \brief Implements the specified exact or scaled floating cost-to-edge
+    pricing, tie order and safe candidate pruning.
+  @satisfies PPL-SPEC-001480
+*/
 struct Pricing_Bounds {
   std::uint64_t lower;
   std::uint64_t upper;
 };
+/*!
+  \brief Implements the specified exact or scaled floating cost-to-edge
+    pricing, tie order and safe candidate pruning.
+  @satisfies PPL-SPEC-001480
+*/
 struct Pricing_Leading {
   std::uint64_t lower;
   std::uint64_t upper;
@@ -1469,6 +1503,7 @@ struct Pricing_Leading {
     separately. If bits are discarded, enlarge the upper endpoint by one
     so the interval encloses the original magnitude without constructing a
     large squared product. Use scratch for the truncated quotient.
+@satisfies PPL-SPEC-001480
 */
 Pricing_Leading
 pricing_leading(const mpz_class& value, mpz_class& scratch) {
@@ -1528,6 +1563,13 @@ pricing_add_square(Pricing_Bounds& result, const Pricing_Leading& a,
   return true;
 }
 
+/*!
+  \brief Implements the specified exact or scaled floating cost-to-edge
+    pricing, tie order and safe candidate pruning.
+  \param n Unsigned integer to import without narrowing.
+  \return Exact integer equal to the unsigned input.
+  @satisfies PPL-SPEC-001480
+*/
 mpz_class
 pricing_integer(std::uint64_t n) {
   mpz_class r;
@@ -1537,6 +1579,17 @@ pricing_integer(std::uint64_t n) {
 }
 
 // Compare dyadic bounds without materializing arbitrarily long zero tails.
+/*!
+  \brief Implements the specified exact or scaled floating cost-to-edge
+    pricing, tie order and safe candidate pruning.
+  \param x Left operand of the comparison or arithmetic operation.
+  \param sx Binary exponent applied to the first nonnegative integer.
+  \param y Right operand of the comparison or arithmetic operation.
+  \param sy Binary exponent applied to the second nonnegative integer.
+  \return A negative value, zero or a positive value according to the order
+    of the scaled integers.
+  @satisfies PPL-SPEC-001480
+*/
 int
 pricing_compare(const mpz_class& x, mp_bitcnt_t sx, const mpz_class& y,
                 mp_bitcnt_t sy) {
@@ -1560,6 +1613,16 @@ pricing_compare(const mpz_class& x, mp_bitcnt_t sx, const mpz_class& y,
   return mpz_cmp(x.get_mpz_t(), z.get_mpz_t());
 }
 
+/*!
+  \brief Implements the specified exact or scaled floating cost-to-edge
+    pricing, tie order and safe candidate pruning.
+  \param tableau Current simplex tableau used to bound candidate edge norms.
+  \param working_cost Current exact simplex objective row.
+  \param norm_factor Per-row factors used in exact edge norms.
+  \param squared_lcm_basis Squared common denominator of the current basis.
+  \param columns Candidate column sequence pruned in place.
+  @satisfies PPL-SPEC-001480
+*/
 void
 prune_exact_pricing_columns(
     const PPL::Matrix<PPL::Sparse_Row>& tableau,
@@ -1680,11 +1743,23 @@ prune_exact_pricing_columns(
 
 // A positive magnitude is represented as fraction * 2^exponent. Keeping
 // exponents separate avoids overflowing the conversion of large integers.
+/*!
+  \brief Implements the specified exact or scaled floating cost-to-edge
+    pricing, tie order and safe candidate pruning.
+  @satisfies PPL-SPEC-001480
+*/
 struct Floating_Magnitude {
   double fraction;
   std::int64_t exponent;
 };
 
+/*!
+  \brief Implements the specified exact or scaled floating cost-to-edge
+    pricing, tie order and safe candidate pruning.
+  \param value Exact coefficient whose absolute magnitude is converted.
+  \return Absolute coefficient magnitude as a fraction and binary exponent.
+  @satisfies PPL-SPEC-001480
+*/
 Floating_Magnitude
 floating_magnitude(PPL::Coefficient_traits::const_reference value) {
 #ifdef PPL_GMP_INTEGERS
@@ -1700,11 +1775,25 @@ floating_magnitude(PPL::Coefficient_traits::const_reference value) {
 
 // The squared edge length is sum * 2^(2*scale). Its initial 1 term is
 // represented exactly, and rescaling keeps each added square bounded.
+/*!
+  \brief Implements the specified exact or scaled floating cost-to-edge
+    pricing, tie order and safe candidate pruning.
+  @satisfies PPL-SPEC-001480
+*/
 struct Floating_Edge {
   double sum = 1.0;
   std::int64_t scale = 0;
 };
 
+/*!
+  \brief Implements the specified exact or scaled floating cost-to-edge
+    pricing, tie order and safe candidate pruning.
+  \param value Scaled nonnegative square contribution.
+  \param shift Nonpositive binary scale relative to the accumulator exponent.
+  \return The contribution at the requested binary scale, or zero on
+    underflow.
+  @satisfies PPL-SPEC-001480
+*/
 double
 scale_square(double value, std::int64_t shift) {
   PPL_ASSERT(shift <= 0);
@@ -1725,6 +1814,7 @@ scale_square(double value, std::int64_t shift) {
     binary exponent, rescaling the existing sum when a larger exponent is
     encountered. Aligned squares below the double range contribute zero;
     this is the approximate pricing heuristic, not an exact edge norm.
+@satisfies PPL-SPEC-001480
 */
 void
 add_edge_square(Floating_Edge& edge, const Floating_Magnitude& coefficient,
@@ -1741,6 +1831,14 @@ add_edge_square(Floating_Edge& edge, const Floating_Magnitude& coefficient,
   }
 }
 
+/*!
+  \brief Implements the specified exact or scaled floating cost-to-edge
+    pricing, tie order and safe candidate pruning.
+  \param cost Objective coefficient whose cost-to-edge score is computed.
+  \param edge Scaled sum of squares representing the candidate edge norm.
+  \return Scaled cost-to-edge magnitude for the pricing comparison.
+  @satisfies PPL-SPEC-001480
+*/
 Floating_Magnitude
 floating_score(PPL::Coefficient_traits::const_reference cost,
                const Floating_Edge& edge) {
@@ -1751,6 +1849,14 @@ floating_score(PPL::Coefficient_traits::const_reference cost,
   return {fraction, magnitude.exponent - edge.scale + adjustment};
 }
 
+/*!
+  \brief Implements the specified exact or scaled floating cost-to-edge
+    pricing, tie order and safe candidate pruning.
+  \param x Left operand of the comparison or arithmetic operation.
+  \param y Right operand of the comparison or arithmetic operation.
+  \return True exactly when the first scaled score exceeds the second.
+  @satisfies PPL-SPEC-001480
+*/
 bool
 larger_score(const Floating_Magnitude& x, const Floating_Magnitude& y) {
   return x.exponent > y.exponent
@@ -1759,6 +1865,16 @@ larger_score(const Floating_Magnitude& x, const Floating_Magnitude& y) {
 
 // Return 0 for no eligible column, its index for a sole eligible column,
 // or not_a_dimension() when pricing really needs to compare candidates.
+/*!
+  \brief Implements the specified exact or scaled floating cost-to-edge
+    pricing, tie order and safe candidate pruning.
+  \tparam Row Admitted Row type used by the selected operation.
+  \param cost Current objective row to inspect for a unique eligible column.
+  \param sign Sign of the eligible nonzero objective coefficients.
+  \return The sole eligible column, or not_a_dimension() when there are zero
+    or multiple candidates.
+  @satisfies PPL-SPEC-001480
+*/
 template <typename Row>
 PPL::dimension_type
 sole_pricing_column(const Row& cost, int sign) {
@@ -2081,6 +2197,7 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
 
 
 // See page 47 of [PapadimitriouS98].
+/* @satisfies PPL-SPEC-001480 */
 PPL::dimension_type
 PPL::MIP_Problem::textbook_entering_index() const {
   // The variable entering the base is the first one whose coefficient
@@ -2211,6 +2328,8 @@ PPL::MIP_Problem::linear_combine(Row& x, const Row& y,
   WEIGHT_ADD_MUL(31, x_size);
 }
 
+/* @satisfies PPL-SPEC-001475
+   @satisfies PPL-SPEC-001476 */
 bool
 PPL::MIP_Problem::is_unbounded_obj_function(
   const Linear_Expression& obj_function,
@@ -2247,6 +2366,8 @@ PPL::MIP_Problem::is_unbounded_obj_function(
 __attribute__((always_inline))
 inline
 #endif
+/* @satisfies PPL-SPEC-001475
+   @satisfies PPL-SPEC-001476 */
 void
 PPL::MIP_Problem::pivot(const dimension_type entering_var_index,
                         const dimension_type exiting_base_index,
@@ -2302,6 +2423,8 @@ PPL::MIP_Problem::pivot(const dimension_type entering_var_index,
 }
 
 // See pages 47 and 50 of [PapadimitriouS98].
+/* @satisfies PPL-SPEC-001475
+   @satisfies PPL-SPEC-001476 */
 PPL::dimension_type
 PPL::MIP_Problem
 ::get_exiting_base_index(const dimension_type entering_var_index) const {
@@ -2362,6 +2485,7 @@ PPL::MIP_Problem
 }
 
 // See page 49 of [PapadimitriouS98].
+/* @satisfies PPL-SPEC-001480 */
 bool
 PPL::MIP_Problem::compute_simplex_using_steepest_edge_float() {
   // We may need to temporarily switch to the textbook pricing.
@@ -2470,6 +2594,7 @@ PPL::MIP_Problem::compute_simplex_using_steepest_edge_float() {
   }
 }
 
+/* @satisfies PPL-SPEC-001480 */
 bool
 PPL::MIP_Problem::compute_simplex_using_exact_pricing() {
   PPL_ASSERT(tableau.num_columns() == working_cost.size());
@@ -2530,6 +2655,8 @@ PPL::MIP_Problem::compute_simplex_using_exact_pricing() {
 
 
 // See pages 55-56 of [PapadimitriouS98].
+/* @satisfies PPL-SPEC-001475
+   @satisfies PPL-SPEC-001476 */
 void
 PPL::MIP_Problem::erase_artificials(const dimension_type begin_artificials,
                                     const dimension_type end_artificials) {
@@ -2639,6 +2766,8 @@ PPL::MIP_Problem::erase_artificials(const dimension_type begin_artificials,
 }
 
 // See page 55 of [PapadimitriouS98].
+/* @satisfies PPL-SPEC-001475
+   @satisfies PPL-SPEC-001476 */
 void
 PPL::MIP_Problem::compute_generator() const {
   // Early exit for 0-dimensional problems.
@@ -2743,6 +2872,8 @@ PPL::MIP_Problem::compute_generator() const {
   x.last_generator = point(expr, lcm);
 }
 
+/* @satisfies PPL-SPEC-001475
+   @satisfies PPL-SPEC-001476 */
 void
 PPL::MIP_Problem::second_phase() {
   // Second_phase requires that *this is satisfiable.
@@ -2847,6 +2978,8 @@ PPL::MIP_Problem
   normalize2(numer, evaluating_point.divisor(), numer, denom);
 }
 
+/* @satisfies PPL-SPEC-001475
+   @satisfies PPL-SPEC-001476 */
 bool
 PPL::MIP_Problem::is_lp_satisfiable(bool use_cached_point) const {
 #if PPL_NOISY_SIMPLEX

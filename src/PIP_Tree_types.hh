@@ -19,6 +19,13 @@ class PIP_Tree_Node;
 class PIP_Solution_Node;
 class PIP_Decision_Node;
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Names the returned borrowed parametric solution-tree type.
+  @satisfies PPL-SPEC-001490
+*/
+#endif
+/* @satisfies PPL-SPEC-001490 */
 typedef const PIP_Tree_Node* PIP_Tree;
 
 } // namespace Parma_Polyhedra_Library

@@ -103,7 +103,24 @@ private:
   typename TW_Pending_List::iterator pending_position;
 
   // Copying a watcher would duplicate its event and handler ownership.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Deletes copying of a watcher whose event registration identity
+      must remain unique.
+    @satisfies PPL-SPEC-000861
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000861 */
   Threshold_Watcher(const Threshold_Watcher&) = delete;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Deletes copying of a watcher whose event registration identity
+      must remain unique.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-000861
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000861 */
   Threshold_Watcher& operator=(const Threshold_Watcher&) = delete;
 
   /*!
@@ -116,6 +133,18 @@ private:
   };
   // Traits may opt into a per-thread queue in thread-safe builds. Their
   // current-value state and checking slot must then also be thread-local.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Selects the per-trait shared or thread-local event queue used by
+      the generic threshold-watcher protocol.
+    \return Borrowed value or view with the owner lifetime specified by the
+      contract.
+    @satisfies PPL-SPEC-000851
+    @satisfies PPL-SPEC-000855
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000851
+     @satisfies PPL-SPEC-000855 */
   static Initialize& state() {
 #ifdef PPL_THREAD_SAFE
     if constexpr (requires { Traits::thread_local_queue; }) {

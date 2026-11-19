@@ -648,6 +648,7 @@ public:
   const Variables_Set& parameter_space_dimensions() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001487 */
   const Variables_Set& parameter_space_dimensions() const && = delete;
 
 private:

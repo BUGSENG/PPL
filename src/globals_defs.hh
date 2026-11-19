@@ -291,11 +291,37 @@ public:
 /*! @satisfies PPL-SPEC-000869 Provides a caller-owned polymorphic interruption action and virtual cleanup. */
 class Throwable {
 public:
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Defines the borrowed polymorphic abandonment exception protocol
+      without transferring its ownership.
+    @satisfies PPL-SPEC-000869
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000869 */
   Throwable() = default;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Defines the borrowed polymorphic abandonment exception protocol
+      without transferring its ownership.
+    @satisfies PPL-SPEC-000869
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000869 */
   Throwable(const Throwable&) = default;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Defines the borrowed polymorphic abandonment exception protocol
+      without transferring its ownership.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-000869
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000869 */
   Throwable& operator=(const Throwable&) = default;
 
   //! Throws the user defined exception object.
+  /* @satisfies PPL-SPEC-000869 */
   virtual void throw_me() const = 0;
 
   //! Virtual destructor.
@@ -305,6 +331,13 @@ public:
 #ifdef PPL_THREAD_SAFE
 typedef std::atomic<const Throwable*> abandon_type;
 #else // !defined(PPL_THREAD_SAFE)
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Selects the shared borrowed abandonment-request pointer type.
+  @satisfies PPL-SPEC-000869
+*/
+#endif
+/* @satisfies PPL-SPEC-000869 */
 typedef const Throwable* volatile abandon_type;
 #endif // !defined(PPL_THREAD_SAFE)
 

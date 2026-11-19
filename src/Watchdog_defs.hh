@@ -226,7 +226,24 @@ private:
 
   private:
     sigset_t previous_mask;
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Makes the signal-mask transaction guard uniquely owned through
+        its full lifetime.
+      @satisfies PPL-SPEC-000882
+    */
+    #endif
+    /* @satisfies PPL-SPEC-000882 */
     Signal_Mask(const Signal_Mask&) = delete;
+    #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+    /*!
+      \brief Rejects assignment that would duplicate a signal-mask
+        transaction guard.
+      \return Reference to the updated left operand.
+      @satisfies PPL-SPEC-000882
+    */
+    #endif
+    /* @satisfies PPL-SPEC-000882 */
     Signal_Mask& operator=(const Signal_Mask&) = delete;
   };
 
@@ -243,8 +260,25 @@ private:
   WD_Pending_List::iterator pending_position;
 
   // Copy construction is not allowed.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Rejects copying of a watchdog whose timer-event registration must
+      retain one stable owner.
+    @satisfies PPL-SPEC-000875
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000875 */
   Watchdog(const Watchdog&) = delete;
   // Copy assignment is not allowed.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Deletes watchdog assignment so a registered event retains one
+      stable timer owner.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-000875
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000875 */
   Watchdog& operator=(const Watchdog&) = delete;
 
   // Pass this to getitimer().

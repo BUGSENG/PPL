@@ -26,6 +26,15 @@ namespace PIP_Implementation {
 // distinct workspaces; nothing is borrowed from a problem or another frame.
 // Failed/cancelled checks may leave scratch state, which load_context and
 // compatibility_check reinitialize before it is consulted again.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Owns or evaluates the original integer compatibility context and its
+    exact rational replay without weakening integrality or exception
+    propagation.
+  @satisfies PPL-SPEC-001489
+*/
+#endif
+/* @satisfies PPL-SPEC-001489 */
 struct Compatibility_Workspace {
   typedef PIP_Tree_Node::Row Row;
 
@@ -43,30 +52,121 @@ struct Compatibility_Workspace {
   std::vector<dimension_type> var_row;
   std::vector<dimension_type> var_column;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Owns or evaluates the original integer compatibility context and
+      its exact rational replay without weakening integrality or exception
+      propagation.
+    @satisfies PPL-SPEC-001489
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001489 */
   Compatibility_Workspace() : tableau(0, 0), pivot(0) {}
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Owns or evaluates the original integer compatibility context and
+      its exact rational replay without weakening integrality or exception
+      propagation.
+    @satisfies PPL-SPEC-001489
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001489 */
   Compatibility_Workspace(const Compatibility_Workspace&) = delete;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Owns or evaluates the original integer compatibility context and
+      its exact rational replay without weakening integrality or exception
+      propagation.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-001489
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001489 */
   Compatibility_Workspace& operator=(const Compatibility_Workspace&) = delete;
 
   // Restore the mathematical context into owned storage. Keep existing tree
   // entries (possibly as stored zeroes) so coefficient objects and backing
   // allocations can survive a succession of simplex tests. Shrinking column
   // counts still drops out-of-range entries through the ordinary row resize.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Owns or evaluates the original integer compatibility context and
+      its exact rational replay without weakening integrality or exception
+      propagation.
+    \param context Original integer compatibility inequalities to retain or
+      import.
+    \param extra Optional additional compatibility inequality; null adds
+      none.
+    @satisfies PPL-SPEC-001489
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001489 */
   void load_context(const Matrix<Row>& context, const Row* extra);
 
   // Append a mathematically zero row, recycling an inactive owned cut row
   // where available. Neither matrix may borrow a row from recycled_rows.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Owns or evaluates the original integer compatibility context and
+      its exact rational replay without weakening integrality or exception
+      propagation.
+    \param target Destination compatibility matrix receiving a cleared row.
+    @satisfies PPL-SPEC-001489
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001489 */
   void add_zero_row(Matrix<Row>& target);
 };
 
 // Own unbounded rational working rows for an integer feasibility query.
 // Source rows and an optional extra inequality remain unchanged. The
 // predicate includes integrality; allocation and client exceptions propagate.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Owns or evaluates the original integer compatibility context and its
+    exact rational replay without weakening integrality or exception
+    propagation.
+  \param context Original integer compatibility inequalities to retain or
+    import.
+  \param extra Optional additional compatibility inequality; null adds none.
+  \return True exactly when the original integer inequalities are compatible.
+  @satisfies PPL-SPEC-001489
+*/
+#endif
+/* @satisfies PPL-SPEC-001489 */
 bool exact_compatibility_check(const Matrix<PIP_Tree_Node::Row>& context,
                                const PIP_Tree_Node::Row* extra = nullptr);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Owns or evaluates the original integer compatibility context and its
+    exact rational replay without weakening integrality or exception
+    propagation.
+  \param tableau Integer compatibility tableau processed in place.
+  \param workspace Reusable exact/integer compatibility scratch storage.
+  \return True exactly when the integer compatibility problem is satisfiable.
+  @satisfies PPL-SPEC-001489
+*/
+#endif
+/* @satisfies PPL-SPEC-001489 */
 bool compatibility_check(Matrix<PIP_Tree_Node::Row>& tableau,
                          Compatibility_Workspace& workspace);
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Owns or evaluates the original integer compatibility context and its
+    exact rational replay without weakening integrality or exception
+    propagation.
+  \param context Original integer compatibility inequalities to retain or
+    import.
+  \param row Additional compatibility inequality.
+  \param workspace Reusable exact/integer compatibility scratch storage.
+  \return True exactly when the context together with the additional row is
+    compatible.
+  @satisfies PPL-SPEC-001489
+*/
+#endif
+/* @satisfies PPL-SPEC-001489 */
 bool compatibility_check(const Matrix<PIP_Tree_Node::Row>& context,
                          const PIP_Tree_Node::Row& row,
                          Compatibility_Workspace& workspace);

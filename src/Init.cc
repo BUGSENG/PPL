@@ -45,6 +45,12 @@ namespace PPL = Parma_Polyhedra_Library;
 namespace {
 
 // Releases a completed initialization stage unless its lifetime is committed.
+/*!
+  \brief Owns or protects the successful acquisition and rollback stages of
+    process/thread numerical initialization.
+  @satisfies PPL-SPEC-000031
+  @satisfies PPL-SPEC-000033
+*/
 class Initialization_Stage {
 public:
   /*!
@@ -71,7 +77,20 @@ public:
     finalizer = nullptr;
   }
 
+  /*!
+    \brief Owns or protects the successful acquisition and rollback stages of
+      process/thread numerical initialization.
+    @satisfies PPL-SPEC-000031
+    @satisfies PPL-SPEC-000033
+  */
   Initialization_Stage(const Initialization_Stage&) = delete;
+  /*!
+    \brief Owns or protects the successful acquisition and rollback stages of
+      process/thread numerical initialization.
+    \return Reference to the updated left operand.
+    @satisfies PPL-SPEC-000031
+    @satisfies PPL-SPEC-000033
+  */
   Initialization_Stage& operator=(const Initialization_Stage&) = delete;
 
 private:
@@ -211,9 +230,21 @@ namespace Implementation {
 
 namespace {
 
+/*!
+  \brief Owns or protects the successful acquisition and rollback stages of
+    process/thread numerical initialization.
+  @satisfies PPL-SPEC-000031
+  @satisfies PPL-SPEC-000033
+*/
 static constinit Parma_Polyhedra_Library::Init*
 Parma_Polyhedra_Library_initializer_p;
 
+/*!
+  \brief Owns or protects the successful acquisition and rollback stages of
+    process/thread numerical initialization.
+  @satisfies PPL-SPEC-000031
+  @satisfies PPL-SPEC-000033
+*/
 static PPL_TLS constinit Parma_Polyhedra_Library::Thread_Init*
 Parma_Polyhedra_Library_thread_initializer_p;
 

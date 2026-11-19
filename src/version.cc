@@ -26,8 +26,18 @@ namespace PPL = Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  \brief Retains the null-terminated version and banner metadata returned by
+    the configured version queries.
+  @satisfies PPL-SPEC-001578
+*/
 const char version_string[] = PPL_PACKAGE_VERSION;
 
+/*!
+  \brief Retains the null-terminated version and banner metadata returned by
+    the configured version queries.
+  @satisfies PPL-SPEC-001578
+*/
 const char banner_string[] =
 "This is " PPL_PACKAGE_NAME " (PPL) version " PPL_PACKAGE_VERSION ".\n"
 "Copyright (C) 2001-2010 Roberto Bagnara\n"

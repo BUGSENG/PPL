@@ -26,6 +26,13 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+/*!
+  \brief Defines the process computational-weight state to which threshold
+    watchers bind.
+  \return Borrowed value or view with the owner lifetime specified by the
+    contract.
+  @satisfies PPL-SPEC-000863
+*/
 template <>
 Threshold_Watcher<Weightwatch_Traits>::Initialize&
 Threshold_Watcher<Weightwatch_Traits>::state() {
