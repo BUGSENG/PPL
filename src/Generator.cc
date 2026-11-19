@@ -486,6 +486,7 @@ PPL::Generator::is_matching_closure_point(const Generator& p) const {
   }
 }
 
+/* @satisfies PPL-SPEC-000192 */
 PPL_OUTPUT_DEFINITIONS(Generator)
 
 

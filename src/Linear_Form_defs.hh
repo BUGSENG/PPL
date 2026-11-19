@@ -705,6 +705,8 @@ public:
       Each coefficient uses its reloadable ascii_dump(), including metadata
       and endpoints. A compatible consumer reads the constant followed by
       the homogeneous intervals; output failure may leave a partial record.
+
+    @satisfies PPL-SPEC-000937
   */
   PPL_OUTPUT_DECLARATIONS
 

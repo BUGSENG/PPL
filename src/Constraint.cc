@@ -322,6 +322,7 @@ PPL::Constraint::finalize() {
   epsilon_leq_one_p = nullptr;
 }
 
+/* @satisfies PPL-SPEC-000111 */
 void
 PPL::Constraint::ascii_dump(std::ostream& s) const {
   // Write the raw coefficient row followed by relation and topology tags, so a
@@ -497,6 +498,7 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Constraint::Type& t) {
   return s;
 }
 
+/* @satisfies PPL-SPEC-000111 */
 PPL_OUTPUT_DEFINITIONS(Constraint)
 
 bool

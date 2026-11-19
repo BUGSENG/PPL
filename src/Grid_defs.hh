@@ -2304,6 +2304,7 @@ public:
   */
   void m_swap(Grid& y) noexcept;
 
+  /* @satisfies PPL-SPEC-001261 */
   PPL_OUTPUT_DECLARATIONS
 
   /*! \brief

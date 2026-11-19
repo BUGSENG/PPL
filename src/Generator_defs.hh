@@ -892,6 +892,8 @@ public:
       Include epsilon/topology fields needed for compatible reloading.
       Preserve the source and report delivery failure through stream state
       or exceptions. Readable output has a different presentation.
+
+    @satisfies PPL-SPEC-000192
   */
   PPL_OUTPUT_DECLARATIONS
 

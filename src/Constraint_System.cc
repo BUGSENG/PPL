@@ -389,11 +389,13 @@ PPL::Constraint_System
   PPL_ASSERT(sys.OK());
 }
 
+/* @satisfies PPL-SPEC-000119 */
 void
 PPL::Constraint_System::ascii_dump(std::ostream& s) const {
   sys.ascii_dump(s);
 }
 
+/* @satisfies PPL-SPEC-000119 */
 PPL_OUTPUT_DEFINITIONS(Constraint_System)
 
 bool

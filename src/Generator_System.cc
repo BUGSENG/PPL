@@ -862,11 +862,13 @@ PPL::Generator_System
   PPL_ASSERT(sys.OK());
 }
 
+/* @satisfies PPL-SPEC-000200 */
 void
 PPL::Generator_System::ascii_dump(std::ostream& s) const {
   sys.ascii_dump(s);
 }
 
+/* @satisfies PPL-SPEC-000200 */
 PPL_OUTPUT_DEFINITIONS(Generator_System)
 
 bool

@@ -136,8 +136,10 @@ PPL::Grid_Generator_System
   }
 }
 
+/* @satisfies PPL-SPEC-000240 */
 PPL_OUTPUT_DEFINITIONS(Grid_Generator_System)
 
+/* @satisfies PPL-SPEC-000240 */
 void
 PPL::Grid_Generator_System::ascii_dump(std::ostream& s) const {
   sys.ascii_dump(s);

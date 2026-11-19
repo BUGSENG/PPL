@@ -542,6 +542,7 @@ affine_preimage(const Variable v,
   }
 }
 
+/* @satisfies PPL-SPEC-000160 */
 void
 PPL::Congruence_System::ascii_dump(std::ostream& s) const {
   // Write row count, ambient dimension and representation before the individual
@@ -557,6 +558,7 @@ PPL::Congruence_System::ascii_dump(std::ostream& s) const {
   }
 }
 
+/* @satisfies PPL-SPEC-000160 */
 PPL_OUTPUT_DEFINITIONS(Congruence_System)
 
 /*!

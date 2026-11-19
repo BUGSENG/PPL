@@ -202,6 +202,7 @@ PPL::Grid_Generator
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-000233 */
 void
 PPL::Grid_Generator::ascii_dump(std::ostream& s) const {
   // Write the stored expression before the line, parameter or point tag,
@@ -222,6 +223,7 @@ PPL::Grid_Generator::ascii_dump(std::ostream& s) const {
   s << "\n";
 }
 
+/* @satisfies PPL-SPEC-000233 */
 PPL_OUTPUT_DEFINITIONS(Grid_Generator)
 
 /*! \brief Reloads a grid generator with consistent point and parameter fields.

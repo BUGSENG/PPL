@@ -348,12 +348,14 @@ PPL::Congruence::is_inconsistent() const {
   return (inhomogeneous_term() % modulus() != 0) && expr.all_homogeneous_terms_are_zero();
 }
 
+/* @satisfies PPL-SPEC-000153 */
 void
 PPL::Congruence::ascii_dump(std::ostream& s) const {
   expr.ascii_dump(s);
   s << " m " << modulus_ << std::endl;
 }
 
+/* @satisfies PPL-SPEC-000153 */
 PPL_OUTPUT_DEFINITIONS(Congruence)
 
 bool
