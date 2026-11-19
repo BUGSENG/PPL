@@ -237,6 +237,13 @@ reoptimize_after_objective_and_mode_changes() {
   return num == num_kr && den == den_kr;
 }
 
+/*!
+  \brief Check high precision continuous optimum matches polyhedral
+  optimizer.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+*/
 bool
 high_precision_continuous_optimum_matches_polyhedral_optimizer() {
   Variable A(0);
@@ -841,6 +848,12 @@ repeat_objective_and_mode_reoptimization_with_status_checks() {
   return true;
 }
 
+/*!
+  \brief Check solve high precision continuous fixture.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+*/
 bool
 solve_high_precision_continuous_fixture() {
   Variable A(0);
@@ -1346,6 +1359,12 @@ solve_high_precision_continuous_fixture() {
   return true;
 }
 
+/*!
+  \brief Check progressive integrality preserves integral polygon optimum.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+*/
 bool
 progressive_integrality_preserves_integral_polygon_optimum() {
   Variable A(0);
@@ -1473,6 +1492,12 @@ progressive_integrality_tightens_fractional_polygon_optimum() {
   return true;
 }
 
+/*!
+  \brief Check progressive integrality changes high precision optimum.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+*/
 bool
 progressive_integrality_changes_high_precision_optimum() {
   Variable A(0);
@@ -1589,6 +1614,12 @@ progressive_integrality_changes_high_precision_optimum() {
   return true;
 }
 
+/*!
+  \brief Check progressive integrality preserves unit cube vertex.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001479
+*/
 bool
 progressive_integrality_preserves_unit_cube_vertex() {
   Variable A(0);

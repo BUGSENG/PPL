@@ -30,6 +30,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check zero dimensional satisfiability then mode change.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001474
+  @verifies PPL-SPEC-001476
+*/
 bool
 zero_dimensional_satisfiability_then_mode_change() {
   MIP_Problem mip(0);
@@ -39,6 +45,12 @@ zero_dimensional_satisfiability_then_mode_change() {
   return true;
 }
 
+/*!
+  \brief Check embedded free dimension extends cached optimizing point.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001472
+  @verifies PPL-SPEC-001479
+*/
 bool
 embedded_free_dimension_extends_cached_optimizing_point() {
   Variable A(0);
@@ -677,6 +689,10 @@ pending_existing_integer_objective() {
 // In coordinates X,Y,Z,W, put U=X+Y and V=X-Y.  The rectangle
 // 0<=U<=2, 0<=V<=3 has four literal vertices; Z=U+1 and W=V+2.
 // The third equality is the sum of the first two, irrespective of row order.
+/* @verifies PPL-SPEC-001475
+   @verifies PPL-SPEC-001476
+   @verifies PPL-SPEC-001479
+   @verifies PPL-SPEC-001480 */
 struct Dependent_MIP_Model {
   int sign[4] = {1, 1, 1, 1};
   int shift[4] = {0, 0, 0, 0};
@@ -686,6 +702,10 @@ struct Dependent_MIP_Model {
   int u_lower = 0, u_upper = 2, v_lower = 0, v_upper = 3;
 };
 
+/* @verifies PPL-SPEC-001475
+   @verifies PPL-SPEC-001476
+   @verifies PPL-SPEC-001479
+   @verifies PPL-SPEC-001480 */
 struct Dependent_MIP_Objective {
   int x, y, z, w, constant;
 };
@@ -1422,6 +1442,11 @@ frontier_input_sequence(const MIP_Problem& problem) {
   return sequence;
 }
 
+/*!
+  \brief Check constraint iterator random access pending.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001471
+*/
 bool
 constraint_iterator_random_access_pending() {
   const Variable A(0), B(1), C(2);

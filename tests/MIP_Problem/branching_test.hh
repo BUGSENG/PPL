@@ -25,18 +25,23 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library::Implementation::MIP_Branching_Tests {
 
+/* @verifies PPL-SPEC-001652 */
 template <class Tag, typename Tag::type Member>
 struct Branching_Access {
+  /* @verifies PPL-SPEC-001652 */
   friend typename Tag::type member(Tag) { return Member; }
 };
+/* @verifies PPL-SPEC-001652 */
 struct Cached_Point {
   using type = Generator MIP_Problem::*;
   friend type member(Cached_Point);
 };
+/* @verifies PPL-SPEC-001652 */
 struct Input_Rows {
   using type = std::vector<Constraint*> MIP_Problem::*;
   friend type member(Input_Rows);
 };
+/* @verifies PPL-SPEC-001652 */
 struct Choose_Branch {
   using type = bool (*)(const MIP_Problem&, const Variables_Set&, dimension_type&);
   friend type member(Choose_Branch);
@@ -46,6 +51,7 @@ template struct Branching_Access<Input_Rows, &MIP_Problem::input_cs>;
 template struct Branching_Access<Choose_Branch,
                                  &MIP_Problem::choose_branching_variable>;
 
+/* @verifies PPL-SPEC-001652 */
 inline mpz_class
 exact_integer(const Coefficient& value) {
   mpz_class result;
@@ -55,6 +61,7 @@ exact_integer(const Coefficient& value) {
 
 // Populate only the state read by the branching helper. Rows are satisfied by
 // the cached rational point; tableau construction is not needed for this query.
+/* @verifies PPL-SPEC-001652 */
 inline void
 anchor_row(MIP_Problem& problem, Linear_Expression row,
            Representation representation, bool equality, bool active) {
@@ -75,6 +82,7 @@ anchor_row(MIP_Problem& problem, Linear_Expression row,
 
 // Independent dense rational evaluation of fractional candidates and active
 // constraints. The oracle does not use the optimized sparse position searches.
+/* @verifies PPL-SPEC-001652 */
 inline bool
 branch_matches_counts(MIP_Problem& problem, const Variables_Set& integers) {
   const Generator saved(problem.*member(Cached_Point{}));

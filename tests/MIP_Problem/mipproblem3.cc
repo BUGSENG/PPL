@@ -70,6 +70,11 @@ integer_polygon_maximum_and_minimum_witnesses() {
   return true;
 }
 
+/*!
+  \brief Check solve large coefficient mixed integer fixture.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001476
+*/
 bool
 solve_large_coefficient_mixed_integer_fixture() {
   Variable A(0);

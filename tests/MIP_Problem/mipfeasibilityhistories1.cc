@@ -76,6 +76,12 @@ literal_optimum(const MIP_Problem& problem, int expected) {
 }
 
 // 2*A-B=1 and 0<=B<=1 imply 1/2<=A<=1. Integral A forces (1,1).
+/*!
+  \brief Check first integer feasibility has literal positive witness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001478
+*/
 bool
 first_integer_feasibility_has_literal_positive_witness() {
   const Variable A(0);
@@ -98,6 +104,12 @@ first_integer_feasibility_has_literal_positive_witness() {
 }
 
 // Reflecting A gives -1<=A<=-1/2 and the unique integral point (-1,1).
+/*!
+  \brief Check first integer feasibility has literal negative witness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001478
+*/
 bool
 first_integer_feasibility_has_literal_negative_witness() {
   const Variable A(0);
@@ -124,6 +136,13 @@ first_integer_feasibility_has_literal_negative_witness() {
 }
 
 // Renumbering the constrained coordinates leaves unused dimensions free.
+/*!
+  \brief Check first integer feasibility survives sparse coordinate
+  numbering.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001478
+*/
 bool
 first_integer_feasibility_survives_sparse_coordinate_numbering() {
   const Variable A(5);
@@ -185,6 +204,12 @@ pending_cuts_recheck_the_first_feasibility_witness() {
 
 // A real feasibility witness need not be integral. Adding integrality
 // changes the admissible set to the singleton (1,1), before optimization.
+/*!
+  \brief Check pending integrality rechecks a real feasibility history.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001478
+*/
 bool
 pending_integrality_rechecks_a_real_feasibility_history() {
   const Variable A(0);
@@ -248,6 +273,12 @@ first_integer_witness_is_preserved_by_owned_copy_histories() {
 
 // With B>=0 and free A, the rays (t,0) prove all four nonzero A
 // objectives unbounded. Asking feasibility first must not cache an optimum.
+/*!
+  \brief Check first feasibility preserves both free objective directions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001478
+*/
 bool
 first_feasibility_preserves_both_free_objective_directions() {
   const Variable A(0);
@@ -315,6 +346,13 @@ new_free_objective_coordinate_can_later_be_fixed() {
 
 // Retain the input rows in a vector: 0=0 and 2*A+2*B=4 add no restriction
 // to the segment A+B=2, A>=0, B>=0, whose A extrema are 0 and 2.
+/*!
+  \brief Check explicit constant tautologies and dependent equalities
+  preserve a segment.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001478
+*/
 bool
 explicit_constant_tautologies_and_dependent_equalities_preserve_a_segment() {
   const Variable A(0);
@@ -343,6 +381,12 @@ explicit_constant_tautologies_and_dependent_equalities_preserve_a_segment() {
 
 // The equation 0=1 is false independently of all coordinates, whether
 // present initially or added after a valid cached feasibility witness.
+/*!
+  \brief Check explicit constant false equality invalidates feasibility.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001478
+*/
 bool
 explicit_constant_false_equality_invalidates_feasibility() {
   const Variable A(0);
@@ -372,6 +416,8 @@ explicit_constant_false_equality_invalidates_feasibility() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001475
+   @verifies PPL-SPEC-001478 */
 bool
 remerge_literal_optimum(MIP_Problem& mip) {
   if (mip.solve() != OPTIMIZED_MIP_PROBLEM) {
@@ -384,6 +430,8 @@ remerge_literal_optimum(MIP_Problem& mip) {
          g.coefficient(Variable(1)) >= g.divisor();
 }
 
+/* @verifies PPL-SPEC-001475
+   @verifies PPL-SPEC-001478 */
 bool
 remerge_public_history(MIP_Problem::Control_Parameter_Value pricing,
                        int lower_magnitude, bool reverse, bool staged,
@@ -426,6 +474,12 @@ remerge_public_history(MIP_Problem::Control_Parameter_Value pricing,
   return remerge_literal_optimum(mip);
 }
 
+/*!
+  \brief Check pending cross row after negative optimum.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001478
+*/
 bool
 pending_cross_row_after_negative_optimum() {
   const std::array<MIP_Problem::Control_Parameter_Value, 3> pricing = {
@@ -452,6 +506,8 @@ pending_cross_row_after_negative_optimum() {
 
 // The retained relaxation has A=3/2, but the integer incumbent has A=1.
 // For the integer region 0<=A<=3/2, max(A)=1, attained at (A,B)=(1,0).
+/* @verifies PPL-SPEC-001475
+   @verifies PPL-SPEC-001478 */
 bool
 incumbent_basis_literal_optimum(MIP_Problem& problem) {
   if (problem.solve() != OPTIMIZED_MIP_PROBLEM) {
@@ -468,6 +524,8 @@ incumbent_basis_literal_optimum(MIP_Problem& problem) {
            -divisor;
 }
 
+/* @verifies PPL-SPEC-001475
+   @verifies PPL-SPEC-001478 */
 bool
 incumbent_basis_history(MIP_Problem::Control_Parameter_Value pricing,
                         bool feasibility_entry, unsigned history) {
@@ -514,6 +572,8 @@ incumbent_basis_history(MIP_Problem::Control_Parameter_Value pricing,
   return incumbent_basis_literal_optimum(problem);
 }
 
+/* @verifies PPL-SPEC-001475
+   @verifies PPL-SPEC-001478 */
 bool
 incumbent_basis_entry(bool feasibility_entry) {
   const std::array<MIP_Problem::Control_Parameter_Value, 3> pricing = {
@@ -530,11 +590,23 @@ incumbent_basis_entry(bool feasibility_entry) {
   return true;
 }
 
+/*!
+  \brief Check pending cross row after integer incumbent optimization.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001478
+*/
 bool
 pending_cross_row_after_integer_incumbent_optimization() {
   return incumbent_basis_entry(false);
 }
 
+/*!
+  \brief Check pending cross row after integer incumbent feasibility.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001478
+*/
 bool
 pending_cross_row_after_integer_incumbent_feasibility() {
   return incumbent_basis_entry(true);

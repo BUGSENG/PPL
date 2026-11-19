@@ -24,6 +24,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check reject adding strict constraint system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001472
+*/
 bool
 reject_adding_strict_constraint_system() {
   Variable A(0);
@@ -46,6 +51,11 @@ reject_adding_strict_constraint_system() {
   return false;
 }
 
+/*!
+  \brief Check reject objective above problem dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001474
+*/
 bool
 reject_objective_above_problem_dimension() {
   Variable A(0);
@@ -66,6 +76,11 @@ reject_objective_above_problem_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject feasible point of infeasible problem.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001478
+*/
 bool
 reject_feasible_point_of_infeasible_problem() {
   Variable A(0);
@@ -87,6 +102,11 @@ reject_feasible_point_of_infeasible_problem() {
   return false;
 }
 
+/*!
+  \brief Check reject optimizing point of unbounded problem.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001479
+*/
 bool
 reject_optimizing_point_of_unbounded_problem() {
   Variable A(0);
@@ -161,6 +181,11 @@ reject_objective_evaluation_on_ray() {
   return false;
 }
 
+/*!
+  \brief Check reject problem above maximum dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001468
+*/
 bool
 reject_problem_above_maximum_dimension() {
   try {
@@ -176,6 +201,11 @@ reject_problem_above_maximum_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject embedding above maximum dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001472
+*/
 bool
 reject_embedding_above_maximum_dimension() {
   MIP_Problem mip(1);
@@ -192,6 +222,11 @@ reject_embedding_above_maximum_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject constructor objective dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 reject_constructor_objective_dimension_mismatch() {
   Variable A(0);
@@ -218,6 +253,11 @@ reject_constructor_objective_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject constraint system constructor dimension overflow.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 reject_constraint_system_constructor_dimension_overflow() {
   Variable A(0);
@@ -243,6 +283,11 @@ reject_constraint_system_constructor_dimension_overflow() {
   return false;
 }
 
+/*!
+  \brief Check reject constructor strict inequality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 reject_constructor_strict_inequality() {
   Variable A(0);
@@ -268,6 +313,11 @@ reject_constructor_strict_inequality() {
   return false;
 }
 
+/*!
+  \brief Check reject single constraint dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001472
+*/
 bool
 reject_single_constraint_dimension_mismatch() {
   Variable A(0);
@@ -296,6 +346,11 @@ reject_single_constraint_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject single strict constraint.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001472
+*/
 bool
 reject_single_strict_constraint() {
   Variable A(0);
@@ -322,6 +377,11 @@ reject_single_strict_constraint() {
   return false;
 }
 
+/*!
+  \brief Check reject added constraint system dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001472
+*/
 bool
 reject_added_constraint_system_dimension_mismatch() {
   Variable A(0);
@@ -355,6 +415,11 @@ reject_added_constraint_system_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject added system containing strict constraint.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001472
+*/
 bool
 reject_added_system_containing_strict_constraint() {
   Variable A(0);
@@ -385,6 +450,11 @@ reject_added_system_containing_strict_constraint() {
   return false;
 }
 
+/*!
+  \brief Check reject iterator constructor dimension overflow.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 reject_iterator_constructor_dimension_overflow() {
   Variable A(0);
@@ -411,6 +481,11 @@ reject_iterator_constructor_dimension_overflow() {
   return false;
 }
 
+/*!
+  \brief Check reject iterator constructor objective dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 reject_iterator_constructor_objective_dimension_mismatch() {
   Variable A(0);
@@ -438,6 +513,11 @@ reject_iterator_constructor_objective_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject iterator constructor strict inequality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 reject_iterator_constructor_strict_inequality() {
   Variable A(0);
@@ -463,6 +543,11 @@ reject_iterator_constructor_strict_inequality() {
   return false;
 }
 
+/*!
+  \brief Check reject iterator constructor constraint dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 reject_iterator_constructor_constraint_dimension_mismatch() {
   Variable A(0);
@@ -489,6 +574,7 @@ reject_iterator_constructor_constraint_dimension_mismatch() {
 }
 
 
+/* @verifies PPL-SPEC-001469 */
 bool
 expect_constraint_system_constructor_rejection(
     dimension_type dimension, const Constraint_System& constraints,
@@ -513,6 +599,12 @@ expect_constraint_system_constructor_rejection(
   return false;
 }
 
+/*!
+  \brief Check constraint system constructor rejects oversized empty
+  dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 constraint_system_constructor_rejects_oversized_empty_dimensions() {
   for (dimension_type dimension : {0U, 1U, 3U}) {
@@ -528,6 +620,12 @@ constraint_system_constructor_rejects_oversized_empty_dimensions() {
   return true;
 }
 
+/*!
+  \brief Check constraint system constructor rejects oversized supported
+  rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 constraint_system_constructor_rejects_oversized_supported_rows() {
   const Variable A(0), B(1);
@@ -544,6 +642,12 @@ constraint_system_constructor_rejects_oversized_supported_rows() {
   return true;
 }
 
+/*!
+  \brief Check constraint system constructor reaches strict guard with valid
+  objective.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 constraint_system_constructor_reaches_strict_guard_with_valid_objective() {
   const Variable A(0);
@@ -559,6 +663,12 @@ constraint_system_constructor_reaches_strict_guard_with_valid_objective() {
   return true;
 }
 
+/*!
+  \brief Check constraint system constructor preserves constant universe
+  optima.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 constraint_system_constructor_preserves_constant_universe_optima() {
   for (dimension_type dimension : {0U, 1U, 3U}) {
@@ -608,6 +718,12 @@ constraint_system_constructor_owns_constraint_and_objective_inputs() {
   return true;
 }
 
+/*!
+  \brief Check constraint system constructor recovers after rejected
+  attempts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 constraint_system_constructor_recovers_after_rejected_attempts() {
   const Variable A(0);
@@ -638,6 +754,7 @@ constraint_system_constructor_recovers_after_rejected_attempts() {
 }
 
 
+/* @verifies PPL-SPEC-001469 */
 bool
 iterator_constructor_inputs_unchanged(
     const std::vector<Constraint>& constraints,
@@ -655,6 +772,7 @@ iterator_constructor_inputs_unchanged(
   return true;
 }
 
+/* @verifies PPL-SPEC-001469 */
 bool
 expect_iterator_constructor_rejection(
     dimension_type dimension, const std::vector<Constraint>& constraints,
@@ -693,6 +811,11 @@ expect_iterator_constructor_rejection(
          integers, original_integers, objective, original_objective);
 }
 
+/*!
+  \brief Check iterator integer constructor rejects outside integer indices.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 iterator_integer_constructor_rejects_outside_integer_indices() {
   for (dimension_type dimension : {0U, 1U, 3U}) {
@@ -708,6 +831,11 @@ iterator_integer_constructor_rejects_outside_integer_indices() {
   return true;
 }
 
+/*!
+  \brief Check iterator integer constructor rejects excessive dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 iterator_integer_constructor_rejects_excessive_dimension() {
   const std::vector<Constraint> constraints;
@@ -722,6 +850,11 @@ iterator_integer_constructor_rejects_excessive_dimension() {
   return true;
 }
 
+/*!
+  \brief Check iterator integer constructor rejects incompatible objective.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 iterator_integer_constructor_rejects_incompatible_objective() {
   const Variable A(0), B(1);
@@ -738,6 +871,11 @@ iterator_integer_constructor_rejects_incompatible_objective() {
   return true;
 }
 
+/*!
+  \brief Check iterator integer constructor rejects late strict rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 iterator_integer_constructor_rejects_late_strict_rows() {
   const Variable A(0);
@@ -757,6 +895,11 @@ iterator_integer_constructor_rejects_late_strict_rows() {
   return true;
 }
 
+/*!
+  \brief Check iterator integer constructor rejects late oversized rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 iterator_integer_constructor_rejects_late_oversized_rows() {
   const Variable A(0), B(1);
@@ -775,6 +918,11 @@ iterator_integer_constructor_rejects_late_oversized_rows() {
   return true;
 }
 
+/*!
+  \brief Check iterator rational constructor rejects late strict rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 iterator_rational_constructor_rejects_late_strict_rows() {
   const Variable A(0);
@@ -793,6 +941,11 @@ iterator_rational_constructor_rejects_late_strict_rows() {
   return true;
 }
 
+/*!
+  \brief Check iterator rational constructor reaches late dimension guard.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 iterator_rational_constructor_reaches_late_dimension_guard() {
   const Variable A(0), B(1);
@@ -812,6 +965,11 @@ iterator_rational_constructor_reaches_late_dimension_guard() {
   return true;
 }
 
+/*!
+  \brief Check iterator constructors use only empty range contents.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 iterator_constructors_use_only_empty_range_contents() {
   // An empty range carries no Constraint_System ambient dimension.
@@ -944,6 +1102,11 @@ iterator_integer_constructor_owns_all_inputs_before_solving() {
   return true;
 }
 
+/*!
+  \brief Check iterator integer constructor recovers after late rejections.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001469
+*/
 bool
 iterator_integer_constructor_recovers_after_late_rejections() {
   const Variable A(0), B(1);

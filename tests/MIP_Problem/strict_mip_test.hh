@@ -31,25 +31,43 @@ site: https://bugseng.com/ppl . */
 #include <sstream>
 #include <vector>
 namespace strict_mip_test {
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 inline void require(bool value, const char* message) {
   if (!value) throw std::runtime_error(message);
 }
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 template<class T>std::string dump(const T& object) {
   std::ostringstream out;object.ascii_dump(out);return out.str();
 }
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 inline mpz_class integer(Coefficient_traits::const_reference value) {
   mpz_class result;(void)assign_r(result,value,ROUND_NOT_NEEDED);return result;
 }
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 inline mpq_class coordinate(const Generator& point, dimension_type index) {
   mpq_class value(integer(point.coefficient(Variable(index))),integer(point.divisor()));
   value.canonicalize();return value;
 }
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 inline mpq_class evaluate(const Linear_Expression& expression,const Generator& p) {
   mpq_class result(integer(expression.inhomogeneous_term()));
   for(dimension_type j=0;j<expression.space_dimension();++j)
     result += mpq_class(integer(expression.coefficient(Variable(j))))*coordinate(p,j);
   return result;
 }
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 inline void validate_point(const Constraint_System& cs,const Variables_Set& integers,
                            const Generator& p,bool closed=false) {
   require(p.space_dimension()==cs.space_dimension(),"witness ambient dimension");
@@ -62,6 +80,9 @@ inline void validate_point(const Constraint_System& cs,const Variables_Set& inte
   }
   require(p.OK(),"valid returned generator");
 }
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 inline Constraint_System fixture(unsigned kind,dimension_type n=2) {
   Constraint_System cs;cs.set_space_dimension(n);const Variable z(0),y(1);
   cs.insert(z>=0);cs.insert(z<=1);cs.insert(y>0);cs.insert(y<z);
@@ -72,6 +93,9 @@ inline Constraint_System fixture(unsigned kind,dimension_type n=2) {
 }
 // All integer coordinates supplied to this oracle are bounded in [-2,2]
 // by the fixtures. Each continuous fiber uses independent NNC operations.
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 template<class Visitor>void enumerate_fibers(const Constraint_System& cs,
                                              const Variables_Set& integers,
                                              Visitor visitor) {
@@ -86,9 +110,15 @@ template<class Visitor>void enumerate_fibers(const Constraint_System& cs,
     ++values[j];
   }
 }
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 inline bool reference_feasible(const Constraint_System& cs,const Variables_Set& integers) {
   bool result=false;enumerate_fibers(cs,integers,[&](const NNC_Polyhedron& p){result|=!p.is_empty();});return result;
 }
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 inline void witness_case(const Constraint_System& cs,const Variables_Set& integers,bool expected) {
   const std::string input=dump(cs),selected=dump(integers);
   Generator witness(point(3*Variable(0)));const std::string entry=dump(witness);
@@ -101,8 +131,17 @@ inline void witness_case(const Constraint_System& cs,const Variables_Set& intege
 }
 
 namespace strict_mip_test {
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 using Status=Mixed_Integer_Optimization_Status;
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 struct Answer {Status status;mpq_class value=0;};
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 inline Answer reference_optimization(const Constraint_System& cs,const Variables_Set& integers,
                                      const Linear_Expression& f,Optimization_Mode mode) {
   Answer result{Status::INFEASIBLE};
@@ -116,6 +155,9 @@ inline Answer reference_optimization(const Constraint_System& cs,const Variables
     else if(value==result.value&&attained)result.status=Status::ATTAINED;
   });return result;
 }
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 inline void validate_extremum(const Constraint_System& cs,const Variables_Set& integers,
                               const Linear_Expression& f,Status status,
                               Coefficient_traits::const_reference n,
@@ -127,6 +169,9 @@ inline void validate_extremum(const Constraint_System& cs,const Variables_Set& i
     for(dimension_type j:integers)fiber.add_constraint(p.divisor()*Variable(j)==p.coefficient(Variable(j)));
     require(!fiber.is_empty(),"limit has a nonempty original integer fiber");}
 }
+/* @verifies PPL-SPEC-001669
+   @verifies PPL-SPEC-001680
+   @verifies PPL-SPEC-001682 */
 inline void optimization_case(const Constraint_System& cs,const Variables_Set& integers,
                               const Linear_Expression& f,Optimization_Mode mode,
                               Status expected,const mpq_class& value=mpq_class(0)) {

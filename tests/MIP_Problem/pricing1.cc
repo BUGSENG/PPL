@@ -33,6 +33,7 @@ using Pricing_Row = Sparse_Row;
 using Pricing_Row = Dense_Row;
 #endif
 
+/* @verifies PPL-SPEC-001480 */
 template <class Tag, typename Tag::type Member>
 struct Pricing_Access {
   /*!

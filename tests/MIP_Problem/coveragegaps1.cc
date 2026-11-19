@@ -39,6 +39,8 @@ const auto prices = std::array{MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT,
                                MIP_Problem::PRICING_TEXTBOOK};
 
 #if PPL_USE_SPARSE_MATRIX
+/* @verifies PPL-SPEC-001475
+   @verifies PPL-SPEC-001476 */
 using Row = Sparse_Row;
 #else
 using Row = Dense_Row;

@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #include "../../src/MIP_Problem.cc"
 #include "mip_test_declarations.hh"
 
+/* @verifies PPL-SPEC-001651 */
 bool
 test_coordinate_is_integral(
     Parma_Polyhedra_Library::Coefficient_traits::const_reference n,
@@ -29,6 +30,7 @@ test_coordinate_is_integral(
   return coordinate_is_integral(n, d);
 }
 
+/* @verifies PPL-SPEC-001652 */
 Parma_Polyhedra_Library::dimension_type
 test_first_fractional_coordinate(
     const Parma_Polyhedra_Library::Generator& point,

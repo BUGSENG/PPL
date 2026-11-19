@@ -862,6 +862,12 @@ bool every_incomplete_solver_dump_prefix(const Problem& original) {
   return original.OK();
 }
 
+/*!
+  \brief Check mip orthant negative minimum and positive maximum are
+  unbounded.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001476
+*/
 bool mip_orthant_negative_minimum_and_positive_maximum_are_unbounded() {
   const Variable A(0);
   Constraint_System nonnegative; nonnegative.insert(A >= 0);
@@ -882,6 +888,11 @@ bool mip_orthant_negative_minimum_and_positive_maximum_are_unbounded() {
   }
   return true;
 }
+/*!
+  \brief Check mip orthant opposite objective directions attain literal zero.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001476
+*/
 bool mip_orthant_opposite_objective_directions_attain_literal_zero() {
   const Variable A(0);
   Constraint_System nonnegative; nonnegative.insert(A >= 0);

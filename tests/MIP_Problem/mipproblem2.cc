@@ -23,21 +23,34 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000869
+   @verifies PPL-SPEC-000870 */
 class Timeout : virtual public std::exception,
                 public Parma_Polyhedra_Library::Throwable {
 public:
+  /* @verifies PPL-SPEC-000869
+     @verifies PPL-SPEC-000870 */
   const char* what() const noexcept override {
     return "Timeout in refine1.cc";
   }
 
+  /*!
+    \brief Check throw me.
+    @verifies PPL-SPEC-000869
+    @verifies PPL-SPEC-000870
+  */
   void throw_me() const override {
     throw *this;
   }
 
+  /* @verifies PPL-SPEC-000869
+     @verifies PPL-SPEC-000870 */
   int priority() const {
     return 0;
   }
 
+  /* @verifies PPL-SPEC-000869
+     @verifies PPL-SPEC-000870 */
   Timeout() {
   }
 

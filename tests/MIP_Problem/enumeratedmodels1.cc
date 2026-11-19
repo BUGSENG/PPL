@@ -261,6 +261,8 @@ objective(const Values& values, const Weights& weights) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001476
+   @verifies PPL-SPEC-001480 */
 struct Oracle {
   bool feasible = false;
   mpq_class value;
@@ -582,6 +584,8 @@ mixed_two_sided_window_endpoints() {
 // only the 25 points in [-2,2]^2. Extra PPL coordinates are unconstrained and
 // absent from the objective, so they cannot affect feasibility or the
 // optimum.
+/* @verifies PPL-SPEC-001476
+   @verifies PPL-SPEC-001480 */
 struct Plane_Row {
   int a, b, c;
 };
@@ -944,6 +948,12 @@ oblique_equalities_preserve_mixed_integer_pricing_answers() {
   return bounded_plane_pricing_matrix(4);
 }
 
+/*!
+  \brief Check dependent equalities preserve mixed integer pricing answers.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001480
+*/
 bool
 dependent_equalities_preserve_mixed_integer_pricing_answers() {
   return bounded_plane_pricing_matrix(5);
@@ -986,6 +996,9 @@ axis_cuts_preserve_mixed_integer_pricing_answers() {
     Wrong results remain failures, exact successes remain successes, and
     only a narrower checked profile admits an overflow exception. Native
     fixtures below their completion width must not invoke their callback.
+
+  @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001480
 */
 bool
 coefficient_profile_preserves_test_outcomes() {

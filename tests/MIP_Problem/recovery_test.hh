@@ -28,6 +28,8 @@ site: https://bugseng.com/ppl . */
 
 namespace Recovery_Test {
 
+/* @verifies PPL-SPEC-001470
+   @verifies PPL-SPEC-001476 */
 inline bool
 witness_matches(const MIP_Problem& model, const Generator& p) {
   C_Polyhedron retained(model.space_dimension());
@@ -47,6 +49,8 @@ witness_matches(const MIP_Problem& model, const Generator& p) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001470
+   @verifies PPL-SPEC-001476 */
 inline bool
 matches_fresh_model(MIP_Problem& model) {
   if (!model.OK()) {
@@ -78,6 +82,8 @@ matches_fresh_model(MIP_Problem& model) {
   return model.OK();
 }
 
+/* @verifies PPL-SPEC-001470
+   @verifies PPL-SPEC-001476 */
 inline std::string
 representation(const MIP_Problem& model) {
   std::ostringstream out;
@@ -85,6 +91,8 @@ representation(const MIP_Problem& model) {
   return out.str();
 }
 
+/* @verifies PPL-SPEC-001470
+   @verifies PPL-SPEC-001476 */
 template <class Action, class Measure>
 bool
 allocation_frontiers(const MIP_Problem& source, Action action, Measure measure) {

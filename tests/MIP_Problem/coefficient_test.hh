@@ -51,6 +51,8 @@ integer(Parma_Polyhedra_Library::Coefficient_traits::const_reference value) {
     A narrower checked profile may return the fixture's result or report
     overflow. Wider profiles preserve every result and exception. A narrower
     native profile is reported as skipped before invoking the fixture.
+
+  @verifies PPL-SPEC-001476
 */
 template <unsigned Required_Bits, typename Test>
 auto

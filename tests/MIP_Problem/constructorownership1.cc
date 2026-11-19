@@ -38,11 +38,18 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/* @verifies PPL-SPEC-001469
+   @verifies PPL-SPEC-001470 */
 struct Record {
   long sites = 0;
   bool completed = false, valid = false, injected = false;
 };
 
+/*!
+  \brief Check check process pool cleanup.
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001470
+*/
 [[maybe_unused]] void
 check_process_pool_cleanup() {
   if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0) {
@@ -53,6 +60,8 @@ check_process_pool_cleanup() {
   }
 }
 
+/* @verifies PPL-SPEC-001469
+   @verifies PPL-SPEC-001470 */
 bool
 matches(const MIP_Problem& value, bool integer) {
   const Variable x(0), y(1);
@@ -77,6 +86,8 @@ matches(const MIP_Problem& value, bool integer) {
            (integer ? Variables_Set(x) : Variables_Set());
 }
 
+/* @verifies PPL-SPEC-001469
+   @verifies PPL-SPEC-001470 */
 [[maybe_unused]] Record
 operation(unsigned form, bool observe, long position) {
   Record record;
@@ -136,6 +147,8 @@ operation(unsigned form, bool observe, long position) {
   return record;
 }
 #if defined(__unix__) || defined(__APPLE__)
+/* @verifies PPL-SPEC-001469
+   @verifies PPL-SPEC-001470 */
 bool
 write_record(int fd, const Record& record) {
   const char* p = reinterpret_cast<const char*>(&record);
