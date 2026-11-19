@@ -26,6 +26,13 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check universal transition has no termination proof.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+  @verifies PPL-SPEC-001511
+*/
 bool
 universal_transition_has_no_termination_proof() {
   C_Polyhedron ph1(2);
@@ -36,6 +43,13 @@ universal_transition_has_no_termination_proof() {
   return ok1 && ok2;
 }
 
+/*!
+  \brief Check empty transition terminates vacuously.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+  @verifies PPL-SPEC-001511
+*/
 bool
 empty_transition_terminates_vacuously() {
   C_Polyhedron ph1(2, EMPTY);
@@ -46,6 +60,13 @@ empty_transition_terminates_vacuously() {
   return ok1 && ok2;
 }
 
+/*!
+  \brief Check empty post relation terminates vacuously.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+  @verifies PPL-SPEC-001511
+*/
 bool
 empty_post_relation_terminates_vacuously() {
   C_Polyhedron ph1(2);
@@ -55,6 +76,13 @@ empty_post_relation_terminates_vacuously() {
   return ok;
 }
 
+/*!
+  \brief Check empty precondition terminates vacuously.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+  @verifies PPL-SPEC-001511
+*/
 bool
 empty_precondition_terminates_vacuously() {
   C_Polyhedron ph1(2, EMPTY);
@@ -64,6 +92,13 @@ empty_precondition_terminates_vacuously() {
   return ok;
 }
 
+/*!
+  \brief Check universal transition has no ranking witness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001508
+  @verifies PPL-SPEC-001512
+*/
 bool
 universal_transition_has_no_ranking_witness() {
   C_Polyhedron ph1(2);
@@ -76,6 +111,13 @@ universal_transition_has_no_ranking_witness() {
   return ok;
 }
 
+/*!
+  \brief Check empty transition has ranking witness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001508
+  @verifies PPL-SPEC-001512
+*/
 bool
 empty_transition_has_ranking_witness() {
   C_Polyhedron ph1(2, EMPTY);
@@ -88,6 +130,13 @@ empty_transition_has_ranking_witness() {
   return ok;
 }
 
+/*!
+  \brief Check empty precondition has ranking witness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001508
+  @verifies PPL-SPEC-001512
+*/
 bool
 empty_precondition_has_ranking_witness() {
   C_Polyhedron ph1(2, EMPTY);
@@ -98,6 +147,13 @@ empty_precondition_has_ranking_witness() {
   return ok;
 }
 
+/*!
+  \brief Check empty post relation has ranking witness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001508
+  @verifies PPL-SPEC-001512
+*/
 bool
 empty_post_relation_has_ranking_witness() {
   C_Polyhedron ph1(2);
@@ -108,6 +164,13 @@ empty_post_relation_has_ranking_witness() {
   return ok;
 }
 
+/*!
+  \brief Check universal transition has empty ranking space.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001509
+  @verifies PPL-SPEC-001513
+*/
 bool
 universal_transition_has_empty_ranking_space() {
   C_Polyhedron ph1(2);
@@ -128,6 +191,13 @@ universal_transition_has_empty_ranking_space() {
   return ph1.OK() && (nnc_mu_space == nnc_known_result);
 }
 
+/*!
+  \brief Check empty transition has universal ranking space.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001509
+  @verifies PPL-SPEC-001513
+*/
 bool
 empty_transition_has_universal_ranking_space() {
   C_Polyhedron ph_before(2, EMPTY);
@@ -166,6 +236,8 @@ empty_transition_has_universal_ranking_space() {
 // The expected space is derived from lower boundedness and a uniformly
 // positive decrease, not the unit decrease used to normalize the MS result.
 // Its last coordinate is the arbitrary additive constant of the ranking.
+/* @verifies PPL-SPEC-001506
+   @verifies PPL-SPEC-001513 */
 template <typename PH>
 bool
 check_pr_space(const PH& before, const PH& after,
@@ -207,6 +279,14 @@ check_pr_space(const PH& before, const PH& after,
   return ok;
 }
 
+/*!
+  \brief Check strict half step loop has positive ranking slope.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+  @verifies PPL-SPEC-001512
+  @verifies PPL-SPEC-001513
+*/
 bool
 strict_half_step_loop_has_positive_ranking_slope() {
   const Variable x(0);
@@ -223,6 +303,14 @@ strict_half_step_loop_has_positive_ranking_slope() {
   return check_pr_space(before, after, expected);
 }
 
+/*!
+  \brief Check two counter updates have exact decrease inequality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+  @verifies PPL-SPEC-001512
+  @verifies PPL-SPEC-001513
+*/
 bool
 two_counter_updates_have_exact_decrease_inequality() {
   const Variable x(0);
@@ -251,6 +339,15 @@ two_counter_updates_have_exact_decrease_inequality() {
   return ok;
 }
 
+/*!
+  \brief Check unchanged free or fixed coordinate controls ranking
+  coefficient.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+  @verifies PPL-SPEC-001512
+  @verifies PPL-SPEC-001513
+*/
 bool
 unchanged_free_or_fixed_coordinate_controls_ranking_coefficient() {
   const Variable x(0);
@@ -281,6 +378,14 @@ unchanged_free_or_fixed_coordinate_controls_ranking_coefficient() {
   return ok;
 }
 
+/*!
+  \brief Check affine dependency allows negative ranking coefficients.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+  @verifies PPL-SPEC-001512
+  @verifies PPL-SPEC-001513
+*/
 bool
 affine_dependency_allows_negative_ranking_coefficients() {
   const Variable x(0);
@@ -460,6 +565,7 @@ ms_quasi_closed_spaces() {
   return ok;
 }
 
+/* @verifies PPL-SPEC-001510 */
 template <typename PH>
 bool
 check_ms_quasi_generator_directions() {
@@ -520,6 +626,13 @@ check_ms_quasi_generator_directions() {
   return ok;
 }
 
+/*!
+  \brief Check ms quasi generator directions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001509
+  @verifies PPL-SPEC-001510
+*/
 bool
 ms_quasi_generator_directions() {
   bool ok = check_ms_quasi_generator_directions<C_Polyhedron>();
@@ -549,6 +662,13 @@ ms_quasi_open_half_step() {
            before, after, decreasing, bounded);
 }
 
+/*!
+  \brief Check ms quasi strict bounded step.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001509
+  @verifies PPL-SPEC-001510
+*/
 bool
 ms_quasi_strict_bounded_step() {
   const Variable a(0);
@@ -574,6 +694,13 @@ ms_quasi_strict_bounded_step() {
            before, after, decreasing, bounded, &ranking);
 }
 
+/*!
+  \brief Check ms quasi strict two sided step.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001509
+  @verifies PPL-SPEC-001510
+*/
 bool
 ms_quasi_strict_two_sided_step() {
   const Variable a(0);
@@ -677,6 +804,7 @@ ms_quasi_empty_transitions() {
   return ok;
 }
 
+/* @verifies PPL-SPEC-001510 */
 template <typename PH>
 bool
 check_ms_quasi_zero_dimensions() {
@@ -694,6 +822,13 @@ check_ms_quasi_zero_dimensions() {
   return ok;
 }
 
+/*!
+  \brief Check ms quasi zero dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001509
+  @verifies PPL-SPEC-001510
+*/
 bool
 ms_quasi_zero_dimensions() {
   bool ok = check_ms_quasi_zero_dimensions<C_Polyhedron>();
@@ -759,6 +894,8 @@ ms_quasi_dimension_errors() {
   return ok;
 }
 
+/* @verifies PPL-SPEC-001506
+   @verifies PPL-SPEC-001513 */
 template <typename PH>
 bool
 check_appended_transition(bool strict) {
@@ -835,6 +972,12 @@ check_appended_transition(bool strict) {
   return zero.space_dimension() == 0 && C_Polyhedron(zero).is_universe();
 }
 
+/*!
+  \brief Check appended transition systems.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001513
+*/
 bool
 appended_transition_systems() {
   return check_appended_transition<C_Polyhedron>(false)
@@ -845,6 +988,8 @@ appended_transition_systems() {
 // These declared Constraint_System entry points are exercised directly: the
 // pointset wrappers can select different overloads. Variables are ordered as
 // (new x, old x), while the result coordinates are (slope, constant).
+/* @verifies PPL-SPEC-001506
+   @verifies PPL-SPEC-001509 */
 Constraint_System
 closed_countdown_constraints(int guard, int decrement) {
   const Variable new_x(0), old_x(1);
@@ -855,6 +1000,12 @@ closed_countdown_constraints(int guard, int decrement) {
   return relation;
 }
 
+/*!
+  \brief Check direct ms ranking countdown spaces.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001509
+*/
 bool
 direct_ms_ranking_countdown_spaces() {
   const Variable a(0), c(1);
@@ -876,6 +1027,12 @@ direct_ms_ranking_countdown_spaces() {
   return true;
 }
 
+/*!
+  \brief Check direct ms quasi countdown spaces.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001510
+*/
 bool
 direct_ms_quasi_countdown_spaces() {
   const Variable a(0), c(1);
@@ -899,6 +1056,13 @@ direct_ms_quasi_countdown_spaces() {
   return true;
 }
 
+/*!
+  \brief Check direct ms identity has no decreasing affine function.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001509
+  @verifies PPL-SPEC-001510
+*/
 bool
 direct_ms_identity_has_no_decreasing_affine_function() {
   const Variable a(0), c(1);
@@ -919,6 +1083,13 @@ direct_ms_identity_has_no_decreasing_affine_function() {
     && ranking.OK() && decreasing.OK() && bounded.OK();
 }
 
+/*!
+  \brief Check direct ms empty constraints make both obligations vacuous.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001509
+  @verifies PPL-SPEC-001510
+*/
 bool
 direct_ms_empty_constraints_make_both_obligations_vacuous() {
   const Variable old_x(1);
@@ -950,6 +1121,7 @@ direct_ms_empty_constraints_make_both_obligations_vacuous() {
 
 // An odd-dimensional relation cannot be partitioned into equally many
 // primed and unprimed coordinates. Rejection must preserve sets and outputs.
+/* @verifies PPL-SPEC-001506 */
 template <typename PSET, typename Operation, typename Untouched>
 bool
 ranking_rejects_odd_dimensions_for(Operation operation, Untouched untouched) {
@@ -972,6 +1144,7 @@ ranking_rejects_odd_dimensions_for(Operation operation, Untouched untouched) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001506 */
 template <typename Operation, typename Untouched>
 bool
 ranking_rejects_odd_dimensions(Operation operation, Untouched untouched) {
@@ -981,6 +1154,7 @@ ranking_rejects_odd_dimensions(Operation operation, Untouched untouched) {
 
 // The split representation requires after_dim=2*before_dim, including when
 // either set is empty. The (0,1) and (1,0) cases test both zero-dimension sides.
+/* @verifies PPL-SPEC-001506 */
 template <typename PSET, typename Operation, typename Untouched>
 bool
 ranking_rejects_split_dimensions_for(Operation operation, Untouched untouched) {
@@ -1010,6 +1184,7 @@ ranking_rejects_split_dimensions_for(Operation operation, Untouched untouched) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001506 */
 template <typename Operation, typename Untouched>
 bool
 ranking_rejects_split_dimensions(Operation operation, Untouched untouched) {
@@ -1017,6 +1192,7 @@ ranking_rejects_split_dimensions(Operation operation, Untouched untouched) {
     && ranking_rejects_split_dimensions_for<NNC_Polyhedron>(operation, untouched);
 }
 
+/* @verifies PPL-SPEC-001506 */
 C_Polyhedron
 ranking_valid_countdown_relation() {
   const Variable next(0), old(1);
@@ -1026,6 +1202,7 @@ ranking_valid_countdown_relation() {
   return relation;
 }
 
+/* @verifies PPL-SPEC-001506 */
 C_Polyhedron
 ranking_valid_countdown_before() {
   C_Polyhedron before(1);
@@ -1033,6 +1210,7 @@ ranking_valid_countdown_before() {
   return before;
 }
 
+/* @verifies PPL-SPEC-001506 */
 C_Polyhedron
 ranking_valid_countdown_after() {
   C_Polyhedron after(2);
@@ -1040,6 +1218,12 @@ ranking_valid_countdown_after() {
   return after;
 }
 
+/*!
+  \brief Check ms decision rejects odd dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+*/
 bool
 ms_decision_rejects_odd_dimensions() {
   const bool rejected = ranking_rejects_odd_dimensions(
@@ -1048,6 +1232,12 @@ ms_decision_rejects_odd_dimensions() {
   return rejected && termination_test_MS(ranking_valid_countdown_relation());
 }
 
+/*!
+  \brief Check ms witness rejection preserves output odd.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001508
+*/
 bool
 ms_witness_rejection_preserves_output_odd() {
   Generator witness = point(3*Variable(0)+5*Variable(1)+7*Variable(2));
@@ -1063,6 +1253,12 @@ ms_witness_rejection_preserves_output_odd() {
     && expected.relation_with(witness).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  \brief Check ms space rejection preserves output odd.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001509
+*/
 bool
 ms_space_rejection_preserves_output_odd() {
   C_Polyhedron space(3);
@@ -1079,6 +1275,12 @@ ms_space_rejection_preserves_output_odd() {
     && space == expected;
 }
 
+/*!
+  \brief Check ms decision rejects split dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+*/
 bool
 ms_decision_rejects_split_dimensions() {
   const bool rejected = ranking_rejects_split_dimensions(
@@ -1087,6 +1289,12 @@ ms_decision_rejects_split_dimensions() {
   return rejected && termination_test_MS_2(ranking_valid_countdown_before(), ranking_valid_countdown_after());
 }
 
+/*!
+  \brief Check ms witness rejection preserves output split.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001508
+*/
 bool
 ms_witness_rejection_preserves_output_split() {
   Generator witness = point(3*Variable(0)+5*Variable(1)+7*Variable(2));
@@ -1102,6 +1310,12 @@ ms_witness_rejection_preserves_output_split() {
     && expected.relation_with(witness).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  \brief Check ms space rejection preserves output split.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001509
+*/
 bool
 ms_space_rejection_preserves_output_split() {
   C_Polyhedron space(3);
@@ -1121,6 +1335,10 @@ ms_space_rejection_preserves_output_split() {
 
 // Complete coefficient-space oracle for a rational guarded translation.
 // Direction -1: x>=b, x'=x-step. Direction +1: x<=b, x'=x+step.
+/* @verifies PPL-SPEC-001506
+   @verifies PPL-SPEC-001507
+   @verifies PPL-SPEC-001508
+   @verifies PPL-SPEC-001509 */
 template <typename PSET>
 bool
 ranking_guarded_ray_coefficients_for(int direction) {
@@ -1173,6 +1391,14 @@ ranking_guarded_ray_coefficients_for(int direction) {
   return true;
 }
 
+/*!
+  \brief Check ms descending ray coefficients.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+  @verifies PPL-SPEC-001508
+  @verifies PPL-SPEC-001509
+*/
 bool
 ms_descending_ray_coefficients() {
   return ranking_guarded_ray_coefficients_for<C_Polyhedron>(-1)
@@ -1181,6 +1407,14 @@ ms_descending_ray_coefficients() {
     && ranking_guarded_ray_coefficients_for<Octagonal_Shape<mpq_class>>(-1);
 }
 
+/*!
+  \brief Check ms ascending ray coefficients.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+  @verifies PPL-SPEC-001508
+  @verifies PPL-SPEC-001509
+*/
 bool
 ms_ascending_ray_coefficients() {
   return ranking_guarded_ray_coefficients_for<C_Polyhedron>(1)
@@ -1193,6 +1427,13 @@ ms_ascending_ray_coefficients() {
 // Its Farkas image can have lines: cancellation of the opposite rows
 // gives every slope along the selected coordinate, including zero.
 // All ranking obligations are vacuous on an empty transition relation.
+/*!
+  \brief Check direct ms empty relation with line of slopes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001509
+  @verifies PPL-SPEC-001510
+*/
 bool
 direct_ms_empty_relation_with_line_of_slopes() {
   for (dimension_type n : {1U, 2U}) {

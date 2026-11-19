@@ -200,6 +200,13 @@ pr_split_relation_proves_difference_decrease() {
   return termination_test_PR_2(ph_before, ph_after);
 }
 
+/*!
+  \brief Check bd shape decrement loop terminates.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+  @verifies PPL-SPEC-001511
+*/
 bool
 bd_shape_decrement_loop_terminates() {
   Variable xp1(0);
@@ -216,6 +223,12 @@ bd_shape_decrement_loop_terminates() {
   return termination_test_MS(bds) &&  termination_test_PR(bds);
 }
 
+/*!
+  \brief Check ms proves decrement with fixed parameter.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+*/
 bool
 ms_proves_decrement_with_fixed_parameter() {
   Variable xp1(0);
@@ -232,6 +245,12 @@ ms_proves_decrement_with_fixed_parameter() {
   return termination_test_MS(ph);
 }
 
+/*!
+  \brief Check pr proves decrement with fixed parameter.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+*/
 bool
 pr_proves_decrement_with_fixed_parameter() {
   Variable xp1(0);
@@ -248,6 +267,12 @@ pr_proves_decrement_with_fixed_parameter() {
   return termination_test_PR(ph);
 }
 
+/*!
+  \brief Check ms proves difference bound despite increment.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+*/
 bool
 ms_proves_difference_bound_despite_increment() {
   C_Polyhedron ph(10);
@@ -323,6 +348,12 @@ ms_split_relation_proves_difference_bound() {
   return termination_test_MS_2(ph_before, ph_after);
 }
 
+/*!
+  \brief Check ms split relation handles reset coordinate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+*/
 bool
 ms_split_relation_handles_reset_coordinate() {
   C_Polyhedron ph_before(2);
@@ -348,6 +379,12 @@ ms_split_relation_handles_reset_coordinate() {
   return termination_test_MS_2(ph_before, ph_after);
 }
 
+/*!
+  \brief Check pr split relation handles reset coordinate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+*/
 bool
 pr_split_relation_handles_reset_coordinate() {
   C_Polyhedron ph_before(2);
@@ -373,6 +410,12 @@ pr_split_relation_handles_reset_coordinate() {
   return termination_test_PR_2(ph_before, ph_after);
 }
 
+/*!
+  \brief Check pr single relation handles reset coordinate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+*/
 bool
 pr_single_relation_handles_reset_coordinate() {
   C_Polyhedron ph(4);
@@ -393,6 +436,12 @@ pr_single_relation_handles_reset_coordinate() {
 }
 
 
+/*!
+  \brief Check ms rejects transition without guaranteed decrease.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+*/
 bool
 ms_rejects_transition_without_guaranteed_decrease() {
   Variable xp1(0);
@@ -418,6 +467,12 @@ pr_rejects_transition_without_guaranteed_decrease() {
   return !termination_test_PR(ph);
 }
 
+/*!
+  \brief Check ms rejects fixed coordinate transition.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+*/
 bool
 ms_rejects_fixed_coordinate_transition() {
   Variable xp1(0);
@@ -435,6 +490,12 @@ ms_rejects_fixed_coordinate_transition() {
   return !termination_test_MS(ph);
 }
 
+/*!
+  \brief Check pr rejects fixed coordinate transition.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+*/
 bool
 pr_rejects_fixed_coordinate_transition() {
   Variable xp1(0);
@@ -549,12 +610,24 @@ ms_witness_uses_affine_offset_and_coordinate_difference() {
     && !satisfies_ranking_obligations(point(-mu1 + mu3 + 0*mu0));
 }
 
+/*!
+  \brief Check pr rejects unconstrained transition.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+*/
 bool
 pr_rejects_unconstrained_transition() {
   C_Polyhedron ph(2);
   return !termination_test_PR(ph);
 }
 
+/*!
+  \brief Check pr all rankings handles unconstrained transition.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001513
+*/
 bool
 pr_all_rankings_handles_unconstrained_transition() {
   C_Polyhedron ph(2);
@@ -568,6 +641,7 @@ pr_all_rankings_handles_unconstrained_transition() {
 
 // An odd-dimensional relation cannot be partitioned into equally many
 // primed and unprimed coordinates. Rejection must preserve sets and outputs.
+/* @verifies PPL-SPEC-001506 */
 template <typename PSET, typename Operation, typename Untouched>
 bool
 ranking_rejects_odd_dimensions_for(Operation operation, Untouched untouched) {
@@ -590,6 +664,7 @@ ranking_rejects_odd_dimensions_for(Operation operation, Untouched untouched) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001506 */
 template <typename Operation, typename Untouched>
 bool
 ranking_rejects_odd_dimensions(Operation operation, Untouched untouched) {
@@ -599,6 +674,7 @@ ranking_rejects_odd_dimensions(Operation operation, Untouched untouched) {
 
 // The split representation requires after_dim=2*before_dim, including when
 // either set is empty. The (0,1) and (1,0) cases test both zero-dimension sides.
+/* @verifies PPL-SPEC-001506 */
 template <typename PSET, typename Operation, typename Untouched>
 bool
 ranking_rejects_split_dimensions_for(Operation operation, Untouched untouched) {
@@ -628,6 +704,7 @@ ranking_rejects_split_dimensions_for(Operation operation, Untouched untouched) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001506 */
 template <typename Operation, typename Untouched>
 bool
 ranking_rejects_split_dimensions(Operation operation, Untouched untouched) {
@@ -635,6 +712,7 @@ ranking_rejects_split_dimensions(Operation operation, Untouched untouched) {
     && ranking_rejects_split_dimensions_for<NNC_Polyhedron>(operation, untouched);
 }
 
+/* @verifies PPL-SPEC-001506 */
 C_Polyhedron
 ranking_valid_countdown_relation() {
   const Variable next(0), old(1);
@@ -644,6 +722,7 @@ ranking_valid_countdown_relation() {
   return relation;
 }
 
+/* @verifies PPL-SPEC-001506 */
 C_Polyhedron
 ranking_valid_countdown_before() {
   C_Polyhedron before(1);
@@ -651,6 +730,7 @@ ranking_valid_countdown_before() {
   return before;
 }
 
+/* @verifies PPL-SPEC-001506 */
 C_Polyhedron
 ranking_valid_countdown_after() {
   C_Polyhedron after(2);
@@ -658,6 +738,12 @@ ranking_valid_countdown_after() {
   return after;
 }
 
+/*!
+  \brief Check pr decision rejects odd dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+*/
 bool
 pr_decision_rejects_odd_dimensions() {
   const bool rejected = ranking_rejects_odd_dimensions(
@@ -666,6 +752,12 @@ pr_decision_rejects_odd_dimensions() {
   return rejected && termination_test_PR(ranking_valid_countdown_relation());
 }
 
+/*!
+  \brief Check pr witness rejection preserves output odd.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001512
+*/
 bool
 pr_witness_rejection_preserves_output_odd() {
   Generator witness = point(3*Variable(0)+5*Variable(1)+7*Variable(2));
@@ -680,6 +772,12 @@ pr_witness_rejection_preserves_output_odd() {
     && expected.relation_with(witness).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  \brief Check pr space rejection preserves output odd.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001513
+*/
 bool
 pr_space_rejection_preserves_output_odd() {
   NNC_Polyhedron space(3);
@@ -695,6 +793,12 @@ pr_space_rejection_preserves_output_odd() {
     && space == expected;
 }
 
+/*!
+  \brief Check pr decision rejects split dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+*/
 bool
 pr_decision_rejects_split_dimensions() {
   const bool rejected = ranking_rejects_split_dimensions(
@@ -703,6 +807,12 @@ pr_decision_rejects_split_dimensions() {
   return rejected && termination_test_PR_2(ranking_valid_countdown_before(), ranking_valid_countdown_after());
 }
 
+/*!
+  \brief Check pr witness rejection preserves output split.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001512
+*/
 bool
 pr_witness_rejection_preserves_output_split() {
   Generator witness = point(3*Variable(0)+5*Variable(1)+7*Variable(2));
@@ -717,6 +827,12 @@ pr_witness_rejection_preserves_output_split() {
     && expected.relation_with(witness).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  \brief Check pr space rejection preserves output split.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001513
+*/
 bool
 pr_space_rejection_preserves_output_split() {
   NNC_Polyhedron space(3);
@@ -800,6 +916,14 @@ pr_descending_ray_coefficients() {
     && ranking_guarded_ray_coefficients_for<Octagonal_Shape<mpq_class>>(-1);
 }
 
+/*!
+  \brief Check pr ascending ray coefficients.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+  @verifies PPL-SPEC-001512
+  @verifies PPL-SPEC-001513
+*/
 bool
 pr_ascending_ray_coefficients() {
   return ranking_guarded_ray_coefficients_for<C_Polyhedron>(1)
@@ -811,6 +935,10 @@ pr_ascending_ray_coefficients() {
 // Every nonempty relation here contains a stuttering transition (x,x).
 // Any affine f has f(x)-f(x)=0, excluding the strict decrease required
 // by a Podelski--Rybalchenko ranking certificate, independently of its slope.
+/* @verifies PPL-SPEC-001506
+   @verifies PPL-SPEC-001511
+   @verifies PPL-SPEC-001512
+   @verifies PPL-SPEC-001513 */
 template <typename PSET>
 bool
 pr_no_ranking_for_stuttering_relation(const PSET& relation,
@@ -847,6 +975,9 @@ pr_no_ranking_for_stuttering_relation(const PSET& relation,
   return true;
 }
 
+/* @verifies PPL-SPEC-001511
+   @verifies PPL-SPEC-001512
+   @verifies PPL-SPEC-001513 */
 template <typename PSET>
 bool
 pr_identity_has_no_ranking_for() {
@@ -871,6 +1002,14 @@ pr_identity_has_no_ranking_for() {
   return true;
 }
 
+/*!
+  \brief Check pr guarded identity has no ranking.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+  @verifies PPL-SPEC-001512
+  @verifies PPL-SPEC-001513
+*/
 bool
 pr_guarded_identity_has_no_ranking() {
   return pr_identity_has_no_ranking_for<C_Polyhedron>()
@@ -882,6 +1021,9 @@ pr_guarded_identity_has_no_ranking() {
 // A nondeterministic step may decrease, but also permits zero decrease.
 // One possible stuttering transition rules out strict affine ranking;
 // a descending execution chosen from the relation is insufficient.
+/* @verifies PPL-SPEC-001511
+   @verifies PPL-SPEC-001512
+   @verifies PPL-SPEC-001513 */
 template <typename PSET>
 bool
 pr_optional_step_has_no_ranking_for() {
@@ -900,6 +1042,14 @@ pr_optional_step_has_no_ranking_for() {
   return true;
 }
 
+/*!
+  \brief Check pr optional step has no ranking.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001511
+  @verifies PPL-SPEC-001512
+  @verifies PPL-SPEC-001513
+*/
 bool
 pr_optional_step_has_no_ranking() {
   return pr_optional_step_has_no_ranking_for<C_Polyhedron>()
