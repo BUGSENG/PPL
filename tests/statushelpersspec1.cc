@@ -66,7 +66,15 @@ ppl_assertion_failed(const char*, const char*, unsigned int, const char*) {
 
 namespace Parma_Polyhedra_Library {
 
-// Reference bit positions index named claims, independently of native masks.
+/*!
+  \brief Reference bit positions index named claims, independently of native
+    masks.
+  \tparam Status Status value type supplying the named-claim operations.
+  @verifies PPL-SPEC-001603
+  @verifies PPL-SPEC-001608
+  @verifies PPL-SPEC-001613
+  @verifies PPL-SPEC-001618
+*/
 template <typename Status>
 struct Status_Claim {
   unsigned int bit;
@@ -77,6 +85,14 @@ struct Status_Claim {
 };
 
 struct Polyhedron_Status_Test_Access {
+  /*!
+    \brief Independent status profile for the exhaustive named-claim checks.
+    @verifies PPL-SPEC-001602
+    @verifies PPL-SPEC-001603
+    @verifies PPL-SPEC-001604
+    @verifies PPL-SPEC-001605
+    @verifies PPL-SPEC-001606
+  */
   struct Profile {
     using Status = Polyhedron::Status;
     static constexpr unsigned int limit = 512;
@@ -84,6 +100,17 @@ struct Polyhedron_Status_Test_Access {
     static constexpr bool bd = false;
     static constexpr bool octagonal = false;
 
+    /*!
+      \brief Translate independent claim bits without relying on native flag
+        positions.
+      \param bits Independent named-claim bitset to encode or install.
+      \return Corresponding native status flag word.
+      @verifies PPL-SPEC-001602
+      @verifies PPL-SPEC-001603
+      @verifies PPL-SPEC-001604
+      @verifies PPL-SPEC-001605
+      @verifies PPL-SPEC-001606
+    */
     static typename Status::flags_t
     native(unsigned int bits) {
       typename Status::flags_t mask = 0;
@@ -117,11 +144,35 @@ struct Polyhedron_Status_Test_Access {
       return mask;
     }
 
+    /*!
+      \brief Translate independent claim bits without relying on native flag
+        positions.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param bits Independent named-claim bitset to encode or install.
+      @verifies PPL-SPEC-001602
+      @verifies PPL-SPEC-001603
+      @verifies PPL-SPEC-001604
+      @verifies PPL-SPEC-001605
+      @verifies PPL-SPEC-001606
+    */
     static void
     seed(Status& value, unsigned int bits) {
       value.flags = native(bits);
     }
 
+    /*!
+      \brief Translate independent claim bits without relying on native flag
+        positions.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \return Claim bits in the independent reference encoding.
+      @verifies PPL-SPEC-001602
+      @verifies PPL-SPEC-001603
+      @verifies PPL-SPEC-001604
+      @verifies PPL-SPEC-001605
+      @verifies PPL-SPEC-001606
+    */
     static unsigned int
     bits(const Status& value) {
       unsigned int result = 0;
@@ -155,26 +206,61 @@ struct Polyhedron_Status_Test_Access {
       return result;
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      \return Whether every selected native flag is present.
+      @verifies PPL-SPEC-001603
+    */
     static bool
     all(const Status& value, unsigned int mask) {
       return value.test_all(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      \return Whether any selected native flag is present.
+      @verifies PPL-SPEC-001603
+    */
     static bool
     any(const Status& value, unsigned int mask) {
       return value.test_any(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      @verifies PPL-SPEC-001603
+    */
     static void
     set(Status& value, unsigned int mask) {
       value.set(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      @verifies PPL-SPEC-001603
+    */
     static void
     reset(Status& value, unsigned int mask) {
       value.reset(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \return Independent keyword and query/set/reset descriptors.
+      @verifies PPL-SPEC-001603
+    */
     static std::array<Status_Claim<Status>, 9>
     claims() {
       return {
@@ -201,6 +287,14 @@ struct Polyhedron_Status_Test_Access {
 };
 
 struct Grid_Status_Test_Access {
+  /*!
+    \brief Independent status profile for the exhaustive named-claim checks.
+    @verifies PPL-SPEC-001607
+    @verifies PPL-SPEC-001608
+    @verifies PPL-SPEC-001609
+    @verifies PPL-SPEC-001610
+    @verifies PPL-SPEC-001611
+  */
   struct Profile {
     using Status = Grid::Status;
     static constexpr unsigned int limit = 512;
@@ -208,6 +302,17 @@ struct Grid_Status_Test_Access {
     static constexpr bool bd = false;
     static constexpr bool octagonal = false;
 
+    /*!
+      \brief Translate independent claim bits without relying on native flag
+        positions.
+      \param bits Independent named-claim bitset to encode or install.
+      \return Corresponding native status flag word.
+      @verifies PPL-SPEC-001607
+      @verifies PPL-SPEC-001608
+      @verifies PPL-SPEC-001609
+      @verifies PPL-SPEC-001610
+      @verifies PPL-SPEC-001611
+    */
     static typename Status::flags_t
     native(unsigned int bits) {
       typename Status::flags_t mask = 0;
@@ -241,11 +346,35 @@ struct Grid_Status_Test_Access {
       return mask;
     }
 
+    /*!
+      \brief Translate independent claim bits without relying on native flag
+        positions.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param bits Independent named-claim bitset to encode or install.
+      @verifies PPL-SPEC-001607
+      @verifies PPL-SPEC-001608
+      @verifies PPL-SPEC-001609
+      @verifies PPL-SPEC-001610
+      @verifies PPL-SPEC-001611
+    */
     static void
     seed(Status& value, unsigned int bits) {
       value.flags = native(bits);
     }
 
+    /*!
+      \brief Translate independent claim bits without relying on native flag
+        positions.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \return Claim bits in the independent reference encoding.
+      @verifies PPL-SPEC-001607
+      @verifies PPL-SPEC-001608
+      @verifies PPL-SPEC-001609
+      @verifies PPL-SPEC-001610
+      @verifies PPL-SPEC-001611
+    */
     static unsigned int
     bits(const Status& value) {
       unsigned int result = 0;
@@ -279,26 +408,61 @@ struct Grid_Status_Test_Access {
       return result;
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      \return Whether every selected native flag is present.
+      @verifies PPL-SPEC-001608
+    */
     static bool
     all(const Status& value, unsigned int mask) {
       return value.test_all(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      \return Whether any selected native flag is present.
+      @verifies PPL-SPEC-001608
+    */
     static bool
     any(const Status& value, unsigned int mask) {
       return value.test_any(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      @verifies PPL-SPEC-001608
+    */
     static void
     set(Status& value, unsigned int mask) {
       value.set(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      @verifies PPL-SPEC-001608
+    */
     static void
     reset(Status& value, unsigned int mask) {
       value.reset(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \return Independent keyword and query/set/reset descriptors.
+      @verifies PPL-SPEC-001608
+    */
     static std::array<Status_Claim<Status>, 9>
     claims() {
       return {
@@ -325,6 +489,15 @@ struct Grid_Status_Test_Access {
 };
 
 struct BD_Shape_Status_Test_Access {
+  /*!
+    \brief Independent status profile for the exhaustive named-claim checks.
+    \tparam T Scalar or element type selected for this control.
+    @verifies PPL-SPEC-001612
+    @verifies PPL-SPEC-001613
+    @verifies PPL-SPEC-001614
+    @verifies PPL-SPEC-001615
+    @verifies PPL-SPEC-001616
+  */
   template <typename T>
   struct Profile {
     using Status = typename BD_Shape<T>::Status;
@@ -333,6 +506,17 @@ struct BD_Shape_Status_Test_Access {
     static constexpr bool bd = true;
     static constexpr bool octagonal = false;
 
+    /*!
+      \brief Translate independent claim bits without relying on native flag
+        positions.
+      \param bits Independent named-claim bitset to encode or install.
+      \return Corresponding native status flag word.
+      @verifies PPL-SPEC-001612
+      @verifies PPL-SPEC-001613
+      @verifies PPL-SPEC-001614
+      @verifies PPL-SPEC-001615
+      @verifies PPL-SPEC-001616
+    */
     static typename Status::flags_t
     native(unsigned int bits) {
       typename Status::flags_t mask = 0;
@@ -348,11 +532,35 @@ struct BD_Shape_Status_Test_Access {
       return mask;
     }
 
+    /*!
+      \brief Translate independent claim bits without relying on native flag
+        positions.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param bits Independent named-claim bitset to encode or install.
+      @verifies PPL-SPEC-001612
+      @verifies PPL-SPEC-001613
+      @verifies PPL-SPEC-001614
+      @verifies PPL-SPEC-001615
+      @verifies PPL-SPEC-001616
+    */
     static void
     seed(Status& value, unsigned int bits) {
       value.flags = native(bits);
     }
 
+    /*!
+      \brief Translate independent claim bits without relying on native flag
+        positions.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \return Claim bits in the independent reference encoding.
+      @verifies PPL-SPEC-001612
+      @verifies PPL-SPEC-001613
+      @verifies PPL-SPEC-001614
+      @verifies PPL-SPEC-001615
+      @verifies PPL-SPEC-001616
+    */
     static unsigned int
     bits(const Status& value) {
       unsigned int result = 0;
@@ -368,26 +576,61 @@ struct BD_Shape_Status_Test_Access {
       return result;
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      \return Whether every selected native flag is present.
+      @verifies PPL-SPEC-001613
+    */
     static bool
     all(const Status& value, unsigned int mask) {
       return value.test_all(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      \return Whether any selected native flag is present.
+      @verifies PPL-SPEC-001613
+    */
     static bool
     any(const Status& value, unsigned int mask) {
       return value.test_any(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      @verifies PPL-SPEC-001613
+    */
     static void
     set(Status& value, unsigned int mask) {
       value.set(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      @verifies PPL-SPEC-001613
+    */
     static void
     reset(Status& value, unsigned int mask) {
       value.reset(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \return Independent keyword and query/set/reset descriptors.
+      @verifies PPL-SPEC-001613
+    */
     static std::array<Status_Claim<Status>, 3>
     claims() {
       return {{{1u, "EM", &Status::test_empty, &Status::set_empty,
@@ -403,6 +646,15 @@ struct BD_Shape_Status_Test_Access {
 };
 
 struct Octagonal_Shape_Status_Test_Access {
+  /*!
+    \brief Independent status profile for the exhaustive named-claim checks.
+    \tparam T Scalar or element type selected for this control.
+    @verifies PPL-SPEC-001617
+    @verifies PPL-SPEC-001618
+    @verifies PPL-SPEC-001619
+    @verifies PPL-SPEC-001620
+    @verifies PPL-SPEC-001621
+  */
   template <typename T>
   struct Profile {
     using Status = typename Octagonal_Shape<T>::Status;
@@ -411,6 +663,17 @@ struct Octagonal_Shape_Status_Test_Access {
     static constexpr bool bd = false;
     static constexpr bool octagonal = true;
 
+    /*!
+      \brief Translate independent claim bits without relying on native flag
+        positions.
+      \param bits Independent named-claim bitset to encode or install.
+      \return Corresponding native status flag word.
+      @verifies PPL-SPEC-001617
+      @verifies PPL-SPEC-001618
+      @verifies PPL-SPEC-001619
+      @verifies PPL-SPEC-001620
+      @verifies PPL-SPEC-001621
+    */
     static typename Status::flags_t
     native(unsigned int bits) {
       typename Status::flags_t mask = 0;
@@ -423,11 +686,35 @@ struct Octagonal_Shape_Status_Test_Access {
       return mask;
     }
 
+    /*!
+      \brief Translate independent claim bits without relying on native flag
+        positions.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param bits Independent named-claim bitset to encode or install.
+      @verifies PPL-SPEC-001617
+      @verifies PPL-SPEC-001618
+      @verifies PPL-SPEC-001619
+      @verifies PPL-SPEC-001620
+      @verifies PPL-SPEC-001621
+    */
     static void
     seed(Status& value, unsigned int bits) {
       value.flags = native(bits);
     }
 
+    /*!
+      \brief Translate independent claim bits without relying on native flag
+        positions.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \return Claim bits in the independent reference encoding.
+      @verifies PPL-SPEC-001617
+      @verifies PPL-SPEC-001618
+      @verifies PPL-SPEC-001619
+      @verifies PPL-SPEC-001620
+      @verifies PPL-SPEC-001621
+    */
     static unsigned int
     bits(const Status& value) {
       unsigned int result = 0;
@@ -440,26 +727,61 @@ struct Octagonal_Shape_Status_Test_Access {
       return result;
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      \return Whether every selected native flag is present.
+      @verifies PPL-SPEC-001618
+    */
     static bool
     all(const Status& value, unsigned int mask) {
       return value.test_all(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      \return Whether any selected native flag is present.
+      @verifies PPL-SPEC-001618
+    */
     static bool
     any(const Status& value, unsigned int mask) {
       return value.test_any(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      @verifies PPL-SPEC-001618
+    */
     static void
     set(Status& value, unsigned int mask) {
       value.set(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \param value Native status value inspected or modified by the
+        independent claim oracle.
+      \param mask Independent reference mask of the named status claims.
+      @verifies PPL-SPEC-001618
+    */
     static void
     reset(Status& value, unsigned int mask) {
       value.reset(native(mask));
     }
 
+    /*!
+      \brief Adapt independent claim masks to the status transition checks.
+      \return Independent keyword and query/set/reset descriptors.
+      @verifies PPL-SPEC-001618
+    */
     static std::array<Status_Claim<Status>, 2>
     claims() {
       return {
@@ -476,8 +798,116 @@ struct Octagonal_Shape_Status_Test_Access {
 namespace {
 
 using namespace Parma_Polyhedra_Library;
+/*!
+  \brief Polyhedron profile for exhaustive status checks.
+  @verifies PPL-SPEC-001602
+  @verifies PPL-SPEC-001603
+  @verifies PPL-SPEC-001604
+  @verifies PPL-SPEC-001605
+  @verifies PPL-SPEC-001606
+*/
 using Poly_Status = Polyhedron_Status_Test_Access::Profile;
 /*!
+  \brief Grid profile for exhaustive status ownership, transition and
+  text checks.
+  @verifies PPL-SPEC-001607
+  @verifies PPL-SPEC-001608
+  @verifies PPL-SPEC-001609
+  @verifies PPL-SPEC-001610
+  @verifies PPL-SPEC-001611
+*/
+using Grid_Status = Grid_Status_Test_Access::Profile;
+/*!
+  \brief Bounded-difference profile for exhaustive status checks.
+  @verifies PPL-SPEC-001612
+  @verifies PPL-SPEC-001613
+  @verifies PPL-SPEC-001614
+  @verifies PPL-SPEC-001615
+  @verifies PPL-SPEC-001616
+*/
+using BD_Status = BD_Shape_Status_Test_Access::Profile<mpq_class>;
+/*!
+  \brief Octagonal profile for exhaustive status checks.
+  @verifies PPL-SPEC-001617
+  @verifies PPL-SPEC-001618
+  @verifies PPL-SPEC-001619
+  @verifies PPL-SPEC-001620
+  @verifies PPL-SPEC-001621
+*/
+using Oct_Status = Octagonal_Shape_Status_Test_Access::Profile<mpq_class>;
+/*!
+  \brief Bounded-difference profile for exhaustive status checks.
+  @verifies PPL-SPEC-001612
+  @verifies PPL-SPEC-001613
+  @verifies PPL-SPEC-001614
+  @verifies PPL-SPEC-001615
+  @verifies PPL-SPEC-001616
+*/
+using Floating_BD_Status = BD_Shape_Status_Test_Access::Profile<double>;
+/*!
+  \brief Octagonal profile for exhaustive status checks.
+  @verifies PPL-SPEC-001617
+  @verifies PPL-SPEC-001618
+  @verifies PPL-SPEC-001619
+  @verifies PPL-SPEC-001620
+  @verifies PPL-SPEC-001621
+*/
+using Floating_Oct_Status =
+  Octagonal_Shape_Status_Test_Access::Profile<double>;
+
+/*!
+  \brief Restore the captured stream after status diagnostics or output
+    checks.
+  @verifies PPL-SPEC-001604
+  @verifies PPL-SPEC-001605
+  @verifies PPL-SPEC-001609
+  @verifies PPL-SPEC-001610
+  @verifies PPL-SPEC-001614
+  @verifies PPL-SPEC-001615
+  @verifies PPL-SPEC-001619
+  @verifies PPL-SPEC-001620
+*/
+struct Redirect {
+  std::ostream& stream;
+  std::streambuf* old;
+
+  /*!
+    \brief Install the temporary status-output stream buffer and retain its
+      predecessor.
+    \param stream Stream receiving the controlled output.
+    \param replacement Stream buffer installed during the scoped output
+      check.
+    @verifies PPL-SPEC-001604
+    @verifies PPL-SPEC-001605
+    @verifies PPL-SPEC-001609
+    @verifies PPL-SPEC-001610
+    @verifies PPL-SPEC-001614
+    @verifies PPL-SPEC-001615
+    @verifies PPL-SPEC-001619
+    @verifies PPL-SPEC-001620
+  */
+  Redirect(std::ostream& stream, std::streambuf* replacement)
+    : stream(stream), old(stream.rdbuf(replacement)) {
+  }
+
+  /*!
+    \brief Restore the output stream buffer after the status check.
+    @verifies PPL-SPEC-001604
+    @verifies PPL-SPEC-001605
+    @verifies PPL-SPEC-001609
+    @verifies PPL-SPEC-001610
+    @verifies PPL-SPEC-001614
+    @verifies PPL-SPEC-001615
+    @verifies PPL-SPEC-001619
+    @verifies PPL-SPEC-001620
+  */
+  ~Redirect() {
+    stream.rdbuf(old);
+  }
+};
+
+/*!
+  \brief Exception used to distinguish injected status stream failures.
   @verifies PPL-SPEC-001605
   @verifies PPL-SPEC-001606
   @verifies PPL-SPEC-001610
@@ -487,65 +917,132 @@ using Poly_Status = Polyhedron_Status_Test_Access::Profile;
   @verifies PPL-SPEC-001620
   @verifies PPL-SPEC-001621
 */
-using Grid_Status = Grid_Status_Test_Access::Profile;
-using BD_Status = BD_Shape_Status_Test_Access::Profile<mpq_class>;
-using Oct_Status = Octagonal_Shape_Status_Test_Access::Profile<mpq_class>;
-using Floating_BD_Status = BD_Shape_Status_Test_Access::Profile<double>;
-using Floating_Oct_Status =
-  Octagonal_Shape_Status_Test_Access::Profile<double>;
-
-struct Redirect {
-  std::ostream& stream;
-  std::streambuf* old;
-
-  Redirect(std::ostream& stream, std::streambuf* replacement)
-    : stream(stream), old(stream.rdbuf(replacement)) {
-  }
-
-  ~Redirect() {
-    stream.rdbuf(old);
-  }
-};
-
 struct Buffer_Error : std::runtime_error {
+  /*!
+    \brief Exception used to distinguish injected status stream failures.
+    @verifies PPL-SPEC-001605
+    @verifies PPL-SPEC-001606
+    @verifies PPL-SPEC-001610
+    @verifies PPL-SPEC-001611
+    @verifies PPL-SPEC-001615
+    @verifies PPL-SPEC-001616
+    @verifies PPL-SPEC-001620
+    @verifies PPL-SPEC-001621
+  */
   Buffer_Error() : std::runtime_error("selected stream failure") {
   }
 };
 
+/*!
+  \brief Output fault/flush control for status export checks.
+  @verifies PPL-SPEC-001605
+  @verifies PPL-SPEC-001610
+  @verifies PPL-SPEC-001615
+  @verifies PPL-SPEC-001620
+*/
 struct Failing_Output : std::streambuf {
+  /*!
+    \brief Output fault/flush control for status export checks.
+    \return Result of the independent status control.
+    @verifies PPL-SPEC-001605
+    @verifies PPL-SPEC-001610
+    @verifies PPL-SPEC-001615
+    @verifies PPL-SPEC-001620
+  */
   std::streamsize
   xsputn(const char*, std::streamsize) override {
     return 0;
   }
 
+  /*!
+    \brief Output fault/flush control for status export checks.
+    \return Result of the independent status control.
+    @verifies PPL-SPEC-001605
+    @verifies PPL-SPEC-001610
+    @verifies PPL-SPEC-001615
+    @verifies PPL-SPEC-001620
+  */
   int_type
   overflow(int_type) override {
     return traits_type::eof();
   }
 };
 
+/*!
+  \brief Output fault/flush control for status export checks.
+  @verifies PPL-SPEC-001605
+  @verifies PPL-SPEC-001610
+  @verifies PPL-SPEC-001615
+  @verifies PPL-SPEC-001620
+*/
 struct Throwing_Output : std::streambuf {
+  /*!
+    \brief Output fault/flush control for status export checks.
+    \return Result of the independent status control.
+    @verifies PPL-SPEC-001605
+    @verifies PPL-SPEC-001610
+    @verifies PPL-SPEC-001615
+    @verifies PPL-SPEC-001620
+  */
   std::streamsize
   xsputn(const char*, std::streamsize) override {
     throw Buffer_Error();
   }
 
+  /*!
+    \brief Output fault/flush control for status export checks.
+    \return Result of the independent status control.
+    @verifies PPL-SPEC-001605
+    @verifies PPL-SPEC-001610
+    @verifies PPL-SPEC-001615
+    @verifies PPL-SPEC-001620
+  */
   int_type
   overflow(int_type) override {
     throw Buffer_Error();
   }
 };
 
+/*!
+  \brief Input fault control for status import checks.
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001621
+*/
 struct Throwing_Input : std::streambuf {
+  /*!
+    \brief Input fault control for status import checks.
+    \return Result of the independent status control.
+    @verifies PPL-SPEC-001606
+    @verifies PPL-SPEC-001611
+    @verifies PPL-SPEC-001616
+    @verifies PPL-SPEC-001621
+  */
   int_type
   underflow() override {
     throw Buffer_Error();
   }
 };
 
+/*!
+  \brief Output fault/flush control for status export checks.
+  @verifies PPL-SPEC-001605
+  @verifies PPL-SPEC-001610
+  @verifies PPL-SPEC-001615
+  @verifies PPL-SPEC-001620
+*/
 struct Flush_Buffer : std::stringbuf {
   unsigned int flushes = 0;
 
+  /*!
+    \brief Output fault/flush control for status export checks.
+    \return Result of the independent status control.
+    @verifies PPL-SPEC-001605
+    @verifies PPL-SPEC-001610
+    @verifies PPL-SPEC-001615
+    @verifies PPL-SPEC-001620
+  */
   int
   sync() override {
     ++flushes;
