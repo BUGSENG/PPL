@@ -271,6 +271,13 @@ pending_variable_becomes_parameter() {
   return ok;
 }
 
+/*!
+  \brief Check incremental shared ceiling rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_shared_ceiling_rows() {
   const Variable x(0), y(1), n(2);
@@ -291,6 +298,13 @@ incremental_shared_ceiling_rows() {
   return ok;
 }
 
+/*!
+  \brief Check incremental chained divisibility.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_chained_divisibility() {
   const Variable x(0), y(1), n(2);
@@ -310,6 +324,13 @@ incremental_chained_divisibility() {
   return ok;
 }
 
+/*!
+  \brief Check appended parameter after ceiling cuts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 appended_parameter_after_ceiling_cuts() {
   const Variable x(0), y(1), n(2), m(3);
@@ -331,6 +352,13 @@ appended_parameter_after_ceiling_cuts() {
   return ok;
 }
 
+/*!
+  \brief Check appended variable after ceiling cuts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 appended_variable_after_ceiling_cuts() {
   const Variable x(0), y(1), n(2), z(3);
@@ -350,6 +378,13 @@ appended_variable_after_ceiling_cuts() {
   return ok;
 }
 
+/*!
+  \brief Check context prunes residue branches.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 context_prunes_residue_branches() {
   const Variable x(0), y(1), n(2);
@@ -377,6 +412,12 @@ context_prunes_residue_branches() {
   return ok;
 }
 
+/*!
+  \brief Check unsolved copy with independent cutoff.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001485
+  @verifies PPL-SPEC-001498
+*/
 bool
 unsolved_copy_with_independent_cutoff() {
   const Variable x(0), y(1), n(2);
@@ -397,6 +438,12 @@ unsolved_copy_with_independent_cutoff() {
   return ok;
 }
 
+/*!
+  \brief Check solved copy with independent context.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001485
+  @verifies PPL-SPEC-001498
+*/
 bool
 solved_copy_with_independent_context() {
   const Variable x(0), y(1), n(2);
@@ -461,6 +508,12 @@ assignment_swap_and_clear_history() {
   return ok;
 }
 
+/*!
+  \brief Check assignment rebinds solved tree owners.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001485
+  @verifies PPL-SPEC-001498
+*/
 bool
 assignment_rebinds_solved_tree_owners() {
   const Variable x(0), n(1);
@@ -771,6 +824,9 @@ parametric_ceiling_bounded_coupled_guards() {
 // Each stage below is checked by complete enumeration of the nonnegative
 // cube bounded by x+y+z<=8. The scalar predicate is independent of PPL's
 // constraint representation, equality encoding and pivot strategy.
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 enum class Equality_History {
   BASIC_AGGREGATE,
   REVERSED_ROWS,
@@ -782,6 +838,9 @@ enum class Equality_History {
   INITIAL_EQUALITIES
 };
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 bool
 equality_history_predicate(Equality_History model, int stage,
                            int x, int y, int z, int p, int q) {
@@ -823,6 +882,9 @@ equality_history_predicate(Equality_History model, int stage,
   }
 }
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 std::vector<Constraint>
 equality_history_rows(Equality_History model, int stage,
                       const Variable& x, const Variable& y, const Variable& z,
@@ -904,6 +966,9 @@ equality_history_rows(Equality_History model, int stage,
   return rows;
 }
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 bool
 check_equality_history_problem(PIP_Problem& problem, Equality_History model,
                                int stage, int p, int q,
@@ -975,6 +1040,9 @@ check_equality_history_problem(PIP_Problem& problem, Equality_History model,
   return ok;
 }
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 bool
 check_incremental_equalities(Equality_History model) {
   const bool sparse = model == Equality_History::SPARSE_PARAMETERS;
@@ -1063,41 +1131,97 @@ check_incremental_equalities(Equality_History model) {
   return ok;
 }
 
+/*!
+  \brief Check incremental equalities after initial pivot.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_equalities_after_initial_pivot() {
   return check_incremental_equalities(Equality_History::BASIC_AGGREGATE);
 }
 
+/*!
+  \brief Check incremental equalities with reversed rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_equalities_with_reversed_rows() {
   return check_incremental_equalities(Equality_History::REVERSED_ROWS);
 }
 
+/*!
+  \brief Check incremental equalities with sparse parameters.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_equalities_with_sparse_parameters() {
   return check_incremental_equalities(Equality_History::SPARSE_PARAMETERS);
 }
 
+/*!
+  \brief Check incremental equalities with parameter residues.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_equalities_with_parameter_residues() {
   return check_incremental_equalities(Equality_History::RESIDUE_PARAMETERS);
 }
 
+/*!
+  \brief Check incremental equalities after appending variable.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_equalities_after_appending_variable() {
   return check_incremental_equalities(Equality_History::APPENDED_VARIABLE);
 }
 
+/*!
+  \brief Check incremental equalities after appending parameter.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_equalities_after_appending_parameter() {
   return check_incremental_equalities(Equality_History::APPENDED_PARAMETER);
 }
 
+/*!
+  \brief Check incremental equalities inserted in one batch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_equalities_inserted_in_one_batch() {
   return check_incremental_equalities(Equality_History::BATCHED_EQUALITIES);
 }
 
+/*!
+  \brief Check incremental equalities with initial aggregate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_equalities_with_initial_aggregate() {
   return check_incremental_equalities(Equality_History::INITIAL_EQUALITIES);
@@ -1109,6 +1233,9 @@ incremental_equalities_with_initial_aggregate() {
 // the scalar predicates below do not use PPL's row encoding or solver.
 // Copies and machine roundtrips are checked against the same scalar oracle,
 // and the original's pending cut is kept independent of its solved copy.
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 enum class Bounded_Residue_Model {
   RECIPROCAL_LOWER, OPPOSING_SIGNS, PAIRED_EQUALITIES,
   SHARED_THIRDS, NESTED_THIRDS, COUPLED_UPPER,
@@ -1117,6 +1244,9 @@ enum class Bounded_Residue_Model {
   REVERSED_BOUND, SIGNED_BOUND, BOUNDED_SLACK, REDUNDANT_ROW
 };
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 bool
 bounded_residue_predicate(Bounded_Residue_Model model,
                           int x, int y, int z, int p, int q) {
@@ -1157,6 +1287,9 @@ bounded_residue_predicate(Bounded_Residue_Model model,
   return false;
 }
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 Constraint_System
 bounded_residue_rows(Bounded_Residue_Model model) {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1225,6 +1358,9 @@ bounded_residue_rows(Bounded_Residue_Model model) {
   return rows;
 }
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 bool
 check_bounded_residue_values(PIP_Problem& problem,
                              Bounded_Residue_Model model, bool cut) {
@@ -1256,6 +1392,9 @@ check_bounded_residue_values(PIP_Problem& problem,
   return true;
 }
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 bool
 check_bounded_residue_history(Bounded_Residue_Model model) {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -1291,81 +1430,193 @@ check_bounded_residue_history(Bounded_Residue_Model model) {
   return true;
 }
 
+/*!
+  \brief Check bounded reciprocal lower rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_reciprocal_lower_rows() {
   return check_bounded_residue_history(Bounded_Residue_Model::RECIPROCAL_LOWER);
 }
 
+/*!
+  \brief Check bounded opposing signed rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_opposing_signed_rows() {
   return check_bounded_residue_history(Bounded_Residue_Model::OPPOSING_SIGNS);
 }
 
+/*!
+  \brief Check bounded paired equality residues.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_paired_equality_residues() {
   return check_bounded_residue_history(Bounded_Residue_Model::PAIRED_EQUALITIES);
 }
 
+/*!
+  \brief Check bounded shared third residues.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_shared_third_residues() {
   return check_bounded_residue_history(Bounded_Residue_Model::SHARED_THIRDS);
 }
 
+/*!
+  \brief Check bounded nested third residues.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_nested_third_residues() {
   return check_bounded_residue_history(Bounded_Residue_Model::NESTED_THIRDS);
 }
 
+/*!
+  \brief Check bounded coupled upper rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_coupled_upper_rows() {
   return check_bounded_residue_history(Bounded_Residue_Model::COUPLED_UPPER);
 }
 
+/*!
+  \brief Check bounded equality and window rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_equality_and_window_rows() {
   return check_bounded_residue_history(Bounded_Residue_Model::EQUALITY_AND_WINDOW);
 }
 
+/*!
+  \brief Check bounded translated third residues.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_translated_third_residues() {
   return check_bounded_residue_history(Bounded_Residue_Model::TRANSLATED_THIRDS);
 }
 
+/*!
+  \brief Check bounded adjacent fifth residues.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_adjacent_fifth_residues() {
   return check_bounded_residue_history(Bounded_Residue_Model::ADJACENT_FIFTHS);
 }
 
+/*!
+  \brief Check bounded piecewise difference regions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_piecewise_difference_regions() {
   return check_bounded_residue_history(Bounded_Residue_Model::DIFFERENCE_REGIONS);
 }
 
+/*!
+  \brief Check bounded diophantine pair regions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_diophantine_pair_regions() {
   return check_bounded_residue_history(Bounded_Residue_Model::DIOPHANTINE_PAIR);
 }
 
+/*!
+  \brief Check bounded canceled parameter context.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_canceled_parameter_context() {
   return check_bounded_residue_history(Bounded_Residue_Model::CANCELED_CONTEXT);
 }
 
+/*!
+  \brief Check bounded reversed coupled rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_reversed_coupled_rows() {
   return check_bounded_residue_history(Bounded_Residue_Model::REVERSED_BOUND);
 }
 
+/*!
+  \brief Check bounded signed and upper rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_signed_and_upper_rows() {
   return check_bounded_residue_history(Bounded_Residue_Model::SIGNED_BOUND);
 }
 
+/*!
+  \brief Check bounded equality slack regions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_equality_slack_regions() {
   return check_bounded_residue_history(Bounded_Residue_Model::BOUNDED_SLACK);
 }
 
+/*!
+  \brief Check bounded redundant signed equalities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 bounded_redundant_signed_equalities() {
   return check_bounded_residue_history(Bounded_Residue_Model::REDUNDANT_ROW);

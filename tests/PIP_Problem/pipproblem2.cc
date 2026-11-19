@@ -63,6 +63,11 @@ embedding_appends_variables_and_parameters() {
   return ok;
 }
 
+/*!
+  \brief Check swap exchanges parameter sets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001485
+*/
 bool
 swap_exchanges_parameter_sets() {
   PIP_Problem pip_1(2);
@@ -232,6 +237,11 @@ lower_bound_problem_is_satisfiable() {
   return ok;
 }
 
+/*!
+  \brief Check solution accessor populates solution tree.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001490
+*/
 bool
 solution_accessor_populates_solution_tree() {
   Variable A(0);
@@ -244,6 +254,11 @@ solution_accessor_populates_solution_tree() {
   return ok;
 }
 
+/*!
+  \brief Check optimizing solution accessor populates solution tree.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001490
+*/
 bool
 optimizing_solution_accessor_populates_solution_tree() {
   Variable A(0);
@@ -256,6 +271,12 @@ optimizing_solution_accessor_populates_solution_tree() {
   return ok;
 }
 
+/*!
+  \brief Check decision node downcasts distinguish solution nodes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001503
+  @verifies PPL-SPEC-001504
+*/
 bool
 decision_node_downcasts_distinguish_solution_nodes() {
   Variable i(0);
@@ -338,6 +359,12 @@ zero_dimension_embedding_keeps_cached_solution() {
   return ok;
 }
 
+/*!
+  \brief Check unusual dimension order preserves parametric values.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001487
+  @verifies PPL-SPEC-001503
+*/
 bool
 unusual_dimension_order_preserves_parametric_values() {
   // NOTE: adopting a strange dimension ordering to increase code coverage.
@@ -373,6 +400,9 @@ unusual_dimension_order_preserves_parametric_values() {
 // Their bounded original optimum is stable under the documented substitutions
 // for sufficiently large M. Only formal eventual returned values are tested.
 // Translation preserves each minimized coordinate; reflection reverses it.
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 Linear_Expression
 big_original_coordinate(const Variable& variable, const Variable& big,
                         int direction) {
@@ -382,6 +412,9 @@ big_original_coordinate(const Variable& variable, const Variable& big,
                        : Linear_Expression(big - variable);
 }
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 bool
 big_literal_feasible(int model, int x, int y, int p, int stage) {
   if (x < -4 || x > 4 || y < (model == 6 ? 0 : -4) || y > 4
@@ -400,6 +433,9 @@ big_literal_feasible(int model, int x, int y, int p, int stage) {
   }
 }
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 bool
 big_literal_optimum(int model, int p, int x_direction, int y_direction,
                     int stage, std::array<int, 2>& best) {
@@ -422,6 +458,9 @@ big_literal_optimum(int model, int p, int x_direction, int y_direction,
   return found;
 }
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 Constraint_System
 big_model_rows(int model, int x_direction, int y_direction,
                bool interleaved, bool reverse) {
@@ -484,6 +523,9 @@ big_model_rows(int model, int x_direction, int y_direction,
   return result;
 }
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 PIP_Problem
 big_model_problem(int model, int x_direction, int y_direction,
                   bool interleaved = false, bool reverse = false) {
@@ -500,17 +542,29 @@ big_model_problem(int model, int x_direction, int y_direction,
 }
 
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 struct Big_Affine {
   mpz_class slope;
   mpz_class constant;
 
+  /* @verifies PPL-SPEC-001492
+     @verifies PPL-SPEC-001496
+     @verifies PPL-SPEC-001503 */
   Big_Affine(const mpz_class& a = 0, const mpz_class& b = 0)
     : slope(a), constant(b) {
   }
 };
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 enum Big_Guard_Relation { BIG_EQUAL, BIG_NONSTRICT, BIG_STRICT };
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 Big_Affine
 big_refine_affine(const Big_Affine& value,
                   const mpz_class& factor, const mpz_class& residue) {
@@ -518,6 +572,9 @@ big_refine_affine(const Big_Affine& value,
                     value.slope*residue + value.constant);
 }
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 mpz_class
 big_floor_refinement_factor(const Big_Affine& numerator,
                              const mpz_class& denominator) {
@@ -529,6 +586,9 @@ big_floor_refinement_factor(const Big_Affine& numerator,
   return mpz_class(denominator / common);
 }
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 Big_Affine
 big_affine_floor_divisible(const Big_Affine& numerator,
                            const mpz_class& denominator) {
@@ -542,6 +602,9 @@ big_affine_floor_divisible(const Big_Affine& numerator,
   return result;
 }
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 bool
 big_eventual_guard(const Big_Affine& value, Big_Guard_Relation relation) {
   const int leading = value.slope == 0
@@ -553,6 +616,9 @@ big_eventual_guard(const Big_Affine& value, Big_Guard_Relation relation) {
 }
 
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 struct Big_Oracle_Stats {
   unsigned long states = 0;
   unsigned long leaf_progressions = 0;
@@ -560,6 +626,9 @@ struct Big_Oracle_Stats {
   mpz_class max_modulus = 1;
 };
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 Big_Affine
 big_expression_value(const Linear_Expression& expression,
                      const std::vector<Big_Affine>& values,
@@ -577,6 +646,9 @@ big_expression_value(const Linear_Expression& expression,
   return result;
 }
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 bool
 big_oracle_enter(Big_Oracle_Stats& stats,
                   const std::vector<Big_Affine>& values, const Variable& M) {
@@ -599,6 +671,9 @@ bool big_tree_values(const PIP_Tree_Node* node,
                      bool expected_feasible, const std::array<int, 2>& expected,
                      Big_Oracle_Stats& stats);
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 bool
 big_node_after_artificials(const PIP_Tree_Node* node,
                            const std::vector<Big_Affine>& values,
@@ -659,6 +734,9 @@ big_node_after_artificials(const PIP_Tree_Node* node,
   return true;
 }
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 bool
 big_expand_artificials(
     const PIP_Tree_Node* node,
@@ -721,6 +799,9 @@ big_tree_values(const PIP_Tree_Node* node,
     x_direction, y_direction, expected_feasible, expected, stats);
 }
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 bool
 big_check_values(PIP_Problem& problem, int model,
                  int x_direction, int y_direction,
@@ -763,6 +844,9 @@ big_check_values(PIP_Problem& problem, int model,
   return true;
 }
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 bool
 big_exercise_model(int model, int x_direction, int y_direction,
                    bool interleaved = false) {
@@ -789,43 +873,114 @@ big_exercise_model(int model, int x_direction, int y_direction,
   return true;
 }
 
+/*!
+  \brief Check big parameter signed box lexical minimum.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001492
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 bool big_parameter_signed_box_lexical_minimum() {
   return big_exercise_model(0, 1, 1);
 }
 
+/*!
+  \brief Check big parameter coupled signed inequality minimum.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001492
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 bool big_parameter_coupled_signed_inequality_minimum() {
   return big_exercise_model(1, 1, 1);
 }
 
+/*!
+  \brief Check big parameter signed equality residue minimum.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001492
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 bool big_parameter_signed_equality_residue_minimum() {
   return big_exercise_model(2, 1, 1);
 }
 
+/*!
+  \brief Check big parameter reflection lexical maximum.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001492
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 bool big_parameter_reflection_lexical_maximum() {
   return big_exercise_model(3, -1, -1);
 }
 
+/*!
+  \brief Check big parameter mixed minimum then maximum.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001492
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 bool big_parameter_mixed_minimum_then_maximum() {
   return big_exercise_model(4, 1, -1);
 }
 
+/*!
+  \brief Check big parameter mixed maximum then minimum.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001492
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 bool big_parameter_mixed_maximum_then_minimum() {
   return big_exercise_model(5, -1, 1);
 }
 
+/*!
+  \brief Check big parameter one signed one native coordinate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001492
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 bool big_parameter_one_signed_one_native_coordinate() {
   return big_exercise_model(6, 1, 0);
 }
 
+/*!
+  \brief Check big parameter parity contexts have literal empty cells.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001492
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 bool big_parameter_parity_contexts_have_literal_empty_cells() {
   return big_exercise_model(7, 1, 1);
 }
 
+/*!
+  \brief Check big parameter interleaved dimensions preserve variable
+  priority.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001492
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
+*/
 bool big_parameter_interleaved_dimensions_preserve_variable_priority() {
   return big_exercise_model(1, 1, 1, true)
     && big_exercise_model(7, 1, 1, true);
 }
 
+/*!
+  \brief Check big parameter owned copy assignment and swap keep literal
+  models.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001485
+  @verifies PPL-SPEC-001492
+*/
 bool
 big_parameter_owned_copy_assignment_and_swap_keep_literal_models() {
   PIP_Problem original = big_model_problem(1, 1, 1);
@@ -846,6 +1001,12 @@ big_parameter_owned_copy_assignment_and_swap_keep_literal_models() {
     && big_check_values(original, 1, 1, 1);
 }
 
+/*!
+  \brief Check big parameter incremental cuts refresh the owned tree.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001492
+*/
 bool
 big_parameter_incremental_cuts_refresh_the_owned_tree() {
   PIP_Problem problem = big_model_problem(1, 1, 1);
@@ -860,6 +1021,12 @@ big_parameter_incremental_cuts_refresh_the_owned_tree() {
   return big_check_values(problem, 1, 1, 1, false, 2);
 }
 
+/*!
+  \brief Check big parameter machine roundtrip retains owned symbolic optima.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001492
+*/
 bool
 big_parameter_machine_roundtrip_retains_owned_symbolic_optima() {
   PIP_Problem original = big_model_problem(2, 1, 1, true);

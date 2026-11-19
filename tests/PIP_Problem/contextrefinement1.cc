@@ -27,12 +27,16 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489 */
 enum class History {
   UPPER_HALF,
   LOWER_HALF,
   IMPLIED_ROWS
 };
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489 */
 Constraint_System
 initial_rows() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -48,6 +52,8 @@ initial_rows() {
   return rows;
 }
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489 */
 Constraint
 pending_row(History history, int stage) {
   const Variable p(3), q(4);
@@ -62,6 +68,8 @@ pending_row(History history, int stage) {
 
 // These scalar predicates are independent of Constraint encoding and PIP.
 // Every parameter and unknown is explicitly bounded in [0,6].
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489 */
 bool
 in_context(History history, int stage, int p, int q) {
   if (history == History::UPPER_HALF) {
@@ -76,6 +84,8 @@ in_context(History history, int stage, int p, int q) {
          (stage < 3 || 2 * p + q <= 12);
 }
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489 */
 bool
 admitted(int x, int y, int z, int p, int q) {
   return x + y + z <= 10 && 3 * x - y >= p - q + 1 && 2 * y + z >= p + q &&
@@ -149,6 +159,8 @@ tree_value(const PIP_Tree_Node* node, std::vector<Coefficient> parameters,
   return true;
 }
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489 */
 bool
 compare_with_fresh_and_literal(PIP_Problem& incremental,
                                const Constraint_System& rows, History history,
@@ -236,6 +248,8 @@ compare_with_fresh_and_literal(PIP_Problem& incremental,
          incremental.OK();
 }
 
+/* @verifies PPL-SPEC-001488
+   @verifies PPL-SPEC-001489 */
 bool
 check_history(History history) {
   const Variable p(3), q(4);
@@ -265,16 +279,34 @@ check_history(History history) {
   return true;
 }
 
+/*!
+  \brief Check pending parameter halfspaces preserve floor guard regions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+*/
 bool
 pending_parameter_halfspaces_preserve_floor_guard_regions() {
   return check_history(History::UPPER_HALF);
 }
 
+/*!
+  \brief Check pending opposite parameter context preserves floor regions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+*/
 bool
 pending_opposite_parameter_context_preserves_floor_regions() {
   return check_history(History::LOWER_HALF);
 }
 
+/*!
+  \brief Check implied pending parameter rows preserve nonredundant guards.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+*/
 bool
 implied_pending_parameter_rows_preserve_nonredundant_guards() {
   return check_history(History::IMPLIED_ROWS);

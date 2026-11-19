@@ -71,6 +71,11 @@ reject_iterator_constructor_above_maximum_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject dimension constructor above maximum.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001484
+*/
 bool
 reject_dimension_constructor_above_maximum() {
   try {
@@ -87,6 +92,11 @@ reject_dimension_constructor_above_maximum() {
   return false;
 }
 
+/*!
+  \brief Check reject variable and parameter embedding overflow.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001486
+*/
 bool
 reject_variable_and_parameter_embedding_overflow() {
   PIP_Problem pip;
@@ -131,6 +141,11 @@ reject_constructor_constraint_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject parameter index outside dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001487
+*/
 bool
 reject_parameter_index_outside_dimension() {
   PIP_Problem pip;
@@ -148,6 +163,11 @@ reject_parameter_index_outside_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject added constraint dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001488
+*/
 bool
 reject_added_constraint_dimension_mismatch() {
   PIP_Problem pip;
@@ -165,6 +185,11 @@ reject_added_constraint_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject invalid pip control value.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001491
+*/
 bool
 reject_invalid_pip_control_value() {
   PIP_Problem pip;
@@ -277,6 +302,11 @@ reject_big_dimension_after_solved_variable_embedding() {
   return false;
 }
 
+/*!
+  \brief Check reject artificial parameter zero denominator.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001500
+*/
 bool
 reject_artificial_parameter_zero_denominator() {
   typedef PIP_Tree_Node::Artificial_Parameter Art_Param;
@@ -389,6 +419,11 @@ reject_parametric_value_query_outside_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject variable only overflow preserves solved parity problem.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001486
+*/
 bool
 reject_variable_only_overflow_preserves_solved_parity_problem() {
   const Variable A(0);

@@ -28,6 +28,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001494 */
 template <class T>
 std::string
 dump(const T& value) {
@@ -64,6 +65,7 @@ replace_token(std::string text, const std::string& key,
   } while (true);
 }
 
+/* @verifies PPL-SPEC-001494 */
 PIP_Problem
 problem(unsigned state) {
   const Variable x(0), p(1);

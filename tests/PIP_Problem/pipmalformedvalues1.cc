@@ -27,11 +27,15 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001494
+   @verifies PPL-SPEC-001502 */
 enum class Model {
   CEILING,
   DIFFERENCE,
   RESIDUE
 };
+/* @verifies PPL-SPEC-001494
+   @verifies PPL-SPEC-001502 */
 enum class Field {
   TRUE_CHILD,
   FALSE_CHILD,
@@ -40,6 +44,8 @@ enum class Field {
   CACHE
 };
 
+/* @verifies PPL-SPEC-001494
+   @verifies PPL-SPEC-001502 */
 PIP_Problem
 make_problem(Model model) {
   const Variable x(0), y(1), p(2), q(3);
@@ -63,6 +69,8 @@ make_problem(Model model) {
   return PIP_Problem(4, rows.begin(), rows.end(), Variables_Set(p, q));
 }
 
+/* @verifies PPL-SPEC-001494
+   @verifies PPL-SPEC-001502 */
 Coefficient
 evaluate(const Linear_Expression& e, const std::vector<Coefficient>& values) {
   Coefficient answer = e.inhomogeneous_term();
@@ -72,6 +80,8 @@ evaluate(const Linear_Expression& e, const std::vector<Coefficient>& values) {
   return answer;
 }
 
+/* @verifies PPL-SPEC-001494
+   @verifies PPL-SPEC-001502 */
 bool
 answer_at(const PIP_Tree_Node* node, std::vector<Coefficient> values,
           std::array<Coefficient, 2>& answer) {
@@ -117,6 +127,8 @@ answer_at(const PIP_Tree_Node* node, std::vector<Coefficient> values,
 // These formulas follow directly from nonnegative integrality: ceiling,
 // positive/negative parts of p-q, and quotient/remainder on division by2.
 // All25 parameter cells are in the explicit [0,4]^2 initial context.
+/* @verifies PPL-SPEC-001494
+   @verifies PPL-SPEC-001502 */
 bool
 literal_solution(PIP_Problem& problem, Model model) {
   if (problem.solve() != OPTIMIZED_PIP_PROBLEM || !problem.OK()) {
@@ -147,6 +159,8 @@ literal_solution(PIP_Problem& problem, Model model) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001494
+   @verifies PPL-SPEC-001502 */
 std::vector<std::string>
 tokens(const std::string& text) {
   std::istringstream in(text);
@@ -157,6 +171,8 @@ tokens(const std::string& text) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001494
+   @verifies PPL-SPEC-001502 */
 std::string
 text(const std::vector<std::string>& input) {
   std::string result;
@@ -166,6 +182,8 @@ text(const std::vector<std::string>& input) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001494
+   @verifies PPL-SPEC-001502 */
 std::string
 dump(const PIP_Problem& problem) {
   std::ostringstream out;
@@ -173,6 +191,8 @@ dump(const PIP_Problem& problem) {
   return out.str();
 }
 
+/* @verifies PPL-SPEC-001494
+   @verifies PPL-SPEC-001502 */
 bool
 reject_values(Field field) {
   std::size_t rejected_count = 0;
@@ -233,26 +253,56 @@ reject_values(Field field) {
   return rejected_count != 0;
 }
 
+/*!
+  \brief Check pip unknown true child kinds are rejected.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001502
+*/
 bool
 pip_unknown_true_child_kinds_are_rejected() {
   return reject_values(Field::TRUE_CHILD);
 }
 
+/*!
+  \brief Check pip unknown false child kinds are rejected.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001502
+*/
 bool
 pip_unknown_false_child_kinds_are_rejected() {
   return reject_values(Field::FALSE_CHILD);
 }
 
+/*!
+  \brief Check pip nonboolean basis entries are rejected.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001502
+*/
 bool
 pip_nonboolean_basis_entries_are_rejected() {
   return reject_values(Field::BASIS);
 }
 
+/*!
+  \brief Check pip unknown row signs are rejected.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001502
+*/
 bool
 pip_unknown_row_signs_are_rejected() {
   return reject_values(Field::SIGN);
 }
 
+/*!
+  \brief Check pip nonboolean solution cache flags are rejected.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001494
+  @verifies PPL-SPEC-001502
+*/
 bool
 pip_nonboolean_solution_cache_flags_are_rejected() {
   return reject_values(Field::CACHE);

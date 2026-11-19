@@ -1514,6 +1514,8 @@ nonunit_pivot_preserves_rescaled_parameter_coefficients() {
 
 // Evaluate public solution-tree expressions, without depending on the number
 // or position of decisions, cuts, or artificial parameters in the tree.
+/* @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 bool
 check_residue_pair(PIP_Problem& problem, int nv, int mv,
                    int expected_x, int expected_y,
@@ -1544,11 +1546,19 @@ check_residue_pair(PIP_Problem& problem, int nv, int mv,
   return true;
 }
 
+/* @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 int
 nonnegative_ceiling(int numerator, int denominator) {
   return numerator <= 0 ? 0 : (numerator + denominator - 1) / denominator;
 }
 
+/*!
+  \brief Check shared ceiling residues.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 shared_ceiling_residues() {
   const Variable x(0), y(1), n(2);
@@ -1564,6 +1574,12 @@ shared_ceiling_residues() {
   return ok;
 }
 
+/*!
+  \brief Check shifted ceiling residues.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 shifted_ceiling_residues() {
   const Variable x(0), y(1), n(2);
@@ -1579,6 +1595,12 @@ shifted_ceiling_residues() {
   return ok;
 }
 
+/*!
+  \brief Check zero constant divisibility.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 zero_constant_divisibility() {
   const Variable x(0), y(1), n(2);
@@ -1594,6 +1616,12 @@ zero_constant_divisibility() {
   return ok;
 }
 
+/*!
+  \brief Check lexical parity equation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 lexical_parity_equation() {
   const Variable x(0), y(1), n(2);
@@ -1611,6 +1639,12 @@ lexical_parity_equation() {
   return ok;
 }
 
+/*!
+  \brief Check lexical three residue equation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 lexical_three_residue_equation() {
   const Variable x(0), y(1), n(2);
@@ -1627,6 +1661,12 @@ lexical_three_residue_equation() {
   return ok;
 }
 
+/*!
+  \brief Check chained exact residues.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 chained_exact_residues() {
   const Variable x(0), y(1), n(2);
@@ -1642,6 +1682,12 @@ chained_exact_residues() {
   return ok;
 }
 
+/*!
+  \brief Check capped donor lexical choice.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 capped_donor_lexical_choice() {
   const Variable x(0), y(1), n(2), m(3);
@@ -1662,6 +1708,12 @@ capped_donor_lexical_choice() {
   return ok;
 }
 
+/*!
+  \brief Check shifted zero solution regions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 shifted_zero_solution_regions() {
   const Variable x(0), y(1), n(2);
@@ -1678,6 +1730,12 @@ shifted_zero_solution_regions() {
   return ok;
 }
 
+/*!
+  \brief Check capped donor cut strategies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 capped_donor_cut_strategies() {
   const Variable x(0), y(1), n(2), m(3);
@@ -1702,6 +1760,11 @@ capped_donor_cut_strategies() {
 }
 
 
+/*!
+  \brief Check artificial parameter assignment preserves normalized ratio.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001500
+*/
 bool
 artificial_parameter_assignment_preserves_normalized_ratio() {
   typedef PIP_Tree_Node::Artificial_Parameter Parameter;
@@ -1724,6 +1787,11 @@ artificial_parameter_assignment_preserves_normalized_ratio() {
     && donor.OK() && target.OK();
 }
 
+/*!
+  \brief Check artificial parameter large assignment retains owned numerator.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001500
+*/
 bool
 artificial_parameter_large_assignment_retains_owned_numerator() {
   typedef PIP_Tree_Node::Artificial_Parameter Parameter;
@@ -2201,6 +2269,8 @@ restored_false_context_keeps_lexical_solution() {
 // These are formula checks on public trees, with no assumed number, shape,
 // numbering or reuse of artificial parameters. The old tree is solved before
 // the second row is added, unlike the simultaneous shared-ceiling controls.
+/* @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 bool
 check_incremental_ceiling_phase(PIP_Problem& problem, unsigned model,
                                 bool pending_applied) {
@@ -2219,6 +2289,8 @@ check_incremental_ceiling_phase(PIP_Problem& problem, unsigned model,
   return true;
 }
 
+/* @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 bool
 check_incremental_ceiling_history(unsigned model) {
   const Variable x(0), y(1), n(2), m(3);
@@ -2260,26 +2332,60 @@ check_incremental_ceiling_history(unsigned model) {
   return true;
 }
 
+/*!
+  \brief Check incremental matching ceiling retains the first solution
+  family.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_matching_ceiling_retains_the_first_solution_family() {
   return check_incremental_ceiling_history(0);
 }
 
+/*!
+  \brief Check incremental integer shift preserves the fractional ceiling
+  family.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_integer_shift_preserves_the_fractional_ceiling_family() {
   return check_incremental_ceiling_history(1);
 }
 
+/*!
+  \brief Check incremental shared ceiling uses two original parameters.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_shared_ceiling_uses_two_original_parameters() {
   return check_incremental_ceiling_history(2);
 }
 
+/*!
+  \brief Check incremental ceiling cap preserves exact feasible parameter
+  regions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_ceiling_cap_preserves_exact_feasible_parameter_regions() {
   return check_incremental_ceiling_history(3);
 }
 
+/*!
+  \brief Check noncoprime coin equation has the literal gcd and residue
+  guards.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 noncoprime_coin_equation_has_the_literal_gcd_and_residue_guards() {
   const Variable x(0), y(1), n(2);
@@ -2303,6 +2409,13 @@ noncoprime_coin_equation_has_the_literal_gcd_and_residue_guards() {
   return true;
 }
 
+/*!
+  \brief Check capped coin equality uses the least admissible congruence
+  class.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 capped_coin_equality_uses_the_least_admissible_congruence_class() {
   const Variable x(0), y(1), n(2), m(3);
@@ -2330,6 +2443,13 @@ capped_coin_equality_uses_the_least_admissible_congruence_class() {
   return true;
 }
 
+/*!
+  \brief Check incremental nonsingular equalities have literal cone and
+  modulus guards.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_nonsingular_equalities_have_literal_cone_and_modulus_guards() {
   const Variable x(0), y(1), n(2), m(3);
@@ -2362,6 +2482,11 @@ incremental_nonsingular_equalities_have_literal_cone_and_modulus_guards() {
   return true;
 }
 
+/*!
+  \brief Check artificial parameter padding is an explicit value dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001500
+*/
 bool
 artificial_parameter_padding_is_an_explicit_value_dimension() {
   using Parameter = PIP_Tree_Node::Artificial_Parameter;

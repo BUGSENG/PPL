@@ -33,6 +33,8 @@ using PIP_Implementation::Compatibility_Workspace;
 using PIP_Implementation::compatibility_check;
 using PIP_Implementation::exact_compatibility_check;
 
+/* @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001491 */
 struct Compatibility_Access : PIP_Tree_Node {
   using PIP_Tree_Node::compatibility_check;
 };

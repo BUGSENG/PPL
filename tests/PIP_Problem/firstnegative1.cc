@@ -19,7 +19,18 @@ See COPYING or <https://www.gnu.org/licenses/>. */
 namespace {
 
 // Interleave parameters and unknowns to exercise parameter ranks as well.
-const Variable x(0), p(1), y(2), q(3);
+/* @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001491 */
+const Variable x(0);
+/* @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001491 */
+const Variable p(1);
+/* @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001491 */
+const Variable y(2);
+/* @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001491 */
+const Variable q(3);
 /*!
   @verifies PPL-SPEC-001488
   @verifies PPL-SPEC-001489

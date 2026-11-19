@@ -195,6 +195,12 @@ roundtrip_solved_inconsistent_constraints() {
   return ok;
 }
 
+/*!
+  \brief Check print default pip problem.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001493
+  @verifies PPL-SPEC-001495
+*/
 bool
 print_default_pip_problem() {
   PIP_Problem pip1;
@@ -454,6 +460,12 @@ propagate_solution_constraint_load_rejection() {
   return !rejected.ascii_load(malformed);
 }
 
+/*!
+  \brief Check solution expression memory is accounted.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001493
+  @verifies PPL-SPEC-001495
+*/
 bool
 solution_expression_memory_is_accounted() {
   const Variable x(0), y(1), p(2), q(3);
@@ -1107,6 +1119,12 @@ pip_diagnostics_include_literal_rows_and_parameter_identities() {
   return true;
 }
 
+/*!
+  \brief Check pip diagnostics follow pending input constraint admission.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001493
+  @verifies PPL-SPEC-001495
+*/
 bool
 pip_diagnostics_follow_pending_input_constraint_admission() {
   const Variable Y(1), P(2);
@@ -1329,6 +1347,13 @@ bool pip_owned_rounding_copies_outlive_donors_and_pending_cut_mutation() {
     && pip_rounding_memory_model(other, 1, true, false)
     && pip_rounding_memory_model(copy, 1, true, false);
 }
+/*!
+  \brief Check pip piecewise difference tree memory preserves both parameter
+  regions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001493
+  @verifies PPL-SPEC-001495
+*/
 bool pip_piecewise_difference_tree_memory_preserves_both_parameter_regions() {
   const Variable X(0), N(1), M(2);
   Constraint_System rows; rows.insert(X >= N-M);

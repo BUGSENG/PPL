@@ -24,7 +24,12 @@ along with this program; if not, see <https://www.gnu.org/licenses/>. */
 #include <vector>
 
 namespace {
-const Variable x(0), p(1), y(2);
+/* @verifies PPL-SPEC-001489 */
+const Variable x(0);
+/* @verifies PPL-SPEC-001489 */
+const Variable p(1);
+/* @verifies PPL-SPEC-001489 */
+const Variable y(2);
 /*!
   @verifies PPL-SPEC-001489
 */

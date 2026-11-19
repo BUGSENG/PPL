@@ -50,6 +50,7 @@ parameters() {
   return result;
 }
 
+/* @verifies PPL-SPEC-001489 */
 template <typename Cutting, typename Pivot>
 PIP_Problem
 problem(const std::vector<Constraint>& input, Representation storage,

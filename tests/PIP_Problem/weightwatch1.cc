@@ -31,26 +31,72 @@ using std::ios_base;
 
 namespace {
 
+/* @verifies PPL-SPEC-000853
+   @verifies PPL-SPEC-000857
+   @verifies PPL-SPEC-000858
+   @verifies PPL-SPEC-000862
+   @verifies PPL-SPEC-000867
+   @verifies PPL-SPEC-000870 */
 typedef
 Parma_Polyhedra_Library::Threshold_Watcher<Weightwatch_Traits> Weightwatch;
 
+/* @verifies PPL-SPEC-000853
+   @verifies PPL-SPEC-000857
+   @verifies PPL-SPEC-000858
+   @verifies PPL-SPEC-000862
+   @verifies PPL-SPEC-000867
+   @verifies PPL-SPEC-000870 */
 class Deterministic_Timeout
   : virtual public std::exception,
     public Parma_Polyhedra_Library::Throwable {
 public:
+  /* @verifies PPL-SPEC-000853
+     @verifies PPL-SPEC-000857
+     @verifies PPL-SPEC-000858
+     @verifies PPL-SPEC-000862
+     @verifies PPL-SPEC-000867
+     @verifies PPL-SPEC-000870 */
   const char* what() const noexcept override {
     return "deterministic timeout in weightwatch1.cc";
   }
 
+  /*!
+    \brief Check throw me.
+    @verifies PPL-SPEC-000853
+    @verifies PPL-SPEC-000857
+    @verifies PPL-SPEC-000858
+    @verifies PPL-SPEC-000862
+    @verifies PPL-SPEC-000867
+    @verifies PPL-SPEC-000870
+  */
   void throw_me() const override {
     throw *this;
   }
 };
 
+/*!
+  \brief Check too fat.
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000862
+  @verifies PPL-SPEC-000867
+  @verifies PPL-SPEC-000870
+*/
 void too_fat() {
   throw Deterministic_Timeout();
 }
 
+/*!
+  \brief Check large parameterized problem finishes within weight budget.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000862
+  @verifies PPL-SPEC-000867
+  @verifies PPL-SPEC-000870
+*/
 bool
 large_parameterized_problem_finishes_within_weight_budget() {
   Variable A(0);

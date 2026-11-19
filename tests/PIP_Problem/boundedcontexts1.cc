@@ -367,16 +367,34 @@ check_model(Model model) {
   return true;
 }
 
+/*!
+  \brief Check capacitated cover lexicographic optima.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 capacitated_cover_lexicographic_optima() {
   return check_model(Model::CAPACITATED_COVER);
 }
 
+/*!
+  \brief Check serial release precedence optima.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 serial_release_precedence_optima() {
   return check_model(Model::PRECEDENCE);
 }
 
+/*!
+  \brief Check opposing start window optima.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 opposing_start_window_optima() {
   return check_model(Model::OPPOSED_WINDOWS);
@@ -394,21 +412,45 @@ determinant_seven_resource_residues() {
   return check_model(Model::DETERMINANT_SEVEN);
 }
 
+/*!
+  \brief Check determinant eleven resource residues.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 determinant_eleven_resource_residues() {
   return check_model(Model::DETERMINANT_ELEVEN);
 }
 
+/*!
+  \brief Check two resource split optima.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 two_resource_split_optima() {
   return check_model(Model::TWO_RESOURCES);
 }
 
+/*!
+  \brief Check diophantine parameter context optima.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 diophantine_parameter_context_optima() {
   return check_model(Model::DIOPHANTINE_CONTEXT);
 }
 
+/*!
+  \brief Check parameter window capacity optima.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 parameter_window_capacity_optima() {
   return check_model(Model::WINDOW_CONTEXT);
@@ -426,6 +468,8 @@ strict_lattice_context_optima() {
   return check_model(Model::STRICT_CONTEXT);
 }
 
+/* @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 bool
 check_refined_solution(PIP_Problem& problem, Model model,
                        unsigned stage = 0) {
@@ -507,6 +551,12 @@ check_refined_solution(PIP_Problem& problem, Model model,
 }
 
 // Bounds are literal and small, so the scalar nested loops exhaust all cells.
+/*!
+  \brief Check incremental quotient guards match all bounded parameter cells.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 incremental_quotient_guards_match_all_bounded_parameter_cells() {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -548,6 +598,8 @@ incremental_quotient_guards_match_all_bounded_parameter_cells() {
 
 // The lower envelope is the literal function max(p,N-p). Restricting x
 // against either affine piece retains only the appropriate side of the V.
+/* @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 bool
 check_piecewise_guard_history(unsigned bound_kind) {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -639,21 +691,40 @@ check_piecewise_guard_history(unsigned bound_kind) {
   return all_match;
 }
 
+/*!
+  \brief Check surviving increasing piece retains parameter guard.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 surviving_increasing_piece_retains_parameter_guard() {
   return check_piecewise_guard_history(0);
 }
 
+/*!
+  \brief Check surviving decreasing piece retains complement guard.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 surviving_decreasing_piece_retains_complement_guard() {
   return check_piecewise_guard_history(1);
 }
 
+/*!
+  \brief Check central integer cell retains both piecewise guards.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 central_integer_cell_retains_both_piecewise_guards() {
   return check_piecewise_guard_history(2);
 }
 
+/* @verifies PPL-SPEC-001498 */
 bool
 check_loaded_decision_parent_links(bool keep_upper_parameters) {
   const Variable x(0), y(1), z(2), p(3), q(4);
@@ -716,16 +787,30 @@ check_loaded_decision_parent_links(bool keep_upper_parameters) {
          answer[0] == 2 && answer[1] == 0 && answer[2] == 0;
 }
 
+/*!
+  \brief Check loaded binary decision refines to increasing piece.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 loaded_binary_decision_refines_to_increasing_piece() {
   return check_loaded_decision_parent_links(true);
 }
 
+/*!
+  \brief Check loaded binary decision refines to decreasing piece.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001503
+*/
 bool
 loaded_binary_decision_refines_to_decreasing_piece() {
   return check_loaded_decision_parent_links(false);
 }
 
+/* @verifies PPL-SPEC-001489
+   @verifies PPL-SPEC-001503 */
 struct Scalar_Row {
   std::array<int, 5> coefficients;
   int constant;

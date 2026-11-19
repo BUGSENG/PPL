@@ -99,6 +99,7 @@ family_rows(Family family) {
 
 // Complete scalar predicates for x,y in[0,3] and the whole p,q context[0,2].
 // No PPL constraint evaluation or baseline answer supplies the expected graph.
+/* @verifies PPL-SPEC-001489 */
 bool
 admitted(Family family, int xv, int yv, int pv, int qv) {
   switch (family) {

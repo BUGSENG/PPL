@@ -32,6 +32,8 @@ using namespace Parma_Polyhedra_Library;
 // Tree expressions and artificial parameters may have working values beyond
 // the library coefficient range. Keep the independent mathematical evaluator
 // in GMP throughout, including floor division and branch predicates.
+/* @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 inline mpz_class
 affine_value(const Linear_Expression& expression,
              const std::vector<mpz_class>& values,
@@ -51,6 +53,8 @@ affine_value(const Linear_Expression& expression,
   return result;
 }
 
+/* @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 inline bool
 evaluate_exact(const PIP_Tree_Node* node, std::vector<mpz_class> values,
                 const Variables_Set& original_parameters,
@@ -98,6 +102,8 @@ evaluate_exact(const PIP_Tree_Node* node, std::vector<mpz_class> values,
 
 // Retain the coefficient-answer interface where the requested results fit;
 // callers can also request GMP answers without imposing that extra range.
+/* @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 template <typename Answer>
 inline bool
 evaluate(const PIP_Tree_Node* node, std::vector<Coefficient> original_values,
