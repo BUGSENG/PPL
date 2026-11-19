@@ -30,15 +30,75 @@ namespace PPL = Parma_Polyhedra_Library;
 namespace {
 
 // These are the keywords that indicate the individual assertions.
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001610
+  @satisfies PPL-SPEC-001611
+*/
 constexpr const char* zero_dim_univ = "ZE";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001610
+  @satisfies PPL-SPEC-001611
+*/
 constexpr const char* empty = "EM";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001610
+  @satisfies PPL-SPEC-001611
+*/
 constexpr const char* consys_min = "CM";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001610
+  @satisfies PPL-SPEC-001611
+*/
 constexpr const char* gensys_min = "GM";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001610
+  @satisfies PPL-SPEC-001611
+*/
 constexpr const char* consys_upd = "CS";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001610
+  @satisfies PPL-SPEC-001611
+*/
 constexpr const char* gensys_upd = "GS";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001610
+  @satisfies PPL-SPEC-001611
+*/
 constexpr const char* satc_upd = "SC";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001610
+  @satisfies PPL-SPEC-001611
+*/
 constexpr const char* satg_upd = "SG";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001610
+  @satisfies PPL-SPEC-001611
+*/
 constexpr const char* consys_pending = "CP";
+/*!
+  \brief Defines the exact keyword, sign or separator tokens consumed and
+    emitted by the status record protocol.
+  @satisfies PPL-SPEC-001610
+  @satisfies PPL-SPEC-001611
+*/
 constexpr const char* gensys_pending = "GP";
 
 /*! \brief Reads one signed keyword, assigning its Boolean on success.

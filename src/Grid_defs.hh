@@ -444,6 +444,7 @@ public:
     Thrown if \p num_dimensions exceeds the maximum allowed space
     dimension.
   */
+  /* @satisfies PPL-SPEC-001245 */
   explicit Grid(Congruence_System&& cgs);
 
   //! Builds a grid, copying a system of constraints.
@@ -481,6 +482,7 @@ public:
     Thrown if \p num_dimensions exceeds the maximum allowed space
     dimension.
   */
+  /* @satisfies PPL-SPEC-001247 */
   explicit Grid(Constraint_System&& cs);
 
   //! Builds a grid, copying a system of grid generators.
@@ -513,6 +515,7 @@ public:
     \exception std::length_error
     Thrown if \p num_dimensions exceeds the maximum allowed space dimension.
   */
+  /* @satisfies PPL-SPEC-001246 */
   explicit Grid(Grid_Generator_System&& ggs);
 
   //! Builds a grid out of a box.
@@ -680,6 +683,7 @@ public:
   const Congruence_System& congruences() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001250 */
   const Congruence_System& congruences() const && = delete;
 
   /*! \brief
@@ -695,6 +699,7 @@ public:
   const Congruence_System& minimized_congruences() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-001250 */
   const Congruence_System& minimized_congruences() const && = delete;
 
   /*! \brief
@@ -711,6 +716,7 @@ public:
   const Grid_Generator_System& grid_generators() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001250 */
   const Grid_Generator_System& grid_generators() const && = delete;
 
   /*! \brief
@@ -727,6 +733,7 @@ public:
   const Grid_Generator_System& minimized_grid_generators() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-001250 */
   const Grid_Generator_System& minimized_grid_generators() const && = delete;
 
   //! Returns the relations holding between \p *this and \p cg.
@@ -2445,18 +2452,23 @@ private:
     The return value <CODE>false</CODE> does not necessarily
     implies that \p *this is non-empty.
   */
+  /* @satisfies PPL-SPEC-001608 */
   bool marked_empty() const;
 
   //! Returns <CODE>true</CODE> if the system of congruences is up-to-date.
+  /* @satisfies PPL-SPEC-001608 */
   bool congruences_are_up_to_date() const;
 
   //! Returns <CODE>true</CODE> if the system of generators is up-to-date.
+  /* @satisfies PPL-SPEC-001608 */
   bool generators_are_up_to_date() const;
 
   //! Returns <CODE>true</CODE> if the system of congruences is minimized.
+  /* @satisfies PPL-SPEC-001608 */
   bool congruences_are_minimized() const;
 
   //! Returns <CODE>true</CODE> if the system of generators is minimized.
+  /* @satisfies PPL-SPEC-001608 */
   bool generators_are_minimized() const;
 
   //@} // Private Verifiers: Verify if Individual Flags are Set
@@ -2467,25 +2479,31 @@ private:
   /*! \brief
     Sets \p status to express that the grid is the universe
     0-dimension vector space, clearing all corresponding matrices.
+  @satisfies PPL-SPEC-001608
   */
   void set_zero_dim_univ();
 
   /*! \brief
     Sets \p status to express that the grid is empty, clearing all
     corresponding matrices.
+  @satisfies PPL-SPEC-001608
   */
   void set_empty() const;
 
   //! Sets \p status to express that congruences are up-to-date.
+  /* @satisfies PPL-SPEC-001608 */
   void set_congruences_up_to_date() const;
 
   //! Sets \p status to express that generators are up-to-date.
+  /* @satisfies PPL-SPEC-001608 */
   void set_generators_up_to_date() const;
 
   //! Sets \p status to express that congruences are minimized.
+  /* @satisfies PPL-SPEC-001608 */
   void set_congruences_minimized() const;
 
   //! Sets \p status to express that generators are minimized.
+  /* @satisfies PPL-SPEC-001608 */
   void set_generators_minimized() const;
 
   //@} // State Flag Setters: Set Only the Specified Flags
@@ -2494,18 +2512,23 @@ private:
   //@{
 
   //! Clears the \p status flag indicating that the grid is empty.
+  /* @satisfies PPL-SPEC-001608 */
   void clear_empty() const;
 
   //! Sets \p status to express that congruences are out of date.
+  /* @satisfies PPL-SPEC-001608 */
   void clear_congruences_up_to_date() const;
 
   //! Sets \p status to express that generators are out of date.
+  /* @satisfies PPL-SPEC-001608 */
   void clear_generators_up_to_date() const;
 
   //! Sets \p status to express that congruences are no longer minimized.
+  /* @satisfies PPL-SPEC-001608 */
   void clear_congruences_minimized() const;
 
   //! Sets \p status to express that generators are no longer minimized.
+  /* @satisfies PPL-SPEC-001608 */
   void clear_generators_minimized() const;
 
   //@} // State Flag Cleaners: Clear Only the Specified Flag
@@ -2514,6 +2537,7 @@ private:
   //@{
 
   //! Updates and minimizes the congruences from the generators.
+  /* @satisfies PPL-SPEC-001250 */
   void update_congruences() const;
 
   //! Updates and minimizes the generators from the congruences.
@@ -2525,6 +2549,7 @@ private:
     It is illegal to call this method when the Status field already
     declares the grid to be empty.
   */
+  /* @satisfies PPL-SPEC-001250 */
   bool update_generators() const;
 
   //@} // Updating Matrices
@@ -2541,6 +2566,7 @@ private:
     Minimization is performed on each system only if the minimized
     Status field is clear.
   */
+  /* @satisfies PPL-SPEC-001250 */
   bool minimize() const;
 
   //@} // Minimization of Descriptions
@@ -2662,6 +2688,7 @@ private:
     current, then extended; its minimality and the generator cache are
     invalidated. Inconsistency can remain undetected until a later query. No
     minimized-generator precondition is required.
+  @satisfies PPL-SPEC-001274
   */
   void add_congruence_no_check(const Congruence& cg);
 
@@ -2690,6 +2717,7 @@ private:
     \warning
     If \p c and \p *this are dimension-incompatible,
     the behavior is undefined.
+  @satisfies PPL-SPEC-001279
   */
   void refine_no_check(const Constraint& c);
 
@@ -2859,6 +2887,8 @@ private:
     \p row so that the element at index \p column of \p row is zero.
   */
   // A member of Grid for access to Matrix<Dense_Row>::rows.
+  /* @satisfies PPL-SPEC-001241
+     @satisfies PPL-SPEC-001250 */
   static void reduce_line_with_line(Grid_Generator& row,
                                     const Grid_Generator& pivot,
                                     dimension_type column);
@@ -2870,6 +2900,8 @@ private:
     is zero.
   */
   // A member of Grid for access to Matrix<Dense_Row>::rows.
+  /* @satisfies PPL-SPEC-001241
+     @satisfies PPL-SPEC-001250 */
   static void reduce_equality_with_equality(Congruence& row,
                                             const Congruence& pivot,
                                             dimension_type column);
@@ -2897,6 +2929,8 @@ private:
     Client code has to fix that (if needed) and assert OK().
   */
   // Part of Grid for access to Matrix<Dense_Row>::rows.
+  /* @satisfies PPL-SPEC-001241
+     @satisfies PPL-SPEC-001250 */
   template <typename R>
   static void reduce_pc_with_pc(R& row,
                                 R& pivot,
@@ -2914,6 +2948,8 @@ private:
   // of Grid_Generator_System) to simplify the implementation of `simplify()'.
   // NOTE: This may invalidate `row' and the rows in `sys'. Client code must
   // fix/check this.
+  /* @satisfies PPL-SPEC-001241
+     @satisfies PPL-SPEC-001250 */
   static void reduce_parameter_with_line(Grid_Generator& row,
                                          const Grid_Generator& pivot,
                                          dimension_type column,
@@ -2933,6 +2969,8 @@ private:
   // A member of Grid for access to Matrix<Dense_Row>::rows.
   // This takes a parameter with type Swapping_Vector<Congruence> (instead of
   // Congruence_System) to simplify the implementation of `conversion()'.
+  /* @satisfies PPL-SPEC-001241
+     @satisfies PPL-SPEC-001250 */
   static void reduce_congruence_with_equality(Congruence& row,
                                               const Congruence& pivot,
                                               dimension_type column,
@@ -2971,6 +3009,8 @@ private:
     \param generators
     Flag indicating whether \p sys is a congruence or generator system
   */
+  /* @satisfies PPL-SPEC-001241
+     @satisfies PPL-SPEC-001250 */
   template <typename M>
   // This takes a parameter with type `Swapping_Vector<M::row_type>'
   // instead of `M' to simplify the implementation of simplify().
@@ -3092,50 +3132,247 @@ private:
   //@{
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
 protected:
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param other_name Name of the other argument included in the diagnostic.
+    \param other_dim Ambient dimension of the other argument.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   void throw_dimension_incompatible(const char* method,
                                     const char* other_name,
                                     dimension_type other_dim) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param gr_name Name of the grid argument included in the diagnostic.
+    \param gr Grid argument whose ambient dimension is being checked.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   void throw_dimension_incompatible(const char* method,
                                     const char* gr_name,
                                     const Grid& gr) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param le_name Name of the linear-expression argument included in the
+      diagnostic.
+    \param le Linear-expression argument whose ambient dimension is being
+      checked.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   void throw_dimension_incompatible(const char* method,
                                     const char* le_name,
                                     const Linear_Expression& le) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param cg_name Name of the congruence argument included in the
+      diagnostic.
+    \param cg Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   void throw_dimension_incompatible(const char* method,
                                     const char* cg_name,
                                     const Congruence& cg) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param c_name Name of the constraint argument included in the diagnostic.
+    \param c Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   void throw_dimension_incompatible(const char* method,
                                     const char* c_name,
                                     const Constraint& c) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param g_name Name of the generator argument included in the diagnostic.
+    \param g Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   void throw_dimension_incompatible(const char* method,
                                     const char* g_name,
                                     const Grid_Generator& g) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param g_name Name of the generator argument included in the diagnostic.
+    \param g Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   void throw_dimension_incompatible(const char* method,
                                     const char* g_name,
                                     const Generator& g) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param cgs_name Name of the congruence-system argument included in the
+      diagnostic.
+    \param cgs Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   void throw_dimension_incompatible(const char* method,
                                     const char* cgs_name,
                                     const Congruence_System& cgs) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param cs_name Name of the constraint-system argument included in the
+      diagnostic.
+    \param cs Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   void throw_dimension_incompatible(const char* method,
                                     const char* cs_name,
                                     const Constraint_System& cs) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param gs_name Name of the generator-system argument included in the
+      diagnostic.
+    \param gs Argument whose dimension, topology or kind fails the operation
+      prerequisite.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   void throw_dimension_incompatible(const char* method,
                                     const char* gs_name,
                                     const Grid_Generator_System& gs) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param var_name Name of the variable argument included in the diagnostic.
+    \param var Variable whose index is being checked.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   void throw_dimension_incompatible(const char* method,
                                     const char* var_name,
                                     Variable var) const;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param required_space_dim Ambient dimension required by the attempted
+      operation.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   void throw_dimension_incompatible(const char* method,
                                     dimension_type required_space_dim) const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param reason Explanation of the rejected argument.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   static void throw_invalid_argument(const char* method,
                                      const char* reason);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param c_name Name of the constraint argument included in the diagnostic.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   static void throw_invalid_constraint(const char* method,
                                        const char* c_name);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param cs_name Name of the constraint-system argument included in the
+      diagnostic.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   static void throw_invalid_constraints(const char* method,
                                         const char* cs_name);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param g_name Name of the generator argument included in the diagnostic.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   static void throw_invalid_generator(const char* method,
                                       const char* g_name);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Delivers operation guard exceptions under the common rational-grid
+      argument and dimension prerequisites.
+    \param method Public operation name included in the exception diagnostic.
+    \param gs_name Name of the generator-system argument included in the
+      diagnostic.
+    @satisfies PPL-SPEC-001241
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001241 */
   static void throw_invalid_generators(const char* method,
                                        const char* gs_name);
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS

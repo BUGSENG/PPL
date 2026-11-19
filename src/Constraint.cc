@@ -34,6 +34,7 @@ site: https://bugseng.com/ppl . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+/* @satisfies PPL-SPEC-000101 */
 void
 PPL::Constraint::throw_invalid_argument(const char* const method,
                                         const char* const message) const {
@@ -43,6 +44,7 @@ PPL::Constraint::throw_invalid_argument(const char* const method,
   throw std::invalid_argument(s.str());
 }
 
+/* @satisfies PPL-SPEC-000101 */
 void
 PPL::Constraint::throw_dimension_incompatible(const char* const method,
                                               const char* const name_var,
@@ -54,6 +56,7 @@ PPL::Constraint::throw_dimension_incompatible(const char* const method,
   throw std::invalid_argument(s.str());
 }
 
+/* @satisfies PPL-SPEC-000103 */
 PPL::Constraint
 PPL::Constraint::construct_epsilon_geq_zero() {
   Linear_Expression e;
@@ -185,6 +188,8 @@ PPL::Constraint::is_inconsistent() const {
   }
 }
 
+/* @satisfies PPL-SPEC-000101
+   @satisfies PPL-SPEC-000425 */
 void
 PPL::Constraint::linear_combine(const Constraint& y, const dimension_type i) {
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
@@ -198,6 +203,7 @@ PPL::Constraint::linear_combine(const Constraint& y, const dimension_type i) {
 }
 
 /*! \relates Parma_Polyhedra_Library::Constraint */
+/* @satisfies PPL-SPEC-000109 */
 int
 PPL::compare(const Constraint& x, const Constraint& y) {
   // Order equalities before inequalities, then compare their affine rows.
@@ -256,6 +262,7 @@ PPL::Constraint::is_equal_to(const Constraint& y) const {
   return expr.is_equal_to(y.expr) && (kind_ == y.kind_) && (topology() == y.topology());
 }
 
+/* @satisfies PPL-SPEC-000101 */
 void
 PPL::Constraint::sign_normalize() {
   if (is_line_or_equality()) {
@@ -268,6 +275,7 @@ PPL_TLS const PPL::Constraint* PPL::Constraint::zero_dim_positivity_p = nullptr;
 PPL_TLS const PPL::Constraint* PPL::Constraint::epsilon_geq_zero_p = nullptr;
 PPL_TLS const PPL::Constraint* PPL::Constraint::epsilon_leq_one_p = nullptr;
 
+/* @satisfies PPL-SPEC-000103 */
 void
 PPL::Constraint::initialize() {
   // Construct all shared constraints under temporary ownership before publishing
@@ -292,6 +300,7 @@ PPL::Constraint::initialize() {
   epsilon_leq_one_p = epsilon_leq_one.release();
 }
 
+/* @satisfies PPL-SPEC-000103 */
 void
 PPL::Constraint::finalize() {
   // Release each shared constraint and clear its published pointer, completing

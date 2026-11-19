@@ -30,6 +30,7 @@ site: https://bugseng.com/ppl . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+/* @satisfies PPL-SPEC-000221 */
 void
 PPL::Grid_Generator::throw_dimension_incompatible(const char* const method,
                                                   const char* const name_var,
@@ -41,6 +42,7 @@ PPL::Grid_Generator::throw_dimension_incompatible(const char* const method,
   throw std::invalid_argument(s.str());
 }
 
+/* @satisfies PPL-SPEC-000221 */
 void
 PPL::Grid_Generator::throw_invalid_argument(const char* const method,
                                             const char* const reason) const {
@@ -255,6 +257,8 @@ PPL::Grid_Generator::ascii_load(std::istream& s) {
   return OK();
 }
 
+/* @satisfies PPL-SPEC-000221
+   @satisfies PPL-SPEC-000229 */
 void
 PPL::Grid_Generator::set_is_parameter() {
   if (is_line()) {
@@ -270,6 +274,8 @@ PPL::Grid_Generator::set_is_parameter() {
   }
 }
 
+/* @satisfies PPL-SPEC-000221
+   @satisfies PPL-SPEC-000425 */
 void
 PPL::Grid_Generator::linear_combine(const Grid_Generator& y,
                                     const dimension_type i) {
@@ -278,6 +284,7 @@ PPL::Grid_Generator::linear_combine(const Grid_Generator& y,
 }
 
 /*! \relates Parma_Polyhedra_Library::Grid_Generator */
+/* @satisfies PPL-SPEC-000232 */
 int
 PPL::compare(const Grid_Generator& x, const Grid_Generator& y) {
   // Order line generators before the other grid-generator kinds, then compare
@@ -349,6 +356,7 @@ PPL::Grid_Generator::scale_to_divisor(Coefficient_traits::const_reference d) {
   }
 }
 
+/* @satisfies PPL-SPEC-000221 */
 void
 PPL::Grid_Generator::sign_normalize() {
   if (is_line_or_equality()) {
@@ -359,12 +367,14 @@ PPL::Grid_Generator::sign_normalize() {
 PPL_TLS const PPL::Grid_Generator*
 PPL::Grid_Generator::zero_dim_point_p = nullptr;
 
+/* @satisfies PPL-SPEC-000224 */
 void
 PPL::Grid_Generator::initialize() {
   PPL_ASSERT(zero_dim_point_p == nullptr);
   zero_dim_point_p = new Grid_Generator(grid_point());
 }
 
+/* @satisfies PPL-SPEC-000224 */
 void
 PPL::Grid_Generator::finalize() {
   PPL_ASSERT(zero_dim_point_p != nullptr);
@@ -372,6 +382,7 @@ PPL::Grid_Generator::finalize() {
   zero_dim_point_p = nullptr;
 }
 
+/* @satisfies PPL-SPEC-000234 */
 void
 PPL::Grid_Generator::fancy_print(std::ostream& s) const {
   // Print the kind and coordinate expression, adding parentheses and a divisor

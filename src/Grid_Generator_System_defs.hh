@@ -550,6 +550,7 @@ public:
     Linear_System<Grid_Generator>::const_iterator i;
 
     //! Copy constructor from Linear_System< Grid_Generator>::const_iterator.
+    /* @satisfies PPL-SPEC-000238 */
     const_iterator(const Linear_System<Grid_Generator>::const_iterator& y);
   };
 
@@ -717,6 +718,7 @@ private:
   void insert(Grid_Generator_System& gs, Recycle_Input);
 
   //! Returns a constant reference to the \p k- th generator of the system.
+  /* @satisfies PPL-SPEC-000406 */
   const Grid_Generator& operator[](dimension_type k) const;
 
   /*! \brief
@@ -754,6 +756,7 @@ private:
                     Coefficient_traits::const_reference denominator);
 
   //! Sets the sortedness flag of the system to \p b.
+  /* @satisfies PPL-SPEC-000408 */
   void set_sorted(bool b);
 
   /*! \brief
@@ -779,6 +782,7 @@ private:
   void remove_space_dimensions(const Variables_Set& vars);
 
   //! Sets the index to indicate that the system has no pending rows.
+  /* @satisfies PPL-SPEC-000407 */
   void unset_pending_rows();
 
   //! Permutes the space dimensions of the matrix.
@@ -793,19 +797,41 @@ private:
     \f$ \{ x_1 \mapsto x_2, x_2 \mapsto x_3, x_3 \mapsto x_1 \}\f$ can be
     represented by the vector containing \f$ x_1, x_2, x_3 \f$.
   */
+  /* @satisfies PPL-SPEC-000415 */
   void permute_space_dimensions(const std::vector<Variable>& cycle);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the geometric row-system system extent, row access and
+      read-only traversal.
+    \return True exactly when the specified predicate holds.
+    @satisfies PPL-SPEC-000406
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000406 */
   bool has_no_rows() const;
 
   //! Makes the system shrink by removing its \p n trailing rows.
+  /* @satisfies PPL-SPEC-000412 */
   void remove_trailing_rows(dimension_type n);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the named descriptor/container contribution to
+      grid-generator insertion, zero steps and ownership transfer.
+    \param g Source descriptor or row system.
+    @satisfies PPL-SPEC-000237
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000237 */
   void insert_verbatim(const Grid_Generator& g);
 
   //! Returns the system topology.
+  /* @satisfies PPL-SPEC-000416 */
   Topology topology() const;
 
   //! Returns the index of the first pending row.
+  /* @satisfies PPL-SPEC-000407 */
   dimension_type first_pending_row() const;
 
   Linear_System<Grid_Generator> sys;

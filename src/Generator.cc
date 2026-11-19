@@ -33,6 +33,7 @@ site: https://bugseng.com/ppl . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+/* @satisfies PPL-SPEC-000181 */
 void
 PPL::Generator::throw_dimension_incompatible(const char* const method,
                                              const char* const v_name,
@@ -44,6 +45,7 @@ PPL::Generator::throw_dimension_incompatible(const char* const method,
   throw std::invalid_argument(s.str());
 }
 
+/* @satisfies PPL-SPEC-000181 */
 void
 PPL::Generator::throw_invalid_argument(const char* const method,
                                        const char* const reason) const {
@@ -206,6 +208,8 @@ PPL::Generator
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-000181
+   @satisfies PPL-SPEC-000425 */
 void
 PPL::Generator::linear_combine(const Generator& y, const dimension_type i) {
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
@@ -301,6 +305,7 @@ PPL::Generator::is_equal_to(const Generator& y) const {
          && (topology_ == y.topology_);
 }
 
+/* @satisfies PPL-SPEC-000181 */
 void
 PPL::Generator::sign_normalize() {
   if (is_line_or_equality()) {
@@ -311,6 +316,7 @@ PPL::Generator::sign_normalize() {
 PPL_TLS const PPL::Generator* PPL::Generator::zero_dim_point_p = nullptr;
 PPL_TLS const PPL::Generator* PPL::Generator::zero_dim_closure_point_p = nullptr;
 
+/* @satisfies PPL-SPEC-000184 */
 void
 PPL::Generator::initialize() {
   PPL_ASSERT(zero_dim_point_p == nullptr);
@@ -322,6 +328,7 @@ PPL::Generator::initialize() {
   zero_dim_closure_point_p = zero_dim_closure_point.release();
 }
 
+/* @satisfies PPL-SPEC-000184 */
 void
 PPL::Generator::finalize() {
   PPL_ASSERT(zero_dim_point_p != nullptr);
@@ -333,6 +340,7 @@ PPL::Generator::finalize() {
   zero_dim_closure_point_p = nullptr;
 }
 
+/* @satisfies PPL-SPEC-000193 */
 void
 PPL::Generator::fancy_print(std::ostream& s) const {
     // Print the generator kind and its homogeneous coordinates in the public
@@ -447,6 +455,7 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Generator::Type& t) {
   return s;
 }
 
+/* @satisfies PPL-SPEC-000191 */
 bool
 PPL::Generator::is_matching_closure_point(const Generator& p) const {
   PPL_ASSERT(topology() == p.topology()

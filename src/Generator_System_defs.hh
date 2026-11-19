@@ -489,6 +489,15 @@ private:
   // Allows focused tests of the private simplification contract.
   friend struct Generator_System_Test_Access;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the geometric row-system system extent, row access and
+      read-only traversal.
+    \return True exactly when the specified predicate holds.
+    @satisfies PPL-SPEC-000406
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000406 */
   bool has_no_rows() const;
 
   /*! \brief
@@ -497,6 +506,7 @@ private:
     The space dimension of the variable with the highest space
     dimension in \p vars must be at most the space dimension
     of \p this.
+  @satisfies PPL-SPEC-000414
   */
   void remove_space_dimensions(const Variables_Set& vars);
 
@@ -512,11 +522,22 @@ private:
     \f$ \{ x_1 \mapsto x_2, x_2 \mapsto x_3, x_3 \mapsto x_1 \}\f$ can be
     represented by the vector containing \f$ x_1, x_2, x_3 \f$.
   */
+  /* @satisfies PPL-SPEC-000415 */
   void permute_space_dimensions(const std::vector<Variable>& cycle);
 
   //! Swaps the coefficients of the variables \p v1 and \p v2 .
+  /* @satisfies PPL-SPEC-000415 */
   void swap_space_dimensions(Variable v1, Variable v2);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the geometric row-system system extent, row access and
+      read-only traversal.
+    \return Value of the specified query or construction.
+    @satisfies PPL-SPEC-000406
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000406 */
   dimension_type num_rows() const;
 
   /*! \brief
@@ -532,38 +553,56 @@ private:
     \f$N = \bigl(\genfrac{}{}{0pt}{}{0}{M}\genfrac{}{}{0pt}{}{J}{o}\bigr)\f$,
     where \f$J\f$ is the specular image
     of the \f$n \times n\f$ identity matrix.
+  @satisfies PPL-SPEC-000429
   */
   void add_universe_rows_and_space_dimensions(dimension_type n);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the geometric row-system topology queries and
+      hidden-epsilon layout conversion.
+    \return Value of the specified query or construction.
+    @satisfies PPL-SPEC-000416
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000416 */
   Topology topology() const;
 
   //! Returns the index of the first pending row.
+  /* @satisfies PPL-SPEC-000407 */
   dimension_type first_pending_row() const;
 
   //! Sets the index to indicate that the system has no pending rows.
+  /* @satisfies PPL-SPEC-000407 */
   void unset_pending_rows();
 
   //! Sets the sortedness flag of the system to \p b.
+  /* @satisfies PPL-SPEC-000408 */
   void set_sorted(bool b);
 
   //! Returns the value of the sortedness flag.
+  /* @satisfies PPL-SPEC-000408 */
   bool is_sorted() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if
     the system topology is <CODE>NECESSARILY_CLOSED</CODE>.
+  @satisfies PPL-SPEC-000416
   */
   bool is_necessarily_closed() const;
 
   //! Full assignment operator: pending rows are copied as pending.
+  /* @satisfies PPL-SPEC-000403 */
   void assign_with_pending(const Generator_System& y);
 
   //! Returns the number of rows that are in the pending part of the system.
+  /* @satisfies PPL-SPEC-000407 */
   dimension_type num_pending_rows() const;
 
   /*! \brief
     Sorts the pending rows and eliminates those that also occur
     in the non-pending part of the system.
+  @satisfies PPL-SPEC-000420
   */
   void sort_pending_and_remove_duplicates();
 
@@ -573,24 +612,28 @@ private:
 
     \param sat
     Bit matrix with rows corresponding to the rows of \p *this.
+  @satisfies PPL-SPEC-000428
   */
   void sort_and_remove_with_sat(Bit_Matrix& sat);
 
   /*! \brief
     Sorts the non-pending rows (in growing order) and eliminates
     duplicated ones.
+  @satisfies PPL-SPEC-000419
   */
   void sort_rows();
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this is sorted,
     without checking for duplicates.
+  @satisfies PPL-SPEC-000408
   */
   bool check_sorted() const;
 
   /*! \brief
     Returns the number of rows in the system
     that represent either lines or equalities.
+  @satisfies PPL-SPEC-000425
   */
   dimension_type num_lines_or_equalities() const;
 
@@ -602,6 +645,7 @@ private:
     keep_sorted requests it, in linear time; otherwise use constant-time
     status-aware swaps and clear the certificate when needed. See
     Linear_System::remove_row().
+  @satisfies PPL-SPEC-000412
   */
   void remove_row(dimension_type i, bool keep_sorted = false);
 
@@ -613,10 +657,12 @@ private:
     \param indexes
     specifies a list of row indexes.
     It must be sorted.
+  @satisfies PPL-SPEC-000412
   */
   void remove_rows(const std::vector<dimension_type>& indexes);
 
   //! Makes the system shrink by removing its \p n trailing rows.
+  /* @satisfies PPL-SPEC-000412 */
   void remove_trailing_rows(dimension_type n);
 
   /*! \brief
@@ -631,6 +677,7 @@ private:
     The result is an upper triangular subsystem of equalities:
     for each equality, the pivot is chosen starting from
     the right-most columns.
+  @satisfies PPL-SPEC-000425
   */
   dimension_type gauss(dimension_type n_lines_or_equalities);
 
@@ -643,10 +690,12 @@ private:
     coefficients different from zero, computes the expression of an element
     as a function of the remaining ones and then substitutes this expression
     in all the other rows.
+  @satisfies PPL-SPEC-000426
   */
   void back_substitute(dimension_type n_lines_or_equalities);
 
   //! Strongly normalizes the system.
+  /* @satisfies PPL-SPEC-000418 */
   void strong_normalize();
 
   /*! \brief
@@ -656,6 +705,7 @@ private:
     Duplicated rows will occur only once in the result.
     On entry, both systems are assumed to be sorted and have
     no pending rows.
+  @satisfies PPL-SPEC-000421
   */
   void merge_rows_assign(const Generator_System& y);
 
@@ -663,10 +713,12 @@ private:
     Adds to \p *this a copy of  the rows of \p y.
 
     It is assumed that \p *this has no pending rows.
+  @satisfies PPL-SPEC-000409
   */
   void insert(const Generator_System& y);
 
   //! Adds a copy of the rows of \c y to the pending part of \c *this.
+  /* @satisfies PPL-SPEC-000410 */
   void insert_pending(const Generator_System& r);
 
   /*! \brief
@@ -678,6 +730,7 @@ private:
   friend class Generator_System_const_iterator;
 
   //! Builds an empty system of generators having the specified topology.
+  /* @satisfies PPL-SPEC-000403 */
   explicit Generator_System(Topology topol,
                             Representation r = default_representation);
 
@@ -685,6 +738,7 @@ private:
     Builds a system of rays/points on a \p space_dim dimensional space. If
     \p topol is <CODE>NOT_NECESSARILY_CLOSED</CODE> the \f$\epsilon\f$
     dimension is added.
+  @satisfies PPL-SPEC-000403
   */
   Generator_System(Topology topol, dimension_type space_dim,
                    Representation r = default_representation);
@@ -742,6 +796,7 @@ private:
   void convert_into_non_necessarily_closed();
 
   //! Returns a constant reference to the \p k- th generator of the system.
+  /* @satisfies PPL-SPEC-000406 */
   const Generator& operator[](dimension_type k) const;
 
   /*! \brief
@@ -758,6 +813,7 @@ private:
     Returns <CODE>true</CODE> if all the generators satisfy \p c.
 
     It is assumed that <CODE>c.is_necessarily_closed()</CODE> holds.
+  @satisfies PPL-SPEC-001332
   */
   bool satisfied_by_all_generators_C(const Constraint& c) const;
 
@@ -765,6 +821,7 @@ private:
     Returns <CODE>true</CODE> if all the generators satisfy \p c.
 
     It is assumed that <CODE>c.is_necessarily_closed()</CODE> does not hold.
+  @satisfies PPL-SPEC-001332
   */
   bool satisfied_by_all_generators_NNC(const Constraint& c) const;
 
@@ -819,6 +876,7 @@ private:
     to provide a partial simplification of the system of generators.
 
     It is assumed that the system has no pending generators.
+  @satisfies PPL-SPEC-000427
   */
   void simplify();
 
@@ -990,6 +1048,7 @@ private:
   const Linear_System<Generator>* gsp;
 
   //! Constructor.
+  /* @satisfies PPL-SPEC-000199 */
   Generator_System_const_iterator(const Linear_System<Generator>::const_iterator& iter,
       const Generator_System& gsys);
 

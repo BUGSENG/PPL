@@ -31,6 +31,13 @@ site: https://bugseng.com/ppl . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+/*!
+  \brief Adds a grid generator with the specified copy/recycle ownership and
+    zero-direction admission.
+  \param gs Source descriptor or row system consumed by the tagged transfer
+    or recycling operation.
+  @satisfies PPL-SPEC-000237
+*/
 void
 PPL::Grid_Generator_System::insert(Grid_Generator_System& gs, Recycle_Input) {
   // Align both systems' dimensions, then transfer each source generator into
@@ -59,6 +66,13 @@ PPL::Grid_Generator_System::insert(const Grid_Generator& g) {
   insert(std::move(tmp));
 }
 
+/*!
+  \brief Adds a grid generator with the specified copy/recycle ownership and
+    zero-direction admission.
+  \param g Source descriptor or row system consumed by the tagged transfer or
+    recycling operation.
+  @satisfies PPL-SPEC-000237
+*/
 void
 PPL::Grid_Generator_System::insert(Grid_Generator& g, Recycle_Input) {
   if (g.is_parameter() && g.all_homogeneous_terms_are_zero()) {
@@ -76,6 +90,7 @@ PPL::Grid_Generator_System::insert(Grid_Generator& g, Recycle_Input) {
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-001287 */
 void
 PPL::Grid_Generator_System
 ::affine_image(const Variable v,
@@ -143,6 +158,7 @@ PPL::Grid_Generator_System::ascii_load(std::istream& s) {
 PPL_TLS const PPL::Grid_Generator_System*
 PPL::Grid_Generator_System::zero_dim_univ_p = nullptr;
 
+/* @satisfies PPL-SPEC-000235 */
 void
 PPL::Grid_Generator_System::initialize() {
   PPL_ASSERT(zero_dim_univ_p == nullptr);
@@ -150,6 +166,7 @@ PPL::Grid_Generator_System::initialize() {
     = new Grid_Generator_System(Grid_Generator::zero_dim_point());
 }
 
+/* @satisfies PPL-SPEC-000235 */
 void
 PPL::Grid_Generator_System::finalize() {
   PPL_ASSERT(zero_dim_univ_p != nullptr);
@@ -206,6 +223,7 @@ PPL::IO_Operators::operator<<(std::ostream& s,
   }
 }
 
+/* @satisfies PPL-SPEC-000238 */
 void
 PPL::Grid_Generator_System
 ::add_universe_rows_and_columns(const dimension_type dims) {
@@ -226,12 +244,14 @@ PPL::Grid_Generator_System
   }
 }
 
+/* @satisfies PPL-SPEC-000238 */
 void
 PPL::Grid_Generator_System
 ::remove_space_dimensions(const Variables_Set& vars) {
   sys.remove_space_dimensions(vars);
 }
 
+/* @satisfies PPL-SPEC-000238 */
 void
 PPL::Grid_Generator_System
 ::set_space_dimension(const dimension_type space_dim) {
@@ -239,6 +259,7 @@ PPL::Grid_Generator_System
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-000238 */
 void
 PPL::Grid_Generator_System::remove_invalid_lines_and_parameters() {
   // The origin of the vector space cannot be a valid line/parameter.

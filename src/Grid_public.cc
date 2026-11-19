@@ -2212,11 +2212,21 @@ PPL::Grid::difference_assign(const Grid& y) {
 
 namespace {
 
+/*!
+  \brief Stores excluded search pairs for meet-preserving grid simplification
+    in a context.
+  @satisfies PPL-SPEC-001285
+*/
 struct Ruled_Out_Pair {
   PPL::dimension_type congruence_index;
   PPL::dimension_type num_ruled_out;
 };
 
+/*!
+  \brief Stores excluded search pairs for meet-preserving grid simplification
+    in a context.
+  @satisfies PPL-SPEC-001285
+*/
 struct Ruled_Out_Less_Than {
   /*! \brief
     Orders candidates by decreasing number of excluded congruences.

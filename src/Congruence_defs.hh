@@ -206,6 +206,17 @@ public:
 
   // Internal transfer into a container. The donor is destroyed or
   // restored before any descriptor operation can observe it.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Constructs the internal descriptor row with the kind, topology and
+      affine payload required by its value contract.
+    \param source Source row or descriptor retained under the selected
+      transfer/copy contract.
+    \param tag Selects the internal container-transfer construction.
+    @satisfies PPL-SPEC-000141
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000141 */
   Congruence(Congruence& source, const Container_Transfer_Tag&) noexcept;
 
   /*! \brief
@@ -325,6 +336,7 @@ public:
   expr_type expression() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000147 */
   expr_type expression() const && = delete;
 
   /*! \brief
@@ -343,6 +355,7 @@ public:
   Coefficient_traits::const_reference coefficient(Variable v) const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000147 */
   Coefficient_traits::const_reference coefficient(Variable v) const && = delete;
 
   /*! \brief
@@ -356,6 +369,7 @@ public:
   Coefficient_traits::const_reference inhomogeneous_term() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000147 */
   Coefficient_traits::const_reference inhomogeneous_term() const && = delete;
 
   /*! \brief
@@ -369,6 +383,7 @@ public:
   Coefficient_traits::const_reference modulus() const &;
 
   //! Prevent borrowing from a temporary object.
+  /* @satisfies PPL-SPEC-000147 */
   Coefficient_traits::const_reference modulus() const && = delete;
 
   /*! \brief
@@ -839,6 +854,7 @@ private:
     requiring them to fit Coefficient. The predicate
     alone is not complete congruence equivalence; in particular both zero
     moduli make the cross-products zero independently of the coefficients.
+  @satisfies PPL-SPEC-001307
   */
   bool is_equal_at_dimension(Variable v,
                              const Congruence& cg) const;

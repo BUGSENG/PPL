@@ -33,6 +33,7 @@ site: https://bugseng.com/ppl . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+/* @satisfies PPL-SPEC-000416 */
 bool
 PPL::Generator_System::
 adjust_topology_and_space_dimension(const Topology new_topology,
@@ -78,6 +79,7 @@ adjust_topology_and_space_dimension(const Topology new_topology,
 // Reuse a run of existing companions at the scan boundary. Stop matching at
 // the first unpaired entry, so ordinary inputs retain the linear append pass
 // without sorting processed/pending rows or maintaining a lookup structure.
+/* @satisfies PPL-SPEC-000195 */
 void
 PPL::Generator_System::add_corresponding_closure_points() {
   PPL_ASSERT(!sys.is_necessarily_closed());
@@ -118,6 +120,7 @@ PPL::Generator_System::add_corresponding_closure_points() {
 // Reuse a run of existing companions at the scan boundary. Stop matching at
 // the first unpaired entry, so ordinary inputs retain the linear append pass
 // without sorting processed/pending rows or maintaining a lookup structure.
+/* @satisfies PPL-SPEC-000195 */
 void
 PPL::Generator_System::add_corresponding_points() {
   PPL_ASSERT(!sys.is_necessarily_closed());
@@ -153,6 +156,7 @@ PPL::Generator_System::add_corresponding_points() {
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-000195 */
 bool
 PPL::Generator_System::has_closure_points() const {
   // Inspect the public iterator view, which suppresses closure points already
@@ -169,6 +173,7 @@ PPL::Generator_System::has_closure_points() const {
   return false;
 }
 
+/* @satisfies PPL-SPEC-000416 */
 void
 PPL::Generator_System::convert_into_non_necessarily_closed() {
   // Padding the matrix with the column
@@ -189,6 +194,7 @@ PPL::Generator_System::convert_into_non_necessarily_closed() {
   PPL_ASSERT(sys.OK());
 }
 
+/* @satisfies PPL-SPEC-000195 */
 bool
 PPL::Generator_System::has_points() const {
   // Distinguish included points from directions and closure points using the
@@ -213,6 +219,7 @@ PPL::Generator_System::has_points() const {
   return false;
 }
 
+/* @satisfies PPL-SPEC-000199 */
 void
 PPL::Generator_System_const_iterator::skip_forward() {
   // Suppress a closure point only when its immediately following included
@@ -239,12 +246,20 @@ PPL::Generator_System::insert(const Generator& g) {
   insert(tmp, Recycle_Input());
 }
 
+/* @satisfies PPL-SPEC-000197 */
 void
 PPL::Generator_System::insert_pending(const Generator& g) {
   Generator tmp = g;
   insert_pending(tmp, Recycle_Input());
 }
 
+/*!
+  \brief Adds an owned generator row through the copied or recycled
+    processed/pending path.
+  \param g Source descriptor or row system consumed by the tagged transfer or
+    recycling operation.
+  @satisfies PPL-SPEC-000197
+*/
 void
 PPL::Generator_System::insert(Generator& g, Recycle_Input) {
   // We are sure that the matrix has no pending rows
@@ -281,6 +296,7 @@ PPL::Generator_System::insert(Generator& g, Recycle_Input) {
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-000197 */
 void
 PPL::Generator_System::insert_pending(Generator& g, Recycle_Input) {
   if (sys.topology() == g.topology()) {
@@ -315,6 +331,7 @@ PPL::Generator_System::insert_pending(Generator& g, Recycle_Input) {
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-000198 */
 PPL::dimension_type
 PPL::Generator_System::num_lines() const {
   // We are sure that this method is applied only to a matrix
@@ -340,6 +357,7 @@ PPL::Generator_System::num_lines() const {
   return n;
 }
 
+/* @satisfies PPL-SPEC-000198 */
 PPL::dimension_type
 PPL::Generator_System::num_rays() const {
   // We are sure that this method is applied only to a matrix
@@ -368,6 +386,7 @@ PPL::Generator_System::num_rays() const {
   return n;
 }
 
+/* @satisfies PPL-SPEC-001332 */
 PPL::Poly_Con_Relation
 PPL::Generator_System::relation_with(const Constraint& c) const {
   // Note: this method is not public and it is the responsibility
@@ -714,6 +733,7 @@ PPL::Generator_System::relation_with(const Constraint& c) const {
 }
 
 
+/* @satisfies PPL-SPEC-001332 */
 bool
 PPL::Generator_System::satisfied_by_all_generators(const Constraint& c) const {
   PPL_ASSERT(c.space_dimension() <= space_dimension());
@@ -786,6 +806,7 @@ PPL::Generator_System::satisfied_by_all_generators(const Constraint& c) const {
 }
 
 
+/* @satisfies PPL-SPEC-001346 */
 void
 PPL::Generator_System
 ::affine_image(const Variable v,
@@ -858,6 +879,7 @@ PPL::Generator_System::ascii_load(std::istream& s) {
   return true;
 }
 
+/* @satisfies PPL-SPEC-000195 */
 void
 PPL::Generator_System::remove_invalid_lines_and_rays() {
   // The origin of the vector space cannot be a valid line/ray.
@@ -882,6 +904,7 @@ PPL::Generator_System::remove_invalid_lines_and_rays() {
 PPL_TLS const PPL::Generator_System*
 PPL::Generator_System::zero_dim_univ_p = nullptr;
 
+/* @satisfies PPL-SPEC-000195 */
 void
 PPL::Generator_System::initialize() {
   PPL_ASSERT(zero_dim_univ_p == nullptr);
@@ -889,6 +912,7 @@ PPL::Generator_System::initialize() {
     = new Generator_System(Generator::zero_dim_point());
 }
 
+/* @satisfies PPL-SPEC-000195 */
 void
 PPL::Generator_System::finalize() {
   PPL_ASSERT(zero_dim_univ_p != nullptr);

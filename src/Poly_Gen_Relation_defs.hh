@@ -150,10 +150,12 @@ private:
     Use bit-set containment only. Do not infer additional geometric facts or
     unstored assertions from an inconsistent combination. An empty requested
     assertion set is always contained.
+  @satisfies PPL-SPEC-000548
   */
   static bool implies(flags_t x, flags_t y);
 
   //! Construct from a bit-mask.
+  /* @satisfies PPL-SPEC-000549 */
   Poly_Gen_Relation(flags_t mask);
 
   friend bool

@@ -542,6 +542,17 @@ public:
 
   // Internal transfer into a container. The donor is destroyed or
   // restored before any descriptor operation can observe it.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Constructs the internal descriptor row with the kind, topology and
+      affine payload required by its value contract.
+    \param source Source row or descriptor retained under the selected
+      transfer/copy contract.
+    \param tag Selects the internal container-transfer construction.
+    @satisfies PPL-SPEC-000101
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000101 */
   Constraint(Constraint& source, const Container_Transfer_Tag&) noexcept;
 
   /*! \brief
@@ -829,6 +840,7 @@ public:
   Coefficient_traits::const_reference coefficient(Variable v) const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000107 */
   Coefficient_traits::const_reference coefficient(Variable v) const && = delete;
 
   /*! \brief
@@ -842,6 +854,7 @@ public:
   Coefficient_traits::const_reference inhomogeneous_term() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000107 */
   Coefficient_traits::const_reference inhomogeneous_term() const && = delete;
 
   /*! \brief
@@ -1042,6 +1055,7 @@ public:
     \return
     The zero-dimension space constraint \f$\epsilon \geq 0\f$.
   */
+  /* @satisfies PPL-SPEC-000101 */
   static const Constraint& epsilon_geq_zero();
 
   /*! \brief
@@ -1050,6 +1064,7 @@ public:
 
     \return
     The shared constraint bounding the NNC epsilon dimension by one.
+  @satisfies PPL-SPEC-000101
   */
   static const Constraint& epsilon_leq_one();
 
@@ -1066,6 +1081,7 @@ public:
   expr_type expression() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000107 */
   expr_type expression() const && = delete;
 
 private:
@@ -1114,6 +1130,7 @@ private:
   static PPL_TLS const Constraint* epsilon_leq_one_p;
 
   //! Constructs the \f$0<0\f$ constraint.
+  /* @satisfies PPL-SPEC-000101 */
   Constraint(dimension_type space_dim, Kind kind, Topology topology,
              Representation r = default_representation);
 
@@ -1122,6 +1139,7 @@ private:
     stealing the coefficients from \p e.
 
     \note The new Constraint will have the same representation as \c e.
+  @satisfies PPL-SPEC-000101
   */
   Constraint(Linear_Expression& e, Kind kind, Topology topology);
 
@@ -1130,41 +1148,49 @@ private:
     stealing the coefficients from \p e.
 
     \note The new Constraint will have the same representation as \c e.
+  @satisfies PPL-SPEC-000101
   */
   Constraint(Linear_Expression& e, Type type, Topology topology);
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this row
     represents a line or an equality.
+  @satisfies PPL-SPEC-000101
   */
   bool is_line_or_equality() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this row
     represents a ray, a point or an inequality.
+  @satisfies PPL-SPEC-000101
   */
   bool is_ray_or_point_or_inequality() const;
 
   //! Sets to \p LINE_OR_EQUALITY the kind of \p *this row.
+  /* @satisfies PPL-SPEC-000101 */
   void set_is_line_or_equality();
 
   //! Sets to \p RAY_OR_POINT_OR_INEQUALITY the kind of \p *this row.
+  /* @satisfies PPL-SPEC-000101 */
   void set_is_ray_or_point_or_inequality();
 
   //! \name Flags inspection methods
   //@{
   //! Returns the topological kind of \p *this.
+  /* @satisfies PPL-SPEC-000101 */
   Topology topology() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if the topology
     of \p *this row is not necessarily closed.
+  @satisfies PPL-SPEC-000101
   */
   bool is_not_necessarily_closed() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if the topology
     of \p *this row is necessarily closed.
+  @satisfies PPL-SPEC-000101
   */
   bool is_necessarily_closed() const;
   //@} // Flags inspection methods
@@ -1179,6 +1205,7 @@ private:
     epsilon makes a strict inequality nonstrict; adding zero epsilon does
     not make a nonstrict relation strict. This is an internal
     interpretation/layout change, not an existential projection.
+  @satisfies PPL-SPEC-000101
   */
   void set_topology(Topology x);
 
@@ -1191,6 +1218,7 @@ private:
     discard the high tail, renormalizing after truncation. Do not quantify
     removed variables. Omit the final OK() assertion to admit internal
     temporary states.
+  @satisfies PPL-SPEC-000106
   */
   void set_space_dimension_no_ok(dimension_type space_dim);
 
@@ -1211,9 +1239,11 @@ private:
                                Variable v) const;
 
   //! Returns the epsilon coefficient. The constraint must be NNC.
+  /* @satisfies PPL-SPEC-000101 */
   Coefficient_traits::const_reference epsilon_coefficient() const;
 
   //! Sets the epsilon coefficient to \p n. The constraint must be NNC.
+  /* @satisfies PPL-SPEC-000101 */
   void set_epsilon_coefficient(Coefficient_traits::const_reference n);
 
   /*! \brief
@@ -1221,6 +1251,7 @@ private:
 
     The row topology is changed to <CODE>NOT_NECESSARILY_CLOSED</CODE>, and
     the number of space dimensions is increased by 1.
+  @satisfies PPL-SPEC-000101
   */
   void mark_as_necessarily_closed();
 
@@ -1229,10 +1260,12 @@ private:
 
     The row topology is changed to <CODE>NECESSARILY_CLOSED</CODE>, and
     the number of space dimensions is decreased by 1.
+  @satisfies PPL-SPEC-000101
   */
   void mark_as_not_necessarily_closed();
 
   //! Sets the constraint type to <CODE>EQUALITY</CODE>.
+  /* @satisfies PPL-SPEC-000101 */
   void set_is_equality();
 
   /*! \brief
@@ -1241,6 +1274,7 @@ private:
     Whether the constraint type will become <CODE>NONSTRICT_INEQUALITY</CODE>
     or <CODE>STRICT_INEQUALITY</CODE> depends on the topology and the value
     of the low-level coefficients of the constraint.
+  @satisfies PPL-SPEC-000101
   */
   void set_is_inequality();
 
@@ -1270,6 +1304,7 @@ private:
     represent different hyperplanes or hyperspaces.
 
     Applies both Constraint::normalize() and Constraint::sign_normalize().
+  @satisfies PPL-SPEC-000101
   */
   void strong_normalize();
 

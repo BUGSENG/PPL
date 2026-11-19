@@ -536,6 +536,7 @@ public:
     const Swapping_Vector<Congruence>* csp;
 
     //! Constructor.
+    /* @satisfies PPL-SPEC-000159 */
     const_iterator(const Swapping_Vector<Congruence>::const_iterator& iter,
                    const Congruence_System& cgs);
 
@@ -748,16 +749,29 @@ protected:
 
 private:
   // Retain the established consuming implementations and ABI entry points.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the geometric row-system inserting a processed row with
+      dimension alignment.
+    \param cg Source descriptor or row system consumed by the tagged transfer
+      or recycling operation.
+    @satisfies PPL-SPEC-000409
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000409 */
   void insert(Congruence& cg, Recycle_Input);
   void insert(Congruence_System& cgs, Recycle_Input);
 
   //! Returns the number of rows in the system.
+  /* @satisfies PPL-SPEC-000159 */
   dimension_type num_rows() const;
 
   //! Returns \c true if num_rows()==0.
+  /* @satisfies PPL-SPEC-000159 */
   bool has_no_rows() const;
 
   //! Returns a constant reference to the \p k- th congruence of the system.
+  /* @satisfies PPL-SPEC-000159 */
   const Congruence& operator[](dimension_type k) const;
 
   /*! \brief
@@ -852,6 +866,7 @@ private:
 
     Require n <= num_rows(). Retain dimension and representation; this does
     not filter tautologies or minimize the remaining conjunction.
+  @satisfies PPL-SPEC-000586
   */
   void remove_trailing_rows(dimension_type n);
 

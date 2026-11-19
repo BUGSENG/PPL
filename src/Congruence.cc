@@ -255,6 +255,7 @@ PPL::Congruence::create(const Linear_Expression& e1,
   return Congruence(e, 1, Recycle_Input());
 }
 
+/* @satisfies PPL-SPEC-000141 */
 void
 PPL::Congruence::throw_invalid_argument(const char* const method,
                                         const char* const message) const {
@@ -264,6 +265,7 @@ PPL::Congruence::throw_invalid_argument(const char* const method,
   throw std::invalid_argument(s.str());
 }
 
+/* @satisfies PPL-SPEC-000141 */
 void
 PPL::Congruence::throw_dimension_incompatible(const char* const method,
                                               const char* const v_name,
@@ -393,6 +395,7 @@ PPL::Congruence::OK() const {
 PPL_TLS const PPL::Congruence* PPL::Congruence::zero_dim_false_p = nullptr;
 PPL_TLS const PPL::Congruence* PPL::Congruence::zero_dim_integrality_p = nullptr;
 
+/* @satisfies PPL-SPEC-000142 */
 void
 PPL::Congruence::initialize() {
   PPL_ASSERT(zero_dim_false_p == nullptr);
@@ -405,6 +408,7 @@ PPL::Congruence::initialize() {
   zero_dim_integrality_p = zero_dim_integrality.release();
 }
 
+/* @satisfies PPL-SPEC-000142 */
 void
 PPL::Congruence::finalize() {
   PPL_ASSERT(zero_dim_false_p != nullptr);

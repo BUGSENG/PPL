@@ -127,6 +127,7 @@ namespace Parma_Polyhedra_Library {
 // x x x X                   X 0 0 0
 //
 // Where X is greater than zero and x is an integer.
+/* @satisfies PPL-SPEC-001250 */
 bool
 Grid::lower_triangular(const Congruence_System& sys,
                        const Dimension_Kinds& dimension_kinds) {
@@ -165,6 +166,7 @@ Grid::lower_triangular(const Congruence_System& sys,
 // 0 0 0 X
 //
 // Where X is greater than zero and x is an integer.
+/* @satisfies PPL-SPEC-001250 */
 bool
 Grid::upper_triangular(const Grid_Generator_System& sys,
                        const Dimension_Kinds& dimension_kinds) {
@@ -386,6 +388,8 @@ Grid::invert_conversion_rows(const Swapping_Vector<Source>& source,
 #endif
 
 #if !defined(PPL_CHECKED_INTEGERS) && !defined(PPL_NATIVE_INTEGERS)
+/* @satisfies PPL-SPEC-001241
+   @satisfies PPL-SPEC-001250 */
 void
 Grid::multiply_grid(const Coefficient& multiplier, Grid_Generator& gen,
                     Swapping_Vector<Grid_Generator>& dest,
@@ -411,6 +415,8 @@ Grid::multiply_grid(const Coefficient& multiplier, Grid_Generator& gen,
   }
 }
 
+/* @satisfies PPL-SPEC-001241
+   @satisfies PPL-SPEC-001250 */
 void
 Grid::multiply_grid(const Coefficient& multiplier, Congruence& cg,
                     Swapping_Vector<Congruence>& dest,

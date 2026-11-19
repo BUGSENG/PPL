@@ -210,6 +210,7 @@ PPL::Congruence_System
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-000413 */
 void
 PPL::Congruence_System::remove_rows(const dimension_type first,
                                     const dimension_type last,
@@ -258,6 +259,7 @@ PPL::Congruence_System::swap_space_dimensions(const Variable v1,
   }
 }
 
+/* @satisfies PPL-SPEC-000158 */
 void
 PPL::Congruence_System::insert_verbatim(Congruence& cg, Recycle_Input) {
   // Convert the incoming row to the system's storage representation and align
@@ -296,6 +298,13 @@ PPL::Congruence_System::insert(const Constraint& c) {
   PPL_ASSERT(OK());
 }
 
+/*!
+  \brief Adds copied or recycled congruence rows with the required ownership
+    and dimension handling.
+  \param cgs Source descriptor or row system consumed by the tagged transfer
+    or recycling operation.
+  @satisfies PPL-SPEC-000158
+*/
 void
 PPL::Congruence_System::insert(Congruence_System& cgs, Recycle_Input) {
   // Transfer all source rows into the enlarged destination, aligning dimension
@@ -403,6 +412,7 @@ PPL::Congruence_System::has_linear_equalities() const {
   return false;
 }
 
+/* @satisfies PPL-SPEC-000159 */
 void
 PPL::Congruence_System::const_iterator::skip_forward() {
   const Swapping_Vector<Congruence>::const_iterator csp_end = csp->end();
@@ -515,6 +525,7 @@ satisfies_all_congruences(const Grid_Generator& g) const {
 #endif
 }
 
+/* @satisfies PPL-SPEC-000152 */
 void
 PPL::Congruence_System::
 affine_preimage(const Variable v,
@@ -591,6 +602,7 @@ PPL::Congruence_System::ascii_load(std::istream& s) {
 PPL_TLS const PPL::Congruence_System*
 PPL::Congruence_System::zero_dim_empty_p = nullptr;
 
+/* @satisfies PPL-SPEC-000156 */
 void
 PPL::Congruence_System::initialize() {
   PPL_ASSERT(zero_dim_empty_p == nullptr);
@@ -598,6 +610,7 @@ PPL::Congruence_System::initialize() {
     = new Congruence_System(Congruence::zero_dim_false());
 }
 
+/* @satisfies PPL-SPEC-000156 */
 void
 PPL::Congruence_System::finalize() {
   PPL_ASSERT(zero_dim_empty_p != nullptr);
@@ -672,6 +685,7 @@ PPL::operator==(const Congruence_System& x, const Congruence_System& y) {
   return true;
 }
 
+/* @satisfies PPL-SPEC-000158 */
 void
 PPL::Congruence_System
 ::add_unit_rows_and_space_dimensions(const dimension_type dims) {

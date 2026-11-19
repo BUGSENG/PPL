@@ -488,6 +488,7 @@ private:
                          const Constraint_System& y);
 
   //! Builds an empty system of constraints having the specified topology.
+  /* @satisfies PPL-SPEC-000403 */
   explicit Constraint_System(Topology topol,
                              Representation r = default_representation);
 
@@ -495,6 +496,7 @@ private:
     Builds a system of constraints on a \p space_dim dimensional space. If
     \p topol is <CODE>NOT_NECESSARILY_CLOSED</CODE> the \f$\epsilon\f$
     dimension is added.
+  @satisfies PPL-SPEC-000403
   */
   Constraint_System(Topology topol, dimension_type space_dim,
                     Representation r = default_representation);
@@ -510,6 +512,7 @@ private:
     to provide a partial simplification of the system of constraints.
 
     It is assumed that the system has no pending constraints.
+  @satisfies PPL-SPEC-000427
   */
   void simplify();
 
@@ -524,6 +527,7 @@ private:
                                            dimension_type new_space_dim);
 
   //! Returns a constant reference to the \p k- th constraint of the system.
+  /* @satisfies PPL-SPEC-000406 */
   const Constraint& operator[](dimension_type k) const;
 
   //! Returns <CODE>true</CODE> if \p g satisfies all the constraints.
@@ -583,33 +587,50 @@ private:
     For closed topology insert positivity; for NNC topology insert epsilon
     <= 1 and epsilon >= 0. These implementation rows do not assert an
     additional public coordinate relation.
+  @satisfies PPL-SPEC-000416
   */
   void add_low_level_constraints();
 
   //! Returns the system topology.
+  /* @satisfies PPL-SPEC-000416 */
   Topology topology() const;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the geometric row-system system extent, row access and
+      read-only traversal.
+    \return Value of the specified query or construction.
+    @satisfies PPL-SPEC-000406
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000406 */
   dimension_type num_rows() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if
     the system topology is <CODE>NECESSARILY_CLOSED</CODE>.
+  @satisfies PPL-SPEC-000416
   */
   bool is_necessarily_closed() const;
 
   //! Returns the number of rows that are in the pending part of the system.
+  /* @satisfies PPL-SPEC-000407 */
   dimension_type num_pending_rows() const;
 
   //! Returns the index of the first pending row.
+  /* @satisfies PPL-SPEC-000407 */
   dimension_type first_pending_row() const;
 
   //! Returns the value of the sortedness flag.
+  /* @satisfies PPL-SPEC-000408 */
   bool is_sorted() const;
 
   //! Sets the index to indicate that the system has no pending rows.
+  /* @satisfies PPL-SPEC-000407 */
   void unset_pending_rows();
 
   //! Sets the sortedness flag of the system to \p b.
+  /* @satisfies PPL-SPEC-000408 */
   void set_sorted(bool b);
 
   /*! \brief
@@ -620,6 +641,7 @@ private:
     keep_sorted requests it, in linear time; otherwise use constant-time
     status-aware swaps and clear the certificate when needed. See
     Linear_System::remove_row().
+  @satisfies PPL-SPEC-000412
   */
   void remove_row(dimension_type i, bool keep_sorted = false);
 
@@ -631,10 +653,12 @@ private:
     \param indexes
     specifies a list of row indexes.
     It must be sorted.
+  @satisfies PPL-SPEC-000412
   */
   void remove_rows(const std::vector<dimension_type>& indexes);
 
   //! Makes the system shrink by removing its \p n trailing rows.
+  /* @satisfies PPL-SPEC-000412 */
   void remove_trailing_rows(dimension_type n);
 
   /*! \brief
@@ -642,6 +666,7 @@ private:
     coefficient of \p v.
 
     This increases the space dimension by \p n.
+  @satisfies PPL-SPEC-000415
   */
   void shift_space_dimensions(Variable v, dimension_type n);
 
@@ -657,19 +682,32 @@ private:
     \f$ \{ x_1 \mapsto x_2, x_2 \mapsto x_3, x_3 \mapsto x_1 \}\f$ can be
     represented by the vector containing \f$ x_1, x_2, x_3 \f$.
   */
+  /* @satisfies PPL-SPEC-000415 */
   void permute_space_dimensions(const std::vector<Variable>& cycle);
 
   //! Swaps the coefficients of the variables \p v1 and \p v2 .
+  /* @satisfies PPL-SPEC-000415 */
   void swap_space_dimensions(Variable v1, Variable v2);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Implements the geometric row-system system extent, row access and
+      read-only traversal.
+    \return True exactly when the specified predicate holds.
+    @satisfies PPL-SPEC-000406
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000406 */
   bool has_no_rows() const;
 
   //! Strongly normalizes the system.
+  /* @satisfies PPL-SPEC-000418 */
   void strong_normalize();
 
   /*! \brief
     Sorts the non-pending rows (in growing order) and eliminates
     duplicated ones.
+  @satisfies PPL-SPEC-000419
   */
   void sort_rows();
 
@@ -682,6 +720,7 @@ private:
   /*! \brief
     Adds the rows of \c y to the pending part of \c *this, stealing them
     from \c y.
+  @satisfies PPL-SPEC-000410
   */
   void insert_pending(Constraint_System& r, Recycle_Input);
 
@@ -695,10 +734,12 @@ private:
     Adds to \p *this a the rows of \c y, stealing them from \c y.
 
     It is assumed that \p *this has no pending rows.
+  @satisfies PPL-SPEC-000409
   */
   void insert(Constraint_System& r, Recycle_Input);
 
   //! Adds a copy of the rows of \c y to the pending part of \c *this.
+  /* @satisfies PPL-SPEC-000410 */
   void insert_pending(const Constraint_System& r);
 
   /*! \brief
@@ -708,6 +749,7 @@ private:
     Duplicated rows will occur only once in the result.
     On entry, both systems are assumed to be sorted and have
     no pending rows.
+  @satisfies PPL-SPEC-000421
   */
   void merge_rows_assign(const Constraint_System& y);
 
@@ -715,6 +757,7 @@ private:
     Adds to \p *this a copy of  the rows of \p y.
 
     It is assumed that \p *this has no pending rows.
+  @satisfies PPL-SPEC-000409
   */
   void insert(const Constraint_System& y);
 
@@ -723,6 +766,7 @@ private:
 
     The system topology is changed to <CODE>NOT_NECESSARILY_CLOSED</CODE>, and
     the number of space dimensions is increased by 1.
+  @satisfies PPL-SPEC-000416
   */
   void mark_as_necessarily_closed();
 
@@ -731,6 +775,7 @@ private:
 
     The system topology is changed to <CODE>NECESSARILY_CLOSED</CODE>, and
     the number of space dimensions is decreased by 1.
+  @satisfies PPL-SPEC-000416
   */
   void mark_as_not_necessarily_closed();
 
@@ -746,6 +791,7 @@ private:
     The result is an upper triangular subsystem of equalities:
     for each equality, the pivot is chosen starting from
     the right-most columns.
+  @satisfies PPL-SPEC-000425
   */
   dimension_type gauss(dimension_type n_lines_or_equalities);
 
@@ -758,15 +804,18 @@ private:
     coefficients different from zero, computes the expression of an element
     as a function of the remaining ones and then substitutes this expression
     in all the other rows.
+  @satisfies PPL-SPEC-000426
   */
   void back_substitute(dimension_type n_lines_or_equalities);
 
   //! Full assignment operator: pending rows are copied as pending.
+  /* @satisfies PPL-SPEC-000403 */
   void assign_with_pending(const Constraint_System& y);
 
   /*! \brief
     Sorts the pending rows and eliminates those that also occur
     in the non-pending part of the system.
+  @satisfies PPL-SPEC-000420
   */
   void sort_pending_and_remove_duplicates();
 
@@ -776,18 +825,21 @@ private:
 
     \param sat
     Bit matrix with rows corresponding to the rows of \p *this.
+  @satisfies PPL-SPEC-000428
   */
   void sort_and_remove_with_sat(Bit_Matrix& sat);
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this is sorted,
     without checking for duplicates.
+  @satisfies PPL-SPEC-000408
   */
   bool check_sorted() const;
 
   /*! \brief
     Returns the number of rows in the system
     that represent either lines or equalities.
+  @satisfies PPL-SPEC-000425
   */
   dimension_type num_lines_or_equalities() const;
 
@@ -804,6 +856,7 @@ private:
     \f$N = \bigl(\genfrac{}{}{0pt}{}{0}{M}\genfrac{}{}{0pt}{}{J}{o}\bigr)\f$,
     where \f$J\f$ is the specular image
     of the \f$n \times n\f$ identity matrix.
+  @satisfies PPL-SPEC-000429
   */
   void add_universe_rows_and_space_dimensions(dimension_type n);
 
@@ -953,6 +1006,7 @@ private:
   const Linear_System<Constraint>* csp;
 
   //! Constructor.
+  /* @satisfies PPL-SPEC-000118 */
   Constraint_System_const_iterator(const Linear_System<Constraint>::const_iterator& iter,
                                    const Constraint_System& cs);
 
@@ -973,6 +1027,7 @@ namespace Implementation {
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 //! Helper returning number of constraints in system.
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/* @satisfies PPL-SPEC-000117 */
 dimension_type
 num_constraints(const Constraint_System& cs);
 

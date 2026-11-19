@@ -459,6 +459,17 @@ public:
 
   // Internal transfer into a container. The donor is destroyed or
   // restored before any descriptor operation can observe it.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Constructs the internal descriptor row with the kind, topology and
+      affine payload required by its value contract.
+    \param source Source row or descriptor retained under the selected
+      transfer/copy contract.
+    \param tag Selects the internal container-transfer construction.
+    @satisfies PPL-SPEC-000181
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000181 */
   Generator(Generator& source, const Container_Transfer_Tag&) noexcept;
 
   /*! \brief
@@ -742,6 +753,7 @@ public:
   Coefficient_traits::const_reference coefficient(Variable v) const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000190 */
   Coefficient_traits::const_reference coefficient(Variable v) const && = delete;
 
   /*! \brief
@@ -758,6 +770,7 @@ public:
   Coefficient_traits::const_reference divisor() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000190 */
   Coefficient_traits::const_reference divisor() const && = delete;
 
   /*! \brief
@@ -924,6 +937,7 @@ public:
   expr_type expression() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000190 */
   expr_type expression() const && = delete;
 
 private:
@@ -965,46 +979,78 @@ private:
 
     If the topology is NNC, the last dimension of \p e is used as the epsilon
     coefficient.
+  @satisfies PPL-SPEC-000181
   */
   Generator(Linear_Expression& e, Type type, Topology topology);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Constructs the internal descriptor row with the kind, topology and
+      affine payload required by its value contract.
+    \param e Source descriptor or row system consumed by the tagged transfer
+      or recycling operation.
+    \param kind Kind of generator being constructed.
+    \param topology Selected topological representation.
+    @satisfies PPL-SPEC-000181
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000181 */
   Generator(Linear_Expression& e, Kind kind, Topology topology);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Constructs the internal descriptor row with the kind, topology and
+      affine payload required by its value contract.
+    \param space_dim Ambient dimension of the new descriptor.
+    \param kind Kind of generator being constructed.
+    \param topology Selected topological representation.
+    \param r Selected dense or sparse row representation.
+    @satisfies PPL-SPEC-000181
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000181 */
   Generator(dimension_type space_dim, Kind kind, Topology topology,
             Representation r = default_representation);
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this row
     represents a line or an equality.
+  @satisfies PPL-SPEC-000181
   */
   bool is_line_or_equality() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this row
     represents a ray, a point or an inequality.
+  @satisfies PPL-SPEC-000181
   */
   bool is_ray_or_point_or_inequality() const;
 
   //! Sets to \p LINE_OR_EQUALITY the kind of \p *this row.
+  /* @satisfies PPL-SPEC-000181 */
   void set_is_line_or_equality();
 
   //! Sets to \p RAY_OR_POINT_OR_INEQUALITY the kind of \p *this row.
+  /* @satisfies PPL-SPEC-000181 */
   void set_is_ray_or_point_or_inequality();
 
   //! \name Flags inspection methods
   //@{
   //! Returns the topological kind of \p *this.
+  /* @satisfies PPL-SPEC-000181 */
   Topology topology() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if the topology
     of \p *this row is not necessarily closed.
+  @satisfies PPL-SPEC-000181
   */
   bool is_not_necessarily_closed() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if the topology
     of \p *this row is necessarily closed.
+  @satisfies PPL-SPEC-000181
   */
   bool is_necessarily_closed() const;
   //@} // Flags inspection methods
@@ -1020,10 +1066,12 @@ private:
     into a closed-layout point. Public coordinates and divisor retain their
     stored values. This internal layout change is not a polyhedron closure
     operation.
+  @satisfies PPL-SPEC-000181
   */
   void set_topology(Topology x);
 
   //! Sets to \p NOT_NECESSARILY_CLOSED the topological kind of \p *this row.
+  /* @satisfies PPL-SPEC-000181 */
   void set_not_necessarily_closed();
   //@} // Flags coercion methods
 
@@ -1032,6 +1080,7 @@ private:
 
     The row topology is changed to <CODE>NECESSARILY_CLOSED</CODE>, and
     the number of space dimensions is increased by 1.
+  @satisfies PPL-SPEC-000181
   */
   void mark_as_necessarily_closed();
 
@@ -1040,6 +1089,7 @@ private:
 
     The row topology is changed to <CODE>NOT_NECESSARILY_CLOSED</CODE>, and
     the number of space dimensions is decreased by 1.
+  @satisfies PPL-SPEC-000181
   */
   void mark_as_not_necessarily_closed();
 
@@ -1066,6 +1116,7 @@ private:
 
     This method is for internal use, it does *not* assert OK() at the end,
     so it can be used for invalid objects.
+  @satisfies PPL-SPEC-000187
   */
   void set_space_dimension_no_ok(dimension_type space_dim);
 
@@ -1086,12 +1137,15 @@ private:
   throw_invalid_argument(const char* method, const char* reason) const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is not a line.
+  /* @satisfies PPL-SPEC-000181 */
   bool is_ray_or_point() const;
 
   //! Sets the Generator kind to <CODE>LINE_OR_EQUALITY</CODE>.
+  /* @satisfies PPL-SPEC-000181 */
   void set_is_line();
 
   //! Sets the Generator kind to <CODE>RAY_OR_POINT_OR_INEQUALITY</CODE>.
+  /* @satisfies PPL-SPEC-000181 */
   void set_is_ray_or_point();
 
   /*! \brief
@@ -1104,9 +1158,11 @@ private:
   bool is_matching_closure_point(const Generator& p) const;
 
   //! Returns the epsilon coefficient. The generator must be NNC.
+  /* @satisfies PPL-SPEC-000181 */
   Coefficient_traits::const_reference epsilon_coefficient() const;
 
   //! Sets the epsilon coefficient to \p n. The generator must be NNC.
+  /* @satisfies PPL-SPEC-000181 */
   void set_epsilon_coefficient(Coefficient_traits::const_reference n);
 
   /*! \brief
@@ -1120,6 +1176,7 @@ private:
     represent different hyperplanes or hyperspaces.
 
     Applies both Generator::normalize() and Generator::sign_normalize().
+  @satisfies PPL-SPEC-000181
   */
   void strong_normalize();
 

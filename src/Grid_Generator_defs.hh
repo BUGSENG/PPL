@@ -466,6 +466,17 @@ public:
 
   // Internal transfer into a container. The donor is destroyed or
   // restored before any descriptor operation can observe it.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Constructs the internal descriptor row with the kind, topology and
+      affine payload required by its value contract.
+    \param source Source row or descriptor retained under the selected
+      transfer/copy contract.
+    \param tag Selects the internal container-transfer construction.
+    @satisfies PPL-SPEC-000221
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000221 */
   Grid_Generator(Grid_Generator& source, const Container_Transfer_Tag&) noexcept;
 
   /*! \brief
@@ -749,6 +760,7 @@ public:
   Coefficient_traits::const_reference coefficient(Variable v) const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000229 */
   Coefficient_traits::const_reference coefficient(Variable v) const && = delete;
 
   /*! \brief
@@ -765,6 +777,7 @@ public:
   Coefficient_traits::const_reference divisor() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000229 */
   Coefficient_traits::const_reference divisor() const && = delete;
 
   //! Initializes the class.
@@ -948,6 +961,7 @@ public:
   expr_type expression() const &;
 
   //! Prevent borrowing from a temporary owner.
+  /* @satisfies PPL-SPEC-000229 */
   expr_type expression() const && = delete;
 
 private:
@@ -964,6 +978,7 @@ private:
   /*! \brief
     Constructs a Grid_Generator with the specified space dimension, kind and
     topology.
+  @satisfies PPL-SPEC-000221
   */
   Grid_Generator(dimension_type space_dim, Kind kind, Topology topology,
                  Representation r = default_representation);
@@ -978,6 +993,7 @@ private:
     the new Grid_Generator.
 
     \note The new Grid_Generator will have the same representation as \c e.
+  @satisfies PPL-SPEC-000221
   */
   Grid_Generator(Linear_Expression& e, Type generator_type);
 
@@ -989,6 +1005,7 @@ private:
 
     This method is for internal use, it does *not* assert OK() at the end,
     so it can be used for invalid objects.
+  @satisfies PPL-SPEC-000227
   */
   void set_space_dimension_no_ok(dimension_type space_dim);
 
@@ -1000,6 +1017,7 @@ private:
     stored expression index: zero is the inhomogeneous field and public
     coordinate i is at i+1. Require the index and both cross-products to be
     valid; this helper does not interpret dim as a Variable identifier.
+  @satisfies PPL-SPEC-001308
   */
   bool is_equal_at_dimension(dimension_type dim,
                              const Grid_Generator& gg) const;
@@ -1015,31 +1033,37 @@ private:
   void set_is_parameter();
 
   //! Sets the Grid_Generator kind to <CODE>LINE_OR_EQUALITY</CODE>.
+  /* @satisfies PPL-SPEC-000221 */
   void set_is_line();
 
   //! Sets the Grid_Generator kind to <CODE>RAY_OR_POINT_OR_INEQUALITY</CODE>.
+  /* @satisfies PPL-SPEC-000221 */
   void set_is_parameter_or_point();
 
   //! \name Flags inspection methods
   //@{
   //! Returns the topological kind of \p *this.
+  /* @satisfies PPL-SPEC-000221 */
   Topology topology() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if the topology
     of \p *this row is necessarily closed.
+  @satisfies PPL-SPEC-000221
   */
   bool is_necessarily_closed() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this row
     represents a line or an equality.
+  @satisfies PPL-SPEC-000221
   */
   bool is_line_or_equality() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this row
     represents a ray, a point or an inequality.
+  @satisfies PPL-SPEC-000221
   */
   bool is_ray_or_point_or_inequality() const;
   //@} // Flags inspection methods
@@ -1052,13 +1076,16 @@ private:
 
     Require x == NECESSARILY_CLOSED. No stored row conversion takes place;
     grid generators do not support an epsilon topology.
+  @satisfies PPL-SPEC-000221
   */
   void set_topology(Topology x);
 
   //! Sets to \p LINE_OR_EQUALITY the kind of \p *this row.
+  /* @satisfies PPL-SPEC-000221 */
   void set_is_line_or_equality();
 
   //! Sets to \p RAY_OR_POINT_OR_INEQUALITY the kind of \p *this row.
+  /* @satisfies PPL-SPEC-000221 */
   void set_is_ray_or_point_or_inequality();
   //@} // Flags coercion methods
 
@@ -1075,6 +1102,7 @@ private:
     are meaningful displacement data and must not be normalized as a line.
     This operation acts on the complete stored expression, including hidden
     divisor fields.
+  @satisfies PPL-SPEC-000221
   */
   void strong_normalize();
 

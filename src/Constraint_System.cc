@@ -49,6 +49,7 @@ PPL::Constraint_System::Constraint_System(const Congruence_System& cgs,
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-000416 */
 bool
 PPL::Constraint_System::
 adjust_topology_and_space_dimension(const Topology new_topology,
@@ -137,6 +138,7 @@ PPL::Constraint_System::insert(const Constraint& c) {
   insert(tmp, Recycle_Input());
 }
 
+/* @satisfies PPL-SPEC-000116 */
 void
 PPL::Constraint_System::insert(Constraint& c, Recycle_Input) {
   // We are sure that the matrix has no pending rows
@@ -167,6 +169,7 @@ PPL::Constraint_System::insert_pending(const Constraint& c) {
   insert_pending(tmp, Recycle_Input());
 }
 
+/* @satisfies PPL-SPEC-000410 */
 void
 PPL::Constraint_System::insert_pending(Constraint& c, Recycle_Input) {
   // Promote the closed side to NNC topology before transferring the pending
@@ -184,6 +187,7 @@ PPL::Constraint_System::insert_pending(Constraint& c, Recycle_Input) {
   PPL_ASSERT(OK());
 }
 
+/* @satisfies PPL-SPEC-000117 */
 PPL::dimension_type
 PPL::Constraint_System::num_inequalities() const {
   // We are sure that we call this method only when
@@ -209,6 +213,7 @@ PPL::Constraint_System::num_inequalities() const {
   return n;
 }
 
+/* @satisfies PPL-SPEC-000117 */
 PPL::dimension_type
 PPL::Constraint_System::num_equalities() const {
   // We are sure that we call this method only when
@@ -217,6 +222,7 @@ PPL::Constraint_System::num_equalities() const {
   return sys.num_rows() - num_inequalities();
 }
 
+/* @satisfies PPL-SPEC-000118 */
 void
 PPL::Constraint_System_const_iterator::skip_forward() {
   const Linear_System<Constraint>::const_iterator csp_end = csp->end();
@@ -225,6 +231,7 @@ PPL::Constraint_System_const_iterator::skip_forward() {
   }
 }
 
+/* @satisfies PPL-SPEC-001333 */
 bool
 PPL::Constraint_System::satisfies_all_constraints(const Generator& g) const {
   PPL_ASSERT(g.space_dimension() <= space_dimension());
@@ -402,6 +409,7 @@ PPL::Constraint_System::ascii_load(std::istream& s) {
 PPL_TLS const PPL::Constraint_System*
 PPL::Constraint_System::zero_dim_empty_p = nullptr;
 
+/* @satisfies PPL-SPEC-000114 */
 void
 PPL::Constraint_System::initialize() {
   PPL_ASSERT(zero_dim_empty_p == nullptr);
@@ -409,6 +417,7 @@ PPL::Constraint_System::initialize() {
     = new Constraint_System(Constraint::zero_dim_false());
 }
 
+/* @satisfies PPL-SPEC-000114 */
 void
 PPL::Constraint_System::finalize() {
   PPL_ASSERT(zero_dim_empty_p != nullptr);

@@ -28,6 +28,8 @@ site: https://bugseng.com/ppl . */
 namespace PPL = Parma_Polyhedra_Library;
 
 // Used for add_space_dimensions_and_embed.
+/* @satisfies PPL-SPEC-001295
+   @satisfies PPL-SPEC-001296 */
 void
 PPL::Grid::add_space_dimensions(Congruence_System& cgs,
                                 Grid_Generator_System& gs,
@@ -48,6 +50,8 @@ PPL::Grid::add_space_dimensions(Congruence_System& cgs,
 }
 
 // Used for add_space_dimensions_and_project.
+/* @satisfies PPL-SPEC-001295
+   @satisfies PPL-SPEC-001296 */
 void
 PPL::Grid::add_space_dimensions(Grid_Generator_System& gs,
                                 Congruence_System& cgs,
