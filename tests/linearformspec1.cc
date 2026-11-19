@@ -187,6 +187,22 @@ make_form(const Row& row, unsigned dimension) {
   return result;
 }
 
+/* @verifies PPL-SPEC-000921
+   @verifies PPL-SPEC-000922
+   @verifies PPL-SPEC-000923
+   @verifies PPL-SPEC-000924
+   @verifies PPL-SPEC-000925
+   @verifies PPL-SPEC-000926
+   @verifies PPL-SPEC-000927
+   @verifies PPL-SPEC-000928
+   @verifies PPL-SPEC-000929
+   @verifies PPL-SPEC-000930
+   @verifies PPL-SPEC-000931
+   @verifies PPL-SPEC-000932
+   @verifies PPL-SPEC-000933
+   @verifies PPL-SPEC-000934
+   @verifies PPL-SPEC-000935
+   @verifies PPL-SPEC-000939 */
 bool
 matches(const Form& actual, const Row& expected, unsigned dimension) {
   if (!actual.OK() || actual.space_dimension() != dimension ||
@@ -202,6 +218,19 @@ matches(const Form& actual, const Row& expected, unsigned dimension) {
   return matches(actual.coefficient(Variable(35)), cell(0, 0));
 }
 
+/* @verifies PPL-SPEC-000921
+   @verifies PPL-SPEC-000923
+   @verifies PPL-SPEC-000924
+   @verifies PPL-SPEC-000927
+   @verifies PPL-SPEC-000928
+   @verifies PPL-SPEC-000929
+   @verifies PPL-SPEC-000930
+   @verifies PPL-SPEC-000931
+   @verifies PPL-SPEC-000932
+   @verifies PPL-SPEC-000933
+   @verifies PPL-SPEC-000934
+   @verifies PPL-SPEC-000935
+   @verifies PPL-SPEC-000939 */
 Row
 pad(Row row, unsigned dimension) {
   for (unsigned i = dimension + 1; i < 4; ++i) {
@@ -210,6 +239,25 @@ pad(Row row, unsigned dimension) {
   return row;
 }
 
+/* @verifies PPL-SPEC-000921
+   @verifies PPL-SPEC-000922
+   @verifies PPL-SPEC-000923
+   @verifies PPL-SPEC-000924
+   @verifies PPL-SPEC-000925
+   @verifies PPL-SPEC-000926
+   @verifies PPL-SPEC-000927
+   @verifies PPL-SPEC-000928
+   @verifies PPL-SPEC-000929
+   @verifies PPL-SPEC-000930
+   @verifies PPL-SPEC-000931
+   @verifies PPL-SPEC-000932
+   @verifies PPL-SPEC-000933
+   @verifies PPL-SPEC-000934
+   @verifies PPL-SPEC-000935
+   @verifies PPL-SPEC-000936
+   @verifies PPL-SPEC-000937
+   @verifies PPL-SPEC-000938
+   @verifies PPL-SPEC-000939 */
 Row
 sample_row(unsigned seed) {
   Row row;

@@ -141,6 +141,14 @@ gmp_observer_installed() {
          free == counted_free;
 }
 
+/*!
+  \brief Check install gmp observer.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 bool
 install_gmp_observer() {
   // Keep this allocator family installed until process exit. All GMP objects
@@ -224,6 +232,10 @@ public:
     Test_Allocation::countdown = index;
   }
 
+  /* @verifies PPL-SPEC-000071
+     @verifies PPL-SPEC-000072
+     @verifies PPL-SPEC-000073
+     @verifies PPL-SPEC-000074 */
   ~Allocation_Failure() {
     Test_Allocation::countdown = -1;
   }

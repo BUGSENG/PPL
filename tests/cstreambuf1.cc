@@ -165,6 +165,9 @@ empty_source_preserves_output_and_reports_eof() {
                                        Character_Traits::eof());
 }
 
+/* @verifies PPL-SPEC-000525
+   @verifies PPL-SPEC-000526
+   @verifies PPL-SPEC-001575 */
 template <typename Buffer>
 bool
 numeric_parser_integration() {
@@ -177,6 +180,13 @@ numeric_parser_integration() {
          input.get() == Character_Traits::to_int_type('X');
 }
 
+/*!
+  \brief Check callback buffer numeric parser integration.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+  @verifies PPL-SPEC-001573
+*/
 bool
 callback_buffer_numeric_parser_integration() {
   // PPL's parser requires unget-capable input.  This is a use-case control,
@@ -604,6 +614,8 @@ single_read_unget_keeps_all_byte_values_distinct_from_eof() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000726
+   @verifies PPL-SPEC-001573 */
 template <typename Buffer>
 bool
 rational_interval_callback_parser_preserves_trailing_input() {
@@ -619,6 +631,12 @@ rational_interval_callback_parser_preserves_trailing_input() {
          input.get() == Character_Traits::to_int_type('Z');
 }
 
+/*!
+  \brief Check rational interval callback parser preserves trailing input.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-001573
+*/
 bool
 rational_interval_callback_parser_preserves_trailing_input() {
   return rational_interval_callback_parser_preserves_trailing_input<
@@ -1257,6 +1275,8 @@ stdio_all_output_bytes_and_borrowed_file_survive_destruction() {
          std::getc(file.get()) == EOF;
 }
 
+/* @verifies PPL-SPEC-001573
+   @verifies PPL-SPEC-001574 */
 class Default_Callback_Buffer : public c_streambuf {
 public:
   /*!
@@ -1691,13 +1711,16 @@ unitbuf_sync_failure_preserves_input_and_written_prefix() {
 // A forward-only standard streambuf may refuse putback. The numeric parser
 // must report that lost lookahead as a stream failure, not a successful
 // token.
+/* @verifies PPL-SPEC-000526 */
 class Forward_Only_Token_Buffer : public std::streambuf {
 public:
+  /* @verifies PPL-SPEC-000526 */
   explicit Forward_Only_Token_Buffer(const std::string& input)
     : input_(input), position_(0) {
   }
 
 private:
+  /* @verifies PPL-SPEC-000526 */
   int_type
   underflow() override {
     return position_ == input_.size()
@@ -1705,6 +1728,7 @@ private:
              : traits_type::to_int_type(input_.at(position_));
   }
 
+  /* @verifies PPL-SPEC-000526 */
   int_type
   uflow() override {
     const int_type c = underflow();
@@ -1718,6 +1742,11 @@ private:
   std::size_t position_;
 };
 
+/*!
+  \brief Check rational parser rejects lost delimiter putback.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000526
+*/
 bool
 rational_parser_rejects_lost_delimiter_putback() {
   for (const char* text : {"12;", "-7/9;", "1.25;", "3e2;"}) {
@@ -1734,6 +1763,11 @@ rational_parser_rejects_lost_delimiter_putback() {
   return true;
 }
 
+/*!
+  \brief Check forward only numeric input at eof needs no putback.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000526
+*/
 bool
 forward_only_numeric_input_at_eof_needs_no_putback() {
   struct Case {
@@ -1759,12 +1793,18 @@ forward_only_numeric_input_at_eof_needs_no_putback() {
 
 // Model an atomic transport failure at a chosen byte.  Positive callback
 // chunks still have exactly the semantics of successive single-byte reads.
+/* @verifies PPL-SPEC-000526
+   @verifies PPL-SPEC-001573 */
 class Failing_Token_Buffer : public c_streambuf {
 public:
+  /* @verifies PPL-SPEC-000526
+     @verifies PPL-SPEC-001573 */
   Failing_Token_Buffer(const std::string& text, std::size_t fail_at)
     : text_(text), position_(0), fail_at_(fail_at) {
   }
 
+  /* @verifies PPL-SPEC-000526
+     @verifies PPL-SPEC-001573 */
   void
   reconnect(const std::string& text) {
     text_ = text;
@@ -1773,6 +1813,8 @@ public:
   }
 
 private:
+  /* @verifies PPL-SPEC-000526
+     @verifies PPL-SPEC-001573 */
   std::size_t
   cb_read(char* output, std::size_t requested) override {
     if (requested == 0) {
@@ -1793,6 +1835,8 @@ private:
   std::size_t fail_at_;
 };
 
+/* @verifies PPL-SPEC-000526
+   @verifies PPL-SPEC-001573 */
 bool
 recover_rational_input(Failing_Token_Buffer& buffer, std::istream& input,
                        mpq_class& value) {
@@ -1807,6 +1851,8 @@ recover_rational_input(Failing_Token_Buffer& buffer, std::istream& input,
          frame == "frame_end";
 }
 
+/* @verifies PPL-SPEC-000526
+   @verifies PPL-SPEC-001573 */
 bool
 rational_callback_failures(const std::string& literal, bool propagate) {
   for (std::size_t fail_at = 0; fail_at != literal.size(); ++fail_at) {
@@ -1834,27 +1880,53 @@ rational_callback_failures(const std::string& literal, bool propagate) {
   return true;
 }
 
+/*!
+  \brief Check numeric input reports numerator transport failures.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000526
+  @verifies PPL-SPEC-001573
+*/
 bool
 numeric_input_reports_numerator_transport_failures() {
   return rational_callback_failures("-125", false);
 }
 
+/*!
+  \brief Check numeric input reports denominator transport failures.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000526
+  @verifies PPL-SPEC-001573
+*/
 bool
 numeric_input_reports_denominator_transport_failures() {
   return rational_callback_failures("-12/5", false);
 }
 
+/*!
+  \brief Check numeric input reports exponent transport failures.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000526
+  @verifies PPL-SPEC-001573
+*/
 bool
 numeric_input_reports_exponent_transport_failures() {
   return rational_callback_failures("3e-2", false);
 }
 
+/*!
+  \brief Check numeric input exception mask preserves transport cause.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000526
+  @verifies PPL-SPEC-001573
+*/
 bool
 numeric_input_exception_mask_preserves_transport_cause() {
   return rational_callback_failures("-12/5", true) &&
          rational_callback_failures("3e-2", true);
 }
 
+/* @verifies PPL-SPEC-000726
+   @verifies PPL-SPEC-001573 */
 bool
 interval_callback_failures(bool propagate) {
   const std::string literal("[-3/2,7/4]");
@@ -1891,11 +1963,23 @@ interval_callback_failures(bool propagate) {
   return true;
 }
 
+/*!
+  \brief Check interval input reports transport failure and recovers.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-001573
+*/
 bool
 interval_input_reports_transport_failure_and_recovers() {
   return interval_callback_failures(false);
 }
 
+/*!
+  \brief Check interval input exception mask preserves transport cause.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-001573
+*/
 bool
 interval_input_exception_mask_preserves_transport_cause() {
   return interval_callback_failures(true);

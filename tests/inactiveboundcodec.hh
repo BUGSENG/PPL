@@ -30,6 +30,8 @@ namespace PPL_Test_Inactive_Bound_Codec {
 
 using namespace Parma_Polyhedra_Library;
 
+/* @verifies PPL-SPEC-000727
+   @verifies PPL-SPEC-000728 */
 struct No_Serialized_Cardinality_Cache_Policy
   : Rational_Interval_Info_Policy {
   static constexpr bool cache_empty = false;

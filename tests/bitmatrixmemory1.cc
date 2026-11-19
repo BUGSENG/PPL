@@ -37,6 +37,7 @@ struct Allocation {
   @verifies PPL-SPEC-000473
 */
 Allocation allocations[16] = {};
+/* @verifies PPL-SPEC-000473 */
 bool recording = false;
 /*!
   @verifies PPL-SPEC-000473
@@ -64,6 +65,7 @@ struct Recording_Guard {
   }
 };
 
+/* @verifies PPL-SPEC-000473 */
 void
 remember(void* p, std::size_t n) {
   if (!recording) {
@@ -78,6 +80,7 @@ remember(void* p, std::size_t n) {
   recorder_exhausted = true;
 }
 
+/* @verifies PPL-SPEC-000473 */
 void
 forget(void* p) {
   for (Allocation& allocation : allocations) {

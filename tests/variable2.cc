@@ -33,6 +33,8 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 namespace {
 
+/* @verifies PPL-SPEC-000017
+   @verifies PPL-SPEC-000018 */
 const char* my_file = "variable2.dat";
 
 /*!

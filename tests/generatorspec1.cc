@@ -35,6 +35,26 @@ namespace {
   @verifies PPL-SPEC-000192
 */
 using Coordinates = std::vector<int>;
+/* @verifies PPL-SPEC-000181
+   @verifies PPL-SPEC-000182
+   @verifies PPL-SPEC-000183
+   @verifies PPL-SPEC-000184
+   @verifies PPL-SPEC-000185
+   @verifies PPL-SPEC-000186
+   @verifies PPL-SPEC-000187
+   @verifies PPL-SPEC-000188
+   @verifies PPL-SPEC-000189
+   @verifies PPL-SPEC-000190
+   @verifies PPL-SPEC-000191
+   @verifies PPL-SPEC-000192
+   @verifies PPL-SPEC-000193
+   @verifies PPL-SPEC-000194
+   @verifies PPL-SPEC-000195
+   @verifies PPL-SPEC-000196
+   @verifies PPL-SPEC-000197
+   @verifies PPL-SPEC-000198
+   @verifies PPL-SPEC-000199
+   @verifies PPL-SPEC-000200 */
 const Representation representations[] = {DENSE, SPARSE};
 /*!
   @verifies PPL-SPEC-000185
@@ -842,6 +862,7 @@ failed_expression_stops_generator_reload() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000193 */
 void
 indexed_formatter(std::ostream& stream, Variable variable) {
   stream << 'v' << variable.id();
@@ -935,8 +956,18 @@ generator_output_and_diagnostics() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001579
+   @verifies PPL-SPEC-001580
+   @verifies PPL-SPEC-001581
+   @verifies PPL-SPEC-001582
+   @verifies PPL-SPEC-001653 */
 class Generator_Metric_Rounding {
 public:
+  /* @verifies PPL-SPEC-001579
+     @verifies PPL-SPEC-001580
+     @verifies PPL-SPEC-001581
+     @verifies PPL-SPEC-001582
+     @verifies PPL-SPEC-001653 */
   Generator_Metric_Rounding() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
     saved = std::fegetround();
@@ -944,6 +975,11 @@ public:
 #endif
   }
 
+  /* @verifies PPL-SPEC-001579
+     @verifies PPL-SPEC-001580
+     @verifies PPL-SPEC-001581
+     @verifies PPL-SPEC-001582
+     @verifies PPL-SPEC-001653 */
   ~Generator_Metric_Rounding() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
     if (saved != -1) {
@@ -952,11 +988,21 @@ public:
 #endif
   }
 
+  /* @verifies PPL-SPEC-001579
+     @verifies PPL-SPEC-001580
+     @verifies PPL-SPEC-001581
+     @verifies PPL-SPEC-001582
+     @verifies PPL-SPEC-001653 */
   bool
   valid() const {
     return ready;
   }
 
+  /* @verifies PPL-SPEC-001579
+     @verifies PPL-SPEC-001580
+     @verifies PPL-SPEC-001581
+     @verifies PPL-SPEC-001582
+     @verifies PPL-SPEC-001653 */
   bool
   unchanged() const {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE

@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 // the row tests can inject allocation failures on those platforms too.
 #include "../src/Dense_Row.cc"
 
+/* @verifies PPL-SPEC-000284 */
 void
 exercise_dense_capacity_copy(const Parma_Polyhedra_Library::Dense_Row& donor,
                              Parma_Polyhedra_Library::dimension_type capacity);

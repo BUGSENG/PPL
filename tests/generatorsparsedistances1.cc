@@ -124,6 +124,11 @@ directed_bound(const T& value, unsigned norm, Rounding_Dir dir,
   return round_down(dir) ? observed <= exact[norm] : observed >= exact[norm];
 }
 
+/* @verifies PPL-SPEC-001579
+   @verifies PPL-SPEC-001580
+   @verifies PPL-SPEC-001581
+   @verifies PPL-SPEC-001582
+   @verifies PPL-SPEC-001653 */
 template <typename W, typename To>
 struct Observation {
   using Work = Checked_Number<W, Extended_Number_Policy>;
@@ -131,6 +136,11 @@ struct Observation {
   Work a, b, c;
   bool success;
   int flags, rounding;
+  /* @verifies PPL-SPEC-001579
+     @verifies PPL-SPEC-001580
+     @verifies PPL-SPEC-001581
+     @verifies PPL-SPEC-001582
+     @verifies PPL-SPEC-001653 */
   Observation() : success(false), flags(0), rounding(0) {
     assign_r(result, 17, ROUND_NOT_NEEDED);
     assign_r(a, 19, ROUND_NOT_NEEDED);
@@ -341,13 +351,19 @@ sparse_output_aliases_raw_and_checked_workspaces() {
          ;
 }
 
+/* @verifies PPL-SPEC-001582
+   @verifies PPL-SPEC-001653 */
 struct Counting_Specialization {
   static unsigned steps;
+  /* @verifies PPL-SPEC-001582
+     @verifies PPL-SPEC-001653 */
   template <typename T>
   static void combine(T& accumulator, T& difference, Rounding_Dir dir) {
     ++steps;
     add_assign_r(accumulator, accumulator, difference, dir);
   }
+  /* @verifies PPL-SPEC-001582
+     @verifies PPL-SPEC-001653 */
   template <typename T> static void finalize(T&, Rounding_Dir) {}
 };
 unsigned Counting_Specialization::steps = 0;

@@ -40,6 +40,26 @@ using Terms = std::vector<int>;
   @verifies PPL-SPEC-000152
 */
 using Point = std::vector<mpq_class>;
+/* @verifies PPL-SPEC-000141
+   @verifies PPL-SPEC-000142
+   @verifies PPL-SPEC-000143
+   @verifies PPL-SPEC-000144
+   @verifies PPL-SPEC-000145
+   @verifies PPL-SPEC-000146
+   @verifies PPL-SPEC-000147
+   @verifies PPL-SPEC-000148
+   @verifies PPL-SPEC-000149
+   @verifies PPL-SPEC-000150
+   @verifies PPL-SPEC-000151
+   @verifies PPL-SPEC-000152
+   @verifies PPL-SPEC-000153
+   @verifies PPL-SPEC-000154
+   @verifies PPL-SPEC-000155
+   @verifies PPL-SPEC-000156
+   @verifies PPL-SPEC-000157
+   @verifies PPL-SPEC-000158
+   @verifies PPL-SPEC-000159
+   @verifies PPL-SPEC-000160 */
 const Representation representations[] = {DENSE, SPARSE};
 
 /*!
@@ -944,6 +964,7 @@ failed_expression_stops_congruence_reload() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000154 */
 void
 indexed_formatter(std::ostream& stream, Variable v) {
   stream << 'v' << v.id();

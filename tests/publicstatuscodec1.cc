@@ -31,25 +31,35 @@ namespace {
 // Both public domain dump writers emit these ten signed words in this order.
 // They are grammar tokens, not fabricated flag values or private Status
 // objects.
+/* @verifies PPL-SPEC-001262
+   @verifies PPL-SPEC-001373 */
 const std::array<const char*, 10> required_words = {
   {"ZE", "EM", "CM", "GM", "CS", "GS", "CP", "GP", "SC", "SG"}};
 
+/* @verifies PPL-SPEC-001262
+   @verifies PPL-SPEC-001373 */
 Linear_Expression
 ambient(Linear_Expression expression, dimension_type dimension) {
   expression.set_space_dimension(dimension);
   return expression;
 }
 
+/* @verifies PPL-SPEC-001262
+   @verifies PPL-SPEC-001373 */
 Generator
 pnt(const Linear_Expression& expression) {
   return point(ambient(expression, 2));
 }
 
+/* @verifies PPL-SPEC-001262
+   @verifies PPL-SPEC-001373 */
 Generator
 cp(const Linear_Expression& expression) {
   return closure_point(ambient(expression, 2));
 }
 
+/* @verifies PPL-SPEC-001262
+   @verifies PPL-SPEC-001373 */
 C_Polyhedron
 closed_hull(std::initializer_list<std::pair<int, int>> vertices) {
   const Variable A(0), B(1);
@@ -60,6 +70,8 @@ closed_hull(std::initializer_list<std::pair<int, int>> vertices) {
   return C_Polyhedron(generators);
 }
 
+/* @verifies PPL-SPEC-001262
+   @verifies PPL-SPEC-001373 */
 template <typename Domain>
 void
 cache_both_systems(Domain& source) {
@@ -70,6 +82,8 @@ cache_both_systems(Domain& source) {
 // Parsing is limited to the complete valid public dump's fixed status prefix.
 // No signed value is changed. The con_sys delimiter checks the token
 // boundary.
+/* @verifies PPL-SPEC-001262
+   @verifies PPL-SPEC-001373 */
 bool
 status_positions(const std::string& text, dimension_type dimension,
                  std::array<std::size_t, 10>& positions) {
@@ -94,6 +108,8 @@ status_positions(const std::string& text, dimension_type dimension,
   return (input >> word) && word == "con_sys";
 }
 
+/* @verifies PPL-SPEC-001262
+   @verifies PPL-SPEC-001373 */
 template <typename Domain>
 bool
 reject_and_destroy(const std::string& malformed) {
@@ -104,6 +120,8 @@ reject_and_destroy(const std::string& malformed) {
   return !receiver.ascii_load(input);
 }
 
+/* @verifies PPL-SPEC-001262
+   @verifies PPL-SPEC-001373 */
 template <typename Domain>
 bool
 check_record(Domain& source, const Domain& expected, const char* label) {
@@ -158,6 +176,8 @@ check_record(Domain& source, const Domain& expected, const char* label) {
   return rejected == 20;
 }
 
+/* @verifies PPL-SPEC-001262
+   @verifies PPL-SPEC-001373 */
 template <typename Domain>
 bool
 scalar_and_empty_family(const char* label) {
@@ -173,11 +193,25 @@ scalar_and_empty_family(const char* label) {
   return true;
 }
 
+/*!
+  \brief Check closed polyhedron scalar top and bottom records reject bad
+  status words.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001262
+  @verifies PPL-SPEC-001373
+*/
 bool
 closed_polyhedron_scalar_top_and_bottom_records_reject_bad_status_words() {
   return scalar_and_empty_family<C_Polyhedron>("C scalar/degenerate");
 }
 
+/*!
+  \brief Check closed polyhedron geometry and pending histories reject bad
+  status words.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001262
+  @verifies PPL-SPEC-001373
+*/
 bool
 closed_polyhedron_geometry_and_pending_histories_reject_bad_status_words() {
   const Variable A(0), B(1);
@@ -227,11 +261,25 @@ closed_polyhedron_geometry_and_pending_histories_reject_bad_status_words() {
   return check_record(source, expected, "C generator insertion");
 }
 
+/*!
+  \brief Check nnc polyhedron scalar top and bottom records reject bad status
+  words.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001262
+  @verifies PPL-SPEC-001373
+*/
 bool
 nnc_polyhedron_scalar_top_and_bottom_records_reject_bad_status_words() {
   return scalar_and_empty_family<NNC_Polyhedron>("NNC scalar/degenerate");
 }
 
+/*!
+  \brief Check nnc polyhedron open faces and pending histories reject bad
+  status words.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001262
+  @verifies PPL-SPEC-001373
+*/
 bool
 nnc_polyhedron_open_faces_and_pending_histories_reject_bad_status_words() {
   const Variable A(0), B(1);
@@ -293,11 +341,24 @@ nnc_polyhedron_open_faces_and_pending_histories_reject_bad_status_words() {
   return check_record(source, expected, "NNC closure-point insertion");
 }
 
+/*!
+  \brief Check grid scalar top and bottom records reject bad status words.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001262
+  @verifies PPL-SPEC-001373
+*/
 bool
 grid_scalar_top_and_bottom_records_reject_bad_status_words() {
   return scalar_and_empty_family<Grid>("Grid scalar/degenerate");
 }
 
+/*!
+  \brief Check grid affine and lattice cache histories reject bad status
+  words.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001262
+  @verifies PPL-SPEC-001373
+*/
 bool
 grid_affine_and_lattice_cache_histories_reject_bad_status_words() {
   const Variable A(0), B(1), C(2);

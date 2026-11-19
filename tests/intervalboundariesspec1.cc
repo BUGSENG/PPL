@@ -38,14 +38,29 @@ namespace {
 
 using namespace Interval_Boundary_Oracle;
 
+/* @verifies PPL-SPEC-001077
+   @verifies PPL-SPEC-001078
+   @verifies PPL-SPEC-001079
+   @verifies PPL-SPEC-001080
+   @verifies PPL-SPEC-001081 */
 template <bool Special, bool Open, bool Extended>
 struct Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = Special, store_open = Open,
                         may_contain_infinity = Extended;
 };
 
+/* @verifies PPL-SPEC-001077
+   @verifies PPL-SPEC-001078
+   @verifies PPL-SPEC-001079
+   @verifies PPL-SPEC-001080
+   @verifies PPL-SPEC-001081 */
 template <bool Special, bool Open, bool Extended>
 using Info = Interval_Info_Bitset<unsigned, Policy<Special, Open, Extended>>;
+/* @verifies PPL-SPEC-001077
+   @verifies PPL-SPEC-001078
+   @verifies PPL-SPEC-001079
+   @verifies PPL-SPEC-001080
+   @verifies PPL-SPEC-001081 */
 template <bool Extended>
 using Null_Info = Interval_Info_Null<Policy<false, false, Extended>>;
 

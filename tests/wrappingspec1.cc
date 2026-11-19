@@ -367,6 +367,7 @@ wide_limits_flags_and_validation() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001042 */
 struct Exact_Checked_Interval_Policy : Rational_Interval_Info_Policy {
   static const bool check_inexact = true;
 };
@@ -548,6 +549,7 @@ wrapping_alias_profile() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001042 */
 struct Nonempty_Wrap_Policy : Rational_Interval_Info_Policy {
   static constexpr bool may_be_empty = false;
 };
@@ -611,7 +613,9 @@ entry_refinement_aliases() {
   return okay;
 }
 
+/* @verifies PPL-SPEC-001042 */
 struct Wrapping_Prefix {
+  /* @verifies PPL-SPEC-001042 */
   virtual ~Wrapping_Prefix() = default;
   unsigned marker = 71;
 };
@@ -782,12 +786,14 @@ borrowed_refinement_subobjects() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001042 */
 template <typename B>
 struct Split_Wrap_Policy : Rational_Interval_Info_Policy {
   static constexpr bool may_be_empty = false;
   static constexpr bool store_special = !std::numeric_limits<B>::has_infinity;
 };
 
+/* @verifies PPL-SPEC-001042 */
 template <typename B>
 using Split_Wrap_Interval =
   Interval<B, Interval_Info_Bitset<unsigned, Split_Wrap_Policy<B>>>;

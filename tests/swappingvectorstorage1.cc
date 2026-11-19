@@ -24,8 +24,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000583
+   @verifies PPL-SPEC-000584
+   @verifies PPL-SPEC-000586
+   @verifies PPL-SPEC-000589
+   @verifies PPL-SPEC-000590 */
 using Rows = Swapping_Vector<Dense_Row>;
 
+/* @verifies PPL-SPEC-000583
+   @verifies PPL-SPEC-000584
+   @verifies PPL-SPEC-000586
+   @verifies PPL-SPEC-000589
+   @verifies PPL-SPEC-000590 */
 Dense_Row
 make_row(std::initializer_list<int> values) {
   Dense_Row result(values.size());
@@ -36,6 +46,11 @@ make_row(std::initializer_list<int> values) {
   return result;
 }
 
+/* @verifies PPL-SPEC-000583
+   @verifies PPL-SPEC-000584
+   @verifies PPL-SPEC-000586
+   @verifies PPL-SPEC-000589
+   @verifies PPL-SPEC-000590 */
 bool
 matches(const Dense_Row& row, std::initializer_list<int> expected) {
   if (!row.OK() || row.size() != expected.size()) {
@@ -50,6 +65,11 @@ matches(const Dense_Row& row, std::initializer_list<int> expected) {
   return true;
 }
 
+/* @verifies PPL-SPEC-000583
+   @verifies PPL-SPEC-000584
+   @verifies PPL-SPEC-000586
+   @verifies PPL-SPEC-000589
+   @verifies PPL-SPEC-000590 */
 bool
 matches(const Rows& rows,
         std::initializer_list<std::initializer_list<int>> expected) {
@@ -66,6 +86,15 @@ matches(const Rows& rows,
   return cursor == rows.end();
 }
 
+/*!
+  \brief Check fill construction and const back keep independent rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000583
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000586
+  @verifies PPL-SPEC-000589
+  @verifies PPL-SPEC-000590
+*/
 bool
 fill_construction_and_const_back_keep_independent_rows() {
   Dense_Row donor = make_row({-7, 0, 11});
@@ -97,6 +126,15 @@ fill_construction_and_const_back_keep_independent_rows() {
          matches(donor, {19, 0, 11});
 }
 
+/*!
+  \brief Check external fill resize preserves prefix and fills only new rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000583
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000586
+  @verifies PPL-SPEC-000589
+  @verifies PPL-SPEC-000590
+*/
 bool
 external_fill_resize_preserves_prefix_and_fills_only_new_rows() {
   Dense_Row initial = make_row({3, 5});
@@ -145,6 +183,15 @@ external_fill_resize_preserves_prefix_and_fills_only_new_rows() {
          matches(regrown, {29, -3, 1});
 }
 
+/*!
+  \brief Check owned copies assignment and swaps preserve distinct snapshots.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000583
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000586
+  @verifies PPL-SPEC-000589
+  @verifies PPL-SPEC-000590
+*/
 bool
 owned_copies_assignment_and_swaps_preserve_distinct_snapshots() {
   Dense_Row donor = make_row({2, -5});
@@ -181,6 +228,15 @@ owned_copies_assignment_and_swaps_preserve_distinct_snapshots() {
          matches(donor, {2, -5});
 }
 
+/*!
+  \brief Check range erase keeps literal order across prefix middle and tail.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000583
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000586
+  @verifies PPL-SPEC-000589
+  @verifies PPL-SPEC-000590
+*/
 bool
 range_erase_keeps_literal_order_across_prefix_middle_and_tail() {
   Rows rows;

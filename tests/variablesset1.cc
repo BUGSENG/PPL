@@ -432,6 +432,10 @@ indexed_formatter(std::ostream& stream, Variable variable) {
   stream << '[' << variable.id() << ']';
 }
 
+/* @verifies PPL-SPEC-000024
+   @verifies PPL-SPEC-000026
+   @verifies PPL-SPEC-000027
+   @verifies PPL-SPEC-000028 */
 struct Formatter_Error {};
 
 /*!
@@ -467,15 +471,21 @@ public:
   }
 };
 
+/* @verifies PPL-SPEC-000026
+   @verifies PPL-SPEC-000027 */
 class Redirect_Stream {
   std::ostream& stream;
   std::streambuf* saved;
 
 public:
+  /* @verifies PPL-SPEC-000026
+     @verifies PPL-SPEC-000027 */
   Redirect_Stream(std::ostream& destination, std::streambuf* buffer)
     : stream(destination), saved(destination.rdbuf(buffer)) {
   }
 
+  /* @verifies PPL-SPEC-000026
+     @verifies PPL-SPEC-000027 */
   ~Redirect_Stream() {
     stream.rdbuf(saved);
   }
@@ -520,10 +530,13 @@ no_argument_output_members_forward_to_standard_error() {
          matches(set, {0, 3, 17});
 }
 
+/* @verifies PPL-SPEC-000026
+   @verifies PPL-SPEC-000027 */
 class Failing_Buffer : public std::streambuf {
   std::size_t remaining;
 
 protected:
+  /* @verifies PPL-SPEC-000028 */
   int_type
   overflow(int_type character) override {
     if (traits_type::eq_int_type(character, traits_type::eof())) {
@@ -537,6 +550,8 @@ protected:
   }
 
 public:
+  /* @verifies PPL-SPEC-000026
+     @verifies PPL-SPEC-000027 */
   explicit Failing_Buffer(std::size_t capacity) : remaining(capacity) {
   }
 };

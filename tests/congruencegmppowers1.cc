@@ -25,6 +25,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000146 */
 Linear_Expression
 ambient(Linear_Expression expression, dimension_type dimension,
         Representation representation) {
@@ -33,6 +34,7 @@ ambient(Linear_Expression expression, dimension_type dimension,
   return expression;
 }
 
+/* @verifies PPL-SPEC-000146 */
 template <std::size_t N>
 bool
 matches(const Congruence& actual, const std::array<int, N>& coefficients,
@@ -52,6 +54,12 @@ matches(const Congruence& actual, const std::array<int, N>& coefficients,
   return true;
 }
 
+/*!
+  \brief Check proper congruence extension preserves literal rows and
+  representation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000146
+*/
 bool
 proper_congruence_extension_preserves_literal_rows_and_representation() {
   const Variable A(0), B(1), C(2);
@@ -73,6 +81,12 @@ proper_congruence_extension_preserves_literal_rows_and_representation() {
   return true;
 }
 
+/*!
+  \brief Check shrinking congruences truncates coefficients without
+  projecting.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000146
+*/
 bool
 shrinking_congruences_truncates_coefficients_without_projecting() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -98,6 +112,12 @@ shrinking_congruences_truncates_coefficients_without_projecting() {
   return true;
 }
 
+/*!
+  \brief Check equality dimension copies retain the zero modulus and scalar
+  constant.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000146
+*/
 bool
 equality_dimension_copies_retain_the_zero_modulus_and_scalar_constant() {
   const Variable A(0), B(1);
@@ -133,6 +153,11 @@ equality_dimension_copies_retain_the_zero_modulus_and_scalar_constant() {
   return true;
 }
 
+/*!
+  \brief Check same dimension copies own rows across source mutation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000145
+*/
 bool
 same_dimension_copies_own_rows_across_source_mutation() {
   const Variable A(0), C(2);
@@ -162,8 +187,14 @@ same_dimension_copies_own_rows_across_source_mutation() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000515 */
 using Integer = Checked_Number<mpz_class, Check_Overflow_Policy<mpz_class>>;
 
+/*!
+  \brief Check small power additions preserve signed inputs.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000515
+*/
 bool
 small_power_additions_preserve_signed_inputs() {
   const std::array<int, 3> values = {{-2, 0, 5}};
@@ -189,6 +220,11 @@ small_power_additions_preserve_signed_inputs() {
   return true;
 }
 
+/*!
+  \brief Check limb boundary powers match independent decimal literals.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000515
+*/
 bool
 limb_boundary_powers_match_independent_decimal_literals() {
   const std::array<unsigned int, 7> exponents = {
@@ -211,6 +247,11 @@ limb_boundary_powers_match_independent_decimal_literals() {
   return true;
 }
 
+/*!
+  \brief Check multi limb carry and signed cancellation have exact results.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000515
+*/
 bool
 multi_limb_carry_and_signed_cancellation_have_exact_results() {
   const std::array<const char*, 5> values = {
@@ -244,6 +285,11 @@ multi_limb_carry_and_signed_cancellation_have_exact_results() {
   return true;
 }
 
+/*!
+  \brief Check reused outputs and checked copies remain independent owners.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000515
+*/
 bool
 reused_outputs_and_checked_copies_remain_independent_owners() {
   const mpz_class raw_source(7);

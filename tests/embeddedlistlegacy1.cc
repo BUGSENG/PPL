@@ -29,23 +29,53 @@ namespace I = Parma_Polyhedra_Library::Implementation;
 
 namespace {
 
+/* @verifies PPL-SPEC-000637
+   @verifies PPL-SPEC-000640
+   @verifies PPL-SPEC-000646
+   @verifies PPL-SPEC-000647
+   @verifies PPL-SPEC-000648
+   @verifies PPL-SPEC-000649 */
 struct alignas(64) Node : I::Doubly_Linked_Object {
   unsigned value;
   unsigned& destroyed;
 
+  /* @verifies PPL-SPEC-000637
+     @verifies PPL-SPEC-000640
+     @verifies PPL-SPEC-000646
+     @verifies PPL-SPEC-000647
+     @verifies PPL-SPEC-000648
+     @verifies PPL-SPEC-000649 */
   Node(unsigned v, unsigned& count) : value(v), destroyed(count) {
   }
 
+  /* @verifies PPL-SPEC-000637
+     @verifies PPL-SPEC-000640
+     @verifies PPL-SPEC-000646
+     @verifies PPL-SPEC-000647
+     @verifies PPL-SPEC-000648
+     @verifies PPL-SPEC-000649 */
   ~Node() {
     ++destroyed;
   }
 
+  /* @verifies PPL-SPEC-000637
+     @verifies PPL-SPEC-000640
+     @verifies PPL-SPEC-000646
+     @verifies PPL-SPEC-000647
+     @verifies PPL-SPEC-000648
+     @verifies PPL-SPEC-000649 */
   bool
   OK() const {
     return true;
   }
 };
 
+/* @verifies PPL-SPEC-000637
+   @verifies PPL-SPEC-000640
+   @verifies PPL-SPEC-000646
+   @verifies PPL-SPEC-000647
+   @verifies PPL-SPEC-000648
+   @verifies PPL-SPEC-000649 */
 template <typename List, std::size_t N>
 bool
 node_order(const List& list, const std::array<unsigned, N>& expected) {

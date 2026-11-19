@@ -389,6 +389,11 @@ dense_row_matches(const Dense_Row& row,
   return true;
 }
 
+/*!
+  \brief Check dense row zero insertion preserves values and limbs.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000294
+*/
 bool
 dense_row_zero_insertion_preserves_values_and_limbs() {
   // Exercise insertion both with reallocation and within spare capacity.
@@ -430,6 +435,11 @@ dense_row_zero_insertion_preserves_values_and_limbs() {
   return true;
 }
 
+/*!
+  \brief Check dense row resize reuses and relocates live coefficients.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000286
+*/
 bool
 dense_row_resize_reuses_and_relocates_live_coefficients() {
   Dense_Row row(8);
@@ -484,6 +494,11 @@ dense_row_resize_reuses_and_relocates_live_coefficients() {
                            std::vector<const void*>(4, nullptr));
 }
 
+/*!
+  \brief Check dense row copies own independent limbs.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000284
+*/
 bool
 dense_row_copies_own_independent_limbs() {
   Dense_Row original(80);
@@ -513,6 +528,13 @@ dense_row_copies_own_independent_limbs() {
   return copy[1] == relocation_value(1);
 }
 
+/*!
+  \brief Check dense row allocation failures preserve owned prefix.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000281
+  @verifies PPL-SPEC-000286
+  @verifies PPL-SPEC-000294
+*/
 bool
 dense_row_allocation_failures_preserve_owned_prefix() {
   // Failure of the backing allocation must leave existing coefficients owned

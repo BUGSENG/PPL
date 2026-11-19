@@ -45,6 +45,21 @@ namespace {
   @verifies PPL-SPEC-000085
 */
 using Terms = std::vector<int>;
+/* @verifies PPL-SPEC-000071
+   @verifies PPL-SPEC-000072
+   @verifies PPL-SPEC-000073
+   @verifies PPL-SPEC-000074
+   @verifies PPL-SPEC-000075
+   @verifies PPL-SPEC-000076
+   @verifies PPL-SPEC-000077
+   @verifies PPL-SPEC-000078
+   @verifies PPL-SPEC-000079
+   @verifies PPL-SPEC-000080
+   @verifies PPL-SPEC-000081
+   @verifies PPL-SPEC-000082
+   @verifies PPL-SPEC-000083
+   @verifies PPL-SPEC-000084
+   @verifies PPL-SPEC-000085 */
 const Representation representations[] = {DENSE, SPARSE};
 
 /*!

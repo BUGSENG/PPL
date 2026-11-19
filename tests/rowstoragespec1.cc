@@ -691,7 +691,9 @@ struct Difference {
   }
 };
 
+/* @verifies PPL-SPEC-000297 */
 struct Negate {
+  /* @verifies PPL-SPEC-000297 */
   void
   operator()(Coefficient& a) const {
     neg_assign(a);

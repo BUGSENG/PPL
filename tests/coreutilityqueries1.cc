@@ -31,9 +31,14 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000658
+   @verifies PPL-SPEC-000764
+   @verifies PPL-SPEC-000794 */
 using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/* @verifies PPL-SPEC-001465 */
 using Product = Domain_Product<C_Polyhedron, Grid>::Direct_Product;
 
+/* @verifies PPL-SPEC-001632 */
 template <typename T>
 bool
 native_size() {
@@ -43,6 +48,11 @@ native_size() {
          external_memory_in_bytes(value) == 0 && value == static_cast<T>(7);
 }
 
+/*!
+  \brief Check native objects report inline size and no owned storage.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001632
+*/
 bool
 native_objects_report_inline_size_and_no_owned_storage() {
   bool ok = native_size<char>() && native_size<signed char>() &&
@@ -63,6 +73,12 @@ native_objects_report_inline_size_and_no_owned_storage() {
   return ok;
 }
 
+/*!
+  \brief Check row lower bound queries preserve constructed values and
+  copies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000658
+*/
 bool
 row_lower_bound_queries_preserve_constructed_values_and_copies() {
   DB_Row<Number> row;
@@ -90,6 +106,9 @@ row_lower_bound_queries_preserve_constructed_values_and_copies() {
          copy.total_memory_in_bytes() >= sizeof(copy);
 }
 
+/* @verifies PPL-SPEC-000764
+   @verifies PPL-SPEC-000794
+   @verifies PPL-SPEC-001465 */
 template <typename Matrix>
 bool
 has_memory_partition(const Matrix& matrix) {
@@ -98,6 +117,9 @@ has_memory_partition(const Matrix& matrix) {
   return total >= sizeof(matrix) && total - sizeof(matrix) == external;
 }
 
+/* @verifies PPL-SPEC-000763
+   @verifies PPL-SPEC-000793
+   @verifies PPL-SPEC-001465 */
 template <typename Value>
 std::string
 render(const Value& value) {
@@ -110,6 +132,13 @@ render(const Value& value) {
   return text.str();
 }
 
+/*!
+  \brief Check db matrix stream and memory queries preserve signed square
+  layout.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000763
+  @verifies PPL-SPEC-000764
+*/
 bool
 db_matrix_stream_and_memory_queries_preserve_signed_square_layout() {
   const std::array<std::array<int, 3>, 3> values = {
@@ -136,6 +165,13 @@ db_matrix_stream_and_memory_queries_preserve_signed_square_layout() {
          matrix.OK() && copy.OK() && empty.OK();
 }
 
+/*!
+  \brief Check octagonal matrix stream exposes only its pseudotriangular
+  cells.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000793
+  @verifies PPL-SPEC-000794
+*/
 bool
 octagonal_matrix_stream_exposes_only_its_pseudotriangular_cells() {
   const std::array<std::array<int, 4>, 4> values = {{{{7, -5, 0, 0}},
@@ -165,6 +201,12 @@ octagonal_matrix_stream_exposes_only_its_pseudotriangular_cells() {
          matrix.OK() && copy.OK() && empty.OK();
 }
 
+/*!
+  \brief Check product queries partition owned components and respect equal
+  hashes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001465
+*/
 bool
 product_queries_partition_owned_components_and_respect_equal_hashes() {
   const Variable A(0), B(1);
@@ -203,6 +245,12 @@ product_queries_partition_owned_components_and_respect_equal_hashes() {
          check(independent, Product(point_literal));
 }
 
+/*!
+  \brief Check product output names both components without mutating
+  semantics.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001465
+*/
 bool
 product_output_names_both_components_without_mutating_semantics() {
   const Product scalar(0, UNIVERSE), universe(3, UNIVERSE), empty(2, EMPTY);

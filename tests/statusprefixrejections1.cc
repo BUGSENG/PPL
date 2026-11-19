@@ -32,6 +32,8 @@ namespace {
 // restored. A failed receiver is only destroyed: it is never queried, copied
 // or reused.
 
+/* @verifies PPL-SPEC-000971
+   @verifies PPL-SPEC-001262 */
 template <std::size_t N>
 bool
 signed_positions(std::istringstream& input,
@@ -53,6 +55,8 @@ signed_positions(std::istringstream& input,
   return true;
 }
 
+/* @verifies PPL-SPEC-000971
+   @verifies PPL-SPEC-001262 */
 std::string
 positive_prefix(const std::string& complete, std::size_t position,
                 const char* word) {
@@ -64,6 +68,8 @@ positive_prefix(const std::string& complete, std::size_t position,
   return prefix;
 }
 
+/* @verifies PPL-SPEC-000971
+   @verifies PPL-SPEC-001262 */
 template <typename Domain>
 bool
 reject_and_destroy(const std::string& prefix, dimension_type dimension) {
@@ -72,6 +78,8 @@ reject_and_destroy(const std::string& prefix, dimension_type dimension) {
   return !receiver.ascii_load(input);
 }
 
+/* @verifies PPL-SPEC-000971
+   @verifies PPL-SPEC-001262 */
 template <typename Domain>
 bool
 roundtrip(const std::string& complete, const Domain& expected) {
@@ -80,6 +88,12 @@ roundtrip(const std::string& complete, const Domain& expected) {
   return receiver.ascii_load(input) && receiver.OK() && receiver == expected;
 }
 
+/*!
+  \brief Check box universe status requires the following dimension record.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000971
+  @verifies PPL-SPEC-001262
+*/
 bool
 box_universe_status_requires_the_following_dimension_record() {
   const std::array<const char*, 3> names = {{"EUP", "EM", "UN"}};
@@ -109,12 +123,16 @@ box_universe_status_requires_the_following_dimension_record() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000971
+   @verifies PPL-SPEC-001262 */
 Linear_Expression
 ambient(Linear_Expression expression) {
   expression.set_space_dimension(2);
   return expression;
 }
 
+/* @verifies PPL-SPEC-000971
+   @verifies PPL-SPEC-001262 */
 Grid
 lattice_source() {
   const Variable A(0);
@@ -125,6 +143,8 @@ lattice_source() {
   return source;
 }
 
+/* @verifies PPL-SPEC-000971
+   @verifies PPL-SPEC-001262 */
 Grid
 lattice_expected() {
   // 2*A == 1 (mod 4) means A = 1/2 + 2*k; B is arbitrary.
@@ -136,9 +156,13 @@ lattice_expected() {
   return Grid(generators);
 }
 
+/* @verifies PPL-SPEC-000971
+   @verifies PPL-SPEC-001262 */
 const std::array<const char*, 10> grid_names = {
   {"ZE", "EM", "CM", "GM", "CS", "GS", "CP", "GP", "SC", "SG"}};
 
+/* @verifies PPL-SPEC-000971
+   @verifies PPL-SPEC-001262 */
 bool
 prepare_grid_record(const Grid& source, const Grid& expected,
                     std::string& complete,
@@ -162,6 +186,12 @@ prepare_grid_record(const Grid& source, const Grid& expected,
          roundtrip(complete, expected);
 }
 
+/*!
+  \brief Check grid pending prefix requires the remaining status words.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000971
+  @verifies PPL-SPEC-001262
+*/
 bool
 grid_pending_prefix_requires_the_remaining_status_words() {
   const Grid source = lattice_source();
@@ -183,6 +213,12 @@ grid_pending_prefix_requires_the_remaining_status_words() {
   return true;
 }
 
+/*!
+  \brief Check grid saturation prefix requires the remaining input.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000971
+  @verifies PPL-SPEC-001262
+*/
 bool
 grid_saturation_prefix_requires_the_remaining_input() {
   const Grid source = lattice_source();
