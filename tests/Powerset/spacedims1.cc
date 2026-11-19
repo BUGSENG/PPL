@@ -218,6 +218,9 @@ fold_powerset_coordinates_and_affine_dimension() {
 }
 
 
+/* @verifies PPL-SPEC-001420
+   @verifies PPL-SPEC-001421
+   @verifies PPL-SPEC-001422 */
 template <typename PH>
 Pointset_Powerset<PH>
 literal_cylinder_fibers() {
@@ -237,6 +240,9 @@ literal_cylinder_fibers() {
   return result;
 }
 
+/* @verifies PPL-SPEC-001420
+   @verifies PPL-SPEC-001421
+   @verifies PPL-SPEC-001422 */
 template <typename PH>
 Pointset_Powerset<PH>
 literal_forgotten_fibers(bool forget_b, bool forget_c) {
@@ -258,6 +264,9 @@ literal_forgotten_fibers(bool forget_b, bool forget_c) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001420
+   @verifies PPL-SPEC-001421
+   @verifies PPL-SPEC-001422 */
 template <typename PH>
 bool disjunctive_single_axis_cylinders() {
   const Variable A(0), B(1), C(2);
@@ -270,10 +279,20 @@ bool disjunctive_single_axis_cylinders() {
   return result == literal_forgotten_fibers<PH>(false, false)
     && input == literal_cylinder_fibers<PH>() && result.OK() && input.OK();
 }
+/*!
+  \brief Check powerset single axis cylinders keep disjunctive fibers.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001420
+  @verifies PPL-SPEC-001421
+  @verifies PPL-SPEC-001422
+*/
 bool powerset_single_axis_cylinders_keep_disjunctive_fibers() {
   return disjunctive_single_axis_cylinders<C_Polyhedron>()
     && disjunctive_single_axis_cylinders<NNC_Polyhedron>();
 }
+/* @verifies PPL-SPEC-001420
+   @verifies PPL-SPEC-001421
+   @verifies PPL-SPEC-001422 */
 template <typename PH>
 bool disjunctive_multi_axis_cylinders() {
   const Variable A(0), B(1), C(2);
@@ -290,10 +309,21 @@ bool disjunctive_multi_axis_cylinders() {
     && !result.constrains(A) && !result.constrains(C)
     && input == literal_cylinder_fibers<PH>() && result.OK();
 }
+/*!
+  \brief Check powerset multi axis cylinders and reduction merge visible
+  fibers.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001420
+  @verifies PPL-SPEC-001421
+  @verifies PPL-SPEC-001422
+*/
 bool powerset_multi_axis_cylinders_and_reduction_merge_visible_fibers() {
   return disjunctive_multi_axis_cylinders<C_Polyhedron>()
     && disjunctive_multi_axis_cylinders<NNC_Polyhedron>();
 }
+/* @verifies PPL-SPEC-001420
+   @verifies PPL-SPEC-001421
+   @verifies PPL-SPEC-001422 */
 template <typename PH>
 bool disjunctive_literal_maps() {
   const Variable A(0), B(1), C(2);
@@ -322,10 +352,21 @@ bool disjunctive_literal_maps() {
   return projected == expected_projection && projected.space_dimension() == 2
     && input == literal_cylinder_fibers<PH>() && projected.OK() && rotated.OK();
 }
+/*!
+  \brief Check powerset full permutations and partial maps have literal
+  images.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001420
+  @verifies PPL-SPEC-001421
+  @verifies PPL-SPEC-001422
+*/
 bool powerset_full_permutations_and_partial_maps_have_literal_images() {
   return disjunctive_literal_maps<C_Polyhedron>()
     && disjunctive_literal_maps<NNC_Polyhedron>();
 }
+/* @verifies PPL-SPEC-001420
+   @verifies PPL-SPEC-001421
+   @verifies PPL-SPEC-001422 */
 template <typename PH>
 bool disjunctive_degenerate_cylinders() {
   const Variable A(0), C(2);
@@ -345,6 +386,13 @@ bool disjunctive_degenerate_cylinders() {
   }
   return true;
 }
+/*!
+  \brief Check powerset empty and zero dimensional cylinders and maps.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001420
+  @verifies PPL-SPEC-001421
+  @verifies PPL-SPEC-001422
+*/
 bool powerset_empty_and_zero_dimensional_cylinders_and_maps() {
   return disjunctive_degenerate_cylinders<C_Polyhedron>()
     && disjunctive_degenerate_cylinders<NNC_Polyhedron>();

@@ -374,6 +374,11 @@ bool descriptor_flags_match_literal_sign_regions() {
   return true;
 }
 
+/*!
+  \brief Check raw and reduced disjunctions preserve descriptor flags.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001406
+*/
 bool raw_and_reduced_disjunctions_preserve_descriptor_flags() {
   return descriptor_flags_match_literal_sign_regions<C_Polyhedron>()
     && descriptor_flags_match_literal_sign_regions<NNC_Polyhedron>()

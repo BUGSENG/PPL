@@ -221,6 +221,7 @@ partial_permutation_forgets_only_unmapped_coordinates() {
          !has_point(actual, 4 * A + 3 * B);
 }
 
+/* @verifies PPL-SPEC-001422 */
 Grid
 parity_square(int value) {
   const Variable A(0), B(1);
@@ -231,6 +232,11 @@ parity_square(int value) {
   return result;
 }
 
+/*!
+  \brief Check expansion replicates residues without equating coordinates.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001422
+*/
 bool
 expansion_replicates_residues_without_equating_coordinates() {
   const Variable A(0), B(1);
@@ -255,6 +261,11 @@ expansion_replicates_residues_without_equating_coordinates() {
   return matches(actual, expected);
 }
 
+/*!
+  \brief Check folding equal residue projections preserves disjunction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001422
+*/
 bool
 folding_equal_residue_projections_preserves_disjunction() {
   const Variable A(0), B(1);

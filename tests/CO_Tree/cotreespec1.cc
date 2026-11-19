@@ -268,6 +268,7 @@ struct CO_Tree_Test_Access {
     return true;
   }
 
+  /* @verifies PPL-SPEC-001629 */
   static bool
   physical_bridges(CO_Tree& tree) {
     for (auto i = tree.begin(); i != tree.end(); ++i) {
@@ -299,7 +300,9 @@ namespace {
   @verifies PPL-SPEC-001629
 */
 using Map = std::map<dimension_type, int>;
+/* @verifies PPL-SPEC-001629 */
 const dimension_type largest = std::numeric_limits<dimension_type>::max() - 1;
+/* @verifies PPL-SPEC-001629 */
 const std::array<dimension_type, 5> keys{{0, 3, 7, 11, largest}};
 /*!
   @verifies PPL-SPEC-000610

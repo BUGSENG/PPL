@@ -188,6 +188,7 @@ exact_closed_rectangle_tiling_and_missing_edge() {
 }
 
 
+/* @verifies PPL-SPEC-001401 */
 template <typename PH>
 Pointset_Powerset<PH>
 literal_cylinder_fibers() {
@@ -207,6 +208,8 @@ literal_cylinder_fibers() {
   return result;
 }
 
+/* @verifies PPL-SPEC-001401
+   @verifies PPL-SPEC-001409 */
 template <typename PH>
 Pointset_Powerset<PH>
 literal_forgotten_fibers(bool forget_b, bool forget_c) {
@@ -228,6 +231,7 @@ literal_forgotten_fibers(bool forget_b, bool forget_c) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001401 */
 template <typename PH>
 bool disjunctive_structural_cover_queries() {
   const Variable A(0), B(1);
@@ -241,10 +245,17 @@ bool disjunctive_structural_cover_queries() {
   return cover.constrains(A) && !cover.constrains(B)
     && check_containment(PH(2, UNIVERSE), cover) && cover == saved && cover.OK();
 }
+/*!
+  \brief Check powerset structural constraint query distinguishes geometric
+  cover.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001401
+*/
 bool powerset_structural_constraint_query_distinguishes_geometric_cover() {
   return disjunctive_structural_cover_queries<C_Polyhedron>()
     && disjunctive_structural_cover_queries<NNC_Polyhedron>();
 }
+/* @verifies PPL-SPEC-001401 */
 template <typename PH>
 bool disjunctive_redundant_query_reduction() {
   const Variable A(0), B(1);
@@ -258,10 +269,17 @@ bool disjunctive_redundant_query_reduction() {
   return !input.constrains(A) && !input.constrains(B)
     && input == Pointset_Powerset<PH>(2, UNIVERSE) && input.OK();
 }
+/*!
+  \brief Check powerset constraint query discards redundant restrictions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001401
+*/
 bool powerset_constraint_query_discards_redundant_restrictions() {
   return disjunctive_redundant_query_reduction<C_Polyhedron>()
     && disjunctive_redundant_query_reduction<NNC_Polyhedron>();
 }
+/* @verifies PPL-SPEC-001401
+   @verifies PPL-SPEC-001409 */
 template <typename PH>
 bool disjunctive_released_query_histories() {
   const Variable A(0), B(1), C(2);
@@ -275,10 +293,18 @@ bool disjunctive_released_query_histories() {
     && input == literal_forgotten_fibers<PH>(false, true)
     && saved == literal_cylinder_fibers<PH>() && input.OK();
 }
+/*!
+  \brief Check powerset projection releases one axis and keeps separated
+  fibers.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001401
+  @verifies PPL-SPEC-001409
+*/
 bool powerset_projection_releases_one_axis_and_keeps_separated_fibers() {
   return disjunctive_released_query_histories<C_Polyhedron>()
     && disjunctive_released_query_histories<NNC_Polyhedron>();
 }
+/* @verifies PPL-SPEC-001401 */
 template <typename PH>
 bool disjunctive_query_degenerate_and_rejections() {
   for (Degenerate_Element kind : {EMPTY, UNIVERSE}) {
@@ -292,6 +318,12 @@ bool disjunctive_query_degenerate_and_rejections() {
   }
   return true;
 }
+/*!
+  \brief Check powerset constraint queries preserve dimension rejection and
+  copies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001401
+*/
 bool powerset_constraint_queries_preserve_dimension_rejection_and_copies() {
   return disjunctive_query_degenerate_and_rejections<C_Polyhedron>()
     && disjunctive_query_degenerate_and_rejections<NNC_Polyhedron>();

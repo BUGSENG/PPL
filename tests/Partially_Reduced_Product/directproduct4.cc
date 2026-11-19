@@ -24,6 +24,7 @@ site: https://bugseng.com/ppl . */
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
+/* @verifies PPL-SPEC-001433 */
 typedef NNC_Polyhedron Poly;
 typedef Poly DOMAIN1;
 typedef Grid DOMAIN2;

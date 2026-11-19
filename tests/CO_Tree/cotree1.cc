@@ -32,7 +32,11 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+/* @verifies PPL-SPEC-001629
+   @verifies PPL-SPEC-000601 */
 struct CO_Tree_Test_Access {
+  /* @verifies PPL-SPEC-001629
+     @verifies PPL-SPEC-000601 */
   static bool compare_positions(CO_Tree& tree,
                                 CO_Tree::iterator left,
                                 CO_Tree::iterator right,
@@ -44,6 +48,8 @@ struct CO_Tree_Test_Access {
       && (y != x) == !expected_equal;
   }
 
+  /* @verifies PPL-SPEC-001629
+     @verifies PPL-SPEC-000601 */
   static bool const_value(CO_Tree& tree, dimension_type key,
                           Coefficient_traits::const_reference expected) {
     const CO_Tree::tree_iterator node(tree.bisect(key), tree);
@@ -710,6 +716,12 @@ ascending_insertions_support_permuted_erasures() {
   return true;
 }
 
+/*!
+  \brief Check permuted insertions support erasures in the same order.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001629
+  @verifies PPL-SPEC-000601
+*/
 bool permuted_insertions_support_erasures_in_the_same_order() {
 
   // Pseudo-random insertion, pseudo-random erase (in the same order).
@@ -3348,6 +3360,12 @@ tree_debug_dump_tracks_literal_support_after_erase() {
   return ++i == tree.end();
 }
 
+/*!
+  \brief Check private tree iterator comparison tracks actual positions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001629
+  @verifies PPL-SPEC-000601
+*/
 bool
 private_tree_iterator_comparison_tracks_actual_positions() {
   CO_Tree tree;
@@ -3367,6 +3385,12 @@ private_tree_iterator_comparison_tracks_actual_positions() {
                                                copied.begin(), true);
 }
 
+/*!
+  \brief Check private const tree dereference observes stored coefficients.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001629
+  @verifies PPL-SPEC-000601
+*/
 bool
 private_const_tree_dereference_observes_stored_coefficients() {
   CO_Tree tree;

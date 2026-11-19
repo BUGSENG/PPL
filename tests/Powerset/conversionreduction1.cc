@@ -22,19 +22,31 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001396
+   @verifies PPL-SPEC-001383 */
 template <typename Domain>
 class Reduction_Probe : public Pointset_Powerset<Domain> {
 public:
+  /* @verifies PPL-SPEC-001396
+     @verifies PPL-SPEC-001383 */
   Reduction_Probe(dimension_type dim, Degenerate_Element kind)
     : Pointset_Powerset<Domain>(dim, kind) {
   }
 
+  /* @verifies PPL-SPEC-001396
+     @verifies PPL-SPEC-001383 */
   template <typename Other>
   explicit Reduction_Probe(const Pointset_Powerset<Other>& source,
                            Complexity_Class complexity = ANY_COMPLEXITY)
     : Pointset_Powerset<Domain>(source, complexity) {
   }
 
+  /*!
+    \brief Check reduction is known.
+    \return True when the stated verification or condition succeeds.
+    @verifies PPL-SPEC-001396
+    @verifies PPL-SPEC-001383
+  */
   bool
   reduction_is_known() const {
     return this->reduced;
@@ -43,8 +55,12 @@ public:
 
 // Even an unchanged derived domain must not acquire exact-conversion status
 // from its base class: a later subclass may change its represented sets.
+/* @verifies PPL-SPEC-001396
+   @verifies PPL-SPEC-001383 */
 class Derived_Rational_Box : public Rational_Box {
 public:
+  /* @verifies PPL-SPEC-001396
+     @verifies PPL-SPEC-001383 */
   explicit Derived_Rational_Box(dimension_type dim,
                                 Degenerate_Element kind = UNIVERSE)
     : Rational_Box(dim, kind) {
@@ -54,11 +70,15 @@ public:
 // A small nonconvex domain whose base polyhedron is its convex hull.
 // Conversion to NNC_Polyhedron is therefore deliberately inexact, while
 // source containment uses the actual finite set of integer points.
+/* @verifies PPL-SPEC-001396
+   @verifies PPL-SPEC-001383 */
 class Finite_Set : public C_Polyhedron {
   unsigned points;
   bool universal;
 
 public:
+  /* @verifies PPL-SPEC-001396
+     @verifies PPL-SPEC-001383 */
   explicit Finite_Set(unsigned mask)
     : C_Polyhedron(1, EMPTY), points(mask), universal(false) {
     const Variable A(0);
@@ -69,16 +89,22 @@ public:
     }
   }
 
+  /* @verifies PPL-SPEC-001396
+     @verifies PPL-SPEC-001383 */
   Finite_Set(dimension_type dim, Degenerate_Element kind)
     : C_Polyhedron(dim, kind), points(0), universal(kind == UNIVERSE) {
   }
 
+  /* @verifies PPL-SPEC-001396
+     @verifies PPL-SPEC-001383 */
   bool
   contains(const Finite_Set& other) const {
     return universal ||
            (!other.universal && (points & other.points) == other.points);
   }
 
+  /* @verifies PPL-SPEC-001396
+     @verifies PPL-SPEC-001383 */
   bool
   operator==(const Finite_Set& other) const {
     return space_dimension() == other.space_dimension() &&
@@ -86,6 +112,12 @@ public:
   }
 };
 
+/*!
+  \brief Check inexact convex conversion invalidates reduction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001396
+  @verifies PPL-SPEC-001383
+*/
 bool
 inexact_convex_conversion_invalidates_reduction() {
   // {0,2} and {1} are incomparable finite sets. Their convex hulls are
@@ -112,6 +144,8 @@ inexact_convex_conversion_invalidates_reduction() {
          converted.begin()->pointset() == hull;
 }
 
+/* @verifies PPL-SPEC-001396
+   @verifies PPL-SPEC-001383 */
 template <typename Domain>
 bool
 exact_conversion(bool preserves_reduction) {
@@ -159,6 +193,12 @@ exact_conversion(bool preserves_reduction) {
   return converted_empty.OK() && converted_empty.size() == 0;
 }
 
+/*!
+  \brief Check exact conversion trait controls reduction state.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001396
+  @verifies PPL-SPEC-001383
+*/
 bool
 exact_conversion_trait_controls_reduction_state() {
   return exact_conversion<C_Polyhedron>(true) &&
@@ -171,6 +211,8 @@ exact_conversion_trait_controls_reduction_state() {
          exact_conversion<Derived_Rational_Box>(false);
 }
 
+/* @verifies PPL-SPEC-001396
+   @verifies PPL-SPEC-001383 */
 template <typename T>
 bool
 native_shape_conversions() {
@@ -178,6 +220,12 @@ native_shape_conversions() {
          exact_conversion<Octagonal_Shape<T>>(true);
 }
 
+/*!
+  \brief Check native shape conversion preserves only proven reduction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001396
+  @verifies PPL-SPEC-001383
+*/
 bool
 native_shape_conversion_preserves_only_proven_reduction() {
   bool result = native_shape_conversions<mpz_class>() &&
@@ -197,6 +245,13 @@ native_shape_conversion_preserves_only_proven_reduction() {
   return result;
 }
 
+/*!
+  \brief Check rational box conversion preserves open disjuncts and
+  reduction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001396
+  @verifies PPL-SPEC-001383
+*/
 bool
 rational_box_conversion_preserves_open_disjuncts_and_reduction() {
   const Variable A(0);

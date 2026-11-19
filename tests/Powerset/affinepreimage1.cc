@@ -172,6 +172,7 @@ bounded_affine_preimage_distributes_over_disjuncts() {
 }
 
 
+/* @verifies PPL-SPEC-001414 */
 template <typename PH>
 Pointset_Powerset<PH> powerset_preimage_literal_post() {
   const Variable A(0), B(1), C(2);
@@ -187,6 +188,7 @@ Pointset_Powerset<PH> powerset_preimage_literal_post() {
   return post;
 }
 
+/* @verifies PPL-SPEC-001414 */
 template <typename PH>
 Pointset_Powerset<PH>
 powerset_preimage_literal_result(Relation_Symbol relation, bool negative) {
@@ -219,6 +221,7 @@ powerset_preimage_literal_result(Relation_Symbol relation, bool negative) {
   return expected;
 }
 
+/* @verifies PPL-SPEC-001414 */
 template <typename PH>
 bool powerset_preimage_relations(bool negative, bool equality_only) {
   const Variable A(0), B(1);
@@ -232,20 +235,43 @@ bool powerset_preimage_relations(bool negative, bool equality_only) {
   }
   return true;
 }
+/*!
+  \brief Check powerset negative denominator preimages use existential post
+  endpoints.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001414
+*/
 bool powerset_negative_denominator_preimages_use_existential_post_endpoints() {
   return powerset_preimage_relations<C_Polyhedron>(true, false)
     && powerset_preimage_relations<NNC_Polyhedron>(true, false);
 }
+/*!
+  \brief Check powerset positive denominator preimages reverse literal
+  halfspaces.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001414
+*/
 bool powerset_positive_denominator_preimages_reverse_literal_halfspaces() {
   return powerset_preimage_relations<C_Polyhedron>(false, false)
     && powerset_preimage_relations<NNC_Polyhedron>(false, false);
 }
+/*!
+  \brief Check powerset equality preimages keep disjunctive literal bands.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001414
+*/
 bool powerset_equality_preimages_keep_disjunctive_literal_bands() {
   return powerset_preimage_relations<C_Polyhedron>(true, true)
     && powerset_preimage_relations<NNC_Polyhedron>(true, true)
     && powerset_preimage_relations<C_Polyhedron>(false, true)
     && powerset_preimage_relations<NNC_Polyhedron>(false, true);
 }
+/*!
+  \brief Check powerset strict preimages distinguish relation and post
+  endpoint openness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001414
+*/
 bool powerset_strict_preimages_distinguish_relation_and_post_endpoint_openness() {
   const Variable A(0), B(1), C(2);
   for (bool open_endpoint : {false, true}) {

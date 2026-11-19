@@ -88,6 +88,8 @@ Pointset_Powerset<PH> powerset_codec_literal_fibers() {
   value.add_disjunct(first); value.add_disjunct(second);
   return value;
 }
+/* @verifies PPL-SPEC-001431
+   @verifies PPL-SPEC-001432 */
 template <typename PH>
 bool powerset_valid_codec_replace(Pointset_Powerset<PH>& target,
                                   const Pointset_Powerset<PH>& source) {
@@ -99,6 +101,13 @@ bool powerset_valid_codec_replace(Pointset_Powerset<PH>& target,
   return input.eof() && target.space_dimension() == source.space_dimension()
     && target == source && target.OK();
 }
+/*!
+  \brief Check powerset closed codec snapshots own disjuncts after source
+  mutation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001431
+  @verifies PPL-SPEC-001432
+*/
 bool powerset_closed_codec_snapshots_own_disjuncts_after_source_mutation() {
   auto source = powerset_codec_literal_fibers<C_Polyhedron>();
   Pointset_Powerset<C_Polyhedron> loaded(1, UNIVERSE);
@@ -109,6 +118,13 @@ bool powerset_closed_codec_snapshots_own_disjuncts_after_source_mutation() {
   return snapshot == powerset_codec_literal_fibers<C_Polyhedron>()
     && loaded != snapshot && source != snapshot && loaded.OK() && source.OK();
 }
+/*!
+  \brief Check powerset open unbounded codec keeps strict faces and free
+  axes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001431
+  @verifies PPL-SPEC-001432
+*/
 bool powerset_open_unbounded_codec_keeps_strict_faces_and_free_axes() {
   const Variable A(0), B(1), C(2);
   NNC_Polyhedron first(3), second(3);
@@ -123,6 +139,8 @@ bool powerset_open_unbounded_codec_keeps_strict_faces_and_free_axes() {
   return !check_containment(excluded, loaded) && !loaded.is_topologically_closed()
     && loaded == source && source.OK();
 }
+/* @verifies PPL-SPEC-001431
+   @verifies PPL-SPEC-001432 */
 template <typename PH>
 bool powerset_codec_dimension_replacement() {
   Pointset_Powerset<PH> target(4, UNIVERSE);
@@ -136,6 +154,13 @@ bool powerset_codec_dimension_replacement() {
   return powerset_valid_codec_replace(target, literal)
     && target == powerset_codec_literal_fibers<PH>();
 }
+/*!
+  \brief Check powerset valid codec replaces dimensions empty and zero
+  dimensional states.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001431
+  @verifies PPL-SPEC-001432
+*/
 bool powerset_valid_codec_replaces_dimensions_empty_and_zero_dimensional_states() {
   return powerset_codec_dimension_replacement<C_Polyhedron>()
     && powerset_codec_dimension_replacement<NNC_Polyhedron>();
@@ -190,6 +215,8 @@ bool powerset_machine_and_diagnostic_streams_preserve_owned_literal_models() {
 // Two disjoint affine segments: the literal model is
 // { (a, 2) | -3 <= a <= -1 } union { (a, -4) | 2 <= a <= 5 }.
 // In the NNC model only the outer faces a=-3 and a=5 are excluded.
+/* @verifies PPL-SPEC-001431
+   @verifies PPL-SPEC-001432 */
 template <typename PH>
 Pointset_Powerset<PH> powerset_parser_literal_segments(bool open_outer_faces) {
   const Variable A(0), B(1);
@@ -206,6 +233,8 @@ Pointset_Powerset<PH> powerset_parser_literal_segments(bool open_outer_faces) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001431
+   @verifies PPL-SPEC-001432 */
 template <typename PH>
 bool powerset_parser_literal_membership(const Pointset_Powerset<PH>& value,
                                        bool open_outer_faces) {
@@ -233,6 +262,8 @@ bool powerset_parser_literal_membership(const Pointset_Powerset<PH>& value,
   return value == powerset_parser_literal_segments<PH>(open_outer_faces);
 }
 
+/* @verifies PPL-SPEC-001431
+   @verifies PPL-SPEC-001432 */
 template <typename PH>
 bool powerset_parser_consecutive_literal_records(bool open_outer_faces) {
   Pointset_Powerset<PH> snapshot(0, EMPTY);
@@ -273,15 +304,29 @@ bool powerset_parser_consecutive_literal_records(bool open_outer_faces) {
   return powerset_parser_literal_membership(snapshot, open_outer_faces);
 }
 
+/*!
+  \brief Check powerset closed codec literal consecutive records.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001431
+  @verifies PPL-SPEC-001432
+*/
 bool powerset_closed_codec_literal_consecutive_records() {
   return powerset_parser_consecutive_literal_records<C_Polyhedron>(false);
 }
+/*!
+  \brief Check powerset nnc codec literal consecutive records.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001431
+  @verifies PPL-SPEC-001432
+*/
 bool powerset_nnc_codec_literal_consecutive_records() {
   return powerset_parser_consecutive_literal_records<NNC_Polyhedron>(true);
 }
 
 // Every failed receiver is new and is destroyed without any subsequent query.
 // No unchanged-state or reuse guarantee is assumed for ascii_load(false).
+/* @verifies PPL-SPEC-001431
+   @verifies PPL-SPEC-001432 */
 template <typename PH>
 bool powerset_parser_rejects_fresh(const std::string& text) {
   Pointset_Powerset<PH> failed_receiver(3, UNIVERSE);
@@ -289,6 +334,8 @@ bool powerset_parser_rejects_fresh(const std::string& text) {
   return !failed_receiver.ascii_load(input);
 }
 
+/* @verifies PPL-SPEC-001431
+   @verifies PPL-SPEC-001432 */
 template <typename PH>
 std::array<std::string, 2> powerset_parser_disjunct_records(bool open_outer_faces) {
   const auto source = powerset_parser_literal_segments<PH>(open_outer_faces);
@@ -307,6 +354,8 @@ std::array<std::string, 2> powerset_parser_disjunct_records(bool open_outer_face
   return records;
 }
 
+/* @verifies PPL-SPEC-001431
+   @verifies PPL-SPEC-001432 */
 template <typename PH>
 bool powerset_parser_bad_header(unsigned field, bool open_outer_faces) {
   const auto children = powerset_parser_disjunct_records<PH>(open_outer_faces);
@@ -327,25 +376,53 @@ bool powerset_parser_bad_header(unsigned field, bool open_outer_faces) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001431
+   @verifies PPL-SPEC-001432 */
 template <unsigned Field>
 bool powerset_parser_bad_header_both_topologies() {
   return powerset_parser_bad_header<C_Polyhedron>(Field, false)
     && powerset_parser_bad_header<NNC_Polyhedron>(Field, true);
 }
 
+/*!
+  \brief Check powerset codec rejects missing or unknown size label.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001431
+  @verifies PPL-SPEC-001432
+*/
 bool powerset_codec_rejects_missing_or_unknown_size_label() {
   return powerset_parser_bad_header_both_topologies<0>();
 }
+/*!
+  \brief Check powerset codec rejects missing or nonnumeric size.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001431
+  @verifies PPL-SPEC-001432
+*/
 bool powerset_codec_rejects_missing_or_nonnumeric_size() {
   return powerset_parser_bad_header_both_topologies<1>();
 }
+/*!
+  \brief Check powerset codec rejects missing or unknown dimension label.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001431
+  @verifies PPL-SPEC-001432
+*/
 bool powerset_codec_rejects_missing_or_unknown_dimension_label() {
   return powerset_parser_bad_header_both_topologies<2>();
 }
+/*!
+  \brief Check powerset codec rejects missing or nonnumeric dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001431
+  @verifies PPL-SPEC-001432
+*/
 bool powerset_codec_rejects_missing_or_nonnumeric_dimension() {
   return powerset_parser_bad_header_both_topologies<3>();
 }
 
+/* @verifies PPL-SPEC-001431
+   @verifies PPL-SPEC-001432 */
 template <typename PH>
 bool powerset_parser_missing_disjuncts(bool open_outer_faces) {
   const auto children = powerset_parser_disjunct_records<PH>(open_outer_faces);
@@ -355,6 +432,12 @@ bool powerset_parser_missing_disjuncts(bool open_outer_faces) {
   return powerset_parser_rejects_fresh<PH>(header)
     && powerset_parser_rejects_fresh<PH>(header + children[0]);
 }
+/*!
+  \brief Check powerset codec rejects missing required disjuncts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001431
+  @verifies PPL-SPEC-001432
+*/
 bool powerset_codec_rejects_missing_required_disjuncts() {
   return powerset_parser_missing_disjuncts<C_Polyhedron>(false)
     && powerset_parser_missing_disjuncts<NNC_Polyhedron>(true);
@@ -363,6 +446,8 @@ bool powerset_codec_rejects_missing_required_disjuncts() {
 // A polyhedron dump ends with the required sat_g matrix. Its final token
 // is either a required column count or a required matrix bit, never optional
 // whitespace. Removing that entire token makes the disjunct incomplete.
+/* @verifies PPL-SPEC-001431
+   @verifies PPL-SPEC-001432 */
 std::string powerset_parser_without_required_final_token(const std::string& text) {
   std::string::size_type end = text.size();
   while (end != 0 && std::isspace(static_cast<unsigned char>(text.at(end-1))))
@@ -371,6 +456,8 @@ std::string powerset_parser_without_required_final_token(const std::string& text
     --end;
   return text.substr(0, end);
 }
+/* @verifies PPL-SPEC-001431
+   @verifies PPL-SPEC-001432 */
 template <typename PH>
 bool powerset_parser_incomplete_disjuncts(bool open_outer_faces) {
   const auto children = powerset_parser_disjunct_records<PH>(open_outer_faces);
@@ -383,6 +470,12 @@ bool powerset_parser_incomplete_disjuncts(bool open_outer_faces) {
     && powerset_parser_rejects_fresh<PH>(
       header + children[0] + powerset_parser_without_required_final_token(children[1]));
 }
+/*!
+  \brief Check powerset codec rejects incomplete required disjunct records.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001431
+  @verifies PPL-SPEC-001432
+*/
 bool powerset_codec_rejects_incomplete_required_disjunct_records() {
   return powerset_parser_incomplete_disjuncts<C_Polyhedron>(false)
     && powerset_parser_incomplete_disjuncts<NNC_Polyhedron>(true);

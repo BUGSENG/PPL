@@ -117,6 +117,7 @@ closed_powerset_retains_values() {
     && value.geometrically_equals(source);
 }
 
+/* @verifies PPL-SPEC-001424 */
 struct Closed_Interval_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };

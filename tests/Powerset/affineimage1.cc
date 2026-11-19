@@ -245,6 +245,7 @@ bounded_affine_image_distributes_over_disjuncts() {
 
 
 // Each disjunct has its own old-A affine graph and its own fixed C fiber.
+/* @verifies PPL-SPEC-001413 */
 template <typename PH>
 Pointset_Powerset<PH> powerset_image_literal_input() {
   const Variable A(0), B(1), C(2);
@@ -260,6 +261,7 @@ Pointset_Powerset<PH> powerset_image_literal_input() {
   return result;
 }
 
+/* @verifies PPL-SPEC-001413 */
 template <typename PH>
 Pointset_Powerset<PH>
 powerset_image_literal_result(Relation_Symbol relation, bool negative) {
@@ -292,6 +294,7 @@ powerset_image_literal_result(Relation_Symbol relation, bool negative) {
   return expected;
 }
 
+/* @verifies PPL-SPEC-001413 */
 template <typename PH>
 bool powerset_image_relations(bool negative) {
   const Variable A(0), B(1);
@@ -305,14 +308,32 @@ bool powerset_image_relations(bool negative) {
   return true;
 }
 
+/*!
+  \brief Check powerset negative denominator images preserve separated
+  literal fibers.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001413
+*/
 bool powerset_negative_denominator_images_preserve_separated_literal_fibers() {
   return powerset_image_relations<C_Polyhedron>(true)
     && powerset_image_relations<NNC_Polyhedron>(true);
 }
+/*!
+  \brief Check powerset positive denominator images transfer old graph
+  relations.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001413
+*/
 bool powerset_positive_denominator_images_transfer_old_graph_relations() {
   return powerset_image_relations<C_Polyhedron>(false)
     && powerset_image_relations<NNC_Polyhedron>(false);
 }
+/*!
+  \brief Check powerset strict images preserve open boundary and denominator
+  sign.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001413
+*/
 bool powerset_strict_images_preserve_open_boundary_and_denominator_sign() {
   const Variable A(0), B(1);
   const auto input = powerset_image_literal_input<NNC_Polyhedron>();
@@ -325,6 +346,7 @@ bool powerset_strict_images_preserve_open_boundary_and_denominator_sign() {
     }
   return input == powerset_image_literal_input<NNC_Polyhedron>();
 }
+/* @verifies PPL-SPEC-001413 */
 template <typename PH>
 bool powerset_image_degenerate_histories() {
   const Variable A(0), B(1);
@@ -342,6 +364,11 @@ bool powerset_image_degenerate_histories() {
   return actual == snapshot && snapshot == powerset_image_literal_result<PH>(EQUAL, true)
     && empty.OK() && universe.OK() && actual.OK();
 }
+/*!
+  \brief Check powerset image empty universe and owned reflection histories.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001413
+*/
 bool powerset_image_empty_universe_and_owned_reflection_histories() {
   return powerset_image_degenerate_histories<C_Polyhedron>()
     && powerset_image_degenerate_histories<NNC_Polyhedron>();

@@ -58,6 +58,11 @@ report_refined_box_memory() {
 
 #if PPL_SUPPORTED_DOUBLE
 
+/*!
+  \brief Check report sine powerset memory before and after filtering.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001432
+*/
 bool report_sine_powerset_memory_before_and_after_filtering() {
   Variable x(0);
   Variable y(1);

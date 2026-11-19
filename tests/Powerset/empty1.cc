@@ -25,6 +25,12 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Powerset of C polyhedra: empty().
+/*!
+  \brief Check populated polyhedral powerset is structurally nonempty.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001399
+  @verifies PPL-SPEC-001393
+*/
 bool
 populated_polyhedral_powerset_is_structurally_nonempty() {
   Variable x(0);
@@ -43,6 +49,12 @@ populated_polyhedral_powerset_is_structurally_nonempty() {
 }
 
 // Powerset of C polyhedra: empty().
+/*!
+  \brief Check swap polyhedral powerset with empty union.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001399
+  @verifies PPL-SPEC-001393
+*/
 bool
 swap_polyhedral_powerset_with_empty_union() {
   Variable x(0);
@@ -99,6 +111,12 @@ complementary_half_open_disjuncts_are_nonempty() {
 }
 
 // Powerset of boxes: !empty().
+/*!
+  \brief Check populated box powerset is structurally nonempty.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001399
+  @verifies PPL-SPEC-001393
+*/
 bool
 populated_box_powerset_is_structurally_nonempty() {
   Variable x(0);
@@ -117,6 +135,12 @@ populated_box_powerset_is_structurally_nonempty() {
 }
 
 // Powerset of boxes: empty().
+/*!
+  \brief Check swap box powerset with empty union.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001399
+  @verifies PPL-SPEC-001393
+*/
 bool
 swap_box_powerset_with_empty_union() {
   Variable x(0);

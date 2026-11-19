@@ -28,6 +28,7 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 #define PH_IS_FIRST
 #endif
 
+/* @verifies PPL-SPEC-001433 */
 typedef NNC_Polyhedron Poly;
 typedef Poly DOMAIN1;
 typedef Grid DOMAIN2;

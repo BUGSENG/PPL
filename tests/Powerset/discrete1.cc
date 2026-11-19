@@ -79,6 +79,7 @@ universal_positive_dimensional_disjunct_is_nondiscrete() {
 }
 
 
+/* @verifies PPL-SPEC-001425 */
 template <typename PH>
 Pointset_Powerset<PH> powerset_integer_literal_rectangles() {
   const Variable A(0), B(1);
@@ -91,6 +92,7 @@ Pointset_Powerset<PH> powerset_integer_literal_rectangles() {
   input.add_disjunct(first); input.add_disjunct(second);
   return input;
 }
+/* @verifies PPL-SPEC-001425 */
 template <typename PH>
 bool powerset_literal_subset(const Pointset_Powerset<PH>& subset,
                              const Pointset_Powerset<PH>& superset) {
@@ -98,6 +100,7 @@ bool powerset_literal_subset(const Pointset_Powerset<PH>& subset,
     if (!check_containment(element.pointset(), superset)) return false;
   return true;
 }
+/* @verifies PPL-SPEC-001425 */
 template <typename PH>
 bool powerset_integer_lattice_soundness() {
   const Variable A(0), B(1);
@@ -120,10 +123,17 @@ bool powerset_integer_lattice_soundness() {
   }
   return input == powerset_integer_literal_rectangles<PH>();
 }
+/*!
+  \brief Check powerset integer tightening retains every literal integer
+  witness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001425
+*/
 bool powerset_integer_tightening_retains_every_literal_integer_witness() {
   return powerset_integer_lattice_soundness<C_Polyhedron>()
     && powerset_integer_lattice_soundness<NNC_Polyhedron>();
 }
+/* @verifies PPL-SPEC-001425 */
 template <typename PH>
 bool powerset_selected_integer_fibers() {
   const Variable A(0), B(1);
@@ -147,10 +157,16 @@ bool powerset_selected_integer_fibers() {
   }
   return input == powerset_integer_literal_rectangles<PH>();
 }
+/*!
+  \brief Check powerset selected integer axes preserve complete real fibers.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001425
+*/
 bool powerset_selected_integer_axes_preserve_complete_real_fibers() {
   return powerset_selected_integer_fibers<C_Polyhedron>()
     && powerset_selected_integer_fibers<NNC_Polyhedron>();
 }
+/* @verifies PPL-SPEC-001425 */
 template <typename PH>
 bool powerset_no_integral_axes_histories() {
   const auto input = powerset_integer_literal_rectangles<PH>();
@@ -161,10 +177,17 @@ bool powerset_no_integral_axes_histories() {
   return actual == input && input == powerset_integer_literal_rectangles<PH>()
     && actual.OK();
 }
+/*!
+  \brief Check powerset empty integrality selection preserves fractional
+  regions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001425
+*/
 bool powerset_empty_integrality_selection_preserves_fractional_regions() {
   return powerset_no_integral_axes_histories<C_Polyhedron>()
     && powerset_no_integral_axes_histories<NNC_Polyhedron>();
 }
+/* @verifies PPL-SPEC-001425 */
 template <typename PH>
 bool powerset_integer_degenerate_histories() {
   const Variable A(0);
@@ -179,6 +202,12 @@ bool powerset_integer_degenerate_histories() {
   }
   return true;
 }
+/*!
+  \brief Check powerset integer tightening handles empty universe and zero
+  dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001425
+*/
 bool powerset_integer_tightening_handles_empty_universe_and_zero_dimensions() {
   return powerset_integer_degenerate_histories<C_Polyhedron>()
     && powerset_integer_degenerate_histories<NNC_Polyhedron>();

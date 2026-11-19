@@ -206,6 +206,13 @@ zero_dimensional_cartesian_unit_and_empty_annihilators() {
     && matches(left_empty, NNC_Powerset(5, EMPTY)) && matches(source, saved);
 }
 
+/*!
+  \brief Check disjunctive velocities preserve two rays instead of their
+  cone.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001423
+  @verifies PPL-SPEC-001424
+*/
 bool
 disjunctive_velocities_preserve_two_rays_instead_of_their_cone() {
   const Variable A(0), B(1);
@@ -240,6 +247,12 @@ disjunctive_velocities_preserve_two_rays_instead_of_their_cone() {
     && has_point(convex_actual, A + B);
 }
 
+/*!
+  \brief Check disjoint initial states retain two parallel time elapse rays.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001423
+  @verifies PPL-SPEC-001424
+*/
 bool
 disjoint_initial_states_retain_two_parallel_time_elapse_rays() {
   const Variable A(0), B(1);
@@ -262,6 +275,12 @@ disjoint_initial_states_retain_two_parallel_time_elapse_rays() {
     && matches(source, saved_source) && matches(rates, saved_rates);
 }
 
+/*!
+  \brief Check zero velocity is identity and empty velocities annihilate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001423
+  @verifies PPL-SPEC-001424
+*/
 bool
 zero_velocity_is_identity_and_empty_velocities_annihilate() {
   const Variable A(0), B(1);

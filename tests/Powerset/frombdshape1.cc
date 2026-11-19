@@ -141,6 +141,11 @@ wrap_bd_shape_as_single_disjunct() {
 }
 
 // Constructs the powerset of bd shapes from an empty bd shape.
+/*!
+  \brief Check convert empty bd shape to bd powerset.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001395
+*/
 bool
   convert_empty_bd_shape_to_bd_powerset() {
   Variable x(0);

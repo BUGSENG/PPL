@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
 
+/* @verifies PPL-SPEC-001433 */
 typedef NNC_Polyhedron Poly;
 
 #ifdef REVERSED_TESTS
@@ -46,6 +47,7 @@ typedef Domain_Product<Poly, Grid>::Constraints_Product PolyGrid;
   @verifies PPL-SPEC-001439
 */
 typedef Domain_Product<Poly, TBox>::Constraints_Product PolyBox;
+/* @verifies PPL-SPEC-001433 */
 typedef Domain_Product<Grid, TBox>::Constraints_Product GridBox;
 #endif
 

@@ -58,11 +58,31 @@ borrowed_denominators() {
   return true;
 }
 
+/*!
+  \brief Check closed borrowing.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001413
+  @verifies PPL-SPEC-001414
+  @verifies PPL-SPEC-001415
+  @verifies PPL-SPEC-001416
+  @verifies PPL-SPEC-001417
+  @verifies PPL-SPEC-001418
+*/
 bool
 closed_borrowing() {
   return borrowed_denominators<C_Polyhedron>();
 }
 
+/*!
+  \brief Check nnc borrowing.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001413
+  @verifies PPL-SPEC-001414
+  @verifies PPL-SPEC-001415
+  @verifies PPL-SPEC-001416
+  @verifies PPL-SPEC-001417
+  @verifies PPL-SPEC-001418
+*/
 bool
 nnc_borrowing() {
   return borrowed_denominators<NNC_Polyhedron>();

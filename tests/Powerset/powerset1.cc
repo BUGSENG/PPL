@@ -228,6 +228,8 @@ omega_reduction_removes_bottom_disjunct() {
   return ps.empty() && ps.OK() && ps.OK(true);
 }
 
+/* @verifies PPL-SPEC-001383
+   @verifies PPL-SPEC-001384 */
 class Reduction_Check_Powerset : public Powerset<FCAIBVP> {
 public:
   /*!
@@ -263,11 +265,21 @@ invariant_checker_rejects_false_reduction_claim() {
 
 // A derived domain is an intended caller of the protected reduction query.
 // Unlike the diagnostic fixture above, this observer never writes flags directly.
+/* @verifies PPL-SPEC-001383
+   @verifies PPL-SPEC-001384 */
 class Observed_Attribute_Powerset : public Powerset<FCAIBVP> {
 public:
+  /*!
+    \brief Check observes omega reduced.
+    \return True when the stated verification or condition succeeds.
+    @verifies PPL-SPEC-001383
+    @verifies PPL-SPEC-001384
+  */
   bool observes_omega_reduced() const { return is_omega_reduced(); }
 };
 
+/* @verifies PPL-SPEC-001383
+   @verifies PPL-SPEC-001384 */
 FCAIBVP literal_attribute_conjunction(unsigned mask) {
   Variables_Set attributes;
   for (unsigned bit = 0; bit != 3; ++bit)
@@ -275,6 +287,8 @@ FCAIBVP literal_attribute_conjunction(unsigned mask) {
   return FCAIBVP(attributes);
 }
 
+/* @verifies PPL-SPEC-001383
+   @verifies PPL-SPEC-001384 */
 bool attribute_antichain_cells(bool triples, bool check_snapshots) {
   for (unsigned first = 0; first != 8; ++first)
     for (unsigned second = 0; second != 8; ++second)
@@ -338,12 +352,32 @@ bool attribute_antichain_cells(bool triples, bool check_snapshots) {
   return true;
 }
 
+/*!
+  \brief Check protected reduction queries match two attribute conjunctions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001383
+  @verifies PPL-SPEC-001384
+*/
 bool protected_reduction_queries_match_two_attribute_conjunctions() {
   return attribute_antichain_cells(false, false);
 }
+/*!
+  \brief Check protected reduction queries match three attribute
+  conjunctions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001383
+  @verifies PPL-SPEC-001384
+*/
 bool protected_reduction_queries_match_three_attribute_conjunctions() {
   return attribute_antichain_cells(true, false);
 }
+/*!
+  \brief Check reduced attribute antichains keep independent unreduced
+  snapshots.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001383
+  @verifies PPL-SPEC-001384
+*/
 bool reduced_attribute_antichains_keep_independent_unreduced_snapshots() {
   return attribute_antichain_cells(true, true);
 }

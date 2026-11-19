@@ -22,7 +22,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-const Variable x(0), y(1);
+/* @verifies PPL-SPEC-001379 */
+const Variable x(0);
+/* @verifies PPL-SPEC-001379 */
+const Variable y(1);
 /*!
   @verifies PPL-SPEC-001406
 */
