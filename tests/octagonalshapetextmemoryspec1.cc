@@ -36,6 +36,10 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct Octagonal_Shape_Status_Test_Access {
+  /* @verifies PPL-SPEC-001227
+     @verifies PPL-SPEC-001229
+     @verifies PPL-SPEC-001234
+     @verifies PPL-SPEC-001235 */
   template <typename T>
   static memory_size_type
   payload(const Octagonal_Shape<T>& value) {
@@ -59,6 +63,10 @@ struct Octagonal_Shape_Status_Test_Access {
     return bytes;
   }
 
+  /* @verifies PPL-SPEC-001227
+     @verifies PPL-SPEC-001229
+     @verifies PPL-SPEC-001234
+     @verifies PPL-SPEC-001235 */
   template <typename T>
   static void
   large_inactive_payload(Octagonal_Shape<T>& value) {
@@ -75,6 +83,10 @@ struct Octagonal_Shape_Status_Test_Access {
     }
   }
 
+  /* @verifies PPL-SPEC-001227
+     @verifies PPL-SPEC-001229
+     @verifies PPL-SPEC-001234
+     @verifies PPL-SPEC-001235 */
   template <typename T>
   static bool
   memory_preserves(const Octagonal_Shape<T>& value) {
@@ -142,6 +154,10 @@ struct Octagonal_Shape_Status_Test_Access {
     return rejected && value.OK();
   }
 
+  /* @verifies PPL-SPEC-001227
+     @verifies PPL-SPEC-001229
+     @verifies PPL-SPEC-001234
+     @verifies PPL-SPEC-001235 */
   template <typename T>
   static Octagonal_Shape<T>
   native_unary(unsigned relation, T bound) {
@@ -157,6 +173,10 @@ struct Octagonal_Shape_Status_Test_Access {
     return value;
   }
 
+  /* @verifies PPL-SPEC-001227
+     @verifies PPL-SPEC-001229
+     @verifies PPL-SPEC-001234
+     @verifies PPL-SPEC-001235 */
   template <typename T>
   static bool
   invalid_scalar() {
@@ -177,7 +197,23 @@ using namespace IO_Operators;
   @verifies PPL-SPEC-001229
 */
 using Access = Octagonal_Shape_Status_Test_Access;
-const Variable a(0), b(1), c(2);
+/* @verifies PPL-SPEC-001227
+   @verifies PPL-SPEC-001228
+   @verifies PPL-SPEC-001229
+   @verifies PPL-SPEC-001234
+   @verifies PPL-SPEC-001235 */
+const Variable a(0);
+/* @verifies PPL-SPEC-001227
+   @verifies PPL-SPEC-001228
+   @verifies PPL-SPEC-001229
+   @verifies PPL-SPEC-001234
+   @verifies PPL-SPEC-001235 */
+const Variable b(1);
+/* @verifies PPL-SPEC-001227
+   @verifies PPL-SPEC-001229
+   @verifies PPL-SPEC-001234
+   @verifies PPL-SPEC-001235 */
+const Variable c(2);
 
 /*!
   @verifies PPL-SPEC-001234
@@ -229,6 +265,8 @@ coordinate_formatter(std::ostream& stream, const Variable value) {
   stream << "axis_" << value.id();
 }
 
+/* @verifies PPL-SPEC-001227
+   @verifies PPL-SPEC-001234 */
 struct Format_Error {};
 
 /*!
@@ -241,8 +279,16 @@ throwing_formatter(std::ostream& stream, const Variable) {
   throw Format_Error();
 }
 
+/* @verifies PPL-SPEC-001227
+   @verifies PPL-SPEC-001229
+   @verifies PPL-SPEC-001234
+   @verifies PPL-SPEC-001235 */
 struct Stream_Error {};
 
+/* @verifies PPL-SPEC-001227
+   @verifies PPL-SPEC-001229
+   @verifies PPL-SPEC-001234
+   @verifies PPL-SPEC-001235 */
 class Limited_Output : public std::streambuf {
   std::size_t remaining;
   bool throwing;
@@ -251,10 +297,16 @@ public:
   std::string written;
   unsigned sync_calls = 0;
 
+  /* @verifies PPL-SPEC-001227
+     @verifies PPL-SPEC-001229
+     @verifies PPL-SPEC-001234
+     @verifies PPL-SPEC-001235 */
   Limited_Output(std::size_t count, bool throws)
     : remaining(count), throwing(throws) {
   }
 
+  /* @verifies PPL-SPEC-001227
+     @verifies PPL-SPEC-001234 */
   int_type
   overflow(int_type character) override {
     if (traits_type::eq_int_type(character, traits_type::eof())) {
@@ -271,6 +323,8 @@ public:
     return character;
   }
 
+  /* @verifies PPL-SPEC-001227
+     @verifies PPL-SPEC-001234 */
   std::streamsize
   xsputn(const char* data, std::streamsize count) override {
     std::streamsize done = 0;
@@ -284,6 +338,8 @@ public:
     return done;
   }
 
+  /* @verifies PPL-SPEC-001227
+     @verifies PPL-SPEC-001234 */
   int
   sync() override {
     ++sync_calls;
@@ -1155,13 +1211,25 @@ invariant_allocation_failures() {
          invariant_allocation_profile<mpz_class>();
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/* @verifies PPL-SPEC-001227
+   @verifies PPL-SPEC-001229
+   @verifies PPL-SPEC-001234
+   @verifies PPL-SPEC-001235 */
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
+  /* @verifies PPL-SPEC-001227
+     @verifies PPL-SPEC-001229
+     @verifies PPL-SPEC-001234
+     @verifies PPL-SPEC-001235 */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
 
+  /* @verifies PPL-SPEC-001227
+     @verifies PPL-SPEC-001229
+     @verifies PPL-SPEC-001234
+     @verifies PPL-SPEC-001235 */
   ~Rounding_Scope() {
     fpu_restore_rounding_direction(saved);
   }

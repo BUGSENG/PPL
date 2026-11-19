@@ -24,13 +24,33 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-const Variable A(0), B(1), C(2);
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
+const Variable A(0);
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
+const Variable B(1);
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
+const Variable C(2);
 
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
 template <typename Number>
 using Shape = Octagonal_Shape<Number>;
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
 template <typename Number>
 using Wrapped = Determinate<Shape<Number>>;
 
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
 template <typename Number>
 bool
 same_shape(const Shape<Number>& actual, const NNC_Polyhedron& expected) {
@@ -39,12 +59,16 @@ same_shape(const Shape<Number>& actual, const NNC_Polyhedron& expected) {
          NNC_Polyhedron(actual.constraints()) == expected;
 }
 
+/* @verifies PPL-SPEC-001388 */
 template <typename Number>
 bool
 same_value(const Wrapped<Number>& actual, const NNC_Polyhedron& expected) {
   return actual.OK() && same_shape(actual.pointset(), expected);
 }
 
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
 template <typename Number>
 Shape<Number>
 point_2d(int a, int b) {
@@ -54,6 +78,7 @@ point_2d(int a, int b) {
   return value;
 }
 
+/* @verifies PPL-SPEC-001388 */
 template <typename Number>
 bool
 assignment_history() {
@@ -95,6 +120,9 @@ assignment_history() {
          !target.pointset().bounds_from_below(C);
 }
 
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
 template <typename Number>
 bool
 collapsed_point_segment() {
@@ -130,6 +158,9 @@ collapsed_point_segment() {
   return original.OK() && original.size() == 2;
 }
 
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
 template <typename Number>
 bool
 parallel_segments_rectangle() {
@@ -163,6 +194,9 @@ parallel_segments_rectangle() {
          same_value(saved_left, old_left) && same_value(source, old_right);
 }
 
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
 template <typename Number>
 bool
 affine_diagonal_cylinder() {
@@ -196,6 +230,9 @@ affine_diagonal_cylinder() {
          !actual.pointset().bounds_from_below(C);
 }
 
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
 template <typename Number>
 bool
 triangle_rank_growth() {
@@ -232,6 +269,9 @@ triangle_rank_growth() {
          !actual.pointset().relation_with(point(-A + B)).implies(included);
 }
 
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
 template <typename Number>
 bool
 top_bottom_and_scalar_identities() {
@@ -265,6 +305,9 @@ top_bottom_and_scalar_identities() {
          scalar_top.OK();
 }
 
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
 template <typename Number>
 bool
 run_case(unsigned scenario) {
@@ -284,6 +327,9 @@ run_case(unsigned scenario) {
   }
 }
 
+/* @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001388
+   @verifies PPL-SPEC-001390 */
 bool
 all_supported_coefficients(unsigned scenario) {
   // These six genuine integer/rational coefficient types keep every group
@@ -306,31 +352,72 @@ all_supported_coefficients(unsigned scenario) {
   return ok;
 }
 
+/*!
+  \brief Check wrapped octagonal assignment preserves owners across
+  dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001388
+*/
 bool
 wrapped_octagonal_assignment_preserves_owners_across_dimensions() {
   return all_supported_coefficients(0);
 }
 
+/*!
+  \brief Check collapsed octagonal endpoints keep the literal segment hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001388
+  @verifies PPL-SPEC-001390
+*/
 bool
 collapsed_octagonal_endpoints_keep_the_literal_segment_hull() {
   return all_supported_coefficients(1);
 }
 
+/*!
+  \brief Check wrapped parallel segments join then detach into a free strip.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001388
+  @verifies PPL-SPEC-001390
+*/
 bool
 wrapped_parallel_segments_join_then_detach_into_a_free_strip() {
   return all_supported_coefficients(2);
 }
 
+/*!
+  \brief Check wrapped diagonal hulls preserve free axes and saved endpoints.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001388
+  @verifies PPL-SPEC-001390
+*/
 bool
 wrapped_diagonal_hulls_preserve_free_axes_and_saved_endpoints() {
   return all_supported_coefficients(3);
 }
 
+/*!
+  \brief Check wrapped octagonal triangle join preserves its relational face.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001388
+  @verifies PPL-SPEC-001390
+*/
 bool
 wrapped_octagonal_triangle_join_preserves_its_relational_face() {
   return all_supported_coefficients(4);
 }
 
+/*!
+  \brief Check wrapped octagonal hulls keep bottom top and scalar identities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001388
+  @verifies PPL-SPEC-001390
+*/
 bool
 wrapped_octagonal_hulls_keep_bottom_top_and_scalar_identities() {
   return all_supported_coefficients(5);

@@ -26,8 +26,33 @@ namespace {
 namespace Timer = PPL_Test_Timer;
 
 using Watchdog_Test_Library::Watchdog;
-volatile std::sig_atomic_t previous_calls = 0, watchdog_calls = 0,
-                           replacement_calls = 0;
+/* @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000888
+   @verifies PPL-SPEC-000889
+   @verifies PPL-SPEC-000890 */
+volatile std::sig_atomic_t previous_calls = 0;
+/* @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000888
+   @verifies PPL-SPEC-000889
+   @verifies PPL-SPEC-000890 */
+volatile std::sig_atomic_t watchdog_calls = 0;
+/* @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000888
+   @verifies PPL-SPEC-000889
+   @verifies PPL-SPEC-000890 */
+volatile std::sig_atomic_t replacement_calls = 0;
 
 /*!
   @verifies PPL-SPEC-000876
